@@ -27,12 +27,13 @@ test('each product has a package for its releases and one for its previews', () 
 });
 
 test('every file names its package, its version as text and the schema', () => {
-  for (const product of ['desktop', 'service'])
+  for (const product of ['desktop', 'service']) {
     for (const [name, manifest] of Object.entries(read(product, '0.1.3-preview.6'))) {
       assert.match(manifest.PackageIdentifier, /^EtAlii\.Adp\.Plicea\.(Desktop|Service)\.Preview$/, name);
       assert.equal(manifest.PackageVersion, '0.1.3-preview.6', name);
       assert.equal(manifest.ManifestVersion, '1.10.0', name);
     }
+  }
   assert.equal(read('service', '1.0.0')['EtAlii.Adp.Plicea.Service.yaml'].PackageVersion, '1.0.0');
 });
 

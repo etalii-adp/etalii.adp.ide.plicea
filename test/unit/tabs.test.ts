@@ -26,11 +26,15 @@ const files = (folder: string, ending: RegExp): string[] =>
 test('only the shared tabs say role="tab" or role="tablist"', () => {
   const found: string[] = [];
   for (const file of files('src', /\.(ts|tsx|html)$/)) {
-    if (file === SHARED || file === SHARED_MODULE) continue;
+    if (file === SHARED || file === SHARED_MODULE) {
+      continue;
+    }
     readFileSync(file, 'utf8')
       .split(/\r?\n/)
       .forEach((line, at) => {
-        if (!/\brole\s*[=:]\s*\{?\s*(['"`])tab(list)?\1/.test(line)) return;
+        if (!/\brole\s*[=:]\s*\{?\s*(['"`])tab(list)?\1/.test(line)) {
+          return;
+        }
         found.push(`${file}:${at + 1} ${line.trim()}`);
       });
   }
@@ -57,11 +61,17 @@ const subjectOf = (selector: string): string => {
 test('no style sheet but tabs.css styles a tab', () => {
   const found: string[] = [];
   for (const sheet of files('src', /\.css$/)) {
-    if (sheet === SHEET) continue;
+    if (sheet === SHEET) {
+      continue;
+    }
     const text = readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, selectors] of text.matchAll(/([^{}]+)\{/g))
-      for (const selector of subjectOf(selectors!).split(','))
-        if (!/^\s*@/.test(selector) && TAB_CLASS.test(selector)) found.push(`${sheet}: ${selector.trim()}`);
+    for (const [, selectors] of text.matchAll(/([^{}]+)\{/g)) {
+      for (const selector of subjectOf(selectors!).split(',')) {
+        if (!/^\s*@/.test(selector) && TAB_CLASS.test(selector)) {
+          found.push(`${sheet}: ${selector.trim()}`);
+        }
+      }
+    }
   }
   assert.deepEqual(found, [], 'A tab looks as common/css/tabs.css says; style the row around it, never the tab.');
 });
@@ -70,7 +80,9 @@ test('every page that draws tools loads the tabs', () => {
   const missing: string[] = [];
   for (const page of files(join('src', 'core', 'client'), /^index\.html$/)) {
     const styles = /^styles:(.*)$/m.exec(readFileSync(page, 'utf8'))?.[1] ?? '';
-    if (/document\.css/.test(styles) && !/common\/css\/tabs\.css/.test(styles)) missing.push(page);
+    if (/document\.css/.test(styles) && !/common\/css\/tabs\.css/.test(styles)) {
+      missing.push(page);
+    }
   }
   assert.deepEqual(missing, []);
 });

@@ -21,8 +21,9 @@ const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
 
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
 schemas.addSchema(JSON.parse(readFileSync('src/tools/tools-settings-common-schema.json', 'utf8')));
-for (const kind of KINDS)
+for (const kind of KINDS) {
   schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/settings-schema.json`, 'utf8')));
+}
 const wrong = (folder: string, value: unknown): string => {
   const check = schemas.getSchema(`${BASE}${folder}/settings-schema.json`);
   assert.ok(check, `no schema of ${folder}`);
@@ -63,8 +64,9 @@ test('the administration portal has five kinds, each a folder with what its tool
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.equal(kind.name, folder, 'a kind is named as its folder');
-    for (const needed of ['tool.ts', 'settings-schema.json'])
+    for (const needed of ['tool.ts', 'settings-schema.json']) {
       assert.ok(readdirSync(declared(folder)).includes(needed), `${folder} has no ${needed}`);
+    }
     assert.ok(readdirSync(declared(folder)).includes('tool.ts'), `${folder} has no tool.ts`);
   }
   /* a repository is one file, and every other kind a folder */
@@ -83,20 +85,24 @@ test('the two catalogues share no kind, and neither names a kind of the other', 
     assert.ok(!kind.takes.some(name => names.has(name)), `${kind.name} takes a kind of the administration portal`);
     assert.ok(!kind.type.startsWith('adp/admin-'), `${kind.type} reads as a kind of the administration portal`);
   }
-  for (const kind of KINDS)
-    for (const taken of kind.takes) assert.ok(names.has(taken), `${kind.name} takes ${taken}, which is no kind here`);
+  for (const kind of KINDS) {
+    for (const taken of kind.takes) {
+      assert.ok(names.has(taken), `${kind.name} takes ${taken}, which is no kind here`);
+    }
+  }
 });
 
 test('what a kind takes is what can be placed in it, and the portal is placed in nothing', () => {
   const byName = new Map(KINDS.map(kind => [kind.name, kind]));
   for (const parent of KINDS) {
     const accepted = parent.takes.map(name => toolOf(byName.get(name)!.type));
-    for (const child of KINDS)
+    for (const child of KINDS) {
       assert.equal(
         placedIn(parent.type, child.type, accepted),
         parent.takes.includes(child.name),
         `${child.name} in ${parent.name}`,
       );
+    }
   }
   assert.ok(
     KINDS.every(parent => !placedIn(parent.type, 'adp/admin-portal@0.0.1')),

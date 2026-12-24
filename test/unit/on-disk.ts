@@ -82,10 +82,14 @@ export async function cloneOfExamples(
 export async function moments(folder: string, under = ''): Promise<Record<string, number>> {
   const found: Record<string, number> = {};
   for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
-    if (entry.name === '.git') continue;
+    if (entry.name === '.git') {
+      continue;
+    }
     const path = under ? `${under}/${entry.name}` : entry.name;
     found[path] = (await stat(join(folder, path))).mtimeMs;
-    if (entry.isDirectory()) Object.assign(found, await moments(folder, path));
+    if (entry.isDirectory()) {
+      Object.assign(found, await moments(folder, path));
+    }
   }
   return found;
 }

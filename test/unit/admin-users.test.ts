@@ -42,7 +42,9 @@ async function made(name: string, withData = true): Promise<Made> {
       { administrator: 'ada', scratch: join(folders.data, 'scratch'), newId: newShortGuid, now: () => NOW },
       folder => users.takeIn(folder),
     ));
-  if (withData) await make();
+  if (withData) {
+    await make();
+  }
   return { folders, root, accounts, data: data!, users, ...(withData ? {} : { make }) } as Made & {
     make?: () => Promise<DataFolder>;
   };
@@ -80,8 +82,9 @@ test('an account that is made gets its folder, and what the folder says of its n
       .map(entry => readFile(join(entry.parentPath, entry.name), 'latin1')),
   );
   assert.ok(texts.length > 6, 'the files of the data folder, those of its git included');
-  for (const secret of [dana.hash, dana.salt, PASSWORD])
+  for (const secret of [dana.hash, dana.salt, PASSWORD]) {
     assert.ok(!texts.some(text => text.includes(secret)), 'what authenticates is in the data folder');
+  }
 
   /* a hand on the file: another name and another email */
   await edit(file, text =>
@@ -128,7 +131,9 @@ test('what does not fit is said: a user no account has, an account whose folder 
   const dana = await accounts.create('Dana Lee', 'dana@example.test', PASSWORD);
   const lee = await accounts.create('Lee Park', 'lee@example.test', PASSWORD);
   const gone = await accounts.create('Gone Away', 'gone@example.test', PASSWORD);
-  for (const account of [dana, lee, gone]) await users.created(account);
+  for (const account of [dana, lee, gone]) {
+    await users.created(account);
+  }
   await data.addUser({ id: 'nobodysaccount', name: 'New Here', email: 'new@example.test' });
   await rm(join(root, 'users', 'gone-away'), { recursive: true });
   await edit(join(root, 'users', 'lee-park', '.adp'), text => text.replace('lee@example.test', 'Dana@Example.test'));
@@ -144,11 +149,12 @@ test('what does not fit is said: a user no account has, an account whose folder 
   );
   /* neither of the two signs in until one is changed, and the account keeps the email it had */
   assert.equal(lee.email, 'lee@example.test');
-  for (const email of ['dana@example.test', 'lee@example.test'])
+  for (const email of ['dana@example.test', 'lee@example.test']) {
     assert.deepEqual(await refusedWith(accounts.check(email, PASSWORD)), {
       code: 'locked',
       message: 'Two users have the email of this account. Neither signs in until the administrator changed one.',
     });
+  }
   await edit(join(root, 'users', 'lee-park', '.adp'), text => text.replace('Dana@Example.test', 'lee@example.test'));
   await users.sync();
   assert.equal((await accounts.check('lee@example.test', PASSWORD)).id, lee.id);

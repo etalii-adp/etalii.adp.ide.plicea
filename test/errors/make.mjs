@@ -184,8 +184,9 @@ export const FINE = { path: 'fine/readme.md', itemId: 'read0000', name: 'Read me
 export async function writeInto(folder, files) {
   for (const [path, content] of Object.entries(files)) {
     const file = join(folder, ...path.split('/'));
-    if (content === null) await rm(file, { force: true });
-    else {
+    if (content === null) {
+      await rm(file, { force: true });
+    } else {
       await mkdir(dirname(file), { recursive: true });
       await writeFile(file, content);
     }
@@ -194,7 +195,9 @@ export async function writeInto(folder, files) {
 /* writes the project with every error into a folder */
 export async function make(folder) {
   await writeInto(folder, SOUND);
-  for (const fault of FAULTS) await writeInto(folder, fault.files);
+  for (const fault of FAULTS) {
+    await writeInto(folder, fault.files);
+  }
 }
 /* repairs one error, as somebody does in an editor or a terminal */
 export const repair = (folder, fault) => writeInto(folder, fault.repair);
@@ -207,5 +210,7 @@ if (basename(process.argv[1] ?? '') === 'make.mjs') {
     process.exit(2);
   }
   await make(folder);
-  for (const fault of FAULTS) console.log(`${fault.code.padEnd(20)} ${fault.touches.join(', ')}`);
+  for (const fault of FAULTS) {
+    console.log(`${fault.code.padEnd(20)} ${fault.touches.join(', ')}`);
+  }
 }

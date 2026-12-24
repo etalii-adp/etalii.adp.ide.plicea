@@ -75,19 +75,31 @@ const rename = async (page, from, to) => {
   await page.keyboard.press('Enter');
 };
 const assert = (ok, what) => {
-  if (!ok) throw new Error(what);
+  if (!ok) {
+    throw new Error(what);
+  }
 };
 
 /* how long one test may take: the longest, a walk, takes about three minutes on a runner */
 const TEST_LIMIT = Number(process.env.E2E_TEST_LIMIT_MS) || 7 * 60_000;
 async function test(name, run) {
-  if (only && !only.split('|').some(part => name.includes(part))) return;
-  if (skipped.some(start => name.startsWith(start))) return;
+  if (only && !only.split('|').some(part => name.includes(part))) {
+    return;
+  }
+  if (skipped.some(start => name.startsWith(start))) {
+    return;
+  }
   if (shards > 2 && name.startsWith('walk: ')) {
-    if (shard !== 1) return;
+    if (shard !== 1) {
+      return;
+    }
   } else if (shards > 2) {
-    if ((numbered++ % (shards - 1)) + 2 !== shard) return;
-  } else if (numbered++ % shards !== shard - 1) return;
+    if ((numbered++ % (shards - 1)) + 2 !== shard) {
+      return;
+    }
+  } else if (numbered++ % shards !== shard - 1) {
+    return;
+  }
   ran++;
   const errors = [];
   const context = await newContext();
@@ -115,7 +127,9 @@ async function test(name, run) {
     const here = String(e.stack)
       .split('\n')
       .filter(line => line.includes('run.mjs'));
-    if (here.length) console.log((process.env.TRACE ? here : here.slice(0, 1)).join('\n'));
+    if (here.length) {
+      console.log((process.env.TRACE ? here : here.slice(0, 1)).join('\n'));
+    }
   }
   clearTimeout(limit);
   /* a context whose page hangs may not close either */
@@ -236,7 +250,9 @@ await test('projects: a project that is double-clicked is gone to once', async (
   /* every time the page sets off for another one, as the page itself is told */
   const asked = [];
   page.on('console', said => {
-    if (said.text().startsWith('sets off for ')) asked.push(said.text().slice(13).replace(site.url, ''));
+    if (said.text().startsWith('sets off for ')) {
+      asked.push(said.text().slice(13).replace(site.url, ''));
+    }
   });
   await page.evaluate(() =>
     navigation.addEventListener('navigate', event => console.log('sets off for ' + event.destination.url)),
@@ -363,7 +379,9 @@ await test('start page: comes up without loading the storage', async (context, e
      of what it loaded name no backend, no example and nothing of the program */
   const scripts = loaded.filter(l => /\.js 200$/.test(l)).map(l => l.slice(0, -' 200'.length));
   const sources = [];
-  for (const script of scripts) sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
+  for (const script of scripts) {
+    sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
+  }
   const storage = sources.filter(s => /src\/core\/storage\/(?!local\.ts|text\.ts)|workspace\//.test(s));
   assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
@@ -474,7 +492,9 @@ await test('explorer: an item is moved to another level with Move, F6 and a drag
   /* the first tab has the level the item leaves open as well, the other one only the level it goes to */
   await expand(one, 'Pipelines');
   const closed = row(two, 'Pipelines').locator('.tw');
-  if (await closed.evaluate(e => e.classList.contains('open'))) await closed.click();
+  if (await closed.evaluate(e => e.classList.contains('open'))) {
+    await closed.click();
+  }
   await row(two, 'Telemetry stream').waitFor({ state: 'detached' });
   const depth = (page, name) => row(page, name).evaluate(e => e.style.getPropertyValue('--d'));
   const moved = async (page, to) => {
@@ -563,7 +583,9 @@ async function madeOnEmpty(page) {
   await page.waitForURL(/\/wizard\//);
   await ready(page);
   await page.locator('[data-size="console"]').click();
-  for (let step = 0; step < 4; step++) await page.locator('.wz [data-next]').click();
+  for (let step = 0; step < 4; step++) {
+    await page.locator('.wz [data-next]').click();
+  }
   await page.locator('#wz-name').fill('Nothing yet');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
@@ -588,7 +610,9 @@ await test('empty storage: every page draws, and every kind of item opens in its
     const offers = await page
       .locator('body > .menu > .mi:not(.dis)', { has: page.locator(':scope > span:text-is("New")') })
       .count();
-    if (offers) await menuItem(page, 'New').click();
+    if (offers) {
+      await menuItem(page, 'New').click();
+    }
     const kinds = offers ? await menuItem(page, 'New').locator('.menu > .mi > span:not(.lead)').allTextContents() : [];
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
@@ -639,7 +663,9 @@ await test('empty storage: every page draws, and every kind of item opens in its
     }
   }
   assert(seen.size > 25, `only ${seen.size} kinds of item could be added: ${[...seen].join(', ')}`);
-  for (const id of ['problems', 'commit']) await page.locator(`[data-tw="${id}"]`).first().click();
+  for (const id of ['problems', 'commit']) {
+    await page.locator(`[data-tw="${id}"]`).first().click();
+  }
 });
 
 await test('slow storage: the page says that it waits, and shows the answer when it is there', async (context, errors) => {
@@ -663,7 +689,9 @@ await test('slow storage: an answer that comes after another tab was shown is ke
   page.setDefaultTimeout(15000);
   await page.goto(site.url + 'ide/index.html?backend=slow:900');
   await ready(page);
-  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  if (await page.locator('[data-panel="commit"]').isHidden()) {
+    await page.locator('[data-tw="commit"]').first().click();
+  }
   const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
   const shows = () =>
     page.evaluate(() => ({
@@ -1067,7 +1095,11 @@ await test('agent: an empty project is answered as well, and a slow storage show
     () => {
       const canvas = document.querySelector('.ag-spark canvas.infinity-spark');
       const pixels = canvas?.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data ?? [];
-      for (let i = 3; i < pixels.length; i += 4) if (pixels[i]) return true;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i]) {
+          return true;
+        }
+      }
       return false;
     },
     null,
@@ -1228,10 +1260,12 @@ await test('wizard: a web application is asked what it is built with, and the hi
     'Automated tests',
     'End-to-end tests',
     'Documentation',
-  ])
+  ]) {
     assert(offered.includes(name), `the recipe ${name} is not offered: ${offered.join(', ')}`);
-  for (const name of ['React web client', 'Release pipeline', 'Apache Kafka messaging', 'C# service with an API'])
+  }
+  for (const name of ['React web client', 'Release pipeline', 'Apache Kafka messaging', 'C# service with an API']) {
     assert(!offered.includes(name), `the recipe ${name} is offered although nothing asks for it`);
+  }
   assert(
     (await page.locator('.wz-rec.on').count()) === offered.length,
     'a recipe that is offered is not kept from the start',
@@ -1341,7 +1375,9 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await ready(page);
   for (;;) {
     const closed = page.locator('#tree .row .tw:not(.open):has(svg)');
-    if (!(await closed.count())) break;
+    if (!(await closed.count())) {
+      break;
+    }
     await closed.first().click();
   }
   const tree = await lines(page, '#tree .row');
@@ -1437,7 +1473,9 @@ await test('wizard: every kind of solution makes a project that opens, from a co
   const counts = [];
   for (const [i, size] of ['console', 'web', 'mobile', 'service', 'distributed', 'platform'].entries()) {
     /* the last one on a window as narrow as a phone */
-    if (size === 'platform') await page.setViewportSize({ width: 400, height: 780 });
+    if (size === 'platform') {
+      await page.setViewportSize({ width: 400, height: 780 });
+    }
     await wizard(page);
     await page.locator(`[data-size="${size}"]`).click();
     await next(page);
@@ -1469,7 +1507,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
       `the project of ${size} does not open`,
     );
     const areas = shown.filter(l => l.startsWith('1 ')).map(l => l.slice(2));
-    if (size !== 'platform')
+    if (size !== 'platform') {
       assert(
         (await lines(page, '#tree .row'))
           .filter(l => l.startsWith('1 '))
@@ -1477,6 +1515,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
           .join() === areas.join(),
         `the project of ${size} opens with other areas than the wizard showed`,
       );
+    }
     await page.goto(site.url + 'projects/index.html');
     await ready(page);
     assert((await page.locator('.pj-row').count()) === i + 1, `the overview lost a project after ${size}`);
@@ -1650,8 +1689,9 @@ await test('ide: while the project is on its way every part shows its skeleton, 
     '#doc .skel-doc',
     '#doc .skel-doc canvas.infinity-spark.skel-splash',
     '#status .skel-part',
-  ])
+  ]) {
     await page.locator(part).waitFor({ timeout: 3000 });
+  }
   assert(
     (await page.locator('[data-skeleton="explorer"] .ph b').innerText()) === 'Explorer',
     'a tool window that waits does not say which it is',
@@ -1767,7 +1807,9 @@ await test('canvas: a card follows the pointer with its arrows while it is dragg
 await test('canvas: the Relation tool draws an arrow from one item to another, an end of a selected arrow is dragged to another item, and Delete takes it away', async (context, errors) => {
   const page = await newPage(context, errors);
   await rootCanvas(page);
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   await page.locator('#toolbox').waitFor();
   const card = name => page.locator('#doc .card', { has: page.locator(`.ch b:text-is("${name}")`) });
   const idOf = name => card(name).getAttribute('data-id');
@@ -1821,7 +1863,9 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
     const length = path.getTotalLength();
     for (let i = 1; i < 20; i++) {
       const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
-      if (document.elementFromPoint(at.x, at.y) === path) return [at.x, at.y];
+      if (document.elementFromPoint(at.x, at.y) === path) {
+        return [at.x, at.y];
+      }
     }
     return [0, 0];
   });
@@ -1984,19 +2028,26 @@ const showing = page =>
    page got some, and the browser's own answer to each was taken away. */
 const wires = new WeakMap();
 async function sideButton(page, button, over = '#doc') {
-  if (!wires.has(page)) wires.set(page, await page.context().newCDPSession(page));
+  if (!wires.has(page)) {
+    wires.set(page, await page.context().newCDPSession(page));
+  }
   const wire = wires.get(page);
   const box = await page.locator(over).boundingBox();
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const name = button === 3 ? 'back' : 'forward';
   await page.evaluate(() => {
     window.sideEvents = [];
-    if (window.sideWatched) return;
+    if (window.sideWatched) {
+      return;
+    }
     window.sideWatched = true;
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'])
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick']) {
       addEventListener(type, e => {
-        if (e.button > 2) window.sideEvents.push(e.defaultPrevented);
+        if (e.button > 2) {
+          window.sideEvents.push(e.defaultPrevented);
+        }
       });
+    }
   });
   await wire.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
   await wire.send('Input.dispatchMouseEvent', {
@@ -2266,7 +2317,9 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('.stripe [data-tw="git"]').click();
+  if (await page.locator('[data-panel="git"]').isHidden()) {
+    await page.locator('.stripe [data-tw="git"]').click();
+  }
   /* the graph as it shows: the dots by their row, and for each line the rows of the dots it starts and ends at */
   const graph = () =>
     page.locator('#g-rows svg').evaluate(svg => {
@@ -2343,7 +2396,9 @@ await test('git: a commit of the log is selected by itself and shows its message
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('.stripe [data-tw="git"]').click();
+  if (await page.locator('[data-panel="git"]').isHidden()) {
+    await page.locator('.stripe [data-tw="git"]').click();
+  }
   const equal = (actual, expected, what) =>
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
@@ -2369,8 +2424,12 @@ await test('git: a commit of the log is selected by itself and shows its message
     const until = Date.now() + 2000;
     for (;;) {
       const now = await shown();
-      if (JSON.stringify(now) === JSON.stringify(expected)) return;
-      if (Date.now() > until) equal(now, expected, what);
+      if (JSON.stringify(now) === JSON.stringify(expected)) {
+        return;
+      }
+      if (Date.now() > until) {
+        equal(now, expected, what);
+      }
       await page.waitForTimeout(25);
     }
   };
@@ -2545,7 +2604,9 @@ const toolbox = async page => {
   /* the window says whether it is open by its button: its place may be shown a moment later, as on a busy computer,
      and a click on the button of an open window closes it */
   const button = page.locator('[data-tw="toolbox"]');
-  if (!/\bon\b/.test((await button.getAttribute('class')) ?? '')) await button.click();
+  if (!/\bon\b/.test((await button.getAttribute('class')) ?? '')) {
+    await button.click();
+  }
   await page.locator('#toolbox').waitFor();
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
@@ -2565,7 +2626,9 @@ const dragEntry = async (page, id, x, y, hold = false) => {
   await page.mouse.down();
   await page.mouse.move(b.x - 30, b.y + 30, { steps: 3 });
   await page.mouse.move(x, y, { steps: 5 });
-  if (!hold) await page.mouse.up();
+  if (!hold) {
+    await page.mouse.up();
+  }
 };
 const boxOf = async locator => {
   const b = await locator.boundingBox();
@@ -2582,7 +2645,9 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  if (await page.locator('[data-panel="commit"]').isHidden()) {
+    await page.locator('[data-tw="commit"]').first().click();
+  }
   const equal = (actual, expected, what) =>
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
@@ -2676,15 +2741,18 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
   );
 
   /* what opens a list under itself shows the small arrow of one */
-  for (const id of ['#w-branch', '#g-fb', '#g-fu', '#g-fd'])
+  for (const id of ['#w-branch', '#g-fb', '#g-fu', '#g-fd']) {
     equal(await page.locator(`${id} svg.drop`).count(), 1, `the arrow of ${id}`);
+  }
 });
 
 await test('git: the difference of a file is a tab of the editor, its history a tab of the Git tool window, and the editor says of each line which commit wrote it', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="commit"]').isHidden()) await page.locator('[data-tw="commit"]').first().click();
+  if (await page.locator('[data-panel="commit"]').isHidden()) {
+    await page.locator('[data-tw="commit"]').first().click();
+  }
   const equal = (actual, expected, what) =>
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
@@ -2705,8 +2773,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
     const until = Date.now() + 2000;
     for (;;) {
       const now = await viewer().catch(() => null);
-      if (JSON.stringify(now) === JSON.stringify(expected)) return;
-      if (Date.now() > until) equal(now, expected, what);
+      if (JSON.stringify(now) === JSON.stringify(expected)) {
+        return;
+      }
+      if (Date.now() > until) {
+        equal(now, expected, what);
+      }
       await page.waitForTimeout(25);
     }
   };
@@ -2799,7 +2871,9 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   const until = Date.now() + 2000;
   for (;;) {
     const did = await viewer().catch(() => null);
-    if (did && did.sides[1] === head && did.kinds.length && did.kinds.every(kind => kind === 'added')) break;
+    if (did && did.sides[1] === head && did.kinds.length && did.kinds.every(kind => kind === 'added')) {
+      break;
+    }
     assert(Date.now() < until, `what the newest commit of a history did: ${JSON.stringify(did)}`);
     await page.waitForTimeout(25);
   }
@@ -2869,8 +2943,9 @@ await test('git: with motion, a changed file that is double-clicked shows its di
   withMotion(errors, async page => {
     /* the Explorer and the Commit tool window are at the same place: one shows at a time */
     const toolWindow = async id => {
-      if (await page.locator(`[data-panel="${id}"]`).isHidden())
+      if (await page.locator(`[data-panel="${id}"]`).isHidden()) {
         await page.locator(`[data-tw="${id}"]`).first().click();
+      }
       await page.locator(`[data-panel="${id}"]`).waitFor();
     };
     await toolWindow('commit');
@@ -3471,7 +3546,9 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     (await page.locator('#doc .dg svg > path').count()) === lines + 1,
     'a step that was dropped somewhere was connected to another',
   );
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   assert(
     await page
       .locator('.pg-head')
@@ -3803,7 +3880,9 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
   );
   await page.keyboard.press('Escape');
   /* the Properties have who, when and what of the selected note */
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   const sheet = await page.locator('[data-panel="properties"]').innerText();
   assert(
     /^Note\s+On Atlas Platform/.test(sheet.replace(/^Properties\s*/, '')) &&
@@ -4032,7 +4111,9 @@ await test('components: a component of the project shows the TypeScript files it
   await expand(page, 'src');
   await expand(page, 'tests');
   await expand(page, 'stories');
-  for (const file of ['index.ts', 'OutageMap.test.tsx', 'OutageMap.stories.tsx']) await row(page, file).waitFor();
+  for (const file of ['index.ts', 'OutageMap.test.tsx', 'OutageMap.stories.tsx']) {
+    await row(page, file).waitFor();
+  }
   const files = await rows();
   for (const file of [
     'index.ts',
@@ -4043,8 +4124,9 @@ await test('components: a component of the project shows the TypeScript files it
     'OutageMap.test.tsx',
     'setup.ts',
     'OutageMap.stories.tsx',
-  ])
+  ]) {
     assert(files.includes(file), `the component has no ${file}`);
+  }
   /* a source file opens as its text, in its language */
   const text = () => page.locator('#doc .code').innerText();
   const keyword = word => page.locator('#doc .code .kw', { hasText: word }).count();
@@ -4182,7 +4264,9 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
   const open = async name => {
     await row(page, name).click();
     await page.locator('#tabs .on', { hasText: name }).waitFor();
-    if (name === 'Validation procedures') await expand(page, name);
+    if (name === 'Validation procedures') {
+      await expand(page, name);
+    }
   };
   const picker = async name => {
     await row(page, name).click({ button: 'right' });
@@ -4232,7 +4316,9 @@ await test('icon colours: the icon picker offers the eight colours an icon is dr
   );
   /* wherever its icon is drawn: its tab, the Properties, the row of the level's table and its card on the canvas */
   await open('Load test');
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   await page.locator('#p-icon').waitFor();
   const tab = await colourOf(page.locator('#tabs .on svg.i').first());
   const properties = await colourOf(page.locator('#p-icon svg.i'));
@@ -4371,8 +4457,11 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
     const read = () =>
       page.evaluate(() => {
         const roots = [];
-        for (const element of document.querySelectorAll('#doc .bk, #doc .bk *'))
-          if (element.shadowRoot) roots.push(element.shadowRoot);
+        for (const element of document.querySelectorAll('#doc .bk, #doc .bk *')) {
+          if (element.shadowRoot) {
+            roots.push(element.shadowRoot);
+          }
+        }
         const all = roots.flatMap(root => [...root.querySelectorAll('*')]);
         const first = selector => roots.map(root => root.querySelector(selector)).find(Boolean);
         const styleOf = (selector, key) => {
@@ -4425,10 +4514,19 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
       `what has a src: ${drawn.sources.join(', ') || 'nothing'}`,
     );
     assert(!drawn.loads.length, `an attribute names something to load: ${drawn.loads.join(' | ')}`);
-    for (const shown of ['A picture from the network', 'A drawing', 'A link', 'A script as a link', 'Click', 'A cell'])
+    for (const shown of [
+      'A picture from the network',
+      'A drawing',
+      'A link',
+      'A script as a link',
+      'Click',
+      'A cell',
+    ]) {
       assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
-    for (const shown of ['An element nobody knows', 'Send', 'More', 'Told', 'Text of the page'])
+    }
+    for (const shown of ['An element nobody knows', 'Send', 'More', 'Told', 'Text of the page']) {
       assert(drawn.text.includes(shown), `the page does not show "${shown}"`);
+    }
     assert(!/harmed|math|@import/.test(drawn.text), `the page shows what it must not: ${drawn.text.slice(0, 300)}`);
     /* a style keeps the declarations of the list that name nothing to load */
     assert(
@@ -4481,8 +4579,9 @@ await test('page: a web page made to do harm runs nothing, loads nothing, and le
       'something of the page lies over the IDE',
     );
     const address = page.url();
-    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn'])
+    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn']) {
       await page.locator(`#doc .bk #${id}`).click({ force: true, timeout: 5000 });
+    }
     await page.locator('#doc .bk.on .bl:text-is("Harm")').waitFor();
     /* the mark of the section is the tool's, and what the page stacks stays under it */
     await page.locator('#doc .bk.on .bl').scrollIntoViewIfNeeded();
@@ -4656,7 +4755,9 @@ await test('typing: a field of the Properties is typed in while another tab chan
   /* the name of the selected item, in the Properties of this tab */
   await one.bringToFront();
   await row(one, 'Customer sync').click();
-  if (await one.locator('[data-panel="properties"]').isHidden()) await one.locator('[data-tw="properties"]').click();
+  if (await one.locator('[data-panel="properties"]').isHidden()) {
+    await one.locator('[data-tw="properties"]').click();
+  }
   await one.locator('#p-name').click();
   await one.keyboard.press(KEYS.lineEnd);
   /* the other tab names another item back and forth, and each change is drawn in this tab while it is typed in */
@@ -4789,7 +4890,9 @@ const openTool = async (page, name) => {
 const cutOff = page =>
   page.locator('#doc').evaluate(doc => {
     const surface = doc.querySelector('.surf');
-    if (!surface) return 0;
+    if (!surface) {
+      return 0;
+    }
     const start = surface.getBoundingClientRect().left - surface.scrollLeft;
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
@@ -4812,13 +4915,16 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
     (await question.locator('.wz-opt.on').count()) === 0,
     'a tool of knowledge management is chosen before it is asked for',
   );
-  for (const [option] of KNOWLEDGE) await page.locator(`[data-opt="km-${option}"]`).click();
+  for (const [option] of KNOWLEDGE) {
+    await page.locator(`[data-opt="km-${option}"]`).click();
+  }
   await next(page);
   await next(page);
   assert((await stepAt(page)) === 'Recipes', 'the wizard is not at its recipes');
   const shown = await lines(page, '.wz-tree .wz-row');
-  for (const [, name] of KNOWLEDGE)
+  for (const [, name] of KNOWLEDGE) {
     assert(shown.includes(`2 ${name}`), `the hierarchy the wizard shows has no ${name}`);
+  }
   await next(page);
   await page.locator('#wz-name').fill('Thinking');
   await next(page);
@@ -4935,7 +5041,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     (await page.locator('#tree .row .nm').first().innerText()) === 'Smart Charging Strategy 2',
     'the copy does not open',
   );
-  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) {
+    await expand(page, area);
+  }
   const tools = [
     'Technologies',
     'Stakeholders',
@@ -4965,13 +5073,18 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     assert((await page.locator('#doc [data-el]').count()) >= least, `${name} shows fewer than ${least} elements`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
     /* a requirement document holds items and requirements, as the standalone IDE keeps them, and leads nowhere */
-    if (name === REQUIREMENTS) continue;
+    if (name === REQUIREMENTS) {
+      continue;
+    }
     const links = page.locator('#doc .kl');
     assert((await links.count()) >= 1, `${name} leads to no other item`);
-    for (const title of await links.evaluateAll(list => list.map(link => link.title)))
+    for (const title of await links.evaluateAll(list => list.map(link => link.title))) {
       ledTo.add(title.replace(/^Open /, ''));
+    }
   }
-  for (const name of tools) assert(name === REQUIREMENTS || ledTo.has(name), `no tool leads to ${name}`);
+  for (const name of tools) {
+    assert(name === REQUIREMENTS || ledTo.has(name), `no tool leads to ${name}`);
+  }
   /* a link opens the item it names, in a tab of its own, and the way back is the tab it was clicked in */
   await openTool(page, 'Charging options');
   const link = page.locator('#doc .kl').first();
@@ -5038,7 +5151,9 @@ const charging = async (page, kept = '') => {
     await page.waitForURL(/ide/);
     await ready(page);
     await expand(page, (await page.locator('#tree .row .nm').first().innerText()).trim());
-    for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+    for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) {
+      await expand(page, area);
+    }
     return;
   }
   await wizard(page);
@@ -5048,12 +5163,16 @@ const charging = async (page, kept = '') => {
   await next(page);
   await page.waitForURL(/ide/);
   await ready(page);
-  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) await expand(page, area);
+  for (const area of ['Knowledge', 'Explore', 'Decide', 'Plan']) {
+    await expand(page, area);
+  }
 };
 /* the Properties, in front of the Toolbox, and a field of them by what it is called; what is typed in a field is
    taken with Enter, and what is chosen at once */
 const properties = async page => {
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   return page.locator('[data-panel="properties"]');
 };
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
@@ -5070,7 +5189,9 @@ const showView = async (page, at) => {
 };
 /* types into the search of a table, which is behind the magnifier of its bar until it is asked for */
 const searchTable = async (page, text) => {
-  if (await page.locator('#doc #km-find').count()) await page.locator('#doc #km-find').click();
+  if (await page.locator('#doc #km-find').count()) {
+    await page.locator('#doc #km-find').click();
+  }
   await page.locator('#doc .km-views .find input').fill(text);
 };
 /* marks a row of a designer by a click at its start: its middle may hold a link, which leads elsewhere, and where
@@ -5240,12 +5361,15 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   await page.waitForFunction(() => document.querySelectorAll('#doc .dg > svg > path.hit').length === 10);
   const half = await page.locator('#doc .dg > svg > path.hit[data-link="c.9"]').evaluate(path => {
     /* a point of it that nothing is over */
-    for (let along = 0.5; along < 1; along += 0.05)
+    for (let along = 0.5; along < 1; along += 0.05) {
       for (const at of [along, 1 - along]) {
         const point = path.getPointAtLength(path.getTotalLength() * at);
         const { x, y } = point.matrixTransform(path.getScreenCTM());
-        if (document.elementFromPoint(x, y) === path) return [x, y];
+        if (document.elementFromPoint(x, y) === path) {
+          return [x, y];
+        }
       }
+    }
     return [0, 0];
   });
   await page.mouse.click(half[0], half[1]);
@@ -5324,8 +5448,11 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   /* a hype cycle graph: trends as banners of their phases over the years, triggers, and the influences between them */
   await openTool(page, 'Technology hype cycle');
   /* drawn once its document is read, a moment after the tool shows */
-  for (const until = Date.now() + 3000; Date.now() < until; await page.waitForTimeout(50))
-    if ((await graphOf(page)) === '8 trends, 2 triggers, 7 influences') break;
+  for (const until = Date.now() + 3000; Date.now() < until; await page.waitForTimeout(50)) {
+    if ((await graphOf(page)) === '8 trends, 2 triggers, 7 influences') {
+      break;
+    }
+  }
   assert(
     (await graphOf(page)) === '8 trends, 2 triggers, 7 influences',
     `the hype cycle graph draws: ${await graphOf(page)}`,
@@ -5717,7 +5844,9 @@ await test('editing: what is done to a table while the answers to what was done 
     for (;;) {
       said = [...new Set([...said, ...(await page.locator('.toast').allInnerTexts())])];
       const is = await now();
-      if (JSON.stringify(is) === JSON.stringify(expected)) return;
+      if (JSON.stringify(is) === JSON.stringify(expected)) {
+        return;
+      }
       assert(
         Date.now() < until,
         `${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected; it was said: ${JSON.stringify(said)}`,
@@ -5744,8 +5873,9 @@ await test('editing: what is done to a table while the answers to what was done 
   const list = page.locator('body > .km-choose');
   await tags.click();
   await list.waitFor();
-  for (const option of [TECHNOLOGIES.market, TECHNOLOGIES.market, TECHNOLOGIES.data])
+  for (const option of [TECHNOLOGIES.market, TECHNOLOGIES.market, TECHNOLOGIES.data]) {
     await list.locator(`[data-pick="${option}"]`).click();
+  }
   await page.keyboard.press('Escape');
   await settles(
     'the tags after one was ticked, unticked and another ticked',
@@ -6096,8 +6226,9 @@ await test('knowledge tables: "Releases", "Release work" and "Team" of the proje
   await page.locator('#doc [data-el="r.dt439au41saoah322ja35l7el"] .kl').click();
   await page.locator('#tabs .on', { hasText: 'Outage map' }).waitFor();
   /* none of the three is an error in the Problems */
-  if (await page.locator('[data-panel="problems"]').isHidden())
+  if (await page.locator('[data-panel="problems"]').isHidden()) {
     await page.locator('[data-tw="problems"]').first().click();
+  }
   const problems = await page.locator('[data-panel="problems"]').innerText();
   assert(!/Releases|Release work|Team/.test(problems), `the Problems name a table: ${problems}`);
 });
@@ -6356,7 +6487,9 @@ await test('timeline: its ruler is a layer of its own, which stays where it is w
             transform: getComputedStyle(ruler.closest('.steady')).transform,
           });
         }
-        if (!window.stopRulers) requestAnimationFrame(look);
+        if (!window.stopRulers) {
+          requestAnimationFrame(look);
+        }
       };
       requestAnimationFrame(look);
     });
@@ -6501,7 +6634,9 @@ await test('views: one row at the top right of the document area says how an ite
      more than 500 rows only those around what is in view are drawn */
   for (let opened = 0; opened < 600; opened++) {
     const closed = page.locator('#tree .row:not(:has(.nm:text-is("Applications"))) .tw:not(.open):not(:empty)');
-    if (!(await closed.count())) break;
+    if (!(await closed.count())) {
+      break;
+    }
     await closed.first().click();
   }
   /* opens an item by a double click, which closes the row of a level: that is opened again */
@@ -6513,8 +6648,9 @@ await test('views: one row at the top right of the document area says how an ite
       await row(page, name)
         .locator('.tw')
         .evaluate(twisty => !!twisty.firstChild)
-    )
+    ) {
       await expand(page, name);
+    }
   };
   /* what each kind of item shows as: the buttons in their order, the one it opens in last, and what they say */
   const WORDS = {
@@ -7053,8 +7189,9 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
     [-30, -60],
     [-30, 0],
     [-90, -60],
-  ])
+  ]) {
     await page.mouse.click(mx + dx, my + dy);
+  }
   await titled('New area');
   /* a line is drawn place by place, and a double click finishes it */
   await page.locator('#toolbox [data-way="line"]').click();
@@ -7402,11 +7539,12 @@ await test("maps: a map view chooses its base layer, which it keeps, and the Set
     'https://tile.openstreetmap.org/**',
     'https://tile.opentopomap.org/**',
     'https://tiles.example.org/**',
-  ])
+  ]) {
     await page.route(tiles, route => {
       asked.add(new URL(route.request().url()).host);
       return route.fulfill({ contentType: 'image/png', body: pixel });
     });
+  }
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await expand(page, 'Data analysis');
@@ -7462,8 +7600,9 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
     'https://tile.openstreetmap.org/**',
     'https://tile.opentopomap.org/**',
     'https://a.tile.openstreetmap.fr/**',
-  ])
+  ]) {
     await page.route(tiles, route => route.fulfill({ contentType: 'image/png', body: pixel }));
+  }
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await expand(page, 'Data analysis');
@@ -7477,7 +7616,9 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
     page.evaluate(() =>
       ['#gm-out', '#gm-in', '#gm-fit', '#gm-base', '#doc .gm-credit'].flatMap(selector => {
         const shown = document.querySelector(selector);
-        if (!shown) return selector === '#doc .gm-credit' ? [] : [`${selector} is not there`];
+        if (!shown) {
+          return selector === '#doc .gm-credit' ? [] : [`${selector} is not there`];
+        }
         const box = shown.getBoundingClientRect();
         const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         return top && (top === shown || shown.contains(top))
@@ -7495,7 +7636,9 @@ await test('maps: the buttons that zoom, the one that chooses the base layer and
     await page.locator('#gm-base').click();
     await menuItem(page, label).click();
     await page.locator(`#doc .gm-tiles[data-base="${id}"]`).waitFor();
-    if (id !== 'none') await page.locator(`#doc .gm-tiles[data-base="${id}"] img.loaded`).first().waitFor();
+    if (id !== 'none') {
+      await page.locator(`#doc .gm-tiles[data-base="${id}"] img.loaded`).first().waitFor();
+    }
     const under = await hidden();
     assert(under.length === 0, `over ${label}: ${under.join('; ')}`);
   }
@@ -7602,7 +7745,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
       const [bar, surface, plane, ruler] = ['#doc-over .cv-br', '.surf', '.surf .dg', '.surf .km-ruler'].map(
         selector => (selector.startsWith('#') ? document.querySelector(selector) : doc.querySelector(selector)),
       );
-      if (!bar || !surface || !plane) return null;
+      if (!bar || !surface || !plane) {
+        return null;
+      }
       const [box, room, on] = [bar, surface, plane].map(element => element.getBoundingClientRect());
       const under = ruler?.getBoundingClientRect();
       return {
@@ -7619,7 +7764,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     });
   const zoomTo = async (page, button, says) => {
     await page.locator(`#doc-over #dg-${button}`).click();
-    if (says) await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent === z, says);
+    if (says) {
+      await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent === z, says);
+    }
   };
   /* every diagram of knowledge management: the bar is 10 from the right and the bottom of its room, and over the
      ruler where there is one, so nothing of the ruler is under it */
@@ -7724,7 +7871,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     parseInt((await zoomBar(page)).says) > parseInt(fitted.says),
     'the button that zooms in does not zoom a diagram in',
   );
-  for (let i = 0; i < 12 && !(await page.locator('#doc-over #dg-out').isDisabled()); i++) await zoomTo(page, 'out');
+  for (let i = 0; i < 12 && !(await page.locator('#doc-over #dg-out').isDisabled()); i++) {
+    await zoomTo(page, 'out');
+  }
   assert(
     (await zoomBar(page)).says === '25%' && (await page.locator('#doc-over #dg-out').isDisabled()),
     `a diagram is zoomed out further than there is to go: ${(await zoomBar(page)).says}`,
@@ -7804,7 +7953,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     await row(atlas, name).dblclick();
     await atlas.locator('#tabs .on', { hasText: name }).waitFor();
     const drawing = atlas.locator('#dm [data-dm="diagram"]:not(.on), #dm [data-dm="graph"]:not(.on)');
-    if (await drawing.count()) await drawing.click();
+    if (await drawing.count()) {
+      await drawing.click();
+    }
     await atlas.locator('#doc .surf .dg').waitFor();
     await atlas.locator('#doc-over .cv-br').waitFor();
     const bar = await zoomBar(atlas);
@@ -7814,8 +7965,9 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
     );
     return bar;
   };
-  for (const area of ['Ingestion', 'Pipelines', 'Delivery', 'Release pipelines', 'Ontology', 'Grid knowledge graph'])
+  for (const area of ['Ingestion', 'Pipelines', 'Delivery', 'Release pipelines', 'Ontology', 'Grid knowledge graph']) {
     await expand(atlas, area);
+  }
   await diagram('Build and verify');
   await diagram('Network of Lage Weide');
   await row(atlas, 'Large transformers').dblclick();
@@ -8170,8 +8322,9 @@ await test('scribbles: select: one object and several are selected, moved, scale
   await page.locator('#tabs .on', { hasText: 'Explore' }).waitFor();
   await page.locator('#menus [data-m="Edit"]').click();
   await menuItem(page, 'Undo').waitFor();
-  for (const name of ['Cut', 'Copy', 'Paste', 'Duplicate', 'Select All'])
+  for (const name of ['Cut', 'Copy', 'Paste', 'Duplicate', 'Select All']) {
     assert((await menuItem(page, name).count()) === 0, `the Edit menu of a level has "${name}"`);
+  }
   await page.keyboard.press('Escape');
 });
 
@@ -8209,7 +8362,9 @@ const exampleDrawing = async (page, [example, level, , name]) => {
       'the online version does not open with the Atlas example',
     );
     await expand(page, level);
-  } else await charging(page, '?backend=browser');
+  } else {
+    await charging(page, '?backend=browser');
+  }
   await openTool(page, name);
 };
 await test('scribbles: examples: the three drawings of the examples open in the online version without an error, each under its level in the Explorer, and each draws as many objects as its file holds, of every type the file has', async (context, errors) => {
@@ -8221,7 +8376,9 @@ await test('scribbles: examples: the three drawings of the examples open in the 
     const lines = await heldBy(drawing[0], drawing[2]);
     assert(lines.length >= 12, `${drawing[3]} holds ${lines.length} objects`);
     await opensWhole(page, lines);
-    if (i) await own.close();
+    if (i) {
+      await own.close();
+    }
   }
 });
 
@@ -8234,7 +8391,9 @@ await test('scribbles: themes: every object of an example drawing is drawn in th
     const lines = await heldBy(drawing[0], drawing[2]);
     await opensWhole(page, lines);
     await themes(page, lines);
-    if (i) await own.close();
+    if (i) {
+      await own.close();
+    }
   }
 });
 
@@ -8478,8 +8637,9 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   /* its context menu */
   await page.locator('#doc [data-el="r.0.1"]').click({ button: 'right' });
   const menu = await page.locator('body > .menu').innerText();
-  for (const entry of ['Add Branch', 'Add Sibling', 'Rename', 'Collapse', 'Move Up', 'Move Down', 'Delete'])
+  for (const entry of ['Add Branch', 'Add Sibling', 'Rename', 'Collapse', 'Move Up', 'Move Down', 'Delete']) {
     assert(menu.includes(entry), `the context menu has no ${entry}`);
+  }
   await page.keyboard.press('Escape');
   /* dragged past the middle of the last of its siblings, it goes there (onto the near part of a sibling, or onto
      another node, it would go under that node) */
@@ -8562,8 +8722,9 @@ await test('mind map: a node goes under another node with everything under it, d
   /* Move To of its menu lists the nodes it can go under, and puts it under the central topic's first branch */
   await page.locator(`#doc [data-el="r.1.${was}"]`).click({ button: 'right' });
   const menu = page.locator('body > .menu');
-  for (const entry of ['Move In', 'Move Out', 'Move To'])
+  for (const entry of ['Move In', 'Move Out', 'Move To']) {
     assert((await menu.innerText()).includes(entry), `the context menu has no ${entry}`);
+  }
   const first = await text('r.0');
   await menu.getByText('Move To', { exact: true }).click();
   await menu.locator('.menu').getByText(first, { exact: true }).first().click();
@@ -8587,7 +8748,9 @@ await test('mind map: a right click on the background, beside the mind map as we
   const room = await page.locator('#doc .surf').boundingBox();
   /* zoomed out, the mind map leaves the background of its room free around it */
   await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2);
-  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 200);
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.wheel(0, 200);
+  }
   await page.waitForFunction(() => Number(document.querySelector('#doc .surf').dataset.zoom) < 0.7);
   const plane = await page.locator('#doc .km-mind').boundingBox();
   /* a point of the room the plane of the mind map does not cover, and a point of the plane between its nodes */
@@ -8618,8 +8781,9 @@ await test('mind map: a right click on the background, beside the mind map as we
     assert(!String(on).includes('kn'), `the click ${where} is on a node`);
     const menu = page.locator('body > .menu');
     await menu.waitFor({ timeout: 2000 }).catch(() => assert(false, `no context menu opens ${where}`));
-    for (const entry of ['Add Branch', 'Expand All', 'Collapse All'])
+    for (const entry of ['Add Branch', 'Expand All', 'Collapse All']) {
       assert((await menu.innerText()).includes(entry), `the context menu ${where} has no ${entry}`);
+    }
     await page.keyboard.press('Escape');
     await menu.waitFor({ state: 'detached' });
   }
@@ -8704,7 +8868,9 @@ await test('diagrams: the causal loop diagram has Select and Relation; Relation 
   const variables = page.locator('#doc .km-loops .kn');
   const arrows = () => page.locator('#doc .km-loops path.hit').count();
   const toolbox = page.locator('[data-panel="toolbox"]');
-  if (await toolbox.isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await toolbox.isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   /* the Toolbox offers both ways, Relation chosen there; a drag from one variable to another draws an arrow */
   await toolbox.locator('button, [data-id]', { hasText: 'Relation' }).first().click();
   await page.locator('#doc .km-loops.relating').waitFor();
@@ -8887,8 +9053,9 @@ const openScore = async (page, group) => {
 };
 /* what the Problems say of a file */
 const problemsOf = async (page, file) => {
-  if (await page.locator('[data-panel="problems"]').isHidden())
+  if (await page.locator('[data-panel="problems"]').isHidden()) {
     await page.locator('[data-tw="problems"]').first().click();
+  }
   return page.locator('[data-panel="problems"] .prb', { hasText: file }).allInnerTexts();
 };
 await test('music: a score of the examples opens as sheet music in the online version, its four string parts named, on pages that are turned and zoomed, with nothing wrong in Problems (etalii.adp spec 120, T021)', async (context, errors) => {
@@ -8898,14 +9065,22 @@ await test('music: a score of the examples opens as sheet music in the online ve
   const staves = await first.locator('[data-sign^="staff-"]').evaluateAll(list => list.length);
   assert(staves >= 8 && staves % 4 === 0, `the first page holds ${staves} staves, not systems of four`);
   const names = await first.locator('text').allTextContents();
-  for (const name of ['Violin I', 'Violin II', 'Viola', 'Cello'])
+  for (const name of ['Violin I', 'Violin II', 'Viola', 'Cello']) {
     assert(
       names.some(one => one.includes(name)),
       `the first system does not name the ${name}: ${names.slice(0, 12)}`,
     );
+  }
   /* the whole bar shows beside the breadcrumbs, which give way to it, on a window of 1440 pixels as well */
-  for (const part of ['.me-book', '[data-play]', '[data-mode="one"]', '[data-mode="side"]', '[data-mode="continuous"]'])
+  for (const part of [
+    '.me-book',
+    '[data-play]',
+    '[data-mode="one"]',
+    '[data-mode="side"]',
+    '[data-mode="continuous"]',
+  ]) {
     assert(await page.locator(part).isVisible(), `${part} of the bar is cut off`);
+  }
   /* one page at a time, turned with the arrows of the bar */
   await page.locator('[data-mode="one"]').click();
   const pageIs = page.locator('.me-page-is');
@@ -8943,7 +9118,9 @@ await test('music: a score of the examples opens as sheet music in the online ve
     AudioBufferSourceNode.prototype.start = function (...given) {
       window.sounds.pieces++;
       const left = this.buffer.getChannelData(0);
-      for (const one of left) window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      for (const one of left) {
+        window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      }
       return start.apply(this, given);
     };
     const tone = AudioContext.prototype.createOscillator;
@@ -8974,7 +9151,9 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
     await notes.nth(at).click();
     await page.locator('#doc .me-picked').first().waitFor();
     /* a rest has a Pitch too, empty: a pitch makes it a note */
-    if ((await pitch.isVisible()) && (await pitch.inputValue())) break;
+    if ((await pitch.isVisible()) && (await pitch.inputValue())) {
+      break;
+    }
   }
   assert(at < 40, 'no single note on the first page is marked');
   const note = notes.nth(at);
@@ -9021,7 +9200,9 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
       await page.waitForFunction(restored, [was, length], { timeout: click < 5 ? 1000 : 5000 });
       break;
     } catch (error) {
-      if (click === 5) throw error;
+      if (click === 5) {
+        throw error;
+      }
     }
   }
   /* the checks of the service follow the file, so what the edits caused is gone a moment after Undo */
@@ -9219,7 +9400,9 @@ await test('music: a person adds a guitar and drums to a new score from the cont
     AudioBufferSourceNode.prototype.start = function (...given) {
       window.sounds.pieces++;
       const left = this.buffer.getChannelData(0);
-      for (const one of left) window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      for (const one of left) {
+        window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
+      }
       return start.apply(this, given);
     };
     const tone = AudioContext.prototype.createOscillator;

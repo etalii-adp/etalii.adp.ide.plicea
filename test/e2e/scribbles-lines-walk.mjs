@@ -75,7 +75,9 @@ const drawnLines = page =>
         const tip = which => {
           const mark = element.querySelector(`[data-part="${which}"]`);
           const [, x, y] = /^translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(mark?.getAttribute('transform') ?? '') ?? [];
-          if (mark) return [Number(x), Number(y)];
+          if (mark) {
+            return [Number(x), Number(y)];
+          }
           const at = path.getPointAtLength(which === 'begin' ? 0 : long);
           return [round(at.x), round(at.y)];
         };
@@ -120,7 +122,9 @@ const anchorsShown = page =>
 export async function connects(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const text = async () => (read ? await read() : '');
-  if (await objectsOf(page)) fail('the document holds something before anything is added');
+  if (await objectsOf(page)) {
+    fail('the document holds something before anything is added');
+  }
   const once = await drawnOnce(page);
   /* a place of the drawing as a place of the page, wherever the surface is and however far it is zoomed */
   const at = async (x, y) => {
@@ -128,9 +132,13 @@ export async function connects(page, { read } = {}) {
     return [room.x + view.x + x * view.k, room.y + view.y + y * view.k];
   };
   const click = async (x, y, held) => {
-    if (held) await page.keyboard.down(held);
+    if (held) {
+      await page.keyboard.down(held);
+    }
     await page.mouse.click(...(await at(x, y)));
-    if (held) await page.keyboard.up(held);
+    if (held) {
+      await page.keyboard.up(held);
+    }
   };
   const pull = async (from, to, { meanwhile } = {}) => {
     const [fromX, fromY] = await at(...from);
@@ -145,7 +153,9 @@ export async function connects(page, { read } = {}) {
   /* where a handle is, as a place of the drawing: one of the frame of what is selected, or one of a line */
   const handle = async (name, of = '#sc-frame') => {
     const box = await tool.locator(`${of} [data-handle="${name}"]`).boundingBox();
-    if (!box) fail(`there is no handle "${name}"`);
+    if (!box) {
+      fail(`there is no handle "${name}"`);
+    }
     const [view, room] = [await viewOf(page), await roomOf(page)];
     return [(box.x + box.width / 2 - room.x - view.x) / view.k, (box.y + box.height / 2 - room.y - view.y) / view.k];
   };
@@ -183,7 +193,9 @@ export async function connects(page, { read } = {}) {
   /* a line is clicked in the middle of its line */
   const clickLine = async (id, held) => {
     const line = await one(id);
-    if (!line) fail(`the line ${id} is not drawn`);
+    if (!line) {
+      fail(`the line ${id} is not drawn`);
+    }
     await click(...line.middle, held);
   };
   const said = what =>
@@ -202,7 +214,9 @@ export async function connects(page, { read } = {}) {
   };
   /* the line of an object in the file once it is as expected, within a second; no other line is another one */
   const filed = async (what, id, expected, before) => {
-    if (!read) return '';
+    if (!read) {
+      return '';
+    }
     const now = await shows(
       `the line of the object in the file after ${what}`,
       async () => lineOf(await read(), id) ?? '',
@@ -211,7 +225,9 @@ export async function connects(page, { read } = {}) {
     );
     if (before !== undefined) {
       const others = file => linesOf(file).filter(line => idOf(line) !== id);
-      if (!same(others(await read()), others(before))) fail(`${what} changed another line of the file`);
+      if (!same(others(await read()), others(before))) {
+        fail(`${what} changed another line of the file`);
+      }
     }
     return now;
   };
@@ -230,7 +246,9 @@ export async function connects(page, { read } = {}) {
     await page.locator('#tx-q').fill(name);
     await entry(page, primitive).scrollIntoViewIfNeeded();
     const from = await entry(page, primitive).boundingBox();
-    if (!from) fail(`the search for "${name}" does not show ${primitive}`);
+    if (!from) {
+      fail(`the search for "${name}" does not show ${primitive}`);
+    }
     await page.mouse.move(from.x + 40, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(from.x + 20, from.y + from.height / 2 + 12, { steps: 3 });
@@ -261,20 +279,27 @@ export async function connects(page, { read } = {}) {
     'line:rounded:Rounded line',
   ];
   const first = offered.indexOf('[Connect]');
-  if (!same(offered.slice(first, first + connect.length), connect) || offered[first + connect.length] !== '[Write]')
+  if (!same(offered.slice(first, first + connect.length), connect) || offered[first + connect.length] !== '[Write]') {
     fail(`the Toolbox offers the lines as ${JSON.stringify(offered.slice(0, 14))}`);
+  }
   const hint = await page.locator('#toolbox [data-way="line:straight"]').getAttribute('title');
-  if (!hint?.startsWith('Line (L). Drag from one shape to another to connect them')) fail(`the line says: ${hint}`);
+  if (!hint?.startsWith('Line (L). Drag from one shape to another to connect them')) {
+    fail(`the line says: ${hint}`);
+  }
   await chooseWay(page, 'line:straight');
   const pointer = await page.locator('#sc-surface').evaluate(surface => getComputedStyle(surface).cursor);
-  if (pointer !== 'crosshair') fail(`the pointer of a line is ${pointer}`);
+  if (pointer !== 'crosshair') {
+    fail(`the pointer of a line is ${pointer}`);
+  }
   await panel(page, 'properties');
   await shows('the sheet of the Properties with the line chosen', () => sheetOf(page), 'Line Draws next');
-  if (!same(await rowsOf(page), ['Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value']))
+  if (!same(await rowsOf(page), ['Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value'])) {
     fail(`the sheet of a line that is drawn next has the rows ${JSON.stringify(await rowsOf(page))}`);
+  }
   const choices = label => field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
-  if (!same(await choices('Begin'), END_NAMES) || !same(await choices('End'), END_NAMES))
+  if (!same(await choices('Begin'), END_NAMES) || !same(await choices('End'), END_NAMES)) {
     fail(`what is at an end of a line is one of ${JSON.stringify(await choices('End'))}`);
+  }
   await shows('the begin a line is drawn with at first', () => field(page, 'Begin').inputValue(), 'none');
   await shows('the end a line is drawn with at first', () => field(page, 'End').inputValue(), 'arrow');
 
@@ -287,12 +312,14 @@ export async function connects(page, { read } = {}) {
   await shows('the anchor points that show with the pointer beside every shape', () => anchorsShown(page), []);
   await click(100, 60);
   await click(...EMPTY);
-  if ((await objectsOf(page)) !== 3 || (await tool.locator('#sc').getAttribute('data-waiting')) !== '0')
+  if ((await objectsOf(page)) !== 3 || (await tool.locator('#sc').getAttribute('data-waiting')) !== '0') {
     fail('a click with a line as the way drew something');
+  }
   /* a line that is given up with Escape is none */
   await pull([140, 75], [300, 180], { meanwhile: () => page.keyboard.press('Escape') });
-  if ((await objectsOf(page)) !== 3 || (await tool.locator('#sc-tied').count()))
+  if ((await objectsOf(page)) !== 3 || (await tool.locator('#sc-tied').count())) {
     fail('a line that was given up is one');
+  }
 
   /* ---- a straight line between two shapes: each end on the anchor point that is nearest (FR-021) ---- */
   let before = await text();
@@ -315,8 +342,9 @@ export async function connects(page, { read } = {}) {
   const straight = drawn[drawn.length - 1].id;
   await on('a line is drawn', straight, 'from', a, 'right');
   await on('a line is drawn', straight, 'to', b, 'left');
-  if (!same(await anchorsShown(page).then(list => list.map(shown => shown.of)), [b]))
+  if (!same(await anchorsShown(page).then(list => list.map(shown => shown.of)), [b])) {
     fail('the anchor points of the shape under the pointer do not show once a line is drawn');
+  }
   let line = await one(straight);
   if (
     line.route !== 'straight' ||
@@ -326,8 +354,9 @@ export async function connects(page, { read } = {}) {
     line.size !== 2 ||
     line.colour !== 'var(--fg)' ||
     !same(line.marks, ['route', 'end'])
-  )
+  ) {
     fail(`a line as it is drawn first is ${JSON.stringify(line)}`);
+  }
   /* the way stays the line, and nothing is selected: the next line is drawn at once */
   await shows('the way after a line is drawn', () => wayOf(page), 'line:straight');
   await selected('a line is drawn', []);
@@ -346,8 +375,9 @@ export async function connects(page, { read } = {}) {
         now.filter(each => each !== written),
         was,
       )
-    )
+    ) {
       fail('a line that is drawn is not one added line of the file');
+    }
   }
 
   /* ---- a line of every other route, one of them from a place beside every shape, which is loose there ---- */
@@ -368,13 +398,15 @@ export async function connects(page, { read } = {}) {
     const { id } = drawn[drawn.length - 1];
     routed[route] = id;
     await looks(`a line of the route ${route} is drawn`, id, 'route', route);
-    if (begins) await on(`a line of the route ${route} is drawn`, id, 'from', ...begins);
-    else
+    if (begins) {
+      await on(`a line of the route ${route} is drawn`, id, 'from', ...begins);
+    } else {
       await shows(
         'where the loose end of a line is',
         async () => (await one(id))?.from,
         place => !!place && isAt(place, from),
       );
+    }
     await on(`a line of the route ${route} is drawn`, id, 'to', ...ends);
     await filed(
       `a line of the route ${route} is drawn`,
@@ -386,11 +418,18 @@ export async function connects(page, { read } = {}) {
   const { curve, angled, rounded } = routed;
   /* a line at right angles has corners, a curve has one curve, and a rounded one has round corners */
   const paths = Object.fromEntries((await drawnLines(page)).map(each => [each.id, each.d]));
-  if (!/^M[^LCQA]+L[^LCQA]+$/.test(paths[straight])) fail(`a straight line is drawn as ${paths[straight]}`);
-  if (!/^M[^LCQA]+C[^LCQA]+$/.test(paths[curve])) fail(`a curve is drawn as ${paths[curve]}`);
-  if (!/^M[^C]+(L[^C]+){2,}$/.test(paths[angled]) || /[QA]/.test(paths[angled]))
+  if (!/^M[^LCQA]+L[^LCQA]+$/.test(paths[straight])) {
+    fail(`a straight line is drawn as ${paths[straight]}`);
+  }
+  if (!/^M[^LCQA]+C[^LCQA]+$/.test(paths[curve])) {
+    fail(`a curve is drawn as ${paths[curve]}`);
+  }
+  if (!/^M[^C]+(L[^C]+){2,}$/.test(paths[angled]) || /[QA]/.test(paths[angled])) {
     fail(`a line at right angles is drawn as ${paths[angled]}`);
-  if (!/[QAC]/.test(paths[rounded])) fail(`a line with round corners is drawn as ${paths[rounded]}`);
+  }
+  if (!/[QAC]/.test(paths[rounded])) {
+    fail(`a line with round corners is drawn as ${paths[rounded]}`);
+  }
   /* taken back and done again */
   await undo('Draw line');
   await holds('Undo of a line that was drawn', 6);
@@ -414,7 +453,9 @@ export async function connects(page, { read } = {}) {
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press(']');
   await shows('the size of the line after ]', () => field(page, 'Size').inputValue(), '4');
-  if ((await objectsOf(page)) !== 7) fail('what a line is drawn with next changed the document');
+  if ((await objectsOf(page)) !== 7) {
+    fail('what a line is drawn with next changed the document');
+  }
   before = await text();
   await pull([480, 200], [560, 330]);
   await holds('a line is drawn with another look', 8);
@@ -430,8 +471,9 @@ export async function connects(page, { read } = {}) {
     !same(loose.marks, ['route', 'begin', 'end']) ||
     !isAt(loose.from, [480, 200]) ||
     !isAt(loose.to, [560, 330])
-  )
+  ) {
     fail(`a line drawn with another look is ${JSON.stringify(loose)}`);
+  }
   await filed(
     'a line is drawn with another look',
     loose.id,
@@ -452,14 +494,17 @@ export async function connects(page, { read } = {}) {
   const handles = () =>
     tool.locator('#sc-ends [data-handle]').evaluateAll(list => list.map(each => each.dataset.handle));
   await shows('the handles of a straight line', handles, ['from', 'to']);
-  if (await tool.locator('#sc-frame [data-handle]').count())
+  if (await tool.locator('#sc-frame [data-handle]').count()) {
     fail('a line that is selected alone has handles that scale');
+  }
   await panel(page, 'properties');
   await shows('the sheet of a line between two shapes', () => sheetOf(page), 'Line Between two anchor points');
-  if (!same(await rowsOf(page), ['Route', 'Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value']))
+  if (!same(await rowsOf(page), ['Route', 'Begin', 'End', 'Stroke type', 'Size', 'Colour', 'Colour value'])) {
     fail(`the sheet of a line has the rows ${JSON.stringify(await rowsOf(page))}`);
-  if (!same(await choices('Route'), ['Straight', 'Curve', 'Angled', 'Rounded']))
+  }
+  if (!same(await choices('Route'), ['Straight', 'Curve', 'Angled', 'Rounded'])) {
     fail(`the routes are ${JSON.stringify(await choices('Route'))}`);
+  }
   /* every type of begin and of end, each chosen apart from the other */
   for (const type of [...ENDS.slice(1), 'none']) {
     await field(page, 'Begin').selectOption(type);
@@ -500,13 +545,17 @@ export async function connects(page, { read } = {}) {
   await field(page, 'Route').selectOption('straight');
   await looks('the route it had', straight, 'route', 'straight');
   await shows('the handles of a line that is straight again', handles, ['from', 'to']);
-  if (read) await filed('the route it had', straight, now => !now.includes('route:'));
+  if (read) {
+    await filed('the route it had', straight, now => !now.includes('route:'));
+  }
 
   /* ---- two lines at once: what they do not have the same is said, and one change is of both (FR-023) ---- */
   await clickLine(curve, 'Shift');
   await selected('a click with Shift on another line', [straight, curve]);
   await shows('the sheet of two lines', () => sheetOf(page), '2 objects Selected together');
-  if (await tool.locator('#sc-ends').count()) fail('two lines that are selected have the handles of one');
+  if (await tool.locator('#sc-ends').count()) {
+    fail('two lines that are selected have the handles of one');
+  }
   before = await text();
   await field(page, 'End').selectOption('diamond');
   await looks('two lines are given an end', straight, 'end', 'diamond');
@@ -515,7 +564,9 @@ export async function connects(page, { read } = {}) {
     await filed('two lines are given an end', straight, 'end: diamond');
     await filed('two lines are given an end', curve, 'end: diamond');
     const changed = linesOf(await read()).filter((each, index) => each !== linesOf(before)[index]);
-    if (changed.length !== 2) fail(`an end given to two lines changed ${changed.length} lines of the file`);
+    if (changed.length !== 2) {
+      fail(`an end given to two lines changed ${changed.length} lines of the file`);
+    }
   }
   await undo('Change 2 objects');
   await looks('Undo of the end of two lines', straight, 'end', 'arrow');
@@ -590,7 +641,9 @@ export async function connects(page, { read } = {}) {
     y => near(y, 30, 0.11),
   );
   await on('all is taken back', straight, 'from', a, 'right');
-  if (read) await shows('the file once all is taken back', read, before, 1000);
+  if (read) {
+    await shows('the file once all is taken back', read, before, 1000);
+  }
 
   /* ---- an end is dragged loose, and onto an anchor point of another shape (FR-021) ---- */
   await clickLine(straight);
@@ -632,7 +685,9 @@ export async function connects(page, { read } = {}) {
   await pull(there, [there[0] - 6, there[1] + 5]);
   await page.waitForTimeout(250);
   await on('an end is let go on its own anchor point', straight, 'from', a, 'right');
-  if (read && (await read()) !== kept) fail('an end that was let go on its own anchor point changed the file');
+  if (read && (await read()) !== kept) {
+    fail('an end that was let go on its own anchor point changed the file');
+  }
 
   /* ---- the bend of a curve is dragged by the handle on its line (FR-022) ---- */
   await clickLine(curve);
@@ -659,7 +714,9 @@ export async function connects(page, { read } = {}) {
   await filed('a curve is bent', curve, now => /, end: arrow, bend: \[-?[\d.]+, -?[\d.]+\] \}$/.test(now), before);
   await undo('Bend line');
   await shows('how a curve is drawn after Undo of its bend', async () => (await one(curve))?.d, was);
-  if (read) await shows('the file after Undo of a bend', read, before, 1000);
+  if (read) {
+    await shows('the file after Undo of a bend', read, before, 1000);
+  }
 
   /* ---- a shape is deleted: its line stays, with that end loose where it was (FR-024) ---- */
   await page.keyboard.press('Escape');
@@ -679,7 +736,9 @@ export async function connects(page, { read } = {}) {
   await filed('a shape with a line is deleted', angled, `from: { x: ${fromX}, y: ${fromY} }, to: { object: ${c},`);
   await undo('Delete shape');
   await holds('Undo of Delete', 8);
-  if (read) await shows('the file after Undo of Delete', read, before, 1000);
+  if (read) {
+    await shows('the file after Undo of Delete', read, before, 1000);
+  }
 
   /* ---- a line is copied without its shapes, which leaves its ends loose, and with them (FR-042) ---- */
   await clickLine(curve);
@@ -691,8 +750,9 @@ export async function connects(page, { read } = {}) {
   const pasted = drawn[drawn.length - 1];
   await selected('a line is pasted', [pasted.id]);
   const original = await one(curve);
-  if (pasted.route !== 'curve' || !isAt(pasted.from, [original.from[0] + 16, original.from[1] + 16]))
+  if (pasted.route !== 'curve' || !isAt(pasted.from, [original.from[0] + 16, original.from[1] + 16])) {
     fail(`a line that is pasted without its shapes is ${JSON.stringify(pasted)}`);
+  }
   await shows('the sheet of a line that was copied alone', () => sheetOf(page), 'Line Loose at both ends');
   await filed('a line is pasted', pasted.id, now =>
     /from: \{ x: [\d.]+, y: [\d.]+ \}, to: \{ x: [\d.]+, y: [\d.]+ \}/.test(now),
@@ -729,5 +789,7 @@ export async function connects(page, { read } = {}) {
 
   await once('connection lines');
   const errors = await page.locator('.toast.err').count();
-  if (errors) fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  if (errors) {
+    fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  }
 }

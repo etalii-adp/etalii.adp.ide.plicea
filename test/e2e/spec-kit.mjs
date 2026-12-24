@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -85,8 +87,9 @@ await test('Features shows each feature at its stage', async page => {
     'specs/003-load-forecast-backtest': 'planned',
     'specs/004-meter-alerts': 'specified',
   };
-  for (const [folder, stage] of Object.entries(wanted))
+  for (const [folder, stage] of Object.entries(wanted)) {
     assert(stages[folder] === stage, `${folder} is ${stages[folder]}, not ${stage}: ${JSON.stringify(stages)}`);
+  }
 });
 
 await test('a feature reads its spec, and its Tasks tab lists the tasks by phase', async page => {
@@ -122,7 +125,9 @@ await test('a task is ticked in the online version as on a computer, and Mark do
      (etalii.adp spec 109), so its boxes are ticked as a project's on a person's computer are */
   const boxes = page.locator('#doc .sk-task input[type="checkbox"]');
   assert((await boxes.count()) === 7, 'a box a task');
-  for (const box of await boxes.all()) assert(await box.isEnabled(), 'a box can be ticked');
+  for (const box of await boxes.all()) {
+    assert(await box.isEnabled(), 'a box can be ticked');
+  }
   assert((await page.locator('#doc .sk-kept').count()) === 0, 'nothing says the boxes cannot be ticked');
   const open = page.locator('#doc .sk-task input[type="checkbox"]:not(:checked)');
   const before = await open.count();

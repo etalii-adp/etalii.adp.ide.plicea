@@ -15,20 +15,28 @@ export function installLocks(): void {
   const set = globalThis.setTimeout;
   globalThis.setTimeout = ((run: () => void, ms?: number, ...rest: unknown[]) => {
     const timer = set(run, ms, ...rest);
-    if ((ms ?? 0) >= 60_000) (timer as unknown as { unref(): void }).unref();
+    if ((ms ?? 0) >= 60_000) {
+      (timer as unknown as { unref(): void }).unref();
+    }
     return timer;
   }) as typeof setTimeout;
   const scope = globalThis as unknown as { navigator?: { locks?: unknown } };
-  if ((scope.navigator as { locks?: unknown } | undefined)?.locks) return;
+  if ((scope.navigator as { locks?: unknown } | undefined)?.locks) {
+    return;
+  }
   const held = new Map<string, Promise<unknown>>();
   const request = (name: string, asked: Asked | Grant, granted?: Grant): Promise<unknown> => {
     const options = typeof asked === 'function' ? {} : asked;
     const grant = (typeof asked === 'function' ? asked : granted) as Grant;
     const before = held.get(name);
-    if (before && options.ifAvailable && !options.steal) return Promise.resolve(grant(null));
+    if (before && options.ifAvailable && !options.steal) {
+      return Promise.resolve(grant(null));
+    }
     const turn = (before && !options.steal ? before.catch(() => {}) : Promise.resolve()).then(() => grant({ name }));
     const settled = turn.finally(() => {
-      if (held.get(name) === settled) held.delete(name);
+      if (held.get(name) === settled) {
+        held.delete(name);
+      }
     });
     held.set(name, settled);
     return turn;

@@ -53,7 +53,9 @@ async function onDisk(clone, path, is, within = 3000) {
   const until = Date.now() + within;
   for (;;) {
     const now = await text(clone, path);
-    if (is(now)) return now;
+    if (is(now)) {
+      return now;
+    }
     assert(Date.now() < until, `${path} is not as expected within ${within} ms: ${JSON.stringify(now.slice(-200))}`);
     await new Promise(next => setTimeout(next, 25));
   }
@@ -72,7 +74,9 @@ const openTool = async (page, name) => {
   await page.locator('#doc .tool').waitFor();
 };
 const properties = async page => {
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   return page.locator('[data-panel="properties"]');
 };
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
@@ -80,7 +84,9 @@ const typeIn = (page, label, value) => typeOver(field(page, label), value);
 const mark = (page, element) => page.locator(`#doc [data-el="${element}"]`);
 /* the Toolbox tool window, and the entry of it that stands for something */
 const toolbox = async page => {
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   await page.locator('#toolbox').waitFor();
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
@@ -123,7 +129,9 @@ await test('a map view of a clone opens as a map and its data as a table, read f
     /* a tile is asked for as the tile usage policy of OpenStreetMap asks it of a page: it says which site asks, by
        the address of the program alone and nothing of the project, and it does not ask for a copy that skips what
        the browser kept. Beside its tiles, a page of the program still tells no other site where it comes from. */
-    for (let tries = 0; !tiles.length && tries < 100; tries++) await page.waitForTimeout(20);
+    for (let tries = 0; !tiles.length && tries < 100; tries++) {
+      await page.waitForTimeout(20);
+    }
     equal(
       [...new Set(tiles.map(tile => tile.referer))].join(),
       `${new URL(page.url()).origin}/`,
@@ -140,7 +148,9 @@ await test('a map view of a clone opens as a map and its data as a table, read f
     await page.evaluate(() => {
       window.blank = 0;
       new MutationObserver(() => {
-        if (!document.querySelector('#doc .gm-map')) window.blank++;
+        if (!document.querySelector('#doc .gm-map')) {
+          window.blank++;
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     /* the Properties change a layer, and the file of the map is another by that line alone */
@@ -226,15 +236,19 @@ await test('a map that is zoomed in and out, also again before the tiles of the 
           const shown = [...document.querySelectorAll('#doc .gm-tiles img')]
             .filter(image => image.complete && image.naturalWidth && Number(getComputedStyle(image).opacity) > 0.5)
             .map(image => image.getBoundingClientRect());
-          for (let i = 1; i < 6; i++)
+          for (let i = 1; i < 6; i++) {
             for (let j = 1; j < 6; j++) {
               const x = map.left + (map.width * i) / 6;
               const y = map.top + (map.height * j) / 6;
-              if (!shown.some(box => box.left <= x && x <= box.right && box.top <= y && y <= box.bottom))
+              if (!shown.some(box => box.left <= x && x <= box.right && box.top <= y && y <= box.bottom)) {
                 window.bare.push(`${Math.round(performance.now())}: ${i},${j}`);
+              }
             }
+          }
         }
-        if (window.watching) requestAnimationFrame(look);
+        if (window.watching) {
+          requestAnimationFrame(look);
+        }
       };
       requestAnimationFrame(look);
     });
@@ -446,7 +460,9 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
     /* each was a command of its own: three times Undo is the file as it was */
     const was = clone.git('show', `HEAD:${MIND}`);
     await page.locator('#doc .km-mind').click({ position: { x: 5, y: 5 } });
-    for (let times = 0; times < 3; times++) await page.keyboard.press('Control+z');
+    for (let times = 0; times < 3; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await onDisk(clone, MIND, now => now === was);
     equal(status(clone), [], 'what git says changed after Undo');
     await page.locator('#doc [data-el="r.0"]:has-text("Shift the load")').waitFor({ timeout: SOON });
@@ -732,7 +748,9 @@ await test('GeoJSON data of a clone gets a point, a line and an area drawn with 
       ],
     ]) {
       await page.locator(`#toolbox [data-way="${what}"]`).click();
-      for (const [x, y] of clicks) await page.mouse.click(x, y);
+      for (const [x, y] of clicks) {
+        await page.mouse.click(x, y);
+      }
       const now = await onDisk(clone, DATA, now => featuresIn(now) === 12 + drawn.length + 1, SOON);
       const { id, geometry: made } = JSON.parse(now).features.at(-1);
       equal(made.type, geometry, `the geometry of a new ${what}`);
@@ -924,7 +942,9 @@ await test('from outside: a map view and GeoJSON data whose file a terminal chan
     await page.evaluate(() => {
       window.gone = 0;
       new MutationObserver(() => {
-        if (!document.querySelector('#doc .gm-map')) window.gone++;
+        if (!document.querySelector('#doc .gm-map')) {
+          window.gone++;
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     const map = await followed(
@@ -1000,7 +1020,9 @@ await test('from outside: a mind map whose file a terminal changes ten times sho
     await page.evaluate(() => {
       window.gone = 0;
       new MutationObserver(() => {
-        if (!document.querySelector('#doc .km-mind')) window.gone++;
+        if (!document.querySelector('#doc .km-mind')) {
+          window.gone++;
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     const whole = await followed(

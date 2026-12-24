@@ -21,7 +21,9 @@ const others = found.filter(one => !one.meant.length);
 console.log(others.length + ' differences');
 for (const rule of allowed) {
   const count = found.filter(one => one.meant.includes(rule)).length;
-  if (count) console.log(`and ${count} that are meant: ${rule.why}`);
+  if (count) {
+    console.log(`and ${count} that are meant: ${rule.why}`);
+  }
 }
 console.log(
   others

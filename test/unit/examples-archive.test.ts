@@ -40,8 +40,9 @@ const schema = JSON.parse(readFileSync('examples/history.schema.json', 'utf8')) 
 const history = (): History => readHistory(readFileSync('examples/history.yaml', 'utf8'), schema);
 /* the files of the examples; what is said around them (source/) is given too, and is no example */
 const given = new Map<string, Uint8Array>();
-for (const path of (await ownFiles('examples')) as string[])
+for (const path of (await ownFiles('examples')) as string[]) {
   given.set(path, new Uint8Array(readFileSync(join('examples', path))));
+}
 const files = new Map([...given].filter(([path]) => !path.startsWith(SOURCE + '/')));
 
 async function archive(): Promise<{ bytes: Uint8Array; ids: Record<string, string> }> {
@@ -72,8 +73,9 @@ test('git reads what the archive holds as the history says it', async () => {
   assert.equal(plain(remote, 'fsck', '--strict', '--no-dangling'), '');
 
   /* every file of the examples is there as it is under examples/, and nothing of what is said around them */
-  for (const [path, bytes] of files)
+  for (const [path, bytes] of files) {
     assert.ok(Buffer.from(bytes).equals(readFileSync(join(repo, 'examples', path))), path);
+  }
   assert.ok(given.size > files.size, 'nothing is said around the examples');
   assert.ok(!fs.existsSync(join(repo, 'examples', SOURCE)), 'the archive holds examples/source/');
 
@@ -208,7 +210,9 @@ test('an archive that is cut short is refused', async () => {
 test('the New Project wizard’s examples are the working tree the archive holds', async () => {
   const read = await examplesInArchive(first.bytes, `${REPOSITORY}/examples`)();
   assert.deepEqual([...read.keys()].sort(), [...files.keys()].sort());
-  for (const [path, bytes] of files) assert.ok(Buffer.from(bytes).equals(Buffer.from(read.get(path)!)), path);
+  for (const [path, bytes] of files) {
+    assert.ok(Buffer.from(bytes).equals(Buffer.from(read.get(path)!)), path);
+  }
   useExamples(examplesInArchive(first.bytes, `${REPOSITORY}/examples`));
   after(() => useExamples(async () => files));
   const offers = await exampleOffers();
@@ -234,7 +238,9 @@ test('the New Project wizard’s examples are the working tree the archive holds
      pages were blank (Peter, 2026-12-22) */
   for (const [path, bytes] of files) {
     const copied = atlas.files.get(path.replace(/^atlas-platform\//, 'our-platform/'));
-    if (copied !== undefined && !isUtf8(bytes)) assert.ok(Buffer.from(copied).equals(Buffer.from(bytes)), path);
+    if (copied !== undefined && !isUtf8(bytes)) {
+      assert.ok(Buffer.from(copied).equals(Buffer.from(bytes)), path);
+    }
   }
   assert.ok(atlas.files.get('our-platform/documentation/data-quality-policy.pdf') instanceof Uint8Array);
   const linked = [...atlas.files].filter(
@@ -243,12 +249,13 @@ test('the New Project wizard’s examples are the working tree the archive holds
   assert.ok(linked.length > 0);
   /* made in a repository that is there already, the applications are in that one too, as the components are */
   assert.deepEqual(atlas.beside, []);
-  for (const [path, text] of linked)
+  for (const [path, text] of linked) {
     assert.match(
       String(text),
       path.includes('/applications/') ? /root: "?work\/[a-z-]+"?\n/ : /root: "?work\/components\//,
       path,
     );
+  }
   /* made by itself, it has each application as a repository beside it, whose folder the caller names, and links to it by
      the way there */
   const alone = await exampleCopy('atlas', 'Our Platform', '', async folder => folder + '-2');

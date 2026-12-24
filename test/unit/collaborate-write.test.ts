@@ -17,7 +17,9 @@ async function opened() {
   const project = await storage.open(atlas.id);
   const found = await project.solution.revealPath(NOTES.slice('atlas-platform/'.length));
   assert.ok(found);
-  for (let tries = 0; project.content.doc(found) == null && tries < 100; tries++) await soon();
+  for (let tries = 0; project.content.doc(found) == null && tries < 100; tries++) {
+    await soon();
+  }
   return { project, item: found as Item };
 }
 

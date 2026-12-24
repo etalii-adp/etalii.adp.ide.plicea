@@ -1,7 +1,11 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
-  "plugins": ["unicorn"],
-  "jsPlugins": ["./lint-rules.mjs"],
+  "plugins": [
+    "unicorn"
+  ],
+  "jsPlugins": [
+    "./lint-rules.mjs"
+  ],
   "categories": {
     "correctness": "off"
   },
@@ -10,6 +14,10 @@
     "plicea/documented-exports": ["error", { "kinds": ["function", "class"] }],
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
-    "unicorn/no-object-as-default-parameter": "error"
+    "unicorn/no-object-as-default-parameter": "error",
+    "curly": [
+      "error",
+      "all"
+    ]
   }
 }

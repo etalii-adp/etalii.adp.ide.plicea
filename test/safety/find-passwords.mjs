@@ -103,48 +103,67 @@ const passwords = [first, mistyped, second];
 /* the token is what a page holds of a sign-in, so the browser has it; nothing else may */
 const secrets = [...passwords, ...(token ? [token] : [])];
 const holds = (text, what, sought) => {
-  for (const secret of sought)
-    for (const form of [secret, encodeURIComponent(secret), Buffer.from(secret).toString('base64')])
-      if (text.includes(form))
+  for (const secret of sought) {
+    for (const form of [secret, encodeURIComponent(secret), Buffer.from(secret).toString('base64')]) {
+      if (text.includes(form)) {
         found.push(`${what} holds ${passwords.includes(secret) ? 'a password' : 'the token of a sign-in'}.`);
+      }
+    }
+  }
 };
 
 /* the search reads what it should: the accounts are where it looks, and the output is the program's */
 const accounts = join(program.data, 'accounts.yaml');
 const written = await readFile(accounts, 'utf8').catch(() => '');
-if (!written.includes(dana.email))
+if (!written.includes(dana.email)) {
   found.push(`${accounts} does not hold the account, so the search read the wrong folder.`);
-if (!/hash: [0-9a-f]{64}\b/.test(written) || !/salt: [0-9a-f]{32}\b/.test(written))
+}
+if (!/hash: [0-9a-f]{64}\b/.test(written) || !/salt: [0-9a-f]{32}\b/.test(written)) {
   found.push(`${accounts} does not hold what was made of the password and its salt.`);
-if (!program.output().includes(program.startCode)) found.push('The output that was read is not that of the program.');
-if (!(await filesHolding(program.home, [dana.email])).includes(accounts))
+}
+if (!program.output().includes(program.startCode)) {
+  found.push('The output that was read is not that of the program.');
+}
+if (!(await filesHolding(program.home, [dana.email])).includes(accounts)) {
   found.push('The search of the files does not find a text that is there.');
+}
 
-for (const file of await filesHolding(program.home, secrets))
+for (const file of await filesHolding(program.home, secrets)) {
   found.push(
     `${file} holds a password or the token of a sign-in${file.startsWith(clone.folder) ? ', in the repository' : ''}.`,
   );
+}
 holds(program.output(), "The program's output", secrets);
 holds(kept.join('\n'), 'What the browser keeps', passwords);
 holds(addresses.join('\n'), 'An address the browser asked for', secrets);
-if (token && !kept.join('\n').includes(token))
+if (token && !kept.join('\n').includes(token)) {
   found.push('What the browser keeps was not read: the token is not in it.');
+}
 /* nothing was written into the repository at all, and what the program keeps only the user reads */
 const changed = clone.git('status', '--porcelain', '--ignored').trim();
-if (changed) found.push('The repository changed: ' + changed);
+if (changed) {
+  found.push('The repository changed: ' + changed);
+}
 /* the data folder is no file of the program's own: it holds what anybody who may read it may know of a user, and is
    a repository that is copied and pushed (spec 101, research R3). It was searched above like every other file */
 const dataFolder = join(program.data, 'data') + sep;
-if (process.platform !== 'win32')
-  for (const folder of [program.data, program.settings])
-    for (const file of await filesUnder(folder))
-      if (!file.startsWith(dataFolder) && ((await stat(file)).mode & 0o077) !== 0)
+if (process.platform !== 'win32') {
+  for (const folder of [program.data, program.settings]) {
+    for (const file of await filesUnder(folder)) {
+      if (!file.startsWith(dataFolder) && ((await stat(file)).mode & 0o077) !== 0) {
         found.push(`${file} can be read by somebody else.`);
+      }
+    }
+  }
+}
 const files = [...(await filesUnder(program.data)), ...(await filesUnder(program.settings))];
-if (files.length < 3)
+if (files.length < 3) {
   found.push(`Only ${files.length} files are kept, where the accounts, a list and settings were expected.`);
+}
 
-for (const line of found) console.log('FAIL  ' + line);
+for (const line of found) {
+  console.log('FAIL  ' + line);
+}
 console.log(
   found.length
     ? `\n${found.length} findings.`

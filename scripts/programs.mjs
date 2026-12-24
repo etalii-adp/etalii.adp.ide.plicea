@@ -11,15 +11,21 @@ import { readTextNow } from './files.mjs';
 
 /* where a program is on every computer of a system that has it there: looked at before the PATH */
 const fixedOf = (name, { platform, env }) => {
-  if (name !== 'tar') return [];
+  if (name !== 'tar') {
+    return [];
+  }
   return platform === 'win32'
     ? [win32.join(env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')]
     : ['/usr/bin/tar', '/bin/tar'];
 };
 /* where the installers put a program that is not on the PATH */
 const placesOf = (name, { platform, env }) => {
-  if (platform === 'darwin') return ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin'].map(at => `${at}/${name}`);
-  if (platform !== 'win32' || name !== 'git') return [];
+  if (platform === 'darwin') {
+    return ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin'].map(at => `${at}/${name}`);
+  }
+  if (platform !== 'win32' || name !== 'git') {
+    return [];
+  }
   return [env.ProgramFiles, env.LOCALAPPDATA && win32.join(env.LOCALAPPDATA, 'Programs')]
     .filter(Boolean)
     .map(folder => win32.join(folder, 'Git', 'cmd', 'git.exe'));
@@ -56,7 +62,9 @@ export function programOf(name, { platform = process.platform, env = process.env
   const said = env[variable]?.trim();
   if (said) {
     /* a script that node runs need not be marked as a program */
-    if (isAbsolute(said) && isFile(said, windows || isScript(said))) return started(said);
+    if (isAbsolute(said) && isFile(said, windows || isScript(said))) {
+      return started(said);
+    }
     throw new Error(`${variable} says ${said}, which is no whole path to a program.`);
   }
 
@@ -67,9 +75,13 @@ export function programOf(name, { platform = process.platform, env = process.env
   if (name === 'npm') {
     for (const folder of folders) {
       const file = join(folder, windows ? 'npm.cmd' : 'npm');
-      if (!isFile(file, windows)) continue;
+      if (!isFile(file, windows)) {
+        continue;
+      }
       const script = windows ? npmIn(join(folder, 'node_modules')) : realpathSync(file);
-      if (script && isScript(script)) return started(script);
+      if (script && isScript(script)) {
+        return started(script);
+      }
     }
     /* npm comes with node: beside it on Windows, and in lib/node_modules of its prefix elsewhere */
     const script = npmIn(join(dirname(node), ...(windows ? [] : ['..', 'lib']), 'node_modules'));

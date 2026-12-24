@@ -48,11 +48,12 @@ test('what is wrong with a repository file is said in the words of the folder co
   const WHERE = 'A repository is in a folder of its workspace, or outside the data folder.';
   assert.equal(said(FILE.replace('added:', 'outside: /somewhere\nadded:')), WHERE);
   assert.equal(said(FILE.replace('folder: atlas-platform\n', '')), WHERE);
-  for (const name of ['a/b', 'a\\b', '..', '.'])
+  for (const name of ['a/b', 'a\\b', '..', '.']) {
     assert.equal(
       said(FILE.replace('folder: atlas-platform', `folder: ${JSON.stringify(name)}`)),
       `folder is "${name}": the name of a folder, never a path.`,
     );
+  }
   assert.equal(
     said(FILE.replace('folder: atlas-platform', 'outside: relative/path')),
     'outside is "relative/path", and is the whole path of a folder.',

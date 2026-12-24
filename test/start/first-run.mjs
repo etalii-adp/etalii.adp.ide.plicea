@@ -55,8 +55,11 @@ const folder = await realpath(await mkdtemp(join(tmpdir(), 'adp-first-run-')));
 const system = systemOf(join(folder, 'home'));
 const env = { ...process.env, ...system.env };
 /* what npm tells a script it starts is not what a person's terminal has; how npm is set up on this computer is */
-for (const name of Object.keys(env))
-  if (/^(npm_(execpath|node_execpath|command|lifecycle_.*|package_.*)|INIT_CWD)$/.test(name)) delete env[name];
+for (const name of Object.keys(env)) {
+  if (/^(npm_(execpath|node_execpath|command|lifecycle_.*|package_.*)|INIT_CWD)$/.test(name)) {
+    delete env[name];
+  }
+}
 
 let program;
 /* A command of the instructions, typed into the shell of this system in the concept's folder, until the program
@@ -77,13 +80,16 @@ const start = (hosted, command) => {
   return new Promise((done, refused) => {
     const read = chunk => {
       said += chunk;
-      if (!/Stop with Ctrl\+C/.test(said)) return;
+      if (!/Stop with Ctrl\+C/.test(said)) {
+        return;
+      }
       /* a program that was never set up says where it is set up, and nothing of the user portal yet */
       const url = /Open\s+(http:\/\/\S+)/.exec(said)?.[1];
       const setUp = /Set up\s+(http:\/\/\S+)/.exec(said)?.[1];
       const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(said)?.[1];
-      if ((url || setUp) && startCode)
+      if ((url || setUp) && startCode) {
         done({ url, setUp, startCode, project: /^ {2}Project {5}(.*)$/m.exec(said)?.[1] ?? '' });
+      }
     };
     program.stdout.setEncoding('utf8').on('data', read);
     program.stderr.setEncoding('utf8').on('data', read);
@@ -92,16 +98,20 @@ const start = (hosted, command) => {
   });
 };
 const stop = async () => {
-  if (!program || program.exitCode !== null) return;
+  if (!program || program.exitCode !== null) {
+    return;
+  }
   const ended = new Promise(done => program.once('exit', done));
-  if (process.platform === 'win32')
+  if (process.platform === 'win32') {
     try {
       execFileSync('taskkill', ['/pid', String(program.pid), '/t', '/f'], { stdio: 'ignore' });
     } catch {
       /* taskkill says it failed where a process under the shell ended by itself before it came to it: the others
          are stopped all the same, and what is waited for is the end of the shell */
     }
-  else process.kill(-program.pid);
+  } else {
+    process.kill(-program.pid);
+  }
   await ended;
 };
 
@@ -135,7 +145,9 @@ try {
       ...(await page.locator('[data-panel="problems"] .prb > button').allTextContents()),
       ...errors,
     ];
-    if (said.length) throw new Error('An error shows: ' + said.join('; '));
+    if (said.length) {
+      throw new Error('An error shows: ' + said.join('; '));
+    }
   };
 
   console.log('\nA repository of your own');
@@ -149,13 +161,18 @@ try {
   const hosted = join(folder, 'etalii.adp.ide.plicea');
   /* A clone as the instructions make it has the branch develop, which the links of the example follow. One of another
      branch, which is how this is run before that branch is merged, is given it. */
-  if (branch && branch !== 'develop')
+  if (branch && branch !== 'develop') {
     execFileSync('git', ['branch', '--quiet', 'develop', 'origin/develop'], { cwd: hosted, stdio: 'inherit' });
+  }
   const first = await timed('npm run service -- <the repository>, until the program says where it is', () =>
     start(hosted, `npm run service -- "${own}"`),
   );
-  if (first.project) throw new Error(`The program says it opens ${first.project}, in a repository with no project.`);
-  if (!first.setUp) throw new Error('A program that was never started does not say where it is set up.');
+  if (first.project) {
+    throw new Error(`The program says it opens ${first.project}, in a repository with no project.`);
+  }
+  if (!first.setUp) {
+    throw new Error('A program that was never started does not say where it is set up.');
+  }
   await timed('the set-up, the first account, "New Project", until the project is open in the IDE', async () => {
     /* the set-up: a name and a password for the administrator, the start code from the address, the folder offered */
     await page.goto(`${first.setUp}#code=${first.startCode}`);
@@ -175,8 +192,9 @@ try {
     await page.waitForURL(/\/wizard\//);
     await ready(page);
     await page.locator('[data-size="web"]').click();
-    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
+    }
     await page.locator('#wz-name').fill('My Design');
     await page.locator('#wz-path').fill(join(own, 'design'));
     await page.locator('.wz [data-next]').click();
@@ -189,16 +207,21 @@ try {
   });
   const whole = Date.now() - began;
   console.log(`${seconds(whole).padStart(8)}  in all, of ${seconds(LIMIT)} at most`);
-  if (whole >= LIMIT) throw new Error("A project of a repository of one's own took five minutes or more.");
-  if (git('status', '--porcelain').trim() !== '?? design/')
+  if (whole >= LIMIT) {
+    throw new Error("A project of a repository of one's own took five minutes or more.");
+  }
+  if (git('status', '--porcelain').trim() !== '?? design/') {
     throw new Error('The repository has other changes than the new project: ' + git('status', '--porcelain'));
+  }
   await stop();
 
   console.log('\nThe example');
   const second = await timed('npm run service -- examples/atlas-platform, until the program says where it is', () =>
     start(hosted, 'npm run service -- examples/atlas-platform'),
   );
-  if (!second.project) throw new Error('The program does not say the project it opens.');
+  if (!second.project) {
+    throw new Error('The program does not say the project it opens.');
+  }
   console.log(`          Project  ${second.project}`);
   await timed('signing in, until Atlas Platform is open in the IDE', async () => {
     await page.goto(opens(second));
@@ -216,13 +239,19 @@ try {
     ?.locator('.toast, [role=alert]:visible, #cr-msg:visible, #lg-msg:visible')
     .allTextContents()
     .catch(() => []);
-  if (page) failed += `\n      at ${page.url()}${said?.length ? ', which says: ' + said.join('; ') : ''}`;
+  if (page) {
+    failed += `\n      at ${page.url()}${said?.length ? ', which says: ' + said.join('; ') : ''}`;
+  }
 } finally {
   await browser?.close();
   await stop().catch(() => undefined);
-  if (!given.includes('--keep'))
+  if (!given.includes('--keep')) {
     await rm(folder, { recursive: true, force: true, maxRetries: 5 }).catch(() => undefined);
+  }
 }
-if (failed) console.log('\nFAIL  ' + failed);
-else console.log('\nok    A computer that never ran it has a project of its own repository open, and the example.');
+if (failed) {
+  console.log('\nFAIL  ' + failed);
+} else {
+  console.log('\nok    A computer that never ran it has a project of its own repository open, and the example.');
+}
 process.exit(failed ? 1 : 0);

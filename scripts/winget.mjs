@@ -54,7 +54,7 @@ function header(type) {
    (nsis.perMachine false in src/desktop/package.json), silently it installs for the person and with /allusers for
    everyone; the service is one executable that winget puts on the PATH as plicea-service */
 function installing(product, url, sha256) {
-  if (product === 'service')
+  if (product === 'service') {
     return `InstallerType: portable
 Commands:
 - plicea-service
@@ -63,6 +63,7 @@ Installers:
   InstallerUrl: ${url}
   InstallerSha256: ${sha256}
 `;
+  }
   const installer = scope => `- Architecture: x64
   Scope: ${scope}
   InstallerUrl: ${url}
@@ -136,8 +137,9 @@ export function write(product, version, file, out, date = new Date().toISOString
   const sha256 = createHash('sha256').update(readBytesNow(file)).digest('hex');
   const folder = join(out, folderOf(product, version));
   mkdirSync(folder, { recursive: true });
-  for (const [name, text] of Object.entries(manifests({ product, version, sha256, date })))
+  for (const [name, text] of Object.entries(manifests({ product, version, sha256, date }))) {
     writeTextNow(join(folder, name), text);
+  }
   return folder;
 }
 

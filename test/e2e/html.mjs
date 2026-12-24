@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 /* what the page may fetch: its own files — the fonts of the IDE among them — and the pictures it made itself */
 const OWN = url => url.startsWith(site.url) || /^(?:blob|data):/.test(url);
@@ -27,7 +29,9 @@ async function test(name, body) {
   page.setDefaultTimeout(5000);
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   page.on('request', request => {
-    if (!OWN(request.url())) fetched.push(request.url());
+    if (!OWN(request.url())) {
+      fetched.push(request.url());
+    }
   });
   page.on('dialog', dialog => {
     errors.push(`a dialog came up: ${dialog.message()}`);
@@ -57,7 +61,9 @@ const RICH = '#doc .rich-doc';
 const opened = async (page, name, ...levels) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
-  for (const level of levels) await expand(page, level);
+  for (const level of levels) {
+    await expand(page, level);
+  }
   await row(page, name).click();
   await page.locator(RICH).waitFor();
 };

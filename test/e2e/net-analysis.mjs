@@ -139,7 +139,9 @@ await test('a build that fails says why, and the token is never shown', async ({
     await writeFile(join(programs, 'broken'), '');
     await analysed(page);
     await page.locator('.sa-failed', { hasText: 'The code does not compile: an error.' }).waitFor();
-    if (!(await count(page, '.sa-output'))) await page.locator('.sa-failed .lnk', { hasText: 'output' }).click();
+    if (!(await count(page, '.sa-output'))) {
+      await page.locator('.sa-failed .lnk', { hasText: 'output' }).click();
+    }
     const output = page.locator('.sa-output');
     await output.locator('text=error CS1002').first().waitFor();
     equal((await output.innerText()).includes('***'), true, 'the token is taken out of what the scanner said');
@@ -151,7 +153,7 @@ await test('a build that fails says why, and the token is never shown', async ({
   }
 });
 
-if (process.env.SCREENSHOT)
+if (process.env.SCREENSHOT) {
   await test('the image of the catalogue', async ({ errors }) => {
     const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
     const walk = await opened(context, errors);
@@ -159,8 +161,9 @@ if (process.env.SCREENSHOT)
     try {
       await setUp(walk);
       await analysed(page);
-      if (await page.getByText('HEAD (Current Branch)').isVisible())
+      if (await page.getByText('HEAD (Current Branch)').isVisible()) {
         await page.locator('[data-tw="git"]').first().click();
+      }
       await page.mouse.move(1598, 998);
       await page.waitForTimeout(1500);
       await page.screenshot({ path: process.env.SCREENSHOT });
@@ -169,6 +172,7 @@ if (process.env.SCREENSHOT)
       await walk.end();
     }
   });
+}
 
 await browser.close();
 process.exit(done('.NET Sonar analysis walks'));

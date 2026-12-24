@@ -6,9 +6,13 @@ export function statementsIn(text) {
   const found = [];
   for (const part of text.matchAll(/(?<![^'";])([^'";]*)['"]([^'"\n]+)['"]/g)) {
     const word = /(?<![^\n])[ \t]*(import|export)\s/.exec(part[1]);
-    if (!word) continue;
+    if (!word) {
+      continue;
+    }
     const said = part[1].slice(word.index + word[0].length).trim();
-    if (said && !/\sfrom$/.test(said)) continue;
+    if (said && !/\sfrom$/.test(said)) {
+      continue;
+    }
     found.push({
       index: part.index + word.index,
       word: word[1],

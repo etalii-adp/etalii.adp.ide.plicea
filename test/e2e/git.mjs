@@ -65,8 +65,11 @@ async function syncMarks(page, branch) {
         push: of(document.querySelector('#w-push')),
       };
     }
-    if (was === undefined) delete root.dataset.theme;
-    else root.dataset.theme = was;
+    if (was === undefined) {
+      delete root.dataset.theme;
+    } else {
+      root.dataset.theme = was;
+    }
     return themes;
   }, branch);
   await part(page, 'commit');
@@ -81,8 +84,9 @@ const commits = clone => Number(clone.git('rev-list', '--count', 'HEAD').trim())
 const commit = page => page.locator('[data-panel="commit"]');
 /* shows a part of the left side, which has one at a time */
 const part = async (page, id) => {
-  if (!(await page.locator(`[data-panel="${id}"]`).isVisible()))
+  if (!(await page.locator(`[data-panel="${id}"]`).isVisible())) {
     await page.locator(`[data-tw="${id}"]`).first().click();
+  }
 };
 /* the rows of the Commit part in their order: a changelist by its name and how many files it has, an item by its
    name, and a file by its name, the colour of its state and whether it is ticked */
@@ -91,9 +95,12 @@ const shown = page =>
     .locator('.cm-l, .cm-g, .cm-f')
     .evaluateAll(rows =>
       rows.map(one => {
-        if (one.matches('.cm-l'))
+        if (one.matches('.cm-l')) {
           return `${one.matches('.on') ? '*' : ''}${one.querySelector(':scope > span:not(.tw)').textContent} (${one.querySelector('small').textContent})`;
-        if (one.matches('.cm-g')) return '  ' + one.querySelector(':scope > span:not(.tw)').textContent;
+        }
+        if (one.matches('.cm-g')) {
+          return '  ' + one.querySelector(':scope > span:not(.tw)').textContent;
+        }
         const name = one.querySelector('.nm');
         return `    [${one.querySelector('input').checked ? 'x' : ' '}] ${name.textContent} ${name.className.replace(/.* v/, '')}`;
       }),
@@ -106,9 +113,12 @@ const shelf = page =>
     .evaluateAll(rows =>
       rows.map(one => {
         const under = one.matches('.sf-u') ? '  ' : '';
-        if (one.matches('.sf-d')) return 'Recently Deleted';
-        if (one.matches('.sf-s'))
+        if (one.matches('.sf-d')) {
+          return 'Recently Deleted';
+        }
+        if (one.matches('.sf-s')) {
           return `${under}${one.querySelector(':scope > span:not(.tw)').textContent} (${one.querySelector('small').textContent})`;
+        }
         const name = one.querySelector('.nm');
         return `${under}  ${name.textContent} ${name.className.replace(/.* v/, '')} ${one.querySelector('small').textContent}`;
       }),
@@ -118,8 +128,12 @@ async function shows(page, expected, what, within = SOON, read = shown) {
   const until = Date.now() + within;
   for (;;) {
     const now = await read(page);
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, `${what}, within ${within} ms`);
+    }
     await new Promise(next => setTimeout(next, 25));
   }
 }
@@ -168,8 +182,11 @@ async function settingsOfPeople(program) {
   );
   const users = join(program.data, 'data', 'users');
   const lines = [];
-  for (const file of (await filesUnder(users)).filter(path => /^[^/\\]+[/\\]\.adp$/.test(path.slice(users.length + 1))))
+  for (const file of (await filesUnder(users)).filter(path =>
+    /^[^/\\]+[/\\]\.adp$/.test(path.slice(users.length + 1)),
+  )) {
     lines.push(...(await readFile(file, 'utf8')).split('\n').filter(line => line.startsWith('settings:')));
+  }
   return lines;
 }
 
@@ -961,7 +978,9 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
     /* the refusal is a failure in the Problems, whose button takes the step again: the person opens the Problems */
     const again = page.locator('[data-panel="problems"] .prb .act', { hasText: 'Push' });
     await again.waitFor({ state: 'attached' });
-    if (!(await again.isVisible())) await page.locator('#status [data-tw="problems"]').click();
+    if (!(await again.isVisible())) {
+      await page.locator('#status [data-tw="problems"]').click();
+    }
     await again.click();
     await page.locator('.dlg.wide').waitFor();
     equal(
@@ -1018,7 +1037,9 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
 
 /* Opens the Branches popup from the title bar, where it is not open. */
 const popup = async page => {
-  if (!(await page.locator('.menu.branches').count())) await page.click('#w-branch');
+  if (!(await page.locator('.menu.branches').count())) {
+    await page.click('#w-branch');
+  }
   await page.locator('.menu.branches').waitFor();
 };
 /* What the popup lists under its commands: a heading, a folder with a slash behind its name, and a branch or a tag,
@@ -1027,11 +1048,17 @@ const popup = async page => {
 const listed = page =>
   page.locator('.menu.branches').evaluate(menu =>
     [...menu.children].flatMap(one => {
-      if (one.matches('.mhead')) return [one.textContent];
-      if (!one.matches('.mi[data-k]')) return [];
+      if (one.matches('.mhead')) {
+        return [one.textContent];
+      }
+      if (!one.matches('.mi[data-k]')) {
+        return [];
+      }
       const in_ = '  '.repeat(1 + (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
       const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
-      if (one.matches('.br-folder')) return [`${in_}${name}/`];
+      if (one.matches('.br-folder')) {
+        return [`${in_}${name}/`];
+      }
       const hint = one.querySelector(':scope > .mi-hint')?.textContent;
       const ticked = one.querySelector(':scope > .lead path')?.getAttribute('d')?.startsWith('M2.500 8.500L6 12');
       return [`${in_}${ticked ? '*' : ''}${name}${hint ? ' ' + hint : ''}`];
@@ -1042,8 +1069,12 @@ const lists = async (page, expected, what) => {
   const deadline = Date.now() + SOON;
   for (;;) {
     const now = await listed(page);
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > deadline) return equal(now, expected, what);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > deadline) {
+      return equal(now, expected, what);
+    }
     await page.waitForTimeout(50);
     /* the popup is drawn when it opens: it is opened again to see what is there now */
     await page.keyboard.press('Escape');
@@ -1493,8 +1524,9 @@ async function history(clone) {
     '--date',
     new Date(started - 40 * DAY * MINUTE).toISOString(),
   );
-  for (let step = 1; step <= 100; step++)
+  for (let step = 1; step <= 100; step++) {
     as(clone, 'A test', 30 * DAY - step)('commit', '--quiet', '--allow-empty', '-m', `Step ${step}`);
+  }
   clone.git('tag', 'v1');
   const priya = minutes => as(clone, 'Priya Nair', minutes);
   const dana = minutes => as(clone, 'Dana Lee', minutes);
@@ -1504,7 +1536,9 @@ async function history(clone) {
   await add(clone, DOCUMENT, '\nSide.\n');
   priya(40)('commit', '--quiet', '-m', 'Side two', '-m', 'Explains the lanes.\nIn two lines.', '--', DOCUMENT);
   clone.git('switch', '--quiet', '-c', 'features/later');
-  for (const name of LATER) await writeFile(join(clone.folder, name), '# Later\n');
+  for (const name of LATER) {
+    await writeFile(join(clone.folder, name), '# Later\n');
+  }
   clone.git('add', '--', ...LATER);
   priya(6)('commit', '--quiet', '-m', 'Later', '--', ...LATER);
   clone.git('switch', '--quiet', 'main');
@@ -1558,7 +1592,9 @@ const beside = page =>
     const rows = [];
     for (const one of list.children) {
       if (one.matches('h5')) {
-        if (one.textContent === 'Linked repositories') break;
+        if (one.textContent === 'Linked repositories') {
+          break;
+        }
         rows.push(one.textContent);
       } else {
         const note = one.querySelector('.ref')?.textContent;
@@ -1579,7 +1615,9 @@ const beside = page =>
 const graph = page =>
   page.locator('#g-rows').evaluate(rows => {
     const svg = rows.querySelector('svg');
-    if (!svg) return { dots: 0, lanes: 0, lines: 0, open: 0, through: 0, inside: true };
+    if (!svg) {
+      return { dots: 0, lanes: 0, lines: 0, open: 0, through: 0, inside: true };
+    }
     const dots = [...svg.querySelectorAll('circle')].map(c => [
       Number(c.getAttribute('cx')),
       Number(c.getAttribute('cy')),
@@ -1593,15 +1631,18 @@ const graph = page =>
         ...numbers.trim().split(/[ ,]+/).map(Number),
       ]);
       const [from, to] = [at(steps[0][1], steps[0][2]), at(steps.at(-1).at(-2), steps.at(-1).at(-1))];
-      if (from < 0 || to <= from) open++;
+      if (from < 0 || to <= from) {
+        open++;
+      }
       let [x, y] = [steps[0][1], steps[0][2]];
       for (const step of steps.slice(1)) {
         const [toX, toY] = step.slice(-2);
         right = Math.max(right, ...step.slice(1).filter((_, nth) => nth % 2 === 0));
-        if (step[0] === 'L')
+        if (step[0] === 'L') {
           through += dots.filter(
             (dot, nth) => nth !== from && nth !== to && dot[0] === toX && dot[1] >= Math.min(y, toY) && dot[1] <= toY,
           ).length;
+        }
         [x, y] = [toX, toY];
       }
     }
@@ -1634,8 +1675,12 @@ const detailsAre = async (page, expected, what) => {
   const until = Date.now() + 2 * SOON;
   for (;;) {
     const now = await details(page);
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > until) equal(now, expected, what);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, what);
+    }
     await page.waitForTimeout(25);
   }
 };
@@ -2173,8 +2218,9 @@ await test('the difference of a file is a tab of the editor, side by side and un
     for (const [kind, token] of [
       ['changed', 'blue'],
       ['added', 'green'],
-    ])
+    ]) {
       assert(await colourOf(kind, token), `a line that is ${kind} is ${token}`);
+    }
     /* the arrows go to the next difference and to the one before it, round and round */
     const at = async () => (await difference(page)).lines.filter(line => line.endsWith(' <'));
     await page.click('#df-next');
@@ -2484,11 +2530,12 @@ await test('a file of a commit shows what the commit did to it and is compared w
     await writeFile(join(clone.folder, APART), '# Apart\n');
     await file(page, 'apart.md').click({ button: 'right' });
     await menuItem(page, 'Git').hover();
-    for (const name of ['Show History', 'Annotate with Git Blame'])
+    for (const name of ['Show History', 'Annotate with Git Blame']) {
       assert(
         await menuItem(page, name).evaluate(entry => entry.matches('.dis, [disabled], [aria-disabled="true"]')),
         `"${name}" is not offered on a file that is not committed`,
       );
+    }
     await page.keyboard.press('Escape');
     /* the Explorer offers the same on a file */
     await part(page, 'explorer');
@@ -2510,7 +2557,9 @@ await test('a file of a commit shows what the commit did to it and is compared w
         await row(page, 'release-notes').click({ button: 'right' });
         await menuItem(page, 'Git').hover();
         await menuItem(page, 'Compare with Branch or Tag').hover();
-        if (await menuItem(page, name).count()) break;
+        if (await menuItem(page, name).count()) {
+          break;
+        }
         assert(tries < 40, `${name}, which was made in a terminal, is not offered`);
         await page.keyboard.press('Escape');
         await page.waitForTimeout(250);
@@ -2555,7 +2604,9 @@ await test('a long log that is kept to a text is read on, through thousands of c
     await page.evaluate(() => {
       window.saidNone = false;
       new MutationObserver(() => {
-        if (document.querySelector('#g-rows .hint')) window.saidNone = true;
+        if (document.querySelector('#g-rows .hint')) {
+          window.saidNone = true;
+        }
       }).observe(document.querySelector('[data-panel="git"]'), { childList: true, subtree: true });
     });
     await page.fill('#g-q', 'as it was');
@@ -2622,9 +2673,12 @@ const gitMenu = async page => {
   const lines = await page.locator('body > .menu').evaluate(menu => {
     const found = [];
     for (const one of menu.children) {
-      if (one.matches('.msep')) break;
-      if (one.matches('.mi'))
+      if (one.matches('.msep')) {
+        break;
+      }
+      if (one.matches('.mi')) {
         found.push(one.querySelector(':scope > span:nth-child(2)').textContent + (one.matches('.dis') ? ' (off)' : ''));
+      }
     }
     return found;
   });
@@ -2687,7 +2741,9 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
        thing the folder tells of would draw every part and hide a part that was left out */
     await page.evaluate(() => {
       const seen = new MutationObserver(() => {
-        if (!document.querySelector('#cf-files')) return;
+        if (!document.querySelector('#cf-files')) {
+          return;
+        }
         seen.disconnect();
         setTimeout(() => {
           window.namedAtOnce = [...document.querySelectorAll('[data-panel="problems"] .prb > button')].filter(one =>
@@ -2981,10 +3037,18 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
 /* ---- a terminal beside the IDE (FR-028, SC-008) ---- */
 /* what became of a file as the two letters of `git status` say it, by the letter the IDE has for it */
 const letter = xy => {
-  if (xy === '??') return 'U';
-  if (xy.includes('U') || xy === 'AA' || xy === 'DD') return 'C';
-  if (xy.includes('A')) return 'A';
-  if (xy.includes('M')) return 'M';
+  if (xy === '??') {
+    return 'U';
+  }
+  if (xy.includes('U') || xy === 'AA' || xy === 'DD') {
+    return 'C';
+  }
+  if (xy.includes('A')) {
+    return 'A';
+  }
+  if (xy.includes('M')) {
+    return 'M';
+  }
   throw new Error(`git status says ${xy} of a file, which this test does not read.`);
 };
 /* how far a branch is from the one it follows, as git says it between square brackets */
@@ -3006,14 +3070,18 @@ function terminal(clone) {
     .split('\n')
     .filter(Boolean);
   const on = /^## (\S+?)(?:\.\.\.\S+)?(?: \[(.*)\])?$/.exec(first);
-  if (!on) throw new Error('git status says of the branch: ' + first);
+  if (!on) {
+    throw new Error('git status says of the branch: ' + first);
+  }
   const branches = clone
     .git('branch', '-vv')
     .split('\n')
     .filter(Boolean)
     .map(line => {
       const read = /^([* ]) (\S+) +([0-9a-f]+) (?:\[[^\]:]+(?:: ([^\]]*))?\] )?/.exec(line);
-      if (!read) throw new Error('git branch -vv says: ' + line);
+      if (!read) {
+        throw new Error('git branch -vv says: ' + line);
+      }
       return { name: read[2], current: read[1] === '*', at: read[3], ...far(read[4]) };
     });
   return {
@@ -3030,7 +3098,9 @@ function terminal(clone) {
    under "Local", each with its star and its arrows. The log: its commits, and on them the labels of the branches,
    which say where each branch is. */
 async function inTheIde(page) {
-  if (await page.locator('#cm-tab-commit').count()) await page.click('#cm-tab-commit');
+  if (await page.locator('#cm-tab-commit').count()) {
+    await page.click('#cm-tab-commit');
+  }
   const count = async id => Number((await page.locator(id).textContent()).trim() || 0);
   const files = await commit(page)
     .locator('.cm-f .nm')
@@ -3041,8 +3111,12 @@ async function inTheIde(page) {
     const folders = [];
     let under = '';
     for (const one of menu.children) {
-      if (one.matches('.mhead')) under = one.textContent;
-      if (under !== 'Local' || !one.matches('.mi[data-k]')) continue;
+      if (one.matches('.mhead')) {
+        under = one.textContent;
+      }
+      if (under !== 'Local' || !one.matches('.mi[data-k]')) {
+        continue;
+      }
       const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
       folders.length = (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16;
       if (one.matches('.br-folder')) {
@@ -3090,8 +3164,12 @@ async function agrees(page, clone, what) {
   const until = Date.now() + 2 * SOON;
   for (;;) {
     const [typed, shown] = [terminal(clone), await inTheIde(page)];
-    if (JSON.stringify(shown) === JSON.stringify(typed)) return typed;
-    if (Date.now() > until) equal(shown, typed, `what the IDE shows ${what}, where git in a terminal says otherwise`);
+    if (JSON.stringify(shown) === JSON.stringify(typed)) {
+      return typed;
+    }
+    if (Date.now() > until) {
+      equal(shown, typed, `what the IDE shows ${what}, where git in a terminal says otherwise`);
+    }
     await page.waitForTimeout(100);
   }
 }
@@ -3143,7 +3221,9 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     await confirm(page);
     await list(page, 'Later').locator('small', { hasText: '1 file' }).waitFor();
     await agrees(page, clone, 'with changes in two changelists and a file git does not track');
-    for (const name of ['guide.md', 'plan.md', 'faq.md']) await file(page, name).locator('input').check();
+    for (const name of ['guide.md', 'plan.md', 'faq.md']) {
+      await file(page, name).locator('input').check();
+    }
     await page.fill('#cm-msg', 'More in the guide and the plan, and questions');
     await page.click('#cm-go');
     await toast('Committed 3 files to main');

@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -34,7 +36,9 @@ async function test(name, body) {
     console.log(`ok - ${name}`);
   } catch (error) {
     failed++;
-    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${failed}.png` });
+    if (process.env.SHOT) {
+      await page.screenshot({ path: `${process.env.SHOT}-${failed}.png` });
+    }
     console.log(
       `not ok - ${name}\n  ${String(error?.stack ?? error)
         .split('\n')
@@ -62,7 +66,9 @@ const open = async (page, name) => {
 const until = async (page, holds, what) => {
   const end = Date.now() + 10000;
   while (!(await holds())) {
-    if (Date.now() > end) throw new Error(what);
+    if (Date.now() > end) {
+      throw new Error(what);
+    }
     await page.waitForTimeout(50);
   }
 };
@@ -191,7 +197,9 @@ await test('somebody new makes a workflow from nothing', async page => {
   await row(page, 'Nightly').click();
   await canvas(page).waitFor();
   await quiet(page);
-  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-new.png` });
+  if (process.env.SHOT) {
+    await page.screenshot({ path: `${process.env.SHOT}-new.png` });
+  }
   await page.locator('#doc .gha-start .gha-head', { hasText: 'Nightly' }).waitFor();
   await count(page, page.locator('#doc .gha-error, #doc .gha-warning'), 0, 'a new workflow shows something wrong');
   await page.locator('#doc .gha-start .gha-foot').click();

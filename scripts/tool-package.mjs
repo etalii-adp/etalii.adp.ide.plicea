@@ -83,22 +83,34 @@ function lend(folder, lent, side, { external = false } = {}) {
     name: 'lend',
     setup(on) {
       on.onResolve({ filter: /.*/ }, args => {
-        if (args.kind === 'entry-point' || args.namespace === 'lent' || args.namespace === 'lent-later')
+        if (args.kind === 'entry-point' || args.namespace === 'lent' || args.namespace === 'lent-later') {
           return undefined;
+        }
         if (args.path.startsWith('.')) {
           const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
-          if (!reached) return undefined;
-          if (reached.startsWith(own)) return { path: reached };
+          if (!reached) {
+            return undefined;
+          }
+          if (reached.startsWith(own)) {
+            return { path: reached };
+          }
           const as = reachedAs(ROOT, reached, side);
           const name = lentName(ROOT, reached);
           /* the public face of another tool comes from the version of that tool that runs */
-          if (as.tool) return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
-          if (!lent.has(name))
+          if (as.tool) {
+            return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
+          }
+          if (!lent.has(name)) {
             throw new Error(`${name} is not the tool's own and Plicea does not lend it (tool-modules.mjs).`);
+          }
           return external ? { path: name, external: true } : { path: name, namespace: 'lent' };
         }
-        if (!lent.has(args.path)) return undefined;
-        if (external) return { path: args.path, external: true };
+        if (!lent.has(args.path)) {
+          return undefined;
+        }
+        if (external) {
+          return { path: args.path, external: true };
+        }
         return { path: args.path, namespace: args.kind === 'dynamic-import' ? 'lent-later' : 'lent' };
       });
       on.onLoad({ filter: /.*/, namespace: 'lent' }, args => ({ contents: lending(args.path), loader: 'js' }));
@@ -116,27 +128,36 @@ export function takenIn(code) {
   const taken = new Map();
   const take = (module, names) => {
     const has = taken.get(module) ?? new Set();
-    for (const name of names) has.add(name);
+    for (const name of names) {
+      has.add(name);
+    }
     taken.set(module, has);
   };
   for (const { word, takes: clause, module } of statementsIn(code)) {
-    if (word !== 'import') continue;
+    if (word !== 'import') {
+      continue;
+    }
     const names = [];
     const named = /\{([^{}]*)\}/.exec(clause);
-    if (named)
+    if (named) {
       for (const one of named[1].split(',')) {
         const name = one
           .trim()
           .split(/(?<!\s)\s+as\s+/)[0]
           ?.trim();
-        if (name) names.push(name.replace(/^["']|["']$/g, ''));
+        if (name) {
+          names.push(name.replace(/^["']|["']$/g, ''));
+        }
       }
+    }
     const rest = clause
       .replace(/\{[^{}]*\}/, '')
       .split(',')
       .map(one => one.trim())
       .filter(Boolean);
-    for (const one of rest) names.push(one.startsWith('*') ? '*' : 'default');
+    for (const one of rest) {
+      names.push(one.startsWith('*') ? '*' : 'default');
+    }
     take(module, names);
   }
   return Object.fromEntries(
@@ -150,7 +171,9 @@ export function takenIn(code) {
 export function sideEntry(folder, side, root = ROOT) {
   const lines = EXPORTS[side].flatMap(([name, candidates]) => {
     const file = candidates.find(one => existsSync(join(folder, one)));
-    if (!file) return [];
+    if (!file) {
+      return [];
+    }
     /* the statement is what its tool.ts says with what its disk/ folder adds (tool-needs.mjs, DISK_PARTS) */
     if (name === 'tool' && file === 'tool.ts') {
       const parts = diskPartsOf(folder);
@@ -182,7 +205,9 @@ export async function packageTool(
   { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'], npm = false } = {},
 ) {
   const source = toolSource(given, version);
-  if (!source) throw new Error(`${given} has no tool.ts: it is no folder of a tool.`);
+  if (!source) {
+    throw new Error(`${given} has no tool.ts: it is no folder of a tool.`);
+  }
   const { tool, folder } = source;
   const lent = lentModules(ROOT);
   const into = join(out, tool);
@@ -191,7 +216,9 @@ export async function packageTool(
   const imports = {};
   for (const side of sides) {
     /* a side the tool has no code of has no file */
-    if (!EXPORTS[side].some(([, candidates]) => candidates.some(one => existsSync(join(folder, one))))) continue;
+    if (!EXPORTS[side].some(([, candidates]) => candidates.some(one => existsSync(join(folder, one))))) {
+      continue;
+    }
     const lines = sideEntry(folder, side);
     const options = {
       stdin: { contents: lines.join('\n'), resolveDir: folder, loader: 'ts', sourcefile: `${side}.ts` },
@@ -243,24 +270,32 @@ export async function packageTool(
       plugins: [lend(resolve(folder), new Set(lent[side]), side)],
     });
     /* what the package has code of, for the list of the open-source software Plicea is made of (open-source.mjs) */
-    if (metafiles && made.metafile) metafiles.push(made.metafile);
+    if (metafiles && made.metafile) {
+      metafiles.push(made.metafile);
+    }
     files[side] = `${side}.js`;
     if (split) {
       /* esbuild names the entry it read from stdin stdin.js, which no chunk imports; what is imported when it is asked
          for is an entry to esbuild too */
       const outputs = Object.entries(made.metafile.outputs);
       const entry = outputs.find(([path, output]) => output.entryPoint && basename(path) === 'stdin.js')?.[0];
-      if (!entry) throw new Error(`${tool}: the build made no client.js`);
+      if (!entry) {
+        throw new Error(`${tool}: the build made no client.js`);
+      }
       renameSync(entry, join(into, 'client.js'));
       const chunks = outputs
         .map(([path]) => path)
         .filter(path => path !== entry && path.endsWith('.js'))
         .map(path => basename(path))
         .sort(textOrder);
-      for (const chunk of chunks)
-        if (readTextNow(join(into, chunk)).includes(basename(entry)))
+      for (const chunk of chunks) {
+        if (readTextNow(join(into, chunk)).includes(basename(entry))) {
           throw new Error(`${tool}: the chunk ${chunk} imports the entry of the package`);
-      if (chunks.length) files.chunks = chunks;
+        }
+      }
+      if (chunks.length) {
+        files.chunks = chunks;
+      }
     }
   }
   /* the styles of its views, as the page gathers them of every tool */
@@ -290,15 +325,19 @@ export async function packageTool(
   if (npm) {
     const manifest = JSON.parse(readTextNow(join(folder, 'package.json')));
     writeTextNow(join(into, 'package.json'), JSON.stringify({ ...manifest, version }, null, 2) + '\n');
-    for (const one of ['settings-schema.json', 'docs'])
-      if (existsSync(join(folder, one))) cpSync(join(folder, one), join(into, one), { recursive: true });
+    for (const one of ['settings-schema.json', 'docs']) {
+      if (existsSync(join(folder, one))) {
+        cpSync(join(folder, one), join(into, one), { recursive: true });
+      }
+    }
     /* npm shows the README.md at the root of a package: the tool's readme, its images where the package has them */
     const readme = join(folder, 'docs', 'readme.md');
-    if (existsSync(readme))
+    if (existsSync(readme)) {
       writeTextNow(
         join(into, 'README.md'),
         readFileSync(readme, 'utf8').replace(/(!\[[^\]]*\]\()(?![a-z]+:|\/)([^)]+\))/g, '$1docs/$2'),
       );
+    }
   }
   return into;
 }

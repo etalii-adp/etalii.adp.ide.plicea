@@ -113,5 +113,5 @@ test('no file of the tool brings a font or asks another site for one (FR-033)', 
     assert.ok(!/url\(\s*['"]?(https?:)?\/\//.test(text), `${file} asks another site for something`);
     assert.ok(!/fonts\.(googleapis|gstatic)|use\.typekit|new FontFace\(/.test(text), `${file} loads a font`);
   }
-  assert.ok(!/url\(/.test(view), 'the styles of the tool name a file');
+  assert.ok(!view.includes('url('), 'the styles of the tool name a file');
 });

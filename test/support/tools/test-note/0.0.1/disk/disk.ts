@@ -26,7 +26,9 @@ const noteOf = (node: Node | null, what: string): TestNote => {
 };
 /* a note from its line; nothing where the line is not one */
 export function noteOfLine(line: string): TestNote | undefined {
-  if (!/^ {2}- \{ .* \}$/.test(line)) return undefined;
+  if (!/^ {2}- \{ .* \}$/.test(line)) {
+    return undefined;
+  }
   try {
     const document = parseDocument(line.slice(4), { schema: 'core', version: '1.2' });
     return document.errors.length ? undefined : noteOf(document.contents as Node, 'The note');
@@ -39,8 +41,12 @@ export function noteOfLine(line: string): TestNote | undefined {
 export function readTestNote(source: string): FormRead<TestNoteDocument> {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
-    if (document.errors.length) return { error: `It is not YAML: ${document.errors[0].message.split('\n')[0]}` };
-    if (document.contents == null) return { error: 'It is empty.' };
+    if (document.errors.length) {
+      return { error: `It is not YAML: ${document.errors[0].message.split('\n')[0]}` };
+    }
+    if (document.contents == null) {
+      return { error: 'It is empty.' };
+    }
     const pairs = pairsOf(document.contents, 'The file');
     const identity = identityOf(
       once(
@@ -63,7 +69,9 @@ export function readTestNote(source: string): FormRead<TestNoteDocument> {
 /* Writes the document of the test note tool as YAML. */
 export function writeTestNote(identity: DocumentIdentity, document: TestNoteDocument): string {
   const lines = identityLines(identity);
-  if (document.objects.length) lines.push('notes:', ...document.objects.map(lineOfNote));
+  if (document.objects.length) {
+    lines.push('notes:', ...document.objects.map(lineOfNote));
+  }
   return lines.join('\n') + '\n';
 }
 

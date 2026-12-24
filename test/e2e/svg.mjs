@@ -13,7 +13,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -56,7 +58,9 @@ const drawn = (page, element, words) =>
 const middle = async locator => {
   /* while it is drawn anew it is nowhere */
   let box = await locator.boundingBox();
-  while (!box) box = await locator.boundingBox();
+  while (!box) {
+    box = await locator.boundingBox();
+  }
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 const drag = async (page, from, to) => {
@@ -72,7 +76,9 @@ const entry = (page, label) => page.locator('#toolbox').getByText(label, { exact
 const until = async (page, holds, what) => {
   const end = Date.now() + 10000;
   while (!(await holds())) {
-    if (Date.now() > end) throw new Error(what);
+    if (Date.now() > end) {
+      throw new Error(what);
+    }
     await page.waitForTimeout(50);
   }
 };
@@ -197,7 +203,9 @@ await test('a picture of the computer is put on the drawing', async page => {
 await test('nothing an SVG file from elsewhere brings along is run or fetched, and its text says so', async page => {
   const asked = [];
   page.on('request', request => {
-    if (request.url().includes('elsewhere.example')) asked.push(request.url());
+    if (request.url().includes('elsewhere.example')) {
+      asked.push(request.url());
+    }
   });
   await open(page);
   await page.locator('#doc-head, body').getByText('Text', { exact: true }).first().click();

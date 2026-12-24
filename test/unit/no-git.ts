@@ -9,8 +9,11 @@ import { GitRefused, useGitRunner, type Ran } from '../../src/core/git/program/r
 const answer = (out: string): Ran => ({ out, bytes: Buffer.from(out), said: '', code: 0 });
 
 useGitRunner(async (within, name) => {
-  if (name === 'version') return answer('git version 2.50.0\n');
-  if (name === 'where')
+  if (name === 'version') {
+    return answer('git version 2.50.0\n');
+  }
+  if (name === 'where') {
     throw new GitRefused('fatal: not a git repository (or any of the parent directories): .git', 128);
+  }
   throw new Error(`This test runs no git, and the program asked it for the row "${name}" in ${within}.`);
 });

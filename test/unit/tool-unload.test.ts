@@ -20,7 +20,9 @@ test('a version is unloaded by its own dispose and then by what takes back what 
     holds: { kinds: [tool] },
     dispose: () => {
       done.push(`${tool} dispose`);
-      if (fails) throw new Error('a timer was gone already');
+      if (fails) {
+        throw new Error('a timer was gone already');
+      }
     },
     takeBack: () => void done.push(`${tool} taken back`),
   });

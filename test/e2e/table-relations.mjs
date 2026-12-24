@@ -37,8 +37,11 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   /* another table of the project shows, by its tab or from the Explorer */
   const table = async name => {
     const tab = page.locator('#tabs .tab', { hasText: name });
-    if (await tab.count()) await tab.click();
-    else await row(page, name).dblclick();
+    if (await tab.count()) {
+      await tab.click();
+    } else {
+      await row(page, name).dblclick();
+    }
     await page.locator('#tabs .on', { hasText: name }).waitFor();
     await tool.locator('.km-sheet').waitFor();
   };
@@ -78,7 +81,9 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   /* what a file holds */
   const cell = (of, id, property) => {
     const found = of.rows.find(row => row.id === id)?.cells?.find(one => one.property === property);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { property: _, ...value } = found;
     return value;
   };
@@ -304,7 +309,9 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   await page.keyboard.press('Escape');
   await closed();
   /* the Properties show the relation, which is marked, as it is now */
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   await shows(
     'how many rows a cell holds, as the Properties say it after "Edit relation"',
     () => page.locator('[data-panel="properties"] select[data-f="A cell holds"]').first().inputValue(),

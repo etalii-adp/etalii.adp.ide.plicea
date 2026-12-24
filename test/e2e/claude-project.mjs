@@ -28,19 +28,22 @@ async function claudeFolder(home, big) {
   for (const [project, sessions] of Object.entries({
     '-home-me-shop': ['11111111-aaaa-4bbb-8ccc-000000000001', '11111111-aaaa-4bbb-8ccc-000000000002'],
     '-home-me-notes': ['22222222-aaaa-4bbb-8ccc-000000000003', '22222222-aaaa-4bbb-8ccc-000000000004'],
-  }))
+  })) {
     for (const [at, session] of sessions.entries()) {
       const when = day + at * HOUR;
       await utimes(join(folder, 'projects', project, `${session}.jsonl`), when, when);
     }
-  if (!big) return;
+  }
+  if (!big) {
+    return;
+  }
   const many = join(folder, 'projects', '-home-me-big');
   await mkdir(many, { recursive: true });
   for (let at = 0; at < 500; at++) {
     const id = `33333333-aaaa-4bbb-8ccc-${String(at).padStart(12, '0')}`;
     const count = at === 499 ? 5000 : 2;
     const lines = [];
-    for (let line = 0; line < count; line++)
+    for (let line = 0; line < count; line++) {
       lines.push(
         JSON.stringify({
           type: line % 2 ? 'assistant' : 'user',
@@ -52,6 +55,7 @@ async function claudeFolder(home, big) {
           },
         }),
       );
+    }
     await writeFile(join(many, `${id}.jsonl`), lines.join('\n') + '\n');
     const when = day - (500 - at) * 60;
     await utimes(join(many, `${id}.jsonl`), when, when);
@@ -201,7 +205,7 @@ await test('500 threads and a thread of 5,000 messages scroll without long frame
   }
 });
 
-if (process.env.SCREENSHOT)
+if (process.env.SCREENSHOT) {
   await test('the image of the catalogue', async ({ errors }) => {
     const program = await startProgram();
     await claudeFolder(program.home, false);
@@ -217,8 +221,9 @@ if (process.env.SCREENSHOT)
         await page.locator('#tabs .tab .x').first().click();
         await page.waitForTimeout(100);
       }
-      if (await page.getByText('HEAD (Current Branch)').isVisible())
+      if (await page.getByText('HEAD (Current Branch)').isVisible()) {
         await page.locator('[data-tw="git"]').first().click();
+      }
       await expand(page, 'AI');
       await expand(page, 'Prompts');
       await row(page, VIEWER).dblclick();
@@ -233,5 +238,6 @@ if (process.env.SCREENSHOT)
       await program.stop();
     }
   });
+}
 
 process.exit(done('Claude Project Viewer walks'));

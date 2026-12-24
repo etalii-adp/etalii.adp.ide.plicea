@@ -5,11 +5,17 @@ import { analyse } from 'scslre';
 
 /* The regular expression a node writes: a literal, or RegExp called with texts alone. */
 function expressionOf(node) {
-  if (node.type === 'Literal') return node.regex && { source: node.regex.pattern, flags: node.regex.flags };
+  if (node.type === 'Literal') {
+    return node.regex && { source: node.regex.pattern, flags: node.regex.flags };
+  }
   const [source, flags] = node.arguments;
   const isText = one => one?.type === 'Literal' && typeof one.value === 'string';
-  if (node.callee.type !== 'Identifier' || node.callee.name !== 'RegExp' || !isText(source)) return undefined;
-  if (flags && !isText(flags)) return undefined;
+  if (node.callee.type !== 'Identifier' || node.callee.name !== 'RegExp' || !isText(source)) {
+    return undefined;
+  }
+  if (flags && !isText(flags)) {
+    return undefined;
+  }
   return { source: source.value, flags: flags?.value ?? '' };
 }
 
@@ -53,11 +59,15 @@ export function isAnchorUnclear({ source, flags }) {
   } catch {
     return false; // no regular expression, which the compiler says
   }
-  if (alternatives.length < 2) return false;
+  if (alternatives.length < 2) {
+    return false;
+  }
   const isAnchor = one => one?.type === 'Assertion' && (one.kind === 'start' || one.kind === 'end');
   const edges = alternatives.flatMap(({ elements }) => [isAnchor(elements[0]), isAnchor(elements.at(-1))]);
   const [first, last] = [edges[0], edges.at(-1)];
-  if (edges.slice(1, -1).includes(true) || (alternatives.length === 2 && first && last)) return false;
+  if (edges.slice(1, -1).includes(true) || (alternatives.length === 2 && first && last)) {
+    return false;
+  }
   return first || last;
 }
 
@@ -82,7 +92,9 @@ const reduceInitialValue = {
   create: context => ({
     CallExpression(node) {
       const { callee } = node;
-      if (callee.type !== 'MemberExpression' || callee.computed || node.arguments.length !== 1) return;
+      if (callee.type !== 'MemberExpression' || callee.computed || node.arguments.length !== 1) {
+        return;
+      }
       if (callee.property.name === 'reduce' || callee.property.name === 'reduceRight') {
         context.report({ node: callee.property, message: `Give ${callee.property.name}() the value it starts with.` });
       }

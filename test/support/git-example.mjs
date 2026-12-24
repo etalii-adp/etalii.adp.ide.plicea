@@ -81,13 +81,17 @@ export function makeHistory(folder) {
     while (left.length) {
       const added = left.splice(0, 1 + below(9));
       const own = owners.get(path.split('/')[0]);
-      for (const file of added) held.set(file, readFileSync(posix.join('examples', file)));
+      for (const file of added) {
+        held.set(file, readFileSync(posix.join('examples', file)));
+      }
       there.push(...added);
       commit(chance() < 0.8 ? own[below(3)] : PEOPLE[below(9)], `Add ${posix.basename(added[0])}`, added);
       if (chance() < 0.8) {
         const near = there.slice(-120);
         const revised = [...new Set(Array.from({ length: 1 + below(4) }, () => near[below(near.length)]))];
-        for (const file of revised) held.set(file, Buffer.concat([held.get(file), Buffer.from('\n')]));
+        for (const file of revised) {
+          held.set(file, Buffer.concat([held.get(file), Buffer.from('\n')]));
+        }
         commit(PEOPLE[below(9)], `Revise ${posix.basename(revised[0])}`, revised);
       }
     }

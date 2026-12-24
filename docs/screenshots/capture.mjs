@@ -24,7 +24,9 @@ const TOOLS = join(ROOT, 'src', 'tools');
 const docsOf = tool => {
   /* external/github/ holds tools of its own, as docs/tools.md says */
   const set = [...readdirSync(TOOLS), join('external', 'github')].find(one => versionOf(join(TOOLS, one, tool)));
-  if (!set) throw new Error(`no tool ${tool} in src/tools`);
+  if (!set) {
+    throw new Error(`no tool ${tool} in src/tools`);
+  }
   return join(TOOLS, set, tool, versionOf(join(TOOLS, set, tool)), 'docs');
 };
 
@@ -640,7 +642,9 @@ const TOOL_IMAGES = [
     tools: ['ide-hierarchy', 'ide-io'],
     example: 'Atlas Platform',
     act: async page => {
-      for (const folder of ['Ingestion', 'Sources', 'Pipelines', 'Ontology']) await expand(page, folder);
+      for (const folder of ['Ingestion', 'Sources', 'Pipelines', 'Ontology']) {
+        await expand(page, folder);
+      }
     },
     clip: '#dock-left',
   },
@@ -874,11 +878,12 @@ const TOOL_IMAGES = [
 
 /* every image of this folder that was asked for, into the docs/ folder of each tool it shows */
 const copy = asked => {
-  for (const image of IMAGES.filter(one => asked.length === 0 || asked.includes(one.file)))
+  for (const image of IMAGES.filter(one => asked.length === 0 || asked.includes(one.file))) {
     for (const tool of image.tools) {
       mkdirSync(docsOf(tool), { recursive: true });
       copyFileSync(join(HERE, image.file), join(docsOf(tool), image.file));
     }
+  }
 };
 /* --copy takes no image, and copies those of this folder into the tools' docs/ folders */
 if (process.argv.includes('--copy')) {
@@ -899,10 +904,12 @@ for (const key of [...new Set(images.map(contextOf))]) {
   const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: 'dark' });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
-  if (process.env.CAPTURE_DEBUG)
+  if (process.env.CAPTURE_DEBUG) {
     page.on('console', message => console.log('  console:', message.type(), message.text().slice(0, 300)));
-  if (first.url) await page.goto(site.url + first.url);
-  else {
+  }
+  if (first.url) {
+    await page.goto(site.url + first.url);
+  } else {
     await page.goto(site.url + 'projects/index.html?backend=browser');
     await page.locator('.pj-row', { hasText: example }).first().dblclick();
   }
@@ -913,7 +920,9 @@ for (const key of [...new Set(images.map(contextOf))]) {
     await page.locator('#tabs .tab .x').first().click();
     await page.waitForTimeout(100);
   }
-  if (await page.getByText('HEAD (Current Branch)').isVisible()) await page.locator('[data-tw="git"]').first().click();
+  if (await page.getByText('HEAD (Current Branch)').isVisible()) {
+    await page.locator('[data-tw="git"]').first().click();
+  }
   for (const image of images.filter(candidate => contextOf(candidate) === key)) {
     /* an image of this folder is written here, and one of a tool's documentation into a folder of its own */
     const path = image.docs ? join(docsOf(image.tools[0]), image.file) : join(HERE, image.file);
@@ -922,23 +931,33 @@ for (const key of [...new Set(images.map(contextOf))]) {
       await page.locator('#ex-col').click();
       await expand(page, example);
       if (image.path) {
-        for (const folder of image.path.slice(0, -1)) await expand(page, folder);
+        for (const folder of image.path.slice(0, -1)) {
+          await expand(page, folder);
+        }
         const name = image.path.at(-1) ?? example;
         await (image.inner ? innerRow(page, name) : row(page, name)).dblclick();
         await page.locator('#tabs .on', { hasText: image.tab ?? name }).waitFor();
-        if (image.view) await page.locator(`#dm [data-dm="${image.view}"]`).click();
+        if (image.view) {
+          await page.locator(`#dm [data-dm="${image.view}"]`).click();
+        }
         await page
           .locator(image.ready ?? '#doc .tool')
           .first()
           .waitFor();
       }
       /* a diagram wider than the room is fitted into it, so none of it is cut off at the edge */
-      if (image.fit) await page.locator('[id$="-fit"]:visible').first().click();
-      for (let step = 0; step < (image.out ?? 0); step++) await page.locator('[id$="-out"]:visible').first().click();
+      if (image.fit) {
+        await page.locator('[id$="-fit"]:visible').first().click();
+      }
+      for (let step = 0; step < (image.out ?? 0); step++) {
+        await page.locator('[id$="-out"]:visible').first().click();
+      }
       await image.wait?.(page);
-      if (!image.act) await page.mouse.move(VIEWPORT.width - 2, VIEWPORT.height - 2);
+      if (!image.act) {
+        await page.mouse.move(VIEWPORT.width - 2, VIEWPORT.height - 2);
+      }
       /* a map draws its base from the internet: its tiles are waited for, so the base map is in the image */
-      if (image.map)
+      if (image.map) {
         await page.waitForFunction(
           () => {
             const tiles = [...document.querySelectorAll('#doc img')].filter(img => img.src.includes('tile.'));
@@ -947,25 +966,36 @@ for (const key of [...new Set(images.map(contextOf))]) {
           undefined,
           { timeout: 30000 },
         );
+      }
       await page.waitForTimeout(image.map ? 3000 : 1500);
       await image.act?.(page);
-      if (image.act) await page.waitForTimeout(1000);
+      if (image.act) {
+        await page.waitForTimeout(1000);
+      }
       mkdirSync(dirname(path), { recursive: true });
-      if (image.clip) await page.locator(image.clip).first().screenshot({ path });
-      else await page.screenshot({ path });
+      if (image.clip) {
+        await page.locator(image.clip).first().screenshot({ path });
+      } else {
+        await page.screenshot({ path });
+      }
       /* and into the docs/ folder of every other tool it shows */
-      if (image.docs)
+      if (image.docs) {
         for (const tool of image.tools.slice(1)) {
           mkdirSync(docsOf(tool), { recursive: true });
           copyFileSync(path, join(docsOf(tool), image.file));
         }
+      }
       console.log(`${image.file}: taken`);
       await image.undo?.(page);
-      if (await page.locator('#tabs .on .x').count()) await page.locator('#tabs .on .x').click();
+      if (await page.locator('#tabs .on .x').count()) {
+        await page.locator('#tabs .on .x').click();
+      }
     } catch (error) {
       failed++;
       console.error(`${image.file}: ${error.message}`);
-      if (process.env.CAPTURE_DEBUG) await page.screenshot({ path: join(HERE, `failed-${image.file}`) });
+      if (process.env.CAPTURE_DEBUG) {
+        await page.screenshot({ path: join(HERE, `failed-${image.file}`) });
+      }
       await page.keyboard.press('Escape');
       /* what a failed image opened is closed, so the next one starts as every other does */
       for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {

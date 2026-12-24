@@ -10,7 +10,9 @@ import type { AgentParameters } from '../../src/core/platform/service/agent';
 test('an import takes the entries that are right and refuses the others by their place', () => {
   const taken: number[] = [];
   const done = importEach({ list: [{ n: 1 }, 'text', { n: 3 }, { n: -1 }] }, 'list', (entry, place) => {
-    if ((entry.n as number) < 0) throw new Error('n is below 0');
+    if ((entry.n as number) < 0) {
+      throw new Error('n is below 0');
+    }
     taken.push(place);
   });
   assert.deepEqual(taken, [1, 3]);

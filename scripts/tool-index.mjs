@@ -18,7 +18,9 @@ import { diskPartsOf } from './tool-needs.mjs';
 /* what a tool's tool.ts says, read by running it: its kind and its place */
 async function kindOf(folder) {
   const file = ['tool.ts', 'kind.ts', 'disk/kind.ts'].map(one => join(folder, one)).find(one => existsSync(one));
-  if (!file) return undefined;
+  if (!file) {
+    return undefined;
+  }
   const made = await build({
     /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
@@ -41,8 +43,9 @@ const membersOf = file =>
    comment as the source and flags of its pattern, as JSON holds it (src/core/loader/client/page-packages.ts, languageOf) */
 async function languageIn(folder) {
   const file = join(folder, 'client', 'language.ts');
-  if (!existsSync(file))
+  if (!existsSync(file)) {
     throw new Error(`${folder}/client/client.ts says a language, which is not in its client/language.ts`);
+  }
   const made = await build({
     /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
@@ -81,8 +84,14 @@ async function pageSaidOf(folder, said, kind) {
     unnamed: disk.includes('unnamed'),
     part: existsSync(join(folder, 'client', 'part.ts')),
   };
-  for (const [name, value] of Object.entries(page)) if (value === false) delete page[name];
-  if (/\blanguage\b/.test(client)) page.language = await languageIn(folder);
+  for (const [name, value] of Object.entries(page)) {
+    if (value === false) {
+      delete page[name];
+    }
+  }
+  if (/\blanguage\b/.test(client)) {
+    page.language = await languageIn(folder);
+  }
   return page;
 }
 
@@ -93,7 +102,9 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   const tools = [];
   for (const folder of packagedTools(root)) {
     const said = await kindOf(folder);
-    if (!said) continue;
+    if (!said) {
+      continue;
+    }
     /* a tool without a kind is packaged too, and says only what it is (etalii.adp spec 113, FR-007) */
     const { kind, at, system } = said;
     /* the folder is that of the tool's version, in the tool's own: src/tools/<set>/<tool>/<version>/ */
@@ -106,7 +117,9 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     });
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');
-    if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));
+    if (existsSync(schema)) {
+      await copyFile(schema, join(into, 'settings-schema.json'));
+    }
     const told = JSON.parse(await readText(join(into, 'tool.json')));
     tools.push({
       tool,
@@ -142,10 +155,13 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   /* the same as a module, with what each package's tool.json and the settings schemas say, which the program, the
      online version's worker and the shared view load the packages by (src/core/loader/packaged.ts) */
   const said = {};
-  for (const one of tools) said[one.package] = JSON.parse(await readText(join(out, one.package, 'tool.json')));
+  for (const one of tools) {
+    said[one.package] = JSON.parse(await readText(join(out, one.package, 'tool.json')));
+  }
   const schemas = {};
-  for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))])
+  for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))]) {
     schemas[path] = JSON.parse(await readText(join(out, path)));
+  }
   await writeText(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   /* what a page reads of them before it loads any (src/core/loader/client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */

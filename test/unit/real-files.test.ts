@@ -334,12 +334,13 @@ test('a kind that is kept as the files of a folder answers the first of them, an
   const at = join(folder, 'ingestion', 'pipelines', 'customer-sync');
   const document = await page.wire.call(Content.method.read, { projectId, itemId: sync.id });
   assert.equal(document.text, await readFile(join(at, 'pipeline.did'), 'utf8'));
-  for (const name of ['pipeline.did', 'mapping.yaml', 'transform.sql'])
+  for (const name of ['pipeline.did', 'mapping.yaml', 'transform.sql']) {
     assert.equal(
       (await page.wire.call(Content.method.readFile, { projectId, ownerId: sync.id, path: name })).text,
       await readFile(join(at, name), 'utf8'),
       name,
     );
+  }
   /* a release pipeline and a test suite are drawn by their tools from their first file, which their text changes */
   for (const name of ['Build and verify', 'Pipeline regression']) {
     const item = all.find(one => one.name === name)!;
@@ -360,16 +361,19 @@ test('a kind that is kept as the files of a folder answers the first of them, an
       ['', true, 'A web page is shown here, and not changed.'],
       item.name,
     );
-    for (const name of ['page.html', 'page.css'])
+    for (const name of ['page.html', 'page.css']) {
       assert.equal(
         (await page.wire.call(Content.method.readFile, { projectId, ownerId: item.id, path: name })).text,
         await readFile(join(files, name), 'utf8'),
         `${item.name}, ${name}`,
       );
+    }
   }
   /* every item of the example answers: text, or the words for why not */
   for (const item of all) {
-    if (item.link) continue;
+    if (item.link) {
+      continue;
+    }
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
     assert.equal(read.notText, '', `${item.name} (${item.path}): ${read.notText}`);
     assert.equal(read.readOnly, item.kind === 'page', item.name);

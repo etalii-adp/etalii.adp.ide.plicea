@@ -19,13 +19,15 @@ const withItem = (parameters: AgentParameters): AgentParameters => ({
 test('every function a tool offers the agent has a title, says what calling it does, and its examples are arguments it takes', () => {
   const forms = agentForms();
   assert.ok(forms.length > 0);
-  for (const [, form] of forms)
+  for (const [, form] of forms) {
     for (const one of form.functions) {
       const name = `${form.name}_${one.name}`;
       assert.ok(one.meta, `${name} tells the agent nothing beside its description`);
       assert.ok(one.meta.title.trim(), `${name} has no title`);
       assert.ok(['reads', 'adds', 'changes', 'removes'].includes(one.meta.effect.does), `${name} says no effect`);
-      if (one.name.startsWith('remove_')) assert.equal(one.meta.effect.does, 'removes', `${name} takes away`);
+      if (one.name.startsWith('remove_')) {
+        assert.equal(one.meta.effect.does, 'removes', `${name} takes away`);
+      }
       for (const example of one.meta.examples ?? []) {
         assert.equal(
           wrongArgs(withItem(one.parameters), { item: 'x', ...example }),
@@ -34,6 +36,7 @@ test('every function a tool offers the agent has a title, says what calling it d
         );
       }
     }
+  }
 });
 
 test('every function a tool without a kind offers the agent has a title, an effect, and examples that are arguments it takes', () => {
@@ -42,15 +45,17 @@ test('every function a tool without a kind offers the agent has a title, an effe
     named.some(one => one.named.name === 'overpass'),
     'OSM Overpass offers its query',
   );
-  for (const one of named)
+  for (const one of named) {
     for (const fn of one.functions) {
       const name = `${one.named.name}_${fn.name}`;
       assert.ok(/^[A-Za-z0-9_]+$/.test(name), `${name} is no name an API takes`);
       assert.ok(fn.meta.title.trim(), `${name} has no title`);
       assert.ok(['reads', 'adds', 'changes', 'removes'].includes(fn.meta.effect.does), `${name} says no effect`);
-      for (const example of fn.meta.examples ?? [])
+      for (const example of fn.meta.examples ?? []) {
         assert.equal(wrongArgs(fn.parameters, example), undefined, `${name}: ${JSON.stringify(example)}`);
+      }
     }
+  }
 });
 
 test("every call of a tool's service the agent may make has a name an API takes, a title, an effect, and examples that are arguments it takes", () => {
@@ -93,17 +98,22 @@ test("every call of a tool's service the agent may make has a name an API takes,
 });
 
 test('the bounds a parameter tells are bounds a number or a list can have', () => {
-  for (const [, form] of agentForms())
-    for (const one of form.functions)
+  for (const [, form] of agentForms()) {
+    for (const one of form.functions) {
       for (const [key, parameter] of Object.entries(one.parameters.properties)) {
         const name = `${form.name}_${one.name}.${key}`;
-        if (parameter.minimum !== undefined || parameter.maximum !== undefined)
+        if (parameter.minimum !== undefined || parameter.maximum !== undefined) {
           assert.ok(parameter.type === 'number' || parameter.type === 'integer', `${name} is no number`);
-        if (parameter.minItems !== undefined || parameter.maxItems !== undefined)
+        }
+        if (parameter.minItems !== undefined || parameter.maxItems !== undefined) {
           assert.equal(parameter.type, 'array', `${name} is no list`);
-        if (parameter.minimum !== undefined && parameter.maximum !== undefined)
+        }
+        if (parameter.minimum !== undefined && parameter.maximum !== undefined) {
           assert.ok(parameter.minimum <= parameter.maximum, name);
+        }
       }
+    }
+  }
 });
 
 test('a function added without what it tells the agent, or told of without being there, is refused', () => {

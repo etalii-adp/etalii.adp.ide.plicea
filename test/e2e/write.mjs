@@ -46,7 +46,9 @@ async function onDisk(clone, path, is, within = SAVED) {
   const until = Date.now() + within;
   for (;;) {
     const now = await text(clone, path);
-    if (is(now)) return now;
+    if (is(now)) {
+      return now;
+    }
     assert(Date.now() < until, `${path} is not as expected within ${within} ms: ${JSON.stringify(now.slice(-200))}`);
     await new Promise(next => setTimeout(next, 25));
   }
@@ -164,7 +166,9 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
       new MutationObserver(() => {
         const tab = document.querySelector('#tabs .on')?.innerText.trim();
         const shown = document.querySelector('#doc .code')?.textContent ?? '';
-        if (tab !== 'Architecture overview' && shown.includes('The end.')) window.drawnOver.push(tab);
+        if (tab !== 'Architecture overview' && shown.includes('The end.')) {
+          window.drawnOver.push(tab);
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true, characterData: true });
     });
     await row(page, 'Onboarding guide').click();
@@ -264,7 +268,9 @@ await test('a level shows as the text of its .adp: what is typed there is saved 
       window.drawnOver = [];
       new MutationObserver(() => {
         const shows = document.querySelector('#dm .on')?.dataset.dm;
-        if (shows !== 'text' && document.querySelector('#doc textarea.typed')) window.drawnOver.push(shows);
+        if (shows !== 'text' && document.querySelector('#doc textarea.typed')) {
+          window.drawnOver.push(shows);
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     await field.evaluate(area => area.setSelectionRange(area.value.length, area.value.length));
@@ -951,7 +957,9 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     const banner = await readFile(join(clone.folder, 'documentation/release-banner.png'));
     await put(clone, 'ingestion/site.png', banner);
     await viewFiles(page, 'Ingestion');
-    if (!(await row(page, 'site.png').isVisible())) await expand(page, 'Ingestion');
+    if (!(await row(page, 'site.png').isVisible())) {
+      await expand(page, 'Ingestion');
+    }
     await row(page, 'site.png').click({ button: 'right' });
     await menuItem(page, 'Add as Image').click();
     await onDisk(clone, 'ingestion/.adp', now =>

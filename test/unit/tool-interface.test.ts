@@ -10,8 +10,11 @@ async function sources(dir: string): Promise<string[]> {
   const found: string[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...(await sources(path)));
-    else if (/\.tsx?$/.test(entry.name)) found.push(path);
+    if (entry.isDirectory()) {
+      found.push(...(await sources(path)));
+    } else if (/\.tsx?$/.test(entry.name)) {
+      found.push(path);
+    }
   }
   return found;
 }
@@ -32,12 +35,14 @@ const DESIGNERS_FACE = `${DESIGNERS}client/public.ts`;
 const designersOf = async (): Promise<Map<string, string>> => {
   const face = await readFile(DESIGNERS_FACE, 'utf8');
   const by = new Map<string, string>();
-  for (const m of face.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\.\/([\w-]+)'/g))
+  for (const m of face.matchAll(/export\s*\{([^}]*)\}\s*from\s*'\.\.\/([\w-]+)'/g)) {
     for (const name of m[1]!
       .split(',')
       .map(one => one.trim())
-      .filter(Boolean))
+      .filter(Boolean)) {
       by.set(name, `${DESIGNERS}${m[2]}`);
+    }
+  }
   return by;
 };
 /* the folders of the parts of library-designers a file imports through that face */
@@ -97,9 +102,11 @@ function offered(contract: string): string[] {
 /* the folders of the tools that reach the administration (ide-administration), which only the portal's own tools do */
 async function administeringFolders(): Promise<string[]> {
   const found = new Set<string>();
-  for (const file of await toolSources())
-    if (/\bhost\s*\.\s*administration\b/.test(await readFile(file, 'utf8')))
+  for (const file of await toolSources()) {
+    if (/\bhost\s*\.\s*administration\b/.test(await readFile(file, 'utf8'))) {
       found.add(file.split('/').slice(0, 4).join('/'));
+    }
+  }
   return [...found].sort();
 }
 
@@ -159,8 +166,10 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
     'debug',
   ]);
   for (const file of await toolSources())
-    /* a tool names what changed of what it shows, never the parts of the page */
+  /* a tool names what changed of what it shows, never the parts of the page */
+  {
     assert.doesNotMatch(await readFile(file, 'utf8'), /\brepaint\(/, `${file} names parts of the page`);
+  }
   assert.deepEqual(await administeringFolders(), [
     'src/tools/adp-admin/admin-repository',
     'src/tools/adp-admin/admin-user',
@@ -170,8 +179,9 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
 /* The contract's vocabulary is its own: contract.ts and types.ts import nothing of src/core/client/common/ide/, which implements
    them (checks.mjs refuses it too). */
 test('the contract imports nothing of the page', async () => {
-  for (const file of ['src/core/client/common/tool/contract.ts', 'src/core/client/common/tool/types.ts'])
+  for (const file of ['src/core/client/common/tool/contract.ts', 'src/core/client/common/tool/types.ts']) {
     assert.doesNotMatch(await readFile(file, 'utf8'), /from '\.\.\/ide\//, file);
+  }
 });
 
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
@@ -232,10 +242,13 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   for (const [file, text] of texts) {
     const folder = folderOf(file);
     const by = folder.startsWith('src/tools/base/library-designers/0.0.1/') ? builtInto(folder) : new Set([folder]);
-    for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
-      if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`))
-        for (const one of by)
+    for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g)) {
+      if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`)) {
+        for (const one of by) {
           (users.get(`${m[1]}.${m[2]}`) ?? users.set(`${m[1]}.${m[2]}`, new Set()).get(`${m[1]}.${m[2]}`)!).add(one);
+        }
+      }
+    }
   }
   const byOne = [...users]
     .filter(([, of]) => of.size === 1)
@@ -277,14 +290,16 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
     const path = join(from, '..', named);
-    for (const one of [path, path + '.ts', path + '.tsx', join(path, 'index.ts')])
+    for (const one of [path, path + '.ts', path + '.tsx', join(path, 'index.ts')]) {
       if (
         await readFile(one, 'utf8').then(
           () => true,
           () => false,
         )
-      )
+      ) {
         return one;
+      }
+    }
     return undefined;
   };
   const designers = await designersOf();
@@ -296,15 +311,24 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
     while (queue.length) {
       const file = queue.pop()!;
       const text = await readFile(file, 'utf8');
-      for (const m of text.matchAll(/\bhost\s*\.\s*(\w+)/g)) if (IDE_FACES[m[1]!]) used.add(IDE_FACES[m[1]!]!);
-      if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.symbols!);
-      if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) used.add(IDE_FACES.shell!);
+      for (const m of text.matchAll(/\bhost\s*\.\s*(\w+)/g)) {
+        if (IDE_FACES[m[1]!]) {
+          used.add(IDE_FACES[m[1]!]!);
+        }
+      }
+      if (new RegExp(String.raw`\b(Leads|ItemIcon)\b[^;]*` + KIT).test(text)) {
+        used.add(IDE_FACES.symbols!);
+      }
+      if (new RegExp(String.raw`\blater\b[^;]*` + KIT).test(text)) {
+        used.add(IDE_FACES.shell!);
+      }
       /* a tool that gives the agent functions is reached by the IDE's agent */
       if (
         /\/service\/(tool|service)\.ts$/.test(file) &&
         /\bconst tool = \{[^}]*\b(agent|functions)\b[^}]*\}/.test(text)
-      )
+      ) {
         used.add('ide-agent');
+      }
       /* the parts of library-designers it takes through its face, each as its folder */
       for (const folder of designersTakenIn(text, designers)) {
         const to = await resolve(join(folder, 'x'), './index');
@@ -315,12 +339,18 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       }
       for (const m of text.matchAll(IMPORT)) {
         const to = await resolve(file, (m[1] ?? m[2])!);
-        if (to === DESIGNERS_FACE) continue;
+        if (to === DESIGNERS_FACE) {
+          continue;
+        }
         /* the symbols of the IDE a tool draws with are ide-symbols' own (its client/public.ts), and what it imports of
            another system tool of the IDE is that tool's (etalii.adp spec 116, parts C and D) */
-        if (to?.startsWith(SYMBOLS)) used.add(IDE_FACES.symbols!);
+        if (to?.startsWith(SYMBOLS)) {
+          used.add(IDE_FACES.symbols!);
+        }
         const ide = /^src\/tools\/ide\/(ide-[\w-]+)\//.exec(to ?? '')?.[1];
-        if (ide && ide !== IDE_FACES.symbols) used.add(ide);
+        if (ide && ide !== IDE_FACES.symbols) {
+          used.add(ide);
+        }
         if (to && SHARED.test(to) && !seen.has(to)) {
           seen.add(to);
           queue.push(to);
@@ -341,8 +371,9 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       set!.startsWith('_') ||
       (set === 'base' && tool === 'library-designers') ||
       /^(client|service|_|ide-)/.test(tool)
-    )
+    ) {
       continue;
+    }
     const folder = file
       .split('/')
       .slice(0, nested ? 6 : 5)
@@ -351,15 +382,18 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   }
   assert.ok(byFolder.size > 40, String(byFolder.size));
   /* a tool's service says whether it gives the agent functions */
-  for (const [folder, files] of byFolder)
-    for (const name of ['service/tool.ts', 'service/service.ts'])
+  for (const [folder, files] of byFolder) {
+    for (const name of ['service/tool.ts', 'service/service.ts']) {
       if (
         await readFile(join(folder, name)).then(
           () => true,
           () => false,
         )
-      )
+      ) {
         files.push(join(folder, name));
+      }
+    }
+  }
   const wrong: string[] = [];
   for (const [folder, files] of byFolder) {
     const uses = [...(await reached(files))];
@@ -369,21 +403,27 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       /* a function a tool without a kind offers the agent reads the tool's settings and secrets (ide-settings) and asks
          the network (ide-io) through the host it is handed (src/core/platform/service/functions.ts) */
       if (/\bToolFunctionHost\b/.test(text)) {
-        if (/\bhost\s*\.\s*(setting|secret)\b/.test(text) && !uses.includes(IDE_FACES.settings!))
+        if (/\bhost\s*\.\s*(setting|secret)\b/.test(text) && !uses.includes(IDE_FACES.settings!)) {
           uses.push(IDE_FACES.settings!);
-        if (/\bhost\s*\.\s*ask\b/.test(text) && !uses.includes(IDE_FACES.service!)) uses.push(IDE_FACES.service!);
+        }
+        if (/\bhost\s*\.\s*ask\b/.test(text) && !uses.includes(IDE_FACES.service!)) {
+          uses.push(IDE_FACES.service!);
+        }
       }
       for (const m of text.matchAll(IMPORT)) {
         const ide = /^src\/tools\/ide\/(ide-[\w-]+)\//.exec(join(file, '..', (m[1] ?? m[2])!))?.[1];
-        if (ide && !uses.includes(ide)) uses.push(ide);
+        if (ide && !uses.includes(ide)) {
+          uses.push(ide);
+        }
       }
     }
     uses.sort();
     const named = needsOf(folder)
       .filter(one => IDE_TOOLS.includes(one))
       .sort();
-    if (uses.join() !== named.join())
+    if (uses.join() !== named.join()) {
       wrong.push(`${folder} reaches ${uses.join(', ') || 'none'}, needs ${named.join(', ') || 'none'}`);
+    }
   }
   assert.deepEqual(wrong, [], 'a tool does not name in its needs the IDE tools it reaches');
 });
@@ -408,10 +448,13 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
     'src/tools/ide',
   ];
   const folders = new Map<string, string>();
-  for (const set of SETS)
-    for (const entry of await readdir(set, { withFileTypes: true }))
-      if (entry.isDirectory() && !entry.name.startsWith('_') && versionOf(join(set, entry.name)))
+  for (const set of SETS) {
+    for (const entry of await readdir(set, { withFileTypes: true })) {
+      if (entry.isDirectory() && !entry.name.startsWith('_') && versionOf(join(set, entry.name))) {
         folders.set(entry.name, join(set, entry.name, versionOf(join(set, entry.name))!));
+      }
+    }
+  }
   assert.ok(folders.size > 60, String(folders.size));
   const OPTIONAL_IDE = new Set(['ide-agent', 'ide-collaboration']);
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
@@ -420,34 +463,54 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   for (const [name, folder] of folders) {
     const needs = needsIn(statementOf(folder));
     const imported = new Set<string>();
-    for (const file of (await sources(folder)).filter(one => !one.includes('/tests/')))
+    for (const file of (await sources(folder)).filter(one => !one.includes('/tests/'))) {
       for (const m of (await readFile(file, 'utf8')).matchAll(IMPORT)) {
         const reached = join(file, '..', (m[1] ?? m[2])!) + '/';
         const to = TOOL.exec(reached);
-        if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== name) imported.add(to[2]!);
+        if (to && !to[1]!.startsWith('_') && !to[2]!.startsWith('_') && to[2] !== name) {
+          imported.add(to[2]!);
+        }
       }
+    }
     const service = await readFile(join(folder, 'service', 'service.ts'), 'utf8').catch(() => '');
     const shares = name !== 'collaborate' && /\bconst tool = \{[^}]*\bcollaborate\b[^}]*\}/.test(service);
     const seen = new Set<string>();
     for (const need of needs) {
       const at = `${folder} needs ${need.tool}`;
-      if (seen.has(need.tool)) wrong.push(`${at} twice`);
+      if (seen.has(need.tool)) {
+        wrong.push(`${at} twice`);
+      }
       seen.add(need.tool);
-      if (!folders.has(need.tool)) wrong.push(`${at}, which is no tool`);
-      if (!isRange(need.range)) wrong.push(`${at} at ${need.range}, which is no npm semantic version range`);
-      if (imported.has(need.tool) && need.optional) wrong.push(`${at} optionally, and imports it`);
+      if (!folders.has(need.tool)) {
+        wrong.push(`${at}, which is no tool`);
+      }
+      if (!isRange(need.range)) {
+        wrong.push(`${at} at ${need.range}, which is no npm semantic version range`);
+      }
+      if (imported.has(need.tool) && need.optional) {
+        wrong.push(`${at} optionally, and imports it`);
+      }
       if (
         IDE_TOOLS.includes(need.tool) &&
         (OPTIONAL_IDE.has(need.tool) && !imported.has(need.tool)) !== !!need.optional
-      )
+      ) {
         wrong.push(`${at} ${need.optional ? 'optionally' : 'and cannot run without it'}`);
-      if (need.tool === 'collaborate' && !(shares && need.optional))
+      }
+      if (need.tool === 'collaborate' && !(shares && need.optional)) {
         wrong.push(`${at}, ${shares ? 'and runs without it: it is optional' : 'and shares no document'}`);
-      if (!IDE_TOOLS.includes(need.tool) && need.tool !== 'collaborate' && !need.optional && !imported.has(need.tool))
+      }
+      if (!IDE_TOOLS.includes(need.tool) && need.tool !== 'collaborate' && !need.optional && !imported.has(need.tool)) {
         wrong.push(`${at} and imports nothing of it: it is optional`);
+      }
     }
-    for (const one of imported) if (!seen.has(one)) wrong.push(`${folder} imports ${one} and does not need it`);
-    if (shares && !seen.has('collaborate')) wrong.push(`${folder} shares its documents and does not name collaborate`);
+    for (const one of imported) {
+      if (!seen.has(one)) {
+        wrong.push(`${folder} imports ${one} and does not need it`);
+      }
+    }
+    if (shares && !seen.has('collaborate')) {
+      wrong.push(`${folder} shares its documents and does not name collaborate`);
+    }
   }
   assert.deepEqual(wrong, [], 'what a tool needs is not what it uses');
 });

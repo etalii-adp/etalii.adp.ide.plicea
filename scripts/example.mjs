@@ -65,7 +65,9 @@ export { makeExamples, readHistory, REPOSITORY, REMOTES } from './src/core/servi
       JSON.parse(await readText(join(examples, 'history.schema.json'))),
     );
     const files = new Map();
-    for (const path of await ownFiles(examples)) files.set(path, new Uint8Array(await readFile(join(examples, path))));
+    for (const path of await ownFiles(examples)) {
+      files.set(path, new Uint8Array(await readFile(join(examples, path))));
+    }
     const at = made.replaceAll('\\', '/');
     await makeExamples(fs, history, files, at);
     return await pack(fs, [REPOSITORY, REMOTES], at);
@@ -82,9 +84,11 @@ export const exampleData = () => folderData(dir);
 export async function exampleNamed() {
   const history = parse(await readText(join(examples, 'history.yaml')));
   const settings = {};
-  for (const path of await ownFiles(examples))
-    if (path === '.adp' || path.endsWith('/.adp'))
+  for (const path of await ownFiles(examples)) {
+    if (path === '.adp' || path.endsWith('/.adp')) {
       settings[path] = (await readText(join(examples, path))).replace(/\r\n/g, '\n');
+    }
+  }
   return { people: Object.keys(history.people ?? {}), settings };
 }
 

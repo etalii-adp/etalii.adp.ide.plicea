@@ -55,7 +55,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   /* what a row has for a property in the file: its cell without the property, or nothing */
   const cell = (table, id, property) => {
     const found = table.rows.find(row => row.id === id)?.cells?.find(one => one.property === property);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { property: _, ...value } = found;
     return value;
   };
@@ -315,8 +317,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   ]);
   /* a new property has a new ShortGuid: that of the column its header names */
   const reviewed = await tool.locator('thead th[data-el^="p."]', { hasText: 'Reviewed' }).getAttribute('data-col');
-  if (!/^[0-9a-z]{25}$/.test(reviewed ?? ''))
+  if (!/^[0-9a-z]{25}$/.test(reviewed ?? '')) {
     fail(`The new property has the id ${reviewed}, where a ShortGuid was expected.`);
+  }
   await field(TECHNOLOGIES.batteries, reviewed).fill('2026-12-24');
   await field(TECHNOLOGIES.batteries, reviewed).press('Enter');
   gestures++;
@@ -487,7 +490,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     TECHNOLOGIES.maturity,
   ]);
   /* Enter on the cell of a checkbox ticks it */
-  for (const _ of [TECHNOLOGIES.tags, TECHNOLOGIES.since, TECHNOLOGIES.chosen]) await press('ArrowRight');
+  for (const _ of [TECHNOLOGIES.tags, TECHNOLOGIES.since, TECHNOLOGIES.chosen]) {
+    await press('ArrowRight');
+  }
   await shows('where the keys are after three arrows', at, [
     'cell',
     `r.${TECHNOLOGIES['smart-charging']}`,
@@ -805,7 +810,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   now = [TECHNOLOGIES['smart-charging'], TECHNOLOGIES.hydrogen, ...now.slice(1, -1)];
   await shows('the rows after a handle was dragged', rows, now);
   await leaves('The handle of a row that is dragged', table => [order(table), now]);
-  if (await page.locator('body > .menu').count()) fail('A handle that was dragged opened its menu.');
+  if (await page.locator('body > .menu').count()) {
+    fail('A handle that was dragged opened its menu.');
+  }
   const top = await line(TECHNOLOGIES['smart-charging']).boundingBox();
   await drag(handle(underneath), top.x + 20, top.y + 2);
   gestures++;
@@ -829,8 +836,9 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await drag(handle(sorted.at(-1)), some.x + 20, some.y + 2);
   await shows('the rows of a view with a sort after a handle was dragged', rows, sorted);
   await leaves('The handle of a row that is dragged in a view with a sort', table => [order(table), now]);
-  if (await page.locator('body > .menu').count())
+  if (await page.locator('body > .menu').count()) {
     fail('A handle that was dragged in a view with a sort opened its menu.');
+  }
   await handle(sorted[1]).click();
   await shows(
     'the lines that are not offered in a view with a sort',
@@ -971,10 +979,14 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
             one && !one.classList.contains('km-group');
             one = one.previousElementSibling
           ) {
-            if (!one.dataset.el) continue;
+            if (!one.dataset.el) {
+              continue;
+            }
             rows++;
             const value = one.querySelector(`[data-c="${since}"]`).value;
-            if (value) values.push(Number(value));
+            if (value) {
+              values.push(Number(value));
+            }
           }
           const text = id => sums.querySelector(`[data-sum="${id}"]`).textContent.trim();
           return [

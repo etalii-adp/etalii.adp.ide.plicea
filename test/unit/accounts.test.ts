@@ -111,7 +111,9 @@ test('a wrong email and a wrong password are refused alike, more slowly each tim
   assert.deepEqual([wrongEmail.code, wrongEmail.message], [wrongPassword.code, wrongPassword.message]);
   /* the first try of each was answered at once */
   assert.deepEqual(time.waited, []);
-  for (let tries = 0; tries < 8; tries++) await refused(accounts.check('dana@example.test', 'not it'));
+  for (let tries = 0; tries < 8; tries++) {
+    await refused(accounts.check('dana@example.test', 'not it'));
+  }
   assert.deepEqual(time.waited, [500, 1000, 2000, 4000, 8000, 16000, 30000, 30000]);
   /* the right password is still taken, after the wait, and ends it */
   assert.equal((await accounts.check('dana@example.test', PASSWORD)).name, 'Dana');
@@ -191,8 +193,12 @@ test('signing out and a new password end every sign-in of the account, and of no
 test('the start code is typed as a person types it, and nothing else matches it', () => {
   const code = new StartCode(Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]));
   assert.equal(code.text, 'ABCD-EFGH');
-  for (const typed of ['ABCD-EFGH', 'abcd-efgh', 'ABCDEFGH', ' abcd efgh ']) assert.ok(code.matches(typed), typed);
-  for (const typed of ['', 'ABCD-EFGJ', 'ABCD', 'ABCD-EFGH-X']) assert.ok(!code.matches(typed), typed);
+  for (const typed of ['ABCD-EFGH', 'abcd-efgh', 'ABCDEFGH', ' abcd efgh ']) {
+    assert.ok(code.matches(typed), typed);
+  }
+  for (const typed of ['', 'ABCD-EFGJ', 'ABCD', 'ABCD-EFGH-X']) {
+    assert.ok(!code.matches(typed), typed);
+  }
   /* a new one is another one, of letters and digits that are not taken for each other */
   const [one, two] = [new StartCode(), new StartCode()];
   assert.notEqual(one.text, two.text);

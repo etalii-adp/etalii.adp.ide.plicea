@@ -26,7 +26,9 @@ test('a command, its arguments, the address of an API and a key are never set by
     assert.equal(settableAt(key, 'project'), false, key);
     assert.notEqual(notSettableWhy(key, 'project'), '', key);
   }
-  for (const key of [AGENT_CONNECTION, AGENT_API, AGENT_MODEL]) assert.equal(settableAt(key, 'project'), true, key);
+  for (const key of [AGENT_CONNECTION, AGENT_API, AGENT_MODEL]) {
+    assert.equal(settableAt(key, 'project'), true, key);
+  }
   /* the key is kept with the person or at the host instance, nowhere else */
   assert.deepEqual(
     (['host', 'user', 'workspace', 'project'] as const).filter(level => settableAt(AGENT_KEY, level)),
@@ -52,8 +54,9 @@ test('a connection and an API are one of those offered, and nothing is empty', (
   assert.equal(agentValueRefused(AGENT_CONNECTION, 'api'), '');
   assert.equal(agentValueRefused(AGENT_CONNECTION, 'acp'), '');
   assert.notEqual(agentValueRefused(AGENT_CONNECTION, 'mcp-client'), '');
-  for (const api of ['anthropic', 'openai', 'gemini', 'openai-compatible'])
+  for (const api of ['anthropic', 'openai', 'gemini', 'openai-compatible']) {
     assert.equal(agentValueRefused(AGENT_API, api), '');
+  }
   assert.notEqual(agentValueRefused(AGENT_API, 'other'), '');
   assert.notEqual(agentValueRefused(AGENT_MODEL, '  '), '');
   assert.notEqual(agentValueRefused(AGENT_COMMAND, 'claude\nrm -rf'), '');
@@ -62,7 +65,9 @@ test('a connection and an API are one of those offered, and nothing is empty', (
 });
 
 test('nothing holds of a setting no level sets: there is no default', () => {
-  for (const setting of AGENT_SETTINGS) assert.equal(agentHolds(setting.key, {}), undefined, setting.key);
+  for (const setting of AGENT_SETTINGS) {
+    assert.equal(agentHolds(setting.key, {}), undefined, setting.key);
+  }
 });
 
 test('the most specific level that may set a setting holds, and one that may not, or holds no value of it, is passed over', () => {

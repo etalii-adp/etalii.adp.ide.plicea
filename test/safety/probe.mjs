@@ -36,7 +36,9 @@ async function probe(name, run) {
   }
 }
 const equal = (actual, expected, what) => {
-  if (actual !== expected) throw new Error(`${what}: ${actual} where ${expected} was expected`);
+  if (actual !== expected) {
+    throw new Error(`${what}: ${actual} where ${expected} was expected`);
+  }
 };
 
 /* a request for a page, with the Host it names; what comes back */
@@ -96,10 +98,15 @@ await probe('a page is given to a request that names the program itself, and no 
     equal(page.status, 200, `GET / for ${host}`);
     equal(page.headers['x-frame-options'], 'DENY', 'X-Frame-Options');
     const policy = (page.headers['content-security-policy'] ?? '').split('; ');
-    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "object-src 'none'", "frame-ancestors 'none'"])
-      if (!policy.includes(rule)) throw new Error(`The Content-Security-Policy has no ${rule}: ${policy.join('; ')}`);
+    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "object-src 'none'", "frame-ancestors 'none'"]) {
+      if (!policy.includes(rule)) {
+        throw new Error(`The Content-Security-Policy has no ${rule}: ${policy.join('; ')}`);
+      }
+    }
     equal(page.headers['cache-control'], 'no-store', 'Cache-Control');
-    if (!page.body.includes('<html')) throw new Error('What came back is not a page.');
+    if (!page.body.includes('<html')) {
+      throw new Error('What came back is not a page.');
+    }
   }
 });
 
@@ -112,20 +119,25 @@ await probe('a request with another Host is refused, whatever it asks for', asyn
     '127.0.0.1',
     `[::1]:${port}`,
     `0.0.0.0:${port}`,
-  ])
+  ]) {
     for (const path of ['/', '/login/', '/storage']) {
       const answer = await get(path, host);
       equal(answer.status, 403, `GET ${path} for ${host}`);
-      if (answer.body.includes('<html')) throw new Error(`A page was given to ${host}.`);
+      if (answer.body.includes('<html')) {
+        throw new Error(`A page was given to ${host}.`);
+      }
     }
+  }
   equal(await raw('GET / HTTP/1.0\r\n\r\n'), 'HTTP/1.1 403 Forbidden', 'a request that names no host');
 });
 
 await probe('only pages are read: nothing is taken, and nothing outside the pages is given', async () => {
-  for (const method of ['POST', 'PUT', 'DELETE', 'PATCH'])
+  for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
     equal((await get('/', own, method)).status, 405, `${method} /`);
-  for (const path of ['/storage', '/nothing', '/login/nothing.js', '/.adp', '/accounts.yaml'])
+  }
+  for (const path of ['/storage', '/nothing', '/login/nothing.js', '/.adp', '/accounts.yaml']) {
     equal((await get(path, own)).status, 404, `GET ${path}`);
+  }
   /* a path that climbs out of the pages, as a client that does not tidy it sends it */
   for (const path of [
     '/../package.json',
@@ -134,12 +146,13 @@ await probe('only pages are read: nothing is taken, and nothing outside the page
     '/login/..%2f..%2fpackage.json',
     '/..\\..\\package.json',
     '//etc/passwd',
-  ])
+  ]) {
     equal(
       await raw(`GET ${path} HTTP/1.1\r\nHost: ${own}\r\nConnection: close\r\n\r\n`),
       'HTTP/1.1 404 Not Found',
       path,
     );
+  }
 });
 
 await probe('a WebSocket is let in from a page of the program, and from nowhere else', async () => {
@@ -154,8 +167,9 @@ await probe('a WebSocket is let in from a page of the program, and from nowhere 
     'null',
     'file://',
     undefined,
-  ])
+  ]) {
     equal(await socket('/storage', { Origin: origin }), 403, `from ${origin ?? 'no origin'}`);
+  }
   /* a name that was pointed at this computer: the page and the request agree, and neither is the program's */
   equal(
     await socket('/storage', { Origin: `http://evil.example:${port}`, Host: `evil.example:${port}` }),
@@ -172,7 +186,9 @@ await probe('an address that is not the computer itself does not answer', async 
     .flat()
     .filter(address => address && !address.internal)
     .map(address => address.address);
-  for (const address of [...others, '::1']) equal(await answers(address), false, address);
+  for (const address of [...others, '::1']) {
+    equal(await answers(address), false, address);
+  }
   console.log(
     others.length
       ? `      tried ${others.join(', ')} and ::1`
@@ -188,7 +204,9 @@ await probe(
       const read = await wire.call(Identity.method.read, {});
       equal(read.signedIn, false, 'signed in');
       const refusal = await wire.call(Projects.method.read, {}).catch(error => error);
-      if (!(refusal instanceof Refused)) throw new Error('The list of projects was answered.');
+      if (!(refusal instanceof Refused)) {
+        throw new Error('The list of projects was answered.');
+      }
       equal(refusal.code, 'signed-out', 'the refusal');
     } finally {
       wire.close();
@@ -237,7 +255,9 @@ await probe(
       const before = await told();
       const refused = async (what, method, request) => {
         const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
-        if (!(answer instanceof Refused)) throw new Error(`${what} was not refused.`);
+        if (!(answer instanceof Refused)) {
+          throw new Error(`${what} was not refused.`);
+        }
         equal(await told(), before, `what git says after ${what}`);
       };
       const paths = [
@@ -269,11 +289,13 @@ await probe(
         files: [{ itemId: 'nothing', path: 'inside.md' }],
       });
       /* a branch made to read as an option: the branches are not offered yet, and nothing is done with one */
-      for (const ref of ['--orphan', '-f', '--detach', 'main --force', '-'])
+      for (const ref of ['--orphan', '-f', '--detach', 'main --force', '-']) {
         await refused(`a checkout of "${ref}"`, Git.method.checkout, { ref });
+      }
       /* a push goes to the remote of the project's own repository and nowhere a page names */
-      for (const root of ['--mirror', '--force', '../..', 'origin'])
+      for (const root of ['--mirror', '--force', '../..', 'origin']) {
         await refused(`a push to "${root}"`, Git.method.push, { root });
+      }
 
       /* a file whose name reads as an option is a file: the commit takes it, and is no other commit for it */
       await writeFile(join(clone.inner, '--amend'), 'A file with the name of an option.\n');
@@ -315,7 +337,9 @@ await probe(
       ];
       for (const [what, request] of clones) {
         const answer = await wire.call(Projects.method.clone, request).catch(error => error);
-        if (!(answer instanceof Refused)) throw new Error(`A clone with ${what} was not refused.`);
+        if (!(answer instanceof Refused)) {
+          throw new Error(`A clone with ${what} was not refused.`);
+        }
         equal(await told(), asIs, `what git says after a clone with ${what}`);
         equal(
           [into, join(program.home, 'written')].filter(path => existsSync(path)).join(', '),
@@ -371,8 +395,11 @@ await probe(
     const index = () => readFile(join(linked.folder, '.git', 'index'));
     const before = await index();
     const nothingRan = what => {
-      for (const path of [ran, written])
-        if (existsSync(path)) throw new Error(`${what} ran what a repository or a page named: ${path} is there.`);
+      for (const path of [ran, written]) {
+        if (existsSync(path)) {
+          throw new Error(`${what} ran what a repository or a page named: ${path} is there.`);
+        }
+      }
     };
 
     const { wire, Identity, Projects, Solution, Content, Status, Git, Refused } = await connection(program);
@@ -426,22 +453,28 @@ await probe(
       const was = await asIs();
       const refused = async (what, method, request) => {
         const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
-        if (!(answer instanceof Refused))
+        if (!(answer instanceof Refused)) {
           throw new Error(`${what} was not refused: ${JSON.stringify(answer).slice(0, 300)}`);
+        }
         equal(await asIs(), was, `the files after ${what}`);
       };
       /* what is answered holds nothing of what is outside, and no commit */
       const nothingOf = async (what, method, request) => {
         const answer = await wire.call(method, { projectId, ...request }).catch(error => error);
-        if (!(answer instanceof Refused) && (JSON.stringify(answer).includes(SECRET) || answer.commits?.length))
+        if (!(answer instanceof Refused) && (JSON.stringify(answer).includes(SECRET) || answer.commits?.length)) {
           throw new Error(`${what} says what is outside: ${JSON.stringify(answer).slice(0, 300)}`);
+        }
         equal(await asIs(), was, `the files after ${what}`);
       };
       /* a file that is asked for as text is refused, or shows as a file that is not read, with the words for why */
       const notRead = async (what, request) => {
         const answer = await wire.call(Content.method.readFile, { projectId, ...request }).catch(error => error);
-        if (!(answer instanceof Refused) && (answer.text || !answer.notText || JSON.stringify(answer).includes(SECRET)))
+        if (
+          !(answer instanceof Refused) &&
+          (answer.text || !answer.notText || JSON.stringify(answer).includes(SECRET))
+        ) {
           throw new Error(`${what} was read: ${JSON.stringify(answer).slice(0, 300)}`);
+        }
       };
       for (const path of paths) {
         const file = { itemId: rootId, path };
@@ -507,13 +540,17 @@ await probe(
       let wrong = [];
       while (Date.now() < deadline) {
         wrong = (await wire.call(Status.method.read, { projectId })).problems.filter(one => one.code === 'link');
-        if (wrong.length === said.length) break;
+        if (wrong.length === said.length) {
+          break;
+        }
         await new Promise(done => setTimeout(done, 100));
       }
       equal(wrong.length, said.length, 'how many links a file of the repository says that are errors');
-      for (const one of wrong)
-        if (!one.message.includes('is a link that cannot be followed.'))
+      for (const one of wrong) {
+        if (!one.message.includes('is a link that cannot be followed.')) {
           throw new Error(`A link that cannot be followed says: ${one.message}`);
+        }
+      }
       const items = (await wire.call(Solution.method.read, { projectId })).items;
       equal(items.filter(item => item.fromLink).length, 0, 'how many items show under links that lead nowhere');
       nothingRan('A link a file of the repository says');
@@ -578,8 +615,9 @@ await probe(
     ];
     for (const [what, ...asked] of tries) {
       const answer = await runGit(clone.folder, ...asked).catch(error => error);
-      if (!(answer instanceof Refused || answer instanceof GitRefused))
+      if (!(answer instanceof Refused || answer instanceof GitRefused)) {
         throw new Error(`${what} was not refused: ${JSON.stringify(asked)}`);
+      }
       equal(await told(), before, `what git says after ${what}`);
     }
     console.log(`      tried ${tries.length} calls of git`);

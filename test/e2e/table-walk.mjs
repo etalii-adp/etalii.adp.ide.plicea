@@ -16,23 +16,32 @@ export function walker(page, { read, undone }) {
     const until = Date.now() + within;
     for (;;) {
       const is = await now();
-      if (same(is, expected)) return;
-      if (Date.now() > until) fail(`${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected`);
+      if (same(is, expected)) {
+        return;
+      }
+      if (Date.now() > until) {
+        fail(`${what}: ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected`);
+      }
       await new Promise(next => setTimeout(next, 25));
     }
   };
   /* what a gesture leaves in the file of the table, where it has one: of(table) gives what is there and what the
      definition says is there */
   const leaves = async (what, of) => {
-    if (!read) return;
+    if (!read) {
+      return;
+    }
     const until = Date.now() + SOON;
     for (;;) {
       const [is, expected] = of(await read());
-      if (same(is, expected)) return;
-      if (Date.now() > until)
+      if (same(is, expected)) {
+        return;
+      }
+      if (Date.now() > until) {
         fail(
           `${what} leaves ${JSON.stringify(is)} in the file within ${SOON} ms, where the definition says ${JSON.stringify(expected)}`,
         );
+      }
       await new Promise(next => setTimeout(next, 25));
     }
   };
@@ -58,7 +67,9 @@ export function walker(page, { read, undone }) {
     const id = await tool
       .locator('thead th[data-el^="p."]')
       .evaluateAll((heads, name) => heads.find(head => head.innerText.trim() === name)?.dataset.col, name);
-    if (!/^[0-9a-z]{25}$/.test(id ?? '')) fail(`The column ${name} has the id ${id}, where a ShortGuid was expected.`);
+    if (!/^[0-9a-z]{25}$/.test(id ?? '')) {
+      fail(`The column ${name} has the id ${id}, where a ShortGuid was expected.`);
+    }
     return id;
   };
   /* the id of an option of a property by its name, in a table as its file has it */

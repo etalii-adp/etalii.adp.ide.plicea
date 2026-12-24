@@ -68,17 +68,21 @@ test('the index for the pages says of each tool what its folder says: its kind, 
       },
     }));
     let borrowed = 0;
-    for (const { tool, json } of said)
-      for (const side of ['client', 'service'] as const)
+    for (const { tool, json } of said) {
+      for (const side of ['client', 'service'] as const) {
         for (const name of Object.keys(json.imports?.[side] ?? {})) {
           const owner = faceOwner(name);
-          if (!owner || HELD.has(name)) continue;
+          if (!owner || HELD.has(name)) {
+            continue;
+          }
           borrowed++;
           const offered = all.find(one => one.tool === owner);
           assert.ok(offered, `${tool} takes ${name} of ${owner}, which has no package`);
           const code = readFileSync(join(out, offered.package, `${side}.js`), 'utf8');
           assert.ok(code.includes(JSON.stringify(name)), `the package of ${owner} does not offer ${name}`);
         }
+      }
+    }
     assert.ok(borrowed, 'no package takes the public face of another tool');
   } finally {
     await rm(out, { recursive: true, force: true });

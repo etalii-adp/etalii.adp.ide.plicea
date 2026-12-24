@@ -40,8 +40,12 @@ async function warns(page, expected, what, within = SOON) {
   const until = Date.now() + within;
   for (;;) {
     const now = await warning(page);
-    if (now === expected) return;
-    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    if (now === expected) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, `${what}, within ${within} ms`);
+    }
     await new Promise(next => setTimeout(next, 25));
   }
 }
@@ -179,8 +183,9 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       await open(page, program, 'wizard/');
       await ready(page);
       await page.locator('[data-size="console"]').click();
-      while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+      while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
         await page.locator('.wz [data-next]').click();
+      }
       await page.locator('#wz-name').fill(name);
       const folder = join(program.home, name.toLowerCase().replace(/ /g, '-'));
       await page.locator('#wz-path').fill(folder);
@@ -260,8 +265,9 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     await open(page, program, 'wizard/');
     await ready(page);
     await page.locator('[data-size="console"]').click();
-    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
+    }
     await page.locator('#wz-name').fill('Quay Side');
     const inside = join(outer, 'quay-side');
     await page.locator('#wz-path').fill(inside);

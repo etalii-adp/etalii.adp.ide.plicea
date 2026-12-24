@@ -27,7 +27,11 @@ test('places: a new window shows the Toolbox over the Properties, and every plac
   const [docked, shown] = defaultLayout();
   assert.deepEqual([docked.toolbox, docked.properties], ['right-top', 'right-bottom']);
   assert.deepEqual([shown['right-top'], shown['right-bottom']], ['toolbox', 'properties']);
-  for (const place of PLACES) if (shown[place]) assert.deepEqual(docked[shown[place]], place, place);
+  for (const place of PLACES) {
+    if (shown[place]) {
+      assert.deepEqual(docked[shown[place]], place, place);
+    }
+  }
   /* what is handed out is a copy: changing it leaves the next window as it was */
   docked.toolbox = 'left-bottom';
   shown['right-top'] = null;

@@ -168,8 +168,9 @@ test('every line of an .adp is whole by itself: a text with line ends in it is s
   const breaks = new RegExp(`[\\r${String.fromCharCode(0x2028, 0x85, 0xfeff)}]`);
   assert.ok(!breaks.test(text), 'a character some tools end a line at is written as it is');
   /* a key and then nothing, a key and its value, or one thing of a list between braces */
-  for (const line of text.split('\n').slice(1, -1))
+  for (const line of text.split('\n').slice(1, -1)) {
     assert.match(line, /^(\w+:( \S.*)?|  - \{ .* \}|  \w+: \S.*)$/, line);
+  }
 });
 
 test('an id that would read as a number is written between quotes and read back as it is', () => {
@@ -207,7 +208,9 @@ test('what a merge that keeps both sides leaves is read as the form says', () =>
   const place = `  - { place: ${A}, x: 0, y: 0 }`;
   const flow = `  - { from: ${A}, to: ${B} }`;
   /* the same line twice is one, whatever it is */
-  for (const line of [child, place, flow, NOTE_ONE_LINE]) assert.deepEqual(settingsOf(after(line, line)), full);
+  for (const line of [child, place, flow, NOTE_ONE_LINE]) {
+    assert.deepEqual(settingsOf(after(line, line)), full);
+  }
   /* a place given twice is the last one, where the first was */
   assert.deepEqual(settingsOf(after(NOTE_TWO_LINE, `  - { place: ${A}, x: 9, y: 9 }`)).canvas.slice(0, 2), [
     { place: A, x: 9, y: 9 },
@@ -334,8 +337,9 @@ test('a .user.adp holds what a person set, and nothing when nothing was set', ()
   const nothing = readUserSettings('');
   assert.ok('settings' in nothing);
   assert.deepEqual(nothing.settings, { header: [], canvas: [] });
-  for (const wrong of ['children: []\n', `canvas:\n  - { from: ${A}, to: ${B} }\n`, 'name: "Mine"\n'])
+  for (const wrong of ['children: []\n', `canvas:\n  - { from: ${A}, to: ${B} }\n`, 'name: "Mine"\n']) {
     assert.ok('error' in readUserSettings(wrong), wrong);
+  }
 });
 
 test('the colour of an icon is kept beside the icon, is one of the eight an icon is drawn in, and is with the name and the kind of what it is of', () => {
@@ -577,10 +581,12 @@ test('a name a folder cannot hold is refused with the reason', () => {
     '',
     '.',
     '..',
-  ])
+  ]) {
     assert.ok(refusedName(name), name);
-  for (const name of ['.adp', 'notes.md', 'Read me.md', 'console', 'com10', 'ünïcode.sql', '.gitignore'])
+  }
+  for (const name of ['.adp', 'notes.md', 'Read me.md', 'console', 'com10', 'ünïcode.sql', '.gitignore']) {
     assert.equal(refusedName(name), undefined, name);
+  }
   assert.match(refusedIn('Notes.md', ['notes.md']) ?? '', /only in its capitals/);
   assert.match(refusedIn('notes.md', ['notes.md']) ?? '', /there already/);
   assert.equal(refusedIn('other.md', ['notes.md']), undefined);

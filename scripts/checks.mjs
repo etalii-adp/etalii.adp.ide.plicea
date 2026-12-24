@@ -87,7 +87,9 @@ export function versionlessTexts(texts) {
     plain[at] = text.replace(SPECIFIER, (whole, quote, named) => {
       const reached = versionless(posix.join(posix.dirname(file), named));
       let from = posix.relative(posix.dirname(at), reached);
-      if (!from.startsWith('.')) from = './' + from;
+      if (!from.startsWith('.')) {
+        from = './' + from;
+      }
       /* only a path that led through a version changes: every other text between quotes is left as it is */
       const same = posix.join(posix.dirname(at), named) === reached;
       return same ? whole : quote + from + (named.endsWith('/') ? '/' : '') + quote;
@@ -101,8 +103,12 @@ async function files(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = dir + '/' + entry.name;
     if (entry.isDirectory()) {
-      if (!TOOL_TESTS.test(versionless(path))) found.push(...(await files(path)));
-    } else if (/\.(tsx?|html|css)$/.test(entry.name)) found.push(path);
+      if (!TOOL_TESTS.test(versionless(path))) {
+        found.push(...(await files(path)));
+      }
+    } else if (/\.(tsx?|html|css)$/.test(entry.name)) {
+      found.push(path);
+    }
   }
   return found;
 }
@@ -165,7 +171,11 @@ export async function exampleNames() {
   /* an item is named by the .adp of its folder, or by the entry of its file in the .adp of the folder it is in */
   for (const text of Object.values(settings)) {
     const read = parse(text, { uniqueKeys: false }) ?? {};
-    for (const named of [read, ...(read.children ?? [])]) if (named.name) names.add(named.name);
+    for (const named of [read, ...(read.children ?? [])]) {
+      if (named.name) {
+        names.add(named.name);
+      }
+    }
   }
   /* a name of one common word says nothing about where it came from */
   return [...names].filter(n => /\s/.test(n));
@@ -204,35 +214,45 @@ const STATE_WRITE = /\bstate\.\w+\s*=(?!=)|\b(?:update|updateState|changes)\s*\(
 function bodyAt(text, open) {
   let depth = 0;
   for (let at = open; at < text.length; at++) {
-    if (text[at] === '{') depth++;
-    else if (text[at] === '}' && --depth === 0) return text.slice(open, at + 1);
+    if (text[at] === '{') {
+      depth++;
+    } else if (text[at] === '}' && --depth === 0) {
+      return text.slice(open, at + 1);
+    }
   }
   return text.slice(open);
 }
 function partFindings(file, text) {
   const found = [];
-  if (!file.startsWith('src/core/client/') && !file.startsWith(tools)) return found;
-  if (file !== PARTS)
-    for (const m of text.matchAll(REPAINT))
+  if (!file.startsWith('src/core/client/') && !file.startsWith(tools)) {
+    return found;
+  }
+  if (file !== PARTS) {
+    for (const m of text.matchAll(REPAINT)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: ${m[1] ?? m[2]} names a part to draw; a part is drawn again when what it read changed (contracts/window-state.md)`,
       );
+    }
+  }
   for (const m of text.matchAll(IMPORTS)) {
     const reached = reachedFrom(file, m[2]);
-    if (reached === PARTS && !PARTS_OPEN.has(file))
+    if (reached === PARTS && !PARTS_OPEN.has(file)) {
       found.push(`${file}:${lineOf(text, m.index)}: parts.ts is imported outside the modules that register a part`);
-    if (reached === STATE && /(^|,)\s*keep\s*(,|$)/.test(m[1]))
+    }
+    if (reached === STATE && /(^|,)\s*keep\s*(,|$)/.test(m[1])) {
       found.push(
         `${file}:${lineOf(text, m.index)}: keep is imported from state.ts; the window's state is kept by its one effect`,
       );
+    }
   }
   for (const m of text.matchAll(PART_DRAW)) {
     const body = bodyAt(text, m.index + m[0].length - 1);
     const write = body.match(STATE_WRITE);
-    if (write)
+    if (write) {
       found.push(
         `${file}:${lineOf(text, m.index + m[0].length - 1 + (write.index ?? 0))}: a part changes the window's state while it draws: ${write[0].trim()}`,
       );
+    }
   }
   return found;
 }
@@ -273,7 +293,9 @@ const SHAPES = /\bimport\s+type\s+\{[^}]*\}\s+from\s+'(\.\.\/)+(core\/)?(storage
 const HIERARCHY_FORM = 'src/tools/ide/ide-hierarchy/disk/public.ts';
 /* what a module of the form may import: a package and a module of the form, or a module the form goes by */
 function formMay(file, named) {
-  if (!named.startsWith('.')) return FORM.test(named);
+  if (!named.startsWith('.')) {
+    return FORM.test(named);
+  }
   const reached = posix.join(posix.dirname(file), named).replace(/\.ts$/, '');
   return (
     FORM_MODULE.test(reached) ||
@@ -341,10 +363,16 @@ const said = text => bare(text).replace(/\s+/g, ' ').trim();
 export function copiesIn(texts) {
   const found = [];
   const elsewhere = new Map();
-  for (const [file, text] of Object.entries(texts)) if (!file.startsWith(admin)) elsewhere.set(said(text), file);
+  for (const [file, text] of Object.entries(texts)) {
+    if (!file.startsWith(admin)) {
+      elsewhere.set(said(text), file);
+    }
+  }
   for (const [file, text] of Object.entries(texts)) {
     const same = file.startsWith(admin) && said(text).length >= LEAST && elsewhere.get(said(text));
-    if (same) found.push(`${file}: the text of ${same}, comments aside; what both portals use is in a common folder`);
+    if (same) {
+      found.push(`${file}: the text of ${same}, comments aside; what both portals use is in a common folder`);
+    }
   }
   return found;
 }
@@ -451,19 +479,22 @@ const CONTRACT = /^src\/core\/client\/common\/tool\/(contract|types)\.ts$/;
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
-  if ((isToolFolder(file) || file.startsWith('src/core/client/common/tool/')) && HOLDS_HOST.test(text))
+  if ((isToolFolder(file) || file.startsWith('src/core/client/common/tool/')) && HOLDS_HOST.test(text)) {
     found.push(
       `${file}:${lineOf(text, text.search(HOLDS_HOST))}: holds a host for others to import; the page hands its host to a tool where it calls one`,
     );
+  }
   for (const m of text.matchAll(IMPORTED)) {
     const named = m[1] ?? m[2];
     const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : '';
-    if (!file.startsWith(CLONE_WORKER) && !isProgram(file) && isProgram(reached))
+    if (!file.startsWith(CLONE_WORKER) && !isProgram(file) && isProgram(reached)) {
       found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}, which is the program's; no page holds it`);
-    if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page)))
+    }
+    if (file.startsWith(admin) && USER_PAGES.some(page => (reached + '/').startsWith(page))) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the administration portal imports ${named}, a page of the user portal; what both use is in a common folder`,
       );
+    }
     if (
       isTool(file) &&
       named.startsWith('.') &&
@@ -472,36 +503,43 @@ export function findingsIn(file, source, names) {
       !(file.startsWith(SYMBOLS) && SYMBOLS_READ.test(reached)) &&
       !(GIT_PAGE.test(file) && GIT_PAGE_READ.test(reached)) &&
       !(file.startsWith(COLLABORATE_PAGE) && COLLABORATE_PROTOCOL.test(reached.replace(/\.tsx?$/, '')))
-    )
+    ) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and contract`,
       );
-    if (file === KIT && PAGE_PRIMITIVE.test(reached))
+    }
+    if (file === KIT && PAGE_PRIMITIVE.test(reached)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the kit imports ${named}; it hands the tools the page's primitives through page-base alone`,
       );
-    if (reached.replace(/\.ts$/, '') === TOOL_HOST && !file.startsWith('src/core/client/'))
+    }
+    if (reached.replace(/\.ts$/, '') === TOOL_HOST && !file.startsWith('src/core/client/')) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, the page's host; the page hands it to a tool where it calls one`,
       );
-    if (MADE.test(named) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index))
+    }
+    if (MADE.test(named) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/core/loader/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
       );
-    if (TOOL_TEST.test(file) && reached.startsWith('test/') && !reached.startsWith('test/support/'))
+    }
+    if (TOOL_TEST.test(file) && reached.startsWith('test/') && !reached.startsWith('test/support/')) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a test of a tool imports ${named}; a tool's tests use the shared tests' helpers through test/support/ alone`,
       );
+    }
     const from = toolOf(file);
     const to = toolOf(reached + '/');
-    if (from && to && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached))
+    if (from && to && (from.set !== to.set || from.folder !== to.folder) && !PUBLIC_FACE.test(reached)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, a file another tool keeps to itself; a tool uses another through its public.ts (or client/public.ts, service/public.ts), and what several share is a tool of its own`,
       );
-    if (file.startsWith(DESIGNERS) && to && !symbolsFace(reached))
+    }
+    if (file.startsWith(DESIGNERS) && to && !symbolsFace(reached)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a designer imports ${named}, of a tool; a designer is what tools are built from, and imports none of them`,
       );
+    }
     /* the form of a project on disk (src/core/disk/, etalii.adp spec 110, FR-034, contracts/checks.md "Form on disk") is
        read by the page's storage, the program, the worker of a clone and the tools' forms on disk, and itself knows
        none of them: no page and no tool's page side imports it, and it imports nothing of the service, as the rule of the
@@ -510,14 +548,16 @@ export function findingsIn(file, source, names) {
       reached.startsWith(disk) &&
       !file.startsWith(disk) &&
       ((file.startsWith('src/core/client/') && !file.startsWith(CLONE_WORKER)) || isTool(file))
-    )
+    ) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, the form of a project on disk; the page reaches it through the storage, and a tool through its disk/ folder`,
       );
-    if (CONTRACT.test(file) && reached.startsWith('src/core/client/common/ide/'))
+    }
+    if (CONTRACT.test(file) && reached.startsWith('src/core/client/common/ide/')) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/core/client/common/tool/types.ts) and the page implements them`,
       );
+    }
     if (
       !isToolFolder(file) &&
       !isProgram(file) &&
@@ -526,40 +566,46 @@ export function findingsIn(file, source, names) {
       !GATHERER.test(reached) &&
       !reached.startsWith(DESIGNERS) &&
       !reached.startsWith(SYMBOLS)
-    )
+    ) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the page imports ${named}, a file of a tool; the page reaches a tool through the sets it is given and the tools it loads (src/core/loader/set.ts, src/core/loader/client/page-tools.ts)`,
       );
-    if (file.startsWith(RELAY) && named.startsWith('.') && !reached.startsWith(RELAY))
+    }
+    if (file.startsWith(RELAY) && named.startsWith('.') && !reached.startsWith(RELAY)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: the relay imports ${named}; it is deployed on its own and holds nothing of Plicea's`,
       );
+    }
     if (
       (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
       reached !== PRESENT &&
       (reached.startsWith('src/core/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
-    )
+    ) {
       found.push(
         `${file}:${lineOf(text, m.index)}: ${file.startsWith(git) ? 'git' : 'the worker of a clone'} imports ${named}; it runs the program's service, not the IDE's window`,
       );
+    }
     /* the worker of a clone is the program, which reads the web pages of its folders as on a computer */
     if (
       HTML_READERS.includes(reached.replace(/\.ts$/, '')) &&
       !HTML_READERS.slice(1).includes(file.replace(/\.ts$/, '')) &&
       !file.startsWith(CLONE_WORKER) &&
       !isProgram(file)
-    )
+    ) {
       found.push(
         `${file}:${lineOf(text, m.index)}: a page imports ${named}, which reads HTML with a parser for Node; no page holds it`,
       );
+    }
   }
   /* the worker of a clone is no page: it keeps the clone in the browser's database itself, and of the storage it holds
      the one end of the wire's connection over a port */
   const worker = file.startsWith(CLONE_WORKER);
   if (!behind(file) && !file.startsWith(RELAY)) {
-    if (!worker)
-      for (const m of text.matchAll(KEPT))
+    if (!worker) {
+      for (const m of text.matchAll(KEPT)) {
         found.push(`${file}:${lineOf(text, m.index)}: ${m[0].replace('(', '')} is used outside ${storage}`);
+      }
+    }
     for (const m of text.matchAll(/from\s+'(\.[^']*)'/g)) {
       const reached = posix.join(posix.dirname(file), m[1]).replace(/\.tsx?$/, '');
       if (
@@ -567,8 +613,9 @@ export function findingsIn(file, source, names) {
         !reached.startsWith(service) &&
         !(reached.startsWith(git) && !reached.startsWith(gitDiff)) &&
         !isBackendTool(reached)
-      )
+      ) {
         continue;
+      }
       const named = reached.startsWith(src + '/') ? reached.slice(src.length + 1) : reached;
       if (
         !OPEN.has(named) &&
@@ -578,17 +625,20 @@ export function findingsIn(file, source, names) {
         !(worker && WORKER_READS.has(named)) &&
         !(worker && isProgram(reached)) &&
         !(GIVES_TOOLS.test(file) && reached === 'src/core/loader/set')
-      )
+      ) {
         found.push(`${file}:${lineOf(text, m.index)}: a page imports ${named}; pages read through storage/index`);
+      }
     }
   }
   /* What git writes is read in two files alone (etalii.adp spec 109, contracts/git-questions.md): a row of the table is
      run and its text read in src/core/git/program/run.ts and answers.ts, and whoever is elsewhere asks a question of the
      port and is handed what it is. */
-  if (!GIT_READ.has(file))
+  if (!GIT_READ.has(file)) {
     for (const m of text.matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s+'([^']*)'/g)) {
       const reached = m[2].startsWith('.') ? posix.join(posix.dirname(file), m[2]).replace(/\.ts$/, '') : m[2];
-      if (!GIT_READ.has(reached + '.ts')) continue;
+      if (!GIT_READ.has(reached + '.ts')) {
+        continue;
+      }
       const read = m[1].split(',').map(
         name =>
           name
@@ -597,58 +647,77 @@ export function findingsIn(file, source, names) {
             .split(/(?<!\s)\s+as\s+/)[0],
       );
       const wrong = read.find(name => name === 'runGit' || name === 'Ran' || /^parse[A-Z]/.test(name));
-      if (wrong)
+      if (wrong) {
         found.push(
           `${file}:${lineOf(text, m.index)}: ${wrong} is imported outside ${git}program/run.ts and answers.ts; git is asked through the port (${git}port.ts), which hands on what it said as what it is`,
         );
+      }
     }
+  }
   /* isomorphic-git answers in the browser's git alone, and in the worker that clones for it */
-  if (!file.startsWith(GIT_BROWSER) && !file.startsWith(CLONE_WORKER) && !file.startsWith(RELAY))
-    for (const m of text.matchAll(/from\s+'isomorphic-git(?:\/[^']*)?'/g))
+  if (!file.startsWith(GIT_BROWSER) && !file.startsWith(CLONE_WORKER) && !file.startsWith(RELAY)) {
+    for (const m of text.matchAll(/from\s+'isomorphic-git(?:\/[^']*)?'/g)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: isomorphic-git is imported outside ${GIT_BROWSER} and the worker of the clone`,
       );
+    }
+  }
   /* the browser's git knows the program's git by its types and its refusal alone: it runs nothing and reads no text */
-  if (file.startsWith(GIT_BROWSER))
+  if (file.startsWith(GIT_BROWSER)) {
     for (const m of text.matchAll(/import\s*(type\s*)?\{([^}]*)\}\s*from\s+'\.\.\/program\/[^']*'/g)) {
-      if (m[1]) continue;
+      if (m[1]) {
+        continue;
+      }
       const wrong = m[2]
         .split(',')
         .map(name => name.trim())
         .find(name => name && !name.startsWith('type ') && name !== 'GitRefused');
-      if (wrong)
+      if (wrong) {
         found.push(
           `${file}:${lineOf(text, m.index)}: the browser's git imports ${wrong} of the program's git; it may know its types and GitRefused`,
         );
+      }
     }
-  if (isForm(file) || file === DISK_CONTRACT + '.ts')
-    for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED))
-      if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER))
+  }
+  if (isForm(file) || file === DISK_CONTRACT + '.ts') {
+    for (const m of text.replace(SHAPES, shape => shape.replace(/[^\n]/g, ' ')).matchAll(IMPORTED)) {
+      if (!formMay(file, m[1] ?? m[2]) && !(file === HTML_READER + '.ts' && (m[1] ?? m[2]) === HTML_PARSER)) {
         found.push(
           `${file}:${lineOf(text, m.index)}: the form of a project on disk imports ${m[1] ?? m[2]}; it knows neither Node nor a page`,
         );
-  if (inCode(file) && !answersCalls(file))
-    for (const m of text.matchAll(ANSWERS))
+      }
+    }
+  }
+  if (inCode(file) && !answersCalls(file)) {
+    for (const m of text.matchAll(ANSWERS)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: ${m[1]}.${m[2]} is answered here; one server answers the storage contract, the program's (src/core/service/workspace/)`,
       );
-  if (file.endsWith('.ts') && !behind(file) && !OWN_PAGES.has(file))
-    for (const m of text.matchAll(DRAWN))
+    }
+  }
+  if (file.endsWith('.ts') && !behind(file) && !OWN_PAGES.has(file)) {
+    for (const m of text.matchAll(DRAWN)) {
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);
-  if (file.endsWith('.tsx'))
+    }
+  }
+  if (file.endsWith('.tsx')) {
     for (const one of statementsIn(text)) {
       const held = one.word === 'import' && !ofTypes(one) && HELD.exec(one.module);
-      if (held)
+      if (held) {
         found.push(
           `${file}:${lineOf(text, one.index)}: a template imports ${held[1]}; it is handed what it shows and what it can ask for`,
         );
+      }
     }
+  }
   found.push(...partFindings(file, text));
-  if (names.length && !written.some(dir => file.startsWith(dir)))
-    for (const m of text.matchAll(pattern(names)))
+  if (names.length && !written.some(dir => file.startsWith(dir))) {
+    for (const m of text.matchAll(pattern(names))) {
       found.push(
         `${file}:${lineOf(text, m.index)}: "${m[0]}" is a name of the example data, outside examples/ and the YAML files of ${example}`,
       );
+    }
+  }
   return found;
 }
 
@@ -659,7 +728,9 @@ export function findingsIn(file, source, names) {
 const PAGE_ONLY = /^(preact)(\/|$)/;
 const TYPE_ONLY = /^\s*(import|export)\s+type\b/;
 function resolvedIn(texts, from, named) {
-  if (!named.startsWith('.')) return undefined;
+  if (!named.startsWith('.')) {
+    return undefined;
+  }
   const path = posix.join(posix.dirname(from), named);
   return [path, path + '.ts', path + '.tsx', path + '/index.ts'].find(candidate => candidate in texts);
 }
@@ -670,24 +741,34 @@ export function declarationsIn(texts) {
   const queue = [];
   const follow = (from, text, onEach) => {
     for (const line of bare(text).split('\n')) {
-      if (TYPE_ONLY.test(line)) continue;
-      for (const m of line.matchAll(IMPORTED)) onEach(m[1] ?? m[2], resolvedIn(texts, from, m[1] ?? m[2]));
+      if (TYPE_ONLY.test(line)) {
+        continue;
+      }
+      for (const m of line.matchAll(IMPORTED)) {
+        onEach(m[1] ?? m[2], resolvedIn(texts, from, m[1] ?? m[2]));
+      }
     }
   };
-  for (const [file, text] of Object.entries(texts))
-    if (behind(file))
+  for (const [file, text] of Object.entries(texts)) {
+    if (behind(file)) {
       follow(file, text, (_named, to) => {
-        if (to && inToolFolder(to) && !seen.has(to)) seen.add(to) && queue.push([to, file]);
+        if (to && inToolFolder(to) && !seen.has(to)) {
+          seen.add(to) && queue.push([to, file]);
+        }
       });
+    }
+  }
   while (queue.length) {
     const [file, via] = queue.shift();
     follow(file, texts[file], (named, to) => {
       const reached = named.startsWith('.') ? posix.join(posix.dirname(file), named) : named;
-      if (reached.startsWith('src/core/client/common/') || PAGE_ONLY.test(named))
+      if (reached.startsWith('src/core/client/common/') || PAGE_ONLY.test(named)) {
         found.push(
           `${file}: the storage reads it (through ${via}), and it imports ${named}, which is of a page; a declaration of a tool imports nothing of a page`,
         );
-      else if (to && isToolFolder(to) && !seen.has(to)) seen.add(to) && queue.push([to, via]);
+      } else if (to && isToolFolder(to) && !seen.has(to)) {
+        seen.add(to) && queue.push([to, via]);
+      }
     });
   }
   return found;
@@ -710,18 +791,25 @@ export function toolSideIn(texts) {
       const file = queue.shift();
       for (const one of statementsIn(bare(texts[file]))) {
         {
-          if (ofTypes(one)) continue;
+          if (ofTypes(one)) {
+            continue;
+          }
           const named = one.module;
-          if (/^src\/core\/client\/common\/tool\/contract\.ts$/.test(start) && file === start)
+          if (/^src\/core\/client\/common\/tool\/contract\.ts$/.test(start) && file === start) {
             found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
+          }
           const to = resolvedIn(texts, file, named);
-          if (!to || seen.has(to)) continue;
+          if (!to || seen.has(to)) {
+            continue;
+          }
           seen.set(to, [...seen.get(file), to]);
-          if (WINDOW.test(to))
+          if (WINDOW.test(to)) {
             found.push(
               `${start}: reaches ${to}, which keeps the window's state (${seen.get(to).join(' > ')}); the kit holds nothing of the window, and what a tool asks of it goes through the host`,
             );
-          else queue.push(to);
+          } else {
+            queue.push(to);
+          }
         }
       }
     }
@@ -748,17 +836,24 @@ const OWN_FOLDER = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\//;
 export async function toolNames(root = '.') {
   const named = [];
   for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
-    if (!set.isDirectory() || set.name.startsWith('_')) continue;
+    if (!set.isDirectory() || set.name.startsWith('_')) {
+      continue;
+    }
     /* the folders of the set, and those of a folder of tools in it (src/tools/external/github/), which has no tool.ts */
     const folders = [];
     for (const one of await readdir(posix.join(root, tools, set.name), { withFileTypes: true })) {
-      if (!one.isDirectory() || one.name === 'client' || one.name === 'service' || one.name.startsWith('_')) continue;
+      if (!one.isDirectory() || one.name === 'client' || one.name === 'service' || one.name.startsWith('_')) {
+        continue;
+      }
       const at = posix.join(set.name, one.name);
       folders.push({ name: one.name, at });
-      if (!versionOf(posix.join(root, tools, at)))
-        for (const inner of await readdir(posix.join(root, tools, at), { withFileTypes: true }))
-          if (inner.isDirectory() && !inner.name.startsWith('_'))
+      if (!versionOf(posix.join(root, tools, at))) {
+        for (const inner of await readdir(posix.join(root, tools, at), { withFileTypes: true })) {
+          if (inner.isDirectory() && !inner.name.startsWith('_')) {
             folders.push({ name: inner.name, at: posix.join(at, inner.name) });
+          }
+        }
+      }
     }
     for (const tool of folders) {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
@@ -766,8 +861,12 @@ export async function toolNames(root = '.') {
       const version = versionOf(posix.join(root, tools, tool.at)) ?? '';
       const own = file => readText(posix.join(root, tools, tool.at, version, file)).catch(() => undefined);
       const text = await own('tool.ts');
-      if (text === undefined) continue;
-      if (/^[ \t]*system: true,/m.test(text)) continue;
+      if (text === undefined) {
+        continue;
+      }
+      if (/^[ \t]*system: true,/m.test(text)) {
+        continue;
+      }
       const name = text.match(/^[ \t]*name: '([^']+)'/m)?.[1];
       const opens = text.match(/^[ \t]*tool: '([^']+)'/m)?.[1];
       named.push({
@@ -793,42 +892,64 @@ export function kindNamesIn(texts, named, allowed = {}) {
     /(?:\bkind(?:\.name)?\s*[!=]==\s*|\bkind:\s*|\b(?:kindNamed|kind)\(\s*)'([a-z-]+)'|\b(?:accepts|takes):\s*\[([^\]]*)\]/g;
   const asTool = /(?:\btool\s*[!=]==\s*|\btool:\s*|\b(?:ofTool|kindsOf)\(\s*)'([a-z-]+)'/g;
   for (const [file, raw] of Object.entries(texts)) {
-    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || /\/gen\//.test(file)) continue;
+    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || /\/gen\//.test(file)) {
+      continue;
+    }
     const text = bare(raw);
     const may = new Set(allowed[file]?.names ?? []);
     const report = (at, what) => {
       const tool = names.get(what) ?? folders.get(what) ?? types.get(what) ?? opened.get(what);
-      if (!may.has(what))
+      if (!may.has(what)) {
         found.push(
           `${file}:${lineOf(text, at)}: names ${what}, of the tool src/tools/${tool.type}, which can be taken away; what a kind does differently, its tool declares`,
         );
+      }
     };
     for (const m of text.matchAll(/'([a-z][a-z-]*(?:\/[a-z][\w-]*)?)'/g)) {
       const word = m[1];
-      if (types.has(word)) report(m.index, word);
-      else if (names.has(word) && !ORDINARY.has(word) && !GENERIC.has(word)) report(m.index, word);
-      else if (opened.has(word) && !ORDINARY.has(word) && !names.has(word)) report(m.index, word);
-      else if (folders.has(word) && word.includes('-')) report(m.index, word);
+      if (types.has(word)) {
+        report(m.index, word);
+      } else if (names.has(word) && !ORDINARY.has(word) && !GENERIC.has(word)) {
+        report(m.index, word);
+      } else if (opened.has(word) && !ORDINARY.has(word) && !names.has(word)) {
+        report(m.index, word);
+      } else if (folders.has(word) && word.includes('-')) {
+        report(m.index, word);
+      }
     }
     for (const m of text.matchAll(asKind)) {
       const listed = m[1] ? [m[1]] : [...(m[2] ?? '').matchAll(/'([a-z-]+)'/g)].map(one => one[1]);
-      for (const word of listed) if (ORDINARY.has(word) && names.has(word)) report(m.index, word);
+      for (const word of listed) {
+        if (ORDINARY.has(word) && names.has(word)) {
+          report(m.index, word);
+        }
+      }
     }
-    for (const m of text.matchAll(asTool))
-      if (ORDINARY.has(m[1]) && opened.has(m[1]) && !GENERIC.has(m[1])) report(m.index, m[1]);
+    for (const m of text.matchAll(asTool)) {
+      if (ORDINARY.has(m[1]) && opened.has(m[1]) && !GENERIC.has(m[1])) {
+        report(m.index, m[1]);
+      }
+    }
     for (const m of text.matchAll(/\bfrom\s+'([^']+)'|\bimport\(\s*'([^']+)'/g)) {
       const path = m[1] ?? m[2];
-      if (!path.startsWith('.')) continue;
+      if (!path.startsWith('.')) {
+        continue;
+      }
       const to = posix.join(posix.dirname(file), path);
       const tool = to.match(/^src\/tools\/(?:external\/github|[\w-]+)\/([\w-]+)(\/|$)/)?.[1];
-      if (tool && folders.has(tool)) report(m.index, folders.get(tool).folder);
+      if (tool && folders.has(tool)) {
+        report(m.index, folders.get(tool).folder);
+      }
     }
   }
   /* and an exception that is no longer needed goes from the list, so that it only shrinks */
-  for (const [file, { names: list }] of Object.entries(allowed))
-    for (const name of list)
-      if (texts[file] === undefined || !bare(texts[file]).includes(name))
+  for (const [file, { names: list }] of Object.entries(allowed)) {
+    for (const name of list) {
+      if (texts[file] === undefined || !bare(texts[file]).includes(name)) {
         found.push(`checks.names.json: ${file} no longer names ${name}; take it off the list`);
+      }
+    }
+  }
   return found;
 }
 
@@ -891,24 +1012,34 @@ export function layersIn(texts, allowed) {
   const seen = new Set();
   for (const [file, text] of Object.entries(texts)) {
     const from = layerOf(file);
-    if (!from || !/\.tsx?$/.test(file)) continue;
+    if (!from || !/\.tsx?$/.test(file)) {
+      continue;
+    }
     for (const one of statementsIn(bare(text))) {
-      if (!one.takes || !one.module.startsWith('.')) continue;
+      if (!one.takes || !one.module.startsWith('.')) {
+        continue;
+      }
       const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
       /* a folder is imported by its index */
       const reached = [named + '.ts', named + '.tsx'].some(one => one in texts) ? named : `${named}/index`;
       const to = layerOf(reached + '.ts');
-      if (!to || to[2] <= from[2]) continue;
+      if (!to || to[2] <= from[2]) {
+        continue;
+      }
       const pair = `${file} -> ${reached}`;
       seen.add(pair);
-      if (!listed.has(pair))
+      if (!listed.has(pair)) {
         found.push(
           `${file}:${lineOf(text, one.index)}: ${from[0]} imports ${reached}, of ${to[0]}, a layer above it; the layers go one way (checks.mjs, LAYERS)`,
         );
+      }
     }
   }
-  for (const pair of listed)
-    if (!seen.has(pair)) found.push(`checks.layers.json: ${pair} no longer goes up; take it off the list`);
+  for (const pair of listed) {
+    if (!seen.has(pair)) {
+      found.push(`checks.layers.json: ${pair} no longer goes up; take it off the list`);
+    }
+  }
   return found;
 }
 
@@ -945,7 +1076,9 @@ export function cyclesIn(texts) {
   const circles = [];
   let next = 0;
   for (const start of code) {
-    if (index.has(start)) continue;
+    if (index.has(start)) {
+      continue;
+    }
     const walk = [[start, 0]];
     index.set(start, next);
     low.set(start, next++);
@@ -964,7 +1097,9 @@ export function cyclesIn(texts) {
           stack.push(to);
           onStack.add(to);
           walk.push([to, 0]);
-        } else if (onStack.has(to)) low.set(file, Math.min(low.get(file), index.get(to)));
+        } else if (onStack.has(to)) {
+          low.set(file, Math.min(low.get(file), index.get(to)));
+        }
         continue;
       }
       walk.pop();
@@ -980,7 +1115,9 @@ export function cyclesIn(texts) {
           onStack.delete(one);
           circle.push(one);
         } while (one !== file);
-        if (circle.length > 1) circles.push(circle.sort(textOrder));
+        if (circle.length > 1) {
+          circles.push(circle.sort(textOrder));
+        }
       }
     }
   }
@@ -1031,37 +1168,51 @@ export function crossingsIn(texts, allowed) {
   const seen = new Set();
   const note = (pair, message) => {
     seen.add(pair);
-    if (!listed.has(pair)) found.push(message);
+    if (!listed.has(pair)) {
+      found.push(message);
+    }
   };
   for (const [file, text] of Object.entries(texts)) {
-    if (!crosses(file)) continue;
+    if (!crosses(file)) {
+      continue;
+    }
     const plain = bare(text);
     for (const one of statementsIn(plain)) {
-      if (!one.takes || !one.module.startsWith('.')) continue;
+      if (!one.takes || !one.module.startsWith('.')) {
+        continue;
+      }
       const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
-      if (!named.startsWith(src + '/') || CONTRACT_MODULES.some(pattern => pattern.test(named))) continue;
+      if (!named.startsWith(src + '/') || CONTRACT_MODULES.some(pattern => pattern.test(named))) {
+        continue;
+      }
       note(
         `${file} -> ${named}`,
         `${file}:${lineOf(text, one.index)}: a tool imports ${named} of the core; it reaches it through ${faceOf(named)} (etalii.adp spec 116, checks.boundary.json)`,
       );
     }
-    for (const m of plain.matchAll(RAW_IO))
+    for (const m of plain.matchAll(RAW_IO)) {
       note(
         `${file} -> node:${m[1]}`,
         `${file}:${lineOf(text, m.index)}: a tool uses node:${m[1]} itself; files, processes and the network are ide-io's (etalii.adp spec 116, FR-005)`,
       );
+    }
     const ownFetch = /import\s+(?:type\s+)?\{[^}]*\bfetch\b[^}]*\}\s+from/.test(plain);
     for (const m of plain.matchAll(RAW_WEB)) {
       const what = m[1] ?? 'fetch';
-      if (what === 'fetch' && ownFetch) continue;
+      if (what === 'fetch' && ownFetch) {
+        continue;
+      }
       note(
         `${file} -> ${what}`,
         `${file}:${lineOf(text, m.index)}: a tool uses ${what} itself; the network is ide-io's (etalii.adp spec 116, FR-005)`,
       );
     }
   }
-  for (const pair of listed)
-    if (!seen.has(pair)) found.push(`checks.boundary.json: ${pair} no longer crosses; take it off the list`);
+  for (const pair of listed) {
+    if (!seen.has(pair)) {
+      found.push(`checks.boundary.json: ${pair} no longer crosses; take it off the list`);
+    }
+  }
   return found;
 }
 
@@ -1079,21 +1230,31 @@ export function coreReachesIn(texts, allowed) {
   const listed = new Set(allowed['composition-root']?.imports ?? []);
   const seen = new Set();
   for (const [file, text] of Object.entries(texts)) {
-    if (!file.startsWith(src + '/') || !/\.tsx?$/.test(file)) continue;
+    if (!file.startsWith(src + '/') || !/\.tsx?$/.test(file)) {
+      continue;
+    }
     for (const one of statementsIn(bare(text))) {
-      if (!one.module.startsWith('.')) continue;
+      if (!one.module.startsWith('.')) {
+        continue;
+      }
       const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
-      if (!named.startsWith(tools) || TOOL_CONTRACT.test(named)) continue;
+      if (!named.startsWith(tools) || TOOL_CONTRACT.test(named)) {
+        continue;
+      }
       const pair = `${file} -> ${named}`;
       seen.add(pair);
-      if (!listed.has(pair))
+      if (!listed.has(pair)) {
         found.push(
           `${file}:${lineOf(text, one.index)}: the core imports ${named}, of a tool; the core is handed what it needs of a tool where its entry point starts (etalii.adp spec 116, FR-039, checks.boundary.json composition-root)`,
         );
+      }
     }
   }
-  for (const pair of listed)
-    if (!seen.has(pair)) found.push(`checks.boundary.json: ${pair} no longer goes into a tool; take it off the list`);
+  for (const pair of listed) {
+    if (!seen.has(pair)) {
+      found.push(`checks.boundary.json: ${pair} no longer goes into a tool; take it off the list`);
+    }
+  }
   return found;
 }
 
@@ -1104,10 +1265,11 @@ export function sharedFoldersIn(texts) {
   const found = new Set();
   for (const file of Object.keys(texts)) {
     const m = /^src\/tools\/([^_/][^/]*)\/(_[^/]+)\//.exec(file);
-    if (m)
+    if (m) {
       found.add(
         `src/tools/${m[1]}/${m[2]}/: code several tools share is a tool of its own, without a kind, which they name in their needs and import through its public face`,
       );
+    }
   }
   return [...found];
 }
@@ -1126,10 +1288,14 @@ export function outsideToolsIn(texts) {
   );
   const ownerOf = file => /^(src\/tools\/(?:external\/github|[^_/][^/]*)\/[^_/][^/]*)\//.exec(file)?.[1];
   for (const [file, raw] of Object.entries(texts)) {
-    if (!file.startsWith(tools) || !/\.tsx?$/.test(file)) continue;
+    if (!file.startsWith(tools) || !/\.tsx?$/.test(file)) {
+      continue;
+    }
     const owner = ownerOf(file);
     if (owner) {
-      if (!toolFolders.has(owner)) found.add(`${owner}/: a folder of a set is a tool, with a tool.ts`);
+      if (!toolFolders.has(owner)) {
+        found.add(`${owner}/: a folder of a set is a tool, with a tool.ts`);
+      }
       continue;
     }
     if (/^src\/tools\/[^_/][^/]*\/[^/]+$/.test(file)) {
@@ -1138,12 +1304,15 @@ export function outsideToolsIn(texts) {
     }
     for (const m of bare(raw).matchAll(/\bfrom\s+'([^']+)'|\bimport\(\s*'([^']+)'/g)) {
       const path = m[1] ?? m[2];
-      if (!path.startsWith('.')) continue;
+      if (!path.startsWith('.')) {
+        continue;
+      }
       const to = ownerOf(posix.join(posix.dirname(file), path) + '/');
-      if (to)
+      if (to) {
         found.add(
           `${file}: imports ${to.slice(tools.length)}, of one tool; code no tool owns imports none, and code of a tool goes in its folder`,
         );
+      }
     }
   }
   return [...found];
@@ -1168,14 +1337,18 @@ export function guideIn(texts) {
   const found = [];
   for (const [file, text] of Object.entries(texts)) {
     /* the code buf writes from the contract (gen/) is no one's to write */
-    if (!/\.tsx?$/.test(file) || file.includes('/gen/')) continue;
+    if (!/\.tsx?$/.test(file) || file.includes('/gen/')) {
+      continue;
+    }
     const code = bare(text);
-    for (const m of code.matchAll(/^[ \t]*(?:export\s+)?(?:declare\s+)?(?:const\s+)?enum\s+\w+/gm))
+    for (const m of code.matchAll(/^[ \t]*(?:export\s+)?(?:declare\s+)?(?:const\s+)?enum\s+\w+/gm)) {
       found.push(
         `${file}:${lineOf(code, m.index)}: an enum; a union of string literals, or an object as const with its type, says the same in JavaScript (ADP-ENUM-001)`,
       );
-    for (const m of text.matchAll(/@param\s*\{/g))
+    }
+    for (const m of text.matchAll(/@param\s*\{/g)) {
       found.push(`${file}:${lineOf(text, m.index)}: a @param names a type; the signature says it (ADP-DOC-002)`);
+    }
   }
   return found;
 }
@@ -1191,15 +1364,18 @@ export async function checkBoundary() {
     ...(await files(tools.slice(0, -1))),
     ...(await files(RELAY.slice(0, -1))),
     ...(await files(SERVICE.slice(0, -1))),
-  ])
+  ]) {
     read[file] = await readText(file);
+  }
   const { texts, real } = versionlessTexts(read);
   /* a finding starts with the file it is about, which is said where it really is */
   const really = finding => {
     const file = /^[^\s:]+/.exec(finding)?.[0];
     return file && real.has(file) && real.get(file) !== file ? real.get(file) + finding.slice(file.length) : finding;
   };
-  for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
+  for (const [file, text] of Object.entries(texts)) {
+    found.push(...findingsIn(file, text, names));
+  }
   const allowed = JSON.parse(await readFile('scripts/checks.names.json', 'utf8').catch(() => '{}'));
   delete allowed.$comment;
   const named = kindNamesIn(texts, await toolNames(), allowed);
@@ -1226,6 +1402,8 @@ export async function checkBoundary() {
 
 if (process.argv[1]?.endsWith('checks.mjs')) {
   const refused = await checkBoundary();
-  for (const one of refused) console.error(one);
+  for (const one of refused) {
+    console.error(one);
+  }
   process.exit(refused.length ? 1 : 0);
 }

@@ -17,7 +17,9 @@ export async function said(asking: () => Promise<unknown>): Promise<Said> {
   try {
     return { refused: false, code: 0, answer: await asking() };
   } catch (error) {
-    if (!(error instanceof GitRefused)) throw error;
+    if (!(error instanceof GitRefused)) {
+      throw error;
+    }
     return { refused: true, code: error.code, answer: error.words };
   }
 }

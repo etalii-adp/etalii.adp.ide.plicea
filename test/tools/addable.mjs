@@ -24,7 +24,9 @@ try {
     mkdirSync(dirname(join(copy, file)), { recursive: true });
     cpSync(join(ROOT, file), join(copy, file));
   }
-  for (const folder of WRITTEN) cpSync(join(ROOT, folder), join(copy, folder), { recursive: true });
+  for (const folder of WRITTEN) {
+    cpSync(join(ROOT, folder), join(copy, folder), { recursive: true });
+  }
   symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
   git(copy, 'init', '-q');
   git(copy, 'add', '-A');
@@ -109,13 +111,15 @@ export const shows = ['text'] as const;
 
   execFileSync('node', ['scripts/tools.mjs'], { cwd: copy, stdio: 'inherit' });
   const { SETS, toolsOf } = await import(pathToFileURL(join(copy, 'scripts/tools.mjs')).href);
-  if (!toolsOf(copy, SETS).some(one => one.folder === 'sample-addable'))
+  if (!toolsOf(copy, SETS).some(one => one.folder === 'sample-addable')) {
     throw new Error('tools.mjs did not find the sample tool');
+  }
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')
     .filter(line => line && !line.slice(3).startsWith(`${dirname(SAMPLE)}/`));
-  if (changed.length)
+  if (changed.length) {
     throw new Error(`adding a tool's folder changed committed files outside it:\n${changed.join('\n')}`);
+  }
   execFileSync(join(copy, 'node_modules/.bin/tsc'), ['--noEmit', '-p', '.'], { cwd: copy, stdio: 'inherit' });
   console.log('a tool is added by adding its folder: no other committed file changes');
 } finally {

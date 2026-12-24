@@ -21,8 +21,9 @@ export const KEYS = {
 export const errorsTo = (page, list, quiet = /Failed to load resource/) => {
   page.on('pageerror', e => list.push('page error: ' + e.message));
   page.on('console', m => {
-    if (m.type() === 'error' && !quiet.test(m.text()) && !RETRIED.test(m.text()))
+    if (m.type() === 'error' && !quiet.test(m.text()) && !RETRIED.test(m.text())) {
       list.push('console error: ' + m.text());
+    }
   });
 };
 /* What the peer-to-peer library logs and then tries again by itself: an announcement whose offer was not made in time,
@@ -39,8 +40,11 @@ export const quiet = page =>
       /* quiet for a quarter of a second: a call that is answered at once sets no mark */
       const now = performance.now();
       const was = (window.__quietSince ??= busy ? Infinity : now);
-      if (busy) window.__quietSince = Infinity;
-      else if (was === Infinity) window.__quietSince = now;
+      if (busy) {
+        window.__quietSince = Infinity;
+      } else if (was === Infinity) {
+        window.__quietSince = now;
+      }
       return !busy && now - window.__quietSince >= 250;
     },
     undefined,
@@ -51,14 +55,17 @@ export const row = (page, name) => page.locator('#tree .row', { has: page.locato
 /* opens a row by its twisty, unless it is open */
 export const expand = async (page, name) => {
   const tw = row(page, name).locator('.tw');
-  if (!(await tw.evaluate(e => e.classList.contains('open')))) await tw.click();
+  if (!(await tw.evaluate(e => e.classList.contains('open')))) {
+    await tw.click();
+  }
 };
 /* shows the document that is open as its text, where it has a view of its own beside it, as a Markdown document has */
 export const asText = async page => {
   const button = page.locator('#dm button[data-dm="text"]');
   await page.waitForTimeout(0);
-  if ((await button.count()) && !(await button.evaluate(element => element.classList.contains('on'))))
+  if ((await button.count()) && !(await button.evaluate(element => element.classList.contains('on')))) {
     await button.click();
+  }
 };
 /* a document that is open, shown as its text or, as a Markdown document is, in a view of its own */
 export const opened = (page, text) =>
@@ -83,15 +90,21 @@ export const typeOver = async (field, text, within = 3000) => {
   for (;;) {
     const typed = await field
       .evaluate((input, value) => {
-        if (!input.isConnected) return false;
+        if (!input.isConnected) {
+          return false;
+        }
         input.focus();
         input.select();
         document.execCommand(value ? 'insertText' : 'delete', false, value);
         return input.isConnected && input.value === value;
       }, text)
       .catch(() => false);
-    if (typed) break;
-    if (Date.now() > until) throw new Error(`"${text}" is not typed into a field of the page within ${within} ms.`);
+    if (typed) {
+      break;
+    }
+    if (Date.now() > until) {
+      throw new Error(`"${text}" is not typed into a field of the page within ${within} ms.`);
+    }
     await new Promise(next => setTimeout(next, 25));
   }
   await field.press('Enter');
@@ -107,9 +120,12 @@ export const fromEdit = async (page, name, { caret = false, within = 3000 } = {}
   for (;;) {
     await (caret ? menu.evaluate(button => button.click()) : menu.click());
     await entry.waitFor();
-    if (!(await entry.evaluate(line => line.classList.contains('dis'))))
+    if (!(await entry.evaluate(line => line.classList.contains('dis')))) {
       return caret ? entry.evaluate(line => line.click()) : entry.click();
-    if (Date.now() >= until) throw new Error(`${name} of the Edit menu is not in use within ${within} ms.`);
+    }
+    if (Date.now() >= until) {
+      throw new Error(`${name} of the Edit menu is not in use within ${within} ms.`);
+    }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(50);
   }

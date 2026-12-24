@@ -24,7 +24,9 @@ async function fresh(): Promise<Server> {
   return server;
 }
 after(async () => {
-  for (const server of servers) await server.close();
+  for (const server of servers) {
+    await server.close();
+  }
 });
 /* what answers the calls of a service, to put another answer in the place of one */
 const answersOf = async (server: Server): Promise<Answers> => (await server.shown.ready())!.server;
@@ -33,7 +35,9 @@ const answersOf = async (server: Server): Promise<Answers> => (await server.show
 const quick: Partial<WireOptions> = { limitMs: 1500, retryMs: [5, 5, 5], pingMs: 0 };
 const until = async (what: () => boolean | Promise<boolean>, ms = 3000): Promise<void> => {
   for (const end = Date.now() + ms; !(await what());) {
-    if (Date.now() > end) throw new Error('It did not happen in time.');
+    if (Date.now() > end) {
+      throw new Error('It did not happen in time.');
+    }
     await wait(2);
   }
 };
@@ -202,7 +206,9 @@ test('a command that is sent again while it is still carried out, after a connec
   /* a command the storage failed at has no answer, and is carried out anew when it is asked again */
   let tried = 0;
   (await answersOf(world)).on(Projects.method.add, async () => {
-    if (!tried++) throw new Error('The storage broke.');
+    if (!tried++) {
+      throw new Error('The storage broke.');
+    }
     return {};
   });
   const broke = await wire.call(Projects.method.add, {}, { id: 'add-again' }).catch((e: unknown) => e);
@@ -235,7 +241,9 @@ test('a storage that cannot be reached counts as offline after its tries, tells 
     'test',
     (): Socket => {
       tries++;
-      if (!reachable) throw new Error('refused');
+      if (!reachable) {
+        throw new Error('refused');
+      }
       return (socket = connect());
     },
     { ...quick, limitMs: 5000, session: () => socket?.session ?? '' },
@@ -261,13 +269,14 @@ test('a service that speaks another version of the protocol is not talked to', a
     (): Socket => {
       const [near, far] = pair(noFaults(), () => false);
       far.onmessage = data => {
-        if (fromBinary(EnvelopeSchema, data).kind.case === 'hello')
+        if (fromBinary(EnvelopeSchema, data).kind.case === 'hello') {
           far.send(
             toBinary(
               EnvelopeSchema,
               create(EnvelopeSchema, { kind: { case: 'hello', value: { protocol: PROTOCOL + 1, peer: 'newer' } } }),
             ),
           );
+        }
       };
       return near;
     },
@@ -287,7 +296,9 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   mine.onForeign(() => {
     told++;
   });
-  for (const s of [mine, theirs]) await Promise.all([s.catalogue.load(), s.identity.load(), s.projects.load()]);
+  for (const s of [mine, theirs]) {
+    await Promise.all([s.catalogue.load(), s.identity.load(), s.projects.load()]);
+  }
   const project = await whole(mine, mine.projects.lastOpenedId);
   const other = await whole(theirs, theirs.projects.lastOpenedId);
   const find = (name: string, from = other) => [...from.solution.all()].find(x => x.name === name)!;

@@ -13,7 +13,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -56,8 +58,12 @@ const count = async (page, locator, wanted, what) => {
   const until = Date.now() + 10000;
   for (;;) {
     const now = await locator.count();
-    if (now === wanted) return;
-    if (Date.now() > until) throw new Error(`${what}: ${now} rather than ${wanted}`);
+    if (now === wanted) {
+      return;
+    }
+    if (Date.now() > until) {
+      throw new Error(`${what}: ${now} rather than ${wanted}`);
+    }
     await page.waitForTimeout(50);
   }
 };

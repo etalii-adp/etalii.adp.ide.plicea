@@ -20,7 +20,9 @@ const SHARED_EVERY = 100;
 
 const write = scripts => {
   const result = scripts.filter(one => /^(https?|file):/.test(one.url));
-  if (!result.length) return;
+  if (!result.length) {
+    return;
+  }
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, `coverage-page-${randomUUID()}.json`), JSON.stringify({ result }));
 };
@@ -50,15 +52,21 @@ async function measureWorkers(cdp, { shared = false } = {}) {
   };
   const take = async sessionId => {
     const taken = await ask(sessionId, 'Profiler.takePreciseCoverage');
-    if (taken) write(taken.result);
+    if (taken) {
+      write(taken.result);
+    }
   };
   const start = async (sessionId, context) => {
     await quietly(ask(sessionId, 'Profiler.enable'));
     await quietly(ask(sessionId, 'Profiler.startPreciseCoverage', COVERAGE));
     const go = () => quietly(ask(sessionId, 'Runtime.runIfWaitingForDebugger'));
     const timers = [setInterval(() => void quietly(take(sessionId)), WORKER_EVERY)];
-    if (shared) timers.push(setInterval(() => void go(), SHARED_EVERY));
-    for (const timer of timers) timer.unref();
+    if (shared) {
+      timers.push(setInterval(() => void go(), SHARED_EVERY));
+    }
+    for (const timer of timers) {
+      timer.unref();
+    }
     workers.set(sessionId, { timers, context });
     await go();
   };
@@ -69,28 +77,34 @@ async function measureWorkers(cdp, { shared = false } = {}) {
   });
   cdp.on('Target.attachedToTarget', ({ sessionId, targetInfo }) => void start(sessionId, targetInfo.browserContextId));
   const gone = sessionId => {
-    for (const timer of workers.get(sessionId)?.timers ?? []) clearInterval(timer);
+    for (const timer of workers.get(sessionId)?.timers ?? []) {
+      clearInterval(timer);
+    }
     workers.delete(sessionId);
     /* what was asked of a worker that is gone gets no answer */
-    for (const [id, one] of asked)
+    for (const [id, one] of asked) {
       if (one.sessionId === sessionId) {
         one.done(undefined);
         asked.delete(id);
       }
+    }
   };
   cdp.on('Target.detachedFromTarget', ({ sessionId }) => gone(sessionId));
   if (shared) {
     cdp.on('Target.targetCreated', ({ targetInfo: { type, targetId } }) => {
-      if (type === 'shared_worker') void quietly(cdp.send('Target.attachToTarget', { targetId, flatten: false }));
+      if (type === 'shared_worker') {
+        void quietly(cdp.send('Target.attachToTarget', { targetId, flatten: false }));
+      }
     });
     await cdp.send('Target.setDiscoverTargets', { discover: true });
-  } else
+  } else {
     await cdp.send('Target.setAutoAttach', {
       autoAttach: true,
       waitForDebuggerOnStart: true,
       flatten: false,
       filter: [{ type: 'worker', exclude: false }],
     });
+  }
   const of = context =>
     [...workers].filter(([, one]) => !context || one.context === context).map(([sessionId]) => sessionId);
   return {
@@ -143,13 +157,17 @@ function watch(context, shared) {
     measured.set(page, one);
     void one.then(said => (named ??= said?.context));
     before(page, 'close', () => taken(page));
-    for (const goes of ['goto', 'reload']) before(page, goes, () => one.then(said => said?.workers()));
+    for (const goes of ['goto', 'reload']) {
+      before(page, goes, () => one.then(said => said?.workers()));
+    }
   });
   const close = context.close.bind(context);
   context.close = async (...how) => {
     await pagesOf(context);
     await close(...how);
-    if (named) await shared.leave(named);
+    if (named) {
+      await shared.leave(named);
+    }
   };
   const newPage = context.newPage.bind(context);
   context.newPage = async () => {

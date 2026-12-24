@@ -23,7 +23,8 @@ test('what an example says of a commit in words is a moment that reads as those 
     ['Today 10:42', 0],
     ['Yesterday 17:20', 1],
     ['24 Nov', 8],
-  ] as const)
+  ] as const) {
     assert.equal(whenOf(momentOf(words, days, now), now), words);
+  }
   assert.equal(inFull(momentOf('24 Nov', 8, now)), '24 Nov 2026, 12:00');
 });

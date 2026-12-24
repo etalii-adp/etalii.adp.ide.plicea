@@ -34,16 +34,21 @@ async function allDraw(pages, expected, what, within = 5000) {
   const until = Date.now() + within;
   for (;;) {
     const now = await Promise.all(pages.map(drawnOf));
-    if (now.every(ids => JSON.stringify(ids) === JSON.stringify(expected))) return;
-    if (Date.now() > until)
+    if (now.every(ids => JSON.stringify(ids) === JSON.stringify(expected))) {
+      return;
+    }
+    if (Date.now() > until) {
       fail(`${what}: expected ${expected.join(' ')}, drawn ${now.map(ids => ids.join(' ')).join(' | ')}`);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(what);
+    if (Date.now() > end) {
+      fail(what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -66,7 +71,9 @@ async function join(link, name) {
   await page.locator('#joinForm button.pri').click();
   await page.locator('#doc #sc').waitFor({ timeout: 5000 });
   const took = Date.now() - started;
-  if (took > 5000) fail(`${name} joined after ${took} ms, not within five seconds (SC-003)`);
+  if (took > 5000) {
+    fail(`${name} joined after ${took} ms, not within five seconds (SC-003)`);
+  }
   return page;
 }
 
@@ -78,22 +85,28 @@ let ben;
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
     errors.length = 0;
     /* a panel a failed test left open does not fail the next */
-    if (await host?.locator('.dlg button[data-x]').count()) await host.locator('.dlg button[data-x]').click();
-    if (process.env.SHOTS)
+    if (await host?.locator('.dlg button[data-x]').count()) {
+      await host.locator('.dlg button[data-x]').click();
+    }
+    if (process.env.SHOTS) {
       for (const [who, page] of [
         ['host', host],
         ['ana', ana],
         ['ben', ben],
-      ])
+      ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/${name.slice(13, 30).replace(/\W/g, '-')}-${who}.png` })
           .catch(() => {});
+      }
+    }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -112,10 +125,12 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Collaboration"]').click();
-  if ((await page.locator('#set-relays').inputValue()) !== 'wss://relay.example.org')
+  if ((await page.locator('#set-relays').inputValue()) !== 'wss://relay.example.org') {
     fail(`the relays are not kept as set: ${await page.locator('#set-relays').inputValue()}`);
-  if ((await page.locator('#set-stun').inputValue()) !== 'stun:stun.example.org:3478')
+  }
+  if ((await page.locator('#set-stun').inputValue()) !== 'stun:stun.example.org:3478') {
     fail('the STUN server is not kept');
+  }
   await page.locator('.dlg button[data-x]').click();
   await expand(page, 'Documentation');
   await row(page, 'Platform sketch').dblclick();
@@ -125,9 +140,12 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const address = await page.locator('#co-running .co-address').first().inputValue();
-  if (new URL(address).searchParams.get('collaborate-relays') !== 'wss://relay.example.org')
+  if (new URL(address).searchParams.get('collaborate-relays') !== 'wss://relay.example.org') {
     fail(`the link does not carry the relays: ${address}`);
-  if (address.includes('stun')) fail("the link carries the STUN servers, which stay the host's");
+  }
+  if (address.includes('stun')) {
+    fail("the link carries the STUN servers, which stay the host's");
+  }
   await page.context().close();
 });
 
@@ -145,8 +163,9 @@ await test('collaborate: the host starts and gives a link', async () => {
   await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
 });
 
@@ -161,13 +180,16 @@ await test('collaborate: two guests join within five seconds and see the drawing
   for (const [page, who] of [
     [ana, 'Ana'],
     [ben, 'Ben'],
-  ])
+  ]) {
     await until(
       async () => (await page.locator('#co-row').getAttribute('data-count')) === '3',
       `${who} does not show three people`,
     );
+  }
   /* only the canvas, the Toolbox and the Properties (FR-005) */
-  if (await ana.locator('#tree').isVisible()) fail('a guest sees the Explorer');
+  if (await ana.locator('#tree').isVisible()) {
+    fail('a guest sees the Explorer');
+  }
 });
 
 await test('collaborate: pointers move at the others', async () => {
@@ -313,8 +335,12 @@ async function notDrawn(page, places, what) {
   const before = await drawnOf(host);
   await drag(page, places);
   await new Promise(done => setTimeout(done, 1500));
-  if (JSON.stringify(await drawnOf(host)) !== JSON.stringify(before)) fail(`${what}: the host has the stroke`);
-  if (JSON.stringify(await drawnOf(page)) !== JSON.stringify(before)) fail(`${what}: the guest shows the stroke`);
+  if (JSON.stringify(await drawnOf(host)) !== JSON.stringify(before)) {
+    fail(`${what}: the host has the stroke`);
+  }
+  if (JSON.stringify(await drawnOf(page)) !== JSON.stringify(before)) {
+    fail(`${what}: the guest shows the stroke`);
+  }
 }
 const cannotAt = (page, words) =>
   page
@@ -369,8 +395,9 @@ await test('collaborate: a link added later works, with its own access, and an e
     'the new link is not shown',
   );
   lookLink = await host.locator('#co-running .co-link').nth(1).locator('.co-address').inputValue();
-  if (!(await host.locator('#co-running .co-link').nth(1).innerText()).includes('Can look'))
+  if (!(await host.locator('#co-running .co-link').nth(1).innerText()).includes('Can look')) {
     fail('the new link does not say it lets look');
+  }
   await closePanel();
   const carl = await join(lookLink, 'Carl');
   await allDraw([host, carl], await drawnOf(host), 'the drawing at a guest of the new link');
@@ -386,7 +413,9 @@ await test('collaborate: a link added later works, with its own access, and an e
   await host.locator('#co-running .co-link').nth(1).locator('.co-end').click();
   await closePanel();
   /* who came by it stays; nobody new comes by it */
-  if (!(await carl.locator('#doc #sc').isVisible())) fail('a guest of an ended link was sent away');
+  if (!(await carl.locator('#doc #sc').isVisible())) {
+    fail('a guest of an ended link was sent away');
+  }
   const dana = await pageOf('Dana', { width: 1200, height: 800 });
   await dana.goto(lookLink);
   await dana.locator('#co-name').fill('Dana');
@@ -430,14 +459,18 @@ await test("collaborate: a guest follows the host's view, and its own zoom ends 
   await host.locator('#sc-in').click();
   await host.locator('#sc-in').click();
   await until(async () => (await viewOf(ana)).k > before.k * 1.1, "the guest does not take the host's zoom");
-  if (!(await host.locator('#co-row .co-follows').count())) fail('the host does not see who follows it');
+  if (!(await host.locator('#co-row .co-follows').count())) {
+    fail('the host does not see who follows it');
+  }
   await ana.locator('#sc-in').click();
   await ana.locator('#co-following').waitFor({ state: 'detached' });
 });
 
 await test('collaborate: ten guests take part at once', async () => {
   const more = [];
-  for (let i = 1; i <= 9; i++) more.push(await join(link, `Guest ${i}`));
+  for (let i = 1; i <= 9; i++) {
+    more.push(await join(link, `Guest ${i}`));
+  }
   await until(
     async () => (await host.locator('#co-row').getAttribute('data-count')) === '11',
     `the host does not show eleven people: ${await host.locator('#co-row').getAttribute('data-count')}`,
@@ -449,14 +482,18 @@ await test('collaborate: ten guests take part at once', async () => {
     [160, 330],
   ]);
   await allDraw([host, ana, more[0]], [...before, id].sort(), 'a stroke of the tenth guest', 8000);
-  for (const page of more) await page.context().close();
+  for (const page of more) {
+    await page.context().close();
+  }
 });
 
 await test('collaborate: stopping ends it for everyone', async () => {
   await hostPanel();
   await host.locator('.dlg button.oth', { hasText: 'Stop collaborating' }).click();
   await cannotAt(ana, 'The host ended the collaboration');
-  if (await host.locator('#tabs .co-shared').count()) fail('the tab still says the document is shared');
+  if (await host.locator('#tabs .co-shared').count()) {
+    fail('the tab still says the document is shared');
+  }
 });
 
 await browser.close();

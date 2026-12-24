@@ -26,7 +26,9 @@ errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -61,7 +63,9 @@ const watch = () =>
         frame[element.querySelector('.abm-label')?.textContent ?? ''] = [box.x - plane.x, box.y - plane.y];
       }
       frames.push(frame);
-      if (window.__watching) requestAnimationFrame(read);
+      if (window.__watching) {
+        requestAnimationFrame(read);
+      }
     };
     read();
   });
@@ -95,7 +99,9 @@ async function dropped(label, dx, dy) {
    pointer to their place; every other node had stepped aside already, so it does not move at all. */
 function held(frames) {
   const [first, last] = [frames[0], frames[frames.length - 1]];
-  if (frames.length < 10) fail(`only ${frames.length} frames were read`);
+  if (frames.length < 10) {
+    fail(`only ${frames.length} frames were read`);
+  }
   const between = (value, one, other) => value >= Math.min(one, other) - 1.5 && value <= Math.max(one, other) + 1.5;
   for (const [index, frame] of frames.entries()) {
     for (const [name, [x, y]] of Object.entries(frame)) {
@@ -129,12 +135,16 @@ await test('a node let go glides to its place among its siblings, and nothing el
   await page.waitForTimeout(300);
   await quiet(page);
   const before = await across([KNOW, GATHER, DECIDE]);
-  if (before.join() !== [KNOW, GATHER, DECIDE].join()) fail(`the row starts as ${before.join(' | ')}`);
+  if (before.join() !== [KNOW, GATHER, DECIDE].join()) {
+    fail(`the row starts as ${before.join(' | ')}`);
+  }
   /* past the middle of the next sibling, and a little down: the row keeps that height in the registration */
   const [one, next] = [await node(KNOW).boundingBox(), await node(GATHER).boundingBox()];
   const frames = await dropped(KNOW, next.x - one.x + 60, 30);
   const after = await across([KNOW, GATHER, DECIDE]);
-  if (after.join() !== [GATHER, KNOW, DECIDE].join()) fail(`the row is ${after.join(' | ')} after the drop`);
+  if (after.join() !== [GATHER, KNOW, DECIDE].join()) {
+    fail(`the row is ${after.join(' | ')} after the drop`);
+  }
   held(frames);
 });
 
@@ -142,7 +152,9 @@ await test('and so does one dragged back, past a sibling with nodes beneath it',
   const [one, other] = [await node(KNOW).boundingBox(), await node(GATHER).boundingBox()];
   const frames = await dropped(KNOW, other.x - one.x - 60, -20);
   const after = await across([KNOW, GATHER, DECIDE]);
-  if (after.join() !== [KNOW, GATHER, DECIDE].join()) fail(`the row is ${after.join(' | ')} after the drop`);
+  if (after.join() !== [KNOW, GATHER, DECIDE].join()) {
+    fail(`the row is ${after.join(' | ')} after the drop`);
+  }
   held(frames);
 });
 
@@ -151,9 +163,13 @@ await test('a node dragged up or down only takes its row with it, as smoothly', 
   const was = await below();
   const frames = await dropped(DECIDE, 0, 40);
   const now = await below();
-  if (now - was < 20) fail(`the row is ${(now - was).toFixed(0)} lower after it was dragged 40 down`);
+  if (now - was < 20) {
+    fail(`the row is ${(now - was).toFixed(0)} lower after it was dragged 40 down`);
+  }
   const after = await across([KNOW, GATHER, DECIDE]);
-  if (after.join() !== [KNOW, GATHER, DECIDE].join()) fail(`the row is ${after.join(' | ')} after the drop`);
+  if (after.join() !== [KNOW, GATHER, DECIDE].join()) {
+    fail(`the row is ${after.join(' | ')} after the drop`);
+  }
   held(frames);
 });
 

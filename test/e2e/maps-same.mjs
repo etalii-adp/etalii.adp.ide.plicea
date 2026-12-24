@@ -65,7 +65,9 @@ async function workspaceOf(another, errors, example) {
 }
 /* opens a document from the Explorer, under the rows that lead to it */
 async function openDocument(page, name, under) {
-  for (const level of under) await expand(page, level);
+  for (const level of under) {
+    await expand(page, level);
+  }
   await row(page, name).dblclick();
   await page.locator('#tabs .on', { hasText: name }).waitFor();
   await page.locator('#doc .tool').waitFor();
@@ -120,7 +122,9 @@ const elements = page =>
 /* the first element two drawings differ in, as words */
 function difference(real, example) {
   const at = real.findIndex((element, index) => element !== example[index]);
-  if (at < 0 && real.length === example.length) return '';
+  if (at < 0 && real.length === example.length) {
+    return '';
+  }
   const index = at < 0 ? Math.min(real.length, example.length) : at;
   return `element ${index + 1} of ${real.length} and ${example.length}: a real workspace draws ${real[index] ?? 'nothing'} where the online version draws ${example[index] ?? 'nothing'}`;
 }
@@ -132,7 +136,9 @@ async function same(name, page, inBrowser) {
   for (;;) {
     const [real, example] = [await elements(page), await elements(inBrowser)];
     const differs = difference(real, example);
-    if (!differs && real.length > FEW) return real;
+    if (!differs && real.length > FEW) {
+      return real;
+    }
     assert(
       Date.now() < until,
       `${name} is not drawn as in the online version within ${DRAWN} ms, at ${differs || `${real.length} elements on both`}`,

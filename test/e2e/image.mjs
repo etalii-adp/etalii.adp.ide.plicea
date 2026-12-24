@@ -15,11 +15,15 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) {
+    return;
+  }
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   const page = await context.newPage();
@@ -86,7 +90,9 @@ const near = (a, b) => a.every((part, at) => Math.abs(part - b[at]) < 24);
 const until = async (page, holds, what) => {
   const end = Date.now() + 10000;
   while (!(await holds())) {
-    if (Date.now() > end) throw new Error(what);
+    if (Date.now() > end) {
+      throw new Error(what);
+    }
     await page.waitForTimeout(100);
   }
 };

@@ -28,7 +28,9 @@ async function refusal(asking: Promise<unknown>): Promise<string> {
   try {
     await asking;
   } catch (error) {
-    if (error instanceof GitRefused) return error.words;
+    if (error instanceof GitRefused) {
+      return error.words;
+    }
     throw error;
   }
   return assert.fail('the push went through');
@@ -209,8 +211,9 @@ test('the online version takes only an https address of a listed hosting service
     'ssh://github.com/dana/shop.git',
     'https://example.org/dana/shop.git',
     '/tmp/shop',
-  ])
+  ]) {
     assert.match(await refusal(browser.remoteAdd(dir, 'origin', address)), /pushes over HTTPS to GitHub/, address);
+  }
   await browser.remoteAdd(dir, 'origin', 'https://gitlab.com/dana/shop.git');
   assert.equal(plain(dir, 'remote', 'get-url', 'origin').trim(), 'https://gitlab.com/dana/shop.git');
 });

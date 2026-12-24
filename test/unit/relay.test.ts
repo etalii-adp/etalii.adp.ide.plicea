@@ -38,7 +38,9 @@ function relayTo(answer: () => Response | Promise<Response> = () => ok(), more: 
   const ask = (path: string, init: RequestInit & { origin?: string | null } = {}) => {
     const headers = new Headers(init.headers);
     const origin = init.origin === undefined ? ORIGIN : init.origin;
-    if (origin) headers.set('Origin', origin);
+    if (origin) {
+      headers.set('Origin', origin);
+    }
     return relay(new Request(`${RELAY}${path}`, { ...init, headers }), settings);
   };
   return { reached, ask };
@@ -294,8 +296,9 @@ test("an unlisted host, Plicea's own repository, a page that is not Plicea's, an
     `${OWN}/info/refs`,
     `${OWN}/HEAD`,
     '/github.com/shop.git/git-receive-pack',
-  ])
+  ]) {
     assert.equal((await ask(path)).status, 404, path);
+  }
   const { ask: small } = relayTo(undefined, { mostPush: 10 });
   assert.equal((await small(`${OWN}/git-receive-pack`, { method: 'POST', body: new Uint8Array(11) })).status, 413);
   assert.equal(reached.length, 0);
@@ -304,8 +307,9 @@ test("an unlisted host, Plicea's own repository, a page that is not Plicea's, an
 test('the second passage logs nothing of a request or its answer', async () => {
   const logged: unknown[] = [];
   const kept = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
-  for (const name of Object.keys(kept) as (keyof typeof kept)[])
+  for (const name of Object.keys(kept) as (keyof typeof kept)[]) {
     console[name] = (...args: unknown[]) => void logged.push(args);
+  }
   try {
     const { ask } = relayTo();
     await ask(`${OWN}/info/refs?service=git-receive-pack`, { headers: { Authorization: 'Basic secret' } });

@@ -16,7 +16,9 @@ const SOURCES = 'examples/atlas-platform/ingestion/sources';
 const YAML = 'smart-meter-readings.source.yaml';
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 /* a page that runs without the browser's pickers, as Firefox and Safari do, unless it is given others */
@@ -104,8 +106,9 @@ await test('Save As on a folder downloads a ZIP archive with every file under it
     JSON.stringify([...entries.keys()].sort()) === JSON.stringify(names.map(name => 'sources/' + name)),
     `the archive holds ${[...entries.keys()].join(', ')}`,
   );
-  for (const name of names)
+  for (const name of names) {
     assert(entries.get('sources/' + name).equals(await readFile(join(SOURCES, name))), `${name} is not as it is`);
+  }
   await page
     .locator('.toast, [data-panel="problems"] .prb > button', {
       hasText: `Downloaded sources.zip with ${names.length} files.`,
@@ -127,11 +130,12 @@ await test(
       JSON.stringify(Object.keys(written).sort()) === JSON.stringify(names.map(name => 'picked/sources/' + name)),
       `written: ${Object.keys(written).join(', ')}`,
     );
-    for (const name of names)
+    for (const name of names) {
       assert(
         written['picked/sources/' + name] === (await readFile(join(SOURCES, name), 'utf8')),
         `${name} is not as it is`,
       );
+    }
   },
   () => {
     /* a folder of the computer as the browser hands it to a page, kept as what was written to where */

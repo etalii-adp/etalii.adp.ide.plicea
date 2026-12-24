@@ -33,7 +33,9 @@ const FOUND = [
 const outside = globalThis.fetch;
 globalThis.fetch = (address, init) => {
   const url = new URL(typeof address === 'string' || address instanceof URL ? address : address.url);
-  if (!url.hostname.endsWith('nuget.org')) return outside(address, init);
+  if (!url.hostname.endsWith('nuget.org')) {
+    return outside(address, init);
+  }
   if (url.pathname === '/query') {
     const text = url.searchParams.get('q').toLowerCase();
     const data = FOUND.filter(one => one.id.toLowerCase().includes(text));

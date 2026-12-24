@@ -24,7 +24,9 @@ errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -43,7 +45,9 @@ async function dragWith(button, from, dx, dy) {
 }
 const menuShows = () => page.locator('body > .menu').isVisible();
 async function closeMenu() {
-  if (await menuShows()) await page.keyboard.press('Escape');
+  if (await menuShows()) {
+    await page.keyboard.press('Escape');
+  }
   await page
     .locator('body > .menu')
     .waitFor({ state: 'detached', timeout: 2000 })
@@ -81,10 +85,13 @@ await test('causal loop: the right button moves the diagram, and a right click o
   const before = await firstAt();
   await dragWith('right', await emptyAt(), 80, -40);
   const after = await firstAt();
-  if (after.x - before.x !== 80 || after.y - before.y !== -40)
+  if (after.x - before.x !== 80 || after.y - before.y !== -40) {
     fail(`a right drag moved the diagram from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+  }
   await page.waitForTimeout(500);
-  if (await menuShows()) fail('a right drag opened the menu');
+  if (await menuShows()) {
+    fail('a right drag opened the menu');
+  }
   await page.mouse.click((await emptyAt()).x, (await emptyAt()).y, { button: 'right' });
   await page
     .locator('body > .menu')
@@ -94,7 +101,9 @@ await test('causal loop: the right button moves the diagram, and a right click o
   const still = await firstAt();
   await dragWith('middle', await emptyAt(), 60, 60);
   const now = await firstAt();
-  if (now.x !== still.x || now.y !== still.y) fail('the middle button moved the diagram');
+  if (now.x !== still.x || now.y !== still.y) {
+    fail('the middle button moved the diagram');
+  }
 });
 
 await test('causal loop: a left drag frames by default, and moves the diagram where the Canvas page says so', async () => {
@@ -103,17 +112,22 @@ await test('causal loop: a left drag frames by default, and moves the diagram wh
   const from = { x: first.x - 20, y: first.y - 20 };
   const before = await firstAt();
   await dragWith('left', from, first.width + 40, first.height + 40);
-  if ((await selectedCount()) < 1) fail('a left drag around a variable selected nothing');
+  if ((await selectedCount()) < 1) {
+    fail('a left drag around a variable selected nothing');
+  }
   const framed = await firstAt();
-  if (framed.x !== before.x || framed.y !== before.y) fail('a left drag that framed moved the diagram');
+  if (framed.x !== before.x || framed.y !== before.y) {
+    fail('a left drag that framed moved the diagram');
+  }
   await page.keyboard.press('Escape');
   await setLeftDrag('move');
   await dragWith('left', await emptyAt(), 50, 30);
   const moved = await firstAt();
-  if (moved.x - framed.x !== 50 || moved.y - framed.y !== 30)
+  if (moved.x - framed.x !== 50 || moved.y - framed.y !== 30) {
     fail(
       `with "moves the canvas" a left drag moved the diagram from ${JSON.stringify(framed)} to ${JSON.stringify(moved)}`,
     );
+  }
   await setLeftDrag('frame');
 });
 
@@ -129,10 +143,13 @@ await test('the canvas of a level: the right button moves it, and a right click 
   const before = await cardAt();
   await dragWith('right', empty, -70, 30);
   const after = await cardAt();
-  if (after.x - before.x !== -70 || after.y - before.y !== 30)
+  if (after.x - before.x !== -70 || after.y - before.y !== 30) {
     fail(`a right drag moved the canvas from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+  }
   await page.waitForTimeout(500);
-  if (await menuShows()) fail('a right drag opened the menu');
+  if (await menuShows()) {
+    fail('a right drag opened the menu');
+  }
   await page.mouse.click(empty.x, empty.y, { button: 'right' });
   await page
     .locator('body > .menu')

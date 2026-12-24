@@ -12,7 +12,9 @@ import { exampleServer, named, opened, refused, wait } from './support';
 type Server = Awaited<ReturnType<typeof exampleServer>>;
 const servers: Server[] = [];
 after(async () => {
-  for (const server of servers) await server.close();
+  for (const server of servers) {
+    await server.close();
+  }
 });
 /* a service on the examples whose agent answers at once, unless a test wants to catch it at work */
 async function served(answerMs = 0): Promise<Server> {
@@ -40,7 +42,9 @@ const later = (ms = 40): Promise<void> => wait(ms);
 async function said(project: ProjectStorage, id: string, answered = 0) {
   for (const until = Date.now() + 10_000; Date.now() < until;) {
     const m = project.agent.messages(id);
-    if (m && m.length >= answered) return m;
+    if (m && m.length >= answered) {
+      return m;
+    }
     await wait(5);
   }
   throw new Error('The conversation did not arrive.');
@@ -197,8 +201,11 @@ test('a question the agent was still answering when its part stopped is answered
   assert.ok(project.agent.conversations[0].answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
   const kept = join(first.folder, 'settings', 'data', 'agent');
-  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10))
-    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) break;
+  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10)) {
+    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
+      break;
+    }
+  }
   await first.shown.close();
   /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the
      answer below is the one of the part that starts again (on a busy computer its answer may have come before it

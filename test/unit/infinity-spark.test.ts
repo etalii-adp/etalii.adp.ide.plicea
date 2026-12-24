@@ -33,7 +33,9 @@ test('one seed draws the same path, and two seeds draw different ones', () => {
 test('the spark moves at a mostly steady speed and never jumps', () => {
   const path = sparkPath(99);
   const speeds: number[] = [];
-  for (let step = 0; step < STEPS; step += 0.5) speeds.push(distance(path(step), path(step + 0.5)));
+  for (let step = 0; step < STEPS; step += 0.5) {
+    speeds.push(distance(path(step), path(step + 0.5)));
+  }
   const mean = speeds.reduce((a, b) => a + b) / speeds.length;
   assert(Math.max(...speeds) < mean * 4, 'the spark jumps');
   assert(Math.min(...speeds) > 0, 'the spark stands still');
@@ -43,14 +45,18 @@ test('the shape keeps changing: a lap later the spark is somewhere else', () => 
   const path = sparkPath(5);
   const lap = STEPS / 40;
   let moved = 0;
-  for (let step = 0; step < lap; step++) moved = Math.max(moved, distance(path(step), path(step + 10 * lap)));
+  for (let step = 0; step < lap; step++) {
+    moved = Math.max(moved, distance(path(step), path(step + 10 * lap)));
+  }
   assert(moved > 3, 'the infinity keeps its shape');
 });
 
 test('every appearance takes a seed of its own', () => {
   const seeds = new Set(Array.from({ length: 50 }, freshSeed));
   assert(seeds.size > 45);
-  for (const seed of seeds) assert(Number.isInteger(seed) && seed >= 1 && seed < 2147483647);
+  for (const seed of seeds) {
+    assert(Number.isInteger(seed) && seed >= 1 && seed < 2147483647);
+  }
 });
 
 test('the agent draws the infinity spark while it works, in place of the dots and the caret', () => {

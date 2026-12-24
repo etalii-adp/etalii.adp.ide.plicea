@@ -39,7 +39,9 @@ const branchesOf = page =>
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -57,19 +59,23 @@ const node = (page, text) => page.locator('#doc .km-mind .kn', { hasText: text }
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
     errors.length = 0;
-    if (process.env.SHOTS)
+    if (process.env.SHOTS) {
       for (const [who, page] of [
         ['host', host],
         ['ana', ana],
-      ])
+      ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/mind-map-${name.slice(14, 34).replace(/\W/g, '-')}-${who}.png` })
           .catch(() => {});
+      }
+    }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -88,8 +94,9 @@ await test('mind map: the host starts collaborating from the context menu of the
   await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
 });
 
@@ -172,10 +179,13 @@ await test("mind map: the guest's Undo takes back its own branch and keeps the h
     async () => !(await textsOf(host)).includes('New branch'),
     "the guest's second Undo does not take its branch back",
   );
-  if (!(await textsOf(host)).includes('Renamed by the host')) fail("the guest's Undo took back the host's rename");
+  if (!(await textsOf(host)).includes('Renamed by the host')) {
+    fail("the guest's Undo took back the host's rename");
+  }
   await alike('after the guest took back its branch');
-  if ((await textsOf(host)).length !== before.length)
+  if ((await textsOf(host)).length !== before.length) {
     fail(`the host has ${(await textsOf(host)).length} nodes, ${before.length} before`);
+  }
 });
 
 await test('mind map: stopping ends it for the guest', async () => {

@@ -96,7 +96,9 @@ test('a tool that lacks a tool it cannot run without is said before the code of 
   await assert.rejects(
     packagedSet(
       path => {
-        if (path === PACKAGE_INDEX) return Promise.resolve({ default: index });
+        if (path === PACKAGE_INDEX) {
+          return Promise.resolve({ default: index });
+        }
         order.push(`code: ${path}`);
         return Promise.reject(new Error('its code does not run without what it needs'));
       },

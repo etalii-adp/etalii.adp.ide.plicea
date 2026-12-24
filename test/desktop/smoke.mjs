@@ -45,37 +45,54 @@ try {
   const address = new URL(window.url());
   await window.waitForLoadState('load');
   const title = await window.title();
-  if (!/Plicea/.test(title)) fail(`the window's title is "${title}", not one of Plicea`);
-  else
+  if (!/Plicea/.test(title)) {
+    fail(`the window's title is "${title}", not one of Plicea`);
+  } else {
     console.log(`ok the window shows the set-up of the program at ${address.origin}${address.pathname} ("${title}")`);
+  }
   /* the page knows it runs in the app, so that its menus have the app's commands (src/core/client/common/ide/app.ts) */
   const commands = await window.evaluate(() => typeof window.pliceaApp?.run);
-  if (commands !== 'function') fail('the page has no pliceaApp to ask the app for its commands');
-  else console.log('ok the page can ask the app for its commands');
+  if (commands !== 'function') {
+    fail('the page has no pliceaApp to ask the app for its commands');
+  } else {
+    console.log('ok the page can ask the app for its commands');
+  }
   /* on Windows and Linux the window has no title bar: the system's window buttons are over the page, and the page has
      a strip that moves the window (src/desktop/preload.cjs) */
   if (process.platform !== 'darwin') {
     const overlay = await window.evaluate(() => navigator.windowControlsOverlay?.visible === true);
-    if (!overlay) fail('the window has a title bar of its own, where the page should be its title bar');
-    else console.log('ok the window has no title bar and its buttons are drawn over the page');
+    if (!overlay) {
+      fail('the window has a title bar of its own, where the page should be its title bar');
+    } else {
+      console.log('ok the window has no title bar and its buttons are drawn over the page');
+    }
     /* the set-up shows a form, not the IDE: a strip of the app's own along the top moves the window */
     const region = await window.evaluate(() => {
       const strip = document.querySelector('.plicea-drag');
-      if (!strip || !strip.getClientRects().length) return 'missing';
+      if (!strip || !strip.getClientRects().length) {
+        return 'missing';
+      }
       const style = getComputedStyle(strip);
       return style.getPropertyValue('-webkit-app-region') || style.getPropertyValue('app-region');
     });
-    if (region !== 'drag')
+    if (region !== 'drag') {
       fail(`the strip along the top of the set-up is "${region}", not a region that moves the window`);
-    else console.log('ok a strip along the top of the set-up moves the window');
-    if (process.env.SMOKE_SCREENSHOT) await window.screenshot({ path: process.env.SMOKE_SCREENSHOT });
+    } else {
+      console.log('ok a strip along the top of the set-up moves the window');
+    }
+    if (process.env.SMOKE_SCREENSHOT) {
+      await window.screenshot({ path: process.env.SMOKE_SCREENSHOT });
+    }
   }
   const answered = await fetch(`${address.origin}/admin/`).then(
     response => response.status,
     () => 0,
   );
-  if (answered !== 200) fail(`the program answered ${answered} at ${address.origin}/admin/`);
-  else console.log('ok the program answers its administration portal');
+  if (answered !== 200) {
+    fail(`the program answered ${answered} at ${address.origin}/admin/`);
+  } else {
+    console.log('ok the program answers its administration portal');
+  }
   /* the app is quit as a person quits it, so that what stops the program is the app and not this test: the program is
      a process of its own, which outlives the app where the app does not stop it */
   await app.evaluate(({ app }) => app.quit());
@@ -85,14 +102,21 @@ try {
       () => false,
       () => true,
     );
-    if (!stopped) await new Promise(done => setTimeout(done, 200));
+    if (!stopped) {
+      await new Promise(done => setTimeout(done, 200));
+    }
   }
-  if (!stopped) fail('the program still answers after the app was quit');
-  else console.log('ok the program stops with the app');
+  if (!stopped) {
+    fail('the program still answers after the app was quit');
+  } else {
+    console.log('ok the program stops with the app');
+  }
 } catch (error) {
   fail(error instanceof Error ? error.stack : String(error));
 } finally {
   /* an app that does not quit is let go of after ten seconds, so the test ends and says what failed */
-  if (app) await Promise.race([app.close().catch(() => {}), new Promise(done => setTimeout(done, 10_000).unref())]);
+  if (app) {
+    await Promise.race([app.close().catch(() => {}), new Promise(done => setTimeout(done, 10_000).unref())]);
+  }
   await rm(scratch, { recursive: true, force: true });
 }

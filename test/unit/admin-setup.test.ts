@@ -59,8 +59,12 @@ test(
 );
 
 test('what the administrator signs in with is a name without spaces', () => {
-  for (const name of ['admin', 'peter.vrenken', 'Ada-1']) assert.ok(ADMIN_NAME.valid(name), name);
-  for (const name of ['', 'two words', 'tab\tbed', 'x'.repeat(65)]) assert.ok(!ADMIN_NAME.valid(name), name);
+  for (const name of ['admin', 'peter.vrenken', 'Ada-1']) {
+    assert.ok(ADMIN_NAME.valid(name), name);
+  }
+  for (const name of ['', 'two words', 'tab\tbed', 'x'.repeat(65)]) {
+    assert.ok(!ADMIN_NAME.valid(name), name);
+  }
 });
 
 test('the set-up makes the administrator and the data folder together, and a later start finds both', async () => {

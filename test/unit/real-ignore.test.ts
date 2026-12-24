@@ -165,8 +165,9 @@ test('what git ignores is said of the file beside the elements; "Add to .gitigno
       "invalid: docs/.git/config is git's own, and no file of the project.",
     ],
   );
-  for (const path of ['../outside.txt', 'plain/../../notes.md', 'plain//more.txt', ''])
+  for (const path of ['../outside.txt', 'plain/../../notes.md', 'plain//more.txt', '']) {
     assert.equal((await refused(set('Docs', path, true))).code, 'invalid', path);
+  }
   const unknown = await refused(
     call(Git.method.setIgnored, { projectId, ownerId: 'nobody00', path: 'a.txt', ignored: true }),
   );

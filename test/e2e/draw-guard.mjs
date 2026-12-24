@@ -64,10 +64,12 @@ try {
   await page.setContent('<!DOCTYPE html><html><body></body></html>');
   await page.addScriptTag({ content: bundled.outputFiles[0].text });
   const { maps, insides, told } = await page.evaluate(() => window.run());
-  if (maps !== 1 || insides !== 1)
+  if (maps !== 1 || insides !== 1) {
     throw new Error(`${maps} maps and ${insides} insides on the page, where one of each belongs`);
-  if (!told.some(one => one.includes('the inside failed')))
+  }
+  if (!told.some(one => one.includes('the inside failed'))) {
     throw new Error(`the failure was not told: ${told.join(', ')}`);
+  }
   console.log('ok - a part that fails while it draws itself again leaves one copy, and is told');
 } catch (error) {
   failed++;

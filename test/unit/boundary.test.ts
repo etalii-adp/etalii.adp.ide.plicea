@@ -41,8 +41,9 @@ test('a tool that reaches files, processes or the network itself is refused, but
     "import { spawn } from 'node:child_process';\n",
     'const answer = await fetch(address);\n',
     'const socket = new WebSocket(address);\n',
-  ])
+  ]) {
     assert.equal(crossings({ [TOOL]: text }).length, 1, text);
+  }
   assert.deepEqual(
     crossings({ [TOOL]: "import { fetch } from '../../../../core/git/program/update';\nawait fetch(root);\n" }).filter(
       found => /network/.test(found),

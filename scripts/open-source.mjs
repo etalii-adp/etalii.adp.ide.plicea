@@ -26,24 +26,34 @@ export const packageFolderOf = file => {
 /* the folders of the packages the outputs of esbuild's metafiles have code of; outputs that are not kept are left out */
 export const bundledFolders = (metafiles, kept = () => true) => {
   const folders = new Set();
-  for (const metafile of metafiles)
+  for (const metafile of metafiles) {
     for (const [output, { inputs }] of Object.entries(metafile.outputs)) {
-      if (output.endsWith('.map') || !kept(output)) continue;
+      if (output.endsWith('.map') || !kept(output)) {
+        continue;
+      }
       for (const [input, { bytesInOutput }] of Object.entries(inputs)) {
         const folder = bytesInOutput > 0 ? packageFolderOf(input) : null;
-        if (folder) folders.add(folder);
+        if (folder) {
+          folders.add(folder);
+        }
       }
     }
+  }
   return [...folders];
 };
 
 /* the license a package.json states, as an SPDX expression */
 export const licenseOf = manifest => {
   const { license, licenses } = manifest;
-  if (typeof license === 'string') return license;
-  if (license && typeof license === 'object' && license.type) return license.type;
-  if (Array.isArray(licenses) && licenses.length)
+  if (typeof license === 'string') {
+    return license;
+  }
+  if (license && typeof license === 'object' && license.type) {
+    return license.type;
+  }
+  if (Array.isArray(licenses) && licenses.length) {
     return licenses.map(one => (typeof one === 'string' ? one : one.type)).join(' OR ');
+  }
   return 'Unknown';
 };
 
@@ -61,10 +71,13 @@ const secure = url =>
 /* a repository as a page a browser opens: git+https://github.com/a/b.git and github:a/b are https://github.com/a/b */
 export const repositoryPage = repository => {
   const url = typeof repository === 'string' ? repository : repository?.url;
-  if (!url) return '';
+  if (!url) {
+    return '';
+  }
   const short = /^(github|gitlab|bitbucket):([^/]+\/[^/]+)$/.exec(url) ?? /^()([\w.-]+\/[\w.-]+)$/.exec(url);
-  if (short)
+  if (short) {
     return `https://${short[1] === 'gitlab' ? 'gitlab.com' : short[1] === 'bitbucket' ? 'bitbucket.org' : 'github.com'}/${short[2]}`;
+  }
   const page = url
     .replace(/^git\+/, '')
     .replace(/^git:\/\//, 'https://')
@@ -224,7 +237,11 @@ export async function writeOpenSource(out, lists, version, vendored) {
   const folder = join(out, 'docs', 'open-source');
   await mkdir(join(folder, 'licenses'), { recursive: true });
   const all = [...lists.inPlicea, ...lists.inApp, ...lists.tools, ...vendored];
-  for (const one of all) if (one.text) await writeText(join(folder, 'licenses', textFileOf(one)), one.text);
+  for (const one of all) {
+    if (one.text) {
+      await writeText(join(folder, 'licenses', textFileOf(one)), one.text);
+    }
+  }
   const page = `<!doctype html>
 <html lang="en" data-page="open-source">
 <head>

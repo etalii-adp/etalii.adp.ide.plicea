@@ -50,12 +50,13 @@ test('a path is the names from a folder down, and nothing that is whole, climbs 
     'area/con',
     'area/plan.md.',
     'area/what?.md',
-  ])
+  ]) {
     assert.equal(
       code(() => partsOf(path)),
       'outside',
       path,
     );
+  }
 });
 
 test('a path resolves inside the folders the program was given, also for a file that is not there yet', async () => {
@@ -81,7 +82,9 @@ test('a link in the file system that leads out is listed as a file and never fol
     await symlink(join(project, 'notes.md'), join(project, 'area', 'same.md'), 'file');
   } catch (error) {
     /* a system on which only an administrator links a file */
-    if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'EPERM') {
+      throw error;
+    }
     fileLinks = false;
   }
   const listed = new Map((await given.list(project)).map(entry => [entry.name, entry]));
@@ -92,15 +95,20 @@ test('a link in the file system that leads out is listed as a file and never fol
   assert.deepEqual(listed.get('out'), { name: 'out', folder: false, leadsOut: true });
   assert.deepEqual(listed.get('broken'), { name: 'broken', folder: false, leadsOut: true });
   assert.deepEqual(listed.get('inside'), { name: 'inside', folder: true, leadsOut: false });
-  if (fileLinks) assert.deepEqual(listed.get('secret.md'), { name: 'secret.md', folder: false, leadsOut: true });
+  if (fileLinks) {
+    assert.deepEqual(listed.get('secret.md'), { name: 'secret.md', folder: false, leadsOut: true });
+  }
 
   /* nothing is read through a link that leads out, however the path is written */
-  for (const path of ['out', 'out/secret.txt', 'area/deep/out/secret.txt', ...(fileLinks ? ['secret.md'] : [])])
+  for (const path of ['out', 'out/secret.txt', 'area/deep/out/secret.txt', ...(fileLinks ? ['secret.md'] : [])]) {
     assert.equal((await refused(given.resolve(project, path))).code, 'outside', path);
+  }
   assert.equal((await refused(given.list(join(project, 'out')))).code, 'outside');
   /* and through one that stays inside, what it leads to */
   assert.equal(await given.resolve(project, 'inside/plan.md'), join(project, 'area', 'plan.md'));
-  if (fileLinks) assert.equal(await given.resolve(project, 'area/same.md'), join(project, 'notes.md'));
+  if (fileLinks) {
+    assert.equal(await given.resolve(project, 'area/same.md'), join(project, 'notes.md'));
+  }
   /* a file that would be made behind a link that leads out is refused before it is made */
   assert.equal((await refused(given.resolve(project, 'out/new.txt'))).code, 'outside');
 

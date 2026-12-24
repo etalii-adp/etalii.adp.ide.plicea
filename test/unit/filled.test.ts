@@ -219,7 +219,7 @@ for (const [what, example, path, item] of [
     'data-analysis/map-data/regions.geojson',
   ],
   ['a knowledge table', 'smart-charging-strategy', 'knowledge/risks.adp', 'knowledge/risks.adp'],
-] as const)
+] as const) {
   test(`${what} that is being written where it is, emptied first and filled a moment later, is no error in that moment; left empty, it is one`, async () => {
     const { clone, workspace, project } = await opened(example);
     assert.ok(await project.solution.revealPath(item), item);
@@ -255,3 +255,4 @@ for (const [what, example, path, item] of [
     await writeFile(file, was);
     assert.deepEqual(await told(), []);
   });
+}

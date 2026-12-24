@@ -20,13 +20,17 @@ export async function fresh(start: 'examples' | 'nothing' = 'examples'): Promise
   return server;
 }
 after(async () => {
-  for (const server of servers) await server.close();
+  for (const server of servers) {
+    await server.close();
+  }
 });
 /* what the program tells by itself, of git and of what it validates, arrives a moment after the call that caused it;
    up to ten seconds, as a test runs beside others that each start a service of their own */
 export async function until(holds: () => boolean, what: string): Promise<void> {
   const by = Date.now() + 10_000;
-  while (!holds() && Date.now() < by) await soon();
+  while (!holds() && Date.now() < by) {
+    await soon();
+  }
   assert.ok(holds(), what);
 }
 /* a page of a service: its storage, the project that opens, and how often it was told of a change it did not make */

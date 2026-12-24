@@ -41,7 +41,9 @@ async function through(page, look) {
     await settled(page);
     await look();
     const { at, view, whole } = await scrolled(to);
-    if (at + view >= whole - 1) return;
+    if (at + view >= whole - 1) {
+      return;
+    }
     to = at + view;
   }
 }
@@ -54,7 +56,9 @@ export async function openEveryRow(page) {
   let opened = 0;
   await through(page, async () => {
     while (await closed.count()) {
-      if (++opened > 2000) throw new Error('The Explorer does not come to an end.');
+      if (++opened > 2000) {
+        throw new Error('The Explorer does not come to an end.');
+      }
       await closed.first().click();
       await settled(page);
     }
@@ -78,7 +82,11 @@ export async function rowsOf(page) {
         };
       }),
     );
-    for (const row of drawn) if (!read.has(row.id)) read.set(row.id, row);
+    for (const row of drawn) {
+      if (!read.has(row.id)) {
+        read.set(row.id, row);
+      }
+    }
   });
   return [...read.values()].map(({ drawn, ...row }) => ({
     ...row,
@@ -92,11 +100,12 @@ export async function kindsOf(page, rows) {
   const kinds = [];
   for (const [nth, row] of rows.entries()) {
     const line = page.locator(`#tree .row[data-id="${row.id}"]`);
-    if (!(await line.count()))
+    if (!(await line.count())) {
       await page.evaluate(part => {
         const tree = document.querySelector('#tree');
         tree.scrollTop = part * tree.scrollHeight;
       }, nth / rows.length);
+    }
     await line.scrollIntoViewIfNeeded();
     await line.click({ button: 'right' });
     await page.keyboard.press('Escape');

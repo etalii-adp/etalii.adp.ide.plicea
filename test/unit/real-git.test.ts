@@ -243,8 +243,9 @@ test('a folder in no repository, and a repository with no commit yet, are a proj
   for (const [key, value] of [
     ['user.name', 'A test'],
     ['user.email', 'test@example.test'],
-  ])
+  ]) {
     execFileSync('git', ['config', key, value], { cwd: fresh });
+  }
   const made = await opened(fresh);
   const first = (await made.read()).roots[0];
   assert.deepEqual([first.unavailable, first.branch, first.detached, first.refs.length], ['', 'trunk', '', 0]);
@@ -467,8 +468,15 @@ test('lists that were changed by hand hold together: one list at least, one acti
     messages: [],
     branches: [],
   });
-  for (const broken of ['', '- a\n- b\n', 'changelists: 7\n', '{ not yaml', 'changelists: []\nfiles: 3\nmessages: x\n'])
+  for (const broken of [
+    '',
+    '- a\n- b\n',
+    'changelists: 7\n',
+    '{ not yaml',
+    'changelists: []\nfiles: 3\nmessages: x\n',
+  ]) {
     assert.deepEqual(listsOf(broken).changelists, [{ id: 'changes', name: 'Changes', active: true }], broken);
+  }
   const read = listsOf(
     [
       'changelists:',
@@ -734,12 +742,13 @@ test('a rollback leaves the named files as the last commit has them, tells every
     (await refused(call(Git.method.rollback, { projectId, files: [{ itemId: id('Docs'), path: 'new.md' }] }))).message,
     'docs/new.md is not tracked by git: there is nothing to roll back.',
   );
-  for (const path of ['../../outside.txt', '../../../outside.txt', '.adp'])
+  for (const path of ['../../outside.txt', '../../../outside.txt', '.adp']) {
     assert.equal(
       (await refused(call(Git.method.rollback, { projectId, files: [{ itemId: id('Docs'), path }] }))).code,
       'gone',
       path,
     );
+  }
   assert.equal(await text('notes.md'), '# Notes\n\nChanged.\n');
 
   /* one file, of one item */
@@ -886,11 +895,15 @@ test('whoever asks while the folder of a new file is read again waits for that r
     git('add', path);
     const answered = await Promise.all([read(), other.read()]);
     await until('the window is told of the file', () => told(from).length > 0);
-    for (const snapshot of answered) assert.ok(ownerOf(snapshot, path));
+    for (const snapshot of answered) {
+      assert.ok(ownerOf(snapshot, path));
+    }
     /* what is told meanwhile of an earlier file may not name this one yet */
     for (const snapshot of [...answered, ...told(from)]) {
       const owner = ownerOf(snapshot, path);
-      if (items.some(item => item.id === owner)) under.push(path);
+      if (items.some(item => item.id === owner)) {
+        under.push(path);
+      }
     }
   }
   assert.deepEqual(under, []);
@@ -1159,7 +1172,9 @@ test('an update fetches and then merges or rebases, with local changes set aside
      not: it is back in its changelist all the same */
   let going = true;
   const rebasing = call(Git.method.update, { projectId, how: UpdateHow.REBASE }).finally(() => (going = false));
-  while (going) await read();
+  while (going) {
+    await read();
+  }
   const rebased = await rebasing;
   assert.equal(rebased.message, '1 file updated in 1 commit');
   assert.deepEqual(
@@ -1673,8 +1688,9 @@ test('a branch is merged and rebased with the changes set aside, stops at a conf
     call(Git.method.checkout, { projectId, ref: 'features/one' }),
     call(Git.method.rebase, { projectId, ref: 'features/one' }),
     call(Git.method.merge, { projectId, ref: 'features/one' }),
-  ])
+  ]) {
     assert.match((await refused(asked)).message, /^The repository is in the middle of a merge: /);
+  }
   git('merge', '--abort');
   close();
 });

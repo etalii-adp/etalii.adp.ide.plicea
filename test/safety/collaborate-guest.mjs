@@ -43,7 +43,9 @@ let failed = 0;
 async function probe(name, run) {
   try {
     await run();
-    if (errors.length) throw new Error(errors.splice(0).join('; '));
+    if (errors.length) {
+      throw new Error(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -57,7 +59,9 @@ const fail = what => {
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(what);
+    if (Date.now() > end) {
+      fail(what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -91,8 +95,9 @@ const keptAt = page =>
       }
       database.close();
     }
-    for (let i = 0; i < localStorage.length; i++)
+    for (let i = 0; i < localStorage.length; i++) {
       all.push(`${localStorage.key(i)}=${localStorage.getItem(localStorage.key(i))}`);
+    }
     return all.sort().join('\n');
   });
 const drawnOf = page =>
@@ -171,9 +176,15 @@ await probe(
       `the change, Undo and Redo of a guest that may only look are not each refused: ${(await heardOf(page)).join(' ')}`,
     );
     await settle();
-    if ((await drawnOf(host)) !== drawn) fail('the drawing at the host changed');
-    if ((await keptAt(host)) !== kept) fail("the host's files changed");
-    if ((await undoLabelOf(host)) !== undo) fail("the host's history changed");
+    if ((await drawnOf(host)) !== drawn) {
+      fail('the drawing at the host changed');
+    }
+    if ((await keptAt(host)) !== kept) {
+      fail("the host's files changed");
+    }
+    if ((await undoLabelOf(host)) !== undo) {
+      fail("the host's history changed");
+    }
     await page.context().close();
   },
 );
@@ -195,8 +206,9 @@ await probe(
     await send(wrong, { v: 1, t: 'undo' });
     await settle();
     const toWrong = await heardOf(wrong);
-    if (toWrong.includes('welcome') || toWrong.includes('patched'))
+    if (toWrong.includes('welcome') || toWrong.includes('patched')) {
       fail(`a page that did not join is answered: ${toWrong.join(' ')}`);
+    }
     await wrong.context().close();
     /* with the link: changes that cannot be read, of another version, and of no known kind */
     const page = await hostile(link);
@@ -209,8 +221,9 @@ await probe(
       { v: 1, t: 'write', path: '/documentation/other.md', text: 'x' },
       { v: 1, t: 'open', document: 'another' },
       'not a message',
-    ])
+    ]) {
       await send(page, message);
+    }
     /* the host's Undo is the host's alone: the guest that drew nothing has nothing to undo */
     await send(page, { v: 1, t: 'undo' });
     await until(
@@ -218,11 +231,18 @@ await probe(
       `an Undo of a guest that did nothing is not refused: ${(await heardOf(page)).join(' ')}`,
     );
     await settle();
-    if ((await heardOf(page)).includes('patched'))
+    if ((await heardOf(page)).includes('patched')) {
       fail(`a change that cannot be read was carried out: ${(await heardOf(page)).join(' ')}`);
-    if ((await drawnOf(host)) !== drawn) fail('the drawing at the host changed');
-    if ((await keptAt(host)) !== kept) fail("the host's files changed");
-    if ((await undoLabelOf(host)) !== undo) fail("the host's history changed");
+    }
+    if ((await drawnOf(host)) !== drawn) {
+      fail('the drawing at the host changed');
+    }
+    if ((await keptAt(host)) !== kept) {
+      fail("the host's files changed");
+    }
+    if ((await undoLabelOf(host)) !== undo) {
+      fail("the host's history changed");
+    }
     await page.context().close();
   },
 );
@@ -234,14 +254,20 @@ await probe('a guest that left keeps nothing of the drawing in its browser', asy
   await guest.locator('#co-name').fill('Ana');
   await guest.locator('#joinForm button.pri').click();
   await guest.locator('#doc #sc').waitFor();
-  if (!(await guest.locator('#doc').innerText()).includes(OF_THE_DRAWING)) fail('the guest is not shown the drawing');
+  if (!(await guest.locator('#doc').innerText()).includes(OF_THE_DRAWING)) {
+    fail('the guest is not shown the drawing');
+  }
   /* it leaves for another page of the same site, which then reads what the browser keeps for the site */
   await guest.goto(`${site.url}ide/index.html?backend=memory`);
   await guest.waitForFunction(() => document.documentElement.classList.contains('ready'));
   const kept = await keptAt(guest);
   const cached = await guest.evaluate(async () => (await caches.keys()).length);
-  if (kept.includes(OF_THE_DRAWING)) fail('the guest keeps the drawing in its browser after it left');
-  if (cached) fail('the guest keeps caches after it left');
+  if (kept.includes(OF_THE_DRAWING)) {
+    fail('the guest keeps the drawing in its browser after it left');
+  }
+  if (cached) {
+    fail('the guest keeps caches after it left');
+  }
   await guest.context().close();
 });
 

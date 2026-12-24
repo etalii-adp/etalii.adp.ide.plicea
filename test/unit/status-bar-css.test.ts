@@ -18,13 +18,16 @@ test('no style sheet styles the class of the status bar’s items but for the st
   const found: string[] = [];
   for (const sheet of sheets('src')) {
     const text = readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, selectors] of text.matchAll(/([^{}]+)\{/g))
-      for (const selector of selectors.split(','))
+    for (const [, selectors] of text.matchAll(/([^{}]+)\{/g)) {
+      for (const selector of selectors.split(',')) {
         if (
           /\.st(?![\w-])/.test(selector) &&
           !/\.statusbar\s+[\w.]*\.st(?![\w-])|^\s*button\.st(?![\w-])/.test(selector)
-        )
+        ) {
           found.push(`${sheet}: ${selector.trim()}`);
+        }
+      }
+    }
   }
   assert.deepEqual(found, []);
 });

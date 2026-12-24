@@ -32,7 +32,7 @@ test('every function a tool offers the agent has parameters a model would take',
 });
 
 test('every function a tool offers the agent is JSON Schema 2020-12 by its own meta-schema, as it is offered', () => {
-  for (const [, form] of agentForms())
+  for (const [, form] of agentForms()) {
     for (const one of form.functions) {
       const offered = {
         type: 'object',
@@ -41,8 +41,12 @@ test('every function a tool offers the agent is JSON Schema 2020-12 by its own m
       };
       assert.deepEqual(metaFaults(offered), [], `${form.name}_${one.name}`);
     }
-  for (const one of userTools().functions ?? [])
-    for (const fn of one.functions) assert.deepEqual(metaFaults(fn.parameters), [], `${one.named.name}_${fn.name}`);
+  }
+  for (const one of userTools().functions ?? []) {
+    for (const fn of one.functions) {
+      assert.deepEqual(metaFaults(fn.parameters), [], `${one.named.name}_${fn.name}`);
+    }
+  }
 });
 
 test('parameters a model would refuse are found, and why, as the meta-schema finds them', () => {

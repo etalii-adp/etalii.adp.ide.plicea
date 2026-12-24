@@ -26,7 +26,9 @@ errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -69,13 +71,17 @@ await test('causal loop: a key typed into a field is the field’s', async () =>
   await page.keyboard.press('F2');
   await page.locator('#doc .km-edit').waitFor();
   await page.keyboard.press('ControlOrMeta+a');
-  if ((await chosen.count()) > 1) fail(`Ctrl+A in a field selected ${await chosen.count()} variables`);
+  if ((await chosen.count()) > 1) {
+    fail(`Ctrl+A in a field selected ${await chosen.count()} variables`);
+  }
   const whole = await page
     .locator('#doc .km-edit')
     .evaluate(
       field => field.selectionStart === 0 && field.selectionEnd === field.value.length && field.value.length > 0,
     );
-  if (!whole) fail('Ctrl+A in a field does not select its text');
+  if (!whole) {
+    fail('Ctrl+A in a field does not select its text');
+  }
   await page.keyboard.press('Escape');
 });
 
