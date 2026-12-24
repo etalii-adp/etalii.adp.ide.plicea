@@ -18,6 +18,10 @@ Open **Settings > Tools** and the row **CSS language**.
 
 - **Check CSS files**: switched off, CSS files are not checked and get no help.
 
+## The language service
+
+The language service is vscode-css-languageservice, the one Visual Studio Code uses for CSS. Microsoft publishes it under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere.
+
 ## Where it runs
 
 Everywhere Plicea does, the online version included: its language service is part of Plicea, and nothing is installed for it. It is loaded when the first CSS file is shown.

@@ -27,6 +27,10 @@ Open **Settings > Tools** and the row **ADP tool language**.
 
 - **Check ADP tool descriptions**: switched off, these files are not checked.
 
+## The language service
+
+The language service is the one ADP itself publishes for its tool language, under the Apache License 2.0, compiled to WebAssembly. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere, and it reads only the files of the folder a description is in.
+
 ## Where it runs
 
 Everywhere Plicea runs: in the online version and as a program on a computer.
