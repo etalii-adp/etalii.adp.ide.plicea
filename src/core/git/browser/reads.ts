@@ -2,7 +2,7 @@
    changed. */
 import { ignored as letGo } from '../../log';
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import type { CommitRead, FileRead, RefRead, RemoteRead } from '../port';
+import type { ChangeRead, ChangesRead, CommitRead, FileRead, RefRead, RemoteRead } from '../port';
 import { asBuffer } from './file-system';
 import { indexOf } from './index-file';
 import {
@@ -20,6 +20,9 @@ import {
 } from './repository';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
+
+/* what a link to another repository is in a tree, as the number of its mode: no file of this one */
+const SUBMODULE = 0o160000;
 
 /* How the browser's git answers the rows that only read: the log, refs, files and their history. */
 export function reads(r: Repository): Answering {
@@ -98,6 +101,48 @@ export function reads(r: Repository): Answering {
   };
   const partOf = (shown: Array<{ commit: Commit; parents: string[] }>, limit: number, skip: number): CommitRead[] =>
     shown.slice(skip, skip + limit).map(({ commit, parents }) => commitRead(commit, parents, settings.utc));
+
+  /* What two trees differ in as a history that is played reads it, a file that moved as one taken away and one made:
+     only the folders that differ are read, since a commit changes a few of many. */
+  const changedIn = async (
+    dir: string,
+    before: string | undefined,
+    after: string | undefined,
+    within: string,
+    prefix = '',
+  ): Promise<ChangeRead[]> => {
+    if (before === after) {
+      return [];
+    }
+    const read = async (oid: string | undefined) =>
+      new Map(oid ? (await git.readTree({ ...at(dir), oid })).tree.map(entry => [entry.path, entry]) : []);
+    const [was, is] = [await read(before), await read(after)];
+    const files: ChangeRead[] = [];
+    for (const name of new Set([...was.keys(), ...is.keys()])) {
+      const [a, b] = [was.get(name), is.get(name)];
+      const path = prefix + name;
+      const inside = !within || path === within || path.startsWith(within + '/');
+      if (a?.type === 'tree' || b?.type === 'tree') {
+        if (inside || (within + '/').startsWith(path + '/')) {
+          const folder = (one: typeof a): string | undefined => (one?.type === 'tree' ? one.oid : undefined);
+          files.push(...(await changedIn(dir, folder(a), folder(b), within, path + '/')));
+        }
+      }
+      if (!inside) {
+        continue;
+      }
+      const old = a?.type === 'blob' ? a : undefined;
+      const now = b?.type === 'blob' ? b : undefined;
+      if (now && !old) {
+        files.push({ path, state: ChangeState.ADDED, blob: now.oid });
+      } else if (old && !now) {
+        files.push({ path, state: ChangeState.DELETED, blob: '' });
+      } else if (old && now && (old.oid !== now.oid || old.mode !== now.mode)) {
+        files.push({ path, state: ChangeState.MODIFIED, blob: now.oid });
+      }
+    }
+    return files.sort(byPath);
+  };
 
   /* what two trees differ in, in the order of the paths, with a file that moved unchanged as renamed */
   const differing = (from: Map<string, Leaf>, to: Map<string, Leaf>): FileRead[] => {
@@ -206,6 +251,49 @@ export function reads(r: Repository): Answering {
     },
     logAll: async (dir, [limit, skip, within]) =>
       partOf(await logOf(dir, await allTips(dir), String(within)), Number(limit), Number(skip)),
+    timeline: async (dir, [from, within]) =>
+      (await logOf(dir, [await commitNamed(dir, String(from))], String(within)))
+        .filter(({ commit }) => commit.parents.length < 2)
+        .map(({ commit }) => ({ hash: commit.oid, at: commit.committer.timestamp })),
+    changes: async (dir, [commits, within]) => {
+      const shallow = await shallowOf(dir);
+      const read: ChangesRead[] = [];
+      for (const hash of commits as readonly string[]) {
+        const commit = await commitOf(dir, await commitNamed(dir, hash), shallow);
+        const parent = commit.parents[0] ? (await commitOf(dir, commit.parents[0], shallow)).tree : undefined;
+        /* a merge changed nothing of its own, as git says of one */
+        const files = commit.parents.length > 1 ? [] : await changedIn(dir, parent, commit.tree, String(within));
+        read.push({ hash: commit.oid, author: commit.author.name, subject: commit.message.split('\n', 1)[0], files });
+      }
+      return read;
+    },
+    stoodAt: async (dir, [from, moment]) => {
+      const shallow = await shallowOf(dir);
+      let oid: string | undefined = await commitNamed(dir, String(from));
+      while (oid) {
+        const commit = await commitOf(dir, oid, shallow);
+        if (commit.committer.timestamp <= Math.max(0, Math.floor(Number(moment) || 0))) {
+          return oid;
+        }
+        oid = commit.parents[0];
+      }
+      return '';
+    },
+    tree: async (dir, [commit, within]) => {
+      const { tree } = await commitOf(dir, await commitNamed(dir, String(commit)), await shallowOf(dir));
+      return [...(await filesOf(fs, dir, tree, String(within)))]
+        .filter(([, leaf]) => leaf.mode !== SUBMODULE)
+        .map(([path, leaf]) => ({ path, blob: leaf.oid }));
+    },
+    /* an object the clone has not is of no size here, as git says it is missing */
+    sizes: async (dir, [blobs]) => {
+      const read: number[] = [];
+      for (const oid of blobs as readonly string[]) {
+        const found = await git.readBlob({ ...at(dir), oid }).catch(letGo('git/browser'));
+        read.push(found ? found.blob.length : 0);
+      }
+      return read;
+    },
     containing: async (dir, [commit]) => {
       const oid = await commitNamed(dir, String(commit));
       const names: string[] = [];

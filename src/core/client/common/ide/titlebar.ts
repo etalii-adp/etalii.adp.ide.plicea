@@ -463,13 +463,9 @@ export function renderStatus(): void {
   );
 }
 
-/* fills the title bar's buttons and wires them, with the shortcut that switches between tool and canvas */
-export function mountTitlebar(): void {
-  const root = document.documentElement;
-  const at = (event: MouseEvent): HTMLElement => event.currentTarget as HTMLElement;
-  const { info } = openedProject();
-  const { user } = pageStorage().identity;
-  document.title = `${info.name} · Plicea`;
+/* What of the title bar follows the tools the page has, drawn when they change (shell.ts): the menus, and the branch,
+   Update Project, Push and Fetch, which are git's: without a tool that holds git's window they are not there. */
+export function showOfTools(): void {
   draw(
     $('#menus'),
     h(Menus, {
@@ -479,6 +475,19 @@ export function mountTitlebar(): void {
       },
     }),
   );
+  for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
+    $(id).hidden = !gitPart();
+  }
+}
+
+/* fills the title bar's buttons and wires them, with the shortcut that switches between tool and canvas */
+export function mountTitlebar(): void {
+  const root = document.documentElement;
+  const at = (event: MouseEvent): HTMLElement => event.currentTarget as HTMLElement;
+  const { info } = openedProject();
+  const { user } = pageStorage().identity;
+  document.title = `${info.name} · Plicea`;
+  showOfTools();
   draw($('#burger'), ico('menu'));
   followUpdates(() => {
     openSettings(PAGES.updates);
@@ -555,10 +564,6 @@ export function mountTitlebar(): void {
         },
       },
     ]);
-  /* the branch, Update Project, Push and Fetch are git's: without a tool that holds git's window they are not there */
-  for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
-    $(id).hidden = !gitPart();
-  }
   $('#w-branch').onclick = event =>
     gitPart()?.branches(at(event), [
       { ...GIT.update, icon: 'update' },

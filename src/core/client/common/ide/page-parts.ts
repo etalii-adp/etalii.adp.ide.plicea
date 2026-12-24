@@ -1,7 +1,7 @@
 /* What the tools add to the page itself (etalii.adp spec 113, contracts/page-part.md): the parts a page was given
    (given-parts.ts), started with what they reach of the page, so that a part imports nothing of the shell. */
 import type { PageReach, PartState } from '../tool/contract';
-import { pageParts } from './given-parts';
+import { givenParts } from './given-parts';
 import { closeNotice, closePopup, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';
 import { looks, personal } from '../../../storage';
@@ -101,7 +101,7 @@ const reach: PageReach = {
 
 /* starts every part, once the page shows its project */
 export function startParts(): void {
-  for (const one of pageParts()) {
+  for (const one of givenParts()) {
     one.start?.(reach);
   }
 }

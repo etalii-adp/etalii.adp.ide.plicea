@@ -1,6 +1,6 @@
 /* The calls a tool's page makes of its own service, and what its service tells the pages (etalii.adp spec 119, part A,
    contracts/tool-calls.md). A call is made for an item: the tool of the item's kind answers it, if it declares a call of
-   that name, with arguments that are what the call says it takes (held as an agent function's are, wrongArgs). The tool
+   that name, or a tool without a kind that a person added to the item, with arguments that are what the call says it takes (held as an agent function's are, wrongArgs). The tool
    is handed what it may reach for the person who asks (ToolServiceHost): its own secrets, its own settings as the levels
    say them for that person, data of its own kept in the program's data folder for that person, and the pages that show
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
@@ -10,10 +10,25 @@ import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
 import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
-import { settingIn, toolServiceHost } from './tool-host';
+import type { ToolCall } from '../../platform/service/tool-service';
+import { toolsAdded, type Node } from './nodes';
+import { settingIn, toolServiceHost, type CalledTool } from './tool-host';
 import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
+
+/* the call of a name of a tool that was added to an item (Item.tools), of the first of them that has it */
+function addedCall(node: Node, name: string): { call: ToolCall; tool: CalledTool } | undefined {
+  const { calls, added } = userTools();
+  for (const type of toolsAdded(node)) {
+    const called = added?.[type];
+    const of = calls?.[type];
+    if (called && of && Object.hasOwn(of, name)) {
+      return { call: of[name], tool: { called: type.replace(/^adp\//, ''), name: called.name } };
+    }
+  }
+  return undefined;
+}
 
 /* Has the workspace's server answer the calls of the tools' own services, each for the account that calls. */
 export function serveToolCalls(workspace: Workspace): void {
@@ -30,13 +45,18 @@ export function serveToolCalls(workspace: Workspace): void {
       }
       const name = project.disk.kind(node)?.name;
       const kind = name ? userTools().kinds.find(one => one.name === name) : undefined;
-      if (!kind) {
-        throw new Refused('invalid', 'That item is of no kind a tool answers calls for.');
-      }
-      const type = `adp/${kind.called}`;
-      const one = userTools().calls?.[type]?.[request.name];
-      if (!one) {
-        throw new Refused('invalid', `The ${kind.label ?? kind.name} answers no call named ${request.name}.`);
+      const own = kind && userTools().calls?.[`adp/${kind.called}`]?.[request.name];
+      /* the tool of its kind answers first, and then those that were added to it, which have no kind of their own */
+      const added = own ? undefined : addedCall(node, request.name);
+      const one = own ?? added?.call;
+      const tool = added?.tool ?? kind;
+      if (!one || !tool) {
+        throw new Refused(
+          'invalid',
+          kind
+            ? `The ${kind.label ?? kind.name} answers no call named ${request.name}.`
+            : 'That item is of no kind a tool answers calls for.',
+        );
       }
       let args: unknown;
       try {
@@ -52,7 +72,7 @@ export function serveToolCalls(workspace: Workspace): void {
         throw new Refused('invalid', `${one.title}: ${wrong}.`);
       }
 
-      const host = await toolServiceHost(workspace, account, project, node, kind);
+      const host = await toolServiceHost(workspace, account, project, node, tool);
       const answer = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
     },

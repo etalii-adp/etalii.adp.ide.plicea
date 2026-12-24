@@ -5,15 +5,18 @@ import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import {
   referenceGit,
   type Answers,
+  type ChangesRead,
   type CommitRead,
   type FileRead,
   type Git,
   type LineRead,
+  type MomentRead,
   type RefRead,
   type RemoteRead,
   type StatusRead,
+  type TreeFileRead,
 } from '../port';
-import { GitRefused, ROWS, runGit, tracked, type GitRow, type Ran, type RowValues } from './run';
+import { CHANGES_START, GitRefused, ROWS, runGit, tracked, type GitRow, type Ran, type RowValues } from './run';
 
 export { git } from '../port';
 
@@ -151,6 +154,59 @@ export function parseCommits(out: string): CommitRead[] {
   return commits;
 }
 
+/* reads `log --format=%H %ct`: a line for each commit */
+export function parseTimeline(out: string): MomentRead[] {
+  const moments: MomentRead[] = [];
+  for (const line of out.split('\n')) {
+    const space = line.indexOf(' ');
+    if (space > 0) {
+      moments.push({ hash: line.slice(0, space), at: Number(line.slice(space + 1)) || 0 });
+    }
+  }
+  return moments;
+}
+
+/* what a link to another repository in a tree is: no file of this one */
+const SUBMODULE = '160000';
+/* Reads `log --raw -z` in the format of the table: a commit, then for each file a part with its modes, its objects and
+   its letter, and a part with its path. */
+export function parseChanges(out: string): ChangesRead[] {
+  const read: ChangesRead[] = [];
+  const parts = out.split('\0');
+  for (let at = 0; at < parts.length; at++) {
+    const part = parts[at].trimStart();
+    if (part.startsWith(CHANGES_START)) {
+      const [hash, author, ...subject] = part.slice(1).split('\x1f');
+      read.push({ hash, author, subject: subject.join('\x1f').trimEnd(), files: [] });
+    } else if (part.startsWith(':')) {
+      /* :mode mode object object letter, and the path as the next part */
+      const [before, after, , blob, letter] = part.slice(1).split(' ');
+      const path = parts[++at];
+      const gone = letter.startsWith('D');
+      if (path && (gone ? before : after) !== SUBMODULE) {
+        read[read.length - 1]?.files.push({
+          path,
+          state: STATES[letter[0]] ?? ChangeState.MODIFIED,
+          blob: gone ? '' : blob,
+        });
+      }
+    }
+  }
+  return read;
+}
+/* reads `ls-tree -r -z`: mode, type and object, a tab, and the path */
+export function parseTree(out: string): TreeFileRead[] {
+  const files: TreeFileRead[] = [];
+  for (const entry of out.split('\0')) {
+    const tab = entry.indexOf('\t');
+    const [, type, blob] = entry.slice(0, Math.max(tab, 0)).split(' ');
+    if (type === 'blob') {
+      files.push({ path: entry.slice(tab + 1), blob });
+    }
+  }
+  return files;
+}
+
 /* Reads what git says of every line (`blame --porcelain`): a line of the file starts with a tab, the line before the
    lines of a commit names it, and what is said of a commit is said once, where it comes first. */
 export function parseBlame(out: string): LineRead[] {
@@ -277,6 +333,12 @@ const READ: { [N in GitRow]: (ran: Ran) => Answers[N] } = {
   refs: ran => parseRefs(ran.out),
   log: commits,
   logAll: commits,
+  timeline: ran => parseTimeline(ran.out),
+  changes: ran => parseChanges(ran.out),
+  stoodAt: ran => ran.out.trim(),
+  tree: ran => parseTree(ran.out),
+  /* a line for each object: its size, or its name and that it is missing */
+  sizes: ran => lines(ran.out).map(one => (/^\d+$/.test(one) ? Number(one) : 0)),
   containing: ran =>
     ran.out.split('\n').flatMap(name => {
       const found = /^refs\/(?:heads|remotes)\/(.+)$/.exec(name.trim());

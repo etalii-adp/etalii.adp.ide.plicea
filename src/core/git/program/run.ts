@@ -104,6 +104,8 @@ function own(value: string): string {
 /* What keeps a log or a commit to a folder or a file. The repository's own folder is no path: git leaves a merge that
    changed nothing out of the log of a path, and the log of the repository has every commit. */
 const inside = (value: string): string[] => (value === '' || value === '.' ? [] : ['--', path(value)]);
+/* objects by their hashes, a line for each, as git reads them */
+const hashes = (values: readonly string[]): string => values.map(value => hash(value) + '\n').join('');
 const several = (values: readonly string[]): string[] => {
   if (!values.length) {
     throw invalid('No file was named.');
@@ -115,6 +117,9 @@ const several = (values: readonly string[]): string[] => {
 
 /* the fields of a commit, with the unit separator between them; git ends a commit with a NUL (-z) */
 export const COMMIT_FORMAT = ['%H', '%h', '%P', '%an', '%ae', '%aI', '%cn', '%cI', '%B'].join('%x1f');
+/* the fields of a commit whose changes are read: what starts it is in no name of a file git writes beside it */
+export const CHANGES_START = '\x01';
+export const CHANGES_FORMAT = '%x01%H%x1f%aN%x1f%s';
 /* the fields of a branch or a tag, with a NUL between them and a line for each */
 export const REF_FORMAT = [
   '%(refname)',
@@ -134,6 +139,8 @@ interface Row {
   input?: string;
   /* the exit codes that are an answer as well as 0, where git answers with one */
   answers?: number[];
+  /* an object that is not in the clone is not asked of its remote: a clone without its files stays one */
+  noFetch?: true;
   /* git writes a message of its own where it would open an editor for one */
   noEditor?: true;
 }
@@ -232,6 +239,38 @@ const TABLE = {
       count(skip),
       ...inside(within),
     ),
+  /* The history of a repository as it is played: every commit but the merges with its moment, what a part of them
+     changed, every file of a commit, and how large files are. The commits and the objects are handed to git as what it
+     reads, so that a part is as long as it has to be. */
+  timeline: (from: string, within: string) =>
+    reads('log', '--format=%H %ct', '--date-order', '--no-merges', rev(from), ...inside(within)),
+  changes: (commits: readonly string[], within: string): Row => ({
+    args: [
+      'log',
+      '--no-walk=unsorted',
+      '--stdin',
+      '-z',
+      '--root',
+      '--raw',
+      '--no-abbrev',
+      '--no-renames',
+      '--no-ext-diff',
+      '--no-show-signature',
+      `--format=${CHANGES_FORMAT}`,
+      ...inside(within),
+    ],
+    reads: true,
+    input: hashes(commits),
+  }),
+  stoodAt: (from: string, moment: number) =>
+    reads('rev-list', '-1', '--first-parent', `--min-age=${Math.max(0, Math.floor(Number(moment) || 0))}`, rev(from)),
+  tree: (at: string, within: string) => reads('ls-tree', '-r', '-z', '--full-tree', rev(at), ...inside(within)),
+  sizes: (blobs: readonly string[]): Row => ({
+    args: ['cat-file', '--batch-check=%(objectsize)'],
+    reads: true,
+    noFetch: true,
+    input: hashes(blobs),
+  }),
   /* the branches that have a commit behind them */
   containing: (commit: string) =>
     reads('for-each-ref', '--format=%(refname)', '--contains', hash(commit), 'refs/heads', 'refs/remotes'),
@@ -470,6 +509,9 @@ function execute(within: string, row: Row): Promise<Ran> {
   }
   if (row.reads) {
     env.GIT_OPTIONAL_LOCKS = '0';
+  }
+  if (row.noFetch) {
+    env.GIT_NO_LAZY_FETCH = '1';
   }
   const args = [
     '-c',

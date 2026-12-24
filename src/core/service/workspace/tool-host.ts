@@ -14,6 +14,7 @@ import { toolSettingsFor } from './stores/layers';
 import { documentOf } from './stores/content';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
+import { repositoryOf } from './tool-repository';
 import { readKept, writeKept } from './system';
 import { toolIo, toolOffer } from './tool-io';
 
@@ -36,7 +37,11 @@ export function settingIn(settings: Readonly<Record<string, string>>, key: strin
   }
 }
 
-/** What a tool's service is handed for an item of its kind, for the account that asks in a project: its own secrets
+/** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
+    it has none (ToolNamed). */
+export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
+
+/** What a tool's service is handed for an item of its kind, or one it was added to, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
     calls are handed it (serveToolCalls), and so are the calls the agent makes (agent/tools.ts). */
 export async function toolServiceHost(
@@ -44,7 +49,7 @@ export async function toolServiceHost(
   account: Account,
   project: Opened,
   node: Node,
-  kind: ToolKind,
+  kind: CalledTool,
 ): Promise<ToolServiceHost> {
   const { server } = workspace;
   const type = `adp/${kind.called}`;
@@ -69,6 +74,7 @@ export async function toolServiceHost(
   return {
     ...(where ? { where } : {}),
     item: node.id,
+    repository: () => repositoryOf(project, node),
     project: project.disk.id,
     account: account.id,
     async secret(key) {

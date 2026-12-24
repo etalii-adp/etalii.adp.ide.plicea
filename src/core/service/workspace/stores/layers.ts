@@ -89,16 +89,47 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
   );
 }
 
+/* the last change of each level's file that was asked for, by its path */
+const changing = new Map<string, Promise<void>>();
+/* Changes a level's file: change is handed the level as it is and answers it as it is to be, or nothing to leave it. The
+   changes of one file wait for each other, as those of the several settings the Settings dialog sets at one OK do: each
+   reads the file as the one before it wrote it, so none is lost. */
+function changeLevel(
+  file: string,
+  change: (level: Record<string, string>) => Record<string, string> | undefined,
+): Promise<void> {
+  const run = async (): Promise<void> => {
+    const next = change(await levelIn(file));
+    if (next) {
+      await writeLevel(file, next);
+    }
+  };
+  const mine = (changing.get(file) ?? Promise.resolve()).then(run, run);
+  changing.set(file, mine);
+  const done = (): void => {
+    if (changing.get(file) === mine) {
+      changing.delete(file);
+    }
+  };
+  mine.then(done, done);
+  return mine;
+}
+/* a level with a setting set, or taken away where its value is empty */
+const withSetting = (level: Record<string, string>, key: string, value: string): Record<string, string> => {
+  const { [key]: _was, ...others } = level;
+  return value ? { ...others, [key]: value } : others;
+};
+
 /* Lists a folder first in a setting of places of a level's file (toolLocations.folders), where the level does not
    list it yet: the folder of the tools an installed Plicea keeps (tool-loading.ts, listOwn). */
 export async function listFolderIn(file: string, key: string, folder: string): Promise<void> {
-  const level = await levelIn(file);
-  const text = level[key] === undefined ? '' : (JSON.parse(level[key]) as unknown);
-  const lines = typeof text === 'string' ? locationsIn(text) : [];
-  if (lines.some(line => resolve(line) === resolve(folder))) {
-    return;
-  }
-  await writeLevel(file, { ...level, [key]: JSON.stringify([folder, ...lines].join('\n')) });
+  await changeLevel(file, level => {
+    const text = level[key] === undefined ? '' : (JSON.parse(level[key]) as unknown);
+    const lines = typeof text === 'string' ? locationsIn(text) : [];
+    return lines.some(line => resolve(line) === resolve(folder))
+      ? undefined
+      : { ...level, [key]: JSON.stringify([folder, ...lines].join('\n')) };
+  });
 }
 
 /* A setting as it is asked to be set at a level: named by its key, and set as JSON text or taken away with nothing. A
@@ -154,13 +185,7 @@ export function serveHostLayer(server: Workspace['server'], file: string, settin
       throw new Refused('read-only', LOCKED);
     }
     checked(request.key, request.value, 'host');
-    const level = await levelIn(file);
-    if (request.value) {
-      level[request.key] = request.value;
-    } else {
-      delete level[request.key];
-    }
-    await writeLevel(file, level);
+    await changeLevel(file, level => withSetting(level, request.key, request.value));
     const snapshot = await snapshotOf();
     snapshot.revision = ++revision;
     server.emit('Layers', request.projectId, revision, call, LayersSnapshotSchema, snapshot);
@@ -410,13 +435,7 @@ export function serveLayers(workspace: Workspace): void {
         request.layer === Layer.HOST ? HOST_LOCKED : 'Your own settings are set as yours.',
       );
     }
-    const level = await levelIn(file);
-    if (request.value) {
-      level[request.key] = request.value;
-    } else {
-      delete level[request.key];
-    }
-    await writeLevel(file, level);
+    await changeLevel(file, level => withSetting(level, request.key, request.value));
     /* a level that changed what versions of tools the project runs, which are off, or where they are found, has them found again */
     if (workspace.tools && /^tool(Versions|Locations|s)\./.test(request.key)) {
       const tools = workspace.tools;

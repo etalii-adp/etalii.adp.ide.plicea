@@ -24,6 +24,8 @@ export function switchToolsOff(tools: ReadonlySet<string>): boolean {
   toolsOff = tools;
   return !same;
 }
+/* whether the project that is open runs none of a tool, by its folder */
+export const toolSwitchedOff = (tool: string): boolean => toolsOff.has(tool);
 
 /* Which tool each kind is shown with now, among the tools Plicea comes with and those that were loaded. */
 export class ShownTools {
@@ -96,7 +98,9 @@ export class ShownTools {
   /* Brings the tools of kinds, those that are not here yet, and answers once they are: whether any came. */
   async want(kinds: Iterable<string>): Promise<boolean> {
     const asked = [...new Set(kinds)];
-    const adding = asked.some(kind => this.loads.has(kind)) ? this.addersHere() : undefined;
+    /* those without a kind come with the first item of any kind but those that are always here, also of one the page
+       draws itself: a project of nothing but its root can have a tool added to it */
+    const adding = asked.some(kind => this.loads.has(kind) || this.ownless(kind)) ? this.addersHere() : undefined;
     const waiting = asked.flatMap(kind => {
       if (this.bundled.has(kind)) {
         return [];

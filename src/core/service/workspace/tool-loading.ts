@@ -537,8 +537,23 @@ export class ProjectTools implements ToolsRun {
 
   /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
      the versions it chose were found and loaded otherwise. Its pages are told where what it runs changed. A version
-     that no project runs after that is unloaded. */
-  async follow(projectId: string, projectFolder: string): Promise<void> {
+     that no project runs after that is unloaded. A project is followed once at a time, so that what its levels said last
+     is what it runs, also where several settings change at once. */
+  follow(projectId: string, projectFolder: string): Promise<void> {
+    const run = (): Promise<void> => this.followNow(projectId, projectFolder);
+    const mine = (this.following.get(projectId) ?? Promise.resolve()).then(run, run);
+    this.following.set(projectId, mine);
+    const done = (): void => {
+      if (this.following.get(projectId) === mine) {
+        this.following.delete(projectId);
+      }
+    };
+    mine.then(done, done);
+    return mine;
+  }
+  /* the last time each project that is followed now was asked to be, by its id */
+  private readonly following = new Map<string, Promise<void>>();
+  private async followNow(projectId: string, projectFolder: string): Promise<void> {
     const wants: string[] = [];
     try {
       await this.followed(projectId, projectFolder, wants);

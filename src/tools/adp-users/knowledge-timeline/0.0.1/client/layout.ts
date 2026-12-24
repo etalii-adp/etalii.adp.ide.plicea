@@ -123,6 +123,12 @@ export function placed(laid: Laid, element: DeepReadonly<TimelineDocument>['elem
   };
 }
 
+/* The colour of a row: every period on a row is drawn in it, so that the rows of a timeline read as lanes. The colours
+   come round again after the last. */
+const TONES = ['blue', 'teal', 'purple', 'green', 'amber', 'pink'] as const;
+export const toneOf = (row: number): string =>
+  `var(--${TONES[((Math.trunc(row) % TONES.length) + TONES.length) % TONES.length]})`;
+
 /* ---- the ruler --------------------------------------------------------------------------------------------------- */
 
 const SECOND = 1000;

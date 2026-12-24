@@ -16,6 +16,10 @@ export function switchOff(kinds: ReadonlySet<KindName>): boolean {
 /* whether the tool of a kind is switched off */
 export const switchedOff = (kind: KindName): boolean => off.has(kind);
 
+/* the kinds whose tool is on */
+export const kindsOn = (): readonly KindInfo[] =>
+  Object.values(pageStorage().catalogue.kinds).filter(kind => !off.has(kind.name));
+
 /* The kinds whose tool does not run where Plicea does, as a tool that reads this computer in the online version: none is
    added here, and one that is there shows as its text. */
 let notHere: ReadonlySet<KindName> = new Set();
