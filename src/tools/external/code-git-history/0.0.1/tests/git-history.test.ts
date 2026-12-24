@@ -189,6 +189,37 @@ test('who changed a file last is what is played, and before that what is read ba
   assert.equal(scene.untouched(), true);
 });
 
+test('a repository of very many folders comes to rest without shaking', () => {
+  const scene = new Scene();
+  const paths = Array.from({ length: 1200 }, (_, at) => `area${at % 8}/part${at % 90}/unit${at}/index.ts`);
+  scene.play(
+    made(
+      START,
+      'Dana Lee',
+      paths.map(path => ({ path, change: 'added', size: 900 })),
+    ),
+  );
+  /* they unfold for a second, and after that a folder that goes back where it came from, frame after frame, shakes */
+  for (let frame = 0; frame < 60; frame++) {
+    scene.step(1 / 60, true);
+  }
+  const folders = [...scene.folders.values()];
+  let were = folders.map(({ x, y }) => ({ x, y, dx: 0, dy: 0 }));
+  let [turned, frames] = [0, 0];
+  for (; scene.moving && frames < 600; frames++) {
+    scene.step(1 / 60, false);
+    were = folders.map(({ x, y }, at) => {
+      const [dx, dy] = [x - were[at].x, y - were[at].y];
+      if (Math.hypot(dx, dy) > 1 && dx * were[at].dx + dy * were[at].dy < 0) {
+        turned++;
+      }
+      return { x, y, dx, dy };
+    });
+  }
+  assert.ok(!scene.moving, 'it comes to rest');
+  assert.ok(turned / frames < folders.length / 100, `${Math.round(turned / frames)} folders turn back in each frame`);
+});
+
 test('nothing moves on for ever: a scene that is held comes to rest, everything where a number says', () => {
   const scene = new Scene();
   scene.hold(Array.from({ length: 300 }, (_, at) => ({ path: `f${at % 20}/g${at % 7}/${at}.ts`, size: at * 40 })));
