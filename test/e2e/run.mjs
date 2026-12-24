@@ -2332,6 +2332,59 @@ await test('wizard: the next project starts from where the last one went, takes 
   );
 });
 
+await test('wizard: a location that holds a project already is said before the project is made, and leads to where it is typed (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  /* a first project, to have one whose folder is known */
+  await wizard(page);
+  await page.locator('[data-size="console"]').click();
+  await page.locator('#wz-name').fill('Tide Tables');
+  const where = await page.locator('.wz-now [data-now="place"]').getAttribute('title');
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  await page.locator('[data-size="web"]').click();
+  await page.locator('#wz-name').fill('Tide Charts');
+  assert(!(await page.locator('.wz [data-create]').isDisabled()), 'a project of another name cannot be made');
+  for (let at = 0; at < 4; at++) {
+    await next(page);
+  }
+  /* the folder of the first project, written with a stroke at its end */
+  await page.locator('#wz-path').fill(where + '/');
+  const stop = page.locator('.wz-stop[data-stop="location"]');
+  assert(
+    (await stop.innerText()).trim() === 'Tide Tables is kept in this folder already.' &&
+      (await page.locator('.wz [data-next]').isEnabled()) &&
+      (await page.locator('#wz-path').evaluate(e => e === document.activeElement)),
+    'a location a listed project has is not said while it is typed',
+  );
+  /* on another step it is said too, Create Project is not offered, and it leads to where the location is typed */
+  await page.locator('.wz-step', { hasText: 'Technology' }).click();
+  assert(
+    (await page.locator('.wz [data-create]').isDisabled()) && (await stop.count()) === 1,
+    'a project can be made where another is kept',
+  );
+  await stop.click();
+  assert(
+    (await stepAt(page)) === 'Name and location' &&
+      (await page.locator('#wz-path').evaluate(e => e === document.activeElement)) &&
+      (await page.locator('#wz-name').inputValue()) === 'Tide Charts',
+    'what stops the project does not lead to its location',
+  );
+  await page.locator('#wz-path').fill('');
+  assert(
+    (await stop.count()) === 0 && !(await page.locator('.wz [data-create]').isDisabled()),
+    'the location stops the project after it is taken out',
+  );
+});
+
 await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);

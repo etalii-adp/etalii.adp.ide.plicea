@@ -13,6 +13,9 @@ import {
   areasOf,
   asLastTime,
   entryOf,
+  existingSays,
+  locationRefusal,
+  refusalStep,
   isAsLastTime,
   keepArea,
   keptRemote,
@@ -618,4 +621,45 @@ test('a project that was made remembers its hosting service, workspace and branc
   /* and what differs goes with the person to another kind */
   startWithSize(next, size('mobile'), ASKED('mobile'), RECIPES);
   assert.equal(next.options.has('vue'), ASKED('mobile').has('vue'));
+});
+
+test('a location that holds a project or a repository is said before the project is made, and a refusal names the step it is about (FR-023, FR-024)', () => {
+  const listed = [
+    { name: 'Atlas Platform', path: '/data/me/atlas-platform' },
+    { name: 'Meter hub', path: 'C:\\git\\meter-hub' },
+  ];
+  assert.equal(locationRefusal('/data/me/atlas-platform/', listed), 'Atlas Platform is kept in this folder already.');
+  assert.equal(locationRefusal(' C:/git/meter-hub ', listed), 'Meter hub is kept in this folder already.');
+  assert.equal(locationRefusal('/data/me/atlas', listed), '');
+  assert.equal(locationRefusal('', [{ name: 'Nowhere', path: '' }]), '');
+  /* it stops the project, with its step */
+  const answers = noAnswers('w1');
+  startWithSize(answers, SIZES[0]);
+  answers.name = 'Second';
+  assert.deepEqual(stopsOf(answers, [], '', locationRefusal('/data/me/atlas-platform', listed)), [
+    { step: 'location', why: 'Atlas Platform is kept in this folder already.' },
+  ]);
+  /* a repository that is there: what happens is said, and nothing where the project gets one of its own */
+  assert.equal(existingSays(null), '');
+  assert.equal(existingSays({ folder: '', remotes: [] }), '');
+  assert.equal(existingSays({ folder: '/git/mono', remotes: [] }), 'Joins the repository at /git/mono');
+  assert.equal(
+    existingSays({ folder: '/git/mono', remotes: [{ name: 'origin' }] }),
+    'Joins the repository at /git/mono, and keeps its remotes',
+  );
+  /* what the storage refuses, by the step it is about */
+  assert.equal(refusalStep('taken', 'There is already a project called "X".', false), 'name');
+  assert.equal(refusalStep('invalid', 'A name cannot contain \\ / : * ? " < > |', true), 'name');
+  assert.equal(refusalStep('not-empty', '/git/x is not empty. Choose an empty folder.', true), 'location');
+  assert.equal(
+    refusalStep('not-a-folder', 'x is not a whole path. Enter the folder as your computer names it.', false),
+    'location',
+  );
+  assert.equal(refusalStep('outside', '/etc is not a folder in /data.', false), 'location');
+  assert.equal(refusalStep('invalid', '"a b" is not a name a branch can have.', false), 'location');
+  assert.equal(refusalStep('incomplete', 'Enter the address of the repository.', true), 'repository');
+  assert.equal(refusalStep('git', 'The address is not one git takes.', true), 'repository');
+  /* with no remote asked for, nothing is about the repository; what says nothing of a step is said with the name */
+  assert.equal(refusalStep('git', 'The address is not one git takes.', false), 'name');
+  assert.equal(refusalStep('', 'The storage does not answer.', false), 'name');
 });

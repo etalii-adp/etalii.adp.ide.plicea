@@ -165,13 +165,14 @@ export const requestOf = (
 
 /* one thing that keeps a project from being made, and the step it is about */
 export interface Stop {
-  step: 'size' | 'name' | 'repository';
+  step: 'size' | 'name' | 'location' | 'repository';
   why: string;
 }
 
 /* What keeps Create Project from being offered, the first step's first: nothing said of what is built, a name that
-   cannot be used, a repository whose address is not whole. taken is the names of the projects that are there. */
-export function stopsOf(answers: Answers, taken: readonly string[], repository: string): Stop[] {
+   cannot be used, a location that holds a project already, a repository whose address is not whole. taken is the names
+   of the projects that are there. */
+export function stopsOf(answers: Answers, taken: readonly string[], repository: string, location = ''): Stop[] {
   const stops: Stop[] = [];
   if (!started(answers)) {
     stops.push({ step: 'size', why: 'Choose what you are building.' });
@@ -180,10 +181,52 @@ export function stopsOf(answers: Answers, taken: readonly string[], repository: 
   if (name) {
     stops.push({ step: 'size', why: name });
   }
+  if (location) {
+    stops.push({ step: 'location', why: location });
+  }
   if (repository) {
     stops.push({ step: 'repository', why: repository });
   }
   return stops;
+}
+
+/* the same folder, however it is written at its end and in its strokes */
+const folder = (path: string): string => {
+  let named = path.trim().replaceAll('\\', '/');
+  while (named.endsWith('/')) {
+    named = named.slice(0, -1);
+  }
+  return named;
+};
+/* Why a project cannot be made where it is asked to be: a listed project is kept there already. Nothing otherwise. */
+export function locationRefusal(place: string, listed: ReadonlyArray<{ name: string; path: string }>): string {
+  const held = place.trim() ? listed.find(project => folder(project.path) === folder(place)) : undefined;
+  return held ? `${held.name} is kept in this folder already.` : '';
+}
+
+/* What the location holds already, as the summary says it with what happens there: nothing where the project gets a
+   repository of its own. */
+export function existingSays(existing: { folder: string; remotes: readonly unknown[] } | null): string {
+  if (!existing?.folder) {
+    return '';
+  }
+  return existing.remotes.length
+    ? `Joins the repository at ${existing.folder}, and keeps its remotes`
+    : `Joins the repository at ${existing.folder}`;
+}
+
+/* The step a refusal of the storage is about: where its repository goes, where it is kept, or its name. */
+export function refusalStep(code: string, words: string, hasRemote: boolean): Stop['step'] {
+  if (hasRemote && /address/i.test(words)) {
+    return 'repository';
+  }
+  if (['not-empty', 'not-a-folder', 'outside', 'incomplete'].includes(code) && /folder|path/i.test(words)) {
+    return 'location';
+  }
+  if (/branch/i.test(words)) {
+    return 'location';
+  }
+  return 'name';
 }
 
 /* what a project of a kind of solution says of itself: how much the recipes that are kept make of it */
