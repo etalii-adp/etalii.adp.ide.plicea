@@ -1,7 +1,8 @@
 /* Sends every request of the network clients in the examples to the public services they name, and says whether each
    answer is valid: node test/live/network-clients.mjs. It is started by hand, on a computer that reaches those services,
    and is no part of the checks of a pull request: a service of somebody else that is away for an hour breaks nothing of
-   Plicea's. It exits with 1 where an answer is not valid. */
+   Plicea's. It exits with 1 where an answer is not valid. With the address of a gRPC service it lists the methods the
+   service says it has instead, each with a message to fill in. */
 import { build } from 'esbuild';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -28,6 +29,17 @@ await build({
   logLevel: 'error',
 });
 const built = await import(pathToFileURL(resolve(out, 'network-clients.mjs')).href);
+
+if (process.argv[2]) {
+  const host = built.clientHost(() => ({
+    client: 1,
+    requests: [{ id: 'r', name: process.argv[2], address: process.argv[2] }],
+  }));
+  for (const one of await built.made(built.grpc, 'suggest', { request: 'r' }, host)) {
+    console.log(`${one.value} (${one.label}) ${JSON.stringify(one.sets)}`);
+  }
+  process.exit(0);
+}
 
 const filesUnder = folder =>
   readdirSync(folder, { withFileTypes: true }).flatMap(one =>

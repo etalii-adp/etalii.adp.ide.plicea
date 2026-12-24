@@ -1,19 +1,17 @@
 /* How a request to a REST API is exchanged: the address with its parameters, the headers with the cookies and who asks,
    and the body of its kind, over HTTP or HTTPS (ide-io's call); and what came back, with the cookies it sets. */
 import {
-  headerOf,
-  valueOf,
+  bodyOf,
   type CookieSet,
+  type Exchange,
+  headerOf,
+  MOST_HEARD,
   type NetRequest,
+  noteOf,
   type Pair,
   type Said,
+  valueOf,
 } from '../../../../libraries/library-network-client/0.0.1/public';
-import {
-  bodyOf,
-  MOST_HEARD,
-  noteOf,
-  type Exchange,
-} from '../../../../libraries/library-network-client/0.0.1/backend/public';
 import type { HttpAsked } from '../../../../../core/platform/service/tool-service';
 import { protocol } from '../model/protocol';
 import { tool } from '../tool';

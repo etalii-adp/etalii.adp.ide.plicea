@@ -6,10 +6,9 @@ import { FileDescriptorProtoSchema } from '@bufbuild/protobuf/wkt';
 import { createServer, type Http2Server, type ServerHttp2Stream } from 'node:http2';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
-import type { Suggestion } from '../../../../libraries/library-network-client/0.0.1/backend/public';
+import { type Answer, type Suggestion } from '../../../../libraries/library-network-client/0.0.1/public';
 import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
 import { textIn } from '../../../../libraries/library-network-client/0.0.1/model/rules';
-import type { Answer } from '../../../../libraries/library-network-client/0.0.1/public';
 import { clientHost, made, one } from '../../../../libraries/library-network-client/0.0.1/tests/client-host';
 import { newExampleFile } from '../disk/starter';
 import {

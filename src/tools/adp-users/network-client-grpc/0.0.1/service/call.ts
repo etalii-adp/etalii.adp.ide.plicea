@@ -1,7 +1,6 @@
 /* One gRPC call over HTTP/2 (https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md): the messages sent, those
    answered, and the status it ended with, which comes after them. */
-import { headerOf } from '../../../../libraries/library-network-client/0.0.1/public';
-import { MOST_HEARD } from '../../../../libraries/library-network-client/0.0.1/backend/public';
+import { headerOf, MOST_HEARD } from '../../../../libraries/library-network-client/0.0.1/public';
 import type { HttpAnswered, ToolCallIo } from '../../../../../core/platform/service/tool-service';
 import { framed, STATUSES, unframed } from '../model/methods';
 

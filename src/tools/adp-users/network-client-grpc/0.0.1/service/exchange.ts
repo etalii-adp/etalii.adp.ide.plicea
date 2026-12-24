@@ -1,12 +1,15 @@
 /* How a gRPC call is exchanged: its method found in the .proto of the request or asked of the service, its messages
    written from JSON, and what is answered read back into it. */
-import type { Message, NetRequest, Pair, Said } from '../../../../libraries/library-network-client/0.0.1/public';
 import {
   bodyOf,
-  noteOf,
   type Exchange,
+  type Message,
+  type NetRequest,
+  noteOf,
+  type Pair,
+  type Said,
   type Suggestion,
-} from '../../../../libraries/library-network-client/0.0.1/backend/public';
+} from '../../../../libraries/library-network-client/0.0.1/public';
 import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { FileRegistry } from '@bufbuild/protobuf';
 import {

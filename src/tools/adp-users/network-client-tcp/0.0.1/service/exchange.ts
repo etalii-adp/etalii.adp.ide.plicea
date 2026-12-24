@@ -1,8 +1,12 @@
 /* How a request over TCP is exchanged: connected, what it sends sent, each text with the line end it is to have, and what
    comes back heard until the service closes the connection or nothing more came for a while. */
 import type { SocketAsked } from '../../../../../core/platform/service/tool-service';
-import type { Message, NetRequest } from '../../../../libraries/library-network-client/0.0.1/public';
-import { talked, type Exchange } from '../../../../libraries/library-network-client/0.0.1/backend/public';
+import {
+  type Exchange,
+  type Message,
+  type NetRequest,
+  talked,
+} from '../../../../libraries/library-network-client/0.0.1/public';
 import { tool } from '../tool';
 
 /** What a request opens. */
