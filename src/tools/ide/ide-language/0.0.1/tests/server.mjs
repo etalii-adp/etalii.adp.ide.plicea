@@ -1,7 +1,8 @@
 /* A language server for the tests of ide-language (etalii.adp spec 126): started as a program, it speaks the Language
    Server Protocol over what it reads and writes, for a language made up for the tests. In a text of it, a line that
    holds `wrong` is an error and one that holds `odd` a warning; a word is described by its letters; the words of the
-   text are offered as completion; and the first line that holds `def <word>` is where a word is defined.
+   text are offered as completion; and the first line that holds `def <word>` is where a word is defined, in the text itself or else in
+   another text it was told.
 
    What it does besides is asked in its arguments: `--slow` never answers a hover, `--crash` ends when it is told the
    word `crash`, `--outside` answers a definition outside the project beside one in it, `--no-rename` says it cannot
@@ -123,6 +124,19 @@ const answers = {
         { uri: 'file:///usr/lib/testlanguage/builtins.tl', range },
         { targetUri: textDocument.uri, targetRange: range, targetSelectionRange: range },
       ];
+    }
+    if (at < 0 && word) {
+      /* defined in another text it was told: the first one that holds it */
+      for (const [uri, other] of texts) {
+        const line = other.split('\n').findIndex(one => one.includes(`def ${word}`));
+        if (line >= 0) {
+          const start = other.split('\n')[line].indexOf(word);
+          return {
+            uri,
+            range: { start: { line, character: start }, end: { line, character: start + word.length } },
+          };
+        }
+      }
     }
     return at < 0 || !word
       ? null

@@ -151,3 +151,21 @@ export const collaborateOn = async page => {
     .first()
     .click();
 };
+
+/* Rests the pointer on what a locator finds until something shows: the page may still be laid out when the pointer
+   arrives, and a pointer that does not move again rests on what is no longer under it. */
+export const restOn = async (page, on, shows, { x = 8, y = 8 } = {}) => {
+  for (let tries = 0; ; tries++) {
+    const box = await on.boundingBox();
+    await page.mouse.move(box.x + x + 240, box.y + y + 160);
+    await page.mouse.move(box.x + x, box.y + y);
+    try {
+      await shows.waitFor({ timeout: 2500 });
+      return;
+    } catch (error) {
+      if (tries >= 5) {
+        throw error;
+      }
+    }
+  }
+};

@@ -1,13 +1,13 @@
 /* The ADP settings language (etalii.adp spec 126, story 3), as a person meets it on the Atlas Platform, in the online
    version and in the program: the .adp of a folder is opened as text, the status bar names its language, a key its
-   kind does not keep is listed in the Problems as found by "ADP settings" while it is typed and leaves when it is
-   taken out, and switching the checking off in Settings > Tools stops it. Its language service is part of Plicea, so
+   kind does not keep is listed in the Problems as found by "ADP settings" while it is typed, underlined where it is
+   and said under the pointer, and leaves when it is taken out, a key is described and completed, and switching the checking off in Settings > Tools stops it. Its language service is part of Plicea, so
    nothing is installed for either. It needs dist/ (npm run build): node test/e2e/language-adp.mjs. With
    SHOT=<folder> it keeps a picture there. */
 import '../git-settings.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row, viewAs } from './page.mjs';
+import { errorsTo, restOn, row, viewAs } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -46,6 +46,47 @@ async function walk(page) {
     await told.scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(process.env.SHOT, 'adp-language.png') });
   }
+
+  /* it is underlined where it is, and said where the pointer rests on it */
+  const field = page.locator('#doc .code textarea');
+  const mark = page.locator('#doc .code .marks i.error');
+  await mark.waitFor();
+  equal(await mark.evaluate(one => one.style.width), '9ch', 'how much is underlined');
+  const said = page.locator('body > .code-help.said');
+  await restOn(page, mark, said.locator('.found.error', { hasText: 'Property colourful is not allowed.' }));
+  /* a key its kind keeps is described by what its schema says of it */
+  const kind = page.locator('#doc .code .lines > div', { hasText: /^kind:/ });
+  await restOn(page, kind, said.locator('pre', { hasText: 'The kind of an element' }), { x: 70 });
+  const key = await kind.boundingBox();
+  await page.mouse.move(key.x + 500, key.y + 300);
+  await said.waitFor({ state: 'detached' });
+
+  /* what can be written shows while a key is typed, narrowed to what was typed, and Enter puts it in as one Undo */
+  await field.focus();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('sho');
+  const offered = page.locator('body > .code-help.offered');
+  await offered.locator('[role="option"].on', { hasText: 'showAllFiles' }).waitFor();
+  equal(await offered.locator('[role="option"]').count(), 1, 'only what begins as was typed');
+  await page.keyboard.press('Enter');
+  await offered.waitFor({ state: 'detached' });
+  equal((await field.inputValue()).endsWith(`${WRONG}showAllFiles: `), true, 'what Enter put in');
+  await page.keyboard.press('Control+z');
+  equal((await field.inputValue()).endsWith(`${WRONG}sho`), true, 'one Undo takes it back');
+  for (let at = 0; at < 3; at++) {
+    await page.keyboard.press('Backspace');
+  }
+  await offered.waitFor({ state: 'detached' });
+
+  /* nothing is offered that its language service does not offer: where a name is defined and used */
+  await page.keyboard.press('Alt+F7');
+  await page.keyboard.press('Control+b');
+  await field.click({ button: 'right', position: { x: 20, y: 70 } });
+  await page.locator('body > .menu .mi', { hasText: 'Show Description' }).waitFor();
+  equal(await page.locator('body > .menu .mi.dis', { hasText: 'Go to Definition' }).count(), 1, 'no definitions');
+  equal(await page.locator('body > .menu .mi.dis', { hasText: 'Find Usages' }).count(), 1, 'no usages');
+  equal(await page.locator('body > .code-help').count(), 0, 'nothing shows for a key of what is not offered');
+  await page.keyboard.press('Escape');
 
   /* its menu says how it is */
   await page.locator('#st-language').click();

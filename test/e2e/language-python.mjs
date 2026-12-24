@@ -2,7 +2,8 @@
    the Atlas Platform: with no ty on the computer the status bar says that Python is not installed, and Settings > Tools
    names what Plicea would download (ty, its version, its publisher, its licence, its size and the host) beside
    Download and install; with a ty named in the settings the panel says which one it is, the status bar says that it
-   runs, what it finds in the file that is typed in is listed in the Problems as found by Python, and switching the
+   runs, what it finds in the file that is typed in is listed in the Problems as found by Python and underlined where
+   it is, the editor describes and completes names and leads to where they are defined and used, and switching the
    checking off stops it. The ty of this test is a program of the test that speaks the protocol
    (src/tools/ide/ide-language/0.0.1/tests/server.mjs), so it needs Node.js alone: run it after npm run build, as
    node test/e2e/language-python.mjs. With LANGUAGE_PROGRAMS=1 it also presses Download and install, which downloads
@@ -14,7 +15,7 @@ import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, row, viewAs } from './page.mjs';
+import { expand, restOn, row, viewAs } from './page.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -23,6 +24,8 @@ const SERVER = resolve('src/tools/ide/ide-language/0.0.1/tests/server.mjs');
 const PROGRAM = '.st-row[data-key="toolOwn.pythonlang.program"]';
 /* the status bar's entry of the language, once it says exactly this */
 const status = (page, says) => page.locator(`#st-language:text-is("${says}")`);
+/* the tab of the document that shows, once it is this one */
+const tab = (page, name) => page.locator(`#tabs .tab.on .tab-name:text-is("${name}")`);
 const settingsOpen = async page => {
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
@@ -131,12 +134,114 @@ if (process.platform !== 'win32') {
       equal(/Python/.test((await told.textContent()) ?? ''), true, 'who found it');
       equal(/gaps\.py/.test((await told.textContent()) ?? ''), true, 'the file it is in');
       await shot(page, 'python-language-problems');
+
+      /* it is underlined where it is, in the colour of an error, and said where the pointer rests on it */
+      const field = page.locator('#doc .code textarea');
+      const mark = page.locator('#doc .code .marks i.error');
+      await mark.waitFor();
+      equal(await mark.evaluate(one => one.style.width), '5ch', 'how much is underlined');
+      const said = page.locator('body > .code-help.said');
+      await restOn(page, mark, said.locator('.found.error', { hasText: 'This is wrong.' }));
+      /* with what the language service says of the word there */
+      await said.locator('pre', { hasText: 'wrong has 5 letters' }).waitFor();
+      const under = await mark.boundingBox();
+      await shot(page, 'python-language-described');
+      await page.mouse.move(under.x + 300, under.y + 200);
+      await said.waitFor({ state: 'detached' });
       await page.locator('#doc .code textarea').focus();
       await page.keyboard.press('Control+Home');
       for (let at = 0; at < '# wrong\n'.length; at++) {
         await page.keyboard.press('Delete');
       }
       await told.waitFor({ state: 'detached' });
+
+      /* a key is drawn on its own turn, whatever the language service is asked: nothing waits for an answer */
+      equal(
+        await field.evaluate(one => {
+          one.focus();
+          one.setSelectionRange(0, 0);
+          const before = performance.now();
+          document.execCommand('insertText', false, 'def zebra_marker\nzeb\n');
+          const drawn = document.querySelector('#doc .code .lines')?.textContent?.includes('zeb') ?? false;
+          const within = performance.now() - before < 50;
+          /* the cursor after what is the start of a name */
+          one.setSelectionRange(20, 20);
+          return drawn && within;
+        }),
+        true,
+        'what is typed is drawn at once',
+      );
+      /* what can be written shows while a name is typed, and Enter puts it in as one Undo of the field */
+      await page.keyboard.type('r');
+      const offered = page.locator('body > .code-help.offered');
+      await offered.locator('[role="option"].on', { hasText: 'zebra_marker' }).waitFor();
+      await page.keyboard.press('Enter');
+      await offered.waitFor({ state: 'detached' });
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebra_marker\n'), true, 'what Enter put in');
+      await page.keyboard.press('Control+z');
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebr'), true, 'one Undo takes it back');
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebra'), false, 'one Undo takes all of it back');
+      /* asked for with its key, Tab puts it in too, and Escape closes it with nothing put in; Undo left what it
+         brought back selected, so the cursor is put after it first */
+      await page.keyboard.press('End');
+      await page.keyboard.press('Control+Space');
+      await offered.waitFor();
+      await page.keyboard.press('Escape');
+      await offered.waitFor({ state: 'detached' });
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebr'), true, 'Escape puts nothing in');
+      await page.keyboard.press('Control+Space');
+      await offered.waitFor();
+      await page.keyboard.press('Tab');
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebra_marker\n'), true, 'what Tab put in');
+
+      /* what stands at the cursor, by its key */
+      await page.keyboard.press('Control+q');
+      await page.locator('body > .code-help.said pre', { hasText: 'zebra_marker has 12 letters' }).waitFor();
+      await page.keyboard.press('Escape');
+
+      /* Find Usages lists where the name is used, and Enter opens the one that is chosen */
+      await page.keyboard.press('Alt+F7');
+      const places = page.locator('body > .code-help.places');
+      await places.locator('.title', { hasText: 'Usages (2)' }).waitFor();
+      equal(await places.locator('[role="option"]').count(), 2, 'the usages');
+      equal(/gaps\.py:1/.test((await places.locator('[role="option"]').first().textContent()) ?? ''), true, 'where');
+      await shot(page, 'python-language-usages');
+      await page.keyboard.press('Enter');
+      await places.waitFor({ state: 'detached' });
+      await page.waitForFunction(() => document.querySelector('#doc .code textarea')?.selectionStart === 4);
+
+      /* the menu of the field offers them, and no line of it ends in an ellipsis */
+      await field.click({ button: 'right', position: { x: 60, y: 30 } });
+      const lines = page.locator('body > .menu .mi');
+      await lines.filter({ hasText: 'Go to Definition' }).waitFor();
+      await lines.filter({ hasText: 'Find Usages' }).waitFor();
+      equal(
+        (await lines.allTextContents()).some(line => /(\.\.\.|…)\s*$/.test(line)),
+        false,
+        'no ellipsis',
+      );
+      await page.keyboard.press('Escape');
+
+      /* Go to Definition leads into the other file, to the name, and Back leads back to where it was asked */
+      await row(page, 'store.py').dblclick();
+      await tab(page, 'Store').waitFor();
+      await field.focus();
+      await page.keyboard.press('Control+Home');
+      await page.keyboard.type('zebra_marker\n');
+      await page.keyboard.press('Control+Home');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Control+b');
+      await tab(page, 'Gaps and estimates').waitFor();
+      await page.waitForFunction(() => document.querySelector('#doc .code textarea')?.selectionStart === 4);
+      await page.keyboard.press('Control+Alt+ArrowLeft');
+      await tab(page, 'Store').waitFor();
+      await page.waitForFunction(() => document.querySelector('#doc .code textarea')?.selectionStart === 1);
+      /* and with Ctrl held, a click on the name leads there as well */
+      const box = await field.boundingBox();
+      await page.keyboard.down('Control');
+      await page.mouse.click(box.x + 30, box.y + 10);
+      await page.keyboard.up('Control');
+      await tab(page, 'Gaps and estimates').waitFor();
 
       /* the menu of the status bar says how it is, and restarts it */
       await page.locator('#st-language').click();

@@ -3,7 +3,15 @@
    The code editor tells the text of a file as it shows; it is told on to the language's service a little later, never
    on the key's own turn, and at most every TOLD_MS. What the service tells under the topic `language` is kept here and
    draws the status bar and the editor again. */
-import type { Item, MenuEntry, PageLanguage, PageReach, ServingTool } from '../../../../../core/client/common/tool/kit';
+import type {
+  Item,
+  MenuEntry,
+  PageCompleted,
+  PageLanguage,
+  PagePlace,
+  PageReach,
+  ServingTool,
+} from '../../../../../core/client/common/tool/kit';
 import { LANGUAGE, type LanguageMark, type LanguageStateOf, type LanguageTold } from '../served';
 import { changed, marked, onStart, page, read } from './reach';
 
@@ -185,6 +193,24 @@ export function statusOf(
   };
 }
 
+/* Asks the language service of a file about a place in the text that shows. The text is told first where it was not,
+   so that the answer is of what the person sees; and an answer that comes when the text is another is dropped. */
+async function askAt<R>(name: string, address: string, line: number, column: number): Promise<R | undefined> {
+  const reach = page();
+  const one = shown.get(address);
+  if (!reach || !one) {
+    return undefined;
+  }
+  if (one.timer) {
+    clearTimeout(one.timer);
+    one.timer = undefined;
+  }
+  await tell(address);
+  const version = one.version;
+  const answer = await ask<R | null>(reach, one.by, name, { file: address, line, column, version });
+  return shown.get(address) === one && one.version === version ? (answer ?? undefined) : undefined;
+}
+
 /** What the page asks of the part (PageLanguage). */
 export const language: PageLanguage = {
   serves: address => {
@@ -217,6 +243,11 @@ export const language: PageLanguage = {
       },
     });
   },
+  describe: (address, line, column) => askAt<{ text: string }>('describe', address, line, column),
+  complete: (address, line, column) => askAt<PageCompleted>('complete', address, line, column),
+  definition: async (address, line, column) =>
+    (await askAt<readonly PagePlace[]>('definition', address, line, column)) ?? [],
+  uses: async (address, line, column) => (await askAt<readonly PagePlace[]>('uses', address, line, column)) ?? [],
 };
 
 /* the settings were kept: how each language that was asked is, is asked again, since its tool may have been switched

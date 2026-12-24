@@ -152,3 +152,43 @@ test('once the settings were kept, how each language that was asked is, is asked
   assert.equal(states.length, before + 1, 'asked once for the language that was shown, and not for the other');
   assert.equal(states.at(-1)?.tool, 'adp/language-tl');
 });
+
+test('a place is asked of the text that shows, and an answer for a text that is another by then is dropped', async () => {
+  const to = pageOf({ name: 'Tl', state: 'running', offers: ['describe', 'definition'] });
+  language.shown(ITEM, 'd.tl', 'alpha');
+  /* asked before the text was told: it is told first, with no wait, and the place is asked of that text */
+  const none = await language.describe('d.tl', 1, 2);
+  assert.equal(none, undefined, 'a language service that says nothing');
+  assert.deepEqual(
+    to.asked.map(one => [one.name, one.args.version]),
+    [
+      ['opened', 1],
+      ['state', undefined],
+      ['describe', 1],
+    ],
+  );
+  assert.deepEqual(to.asked.at(-1)?.args, { file: 'd.tl', line: 1, column: 2, version: 1 });
+  /* where it says nothing, the places a name is defined at are none */
+  assert.deepEqual(await language.definition('d.tl', 1, 2), []);
+  /* typed on while it is asked: what is answered is of a text that no longer shows */
+  const asked = language.uses('d.tl', 1, 2);
+  language.shown(ITEM, 'd.tl', 'alpha beta');
+  assert.deepEqual(await asked, []);
+  /* a file that does not show is asked nothing */
+  const before = to.asked.length;
+  assert.equal(await language.complete('other.tl', 1, 1), undefined);
+  assert.equal(to.asked.length, before);
+});
+
+test('an answer is given as the language service gave it, while the text is the one it was asked of', async () => {
+  const to = pageOf({ name: 'Tl', state: 'running', offers: ['describe'] });
+  language.shown(ITEM, 'e.tl', 'alpha');
+  await wait(TOLD_MS + 60);
+  assert.equal(to.asked.filter(one => one.name === 'opened').length, 1);
+  /* told already: the place is asked at once, and nothing is told again */
+  await language.describe('e.tl', 1, 1);
+  assert.deepEqual(
+    to.asked.map(one => one.name),
+    ['opened', 'state', 'describe'],
+  );
+});

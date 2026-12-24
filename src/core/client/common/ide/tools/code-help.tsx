@@ -1,0 +1,87 @@
+/* What the help of a language looks like in the text editor (etalii.adp spec 126, contracts/page-language.md): what
+   stands at a place, what can be written there, and where a name is used. Each is a popup of the page beside the
+   place; the field keeps the focus, so nothing here takes a key. */
+import type { VNode } from 'preact';
+
+/** What was found at a place and what the language service says of it. */
+export const HelpSaid = ({
+  found,
+  text,
+}: {
+  found: ReadonlyArray<{ readonly severity: string; readonly message: string }>;
+  text: string;
+}): VNode => (
+  <div class="menu code-help said" role="tooltip">
+    {found.map(one => (
+      <p class={`found ${one.severity}`}>{one.message}</p>
+    ))}
+    {text ? <pre>{text}</pre> : null}
+  </div>
+);
+
+/** What can be written at a place, with the one Enter puts in marked. */
+export const HelpOffered = ({
+  items,
+  chosen,
+  more,
+  choose,
+}: {
+  items: ReadonlyArray<{ readonly label: string; readonly detail?: string }>;
+  chosen: number;
+  more: boolean;
+  choose: (at: number) => void;
+}): VNode => (
+  <div class="menu code-help offered" role="listbox" aria-label="Completions">
+    {items.map((item, at) => (
+      <div
+        role="option"
+        aria-selected={at === chosen}
+        class={at === chosen ? 'on' : ''}
+        data-at={at}
+        /* the field keeps the focus: a press here chooses without taking it */
+        onMouseDown={event => {
+          event.preventDefault();
+          choose(at);
+        }}
+      >
+        <b>{item.label}</b>
+        {item.detail ? <span>{item.detail}</span> : null}
+      </div>
+    ))}
+    {more ? <p class="more">Type on to see more.</p> : null}
+  </div>
+);
+
+/** Places in the project: where a name is used, or its definitions where it has more than one. */
+export const HelpPlaces = ({
+  title,
+  places,
+  chosen,
+  open,
+}: {
+  title: string;
+  places: ReadonlyArray<{ readonly file: string; readonly line: number; readonly text?: string }>;
+  chosen: number;
+  open: (at: number) => void;
+}): VNode => (
+  <div class="menu code-help places" role="listbox" aria-label={title}>
+    <p class="title">{title}</p>
+    {places.map((place, at) => (
+      <div
+        role="option"
+        aria-selected={at === chosen}
+        class={at === chosen ? 'on' : ''}
+        data-at={at}
+        onMouseDown={event => {
+          event.preventDefault();
+          open(at);
+        }}
+      >
+        <b>
+          {place.file}:{place.line}
+        </b>
+        {place.text ? <span>{place.text}</span> : null}
+      </div>
+    ))}
+  </div>
+);

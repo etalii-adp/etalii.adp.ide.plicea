@@ -15,10 +15,13 @@ import { sharing } from '../sharing';
 import { state as shownNow, toolChanged } from '../state';
 import { openedProject, refused } from '../storage';
 import { Code, CodeEditor } from './code.tsx';
+import { helpIn, helpMenu, helpPressed } from './code-help';
+import { underlinesOf } from './code-marks';
 import type { Blame, BlameLine } from './code-shared';
 import { diffLocal } from './diff';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';
+import type { PageLanguage } from '../../tool/kit';
 import { offsetOf, textPlaceOf } from '../text-place';
 import { present } from '../../../../platform/present';
 
@@ -284,6 +287,7 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
    field a text is typed in is the field's own. */
 function beside(item: Item, event: MouseEvent): void {
   if (event.target instanceof HTMLTextAreaElement) {
+    helpMenu(event);
     return;
   }
   event.preventDefault();
@@ -380,6 +384,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
         text: typed.text,
         lines: highlight(typed.text || ' ', language),
         blame: blameOf(item, typed.text),
+        marks: underlinesOf(typed.text, foundIn(item)),
         menu: (event: MouseEvent) => {
           beside(item, event);
         },
@@ -412,6 +417,9 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
           again();
         },
         press: (event: KeyboardEvent) => {
+          if (helpPressed(event)) {
+            return;
+          }
           if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
             return;
           }
@@ -434,6 +442,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
     }
     breakpointsIn(area, item);
     languageOfShown(item, typed.text);
+    helpIn(area, item);
     placed(area, item, typed.text);
     return;
   }
@@ -468,6 +477,12 @@ function languageOfShown(item: Item, text: string): void {
     languagePart()?.shown(item, address, text);
   }
 }
+
+/* what the language service of a file found in it, where the page was given the part: what the editor underlines */
+const foundIn = (item: Item): ReturnType<PageLanguage['marks']> => {
+  const address = pathIn(item);
+  return (address && languagePart()?.marks(address)) || [];
+};
 
 /* ---- breakpoints (ide-debug) ------------------------------------------------------------------------------------- */
 

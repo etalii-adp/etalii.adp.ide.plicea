@@ -7,7 +7,7 @@ export const settings: readonly ToolSetting[] = [
     key: 'on',
     label: 'Check .adp files',
     about:
-      'Whether an .adp file that is open as text is checked as you type against the settings its kind keeps, with what is wrong listed in Problems. Switched off, it is not.',
+      'Whether an .adp file that is open as text is checked as you type against the settings its kind keeps, with what is wrong underlined and listed in Problems. Switched off, it is not.',
     kind: 'toggle',
     fallback: true,
   },

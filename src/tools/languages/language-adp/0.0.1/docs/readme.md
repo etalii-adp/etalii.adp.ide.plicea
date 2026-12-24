@@ -6,8 +6,10 @@ Checks `.adp` files as you type. An `.adp` file is where Plicea keeps what an el
 
 ## What it does
 
-- A key the kind does not keep, a value of the wrong type, a value that is none of those allowed and a key that is missing are listed in **Problems** while you type, with the file and the line, found by "ADP settings".
+- A key the kind does not keep, a value of the wrong type, a value that is none of those allowed and a key that is missing are underlined in the text and listed in **Problems** while you type, with the file and the line, found by "ADP settings". Rest the pointer on what is underlined to read what is wrong.
 - A file that is no YAML is listed with the line it breaks on.
+- Rest the pointer on a key, or press Ctrl+Q, to read what it is for.
+- The keys a place may hold are offered while you type and with Ctrl+Space; Enter or Tab puts the chosen one in.
 - The status bar names the language of the file you look at. Its menu restarts the language service and opens these settings.
 - The agent can ask what is wrong in an `.adp` file, what a key is for and what a place may hold.
 
