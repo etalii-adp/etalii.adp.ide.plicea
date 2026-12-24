@@ -1009,3 +1009,13 @@ An SVG drawing (`adp/document-svg`) is one `.svg` file, an element of its level,
 - A picture that is added is held in the file as a `data:` address, so that the file stays one file.
 
 A file that is no well-formed XML or whose root is not `svg` is shown as its text, or as a designer that says what is wrong, and is an error in the Problems on the line it is wrong. So is a size, a path, a transform or a `viewBox` that cannot be read. Warnings are an id used twice, a reference to an element that is not there, and what the file brings that Plicea does not run or show: scripts, event handlers, `foreignObject`, and pictures, fonts and style sheets from elsewhere.
+
+## 22. A GitHub Actions workflow: GitHub's file as it is
+
+A GitHub Actions workflow (`adp/github-actions`) is one `.yml` or `.yaml` file, an element of its level, in the workflow syntax of GitHub. GitHub reads workflows from `.github/workflows` at the root of a repository, and Plicea shows and changes each file where it is:
+
+- A change is written over just the lines it concerns. The rest of the file, with its comments, its empty lines, its quotes and its line ends, stays to the character. A change that could not be read back as what was meant is refused, as one of a value that is shared through a YAML anchor.
+- Where a job stands on the canvas is worked out from the jobs it waits for (`needs`) and is not in the file.
+- A job is known by its key under `jobs`. One that is linked with an item of another document shares its id with it, which is kept in one comment line, `# links: <job>=<id>`, that GitHub passes over.
+
+A file that is no YAML, or that GitHub would refuse, is an error in the Problems at its line: no event that starts it, a job without a runner or steps, a job that waits for one that is not there or for itself, a step with neither an action nor commands or with both, a time that is no schedule, or a call of a workflow of the same repository that is missing or cannot be called.

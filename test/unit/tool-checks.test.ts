@@ -18,6 +18,7 @@ test('every tool with a file format of its own has a check', () => {
     'orgchart',
     'sankey',
     'abm',
+    'ghactions',
     'causalloop',
     'mindmap',
     'geodata',

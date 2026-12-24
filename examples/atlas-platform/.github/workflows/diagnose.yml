@@ -1,0 +1,127 @@
+# Runs one test command of an Atlas application many times on GitHub's own runners, to find out how often a test that
+# fails now and then fails, and why: a failure that only shows on the runners of the Build workflow is looked for where
+# it happens. Started by hand on any branch. Each runner sets the application up as the Build workflow does, then runs
+# the command the number of times asked. The summary counts the failures and shows the failing lines of each failed run;
+# the whole logs of the failed runs are kept as an artifact. It is never a required check and runs on no pull request.
+name: Diagnose
+
+on:
+  workflow_dispatch:
+    inputs:
+      application:
+        description: 'The application whose test is looked into'
+        required: true
+        type: choice
+        options:
+          - grid-operator-console
+          - outage-dashboard
+          - load-forecast-studio
+          - reading-collector
+          - smart-meter-hub
+      command:
+        description: 'The test command, run in its repository (e.g. uv run pytest -k collector)'
+        required: true
+        type: string
+      runs:
+        description: 'How many times each runner runs it'
+        required: true
+        default: '10'
+        type: string
+      runners:
+        description: 'On how many runners at once (1 to 8)'
+        required: true
+        default: '2'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runners: ${{ steps.runners.outputs.list }}
+    steps:
+      - id: runners
+        env:
+          RUNNERS: ${{ inputs.runners }}
+        run: |
+          n=$(( RUNNERS < 1 ? 1 : RUNNERS > 8 ? 8 : RUNNERS ))
+          echo "list=[$(seq -s, 1 "$n")]" >> "$GITHUB_OUTPUT"
+
+  runs:
+    name: runs (runner ${{ matrix.runner }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.plan.outputs.runners) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/${{ inputs.application }}
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@v6
+        if: inputs.application == 'grid-operator-console'
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        if: inputs.application == 'outage-dashboard'
+        with:
+          node-version: '24'
+      - uses: astral-sh/setup-uv@v7
+        if: inputs.application == 'load-forecast-studio' || inputs.application == 'reading-collector'
+      - name: Install what the application needs
+        env:
+          APPLICATION: ${{ inputs.application }}
+        run: |
+          case "$APPLICATION" in
+            grid-operator-console) dotnet build Atlas.ConsoleClient.slnx ;;
+            outage-dashboard) npm install ;;
+            smart-meter-hub) cargo build --workspace --tests --locked ;;
+            *) uv sync --locked --all-packages ;;
+          esac
+      - name: Run the command again and again
+        env:
+          COMMAND: ${{ inputs.command }}
+          RUNS: ${{ inputs.runs }}
+          RUNNER: ${{ matrix.runner }}
+        run: |
+          out="$RUNNER_TEMP/diagnose"; mkdir -p "$out/logs"
+          for n in $(seq 1 "$RUNS"); do
+            start=$(date +%s)
+            code=0; bash -c "$COMMAND" > "$out/logs/$n.log" 2>&1 || code=$?
+            echo "$n $code $(( $(date +%s) - start ))" >> "$out/results"
+          done
+          failed=$(awk '$2 != 0' "$out/results" | wc -l)
+          {
+            echo "### Runner $RUNNER: $failed of $RUNS failed"
+            echo
+            echo "\`$COMMAND\`; seconds per run: $(awk '{printf "%s%s", sep, $3; sep=" "}' "$out/results")"
+            for n in $(awk '$2 != 0 {print $1}' "$out/results"); do
+              echo
+              echo "<details><summary>Run $n failed</summary>"
+              echo
+              echo '```'
+              grep -E 'not ok|Error|error:|failed|FAIL|panicked' "$out/logs/$n.log" | head -30 || true
+              echo '```'
+              echo "</details>"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for n in $(awk '$2 == 0 {print $1}' "$out/results"); do rm "$out/logs/$n.log"; done
+          cp "$out/results" "$out/logs/results"
+          echo "failed=$failed" >> "$GITHUB_ENV"
+      - name: Keep the logs of the failed runs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnose-runner-${{ matrix.runner }}
+          path: ${{ runner.temp }}/diagnose/logs
+          if-no-files-found: ignore
+      - name: Say whether a run failed
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: test "${failed:-1}" = 0 || { echo "::error::$failed of $RUNS runs failed"; exit 1; }

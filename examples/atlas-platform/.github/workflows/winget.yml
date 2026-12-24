@@ -1,0 +1,113 @@
+# Makes a release of the Grid Loss Explorer installable with winget, as two products: Atlas.Grid.Desktop and
+# Atlas.Grid.Viewer, each from the .zip of the release. For each it writes the manifests of the release, checks them
+# with winget where the runner has it, keeps them as an artifact, and submits them to microsoft/winget-pkgs as a pull
+# request, through the secret WINGET_TOKEN (a classic token with the public_repo scope). Without that secret nothing is
+# submitted, and the job only writes and checks the manifests.
+# release.yml calls it after each release; started by hand it takes the tag of a release made before.
+name: Winget
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+    secrets:
+      WINGET_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the release to submit, as v0.9.0
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  winget:
+    name: winget (${{ matrix.product }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - product: Atlas.Grid.Desktop
+            about: The feeders of the Atlas grid and their losses, in tables.
+          - product: Atlas.Grid.Viewer
+            about: The feeders of the Atlas grid and their losses, drawn.
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ inputs.tag }}
+      PRODUCT: ${{ matrix.product }}
+      ABOUT: ${{ matrix.about }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Write the manifests of the release's ${{ matrix.product }}
+        id: manifests
+        run: |
+          $version = $env:TAG -replace '^v', ''
+          $asset = "$env:PRODUCT-$version-win-x64.zip"
+          gh release download $env:TAG --repo $env:GITHUB_REPOSITORY --pattern $asset --dir release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash "release/$asset" -Algorithm SHA256).Hash
+          $of = "PackageIdentifier: $env:PRODUCT`nPackageVersion: $version"
+          $made = 'ManifestVersion: 1.10.0'
+          New-Item winget -ItemType Directory | Out-Null
+          @"
+          $of
+          DefaultLocale: en-US
+          ManifestType: version
+          $made
+          "@ | Set-Content "winget/$env:PRODUCT.yaml"
+          @"
+          $of
+          InstallerType: zip
+          NestedInstallerType: portable
+          NestedInstallerFiles:
+            - RelativeFilePath: $env:PRODUCT.exe
+          Installers:
+            - Architecture: x64
+              InstallerUrl: https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/$asset
+              InstallerSha256: $hash
+          ManifestType: installer
+          $made
+          "@ | Set-Content "winget/$env:PRODUCT.installer.yaml"
+          @"
+          $of
+          PackageLocale: en-US
+          Publisher: Atlas
+          PackageName: $env:PRODUCT
+          License: Apache-2.0
+          ShortDescription: $env:ABOUT
+          ManifestType: defaultLocale
+          $made
+          "@ | Set-Content "winget/$env:PRODUCT.locale.en-US.yaml"
+          Get-ChildItem winget | ForEach-Object { Write-Output "--- $($_.Name)"; Get-Content $_.FullName }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Check them with winget
+        run: |
+          if (Get-Command winget -ErrorAction SilentlyContinue) {
+            winget validate --manifest winget
+            exit $LASTEXITCODE
+          }
+          Write-Output "winget is not on this runner; wingetcreate checks the manifests when it submits them"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winget-manifests-${{ matrix.product }}
+          path: winget
+      - name: Submit them to microsoft/winget-pkgs
+        env:
+          # wingetcreate reads its token from here, so it is never on a command line or in the log
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) {
+            Write-Output "::notice::No WINGET_TOKEN secret: the manifests were written and checked, and not submitted"
+            exit 0
+          }
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          .\wingetcreate.exe submit --no-open --prtitle "New version: $env:PRODUCT version ${{ steps.manifests.outputs.version }}" winget
+          exit $LASTEXITCODE
