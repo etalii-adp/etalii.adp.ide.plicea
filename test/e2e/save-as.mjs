@@ -69,6 +69,14 @@ const saveAs = async (page, name) => {
   await menuItem(page, 'Save As').click();
 };
 
+/* the toast with a text, asked for before the click it answers: it is gone after 3.6 s, which a busy runner can let go
+   by between the click and the next look at the page */
+const toasted = (page, text) =>
+  page
+    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: text })
+    .first()
+    .waitFor({ state: 'attached' });
+
 /* the entries of a ZIP archive as its central directory names them, with their bytes */
 function entriesOf(zip) {
   const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
@@ -98,7 +106,12 @@ await test('Save As on a file downloads it as it is', async page => {
 
 await test('Save As on a folder downloads a ZIP archive with every file under it', async page => {
   await fileSystem(page);
-  const [download] = await Promise.all([page.waitForEvent('download'), saveAs(page, 'sources')]);
+  const count = (await readdir(SOURCES)).length;
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    toasted(page, `Downloaded sources.zip with ${count} files.`),
+    saveAs(page, 'sources'),
+  ]);
   assert(download.suggestedFilename() === 'sources.zip', `it was saved as ${download.suggestedFilename()}`);
   const entries = entriesOf(await readFile(await download.path()));
   const names = (await readdir(SOURCES)).sort();
@@ -109,21 +122,13 @@ await test('Save As on a folder downloads a ZIP archive with every file under it
   for (const name of names) {
     assert(entries.get('sources/' + name).equals(await readFile(join(SOURCES, name))), `${name} is not as it is`);
   }
-  await page
-    .locator('.toast, [data-panel="problems"] .prb > button', {
-      hasText: `Downloaded sources.zip with ${names.length} files.`,
-    })
-    .waitFor({ state: 'attached' });
 });
 
 await test(
   'Save As on a folder writes it into the folder the person picks, where the browser offers that',
   async page => {
     await fileSystem(page);
-    await saveAs(page, 'sources');
-    await page
-      .locator('.toast, [data-panel="problems"] .prb > button', { hasText: 'in the folder you chose' })
-      .waitFor({ state: 'attached' });
+    await Promise.all([toasted(page, 'in the folder you chose'), saveAs(page, 'sources')]);
     const written = await page.evaluate(() => window.written);
     const names = (await readdir(SOURCES)).sort();
     assert(
