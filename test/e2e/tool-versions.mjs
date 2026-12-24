@@ -365,6 +365,9 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
       'code-net-tests-xunit',
       'code-nodejs-tests',
       'code-python-tests',
+      'netdependencies',
+      'nodejsdependencies',
+      'pythondependencies',
     ];
     const DEBUGS = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'];
     const menus = () => page.locator('#menus button').allInnerTexts();
