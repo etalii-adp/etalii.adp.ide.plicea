@@ -187,7 +187,7 @@ const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
 const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
 /* a language tool whose language service is a program runs on a computer alone too: the status bar of a hosted service
    names the language of a file it serves, where the online version names none */
-const LOCAL_LANGUAGES = button(' class="st hide-s" id="st-language"[^>]*>(?:Python) language', '');
+const LOCAL_LANGUAGES = button(' class="st hide-s" id="st-language"[^>]*>(?:Python|TypeScript|Rust|C#) language', '');
 const withoutLocalTools = trace =>
   trace.map(step => ({
     ...step,
