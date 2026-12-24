@@ -29,9 +29,11 @@ import { offerToolCalls } from '../../service/workspace/tool-calls';
 import { offerToolWorkers } from '../../service/workspace/tool-workers';
 import { lender } from '../../service/backends/worker/lent';
 import { present } from '../../platform/present';
+import { webIo } from './web-io';
 
-/* the online version's service runs in the browser: its tools' calls run no command, reach no network and read no secret */
-offerToolCalls({ processes: false, network: false, ownComputer: false, online: true });
+/* The online version's service runs in the browser: its tools' calls run no command, reach no network of their own accord
+   and read no secret. A tool whose person enters the address it calls reaches it as a page does (web-io.ts). */
+offerToolCalls({ processes: false, network: false, ownComputer: false, online: true }, webIo);
 /* and the work they do beside it runs in workers its pages lend, from the packages the site serves beside the worker's
    folder (tools-given.ts) */
 const borrows = lender(new URL('../', self.location.href).href);

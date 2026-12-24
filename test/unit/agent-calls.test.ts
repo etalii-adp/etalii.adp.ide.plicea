@@ -10,6 +10,7 @@ import { after, before, test } from 'node:test';
 import type { ToolServiceHost } from '../../src/core/platform/service/tool-service';
 import { callTools } from '../../src/core/service/workspace/agent/calls';
 import type { Node } from '../../src/core/service/workspace/nodes';
+import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/net';
 import { files, loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
 
 let root = '';
@@ -55,6 +56,7 @@ const hostOf = async (node: Node): Promise<ToolServiceHost> => ({
     start: processesOf(one).start,
     locate: processesOf(one).locate,
     ask: networkOf(one).ask,
+    ...callsOf(one),
     connect: loopbackOf(one).connect,
   }),
 });

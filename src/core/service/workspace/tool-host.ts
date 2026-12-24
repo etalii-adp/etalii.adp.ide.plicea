@@ -11,7 +11,7 @@ import type { Account } from './accounts';
 import type { Node } from './nodes';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
 import { toolLevelsFor, toolSettingsFor } from './stores/layers';
-import { documentOf } from './stores/content';
+import { documentForAgent, documentOf } from './stores/content';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { repositoryOf } from './tool-repository';
@@ -88,6 +88,7 @@ export async function toolServiceHost(
   return {
     ...(where ? { where } : {}),
     item: node.id,
+    document: async () => (await documentForAgent(project, node.id)).text,
     repository: () => repositoryOf(project, node),
     project: project.disk.id,
     account: account.id,
