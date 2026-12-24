@@ -392,3 +392,35 @@ export const copied = {
     }
   },
 };
+
+const WIZARD = `${KEPT_UNDER}wizard`;
+/* the name what the New Project wizard keeps is under: one per person, and one where the storage has no accounts */
+const wizardName = (person: string): string => (person ? `${WIZARD}-${person}` : WIZARD);
+/* What the New Project wizard keeps of a person in this browser, as the text it was written as (etalii.adp spec 125):
+   the answers of a wizard that was left and what the last project remembers. Only wizard-kept.ts reads and writes it,
+   by the contract it is held to, and it is never sent to the storage. Where the browser keeps nothing, nothing is
+   kept and nothing is said. */
+export const wizardKept = {
+  get(person: string): string | null {
+    try {
+      return area('localStorage')?.getItem(wizardName(person)) ?? null;
+    } catch (error) {
+      log.debug('storage/local', 'An error was let go', error);
+      return null;
+    }
+  },
+  set(person: string, text: string): void {
+    try {
+      area('localStorage')?.setItem(wizardName(person), text);
+    } catch (error) {
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+  remove(person: string): void {
+    try {
+      area('localStorage')?.removeItem(wizardName(person));
+    } catch (error) {
+      log.debug('storage/local', 'An error was let go', error);
+    }
+  },
+};
