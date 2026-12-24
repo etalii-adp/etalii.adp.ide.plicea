@@ -10,6 +10,8 @@ import {
   noAnswers,
   offeredOf,
   requestOf,
+  asksNoRecipes,
+  startEmpty,
   startWithExample,
   startWithSize,
   started,
@@ -54,6 +56,7 @@ test('answers of a kind alone are whole: its usual choices, every recipe those b
         recipeIds: [],
         exampleId: '',
         remote: '',
+        empty: false,
       },
     );
   }
@@ -96,6 +99,33 @@ test('a kind after an example is no copy, and a name the wizard gave goes with t
   assert.equal(answers.name, 'Typed', 'a name a person typed was replaced');
   startWithSize(answers, SIZES[1]);
   assert.equal(answers.name, 'Typed');
+});
+
+test('an empty project is of no kind and no example, asks for nothing, and gives way to a kind again', () => {
+  const answers = noAnswers('w1');
+  startWithSize(answers, SIZES[1]);
+  answers.name = 'Blank';
+  startEmpty(answers);
+  assert.equal(started(answers), true);
+  assert.equal(asksNoRecipes(answers), true);
+  assert.deepEqual(requestOf(answers, RECIPES, ''), {
+    name: 'Blank',
+    path: '',
+    branch: 'main',
+    workspaceId: 'w1',
+    sizeId: '',
+    optionIds: [],
+    recipeIds: [],
+    exampleId: '',
+    remote: '',
+    empty: true,
+  });
+  assert.deepEqual(stopsOf(answers, [], ''), []);
+  startWithSize(answers, SIZES[0]);
+  assert.deepEqual([answers.empty, asksNoRecipes(answers)], [false, false]);
+  startEmpty(answers);
+  startWithExample(answers, example, name => name);
+  assert.equal(answers.empty, false);
 });
 
 test('what stops a project is said with its step: nothing chosen, a name that cannot be used, an address that is not whole', () => {

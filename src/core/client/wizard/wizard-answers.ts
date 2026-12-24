@@ -28,9 +28,11 @@ export interface Answers {
   name: string;
   /* suggested: the wizard gave the name itself, after an example, and may give another; typed: a person's own */
   named: 'typed' | 'suggested';
-  /* what is being built: a kind of solution, or a copy of an example; at most one of the two */
+  /* what is being built: a kind of solution, a copy of an example, or a project with nothing in it; at most one of
+     the three */
   sizeId: string;
   exampleId: string;
+  empty: boolean;
   /* the choices that are made */
   options: Set<string>;
   /* every recipe that is offered is kept, but the ones that were put aside */
@@ -46,6 +48,7 @@ export const noAnswers = (workspace = ''): Answers => ({
   named: 'typed',
   sizeId: '',
   exampleId: '',
+  empty: false,
   options: new Set(),
   aside: new Set(),
   workspace,
@@ -54,13 +57,16 @@ export const noAnswers = (workspace = ''): Answers => ({
 });
 
 /* whether it was said what is being built */
-export const started = (answers: Answers): boolean => !!answers.sizeId || !!answers.exampleId;
+export const started = (answers: Answers): boolean => !!answers.sizeId || !!answers.exampleId || answers.empty;
+/* whether the steps on technology, delivery and recipes ask nothing: of a copy of an example and of an empty project */
+export const asksNoRecipes = (answers: Answers): boolean => !!answers.exampleId || answers.empty;
 
 /* Another kind of solution starts from what is usual for it, and is no copy of an example. A name the wizard gave
    after an example goes with the example. */
 export function startWithSize(answers: Answers, size: AnswerSize): void {
   answers.sizeId = size.id;
   answers.exampleId = '';
+  answers.empty = false;
   if (answers.named === 'suggested') {
     answers.name = '';
     answers.named = 'typed';
@@ -74,12 +80,26 @@ export function startWithSize(answers: Answers, size: AnswerSize): void {
 export function startWithExample(answers: Answers, example: AnswerExample, free: (wanted: string) => string): void {
   answers.exampleId = example.id;
   answers.sizeId = '';
+  answers.empty = false;
   answers.options = new Set();
   answers.aside = new Set();
   if (!answers.name.trim() || answers.named === 'suggested') {
     answers.name = free(example.name);
     answers.named = 'suggested';
   }
+}
+
+/* A project with nothing in it, in place of a kind or an example: the solution alone. */
+export function startEmpty(answers: Answers): void {
+  answers.empty = true;
+  answers.sizeId = '';
+  answers.exampleId = '';
+  if (answers.named === 'suggested') {
+    answers.name = '';
+    answers.named = 'typed';
+  }
+  answers.options = new Set();
+  answers.aside = new Set();
 }
 
 /* the recipes the answers are offered, and those of them that are kept, in the order the wizard lists them */
@@ -104,6 +124,7 @@ export const requestOf = (
   recipeIds: string[];
   exampleId: string;
   remote: string;
+  empty: boolean;
 } => ({
   name: answers.name,
   path: answers.path,
@@ -114,6 +135,7 @@ export const requestOf = (
   recipeIds: keptOf(answers, recipes).map(recipe => recipe.id),
   exampleId: answers.exampleId,
   remote,
+  empty: answers.empty,
 });
 
 /* one thing that keeps a project from being made, and the step it is about */

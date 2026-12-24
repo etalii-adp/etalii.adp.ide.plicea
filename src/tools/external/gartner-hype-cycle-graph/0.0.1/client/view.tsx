@@ -8,15 +8,14 @@ import {
   Leads,
   LevelHead,
   Nothing,
-  Ruler,
   Side,
   Surface,
-  monthName,
-  monthOf,
   type Shown,
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
+import { monthName, monthOf } from './months';
+import { Ruler } from './ruler.tsx';
 import { viewWith, GRID, PHASES, phasesOf, bent, useHypeGraph } from './view';
 import { present } from '../../../../../core/platform/present';
 
