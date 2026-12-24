@@ -47,10 +47,10 @@ export interface LanguageProgram {
 }
 
 /** What a language tool is handed to say what the worker is asked of a file: its own settings, the schemas of the
-    settings of the tools the project runs, the text of a file of the project, and ide-io's faces with what the program
-    offers where it runs. */
+    settings of the tools the project runs, the text of a file of the project, ide-io's faces with what the program
+    offers where it runs, and the workers of the tool and of those it needs, for what it loads only when asked. */
 export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas' | 'text'> &
-  Partial<Pick<ToolServiceHost, 'io' | 'offered'>>;
+  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker'>>;
 
 /** A place in a text as the protocol counts it: lines and characters from 0. */
 export interface LanguagePosition {

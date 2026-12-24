@@ -1,0 +1,4037 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akmeon.net/fbl/schema/0.1/fbl.schema.json",
+  "title": "FBL 0.2 (draft) — Format Binding Language",
+  "description": "FBL documents ($defs/Document), written by tool engineers, declare how a format maps to a language's model in both directions. The schema also describes the parsed form of an .adp registration ($defs/Registration) and round-trip fixtures ($defs/Fixture). It references DISL's Doc, LocalizedText, Expression and TypeRef.",
+  "$ref": "#/$defs/Document",
+  "$defs": {
+    "Name": {
+      "description": "The name of a binding or of a rule: a letter or underscore, then letters, digits, underscores, dots or hyphens. Rule names are unique within their binding. See section 2.2.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+    },
+    "BindingRef": {
+      "description": "A reference to a binding: a URI reference to an FBL document followed by '#' and the binding's name, such as 'structurizr.fbl#workspace', or '#name' for a binding in the same document. See section 2.3.",
+      "type": "string",
+      "pattern": "^[^#]*#[A-Za-z_][A-Za-z0-9_.-]*$"
+    },
+    "Regex": {
+      "description": "A regular expression in the subset of RE2 syntax that RE2, .NET, Java and JavaScript read alike: no backreferences and no lookaround; named groups are written (?<name>...). See section 2.5.",
+      "type": "string"
+    },
+    "Selector": {
+      "description": "A path to entries in a tree family's lossless reading: segments separated by '/', each a key, '*' (any member or item), '**' (any depth) or '{capture}' (any key, bound to the capture's name in CEL as path.capture). An absolute selector starts with '/'; a relative one is resolved against the enclosing entry. In the xml family a segment is an element name, optionally with one attribute test [@NAME='value']. (FBL 0.9) In the grammar family a segment names a rule, an alias or a terminal of the grammar, optionally with one test [path='value'] (section 4.9). See section 4.2.",
+      "type": "string",
+      "minLength": 1
+    },
+    "Document": {
+      "description": "An FBL document: one or more named bindings, each describing how one format maps to a language's model in both directions. The root of every *.fbl file. See section 2.1.",
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "fbl": {
+          "description": "The FBL version the document is written in: 0.1 to 0.19 (draft); 0.3 names the tool type's specification in place of DISL, lets a specification name one binding per format family, and spells a reference to a stored id as by: \"id\". 0.4 creates and removes the missing levels of a nested container or child mapping. 0.5 defines a scalar's written text, read with read, and adds quoted and fallback to an attribute binding. 0.6 applies an attribute binding's empty rule to an insert as well as to a set. 0.7 adds the bullets family and the drift check before an edit. 0.8 lets an insert of the yaml and json families write a constant. 0.9 adds the grammar family. 0.10 lets one binding serve readings of different metamodels (origins on a rule, resource.byOrigin, one model per origin of one open body), inserts into a yaml flow sequence, gives a refusal its sentence, writes a nested mapping on an add, and adds secondary, {key:lower} and a fixture's template and expectFiles. 0.11 extends the grammar family so that Structurizr DSL is bound in it (comments owned and kept, recovery inside blocks, escapes, absent and positional parts, several nodes for a many attribute, a block written around a first child, views and the statements of the selected view, a view block that can be added, a value gathered from several places), and says how the legacy layout's keys, numbers and stale entries are written. 0.12 extends the grammar family so that the Wardley map's .owm is bound in it (a block brace on the next line, segments in any order, a slot's items and separator, a sidecar id's kind and ordinal, an identity entry that moves with its key), and reads the legacy identities file as the array of {id, kind, key} its tool writes, no longer as an object. 0.13 lets a {node} slot of a many attribute read several items from one node with split, cut at that text, and write a set of them into the node by splices (Structurizr's tags \"Extra, More\"). 0.14 lets an insert of the yaml and json families add a member to a mapping, under the key the add gives the attribute bound to the capture its rule's at ends in, refusing a missing, empty or duplicate key with refusals.key and refusals.duplicate. 0.15 extends the grammar family so that Turtle is bound in it with no persistence plugin (a slot's selector reaching up and across the tree with .. and +, further slots read with or, a term read through the body's prefix directives with expand, a node's number with ordinal and its name with name, the other sequences of a value's escape, and a body read in the order its entries end). 0.16 extends the grammar family with Turtle's writes (an insert's continues, which continues a statement and replaces its last token, the operation replace-separator, and a remove's parts and whole, which take a part with its separator and the whole statement when it is the last), gives two entries of a rule on one line places of their own, and plans a run of removes bottom-up. 0.17 adds no construct: a host that supports the grammar family at an earlier version than a construct a binding uses may open, read and edit its documents, warning of each construct it does not read and writing no splice that touches the text such a construct governs (section 15.1). 0.18 lets a {node} slot of the grammar family read one value of a segment as a bool with holds: true when a node the slot reaches holds that text, ignoring the case of ASCII letters, false when none does; setting it true writes one such node by the slot's create after the last node the slot reaches, and setting it false removes every node that holds it (the Wardley map's five decorators). 0.19 adds the bullets family's place under-heading: as last-child, but the first item of a section that holds none goes right after its heading. 0.24 lets an insert of the yaml family write a key a set adds to an existing entry right after the entry's first key (newKeys: after-first). 0.25 lets a yaml binding write a replaced value plain where it can be, whatever style it had (text.keepStyle: false). 0.26 lets a folder's plugin reader be handed the folder's listing (body.listing). 0.27 plans a retype between rules that read the same entry as the set of what the retype gives. 0.28 lets a rule's remove keep the comments above an entry (remove.leadingComments). See FBL 0.19, section 2.7.",
+          "enum": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6",
+            "0.7",
+            "0.8",
+            "0.9",
+            "0.10",
+            "0.11",
+            "0.12",
+            "0.13",
+            "0.14",
+            "0.15",
+            "0.16",
+            "0.17",
+            "0.18",
+            "0.19",
+            "0.20",
+            "0.21",
+            "0.22",
+            "0.23",
+            "0.24",
+            "0.25",
+            "0.26",
+            "0.27",
+            "0.28"
+          ]
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "bindings": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/Name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Binding"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "fbl",
+        "bindings"
+      ]
+    },
+    "Binding": {
+      "description": "How one format maps to a language's model: the files it claims, its body (a file of one family, or a folder), its reader (declared rules or a persistence plugin), the rules for elements and relations, registration settings and the template of a new body. See section 3.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "claims": {
+          "$ref": "#/$defs/Claims"
+        },
+        "body": {
+          "$ref": "#/$defs/Body"
+        },
+        "reader": {
+          "description": "'declared' when the rules of this binding read and write the body, or the persistence plugin that does (section 11).",
+          "anyOf": [
+            {
+              "const": "declared"
+            },
+            {
+              "$ref": "#/$defs/PluginReader"
+            }
+          ]
+        },
+        "readOnly": {
+          "description": "true, or the sentence a host shows as the reason.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          ]
+        },
+        "text": {
+          "$ref": "#/$defs/TextDefaults"
+        },
+        "header": {
+          "$ref": "#/$defs/Header"
+        },
+        "comment": {
+          "description": "lines, blocks: a line that matches is a comment, owned by the statement right below it.",
+          "$ref": "#/$defs/Regex"
+        },
+        "unmatched": {
+          "description": "lines, blocks, bullets: a statement no rule matches is kept ('keep', the default) or also reported as fbl.unbound-statement ('report').",
+          "enum": [
+            "keep",
+            "report"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BlockRule"
+          }
+        },
+        "sections": {
+          "description": "(FBL 0.7) bullets: the headings whose list items the rules read (section 4.8).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SectionRule"
+          }
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ElementRule"
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationRule"
+          }
+        },
+        "registration": {
+          "$ref": "#/$defs/RegistrationSettings"
+        },
+        "template": {
+          "$ref": "#/$defs/Template"
+        },
+        "document": {
+          "$ref": "#/$defs/DocumentSettings"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "claims",
+        "body",
+        "reader"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reader": {
+                "const": "declared"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "elements"
+                ]
+              },
+              {
+                "required": [
+                  "relations"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "body": {
+                "required": [
+                  "family"
+                ],
+                "properties": {
+                  "family": {
+                    "not": {
+                      "enum": [
+                        "yaml",
+                        "json"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "elements": {
+                "items": {
+                  "properties": {
+                    "insert": {
+                      "not": {
+                        "required": [
+                          "constant"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "relations": {
+                "items": {
+                  "properties": {
+                    "insert": {
+                      "not": {
+                        "required": [
+                          "constant"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "(FBL 0.11) A block rule of the grammar family has at and no line; a block rule's at and insert, a view given as a slot, opens as an object, selectedView, and an attribute binding's create with after, its gather and a slot's escape stand only in a binding of the grammar family (section 4.9).",
+          "if": {
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "body": {
+                "required": [
+                  "family"
+                ],
+                "properties": {
+                  "family": {
+                    "const": "grammar"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "blocks": {
+                "items": {
+                  "required": [
+                    "at"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "blocks": {
+                "items": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "at"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "insert"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "view"
+                        ],
+                        "properties": {
+                          "view": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "elements": {
+                "items": {
+                  "$ref": "#/$defs/RuleOutsideGrammar"
+                }
+              },
+              "relations": {
+                "items": {
+                  "$ref": "#/$defs/RuleOutsideGrammar"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DocumentSettings": {
+      "type": "object",
+      "description": "(FBL 0.23) Where the body keeps its document id (section 17.2).",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Slot",
+          "description": "The slot of the body's root that holds the document id."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Claims": {
+      "description": "Which files a binding claims: by extension or name, whether the extension is shared with other formats, the opt-in marker a shared extension requires, what makes a host suggest this reading, and whether a bare file is ever claimed. See section 12.",
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\.[a-z0-9.+-]+$"
+          }
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shared": {
+          "type": "boolean"
+        },
+        "registrationOnly": {
+          "type": "boolean"
+        },
+        "marker": {
+          "$ref": "#/$defs/Marker"
+        },
+        "suggest": {
+          "description": "Substrings of a body's first 64 KiB that make a host propose this reading.",
+          "type": "object",
+          "properties": {
+            "contains": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "contains"
+          ]
+        },
+        "origins": {
+          "description": "The origins of the tool types that read bodies through this binding; a registration's first line names one of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readings": {
+          "description": "For a binding several tool types share: per origin, whether a bare body opens as that reading ('bare', at most one) and what makes a host suggest it.",
+          "type": "object",
+          "additionalProperties": {
+            "description": "One reading's routing.",
+            "type": "object",
+            "properties": {
+              "bare": {
+                "type": "boolean"
+              },
+              "suggest": {
+                "description": "",
+                "type": "object",
+                "properties": {
+                  "contains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                },
+                "required": [
+                  "contains"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shared": {
+                "const": true
+              }
+            },
+            "required": [
+              "shared"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "marker"
+                ]
+              },
+              {
+                "properties": {
+                  "registrationOnly": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "registrationOnly"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Marker": {
+      "description": "The opt-in marker that makes a file with a shared extension a body of this binding: a root key of a yaml or json body, a prefix of the first line, or a regular expression matched against the first lines. See section 12.2.",
+      "oneOf": [
+        {
+          "description": "A root key that must be present.",
+          "type": "object",
+          "properties": {
+            "rootKey": {
+              "type": "string"
+            },
+            "value": {}
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "rootKey"
+          ]
+        },
+        {
+          "description": "A prefix the first line (after a byte-order mark) must start with.",
+          "type": "object",
+          "properties": {
+            "firstLine": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "firstLine"
+          ]
+        },
+        {
+          "description": "A regular expression that must match one of the first lines.",
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "$ref": "#/$defs/Regex"
+            },
+            "lines": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "pattern"
+          ]
+        }
+      ]
+    },
+    "Body": {
+      "description": "Where the model is stored: one file of a format family, or a folder. A folder is recognised by the files in it, read file by file, and watched. (FBL 0.9) A body of the grammar family carries its grammar, start rule and recovery. See sections 4 and 10.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "folder"
+          ]
+        },
+        "family": {
+          "$ref": "#/$defs/Family"
+        },
+        "alsoRead": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Family"
+          }
+        },
+        "grammar": {
+          "description": "(FBL 0.9) grammar: the grammar that reads the body, in ATD grammar notation (ATD section 4), as its text or as a file beside the FBL document. See section 4.9.",
+          "$ref": "#/$defs/GrammarSource"
+        },
+        "start": {
+          "description": "(FBL 0.9) grammar: the grammar's start rule. Default 'start'.",
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$"
+        },
+        "recover": {
+          "$ref": "#/$defs/Recover"
+        },
+        "recognise": {
+          "description": "Globs, relative to the folder, that must all, any or none be present.",
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "any": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "none": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileRule"
+          }
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "settle": {
+          "description": "Milliseconds a watched folder must be quiet before it is read again. Default 400.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "stream": {
+          "description": "(FBL 0.22) yaml: which documents of the YAML stream are bound. 'first' (the default) binds the first document only, as before 0.22; 'documents' makes the root of the reading a sequence whose items are the stream's documents, in order (section 4.3).",
+          "enum": [
+            "first",
+            "documents"
+          ]
+        },
+        "prefixes": {
+          "description": "(FBL 0.15) grammar: the directives a slot with expand reads a term through, and how a term is written (section 4.9).",
+          "type": "object",
+          "properties": {
+            "declarations": {
+              "description": "The entries that declare a prefix: each a selector from the root, and the slots of the prefix's name and its IRI.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Selector"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/Slot"
+                  },
+                  "iri": {
+                    "$ref": "#/$defs/Slot"
+                  }
+                },
+                "required": [
+                  "at",
+                  "name",
+                  "iri"
+                ],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                }
+              },
+              "minItems": 1
+            },
+            "bases": {
+              "description": "The entries that declare a base: each a selector from the root, and the slot of its IRI.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "at": {
+                    "$ref": "#/$defs/Selector"
+                  },
+                  "iri": {
+                    "$ref": "#/$defs/Slot"
+                  }
+                },
+                "required": [
+                  "at",
+                  "iri"
+                ],
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                }
+              }
+            },
+            "absolute": {
+              "description": "A term written whole: the group value is its IRI.",
+              "$ref": "#/$defs/Regex"
+            },
+            "prefixed": {
+              "description": "A term written under a prefix: the groups prefix and local.",
+              "$ref": "#/$defs/Regex"
+            },
+            "local": {
+              "description": "What a local name must match for an IRI to be written under a prefix.",
+              "$ref": "#/$defs/Regex"
+            },
+            "terminals": {
+              "description": "The terminals whose tokens are terms under a prefix: each needs a declaration in force where it stands, or the body is unreadable.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "declarations",
+            "absolute",
+            "prefixed",
+            "local",
+            "terminals"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "ordinals": {
+          "description": "(FBL 0.15) grammar: numberings of nodes, by name, which a slot with ordinal reads: the nodes the selectors of at reach, numbered from 0 in document order, a node before the nodes it holds; a token of the terminal same takes the number of an earlier one with its text (section 4.9).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Selector"
+                },
+                "minItems": 1
+              },
+              "same": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "order": {
+          "description": "(FBL 0.15) grammar: closed reads the body's elements in the order their entries end, an entry held by another before it; document, the default, by where they start (section 4.9).",
+          "enum": [
+            "document",
+            "closed"
+          ]
+        },
+        "listing": {
+          "description": "FBL 0.26, folder bodies with a plugin reader: whether the plugin is handed the folder's listing, every folder and every file the file rules do not select, by relative path, without bytes (section 10).",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recognise"
+            ]
+          }
+        },
+        {
+          "description": "(FBL 0.9) A body of the grammar family carries its grammar, and only such a body carries one (sections 3.2, 4.9).",
+          "if": {
+            "required": [
+              "family"
+            ],
+            "properties": {
+              "family": {
+                "const": "grammar"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "grammar"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "grammar"
+                  ]
+                },
+                {
+                  "required": [
+                    "start"
+                  ]
+                },
+                {
+                  "required": [
+                    "recover"
+                  ]
+                },
+                {
+                  "required": [
+                    "prefixes"
+                  ]
+                },
+                {
+                  "required": [
+                    "ordinals"
+                  ]
+                },
+                {
+                  "required": [
+                    "order"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "(FBL 0.22) Only a body of the yaml family says which documents of its stream are bound (sections 3.2, 4.3, 14.1).",
+          "if": {
+            "required": [
+              "stream"
+            ]
+          },
+          "then": {
+            "required": [
+              "family"
+            ],
+            "properties": {
+              "family": {
+                "const": "yaml"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Family": {
+      "description": "A format family, each with a lossless reading FBL defines: yaml (YAML 1.2), json (RFC 8259), xml (XML 1.0), lines (one statement per line), blocks (statements nested in braces) (FBL 0.7) bullets (list items nested by indentation under named headings) and (FBL 0.9) grammar (the tree an LALR(1) grammar the binding carries reads). See section 4.",
+      "enum": [
+        "yaml",
+        "json",
+        "xml",
+        "lines",
+        "blocks",
+        "bullets",
+        "grammar"
+      ]
+    },
+    "GrammarSource": {
+      "description": "(FBL 0.9) A grammar in ATD grammar notation (ATD section 4): its text, or {file}, the name of a .lark file beside the FBL document. Its %import names only files beside the document. See section 4.9.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "pattern": "^[^/\\\\]+\\.lark$"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "file"
+          ]
+        }
+      ]
+    },
+    "Recover": {
+      "description": "(FBL 0.9) grammar: read a body that does not parse in part. The start rule's one expansion is unit*; the body is read unit by unit, and text that does not parse as a unit is skipped to the end of the next token of a sync terminal, kept, and reported as fbl.unparsed-text. See section 4.9. (FBL 0.11) With nested, the body is read in part inside the blocks its open and close tokens make too, and with unclosed an ignored terminal's token that does not end with its text is reported as fbl.unclosed-comment.",
+      "type": "object",
+      "properties": {
+        "unit": {
+          "description": "The rule of which the start rule is a repetition.",
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$"
+        },
+        "sync": {
+          "description": "The synchronising terminals: each a terminal's name, or the text of an anonymous string terminal of the grammar.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "nested": {
+          "description": "FBL 0.11, section 4.9: read a body that does not parse in part inside its blocks too. open and close are the terminals (or anonymous string terminals) that open and close a block.",
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "string",
+              "minLength": 1
+            },
+            "close": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "open",
+            "close"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "unclosed": {
+          "description": "FBL 0.11, section 4.9: ignored terminals whose token must end with the given text; one that does not is reported as fbl.unclosed-comment.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "unit",
+        "sync"
+      ]
+    },
+    "FileRule": {
+      "description": "Which files of a folder subject are read, and by which family. Their entries are matched by the binding's rules whose 'files' name this rule, or handed to the plugin reader. See section 10.2.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "glob": {
+          "type": "string"
+        },
+        "family": {
+          "$ref": "#/$defs/Family"
+        },
+        "readOnly": {
+          "description": "true, or the sentence a host shows as the reason.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "glob"
+      ]
+    },
+    "PluginReader": {
+      "description": "A persistence plugin that reads the body and plans splices for changes, under the contract of section 11. The plugin is declared in the DISL specification's plugins with provides persistenceFormat.",
+      "type": "object",
+      "properties": {
+        "plugin": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "plugin"
+      ]
+    },
+    "TextDefaults": {
+      "description": "Conventions for new text where the body offers no evidence: an empty or new body, or an insertion with no neighbour to copy. See section 6.3.",
+      "type": "object",
+      "properties": {
+        "newline": {
+          "enum": [
+            "lf",
+            "crlf"
+          ]
+        },
+        "indent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "tab"
+            }
+          ]
+        },
+        "sequenceIndent": {
+          "description": "yaml: whether a block sequence under a key is indented ('indented') or starts in the key's column ('flush').",
+          "enum": [
+            "indented",
+            "flush"
+          ]
+        },
+        "finalNewline": {
+          "type": "boolean"
+        },
+        "quote": {
+          "description": "yaml: the quoting used when a new scalar cannot be plain.",
+          "enum": [
+            "double",
+            "single"
+          ]
+        },
+        "keepStyle": {
+          "description": "FBL 0.25, yaml: false writes a replaced value as a new value is written, plain where it is plain-safe, rather than in the style it had (section 6.3). Default true.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "Header": {
+      "description": "A version or identity line or key the body starts with, such as 'timeline: 1' or 'causal-loop 1'. A body without it, or with another value, is read and the difference reported, unless 'required' makes it unreadable. See section 5.6.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "line": {
+          "$ref": "#/$defs/Regex"
+        },
+        "value": {
+          "description": "The value of the root key. (FBL 0.23) A list: any of its values is the mark (section 5.6)."
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "BlockRule": {
+      "description": "A node or statement that produces no element. blocks: a statement that opens a { } block, such as 'model {' or 'views {', so that element rules can say which blocks they may appear in. (FBL 0.11) grammar: the nodes a selector reaches, such as a view of a workspace. A block rule with 'view' names a view of the body by the value of that group or slot, which a registration's view header selects. See sections 4.7 and 4.9.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "at": {
+          "description": "FBL 0.11, grammar: where the rule's entries are (section 4.9). Exactly one of at and line.",
+          "$ref": "#/$defs/Selector"
+        },
+        "line": {
+          "description": "blocks: the statement. Exactly one of at and line.",
+          "$ref": "#/$defs/Regex"
+        },
+        "within": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "caseInsensitive": {
+          "type": "boolean"
+        },
+        "view": {
+          "description": "The block defines a view of the body, named by this group's value (blocks), or (FBL 0.11) by this slot's value, a {node} or {value} slot (grammar). A registration's view header selects it (section 9.3).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Slot"
+            }
+          ]
+        },
+        "origins": {
+          "description": "FBL 0.11, section 5.1: the readings this block rule is a view for, as origins of the binding's claims.origins, with the meaning origins has on every rule (section 9.3). Absent: every reading.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "insert": {
+          "description": "FBL 0.11, grammar: how a new entry of the block rule is written, planned and undone as an element's insert (section 6.2); it produces no element.",
+          "$ref": "#/$defs/Insert"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "name"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "required": [
+            "line"
+          ]
+        }
+      ]
+    },
+    "SectionRule": {
+      "description": "(FBL 0.7) bullets: a section of the body, the lines after the first heading whose text matches 'heading', up to the next heading with as many '#' or fewer. A rule's 'within' and an insert's 'container' name it. See section 4.8.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "heading": {
+          "$ref": "#/$defs/Regex"
+        },
+        "caseInsensitive": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "name",
+        "heading"
+      ]
+    },
+    "ElementRule": {
+      "description": "How entries of the body become elements of one node type, and how new, changed and removed elements are written back. A tree, xml or (FBL 0.9) grammar rule selects entries with 'at'; a lines or blocks rule matches statements with 'line', and a bullets rule statements, or with 'within' the text of list items. See section 5.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeRef"
+        },
+        "at": {
+          "$ref": "#/$defs/Selector"
+        },
+        "line": {
+          "$ref": "#/$defs/Regex"
+        },
+        "within": {
+          "description": "blocks: the rules whose block encloses the statement; '^' is the top level. (FBL 0.7) bullets: the sections whose list items the rule matches.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectedView": {
+          "description": "FBL 0.11, grammar: the rule matches only the entry of the view the reading shows and the entries inside it (sections 4.9, 9.3). Only in a binding with a block rule that has view (section 14.1).",
+          "type": "boolean"
+        },
+        "opens": {
+          "description": "blocks: the statement may open a { } block. (FBL 0.11) grammar: the text that opens a block after the entry's last token, and the closing line, when an add puts a first child into an entry without a block; a line feed in open writes a line ending and the entry's indentation (section 4.9).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "open": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "close": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "open",
+                "close"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "caseInsensitive": {
+          "description": "lines, blocks, bullets: match 'line' ignoring the case of ASCII letters.",
+          "type": "boolean"
+        },
+        "files": {
+          "description": "Folder subjects: the file rules whose files this rule reads.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "$ref": "#/$defs/Expression"
+        },
+        "origins": {
+          "description": "FBL 0.10, section 5.1: the readings this rule is read for, as origins of the binding's claims.origins. Absent: every reading.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "id": {
+          "$ref": "#/$defs/IdBinding"
+        },
+        "parent": {
+          "description": "Containment: the nearest enclosing entry matched by one of 'rules' is the parent, in DISL slot 'slot'.",
+          "type": "object",
+          "properties": {
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "slot": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "rules"
+          ]
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/AttributeBinding"
+          }
+        },
+        "insert": {
+          "$ref": "#/$defs/Insert"
+        },
+        "remove": {
+          "$ref": "#/$defs/Remove"
+        },
+        "undo": {
+          "enum": [
+            "inverse",
+            "snapshot"
+          ]
+        },
+        "readOnly": {
+          "description": "true, or the sentence a host shows as the reason.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "required": [
+            "line"
+          ]
+        }
+      ]
+    },
+    "RelationRule": {
+      "description": "How entries of the body become relations of one relation type: where the source and target references are, and how relations are written back. See section 5.4.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/Name"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "type": {
+          "$ref": "#/$defs/TypeRef"
+        },
+        "at": {
+          "$ref": "#/$defs/Selector"
+        },
+        "line": {
+          "$ref": "#/$defs/Regex"
+        },
+        "within": {
+          "description": "blocks: the rules whose block encloses the statement; '^' is the top level. (FBL 0.7) bullets: the sections whose list items the rule matches.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectedView": {
+          "description": "FBL 0.11, grammar: the rule matches only the entry of the view the reading shows and the entries inside it (sections 4.9, 9.3). Only in a binding with a block rule that has view (section 14.1).",
+          "type": "boolean"
+        },
+        "opens": {
+          "description": "blocks: the statement may open a { } block. (FBL 0.11) grammar: the text that opens a block after the entry's last token, and the closing line, when an add puts a first child into an entry without a block; a line feed in open writes a line ending and the entry's indentation (section 4.9).",
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "open": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "close": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "open",
+                "close"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "caseInsensitive": {
+          "description": "lines, blocks, bullets: match 'line' ignoring the case of ASCII letters.",
+          "type": "boolean"
+        },
+        "files": {
+          "description": "Folder subjects: the file rules whose files this rule reads.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "when": {
+          "$ref": "#/$defs/Expression"
+        },
+        "origins": {
+          "description": "FBL 0.10, section 5.1: the readings this rule is read for, as origins of the binding's claims.origins. Absent: every reading.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "id": {
+          "$ref": "#/$defs/IdBinding"
+        },
+        "parent": {
+          "description": "Containment: the nearest enclosing entry matched by one of 'rules' is the parent, in DISL slot 'slot'.",
+          "type": "object",
+          "properties": {
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "slot": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "rules"
+          ]
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/AttributeBinding"
+          }
+        },
+        "insert": {
+          "$ref": "#/$defs/Insert"
+        },
+        "remove": {
+          "$ref": "#/$defs/Remove"
+        },
+        "undo": {
+          "enum": [
+            "inverse",
+            "snapshot"
+          ]
+        },
+        "readOnly": {
+          "description": "true, or the sentence a host shows as the reason.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Slot"
+        },
+        "target": {
+          "$ref": "#/$defs/Slot"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "name",
+        "type",
+        "source",
+        "target"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "required": [
+            "line"
+          ]
+        }
+      ]
+    },
+    "IdBinding": {
+      "description": "Where an element's id is stored, when it is stored: in a slot of the body ('from'), read from it and written to it when the element is created, or in the registration's identities block keyed by a natural key ('sidecar', section 8.6). How ids are made, derived and whether they are ephemeral is the language's (DISL persistence.ids); without an id binding the id is the one DISL derives. See section 5.3.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/Slot"
+        },
+        "sidecar": {
+          "description": "Ids kept in the registration's identities block, keyed by the value of 'key'.",
+          "type": "object",
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/Expression"
+            },
+            "kind": {
+              "description": "(FBL 0.12) The kind an entry of this rule is kept under, in the identities block and in a legacy identities file: the key of an entry is the kind and the natural key together, so that elements of different kinds with the same natural key keep different ids. Without it, the rule's type is the kind (section 8.6).",
+              "$ref": "#/$defs/Name"
+            },
+            "ordinal": {
+              "description": "(FBL 0.12) The text appended to the natural key of the n-th later entry of the same kind and key, in document order, with {n} replaced by n, from 2 (section 8.6).",
+              "type": "string",
+              "pattern": "^(?:(?!\\{n\\}).)*\\{n\\}(?:(?!\\{n\\}).)*$"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "oneOf": [
+        {
+          "required": [
+            "from"
+          ]
+        },
+        {
+          "required": [
+            "sidecar"
+          ]
+        }
+      ]
+    },
+    "Slot": {
+      "description": "Exactly one place in the body a value is read from and written to: a key of a tree entry, an attribute or the text of an xml element (or of its child selected by 'child'), a named group of a lines, blocks or bullets rule, a list item's continuation (bullets), (FBL 0.9) the text of a node of a grammar body's tree, or part of it, or the matching slot of the enclosing entry. A slot given by 'value' is computed by CEL and read-only. See section 5.2.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "text": {
+          "type": "boolean"
+        },
+        "continuation": {
+          "description": "(FBL 0.7) bullets: the item's continuation, its continuation lines before its first nested item, blank lines between them included, read with their indentation taken off (section 4.8).",
+          "const": true
+        },
+        "node": {
+          "description": "(FBL 0.9) grammar: a selector relative to the entry, whose segments name rules, aliases and terminals ('.' is the entry itself); the value is the text of the first node or token it reaches, in document order (section 4.9). (FBL 0.15) A selector may reach up with '..' and across with '+' (section 4.9).",
+          "type": "string",
+          "minLength": 1
+        },
+        "child": {
+          "$ref": "#/$defs/Selector"
+        },
+        "group": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "capture": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Expression"
+        },
+        "word": {
+          "description": "lines, blocks, bullets: the value is the first word of the group (words split on whitespace, a double-quoted run being one word) that matches this expression; its named group 'value', if any, is the value.",
+          "$ref": "#/$defs/Regex"
+        },
+        "flag": {
+          "description": "With word: the value is true when such a word is present, and writing false removes it.",
+          "type": "boolean"
+        },
+        "match": {
+          "description": "(FBL 0.9) With node: a regular expression with a named group 'value' that the whole text of the node must match; the value is that group, and its span the value's span (section 5.2).",
+          "$ref": "#/$defs/Regex"
+        },
+        "items": {
+          "description": "(FBL 0.12) grammar, on the {node} slot of a many attribute: a map from an item attribute to a {node} slot relative to each node the selector reaches; the attribute is then a list of structured values, one per node, each a map of its item attributes (sections 5.2, 6.3).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Slot"
+          },
+          "minProperties": 1
+        },
+        "separator": {
+          "description": "(FBL 0.12) The text written between two items of an items slot, (FBL 0.13) or of a split slot; \", \" when none is given (section 6.3).",
+          "type": "string"
+        },
+        "split": {
+          "description": "(FBL 0.13) grammar, on a {node} slot of a many attribute: the text at which the slot's value is cut into items; each piece without the white space at its start and end is an item with its own span, and an empty piece is no item. Not beside items, and holding neither character of the slot's escape (sections 4.9, 5.2, 6.3, 14.1).",
+          "type": "string",
+          "minLength": 1
+        },
+        "escape": {
+          "description": "FBL 0.11, section 4.9, grammar, with node: the escapes of a quoted value. Reading replaces with+quote by quote and with+with by with, and keeps with before any other character; writing escapes every quote and with character of the value. (FBL 0.15) With sequences, unicode, writes and requote, a value of a format with more escapes than a quote's.",
+          "type": "object",
+          "properties": {
+            "with": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "sequences": {
+              "description": "(FBL 0.15) The other sequences it reads: from the character after with to the one character it stands for (section 4.9).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1
+              },
+              "propertyNames": {
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "unicode": {
+              "description": "(FBL 0.15) A code point written after with: from the letter to the number of hexadecimal digits after it (section 4.9).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "propertyNames": {
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "writes": {
+              "description": "(FBL 0.15) The characters a value writes by their sequence, beside quote and with (section 6.3).",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "requote": {
+              "description": "(FBL 0.15) A set replaces the whole node the slot reaches, with the value between two of this character (section 6.3).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            }
+          },
+          "required": [
+            "with",
+            "quote"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "expand": {
+          "description": "(FBL 0.15) grammar, with node: the node's text is a term, and the value its IRI, read through the body's prefixes and written back through them; true, or {keywords} with the texts that stand for an IRI whatever the directives say (sections 4.9, 6.3).",
+          "oneOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "keywords": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "minProperties": 1
+                }
+              },
+              "required": [
+                "keywords"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "ordinal": {
+          "description": "(FBL 0.15) grammar, with node: the value is the number of the node the selector reaches in this numbering of the body's ordinals, the slot being absent for a node it does not number; read-only (section 4.9).",
+          "$ref": "#/$defs/Name"
+        },
+        "name": {
+          "description": "(FBL 0.15) grammar, with node: the value is the name of the node the selector reaches, its rule, alias or terminal; read-only (section 4.9).",
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "oneOf": [
+        {
+          "required": [
+            "key"
+          ]
+        },
+        {
+          "required": [
+            "attribute"
+          ]
+        },
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "continuation"
+          ]
+        },
+        {
+          "required": [
+            "node"
+          ]
+        },
+        {
+          "required": [
+            "group"
+          ]
+        },
+        {
+          "required": [
+            "parent"
+          ]
+        },
+        {
+          "required": [
+            "capture"
+          ]
+        },
+        {
+          "required": [
+            "value"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "escape": [
+          "node"
+        ],
+        "items": [
+          "node"
+        ],
+        "split": [
+          "node"
+        ],
+        "expand": [
+          "node"
+        ],
+        "ordinal": [
+          "node"
+        ],
+        "name": [
+          "node"
+        ]
+      },
+      "dependentSchemas": {
+        "separator": {
+          "description": "(FBL 0.12) separator stands beside items, (FBL 0.13) or beside split.",
+          "anyOf": [
+            {
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "required": [
+                "split"
+              ]
+            }
+          ]
+        },
+        "split": {
+          "description": "(FBL 0.13) A slot whose node holds several items is not a slot of structured items.",
+          "not": {
+            "required": [
+              "items"
+            ]
+          }
+        }
+      }
+    },
+    "AttributeBinding": {
+      "description": "A slot bound to one DISL attribute, with what it reads from a scalar and how empty values, numbers, times, scalar style, references and wire values are written. See section 5.2.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": [
+            "key"
+          ]
+        },
+        {
+          "required": [
+            "attribute"
+          ]
+        },
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "continuation"
+          ]
+        },
+        {
+          "required": [
+            "node"
+          ]
+        },
+        {
+          "required": [
+            "group"
+          ]
+        },
+        {
+          "required": [
+            "parent"
+          ]
+        },
+        {
+          "required": [
+            "capture"
+          ]
+        },
+        {
+          "required": [
+            "value"
+          ]
+        }
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "attribute": {
+          "type": "string"
+        },
+        "text": {
+          "type": "boolean"
+        },
+        "continuation": {
+          "description": "(FBL 0.7) bullets: the item's continuation, its continuation lines before its first nested item, blank lines between them included, read with their indentation taken off (section 4.8).",
+          "const": true
+        },
+        "node": {
+          "description": "(FBL 0.9) grammar: a selector relative to the entry, whose segments name rules, aliases and terminals ('.' is the entry itself); the value is the text of the first node or token it reaches, in document order (section 4.9). (FBL 0.15) A selector may reach up with '..' and across with '+' (section 4.9).",
+          "type": "string",
+          "minLength": 1
+        },
+        "child": {
+          "$ref": "#/$defs/Selector"
+        },
+        "group": {
+          "type": "string"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "capture": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Expression"
+        },
+        "word": {
+          "description": "lines, blocks, bullets: the value is the first word of the group (words split on whitespace, a double-quoted run being one word) that matches this expression; its named group 'value', if any, is the value.",
+          "$ref": "#/$defs/Regex"
+        },
+        "flag": {
+          "description": "With word: the value is true when such a word is present, and writing false removes it.",
+          "type": "boolean"
+        },
+        "match": {
+          "description": "(FBL 0.9) With node: a regular expression with a named group 'value' that the whole text of the node must match; the value is that group, and its span the value's span (section 5.2).",
+          "$ref": "#/$defs/Regex"
+        },
+        "escape": {
+          "description": "FBL 0.11, section 4.9, grammar, with node: the escapes of a quoted value. Reading replaces with+quote by quote and with+with by with, and keeps with before any other character; writing escapes every quote and with character of the value. (FBL 0.15) With sequences, unicode, writes and requote, a value of a format with more escapes than a quote's.",
+          "type": "object",
+          "properties": {
+            "with": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "sequences": {
+              "description": "(FBL 0.15) The other sequences it reads: from the character after with to the one character it stands for (section 4.9).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1
+              },
+              "propertyNames": {
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "unicode": {
+              "description": "(FBL 0.15) A code point written after with: from the letter to the number of hexadecimal digits after it (section 4.9).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "propertyNames": {
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "writes": {
+              "description": "(FBL 0.15) The characters a value writes by their sequence, beside quote and with (section 6.3).",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1
+              }
+            },
+            "requote": {
+              "description": "(FBL 0.15) A set replaces the whole node the slot reaches, with the value between two of this character (section 6.3).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            }
+          },
+          "required": [
+            "with",
+            "quote"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "empty": {
+          "enum": [
+            "remove",
+            "keep",
+            "refuse"
+          ]
+        },
+        "default": {},
+        "read": {
+          "description": "(FBL 0.5) yaml, json: what the slot reads from a scalar: 'text', its written text (section 4.1.5), or 'typed', its typed value converted to the attribute's type. Absent: text for a string attribute, typed for every other. See section 5.2.",
+          "enum": [
+            "text",
+            "typed"
+          ]
+        },
+        "quoted": {
+          "description": "(FBL 0.5) yaml, read as typed: whether a quoted scalar converts from its written text ('convert') or stays a text that does not convert ('text', the default).",
+          "enum": [
+            "text",
+            "convert"
+          ]
+        },
+        "fallback": {
+          "description": "(FBL 0.5) What the attribute is when its slot is present and its value does not convert to the attribute's type; the entry stays readable and the slot's bytes are kept. See sections 5.2 and 7.4.",
+          "type": "object",
+          "properties": {
+            "value": {},
+            "report": {
+              "description": "Whether fbl.unconverted-value is reported; default true.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "number": {
+          "anyOf": [
+            {
+              "const": "shortest"
+            },
+            {
+              "description": "Fixed decimals, trailing zeros dropped.",
+              "type": "object",
+              "properties": {
+                "decimals": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "decimals"
+              ]
+            }
+          ]
+        },
+        "time": {
+          "const": "keep-precision"
+        },
+        "style": {
+          "enum": [
+            "plain",
+            "double",
+            "single",
+            "literal",
+            "flow"
+          ]
+        },
+        "reference": {
+          "description": "The value names another entry of the rules 'to', by the value of their attribute 'by', or by their stored id when 'by' is \"id\"; renaming that entry rewrites it, and removing it cascades where the removed rule says so. See sections 5.2 and 5.7.",
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "by": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "to"
+          ]
+        },
+        "map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "absent": {
+          "description": "What setting a value does when its slot is absent from the entry, per family: 'insert' (the default, an insert-key splice) or 'refuse'.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Family"
+          },
+          "additionalProperties": {
+            "enum": [
+              "insert",
+              "refuse"
+            ]
+          }
+        },
+        "override": {
+          "description": "A second slot that wins on read when present and is removed when the value is written (a formatted text beside a plain one).",
+          "$ref": "#/$defs/Slot"
+        },
+        "secondary": {
+          "description": "FBL 0.10, section 5.2: a second slot read only when the attribute's slot is absent. Writing the attribute writes its slot and removes this one (remove-key). Not with override.",
+          "$ref": "#/$defs/Slot"
+        },
+        "content": {
+          "description": "xml text slots: 'text' (escaped character data) or 'html-paragraphs' (an HTML body read as plain text, one line per <p>).",
+          "enum": [
+            "text",
+            "html-paragraphs"
+          ]
+        },
+        "create": {
+          "description": "How a missing child or part that holds the value is written when a value is set (sections 4.9, 5.2).",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "emit": {
+                  "type": "string"
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "first",
+                        "last"
+                      ]
+                    },
+                    {
+                      "description": "Before the first child with this name.",
+                      "type": "object",
+                      "properties": {
+                        "before": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false,
+                      "patternProperties": {
+                        "^x-": true
+                      },
+                      "required": [
+                        "before"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "emit"
+              ],
+              "description": "xml: how a missing child element that holds the value is written when a value is set, and where."
+            },
+            {
+              "description": "(FBL 0.4) yaml, json: on a slot with child, each missing level of the mapping child reaches is created at the end of the level above it, then the key is inserted into the innermost.",
+              "type": "object",
+              "properties": {
+                "at": {
+                  "const": "end"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "at"
+              ]
+            },
+            {
+              "description": "FBL 0.11, grammar: how an absent part holding the value is written. emit is its text with {value}; it is written right after the last token of the first attribute of after that is present; with pad, each absent attribute of after before that one is written first, with its own emit and the empty value. See section 4.9.",
+              "type": "object",
+              "properties": {
+                "emit": {
+                  "type": "string"
+                },
+                "after": {
+                  "type": "array",
+                  "items": {
+                    "description": "An attribute of the same rule.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "pad": {
+                  "type": "boolean",
+                  "default": false
+                }
+              },
+              "required": [
+                "emit",
+                "after"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "gather": {
+          "description": "FBL 0.11, grammar: further {node} slots of the same entry whose values follow the first slot's, in document order. Only on a read-only binding of a many attribute (section 14.1).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "minItems": 1
+        },
+        "items": {
+          "description": "(FBL 0.12) grammar, on a {node} slot of a many attribute: a map from an item attribute to a {node} slot relative to each node the selector reaches; the attribute is then a list of structured values, one per node, each a map of its item attributes (sections 5.2, 6.3).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Slot"
+          },
+          "minProperties": 1
+        },
+        "separator": {
+          "description": "(FBL 0.12) The text written between two items of an items slot, (FBL 0.13) or of a split slot; \", \" when none is given (section 6.3).",
+          "type": "string"
+        },
+        "split": {
+          "description": "(FBL 0.13) grammar, on a {node} slot of a many attribute: the text at which the slot's value is cut into items; each piece without the white space at its start and end is an item with its own span, and an empty piece is no item. Not beside items, and holding neither character of the slot's escape (sections 4.9, 5.2, 6.3, 14.1).",
+          "type": "string",
+          "minLength": 1
+        },
+        "readOnly": {
+          "description": "true, or the sentence a host shows as the reason.",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          ]
+        },
+        "refusals": {
+          "description": "FBL 0.10, section 6.4: the sentence a host shows for each refusal this attribute binding causes, as readOnly gives one: empty, a set or an add refused by empty: \"refuse\"; absent, a set refused by absent.",
+          "type": "object",
+          "properties": {
+            "empty": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "absent": {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "expand": {
+          "description": "(FBL 0.15) grammar, with node: the node's text is a term, and the value its IRI, read through the body's prefixes and written back through them; true, or {keywords} with the texts that stand for an IRI whatever the directives say (sections 4.9, 6.3).",
+          "oneOf": [
+            {
+              "const": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "keywords": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "minProperties": 1
+                }
+              },
+              "required": [
+                "keywords"
+              ],
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          ]
+        },
+        "ordinal": {
+          "description": "(FBL 0.15) grammar, with node: the value is the number of the node the selector reaches in this numbering of the body's ordinals, the slot being absent for a node it does not number; read-only (section 4.9).",
+          "$ref": "#/$defs/Name"
+        },
+        "name": {
+          "description": "(FBL 0.15) grammar, with node: the value is the name of the node the selector reaches, its rule, alias or terminal; read-only (section 4.9).",
+          "const": true
+        },
+        "holds": {
+          "description": "(FBL 0.18) grammar, with node, on a single-valued bool attribute: the attribute is true when a node the selector reaches has this text as its value (the group value of its match), compared without regard to the case of ASCII letters, and false when none does. Setting it true writes one node by the slot's create, its {value} this text, right after the last node the selector reaches; setting it false removes every node that holds it. Not beside items, split, expand, ordinal, name, map, default, empty, or, gather, override or secondary (sections 4.9, 5.2, 6.3, 14.1).",
+          "type": "string",
+          "minLength": 1
+        },
+        "or": {
+          "description": "(FBL 0.15) grammar: further slots of the same entry, in order: the first that is present is read when the attribute's own slot is absent, and a set writes it as that slot writes (section 5.2).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Slot"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "not": {
+        "description": "FBL 0.10: secondary is the reverse of override, and an attribute binding takes at most one of them.",
+        "required": [
+          "secondary",
+          "override"
+        ]
+      },
+      "dependentRequired": {
+        "escape": [
+          "node"
+        ],
+        "items": [
+          "node"
+        ],
+        "split": [
+          "node"
+        ],
+        "expand": [
+          "node"
+        ],
+        "ordinal": [
+          "node"
+        ],
+        "name": [
+          "node"
+        ],
+        "holds": [
+          "node"
+        ]
+      },
+      "dependentSchemas": {
+        "separator": {
+          "description": "(FBL 0.12) separator stands beside items, (FBL 0.13) or beside split.",
+          "anyOf": [
+            {
+              "required": [
+                "items"
+              ]
+            },
+            {
+              "required": [
+                "split"
+              ]
+            }
+          ]
+        },
+        "split": {
+          "description": "(FBL 0.13) A slot whose node holds several items is not a slot of structured items.",
+          "not": {
+            "required": [
+              "items"
+            ]
+          }
+        },
+        "holds": {
+          "description": "(FBL 0.18) A flag reads a bool from the nodes that hold its text, so it takes none of the options that read or write another value.",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "items"
+                ]
+              },
+              {
+                "required": [
+                  "split"
+                ]
+              },
+              {
+                "required": [
+                  "expand"
+                ]
+              },
+              {
+                "required": [
+                  "ordinal"
+                ]
+              },
+              {
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "required": [
+                  "map"
+                ]
+              },
+              {
+                "required": [
+                  "default"
+                ]
+              },
+              {
+                "required": [
+                  "empty"
+                ]
+              },
+              {
+                "required": [
+                  "or"
+                ]
+              },
+              {
+                "required": [
+                  "gather"
+                ]
+              },
+              {
+                "required": [
+                  "override"
+                ]
+              },
+              {
+                "required": [
+                  "secondary"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Insert": {
+      "description": "How a new entry is written: where it goes, where a missing container is created, the order of its keys, and, for text families, the template it is emitted from. Without insert, adding is refused. See section 6.2.",
+      "type": "object",
+      "properties": {
+        "place": {
+          "anyOf": [
+            {
+              "enum": [
+                "after-last",
+                "end",
+                "start",
+                "last-child",
+                "next-sibling",
+                "end-of-document",
+                "after-header",
+                "under-heading"
+              ]
+            },
+            {
+              "description": "Before the named key of the container.",
+              "type": "object",
+              "properties": {
+                "before": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "before"
+              ]
+            }
+          ]
+        },
+        "container": {
+          "$ref": "#/$defs/Selector"
+        },
+        "create": {
+          "description": "Where a missing container is created, and its text.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "anyOf": [
+                {
+                  "const": "end-of-document"
+                },
+                {
+                  "description": "(FBL 0.4) After the last member of the container's parent, creating every missing level above the container first (section 6.2).",
+                  "const": "end"
+                },
+                {
+                  "description": "Before the named key of the parent.",
+                  "type": "object",
+                  "properties": {
+                    "before": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-": true
+                  },
+                  "required": [
+                    "before"
+                  ]
+                },
+                {
+                  "description": "Right after the named key of the entry.",
+                  "type": "object",
+                  "properties": {
+                    "after": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-": true
+                  },
+                  "required": [
+                    "after"
+                  ]
+                },
+                {
+                  "description": "At the end of the container the selector names.",
+                  "type": "object",
+                  "properties": {
+                    "under": {
+                      "$ref": "#/$defs/Selector"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-": true
+                  },
+                  "required": [
+                    "under"
+                  ]
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "at"
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "newKeys": {
+          "description": "FBL 0.24, yaml: where a set writes a key an existing entry does not have: in-order (default), at its place in keys or the attribute order; after-first, on the line right after the entry's first key (section 6.2).",
+          "enum": [
+            "in-order",
+            "after-first"
+          ]
+        },
+        "emit": {
+          "type": "string"
+        },
+        "constant": {
+          "description": "FBL 0.8, section 6.2: keys every new entry of the rule is written with, each with its scalar value, that no attribute supplies; placed by keys, else after the other keys in this map's order. yaml and json only, and not with emit (section 14.1, step 6).",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "skeleton": {
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/Expression"
+        },
+        "continues": {
+          "description": "(FBL 0.16) grammar: a statement a new entry is written into rather than where place puts it: the last entry at selects in which each slot of same reads the value the add gives its attribute. The statement's last token is replaced by separator, and the new entry, emit, goes on a line of its own after it. See sections 4.9, 6.2, 6.3.",
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "string",
+              "description": "A selector from the root."
+            },
+            "same": {
+              "type": "object",
+              "minProperties": 1,
+              "description": "An attribute of the rule to a {node} slot relative to the statement.",
+              "additionalProperties": {
+                "$ref": "#/$defs/Slot"
+              }
+            },
+            "separator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "emit": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "at",
+            "same",
+            "separator",
+            "emit"
+          ],
+          "additionalProperties": false
+        },
+        "refusals": {
+          "description": "FBL 0.10, section 6.4: the sentence a host shows for each refusal of this insert: when, the add refused because when is false; container, the add refused because the container is missing and the insert has no create; (FBL 0.14) key, a new member's key missing or empty, and duplicate, a new member's key that the mapping already holds (section 6.2).",
+          "type": "object",
+          "properties": {
+            "when": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "container": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "key": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "duplicate": {
+              "$ref": "#/$defs/LocalizedText"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "place"
+      ],
+      "not": {
+        "required": [
+          "constant",
+          "emit"
+        ]
+      }
+    },
+    "Remove": {
+      "description": "How an element is removed: which other rules' entries go with it, and whether a container left empty is removed. Without remove, removing is refused. See section 6.2.",
+      "type": "object",
+      "properties": {
+        "cascade": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parts": {
+          "description": "(FBL 0.16) grammar: the lists an entry is written in, innermost first. The first whose list holds another item names the part that goes, with one separator. See section 6.3.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "description": "A selector relative to the entry reaching the part of it that stands in the list; . for the entry itself."
+              },
+              "separator": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "item",
+              "separator"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "whole": {
+          "description": "(FBL 0.16) grammar, with parts: a selector relative to the entry reaching the statement that goes when no list of parts holds another item. See section 6.3.",
+          "type": "string"
+        },
+        "container": {
+          "enum": [
+            "keep",
+            "remove-when-empty",
+            "remove-empty-levels"
+          ]
+        },
+        "leadingComments": {
+          "description": "(FBL 0.28) yaml: whether the comment lines directly above the entry go with it (remove, the default) or stay (keep). See section 6.2.",
+          "enum": [
+            "remove",
+            "keep"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "RegistrationSettings": {
+      "description": "What a binding adds to the registration: headers it reads, (FBL 0.7) further blocks it declares, whether a bare body may be positioned without a registration, and legacy sidecars it reads. See section 8.",
+      "type": "object",
+      "properties": {
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "description": "A header this binding declares.",
+            "type": "object",
+            "properties": {
+              "doc": {
+                "$ref": "#/$defs/Doc"
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "blocks": {
+          "description": "(FBL 0.7) Further blocks of the registration, by name, in the order they are written after layout: and identities: (sections 8.1, 8.4).",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Name",
+            "not": {
+              "enum": [
+                "layout",
+                "identities"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "description": "A block this binding declares.",
+            "type": "object",
+            "properties": {
+              "doc": {
+                "$ref": "#/$defs/Doc"
+              },
+              "order": {
+                "description": "ordinal (default): entries in the ordinal order of their keys; kept: an entry stands where the edit put it.",
+                "enum": [
+                  "ordinal",
+                  "kept"
+                ]
+              },
+              "keys": {
+                "description": "names (default), or ids: an entry's key is an element's id, pruned when stale and never ephemeral (section 8.5).",
+                "enum": [
+                  "names",
+                  "ids"
+                ]
+              },
+              "history": {
+                "description": "Whether writes to the block are steps of the history (default true, section 7.1).",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            }
+          }
+        },
+        "newline": {
+          "enum": [
+            "crlf",
+            "lf"
+          ],
+          "description": "(FBL 0.21) The line ending every line of a block ends with once a host writes to that block: the lines it writes and the block's other lines, rewritten in the same edit (section 8.4). Absent, a new line takes the registration's own ending."
+        },
+        "layoutPoint": {
+          "enum": [
+            "corner",
+            "anchor"
+          ],
+          "default": "corner",
+          "description": "(FBL 0.20) Which point of an element a layout: entry holds: its top-left corner, or the point its placement anchor names in the tool type's specification (section 8.3)."
+        },
+        "createOnFirstPlacement": {
+          "type": "boolean",
+          "description": "The first placement creates the registration beside a bare body, and (FBL 0.7) so does the first change to a setting a declared block keeps (section 8.4)."
+        },
+        "resource": {
+          "description": "The selector capture a registration's resource header selects, so one body can hold several diagrams (a bundle file with several jobs): capture for every reading, or (FBL 0.10) byOrigin, a capture per reading's origin. Without the header, the first entry in document order is used, per origin (section 8.2).",
+          "type": "object",
+          "properties": {
+            "capture": {
+              "type": "string"
+            },
+            "byOrigin": {
+              "description": "FBL 0.10, section 8.2: the capture per reading's origin; null: readings of that origin select no resource and see every one. An origin not listed selects none. Every origin is one of claims.origins (section 14.1).",
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "capture": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "capture"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "oneOf": [
+            {
+              "required": [
+                "capture"
+              ]
+            },
+            {
+              "required": [
+                "byOrigin"
+              ]
+            }
+          ]
+        },
+        "legacyLayout": {
+          "description": "A sidecar of positions read, and written back where it was read from: '{base}.layout.json' keyed by view, then id.",
+          "type": "string"
+        },
+        "legacyIdentities": {
+          "description": "A sidecar of ids read when the registration has no identities: block, and written back while it exists: '{base}.identities.json'. (FBL 0.12) A JSON array of entries {id, kind, key}, matched to the element of that kind with that natural key (section 8.7).",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      }
+    },
+    "Template": {
+      "description": "The bytes of a new body. Placeholders {name}, {base} and {key} are replaced by the new file's name, its base name, and the base name folded to a key, (FBL 0.10) {key:lower} by that key with every ASCII letter in lower case, and {newid:<rule>} by a new id made by that rule's id strategy; nothing else is interpreted. See section 13.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "byOrigin": {
+          "description": "A different template per reading, keyed by the tool type's origin, for a binding several tool types share.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "Registration": {
+      "description": "The parsed form of an .adp registration file (section 8): its origin line, the headers, the positions the user placed, and (FBL 0.7) every further block, declared or not. The file itself is lines, not JSON; this is what it means.",
+      "type": "object",
+      "properties": {
+        "origin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": {
+            "description": "A placed element's top-left corner.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        "identities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "blocks": {
+          "description": "(FBL 0.7) Every block besides layout: and identities:, by name, in the order of the file: its entries, key to value, in their order.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "origin"
+      ]
+    },
+    "Splice": {
+      "description": "One replacement of a byte range: the operation from the catalogue of section 6.1, the file for folder subjects, the UTF-8 byte offsets in the document before the step (start inclusive, end exclusive), and the new text.",
+      "type": "object",
+      "properties": {
+        "operation": {
+          "enum": [
+            "replace-value",
+            "insert-key",
+            "remove-key",
+            "insert-entry",
+            "remove-entry",
+            "ensure-container",
+            "remove-container",
+            "rewrite-reference",
+            "re-emit-line",
+            "open-block",
+            "self-close",
+            "replace-separator"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "description": "The file the splice writes, for folder subjects (section 10.4) and (FBL 0.10) in a fixture, a file beside its input, named relative to the input's folder: the body a registration names, or a sidecar (section 15.3). Absent: the input, or the subject's file."
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "operation",
+        "start",
+        "end",
+        "text"
+      ]
+    },
+    "Fixture": {
+      "description": "A round-trip fixture: an input body, what reading it yields, and a sequence of edits, each with the splices it must produce and the document after it. Hosts run fixtures against their implementation; CI checks that each step's splices turn the document before it into 'expect' and back. See section 15.3.",
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "doc": {
+          "$ref": "#/$defs/Doc"
+        },
+        "binding": {
+          "$ref": "#/$defs/BindingRef"
+        },
+        "input": {
+          "type": "string"
+        },
+        "template": {
+          "description": "FBL 0.10, section 15.3: the input is the new document the binding's template gives for a file of this name and the reading of this origin (section 13), placeholders replaced; the reading the fixture's read and steps describe is of that origin.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "origin": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "name",
+            "origin"
+          ],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "read": {
+          "description": "What reading the input yields.",
+          "type": "object",
+          "properties": {
+            "elements": {
+              "type": "array",
+              "items": {
+                "description": "",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "parent": {
+                    "description": "(FBL 0.7) The id of the element this one is contained in (section 5.5), or null at the top level. Absent: not compared.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "attributes": {
+                    "description": "(FBL 0.5) The values read for the attributes named: a JSON string for a text, a JSON number, bool or null otherwise. Attributes not named are not compared.",
+                    "type": "object"
+                  }
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                },
+                "required": [
+                  "id",
+                  "type"
+                ]
+              }
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "description": "",
+                "type": "object",
+                "properties": {
+                  "rule": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                },
+                "required": [
+                  "rule"
+                ]
+              }
+            },
+            "unreadable": {
+              "type": "boolean"
+            },
+            "document": {
+              "description": "(FBL 0.7) The attributes of the document read, as an element's attributes are stated.",
+              "type": "object",
+              "properties": {
+                "attributes": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "description": "One edit, undo or redo.",
+            "type": "object",
+            "properties": {
+              "doc": {
+                "$ref": "#/$defs/Doc"
+              },
+              "edit": {
+                "description": "One change, or (FBL 0.7) the list of changes one transaction makes, planned as one edit (section 15.3).",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Edit"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/Edit"
+                    }
+                  }
+                ]
+              },
+              "undo": {
+                "type": "boolean"
+              },
+              "redo": {
+                "type": "boolean"
+              },
+              "refused": {
+                "type": "string"
+              },
+              "splices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Splice"
+                }
+              },
+              "expect": {
+                "type": "string"
+              },
+              "expectFile": {
+                "type": "string"
+              },
+              "expectFiles": {
+                "description": "FBL 0.10, section 15.3: the bytes, after the step, of each file beside the input that the step's splices name in their file, by that name. A splice without file is the input's.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": true
+            },
+            "required": [
+              "splices"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": [
+        "binding",
+        "input",
+        "steps"
+      ]
+    },
+    "Edit": {
+      "description": "A model change in a fixture: add an element or relation (at a position, FBL 0.3), set attributes, remove, move (FBL 0.3), place, change a setting of a declared block (FBL 0.7), or save without change.",
+      "oneOf": [
+        {
+          "description": "Add an element or relation.",
+          "type": "object",
+          "properties": {
+            "add": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": "string"
+                },
+                "slot": {
+                  "description": "(FBL 0.5) The parent's slot the element fills, as an add of section 11.2 names it.",
+                  "type": "string"
+                },
+                "after": {
+                  "type": "string"
+                },
+                "attributes": {
+                  "type": "object"
+                },
+                "position": {
+                  "$ref": "#/$defs/ChangePosition"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "add"
+          ]
+        },
+        {
+          "description": "Set attributes of an element or relation.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "attributes": {
+                  "type": "object"
+                },
+                "occurrence": {
+                  "description": "(FBL 0.7) Which holder of a duplicated id, by its place in reading order: 2 for the second.",
+                  "type": "integer",
+                  "minimum": 2
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "element",
+                "attributes"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "description": "Remove an element or relation.",
+          "type": "object",
+          "properties": {
+            "remove": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "occurrence": {
+                  "description": "(FBL 0.7) Which holder of a duplicated id, by its place in reading order: 2 for the second.",
+                  "type": "integer",
+                  "minimum": 2
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "element"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "remove"
+          ]
+        },
+        {
+          "description": "Move an element, with everything under it, to a parent (null for the top level) at a position (FBL 0.3; the change of section 11.2).",
+          "type": "object",
+          "properties": {
+            "move": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "parent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "position": {
+                  "$ref": "#/$defs/ChangePosition"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "element",
+                "parent",
+                "position"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "move"
+          ]
+        },
+        {
+          "description": "Place an element in a registration's layout.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "element",
+                "x",
+                "y"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "place"
+          ]
+        },
+        {
+          "description": "(FBL 0.7) Change an entry of a declared block of the registration (section 15.3).",
+          "type": "object",
+          "properties": {
+            "setting": {
+              "description": "",
+              "type": "object",
+              "properties": {
+                "block": {
+                  "$ref": "#/$defs/Name"
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                },
+                "position": {
+                  "description": "Where the entry goes in a kept block: at an index, or after or before the entry with that key.",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "index"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "after": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "after"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "before": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "before"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "rename": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "remove": {
+                  "const": true
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": true
+              },
+              "required": [
+                "block",
+                "key"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "value"
+                  ]
+                },
+                {
+                  "required": [
+                    "position"
+                  ]
+                },
+                {
+                  "required": [
+                    "rename"
+                  ]
+                },
+                {
+                  "required": [
+                    "remove"
+                  ]
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "setting"
+          ]
+        },
+        {
+          "description": "Save without change.",
+          "type": "object",
+          "properties": {
+            "save": {
+              "const": true
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "required": [
+            "save"
+          ]
+        }
+      ]
+    },
+    "ModelChange": {
+      "description": "One model change a persistence plugin's plan operation receives (and the shapes a declared binding plans, section 6.4): an object whose one key, add, set, remove, move or retype, holds the change's fields. See FBL 0.2, section 11.2.",
+      "oneOf": [
+        {
+          "description": "Add an element or relation.",
+          "type": "object",
+          "properties": {
+            "add": {
+              "description": "The fields of an add.",
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attributes": {
+                  "type": "object"
+                },
+                "parent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": "string"
+                },
+                "position": {
+                  "$ref": "#/$defs/ChangePosition"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "attributes"
+              ],
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "add"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Set attributes of an element or relation.",
+          "type": "object",
+          "properties": {
+            "set": {
+              "description": "The fields of a set.",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attributes": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "attributes"
+              ],
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Remove an element or relation.",
+          "type": "object",
+          "properties": {
+            "remove": {
+              "description": "The fields of a remove.",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "remove"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Move an element, with everything under it, to a parent (null for the top level) at a position.",
+          "type": "object",
+          "properties": {
+            "move": {
+              "description": "The fields of a move.",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "parent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "slot": {
+                  "type": "string"
+                },
+                "position": {
+                  "$ref": "#/$defs/ChangePosition"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "parent",
+                "position"
+              ],
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "move"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Change the type of an element; attributes are the values after the type's attributeMapping (DISL 9.5).",
+          "type": "object",
+          "properties": {
+            "retype": {
+              "description": "The fields of a retype.",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string"
+                },
+                "attributes": {
+                  "type": "object"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "attributes"
+              ],
+              "patternProperties": {
+                "^x-": true
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "retype"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "ChangePosition": {
+      "description": "Where an added or moved element goes among its parent's children in the slot: at an index counted after the element left its old place, or directly after or before a sibling. See FBL 0.2, section 11.2.",
+      "oneOf": [
+        {
+          "description": "At an index.",
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "index"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Directly after a sibling.",
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "after"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        },
+        {
+          "description": "Directly before a sibling.",
+          "type": "object",
+          "properties": {
+            "before": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "before"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "TypeRef": {
+      "description": "The name of a type of the tool type's metamodel, as its specification language defines it (section 1.3).",
+      "$ref": "#/$defs/QualifiedId"
+    },
+    "QualifiedId": {
+      "description": "Dot-separated names, hyphens allowed after the first character.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+    },
+    "Expression": {
+      "description": "CEL: a string of CEL source, or an object with it, an expected result type and documentation (section 2.4).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CelSource"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cel": {
+              "$ref": "#/$defs/CelSource"
+            },
+            "resultType": {
+              "type": "string"
+            },
+            "doc": {
+              "$ref": "#/$defs/Doc"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "cel"
+          ],
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "Doc": {
+      "description": "Documentation: a LocalizedText (its summary) or an object with a summary, a description, a rationale, examples, links and tags, as the specification languages define it (section 1.3).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "description": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "rationale": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/LocalizedText"
+                  },
+                  "description": {
+                    "$ref": "#/$defs/LocalizedText"
+                  },
+                  "value": true
+                },
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^x-": true
+                }
+              }
+            },
+            "seeAlso": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/LocalizedText"
+                  },
+                  "href": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "href"
+                ],
+                "patternProperties": {
+                  "^x-": true
+                }
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "audience": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "user",
+                  "author",
+                  "developer"
+                ]
+              }
+            },
+            "since": {
+              "type": "string"
+            },
+            "deprecated": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "since": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "$ref": "#/$defs/LocalizedText"
+                    },
+                    "replacedBy": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "patternProperties": {
+                    "^x-": true
+                  }
+                }
+              ]
+            },
+            "image": {
+              "type": "string"
+            },
+            "helpUrl": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          }
+        }
+      ]
+    },
+    "LocalizedText": {
+      "description": "A human-facing text: a string, or a map from BCP 47 language tag to string.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+            "not": {
+              "const": "cel"
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "minProperties": 1
+        }
+      ]
+    },
+    "CelSource": {
+      "description": "CEL source text.",
+      "type": "string",
+      "minLength": 1
+    },
+    "RuleOutsideGrammar": {
+      "description": "(FBL 0.11) What a rule of a binding of another family than grammar does not hold: opens as an object, selectedView, and attribute bindings with escape, gather or create with after (section 4.9); (FBL 0.12) nor items or separator (section 5.2); (FBL 0.13) nor split (section 4.9). (FBL 0.15) Nor expand, ordinal, name or or (section 4.9).",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "selectedView"
+            ]
+          },
+          {
+            "required": [
+              "opens"
+            ],
+            "properties": {
+              "opens": {
+                "type": "object"
+              }
+            }
+          },
+          {
+            "required": [
+              "attributes"
+            ],
+            "properties": {
+              "attributes": {
+                "not": {
+                  "additionalProperties": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "escape"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "gather"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "items"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "separator"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "split"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "create"
+                          ],
+                          "properties": {
+                            "create": {
+                              "required": [
+                                "after"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "required": [
+                            "expand"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "ordinal"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "or"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
