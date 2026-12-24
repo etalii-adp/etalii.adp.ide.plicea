@@ -54,11 +54,14 @@ async function held(folder: string, under = ''): Promise<Record<string, string |
     a.name < b.name ? -1 : 1,
   )) {
     const path = under ? `${under}/${entry.name}` : entry.name;
-    if (entry.isSymbolicLink()) found[path] = '-> ' + (await readlink(join(folder, path)));
-    else if (entry.isDirectory()) {
+    if (entry.isSymbolicLink()) {
+      found[path] = '-> ' + (await readlink(join(folder, path)));
+    } else if (entry.isDirectory()) {
       found[path] = null;
       Object.assign(found, await held(folder, path));
-    } else found[path] = await readFile(join(folder, path), 'utf8');
+    } else {
+      found[path] = await readFile(join(folder, path), 'utf8');
+    }
   }
   return found;
 }
@@ -143,7 +146,9 @@ test('every step is checked before anything is changed, and a command that canno
 test('where a step fails the steps before it are taken back, and nothing is changed', async () => {
   for (let failing = 0; failing < COMMAND.length; failing++) {
     const { folder, changes, journals } = await project(step => {
-      if (step === failing) throw new Error('the disk is full');
+      if (step === failing) {
+        throw new Error('the disk is full');
+      }
     });
     const error = await refused(changes().carryOut('Change everything', COMMAND));
     assert.equal(error.code, 'failed', `step ${failing}`);
@@ -159,7 +164,9 @@ test('where a step fails the steps before it are taken back, and nothing is chan
 test('a command the program stopped in the middle of is taken back when the project is opened again', async () => {
   for (let stopping = 0; stopping <= COMMAND.length; stopping++) {
     const { folder, changes, journals } = await project(step => {
-      if (step === stopping) throw new Stopped();
+      if (step === stopping) {
+        throw new Stopped();
+      }
     }, 'the first run');
     if (stopping < COMMAND.length) {
       await assert.rejects(changes().carryOut('Change everything', COMMAND), Stopped);
@@ -182,7 +189,9 @@ test('a command the program stopped in the middle of is taken back when the proj
 
 test('what somebody changed after the program stopped is left as they made it, and the rest is taken back', async () => {
   const { folder, changes } = await project(step => {
-    if (step === COMMAND.length - 1) throw new Stopped();
+    if (step === COMMAND.length - 1) {
+      throw new Stopped();
+    }
   }, 'the first run');
   await assert.rejects(changes().carryOut('Change everything', COMMAND), Stopped);
   /* a file the command changed, and one it made, each edited since */
@@ -246,7 +255,9 @@ test('a file is written whole, with the rights it had, and a link in the file sy
   await chmod(join(folder, 'a.md'), 0o755);
   /* the rights the file has now: all of them where the system keeps them, and on Windows what it keeps of them */
   const rights = (await stat(join(folder, 'a.md'))).mode & 0o777;
-  if (process.platform !== 'win32') assert.equal(rights, 0o755);
+  if (process.platform !== 'win32') {
+    assert.equal(rights, 0o755);
+  }
   await symlink('keep.md', join(folder, 'link.md'));
   await symlink('keep.md', join(folder, 'other-link.md'));
   const done = await changes().carryOut('Write and rename', [
@@ -355,7 +366,9 @@ test('a command with a step on a path that is not to be written is refused befor
     undefined,
     undefined,
     path => {
-      if (path === 'part' || path.startsWith('part/')) throw new Refused('read-only', 'Read-only, from Part');
+      if (path === 'part' || path.startsWith('part/')) {
+        throw new Refused('read-only', 'Read-only, from Part');
+      }
     },
   );
   const commands: Step[][] = [

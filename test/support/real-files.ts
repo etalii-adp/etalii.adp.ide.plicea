@@ -29,12 +29,16 @@ export class Held implements Backend {
   release(): void {
     const waiting = this.waiting ?? [];
     this.waiting = undefined;
-    for (const go of waiting) go();
+    for (const go of waiting) {
+      go();
+    }
   }
   call: Backend['call'] = async (method, request, options) => {
     const answer = await this.inner.call(method, request, options);
     const waiting = this.waiting;
-    if (waiting && (method as unknown) === Content.method.read) await new Promise<void>(go => waiting.push(go));
+    if (waiting && (method as unknown) === Content.method.read) {
+      await new Promise<void>(go => waiting.push(go));
+    }
     return answer;
   };
   watch(listener: Parameters<Backend['watch']>[0]): () => void {

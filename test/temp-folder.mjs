@@ -25,10 +25,14 @@ const remove = folder => {
 if (!process.env.ADP_TEST_TEMP) {
   const system = tmpdir();
   for (const name of readdirSync(system)) {
-    if (!name.startsWith(PREFIX)) continue;
+    if (!name.startsWith(PREFIX)) {
+      continue;
+    }
     const folder = join(system, name);
     try {
-      if (Date.now() - statSync(folder).mtimeMs > DAY_MS) remove(folder);
+      if (Date.now() - statSync(folder).mtimeMs > DAY_MS) {
+        remove(folder);
+      }
     } catch {
       /* deleted by another run in the meantime */
     }
@@ -40,6 +44,7 @@ if (!process.env.ADP_TEST_TEMP) {
   for (const [signal, code] of [
     ['SIGINT', 130],
     ['SIGTERM', 143],
-  ])
+  ]) {
     process.once(signal, () => process.exit(code));
+  }
 }

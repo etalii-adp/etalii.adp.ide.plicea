@@ -29,7 +29,9 @@ async function pageOf(size) {
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -47,19 +49,23 @@ const cardsOf = page =>
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
     errors.length = 0;
-    if (process.env.SHOTS)
+    if (process.env.SHOTS) {
       for (const [who, page] of [
         ['host', host],
         ['ana', ana],
-      ])
+      ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/hierarchy-${name.slice(11, 31).replace(/\W/g, '-')}-${who}.png` })
           .catch(() => {});
+      }
+    }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -88,8 +94,9 @@ await test('hierarchy: the host starts collaborating on an area from the Explore
   await menuItem(host, 'Collaborate').click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
 });
 
@@ -107,18 +114,26 @@ await test('hierarchy: the guest sees the area, the shared items under it and th
     async () => `the guest's Explorer shows ${(await rowsOf(ana)).join(', ')}`,
   );
   const rows = await rowsOf(ana);
-  for (const name of SHARED) if (!rows.includes(name)) fail(`the guest's Explorer has no ${name}: ${rows.join(', ')}`);
+  for (const name of SHARED) {
+    if (!rows.includes(name)) {
+      fail(`the guest's Explorer has no ${name}: ${rows.join(', ')}`);
+    }
+  }
   const above = await row(host, 'Documentation').evaluate(one => {
     const names = [];
-    for (let at = one.previousElementSibling; at; at = at.previousElementSibling)
+    for (let at = one.previousElementSibling; at; at = at.previousElementSibling) {
       if (
         parseInt(getComputedStyle(at).getPropertyValue('--d') || '0') <
         parseInt(getComputedStyle(one).getPropertyValue('--d') || '0')
-      )
+      ) {
         names.unshift(at.querySelector('.nm')?.textContent.trim());
+      }
+    }
     return names;
   });
-  if (!rows.includes(above[0])) fail(`the guest's Explorer has not the project above the area: ${rows.join(', ')}`);
+  if (!rows.includes(above[0])) {
+    fail(`the guest's Explorer has not the project above the area: ${rows.join(', ')}`);
+  }
 });
 
 await test("hierarchy: the area's canvas shows at the guest, and an item above it opens nothing", async () => {
@@ -130,9 +145,12 @@ await test("hierarchy: the area's canvas shows at the guest, and an item above i
   const project = (await rowsOf(ana))[0];
   await row(ana, project).dblclick();
   await new Promise(done => setTimeout(done, 300));
-  if ((await ana.locator('#tabs .tab', { hasText: project }).count()) !== 0)
+  if ((await ana.locator('#tabs .tab', { hasText: project }).count()) !== 0) {
     fail(`${project}, above the shared area, opens at the guest`);
-  if (!(await rowsOf(ana)).includes('Documentation')) await expand(ana, project);
+  }
+  if (!(await rowsOf(ana)).includes('Documentation')) {
+    await expand(ana, project);
+  }
 });
 
 /* where a card is on the canvas the document area shows */
@@ -155,13 +173,18 @@ await test('hierarchy: the host sees which items are shared in its Explorer, and
     async () => `the host's Explorer marks ${(await markedOf(host)).join(', ')} as shared`,
   );
   const marked = await markedOf(host);
-  for (const name of ['Atlas Platform'])
-    if (marked.includes(name)) fail(`the host's Explorer marks ${name} as shared, which is not`);
-  if ((await markedOf(ana)).length) fail("the guest's Explorer marks items as shared");
+  for (const name of ['Atlas Platform']) {
+    if (marked.includes(name)) {
+      fail(`the host's Explorer marks ${name} as shared, which is not`);
+    }
+  }
+  if ((await markedOf(ana)).length) {
+    fail("the guest's Explorer marks items as shared");
+  }
   await row(host, 'Documentation').dblclick();
   await host.locator('#doc .card').first().waitFor();
   /* the row is the same on the canvas of a level as on a document, and lies over the document area */
-  for (const page of [host, ana])
+  for (const page of [host, ana]) {
     await until(
       async () =>
         (await page
@@ -170,7 +193,10 @@ await test('hierarchy: the host sees which items are shared in its Explorer, and
           .catch(() => null)) === '2',
       `the canvas of the shared area shows no row of the two who take part at the ${page === host ? 'host' : 'guest'}`,
     );
-  if (await host.locator('#doc #co-row').count()) fail('the row of who takes part is inside what a tween moves');
+  }
+  if (await host.locator('#doc #co-row').count()) {
+    fail('the row of who takes part is inside what a tween moves');
+  }
 });
 
 await test("hierarchy: a card the guest moves on the area's canvas moves at the host", async () => {
@@ -229,8 +255,9 @@ await test('hierarchy: a document under the area opens at the guest, and a chang
     .click();
   await host.waitForTimeout(500);
   const typedNow = await host.locator('#doc .km-loops .km-edit').inputValue();
-  if (typedNow !== 'Renamed by the host')
+  if (typedNow !== 'Renamed by the host') {
     fail(`what the host typed was put back while the guest marked a variable: "${typedNow}"`);
+  }
   await host.keyboard.press('Enter');
   await until(
     async () => (await loopsOf(ana)).includes('Renamed by the host'),
@@ -238,8 +265,9 @@ await test('hierarchy: a document under the area opens at the guest, and a chang
   );
   /* Enter names the variable once: the blur of the field that follows names no other one */
   const names = await loopsOf(host);
-  if (names.filter(name => name === 'Renamed by the host').length !== 1 || names.includes(first))
+  if (names.filter(name => name === 'Renamed by the host').length !== 1 || names.includes(first)) {
     fail(`the rename gave the name to another variable too: ${names.join(', ')}`);
+  }
 });
 
 await test('hierarchy: a variable the guest adds shows at the host, and its Undo takes it back', async () => {
@@ -256,7 +284,9 @@ await test('hierarchy: a variable the guest adds shows at the host, and its Undo
     async () => !(await loopsOf(host)).some(name => name === 'From Ana' || name === 'New variable'),
     "the guest's Undo does not take its variable back",
   );
-  if (!(await loopsOf(host)).includes('Renamed by the host')) fail("the guest's Undo took back the host's rename");
+  if (!(await loopsOf(host)).includes('Renamed by the host')) {
+    fail("the guest's Undo took back the host's rename");
+  }
 });
 
 await test('hierarchy: an item the host adds under the area shows at the guest, and one it deletes goes', async () => {
@@ -326,8 +356,9 @@ await test('hierarchy: the Explorer shows beside an item who looks at it, at the
     async () => !!(await hereOf(ana, 'Architecture overview')),
     "the guest's Explorer shows nobody beside the document the host looks at",
   );
-  if ((await hereOf(ana, 'Architecture overview')).split(',').includes('Ana'))
+  if ((await hereOf(ana, 'Architecture overview')).split(',').includes('Ana')) {
     fail("the guest's Explorer shows the guest itself beside a document");
+  }
   /* Ana moves on: the host's Explorer shows her where she is now, and no longer where she was */
   await row(ana, 'Release notes').dblclick();
   await until(
@@ -358,8 +389,9 @@ await test('hierarchy: a guest that follows the host goes to every document the 
   await row(ana, 'Release notes').dblclick();
   await row(host, 'Data quality dynamics').dblclick();
   await new Promise(done => setTimeout(done, 1200));
-  if ((await shownOf(ana)) !== 'Release notes')
+  if ((await shownOf(ana)) !== 'Release notes') {
     fail(`the guest still follows the host after opening a document itself: it shows ${await shownOf(ana)}`);
+  }
 });
 
 await test('hierarchy: the host that follows a guest goes to every document the guest opens', async () => {

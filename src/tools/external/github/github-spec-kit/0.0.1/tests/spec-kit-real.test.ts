@@ -60,7 +60,7 @@ test('a task of a Spec Kit in a clone is ticked by writing one character of its 
     const after = await readFile(join(clone.folder, TASKS), 'utf8');
     /* one character changed, the one of the box of that task, and the line endings of the file are as they were */
     assert.equal(after.length, before.length);
-    const changed = [...after].flatMap((one, at) => (one === before[at] ? [] : [at]));
+    const changed = Array.from({ length: after.length }, (_, at) => at).filter(at => after[at] !== before[at]);
     assert.equal(changed.length, 1, `${changed.length} characters changed`);
     assert.equal(after[changed[0]], 'x');
     assert.ok(readTasks(after).tasks.find(task => task.id === open.id)?.done, `${open.id} is done on disk`);

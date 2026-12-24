@@ -13,14 +13,22 @@ import { stale } from '../src/service/fresh.mjs';
 export function steps(here) {
   const node = args => {
     const ran = spawnSync(process.execPath, args, { cwd: here, stdio: 'inherit' });
-    if (ran.status !== 0) process.exit(ran.status ?? 1);
+    if (ran.status !== 0) {
+      process.exit(ran.status ?? 1);
+    }
   };
   const npm = args => {
     const script = process.env.npm_execpath;
-    if (script && /\.[cm]?js$/.test(script)) return node([script, ...args]);
+    if (script && /\.[cm]?js$/.test(script)) {
+      return node([script, ...args]);
+    }
     const ran = runProgram('npm', args, { cwd: here, stdio: 'inherit' });
-    if (ran.error) console.error(ran.error.message);
-    if (ran.status !== 0) process.exit(ran.status ?? 1);
+    if (ran.error) {
+      console.error(ran.error.message);
+    }
+    if (ran.status !== 0) {
+      process.exit(ran.status ?? 1);
+    }
   };
   return { node, npm };
 }
@@ -29,7 +37,9 @@ export function steps(here) {
    a pull that brought a new package: npm writes node_modules/.package-lock.json at every installation. */
 export function behind(folder) {
   const installed = resolve(folder, 'node_modules', '.package-lock.json');
-  if (!existsSync(installed)) return true;
+  if (!existsSync(installed)) {
+    return true;
+  }
   return statSync(resolve(folder, 'package-lock.json')).mtimeMs > statSync(installed).mtimeMs;
 }
 
@@ -38,9 +48,13 @@ export function behind(folder) {
 export function built(here) {
   const { node, npm } = steps(here);
   const why = stale(here);
-  if (!why) return;
+  if (!why) {
+    return;
+  }
   console.log(`Building the pages and the program. ${why}`);
-  if (behind(here)) npm(['ci']);
+  if (behind(here)) {
+    npm(['ci']);
+  }
   /* the build writes what it generates again itself, so the pages never carry what an earlier state left */
   node(['scripts/build.mjs']);
 }

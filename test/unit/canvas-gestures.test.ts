@@ -94,19 +94,26 @@ test('a value of a canvas setting is one of its choices, as the program checks i
 const files = (folder: string, kind = /\.(ts|tsx)$/): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path, kind);
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' ? [] : files(path, kind);
+    }
     return kind.test(name) && !/\.generated\./.test(name) ? [path] : [];
   });
 
 test('no canvas turns the wheel or tells the button that moves it by itself', () => {
   const found: string[] = [];
   for (const file of files('src')) {
-    if (/tool[\\/]shared[\\/](zoom|gestures)\.ts$/.test(file)) continue;
+    if (/tool[\\/]shared[\\/](zoom|gestures)\.ts$/.test(file)) {
+      continue;
+    }
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
     lines.forEach((line, at) => {
-      if (/\bwheelFactor\b/.test(line)) found.push(`${file}:${at + 1} reads the wheel itself: use wheelTurn`);
-      if (/\.button\s*[!=]==?\s*[12]\b/.test(line))
+      if (/\bwheelFactor\b/.test(line)) {
+        found.push(`${file}:${at + 1} reads the wheel itself: use wheelTurn`);
+      }
+      if (/\.button\s*[!=]==?\s*[12]\b/.test(line)) {
         found.push(`${file}:${at + 1} names a button that moves the canvas: use movesFromAnywhere or moveButton`);
+      }
     });
   }
   assert.deepEqual(found, []);
@@ -152,7 +159,9 @@ test('a click on the ground of a canvas selects nothing; a press that moves, add
     besideEverything(pressed(ground, { shiftKey: true }), unpick);
     besideEverything(pressed(ground, {}, 2), unpick);
     assert.equal(heard.size, 0, 'a press on an element, with Shift held or with the right button is no click beside');
-    if (!Element) delete (globalThis as { Element?: unknown }).Element;
+    if (!Element) {
+      delete (globalThis as { Element?: unknown }).Element;
+    }
   } finally {
     Object.assign(globalThis, { addEventListener: real.add, removeEventListener: real.remove });
   }
@@ -163,9 +172,15 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   for (const file of files('src')) {
     const text = readFileSync(file, 'utf8');
     /* a canvas: it frames or moves on its ground (gestures.ts), or is a map's ground */
-    if (/[\\/]shared[\\/](gestures|select)\.tsx?$/.test(file)) continue;
-    if (!/framesOnEmpty\(|class="gm-move"/.test(text)) continue;
-    if (!/besideEverything\(/.test(text)) found.push(`${file} has a canvas whose ground does not select nothing`);
+    if (/[\\/]shared[\\/](gestures|select)\.tsx?$/.test(file)) {
+      continue;
+    }
+    if (!/framesOnEmpty\(|class="gm-move"/.test(text)) {
+      continue;
+    }
+    if (!/besideEverything\(/.test(text)) {
+      found.push(`${file} has a canvas whose ground does not select nothing`);
+    }
   }
   assert.deepEqual(found, []);
   /* every tool drawn on a Surface says what selects nothing there: unpick is no optional property */

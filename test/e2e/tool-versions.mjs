@@ -28,7 +28,9 @@ const ok = async page => {
 async function until(check, what, within = 10000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) throw new Error(what);
+    if (Date.now() > end) {
+      throw new Error(what);
+    }
     await new Promise(done => setTimeout(done, 50));
   }
 }
@@ -66,10 +68,12 @@ await test('a version of a tool in a folder the host instance names is listed, r
       !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
         needs ?? '',
       )
-    )
+    ) {
       throw new Error(`the mind map's name says ${needs}`);
-    if (await page.locator('.st-row[data-key="tools.mindmap"] .st-note').count())
+    }
+    if (await page.locator('.st-row[data-key="tools.mindmap"] .st-note').count()) {
       throw new Error("the mind map's needs are still said under its row");
+    }
     await version.selectOption('0.2.0');
     await ok(page);
     await page.waitForFunction(() => globalThis.mindMapOfThePackage === '0.2.0', null, { timeout: 15000 });
@@ -158,8 +162,9 @@ await test('the folders and git repositories set before are one list, Tool locat
     await atWorkspace();
     equal(await entries(), [['folder', first]], 'the folder that was set before');
     equal(await page.locator('#settings .st-row', { hasText: 'Tool locations' }).count(), 1, 'rows of locations');
-    if (!(await list.locator('.st-below [id="st-toolLocations.reload"]').isVisible()))
+    if (!(await list.locator('.st-below [id="st-toolLocations.reload"]').isVisible())) {
       throw new Error('Reload is not at the foot of the list');
+    }
     await add('Git repository', repository);
     await add('Local folder', second);
     equal(
@@ -200,8 +205,12 @@ await test('the folders and git repositories set before are one list, Tool locat
     /* a project cannot set them, and can still have them looked at again */
     await settingsOpen(page);
     await page.locator('#settings [data-level="project"]').click();
-    if (!(await list.locator('[id="st-toolLocations"]').isDisabled())) throw new Error('a project can add a location');
-    if (await list.locator('[id="st-toolLocations.reload"]').isDisabled()) throw new Error('a project cannot reload');
+    if (!(await list.locator('[id="st-toolLocations"]').isDisabled())) {
+      throw new Error('a project can add a location');
+    }
+    if (await list.locator('[id="st-toolLocations.reload"]').isDisabled()) {
+      throw new Error('a project cannot reload');
+    }
     /* none at a level that has some from a less specific one stays none */
     await page.locator('#settings [data-level="workspace"]').click();
     await list.locator('.st-entry [title="Remove"]').click();
@@ -246,27 +255,33 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     );
     /* a tool without a kind says its id too, its folder, where its row is keyed by the name it is called */
     const overpass = await page.locator('label[for="st-tools.overpass"]').getAttribute('title');
-    if (!overpass?.startsWith('Tool id: data-gis-osm-overpass'))
+    if (!overpass?.startsWith('Tool id: data-gis-osm-overpass')) {
       throw new Error(`OSM Overpass's name says ${overpass}`);
+    }
     /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
        info icon right of its name, not under its row (Peter, 2026-12-22); once one of those is off in the dialog, it
        no longer names it */
     const library = page.locator('[id="st-tools.dotnet"]');
     const why = page.locator('.st-row[data-key="tools.dotnet"] .st-label .st-info:not(.st-warn)');
-    if (!(await library.isDisabled())) throw new Error('the .NET library can be switched off while tools need it');
-    if (await page.locator('.st-row[data-key="tools.dotnet"] .st-locked').count())
+    if (!(await library.isDisabled())) {
+      throw new Error('the .NET library can be switched off while tools need it');
+    }
+    if (await page.locator('.st-row[data-key="tools.dotnet"] .st-locked').count()) {
       throw new Error('why the .NET library cannot be switched off is still said under its row');
+    }
     const [icon, name] = [
       await why.boundingBox(),
       await page.locator('.st-row[data-key="tools.dotnet"] label').boundingBox(),
     ];
-    if (!icon || !name || icon.x < name.x + name.width || icon.x > name.x + name.width + 12)
+    if (!icon || !name || icon.x < name.x + name.width || icon.x > name.x + name.width + 12) {
       throw new Error("the info icon is not right after the library's name");
+    }
     await why.hover();
     const tip = page.locator('.st-row[data-key="tools.dotnet"] .st-tip:not([hidden])');
     await tip.waitFor();
-    if (!(await tip.innerText()).includes('.NET xUnit tests'))
+    if (!(await tip.innerText()).includes('.NET xUnit tests')) {
       throw new Error(`the .NET library says ${await tip.innerText()}`);
+    }
     await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
     await page.waitForFunction(
       () =>
@@ -287,8 +302,9 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     const reload = page.locator('[id="st-toolLocations.reload"]');
     await reload.evaluate(button => {
       new MutationObserver(() => {
-        if (button.getAttribute('aria-busy') === 'true' && document.querySelector('.waiting-splash'))
+        if (button.getAttribute('aria-busy') === 'true' && document.querySelector('.waiting-splash')) {
           globalThis.reloadSaidBusy = true;
+        }
       }).observe(button, { attributes: true, childList: true, subtree: true });
     });
     await reload.click();
@@ -301,8 +317,9 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('#tabs .tab', { hasText: 'Grid Loss Explorer' }).waitFor({ state: 'detached', timeout: 15000 });
     await row(page, 'Grid Loss Explorer').click();
     await page.locator('#tabs .tab.on', { hasText: 'Grid Loss Explorer' }).waitFor();
-    if (await page.locator('#dm button[data-dm="tests"]').count())
+    if (await page.locator('#dm button[data-dm="tests"]').count()) {
       throw new Error('the solution still shows the Tests of the tool that was taken out');
+    }
     /* and Tools no longer lists it */
     await settingsOpen(page);
     await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached' });
@@ -329,8 +346,12 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
       const rows = names.map(name => page.locator(`[id="st-tools.${name}"]`));
       for (let left = rows; left.length;) {
         const locked = [];
-        for (const box of left) (await box.isEnabled()) ? await box.setChecked(on) : locked.push(box);
-        if (locked.length === left.length) throw new Error(`${left.length} tools of ${names} stay locked`);
+        for (const box of left) {
+          (await box.isEnabled()) ? await box.setChecked(on) : locked.push(box);
+        }
+        if (locked.length === left.length) {
+          throw new Error(`${left.length} tools of ${names} stay locked`);
+        }
         left = locked;
       }
       await ok(page);
@@ -347,19 +368,26 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
     const DEBUGS = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'];
     const menus = () => page.locator('#menus button').allInnerTexts();
 
-    for (const id of ['git', 'commit', 'debug']) await button(id).waitFor();
-    if (!(await menus()).includes('Git')) throw new Error('there is no Git menu while git is on');
+    for (const id of ['git', 'commit', 'debug']) {
+      await button(id).waitFor();
+    }
+    if (!(await menus()).includes('Git')) {
+      throw new Error('there is no Git menu while git is on');
+    }
     await button('commit').click();
     await button('debug').click();
     await page.locator('[data-panel="debug"]').waitFor();
 
     /* one of the tools that debug is enough */
     await turn(['git-storage', ...NEEDING, ...DEBUGS.slice(0, -2)], false);
-    for (const id of ['git', 'commit']) await button(id).waitFor({ state: 'detached', timeout: 15000 });
+    for (const id of ['git', 'commit']) {
+      await button(id).waitFor({ state: 'detached', timeout: 15000 });
+    }
     equal(await button('debug').count(), 1, 'the Debug buttons while Python is still debugged');
     equal((await menus()).includes('Git'), false, 'whether there is a Git menu without git');
-    for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch'])
+    for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
       await page.locator(id).waitFor({ state: 'hidden' });
+    }
     equal(await page.locator('[data-panel="git"], [data-panel="commit"]').count(), 0, 'the windows of git');
     /* the Commit shared its place with the Explorer, which shows in it now */
     await page.locator('[data-panel="explorer"]').waitFor();
@@ -379,11 +407,15 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
 
     /* switched on again they are back where they were, with what they show */
     await turn(['git-storage', ...DEBUGS, ...NEEDING], true);
-    for (const id of ['git', 'commit', 'debug']) await button(id).waitFor({ timeout: 15000 });
+    for (const id of ['git', 'commit', 'debug']) {
+      await button(id).waitFor({ timeout: 15000 });
+    }
     await page.locator('[data-panel="debug"]').waitFor();
     await page.locator('[data-panel="git"] #g-rows').waitFor();
     await page.locator('#w-branch').waitFor();
-    if (!(await menus()).includes('Git')) throw new Error('the Git menu is not back');
+    if (!(await menus()).includes('Git')) {
+      throw new Error('the Git menu is not back');
+    }
   } finally {
     await program.stop();
   }

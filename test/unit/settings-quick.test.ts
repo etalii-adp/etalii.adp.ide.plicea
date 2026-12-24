@@ -23,8 +23,11 @@ const quick = (source: string): { json: unknown; lines: number[] } | undefined =
 /* the line of every entry of every list of a file, which the errors of a level name */
 function linesOf(root: Node | null, lines: LineCounter): number[] {
   const found: number[] = [];
-  for (const pair of (root as unknown as { items?: { value?: { items?: Node[] } }[] })?.items ?? [])
-    for (const item of pair.value?.items ?? []) found.push(lines.linePos(item.range?.[0] ?? 0).line);
+  for (const pair of (root as unknown as { items?: { value?: { items?: Node[] } }[] })?.items ?? []) {
+    for (const item of pair.value?.items ?? []) {
+      found.push(lines.linePos(item.range?.[0] ?? 0).line);
+    }
+  }
   return found;
 }
 const adpFiles = (folder: string): string[] =>
@@ -42,7 +45,9 @@ test('every .adp of the examples reads as the library reads it, and most of them
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     const read = quick(source);
-    if (!read) continue;
+    if (!read) {
+      continue;
+    }
     quickly++;
     assert.deepEqual(read, library(source), file);
   }
@@ -75,8 +80,9 @@ test('what it reads is what the library reads', () => {
     'id: a\nshowAllFiles: true\nview: files\nname: Plain words here\n',
     'id: a\ncomponents:\n  - one\n  - two words\n',
     'id: a\nid: b\nchildren:\n  - { id: c, folder: c }\nchildren:\n  - { id: d, folder: d }\n',
-  ])
+  ]) {
     assert.deepEqual(quick(source), library(source), source);
+  }
 });
 
 test('what it is not sure of is left to the library', () => {
@@ -98,6 +104,7 @@ test('what it is not sure of is left to the library', () => {
     '---\nid: a\n',
     'id: &a x\n',
     'settings: { a: b }\n',
-  ])
+  ]) {
     assert.equal(quick(source), undefined, source);
+  }
 });

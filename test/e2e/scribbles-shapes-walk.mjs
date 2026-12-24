@@ -86,8 +86,11 @@ const offeredOf = page =>
   page.locator('#toolbox').evaluate(box => {
     const groups = [];
     for (const child of box.children) {
-      if (child.matches('.tx-g')) groups.push([child.textContent.trim(), []]);
-      else if (child.dataset.entry) groups[groups.length - 1][1].push(child.textContent.trim());
+      if (child.matches('.tx-g')) {
+        groups.push([child.textContent.trim(), []]);
+      } else if (child.dataset.entry) {
+        groups[groups.length - 1][1].push(child.textContent.trim());
+      }
     }
     /* the groups of what is added: the ways to work have a group of their own, which holds no entry */
     return groups.filter(([, entries]) => entries.length);
@@ -102,7 +105,9 @@ const seek = async (page, text) => {
 export async function shapes(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const text = async () => (read ? await read() : '');
-  if (await objectsOf(page)) fail('the document holds something before anything is added');
+  if (await objectsOf(page)) {
+    fail('the document holds something before anything is added');
+  }
   const once = await drawnOnce(page);
   /* a place of the drawing as a place of the page, wherever the surface is and however far it is zoomed */
   const at = async (x, y) => {
@@ -113,18 +118,24 @@ export async function shapes(page, { read } = {}) {
   const pull = async (from, to, { held, meanwhile } = {}) => {
     const [fromX, fromY] = await at(...from);
     const [toX, toY] = await at(...to);
-    if (held) await page.keyboard.down(held);
+    if (held) {
+      await page.keyboard.down(held);
+    }
     await page.mouse.move(fromX, fromY);
     await page.mouse.down();
     await page.mouse.move((fromX + toX) / 2, (fromY + toY) / 2, { steps: 3 });
     await page.mouse.move(toX, toY, { steps: 3 });
     await meanwhile?.();
     await page.mouse.up();
-    if (held) await page.keyboard.up(held);
+    if (held) {
+      await page.keyboard.up(held);
+    }
   };
   const handle = async name => {
     const box = await tool.locator(`#sc-frame [data-handle="${name}"]`).boundingBox();
-    if (!box) fail(`the frame has no handle "${name}"`);
+    if (!box) {
+      fail(`the frame has no handle "${name}"`);
+    }
     const [view, room] = [await viewOf(page), await roomOf(page)];
     return [(box.x + box.width / 2 - room.x - view.x) / view.k, (box.y + box.height / 2 - room.y - view.y) / view.k];
   };
@@ -156,7 +167,9 @@ export async function shapes(page, { read } = {}) {
   };
   /* the line of a shape in the file once it is as expected, within a second; no other line is another one */
   const filed = async (what, id, expected, before) => {
-    if (!read) return '';
+    if (!read) {
+      return '';
+    }
     const now = await shows(
       `the line of the shape in the file after ${what}`,
       async () => lineOf(await read(), id) ?? '',
@@ -165,7 +178,9 @@ export async function shapes(page, { read } = {}) {
     );
     if (before !== undefined) {
       const others = file => linesOf(file).filter(line => idOf(line) !== id);
-      if (!same(others(await read()), others(before))) fail(`${what} changed another line of the file`);
+      if (!same(others(await read()), others(before))) {
+        fail(`${what} changed another line of the file`);
+      }
     }
     return now;
   };
@@ -175,32 +190,43 @@ export async function shapes(page, { read } = {}) {
   /* the groups of primitives besides Basic shapes show folded until they are opened; the ways to work show open */
   const shut = page.locator('#toolbox .tx-g.shut');
   const folded = await shut.evaluateAll(heads => heads.map(head => head.textContent.trim()));
-  if (!same(folded, ['Arrows', 'Flowchart', 'Callouts', 'People and devices', 'Symbols']))
+  if (!same(folded, ['Arrows', 'Flowchart', 'Callouts', 'People and devices', 'Symbols'])) {
     fail(`the Toolbox shows ${JSON.stringify(folded)} folded`);
-  while (await shut.count()) await shut.first().click();
+  }
+  while (await shut.count()) {
+    await shut.first().click();
+  }
   const offered = await offeredOf(page);
   if (
     !same(
       offered.map(([title, entries]) => [title, entries.length]),
       GROUPS,
     )
-  )
+  ) {
     fail(`the Toolbox offers the groups ${JSON.stringify(offered.map(([title, entries]) => [title, entries.length]))}`);
+  }
   const names = offered.flatMap(([, entries]) => entries);
-  if (new Set(names).size !== names.length || names.some(name => !name)) fail('two primitives have one name, or none');
+  if (new Set(names).size !== names.length || names.some(name => !name)) {
+    fail('two primitives have one name, or none');
+  }
   const undrawn = await page
     .locator('#toolbox [data-entry^="shape:"]')
     .evaluateAll(list =>
       list.filter(button => !button.querySelector('.tx-d svg g > *')).map(button => button.dataset.entry),
     );
-  if (undrawn.length) fail(`the Toolbox shows no drawing of ${undrawn}`);
+  if (undrawn.length) {
+    fail(`the Toolbox shows no drawing of ${undrawn}`);
+  }
   const how = (await page.locator('#toolbox .tx-note').innerText()).trim();
-  if (how !== 'Double-click to add, or drag onto the surface.') fail(`the Toolbox says how to add as: ${how}`);
+  if (how !== 'Double-click to add, or drag onto the surface.') {
+    fail(`the Toolbox says how to add as: ${how}`);
+  }
 
   /* ---- its search finds a primitive by its name, in whatever case, and says so where it finds none ---- */
   const search = page.locator('#tx-q');
-  if ((await search.getAttribute('placeholder')) !== 'Search shapes')
+  if ((await search.getAttribute('placeholder')) !== 'Search shapes') {
     fail('the search of the Toolbox does not say what it searches');
+  }
   await seek(page, 'arrow');
   await shows('what the search finds for "arrow"', () => offeredOf(page), [
     [
@@ -209,11 +235,14 @@ export async function shapes(page, { read } = {}) {
     ],
   ]);
   /* the ways to work are no part of what is searched: they stay */
-  if ((await page.locator('#toolbox [data-way]').count()) !== 14) fail('a search takes the ways to work away');
+  if ((await page.locator('#toolbox [data-way]').count()) !== 14) {
+    fail('a search takes the ways to work away');
+  }
   await seek(page, 'DATA');
   await shows('what the search finds for "DATA"', () => offeredOf(page), [['Flowchart', ['Data', 'Database']]]);
-  if ((await search.evaluate(input => document.activeElement === input)) !== true)
+  if ((await search.evaluate(input => document.activeElement === input)) !== true) {
     fail('the search loses the focus while it is typed in');
+  }
   await seek(page, 'zzz');
   await shows('what the search finds for "zzz"', () => offeredOf(page), []);
   await shows(
@@ -238,7 +267,9 @@ export async function shapes(page, { read } = {}) {
     /* scrolled to where it is in sight, as a person scrolls a list that shares its side with the Properties */
     await entry(page, primitive).scrollIntoViewIfNeeded();
     const from = await entry(page, primitive).boundingBox();
-    if (!from) fail(`the search for "${name}" does not show ${primitive}`);
+    if (!from) {
+      fail(`the search for "${name}" does not show ${primitive}`);
+    }
     const [toX, toY] = await at(...place);
     await page.mouse.move(from.x + 40, from.y + from.height / 2);
     await page.mouse.down();
@@ -247,18 +278,24 @@ export async function shapes(page, { read } = {}) {
       /* what is dragged follows the pointer with its drawing and its name */
       const ghost = page.locator('.tx-ghost');
       await ghost.waitFor();
-      if ((await ghost.innerText()).trim() !== name) fail(`what follows the pointer says "${await ghost.innerText()}"`);
-      if (!(await ghost.locator('.tx-d svg').count())) fail('what follows the pointer has no drawing');
+      if ((await ghost.innerText()).trim() !== name) {
+        fail(`what follows the pointer says "${await ghost.innerText()}"`);
+      }
+      if (!(await ghost.locator('.tx-d svg').count())) {
+        fail('what follows the pointer has no drawing');
+      }
     }
     await page.mouse.move(toX, toY, { steps: 4 });
-    if (!made.length && !(await page.locator('#doc.tx-over').count()))
+    if (!made.length && !(await page.locator('#doc.tx-over').count())) {
       fail('the document area does not show that it takes a primitive');
+    }
     await page.mouse.up();
     await holds(`${name} is dropped`, made.length + 1);
     const drawn = await shapesOf(page);
     const shape = drawn[drawn.length - 1];
-    if (made.includes(shape.id) || shape.primitive !== primitive)
+    if (made.includes(shape.id) || shape.primitive !== primitive) {
       fail(`what lies over all after ${name} is dropped is ${JSON.stringify(shape)}`);
+    }
     made.push(shape.id);
     /* its middle is where it was let go, at the size its primitive is dropped at; nothing of its look is said */
     await is(`${name} is dropped`, shape.id, {
@@ -268,8 +305,9 @@ export async function shapes(page, { read } = {}) {
       height,
       rotation: 0,
     });
-    if (shape.colour !== 'var(--fg)' || shape.size !== 2 || shape.dashes !== null || shape.dash !== 'solid')
+    if (shape.colour !== 'var(--fg)' || shape.size !== 2 || shape.dashes !== null || shape.dash !== 'solid') {
       fail(`the line of ${name} as it is dropped is ${JSON.stringify(shape)}`);
+    }
     /* it is selected, and Select is the way from then on, so that it is moved and not drawn over */
     await selected(`${name} is dropped`, [shape.id]);
     await shows('the way after a primitive is dropped', () => wayOf(page), 'select');
@@ -292,8 +330,9 @@ export async function shapes(page, { read } = {}) {
           now.filter(one => one !== line && one !== HEAD),
           was.filter(one => one !== HEAD),
         )
-      )
+      ) {
         fail(`${name} that is dropped is not one added line of the file`);
+      }
     }
   }
   const [rectangle] = made;
@@ -323,8 +362,9 @@ export async function shapes(page, { read } = {}) {
     rotation: 0,
   });
   await selected('a double click on a primitive', [star.id]);
-  if (read && linesOf(await read()).length !== linesOf(before).length + 1)
+  if (read && linesOf(await read()).length !== linesOf(before).length + 1) {
     fail('a primitive added by a double click is not one line more');
+  }
 
   /* ---- at another zoom a primitive is as large on the screen: half the size in the drawing at 200% ---- */
   await page.locator('#sc-in').click();
@@ -371,8 +411,9 @@ export async function shapes(page, { read } = {}) {
   const rows = await page
     .locator('[data-panel="properties"] .pr')
     .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
-  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value', 'Fill', 'Fill value']))
+  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value', 'Fill', 'Fill value'])) {
     fail(`the sheet of a shape has the rows ${JSON.stringify(rows)}`);
+  }
   const picked = label =>
     field(page, label)
       .locator('.sw.on')
@@ -426,7 +467,9 @@ export async function shapes(page, { read } = {}) {
   await looks('a size', rectangle, 'size', 6);
   await field(page, 'Stroke type').selectOption('dashed');
   await looks('a stroke type', rectangle, 'dash', 'dashed');
-  if (!(await one(rectangle)).dashes) fail('a dashed shape is drawn with no dashes');
+  if (!(await one(rectangle)).dashes) {
+    fail('a dashed shape is drawn with no dashes');
+  }
   await looks('a stroke type', rectangle, 'fills', ['var(--yellow)']);
   await filed(
     'a line colour, a size and a stroke type',
@@ -483,7 +526,9 @@ export async function shapes(page, { read } = {}) {
   await holds('everything', 6);
   await once('the walk of the primitives');
   const errors = await page.locator('.toast.err').count();
-  if (errors) fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  if (errors) {
+    fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  }
 }
 
 /* On a document that cannot be changed the Toolbox shows the primitives and adds none of them: the ten basic shapes,
@@ -493,7 +538,9 @@ export async function shapesOnly(page) {
   const entries = page.locator('#toolbox [data-entry^="shape:"]');
   await shows('how many primitives a document that cannot be changed is shown', () => entries.count(), 10);
   const open = await page.locator('#toolbox [data-entry^="shape:"]:not(:disabled)').count();
-  if (open) fail(`${open} primitives can be added to a document that cannot be changed`);
+  if (open) {
+    fail(`${open} primitives can be added to a document that cannot be changed`);
+  }
   const were = await objectsOf(page);
   await entries.first().scrollIntoViewIfNeeded();
   const [from, room] = [await entries.first().boundingBox(), await roomOf(page)];
@@ -501,9 +548,13 @@ export async function shapesOnly(page) {
   await page.mouse.down();
   await page.mouse.move(from.x + 20, from.y + from.height / 2 + 12, { steps: 3 });
   await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2, { steps: 4 });
-  if (await page.locator('.tx-ghost').count()) fail('a primitive is dragged onto a document that cannot be changed');
+  if (await page.locator('.tx-ghost').count()) {
+    fail('a primitive is dragged onto a document that cannot be changed');
+  }
   await page.mouse.up();
   await entries.first().dblclick({ force: true });
   await page.waitForTimeout(300);
-  if ((await objectsOf(page)) !== were) fail('a primitive was added to a document that cannot be changed');
+  if ((await objectsOf(page)) !== were) {
+    fail('a primitive was added to a document that cannot be changed');
+  }
 }

@@ -90,7 +90,9 @@ function git(cwd, ...words) {
 }
 function must(cwd, ...words) {
   const run = git(cwd, ...words);
-  if (!run.ok) throw new Error(`git ${words.join(' ')} failed in ${cwd}:\n${run.out}`);
+  if (!run.ok) {
+    throw new Error(`git ${words.join(' ')} failed in ${cwd}:\n${run.out}`);
+  }
   return run.out;
 }
 
@@ -99,7 +101,9 @@ function must(cwd, ...words) {
 const LEVEL = 'data';
 const read = (clone, folder = LEVEL) => {
   const got = disk.readSettings(readFileSync(join(clone, folder, '.adp'), 'utf8'));
-  if ('error' in got) throw new Error(`${folder}/.adp of ${clone} cannot be read: ${got.error}`);
+  if ('error' in got) {
+    throw new Error(`${folder}/.adp of ${clone} cannot be read: ${got.error}`);
+  }
   return got.settings;
 };
 const write = (clone, folder, settings) => {
@@ -136,11 +140,16 @@ const does = {
   place(clone, who, round) {
     const level = read(clone);
     const at = level.children.at(-1);
-    if (!at) return does.element(clone, who, round);
+    if (!at) {
+      return does.element(clone, who, round);
+    }
     const line = { place: at.id, x: round * 10, y: who.length };
     const earlier = level.canvas.findIndex(other => 'place' in other && other.place === at.id);
-    if (earlier < 0) level.canvas.push(line);
-    else level.canvas[earlier] = line;
+    if (earlier < 0) {
+      level.canvas.push(line);
+    } else {
+      level.canvas[earlier] = line;
+    }
     write(clone, LEVEL, level);
     /* two people who each move the same element: one of the two places holds, which a merge cannot decide */
     return merged =>
@@ -149,10 +158,13 @@ const does = {
   /* an arrow from the first element to the last */
   arrow(clone) {
     const level = read(clone);
-    if (level.children.length < 2) return () => [];
+    if (level.children.length < 2) {
+      return () => [];
+    }
     const line = { from: level.children[0].id, to: level.children.at(-1).id };
-    if (!level.canvas.some(other => 'from' in other && other.from === line.from && other.to === line.to))
+    if (!level.canvas.some(other => 'from' in other && other.from === line.from && other.to === line.to)) {
       level.canvas.push(line);
+    }
     write(clone, LEVEL, level);
     return merged =>
       merged.canvas.some(other => 'from' in other && other.from === line.from && other.to === line.to)
@@ -206,7 +218,9 @@ const RISKS = 'risks.adp';
 const tableText = clone => readFileSync(join(clone, KNOWLEDGE, RISKS), 'utf8');
 const readTable = clone => {
   const got = disk.readTable(tableText(clone));
-  if ('error' in got) throw new Error(`${KNOWLEDGE}/${RISKS} of ${clone} cannot be read: ${got.error}`);
+  if ('error' in got) {
+    throw new Error(`${KNOWLEDGE}/${RISKS} of ${clone} cannot be read: ${got.error}`);
+  }
   return got;
 };
 const writeTable = (clone, { identity, table }) =>
@@ -298,7 +312,9 @@ const BOARD = 'board.adp';
 const drawingText = clone => readFileSync(join(clone, SKETCHES, BOARD), 'utf8');
 const readDrawing = clone => {
   const got = disk.readScribbles(drawingText(clone));
-  if ('error' in got) throw new Error(`${SKETCHES}/${BOARD} of ${clone} cannot be read: ${got.error}`);
+  if ('error' in got) {
+    throw new Error(`${SKETCHES}/${BOARD} of ${clone} cannot be read: ${got.error}`);
+  }
   return got;
 };
 const writeDrawing = (clone, { identity, drawing }) =>
@@ -449,7 +465,9 @@ for (let round = 1; round <= rounds; round++) {
     [pushes, first],
     [merges, second],
   ]) {
-    for (const step of steps) expected.push(does[step](clones[who], who, round));
+    for (const step of steps) {
+      expected.push(does[step](clones[who], who, round));
+    }
     must(clones[who], 'add', '--all');
     must(clones[who], 'commit', '--quiet', '-m', `Round ${round}: ${what}`);
   }
@@ -458,28 +476,45 @@ for (let round = 1; round <= rounds; round++) {
   const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
   const problems = [];
   const text = readFileSync(join(clones[merges], LEVEL, '.adp'), 'utf8');
-  if (!merge.ok) problems.push('git ended the merge with a conflict');
-  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
-  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
-  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  if (!merge.ok) {
+    problems.push('git ended the merge with a conflict');
+  }
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) {
+    problems.push('git lists files as unmerged');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    problems.push('the file holds the markers of a conflict');
+  }
+  if (text.includes('\r')) {
+    problems.push('the file has Windows line endings');
+  }
   const got = disk.readSettings(text);
-  if ('error' in got) problems.push(`the merged file cannot be read: ${got.error}`);
-  else {
-    for (const check of expected) problems.push(...check(got.settings));
+  if ('error' in got) {
+    problems.push(`the merged file cannot be read: ${got.error}`);
+  } else {
+    for (const check of expected) {
+      problems.push(...check(got.settings));
+    }
     const level = disk.readLevel(LEVEL, got.settings, listing(clones[merges]), KINDS);
     problems.push(...level.errors.map(error => error.message));
-    if (level.items.some(item => !item.entered)) problems.push('a file or a folder of the level is not entered');
+    if (level.items.some(item => !item.entered)) {
+      problems.push('a file or a folder of the level is not entered');
+    }
     /* written by the program at its next change, the file is clean, and holds the same */
     const clean = disk.readSettings(disk.writeSettings(got.settings));
-    if ('error' in clean || JSON.stringify(clean.settings) !== JSON.stringify(got.settings))
+    if ('error' in clean || JSON.stringify(clean.settings) !== JSON.stringify(got.settings)) {
       problems.push('written again, it reads as something else');
+    }
   }
-  if (!merge.ok) must(clones[merges], 'merge', '--abort');
-  else {
+  if (!merge.ok) {
+    must(clones[merges], 'merge', '--abort');
+  } else {
     must(clones[merges], 'push', '--quiet', origin, 'main');
     must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
   }
-  if (!problems.length) good++;
+  if (!problems.length) {
+    good++;
+  }
   /* whether git left the file as the program writes it, or with a list twice or a line under the other list, which
      the program reads all the same and writes clean at its next change */
   const left =
@@ -489,7 +524,9 @@ for (let round = 1; round <= rounds; round++) {
       ? `${got.settings.children.length} elements, ${got.settings.canvas.length} on the canvas${left}`
       : '';
   console.log(`${problems.length ? 'NOT GOOD' : 'good'}  round ${round}: ${what}; ${merges} merged ${pushes}; ${size}`);
-  for (const problem of problems) console.log(`          ${problem}`);
+  for (const problem of problems) {
+    console.log(`          ${problem}`);
+  }
   /* a round that was not good leaves the two apart: the next one starts from what the one who pushed has */
   if (!merge.ok) {
     must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
@@ -515,7 +552,9 @@ function tableRound(round, [what, first, second]) {
     [pushes, first],
     [merges, second],
   ]) {
-    for (const step of steps) expected.push(tabled[step](clones[who], who, round));
+    for (const step of steps) {
+      expected.push(tabled[step](clones[who], who, round));
+    }
     must(clones[who], 'add', '--all');
     must(clones[who], 'commit', '--quiet', '-m', `Table round ${round}: ${what}`);
   }
@@ -524,25 +563,40 @@ function tableRound(round, [what, first, second]) {
   const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
   const problems = [];
   const text = tableText(clones[merges]);
-  if (!merge.ok) problems.push('git ended the merge with a conflict');
-  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
-  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
-  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  if (!merge.ok) {
+    problems.push('git ended the merge with a conflict');
+  }
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) {
+    problems.push('git lists files as unmerged');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    problems.push('the file holds the markers of a conflict');
+  }
+  if (text.includes('\r')) {
+    problems.push('the file has Windows line endings');
+  }
   const got = disk.readTable(text);
-  if ('error' in got) problems.push(`the merged table cannot be read: ${got.error}`);
-  else {
-    for (const check of expected) problems.push(...check(got));
+  if ('error' in got) {
+    problems.push(`the merged table cannot be read: ${got.error}`);
+  } else {
+    for (const check of expected) {
+      problems.push(...check(got));
+    }
     /* its level still enters it, by the id the file says */
     const level = disk.readLevel(KNOWLEDGE, read(clones[merges], KNOWLEDGE), tableListing(clones[merges]), KINDS);
     problems.push(...level.errors.map(error => error.message));
-    if (!level.items.some(item => item.adp && item.id === got.identity.id)) problems.push('the table is no element');
+    if (!level.items.some(item => item.adp && item.id === got.identity.id)) {
+      problems.push('the table is no element');
+    }
     /* written by the program at its next change, the file is clean, and holds the same */
     const clean = disk.readTable(disk.writeTable(got.identity, got.table));
-    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got))
+    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got)) {
       problems.push('written again, it reads as something else');
+    }
   }
-  if (!merge.ok) must(clones[merges], 'merge', '--abort');
-  else {
+  if (!merge.ok) {
+    must(clones[merges], 'merge', '--abort');
+  } else {
     must(clones[merges], 'push', '--quiet', origin, 'main');
     must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
   }
@@ -555,14 +609,21 @@ function tableRound(round, [what, first, second]) {
       ? `${got.table.properties.length} properties, ${got.table.views.length} views, ${got.table.rows.length} rows${left}`
       : '';
   console.log(`${problems.length ? 'NOT GOOD' : 'good'}  round ${round}: ${what}; ${merges} merged ${pushes}; ${size}`);
-  for (const problem of problems) console.log(`          ${problem}`);
-  if (!merge.ok) must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  for (const problem of problems) {
+    console.log(`          ${problem}`);
+  }
+  if (!merge.ok) {
+    must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  }
   return problems.length === 0;
 }
 let tables = 0;
 console.log(`${rounds} rounds on one knowledge table, ${union ? 'with' : 'WITHOUT'} merge=union for *.adp`);
-for (let round = 1; round <= rounds; round++)
-  if (tableRound(round, TABLE_CASES[(round - 1) % TABLE_CASES.length])) tables++;
+for (let round = 1; round <= rounds; round++) {
+  if (tableRound(round, TABLE_CASES[(round - 1) % TABLE_CASES.length])) {
+    tables++;
+  }
+}
 console.log(`${tables} of ${rounds} merges of the table ended without a conflict and read as both people meant.`);
 
 /* And what spec 098 counts (SC-003): two clones that each add a row and a property to the table, ten tries, each on
@@ -571,7 +632,11 @@ const TRIES = 10;
 const BOTH = TABLE_CASES.find(([, first, second]) => [first, second].every(steps => steps.join() === 'row,property'));
 let both = 0;
 console.log(`${TRIES} tries in which each adds a row and a property to the table`);
-for (let round = rounds + 1; round <= rounds + TRIES; round++) if (tableRound(round, BOTH)) both++;
+for (let round = rounds + 1; round <= rounds + TRIES; round++) {
+  if (tableRound(round, BOTH)) {
+    both++;
+  }
+}
 console.log(
   `${both} of ${TRIES} merges of a row and a property each ended without a conflict, and the table holds both.`,
 );
@@ -593,26 +658,37 @@ if (union) {
   const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
   const text = tableText(clones.two);
   const got = disk.readTable(text);
-  if (!merge.ok) said.push('git ended the merge with a conflict');
-  if (disk.hasConflictMarkers(text)) said.push('the file holds the markers of a conflict');
+  if (!merge.ok) {
+    said.push('git ended the merge with a conflict');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    said.push('the file holds the markers of a conflict');
+  }
   const found =
     'error' in got
       ? /^The row "first" is there twice, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
       : null;
-  if (!found)
+  if (!found) {
     said.push(`the table reads as: ${'error' in got ? got.error : 'a table, with one of the two changes lost'}`);
-  else {
+  } else {
     const lines = text.split('\n');
     const [a, b] = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
-    for (const who of ['one', 'two'])
-      if (![a, b].some(line => line.includes(`as ${who} has it`))) said.push(`neither line is the change of ${who}`);
+    for (const who of ['one', 'two']) {
+      if (![a, b].some(line => line.includes(`as ${who} has it`))) {
+        said.push(`neither line is the change of ${who}`);
+      }
+    }
     /* with one of the two taken out, it is a table again */
     const repaired = disk.readTable(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
-    if ('error' in repaired) said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    if ('error' in repaired) {
+      said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    }
   }
   same = said.length === 0;
   console.log(`${same ? 'good' : 'NOT GOOD'}  two changes of one row: ${'error' in got ? got.error : 'no error'}`);
-  for (const problem of said) console.log(`          ${problem}`);
+  for (const problem of said) {
+    console.log(`          ${problem}`);
+  }
 }
 
 /* ---- the same for one Scribbles document ----------------------------------------------------------------------- */
@@ -631,7 +707,9 @@ function drawingRound(round) {
   const before = readDrawing(clones[merges]).drawing.objects.length;
   const expected = [];
   for (const who of [pushes, merges]) {
-    for (const step of ['stroke', 'shape']) expected.push(drawn[step](clones[who], who, round));
+    for (const step of ['stroke', 'shape']) {
+      expected.push(drawn[step](clones[who], who, round));
+    }
     must(clones[who], 'add', '--all');
     must(clones[who], 'commit', '--quiet', '-m', `Drawing try ${round}: a stroke and a shape`);
   }
@@ -640,34 +718,54 @@ function drawingRound(round) {
   const merge = git(clones[merges], 'merge', '--no-edit', 'origin/main');
   const problems = [];
   const text = drawingText(clones[merges]);
-  if (!merge.ok) problems.push('git ended the merge with a conflict');
-  if (must(clones[merges], 'ls-files', '--unmerged').trim()) problems.push('git lists files as unmerged');
-  if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
-  if (text.includes('\r')) problems.push('the file has Windows line endings');
+  if (!merge.ok) {
+    problems.push('git ended the merge with a conflict');
+  }
+  if (must(clones[merges], 'ls-files', '--unmerged').trim()) {
+    problems.push('git lists files as unmerged');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    problems.push('the file holds the markers of a conflict');
+  }
+  if (text.includes('\r')) {
+    problems.push('the file has Windows line endings');
+  }
   const got = disk.readScribbles(text);
-  if ('error' in got) problems.push(`the merged drawing cannot be read: ${got.error}`);
-  else {
-    for (const check of expected) problems.push(...check(got));
-    if (got.drawing.objects.length !== before + 4)
+  if ('error' in got) {
+    problems.push(`the merged drawing cannot be read: ${got.error}`);
+  } else {
+    for (const check of expected) {
+      problems.push(...check(got));
+    }
+    if (got.drawing.objects.length !== before + 4) {
       problems.push(`it holds ${got.drawing.objects.length} objects, and held ${before} before the four`);
+    }
     /* its level still enters it, by the id the file says */
     const level = disk.readLevel(SKETCHES, read(clones[merges], SKETCHES), drawingListing(clones[merges]), KINDS);
     problems.push(...level.errors.map(error => error.message));
-    if (!level.items.some(item => item.adp && item.id === got.identity.id)) problems.push('the drawing is no element');
+    if (!level.items.some(item => item.adp && item.id === got.identity.id)) {
+      problems.push('the drawing is no element');
+    }
     /* written by the program at its next change, the file is clean, and holds the same */
     const clean = disk.readScribbles(disk.writeScribbles(got.identity, got.drawing));
-    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got))
+    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got)) {
       problems.push('written again, it reads as something else');
+    }
   }
-  if (!merge.ok) must(clones[merges], 'merge', '--abort');
-  else {
+  if (!merge.ok) {
+    must(clones[merges], 'merge', '--abort');
+  } else {
     must(clones[merges], 'push', '--quiet', origin, 'main');
     must(clones[pushes], 'pull', '--quiet', '--ff-only', origin, 'main');
   }
   const size = 'drawing' in got ? `${got.drawing.objects.length} objects` : '';
   console.log(`${problems.length ? 'NOT GOOD' : 'good'}  try ${round}: ${merges} merged ${pushes}; ${size}`);
-  for (const problem of problems) console.log(`          ${problem}`);
-  if (!merge.ok) must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  for (const problem of problems) {
+    console.log(`          ${problem}`);
+  }
+  if (!merge.ok) {
+    must(clones[merges], 'reset', '--quiet', '--hard', 'origin/main');
+  }
   return problems.length === 0;
 }
 /* what spec 100 counts (SC-003): two clones that each add a stroke and a shape to one drawing, ten tries, each on
@@ -677,7 +775,11 @@ console.log(
   `${TRIES} tries in which each adds a stroke and a shape to one Scribbles document, ` +
     `${union ? 'with' : 'WITHOUT'} merge=union for *.adp`,
 );
-for (let round = 1; round <= TRIES; round++) if (drawingRound(round)) drawings++;
+for (let round = 1; round <= TRIES; round++) {
+  if (drawingRound(round)) {
+    drawings++;
+  }
+}
 console.log(
   `${drawings} of ${TRIES} merges of a stroke and a shape each ended without a conflict, and the drawing holds all four.`,
 );
@@ -715,7 +817,9 @@ if (union) {
     kept.drawing.objects = kept.drawing.objects.map(changes[who]);
     writeDrawing(clones[who], kept);
     const changed = must(clones[who], 'diff', '--numstat').trim();
-    if (!/^1\t1\t/.test(changed)) said.push(`the change of ${who} is not one line of the file: ${changed}`);
+    if (!/^1\t1\t/.test(changed)) {
+      said.push(`the change of ${who} is not one line of the file: ${changed}`);
+    }
     must(clones[who], 'add', '--all');
     must(clones[who], 'commit', '--quiet', '-m', who === 'one' ? 'The shape, moved' : 'The line, recoloured');
   }
@@ -724,17 +828,29 @@ if (union) {
   const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
   const text = drawingText(clones.two);
   const got = disk.readScribbles(text);
-  if (!merge.ok) said.push('git ended the merge with a conflict');
-  if (disk.hasConflictMarkers(text)) said.push('the file holds the markers of a conflict');
-  if ('error' in got) said.push(`the merged drawing cannot be read: ${got.error}`);
-  else {
+  if (!merge.ok) {
+    said.push('git ended the merge with a conflict');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    said.push('the file holds the markers of a conflict');
+  }
+  if ('error' in got) {
+    said.push(`the merged drawing cannot be read: ${got.error}`);
+  } else {
     const [shape, line] = [on.id, LINE].map(id => got.drawing.objects.find(object => object.id === id));
-    if (shape?.x !== on.x + 300 || shape?.y !== on.y + 40) said.push('the shape is not where it was moved to');
-    if (line?.colour !== 'red') said.push('the line does not have its colour');
-    if (line?.from.object !== on.id || line?.from.anchor !== 'right') said.push('the line is not on the shape');
+    if (shape?.x !== on.x + 300 || shape?.y !== on.y + 40) {
+      said.push('the shape is not where it was moved to');
+    }
+    if (line?.colour !== 'red') {
+      said.push('the line does not have its colour');
+    }
+    if (line?.from.object !== on.id || line?.from.anchor !== 'right') {
+      said.push('the line is not on the shape');
+    }
     const clean = disk.readScribbles(disk.writeScribbles(got.identity, got.drawing));
-    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got))
+    if ('error' in clean || JSON.stringify(clean) !== JSON.stringify(got)) {
       said.push('written again, it reads as something else');
+    }
   }
   if (!merge.ok) {
     must(clones.two, 'merge', '--abort');
@@ -745,7 +861,9 @@ if (union) {
   }
   tied = said.length === 0;
   console.log(`${tied ? 'good' : 'NOT GOOD'}  a shape that is moved and a line on it that is recoloured`);
-  for (const problem of said) console.log(`          ${problem}`);
+  for (const problem of said) {
+    console.log(`          ${problem}`);
+  }
 }
 
 /* Two people who each move the same object: no merge can say where it is. With merge=union git keeps both lines, and
@@ -768,28 +886,39 @@ if (union) {
   const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
   const text = drawingText(clones.two);
   const got = disk.readScribbles(text);
-  if (!merge.ok) said.push('git ended the merge with a conflict');
-  if (disk.hasConflictMarkers(text)) said.push('the file holds the markers of a conflict');
+  if (!merge.ok) {
+    said.push('git ended the merge with a conflict');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    said.push('the file holds the markers of a conflict');
+  }
   const found =
     'error' in got
       ? /^The object "first00001" is there twice, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
       : null;
-  if (!found)
+  if (!found) {
     said.push(`the drawing reads as: ${'error' in got ? got.error : 'a drawing, with one of the two moves lost'}`);
-  else {
+  } else {
     const lines = text.split('\n');
     const [a, b] = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
-    for (const x of [111, 222])
-      if (![a, b].some(line => line.includes(`x: ${x},`))) said.push(`neither line is the move to ${x}`);
+    for (const x of [111, 222]) {
+      if (![a, b].some(line => line.includes(`x: ${x},`))) {
+        said.push(`neither line is the move to ${x}`);
+      }
+    }
     /* with one of the two taken out, it is a drawing again */
     const repaired = disk.readScribbles(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
-    if ('error' in repaired) said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
-    else if (repaired.drawing.objects[0].x !== 222 && repaired.drawing.objects[0].x !== 111)
+    if ('error' in repaired) {
+      said.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    } else if (repaired.drawing.objects[0].x !== 222 && repaired.drawing.objects[0].x !== 111) {
       said.push('with one line taken out the object is at neither place');
+    }
   }
   moved = said.length === 0;
   console.log(`${moved ? 'good' : 'NOT GOOD'}  two moves of one object: ${'error' in got ? got.error : 'no error'}`);
-  for (const problem of said) console.log(`          ${problem}`);
+  for (const problem of said) {
+    console.log(`          ${problem}`);
+  }
 }
 /* ---- a data folder (spec 101, the folder contract, section 8) ----------------------------------------------- */
 
@@ -847,13 +976,21 @@ if (union) {
     const text = readFileSync(join(clones.two, 'users', '.adp'), 'utf8');
     const got = disk.readSettings(text);
     const problems = [];
-    if (!merge.ok) problems.push('git ended the merge with a conflict');
-    if (disk.hasConflictMarkers(text)) problems.push('the file holds the markers of a conflict');
-    if ('error' in got) problems.push(`users/.adp reads as: ${got.error}`);
-    else
-      for (const user of made)
-        if (!got.settings.children.some(entry => entry.id === user.id && entry.folder === user.folder))
+    if (!merge.ok) {
+      problems.push('git ended the merge with a conflict');
+    }
+    if (disk.hasConflictMarkers(text)) {
+      problems.push('the file holds the markers of a conflict');
+    }
+    if ('error' in got) {
+      problems.push(`users/.adp reads as: ${got.error}`);
+    } else {
+      for (const user of made) {
+        if (!got.settings.children.some(entry => entry.id === user.id && entry.folder === user.folder)) {
           problems.push(`no user ${user.folder}`);
+        }
+      }
+    }
     if (!merge.ok) {
       must(clones.two, 'merge', '--abort');
       must(clones.two, 'reset', '--quiet', '--hard', 'origin/main');
@@ -861,14 +998,18 @@ if (union) {
       must(clones.two, 'push', '--quiet', origin, 'main');
       must(clones.one, 'pull', '--quiet', '--ff-only', origin, 'main');
     }
-    if (!problems.length) added++;
+    if (!problems.length) {
+      added++;
+    }
     said.push(...problems.map(problem => `try ${at}: ${problem}`));
   }
   users = added === TRIES;
   console.log(
     `${users ? 'good' : 'NOT GOOD'}  ${added} of ${TRIES} tries in which each of two adds a user to a data folder`,
   );
-  for (const problem of said) console.log(`          ${problem}`);
+  for (const problem of said) {
+    console.log(`          ${problem}`);
+  }
 
   const wrong = [];
   const changes = {
@@ -886,30 +1027,45 @@ if (union) {
   const merge = git(clones.two, 'merge', '--no-edit', 'origin/main');
   const text = readFileSync(join(clones.two, 'users', 'one-1', '.adp'), 'utf8');
   const got = disk.readSettings(text);
-  if (!merge.ok) wrong.push('git ended the merge with a conflict');
-  if (disk.hasConflictMarkers(text)) wrong.push('the file holds the markers of a conflict');
+  if (!merge.ok) {
+    wrong.push('git ended the merge with a conflict');
+  }
+  if (disk.hasConflictMarkers(text)) {
+    wrong.push('the file holds the markers of a conflict');
+  }
   const found =
     'error' in got
       ? /^The account is there twice and differs, on lines (\d+) and (\d+); take one of them out\.$/.exec(got.error)
       : null;
-  if (!found)
+  if (!found) {
     wrong.push(`the file reads as: ${'error' in got ? got.error : 'a user, with one of the two changes lost'}`);
-  else {
+  } else {
     const lines = text.split('\n');
     const both = [lines[Number(found[1]) - 1], lines[Number(found[2]) - 1]];
-    if (!both.some(line => line.includes('state: locked'))) wrong.push('neither line is the lock-out');
-    if (!both.some(line => line.includes('other@example.test'))) wrong.push('neither line is the other email');
+    if (!both.some(line => line.includes('state: locked'))) {
+      wrong.push('neither line is the lock-out');
+    }
+    if (!both.some(line => line.includes('other@example.test'))) {
+      wrong.push('neither line is the other email');
+    }
     const repaired = disk.readSettings(lines.filter((_, at) => at !== Number(found[1]) - 1).join('\n'));
-    if ('error' in repaired) wrong.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    if ('error' in repaired) {
+      wrong.push(`with one line taken out it still cannot be read: ${repaired.error}`);
+    }
   }
   accounts = wrong.length === 0;
   console.log(
     `${accounts ? 'good' : 'NOT GOOD'}  two changes of one account: ${'error' in got ? got.error : 'no error'}`,
   );
-  for (const problem of wrong) console.log(`          ${problem}`);
+  for (const problem of wrong) {
+    console.log(`          ${problem}`);
+  }
 }
-if (keep) console.log(`Kept: ${home}`);
-else rmSync(home, { recursive: true, force: true });
+if (keep) {
+  console.log(`Kept: ${home}`);
+} else {
+  rmSync(home, { recursive: true, force: true });
+}
 process.exit(
   good === rounds &&
     tables === rounds &&

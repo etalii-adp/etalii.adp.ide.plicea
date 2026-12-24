@@ -14,7 +14,9 @@ export const REPOSITORY_PATH = '/etalii-adp/etalii.adp.ide.plicea.git';
 
 const git = (cwd, ...args) => {
   const done = spawnSync('git', args, { cwd, encoding: 'utf8' });
-  if (done.status !== 0) throw new Error(`git ${args.join(' ')}: ${done.stderr}`);
+  if (done.status !== 0) {
+    throw new Error(`git ${args.join(' ')}: ${done.stderr}`);
+  }
   return done.stdout.trim();
 };
 
@@ -33,8 +35,11 @@ function answer(response, output) {
     const colon = line.indexOf(':');
     const name = line.slice(0, colon).trim();
     const value = line.slice(colon + 1).trim();
-    if (name.toLowerCase() === 'status') status = Number(value.split(' ')[0]);
-    else headers[name] = value;
+    if (name.toLowerCase() === 'status') {
+      status = Number(value.split(' ')[0]);
+    } else {
+      headers[name] = value;
+    }
   }
   response.writeHead(status, headers);
   response.end(output.subarray(end + gap));

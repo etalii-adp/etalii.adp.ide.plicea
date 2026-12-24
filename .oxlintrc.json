@@ -213,7 +213,7 @@
         "src/tools/external/github/*/*/tests/**"
       ],
       "rules": {
-        "typescript/no-floating-promises": "off",
+        "typescript/no-floating-promises": ["error", {"allowForKnownSafeCalls": [{"from": "package", "package": "node:test", "name": ["test", "it", "describe", "suite", "before", "after", "beforeEach", "afterEach"]}]}],
         "typescript/no-misused-promises": "off",
         "no-console": "off",
         "typescript/no-unsafe-argument": "off",

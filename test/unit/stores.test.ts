@@ -42,7 +42,9 @@ async function heldGit() {
   const held = new Promise<'let' | 'refuse'>(done => (answer = done));
   backend.call = (async (...given: unknown[]) => {
     const { name, parent } = given[0] as { name: string; parent: { name: string } };
-    if (parent.name === 'Git' && (await held) === 'refuse' && name === 'Read') throw new Error('git is away');
+    if (parent.name === 'Git' && (await held) === 'refuse' && name === 'Read') {
+      throw new Error('git is away');
+    }
     return call(...given);
   }) as Backend['call'];
   return { storage, answer };
@@ -79,9 +81,14 @@ test('a git that answers soon has answered when the project is open, so that the
     const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
     backend.call = (async (...given: unknown[]) => {
       const { name, parent } = given[0] as { name: string; parent: { name: string } };
-      if (parent.name !== 'Git') return call(...given);
-      if (!said.has(name)) said.set(name, await call(...given));
-      else await new Promise(done => setTimeout(done, 40));
+      if (parent.name !== 'Git') {
+        return call(...given);
+      }
+      if (!said.has(name)) {
+        said.set(name, await call(...given));
+      } else {
+        await new Promise(done => setTimeout(done, 40));
+      }
       return said.get(name);
     }) as Backend['call'];
     return storage;
@@ -178,7 +185,9 @@ test('a document that changes while it is first read shows as it is after the ch
   backend.call = (async (...given: unknown[]) => {
     const { name, parent } = given[0] as { name: string; parent: { name: string } };
     const said = await call(...given);
-    if (parent.name === 'Content' && name === 'Read' && ++reads === 1) await held;
+    if (parent.name === 'Content' && name === 'Read' && ++reads === 1) {
+      await held;
+    }
     return said;
   }) as Backend['call'];
   assert.equal(two.project.content.doc(theirs), undefined);
@@ -246,7 +255,9 @@ test('a level keeps how it shows and where its cards are, for this person', asyn
   /* what is ignored is a file or a folder that is there */
   const folder = join(server.repository, 'examples/atlas-platform/ingestion/sources');
   await mkdir(join(folder, 'out/kept'), { recursive: true });
-  for (const file of ['notes.txt', 'out/app.dll', 'out/kept/readme.txt']) await writeFile(join(folder, file), 'x\n');
+  for (const file of ['notes.txt', 'out/app.dll', 'out/kept/readme.txt']) {
+    await writeFile(join(folder, file), 'x\n');
+  }
   await project.git.setIgnored(level, 'notes.txt', true);
   assert.equal(project.git.ignores(level, 'notes.txt'), true);
   assert.equal(project.git.ignores(level, 'other.txt'), undefined);

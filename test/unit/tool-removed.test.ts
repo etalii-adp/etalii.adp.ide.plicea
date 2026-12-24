@@ -21,17 +21,20 @@ function withDependents(tool: string): Set<string> {
   const gone = new Set([tool]);
   for (let grew = true; grew;) {
     grew = false;
-    for (const [other, said] of Object.entries(NAMED))
+    for (const [other, said] of Object.entries(NAMED)) {
       if (!gone.has(other) && (said.needs ?? []).some(need => !need.optional && gone.has(need.tool))) {
         gone.add(other);
         grew = true;
       }
+    }
   }
   return gone;
 }
 const partsOf = (root: Part | undefined): Part[] => {
   const parts: Part[] = [];
-  if (root) everyPart(root, part => parts.push(part));
+  if (root) {
+    everyPart(root, part => parts.push(part));
+  }
   return parts;
 };
 
@@ -46,7 +49,9 @@ test('with a tool and the tools that need it away, every example reads whole and
     for (const [tool] of removable) {
       const gone = withDependents(tool);
       /* a tool another tool of Plicea's own cannot run without is never away */
-      if ([...gone].some(one => NAMED[one]?.system || NAMED[one]?.kind?.system)) continue;
+      if ([...gone].some(one => NAMED[one]?.system || NAMED[one]?.kind?.system)) {
+        continue;
+      }
       /* the sets as they are made of the folders that are left: no kind, no form on disk, no key of an entry and no
          settings schema of a tool that is away */
       const { sets, readers } = sourcedSet<StoreHost>(

@@ -113,7 +113,9 @@ async function shop(files: Record<string, string> = FILES, watcher: Watcher = SI
   await read();
   const item = async (path: string): Promise<Item> => {
     const found = (await read()).find(one => one.path === path);
-    if (!found) throw new Error(`No item is at ${path}.`);
+    if (!found) {
+      throw new Error(`No item is at ${path}.`);
+    }
     return found;
   };
   /* every item but the root as "path | name | kind | id | the link it is read through" */
@@ -399,10 +401,13 @@ test('a path under a link that follows a branch is none the project writes, whoe
       path,
     );
   }
-  for (const path of ['widget', 'widget/.adp', 'widget/.user.adp', 'docs/guide.md', '.adp']) disk.writable(path);
-  /* what is under a link that is read as it is checked out is written where it is */
-  for (const path of ['widget/notes.md', 'widget/inner', 'widget/inner/.adp', 'widget/new.md', 'widget/./.adp'])
+  for (const path of ['widget', 'widget/.adp', 'widget/.user.adp', 'docs/guide.md', '.adp']) {
     disk.writable(path);
+  }
+  /* what is under a link that is read as it is checked out is written where it is */
+  for (const path of ['widget/notes.md', 'widget/inner', 'widget/inner/.adp', 'widget/new.md', 'widget/./.adp']) {
+    disk.writable(path);
+  }
   /* where a path under a link is read from: the folder the link leads to, and the link's own files where it is */
   assert.equal(await disk.absolute('widget/notes.md'), join(folder, '..', 'parts', 'widget', 'notes.md'));
   assert.equal(await disk.absolute('widget/.adp'), join(folder, 'widget', '.adp'));
@@ -486,7 +491,9 @@ test('a link that cannot be followed is an error with nothing under it, and leav
     assert.deepEqual(await problems(), [`link: widget/.adp is a link that cannot be followed. ${why}`]);
     assert.deepEqual(await under(), ['widget | Widget | link | lwid0000 | ']);
     /* where its repository was read, the link still says what it could follow */
-    if ('ref' in to) assert.deepEqual((await item('widget')).link?.refs, ['main']);
+    if ('ref' in to) {
+      assert.deepEqual((await item('widget')).link?.refs, ['main']);
+    }
   }
   /* a link with no place named */
   await changed('widget/.adp', adp('lwid0000', 'Widget', 'structure-link'));
@@ -676,7 +683,9 @@ test('what changes in a folder a link leads to as it is checked out shows under 
   const part = join(repository, 'parts', 'widget');
   const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
     for (let tries = 0; tries < 400; tries++) {
-      if (await met()) return;
+      if (await met()) {
+        return;
+      }
       await wait(5);
     }
     throw new Error(what);
@@ -695,8 +704,9 @@ test('what changes in a folder a link leads to as it is checked out shows under 
   await writeFile(join(part, 'fresh.md'), '# Fresh\n');
   await mkdir(join(part, 'inner', 'deeper'));
   await writeFile(join(part, 'inner', 'deeper', '.adp'), adp('wdpr0000', 'Deeper', 'structure-group'));
-  for (const path of ['notes.md', 'fresh.md', join('inner', 'deeper'), join('inner', 'deeper', '.adp')])
+  for (const path of ['notes.md', 'fresh.md', join('inner', 'deeper'), join('inner', 'deeper', '.adp')]) {
     watched.get(part)!(path);
+  }
   await until(
     async () => (await items()).some(one => one.startsWith('widget/fresh.md')),
     'A new file under the link does not show.',
@@ -742,7 +752,9 @@ test('a linked repository is a root of its own in what git says: its branch, its
     }));
   const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
     for (let tries = 0; tries < 400; tries++) {
-      if (await met()) return;
+      if (await met()) {
+        return;
+      }
       await wait(5);
     }
     throw new Error(what);
@@ -846,11 +858,12 @@ test('a linked repository is a root of its own in what git says: its branch, its
   assert.equal(await no(call(Git.method.createBranch, { projectId, root, name: 'mine' })), readOnly);
   assert.equal(await no(call(Git.method.push, { projectId, root })), readOnly);
   assert.equal(await no(call(Git.method.reset, { projectId, root, hash: first })), readOnly);
-  for (const none of ['docs0000', 'nothing'])
+  for (const none of ['docs0000', 'nothing']) {
     assert.equal(
       await no(call(Git.method.log, { projectId, root: none })),
       'unknown: That repository is not one of this project.',
     );
+  }
 
   /* "Update Project" updates the linked repositories with the project's own, and says which came in; where the
      project's own has nothing to update from and no linked one is another, that is what is said, as before */
@@ -1074,8 +1087,9 @@ test('the log of every root is one list: the commits of the project and of each 
     `${root}.lwid0000/r1,1,1,1`,
     `${root}.lwid0000/r1,1,1;--all`,
     `other000/r1,1`,
-  ])
+  ]) {
     assert.equal(await no(after), not, after);
+  }
   const link = await call(Solution.method.link, {
     projectId,
     parentId: 'docs0000',
@@ -1084,8 +1098,9 @@ test('the log of every root is one list: the commits of the project and of each 
     ref: 'main',
     root: 'parts/gadget',
   });
-  for (let tries = 0; tries < 400 && (await call(Git.method.read, { projectId })).roots.length < 4; tries++)
+  for (let tries = 0; tries < 400 && (await call(Git.method.read, { projectId })).roots.length < 4; tries++) {
     await wait(5);
+  }
   assert.equal(await no(then), not);
   /* a folder that is named has the linked repositories in it with it */
   assert.deepEqual(await messages({ file: { itemId: 'docs0000' }, text: 'as it' }), [
@@ -1107,7 +1122,9 @@ test('the log of every root is one list: the commits of the project and of each 
   });
   for (let tries = 0; tries < 400; tries++) {
     const ids = (await call(Git.method.read, { projectId })).roots.map(one => one.id);
-    if (ids.length === 4 && ids.includes(other.itemId)) break;
+    if (ids.length === 4 && ids.includes(other.itemId)) {
+      break;
+    }
     await wait(5);
   }
   assert.equal(await no(ofThree), not);
@@ -1124,7 +1141,9 @@ test('a linked repository says where it is and where it goes: nowhere, until its
     }));
   const until = async (met: () => boolean | Promise<boolean>, what: string): Promise<void> => {
     for (let tries = 0; tries < 400; tries++) {
-      if (await met()) return;
+      if (await met()) {
+        return;
+      }
       await wait(5);
     }
     throw new Error(what);

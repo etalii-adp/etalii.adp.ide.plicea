@@ -64,14 +64,18 @@ function stateOf(dir: string): string {
   const walk = (folder: string) => {
     for (const name of fs.readdirSync(join(dir, folder)).sort()) {
       const path = folder ? `${folder}/${name}` : name;
-      if (path === '.git') continue;
-      if (fs.statSync(join(dir, path)).isDirectory()) walk(path);
-      else
+      if (path === '.git') {
+        continue;
+      }
+      if (fs.statSync(join(dir, path)).isDirectory()) {
+        walk(path);
+      } else {
         files.push(
           `${path} ${createHash('sha1')
             .update(fs.readFileSync(join(dir, path)))
             .digest('hex')}`,
         );
+      }
     }
   };
   walk('');
@@ -104,9 +108,11 @@ async function both(name: GitRow, ...values: unknown[]): Promise<Said> {
     fromGit.code,
     `${name}: git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromRunner)}`,
   );
-  if (process.env.SHOW_FILE && stateOf(B) !== stateOf(A))
-    for (const dir of [A, B])
+  if (process.env.SHOW_FILE && stateOf(B) !== stateOf(A)) {
+    for (const dir of [A, B]) {
       console.log(dir, JSON.stringify(fs.readFileSync(join(dir, process.env.SHOW_FILE), 'utf8')));
+    }
+  }
   assert.equal(stateOf(B), stateOf(A), `${name}(${JSON.stringify(values)})`);
   return fromGit;
 }

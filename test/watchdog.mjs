@@ -25,7 +25,9 @@ if (!process.env.PLICEA_WATCHDOG && /[\\/]test[\\/](e2e|safety)[\\/]/.test(scrip
     const write = stream.write.bind(stream);
     stream.write = (chunk, ...rest) => {
       const lines = String(chunk).trim().split('\n');
-      if (lines[lines.length - 1]) last = lines[lines.length - 1];
+      if (lines[lines.length - 1]) {
+        last = lines[lines.length - 1];
+      }
       arm();
       return write(chunk, ...rest);
     };

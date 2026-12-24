@@ -10,8 +10,9 @@ import type { Storage } from '../../src/core/storage';
 
 const errors: string[] = [];
 logsTo((record: LogRecord) => {
-  if (record.level === 'error' || record.level === 'warn')
+  if (record.level === 'error' || record.level === 'warn') {
     errors.push(`[${record.where}] ${record.words}${record.about ? ` ${JSON.stringify(record.about)}` : ''}`);
+  }
 }, 'warn');
 process.on('unhandledRejection', reason => errors.push(`unhandled: ${String((reason as Error)?.stack ?? reason)}`));
 
@@ -21,7 +22,9 @@ async function walk(storage: Storage, projectId: string, what: string): Promise<
     project = await storage.open(projectId);
   } catch (e) {
     /* a project of the examples that is not on this computer is not opened */
-    if ((e as { code?: string }).code === 'unavailable') return 0;
+    if ((e as { code?: string }).code === 'unavailable') {
+      return 0;
+    }
     errors.push(`${what}: ${String((e as Error)?.stack ?? e)}`);
     return 0;
   }
@@ -39,7 +42,9 @@ async function walk(storage: Storage, projectId: string, what: string): Promise<
   };
   try {
     const root = [...project.solution.all()][0];
-    if (!root) throw new Error(`${what} shows nothing`);
+    if (!root) {
+      throw new Error(`${what} shows nothing`);
+    }
     await project.solution.expand(root, holder);
     await visit(root);
     await project.content.settled();
@@ -79,11 +84,14 @@ try {
   }
   for (const project of storage.projects.list.filter(
     one => !one.name.startsWith('Of ') && !one.name.startsWith('Copy of '),
-  ))
+  )) {
     items += await walk(storage, project.id, `the example project ${project.name}`);
+  }
 } finally {
   await server.close();
 }
-for (const one of errors) console.error(one);
+for (const one of errors) {
+  console.error(one);
+}
 console.log(`${made} projects made and ${items} items read; ${errors.length} errors logged`);
 process.exit(errors.length || !made ? 1 : 0);

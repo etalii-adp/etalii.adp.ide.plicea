@@ -85,7 +85,9 @@ test('the contract has its twelve stores and their messages', () => {
 });
 
 test('an empty message of every kind survives both trips', () => {
-  for (const schema of messages) trips(schema, toBinary(schema, create(schema)));
+  for (const schema of messages) {
+    trips(schema, toBinary(schema, create(schema)));
+  }
 });
 
 test('every call is answered, and what it answers with survives both trips', async () => {
@@ -99,17 +101,22 @@ test('every call is answered, and what it answers with survives both trips', asy
   const told: envelope.Event[] = [];
   wire.watch(event => told.push(event));
   let answered = 0;
-  for (const service of services)
+  for (const service of services) {
     for (const method of service.methods) {
       /* signing out, and deleting the account, end what the calls after them could say */
-      if (/Identity\/(SignOut|DeleteAccount)$/i.test(methodName(method))) continue;
+      if (/Identity\/(SignOut|DeleteAccount)$/i.test(methodName(method))) {
+        continue;
+      }
       /* what a call names is given the project and its root, where it has a field for them; whatever else it needs is
          left empty, and may be refused for it */
       const init: Record<string, unknown> = {};
       for (const field of method.input.fields) {
-        if (field.localName === 'projectId') init.projectId = projectId;
-        if (field.localName === 'itemId' || field.localName === 'parentId' || field.localName === 'ownerId')
+        if (field.localName === 'projectId') {
+          init.projectId = projectId;
+        }
+        if (field.localName === 'itemId' || field.localName === 'parentId' || field.localName === 'ownerId') {
           init[field.localName] = rootId;
+        }
       }
       try {
         const answer = await wire.call(method as DescMethodUnary, init);
@@ -119,6 +126,7 @@ test('every call is answered, and what it answers with survives both trips', asy
         assert.ok(e instanceof Refused, `${methodName(method)}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
+  }
   assert.ok(answered > 20, `most calls answer even when asked with next to nothing: ${answered}`);
   assert.ok(told.length > 5);
   for (const event of told) {
@@ -176,6 +184,7 @@ test('an envelope of every kind survives both trips', () => {
     { case: 'ping', value: create(envelope.PingSchema, { nonce: 3 }) },
     { case: 'pong', value: create(envelope.PongSchema, { nonce: 3 }) },
   ];
-  for (const kind of kinds)
+  for (const kind of kinds) {
     trips(envelope.EnvelopeSchema, toBinary(envelope.EnvelopeSchema, create(envelope.EnvelopeSchema, { kind })));
+  }
 });

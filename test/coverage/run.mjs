@@ -85,10 +85,16 @@ function measured(one, ran) {
 function measure(chosen) {
   const ran = { unit: new Map(), browser: new Map() };
   const failed = [];
-  if (!given.includes('--built') && run('npm run build', [HOOKS]) !== 0) throw new Error('The build failed');
+  if (!given.includes('--built') && run('npm run build', [HOOKS]) !== 0) {
+    throw new Error('The build failed');
+  }
   /* A page that is measured answers later than one that is not, which a test that waits for a set time does not always
      allow: a command that fails is run once more, and what ran in either run counts. */
-  for (const one of chosen) if (!measured(one, ran[one.kind]) && !measured(one, ran[one.kind])) failed.push(named(one));
+  for (const one of chosen) {
+    if (!measured(one, ran[one.kind]) && !measured(one, ran[one.kind])) {
+      failed.push(named(one));
+    }
+  }
   rmSync(RAW, { recursive: true, force: true });
   return { ran, failed };
 }
@@ -105,11 +111,14 @@ const kept = ({ ran, failed }) => ({
 });
 const together = found => {
   const all = {};
-  for (const one of found)
+  for (const one of found) {
     for (const [file, lines] of Object.entries(one)) {
       all[file] ??= {};
-      for (const [line, count] of Object.entries(lines)) all[file][line] = Math.max(all[file][line] ?? 0, count);
+      for (const [line, count] of Object.entries(lines)) {
+        all[file][line] = Math.max(all[file][line] ?? 0, count);
+      }
     }
+  }
   return all;
 };
 
@@ -124,13 +133,17 @@ function report(parts) {
   for (const [name, of] of Object.entries(views)) {
     let text = '';
     for (const { file, lines } of measured) {
-      if (!lines.length) continue;
+      if (!lines.length) {
+        continue;
+      }
       const hit = lines.filter(line => of[file]?.[line]).length;
       text += `SF:${file}\n${lines.map(line => `DA:${line},${of[file]?.[line] ?? 0}\n`).join('')}LF:${lines.length}\nLH:${hit}\nend_of_record\n`;
       for (const folder of ['All', folderOf(file)]) {
         const row = folders.get(folder) ?? folders.set(folder, { lines: 0, lcov: 0, unit: 0, browser: 0 }).get(folder);
         row[name] += hit;
-        if (name === 'lcov') row.lines += lines.length;
+        if (name === 'lcov') {
+          row.lines += lines.length;
+        }
       }
     }
     writeFileSync(`${OUT}/${name}.info`, text);
@@ -154,7 +167,9 @@ function report(parts) {
   ].join('\n');
   writeFileSync(`${OUT}/summary.md`, summary);
   console.log(`\n${summary}`);
-  if (!folders.get('All')?.lcov) throw new Error('No line ran: nothing was measured');
+  if (!folders.get('All')?.lcov) {
+    throw new Error('No line ran: nothing was measured');
+  }
 }
 
 const merge = option('--merge');
@@ -173,10 +188,15 @@ if (merge) {
         ? commands.filter(one => one.kind === 'unit')
         : browser.filter((_, at) => at % (of - 1) === part - 2)
   ).filter(one => !only || named(one).includes(only));
-  if (!chosen.length) throw new Error('No command to run');
+  if (!chosen.length) {
+    throw new Error('No command to run');
+  }
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(PARTS, { recursive: true });
   const found = kept(measure(chosen));
-  if (part) writeFileSync(`${PARTS}/${part}.json`, JSON.stringify(found));
-  else report([found]);
+  if (part) {
+    writeFileSync(`${PARTS}/${part}.json`, JSON.stringify(found));
+  } else {
+    report([found]);
+  }
 }

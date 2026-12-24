@@ -17,10 +17,15 @@ export interface Relayed {
 
 async function requestOf(message: IncomingMessage): Promise<Request> {
   const chunks: Buffer[] = [];
-  for await (const chunk of message) chunks.push(chunk as Buffer);
+  for await (const chunk of message) {
+    chunks.push(chunk as Buffer);
+  }
   const headers = new Headers();
-  for (const [name, value] of Object.entries(message.headers))
-    if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
+  for (const [name, value] of Object.entries(message.headers)) {
+    if (value !== undefined) {
+      headers.set(name, Array.isArray(value) ? value.join(', ') : value);
+    }
+  }
   const bodied = message.method !== 'GET' && message.method !== 'HEAD' && message.method !== 'OPTIONS';
   return new Request(`http://${message.headers.host}${message.url}`, {
     method: message.method,

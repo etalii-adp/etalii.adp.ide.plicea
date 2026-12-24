@@ -11,7 +11,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 for (const theme of ['dark', 'light']) {

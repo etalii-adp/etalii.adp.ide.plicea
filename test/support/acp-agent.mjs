@@ -31,14 +31,16 @@ const ask = (method, params) =>
 const update = (sessionId, update) => send({ method: 'session/update', params: { sessionId, update } });
 
 for await (const line of createInterface({ input: process.stdin })) {
-  if (!line.trim()) continue;
+  if (!line.trim()) {
+    continue;
+  }
   const message = JSON.parse(line);
   if (!message.method) {
     waiting.get(message.id)?.(message);
     continue;
   }
   const { id, method, params } = message;
-  if (method === 'initialize')
+  if (method === 'initialize') {
     send({
       id,
       result: {
@@ -48,7 +50,7 @@ for await (const line of createInterface({ input: process.stdin })) {
         seen: params,
       },
     });
-  else if (method === 'session/new') {
+  } else if (method === 'session/new') {
     server = params.mcpServers[0]?.url ?? '';
     send({ id, result: { sessionId: `s-${params.cwd.length}-${params.mcpServers.length}` } });
   } else if (method === 'session/prompt' && mcp) {

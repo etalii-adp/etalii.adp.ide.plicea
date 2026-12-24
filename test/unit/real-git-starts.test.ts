@@ -182,7 +182,9 @@ test('what only reads, and what the watcher of git’s own folder says, start gi
   /* the watcher says something of git's own folder changed, and a moment later it is looked at */
   const hinted = (): Promise<[string, void]> =>
     startsOf(async () => {
-      for (const hint of hints) hint();
+      for (const hint of hints) {
+        hint();
+      }
       await new Promise(done => setTimeout(done, 300));
       await root.state();
     });

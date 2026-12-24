@@ -54,7 +54,9 @@ const why = async (run: Promise<unknown>): Promise<string> => {
   try {
     await run;
   } catch (error) {
-    if (error instanceof NotFollowed) return error.message;
+    if (error instanceof NotFollowed) {
+      return error.message;
+    }
     throw error;
   }
   throw new Error('It was followed.');
@@ -230,8 +232,9 @@ test('a link that cannot be followed says why', async () => {
     'C:/parts',
     '.git/hooks',
     'parts/./widget',
-  ])
+  ]) {
     assert.match(await follow({ repository: '.', root }), /is not a folder of a repository/, root);
+  }
   /* a ref is a name, and never an option of git */
   assert.match(
     await follow({ repository: '.', ref: '--upload-pack=x', root: 'parts/widget' }),
@@ -309,8 +312,9 @@ test('a link that leads back to its own project is refused, and one to another c
     { repository: '.', root: 'project' },
     { repository: '.', ref: 'v1', root: 'project/sub' },
     { repository, ref: 'v1' },
-  ])
+  ]) {
     assert.match(await follow(link, [project, earlier]), /^It leads back to a link it is read through/);
+  }
   /* and a part beside it is read from the same work tree, with nothing cloned for it */
   const beside = await links.follow({ repository: '.', root: 'parts/widget' }, [project, earlier]);
   assert.deepEqual([beside.tree, beside.commit, beside.ref], [earlier.tree, earlier.commit, '']);

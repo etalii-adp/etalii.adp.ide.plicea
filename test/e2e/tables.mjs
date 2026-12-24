@@ -53,7 +53,9 @@ async function onDisk(clone, path, is, within = SOON) {
   const until = Date.now() + within;
   for (;;) {
     const now = await text(clone, path);
-    if (is(now)) return now;
+    if (is(now)) {
+      return now;
+    }
     assert(Date.now() < until, `${path} is not as expected within ${within} ms: ${JSON.stringify(now.slice(-200))}`);
     await new Promise(next => setTimeout(next, 25));
   }
@@ -75,7 +77,9 @@ async function carriedOut(program, within = 3000) {
         ),
       ),
     );
-    if (!states.includes('doing')) return;
+    if (!states.includes('doing')) {
+      return;
+    }
     assert(Date.now() < until, `A command of the program is not carried out within ${within} ms.`);
     await new Promise(next => setTimeout(next, 25));
   }
@@ -99,7 +103,9 @@ const openTool = async (page, name) => {
   await page.locator('#doc .tool').waitFor();
 };
 const properties = async page => {
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   return page.locator('[data-panel="properties"]');
 };
 const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`).first();
@@ -127,7 +133,9 @@ const showView = async (page, at) => {
   await page.locator(`#doc .km-view.on.pk[data-el="v.${at}"]`).waitFor();
 };
 const toolbox = async page => {
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   await page.locator('#toolbox').waitFor();
 };
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
@@ -315,7 +323,9 @@ await test('one line: a row added, a cell changed and a property renamed are eac
     );
 
     /* each was a command of its own: five times Undo is the file as it was */
-    for (let times = 0; times < 5; times++) await page.keyboard.press('Control+z');
+    for (let times = 0; times < 5; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await onDisk(clone, TABLE, now => now === was, 3000);
     equal(status(clone), [], 'what git says changed after Undo');
     await page.locator('#doc .km-view.on[data-el="v.0"]').waitFor();
@@ -387,7 +397,9 @@ await test('views: every gesture of the tabs, the bar, its four editors and the 
     /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
        not before */
     assert(gestures > 30, `Only ${gestures} gestures were made.`);
-    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    for (let times = 1; times < gestures; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await carriedOut(program);
     await page.locator('#doc .km-view.on:text-is("View 4")').waitFor();
     assert(
@@ -495,7 +507,9 @@ await test('from outside: a line added in a terminal shows in the open table wit
     await page.evaluate(() => {
       window.blank = 0;
       new MutationObserver(() => {
-        if (!document.querySelector('#doc .km-sheet')) window.blank++;
+        if (!document.querySelector('#doc .km-sheet')) {
+          window.blank++;
+        }
       }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
     });
     const whole = await text(clone, TABLE);
@@ -798,7 +812,9 @@ await test('columns: every gesture of the header of a column, of a new property,
     /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
        not before */
     assert(gestures > 35, `Only ${gestures} gestures were made.`);
-    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    for (let times = 1; times < gestures; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await carriedOut(program);
     assert(
       (await text(clone, RISKS)) !== was,
@@ -845,7 +861,9 @@ await test('rows and cells: every gesture on a cell of every type, of the keys o
     /* each gesture was a command of its own: taken back as often as there were gestures, the file is as it was, and
        not before */
     assert(gestures > 35, `Only ${gestures} gestures were made.`);
-    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    for (let times = 1; times < gestures; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await carriedOut(program);
     assert(
       (await text(clone, TABLE)) !== was,
@@ -913,12 +931,13 @@ await test('right after an Undo: a box that is ticked the moment an Undo was ask
       for (const [id, is] of [
         [first, before],
         [second, await chosen(second)],
-      ])
+      ]) {
         await page.waitForFunction(
           ([selector, checked]) => document.querySelector(selector)?.checked === checked,
           [`#doc tbody tr[data-el="r.${id}"] [data-c="${TECHNOLOGIES.chosen}"]`, is],
           { timeout: SHOWS },
         );
+      }
       await box(first).click();
       await holds(first, !before, `Round ${round}: the box of the first row`);
       /* Undo, and without waiting for anything the box of another row: the file is read again after the Undo was
@@ -991,7 +1010,9 @@ await test('relations: a row made from a cell is one line in each of the two fil
     /* each gesture was a command of its own: taken back as often as there were gestures, the files are as they were,
        and not before */
     assert(gestures > 10, `Only ${gestures} gestures were made.`);
-    for (let times = 1; times < gestures; times++) await page.keyboard.press('Control+z');
+    for (let times = 1; times < gestures; times++) {
+      await page.keyboard.press('Control+z');
+    }
     await carriedOut(program);
     assert(
       (await text(clone, RISKS)) !== was[0] || (await text(clone, MILESTONES)) !== was[1],

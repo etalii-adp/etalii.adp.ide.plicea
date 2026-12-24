@@ -120,7 +120,9 @@ try {
           const found = {};
           for (const [part, selector] of Object.entries(parts)) {
             const element = tool.querySelector(selector);
-            if (!element) continue;
+            if (!element) {
+              continue;
+            }
             const style = getComputedStyle(element);
             found[part] = Object.fromEntries(keys.map(key => [key, style[key]]));
           }
@@ -132,7 +134,9 @@ try {
     }
   }
   await page.evaluate(() => delete document.documentElement.dataset.theme);
-  if (errors.length) failed = errors.join('; ');
+  if (errors.length) {
+    failed = errors.join('; ');
+  }
 } catch (error) {
   failed = String(error.message).split('\n').slice(0, 6).join('\n');
 }
@@ -161,19 +165,25 @@ if (!existsSync(RECORD)) {
 }
 const kept = JSON.parse(readFileSync(RECORD, 'utf8'));
 const differs = [];
-for (const theme of THEMES)
+for (const theme of THEMES) {
   for (const table of TABLES) {
     const [now, was] = [look[theme][table], kept[theme]?.[table] ?? {}];
-    for (const part of new Set([...Object.keys(now), ...Object.keys(was)]))
-      for (const key of READ)
-        if (now[part]?.[key] !== was[part]?.[key])
+    for (const part of new Set([...Object.keys(now), ...Object.keys(was)])) {
+      for (const key of READ) {
+        if (now[part]?.[key] !== was[part]?.[key]) {
           differs.push(
             `${theme}, ${table}, ${part}, ${key}: ${now[part]?.[key] ?? 'not drawn'}, and the record has ${was[part]?.[key] ?? 'none'}`,
           );
+        }
+      }
+    }
   }
+}
 if (differs.length) {
   console.log(`FAIL  the look of the knowledge table is not the record, in ${differs.length} places`);
-  for (const line of differs.slice(0, 20)) console.log(`      ${line}`);
+  for (const line of differs.slice(0, 20)) {
+    console.log(`      ${line}`);
+  }
   process.exit(1);
 }
 const parts = THEMES.length * TABLES.reduce((sum, table) => sum + Object.keys(look.dark[table]).length, 0);

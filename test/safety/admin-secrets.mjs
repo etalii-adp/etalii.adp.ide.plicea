@@ -84,9 +84,17 @@ try {
   for (let tries = 0; tries < 100; tries++) {
     const solution = await wire.call(Solution.method.read, { projectId });
     const all = await wire.call(Solution.method.find, { projectId });
-    for (const item of solution.items) items.set(item.id, item);
-    for (const level of all.levels) for (const item of level.items) items.set(item.id, item);
-    if ([...items.values()].some(item => item.kind === 'admin-repository')) break;
+    for (const item of solution.items) {
+      items.set(item.id, item);
+    }
+    for (const level of all.levels) {
+      for (const item of level.items) {
+        items.set(item.id, item);
+      }
+    }
+    if ([...items.values()].some(item => item.kind === 'admin-repository')) {
+      break;
+    }
     await new Promise(done => setTimeout(done, 100));
   }
   const refused = async call => {
@@ -94,7 +102,9 @@ try {
       await call;
       return false;
     } catch (error) {
-      if (!(error instanceof Refused)) throw error;
+      if (!(error instanceof Refused)) {
+        throw error;
+      }
       read.refused++;
       return true;
     }
@@ -104,15 +114,20 @@ try {
     await refused(wire.call(Content.method.read, { projectId, itemId: item.id }));
     await refused(wire.call(Content.method.readFile, { projectId, ownerId: item.id, path: '.adp' }));
     /* what is in the clone is asked for, by every name that could reach it, and has to be refused */
-    for (const path of ['web-shop/.git/config', 'web-shop/.adp', '../default/web-shop/.git/config'])
-      if (!(await refused(wire.call(Content.method.readFile, { projectId, ownerId: item.id, path }))))
+    for (const path of ['web-shop/.git/config', 'web-shop/.adp', '../default/web-shop/.git/config']) {
+      if (!(await refused(wire.call(Content.method.readFile, { projectId, ownerId: item.id, path })))) {
         found.push(`${item.name} answered the file ${path} of a user's repository.`);
-    if (item.kind === 'admin-user') read.users++;
+      }
+    }
+    if (item.kind === 'admin-user') {
+      read.users++;
+    }
     if (item.kind === 'admin-repository') {
       read.repositories++;
       const details = await wire.call(Admin.method.readRepository, { repositoryId: item.id });
-      if (details.remotes[0]?.fetch !== 'https://example.test/shop.git')
+      if (details.remotes[0]?.fetch !== 'https://example.test/shop.git') {
         found.push(`The address of the remote is shown as ${details.remotes[0]?.fetch}.`);
+      }
     }
     if (item.kind === 'admin-repository' || item.kind === 'admin-workspace') {
       await wire.call(Admin.method.calculateSize, { id: item.id });
@@ -122,7 +137,9 @@ try {
   await wire.call(Admin.method.readUsers, {});
   for (let tries = 0; tries < 200; tries++) {
     const sizes = (await wire.call(Admin.method.readSizes, {})).sizes;
-    if (sizes.length === read.sizes && sizes.every(size => size.at)) break;
+    if (sizes.length === read.sizes && sizes.every(size => size.at)) {
+      break;
+    }
     await new Promise(done => setTimeout(done, 50));
   }
   await wire.call(Git.method.read, { projectId });
@@ -155,15 +172,20 @@ for (const [what, file] of [
 ]) {
   const text = await readFile(file, 'utf8').catch(() => '');
   const values = [...text.matchAll(/\b(?:hash|salt): ([0-9a-f]{32,})\b/g)].map(match => match[1]);
-  if (!values.length) found.push(`${file} holds nothing that was made of a password or a sign-in: the wrong folder?`);
+  if (!values.length) {
+    found.push(`${file} holds nothing that was made of a password or a sign-in: the wrong folder?`);
+  }
   values.forEach((value, at) => (held[`${what} (${at + 1})`] = value));
 }
 const secrets = { ...planted, ...held, "the administrator's password": ADMIN.password };
 const forms = text => [text, encodeURIComponent(text), Buffer.from(text).toString('base64')];
 const search = (bytes, where) => {
   const text = bytes.toString('latin1');
-  for (const [what, value] of Object.entries(secrets))
-    if (forms(value).some(form => text.includes(form))) found.push(`${where} holds ${what}.`);
+  for (const [what, value] of Object.entries(secrets)) {
+    if (forms(value).some(form => text.includes(form))) {
+      found.push(`${where} holds ${what}.`);
+    }
+  }
 };
 
 const sent = Buffer.concat(carried);
@@ -173,23 +195,34 @@ for (const [what, text] of [
   ['the email of the user', dana.email],
   ['the address of the remote as it is shown', 'https://example.test/shop.git'],
   ['the repository', 'web-shop'],
-])
-  if (!sent.toString('latin1').includes(text))
+]) {
+  if (!sent.toString('latin1').includes(text)) {
     found.push(`The connection did not carry ${what}: the search read too little.`);
-if (!read.users || !read.repositories || read.sizes < 2) found.push(`Too little was opened: ${JSON.stringify(read)}.`);
+  }
+}
+if (!read.users || !read.repositories || read.sizes < 2) {
+  found.push(`Too little was opened: ${JSON.stringify(read)}.`);
+}
 
 const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
-for (const file of tracked) search(await readFile(join(root, file)), `${file} of the data folder, which git tracks,`);
-if (!tracked.includes('users/dana-lee/.adp')) found.push('The file of the user is not among what git tracks.');
-if (tracked.some(file => file.startsWith('users/dana-lee/default/web-shop/')))
+for (const file of tracked) {
+  search(await readFile(join(root, file)), `${file} of the data folder, which git tracks,`);
+}
+if (!tracked.includes('users/dana-lee/.adp')) {
+  found.push('The file of the user is not among what git tracks.');
+}
+if (tracked.some(file => file.startsWith('users/dana-lee/default/web-shop/'))) {
   found.push("Git tracks files of a user's repository in the data folder.");
+}
 /* and every commit of the data folder, as git would push it */
 search(
   execFileSync('git', ['log', '-p', '--all'], { cwd: root, maxBuffer: 64 * 1024 * 1024 }),
   'The history of the data folder',
 );
 
-for (const line of found) console.log('FAIL  ' + line);
+for (const line of found) {
+  console.log('FAIL  ' + line);
+}
 console.log(
   found.length
     ? `\n${found.length} findings.`

@@ -15,7 +15,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -46,7 +48,9 @@ const ready = page => page.waitForFunction(() => document.documentElement.classL
 const opened = async (page, name, ...levels) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
-  for (const level of levels) await expand(page, level);
+  for (const level of levels) {
+    await expand(page, level);
+  }
   await row(page, name).click();
   await page.locator('#doc .rich-doc').waitFor();
 };
@@ -135,7 +139,7 @@ await test('Enter splits a paragraph in two at once, and what is typed straight 
   await block(page, 1).click();
   await block(page, 1).evaluate(element => {
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid'));
+    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid')) {}
     getSelection().collapse(walk.currentNode, walk.currentNode.textContent.indexOf('of the grid'));
   });
   await page.keyboard.press('Enter');
@@ -212,7 +216,7 @@ await test('a heading whose words are all taken out is gone at once, and leaves 
 const select = (page, index, words) =>
   block(page, index).evaluate((element, words) => {
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode() && !walk.currentNode.textContent.includes(words));
+    while (walk.nextNode() && !walk.currentNode.textContent.includes(words)) {}
     const at = walk.currentNode.textContent.indexOf(words);
     const range = document.createRange();
     range.setStart(walk.currentNode, at);
@@ -273,14 +277,18 @@ const caretAt = page =>
     const selection = getSelection();
     const node = selection.anchorNode;
     const found = (node instanceof Element ? node : node?.parentElement)?.closest('.rich-block');
-    if (!found) return 'nowhere';
+    if (!found) {
+      return 'nowhere';
+    }
     const range = document.createRange();
     range.setStart(found, 0);
     range.setEnd(node, selection.anchorOffset);
     return `${found.dataset.b} ${found.dataset.type} ${range.toString().length}`;
   });
 const press = async (page, ...keys) => {
-  for (const key of keys) await page.keyboard.press(key);
+  for (const key of keys) {
+    await page.keyboard.press(key);
+  }
 };
 
 await test('the arrow keys go on from a block into the one beside it, through every kind of block and past a rule', async page => {
@@ -435,11 +443,12 @@ await test('the Properties count the words and list the headings, and Show bring
     'How the solution is composed',
     'What is reused',
     'How a change ships',
-  ])
+  ]) {
     assert(
       labels.some(label => label.trim() === heading),
       `no heading ${heading} in ${JSON.stringify(labels)}`,
     );
+  }
   const last = page.locator('#doc .rich-block[data-type=heading]', { hasText: 'How a change ships' });
   const inSight = () =>
     last.evaluate(element => {

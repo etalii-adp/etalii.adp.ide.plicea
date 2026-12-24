@@ -102,7 +102,11 @@ async function opened(wire: Wire) {
   const solution = await wire.call(Solution.method.read, { projectId });
   const found = await wire.call(Solution.method.find, { projectId });
   const items = new Map(solution.items.map(item => [item.id, item]));
-  for (const level of found.levels) for (const item of level.items) items.set(item.id, item);
+  for (const level of found.levels) {
+    for (const item of level.items) {
+      items.set(item.id, item);
+    }
+  }
   const all = found.itemIds.map(id => items.get(id)!);
   const named = (name: string) => {
     const item = all.find(one => one.name === name);
@@ -154,8 +158,9 @@ test('the administration portal lists the data folder as its one project, with i
     wire.call(Projects.method.create, { name: 'More' }),
     wire.call(Projects.method.forget, { projectId }),
     wire.call(Projects.method.createWorkspace, { name: 'More' }),
-  ])
+  ]) {
     await refused(run, 'not-here');
+  }
   const stranger = window();
   await refused(stranger.wire.call(Projects.method.read, {}), 'signed-out');
   await refused(stranger.wire.call(Solution.method.read, { projectId }), 'signed-out');
@@ -179,7 +184,9 @@ test('a repository shows as its file, and nothing below a folder in a workspace 
   );
   /* no file below them is a file beside the items of the workspace */
   const listed = JSON.stringify(await wire.call(Solution.method.find, { projectId }));
-  for (const name of ['private.md', 'draft.md']) assert.ok(!listed.includes(name), `${name} is listed`);
+  for (const name of ['private.md', 'draft.md']) {
+    assert.ok(!listed.includes(name), `${name} is listed`);
+  }
   /* and none is answered, by whatever item it is asked of */
   for (const [owner, path] of [
     [workspace, 'web-shop/private.md'],

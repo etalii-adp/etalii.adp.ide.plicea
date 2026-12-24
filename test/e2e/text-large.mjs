@@ -54,7 +54,9 @@ async function keyShown(page) {
       let start = 0;
       addEventListener('keydown', e => (start = e.timeStamp), { once: true, capture: true });
       const watch = new MutationObserver(() => {
-        if (at.textContent === before) return;
+        if (at.textContent === before) {
+          return;
+        }
         watch.disconnect();
         done(performance.now() - start);
       });
@@ -98,7 +100,9 @@ await test('a Markdown document and an HTML document of 1 MB each open in under 
       await page.keyboard.press('End');
       /* a key at once, and one after the change of the first was written and the document read again */
       for (const when of ['at once', 'after a change was written']) {
-        if (when !== 'at once') await page.waitForTimeout(2000);
+        if (when !== 'at once') {
+          await page.waitForTimeout(2000);
+        }
         const shown = await keyShown(page);
         console.log(`      ${kind}: a key ${when} shown in ${Math.round(shown)} ms`);
         assert(shown < KEY, `A key typed ${when} in the 1 MB ${kind} document showed in ${shown} ms.`);

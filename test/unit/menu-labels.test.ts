@@ -10,7 +10,9 @@ import { test } from 'node:test';
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path);
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' ? [] : files(path);
+    }
     return /\.(ts|tsx)$/.test(name) ? [path] : [];
   });
 
@@ -20,7 +22,9 @@ test('no menu item label of the sources ends in an ellipsis', () => {
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
     lines.forEach((line, at) => {
       for (const match of line.matchAll(/\blabel:\s*(['"`])((?:(?!\1).)*)\1/g)) {
-        if (/(…|\.\.\.)\s*$/.test(match[2]!)) found.push(`${file}:${at + 1} ${match[2]}`);
+        if (/(…|\.\.\.)\s*$/.test(match[2]!)) {
+          found.push(`${file}:${at + 1} ${match[2]}`);
+        }
       }
     });
   }

@@ -1,0 +1,52 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript"
+  ],
+  "jsPlugins": [
+    "../scripts/lint-rules.mjs"
+  ],
+  "categories": {
+    "correctness": "off"
+  },
+  "ignorePatterns": [
+    "out/**",
+    "temp/**"
+  ],
+  "rules": {
+    "curly": [
+      "error",
+      "all"
+    ],
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        "allowForKnownSafeCalls": [
+          {
+            "from": "package",
+            "package": "node:test",
+            "name": [
+              "test",
+              "it",
+              "describe",
+              "suite",
+              "before",
+              "after",
+              "beforeEach",
+              "afterEach"
+            ]
+          }
+        ]
+      }
+    ],
+    "plicea/documented-exports": [
+      "error",
+      {
+        "kinds": [
+          "function",
+          "class"
+        ]
+      }
+    ]
+  }
+}

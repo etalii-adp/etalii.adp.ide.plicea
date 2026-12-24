@@ -30,7 +30,9 @@ test('what changes in a folder is told, once for changes close together, until i
   const stop = files.watch(folder, names => told.push(names));
   await writeFile(join(folder, 's1.jsonl'), 'x');
   await writeFile(join(folder, 's2.jsonl'), 'y');
-  for (let waited = 0; !told.length && waited < 3000; waited += 50) await new Promise(done => setTimeout(done, 50));
+  for (let waited = 0; !told.length && waited < 3000; waited += 50) {
+    await new Promise(done => setTimeout(done, 50));
+  }
   assert.ok(told.length >= 1, 'nothing was told');
   assert.ok(told.flat().includes('s1.jsonl'));
   stop();

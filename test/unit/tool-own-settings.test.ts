@@ -30,7 +30,9 @@ test("what a tool's call is given of its settings: the most specific level, and 
   const settings = join(home, 'settings');
   const data = join(home, 'data');
   const folder = join(home, 'project');
-  for (const one of [settings, data, folder, join(settings, 'accounts', 'u1')]) await mkdir(one, { recursive: true });
+  for (const one of [settings, data, folder, join(settings, 'accounts', 'u1')]) {
+    await mkdir(one, { recursive: true });
+  }
   await writeFile(
     join(settings, 'host-settings.yaml'),
     'toolSettings.cp.every: "5"\ntoolOwn.cp.folder: /host\ntoolOwn.cp.command: claude\n',

@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -54,7 +56,9 @@ async function overflow(page) {
   for (const name of await names(page)) {
     await row(page, name).click();
     await page.locator('#tabs .tab.on .tab-name', { hasText: name }).first().waitFor();
-    if (await page.locator('#tabs .tabs-more').count()) return;
+    if (await page.locator('#tabs .tabs-more').count()) {
+      return;
+    }
   }
   throw new Error('the open documents never filled their row');
 }

@@ -58,7 +58,9 @@ export async function erases(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const sc = tool.locator('#sc');
   const text = async () => (read ? await read() : '');
-  if (await objectsOf(page)) fail('the document holds something before anything is added');
+  if (await objectsOf(page)) {
+    fail('the document holds something before anything is added');
+  }
   const once = await drawnOnce(page);
   /* a place of the drawing as a place of the page, wherever the surface is and however far it is zoomed */
   const at = async (x, y) => {
@@ -192,7 +194,9 @@ export async function erases(page, { read } = {}) {
   const entry = page.locator('#toolbox [data-entry="shape:basic/rectangle"]');
   await entry.scrollIntoViewIfNeeded();
   const from = await entry.boundingBox();
-  if (!from) fail('the search for "Rectangle" does not show the rectangle');
+  if (!from) {
+    fail('the search for "Rectangle" does not show the rectangle');
+  }
   await page.mouse.move(from.x + 40, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + 20, from.y + from.height / 2 + 12, { steps: 3 });
@@ -207,7 +211,9 @@ export async function erases(page, { read } = {}) {
   await settled('a line is drawn');
   const [line] = await idsOf('line');
   const all = [across, down, slanted, away, shape, line];
-  if (!same(await idsOf(), all)) fail(`what is drawn before anything is erased is ${JSON.stringify(await idsOf())}`);
+  if (!same(await idsOf(), all)) {
+    fail(`what is drawn before anything is erased is ${JSON.stringify(await idsOf())}`);
+  }
   await spans('it is drawn', across, false, [60, 460]);
   await spans('it is drawn', down, true, [40, 340]);
   await spans('it is drawn', away, false, [60, 300]);
@@ -219,13 +225,15 @@ export async function erases(page, { read } = {}) {
   const titles = Object.fromEntries(
     await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => [way.dataset.way, way.title])),
   );
-  if (titles.eraser !== 'Stroke eraser (E). Drag over strokes to take out each one it touches, as a whole')
+  if (titles.eraser !== 'Stroke eraser (E). Drag over strokes to take out each one it touches, as a whole') {
     fail(`the stroke eraser says: ${titles.eraser}`);
+  }
   if (
     titles['area-eraser'] !==
     'Area eraser. Drag over strokes to rub out what is under the circle; [ and ] make the circle smaller and larger'
-  )
+  ) {
     fail(`the area eraser says: ${titles['area-eraser']}`);
+  }
 
   /* ---- the stroke eraser, by its key: its circle follows the pointer and it has nothing to choose ---- */
   await tool.locator('#sc-surface').focus();
@@ -237,20 +245,24 @@ export async function erases(page, { read } = {}) {
     () => page.locator('#toolbox [data-way="eraser"]').getAttribute('aria-pressed'),
     'true',
   );
-  if ((await pointer()) !== 'none') fail(`the pointer of an eraser is ${await pointer()}`);
+  if ((await pointer()) !== 'none') {
+    fail(`the pointer of an eraser is ${await pointer()}`);
+  }
   await page.mouse.move(...(await at(186, 115)));
   await circled('of the stroke eraser', 8, 186, 115);
   /* with the stroke eraser the Properties show the document, as with Select: it has no size to choose */
   await panel(page, 'properties');
-  if ((await page.locator('[data-panel="properties"] [data-f="Size"]').count()) !== 0)
+  if ((await page.locator('[data-panel="properties"] [data-f="Size"]').count()) !== 0) {
     fail('the stroke eraser has a size to choose');
+  }
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press(']');
   await shows('the circle of the stroke eraser after ]', async () => (await ring())[0]?.size, '8');
   /* a click beside every stroke takes nothing and is no command */
   await page.mouse.click(...(await at(185, 115)));
-  if ((await objectsOf(page)) !== 6 || (await sc.getAttribute('data-erasing')) !== null)
+  if ((await objectsOf(page)) !== 6 || (await sc.getAttribute('data-erasing')) !== null) {
     fail('a click with the stroke eraser beside every stroke took something');
+  }
 
   /* ---- a drag over three strokes takes each as a whole; while it is dragged they show faint (FR-026) ---- */
   await pull(
@@ -269,13 +281,21 @@ export async function erases(page, { read } = {}) {
         const opacity = await page
           .locator('#sc-plane [data-el]')
           .evaluateAll(list => list.map(element => [element.dataset.el, Number(getComputedStyle(element).opacity)]));
-        for (const [id, shown] of opacity)
-          if ([across, down, slanted].includes(id) ? !(shown < 0.5) : shown !== 1)
+        for (const [id, shown] of opacity) {
+          if ([across, down, slanted].includes(id) ? !(shown < 0.5) : shown !== 1) {
             fail(`while the stroke eraser is dragged the objects show with the opacities ${JSON.stringify(opacity)}`);
+          }
+        }
         /* the document is as it was until the button is let go */
-        if ((await objectsOf(page)) !== 6) fail('a stroke is taken out of the document before the pointer is let go');
-        if (!same(await idsOf(), all)) fail('a stroke the eraser came over is not drawn while it is dragged');
-        if (read && (await read()) !== drew) fail('the file is another before the pointer is let go');
+        if ((await objectsOf(page)) !== 6) {
+          fail('a stroke is taken out of the document before the pointer is let go');
+        }
+        if (!same(await idsOf(), all)) {
+          fail('a stroke the eraser came over is not drawn while it is dragged');
+        }
+        if (read && (await read()) !== drew) {
+          fail('the file is another before the pointer is let go');
+        }
       },
     },
   );
@@ -283,7 +303,9 @@ export async function erases(page, { read } = {}) {
   await settled('a drag with the stroke eraser');
   await shows('what is drawn after a drag with the stroke eraser', () => idsOf(), [away, shape, line]);
   await shows('that nothing is being erased once the pointer is let go', () => sc.getAttribute('data-erasing'), null);
-  if (await tool.locator('#sc-faint').count()) fail('a stroke shows faint once the pointer is let go');
+  if (await tool.locator('#sc-faint').count()) {
+    fail('a stroke shows faint once the pointer is let go');
+  }
   await shows('the way after a drag with the stroke eraser', () => wayOf(page), 'eraser');
   lines = await filed('a drag with the stroke eraser', 3);
   if (
@@ -292,13 +314,16 @@ export async function erases(page, { read } = {}) {
       lines,
       linesOf(drew).filter(each => [away, shape, line].includes(idOf(each))),
     )
-  )
+  ) {
     fail('a drag with the stroke eraser changed a line of the file that it did not take');
+  }
   /* one drag is one command */
   await undo('Erase');
   await holds('Undo of a drag with the stroke eraser', 6);
   await shows('what is drawn after Undo', () => idsOf(), all);
-  if (read) await shows('the file after Undo of a drag with the stroke eraser', read, drew, 1000);
+  if (read) {
+    await shows('the file after Undo of a drag with the stroke eraser', read, drew, 1000);
+  }
   await redo('Erase');
   await holds('Redo of a drag with the stroke eraser', 3);
   /* a shape and a line are not strokes: a drag over them takes nothing, and is no command (FR-027) */
@@ -309,10 +334,14 @@ export async function erases(page, { read } = {}) {
     [430, 345],
   ]);
   await page.waitForTimeout(250);
-  if (!same(await idsOf(), [away, shape, line])) fail('the stroke eraser took a shape or a line');
+  if (!same(await idsOf(), [away, shape, line])) {
+    fail('the stroke eraser took a shape or a line');
+  }
   await undo('Erase');
   await holds('Undo after a drag that took nothing: the drag before it is taken back', 6);
-  if (read) await shows('the file after a drag over a shape and a line, and Undo', read, drew, 1000);
+  if (read) {
+    await shows('the file after a drag over a shape and a line, and Undo', read, drew, 1000);
+  }
 
   /* ---- the area eraser, from the Toolbox: the Properties show how large its circle is (FR-025) ---- */
   await panel(page, 'toolbox');
@@ -324,7 +353,9 @@ export async function erases(page, { read } = {}) {
     () => sheetOf(page),
     'Area eraser Erases next',
   );
-  if (!same(await rows(), ['Size'])) fail(`the sheet of the area eraser has the rows ${JSON.stringify(await rows())}`);
+  if (!same(await rows(), ['Size'])) {
+    fail(`the sheet of the area eraser has the rows ${JSON.stringify(await rows())}`);
+  }
   const sizes = await field(page, 'Size').evaluate(list =>
     [...list.options].map(option => [option.value, option.textContent]),
   );
@@ -333,12 +364,15 @@ export async function erases(page, { read } = {}) {
       sizes,
       SIZES.map(size => [size, `${size} px`]),
     )
-  )
+  ) {
     fail(`the sizes of the area eraser are ${JSON.stringify(sizes)}`);
+  }
   await shows('the size of the area eraser at first', () => field(page, 'Size').inputValue(), '24');
   await page.mouse.move(...(await at(300, 300)));
   await page.mouse.move(...(await at(301, 300)));
-  if ((await pointer()) !== 'none') fail(`the pointer of the area eraser is ${await pointer()}`);
+  if ((await pointer()) !== 'none') {
+    fail(`the pointer of the area eraser is ${await pointer()}`);
+  }
   await circled('of the area eraser', 24, 301, 300);
   /* the circle shows where the pointer is over the surface alone */
   const room = await roomOf(page);
@@ -361,8 +395,9 @@ export async function erases(page, { read } = {}) {
   await shows('the size after ]', () => field(page, 'Size').inputValue(), '16');
   await field(page, 'Size').selectOption('8');
   await shows('the circle after the smallest size is chosen', async () => (await ring())[0]?.size, '8');
-  if ((await objectsOf(page)) !== 6 || (read && (await read()) !== drew))
+  if ((await objectsOf(page)) !== 6 || (read && (await read()) !== drew)) {
     fail('how large the area eraser is changed the document');
+  }
 
   /* ---- the smallest circle over the end of a stroke: the stroke is shorter, and still one (FR-026) ---- */
   await pull([
@@ -371,8 +406,9 @@ export async function erases(page, { read } = {}) {
   ]);
   await spans('its end is erased', away, false, [60, 294]);
   await settled('the end of a stroke is erased');
-  if ((await objectsOf(page)) !== 6 || !same(await idsOf(), all))
+  if ((await objectsOf(page)) !== 6 || !same(await idsOf(), all)) {
     fail(`a stroke whose end is erased is more than one object: ${JSON.stringify(await idsOf())}`);
+  }
   let before = drew;
   if (read) {
     await shows(
@@ -382,14 +418,18 @@ export async function erases(page, { read } = {}) {
       1000,
     );
     const now = linesOf(await read());
-    if (now.length !== 6 || now.filter((each, index) => each !== linesOf(before)[index]).length !== 1)
+    if (now.length !== 6 || now.filter((each, index) => each !== linesOf(before)[index]).length !== 1) {
       fail('a stroke whose end is erased is not one changed line of the file');
-    if (!/type: stroke, order: 4, x: 60, /.test(lineOf(now, away)))
+    }
+    if (!/type: stroke, order: 4, x: 60, /.test(lineOf(now, away))) {
       fail(`the line of the stroke is: ${lineOf(now, away)}`);
+    }
   }
   await undo('Erase');
   await spans('Undo of its end', away, false, [60, 300]);
-  if (read) await shows('the file after Undo of an erased end', read, drew, 1000);
+  if (read) {
+    await shows('the file after Undo of an erased end', read, drew, 1000);
+  }
   await redo('Erase');
   await spans('Redo of its end', away, false, [60, 294]);
 
@@ -404,11 +444,17 @@ export async function erases(page, { read } = {}) {
     ],
     {
       between: async reached => {
-        if (reached !== 1) return;
+        if (reached !== 1) {
+          return;
+        }
         /* what is erased shows as it will be, while the document is as it was */
         await shows('how many objects are drawn while a stroke is cut', async () => (await idsOf()).length, 7);
-        if ((await sc.getAttribute('data-erasing')) === null) fail('the surface does not say that it is erasing');
-        if ((await objectsOf(page)) !== 6) fail('a stroke is cut in the document before the pointer is let go');
+        if ((await sc.getAttribute('data-erasing')) === null) {
+          fail('the surface does not say that it is erasing');
+        }
+        if ((await objectsOf(page)) !== 6) {
+          fail('a stroke is cut in the document before the pointer is let go');
+        }
         /* ] three times, with the button down: the circle is 40 across from here on */
         for (const size of ['16', '24', '40']) {
           await page.keyboard.press(']');
@@ -417,7 +463,9 @@ export async function erases(page, { read } = {}) {
       },
       meanwhile: async () => {
         await shows('how many objects are drawn while a stroke is cut twice', async () => (await idsOf()).length, 8);
-        if (read && (await read()) !== before) fail('the file is another before the pointer is let go');
+        if (read && (await read()) !== before) {
+          fail('the file is another before the pointer is let go');
+        }
       },
     },
   );
@@ -435,14 +483,17 @@ export async function erases(page, { read } = {}) {
       all,
     ) ||
     !same([...now.slice(0, 3)].sort(), [across, ...fresh].sort())
-  )
+  ) {
     fail(`the parts of a stroke that was cut are drawn as ${JSON.stringify(now)}, after ${JSON.stringify(all)}`);
+  }
   const lies = Object.fromEntries((await strokes()).map(each => [each.id, each.box[0]]));
   const [second, third] = [...fresh].sort((one, other) => lies[one] - lies[other]);
   await spans('it is cut in two places', across, false, [60, 319]);
   await spans('it is cut in two places', second, false, [361, 395]);
   await spans('it is cut in two places', third, false, [405, 460]);
-  if (new Set((await strokes()).map(each => each.type)).size !== 1) fail('a part of a stroke is no stroke');
+  if (new Set((await strokes()).map(each => each.type)).size !== 1) {
+    fail('a part of a stroke is no stroke');
+  }
   await shows(
     'the size the Properties say after ] in a drag',
     async () => {
@@ -456,31 +507,38 @@ export async function erases(page, { read } = {}) {
     const were = linesOf(before);
     /* the further parts are the last lines of the file, in the order they were cut off: the one of the first cut
        before the one of the second */
-    if (!same(lines.slice(0, 6).map(idOf), were.map(idOf)) || !same(lines.slice(6).map(idOf), [third, second]))
+    if (!same(lines.slice(0, 6).map(idOf), were.map(idOf)) || !same(lines.slice(6).map(idOf), [third, second])) {
       fail(`the further parts of a stroke are not the last lines of the file: ${JSON.stringify(lines.map(idOf))}`);
+    }
     if (
       lines.slice(0, 6).filter((each, index) => each !== were[index]).length !== 1 ||
       lineOf(lines, across) === lineOf(were, across)
-    )
+    ) {
       fail('a stroke that is cut is not one changed line of the file beside the added ones');
+    }
     /* a part says the place in the order its stroke has */
-    for (const id of [second, third])
+    for (const id of [second, third]) {
       if (
         !new RegExp(
           `^  - \\{ id: ${id}, type: stroke, order: 1, x: [\\d.]+, y: [\\d.]+, width: [\\d.]+, height: [\\d.]+, points: \\[`,
         ).test(lineOf(lines, id))
-      )
+      ) {
         fail(`the line of a part of a stroke is: ${lineOf(lines, id)}`);
+      }
+    }
   }
   await undo('Erase');
   await holds('Undo of a cut in two places', 6);
   await spans('Undo of the cuts', across, false, [60, 460]);
-  if (read) await shows('the file after Undo of a cut in two places', read, before, 1000);
+  if (read) {
+    await shows('the file after Undo of a cut in two places', read, before, 1000);
+  }
   await redo('Erase');
   await holds('Redo of a cut in two places', 8);
   now = await idsOf();
-  if (now.length !== 8 || !fresh.every(id => now.includes(id)))
+  if (now.length !== 8 || !fresh.every(id => now.includes(id))) {
     fail(`what is drawn after Redo of a cut is ${JSON.stringify(now)}`);
+  }
   await spans('Redo of the cuts', second, false, [361, 395]);
 
   /* ---- the largest circle through the middle of a stroke: two strokes (FR-026) ---- */
@@ -494,8 +552,9 @@ export async function erases(page, { read } = {}) {
   await settled('a stroke is cut through its middle');
   now = await idsOf();
   const [lower] = now.filter(id => !all.includes(id) && !fresh.includes(id));
-  if (now.length !== 9 || Math.abs(now.indexOf(down) - now.indexOf(lower)) !== 1)
+  if (now.length !== 9 || Math.abs(now.indexOf(down) - now.indexOf(lower)) !== 1) {
     fail(`the parts of a stroke that was cut through its middle are drawn as ${JSON.stringify(now)}`);
+  }
   await spans('it is cut through its middle', down, true, [40, 211]);
   await spans('it is cut through its middle', lower, true, [309, 340]);
   if (read) {
@@ -505,8 +564,9 @@ export async function erases(page, { read } = {}) {
       lines.slice(0, 8).filter((each, index) => each !== were[index]).length !== 1 ||
       lineOf(lines, down) === lineOf(were, down) ||
       idOf(lines[8]) !== lower
-    )
+    ) {
       fail('a stroke that is cut through its middle is not one changed line and one added line of the file');
+    }
   }
 
   /* ---- a shape and a line stay under the largest circle, and such a drag is no command (FR-027) ---- */
@@ -517,9 +577,15 @@ export async function erases(page, { read } = {}) {
     [430, 345],
   ]);
   await page.waitForTimeout(250);
-  if ((await objectsOf(page)) !== 9 || !same(await idsOf(), now)) fail('the area eraser took of a shape or a line');
-  if ((await sc.getAttribute('data-erasing')) !== null) fail('a drag that took nothing leaves the surface erasing');
-  if (read && (await read()) !== kept) fail('a drag of the area eraser over a shape and a line changed the file');
+  if ((await objectsOf(page)) !== 9 || !same(await idsOf(), now)) {
+    fail('the area eraser took of a shape or a line');
+  }
+  if ((await sc.getAttribute('data-erasing')) !== null) {
+    fail('a drag that took nothing leaves the surface erasing');
+  }
+  if (read && (await read()) !== kept) {
+    fail('a drag of the area eraser over a shape and a line changed the file');
+  }
   await undo('Erase');
   await holds('Undo after a drag that took nothing: the cut before it is taken back', 8);
   await spans('Undo of the cut through its middle', down, true, [40, 340]);
@@ -547,8 +613,9 @@ export async function erases(page, { read } = {}) {
     },
   );
   await page.waitForTimeout(250);
-  if ((await objectsOf(page)) !== 9 || (read && (await read()) !== kept))
+  if ((await objectsOf(page)) !== 9 || (read && (await read()) !== kept)) {
     fail('a drag with the area eraser that was given up erased something');
+  }
   await shows('the way after Escape in a drag', () => wayOf(page), 'area-eraser');
 
   /* ---- a stroke that is wholly under the circle is gone, as a whole ---- */
@@ -559,8 +626,9 @@ export async function erases(page, { read } = {}) {
   await holds('a stroke is erased wholly', 8);
   await settled('a stroke is erased wholly');
   now = await idsOf();
-  if (now.includes(away) || now.length !== 8)
+  if (now.includes(away) || now.length !== 8) {
     fail(`what is drawn after a stroke is erased wholly is ${JSON.stringify(now)}`);
+  }
   if (read) {
     lines = await filed('a stroke is erased wholly', 8);
     if (
@@ -568,21 +636,28 @@ export async function erases(page, { read } = {}) {
         lines,
         linesOf(kept).filter(each => idOf(each) !== away),
       )
-    )
+    ) {
       fail('a stroke that is erased wholly is not one line less of the file and nothing else');
+    }
   }
   await undo('Erase');
   await holds('Undo of a stroke that was erased wholly', 9);
-  if (read) await shows('the file after Undo of a stroke that was erased wholly', read, kept, 1000);
+  if (read) {
+    await shows('the file after Undo of a stroke that was erased wholly', read, kept, 1000);
+  }
 
   /* ---- with another way there is no circle ---- */
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press('v');
   await shows('the way after V', () => wayOf(page), 'select');
   await shows('how many circles there are with Select', async () => (await ring()).length, 0);
-  if ((await pointer()) !== 'default') fail(`the pointer of Select after an eraser is ${await pointer()}`);
+  if ((await pointer()) !== 'default') {
+    fail(`the pointer of Select after an eraser is ${await pointer()}`);
+  }
 
   await once('the erasers');
   const errors = await page.locator('.toast.err').count();
-  if (errors) fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  if (errors) {
+    fail(`an error was said: ${await page.locator('.toast.err').allInnerTexts()}`);
+  }
 }

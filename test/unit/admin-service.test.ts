@@ -180,8 +180,9 @@ test('until the set-up is done the user portal refuses every call, and then answ
       password: PASSWORD,
       startCode: CODE.text,
     }),
-  ])
+  ]) {
     assert.match((await refused(call, 'not-set-up')).message, /not set up yet/);
+  }
 
   const signed = await window(portal).wire.call(Admin.method.setUp, {
     name: 'admin',

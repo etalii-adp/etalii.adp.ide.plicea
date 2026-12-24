@@ -17,7 +17,9 @@ const settingsOpen = async page => {
 };
 const panelOpen = async (page, name) => {
   const fold = page.locator(`.st-row[data-key="tools.${name}"] .st-fold`);
-  if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+  if ((await fold.getAttribute('aria-expanded')) !== 'true') {
+    await fold.click();
+  }
 };
 const ok = async page => {
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();

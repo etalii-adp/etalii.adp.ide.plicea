@@ -10,7 +10,9 @@ export * from 'esbuild';
    has no address to be found by, so the package says one itself. */
 const SERVICE_SIDE = /^(service|serve)\.js$/;
 const addressed = options => {
-  if (!options.outfile || !SERVICE_SIDE.test(basename(options.outfile))) return {};
+  if (!options.outfile || !SERVICE_SIDE.test(basename(options.outfile))) {
+    return {};
+  }
   const address = packageAddress(basename(dirname(options.outfile)), basename(options.outfile));
   return { banner: { ...options.banner, js: `${options.banner?.js ?? ''}\n//# sourceURL=${address}` } };
 };

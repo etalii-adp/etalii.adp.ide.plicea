@@ -62,7 +62,9 @@ const ENDINGS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 export function resolved(from, named) {
   for (const ending of ENDINGS) {
     const path = join(dirname(from), named + ending);
-    if (existsSync(path) && /\.tsx?$/.test(path)) return path;
+    if (existsSync(path) && /\.tsx?$/.test(path)) {
+      return path;
+    }
   }
   return undefined;
 }
@@ -92,9 +94,13 @@ export const lentName = (root, path) =>
 export function reachedAs(root, path, side = 'client') {
   for (const set of PACKAGED) {
     const at = join(root, set) + sep;
-    if (!path.startsWith(at)) continue;
+    if (!path.startsWith(at)) {
+      continue;
+    }
     const first = path.slice(at.length).split(sep)[0];
-    if (first.startsWith('_')) return {};
+    if (first.startsWith('_')) {
+      return {};
+    }
     return heldByPlicea(root).has(lentName(root, path)) ? {} : { tool: first };
   }
   return {};
@@ -102,12 +108,20 @@ export function reachedAs(root, path, side = 'client') {
 /* whether a file's code, with all it imports of Plicea, takes a module of Node */
 const nodeNeeded = new Map();
 function needsNode(path, seen = new Set()) {
-  if (nodeNeeded.has(path)) return nodeNeeded.get(path);
-  if (seen.has(path)) return false;
+  if (nodeNeeded.has(path)) {
+    return nodeNeeded.get(path);
+  }
+  if (seen.has(path)) {
+    return false;
+  }
   seen.add(path);
   const needs = importsOf(readTextNow(path)).some(named => {
-    if (named.startsWith('node:')) return true;
-    if (!named.startsWith('.')) return false;
+    if (named.startsWith('node:')) {
+      return true;
+    }
+    if (!named.startsWith('.')) {
+      return false;
+    }
     const reached = resolved(path, named);
     return reached ? needsNode(reached, seen) : false;
   });
@@ -123,33 +137,56 @@ function needsNode(path, seen = new Set()) {
 const held = new Map();
 /* The names of the tools whose code Plicea itself imports from under src/tools, read once for each clone. */
 export function heldByPlicea(root) {
-  if (held.has(root)) return held.get(root);
+  if (held.has(root)) {
+    return held.get(root);
+  }
   const names = new Set();
   const toolsAt = join(root, 'src', 'tools') + sep;
   const take = (path, within) => {
     for (const named of importsOf(readTextNow(path))) {
-      if (!named.startsWith('.')) continue;
+      if (!named.startsWith('.')) {
+        continue;
+      }
       const reached = resolved(path, named);
-      if (!reached || !reached.startsWith(toolsAt)) continue;
-      if (within && reached.startsWith(within)) take(reached, within);
-      else names.add(lentName(root, reached));
+      if (!reached || !reached.startsWith(toolsAt)) {
+        continue;
+      }
+      if (within && reached.startsWith(within)) {
+        take(reached, within);
+      } else {
+        names.add(lentName(root, reached));
+      }
     }
   };
   const visit = folder => {
     for (const entry of readdirSync(folder, { withFileTypes: true })) {
       const path = join(folder, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name !== 'node_modules' && entry.name !== 'gen') visit(path);
-      } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) take(path);
+        if (entry.name !== 'node_modules' && entry.name !== 'gen') {
+          visit(path);
+        }
+      } else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
+        take(path);
+      }
     }
   };
-  for (const folder of ['src/core', 'src/service']) if (existsSync(join(root, folder))) visit(join(root, folder));
+  for (const folder of ['src/core', 'src/service']) {
+    if (existsSync(join(root, folder))) {
+      visit(join(root, folder));
+    }
+  }
   for (const folder of packagedTools(root)) {
-    for (const start of STARTS.serve) if (existsSync(join(folder, start))) take(join(folder, start), folder + sep);
+    for (const start of STARTS.serve) {
+      if (existsSync(join(folder, start))) {
+        take(join(folder, start), folder + sep);
+      }
+    }
     /* a face whose code needs Node runs where the program runs alone, as what serves the storage does */
     for (const face of FACES.service) {
       const path = join(folder, `${face}.ts`);
-      if (existsSync(path) && needsNode(path)) names.add(lentName(root, path));
+      if (existsSync(path) && needsNode(path)) {
+        names.add(lentName(root, path));
+      }
     }
   }
   held.set(root, names);
@@ -182,23 +219,39 @@ export function outsideOf(root, folder, side) {
   /* what a public face the tool offers others takes of Plicea is lent as well; a package of npm it takes is copied
      into the package, as one that Plicea does not lend is (tool-package.mjs) */
   const visit = (path, offered = false) => {
-    if (files.includes(path)) return;
+    if (files.includes(path)) {
+      return;
+    }
     files.push(path);
     for (const named of importsOf(readTextNow(path))) {
       if (!named.startsWith('.')) {
-        if (!offered) packages.add(named);
+        if (!offered) {
+          packages.add(named);
+        }
         continue;
       }
       const reached = resolved(path, named);
-      if (!reached) continue;
+      if (!reached) {
+        continue;
+      }
       const as = reachedAs(root, reached, side);
-      if (reached.startsWith(own)) visit(reached, offered);
-      else if (as.tool) faces.add(reached);
-      else outside.add(reached);
+      if (reached.startsWith(own)) {
+        visit(reached, offered);
+      } else if (as.tool) {
+        faces.add(reached);
+      } else {
+        outside.add(reached);
+      }
     }
   };
-  for (const start of STARTS[side]) if (existsSync(join(folder, start))) visit(join(folder, start));
-  for (const face of offeredFaces(root, folder, side)) visit(join(folder, `${face}.ts`), true);
+  for (const start of STARTS[side]) {
+    if (existsSync(join(folder, start))) {
+      visit(join(folder, start));
+    }
+  }
+  for (const face of offeredFaces(root, folder, side)) {
+    visit(join(folder, `${face}.ts`), true);
+  }
   return {
     files,
     outside: [...outside].map(path => lentName(root, path)),
@@ -229,11 +282,14 @@ export const packagedTools = root => loadableTools(root, PACKAGED);
 export function lentModules(root) {
   /* JSX is written as calls of preact's runtime, which no import names */
   const sides = { client: new Set(['preact/jsx-runtime']), service: new Set(), serve: new Set() };
-  for (const side of ['client', 'service', 'serve'])
+  for (const side of ['client', 'service', 'serve']) {
     for (const folder of packagedTools(root)) {
       const { outside, packages } = outsideOf(root, folder, side);
-      for (const one of [...outside, ...packages]) sides[side].add(one);
+      for (const one of [...outside, ...packages]) {
+        sides[side].add(one);
+      }
     }
+  }
   return {
     client: [...sides.client].sort(textOrder),
     service: [...sides.service].sort(textOrder),

@@ -87,10 +87,14 @@ const read = path => (existsSync(path) ? readTextNow(path) : undefined);
    bundled (plicea:page-tools) names a kind without importing its tool.ts. */
 function namedIn(text, where) {
   const block = /^export const kind = \{([\s\S]*?)^\}/m.exec(text ?? '')?.[1];
-  if (block === undefined) return undefined;
+  if (block === undefined) {
+    return undefined;
+  }
   const name = /^ {2}name: '([^']+)'/m.exec(block)?.[1];
   const called = /^ {2}called: '([^']+)'/m.exec(block)?.[1];
-  if (!name || !called) throw new Error(`${where}: its kind writes its name and called on lines of their own, as text`);
+  if (!name || !called) {
+    throw new Error(`${where}: its kind writes its name and called on lines of their own, as text`);
+  }
   return { name, called };
 }
 const has = (root, path) => existsSync(join(root, path)) || existsSync(join(root, path.replace(/\.ts$/, '.tsx')));
@@ -99,7 +103,7 @@ const has = (root, path) => existsSync(join(root, path)) || existsSync(join(root
 function tools(root, set) {
   const found = [];
   const seen = new Map();
-  for (const of of set.of)
+  for (const of of set.of) {
     for (const folder of existsSync(join(root, of))
       ? readdirSync(join(root, of), { withFileTypes: true })
           .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
@@ -108,14 +112,17 @@ function tools(root, set) {
           .map(one => one.name)
           .sort(textOrder)
       : []) {
-      if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
+      if (seen.has(folder)) {
+        throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
+      }
       seen.set(folder, of);
       /* everything of a tool is in the folder of its version (tool-needs.mjs, versionOf) */
       const version = versionOf(join(root, of, folder));
-      if (!version)
+      if (!version) {
         throw new Error(
           `${of}/${folder} has no folder of a version with a tool.ts, as ${of}/${folder}/0.0.1/tool.ts: a tool's folder says what it is there (src/core/platform/kind.ts)`,
         );
+      }
       const at = `${of}/${folder}/${version}`;
       found.push({
         folder,
@@ -130,8 +137,9 @@ function tools(root, set) {
           /export const tool = \{([^}]*)\}/.exec(read(join(root, `${at}/client/client.ts`)) ?? '')?.[1] ?? '',
         ).map(name => {
           const file = SAID_FIRST[name];
-          if (!new RegExp(`^export const ${name}\\b`, 'm').test(read(join(root, `${at}/${file}.ts`)) ?? ''))
+          if (!new RegExp(`^export const ${name}\\b`, 'm').test(read(join(root, `${at}/${file}.ts`)) ?? '')) {
             throw new Error(`${at}/client/client.ts says ${name}, which its ${file}.ts does not export`);
+          }
           return name;
         }),
         /* whether it adds ways to the kinds of other tools beside a kind of its own */
@@ -156,6 +164,7 @@ function tools(root, set) {
         settings: read(join(root, `${at}/settings-schema.json`)),
       });
     }
+  }
   return found;
 }
 
@@ -165,8 +174,9 @@ export function toolsOf(root, sets) {
   const where = new Map();
   return sets.flatMap(set =>
     tools(root, set).map(one => {
-      if (where.has(one.folder) && where.get(one.folder) !== set.at)
+      if (where.has(one.folder) && where.get(one.folder) !== set.at) {
         throw new Error(`${where.get(one.folder)} and ${one.of} both have a tool ${one.folder}`);
+      }
       where.set(one.folder, set.at);
       return { ...one, set: set.at, path: join(root, one.at) };
     }),
@@ -197,8 +207,12 @@ function sourcesText(root, sets) {
   const lines = [];
   const all = toolsOf(root, sets).map((one, at) => {
     lines.push(`import * as side_${at} from ${named(`plicea-side:${one.path}`)};`);
-    if (one.serve) lines.push(`import { serve as serve_${at} } from ${named(join(one.path, 'service', 'serve'))};`);
-    if (one.settings) lines.push(`import schema_${at} from ${named(join(one.path, 'settings-schema.json'))};`);
+    if (one.serve) {
+      lines.push(`import { serve as serve_${at} } from ${named(join(one.path, 'service', 'serve'))};`);
+    }
+    if (one.settings) {
+      lines.push(`import schema_${at} from ${named(join(one.path, 'settings-schema.json'))};`);
+    }
     return [
       `tool: ${JSON.stringify(one.folder)}`,
       `set: ${JSON.stringify(setOf(one))}`,
@@ -233,8 +247,9 @@ function pageToolsText(root) {
         : `(await import(${at(one, 'service/service')})).tool.${name}`;
     const entries = sources.map(one => {
       const id = `${set.page}_${one.id}`;
-      if (one.says.includes('language'))
+      if (one.says.includes('language')) {
         lines.push(`import { language as language_${id} } from ${at(one, 'client/language')};`);
+      }
       return [
         `tool: ${JSON.stringify(one.folder)}`,
         ...(one.kind ? [`kind: ${JSON.stringify(one.named)}`] : []),
@@ -264,7 +279,9 @@ ${entries.map(fields => `  { ${fields.join(', ')} },`).join('\n')}
 /* what Plicea lends, by each side, from the modules the tools take (tool-modules.mjs), once for each root */
 const lending = new Map();
 const lentOf = root => {
-  if (!lending.has(root)) lending.set(root, lentModules(root));
+  if (!lending.has(root)) {
+    lending.set(root, lentModules(root));
+  }
   return lending.get(root);
 };
 
@@ -299,8 +316,9 @@ export function toolSources(root = process.cwd()) {
     name: 'tool-sources',
     setup(on) {
       on.onResolve({ filter: /^plicea:/ }, args => {
-        if (!(args.path in made))
+        if (!(args.path in made)) {
           throw new Error(`${args.importer} imports ${args.path}, which tools.mjs does not make`);
+        }
         return { path: args.path, namespace: 'plicea-tools' };
       });
       on.onLoad({ filter: /.*/, namespace: 'plicea-tools' }, args => made[args.path]());
@@ -344,9 +362,17 @@ if (process.argv[1]?.endsWith('tools.mjs')) {
   /* reading every set's folders is what checks them */
   toolsOf(root, [...SETS, TEST_SET]);
   /* said before anything is built, and stops nothing: what cannot be built says so itself */
-  for (const words of needsMissing(root, [...SETS, TEST_SET])) console.error(`error: ${words}`);
+  for (const words of needsMissing(root, [...SETS, TEST_SET])) {
+    console.error(`error: ${words}`);
+  }
   const { files, folders } = formerlyWritten(root);
-  for (const file of files) rmSync(file);
+  for (const file of files) {
+    rmSync(file);
+  }
   /* the deepest first, so that a set's _client/ is gone before the set is looked at */
-  for (const folder of [...folders].reverse()) if (existsSync(folder) && !readdirSync(folder).length) rmdirSync(folder);
+  for (const folder of [...folders].reverse()) {
+    if (existsSync(folder) && !readdirSync(folder).length) {
+      rmdirSync(folder);
+    }
+  }
 }

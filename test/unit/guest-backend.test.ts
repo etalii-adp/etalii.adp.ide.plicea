@@ -29,7 +29,9 @@ const ids = (doc: unknown): string[] => ((doc as TestNoteDocument | null)?.objec
 /* the workers of the tests, each closed when all are done */
 const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
 after(async () => {
-  for (const worker of workers) await worker.close();
+  for (const worker of workers) {
+    await worker.close();
+  }
 });
 
 async function opened() {
@@ -53,7 +55,9 @@ async function opened() {
   const project = await storage.open(backend.projectId);
   const [item] = await project.solution.reveal([backend.documentId]);
   assert.ok(item, 'the drawing is an item of the project');
-  for (let tries = 0; ids(project.content.doc(item)).length < 1 && tries < 400; tries++) await soon();
+  for (let tries = 0; ids(project.content.doc(item)).length < 1 && tries < 400; tries++) {
+    await soon();
+  }
   return { backend, project, item: item as Item, told, worker };
 }
 
@@ -62,7 +66,9 @@ test('the drawing is the one item the project leads to, under the path the host 
   assert.equal(item.name, 'Sketch');
   assert.equal(item.kind, 'testnote');
   const path: string[] = [];
-  for (let at: Item | null = item; at; at = at.parent) path.unshift(at.name);
+  for (let at: Item | null = item; at; at = at.parent) {
+    path.unshift(at.name);
+  }
   assert.deepEqual(path, ['Atlas Platform', 'Ingestion', 'Sketch']);
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa']);
 });
@@ -102,10 +108,14 @@ test('a write the page made before what the host sent reached it is handed on wi
 test('what the host sends is written into the world and shows; the labels of Undo are the host’s, and Undo goes there', async () => {
   const { backend, project, item, told } = await opened();
   backend.shown({ objects: [shape('aaaaaaaaaa'), shape('cccccccccc', 90)] });
-  for (let tries = 0; ids(project.content.doc(item)).length < 2 && tries < 400; tries++) await soon();
+  for (let tries = 0; ids(project.content.doc(item)).length < 2 && tries < 400; tries++) {
+    await soon();
+  }
   assert.deepEqual(ids(project.content.doc(item)), ['aaaaaaaaaa', 'cccccccccc']);
   backend.told({ undo: 'Add shape', redo: '' });
-  for (let tries = 0; !project.history.undoLabel && tries < 100; tries++) await soon();
+  for (let tries = 0; !project.history.undoLabel && tries < 100; tries++) {
+    await soon();
+  }
   assert.equal(project.history.undoLabel, 'Add shape');
   await project.history.undo();
   await project.history.redo();
@@ -115,13 +125,17 @@ test('what the host sends is written into the world and shows; the labels of Und
 test('a guest the host lets look only is shown the drawing as not written, and its writes are refused; back to edit, it draws', async () => {
   const { backend, project, item, told } = await opened();
   backend.access('look');
-  for (let tries = 0; !project.content.held(item)?.notWritten && tries < 100; tries++) await soon();
+  for (let tries = 0; !project.content.held(item)?.notWritten && tries < 100; tries++) {
+    await soon();
+  }
   assert.equal(project.content.held(item)?.notWritten, ONLY_LOOKED_AT);
   assert.ok(project.content.held(item)?.version, 'a document said to be not written has a version');
   await assert.rejects(project.content.write(item, { objects: [] }));
   assert.deepEqual(told.changes, []);
   backend.access('edit');
-  for (let tries = 0; project.content.held(item)?.notWritten && tries < 100; tries++) await soon();
+  for (let tries = 0; project.content.held(item)?.notWritten && tries < 100; tries++) {
+    await soon();
+  }
   assert.equal(project.content.held(item)?.notWritten, '');
   await project.content.write(item, { objects: [] });
   assert.equal(told.changes.length, 1);
@@ -135,8 +149,9 @@ test('every other command is refused, and nothing changes', async () => {
     () => project.solution.rename(item, 'Other'),
     () => project.solution.remove(item),
     () => project.git.commit('Commit', [], false),
-  ])
+  ]) {
     await assert.rejects(refused, (error: Error) => error.message === ONLY_DRAWN);
+  }
   assert.equal(item.name, 'Sketch');
 });
 
@@ -149,6 +164,8 @@ test('once the guest left, nothing of the drawing is held by the worker', async 
     'the drawing is a file of the worker while the guest is there',
   );
   backend.forget();
-  for (let tries = 0; existsSync(shared) && tries < 400; tries++) await soon();
+  for (let tries = 0; existsSync(shared) && tries < 400; tries++) {
+    await soon();
+  }
   assert.ok(!existsSync(shared), 'the files of the project are still there');
 });

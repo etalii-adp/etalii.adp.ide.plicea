@@ -204,18 +204,28 @@ test('the entries that are kept say what they are about, how, and why', () => {
     assert.equal(ways.length, 1, `${rule.why}: an entry says what is meant in one way`);
     /* an entry about a step that is new names the step, one about an item that is new the item, and one about fields
        the fields */
-    if (ways[0] !== 'added' && ways[0] !== 'item') assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
+    if (ways[0] !== 'added' && ways[0] !== 'item') {
+      assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
+    }
     /* the pattern of an item that is new has the id of the item as its first group */
-    if (ways[0] === 'item') assert.match(rule.item!, /\(ID\\d\+\)/, rule.why);
+    if (ways[0] === 'item') {
+      assert.match(rule.item!, /\(ID\\d\+\)/, rule.why);
+    }
     assert.doesNotThrow(() => new RegExp(rule[ways[0]]!), rule.why);
     /* one that says what a field was says what it is as well */
-    if (ways[0] === 'from') assert.doesNotThrow(() => new RegExp(rule.to!), rule.why);
+    if (ways[0] === 'from') {
+      assert.doesNotThrow(() => new RegExp(rule.to!), rule.why);
+    }
     /* and one that is about some steps only names them */
-    if (rule.step !== undefined) assert.doesNotThrow(() => new RegExp(rule.step!), rule.why);
+    if (rule.step !== undefined) {
+      assert.doesNotThrow(() => new RegExp(rule.step!), rule.why);
+    }
     assert.ok(rule.why.length > 30, `an entry does not say why: ${JSON.stringify(rule)}`);
     /* a number that may differ a little says by how much, and on which system the first walk was recorded: on that
        system the number is compared as it is */
-    if (ways[0] === 'near') assert.ok(rule.by! > 0 && rule.by! < 25 && rule.recorded === 'linux', rule.why);
+    if (ways[0] === 'near') {
+      assert.ok(rule.by! > 0 && rule.by! < 25 && rule.recorded === 'linux', rule.why);
+    }
     assert.deepEqual(
       Object.keys(rule)
         .filter(key => key !== 'step' || ways[0] === 'added')

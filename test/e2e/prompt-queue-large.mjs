@@ -73,7 +73,9 @@ await test('a queue of 1,000 entries opens in under two seconds, and a key typed
     await page.locator('#doc .pq-row[data-at="0"] .pq-type').click();
     await page.keyboard.press('End');
     for (const when of ['at once', 'after a change was written']) {
-      if (when !== 'at once') await page.waitForTimeout(2000);
+      if (when !== 'at once') {
+        await page.waitForTimeout(2000);
+      }
       const shown = await keyShown(page);
       console.log(`      a key ${when} shown in ${Math.round(shown)} ms`);
       assert(shown < KEY, `A key typed ${when} in the queue of ${ENTRIES} entries showed in ${shown} ms.`);

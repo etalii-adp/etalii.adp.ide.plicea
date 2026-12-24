@@ -21,7 +21,9 @@ const packageFile = (tool, file) => {
 };
 /* the file of this repository a script was loaded from, from its root; undefined for what is none */
 function fileAt(url) {
-  if (url.startsWith(PACKAGE)) return packageFile(...url.slice(PACKAGE.length).split('/'));
+  if (url.startsWith(PACKAGE)) {
+    return packageFile(...url.slice(PACKAGE.length).split('/'));
+  }
   if (url.startsWith('file:')) {
     const file = relative(ROOT, fileURLToPath(url)).split(sep).join('/');
     return file.startsWith('../') ? undefined : file;
@@ -58,7 +60,9 @@ function piecesOf(mappings) {
   for (let at = 0; at <= mappings.length; at++) {
     const code = at < mappings.length ? mappings.charCodeAt(at) : SEMICOLON;
     if (code === COMMA || code === SEMICOLON) {
-      if (field >= 4) pieces.push(line, column, source, sourceLine);
+      if (field >= 4) {
+        pieces.push(line, column, source, sourceLine);
+      }
       field = 0;
       if (code === SEMICOLON) {
         line++;
@@ -73,9 +77,13 @@ function piecesOf(mappings) {
       continue;
     }
     const by = value & 1 ? -(value >> 1) : value >> 1;
-    if (field === 0) column += by;
-    else if (field === 1) source += by;
-    else if (field === 2) sourceLine += by;
+    if (field === 0) {
+      column += by;
+    } else if (field === 1) {
+      source += by;
+    } else if (field === 2) {
+      sourceLine += by;
+    }
     field++;
     value = shift = 0;
   }
@@ -88,7 +96,9 @@ const NAMES_ONLY = /^(import\b(?!\s*[(.])|export\s*[{*])/;
 /* the pieces of a script that run something, in its order: where each starts, and its source and line there */
 function mapped(code, map) {
   const starts = [0];
-  for (let at = code.indexOf('\n'); at >= 0; at = code.indexOf('\n', at + 1)) starts.push(at + 1);
+  for (let at = code.indexOf('\n'); at >= 0; at = code.indexOf('\n', at + 1)) {
+    starts.push(at + 1);
+  }
   const pieces = piecesOf(map.mappings);
   const at = [];
   const source = [];
@@ -96,11 +106,17 @@ function mapped(code, map) {
   let names = false;
   for (let one = 0; one < pieces.length; one += 4) {
     const start = starts[pieces[one]];
-    if (one === 0 || pieces[one] !== pieces[one - 4]) names = NAMES_ONLY.test(code.slice(start, start + 16));
+    if (one === 0 || pieces[one] !== pieces[one - 4]) {
+      names = NAMES_ONLY.test(code.slice(start, start + 16));
+    }
     /* esbuild says where a statement starts before it writes the spaces in front of it */
     let offset = start + pieces[one + 1];
-    while (code[offset] === ' ') offset++;
-    if (names || offset >= code.length || CLOSES.test(code[offset])) continue;
+    while (code[offset] === ' ') {
+      offset++;
+    }
+    if (names || offset >= code.length || CLOSES.test(code[offset])) {
+      continue;
+    }
     at.push(offset);
     source.push(pieces[one + 2]);
     line.push(pieces[one + 3] + 1);
@@ -120,7 +136,9 @@ export function linesOf(file, text = readFileSync(file, 'utf8')) {
 function asWritten(file) {
   const text = readFileSync(file, 'utf8');
   const starts = [0];
-  for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) starts.push(at + 1);
+  for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) {
+    starts.push(at + 1);
+  }
   const line = linesOf(file, text);
   return {
     at: line.map(one => starts[one - 1] + text.slice(starts[one - 1]).search(/\S/)),
@@ -136,17 +154,24 @@ function asWritten(file) {
 const kept = new Map();
 export const forget = () => kept.clear();
 function scriptAt(file) {
-  if (kept.has(file)) return kept.get(file);
+  if (kept.has(file)) {
+    return kept.get(file);
+  }
   let script;
   if (existsSync(file)) {
     /* the code of a package for the pages was named by the build after esbuild wrote it (scripts/tool-package.mjs) */
     const map = [`${file}.map`, join(dirname(file), 'stdin.js.map')].find(
       (one, at) => existsSync(one) && (at === 0 || basename(file) === 'client.js'),
     );
-    if (map) script = mapped(readFileSync(file, 'utf8'), JSON.parse(readFileSync(map, 'utf8')));
-    else if (MEASURED.includes(file.split('/')[0])) script = asWritten(file);
+    if (map) {
+      script = mapped(readFileSync(file, 'utf8'), JSON.parse(readFileSync(map, 'utf8')));
+    } else if (MEASURED.includes(file.split('/')[0])) {
+      script = asWritten(file);
+    }
   }
-  if (!file.startsWith('test/')) kept.set(file, script);
+  if (!file.startsWith('test/')) {
+    kept.set(file, script);
+  }
   return script;
 }
 
@@ -160,7 +185,9 @@ export function addRan(ran, { result }) {
   for (const { url, functions } of result) {
     const file = fileAt(url);
     const script = file && scriptAt(file);
-    if (!script) continue;
+    if (!script) {
+      continue;
+    }
     const ends = Math.max(...functions.map(one => one.ranges[0].endOffset));
     const offset = url.startsWith(PACKAGE) && ends > script.length ? FUNCTION_HEAD : 0;
     /* the ranges from the outer to the inner, the last of which that holds a piece says how often it ran */
@@ -172,12 +199,18 @@ export function addRan(ran, { result }) {
     for (let one = 0; one < script.at.length; one++) {
       const at = script.at[one] + offset;
       while (next < ranges.length && ranges[next].startOffset <= at) {
-        while (open.length && open[open.length - 1].endOffset <= ranges[next].startOffset) open.pop();
+        while (open.length && open[open.length - 1].endOffset <= ranges[next].startOffset) {
+          open.pop();
+        }
         open.push(ranges[next++]);
       }
-      while (open.length && open[open.length - 1].endOffset <= at) open.pop();
+      while (open.length && open[open.length - 1].endOffset <= at) {
+        open.pop();
+      }
       const count = open[open.length - 1]?.count ?? 0;
-      if (!count) continue;
+      if (!count) {
+        continue;
+      }
       const source = script.sources[script.source[one]].replace(/^(\.\.\/)+/, '');
       const lines = ran.get(source) ?? ran.set(source, new Map()).get(source);
       lines.set(script.line[one], Math.max(lines.get(script.line[one]) ?? 0, count));

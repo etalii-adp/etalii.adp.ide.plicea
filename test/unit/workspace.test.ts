@@ -59,8 +59,9 @@ test('before somebody signed in a connection is answered who is signed in and th
     wire.call(Catalogue.method.read, {}),
     wire.call(Identity.method.setSettings, { settings: { theme: 'dark' } }),
     wire.call(Identity.method.signOut, {}),
-  ])
+  ]) {
     assert.equal((await refused(call)).code, 'signed-out');
+  }
   /* a way that is not offered is refused as that, by whoever asks for it */
   assert.equal((await refused(wire.call(Identity.method.singleSignOn, { workspace: 'acme' }))).code, 'not-offered');
   assert.equal(
@@ -124,7 +125,9 @@ test('the token a page holds signs its connection in with the hello, and a token
   assert.equal(signed.user?.name, 'Dana Lee');
   assert.notEqual(signed.session, first.token);
   assert.deepEqual((await stranger.wire.call(Projects.method.read, {})).projects, []);
-  for (const { wire } of [first, again, stranger]) wire.close();
+  for (const { wire } of [first, again, stranger]) {
+    wire.close();
+  }
 });
 
 test('signing out ends the sign-ins of the account on every connection at once, and of nobody else', async () => {
@@ -145,7 +148,9 @@ test('signing out ends the sign-ins of the account on every connection at once, 
   /* the token is good for nothing any more, kept or not */
   const later = page(workspace, here.token);
   assert.equal((await later.wire.call(Identity.method.read, {})).signedIn, false);
-  for (const { wire } of [here, there, lee, later]) wire.close();
+  for (const { wire } of [here, there, lee, later]) {
+    wire.close();
+  }
 });
 
 test('a new password needs the start code, ends every sign-in of the account, and leaves its projects and settings', async () => {
@@ -198,7 +203,9 @@ test('a new password needs the start code, ends every sign-in of the account, an
     ['Shop'],
   );
   assert.deepEqual((await lee.wire.call(Projects.method.read, {})).projects, []);
-  for (const { wire } of [here, there, lee, forgot]) wire.close();
+  for (const { wire } of [here, there, lee, forgot]) {
+    wire.close();
+  }
 });
 
 test('the settings of a person are kept by the program for the account, and told to its other windows only', async () => {
@@ -256,7 +263,9 @@ test('the settings of a person are kept by the program for the account, and told
   const asks = (await here.wire.call(Identity.method.read, {})).settings;
   assert.deepEqual([asks?.update, asks?.pushRejected], ['', '']);
   assert.doesNotMatch(await kept(), /update|pushRejected/);
-  for (const { wire } of [here, there, lee, other]) wire.close();
+  for (const { wire } of [here, there, lee, other]) {
+    wire.close();
+  }
 });
 
 test("how a person's collaborations connect is kept with the account, and the deployment's defaults and shared view are told", async () => {
@@ -435,10 +444,13 @@ test('each account has its own list of projects: a folder in a clone, with its r
     lee.wire.call(Solution.method.read, { projectId: shop.id }),
     lee.wire.call(Content.method.readFile, { projectId: shop.id, ownerId: 'shop', path: '.adp' }),
     here.wire.call(Solution.method.read, { projectId: charging.id }),
-  ])
+  ]) {
     assert.equal((await refused(call)).code, 'unknown');
+  }
   assert.deepEqual((await readdir(folder)).sort(), ['.adp', '.git', 'area', 'empty', 'examples']);
-  for (const { wire } of [here, there, lee]) wire.close();
+  for (const { wire } of [here, there, lee]) {
+    wire.close();
+  }
 });
 
 test('a folder that is not a project is refused with what is wrong with it', async () => {

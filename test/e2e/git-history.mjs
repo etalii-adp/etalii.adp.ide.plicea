@@ -16,7 +16,9 @@ const { test, done } = runner(browser);
 
 const chosen = async (page, ...labels) => {
   await row(page, 'Grid services').click({ button: 'right' });
-  for (const label of labels.slice(0, -1)) await page.locator('.menu').getByText(label, { exact: true }).hover();
+  for (const label of labels.slice(0, -1)) {
+    await page.locator('.menu').getByText(label, { exact: true }).hover();
+  }
   await page.locator('.menu').getByText(labels.at(-1), { exact: true }).click();
 };
 const read = page => page.locator('#doc .gh[data-reading="false"]').waitFor();

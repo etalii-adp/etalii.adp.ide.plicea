@@ -10,7 +10,11 @@ const EVERY_ROW = { holds: 'every level' };
 /* Opens a project and expands every level of it. */
 export async function opened(storage: Storage, id: string): Promise<ProjectStorage> {
   const project = await storage.open(id);
-  for (const item of await project.solution.find({})) if (item.children) await project.solution.expand(item, EVERY_ROW);
+  for (const item of await project.solution.find({})) {
+    if (item.children) {
+      await project.solution.expand(item, EVERY_ROW);
+    }
+  }
   return project;
 }
 /* the whole hierarchy as one message, as a test reads it from a backend: the root, then every other item in the order
@@ -19,12 +23,20 @@ export async function hierarchy(backend: Backend, projectId: string): Promise<So
   const read = await backend.call(Solution.method.read, { projectId });
   const found = await backend.call(Solution.method.find, { projectId });
   const items = new Map(read.items.map(item => [item.id, item]));
-  for (const level of found.levels) for (const item of level.items) items.set(item.id, item);
+  for (const level of found.levels) {
+    for (const item of level.items) {
+      items.set(item.id, item);
+    }
+  }
   read.items = found.itemIds.map(id => items.get(id)!);
   return read;
 }
 export const named = (project: ProjectStorage, name: string): Item => {
-  for (const x of project.solution.all()) if (x.name === name) return x;
+  for (const x of project.solution.all()) {
+    if (x.name === name) {
+      return x;
+    }
+  }
   throw new Error('No item is called ' + name);
 };
 /* the refusal something ends in */
@@ -32,7 +44,9 @@ export const refused = async (run: Promise<unknown>): Promise<Refused> => {
   try {
     await run;
   } catch (e) {
-    if (e instanceof Refused) return e;
+    if (e instanceof Refused) {
+      return e;
+    }
     throw e;
   }
   throw new Error('It was not refused.');
@@ -50,13 +64,17 @@ export async function documentsOf<T>(
   const byName: Record<string, T> = {};
   const byId = new Map<string, T>();
   for (const item of project.solution.all()) {
-    if (item.kind !== kind) continue;
+    if (item.kind !== kind) {
+      continue;
+    }
     let read = project.content.doc<T>(item);
     for (let tries = 0; tries < 400 && read === undefined; tries++) {
       await soon();
       read = project.content.doc<T>(item);
     }
-    if (read === undefined || read === null) throw new Error(`${item.name} did not arrive as a document.`);
+    if (read === undefined || read === null) {
+      throw new Error(`${item.name} did not arrive as a document.`);
+    }
     byName[item.name] = read as T;
     byId.set(item.id, read as T);
   }

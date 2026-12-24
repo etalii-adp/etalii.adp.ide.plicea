@@ -79,8 +79,12 @@ async function becomes(read, expected, what, within = SOON) {
   const until = Date.now() + within;
   for (;;) {
     const now = await read();
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, `${what}, within ${within} ms`);
+    }
     await new Promise(next => setTimeout(next, 25));
   }
 }
@@ -93,15 +97,22 @@ const showCommit = async page => {
   if (await entry.evaluate(item => item.classList.contains('dis'))) {
     await page.keyboard.press('Escape');
     await page.locator('body > .menu').waitFor({ state: 'detached' });
-    if (!(await commit(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
-  } else await entry.click();
+    if (!(await commit(page).isVisible())) {
+      await page.locator('.stripe [data-tw="commit"]').click();
+    }
+  } else {
+    await entry.click();
+  }
   await commit(page).waitFor();
 };
 /* the name of what is selected, typed into the Properties */
 /* an entry of the menu of an item in the Explorer */
 const fromMenu = async (page, name, entry) => {
-  if (name === 'Users' && entry === 'New User') await row(page, 'Users').click({ button: 'right' });
-  else await row(page, name).click({ button: 'right' });
+  if (name === 'Users' && entry === 'New User') {
+    await row(page, 'Users').click({ button: 'right' });
+  } else {
+    await row(page, name).click({ button: 'right' });
+  }
   await page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${entry}")`) }).click();
 };
 /* waits for what the page says in passing */
@@ -401,7 +412,9 @@ await test('a name changed in the Properties is a change until the administrator
   await row(page, 'Sam Rivers-Hale').waitFor();
   await page.keyboard.press('Control+k');
   await page.locator('#cm-msg').waitFor();
-  for (const box of await commit(page).locator('.cm-f input').all()) await box.setChecked(true);
+  for (const box of await commit(page).locator('.cm-f input').all()) {
+    await box.setChecked(true);
+  }
   await page.fill('#cm-msg', 'Sam has a new name');
   await page.click('#cm-go');
   /* the commit is git's work, a few starts of git one after the other: it is waited for, and held to no two seconds */

@@ -89,9 +89,15 @@ await test('every item of the online version is in a clone under its name, kind 
     const expected = [];
     let underLink = Infinity;
     shown.forEach((item, at) => {
-      if (item.depth <= underLink) underLink = Infinity;
-      if (underLink < Infinity || INSIDE.includes(shownKinds[at])) return;
-      if (item.link) underLink = item.depth;
+      if (item.depth <= underLink) {
+        underLink = Infinity;
+      }
+      if (underLink < Infinity || INSIDE.includes(shownKinds[at])) {
+        return;
+      }
+      if (item.link) {
+        underLink = item.depth;
+      }
       expected.push(item.link ? `${item.depth} ${item.name} | ${LINK} | ${item.link}` : line(item, shownKinds[at]));
     });
     const found = real.map((item, at) =>
@@ -318,13 +324,14 @@ await test('no page on the program says of itself that it is a mockup', async ({
     const loaded = [];
     page.on('response', response => {
       const type = response.headers()['content-type'] ?? '';
-      if (/javascript|css|html|json/.test(type))
+      if (/javascript|css|html|json/.test(type)) {
         loaded.push(
           response.text().then(
             body => [response.url(), body],
             () => null,
           ),
         );
+      }
     });
     const WORDS = /mock-?up|example data/i;
     const seen = [];
@@ -337,7 +344,9 @@ await test('no page on the program says of itself that it is a mockup', async ({
     await look('IDE');
     for (const window of ['problems', 'agent', 'git', 'explorer']) {
       const stripe = page.locator(`[data-tw="${window}"]`).first();
-      if (await stripe.count()) await stripe.click();
+      if (await stripe.count()) {
+        await stripe.click();
+      }
       await look(`IDE, with its ${window},`);
     }
     for (const name of ['projects', 'wizard', 'login', '']) {
@@ -380,7 +389,9 @@ async function overview(another, errors, start = {}) {
 const asked = page =>
   page.evaluate(() => {
     const dialog = document.querySelector('#cl');
-    if (!dialog) return null;
+    if (!dialog) {
+      return null;
+    }
     const field = id => dialog.querySelector(id);
     const shown = id => (field(id).hidden ? '' : field(id).textContent.trim());
     return {
@@ -395,7 +406,9 @@ const asked = page =>
   });
 /* fills what is given of the dialog and asks for the clone */
 async function clone(page, { url, directory = '', ref = '', root = '' }) {
-  if (!(await page.locator('#cl').count())) await page.click('button:text-is("Clone Repository")');
+  if (!(await page.locator('#cl').count())) {
+    await page.click('button:text-is("Clone Repository")');
+  }
   await page.fill('#cl-url', url);
   await page.fill('#cl-folder', directory);
   await page.fill('#cl-ref', ref);
@@ -639,8 +652,9 @@ await test('while git clones the dialog says so and can be closed: the clone goe
   errors,
 }) => {
   /* a git that takes its time over a clone, as one over a network does: the program finds it before the real one */
-  if (process.platform === 'win32')
+  if (process.platform === 'win32') {
     return console.log('      (not on Windows: the slow git of this test is a shell script)');
+  }
   const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
   const home = await newHome();
   const slow = join(home, 'slow');

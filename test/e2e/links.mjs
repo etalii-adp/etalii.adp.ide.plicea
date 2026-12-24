@@ -58,9 +58,12 @@ const problems = page => page.locator('[data-panel="problems"] .prb > button');
 async function atlas(another, errors, { applications = true } = {}) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
-  for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
+  for (const name of ['atlas-platform', 'components', ...APPLICATIONS]) {
     await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
-  if (!applications) await withoutApplications(join(repository, PROJECT), APPLICATIONS);
+  }
+  if (!applications) {
+    await withoutApplications(join(repository, PROJECT), APPLICATIONS);
+  }
   const git = committed(repository);
   git('branch', BRANCH);
   const page = await newPage(await another(), errors);
@@ -138,8 +141,9 @@ await test('what a link brings is read-only and says where it comes from, and a 
     await row(page, 'Design system').click();
     const sheet = properties(page);
     await sheet.getByText('Linked repository').waitFor();
-    for (const said of ['This repository', `${EXAMPLES}/components/design-system`, 'Items inside are read-only'])
+    for (const said of ['This repository', `${EXAMPLES}/components/design-system`, 'Items inside are read-only']) {
       assert((await sheet.textContent()).includes(said), `The Properties of the link do not say: ${said}`);
+    }
     equal(await sheet.locator('#p-ref').inputValue(), BRANCH, 'the branch the link follows');
 
     /* an item under it: its text shows and is not typed in, it is not renamed, and it says where it is from */
@@ -150,11 +154,12 @@ await test('what a link brings is read-only and says where it comes from, and a 
       (await page.locator('#doc .code').textContent()).length > 20,
       'The document under a link does not show its text.',
     );
-    for (const said of ['This repository', `${EXAMPLES}/components/design-system`, 'Read-only, from Design system'])
+    for (const said of ['This repository', `${EXAMPLES}/components/design-system`, 'Read-only, from Design system']) {
       assert(
         (await sheet.textContent()).includes(said),
         `The Properties of an item under the link do not say: ${said}`,
       );
+    }
     await row(page, 'Theme tokens').click({ button: 'right' });
     const rename = menuItem(page, 'Rename');
     assert(await rename.evaluate(one => one.classList.contains('dis')), 'An item under a link can be renamed.');
@@ -280,7 +285,9 @@ await test('a root that is changed by hand to a folder that is not there is an e
 
 /* the linked repositories of the Branches popup, each with the branch its link follows */
 const popup = async page => {
-  if (!(await page.locator('.menu.branches').count())) await page.click('#w-branch');
+  if (!(await page.locator('.menu.branches').count())) {
+    await page.click('#w-branch');
+  }
   await page.locator('.menu.branches').waitFor();
 };
 const linkedIn = page =>
@@ -300,8 +307,12 @@ const logs = async (page, expected, what) => {
   const deadline = Date.now() + 4 * SOON;
   for (;;) {
     const now = await logged(page);
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > deadline) return equal(now, expected, what);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > deadline) {
+      return equal(now, expected, what);
+    }
     await page.waitForTimeout(50);
   }
 };

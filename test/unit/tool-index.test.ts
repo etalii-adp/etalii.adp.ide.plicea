@@ -23,11 +23,12 @@ test('every tool of the user portal is a package at the version Plicea comes wit
     /* each kind of the user portal with a tool of its own is there once, by its type */
     const typed = tools.flatMap(one => (one.type ? [one.type] : []));
     assert.equal(new Set(typed).size, typed.length);
-    for (const kind of kinds)
+    for (const kind of kinds) {
       assert.ok(
         tools.some(one => one.type === `adp/${kind.name}` && one.label === kind.label && one.icon === kind.icon),
         kind.name,
       );
+    }
     for (const one of tools) {
       assert.equal(one.version, COMES_WITH);
       const said = JSON.parse(await readFile(join(out, one.package, 'tool.json'), 'utf8')) as ToolPackage;
@@ -38,9 +39,12 @@ test('every tool of the user portal is a package at the version Plicea comes wit
       assert.deepEqual(importsMissing(Object.fromEntries(lent), SERVICE_MODULES), [], one.tool);
       /* the online version runs the same service side in a worker of the browser, which knows no module of Node */
       const service = join(out, one.package, 'service.js');
-      if (existsSync(service))
+      if (existsSync(service)) {
         assert.doesNotMatch(await readFile(service, 'utf8'), /^import\b[^;\n]*?["'](?:node:)?module["'];?$/m, one.tool);
-      if (one.settingsSchema) assert.ok(existsSync(join(out, one.settingsSchema)), one.tool);
+      }
+      if (one.settingsSchema) {
+        assert.ok(existsSync(join(out, one.settingsSchema)), one.tool);
+      }
     }
     assert.ok(existsSync(join(out, 'index.json')));
   } finally {
@@ -65,8 +69,9 @@ test('the program that takes the tools of every set from their packages has the 
       assert.deepEqual(names(packaged.offered), names(bundled.offered), which);
       assert.equal(packaged.wizard.length, bundled.wizard.length, which);
       assert.equal(packaged.unnamed, bundled.unnamed, which);
-      for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks', 'items'] as const)
+      for (const field of ['starters', 'forms', 'folders', 'reads', 'insides', 'agents', 'checks', 'items'] as const) {
         assert.deepEqual(keys(packaged[field]), keys(bundled[field]), `${which} ${field}`);
+      }
       assert.equal(packaged.collaborate.length, bundled.collaborate.length, which);
       assert.equal(packaged.settingsSchemas?.length, bundled.settingsSchemas?.length, which);
     }

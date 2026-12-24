@@ -21,7 +21,9 @@ const SIZES = sizesOf();
 type Server = Awaited<ReturnType<typeof exampleServer>>;
 const servers: Server[] = [];
 after(async () => {
-  for (const server of servers) await server.close();
+  for (const server of servers) {
+    await server.close();
+  }
 });
 /* a page of a service, with the wizard read; told counts what the page as a whole was told, listed what the list of
    projects was */
@@ -29,7 +31,9 @@ async function page(
   given?: Server,
 ): Promise<{ storage: Storage; told: () => number; listed: () => number; server: Server }> {
   const server = given ?? (await exampleServer());
-  if (!given) servers.push(server);
+  if (!given) {
+    servers.push(server);
+  }
   const { storage, told } = await server.storage('icons', 'wizard');
   let listed = 0;
   storage.projects.onChange(() => {
@@ -39,20 +43,26 @@ async function page(
 }
 /* what the program tells by itself, of git, arrives a moment after the call that caused it */
 async function until(holds: () => boolean, what: string): Promise<void> {
-  for (let tries = 0; tries < 400 && !holds(); tries++) await soon();
+  for (let tries = 0; tries < 400 && !holds(); tries++) {
+    await soon();
+  }
   assert.ok(holds(), what);
 }
 const names = (x: Item): string[] => (x.children ?? []).map(k => k.name);
 const child = (x: Item, name: string): Item => {
   const found = (x.children ?? []).find(k => k.name === name);
-  if (!found) throw new Error(`${x.name} holds no ${name}: ${names(x).join(', ')}`);
+  if (!found) {
+    throw new Error(`${x.name} holds no ${name}: ${names(x).join(', ')}`);
+  }
   return found;
 };
 /* a document, once it has arrived */
 async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
   for (let i = 0; i < 400; i++) {
     const d = project.content.doc<T>(x);
-    if (d !== undefined) return d as T | null;
+    if (d !== undefined) {
+      return d as T | null;
+    }
     await soon();
   }
   throw new Error('The document did not arrive.');
@@ -89,7 +99,9 @@ test('the sizes go from a console application up to a solution on a platform, an
     const asked = catalogue.questionsFor(s.id);
     const options = new Set(asked.flatMap(q => q.options.map(o => o.id)));
     assert.ok(asked.some(q => q.step === 'technology') && asked.some(q => q.step === 'delivery'), s.id);
-    for (const id of s.suggests) assert.ok(options.has(id), `${s.id} suggests ${id}, which it is not asked about`);
+    for (const id of s.suggests) {
+      assert.ok(options.has(id), `${s.id} suggests ${id}, which it is not asked about`);
+    }
     assert.ok(catalogue.recipesFor(s.id, s.suggests).length >= 3, `${s.id} starts with recipes`);
   }
   /* a larger solution is asked more, and offered more */
@@ -114,21 +126,24 @@ test('every option brings a recipe, and every recipe is made of what the catalog
   const optionIds = QUESTIONS.flatMap(q => q.options!.map(o => o.id!));
   const ids = new Set<string>();
   assert.equal(new Set(optionIds).size, optionIds.length, 'no option is there twice');
-  for (const q of QUESTIONS)
+  for (const q of QUESTIONS) {
     for (const o of q.options!) {
       const sizes = q.sizes?.length ? q.sizes : SIZES.map(s => s.id!);
-      for (const size of sizes)
+      for (const size of sizes) {
         assert.ok(
           RECIPES.some(r => (!r.sizes?.length || r.sizes.includes(size)) && r.needs?.includes(o.id!)),
           `${o.id} brings nothing for ${size}`,
         );
+      }
     }
+  }
   for (const r of RECIPES) {
     assert.ok(!ids.has(r.id!), `${r.id} is there twice`);
     ids.add(r.id!);
     assert.ok(r.name && r.about && r.elements!.length, r.id);
-    for (const need of r.needs ?? [])
+    for (const need of r.needs ?? []) {
       assert.ok(optionIds.includes(need), `${r.id} needs ${need}, which nobody can choose`);
+    }
     for (const size of r.sizes ?? []) {
       assert.ok(
         SIZES.some(s => s.id === size),
@@ -142,10 +157,13 @@ test('every option brings a recipe, and every recipe is made of what the catalog
     }
     const area = AREAS.find(a => a.name === r.area);
     assert.ok(area, `${r.id} goes in ${r.area}`);
-    for (const e of r.elements!)
+    for (const e of r.elements!) {
       assert.ok(area.accepts!.includes(e.kind!), `${r.area} does not take the ${e.kind} of ${r.id}`);
+    }
   }
-  for (const a of AREAS) assert.ok(drawn(storage, a.icon!) && RECIPES.some(r => r.area === a.name), a.name);
+  for (const a of AREAS) {
+    assert.ok(drawn(storage, a.icon!) && RECIPES.some(r => r.area === a.name), a.name);
+  }
   /* as a page reads them: every element is of a kind the catalogue knows, with an icon that is drawn, in a level that
      takes it */
   const wizard = SIZES.flatMap(s => catalogue.recipesFor(s.id!, optionIds));
@@ -155,8 +173,9 @@ test('every option brings a recipe, and every recipe is made of what the catalog
     const kind = catalogue.kinds[e.kind];
     assert.ok(kind, `${of}: ${e.kind} is no kind`);
     assert.ok(drawn(storage, e.icon || kind.icon), `${of}: no icon ${e.icon || kind.icon}`);
-    if (accepts)
+    if (accepts) {
       assert.ok(accepts.includes(e.kind), `${of}: ${e.name} is a ${e.kind} where only ${accepts.join(', ')} go`);
+    }
   };
   type Raw = NonNullable<(typeof RECIPES)[number]['elements']>[number];
   const walk = (e: RecipeElementInfo, was: Raw, of: string): void => {
@@ -220,7 +239,9 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
   const fileOf = async (x: Item): Promise<string> => {
     for (let i = 0; i < 20; i++) {
       const f = project.content.file(x, '.adp');
-      if (f) return f.text;
+      if (f) {
+        return f.text;
+      }
       await soon();
     }
     throw new Error('The file did not arrive.');
@@ -236,7 +257,9 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
     storage.catalogue.recipesFor(web.sizeId, web.optionIds).reduce((n, r) => n + r.count, 0) - 1,
     'but the group that was shared, which is there once',
   );
-  for (const x of project.solution.all()) assert.equal(x.id.length, 25);
+  for (const x of project.solution.all()) {
+    assert.equal(x.id.length, 25);
+  }
   assert.equal(new Set([...project.solution.all()].map(x => x.id)).size, [...project.solution.all()].length);
 
   /* the brief says what the wizard was told */

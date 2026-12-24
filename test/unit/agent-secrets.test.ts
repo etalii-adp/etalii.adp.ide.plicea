@@ -26,7 +26,9 @@ test('a secret is kept in a file only the user reads, and taken away again', asy
   await keepSecret(file, AGENT_KEY, 'sk-test-123');
   assert.deepEqual(await secretsIn(file), { [AGENT_KEY]: 'sk-test-123' });
   assert.deepEqual(await secretNamesIn(file), [AGENT_KEY]);
-  if (process.platform !== 'win32') assert.equal((await stat(file)).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') {
+    assert.equal((await stat(file)).mode & 0o777, 0o600);
+  }
   await keepSecret(file, AGENT_KEY, '');
   assert.deepEqual(await secretNamesIn(file), []);
 });
@@ -50,7 +52,9 @@ test('an account whose id could reach outside the folder keeps no secrets', () =
 
 test('what holds of every agent setting: nothing where nothing sets it, and the person’s key over the host instance’s', () => {
   const none = agentSettingsFrom({}, { host: {}, user: {} });
-  for (const held of Object.values(none)) assert.deepEqual(held, { notSet: true });
+  for (const held of Object.values(none)) {
+    assert.deepEqual(held, { notSet: true });
+  }
   const held = agentSettingsFrom(
     {
       host: { [AGENT_CONNECTION]: JSON.stringify('api') },

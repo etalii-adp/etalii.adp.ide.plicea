@@ -52,7 +52,9 @@ async function onDisk(clone, file, is, what) {
   let now = '';
   for (let tries = 0; tries < 80; tries++) {
     now = await text(clone, file).catch(() => '');
-    if (is(now)) return now;
+    if (is(now)) {
+      return now;
+    }
     await new Promise(settled => setTimeout(settled, 100));
   }
   throw new Error(`${what}: ${now}`);
@@ -267,7 +269,7 @@ await test('a Directory.Packages.props in a folder of files is made one, and is 
   }
 });
 
-if (process.platform !== 'win32')
+if (process.platform !== 'win32') {
   await test('a restore says what was brought along, and a vulnerable package is in the Problems', async ({
     another,
     errors,
@@ -295,8 +297,9 @@ if (process.platform !== 'win32')
       await program.stop();
     }
   });
+}
 
-if (process.env.SCREENSHOT)
+if (process.env.SCREENSHOT) {
   await test('the image of the catalogue', async ({ errors }) => {
     const program = await startProgram();
     const clone = await cloneOfExample(program.home, 'atlas-platform');
@@ -309,8 +312,9 @@ if (process.env.SCREENSHOT)
         await page.locator('#tabs .tab .x').first().click();
         await page.waitForTimeout(100);
       }
-      if (await page.getByText('HEAD (Current Branch)').isVisible())
+      if (await page.getByText('HEAD (Current Branch)').isVisible()) {
         await page.locator('[data-tw="git"]').first().click();
+      }
       await expand(page, 'Applications');
       await expand(page, 'Grid Loss Explorer');
       await shown(page);
@@ -325,6 +329,7 @@ if (process.env.SCREENSHOT)
       await program.stop();
     }
   });
+}
 
 await browser.close();
 process.exit(done('.NET Package Management walks'));

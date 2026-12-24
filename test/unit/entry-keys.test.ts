@@ -40,7 +40,9 @@ const LEVEL = (line: string): string =>
   ].join('\n');
 const read = (text: string): Settings => {
   const found = readSettings(text);
-  if ('error' in found) throw new Error(found.error);
+  if ('error' in found) {
+    throw new Error(found.error);
+  }
   return found.settings;
 };
 

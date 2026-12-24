@@ -58,8 +58,9 @@ test('a source that was written after the program, as a pull leaves it, has the 
 });
 
 test('what the build writes itself, and what is no source of the program, is no reason to build', () => {
-  for (const folder of WRITTEN as string[])
+  for (const folder of WRITTEN as string[]) {
     assert.equal(asked({ 'src/core/client/ide/main.ts': 10, [`${folder}data.ts`]: 90, [PROGRAM]: 50 }), '', folder);
+  }
   /* the example a person works in, a test, the pages that were built and a note beside them */
   assert.equal(
     asked({

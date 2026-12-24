@@ -24,7 +24,9 @@ function table(heading: string): Map<string, string[]> {
     const [, types, fields] = line.split('|').map(cell => cell.trim());
     const names = (text: string): string[] =>
       [...text.replace(/\([^)]*\)/g, '').matchAll(/`([a-z]+)`/g)].map(m => m[1]);
-    for (const type of names(types)) rows.set(type, names(fields));
+    for (const type of names(types)) {
+      rows.set(type, names(fields));
+    }
   }
   return rows;
 }

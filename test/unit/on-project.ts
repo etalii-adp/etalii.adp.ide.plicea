@@ -58,8 +58,11 @@ export async function onProject<T>(folder: string, git: (...args: string[]) => s
     );
   /* somebody changes a file in a terminal, and the program hears of it */
   const typed = async (path: string, text: string | null): Promise<void> => {
-    if (text === null) await rm(join(folder, path));
-    else await writeFile(join(folder, path), text);
+    if (text === null) {
+      await rm(join(folder, path));
+    } else {
+      await writeFile(join(folder, path), text);
+    }
     await workspace.opened.changed(project.info.id, [path]);
   };
   /* the lines git diff takes away from a file and adds to it */

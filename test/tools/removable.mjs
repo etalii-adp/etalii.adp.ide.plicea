@@ -109,11 +109,12 @@ function withDependents(folder) {
   const gone = new Set([folder]);
   for (let grew = true; grew;) {
     grew = false;
-    for (const [one, list] of needs)
+    for (const [one, list] of needs) {
       if (!gone.has(one) && list.some(need => gone.has(need))) {
         gone.add(one);
         grew = true;
       }
+    }
   }
   return [...gone];
 }
@@ -122,16 +123,22 @@ async function without(folder) {
   const gone = withDependents(folder);
   const copy = mkdtempSync(join(tmpdir(), `plicea-without-${folder}-`));
   try {
-    for (const one of COPIED) cpSync(join(ROOT, one), join(copy, one), { recursive: true });
+    for (const one of COPIED) {
+      cpSync(join(ROOT, one), join(copy, one), { recursive: true });
+    }
     symlinkSync(join(ROOT, 'node_modules'), join(copy, 'node_modules'), 'dir');
-    for (const one of gone) rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
+    for (const one of gone) {
+      rmSync(join(copy, setOf.get(one), one), { recursive: true, force: true });
+    }
     /* the tests of the tools that are left that need a tool that is gone (tests/with-<tool>/) go with it */
-    for (const one of gone)
-      for (const [other, set] of setOf)
+    for (const one of gone) {
+      for (const [other, set] of setOf) {
         rmSync(join(copy, set, other, versionOf(join(set, other)), 'tests', `with-${one}`), {
           recursive: true,
           force: true,
         });
+      }
+    }
     /* the tools that are left are found and checked as the build finds them (tools.mjs) */
     const failed = [];
     try {
@@ -140,7 +147,9 @@ async function without(folder) {
       failed.push(`run without it: tools.mjs: ${`${e.stderr}`.trim().split('\n')[0]}`);
     }
     for (const check of CHECKS) {
-      if (!existsSync(join(copy, check[1] === '.' ? 'tsconfig.json' : join(check[1], 'tsconfig.json')))) continue;
+      if (!existsSync(join(copy, check[1] === '.' ? 'tsconfig.json' : join(check[1], 'tsconfig.json')))) {
+        continue;
+      }
       try {
         await run(process.execPath, [join(ROOT, 'node_modules/typescript/bin/tsc'), '--noEmit', ...check], {
           cwd: copy,
@@ -184,20 +193,28 @@ const MADE_OF = {
   'git-storage': [],
 };
 for (const [folder, expected] of Object.entries(MADE_OF)) {
-  if (!folders.includes(folder)) continue;
+  if (!folders.includes(folder)) {
+    continue;
+  }
   const gone = withDependents(folder)
     .filter(one => one !== folder)
     .sort();
-  if (JSON.stringify(gone) !== JSON.stringify(expected))
+  if (JSON.stringify(gone) !== JSON.stringify(expected)) {
     throw new Error(`${folder} takes ${gone.join(', ') || 'nothing'} with it, not ${expected.join(', ') || 'nothing'}`);
+  }
 }
 
 const asked = process.argv.slice(2);
-for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is not a tool of ${SETS.join(' or ')}`);
+for (const one of asked) {
+  if (!folders.includes(one)) {
+    throw new Error(`${one} is not a tool of ${SETS.join(' or ')}`);
+  }
+}
 /* TOOLS_SHARD=k/n tries every n-th tool from the k-th on, so that n runners share the tools (the Build workflow) */
 const [shard, shards] = (process.env.TOOLS_SHARD ?? '1/1').split('/').map(Number);
-if (!(shards >= 1 && shard >= 1 && shard <= shards))
+if (!(shards >= 1 && shard >= 1 && shard <= shards)) {
   throw new Error(`TOOLS_SHARD is k/n with 1 <= k <= n, not ${process.env.TOOLS_SHARD}`);
+}
 /* TOOLS_ONLY names, separated by spaces, the tools to try where it is set, leaving out a name that is no tool that can
    be taken away: the Build workflow sets it on a pull request that changed the folders of some tools and nothing else
    (.github/select-tests.mjs), to the changed tools, or - for none; unset or *, every tool is tried */
@@ -209,7 +226,9 @@ const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus
 const results = [];
 await Promise.all(
   Array.from({ length: atOnce }, async () => {
-    while (queue.length) results.push(await without(queue.shift()));
+    while (queue.length) {
+      results.push(await without(queue.shift()));
+    }
   }),
 );
 let failures = 0;
@@ -228,7 +247,9 @@ for (const { folder, gone, failed } of results.sort((a, b) => a.folder.localeCom
   console.log(
     `FAIL  ${folder}${also}: ${files.length ? `${files.length} files outside its folders know it` : 'what is left logs that it is missing'}`,
   );
-  for (const line of failed.slice(0, 8)) console.log(`      ${line.slice(0, 200)}`);
+  for (const line of failed.slice(0, 8)) {
+    console.log(`      ${line.slice(0, 200)}`);
+  }
 }
 console.log(`${results.length - failures} of ${results.length} tools can be taken away by removing their folders`);
 process.exit(failures ? 1 : 0);

@@ -18,7 +18,9 @@ import type { Item } from '../../src/core/client/common/ide/types';
 
 const stops: (() => void)[] = [];
 afterEach(() => {
-  for (const stop of stops.splice(0)) stop();
+  for (const stop of stops.splice(0)) {
+    stop();
+  }
   unbindState();
 });
 
@@ -113,7 +115,9 @@ test('a part that went without something the page asked for is drawn when it arr
   let here = false;
   let waited = 0;
   const status = counted('status', () => {
-    if (!here && waitsHere()) waited++;
+    if (!here && waitsHere()) {
+      waited++;
+    }
   });
   const git = counted('git', () => state.git);
   here = true;

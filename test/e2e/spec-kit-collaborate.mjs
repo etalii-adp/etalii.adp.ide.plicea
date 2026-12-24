@@ -51,7 +51,9 @@ const boxesOf = page =>
 async function until(check, what, within = 6000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -59,7 +61,9 @@ async function until(check, what, within = 6000) {
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -75,8 +79,9 @@ async function share(host) {
   await menuItem(host, 'Collaborate').click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
   return link;
 }
@@ -110,12 +115,16 @@ await test('spec kit: in the online version a guest reads the project the host s
   await ana.locator('#doc .sk-detail h1, #doc .sk-detail h2').first().waitFor();
   /* the online version saves a tick as the program does (etalii.adp spec 109): the guest's shows at the host */
   for (const page of [host, ana]) {
-    if (page === host) await feature(page, 'specs/002-tariff-classes');
+    if (page === host) {
+      await feature(page, 'specs/002-tariff-classes');
+    }
     await tab(page, 'Tasks');
     await page.locator('#doc .sk-task').first().waitFor();
   }
   const open = (await boxesOf(host)).filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
-  if (!open.length) fail('the feature has no open task');
+  if (!open.length) {
+    fail('the feature has no open task');
+  }
   await ana.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
   await until(
     async () => (await boxesOf(host)).includes(`${open[0]}:x`),
@@ -149,7 +158,9 @@ await test('spec kit: on the program a task the guest ticks is saved at the host
     }
     const start = await boxesOf(host);
     const open = start.filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
-    if (open.length < 2) fail(`the feature has ${open.length} open tasks`);
+    if (open.length < 2) {
+      fail(`the feature has ${open.length} open tasks`);
+    }
     /* the guest ticks the first open task: the host's file has it, and the host shows it */
     await ana.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
     await until(
@@ -157,7 +168,9 @@ await test('spec kit: on the program a task the guest ticks is saved at the host
       async () => `the guest's tick does not show at the host: ${(await boxesOf(host)).join(' ')}`,
     );
     const file = await readFile(join(clone.folder, 'specs/002-tariff-classes/tasks.md'), 'utf8');
-    if (!new RegExp(`^- \\[[xX]\\] ${open[0]}\\b`, 'm').test(file)) fail(`tasks.md does not have ${open[0]} ticked`);
+    if (!new RegExp(`^- \\[[xX]\\] ${open[0]}\\b`, 'm').test(file)) {
+      fail(`tasks.md does not have ${open[0]} ticked`);
+    }
     /* the host ticks the second: the guest shows it, and keeps the first */
     await host.locator(`#doc .sk-task[data-task="${open[1]}"] input`).click();
     await until(

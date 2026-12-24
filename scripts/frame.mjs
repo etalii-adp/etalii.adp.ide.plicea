@@ -10,9 +10,15 @@ const lines = text => text.replaceAll('\r\n', '\n');
 /* what a page says of itself, from the comment its file starts with: one `name: value` to a line */
 const facts = text => {
   const comment = /^<!--\n([\s\S]*?)\n-->\n/.exec(text);
-  if (!comment) throw new Error('A page starts with a comment that says its page, title, styles and script.');
+  if (!comment) {
+    throw new Error('A page starts with a comment that says its page, title, styles and script.');
+  }
   const said = Object.fromEntries(comment[1].split('\n').map(line => line.split(/:\s*(.*)/s).slice(0, 2)));
-  for (const name of ['page', 'title', 'script']) if (!said[name]) throw new Error(`A page says its ${name}.`);
+  for (const name of ['page', 'title', 'script']) {
+    if (!said[name]) {
+      throw new Error(`A page says its ${name}.`);
+    }
+  }
   return { ...said, shows: text.slice(comment[0].length) };
 };
 
@@ -56,7 +62,9 @@ const REPEAT = /^\/\* light-theme-again:[^\n]*\*\/\n/m;
 export const themed = sheet => {
   const css = lines(sheet);
   const light = /^:root\[data-theme='light'\] \{\n([\s\S]*?)^\}\n/m.exec(css);
-  if (!light || !REPEAT.test(css)) throw new Error('The colours have a light theme, and say where it is repeated.');
+  if (!light || !REPEAT.test(css)) {
+    throw new Error('The colours have a light theme, and say where it is repeated.');
+  }
   const again = light[1].replace(/^/gm, '  ').replace(/(?<! ) +$/, '');
   return css.replace(
     REPEAT,
@@ -68,6 +76,8 @@ export const themed = sheet => {
    storage is where it came from (storage/index.ts reads it). A page of the administration portal says that its storage
    is that portal's (storage: 'admin'). */
 export const workspacePage = (html, storage = 'workspace') => {
-  if (!html.includes('<html lang="en" ')) throw new Error('A page starts with the html element of the frame.');
+  if (!html.includes('<html lang="en" ')) {
+    throw new Error('A page starts with the html element of the frame.');
+  }
   return html.replace('<html lang="en" ', `<html lang="en" data-storage="${storage}" `);
 };

@@ -74,12 +74,14 @@ await test('each error is a row of the Problems with its files, disables exactly
       FAULTS.flatMap(fault => fault.rows).sort(),
       'the rows that show as disabled',
     );
-    for (const fault of FAULTS)
-      for (const path of fault.rows)
+    for (const fault of FAULTS) {
+      for (const path of fault.rows) {
         assert(
           rows.find(one => one.path === path).why.includes(fault.says),
           `${path} does not say why it is disabled.`,
         );
+      }
+    }
 
     /* a disabled document says so above its text, and its name is not changed; one nothing is wrong with is */
     const conflict = FAULTS.find(fault => fault.code === 'conflict');
@@ -90,13 +92,14 @@ await test('each error is a row of the Problems with its files, disables exactly
     await settled(page);
     assert((await page.locator('#rn').count()) === 0, 'The name of a disabled item can be changed.');
     await row(page, 'Merged').click({ button: 'right' });
-    for (const what of ['Rename', 'Move', 'Delete'])
+    for (const what of ['Rename', 'Move', 'Delete']) {
       assert(
         await page
           .locator('body > .menu > .mi.dis, body > .menu > .mi[aria-disabled="true"]', { hasText: what })
           .count(),
         `${what} is offered for a disabled item.`,
       );
+    }
     await page.keyboard.press('Escape');
     await row(page, FINE.name).click();
     await opened(page).waitFor();
@@ -124,8 +127,9 @@ await test('each error is a row of the Problems with its files, disables exactly
       equal((await problems(page)).length, left.length, `how many problems are left after: ${fault.says}`);
       await settled(page);
       const now = await explorer(page);
-      for (const path of fault.rows)
+      for (const path of fault.rows) {
         assert(!now.some(one => one.path === path && one.disabled), `${path} still shows as disabled.`);
+      }
     }
     await openEveryRow(page);
     assert(!(await explorer(page)).some(one => one.disabled), 'Something still shows as disabled.');

@@ -47,8 +47,11 @@ const drawnNow = page =>
         const paints = new Set();
         for (const part of [element, ...element.querySelectorAll('*')]) {
           const style = getComputedStyle(part);
-          for (const paint of [style.stroke, style.fill, style.color, style.backgroundColor])
-            if (paint && paint !== 'none' && paint !== 'rgba(0, 0, 0, 0)') paints.add(paint);
+          for (const paint of [style.stroke, style.fill, style.color, style.backgroundColor]) {
+            if (paint && paint !== 'none' && paint !== 'rgba(0, 0, 0, 0)') {
+              paints.add(paint);
+            }
+          }
         }
         objects[element.dataset.el] = [...paints];
       }
@@ -63,20 +66,28 @@ const drawnNow = page =>
 export async function drawnInTheme(page, lines, theme) {
   const wrong = now => {
     const colours = new Set(Object.values(now.themed));
-    if (colours.size !== PALETTE.length) return `two colours of the palette are the same in the ${theme} theme`;
-    if (colours.has(now.surface)) return `a colour of the palette is the colour of the surface in the ${theme} theme`;
+    if (colours.size !== PALETTE.length) {
+      return `two colours of the palette are the same in the ${theme} theme`;
+    }
+    if (colours.has(now.surface)) {
+      return `a colour of the palette is the colour of the surface in the ${theme} theme`;
+    }
     for (const line of lines) {
       const id = /^ {2}- \{ id: ([0-9a-z]+), /.exec(line)[1];
       const paints = now.objects[id];
-      if (!paints) return `the object ${id} is not drawn`;
+      if (!paints) {
+        return `the object ${id} is not drawn`;
+      }
       /* a memo is filled with a tint of its colour, and a text says what it says in the colour its line names */
       const memo = keyOf(line, 'form') === 'memo';
       const named = [keyOf(line, 'colour') ?? 'ink', ...(memo ? [] : [keyOf(line, 'fill')])].filter(
         name => name && name !== 'none',
       );
-      for (const name of named)
-        if (!paints.includes(now.themed[name]))
+      for (const name of named) {
+        if (!paints.includes(now.themed[name])) {
           return `the ${typeOf(line)} ${id} names ${name}, which is ${now.themed[name]} in the ${theme} theme, and is painted in ${paints.join(', ')}`;
+        }
+      }
     }
     return '';
   };
@@ -93,16 +104,20 @@ export async function opensWhole(page, lines) {
     () => page.locator('#doc #sc-plane [data-el]').evaluateAll(list => new Set(list.map(one => one.dataset.el)).size),
     lines.length,
   );
-  if ((await page.locator('.toast').count()) !== 0) fail('an example drawing opens with a message');
-  if ((await page.locator('#doc #sc').getAttribute('data-waiting')) !== '0')
+  if ((await page.locator('.toast').count()) !== 0) {
+    fail('an example drawing opens with a message');
+  }
+  if ((await page.locator('#doc #sc').getAttribute('data-waiting')) !== '0') {
     fail('an example drawing that was opened waits to be written');
+  }
   /* every type of object is among what is drawn */
   const types = await page
     .locator('#doc #sc-plane [data-el]')
     .evaluateAll(list => [...new Set(list.map(one => one.dataset.type))].sort());
   const held = [...new Set(lines.map(typeOf))].sort();
-  if (JSON.stringify(types) !== JSON.stringify(held))
+  if (JSON.stringify(types) !== JSON.stringify(held)) {
     fail(`the drawing draws ${types.join(', ')} and its file holds ${held.join(', ')}`);
+  }
 }
 
 /* The drawing that is open in both themes, and a stroke made in each read in the other. */
@@ -112,8 +127,12 @@ export async function themes(page, lines) {
     await chooseTheme(page, theme);
     seen[theme] = await drawnInTheme(page, lines, theme);
   }
-  if (seen.light.surface === seen.dark.surface) fail('the surface has the same colour in both themes');
-  if (seen.light.themed.ink === seen.dark.themed.ink) fail('ink is the same colour in both themes');
+  if (seen.light.surface === seen.dark.surface) {
+    fail('the surface has the same colour in both themes');
+  }
+  if (seen.light.themed.ink === seen.dark.themed.ink) {
+    fail('ink is the same colour in both themes');
+  }
 
   /* a red stroke made in the dark theme, and a blue one in the light theme */
   const room = await roomOf(page);
@@ -144,15 +163,19 @@ export async function themes(page, lines) {
   await page.locator('[data-dm="diagram"]').click();
   await page.locator('#doc #sc-surface').waitFor();
   const added = now.filter(line => !lines.includes(line));
-  if (added.length !== 2 || added.some((line, i) => keyOf(line, 'colour') !== made[i] || typeOf(line) !== 'stroke'))
+  if (added.length !== 2 || added.some((line, i) => keyOf(line, 'colour') !== made[i] || typeOf(line) !== 'stroke')) {
     fail(`the two strokes are kept as: ${added.join(' | ')}`);
-  if (/#[0-9a-f]{3,8}\b|rgb\(/i.test(added.join('\n')))
+  }
+  if (/#[0-9a-f]{3,8}\b|rgb\(/i.test(added.join('\n'))) {
     fail('a stroke of the palette is kept with the value of a theme');
+  }
   /* the stroke made in the dark theme shows in the light one, where the page is now, and the other way round */
   const light = await drawnInTheme(page, now, 'light');
   await chooseTheme(page, 'dark');
   const dark = await drawnInTheme(page, now, 'dark');
-  for (const colour of made)
-    if (light.themed[colour] === light.surface || dark.themed[colour] === dark.surface)
+  for (const colour of made) {
+    if (light.themed[colour] === light.surface || dark.themed[colour] === dark.surface) {
       fail(`${colour} is the colour of the surface in a theme`);
+    }
+  }
 }

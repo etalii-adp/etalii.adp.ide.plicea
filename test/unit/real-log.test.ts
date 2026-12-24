@@ -78,8 +78,9 @@ test('the commits of a log are drawn in lanes, each line clear of the commits it
   assert.deepEqual(placeOf(''), { skip: 0, lanes: [] });
   assert.deepEqual(placeOf('100'), { skip: 100, lanes: [] });
   assert.deepEqual(placeOf('3;abcd,,0123456789abcdef'), { skip: 3, lanes: ['abcd', '', '0123456789abcdef'] });
-  for (const not of ['x', '-1', '1;', '1;--all', '1;abc', '3;abcd,HEAD', '1e3', ' 1'])
+  for (const not of ['x', '-1', '1;', '1;--all', '1;abc', '3;abcd,HEAD', '1e3', ' 1']) {
     assert.equal(placeOf(not), null, not);
+  }
 });
 
 test('the log of several repositories is one list, the newest commit first whichever root it is of, a part at a time with the lines of each root among its own commits', async () => {
@@ -233,8 +234,9 @@ test('the log of several repositories is one list, the newest commit first which
     'r1,2;0.abc',
     'r-1,2',
     ' r1,2',
-  ])
+  ]) {
     assert.equal(placesOf(not, 2), null, not);
+  }
   assert.equal(await partOfRoots(both(), { ...ask, after: '100' }), null);
 });
 
@@ -313,13 +315,15 @@ test('the log is read a part at a time with its graph, and is kept to a branch, 
     [2, merge.lane, merge.lane, merge.parentLanes[1]],
   );
   assert.notEqual(merge.parentLanes[1], merge.lane);
-  for (const [row, commit] of whole.commits.entries())
+  for (const [row, commit] of whole.commits.entries()) {
     for (const [which, parent] of commit.parents.entries()) {
       const below = whole.commits.findIndex(other => other.fullHash.startsWith(parent));
       assert.ok(below > row, `${commit.message} is before its parent`);
-      for (let between = row + 1; between < below; between++)
+      for (let between = row + 1; between < below; between++) {
         assert.notEqual(whole.commits[between].lane, commit.parentLanes[which], `a line through ${commit.message}`);
+      }
     }
+  }
 
   /* a part at a time is the same log with the same graph, and the last part says that it is */
   const parts: (typeof whole.commits)[number][] = [];
@@ -373,7 +377,9 @@ test('the log is read a part at a time with its graph, and is kept to a branch, 
   assert.deepEqual(theirs, terminal('--all', '--author=A test'));
 
   /* what is no end of a part, and no repository of the project, is refused */
-  for (const not of ['x', '3;--all', '-1']) assert.equal((await refused(log({ after: not }))).code, 'invalid', not);
+  for (const not of ['x', '3;--all', '-1']) {
+    assert.equal((await refused(log({ after: not }))).code, 'invalid', not);
+  }
   assert.equal((await refused(log({ branch: '--all' }))).code, 'invalid');
   assert.equal((await refused(log({ root: 'another' }))).code, 'unknown');
   close();
@@ -390,7 +396,9 @@ test('the log of a repository has a merge that changed nothing more, which the l
   /* a commit that says it was committed years from now, as a clock that is wrong leaves one, with a commit on top of
      it that says it is older, and another branch that has it */
   const committedAt = async (moment: string, branch: string, message: string): Promise<void> => {
-    if (branch) git('switch', '--quiet', '-c', branch);
+    if (branch) {
+      git('switch', '--quiet', '-c', branch);
+    }
     await write(repository, { 'notes.md': `# Notes\n\n${message}.\n` });
     process.env.GIT_COMMITTER_DATE = moment;
     try {
@@ -582,8 +590,9 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
     call(Git.method.cherryPick, { projectId, hash: guide }),
     call(Git.method.revert, { projectId, hash: picked }),
     call(Git.method.reset, { projectId, hash: before, mode: ResetMode.HARD }),
-  ])
+  ]) {
     assert.match((await refused(asked)).message, /^The repository is in the middle of a cherry-pick: /);
+  }
   git('cherry-pick', '--abort');
   await write(repository, { 'docs/plain/loose.txt': 'mine\n' });
 
@@ -808,7 +817,9 @@ test('a file is compared between commits and with what is on disk, has the commi
 test('a page reads the next part of a log that is longer than a part when it is asked for, once however often that is, and a log that is kept to something else meanwhile is what it is kept to', async () => {
   const { folder, git } = await shop('git-log-parts');
   git('tag', 'first');
-  for (let made = 0; made < 105; made++) git('commit', '--quiet', '--allow-empty', '-m', `Step ${made}`);
+  for (let made = 0; made < 105; made++) {
+    git('commit', '--quiet', '--allow-empty', '-m', `Step ${made}`);
+  }
   const { page, projectId } = await opened(folder);
   const storage = new Storage(page.wire);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);

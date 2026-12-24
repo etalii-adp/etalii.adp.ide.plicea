@@ -85,7 +85,9 @@ const tests = folders
       (!browserGit || name.startsWith('real-git')),
   );
 const twice = tests.map(one => one.name).filter((name, at, all) => all.indexOf(name) !== at);
-if (twice.length) throw new Error(`Two tests are named ${twice.join(', ')}`);
+if (twice.length) {
+  throw new Error(`Two tests are named ${twice.join(', ')}`);
+}
 const concurrency = Number(process.env.TEST_CONCURRENCY) || Math.min(2 * availableParallelism(), 8);
 const timeout = Number(process.env.TEST_TIMEOUT) || 300_000;
 rmSync(out, { recursive: true, force: true });
@@ -93,7 +95,7 @@ rmSync(out, { recursive: true, force: true });
    until all are made: all of them at once took more than the 16 GB of a runner of GitHub's, which ended the runner. So
    they are made this many at a time. */
 const BUNDLED = 50;
-for (let at = 0; at < tests.length; at += BUNDLED)
+for (let at = 0; at < tests.length; at += BUNDLED) {
   await build({
     entryPoints: Object.fromEntries(tests.slice(at, at + BUNDLED).map(one => [one.name, one.file])),
     outdir: out,
@@ -111,6 +113,7 @@ for (let at = 0; at < tests.length; at += BUNDLED)
     outExtension: { '.js': '.mjs' },
     inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
   });
+}
 /* the files of each pass, run with Node's test runner, at most `at` at once */
 let run;
 const pass = (files, at) =>
@@ -164,7 +167,11 @@ const watchdog = setTimeout(() => {
 const timed = tests.filter(one => timing(one.file));
 const others = tests.filter(one => !timed.includes(one));
 const codes = [];
-if (others.length) codes.push(await pass(others, concurrency));
-if (timed.length) codes.push(await pass(timed, Number(process.env.TEST_TIMING_CONCURRENCY) || 1));
+if (others.length) {
+  codes.push(await pass(others, concurrency));
+}
+if (timed.length) {
+  codes.push(await pass(timed, Number(process.env.TEST_TIMING_CONCURRENCY) || 1));
+}
 clearTimeout(watchdog);
 process.exit(codes.find(code => code !== 0) ?? 0);

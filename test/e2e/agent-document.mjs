@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -62,8 +64,11 @@ const shown = page =>
     };
   });
 async function toDocument(page, from) {
-  if (from === 'stripe') await stripeButton(page).click({ button: 'right' });
-  else await page.locator('[data-panel="agent"] [data-pm]').click();
+  if (from === 'stripe') {
+    await stripeButton(page).click({ button: 'right' });
+  } else {
+    await page.locator('[data-panel="agent"] [data-pm]').click();
+  }
   await menuItem(page, 'Document panel').click();
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
 }

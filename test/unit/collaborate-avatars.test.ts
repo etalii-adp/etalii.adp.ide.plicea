@@ -12,7 +12,9 @@ test('there are sixteen figures and twelve colours, each once', () => {
 test('eleven participants share no figure and no colour as long as there are enough, and never a pair', () => {
   const avatars = new Avatars();
   const taken: Avatar[] = [];
-  for (let i = 0; i < 40; i++) taken.push(avatars.next(taken));
+  for (let i = 0; i < 40; i++) {
+    taken.push(avatars.next(taken));
+  }
   assert.equal(new Set(taken.slice(0, 12).map(a => a.colour)).size, 12);
   assert.equal(new Set(taken.slice(0, 12).map(a => a.figure)).size, 12);
   assert.equal(new Set(taken.map(a => `${a.figure}/${a.colour}`)).size, 40);

@@ -97,7 +97,9 @@ async function onDisk(clone, path, is, within = 1000) {
   const until = Date.now() + within;
   for (;;) {
     const now = await text(clone, path).catch(() => '');
-    if (is(now)) return now;
+    if (is(now)) {
+      return now;
+    }
     assert(Date.now() < until, `${path} is not as expected within ${within} ms: ${JSON.stringify(now.slice(-200))}`);
     await new Promise(next => setTimeout(next, 25));
   }
@@ -108,7 +110,9 @@ const openTool = async (page, name) => {
   await page.locator('#doc .tool').waitFor();
 };
 const toolbox = async page => {
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   await page.locator('#toolbox').waitFor();
 };
 const problems = page => page.locator('[data-panel="problems"] .prb > button');

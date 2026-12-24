@@ -17,9 +17,11 @@ test('a file is read, and asked about, by the absolute path the program gave', a
 });
 
 test('a relative path, or one that steps up out of where it leads, is refused before the disk is asked', async () => {
-  for (const path of ['a.txt', './a.txt', `${tmpdir()}/../etc/passwd`, `${tmpdir()}/x/../../etc`])
-    for (const ask of [files.read, files.about, files.real])
+  for (const path of ['a.txt', './a.txt', `${tmpdir()}/../etc/passwd`, `${tmpdir()}/x/../../etc`]) {
+    for (const ask of [files.read, files.about, files.real]) {
       await assert.rejects(async () => ask(path), /is no path the program gave/, path);
+    }
+  }
 });
 
 /* a tool that declares one command and one host, as its tool.ts says */

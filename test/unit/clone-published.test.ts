@@ -34,7 +34,9 @@ let p: Published;
 
 const commitInSource = async (files: Record<string, string>, message: string): Promise<string> => {
   const run = gitIn(source);
-  for (const [name, text] of Object.entries(files)) await writeFile(join(source, name), text);
+  for (const [name, text] of Object.entries(files)) {
+    await writeFile(join(source, name), text);
+  }
   run('add', '.');
   run('-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', message);
   served.standIn.update();
@@ -42,7 +44,9 @@ const commitInSource = async (files: Record<string, string>, message: string): P
 };
 const inClone = (name: string) => readFile(join(p.dir, name), 'utf8');
 const visitorCommits = async (files: Record<string, string>, message: string) => {
-  for (const [name, text] of Object.entries(files)) await writeFile(join(p.dir, name), text);
+  for (const [name, text] of Object.entries(files)) {
+    await writeFile(join(p.dir, name), text);
+  }
   await p.git.add(p.dir, Object.keys(files));
   const file = join(into, 'message.txt');
   await writeFile(file, message + '\n');
@@ -54,8 +58,9 @@ before(async () => {
   into = await mkdtemp(join(tmpdir(), 'clone-published-'));
   gitIn(source)('init', '--quiet', '--initial-branch=develop');
   served = await relayed(source);
-  for (const n of [1, 2, 3])
+  for (const n of [1, 2, 3]) {
     commits.push(await commitInSource({ 'notes.md': `version ${n}\n`, 'other.md': 'other\n' }, `version ${n}`));
+  }
   const headers = { Origin: ORIGIN };
   const git = browserGit({ fs, http, address: ADDRESS, through: served.url, headers });
   p = {

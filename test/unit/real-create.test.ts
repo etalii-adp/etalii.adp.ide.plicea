@@ -48,10 +48,15 @@ const there = (path: string): Promise<boolean> =>
 async function filesIn(folder: string, under = ''): Promise<string[]> {
   const found: string[] = [];
   for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
-    if (entry.name === '.git') continue;
+    if (entry.name === '.git') {
+      continue;
+    }
     const path = under ? `${under}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) found.push(...(await filesIn(folder, path)));
-    else found.push(path);
+    if (entry.isDirectory()) {
+      found.push(...(await filesIn(folder, path)));
+    } else {
+      found.push(path);
+    }
   }
   return found.sort();
 }
@@ -146,8 +151,9 @@ test('every kind of solution with every recipe it is offered is written whole: e
         walk(`${path}/${element.name}`, element.children);
       }
     };
-    for (const recipe of wizard.recipes.filter(recipe => asked.recipeIds.includes(recipe.id)))
+    for (const recipe of wizard.recipes.filter(recipe => asked.recipeIds.includes(recipe.id))) {
       walk(recipe.area, recipe.elements);
+    }
     const byId = new Map(items.map(item => [item.id, item]));
     const pathOf = (id: string): string => {
       const item = byId.get(id)!;
@@ -250,9 +256,14 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
       assert.deepEqual([link.link!.ref, link.link!.root], ['', '']);
       assert.ok(!existsSync(join(folder, basename(link.link!.repository))));
     }
-    if (links.length) linking = example.id;
-    if (links.length) assert.notEqual(project!.root, '', `${example.name} has links and is the folder itself`);
-    else assert.equal(project!.root, '', `${example.name} has no links and is not the folder itself`);
+    if (links.length) {
+      linking = example.id;
+    }
+    if (links.length) {
+      assert.notEqual(project!.root, '', `${example.name} has links and is the folder itself`);
+    } else {
+      assert.equal(project!.root, '', `${example.name} has no links and is not the folder itself`);
+    }
   }
   assert.deepEqual(says, []);
   /* a second copy beside the first one gets repositories of its own, with a number after their names */
@@ -315,8 +326,11 @@ test('a location that is not given is made of the name in the person’s own fol
     assert.ok(await there(join(home, 'work', 'other', '.adp')));
   } finally {
     process.env.HOME = before.HOME;
-    if (before.USERPROFILE === undefined) delete process.env.USERPROFILE;
-    else process.env.USERPROFILE = before.USERPROFILE;
+    if (before.USERPROFILE === undefined) {
+      delete process.env.USERPROFILE;
+    } else {
+      process.env.USERPROFILE = before.USERPROFILE;
+    }
   }
 });
 

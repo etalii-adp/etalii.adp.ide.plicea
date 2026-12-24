@@ -92,7 +92,7 @@ const inked = async (page, shot) =>
       const ink = (from, to) => {
         let first = null;
         let last = null;
-        for (let y = box.top + 3; y < box.bottom - 3; y += 1 / scale)
+        for (let y = box.top + 3; y < box.bottom - 3; y += 1 / scale) {
           for (let x = from; x < to; x += 1 / scale) {
             const pixel = at(x, y);
             if (pixel.reduce((sum, part, i) => sum + Math.abs(part - ground[i]), 0) > 150) {
@@ -101,6 +101,7 @@ const inked = async (page, shot) =>
               break;
             }
           }
+        }
         return first === null ? null : (first + last + 1 / scale) / 2 - middle;
       };
       return {
@@ -116,7 +117,7 @@ const browser = await chromium.launch();
 const failures = [];
 try {
   const page = await browser.newPage({ deviceScaleFactor: 2 });
-  for (const theme of ['dark', 'light'])
+  for (const theme of ['dark', 'light']) {
     for (const [length, choice] of Object.entries(CHOICES)) {
       const body = Object.entries(PLACES)
         .map(
@@ -138,8 +139,9 @@ try {
         !(await page.evaluate(() =>
           [...document.fonts].some(font => font.family.includes('Inter') && font.status === 'loaded'),
         ))
-      )
+      ) {
         throw new Error("the pages' Inter did not load");
+      }
       /* the page fades in as it is ready (transitions.css) */
       await page.waitForFunction(() => getComputedStyle(document.body).opacity === '1');
       const seen = await page.evaluate(() => {
@@ -178,41 +180,62 @@ try {
       const ink = await inked(page, shot);
       const where = name => `${theme}, ${name}, a ${length} choice`;
       for (const { name, button } of seen.places) {
-        if (PILLS.has(name)) continue;
-        if (!button.chevron)
+        if (PILLS.has(name)) {
+          continue;
+        }
+        if (!button.chevron) {
           failures.push(`${where(name)}: the dropdown has no chevron of 16 by 16 centred at its right`);
-        if (!button.room) failures.push(`${where(name)}: the text of the dropdown can run under its chevron`);
+        }
+        if (!button.room) {
+          failures.push(`${where(name)}: the text of the dropdown can run under its chevron`);
+        }
       }
       /* the ink of the text and of the chevron: each within a pixel of the middle and of each other */
       for (const { name, text, chevron, between } of ink) {
         const off = value => `${value > 0 ? 'under' : 'over'} the middle by ${Math.abs(value).toFixed(2)}px`;
-        if (text === null) failures.push(`${where(name)}: no text is drawn`);
-        else if (Math.abs(text) > 1) failures.push(`${where(name)}: the text is not centred, it is ${off(text)}`);
-        if (PILLS.has(name)) continue;
-        if (chevron === null) failures.push(`${where(name)}: no chevron is to be seen`);
-        else if (Math.abs(chevron) > 1)
+        if (text === null) {
+          failures.push(`${where(name)}: no text is drawn`);
+        } else if (Math.abs(text) > 1) {
+          failures.push(`${where(name)}: the text is not centred, it is ${off(text)}`);
+        }
+        if (PILLS.has(name)) {
+          continue;
+        }
+        if (chevron === null) {
+          failures.push(`${where(name)}: no chevron is to be seen`);
+        } else if (Math.abs(chevron) > 1) {
           failures.push(`${where(name)}: the chevron is not centred, it is ${off(chevron)}`);
-        else if (text !== null && Math.abs(text - chevron) > 1)
+        } else if (text !== null && Math.abs(text - chevron) > 1) {
           failures.push(`${where(name)}: the text and the chevron are not on one line`);
-        if (between !== null) failures.push(`${where(name)}: the text runs into the chevron`);
+        }
+        if (between !== null) {
+          failures.push(`${where(name)}: the text runs into the chevron`);
+        }
       }
-      if (length === 'long') continue;
-      for (const { name, options } of seen.places)
+      if (length === 'long') {
+        continue;
+      }
+      for (const { name, options } of seen.places) {
         for (const option of options) {
-          if (option.background !== seen.pop.background)
+          if (option.background !== seen.pop.background) {
             failures.push(
               `${theme}, ${name}: an option's background is ${option.background}, not the popup's ${seen.pop.background}`,
             );
-          else if (contrast(option.background, option.text) < 4.5)
+          } else if (contrast(option.background, option.text) < 4.5) {
             failures.push(
               `${theme}, ${name}: an option's text ${option.text} stands too little from ${option.background}`,
             );
+          }
         }
+      }
     }
+  }
 } finally {
   await browser.close();
 }
-for (const failure of failures) console.error(failure);
+for (const failure of failures) {
+  console.error(failure);
+}
 console.log(
   failures.length
     ? `${failures.length} dropdowns or options are not drawn as they should be`

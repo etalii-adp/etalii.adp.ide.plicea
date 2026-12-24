@@ -47,8 +47,9 @@ test('a call that is not declared, or with arguments that do not fit, is refused
 test('kept data is named by plain parts of a path, never one that leads out', () => {
   assert.equal(keptNameRefused('a/b.json'), undefined);
   assert.equal(keptNameRefused('project-1/kept_2.json'), undefined);
-  for (const name of ['', '../x', 'a/../b', '/abs', 'a//b', 'a\\b', '.', 'a/..'])
+  for (const name of ['', '../x', 'a/../b', '/abs', 'a//b', 'a\\b', '.', 'a/..']) {
     assert.ok(keptNameRefused(name), `${JSON.stringify(name)} was taken`);
+  }
 });
 
 test('a call that builds or tests for minutes is waited for, not given up after a few seconds', async () => {

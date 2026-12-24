@@ -40,7 +40,9 @@ const server = createServer((request, response) => {
       response.writeHead(status, { 'content-type': 'text/event-stream' });
       let at = 0;
       const next = (): void => {
-        if (at === events.length) return void response.end();
+        if (at === events.length) {
+          return void response.end();
+        }
         const event = events[at++];
         response.write(`data: ${typeof event === 'string' ? event : JSON.stringify(event)}\n\n`);
         setTimeout(next, 5);
@@ -94,7 +96,7 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
   },
 };
 
-for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answers)[ModelApi]][])
+for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answers)[ModelApi]][]) {
   test(`${api}: the whole conversation goes to the address that was set, with the key, and the answer is the model's`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: expected.body });
@@ -108,11 +110,13 @@ for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answ
     assert.equal(seen[0]!.path, expected.path);
     assert.match(expected.key(seen[0]!) ?? '', new RegExp(KEY));
     const sent = JSON.stringify(seen[0]!.body);
-    for (const said of ['Hello', 'Hi, what can I do?', 'What is a context map?', 'You are Plicea.'])
+    for (const said of ['Hello', 'Hi, what can I do?', 'What is a context map?', 'You are Plicea.']) {
       assert.ok(sent.includes(said), `${said} is not sent`);
+    }
     /* no tool is offered to the model (FR-017) */
     assert.doesNotMatch(sent, /"tools"|"functions"|functionDeclarations/);
   });
+}
 
 test('an address that already names the path of the API is taken as it is', async () => {
   seen.length = 0;
@@ -201,7 +205,7 @@ const streams: Record<ModelApi, { path: string; events: unknown[] }> = {
   },
 };
 
-for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof streams)[ModelApi]][])
+for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof streams)[ModelApi]][]) {
   test(`${api}: a streamed answer is told as it comes, and is whole at the end`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: {}, events: expected.events });
@@ -213,6 +217,7 @@ for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof stre
     assert.deepEqual(told, ['A map ', 'A map of **contexts**.']);
     assert.equal(answer.text, 'A map of **contexts**.');
   });
+}
 
 test('an error in the middle of a stream keeps what came, and says what went wrong', async () => {
   reply = () => ({
@@ -412,7 +417,7 @@ const results: Record<Calling, unknown> = {
   ],
 };
 
-for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calling)[Calling]][])
+for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calling)[Calling]][]) {
   test(`${one}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
@@ -452,6 +457,7 @@ for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calli
       'the step is told as it is done',
     );
   });
+}
 
 test('a model that keeps calling functions is stopped', async () => {
   seen.length = 0;
@@ -561,7 +567,9 @@ test('anthropic: the answer growing in the conversation is not sent back, so its
       if (!growing) {
         talk.messages.push(create(AgentMessageSchema, { author: Author.AGENT, text }));
         growing = talk.messages.at(-1)!;
-      } else growing.text = text;
+      } else {
+        growing.text = text;
+      }
     },
     undefined,
     offered,
@@ -630,7 +638,7 @@ test('anthropic: a call cut off at the length allowed is not run, and the model 
   assert.match(answer.steps.join('\n'), /causal_loop_add_variable was refused: This call was not run/);
 });
 
-for (const api of ['anthropic', 'openai', 'openai-compatible'] as const)
+for (const api of ['anthropic', 'openai', 'openai-compatible'] as const) {
   test(`${api}: a model that stops without a word is asked to go on, and its answer is given`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
@@ -660,6 +668,7 @@ for (const api of ['anthropic', 'openai', 'openai-compatible'] as const)
     assert.match(JSON.stringify(((seen[1]!.body.messages ?? seen[1]!.body.input) as unknown[]).at(-1)), /Go on/);
     assert.match(answer.steps.join('\n'), /stopped without a word/);
   });
+}
 
 /* OpenAI is asked through its Responses API, which takes functions together with a model's reasoning (gpt-6-luna's
    chat completions refuse them); an address that names chat completions is asked there, and an OpenAI-compatible
@@ -773,7 +782,7 @@ test('the server tools that are switched on are offered to Claude, at the versio
     'claude-sonnet-4-5-20250929',
     'claude-opus-4-20250514',
     'claude-3-7-sonnet-latest',
-  ])
+  ]) {
     assert.deepEqual(
       serverToolsOf(older, ['web_fetch', 'web_search']),
       [
@@ -782,6 +791,7 @@ test('the server tools that are switched on are offered to Claude, at the versio
       ],
       older,
     );
+  }
   assert.deepEqual(serverToolsOf('claude-opus-5-5', []), []);
   /* beside the functions of Plicea, and with no other API */
   const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-opus-5-5', key: KEY };
@@ -989,10 +999,11 @@ test('other tools’ functions are deferred to tool search with Anthropic alone,
   }
   assert.equal(defersTools(settings, tools.slice(0, 2)), false);
   assert.ok(defersTools({ ...settings, model: 'claude-sonnet-4-5' }, tools));
-  for (const api of ['openai', 'openai-compatible', 'gemini'] as const)
+  for (const api of ['openai', 'openai-compatible', 'gemini'] as const) {
     assert.doesNotMatch(
       JSON.stringify(requestOf({ ...settings, api }, 's', conversation, true, tools).body),
       /defer_loading|tool_search/,
       api,
     );
+  }
 });

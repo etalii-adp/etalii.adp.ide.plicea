@@ -17,8 +17,9 @@ test('a setting is found where every word that is typed is part of one of the wo
 
 test('the fields of Collaboration are found by what they are called', () => {
   const words = ['Collaboration', ...COLLABORATION_WORDS];
-  for (const sought of ['collab', 'relay', 'signalling', 'nostr', 'stun', 'turn', 'credential', 'turn server'])
+  for (const sought of ['collab', 'relay', 'signalling', 'nostr', 'stun', 'turn', 'credential', 'turn server']) {
     assert.equal(found(sought, words), true, `"${sought}" does not find Collaboration`);
+  }
   assert.equal(found('theme', words), false);
   /* every field the section draws is named among its words */
   const drawn = readFileSync('src/core/client/common/ide/settings.tsx', 'utf8');
@@ -27,11 +28,12 @@ test('the fields of Collaboration are found by what they are called', () => {
     ...drawn.matchAll(/aria-label="([^"]+)"/g),
   ].map(([, label]) => label!.trim());
   assert.ok(labels.length >= 5, 'the labels of the section are not read');
-  for (const label of labels)
+  for (const label of labels) {
     assert.ok(
       COLLABORATION_WORDS.some(word => label.toLowerCase().startsWith(word.toLowerCase())),
       `the field "${label}" is found by no word of Collaboration`,
     );
+  }
 });
 
 test('every page with the shell of the IDE, which opens the Settings dialog, loads the style of the dialog', () => {
@@ -45,10 +47,11 @@ test('every page with the shell of the IDE, which opens the Settings dialog, loa
     'collaborate/index.html',
     'ide/index.html',
   ]);
-  for (const [file, text] of pages)
+  for (const [file, text] of pages) {
     assert.match(
       /^styles: (.*)$/m.exec(text)?.[1] ?? '',
       /(^| )\.\.\/common\/settings\/settings\.css( |$)/,
       `${file} does not load the style of the Settings dialog`,
     );
+  }
 });

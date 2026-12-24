@@ -31,8 +31,9 @@ function entriesOf(zip: Uint8Array): { path: string; crc: number; bytes: Uint8Ar
 }
 
 test('the checksum is the CRC-32 every ZIP is checked with', () => {
-  for (const text of ['', 'a', 'The quick brown fox jumps over the lazy dog', 'één ✓'])
+  for (const text of ['', 'a', 'The quick brown fox jumps over the lazy dog', 'één ✓']) {
     assert.equal(crc32(new TextEncoder().encode(text)), nodeCrc32(Buffer.from(text, 'utf8')), text);
+  }
   const bytes = Uint8Array.from({ length: 70000 }, (_, at) => (at * 31) & 0xff);
   assert.equal(crc32(bytes), nodeCrc32(bytes));
 });

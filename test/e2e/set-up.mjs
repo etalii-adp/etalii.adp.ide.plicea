@@ -44,8 +44,12 @@ const fill = async (page, { name, password, again = password, code, folder }) =>
   await page.fill('#su-name', name);
   await page.fill('#su-pw', password);
   await page.fill('#su-pw2', again);
-  if (code !== undefined) await page.fill('#su-code', code);
-  if (folder !== undefined) await page.fill('#su-folder', folder);
+  if (code !== undefined) {
+    await page.fill('#su-code', code);
+  }
+  if (folder !== undefined) {
+    await page.fill('#su-folder', folder);
+  }
   await page.click('#setUpForm [type=submit]');
 };
 const refusedWith = async page => {

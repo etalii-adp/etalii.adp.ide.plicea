@@ -11,7 +11,9 @@ const listed = (git: (...args: string[]) => string): string => git('remote', '-v
 
 test('a remote is added, renamed, given another address and removed, each as git remote does it', async () => {
   const { repository, git } = await shop('git-remotes');
-  for (const name of git('remote').split('\n').filter(Boolean)) git('remote', 'remove', name);
+  for (const name of git('remote').split('\n').filter(Boolean)) {
+    git('remote', 'remove', name);
+  }
   await runGit(repository, 'remoteAdd', 'origin', 'https://github.com/someone/shop.git');
   assert.equal(
     listed(git),
@@ -32,7 +34,9 @@ test('a remote is added, renamed, given another address and removed, each as git
 
 test('a remote by a name that is taken, or one that is not there, is refused by git with its words', async () => {
   const { repository, git } = await shop('git-remotes-refused');
-  for (const name of git('remote').split('\n').filter(Boolean)) git('remote', 'remove', name);
+  for (const name of git('remote').split('\n').filter(Boolean)) {
+    git('remote', 'remove', name);
+  }
   await runGit(repository, 'remoteAdd', 'origin', 'https://example.com/a.git');
   await assert.rejects(runGit(repository, 'remoteAdd', 'origin', 'https://example.com/b.git'), /already exists/);
   await assert.rejects(runGit(repository, 'remoteRemove', 'nowhere'), /No such remote/i);
@@ -50,11 +54,12 @@ test('a name or an address that git could read as something else, or that holds 
     ['ok', 'https://token@example.com/a.git'],
     ['ok', 'ext::sh -c touch% x'],
     ['ok', 'https://example.com/a.git\nfetch = x'],
-  ])
+  ]) {
     await assert.rejects(
       runGit(repository, 'remoteAdd', name, to),
       /is not a remote|not an address|password or a token/,
     );
+  }
   await assert.rejects(runGit(repository, 'remoteSetUrl', 'origin', '-x'), /not an address/);
   assert.equal(listed(git), before, 'nothing changed');
 });

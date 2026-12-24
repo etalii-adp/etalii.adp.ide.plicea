@@ -16,18 +16,25 @@ const SOON = 5000;
 /* the token the stand-in of the visitor's hosting service takes */
 const VISITOR_TOKEN = 'github_pat_of_the_visitor';
 const equal = (actual, expected, what) => {
-  if (JSON.stringify(actual) !== JSON.stringify(expected))
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
+  }
 };
 const assert = (ok, what) => {
-  if (!ok) throw new Error(what);
+  if (!ok) {
+    throw new Error(what);
+  }
 };
 async function becomes(read, expected, what, within = SOON) {
   const until = Date.now() + within;
   for (;;) {
     const now = await read();
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, `${what}, within ${within} ms`);
+    }
     await new Promise(next => setTimeout(next, 50));
   }
 }
@@ -57,7 +64,9 @@ export async function signedUp(page, stand, site, { name = 'Ada Lovelace', email
 async function createForm(page) {
   /* the page offers accounts once it heard from the storage: the form, or the line that sits under the sign-in */
   await page.locator('#createForm:visible, #lg-in-browser:visible').first().waitFor({ timeout: 30000 });
-  if (!(await page.locator('#createForm').isVisible())) await page.locator('[data-step="createForm"]').first().click();
+  if (!(await page.locator('#createForm').isVisible())) {
+    await page.locator('[data-step="createForm"]').first().click();
+  }
 }
 /* signs in on the sign-in page with an account made before */
 async function signsIn(page, stand, site, email, password = 'a password of theirs') {
@@ -83,7 +92,9 @@ const explorer = async page => {
     .waitFor({ timeout: 2000 })
     .then(() => true)
     .catch(() => false);
-  if (!shown) await page.locator('.stripe [data-tw="explorer"]').first().click();
+  if (!shown) {
+    await page.locator('.stripe [data-tw="explorer"]').first().click();
+  }
 };
 
 /* the examples as a repository of their own, published as one commit, behind the relay's code */
@@ -163,14 +174,20 @@ export async function onlineClone(context, site, newPage, stand) {
   await typed(page, 'Pipelines kept');
   await page.keyboard.press('Enter');
   await row(page, 'Pipelines kept').waitFor();
-  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  if (!(await commitPanel(page).isVisible())) {
+    await page.locator('.stripe [data-tw="commit"]').click();
+  }
   await commitPanel(page).waitFor();
   await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'a change to commit');
-  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) {
+    await box.setChecked(true);
+  }
   await page.fill('#cm-msg', 'Keep the pipelines');
   await page.click('#cm-go');
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit');
-  if (!(await page.locator('[data-panel="git"]').isVisible())) await page.locator('.stripe [data-tw="git"]').click();
+  if (!(await page.locator('[data-panel="git"]').isVisible())) {
+    await page.locator('.stripe [data-tw="git"]').click();
+  }
   await becomes(
     async () => (await page.locator('[data-panel="git"]').innerText()).includes('Keep the pipelines'),
     true,
@@ -219,11 +236,12 @@ export async function onlineClone(context, site, newPage, stand) {
   await page.goto(`${site}projects/`);
   await drawn(page);
   const names = await page.locator('.pj-row .pj-name, .pj-row b').allTextContents();
-  for (const name of ['Field Service App', 'Tariff Calculator'])
+  for (const name of ['Field Service App', 'Tariff Calculator']) {
     assert(
       names.some(one => one.includes(name)),
       `${name} is not listed: ${names.join(', ')}`,
     );
+  }
   assert(
     (await page.locator('#pj-me').innerText()).includes('Sign out'),
     'the projects page does not offer to sign out',
@@ -321,7 +339,9 @@ export async function onlineAdmin(context, site, newPage, stand) {
     })
     .first()
     .waitFor({ state: 'attached' });
-  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  if (!(await commitPanel(page).isVisible())) {
+    await page.locator('.stripe [data-tw="commit"]').click();
+  }
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 1, 'the files to commit after a lock-out');
 }
 
@@ -483,10 +503,14 @@ export async function onlinePush(context, site, newPage, stand) {
   };
 
   /* what the wizard wrote is committed first, as a visitor does */
-  if (!(await commitPanel(page).isVisible())) await page.locator('.stripe [data-tw="commit"]').click();
+  if (!(await commitPanel(page).isVisible())) {
+    await page.locator('.stripe [data-tw="commit"]').click();
+  }
   await commitPanel(page).waitFor();
   await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'the files to commit');
-  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) {
+    await box.setChecked(true);
+  }
   await page.fill('#cm-msg', 'Start');
   await page.click('#cm-go');
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit', 15000);
@@ -513,7 +537,9 @@ export async function onlinePush(context, site, newPage, stand) {
   await row(page, `${name} kept`).waitFor();
   await page.locator('.stripe [data-tw="commit"]').click();
   await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'the rename to commit');
-  for (const box of await commitPanel(page).locator('.cm-f input').all()) await box.setChecked(true);
+  for (const box of await commitPanel(page).locator('.cm-f input').all()) {
+    await box.setChecked(true);
+  }
   await page.fill('#cm-msg', 'Rename');
   await page.click('#cm-go');
   await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the rename', 15000);
@@ -548,11 +574,12 @@ export async function onlineWorkspaces(context, site, newPage, stand) {
   );
   /* Examples is neither renamed nor deleted */
   await page.locator('.pj-ws[data-ws="examples"] .pj-ws-more').click();
-  for (const label of ['Rename', 'Delete'])
+  for (const label of ['Rename', 'Delete']) {
     assert(
       await page.locator('body > .menu > .mi.dis', { hasText: label }).count(),
       `${label} of Examples is not disabled`,
     );
+  }
   await page.keyboard.press('Escape');
   /* a workspace of one's own, added and renamed */
   const menuOf = name => page.locator(`.pj-ws:has(b:text-is("${name}")) .pj-ws-more`);

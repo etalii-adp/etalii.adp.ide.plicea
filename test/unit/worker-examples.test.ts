@@ -63,8 +63,12 @@ before(async () => {
   archive = await exampleArchive();
 });
 after(async () => {
-  for (const one of pages) one.close();
-  for (const shown of made) await shown.close();
+  for (const one of pages) {
+    one.close();
+  }
+  for (const shown of made) {
+    await shown.close();
+  }
   await rm(into, { recursive: true, force: true });
 });
 
@@ -188,9 +192,13 @@ test('a file system that holds the examples keeps what was done in it, and Start
   assert.equal(fetches, fetched, 'the archive is not asked for again');
 
   later.control.postMessage({ startOver: true });
-  for (let i = 0; i < 400 && fetches === fetched; i++) await wait(25);
+  for (let i = 0; i < 400 && fetches === fetched; i++) {
+    await wait(25);
+  }
   assert.equal(fetches, fetched + 1);
-  for (let i = 0; i < 400 && later.states.at(-1)?.state !== 'ready'; i++) await wait(25);
+  for (let i = 0; i < 400 && later.states.at(-1)?.state !== 'ready'; i++) {
+    await wait(25);
+  }
   later.close();
   const fresh = pageOn(second);
   const anew = await atlasOf(fresh);

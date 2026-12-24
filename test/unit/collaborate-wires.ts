@@ -12,22 +12,27 @@ export class Room {
   join(user = `user${++this.next}`.padEnd(22, 'x')): MemoryWire {
     const wire = new MemoryWire(this, { peer: `peer${this.next}`, user });
     this.wires.set(wire.me.peer, wire);
-    for (const other of this.wires.values())
+    for (const other of this.wires.values()) {
       if (other !== wire) {
         other.joined(wire.me);
         wire.joined(other.me);
       }
+    }
     return wire;
   }
   deliver(from: From, message: unknown, to?: string): void {
     const json = JSON.stringify(message);
-    for (const wire of this.wires.values())
-      if (wire.me.peer !== from.peer && (to === undefined || to === wire.me.peer))
+    for (const wire of this.wires.values()) {
+      if (wire.me.peer !== from.peer && (to === undefined || to === wire.me.peer)) {
         queueMicrotask(() => wire.heard(JSON.parse(json), from));
+      }
+    }
   }
   leave(wire: MemoryWire): void {
     this.wires.delete(wire.me.peer);
-    for (const other of this.wires.values()) other.left(wire.me);
+    for (const other of this.wires.values()) {
+      other.left(wire.me);
+    }
   }
 }
 
@@ -53,7 +58,9 @@ export class MemoryWire implements Wire {
   }
   onJoin(handler: Handler<[From]>): void {
     this.joins.push(handler);
-    for (const from of this.present) handler(from);
+    for (const from of this.present) {
+      handler(from);
+    }
   }
   onLeave(handler: Handler<[From]>): void {
     this.leaves.push(handler);
@@ -63,14 +70,20 @@ export class MemoryWire implements Wire {
     this.room.leave(this);
   }
   heard(message: unknown, from: From): void {
-    for (const handler of this.messages) handler(message, from);
+    for (const handler of this.messages) {
+      handler(message, from);
+    }
   }
   joined(from: From): void {
     this.present.push(from);
-    for (const handler of this.joins) handler(from);
+    for (const handler of this.joins) {
+      handler(from);
+    }
   }
   left(from: From): void {
-    for (const handler of this.leaves) handler(from);
+    for (const handler of this.leaves) {
+      handler(from);
+    }
   }
   /* a page that sends what it likes, as a guest's page someone changed would */
   raw(message: unknown, to: string): void {
@@ -80,5 +93,7 @@ export class MemoryWire implements Wire {
 
 /* lets every message that is under way arrive */
 export const settle = async (): Promise<void> => {
-  for (let i = 0; i < 20; i++) await new Promise(done => setTimeout(done, 0));
+  for (let i = 0; i < 20; i++) {
+    await new Promise(done => setTimeout(done, 0));
+  }
 };

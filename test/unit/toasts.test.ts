@@ -122,7 +122,9 @@ const MADE = ['src/core/client/common/popups.ts', 'src/core/client/common/ide/fa
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' || name === 'tests' ? [] : files(path);
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' || name === 'tests' ? [] : files(path);
+    }
     return /\.(ts|tsx)$/.test(name) && !name.includes('.generated.') ? [path] : [];
   });
 
@@ -130,11 +132,17 @@ test('no notice says an error: every toast of the pages is a confirmation, a hin
   const calls: Record<string, number> = {};
   for (const file of files('src')) {
     const path = file.split('\\').join('/');
-    if (MADE.includes(path)) continue;
+    if (MADE.includes(path)) {
+      continue;
+    }
     for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-      if (NOT_CALLS.test(line)) continue;
+      if (NOT_CALLS.test(line)) {
+        continue;
+      }
       const found = line.match(/(^|[^\w.])toast\(|\.toast\(/g)?.length ?? 0;
-      if (found) calls[path] = (calls[path] ?? 0) + found;
+      if (found) {
+        calls[path] = (calls[path] ?? 0) + found;
+      }
     }
   }
   const listed = Object.fromEntries(Object.entries(KEPT).map(([path, one]) => [path, one.calls]));

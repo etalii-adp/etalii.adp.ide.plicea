@@ -18,8 +18,11 @@ function kept() {
     async writeAll(changes) {
       counted.many++;
       for (const [key, value] of changes) {
-        if (value === GONE) files.delete(key);
-        else files.set(key, value);
+        if (value === GONE) {
+          files.delete(key);
+        } else {
+          files.set(key, value);
+        }
       }
     },
   };
@@ -43,7 +46,9 @@ test('what a run writes is read back in it and kept at once when it is over', as
   const fs = gathering(backend);
   void fs.writeFile(500, 'before');
   const answer = await fs.gather(async () => {
-    for (let inode = 1; inode <= 100; inode++) void fs.writeFile(inode, `file ${inode}`);
+    for (let inode = 1; inode <= 100; inode++) {
+      void fs.writeFile(inode, `file ${inode}`);
+    }
     void fs.saveSuperblock('tree');
     void fs.unlink(500);
     void fs.unlink(100);

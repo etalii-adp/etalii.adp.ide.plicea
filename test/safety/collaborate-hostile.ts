@@ -18,14 +18,20 @@ let send: (message: unknown) => void = () => {};
 /* joins the room of a link through a relay, and asks to join with the link's code where join is set */
 function start(hash: string, relay: string, join = true): Promise<void> {
   const parts = linkOf(hash);
-  if ('wrong' in parts) throw new Error('not a link');
+  if ('wrong' in parts) {
+    throw new Error('not a link');
+  }
   const wire = wireOf(parts.room, { ownRelays: [relay], stun: [] });
   wire.onMessage(message => heard.push(message as Heard));
   return new Promise(done =>
     wire.onJoin(from => {
-      if (from.user !== parts.host) return;
+      if (from.user !== parts.host) {
+        return;
+      }
       send = message => wire.send(message, from.peer);
-      if (join) send({ v: 1, t: 'join', link: parts.link, name: 'Mallory' });
+      if (join) {
+        send({ v: 1, t: 'join', link: parts.link, name: 'Mallory' });
+      }
       done();
     }),
   );

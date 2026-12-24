@@ -20,17 +20,22 @@ import {
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path);
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' ? [] : files(path);
+    }
     return /\.(ts|tsx)$/.test(name) ? [path] : [];
   });
 const sources = files('src').map(file => ({ file: file.replaceAll('\\', '/'), text: readFileSync(file, 'utf8') }));
 
 test('no menu line writes its keys itself: each one takes them from KEYS', () => {
   const found: string[] = [];
-  for (const { file, text } of sources)
+  for (const { file, text } of sources) {
     text.split(/\r?\n/).forEach((line, at) => {
-      if (/\bshortcut:\s*['"`]/.test(line)) found.push(`${file}:${at + 1} ${line.trim()}`);
+      if (/\bshortcut:\s*['"`]/.test(line)) {
+        found.push(`${file}:${at + 1} ${line.trim()}`);
+      }
     });
+  }
   assert.deepEqual(found, []);
 });
 
@@ -67,11 +72,16 @@ test('no part of the page listens to the keys of the window but the dispatcher a
 test('no tool compares a key press with the keys of a command written by hand', () => {
   const found: string[] = [];
   for (const { file, text } of sources) {
-    if (file.endsWith('/keys.ts')) continue;
+    if (file.endsWith('/keys.ts')) {
+      continue;
+    }
     text.split(/\r?\n/).forEach((line, at) => {
-      if (/(event\.key\s*===\s*|case\s+)'(Delete|F2|F6|F11)'/.test(line))
+      if (/(event\.key\s*===\s*|case\s+)'(Delete|F2|F6|F11)'/.test(line)) {
         found.push(`${file}:${at + 1} ${line.trim()}`);
-      if (/pressed\([^,]+,\s*['"`]/.test(line)) found.push(`${file}:${at + 1} ${line.trim()}`);
+      }
+      if (/pressed\([^,]+,\s*['"`]/.test(line)) {
+        found.push(`${file}:${at + 1} ${line.trim()}`);
+      }
     });
   }
   assert.deepEqual(found, []);
