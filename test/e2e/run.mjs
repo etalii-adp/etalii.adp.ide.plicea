@@ -168,10 +168,16 @@ const LOCAL_TOOLS = { claudeproject: 'Claude Project Viewer', overpass: 'OSM Ove
 const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
 const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
 const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
+/* .NET Sonar Analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
+const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
+const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
 const withoutLocalTools = trace =>
   trace.map(step => ({
     ...step,
-    ...(step.popups ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '')) } : {}),
+    ...(step.dm ? { dm: step.dm.replace(LOCAL_WAYS, '') } : {}),
+    ...(step.popups
+      ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '').replace(CONFIGURATIONS, '$1')) }
+      : {}),
     ...(step.panels?.toolbox
       ? {
           panels: {
