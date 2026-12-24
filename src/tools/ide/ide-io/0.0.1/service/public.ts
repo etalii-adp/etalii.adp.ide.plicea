@@ -269,8 +269,15 @@ export function processesOf(tool: Declaring) {
           stdio: [within.input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
           detached: process.platform !== 'win32',
         });
+        /* a last line that no end of a line follows is told as the command ends */
+        const rests: Array<() => void> = [];
         const lines = (err: boolean) => {
           let rest = '';
+          rests.push(() => {
+            if (rest) {
+              told.out(rest, err);
+            }
+          });
           return (chunk: Buffer) => {
             rest += chunk.toString();
             const said = rest.split(/\r?\n/);
@@ -306,6 +313,9 @@ export function processesOf(tool: Declaring) {
           });
         });
         child.once('close', code => {
+          for (const tell of rests) {
+            tell();
+          }
           told.exit(typeof code === 'number' ? code : 1);
         });
       });

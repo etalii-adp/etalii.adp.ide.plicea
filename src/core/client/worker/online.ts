@@ -110,11 +110,14 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
 export function reasonOf(error: unknown): string {
   const status = (error as { data?: { statusCode?: number; response?: string } })?.data?.statusCode;
   const said = (error as { data?: { response?: string } })?.data?.response;
-  if (status === 429) {
-    return 'Too many visitors asked for the repository at once. Try again in a minute.';
+  /* the relay's own limit, by its words (src/collaboration-relay/handler.ts); any other 429 is GitHub's */
+  if (status === 429 && said?.startsWith("Too many requests to Plicea's repository")) {
+    return 'This address asked for the repository too often. Try again in a minute.';
   }
-  if (status === 403) {
-    return 'The relay to GitHub does not answer this address.';
+  /* a page can read no 403 of the relay itself, which it gives without naming the page's origin: this one is GitHub's,
+     to the address the relay reaches it from */
+  if (status === 429 || status === 403) {
+    return `GitHub hands out nothing to the relay at the moment (${status}). Try again in a minute.`;
   }
   if (status && status >= 500) {
     return 'GitHub cannot be reached at the moment.';

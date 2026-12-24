@@ -110,8 +110,9 @@ export interface ToolServiceHost {
       where the project is no folder there, as in the online version. For an item under a link to a repository that is
       checked out on that computer the root is the folder the link leads to, and `at` is where the link is from the
       project's root folder, with / between its folders: a file of that folder is `<at>/<path from the root>` in the
-      project. Elsewhere `at` is empty */
-  readonly where?: { readonly root: string; readonly file: string; readonly at?: string };
+      project. Elsewhere `at` is empty. `fixed` where it is read through a link that follows a branch or a tag, whose
+      files nobody changes here */
+  readonly where?: { readonly root: string; readonly file: string; readonly at?: string; readonly fixed?: boolean };
   /** The history of the repository the item is, or is in: the project's, or the one the nearest link leads to. It is
       read on a person's computer and in the online version alike. Refused where there is no commit yet */
   readonly repository?: () => Promise<ToolRepository>;

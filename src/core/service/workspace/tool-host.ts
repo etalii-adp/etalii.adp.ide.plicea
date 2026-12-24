@@ -8,7 +8,7 @@ import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import type { Account } from './accounts';
-import type { Node } from './nodes';
+import { readThrough, type Node } from './nodes';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
 import { toolLevelsFor, toolSettingsFor } from './stores/layers';
 import { documentForAgent, documentOf } from './stores/content';
@@ -79,10 +79,11 @@ export async function toolServiceHost(
   const document = documentOf(project.disk, node);
   /* a link that leads to a folder without a document of its own is that folder, and not the place the link has */
   const linked = document === undefined && home.at !== '' && home.at === node.path;
+  const fixed = readThrough(node.linked?.followed ? node : node.via);
   const where = toolOffer().online
     ? undefined
     : await (linked ? Promise.resolve(home.root) : project.disk.absolute(document ?? node.path)).then(
-        file => ({ ...home, file }),
+        file => ({ ...home, file, ...(fixed ? { fixed: true } : {}) }),
         () => undefined,
       );
   return {

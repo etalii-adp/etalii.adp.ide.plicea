@@ -15,6 +15,7 @@ import { ignored } from '../../log';
 import git from 'isomorphic-git';
 import type { Git } from '../../git/port';
 import type { BrowserGitSettings, RunnerFs } from '../../git/browser';
+import { FIRST_VISIT, LATER_VISIT, patient } from './patient';
 
 /** The visitor's branch (data-model.md). This name, the database `plicea-showcase`, the record `showcase.json`, the
     worker's name and the visitor's address `visitor@showcase.plicea.net` are kept in visitors' browsers from before the
@@ -59,6 +60,8 @@ export interface Published {
   dir: string;
   /** the file of the record */
   record: string;
+  /** how long to wait before each further try of a request that failed, where a test says so (patient.ts) */
+  waits?: readonly number[];
 }
 
 export type Outcome = 'cloned' | 'current' | 'updated' | 'differs';
@@ -84,7 +87,13 @@ async function keep(p: Published, record: CloneRecord): Promise<CloneRecord> {
   return record;
 }
 
-const at = (p: Published) => ({ fs: p.fs as never, dir: p.dir, http: p.http, url: p.through, headers: p.headers });
+const at = (p: Published, waits: readonly number[]) => ({
+  fs: p.fs as never,
+  dir: p.dir,
+  http: patient(p.http, p.waits ?? waits),
+  url: p.through,
+  headers: p.headers,
+});
 
 /** Brings the clone to `commit`, the version the page was published from. */
 export async function bringUp(p: Published, commit: string): Promise<{ outcome: Outcome; record: CloneRecord }> {
@@ -107,7 +116,7 @@ export async function startOver(p: Published, commit: string): Promise<CloneReco
 
 async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   await p.fs.promises.rm(p.dir, { recursive: true, force: true });
-  await git.clone({ ...at(p), ref: commit, depth: 1, singleBranch: true, noCheckout: true });
+  await git.clone({ ...at(p, FIRST_VISIT), ref: commit, depth: 1, singleBranch: true, noCheckout: true });
   await git.setConfig({ fs: p.fs as never, dir: p.dir, path: 'remote.origin.url', value: p.address });
   for (const [path, value] of [
     ['user.name', VISITOR.name],
@@ -149,7 +158,7 @@ async function replayOn(
   record: CloneRecord,
   commit: string,
 ): Promise<{ outcome: Outcome; record: CloneRecord }> {
-  await git.fetch({ ...at(p), ref: commit, depth: 1, singleBranch: true, tags: false });
+  await git.fetch({ ...at(p, LATER_VISIT), ref: commit, depth: 1, singleBranch: true, tags: false });
   const head = await git.resolveRef({ fs: p.fs as never, dir: p.dir, ref: BRANCH });
   const mine = await visitorsCommits(p, record.published);
   /* what was not committed, set aside as a patch, as the program's shelf does */
@@ -203,7 +212,13 @@ export async function deepen(p: Published, record: CloneRecord, more: number): P
     const { commit } = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: at });
     at = commit.parent[0];
   }
-  await git.fetch({ ...at(p), ref: record.published, depth: depth + more, singleBranch: true, tags: false });
+  await git.fetch({
+    ...at(p, LATER_VISIT),
+    ref: record.published,
+    depth: depth + more,
+    singleBranch: true,
+    tags: false,
+  });
   let deepest = record.published;
   for (let n = 1; n < depth + more; n++) {
     const { commit } = await git

@@ -223,8 +223,12 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   const panel = id => page.locator(`[data-panel="${id}"]`);
   const visit = async (label, path) =>
     step(label, async () => {
-      await page.goto(base + path + (backend ? (path.includes('?') ? '&' : '?') + 'backend=' + backend : ''));
-      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+      await page.goto(base + path + (backend ? (path.includes('?') ? '&' : '?') + 'backend=' + backend : ''), {
+        timeout: PAGE_MS,
+      });
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, {
+        timeout: PAGE_MS,
+      });
     });
 
   /* the start page only has to come up: its cloud of points never stands still */
@@ -275,8 +279,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('projects: one that does not open', () => page.locator('.pj-row').nth(1).click());
   await step('projects: open', async () => {
     await page.locator('.pj-row').first().click();
-    await page.waitForURL(/ide/);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    /* the whole IDE is loaded here, which has the time of a page and not that of a step */
+    await page.waitForURL(/ide/, { timeout: PAGE_MS });
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: PAGE_MS });
   });
 
   /* the IDE as it opens, and every tool */

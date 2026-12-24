@@ -54,7 +54,7 @@ export const RunBar = ({
         {ico('play', 'c-green')}
         Run
       </button>
-      {runs.running ? (
+      {runs.running || runs.working ? (
         <button type="button" class="btn node-stop" title="Stop" onClick={runs.stop}>
           {ico('stop', 'c-red')}
           Stop
