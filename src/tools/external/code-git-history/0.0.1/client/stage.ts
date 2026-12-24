@@ -63,7 +63,8 @@ const BEFORE = 24;
 const AT_ONCE = 250;
 /* a frame that takes longer than this many milliseconds is a slow one */
 const SLOW = 45;
-/* a time without commits is skipped where it would take longer than this, in seconds, but for its end */
+/* A time without commits takes no longer than this, in seconds: what is more of it is skipped. It is the same at every
+   speed, or a slower one would skip more and be over sooner. */
 const QUIET = 1.2;
 
 /* Plays the history: moves the scene from commit to commit as time passes, and skips the quiet times. */
@@ -346,7 +347,7 @@ export class Player {
       }
       if (commit.at > now) {
         if (commit.at - now > pace * QUIET) {
-          now = commit.at - pace * 0.3;
+          now = commit.at - pace * QUIET;
         }
         break;
       }

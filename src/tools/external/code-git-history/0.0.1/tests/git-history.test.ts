@@ -15,6 +15,7 @@ import {
   indexAt,
   inOrder,
   sizeOf,
+  minuteOf,
   speedFor,
   typeOfFile,
   type Commit,
@@ -79,9 +80,14 @@ test('a history plays in about two minutes, and slower where that is more than c
     last: START + days * DAY,
     starts: [0, total],
   });
+  assert.equal(speedFor(course(1, 5)), 1, 'less than a day in a second is for a person to choose');
   assert.equal(speedFor(course(20, 60)), 1);
   assert.equal(speedFor(course(17 * 365, 5700)), 30);
   assert.equal(speedFor(course(11 * 365, 156_000)), 7);
+});
+
+test('a moment is read with its time in UTC', () => {
+  assert.equal(minuteOf(Date.UTC(2026, 11, 24, 9, 5) / 1000), '24 Dec 2026, 09:05');
 });
 
 test('a larger file is a larger disc, and the files of a folder are packed beside each other, never over each other', () => {

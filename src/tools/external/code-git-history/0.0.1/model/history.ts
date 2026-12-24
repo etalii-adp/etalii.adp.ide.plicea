@@ -119,6 +119,9 @@ export function busyness(course: Course, bars: number): number[] {
 
 /** How fast time can go, in days for each second. */
 export const SPEEDS = [
+  { days: 1 / 1440, label: '1 minute per second' },
+  { days: 1 / 24, label: '1 hour per second' },
+  { days: 1 / 2, label: '12 hours per second' },
   { days: 1, label: '1 day per second' },
   { days: 7, label: '1 week per second' },
   { days: 30, label: '1 month per second' },
@@ -128,7 +131,8 @@ export const SPEEDS = [
 /* the most commits that are played in a second of a speed nobody chose: more of them than this are a blur */
 const FOLLOWED = 150;
 /** The speed a history is played at where a person chose none: the one that takes it nearest to two minutes, or longer
-    where that would be more commits at once than anyone can follow. */
+    where that would be more commits at once than anyone can follow; never one slower than a day, which a person chooses
+    to look closely. */
 export function speedFor(course: Course): number {
   const days = Math.max(1, (course.last - course.first) / DAY);
   const wanted = Math.max(1, Math.min(days / 120, (FOLLOWED * days) / Math.max(1, course.total)));
@@ -139,6 +143,9 @@ export function speedFor(course: Course): number {
 /** a moment as a person reads it, as 24 Dec 2026 */
 export const dayOf = (at: number): string =>
   new Date(at * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** a moment with its time, as 24 Dec 2026, 14:05 */
+export const minuteOf = (at: number): string =>
+  `${dayOf(at)}, ${new Date(at * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })}`;
 
 /** how large something is, as a person reads it */
 export function sizeOf(bytes: number): string {
