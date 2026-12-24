@@ -18,7 +18,7 @@ import { stat } from 'node:fs/promises';
 import { readBytes } from '../../files';
 import { Refused } from '../../storage/backend';
 import { inherits } from '../common/catalogue/kinds';
-import { starterOf } from '../common/starters';
+import { newFolderOf, starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { endingOf, PLAIN_FILE } from '../../disk/level';
 import { newDiskName, refusedIn, wholeName } from '../../disk/names';
@@ -55,7 +55,7 @@ import { leadsToOwn, levelPath, LINK, readOnly, readThrough, SOLUTION, toolsAdde
 import * as text from './text';
 import type { Step } from './write';
 import { bytesOf } from '../../platform/base64';
-import { toolOf as typeOf } from '../../platform/kind';
+import { toolOf as typeOf, type NewFolderItem } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 import { present } from '../../platform/present';
 import { userTools } from '../../loader/set';
@@ -352,10 +352,22 @@ export async function add(
     } else if (kind.takes.length) {
       own.accepts = kind.takes.flatMap(taken => disk.kindNamed(taken)?.type ?? []).map(typeOf);
     }
+    const holds = newFolderOf(kind.name, name, empty);
+    const files = new Map([...started.files].map(([file, starts]) => [keptName(file, disked), starts]));
+    for (const [file, starts] of Object.entries(holds?.files ?? {})) {
+      files.set(file, starts);
+    }
+    itemsInto(disk, own, '', holds?.items ?? [], files);
     steps.push({ do: 'folder', path });
     steps.push({ do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(own)), base: null });
-    for (const [file, starts] of started.files) {
-      steps.push({ do: 'write', path: join(path, keptName(file, disked)), bytes: text.fresh(starts), base: null });
+    const made = new Set<string>();
+    for (const [file, starts] of files) {
+      const parts = file.split('/').slice(0, -1);
+      for (const under of parts.map((_, at) => parts.slice(0, at + 1).join('/')).filter(one => !made.has(one))) {
+        made.add(under);
+        steps.push({ do: 'folder', path: join(path, under) });
+      }
+      steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(starts), base: null });
     }
     sheet.settings.children.push({ id, folder: disked });
   } else if (isOwnAdp(kind)) {
@@ -369,6 +381,43 @@ export async function add(
   }
   steps.push(...written(sheet));
   return { label: `Add ${name}`, steps, answer: { itemId: id } };
+}
+
+/* The items a new folder starts with, entered in the .adp of their level and written among its files by their paths from
+   the new folder. One whose kind the project does not have is a file alone, or a plain folder. */
+function itemsInto(
+  disk: DiskProject,
+  level: Settings,
+  under: string,
+  items: readonly NewFolderItem[],
+  files: Map<string, string>,
+): void {
+  for (const item of items) {
+    const kind = disk.kindNamed(item.kind);
+    const path = join(under, item.disk);
+    const id = newShortGuid();
+    if (item.text !== undefined) {
+      files.set(path, kind ? keptAs(kind.name, item.text) : item.text);
+      if (kind) {
+        level.children.push({ id, file: item.disk, name: item.name, kind: kind.type });
+      }
+      continue;
+    }
+    const own: Settings = {
+      header: [SHARED_HEADER],
+      id,
+      name: item.name,
+      kind: kind?.type ?? '',
+      children: [],
+      canvas: [],
+      ...(level.accepts ? { accepts: [...level.accepts] } : {}),
+    };
+    itemsInto(disk, own, path, item.items ?? [], files);
+    if (kind) {
+      files.set(settingsPath(path), writeSettings(own));
+      level.children.push({ id, folder: item.disk });
+    }
+  }
 }
 
 /* A plain folder of a level made into an element of a kind that adds nothing to its folder but holds items, as a
@@ -536,6 +585,9 @@ export async function rename(
     const own = await ownSheetOf(disk, node);
     own.settings.name = name;
     steps.push(...written(own, settingsPath(path)));
+    if (first) {
+      steps.push(...(await restartedFolder(disk, node, found.name, name, path)));
+    }
   }
   /* and so does a file that is an .adp of its own */
   if (found.adp) {
@@ -783,6 +835,28 @@ async function restarted(disk: DiskProject, node: Node, was: string, name: strin
   }
   const after = keptAs(kind.name, starterOf(kind.name, name, empty) ?? '');
   return [{ do: 'write', path, bytes: text.saved(bytes, after, path), base: text.versionOf(bytes) }];
+}
+
+/* the files of a new folder that name it and are still what it started with, with its new name, likewise */
+async function restartedFolder(
+  disk: DiskProject,
+  node: Node,
+  was: string,
+  name: string,
+  path: string,
+): Promise<Step[]> {
+  const kind = disk.kind(node)?.name ?? '';
+  const before = newFolderOf(kind, was)?.files ?? {};
+  const steps: Step[] = [];
+  for (const [file, after] of Object.entries(newFolderOf(kind, name)?.files ?? {})) {
+    const starts = before[file];
+    const bytes = starts === undefined || starts === after ? undefined : await bytesAt(disk, join(node.path, file));
+    if (bytes && Buffer.from(bytes).toString('utf8') === starts) {
+      const at = join(path, file);
+      steps.push({ do: 'write', path: at, bytes: text.saved(bytes, after, at), base: text.versionOf(bytes) });
+    }
+  }
+  return steps;
 }
 
 /* An element is deleted with everything under it: its file or folder, its entry, and what the canvas of its level

@@ -28,8 +28,8 @@ const FILES: Record<string, string> = {
   'notes/notes.txt': 'A note\n',
 };
 
-/* a page with the project open, its notes as they are told now, and a change made in a terminal */
-async function shop(more: Record<string, string> = {}) {
+/* a page that somebody is signed in on, with the project in its list */
+async function listed(more: Record<string, string>) {
   const folder = join(await tempFolder('checked'), 'shop');
   await write(folder, { ...FILES, ...more });
   commit(folder);
@@ -38,7 +38,12 @@ async function shop(more: Record<string, string> = {}) {
   await storage.identity.load();
   await storage.identity.createAccount('Dana Lee', 'dana@example.test', PASSWORD, CODE.text, false);
   await Promise.all([storage.catalogue.load(), storage.projects.load()]);
-  const project = await storage.open((await storage.projects.add(folder)).id);
+  return { folder, workspace, storage, id: (await storage.projects.add(folder)).id };
+}
+/* a page with the project open, its notes as they are told now, and a change made in a terminal */
+async function shop(more: Record<string, string> = {}) {
+  const { folder, workspace, storage, id } = await listed(more);
+  const project = await storage.open(id);
   const item = present(await project.solution.revealPath('notes'), 'notes');
   const checked = () => project.status.checked(item);
   const done = (what: string, is: () => boolean) => until(what, () => checked()?.state === 'checked' && is());
@@ -191,6 +196,18 @@ test('opening the project waits for no check, and a newer change ends the one un
       assert.equal(signals.length, 2);
     },
   );
+});
+
+test('nothing is checked before somebody asks what is wrong in the project', async () => {
+  const { workspace, storage, id } = await listed({ 'notes/notes.txt': 'wrong\n' });
+  await storage.projects.open(id);
+  const { disk, checks } = present(await workspace.opened.known(id), 'the opened project');
+  await disk.whole(true);
+  await workspace.opened.changed(id, ['notes/notes.txt']);
+  await aWhile();
+  assert.deepEqual(checks.states(), []);
+  const { status } = await storage.open(id);
+  await until('The check', () => status.problems.some(one => /note is wrong/.test(one.message)));
 });
 
 test('a check that fails is one warning of the item, and the next one is as any other', async () => {

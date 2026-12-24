@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), dts({ include: ['src'], rollupTypes: true })],
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index', cssFileName: 'outage-map' },
-    rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime', '@atlas/design-system'] },
+    rollupOptions: { external: ['react', 'react-dom', 'react/jsx-runtime'] },
   },
   test: { environment: 'jsdom', setupFiles: ['tests/setup.ts'] },
 });

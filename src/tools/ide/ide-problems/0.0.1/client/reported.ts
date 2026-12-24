@@ -2,7 +2,14 @@
    with the project's files: the Problems tool window, the status bar, the Explorer and the Properties list them alike,
    as the page asks the part (PageProblems). What a tool reported is its own until it reports again, or stops showing
    the document. */
-import type { FailedStep, Item, PartOwn, ShownProblem, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import type {
+  FailedStep,
+  Item,
+  ItemChecked,
+  PartOwn,
+  ShownProblem,
+  ToolProblem,
+} from '../../../../../core/client/common/tool/kit';
 import { page } from './reach';
 
 /* what this module keeps for itself, made once the page started the part */
@@ -79,6 +86,19 @@ export function failed(message: string, item?: Item, step?: FailedStep): boolean
   failures.splice(MOST_FAILURES);
   /* the status bar's count of the errors draws the eye to it (titlebar.ts); the tool windows stay where they are */
   mine()?.changed();
+  return true;
+}
+
+/** How far the service's check of an item's files is, where its tool checks them as a whole. */
+export const checked = (item: Item): ItemChecked | undefined => page()?.project().status.checked(item);
+
+/** Shows the tool window; false where the page does not offer it. */
+export function show(): boolean {
+  const reach = page();
+  if (!reach?.windows.offered('problems')) {
+    return false;
+  }
+  reach.windows.show('problems');
   return true;
 }
 

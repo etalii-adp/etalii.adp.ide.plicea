@@ -132,6 +132,7 @@ export function statementOf(folder) {
 export const DISK_PARTS = [
   ['newExampleFile', 'disk/starter'],
   ['newEmptyFile', 'disk/starter'],
+  ['newFolder', 'disk/starter'],
   ['wizard', 'disk/wizard'],
   ['form', 'disk/disk'],
   ['folder', 'disk/disk'],

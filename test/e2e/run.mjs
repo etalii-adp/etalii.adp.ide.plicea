@@ -4932,7 +4932,7 @@ await test('components: a component of the project shows the TypeScript files it
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
   const rows = () => page.locator('#tree .row .nm').allInnerTexts();
-  /* the component is among the components, at the branch it follows as the others are, and what is under it are the
+  /* the component is among the components, read as it is checked out where the others follow a branch, and what is under it are the
      folders and files of a TypeScript package */
   await row(page, 'Live outage map').waitFor();
   const chips = await page
@@ -4941,7 +4941,7 @@ await test('components: a component of the project shows the TypeScript files it
       list.map(r => `${r.querySelector('.nm').textContent} ${r.querySelector('.ref').textContent.trim()}`),
     );
   assert(
-    chips[0] === 'Live outage map develop' && chips.length === 4 && chips[1].startsWith('Design system '),
+    chips[0]?.trim() === 'Live outage map' && chips.length === 4 && chips[1].startsWith('Design system '),
     `the linked repositories show as: ${chips.join(', ')}`,
   );
   /* the icon picker names the kind of an item as it reads inside a sentence: without its capital, unless it starts
@@ -5054,7 +5054,7 @@ await test('components: a component of the project shows the TypeScript files it
   await section.click();
   await page.locator('[data-panel="properties"] .pg-head b', { hasText: 'Live outage map' }).waitFor();
   assert(
-    (await page.locator('[data-panel="properties"]').innerText()).includes('outage-map @ develop'),
+    (await page.locator('[data-panel="properties"]').innerText()).includes('outage-map'),
     'the Properties of the section do not say which repository and version its component is from',
   );
   const other = page.locator('#doc .bk:has(.bl:text-is("Table"))');
@@ -5075,11 +5075,12 @@ await test('components: a component of the project shows the TypeScript files it
     (await showing(page)) === 'Live outage map as canvas' && (await selectedRow(page)) === 'Live outage map',
     `a double click on the section opens ${await showing(page)}`,
   );
-  /* its card among the components has the version too, and the Properties offer its branches and versions */
+  /* the card of a component that follows a branch has the version too, and the Properties of one that follows none offer
+     its branches and versions */
   await page.locator('#cv-up').click();
   await cardOf(page, 'Live outage map').waitFor();
   assert(
-    (await cardOf(page, 'Live outage map')
+    (await cardOf(page, 'Design system')
       .locator('.ref')
       .innerText()
       .then(t => t.trim())) === 'develop',
@@ -5091,8 +5092,8 @@ await test('components: a component of the project shows the TypeScript files it
     (await page
       .locator('#p-ref option')
       .allInnerTexts()
-      .then(o => o.join(' '))) === 'develop features/load-forecast v0.8.0' &&
-      (await page.locator('#p-ref').inputValue()) === 'develop',
+      .then(o => o.join(' '))) === 'As it is checked out develop features/load-forecast v0.8.0' &&
+      (await page.locator('#p-ref').inputValue()) === '',
     'the Properties of the component do not offer its branches and versions',
   );
   await page.locator('#p-ref').selectOption('v0.8.0');

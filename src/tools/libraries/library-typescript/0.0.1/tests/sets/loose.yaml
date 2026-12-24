@@ -1,0 +1,49 @@
+# Options of a project's own: not strict, names that lead to its folders, code checked in JavaScript, and declarations
+# written out.
+files:
+  tsconfig.json: |
+    {
+      "compilerOptions": {
+        "strict": false,
+        "target": "ES5",
+        "lib": ["ES5"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "ignoreDeprecations": "6.0",
+        "paths": { "@/*": ["./src/*"] },
+        "allowJs": true,
+        "checkJs": true,
+        "declaration": true,
+        "noImplicitReturns": true,
+        "outDir": "out"
+      },
+      "files": ["src/main.ts", "src/old.js"]
+    }
+  src/main.ts: |
+    import { half } from '@/numbers';
+    import { nothing } from '@/nothing';
+    export const four = half(8) + nothing;
+    export const wrong: number = half('8');
+    export const kept = new Map<string, number>();
+    export async function later() {}
+    export function either(yes: boolean) {
+      if (yes) {
+        return 1;
+      }
+    }
+  src/numbers.ts: |
+    export const half = (value: number) => value / 2;
+    export const any = value => value;
+  src/old.js: |
+    /** @param {number} width */
+    export function wide(width) {
+      return width.length;
+    }
+    wide('1');
+faults:
+  - "src/main.ts(2,25): TS2307: Cannot find module '@/nothing' or its corresponding type declarations."
+  - "src/main.ts(4,35): TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."
+  - "src/main.ts(5,25): TS2583: Cannot find name 'Map'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later."
+  - "src/main.ts(7,17): TS7030: Not all code paths return a value."
+  - "src/old.js(3,16): TS2339: Property 'length' does not exist on type 'number'."
+  - "src/old.js(5,6): TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."

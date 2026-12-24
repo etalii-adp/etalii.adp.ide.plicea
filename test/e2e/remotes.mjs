@@ -122,7 +122,10 @@ await test('a linked repository that goes nowhere is warned of too, and Manage R
     inParts('-c', 'user.name=Dana', '-c', 'user.email=dana@example.test', 'commit', '-q', '-m', 'Parts');
     const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
     const link = join(clone.folder, 'components', 'outage-map', '.adp');
-    await writeFile(link, (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"`));
+    await writeFile(
+      link,
+      (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"\n  ref: develop`),
+    );
     clone.git('commit', '-q', '-am', 'The outage map from the parts');
     const page = await newPage(await another(), errors);
     await inIde(page, program, clone.folder);

@@ -10,3 +10,5 @@ children:
   - { id: 4h0cdl8g6zjtz71kr5qsvvs6v, file: useOutages.ts, name: "Outages hook", kind: adp/source-tscript@0.0.1 }
   - { id: 63sy4wtcdv5xcdxt5u4hhjpfb, file: projection.ts, name: "Region projection", kind: adp/source-tscript@0.0.1 }
   - { id: 34ow2726i894ho0n8oojx7z92, file: types.ts, name: "Outage types", kind: adp/source-tscript@0.0.1 }
+  - { id: 5w6vznako4uiorfbjfvtuvl9d, file: parts.tsx, name: "Regions and notices", kind: adp/source-tscript@0.0.1 }
+  - { id: cvvzmqj8le3zeampuy29m6ipk, file: env.d.ts, name: "Declarations", kind: adp/source-tscript@0.0.1 }

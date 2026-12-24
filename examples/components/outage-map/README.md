@@ -1,6 +1,6 @@
 # Outage map
 
-The map of the open outages, as a component for the pages of the portal. It draws the regions of the grid with the map of the design system, and a marker for every outage: red where the power is off, amber where work is planned.
+The map of the open outages, as a component for the pages of the portal. It draws the regions of the grid, and a marker for every outage: red where the power is off, amber where work is planned.
 
 ## Use
 
@@ -19,6 +19,10 @@ The map of the open outages, as a component for the pages of the portal. It draw
 | onSelect | (outage: Outage) => void, optional | Called when a marker is chosen |
 
 Without a source the map draws its regions and says that it has no data.
+
+## Colours
+
+The map takes the colours of the page it is on (`--ds-surface`, `--ds-danger` and the like) and has its own where the page names none.
 
 ## Scripts
 

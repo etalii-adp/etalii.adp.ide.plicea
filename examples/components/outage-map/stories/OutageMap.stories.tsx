@@ -1,4 +1,4 @@
-// The map as the design system's Storybook shows it: with outages, for one region, and without data.
+// The map as Storybook shows it: with outages, for one region, and without data.
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OutageMap } from '../src';
 

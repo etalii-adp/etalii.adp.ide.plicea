@@ -6,6 +6,7 @@ import { once, userTools } from '../../loader/set';
 import { writeDocument, type AdpDocument } from '../../disk/document';
 import { isOwnAdp } from '../../storage/rules';
 import { kinds } from './catalogue/kinds';
+import type { NewFolder } from '../../platform/kind';
 import { present } from '../../platform/present';
 
 /* a starter that is a text, as a Markdown document's, is that text; any other is JSON */
@@ -39,6 +40,12 @@ export const starterOf = (kind: string, name: string, empty = false): string | u
       )
     : textOf(started);
 };
+
+/** What the folder of a new item of a kind that is a level starts with, where its tool says it. */
+export function newFolderOf(kind: string, name: string, empty = false): NewFolder | undefined {
+  const all = userTools().newFolders ?? {};
+  return Object.hasOwn(all, kind) ? all[kind](name, empty ? 'agent' : 'person') : undefined;
+}
 
 /* a web page, by the name of its kind */
 const PAGE = 'page';

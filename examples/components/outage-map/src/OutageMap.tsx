@@ -1,7 +1,7 @@
 // The map of the open outages: the regions of the grid, and a marker for every outage.
-import { Map, Notice } from '@atlas/design-system';
 import { useMemo, useState } from 'react';
 import { OutageMarker } from './OutageMarker';
+import { Notice, RegionMap } from './parts';
 import { projectionOf } from './projection';
 import type { Outage } from './types';
 import { useOutages } from './useOutages';
@@ -32,11 +32,11 @@ export function OutageMap({ source, region, refreshSeconds = 60, onSelect }: Out
 
   return (
     <figure className="outage-map" aria-label="Map of the open outages">
-      <Map width={WIDTH} height={HEIGHT} regions={regions} project={project}>
+      <RegionMap width={WIDTH} height={HEIGHT} regions={regions} project={project}>
         {outages.map(outage => (
           <OutageMarker key={outage.id} outage={outage} at={project(outage.position)} chosen={outage.id === chosen} onChoose={choose} />
         ))}
-      </Map>
+      </RegionMap>
       {!source && <Notice tone="warning">No data binding. Bind this map to show live outages.</Notice>}
       {failed && <Notice tone="error">The outages could not be read. The map shows what it read last.</Notice>}
       <figcaption>{outages.length === 1 ? '1 open outage' : outages.length + ' open outages'}</figcaption>

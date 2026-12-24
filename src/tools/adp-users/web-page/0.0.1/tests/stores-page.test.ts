@@ -12,11 +12,11 @@ test('a component of the project is made of TypeScript files that each have thei
   const { storage, project } = await storesPage();
   const component = named(project, 'Live outage map');
   assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
-  /* it is a project of its own in a folder of the repository the project is in, linked in at a branch */
+  /* it is a project of its own in a folder of the repository the project is in, linked in without a branch, so what it holds is edited where it is */
   assert.ok(
     present(component.link, 'component.link').repo === '.' &&
       present(component.link, 'component.link').root === 'examples/components/outage-map' &&
-      present(component.link, 'component.link').ref === 'develop' &&
+      present(component.link, 'component.link').ref === '' &&
       present(component.link, 'component.link').refs.includes('develop') &&
       present(component.link, 'component.link').refs.includes('v0.8.0'),
   );
@@ -52,7 +52,7 @@ test('a component of the project is made of TypeScript files that each have thei
   for (const x of sources) {
     assert.ok(
       present(project.content.text(x), 'project.content.text(x)').length > 100 &&
-        /\b(import|export)\b/.test(present(project.content.text(x), 'project.content.text(x)')),
+        /\b(import|export|reference types)\b/.test(present(project.content.text(x), 'project.content.text(x)')),
       `${x.file} has no TypeScript in it`,
     );
   }

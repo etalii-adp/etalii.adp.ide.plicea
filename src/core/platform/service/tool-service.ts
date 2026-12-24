@@ -8,6 +8,7 @@
    answers goes to a page, and a page never learns a secret. */
 import type { ToolIo } from '../kind';
 import type { AgentFunctionMeta, AgentParameters } from './agent';
+import type { FolderFinding } from './findings';
 import type { ToolWorkers } from './tool-work';
 
 /** What the program offers a tool's service where it runs (ide-io's offer): whether it runs on a person's own
@@ -85,6 +86,9 @@ export interface ToolServiceHost {
   /** has the folder checks (FolderChecks) of the item and of what is under it run again, as after its packages were
       installed or it was built, which writes files no check follows one by one */
   readonly checkAgain?: () => void;
+  /** how far the folder check (FolderChecks) of the item is and what it found, once one that is under way ended, or
+      after so many milliseconds where it did not; undefined where its kind has none */
+  readonly checked?: (waitMs: number) => Promise<ToolChecked | undefined>;
   /** Tells what a source found wrong in files of the project, as a language service does when it has it and not when
       it is asked (etalii.adp spec 126): `source` is who found it, as the name of the language service, and each file
       is named by its path from the project's root folder, with what was found in it. What a source says of a file
@@ -121,6 +125,17 @@ export interface ToolServiceHost {
   /** the text of the file of the item's document as it is now, for a call that reads what it does from it, as the saved
       requests of a REST client; refused where the item has none */
   readonly document?: () => Promise<string>;
+}
+
+/** What the folder check of an item came to: while one waits or runs, what the last one that ended came to. */
+export interface ToolChecked {
+  readonly state: 'off' | 'waiting' | 'checking' | 'checked' | 'failed';
+  readonly errors: number;
+  readonly warnings: number;
+  readonly missing: readonly string[];
+  readonly by: string;
+  /** each in a file by its path from the item's folder, or of the item as a whole where that is empty */
+  readonly findings: readonly FolderFinding[];
 }
 
 /** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
@@ -314,6 +329,9 @@ export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
   readonly openWorld?: true;
   readonly description: string;
   readonly meta: AgentFunctionMeta;
+  /** the name before the call's own, where the tool has no agent form to name it by and its kind's is no name to read:
+      letters, digits and _ */
+  readonly family?: string;
   /** what the call answered, in words a model reads well */
   said: (answer: R, args: A) => string;
 }

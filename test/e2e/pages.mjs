@@ -193,7 +193,7 @@ await test('each of the six pages of a clone opens with the page tool and shows 
           `the Properties of section ${at + 1} of ${one.name}, beside the online version`,
         );
         assert(
-          sheet.includes(` From ${from} `) || / From \S+ @ \S+ Position /.test(sheet),
+          sheet.includes(` From ${from} `) || / From \S+(?: @ \S+)? Position /.test(sheet),
           `section ${at + 1} of ${one.name} does not say where its component is from: ${sheet}`,
         );
         equal(
@@ -338,7 +338,7 @@ await test('a section that is a component of the project says where the componen
     await row(page, 'Outage map').click();
     const map = page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
     await map.click();
-    await sheet.locator('.pr', { hasText: 'outage-map @ develop' }).waitFor({ timeout: SOON });
+    await sheet.locator('.pr', { hasText: 'outage-map' }).waitFor({ timeout: SOON });
     await map.dblclick();
     await page.locator('#tabs .on', { hasText: 'Live outage map' }).waitFor({ timeout: SOON });
     /* a section that is no component of the project leaves the page where it is */

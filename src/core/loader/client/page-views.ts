@@ -67,6 +67,8 @@ export function viewsOf(tools: PageTools) {
     textFileOf: (kind: string): string | undefined => of(kind)?.textFile,
     /* the small picture of a kind's tool on the card of an item on a canvas, where the tool draws one */
     thumbOf: (kind: string): (() => VNode) | undefined => of(kind)?.thumb,
+    /* what a kind's tool shows beside the breadcrumbs over the canvas of an item of it, where it shows anything */
+    besideOf: (kind: string): ToolClient['beside'] => of(kind)?.beside,
     /* the settings the tool of a kind has of its own, where it has any */
     settingsOf: (kind: string): NonNullable<ToolClient['settings']> => of(kind)?.settings ?? [],
     /* the tools without a kind that have settings of their own, as far as they came */

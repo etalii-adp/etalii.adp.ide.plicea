@@ -53,7 +53,7 @@ export function callTools(
     if (!tool) {
       return [];
     }
-    const family = agentFormOf(type)?.name ?? tool.name;
+    const named = agentFormOf(type)?.name ?? tool.name;
     const label = kind?.label ?? added?.label ?? tool.name;
     /* one that serves files by their endings (ToolNamed.serves) answers for the project, with no item named: for the
        element the file or folder it is asked about is, or is in */
@@ -65,6 +65,7 @@ export function callTools(
       if (!agent || !/^[A-Za-z0-9_]+$/.test(callName) || documentFunctionFaults(one.arguments).length) {
         return [];
       }
+      const family = agent.family ?? named;
       return [
         {
           name: `${family}_${callName}`,

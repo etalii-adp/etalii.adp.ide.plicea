@@ -114,6 +114,7 @@ export async function toolServiceHost(
     checkAgain: () => {
       project.checks.checkAgain(node.id);
     },
+    checked: waitMs => project.checks.checked(node.id, waitMs),
     found: (source, files) => {
       project.told.told(kind.called, source, files);
     },

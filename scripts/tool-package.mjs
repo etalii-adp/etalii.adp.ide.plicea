@@ -8,6 +8,7 @@
    What the tool imports of what is not its own is not copied into the package: Plicea lends it (tool-modules.mjs), so
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
+import { packageTexts } from './package-texts.mjs';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -221,9 +222,13 @@ serveWork(work);`,
     minify: true,
     legalComments: 'none',
     logLevel: 'silent',
+    /* it runs in a thread of the program and in a worker of a browser alike, and reaches no file in either: a package
+       that asks which of both it is in is told that it is in a browser */
+    define: { 'process.browser': 'true' },
     outfile: join(into, 'worker.js'),
     metafile: true,
     plugins: [
+      packageTexts({ root: ROOT }),
       {
         name: 'own',
         setup(on) {
