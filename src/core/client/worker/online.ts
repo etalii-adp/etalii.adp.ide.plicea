@@ -41,6 +41,7 @@ import {
 } from './published';
 import { adminFolders, administration } from './administration';
 import { examplesStart } from './examples-start';
+import type { Lender, LendSaid } from '../../service/backends/worker/lent';
 import { present } from '../../platform/present';
 
 /** Where the clone stands, as a page is told it. */
@@ -61,7 +62,9 @@ export type ControlWord =
      files the page writes into it and takes out of it, each by its path from the worker's folder, a text or null for
      one that goes; and the files it reads back. Each is answered under its `id`: with `filed` and the worker's `folder`, or with `texts`. */
   | { files: Array<[path: string, text: string | null]>; id: number }
-  | { read: string[]; id: number };
+  | { read: string[]; id: number }
+  /* of a worker of a tool the page lends (lent.ts) */
+  | LendSaid;
 /** The portal a connection is to: the user portal, or the administration portal (T028). */
 export type Portal = 'user' | 'admin';
 
@@ -97,6 +100,8 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
   forgetTokens?: () => Promise<void>;
   /** the other examples of the clone, from its root, that the workspace Examples holds beside the one that opens */
   examples?: readonly string[];
+  /** what borrows the workers of the tools from the pages, where there is one (lent.ts) */
+  lender?: Lender;
   /** scrypt's cost for a password that is kept, where a test says so */
   passwordCost?: number;
 }
@@ -382,16 +387,21 @@ export function online(settings: OnlineSettings): Online {
   return {
     serve(control) {
       controls.add(control);
+      settings.lender?.page(control);
       /* a page that is gone is told nothing more (Node says so of a port whose other end closed) */
       (control as unknown as { addEventListener?: (name: string, listener: () => void) => void }).addEventListener?.(
         'close',
         () => {
           controls.delete(control);
+          settings.lender?.gone(control);
           control.close();
         },
       );
       control.onmessage = (event: MessageEvent) => {
         const word = event.data as ControlWord;
+        if (settings.lender?.heard(word)) {
+          return;
+        }
         if ('connect' in word) {
           void connect(word.connect, word.portal);
         } else if ('again' in word) {

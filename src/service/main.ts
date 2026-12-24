@@ -18,6 +18,8 @@ import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../cor
 import { files, loopbackOf, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/public';
 import { callsOf } from '../tools/ide/ide-io/0.0.1/service/net';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
+import { offerToolWorkers } from '../core/service/workspace/tool-workers';
+import { threads } from './tool-threads';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
 import { knowVersionsIn, readGitPath, useGitPath } from '../core/git/program/executable';
 import { VERSION } from '../core/service/version';
@@ -257,6 +259,8 @@ export async function start(
       ...callsOf(tool),
     }),
   );
+  /* the work the tools do beside the service, each in a thread of its own (etalii.adp spec 124) */
+  offerToolWorkers(threads(pages));
   const startCode = new StartCode();
   const folders = with_.folders ?? {
     ...foldersOf({ platform: process.platform, home: homedir(), env: process.env }),

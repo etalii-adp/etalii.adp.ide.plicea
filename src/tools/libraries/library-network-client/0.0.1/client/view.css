@@ -107,7 +107,7 @@
   border-left: 1px solid var(--line);
 }
 .nc-below .nc-answer {
-  flex-basis: var(--nc-high, 54%);
+  flex-basis: var(--nc-high, 51%);
   border-top: 1px solid var(--line);
   border-left: 0;
 }

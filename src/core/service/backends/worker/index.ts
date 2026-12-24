@@ -21,6 +21,7 @@ import { OTHERS } from '../../example/others';
 import { Wire, type WireOptions } from '../common/wire/client';
 import type { Socket } from '../common/wire/socket';
 import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
+import { lendWorkers } from './lending';
 import { workerPort } from './tabs';
 import { present } from '../../../platform/present';
 
@@ -111,6 +112,7 @@ export class CloneWire extends Wire {
     around?: Around,
   ) {
     super(...wireOver(control, options, portal, name, asPerson, around));
+    lendWorkers(control);
     control.addEventListener('message', (event: MessageEvent) => {
       const data = event.data as CloneState | { newer: true } | { working: boolean } | undefined;
       /* the worker works on its files, or left them alone: said at the page's root, where a test reads it */
