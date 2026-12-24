@@ -497,7 +497,10 @@ const Body = ({
         if (value === '' && levelledSettingOf(key)) {
           value = undefined;
         }
-        staged.set(stagedKey(level, key), { level, key, value });
+        /* what is set of a setting only a person sets while the dialog shows another level, as the program a tool
+           installed for it, is the person's (etalii.adp spec 126, FR-024) */
+        const at = settableAt(key, level) || !levels.includes('user') ? level : 'user';
+        staged.set(stagedKey(at, key), { level: at, key, value });
         redraw(count => count + 1);
       },
       record: keyOf,

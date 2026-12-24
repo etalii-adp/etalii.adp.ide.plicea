@@ -1,6 +1,11 @@
 /* What the language of the tests says of itself to the service (src/core/platform/service/statement.ts, ToolService): a
    call that says which file it was asked for, and one that tells what is wrong in files as a language service does. */
-import type { FoundInFile, ToolCalls } from '../../../../../../src/core/platform/service/tool-service';
+import {
+  ToolFetchable,
+  type FoundInFile,
+  type ToolCalls,
+  type ToolFound,
+} from '../../../../../../src/core/platform/service/tool-service';
 import type { ToolService } from '../../../../../../src/core/platform/service/statement';
 import { languageCalls, type LanguageSaid } from '../../../../../../src/tools/ide/ide-language/0.0.1/public';
 import { named } from '../tool';
@@ -59,4 +64,43 @@ const calls: ToolCalls = {
   },
 };
 
-export const tool = { calls } satisfies ToolService;
+/* What its setting `program` comes to, for the tests of what a setting offers to put right (test/unit/
+   found-fetch.test.ts): the program it names, or, where it names none, the offer to fetch one. The fetch tells how far
+   it is, puts a program of two files in a folder, and, by the setting `how`, waits until it is cancelled ('slow'), fails
+   ('fail') or puts a file that leaves its folder ('escape'). */
+const found: ToolFound = async host => {
+  const program = await host.setting('program');
+  if (typeof program === 'string' && program) {
+    return `sample 1.0, ${program}`;
+  }
+  const how = await host.setting('how');
+  throw new ToolFetchable('sample is not on this computer.', {
+    label: 'Download and install',
+    run: async told => {
+      if (!told) {
+        throw new Error('This Plicea cannot install sample.');
+      }
+      told.progress(0, 4);
+      if (how === 'slow') {
+        await new Promise<void>(ended => told.signal.addEventListener('abort', () => ended(), { once: true }));
+        throw new Error('The download of sample was cancelled.');
+      }
+      if (how === 'fail') {
+        throw new Error('files.test answered 404 for the download.');
+      }
+      told.progress(4, 4);
+      const text = (said: string): Uint8Array => new TextEncoder().encode(said);
+      const folder = await told.put('sample-1.0', [
+        {
+          path: how === 'escape' ? '../outside' : 'bin/sample',
+          bytes: text('#!/bin/sh\necho sample 1.0\n'),
+          runs: true,
+        },
+        { path: 'LICENSE', bytes: text('MIT') },
+      ]);
+      return `${folder}/bin/sample`;
+    },
+  });
+};
+
+export const tool = { calls, found: { program: found } } satisfies ToolService;

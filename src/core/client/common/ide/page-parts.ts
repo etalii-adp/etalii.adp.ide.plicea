@@ -36,7 +36,7 @@ import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
 import { sharedPage } from './shared-page';
 import { failed } from './failed';
-import { PAGES } from './layered';
+import { onSettingsChanged, PAGES } from './layered';
 import { openSettings } from './settings';
 
 const reach: PageReach = {
@@ -89,6 +89,7 @@ const reach: PageReach = {
   openToolSettings: () => {
     openSettings(PAGES.tools);
   },
+  onSettings: onSettingsChanged,
   openAsText,
   windows: { body, element: id => panelElements[id], show, offered: id => pagePortal().panels.includes(id) },
   kinds: {

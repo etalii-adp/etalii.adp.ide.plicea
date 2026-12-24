@@ -26,11 +26,16 @@ function pageOf(state: LanguageStateOf) {
   const told = new Map<string, (body: unknown) => void>();
   let drawn = 0;
   let settings = 0;
+  let kept: () => void = () => undefined;
   const reach = {
     own: () => ({ read: () => undefined, changed: () => void drawn++ }),
     redrawDocument: () => undefined,
     serving: () => [TL, TLD],
     openToolSettings: () => void settings++,
+    onSettings: (run: () => void) => {
+      kept = run;
+      return () => undefined;
+    },
     model: { root: () => ({ id: 'root' }) },
     project: () => ({
       tools: {
@@ -51,6 +56,8 @@ function pageOf(state: LanguageStateOf) {
     tell: (kind: string, body: LanguageTold) => told.get(`${kind} language`)?.(body),
     drawn: () => drawn,
     settings: () => settings,
+    /* the settings were kept */
+    kept: () => kept(),
   };
 }
 
@@ -131,4 +138,17 @@ test('the status bar says the language, how its service is, and offers Restart a
   for (const line of running.menu()) {
     assert.doesNotMatch(labelOf(line), /(?:\.\.\.|…)$/);
   }
+});
+
+test('once the settings were kept, how each language that was asked is, is asked again', async () => {
+  const to = pageOf({ name: 'Tl', state: 'not-installed', offers: [] });
+  language.shown(ITEM, 'c.tl', 'text');
+  await wait(TOLD_MS + 60);
+  const before = to.asked.filter(one => one.name === 'state').length;
+  to.kept();
+  to.kept();
+  await wait(400);
+  const states = to.asked.filter(one => one.name === 'state');
+  assert.equal(states.length, before + 1, 'asked once for the language that was shown, and not for the other');
+  assert.equal(states.at(-1)?.tool, 'adp/language-tl');
 });

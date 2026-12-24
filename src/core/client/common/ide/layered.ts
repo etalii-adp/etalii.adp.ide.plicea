@@ -854,6 +854,9 @@ function ownOf(levels: readonly LevelName[]): Personal {
 
 /* puts what holds in place: the look of the page, the keys of the commands, and whether moving is animated */
 export function applyLayered(): void {
+  for (const heard of settingsHeard) {
+    heard();
+  }
   layerPrefs(ownOf(['host']), ownOf(['workspace', 'project']));
   const keys: Partial<Record<Command, string>> = {};
   for (const setting of FIXED) {
@@ -974,6 +977,13 @@ function closeWhatGoes(
    Settings > Tools brings (a tool added or taken out while the program runs); answers how to stop */
 export const onLayersChanged = (listener: () => void): (() => void) =>
   openedProject()?.layers.onChanged(listener) ?? (() => undefined);
+/* tells listener of every change of the settings that hold for the open project: of a level of the project, and of
+   the person's own; answers how to stop */
+const settingsHeard = new Set<() => void>();
+export const onSettingsChanged = (listener: () => void): (() => void) => {
+  settingsHeard.add(listener);
+  return () => void settingsHeard.delete(listener);
+};
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
 let following: (() => void) | null = null;
 /* Follows the layers of the opened project, so that a change of a layer changes what the IDE shows. */

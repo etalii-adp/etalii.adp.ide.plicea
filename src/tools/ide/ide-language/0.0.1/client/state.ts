@@ -219,6 +219,25 @@ export const language: PageLanguage = {
   },
 };
 
+/* the settings were kept: how each language that was asked is, is asked again, since its tool may have been switched
+   off or given its program; a moment later, so that the service holds what was kept */
+const SETTLED_MS = 300;
+let settling: ReturnType<typeof setTimeout> | undefined;
+let unheard: (() => void) | undefined;
+onStart(reach => {
+  unheard?.();
+  unheard = reach.onSettings(() => {
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      for (const by of reach.serving()) {
+        if (followed.has(by.tool)) {
+          void stateOf(reach, by);
+        }
+      }
+    }, SETTLED_MS);
+  });
+});
+
 /* a project opened anew has languages of its own: nothing of the one before is kept */
 onStart(() => {
   for (const one of shown.values()) {

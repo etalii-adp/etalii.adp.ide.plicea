@@ -7,7 +7,7 @@ Checks Python files as you type. It shows nothing of its own and keeps no docume
 ## What it does
 
 - What is wrong in a Python file is listed in **Problems** while you type, with the file and the line, and found by "Python".
-- The status bar says how the language service is: starting, running, resting, switched off or not installed. Its menu restarts it and opens these settings.
+- The status bar names the language of the file you look at, and says where its language service is starting, not installed, switched off or stopped. Its menu says why, restarts it and opens these settings.
 - The agent can ask what a name is, where it is defined, where it is used and what is wrong in a file.
 - The language service starts when the first Python file is opened, and is stopped when none was shown for a while. It starts again by itself.
 
@@ -33,3 +33,7 @@ A Plicea that may not reach the network, or runs on a system ty is not published
 ## Where it runs
 
 Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so Python files are not checked there.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

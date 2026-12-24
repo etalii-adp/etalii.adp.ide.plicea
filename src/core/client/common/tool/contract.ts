@@ -711,6 +711,8 @@ export interface PageReach {
   /* the tools that serve files by their endings, as the page was given them, and the Settings at the tools */
   serving: () => readonly ServingTool[];
   openToolSettings: () => void;
+  /* tells of every change of the settings that hold for the open project, at any level; answers how to stop */
+  onSettings: (run: () => void) => () => void;
   /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
      one is given (etalii.adp spec 117, FR-013) */
   openAsText: (path: string, at?: { readonly line: number; readonly column?: number }) => Promise<void>;

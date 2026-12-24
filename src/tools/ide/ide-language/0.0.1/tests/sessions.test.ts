@@ -233,6 +233,46 @@ test('one whose program is not on the computer is not installed, in the words of
   assert.equal(state.why, 'sixth-server was not found on this computer.');
 });
 
+test('asked how it is after its settings changed, it follows them: installed it starts, switched off it ends', async () => {
+  let there = false;
+  const said = language('Settled', [], {
+    find: async () => {
+      if (!there) {
+        throw new Error('settled-server was not found on this computer.');
+      }
+      return { command: process.execPath, path: [] };
+    },
+  });
+  const to = heard();
+  const host = hostOf(root, to);
+  await call(said, 'opened', { file: 'a.tl', text: 'wrong\n', version: 1 }, host);
+  assert.equal((await stateOf(said, host)).state, 'not-installed');
+  /* its program was installed: the file that is open is checked without being typed in again */
+  there = true;
+  assert.equal((await stateOf(said, host)).state, 'running');
+  await until(() => !!to.found.get('Settled')?.get('a.tl')?.length, 'what it finds in the open file');
+  const [pid] = pids('Settled');
+  assert.ok(pid);
+  /* switched off: it is ended, what it found is taken away, and the pages are told */
+  to.settings.on = false;
+  const off = await stateOf(said, host);
+  assert.equal(off.state, 'off');
+  assert.match(off.why ?? '', /switched off/);
+  assert.equal(to.found.get('Settled')?.get('a.tl'), undefined);
+  assert.equal(to.pushed.at(-1)?.state, 'off');
+  await until(() => !alive(pid), 'its program to end');
+  /* and on again */
+  to.settings.on = true;
+  assert.equal((await stateOf(said, host)).state, 'running');
+  /* its program is taken away: it is ended, and says what its tool says */
+  const [second] = pids('Settled');
+  there = false;
+  const gone = await stateOf(said, host);
+  assert.equal(gone.state, 'not-installed');
+  assert.equal(gone.why, 'settled-server was not found on this computer.');
+  await until(() => second !== undefined && !alive(second), 'its program to end');
+});
+
 test('one that can run code of the project waits until the project is trusted', async () => {
   const { trustBy } = await import('../public');
   const said = language('Seventh', [], { runsCode: true as const });

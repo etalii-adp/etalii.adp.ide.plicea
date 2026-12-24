@@ -1,6 +1,7 @@
 /* Which program a tool runs where a person named one in its settings, and the environment variables its settings add
    (platform/programs.ts), as ide-io starts them; and what Settings > Tools is told a setting comes to. */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -190,7 +191,13 @@ test(
       assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: program }), {
         said: `netcoredbg 9.9.9-1, ${program}`,
         ok: true,
+        removes: true,
       });
+      /* and what was installed is taken away again where the person asks: the setting is empty then */
+      await project.tools.remove('netproj', 'debugger', { debugger: program });
+      assert.equal(existsSync(program), false);
+      await refused(project.tools.remove('netproj', 'debugger', { debugger: join(bin, 'netcoredbg') }));
+      assert.equal(existsSync(join(bin, 'netcoredbg')), true);
     } finally {
       process.env.PATH = path;
     }
