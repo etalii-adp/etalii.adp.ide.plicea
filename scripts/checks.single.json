@@ -1,0 +1,203 @@
+{
+  "$comment": "What the shared code (outside src/tools/) offers that one tool alone uses, each group with the tool and why it is shared all the same (checks-single.mjs; Peter, 2026-12-24). The list only shrinks: a new one is refused, and one that another uses too, or none, must be taken off.",
+  "git": {
+    "tool": "base/git-storage",
+    "reason": "The program's git (src/core/git/program/) is one part, which the Git store of git-storage serves to the pages; the IDE's git, the log and the examples use other rows of the same files. To go when the program's git is a tool of its own.",
+    "exports": [
+      "src/core/git/program/branches.ts#Compared",
+      "src/core/git/program/branches.ts#Destination",
+      "src/core/git/program/branches.ts#checkout",
+      "src/core/git/program/branches.ts#compare",
+      "src/core/git/program/branches.ts#createBranch",
+      "src/core/git/program/branches.ts#deleteBranch",
+      "src/core/git/program/branches.ts#destinationOf",
+      "src/core/git/program/branches.ts#giveUp",
+      "src/core/git/program/branches.ts#inTheWay",
+      "src/core/git/program/branches.ts#notMerged",
+      "src/core/git/program/branches.ts#renameBranch",
+      "src/core/git/program/changelists.ts#KeptLists",
+      "src/core/git/program/changelists.ts#add",
+      "src/core/git/program/changelists.ts#checkedOut",
+      "src/core/git/program/changelists.ts#committedWith",
+      "src/core/git/program/changelists.ts#listOf",
+      "src/core/git/program/changelists.ts#move",
+      "src/core/git/program/changelists.ts#prune",
+      "src/core/git/program/changelists.ts#remove",
+      "src/core/git/program/changelists.ts#rename",
+      "src/core/git/program/changelists.ts#setActive",
+      "src/core/git/program/conflicts.ts#ConflictRead",
+      "src/core/git/program/conflicts.ts#accept",
+      "src/core/git/program/conflicts.ts#conflictOf",
+      "src/core/git/program/conflicts.ts#going",
+      "src/core/git/program/conflicts.ts#resolve",
+      "src/core/git/program/conflicts.ts#sidesIn",
+      "src/core/git/program/file.ts#DiffRead",
+      "src/core/git/program/file.ts#annotate",
+      "src/core/git/program/file.ts#diffOf",
+      "src/core/git/program/file.ts#historyOf",
+      "src/core/git/program/ignore.ts#added",
+      "src/core/git/program/ignore.ts#ignoredIn",
+      "src/core/git/program/ignore.ts#lineOf",
+      "src/core/git/program/ignore.ts#removed",
+      "src/core/git/program/log.ts#CommitDetailsRead",
+      "src/core/git/program/log.ts#DrawnOf",
+      "src/core/git/program/log.ts#LogOfRoots",
+      "src/core/git/program/log.ts#Reader",
+      "src/core/git/program/log.ts#RootAsk",
+      "src/core/git/program/log.ts#cherryPick",
+      "src/core/git/program/log.ts#logOfRoots",
+      "src/core/git/program/log.ts#modeOf",
+      "src/core/git/program/log.ts#partOfRoots",
+      "src/core/git/program/log.ts#placesOf",
+      "src/core/git/program/log.ts#readCommit",
+      "src/core/git/program/log.ts#reset",
+      "src/core/git/program/log.ts#revert",
+      "src/core/git/program/push.ts#Going",
+      "src/core/git/program/push.ts#Target",
+      "src/core/git/program/push.ts#isProtected",
+      "src/core/git/program/push.ts#missing",
+      "src/core/git/program/push.ts#outgoing",
+      "src/core/git/program/push.ts#push",
+      "src/core/git/program/push.ts#targetOf",
+      "src/core/git/program/remotes.ts#GitRemoteInit",
+      "src/core/git/program/remotes.ts#addRemote",
+      "src/core/git/program/remotes.ts#remotesOf",
+      "src/core/git/program/remotes.ts#removeRemote",
+      "src/core/git/program/remotes.ts#renameRemote",
+      "src/core/git/program/remotes.ts#setRemoteAddress",
+      "src/core/git/program/run.ts#pushCredentials",
+      "src/core/git/program/shelf.ts#KeptShelf",
+      "src/core/git/program/shelf.ts#Shelf",
+      "src/core/git/program/shelf.ts#Shelved",
+      "src/core/git/program/shelf.ts#ShelvedFile",
+      "src/core/git/program/shelf.ts#Unshelved",
+      "src/core/git/program/shelf.ts#shelfOf",
+      "src/core/git/program/shelf.ts#shelve",
+      "src/core/git/program/shelf.ts#shelvedOf",
+      "src/core/git/program/shelf.ts#unshelve",
+      "src/core/git/program/status.ts#remotesKept",
+      "src/core/git/program/update.ts#Taking",
+      "src/core/git/program/update.ts#fetch",
+      "src/core/git/program/update.ts#lostByReset",
+      "src/core/git/program/update.ts#take"
+    ]
+  },
+  "collaborate": {
+    "tool": "base/collaborate",
+    "reason": "What a collaboration is described with, its link and its host are the contract between the page, the storage and the collaborate tool (etalii.adp specs 102 and 116), and a merge of texts is the storage's.",
+    "exports": [
+      "src/core/loader/set.ts#sharedLater",
+      "src/core/loader/set.ts#sharingReady",
+      "src/core/storage/collaborate/canvas.ts#CanvasObject",
+      "src/core/storage/collaborate/canvas.ts#CanvasShared",
+      "src/core/storage/collaborate/host.ts#AWAY_MS",
+      "src/core/storage/collaborate/host.ts#DEFAULT_LINK_MINUTES",
+      "src/core/storage/collaborate/host.ts#DocSide",
+      "src/core/storage/collaborate/host.ts#HostCollaboration",
+      "src/core/storage/collaborate/host.ts#HostSide",
+      "src/core/storage/collaborate/host.ts#LINK_TIMES",
+      "src/core/storage/collaborate/host.ts#Link",
+      "src/core/storage/collaborate/host.ts#MOST_GUESTS",
+      "src/core/storage/collaborate/host.ts#ScopeSide",
+      "src/core/storage/collaborate/link.ts#linkTo",
+      "src/core/storage/merge-text.ts#blocksIn"
+    ]
+  },
+  "ide-git": {
+    "tool": "ide/ide-git",
+    "reason": "Names of the storage that the page side of the IDE's git says as they are kept, and the comparison of two hashes, which holds for every hash there is (Aikido, ts_node_timing_attack).",
+    "exports": [
+      "src/core/client/common/tool/contract.ts#UpdateMethod",
+      "src/core/platform/same-text.ts#sameText",
+      "src/core/storage/changes.ts#PUSH_ACTION",
+      "src/core/storage/remotes.ts#PLICEA_REPOSITORY"
+    ]
+  },
+  "ide-links": {
+    "tool": "ide/ide-links",
+    "reason": "It moves the plane of the surface every canvas is drawn on, by what the surface keeps to itself (shifts, movedOf).",
+    "exports": [
+      "src/core/client/common/tool/shared/shared.ts#intoView"
+    ]
+  },
+  "ide-symbols": {
+    "tool": "ide/ide-symbols",
+    "reason": "A shape of an icon beside the others the page writes.",
+    "exports": [
+      "src/core/storage/text.ts#circle"
+    ]
+  },
+  "ide-commit": {
+    "tool": "ide/ide-commit",
+    "reason": "How long ago something was, beside the other ways the storage says a moment.",
+    "exports": [
+      "src/core/storage/text.ts#agoOf"
+    ]
+  },
+  "keys": {
+    "tool": "external/science-computation-jupyter-notebook",
+    "reason": "The keys of every command are read in one place (Peter, 2026-12-19), a command of two presses with them; the notebook is the first to have one.",
+    "exports": [
+      "src/core/client/common/keys.ts#twice",
+      "src/core/client/common/keys.ts#twicePressOf"
+    ]
+  },
+  "page-places": {
+    "tool": "adp-users/requirements-hierarchical-designer",
+    "reason": "A place of the page (the breadcrumbs) and a role of the kit that no tool writes itself.",
+    "exports": [
+      "src/core/client/common/tool/shared/focus.ts#SPLITTER",
+      "src/core/client/common/tool/shared/shared.tsx#After"
+    ]
+  },
+  "surface": {
+    "tool": "adp-users/knowledge-timeline",
+    "reason": "How far the surface is zoomed and where it lies over the document area, which only the surface knows; the ruler of the timeline reads both, through the kit.",
+    "exports": [
+      "src/core/client/common/tool/shared/shared.ts#placeOver"
+    ]
+  },
+  "reading": {
+    "tool": "adp-users/knowledge-causal-loop",
+    "reason": "One of the forms a tool's reads.ts says a value has, which are kept together (src/core/platform/client/reading.ts).",
+    "exports": [
+      "src/core/platform/client/reading.ts#share"
+    ]
+  },
+  "checking-share": {
+    "tool": "adp-users/knowledge-wardley-map",
+    "reason": "One of the forms a tool's checks say a value has, which are kept together (src/core/platform/service/checking.ts).",
+    "exports": [
+      "src/core/platform/service/checking.ts#share"
+    ]
+  },
+  "checking-either": {
+    "tool": "adp-users/knowledge-mind-map",
+    "reason": "One of the forms a tool's checks say a value has, which are kept together (src/core/platform/service/checking.ts).",
+    "exports": [
+      "src/core/platform/service/checking.ts#either"
+    ]
+  },
+  "tool-pages": {
+    "tool": "adp-users/knowledge-causal-loop-visualization",
+    "reason": "The contract of what a tool declares of its own pages, which the build and the program read; one tool has such pages.",
+    "exports": [
+      "src/core/platform/client/statement.ts#ToolPages"
+    ]
+  },
+  "ids": {
+    "tool": "adp-users/knowledge-designer",
+    "reason": "What makes and compares ids holds every id of Plicea in one place, with the state it keeps (replay).",
+    "exports": [
+      "src/core/platform/ids.ts#keptIds",
+      "src/core/platform/ids.ts#sameId"
+    ]
+  },
+  "fetchable": {
+    "tool": "libraries/library-dotnet",
+    "reason": "The contract of a setting its tool can put right itself, which the Settings dialog answers; the .NET debugger is the first.",
+    "exports": [
+      "src/core/platform/service/tool-service.ts#ToolFetchable"
+    ]
+  }
+}

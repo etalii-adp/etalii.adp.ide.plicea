@@ -6,7 +6,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { fileOf, LEVEL, makeLarge, nameOf } from '../git/large.mjs';
-import { asText, expand, fromEdit, row, shownText } from './page.mjs';
+import { asText, expand, fromEdit, row, shownText, viewAs } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -907,16 +907,6 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
   }
 });
 
-/* shows the files of a level in the Explorer */
-const viewFiles = async (page, level) => {
-  await row(page, level).click({ button: 'right' });
-  await menuItem(page, 'View As').click();
-  await menuItem(page, 'View As')
-    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
-    .first()
-    .click();
-};
-
 await test('a .speckit.yaml file of a level that does not take a Spec Kit is added as one from its context menu, and keeps its file (spec 112)', async ({
   another,
   errors,
@@ -927,20 +917,8 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     const kept = '# Plans\nroot: ..\n';
     await put(clone, file, kept);
     await expand(page, 'Atlas Platform');
-    await viewFiles(page, 'Documentation');
     /* the File System view shows the files of Documentation, the new one among them once the program has seen it */
-    /* switching the view opens Documentation by itself, after a moment; where it does not, it is opened */
-    const shown = () =>
-      row(page, 'release-banner.png')
-        .waitFor({ timeout: 5000 })
-        .then(
-          () => true,
-          () => false,
-        );
-    if (!(await shown())) {
-      await expand(page, 'Documentation');
-      await row(page, 'release-banner.png').waitFor({ timeout: 15000 });
-    }
+    await viewAs(page, 'Documentation', 'File System');
     await row(page, 'plans.speckit.yaml').waitFor({ timeout: 15000 });
     await row(page, 'plans.speckit.yaml').click({ button: 'right' });
     /* no other file is offered it */
@@ -956,10 +934,8 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     /* a picture is the document of an image itself, and is left as it is */
     const banner = await readFile(join(clone.folder, 'documentation/release-banner.png'));
     await put(clone, 'ingestion/site.png', banner);
-    await viewFiles(page, 'Ingestion');
-    if (!(await row(page, 'site.png').isVisible())) {
-      await expand(page, 'Ingestion');
-    }
+    await viewAs(page, 'Ingestion', 'File System');
+    await row(page, 'site.png').waitFor({ timeout: 15000 });
     await row(page, 'site.png').click({ button: 'right' });
     await menuItem(page, 'Add as Image').click();
     await onDisk(clone, 'ingestion/.adp', now =>

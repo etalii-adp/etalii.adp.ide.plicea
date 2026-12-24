@@ -100,7 +100,7 @@ export { ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
 /* what the mouse does on every canvas, as the Settings dialog's Canvas page sets it */
 export { addsToSelection, GESTURES, menuAfterPress, moveButton, wheelTurn } from './shared/gestures';
 
-/* what a tool is to the document area, the curves of a diagram, dragging on a plane, months, the rows of a sheet */
+/* what a tool is to the document area, the curves of a diagram, dragging on a plane, the rows of a sheet */
 export {
   added,
   choice,
@@ -108,19 +108,13 @@ export {
   curve,
   curveLeft,
   drag,
-  isMonth,
   later,
-  monthName,
-  monthOf,
-  monthText,
   onPlane,
   removes,
   reveal,
   perView,
   numbered,
   slid,
-  stepped,
-  timed,
   toolBy,
   typed,
   widthOf,
@@ -138,7 +132,6 @@ export {
   Nothing,
   Remove,
   Required,
-  Ruler,
   Search,
   Side,
   After,

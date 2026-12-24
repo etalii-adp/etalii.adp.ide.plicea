@@ -172,7 +172,24 @@ await test('a request is sent, and its answer is held to its checks', async ({ a
     await tab(page, '.nc-answer', 'Cookies');
     await page.locator('#doc .nc-table', { hasText: 'visited' }).waitFor();
     /* a check that does not hold makes the same answer invalid, and says what was found */
+    /* what is typed the moment a field shows stays in it */
+    const typedAtOnce = page.evaluate(
+      () =>
+        new Promise(settled => {
+          const watch = new MutationObserver(() => {
+            const field = document.querySelector('#doc .nc-rule input[aria-label="Value"]');
+            if (field) {
+              watch.disconnect();
+              field.value = '202';
+              field.dispatchEvent(new Event('input', { bubbles: true }));
+              setTimeout(() => settled(field.value), 500);
+            }
+          });
+          watch.observe(document.querySelector('#doc'), { childList: true, subtree: true });
+        }),
+    );
     await tab(page, '.nc-request', 'Checks');
+    equal(await typedAtOnce, '202', 'what is typed as the field shows is lost');
     const value = page.locator('#doc .nc-rule').first().getByLabel('Value', { exact: true });
     await value.fill('201');
     await value.press('Enter');
