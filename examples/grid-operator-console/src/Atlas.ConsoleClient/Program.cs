@@ -3,6 +3,7 @@
 using Atlas.ConsoleClient;
 using Atlas.ConsoleClient.Commands;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 var settings = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
@@ -17,15 +18,9 @@ Console.CancelKeyPress += (_, pressed) =>
     stopping.Cancel();
 };
 
-using var sources = DataSources.From(settings, live: args.Contains("--live"));
-var runner = new CommandRunner(
-    [
-        new OverviewCommand(sources.Outages, sources.Usage, sources.Forecast),
-        new OutagesCommand(sources.Outages),
-        new UsageCommand(sources.Usage),
-        new ForecastCommand(sources.Forecast),
-    ],
-    Console.Out,
-    Console.Error);
+await using var services = new ServiceCollection()
+    .AddAtlasConsole(settings, live: args.Contains("--live"))
+    .BuildServiceProvider();
+var runner = services.GetRequiredService<CommandRunner>();
 
 return await runner.RunAsync([.. args.Where(arg => arg != "--live")], stopping.Token);

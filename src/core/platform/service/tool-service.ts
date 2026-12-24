@@ -98,6 +98,10 @@ export interface ToolServiceHost {
       that; as `found`, it may be kept until then. */
   readonly follows?: (changed: (paths: readonly string[]) => void, closed?: () => void) => () => void;
   readonly offered: ToolOffer;
+  /** a folder of the program's data the tool keeps the programs in that it made or fetched, as an analyser it compiled,
+      made where it is not there yet; the same one its settings install into (ToolFoundHost.system). The online version
+      keeps none */
+  programs?: () => Promise<string>;
   /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
       where the project is no folder there, as in the online version. For an item under a link to a repository that is
       checked out on that computer the root is the folder the link leads to, and `at` is where the link is from the
@@ -155,7 +159,8 @@ export interface ToolCallIo {
   run: (
     command: string,
     args: readonly string[],
-    within: ToolRunIn & { readonly timeoutMs?: number },
+    /* input is what the command reads, to its end, as the source a compiler is handed */
+    within: ToolRunIn & { readonly timeoutMs?: number; readonly input?: string },
   ) => Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
   /** starts a command that runs on (a program a person runs from the tool), telling what it says line by line and
       how it ended; answers once it started, with how to stop it. With input it takes what is written to it, and with

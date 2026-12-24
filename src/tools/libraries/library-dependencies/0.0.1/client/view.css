@@ -1,0 +1,382 @@
+/* What the diagram of the dependencies draws inside the document area. The sizes of the parts of a card are those the
+   layout counts with (layout.ts, SIZES). */
+.tool.dp {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.dp-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dp-picture {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.dp-choice {
+  max-width: 260px;
+}
+.dp-choice > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the arrow of a list that opens under its button */
+.dp-choice > .i:last-child {
+  width: 12px;
+  height: 12px;
+  transform: rotate(90deg);
+}
+.dp-choice[data-chosen='true'] {
+  color: var(--blue);
+}
+.menu.dp-options {
+  display: grid;
+  gap: 8px;
+  max-width: min(560px, calc(100vw - 12px));
+  padding: 10px 12px;
+}
+.dp-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.dp-option > span {
+  color: var(--muted);
+}
+.dp-idle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+}
+.dp-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.dp-says {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+.dp-says p {
+  max-width: 52ch;
+  margin: 0;
+}
+
+.dp-plane {
+  position: relative;
+}
+.dp-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.dp-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+.dp-line.by-property {
+  stroke-dasharray: 6 4;
+}
+.dp-line.by-field {
+  stroke-dasharray: 1.5 3.5;
+}
+.dp-line .dp-tip {
+  fill: var(--muted);
+  stroke: none;
+}
+.dp-line.off {
+  opacity: 0.25;
+}
+.dp-line.on {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.dp-line.on .dp-tip {
+  fill: var(--accent);
+}
+.dp-line.wrong {
+  stroke: var(--red);
+  stroke-width: 2;
+}
+.dp-line.wrong .dp-tip {
+  fill: var(--red);
+}
+
+.life-singleton {
+  --life: var(--purple);
+}
+.life-scoped {
+  --life: var(--blue);
+}
+.life-transient {
+  --life: var(--teal);
+}
+.life-unknown,
+.life-made {
+  --life: var(--dim);
+}
+.dp-card {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--life);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.dp-card.off,
+.dp-frame.off {
+  border-style: dashed;
+  opacity: 0.4;
+}
+.dp-frame.off .dp-card.off {
+  opacity: 1;
+}
+.dp-card.on {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.dp-card.dragged,
+.dp-frame.dragged {
+  z-index: 3;
+}
+.dp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.dp-cap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  flex: none;
+  padding: 0 9px;
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--green) 20%, var(--bg));
+  border-bottom: 1px solid color-mix(in srgb, var(--green) 45%, var(--bg));
+}
+.dp-cap > b {
+  flex: none;
+  width: 15px;
+  border-radius: 3px;
+  background: var(--green);
+  color: var(--bg);
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+}
+.dp-cap > i,
+.dp-life > i {
+  margin-left: auto;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.dp-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 40px;
+  flex: none;
+  padding: 0 9px;
+  box-sizing: border-box;
+  line-height: 16px;
+}
+.dp-life {
+  display: flex;
+  gap: 8px;
+  color: var(--life);
+  font-size: 11px;
+}
+.dp-rows {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  border-top: 1px solid var(--line);
+}
+.dp-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  font-family: var(--mono);
+}
+.dp-row > span {
+  white-space: nowrap;
+}
+.dp-row > code {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dp-row.is-value,
+.dp-row.is-unread {
+  color: var(--muted);
+}
+.dp-row.wrong,
+.dp-row.wrong > code {
+  color: var(--red);
+}
+.dp-by {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+.dp-by.by-constructor {
+  background: currentcolor;
+}
+.dp-by.by-field {
+  border-radius: 0;
+}
+.dp-by.by-asked,
+.dp-by.by-made {
+  border-style: dotted;
+}
+
+.dp-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed var(--green);
+  border-radius: 7px;
+  background: var(--panel, var(--bg));
+  user-select: none;
+}
+.dp-frame > .dp-cap {
+  height: 28px;
+}
+.dp-frame > .dp-cap:first-child {
+  border-radius: 6px 6px 0 0;
+}
+.dp-or {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.dp-or::before,
+.dp-or::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/* the legend, a layer over the canvas */
+.dp-legend-open,
+.dp-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.dp-legend-open {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.dp-legend-open:hover {
+  background: var(--hover);
+}
+.dp-legend {
+  width: 290px;
+  max-height: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 8px 12px 10px;
+  overflow: auto;
+}
+.dp-legend header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dp-legend h4 {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.dp-legend p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0;
+}
+.dp-legend p > b:not(.dp-by) {
+  font-weight: 500;
+}
+.dp-legend p > .dp-cap {
+  height: 18px;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+}
+.dp-sample {
+  width: 30px;
+  height: 8px;
+  flex: none;
+}
+.dp-swatch {
+  flex: none;
+  width: 16px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--life, var(--muted));
+  border-radius: 3px;
+}
+.dp-swatch.framed {
+  border: 1px dashed var(--green);
+}
+.dp-swatch.off {
+  border-style: dashed;
+  opacity: 0.5;
+}
+.dp-swatch.wrong {
+  border-color: var(--red);
+}

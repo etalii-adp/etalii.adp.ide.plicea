@@ -113,6 +113,63 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-net-dependencies.png',
+    tools: ['code-net-dependencies', 'library-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Grid Operator Console'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Journal"] button', { hasText: /^file$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('#doc .dp-legend-open').click();
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
+    file: 'code-nodejs-dependencies.png',
+    tools: ['code-nodejs-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Outage Dashboard'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Outage store"] button', { hasText: /^file$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
+    file: 'code-python-dependencies.png',
+    tools: ['code-python-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Reading collector'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Command"] button', { hasText: /^demo$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
+    file: 'code-rust-dependencies.png',
+    tools: ['code-rust-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Smart Meter Hub'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Tariff"] button', { hasText: /^flat$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
     file: 'code-net-project-structure.png',
     tools: ['code-net-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',

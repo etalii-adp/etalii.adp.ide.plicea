@@ -74,6 +74,8 @@ export const isPlainFile = (found: { kind: string }): boolean => typeOf(found.ki
 
 /* the files a folder has beside its elements that are never an element */
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE, '.gitignore', '.gitattributes']);
+/* and those that are about the folder itself, as the .dependencies.adp a tool keeps of it, with that tool here or not */
+const isOfFolder = (name: string): boolean => OWN.has(name) || (name.startsWith('.') && isAdpDocument(name));
 const byName = (a: { disk: string }, b: { disk: string }): number => (a.disk < b.disk ? -1 : a.disk > b.disk ? 1 : 0);
 
 /* the kinds a file nobody entered can be of: the kinds the level takes whose ending the file has, where the longest
@@ -297,7 +299,7 @@ export function readLevel(
       carried.push({ id: child.id, settings: settingsPath(path), path, name: child.name });
       continue;
     }
-    const fits = OWN.has(listed.name) || kept.has(listed.name) ? [] : kindsByEnding(listed.name, kinds, taken);
+    const fits = isOfFolder(listed.name) || kept.has(listed.name) ? [] : kindsByEnding(listed.name, kinds, taken);
     if (!fits.length) {
       beside.push(listed.name);
       continue;

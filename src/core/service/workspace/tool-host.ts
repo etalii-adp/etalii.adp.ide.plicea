@@ -1,6 +1,6 @@
 /* What a tool's service is handed for an item of its kind (etalii.adp spec 119, part A, contracts/tool-calls.md), whoever
    makes the call: a page (tool-calls.ts) or the agent a person set (agent/tools.ts). */
-import { rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
@@ -38,6 +38,11 @@ export function settingIn(settings: Readonly<Record<string, string>>, key: strin
   }
 }
 
+/** The folder of the program's data that holds the programs a tool fetched or made, by the name its settings are kept
+    under. */
+export const programsOf = (workspace: Workspace, name: string): string =>
+  join(workspace.folders.data, 'tools', name.replace(/[^\w.-]/g, '_'), 'programs');
+
 /** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
     it has none (ToolNamed). */
 export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
@@ -70,10 +75,14 @@ export async function toolServiceHost(
     settingIn(await toolSettingsFor(workspace, account, project, name), key);
   /* where the project and the item's file are, where the program runs on the folders of a computer: the folder a link
      leads to for what is under one that is read as it is checked out, where its programs run */
+  const home = project.disk.homeOf(node);
+  const document = documentOf(project.disk, node);
+  /* a link that leads to a folder without a document of its own is that folder, and not the place the link has */
+  const linked = document === undefined && home.at !== '' && home.at === node.path;
   const where = toolOffer().online
     ? undefined
-    : await project.disk.absolute(documentOf(project.disk, node) ?? node.path).then(
-        file => ({ ...project.disk.homeOf(node), file }),
+    : await (linked ? Promise.resolve(home.root) : project.disk.absolute(document ?? node.path)).then(
+        file => ({ ...home, file }),
         () => undefined,
       );
   return {
@@ -113,6 +122,15 @@ export async function toolServiceHost(
       project.told.forget(kind.called, source);
     },
     offered: toolOffer(),
+    ...(toolOffer().online
+      ? {}
+      : {
+          programs: async () => {
+            const folder = programsOf(workspace, kind.name);
+            await mkdir(folder, { recursive: true });
+            return folder;
+          },
+        }),
     worker: workersFor(kind.called, project.disk.id),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),

@@ -3,8 +3,16 @@ import { after, before, describe, it } from 'node:test';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { outageServer } from '@atlas/outage-service';
-import type { Outage, Summary } from '@atlas/outage-library';
+import { OutageDashboard, outageServer } from '@atlas/outage-service';
+import {
+  ControlRoom,
+  CustomerRule,
+  DurationRule,
+  MemoryOutageStore,
+  StrictestRule,
+  type Outage,
+  type Summary,
+} from '@atlas/outage-library';
 
 const outages: Outage[] = [
   {
@@ -22,11 +30,9 @@ describe('the outage service', () => {
   let server: Server;
   let base = '';
   before(async () => {
-    server = outageServer({
-      outages,
-      customersServed: 1000,
-      web: fileURLToPath(new URL('../../outage-web/', import.meta.url)),
-    });
+    const room = new ControlRoom(new StrictestRule(new CustomerRule(), new DurationRule()));
+    const dashboard = new OutageDashboard(new MemoryOutageStore(outages), room, 1000);
+    server = outageServer(dashboard, fileURLToPath(new URL('../../outage-web/', import.meta.url)));
     await new Promise<void>(done => server.listen(0, done));
     base = `http://localhost:${(server.address() as AddressInfo).port}`;
   });

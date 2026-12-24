@@ -151,13 +151,15 @@ export interface Ran {
   readonly err: string;
 }
 /* how a command runs: in a folder inside the root, with what its environment has beside the program's own and the folders
-   that come first on its PATH, for at most a while */
+   that come first on its PATH, for at most a while; input is what it reads, to its end, as the source a compiler is
+   handed */
 export interface RunIn {
   readonly root: string;
   readonly cwd?: string;
   readonly env?: Readonly<Record<string, string>>;
   readonly path?: readonly string[];
   readonly timeoutMs?: number;
+  readonly input?: string;
 }
 
 /* what a command that was started says while it runs, line by line, and how it ended; with bytes, what it writes to
@@ -175,7 +177,7 @@ export interface Started {
   write?: (data: string | Uint8Array) => void;
 }
 /* how a command is started: as it runs, and whether it takes what is written to it */
-export interface StartIn extends RunIn {
+export interface StartIn extends Omit<RunIn, 'input'> {
   readonly input?: boolean;
 }
 
@@ -235,7 +237,7 @@ function stopTree(child: ChildProcess): void {
 /* the commands a tool may run: those it declares, in a folder inside the root it names */
 export function processesOf(tool: Declaring) {
   /* the folder a command runs in, once it is held to be one the tool may run it in */
-  async function allowed(command: string, args: readonly string[], within: RunIn): Promise<string> {
+  async function allowed(command: string, args: readonly string[], within: Omit<RunIn, 'input'>): Promise<string> {
     if (!offer.processes) {
       throw new Error(`This Plicea runs no commands for its tools, so ${nameOf(tool)} cannot run ${command}.`);
     }
@@ -330,7 +332,7 @@ export function processesOf(tool: Declaring) {
     async run(command: string, args: readonly string[], within: RunIn): Promise<Ran> {
       const cwd = await allowed(command, args, within);
       return new Promise<Ran>(done => {
-        execFile(
+        const child = execFile(
           command,
           [...args],
           {
@@ -346,6 +348,11 @@ export function processesOf(tool: Declaring) {
             done({ code, out: String(out), err: String(err || (error && !out ? error.message : '')) });
           },
         );
+        if (within.input !== undefined && child.stdin) {
+          /* a command that ended before it read all of it says so by its exit code */
+          child.stdin.on('error', () => undefined);
+          child.stdin.end(within.input);
+        }
       });
     },
   };

@@ -4,6 +4,7 @@ name: "Smart Meter Hub"
 kind: adp/structure-group@0.0.1
 icon: code
 accepts: [adp/code-rust-solution, adp/code-rust-project, adp/structure-group]
+tools: [adp/code-rust-dependencies]
 children:
   - { id: dwi2eur4lsskuodwrpblsgfy6, file: Cargo.toml, name: "atlas-meters", kind: adp/code-rust-solution@0.0.1, tools: [adp/code-rust-tests] }
   - { id: azd8op04xkfn5q16viyq6ocin, folder: crates }

@@ -1,3 +1,4 @@
+using Atlas.ConsoleClient.Journals;
 using Atlas.ConsoleClient.Rendering;
 using Atlas.Platform;
 
@@ -9,6 +10,9 @@ public sealed class CommandRunner(IReadOnlyList<ICommand> commands, TextWriter o
     public const int Done = 0;
     public const int Failed = 1;
     public const int Misused = 2;
+
+    /// <summary>Keeps which commands were run.</summary>
+    public IJournal Journal { get; init; } = new NoJournal();
 
     public async Task<int> RunAsync(IReadOnlyList<string> args, CancellationToken cancellationToken)
     {
@@ -28,6 +32,7 @@ public sealed class CommandRunner(IReadOnlyList<ICommand> commands, TextWriter o
 
         try
         {
+            await Journal.WriteAsync(string.Join(' ', args.Prepend("atlas")), cancellationToken);
             await command.RunAsync(CommandLine.Parse([.. args.Skip(1)]), output, cancellationToken);
             return Done;
         }
