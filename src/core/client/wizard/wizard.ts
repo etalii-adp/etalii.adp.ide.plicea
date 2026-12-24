@@ -14,11 +14,22 @@ import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
 import { connect, visitsClone } from '../common/connect';
-import { answersOf, folderIn } from '../../storage/rules';
-import { plural } from '../../storage/text';
+import { answersOf, folderIn, projectNameRefusal } from '../../storage/rules';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
-import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard } from './wizard.tsx';
+import { Examples, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary, Wizard } from './wizard.tsx';
+import {
+  keptOf,
+  madeOf,
+  noAnswers,
+  offeredOf,
+  requestOf,
+  startWithExample,
+  startWithSize,
+  started,
+  stopsOf,
+  type Stop,
+} from './wizard-answers';
 import type { Level } from './wizard-shared';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
@@ -29,7 +40,7 @@ const STEPS = [
     id: 'size',
     label: 'Solution',
     title: 'What are you building?',
-    about: 'From one application to a whole solution on a platform. It decides what the next steps ask.',
+    about: 'From one application to a whole solution on a platform.',
   },
   {
     id: 'technology',
@@ -86,33 +97,28 @@ async function start(): Promise<void> {
 
   let step = 0;
   let reached = 0;
-  let sizeId = '';
-  /* the example the project is made as a copy of, in place of a kind of solution */
-  let exampleId = '';
-  /* the name the wizard gave the project itself, after an example; a name a person typed is not replaced */
-  let suggested = '';
   let busy = false;
+  /* what the storage refused the name for, until another name is typed */
   let refused = '';
-  let name = '';
-  let path = '';
-  /* the workspace it is made in where no location is typed: the person's first until another is chosen */
-  let into = projects.makesIn[0]?.id ?? '';
-  let branch = 'main';
+  /* whether a name was asked for and not given: an empty name is said to be missing only then */
+  let pressed = false;
+  /* what the wizard was told (wizard-answers.ts); the workspace is the person's first until another is chosen */
+  const answers = noAnswers(projects.makesIn[0]?.id ?? '');
   /* where the repository goes (spec 106) */
-  const setup = new RemoteSetup(catalogue.hosting, () => name, 'none', visitsClone);
+  const setup = new RemoteSetup(catalogue.hosting, () => answers.name, 'none', visitsClone);
   /* the repository the project is made in where it is one already, and its remotes (spec 106, FR-003), for the name,
      the path and the workspace it was asked for */
   let existing: { folder: string; remotes: Array<{ name: string; address: string }> } | null = null;
   let existingFor = '';
   const keeps = (): boolean => !!existing?.remotes.length;
   function askExisting(): void {
-    const key = [name.trim(), path.trim(), into].join('\n');
+    const key = [answers.name.trim(), answers.path.trim(), answers.workspace].join('\n');
     if (key === existingFor) {
       return;
     }
     existingFor = key;
     existing = null;
-    void projects.repositoryAt(name.trim(), path.trim(), into).then(at => {
+    void projects.repositoryAt(answers.name.trim(), answers.path.trim(), answers.workspace).then(at => {
       if (existingFor !== key) {
         return;
       }
@@ -122,12 +128,9 @@ async function start(): Promise<void> {
       }
     });
   }
-  const options = new Set<string>();
-  /* every recipe that is offered is kept, but the ones that were put aside */
-  const aside = new Set<string>();
 
-  const size = () => catalogue.sizes.find(size => size.id === sizeId);
-  const example = () => catalogue.examples.find(example => example.id === exampleId);
+  const size = () => catalogue.sizes.find(size => size.id === answers.sizeId);
+  const example = () => catalogue.examples.find(example => example.id === answers.exampleId);
   const LAST = STEPS.length - 1;
   const NAMING = STEPS.findIndex(one => one.id === 'name');
   /* the address the repository goes to, or nothing for "Not now" */
@@ -141,8 +144,15 @@ async function start(): Promise<void> {
     }
     return name;
   };
-  const offered = (): readonly RecipeInfo[] => (sizeId ? catalogue.recipesFor(sizeId, options) : []);
-  const kept = (): RecipeInfo[] => offered().filter(recipe => !aside.has(recipe.id));
+  const offered = (): RecipeInfo[] => offeredOf(answers, catalogue.recipes);
+  const kept = (): RecipeInfo[] => keptOf(answers, catalogue.recipes);
+  /* the names the projects that are there have */
+  const taken = (): string[] => projects.list.map(project => project.name);
+  /* what keeps the project from being made now, and the step each is about */
+  const stops = (): Stop[] => stopsOf(answers, taken(), keeps() ? '' : setup.problem());
+  /* why the name cannot be used, to say beside it: a missing name only once it was asked for */
+  const nameRefused = (): string =>
+    refused || (answers.name.trim() || pressed ? projectNameRefusal(answers.name, taken()) : '');
 
   /* the hierarchy the recipes that are kept make: an area for each that has something, and a group two recipes share
      once */
@@ -206,12 +216,17 @@ async function start(): Promise<void> {
   const summary = (): string => {
     const chosen = size();
     return chosen
-      ? `${chosen.label} · ${plural(
+      ? madeOf(
+          chosen,
           hierarchy().reduce((count, level) => count + countOf(level.children), 0),
-          'item',
-        )} from ${plural(kept().length, 'recipe')}`
+          kept().length,
+        )
       : '';
   };
+  /* where it is kept: the location that was typed, or the folder made of its name in the workspace */
+  const place = (): string =>
+    answers.path.trim() ||
+    folderOf(answers.name, projects.makesIn.find(workspace => workspace.id === answers.workspace)?.folder);
 
   /* What a step asks. Each step is a piece of the page of its own (its key), so a step never takes over the fields or
      the focus of the one before it. */
@@ -234,15 +249,20 @@ async function start(): Promise<void> {
       return h(
         Fragment,
         { key: id },
-        h(Sizes, { sizes: catalogue.sizes, sizeId, choose: pickSize, press: pressSize }),
-        h(Examples, { examples: catalogue.examples, exampleId, choose: pickExample, press: pressExample }),
+        h(Sizes, { sizes: catalogue.sizes, sizeId: answers.sizeId, choose: pickSize, press: pressSize }),
+        h(Examples, {
+          examples: catalogue.examples,
+          exampleId: answers.exampleId,
+          choose: pickExample,
+          press: pressExample,
+        }),
       );
     }
     if (id === 'technology' || id === 'delivery') {
       return h(Questions, {
         key: id,
-        asked: catalogue.questionsFor(sizeId).filter(question => question.step === id),
-        chosen: options,
+        asked: catalogue.questionsFor(answers.sizeId).filter(question => question.step === id),
+        chosen: answers.options,
         toggle: toggleOption,
       });
     }
@@ -257,10 +277,10 @@ async function start(): Promise<void> {
         key: id,
         areas: catalogue.areas,
         offered: all,
-        aside,
+        aside: answers.aside,
         kept: kept().length,
         tree: hierarchy(),
-        name,
+        name: answers.name,
         root,
         brief: brief && { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
         toggle: toggleRecipe,
@@ -270,21 +290,21 @@ async function start(): Promise<void> {
     const copied = example();
     return h(Naming, {
       key: id,
-      name,
-      path,
-      branch: copied ? copied.branch : branch,
+      name: answers.name,
+      path: answers.path,
+      branch: copied ? copied.branch : answers.branch,
       fixed: !!copied,
-      folder: folderOf(name, projects.makesIn.find(workspace => workspace.id === into)?.folder),
+      folder: folderOf(answers.name, projects.makesIn.find(workspace => workspace.id === answers.workspace)?.folder),
       workspaces: projects.makesIn,
-      chosen: into,
+      chosen: answers.workspace,
       choose: id => {
-        into = id;
+        answers.workspace = id;
         render(false);
       },
-      refused,
+      refused: nameRefused(),
       icon: copied ? copied.icon : present(size(), 'size()').icon,
       summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
-      asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(sizeId), options),
+      asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(answers.sizeId), answers.options),
       typed,
     });
   }
@@ -296,8 +316,25 @@ async function start(): Promise<void> {
       labels: STEPS.map(step => step.label),
       step,
       reached,
-      sized: !!sizeId || !!exampleId,
-      skipped: !!exampleId,
+      sized: started(answers),
+      skipped: !!answers.exampleId,
+      creates: !stops().length,
+      named:
+        at.id === 'size'
+          ? h(Named, { name: answers.name, refused: nameRefused(), typed: value => typed('name', value) })
+          : null,
+      summary: h(Summary, {
+        name: answers.name.trim(),
+        made: example() ? `A copy of ${example()?.name}` : summary(),
+        place: started(answers) ? place() : '',
+        repository: !started(answers)
+          ? ''
+          : keeps()
+            ? 'Keeps its remotes'
+            : (setup.service()?.name ?? (setup.host === 'none' ? 'No remote' : 'Another address')),
+        stops: started(answers) || answers.name.trim() ? stops() : [],
+        go: toStop,
+      }),
       title: at.title,
       about: at.about,
       at: at.id,
@@ -309,7 +346,7 @@ async function start(): Promise<void> {
             ? summary()
             : (size()?.label ?? ''),
       busy,
-      on: { close, back, step: goTo, next },
+      on: { close, back, step: goTo, next, create },
     });
   }
 
@@ -397,7 +434,7 @@ async function start(): Promise<void> {
   }
 
   function choose(id: string): void {
-    if (id === sizeId) {
+    if (id === answers.sizeId) {
       return;
     }
     const chosen = catalogue.sizes.find(size => size.id === id);
@@ -405,33 +442,19 @@ async function start(): Promise<void> {
       return;
     }
     /* another kind of solution starts from what is usual for it, and is no copy of an example */
-    sizeId = id;
-    exampleId = '';
-    if (name === suggested) {
-      name = '';
-    }
-    options.clear();
-    aside.clear();
+    startWithSize(answers, chosen);
     reached = 0;
-    for (const suggest of chosen.suggests) {
-      options.add(suggest);
-    }
   }
 
   /* an example in place of a kind of solution: the project is a copy of it, under a name of its own */
   function copy(id: string): void {
     const chosen = catalogue.examples.find(example => example.id === id);
-    if (!chosen || id === exampleId) {
+    if (!chosen || id === answers.exampleId) {
       return;
     }
-    exampleId = id;
-    sizeId = '';
-    options.clear();
-    aside.clear();
+    startWithExample(answers, chosen, free);
+    refused = '';
     reached = 0;
-    if (!name || name === suggested) {
-      name = suggested = free(chosen.name);
-    }
   }
 
   async function createProject(): Promise<void> {
@@ -439,17 +462,7 @@ async function start(): Promise<void> {
     refused = '';
     render(false);
     try {
-      const made = await projects.create({
-        name,
-        path,
-        branch,
-        workspaceId: into,
-        sizeId,
-        optionIds: [...options],
-        recipeIds: kept().map(recipe => recipe.id),
-        exampleId,
-        remote: remote(),
-      });
+      const made = await projects.create(requestOf(answers, catalogue.recipes, remote()));
       /* the IDE page opens the project the visit remembers */
       visit.set('project', made.id);
       go('ide');
@@ -483,7 +496,7 @@ async function start(): Promise<void> {
   });
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
-    step = exampleId && step === NAMING ? 0 : Math.max(0, step - 1);
+    step = answers.exampleId && step === NAMING ? 0 : Math.max(0, step - 1);
     render();
   });
   const goTo = idle((to: number) => {
@@ -520,22 +533,22 @@ async function start(): Promise<void> {
     return true;
   }
   const toggleOption = idle((id: string) => {
-    if (!options.delete(id)) {
-      options.add(id);
+    if (!answers.options.delete(id)) {
+      answers.options.add(id);
     }
     show(`[data-opt="${id}"]`);
   });
   const toggleRecipe = idle((id: string) => {
-    if (!aside.delete(id)) {
-      aside.add(id);
+    if (!answers.aside.delete(id)) {
+      answers.aside.add(id);
     }
     show(`[data-rec="${id}"]`);
   });
   const keepAll = idle((all: boolean) => {
-    aside.clear();
+    answers.aside.clear();
     if (!all) {
       for (const recipe of offered()) {
-        aside.add(recipe.id);
+        answers.aside.add(recipe.id);
       }
     }
     show(`[data-all="${all ? '1' : ''}"]`);
@@ -571,43 +584,65 @@ async function start(): Promise<void> {
   /* what is typed in a field of the last step; a name that was refused is no longer said to be */
   function typed(field: 'name' | 'path' | 'branch', value: string): void {
     if (field === 'path') {
-      path = value;
+      answers.path = value;
     } else if (field === 'branch') {
-      branch = value;
+      answers.branch = value;
     } else {
-      name = value;
-      suggested = '';
+      answers.name = value;
+      answers.named = 'typed';
       refused = '';
-      draw(stage, view());
     }
+    /* the summary and what stops the project follow what is typed; the field keeps the focus */
+    draw(stage, view());
   }
   function next(): void {
-    if (busy || (!sizeId && !exampleId)) {
+    if (busy || !started(answers)) {
       return;
     }
     if (step === NAMING) {
       /* a name is asked for, and one no other project has: what the storage would refuse, said on its own step */
-      const wanted = name.trim();
-      refused = !wanted
-        ? 'A project needs a name.'
-        : projects.list.some(project => project.name.toLowerCase() === wanted.toLowerCase())
-          ? `There is already a project called "${wanted}".`
-          : '';
-      if (refused) {
+      pressed = true;
+      if (nameRefused()) {
         render();
         return;
       }
     }
     if (step < LAST) {
-      step = exampleId && step === 0 ? NAMING : step + 1;
+      step = answers.exampleId && step === 0 ? NAMING : step + 1;
       render();
       return;
     }
-    if (!keeps() && setup.check()) {
-      render(false);
+    create();
+  }
+  /* Makes the project of the answers as they are, on whatever step: a step that was not visited has what is usual
+     (etalii.adp spec 125, FR-002 to FR-004). What stops it is said, on the step it is about. */
+  function create(): void {
+    if (busy) {
+      return;
+    }
+    const [stop] = stops();
+    if (stop) {
+      toStop(stop);
       return;
     }
     void createProject();
+  }
+  /* goes to the step that something that stops the project is about, and says it there */
+  function toStop(stop: Stop): void {
+    if (busy) {
+      return;
+    }
+    if (stop.step === 'repository') {
+      setup.check();
+      step = LAST;
+    } else {
+      pressed = true;
+      step = step === NAMING ? NAMING : 0;
+    }
+    render();
+    if (stop.step !== 'repository') {
+      $maybe<HTMLInputElement>('#wz-name', stage)?.focus();
+    }
   }
 
   /* Escape leaves the wizard as Cancel does */

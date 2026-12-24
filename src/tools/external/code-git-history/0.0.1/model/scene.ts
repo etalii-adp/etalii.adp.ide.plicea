@@ -10,6 +10,8 @@ export class Folder implements Placed {
   y = 0;
   vx = 0;
   vy = 0;
+  pushX = 0;
+  pushY = 0;
   room = 3;
   readonly folders = new Set<Folder>();
   readonly files = new Set<File>();
@@ -238,7 +240,7 @@ export class Scene {
   settle(ms = SETTLE): void {
     const until = Date.now() + ms;
     while (this.forces.moving && Date.now() < until) {
-      this.forces.step(this.placed, true);
+      this.forces.step(this.placed, undefined, true);
     }
   }
   /** Takes everyone away, as where another moment is gone to. */
@@ -369,7 +371,7 @@ export class Scene {
   /** Lets time go by, in seconds: the movement always, and what fades only while the history plays. */
   step(seconds: number, playing: boolean): void {
     this.pack();
-    this.forces.step(this.placed);
+    this.forces.step(this.placed, seconds);
     const near = 1 - Math.exp(-seconds * 6);
     for (const file of this.files.values()) {
       file.dx += (file.toX - file.dx) * near;

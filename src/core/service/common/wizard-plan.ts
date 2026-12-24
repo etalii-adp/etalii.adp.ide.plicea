@@ -4,7 +4,7 @@
    with. Nothing here keeps or writes a project: a backend makes its own of the plan. */
 import { Refused } from '../../storage/backend';
 import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { answersOf, fits } from '../../storage/rules';
+import { answersOf, fits, projectNameOf, projectNameRefusal } from '../../storage/rules';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
 import { briefKind, defaultAccepts } from './catalogue/kinds';
@@ -46,14 +46,11 @@ export interface Plan {
 
 /* the name a project is given, as it is kept; refused where it is none */
 export function projectName(given: string): string {
-  const name = given.trim().replace(/\s+/g, ' ');
-  if (!name) {
-    throw new Refused('invalid', 'A project needs a name.');
+  const refusal = projectNameRefusal(given);
+  if (refusal) {
+    throw new Refused('invalid', refusal);
   }
-  if (/[\\/:*?"<>|]/.test(name)) {
-    throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
-  }
-  return name;
+  return projectNameOf(given);
 }
 
 /* kindOf gives what a kind takes, by its name, and nothing for a kind the backend does not have: an element of such a

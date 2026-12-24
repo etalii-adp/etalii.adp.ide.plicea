@@ -101,6 +101,93 @@
   color: var(--muted);
   font-size: 12.5px;
 }
+/* the first step asks the name beside its title */
+.wz-main header.wz-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.wz-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.wz-named {
+  width: 300px;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: center;
+}
+.wz-named label {
+  color: var(--muted);
+  font-size: 12px;
+}
+.wz-named .in {
+  height: 30px;
+  min-width: 0;
+}
+.wz-named .in[aria-invalid] {
+  border-color: var(--red);
+}
+/* why the name cannot be used is said in the room under it, so that saying it moves nothing */
+.wz-named {
+  position: relative;
+}
+.wz-named .wz-err {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+/* what would be made now, under the steps */
+.wz-now {
+  margin: 16px 8px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.wz-now b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.wz-now > b,
+.wz-now > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-now [data-now='made'] {
+  white-space: normal;
+}
+.wz-stop {
+  margin-top: 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  color: var(--fg);
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 3px 4px;
+}
+.wz-stop:hover {
+  background: var(--hover);
+}
+.wz-stop .i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 1px;
+}
 .wz-body {
   flex: 1;
   min-height: 0;
@@ -509,6 +596,23 @@
   }
   .wz-steps h2 {
     margin: 0 4px 8px;
+  }
+  .wz-now {
+    margin: 8px 4px 0;
+    padding-top: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .wz-now [data-now='place'] {
+    display: none;
+  }
+  .wz-main header.wz-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wz-named {
+    width: 100%;
   }
   .wz-steps ol {
     flex-direction: row;

@@ -198,6 +198,10 @@ export class CatalogueStore {
   get areas(): readonly RecipeAreaInfo[] {
     return this.wizard?.areas ?? [];
   }
+  /* every recipe, with the sizes it is offered for and the choices it needs */
+  get recipes(): ReadonlyArray<RecipeInfo & { sizes: readonly string[]; needs: readonly string[] }> {
+    return this.wizard?.recipes ?? [];
+  }
   /* the examples a new project can be made as a copy of */
   get examples(): readonly ProjectExampleInfo[] {
     return this.wizard?.examples ?? [];
