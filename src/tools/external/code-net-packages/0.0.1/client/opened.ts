@@ -19,7 +19,16 @@
    this browser's. */
 import { h, type VNode } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { toolBy, type Item, type Shown, type Tool, type ToolProblem } from '../../../../../core/client/common/tool/kit';
+import {
+  clamp,
+  follow,
+  toolBy,
+  type Item,
+  type Shown,
+  type Tool,
+  type ToolHost,
+  type ToolProblem,
+} from '../../../../../core/client/common/tool/kit';
 import {
   addCentralPackage,
   centralOf,
@@ -147,6 +156,10 @@ export interface NetPackagesView {
   togglePrerelease: () => void;
   readonly below: boolean;
   togglePlace: () => void;
+  /** The room a person gave the details, as the custom properties the page reads; none where they gave none. */
+  readonly sized: Readonly<Record<string, string>>;
+  /** Follows the sash between the list and the details. */
+  resize: (event: PointerEvent) => void;
   readonly byName: boolean;
   toggleSort: () => void;
   isFolded: (section: Section) => boolean;
@@ -203,6 +216,40 @@ interface Look {
   readonly below?: boolean;
   readonly byName?: boolean;
   readonly folded?: readonly Section[];
+}
+
+/* how much room the details have, as their sash was last dragged to in this browser, for every file of packages: how
+   wide they are beside the list, and how high below it */
+const DETAILS_SIZE = 'netpkgs-details';
+interface DetailsSize {
+  readonly wide?: number;
+  readonly high?: number;
+}
+const LEAST = 160;
+const detailsSize = (host: ToolHost): DetailsSize => (host.shell.looked(DETAILS_SIZE) as DetailsSize | undefined) ?? {};
+/* The sash between the list and the details is followed until it is let go, and the room it leaves the details is
+   kept. Which way it goes is read from the page as it is drawn, since a narrow document area puts the details below
+   the list too. */
+function resized(event: PointerEvent, host: ToolHost): void {
+  const bar = event.currentTarget as HTMLElement;
+  const box = bar.parentElement;
+  const details = bar.nextElementSibling;
+  if (!(box instanceof HTMLElement) || !(details instanceof HTMLElement)) {
+    return;
+  }
+  const below = getComputedStyle(box).flexDirection === 'column';
+  const from = below ? details.offsetHeight : details.offsetWidth;
+  const most = Math.max(LEAST, (below ? box.offsetHeight : box.offsetWidth) - LEAST);
+  let size = from;
+  follow(event, bar, {
+    move: (dx, dy) => {
+      size = clamp(from - (below ? dy : dx), LEAST, most);
+      box.style.setProperty(below ? '--np-high' : '--np-wide', `${size}px`);
+    },
+    up: () => {
+      host.shell.look(DETAILS_SIZE, { ...detailsSize(host), [below ? 'high' : 'wide']: size });
+    },
+  });
 }
 
 const NO_PROPS = readPackagesProps('<Project />');
@@ -316,6 +363,7 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
   };
   const text = doc?.text ?? '';
   const props = useMemo(() => (doc ? readPackagesProps(text) : NO_PROPS), [doc, text]);
+  const size = detailsSize(host);
   const list = look.list ?? 'Installed';
   const prerelease = look.prerelease ?? false;
   const projects = projectsBelow(host, item);
@@ -583,6 +631,13 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
     below: look.below ?? false,
     togglePlace: () => {
       kept({ below: !look.below });
+    },
+    sized: {
+      ...(size.wide ? { '--np-wide': `${size.wide}px` } : {}),
+      ...(size.high ? { '--np-high': `${size.high}px` } : {}),
+    },
+    resize: event => {
+      resized(event, host);
     },
     byName: look.byName ?? false,
     toggleSort: () => {

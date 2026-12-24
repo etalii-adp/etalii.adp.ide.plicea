@@ -1,6 +1,7 @@
 /* What the .NET Package Management draws beside the styles of library-dotnet, after Rider's NuGet window: the commands
    down the left, the list of packages in its folded sections, and the details of the one that is chosen, at the right of
-   the list or below it; below it too where the document area is narrow. */
+   the list or below it; below it too where the document area is narrow. The sash between the two gives the details the
+   room a person drags it to: a width beside the list, a height below it. */
 .np-page {
   display: flex;
   flex: 1;
@@ -31,7 +32,7 @@
   min-height: 0;
 }
 .np-details {
-  flex: 2 1 0;
+  flex: 0 1 var(--np-wide, 40%);
   min-width: 0;
   min-height: 0;
   padding: 10px 14px;
@@ -42,6 +43,7 @@
   flex-direction: column;
 }
 .np-below .np-details {
+  flex-basis: var(--np-high, 40%);
   border-left: 0;
   border-top: 1px solid var(--line);
 }
@@ -50,8 +52,15 @@
     flex-direction: column;
   }
   .np-panes .np-details {
+    flex-basis: var(--np-high, 40%);
     border-left: 0;
     border-top: 1px solid var(--line);
+  }
+  .np-panes .sash {
+    width: auto;
+    height: 6px;
+    margin: -3px 0;
+    cursor: row-resize;
   }
 }
 .np-filter {

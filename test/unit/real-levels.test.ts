@@ -180,6 +180,40 @@ test('how a person has a level show is kept in its .user.adp, which git does not
   assert.equal((await refused(setView('gone0000', ViewMode.FILES))).code, 'gone');
 });
 
+test('an element that wraps its folder shows its files until a person says otherwise, and that is kept', async () => {
+  /* a .NET project in a group: the folder App around App.csproj, with a folder of sources under it */
+  const files = {
+    ...FILES,
+    '.adp': adp('root0000', 'Shop', 'structure-solution', ['id: code0000, folder: code']),
+    'code/.adp': adp('code0000', 'Code', 'structure-group', ['id: proj0000, folder: App']),
+    'code/App/.adp': adp('proj0000', 'App', 'code-net-project', ['id: srcs0000, folder: src']),
+    'code/App/App.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
+    'code/App/src/.adp': adp('srcs0000', 'Sources', 'structure-group'),
+  };
+  const { onDisk, there, level, setView } = await shop(files);
+  const own = 'code/App/.user.adp';
+
+  /* Logical Structure is another view than the one it has, also below levels that show so */
+  await setView('proj0000', ViewMode.LOGICAL);
+  assert.equal(await onDisk(own), USER + 'view: logical\n');
+  assert.equal((await level('proj0000'))?.view, ViewMode.LOGICAL);
+  /* and File System is the one it has by itself */
+  await setView('proj0000', ViewMode.FILES);
+  assert.equal(await onDisk(own), USER);
+  assert.equal((await level('proj0000'))?.view, undefined);
+
+  /* a level under it shows as it does: files keeps nothing there, and Logical Structure is kept */
+  await setView('srcs0000', ViewMode.FILES);
+  assert.equal(await there('code/App/src/.user.adp'), false);
+  await setView('srcs0000', ViewMode.LOGICAL);
+  assert.equal(await onDisk('code/App/src/.user.adp'), USER + 'view: logical\n');
+
+  /* below a level a person has as files it is files all the same, and Logical Structure is still its own */
+  await setView('code0000', ViewMode.FILES);
+  await setView('proj0000', ViewMode.LOGICAL);
+  assert.equal(await onDisk(own), USER + 'view: logical\n');
+});
+
 test('whether the files git ignores show, and the places a person gave the elements, are kept in the .user.adp beside what it holds already', async () => {
   const files = { ...FILES, 'docs/.user.adp': '# Mine\nview: files\n' };
   const { folder, git, onDisk, there, level, history, setShowAll, setLayout, resetLayout } = await shop(files);
