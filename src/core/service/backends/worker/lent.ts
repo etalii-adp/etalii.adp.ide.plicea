@@ -5,6 +5,7 @@
    it: the page holds a lock of the browser for as long as it lends one, which the service waits for, so that it hears
    of a page that was closed however it went. */
 import { PACKAGES } from '../../../loader/packaged';
+import { newShortGuid } from '../../../platform/ids';
 import type { StartWorker, WorkAnswered } from '../../../platform/service/tool-work';
 
 /** What a page is asked: to start a worker, holding the lock, and to end it. */
@@ -90,7 +91,7 @@ export function lender(base: string): Lender {
         const control = await pageFor(tried, signal);
         const id = ++last;
         /* a name no other worker has, of this service or of one before it */
-        const lock = `plicea-lent-${crypto.randomUUID()}`;
+        const lock = `plicea-lent-${newShortGuid()}`;
         const said = await ask(control, id, url, lock, signal);
         signal.throwIfAborted();
         if (!said) {
