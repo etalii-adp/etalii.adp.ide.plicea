@@ -240,6 +240,10 @@ export interface ToolIo {
      Node.js tools speak with the inspector of the program they debug (ToolCallIo.connect), or asks a server that runs on
      this computer over http, as a local SonarQube (ToolCallIo.ask) */
   readonly loopback?: true;
+  /* true where it calls the addresses a person entered in its own documents, whichever they are, over HTTP, a WebSocket,
+     TCP or UDP, as a REST client does (ToolCallIo.call and open). A program that others reach never calls an address of
+     its own network for them (ide-io, service/net.ts) */
+  readonly anyHost?: true;
 }
 
 /* What a tool without a kind is called where it has settings of its own or offers the agent functions of its own

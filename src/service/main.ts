@@ -16,6 +16,7 @@ import { startedOn } from '../core/service/workspace/stores/projects';
 import { realCatalogue } from '../core/service/workspace/stores/catalogue';
 import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
 import { files, loopbackOf, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/public';
+import { callsOf } from '../tools/ide/ide-io/0.0.1/service/net';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { offerToolWorkers } from '../core/service/workspace/tool-workers';
 import { threads } from './tool-threads';
@@ -255,6 +256,7 @@ export async function start(
       locate: processesOf(tool).locate,
       ask: networkOf(tool, configured).ask,
       connect: loopbackOf(tool).connect,
+      ...callsOf(tool),
     }),
   );
   /* the work the tools do beside the service, each in a thread of its own (etalii.adp spec 124) */

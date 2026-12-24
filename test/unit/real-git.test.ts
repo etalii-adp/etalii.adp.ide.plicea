@@ -20,7 +20,7 @@ import { listsOf } from '../../src/core/git/program/changelists';
 import { changesOf, changing } from '../../src/core/git/program/run';
 import { parseRefs, parseStatus } from '../../src/core/git/program/answers';
 import { WatchedRoot } from '../../src/core/git/program/status';
-import { commit, gitIn, tempFolder, write } from './on-disk';
+import { gitIn, tempFolder, write } from './on-disk';
 import { account, SILENT } from './program';
 import { refused } from './support';
 

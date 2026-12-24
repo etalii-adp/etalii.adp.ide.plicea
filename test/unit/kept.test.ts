@@ -107,7 +107,12 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
   assert.deepEqual(own.map(kind => kind.name).sort(), [
     'cascade',
     'knowledgetable',
+    'netgrpc',
+    'netrest',
     'netstructure',
+    'nettcp',
+    'netudp',
+    'netws',
     'nodestructure',
     'orgchart',
     'pdf',

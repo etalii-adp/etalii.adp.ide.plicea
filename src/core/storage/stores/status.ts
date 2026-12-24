@@ -1,5 +1,6 @@
 /* Status: what validation found, the environments, and what was started. */
 import {
+  CheckProgress,
   RunScope,
   Severity as KeptSeverity,
   Status,
@@ -7,13 +8,21 @@ import {
   type StatusSnapshot,
 } from '../gen/adp/storage/v1/status_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Done, Item, Problem, Severity } from '../views';
+import type { Done, Item, ItemChecked, Problem, Severity } from '../views';
 import type { SolutionStore } from './solution';
 
 const severities: Record<number, Severity> = {
   [KeptSeverity.ERROR]: 'error',
   [KeptSeverity.WARNING]: 'warning',
   [KeptSeverity.INFO]: 'info',
+};
+
+const progress: Record<number, ItemChecked['state']> = {
+  [CheckProgress.OFF]: 'off',
+  [CheckProgress.WAITING]: 'waiting',
+  [CheckProgress.CHECKING]: 'checking',
+  [CheckProgress.CHECKED]: 'checked',
+  [CheckProgress.FAILED]: 'failed',
 };
 
 export interface EnvironmentInfo {
@@ -31,6 +40,8 @@ export class StatusStore {
   defaultRun: Item | null = null;
 
   private last: StatusSnapshot | undefined;
+  /* how far the check of each item is that has one, by its id */
+  private checks: ReadonlyMap<string, ItemChecked> = new Map();
 
   private readonly call: ProjectCall;
   /* reads it again */
@@ -69,6 +80,10 @@ export class StatusStore {
   disabling(paths: readonly string[]): Problem | undefined {
     return this.problems.find(problem => problem.disables && paths.some(path => problem.paths.includes(path)));
   }
+  /* how far the check of an item's files is, where its tool checks them as a whole */
+  checked(item: Item): ItemChecked | undefined {
+    return this.checks.get(item.id);
+  }
   runTestSuites(): Promise<Done> {
     return this.call(Status.method.run, { scope: RunScope.TEST_SUITES });
   }
@@ -91,9 +106,16 @@ export class StatusStore {
           disables: problem.disables,
           ...(action ? { action } : {}),
           ...(problem.line ? { line: problem.line, column: problem.column } : {}),
+          ...(problem.toolCode ? { toolCode: problem.toolCode } : {}),
         },
       ];
     });
+    this.checks = new Map(
+      snapshot.checks.map(({ itemId, errors, warnings, missing, by, progress: at }) => [
+        itemId,
+        { state: progress[at] ?? 'waiting', errors, warnings, missing, by },
+      ]),
+    );
     this.environments = snapshot.environments.map(environment => ({
       name: environment.name,
       healthy: environment.healthy,

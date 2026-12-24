@@ -57,6 +57,7 @@ export function callTools(
           title: agent.meta.title,
           effect: agent.meta.effect,
           family,
+          ...(agent.openWorld ? { openWorld: true as const } : {}),
           deferrable: focused !== type,
           parameters: {
             type: 'object',

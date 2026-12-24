@@ -50,6 +50,7 @@ export const Problems = ({
             {ico(look[problem.severity][0], 'c-' + look[problem.severity][1])}
             <span>
               {problem.message}
+              {problem.toolCode ? <code class="code"> {problem.toolCode}</code> : ''}
               <small>{where(problem.item).join(' › ')}</small>
               {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
             </span>

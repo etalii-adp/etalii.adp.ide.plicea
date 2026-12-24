@@ -64,6 +64,8 @@ function pretend(
     connect: async () => {
       throw new Error('no program speaks here');
     },
+    call: () => Promise.reject(new Error('it calls no address of a person')),
+    open: () => Promise.reject(new Error('it opens no connection')),
     ask: async (address, init) => {
       asked.push({ address, ...(init ? { init } : {}) });
       const path = address.replace('https://api.anthropic.com', '');

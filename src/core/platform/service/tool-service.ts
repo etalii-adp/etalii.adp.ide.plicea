@@ -69,6 +69,9 @@ export interface ToolServiceHost {
   forget: (name: string) => Promise<void>;
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
   push: (topic: string, body: unknown) => void;
+  /** has the folder checks (FolderChecks) of the item and of what is under it run again, as after its packages were
+      installed or it was built, which writes files no check follows one by one */
+  readonly checkAgain?: () => void;
   readonly offered: ToolOffer;
   /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
       where the project is no folder there, as in the online version. For an item under a link to a repository that is
@@ -86,6 +89,9 @@ export interface ToolServiceHost {
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;
+  /** the text of the file of the item's document as it is now, for a call that reads what it does from it, as the saved
+      requests of a REST client; refused where the item has none */
+  readonly document?: () => Promise<string>;
 }
 
 /** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
@@ -151,6 +157,81 @@ export interface ToolCallIo {
     address: string,
     told: { message: (text: string) => void; closed: () => void },
   ) => Promise<{ send: (text: string) => void; close: () => void }>;
+  /** calls an address a person entered in the tool's own document, for a tool that declares anyHost in its io, as a
+      REST client does: over http or https, and with http2 as gRPC speaks. Answers whatever status it is answered with;
+      refused where nothing answers in time */
+  call: (asked: HttpAsked) => Promise<HttpAnswered>;
+  /** opens a WebSocket, a TCP connection or a UDP socket to an address a person entered, for a tool that declares anyHost
+      in its io. What arrives is told as it comes, and its end once. The online version opens WebSockets alone */
+  open: (asked: SocketAsked, told: SocketTold) => Promise<SocketOpened>;
+}
+
+/** What a tool asks of an address a person entered (ToolCallIo.call). */
+export interface HttpAsked {
+  readonly address: string;
+  readonly method: string;
+  /** the headers as they are sent, a name more than once where it is there more than once */
+  readonly headers: ReadonlyArray<readonly [string, string]>;
+  readonly body?: Uint8Array;
+  readonly timeoutMs: number;
+  /** the most bytes of the body that are read; what is longer is cut off there */
+  readonly most: number;
+  /** whether an answer that leads elsewhere is followed; never with http2 */
+  readonly follow?: boolean;
+  /** true where the certificate of the server is not held to be one this computer trusts */
+  readonly untrusted?: boolean;
+  /** speaks HTTP/2 from the first byte, as gRPC does, over http as well as https */
+  readonly http2?: boolean;
+}
+/** What it was answered. */
+export interface HttpAnswered {
+  readonly status: number;
+  readonly reason: string;
+  /** the version of HTTP it was answered in, as 1.1; empty where that is not known */
+  readonly version: string;
+  /** the address that answered, which is another than was asked where a redirect was followed */
+  readonly address: string;
+  readonly redirects: number;
+  readonly headers: ReadonlyArray<readonly [string, string]>;
+  readonly trailers: ReadonlyArray<readonly [string, string]>;
+  readonly body: Uint8Array;
+  /** whether the body is only the start of what was answered: it was longer than the most, or did not end in time */
+  readonly cut: boolean;
+  /** how long each step took, in milliseconds, of those that are known */
+  readonly took: HttpTimes;
+}
+/** How long the steps of a request took, in milliseconds. */
+export interface HttpTimes {
+  readonly lookup?: number;
+  readonly connect?: number;
+  readonly secure?: number;
+  readonly first?: number;
+  readonly all: number;
+}
+/** A connection a tool opens (ToolCallIo.open): a WebSocket at its address, as wss://example.org/feed, or TCP or UDP at a
+    host and a port, as tcp://example.org:43. */
+export interface SocketAsked {
+  readonly kind: 'websocket' | 'tcp' | 'udp';
+  readonly address: string;
+  /** TLS over TCP; a WebSocket says so in its address */
+  readonly secure?: boolean;
+  readonly untrusted?: boolean;
+  /** the headers and the subprotocols a WebSocket is asked with */
+  readonly headers?: ReadonlyArray<readonly [string, string]>;
+  readonly protocols?: readonly string[];
+  readonly timeoutMs: number;
+}
+/** What a connection tells: what arrived, as the text it is or as bytes, and that it ended, with why where that is known. */
+export interface SocketTold {
+  readonly heard: (data: string | Uint8Array) => void;
+  readonly closed: (why: string) => void;
+}
+/** A connection that is open. */
+export interface SocketOpened {
+  /** a few words of what it was opened to, as the address that answered or the subprotocol it chose */
+  readonly said: string;
+  readonly send: (data: string | Uint8Array) => void;
+  readonly close: () => void;
 }
 
 /** What a tool is handed to say what a setting of its own comes to (ToolFound). */
@@ -199,6 +280,8 @@ export interface ToolCall<A = Record<string, unknown>, R = unknown> {
 }
 /** What the agent is told of a call it may make, and how what it answers is said to it. */
 export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
+  /** true where it reaches beyond the project, as a call to a service on the network does: MCP's openWorldHint */
+  readonly openWorld?: true;
   readonly description: string;
   readonly meta: AgentFunctionMeta;
   /** what the call answered, in words a model reads well */

@@ -25,9 +25,9 @@
         ],
         "properties": {
           "id": {
-            "description": "The object's id, its own within the document.",
+            "description": "The object's id, its own within the document: a ShortGuid of 25 characters, or the ten characters drawings gave their objects before, which are read as they are.",
             "type": "string",
-            "pattern": "^[0-9a-z]{10}$"
+            "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
           },
           "type": {
             "enum": [
@@ -129,7 +129,7 @@
             "properties": {
               "object": {
                 "type": "string",
-                "pattern": "^[0-9a-z]{10}$"
+                "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
               },
               "anchor": {
                 "type": "string",
@@ -161,7 +161,7 @@
             "properties": {
               "object": {
                 "type": "string",
-                "pattern": "^[0-9a-z]{10}$"
+                "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
               },
               "anchor": {
                 "type": "string",
