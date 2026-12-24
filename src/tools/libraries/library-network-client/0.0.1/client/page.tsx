@@ -461,7 +461,7 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
         {rules.map((rule, at) => {
           const came = p.answer?.judged.find(one => one.rule?.id === rule.id);
           return (
-            <div key={rule.id} class="nc-grid-row nc-rule">
+            <div key={rule.id} class={`nc-grid-row nc-rule${AT[rule.of] ? '' : ' nc-rule-whole'}`}>
               <span
                 class="nc-mark"
                 title={came ? (came.ok ? 'It holds' : `It is ${came.found ?? ''}`) : 'Not sent yet'}
@@ -480,7 +480,7 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
                   set(at, { of, is: COMPARISONS[of].includes(rule.is) ? rule.is : COMPARISONS[of][0] });
                 }}
               />
-              {AT[rule.of] ? (
+              {AT[rule.of] && (
                 <Line
                   value={rule.at ?? ''}
                   label={AT[rule.of] ?? ''}
@@ -490,8 +490,6 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
                     set(at, { at: which });
                   }}
                 />
-              ) : (
-                <span />
               )}
               <Choose
                 value={rule.is}

@@ -11,7 +11,7 @@ import { newExampleFile } from '../disk/starter';
 import { protocol } from '../model/protocol';
 import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
 import { calls } from '../service/calls/calls';
-import { addressOf } from '../service/exchange';
+import { addressOf } from '../service/calls/exchange';
 
 let server: Server;
 let base = '';

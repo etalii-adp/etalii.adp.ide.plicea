@@ -9,8 +9,8 @@ import {
   type Pair,
   type Said,
   type Suggestion,
-} from '../../../../libraries/library-network-client/0.0.1/public';
-import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+} from '../../../../../libraries/library-network-client/0.0.1/public';
+import type { ToolCallIo, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import type { FileRegistry } from '@bufbuild/protobuf';
 import {
   kindSaid,
@@ -22,8 +22,8 @@ import {
   registryOfText,
   templateOf,
   written,
-} from '../model/methods';
-import { tool } from '../tool';
+} from '../../model/methods';
+import { tool } from '../../tool';
 import { called, type Place } from './call';
 import { registryAt, servicesAt } from './reflection';
 

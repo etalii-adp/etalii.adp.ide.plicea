@@ -10,6 +10,7 @@ import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
 import type { NetDocument } from '../document';
 import type { Answer } from '../model/answer';
 
+/** The host a call is handed in a test. */
 export function clientHost(document: () => NetDocument): ToolServiceHost & { readonly pushed: string[] } {
   const kept = new Map<string, string>();
   const pushed: string[] = [];

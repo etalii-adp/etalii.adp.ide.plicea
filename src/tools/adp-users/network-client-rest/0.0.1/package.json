@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-rest",
   "version": "0.0.1",
-  "description": "A client for REST APIs: saved requests, sent and held to checks of your own.",
+  "description": "A REST API Client keeps the requests of a REST API with your project, sends them, and says whether what came back is valid by the checks you give each one.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -30,10 +30,6 @@
   "peerDependencies": {
     "@etalii/adp-plicea-tool-library-network-client": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

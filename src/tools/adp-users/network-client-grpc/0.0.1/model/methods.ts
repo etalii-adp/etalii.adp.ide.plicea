@@ -1,5 +1,5 @@
 /* The methods of gRPC services and the messages they take and answer: made of the descriptions of the files they are
-   declared in, whether those were read from a .proto text (proto.ts) or answered by the service (service/reflection.ts);
+   declared in, whether those were read from a .proto text (proto.ts) or answered by the service (service/calls/reflection.ts);
    and a message written from JSON and read back into it, as protobuf's own JSON says it. */
 import {
   createFileRegistry,

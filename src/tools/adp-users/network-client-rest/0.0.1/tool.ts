@@ -2,7 +2,7 @@
    headers, cookies, authorization and body, sent over HTTP or HTTPS, and each answer held to checks a person writes, which
    say whether it is valid. It is laid out, checked, shared and offered to the agent by the
    network client library; what is its own is what its protocol says of itself (protocol.ts) and how a request is
-   exchanged (service/exchange.ts). */
+   exchanged (service/calls/exchange.ts). */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
@@ -19,7 +19,7 @@ export const kind = {
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
-export const at = 520;
+export const at = 565;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [

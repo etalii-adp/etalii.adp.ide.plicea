@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-websockets",
   "version": "0.0.1",
-  "description": "A client for WebSockets: saved messages, sent and answered, and a connection to talk over.",
+  "description": "A WebSocket Client keeps the messages you send to a service over a WebSocket, sends them, and says whether what comes back is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -30,10 +30,6 @@
   "peerDependencies": {
     "@etalii/adp-plicea-tool-library-network-client": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

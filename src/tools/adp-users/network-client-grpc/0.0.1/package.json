@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-grpc",
   "version": "0.0.1",
-  "description": "A client for gRPC services: saved calls with their messages in JSON, sent and held to checks.",
+  "description": "A gRPC Client keeps calls of the methods of gRPC services, with their messages written in JSON, makes them, and says whether what is answered is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -30,10 +30,6 @@
   "peerDependencies": {
     "@etalii/adp-plicea-tool-library-network-client": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-client-udp",
   "version": "0.0.1",
-  "description": "A client for UDP services: saved datagrams in text or bytes, sent and held to checks.",
+  "description": "A UDP Client keeps the datagrams you send to a service over UDP, sends them, and says whether what comes back is valid by the checks you give.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -30,10 +30,6 @@
   "peerDependencies": {
     "@etalii/adp-plicea-tool-library-network-client": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

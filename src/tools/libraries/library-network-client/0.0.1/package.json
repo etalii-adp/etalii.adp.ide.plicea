@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-network-client",
   "version": "0.0.1",
-  "description": "What Plicea's network clients share: the page that edits and sends requests and shows their answers, the saved requests with their variables, the checks an answer is held to, and the agent functions and sharing made of them.",
+  "description": "What Plicea's network clients share: the page with the saved requests, the request and its answer, the checks that say whether an answer is valid, variables and secrets, and what the agent and Collaborate do with them.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -31,6 +31,7 @@
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0"
   }

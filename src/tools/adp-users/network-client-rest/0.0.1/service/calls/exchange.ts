@@ -11,10 +11,10 @@ import {
   type Pair,
   type Said,
   valueOf,
-} from '../../../../libraries/library-network-client/0.0.1/public';
-import type { HttpAsked } from '../../../../../core/platform/service/tool-service';
-import { protocol } from '../model/protocol';
-import { tool } from '../tool';
+} from '../../../../../libraries/library-network-client/0.0.1/public';
+import type { HttpAsked } from '../../../../../../core/platform/service/tool-service';
+import { protocol } from '../../model/protocol';
+import { tool } from '../../tool';
 
 const textOf = (request: NetRequest, key: string): string => {
   const field = protocol.fields.find(one => one.key === key);

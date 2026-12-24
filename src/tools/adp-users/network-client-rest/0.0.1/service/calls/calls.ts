@@ -4,6 +4,6 @@ import { clientCalls } from '../../../../../libraries/library-network-client/0.0
 import { form } from '../../disk/disk';
 import { protocol } from '../../model/protocol';
 import { tool } from '../../tool';
-import { exchange } from '../exchange';
+import { exchange } from './exchange';
 
 export const calls = clientCalls({ protocol, tool, form: form.text, exchange });

@@ -1,7 +1,7 @@
 /* A WebSocket client: the messages a service is sent over a WebSocket, saved with the address, the subprotocols and the
    headers, what it answers held to checks a person writes, and a connection that stays open to talk over. It is laid out, checked, shared and offered to the agent by the
    network client library; what is its own is what its protocol says of itself (protocol.ts) and how a request is
-   exchanged (service/exchange.ts). */
+   exchanged (service/calls/exchange.ts). */
 import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
@@ -18,7 +18,7 @@ export const kind = {
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
-export const at = 521;
+export const at = 561;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [

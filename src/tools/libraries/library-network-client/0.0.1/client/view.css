@@ -215,6 +215,9 @@
 .nc-rule {
   grid-template-columns: 16px 130px minmax(0, 1fr) 140px minmax(0, 1.4fr) 26px;
 }
+.nc-rule-whole {
+  grid-template-columns: 16px 130px 140px minmax(0, 1fr) 26px;
+}
 .nc-variable {
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 74px 26px;
 }
@@ -256,6 +259,9 @@
 }
 .nc-status {
   font-weight: 600;
+}
+.nc-status::first-letter {
+  text-transform: uppercase;
 }
 .nc-received {
   padding: 6px 10px;
@@ -358,7 +364,8 @@
   .nc-list {
     flex-basis: 150px;
   }
-  .nc-rule {
+  .nc-rule,
+  .nc-rule-whole {
     grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr);
   }
   .nc-field {

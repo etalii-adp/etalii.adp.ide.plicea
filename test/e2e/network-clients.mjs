@@ -125,6 +125,8 @@ if (process.env.SCREENSHOTS) {
     const another = () => browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
     const { program, page } = await opened(another, errors);
     try {
+      /* the Git window closed, as in those */
+      await page.locator('[data-tw="git"]').first().click();
       for (const [tool, name, request] of SHOTS) {
         await show(page, name);
         await page.locator('#doc button[aria-label^="Send all requests"]').click();

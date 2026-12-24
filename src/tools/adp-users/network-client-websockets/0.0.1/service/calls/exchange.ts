@@ -1,13 +1,13 @@
 /* How a request over a WebSocket is exchanged: opened, its messages sent, and as many heard as it waits for. */
-import type { SocketAsked } from '../../../../../core/platform/service/tool-service';
+import type { SocketAsked } from '../../../../../../core/platform/service/tool-service';
 import {
   type Exchange,
   type Message,
   type NetRequest,
   type Pair,
   talked,
-} from '../../../../libraries/library-network-client/0.0.1/public';
-import { tool } from '../tool';
+} from '../../../../../libraries/library-network-client/0.0.1/public';
+import { tool } from '../../tool';
 
 /** What a request opens. */
 export function connects(request: NetRequest): SocketAsked {

@@ -645,8 +645,8 @@ const IMAGES = [
     view: 'canvas',
     ready: '#doc .card',
   },
-  /* taken on the program by test/e2e/net-packages.mjs, test/e2e/net-analysis.mjs, test/e2e/claude-project.mjs and
-     test/e2e/git-history.mjs (readme.md), and only copied here */
+  /* taken on the program by test/e2e/net-packages.mjs, test/e2e/net-analysis.mjs, test/e2e/claude-project.mjs,
+     test/e2e/git-history.mjs and test/e2e/network-clients.mjs (readme.md), and only copied here */
   { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
   {
     file: 'analysis-view.png',
@@ -731,6 +731,11 @@ const IMAGES = [
   { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
   { file: 'code-net-analysis-sonar.png', tools: ['code-net-analysis-sonar'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
+  { file: 'network-client-rest.png', tools: ['network-client-rest', 'library-network-client'], taken: false },
+  { file: 'network-client-websockets.png', tools: ['network-client-websockets'], taken: false },
+  { file: 'network-client-grpc.png', tools: ['network-client-grpc'], taken: false },
+  { file: 'network-client-tcp.png', tools: ['network-client-tcp'], taken: false },
+  { file: 'network-client-udp.png', tools: ['network-client-udp'], taken: false },
 ];
 
 /* a stripe button of a tool window, which shows or hides it */
