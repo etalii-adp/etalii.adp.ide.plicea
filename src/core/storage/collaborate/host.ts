@@ -633,6 +633,11 @@ export class HostCollaboration {
           if (!found) {
             return;
           }
+          if (found.side.form.lookedAt) {
+            this.refuse(one.peer, 'look');
+            this.welcome(one);
+            return;
+          }
           const change = changeFrom(message.patch, found.side.form.lines);
           const now = found.side.drawing();
           if ('wrong' in change || !now) {

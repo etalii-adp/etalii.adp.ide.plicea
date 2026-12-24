@@ -8,7 +8,7 @@ A designer for a GitHub Spec Kit project: its features, their specifications, pl
 
 - See how many features there are, how many are in progress and done, and the share of tasks done.
 - Open a feature and read its specification, plan and tasks.
-- Work on it together with others through Collaborate.
+- Follow it together with others through Collaborate: guests read it, and change nothing of it.
 - Let the agent read the features, their documents and their tasks; it changes nothing in them.
 
 ## How it is kept

@@ -22,6 +22,18 @@ export interface SharedForm {
   /* true where the document is the canvas of a level, its cards, arrows and notes; an item of another kind that holds
      items, as a project that wraps its folder, shares its own file and never a canvas */
   readonly canvas?: boolean;
+  /* True where what is shared is made of the text of the item's file, as a map is of the text it is kept as: the host's
+     page reads the text of the file, reads it as pageDoc does, and writes it as fileText does, whether its project opens
+     the item in its tool or as text. */
+  readonly ofText?: boolean;
+  /* the text of the item's file from the document, where was is the text it has; the document itself without it */
+  fileText?: (doc: unknown, was: string) => string;
+  /* true where the document is one of many of its project, as a source file: a hierarchy shares a number of them and no
+     more (src/tools/base/collaborate/0.0.1/client/session.ts) */
+  readonly many?: boolean;
+  /* true where the guests look at the document and never change it, whatever they may do with the others: the host
+     refuses a change of it, and a guest's page shows it as not written */
+  readonly lookedAt?: boolean;
   /* a page's document as objects, keeping what the objects were before where it can; null is an empty document */
   sharedOf: (doc: unknown, before?: Shared) => Shared;
   /* the document a page holds, made of its objects */
@@ -70,11 +82,41 @@ export interface JsonKind<D, O extends SharedObject> {
   text?: TextForm<D>;
 }
 
+/* A part of a document that is shared as its parts: the list it is of ('' for what is of none), the key it is known by
+   in it, which stays the same while it is changed, and what it is. */
+export interface DocumentPart {
+  list: string;
+  key: string;
+  value: unknown;
+}
+/* A document that is lists of things and a few values, as a tool describes it to collaborate's partsForm: its parts, and
+   the document they make. Two who change two parts change two objects; two who change one at once keep both changes,
+   where they changed two of its values. */
+export interface PartsKind<D> {
+  kind: string;
+  fileKind: string;
+  called: string;
+  /* whether a value is a document of the kind, and the document of a file that is empty */
+  isDocument: (value: unknown) => value is D;
+  empty: () => D;
+  partsOf: (doc: D) => DocumentPart[];
+  /* the document of its parts, which come in their order; a part another participant's change left without what it
+     names, as an arrow whose end is gone, is left out */
+  docOf: (parts: readonly DocumentPart[]) => D;
+  /* how the text of its file is read and written; JSON without it */
+  text?: Pick<TextForm<D>, 'read' | 'write'>;
+}
+
 /* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/0.0.1/service/forms.ts):
    the forms every text and every JSON document is shared with, and the order of a shared list. A tool imports none
    of it, so that it builds and works without collaborate, which then only shares nothing. */
 export interface SharingKit {
   textForm: (kind: string, fileKind: string, called: string) => SharedForm;
+  /* a file of source, which its project opens as text and holds many of */
+  sourceForm: (kind: string, fileKind: string, called: string) => SharedForm;
+  partsForm: <D>(kind: PartsKind<D>) => SharedForm;
+  /* a kind that is a level: its canvas, with the items under it */
+  canvasForm: (kind: string, fileKind: string, called: string) => SharedForm;
   jsonForm: <D, O extends SharedObject>(kind: JsonKind<D, O>) => SharedForm;
   ordersOf: (ids: readonly string[], was: ReadonlyMap<string, number>) => number[];
 }

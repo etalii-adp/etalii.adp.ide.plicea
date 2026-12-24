@@ -9,6 +9,7 @@ An editor for a query on the knowledge graph of a solution, with its result as a
 - Write a query on a knowledge graph, with highlighting.
 - Run it and see the nodes it finds as a table.
 - Let the agent write the query, run it, and answer from what it finds.
+- Work on it together with others through Collaborate.
 
 ## How it is kept
 

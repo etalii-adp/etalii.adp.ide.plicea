@@ -8,6 +8,7 @@ A TypeScript component of a solution, often one linked from a repository of its 
 
 - See the source, tests and stories of a component as cards, with what each holds.
 - Open each TypeScript file in its editor.
+- Work on its canvas and what is under it together with others through Collaborate, and let the agent arrange it.
 
 ## How it is kept
 

@@ -3,7 +3,9 @@
    IDE's collaboration, and never from the core, which keeps them in src/core/storage/collaborate/. */
 export type {
   FormOf,
+  DocumentPart,
   JsonKind,
+  PartsKind,
   SharedForm,
   Sharing,
   SharingKit,

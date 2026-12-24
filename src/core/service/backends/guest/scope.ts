@@ -19,7 +19,7 @@ import type { SharedForm } from '../../../storage/collaborate/forms';
 import type { Shared } from '../../../storage/collaborate/patch';
 import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
-import { GuestProject, type GuestServer } from './project';
+import { GuestProject, isLevel, type GuestServer } from './project';
 import { ALLOWED, GuestWire, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 import { present } from '../../../platform/present';
 
@@ -90,6 +90,9 @@ export class ScopeGuestBackend extends GuestWire {
   protected shared(itemId: string): boolean {
     return this.forms.has(itemId);
   }
+  protected override looksAt(itemId: string): boolean {
+    return this.looking || !!this.forms.get(itemId)?.lookedAt;
+  }
   protected labels(): { undo: string; redo: string } {
     const [undo, redo] = [this.said.get(this.target(false)), this.said.get(this.target(true))];
     return { undo: undo?.undo ?? '', redo: redo?.redo ?? '' };
@@ -135,8 +138,11 @@ export class ScopeGuestBackend extends GuestWire {
       }
       const one = documents[0];
       const form = one && this.forms.get(one.itemId ?? '');
-      if (documents.length !== 1 || !form || this.project.holds(present(one.itemId, 'one.itemId'))) {
+      if (documents.length !== 1 || !form || form.canvas) {
         throw new Refused('read-only', ONLY_DRAWN);
+      }
+      if (form.lookedAt) {
+        throw new Refused('read-only', ONLY_LOOKED_AT);
       }
       const read = form.pageDoc(one.text ?? '');
       if ('error' in read) {
@@ -187,7 +193,8 @@ export class ScopeGuestBackend extends GuestWire {
 
   /* waits for a document of the hierarchy that is opened before the host sent it */
   private arrived(id: string): Promise<void> {
-    if (!this.opens(id) || !this.project.item(id) || this.project.holds(id) || this.here.has(id)) {
+    const item = this.project.item(id);
+    if (!this.opens(id) || !item || isLevel(item.kind) || this.here.has(id)) {
       return Promise.resolve();
     }
     return new Promise(resolve => {

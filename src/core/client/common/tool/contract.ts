@@ -923,6 +923,10 @@ export interface SharedPage {
   doc: (item: Item) => unknown;
   /* writes it for a collaboration, as no command of the history */
   write: (item: Item, doc: unknown) => Promise<void>;
+  /* The text of the file of an item, undefined while it is on its way and null where it is no text that is shared, and
+     writing it for a collaboration: what a document that is shared as the text of its file needs (SharedForm, ofText) */
+  text?: (item: Item) => string | null | undefined;
+  writeText?: (item: Item, text: string) => Promise<void>;
   /* the item as it is now, which a rename or a move changed */
   now: (item: Item) => Item | undefined;
   /* an item the page knows, by its id */
@@ -949,6 +953,8 @@ export interface SharedPage {
   /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
      it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
   file?: (owner: Item, path: string) => SharedFile | undefined;
+  /* the same file read anew, as where a save of it was refused because it is another by now */
+  fileNow?: (owner: Item, path: string) => Promise<{ text: string; version: string }>;
   saveFile?: (owner: Item, path: string, text: string, version: string) => Promise<unknown>;
 }
 /* a file of a level as a collaboration reads it */

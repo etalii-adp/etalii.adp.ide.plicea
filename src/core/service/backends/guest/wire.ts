@@ -174,9 +174,13 @@ export abstract class GuestWire implements Backend {
 
   /* whether a document is one the guest draws on */
   protected abstract shared(itemId: string): boolean;
+  /* whether this guest only looks at a document: at every one, or at one that nobody but the host changes */
+  protected looksAt(_itemId: string): boolean {
+    return this.looking;
+  }
   /* a document as this guest is shown it: one it only looks at is not written */
   private marked(doc: Document): Document {
-    if (!this.looking || !this.shared(doc.itemId)) {
+    if (!this.looksAt(doc.itemId) || !this.shared(doc.itemId)) {
       return doc;
     }
     const told = clone(DocumentSchema, doc);

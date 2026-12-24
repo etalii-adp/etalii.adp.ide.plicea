@@ -9,6 +9,7 @@ A diagram of each technology as a bar over time, through the phases of its hype.
 - Add technologies and the phases of their hype over the years.
 - Mark events on them, and filter them by tag.
 - Let the agent read the graph, and add, change and remove its trends, triggers and influences.
+- Work on it together with others through Collaborate.
 
 ## How it is kept
 

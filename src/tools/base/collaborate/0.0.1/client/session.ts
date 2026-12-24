@@ -20,6 +20,17 @@ import type { Crumb, EndedWhy, SharedItem, SharedTool } from '../../../../ide/id
 import type { CanvasDocument } from '../../../../ide/ide-collaboration/0.0.1/public';
 import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
+import {
+  MOST_PLAIN_TEXT,
+  PLAIN_FILE,
+  plainIdOf,
+  saveShared,
+  sharedIdOf,
+  SharedDocuments,
+  sharesPath,
+} from './documents';
+
+export { MOST_SHARED_FILES } from './documents';
 
 /* what a collaboration needs of the page that hosts it */
 export type Page = SharedPage;
@@ -34,19 +45,14 @@ export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !
 /* whether an item is shared with the items its document shows besides, as a map view with the GeoJSON data of its
    layers */
 const sharesCompanions = (item: Item): boolean => !!sharedFormOf(item.kind)?.companions;
+/* the most source files and plain files a hierarchy shares, and the most their texts are together, in characters: a guest
+   is sent all of them when it joins. One past either is not shared. The plain files are fewer, since the page reads
+   each of them again after every change. */
+export const MOST_FILES = 400;
+export const MOST_PLAIN = 200;
+const MOST_FILES_TEXT = 6_000_000;
 /* how often the host looks at who is away */
 const TICK_MS = 5_000;
-
-/* the most of the files of a level one document shares, in characters: what a message of the protocol can carry
-   besides the rest; a file past it is shared as one whose text is not */
-export const MOST_SHARED_FILES = 1_500_000;
-/* a document with the files of its level it shares (forms.ts, `files`) */
-interface WithFiles {
-  text: unknown;
-  files: Record<string, string | null>;
-  /* the files the host's page cannot save, which nobody changes */
-  unwritable: string[];
-}
 
 /* the version of the tool the host's project makes the documents of each of the kinds with, where the page knows it:
    what a guest is told before it is welcomed (HostSide, `tools`) */
@@ -82,8 +88,7 @@ export class Hosting {
      known and the objects keep what the page's document does not hold, as the order of a node among its siblings */
   private seenDoc: unknown;
   private seen: Shared | undefined;
-  /* the document with its files, as last made, which stays the same object while nothing of it changed */
-  private withFiles: { key: string; doc: WithFiles } | undefined;
+  private readonly documents: SharedDocuments;
   private readonly unarrive: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
@@ -99,6 +104,7 @@ export class Hosting {
       throw new Error(`A ${item.kind} is not shared by a collaboration.`);
     }
     this.form = form;
+    this.documents = new SharedDocuments(page);
     const side: HostSide = {
       form: this.form,
       drawing: () => {
@@ -141,69 +147,13 @@ export class Hosting {
     const doc = this.form.docOf(drawing);
     this.seen = drawing;
     this.seenDoc = doc;
-    if (this.form.files) {
-      await this.writeWithFiles(doc as WithFiles);
-    } else {
-      await this.page.write(this.item, doc);
-    }
+    await this.documents.write(this.item, this.form, doc);
     this.page.redraw();
   }
 
-  /* The document as the page holds it, with the files of its level it shares where its form says them: undefined
-     while any of it is on its way. A file past what a collaboration carries is shared as one whose text is not. */
+  /* the document as the page holds it: undefined while any of it is on its way */
   private docNow(): unknown {
-    const doc = this.page.doc(this.item);
-    if (doc === undefined || !this.form.files) {
-      return doc;
-    }
-    const owner = this.item.parent;
-    const files: Record<string, string | null> = {};
-    const unwritable: string[] = [];
-    if (owner && this.page.file) {
-      let waiting = false;
-      let size = 0;
-      for (const path of this.form.files(doc, owner.files ?? [])) {
-        const read = this.page.file(owner, path);
-        if (read === undefined) {
-          waiting = true;
-          continue;
-        }
-        const shared = !read.notText && size + read.text.length <= MOST_SHARED_FILES;
-        files[path] = shared ? read.text : null;
-        if (!read.writable) {
-          unwritable.push(path);
-        }
-        if (shared) {
-          size += read.text.length;
-        }
-      }
-      if (waiting) {
-        return undefined;
-      }
-    }
-    const key = JSON.stringify([doc, files, unwritable]);
-    if (this.withFiles?.key !== key) {
-      this.withFiles = { key, doc: { text: doc, files, unwritable } };
-    }
-    return this.withFiles.doc;
-  }
-  /* writes what a collaboration changed of a document with files: its own text, and each file another changed, saved
-     over the version the page read it as */
-  private async writeWithFiles(doc: WithFiles): Promise<void> {
-    if (doc.text !== this.page.doc(this.item)) {
-      await this.page.write(this.item, doc.text);
-    }
-    const owner = this.item.parent;
-    if (!owner || !this.page.file || !this.page.saveFile) {
-      return;
-    }
-    for (const [path, text] of Object.entries(doc.files)) {
-      const read = this.page.file(owner, path);
-      if (text === null || !read || read.notText || read.text === text) {
-        continue;
-      }
-      await this.page.saveFile(owner, path, text, read.version);
-    }
+    return this.documents.read(this.item, this.form);
   }
 
   private identity() {
@@ -268,6 +218,9 @@ export class ScopeHosting {
   /* the items a guest sees, as last sent, and the ones of them it opens, by id */
   private sentItems = '';
   private open = new Map<string, Item>();
+  /* the plain files a guest sees, by the ids they are shared by: the item each is under, and its path from there */
+  private readonly plain = new Map<string, { owner: Item; path: string }>();
+  private readonly documents: SharedDocuments;
   /* each document as the page held it when it was last seen, and its objects then */
   private readonly seen = new Map<string, { doc: unknown; shared: Shared }>();
   /* the documents that were written once with the ids their file lacked */
@@ -289,10 +242,16 @@ export class ScopeHosting {
     wire: Wire,
     room: string,
   ) {
+    this.documents = new SharedDocuments(page);
     const side: HostSide = {
       scope: { items: () => this.items(), doc: id => this.side(id) },
       trail: () => trailOf(this.root),
-      tools: () => toolsOf(this.page, [this.root.kind, ...[...this.open.values()].map(item => item.kind)]),
+      tools: () =>
+        toolsOf(this.page, [
+          this.root.kind,
+          ...[...this.open.values()].map(item => item.kind),
+          ...(this.plain.size ? [PLAIN_FILE] : []),
+        ]),
     };
     this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.items();
@@ -318,12 +277,12 @@ export class ScopeHosting {
 
   /* the items of the hierarchy whose documents are shared */
   coveredIds(): string[] {
-    return [this.root.id, ...this.open.keys()];
+    return [this.root.id, ...this.open.keys(), ...this.plain.keys()];
   }
   /* whether an item is one of the hierarchy that is shared */
   covers(item: Item | string): boolean {
-    const id = typeof item === 'string' ? item : item.id;
-    return id === this.root.id || this.open.has(id);
+    const id = typeof item === 'string' ? item : sharedIdOf(item);
+    return id === this.root.id || this.open.has(id) || this.plain.has(id);
   }
 
   /* the items a guest sees: the path to the item that is shared, which it cannot open, and under it every item whose
@@ -331,6 +290,7 @@ export class ScopeHosting {
   private items(): SharedItem[] {
     const items: SharedItem[] = [];
     const open = new Map<string, Item>();
+    let many = 0;
     const shared = (item: Item, parent: string, opens: boolean): SharedItem => ({
       id: item.id,
       parent,
@@ -347,13 +307,21 @@ export class ScopeHosting {
     above.forEach((item, at) => items.push(shared(item, at ? above[at - 1].id : '', false)));
     /* an item and what is under it, where any of it is shared: answers whether it is */
     const walk = (item: Item, parent: string): boolean => {
-      const opens = isShared(item.kind);
+      /* of the source files, as many as are shared: the ones past them are not */
+      const counted = !!sharedFormOf(item.kind)?.many;
+      const opens = isShared(item.kind) && !(counted && ++many > MOST_FILES);
       const children = item.children ? (this.page.children?.(item, this) ?? item.children) : undefined;
       const mine = shared(item, parent, opens);
       const at = items.push(mine);
       let any = false;
       for (const child of children ?? []) {
         any = walk(child, item.id) || any;
+      }
+      if (item.files?.length && isShared(PLAIN_FILE)) {
+        const files = this.filesOf(item, Math.min(MOST_FILES - many, MOST_PLAIN - this.plain.size));
+        many += files.length;
+        items.push(...files);
+        any ||= files.length > 0;
       }
       if (opens || any) {
         if (opens) {
@@ -364,6 +332,8 @@ export class ScopeHosting {
       items.splice(at - 1);
       return false;
     };
+    this.plain.clear();
+    this.plainText = 0;
     walk(this.root, above.at(-1)?.id ?? '');
     /* the items the documents show besides, as the GeoJSON data of a map view, with the items above them */
     const listed = new Set(items.map(one => one.id));
@@ -402,8 +372,74 @@ export class ScopeHosting {
     return items;
   }
 
+  /* how long the texts of the plain files that are shared are together */
+  private plainText = 0;
+  /* The plain files under an item, as items a guest opens as text: each whose text the page read by now, that is one,
+     and that is not too long. One that is on its way comes once it is here. */
+  private filesOf(owner: Item, most: number): SharedItem[] {
+    const items: SharedItem[] = [];
+    for (const path of owner.files ?? []) {
+      if (items.length >= most) {
+        break;
+      }
+      const read = sharesPath(path) ? this.page.file?.(owner, path) : undefined;
+      if (!read || read.notText || !read.version || read.text.length > MOST_PLAIN_TEXT) {
+        continue;
+      }
+      this.plainText += read.text.length;
+      if (this.plainText > MOST_FILES_TEXT) {
+        break;
+      }
+      const id = plainIdOf(owner.id, path);
+      this.plain.set(id, { owner, path });
+      items.push({ id, parent: owner.id, name: path, kind: PLAIN_FILE, open: true });
+    }
+    return items;
+  }
+  /* the side of a plain file: its text, saved over the version the page holds */
+  private plainSide(id: string): DocSide | undefined {
+    const form = this.plain.has(id) ? sharedFormOf(PLAIN_FILE) : undefined;
+    return (
+      form && {
+        form,
+        drawing: () => {
+          const file = this.plain.get(id);
+          const text = this.plainNow(id);
+          return file && text !== undefined
+            ? { identity: { header: [], id, name: file.path, kind: form.fileKind }, drawing: this.sharedOf(id, text) }
+            : undefined;
+        },
+        write: async drawing => {
+          const file = this.plain.get(id);
+          if (!file) {
+            return;
+          }
+          const text = form.docOf(drawing) as string;
+          this.seen.set(id, { doc: text, shared: drawing });
+          this.writing++;
+          try {
+            await saveShared(this.page, file.owner, file.path, text);
+          } finally {
+            this.writing--;
+          }
+          this.page.redraw();
+          this.look();
+        },
+      }
+    );
+  }
+  /* the text of a plain file as the page holds it */
+  private plainNow(id: string): string | undefined {
+    const file = this.plain.get(id);
+    const read = file && this.page.file?.(file.owner, file.path);
+    return read && !read.notText ? read.text : undefined;
+  }
+
   /* the side of a document of the hierarchy */
   private side(id: string): DocSide | undefined {
+    if (this.plain.has(id)) {
+      return this.plainSide(id);
+    }
     const item = this.open.get(id);
     const form = item && sharedFormOf(item.kind);
     if (!item || !form) {
@@ -432,7 +468,7 @@ export class ScopeHosting {
           if (drawsCanvas(now) && this.page.writeCanvas) {
             await this.page.writeCanvas(now, before ?? { places: [], flows: [], notes: [] }, doc as CanvasDocument);
           } else {
-            await this.page.write(now, doc);
+            await this.documents.write(now, form, doc);
           }
         } finally {
           this.writing--;
@@ -445,7 +481,9 @@ export class ScopeHosting {
   /* the document of an item as the page holds it: its canvas, with the cards a guest sees, or its content */
   private docOf(item: Item): unknown {
     if (!item.children || !drawsCanvas(item)) {
-      return this.page.doc(item);
+      const form = sharedFormOf(item.kind);
+      /* a level that holds nothing, as a link that leads nowhere, has no canvas to share */
+      return form && !form.canvas ? this.documents.read(item, form) : undefined;
     }
     const shown = new Set((this.page.children?.(item, this) ?? item.children).map(child => child.id));
     return this.page.canvas?.(item, shown);
@@ -456,10 +494,8 @@ export class ScopeHosting {
     if (was && (was.doc === doc || JSON.stringify(was.doc) === JSON.stringify(doc))) {
       return was.shared;
     }
-    const form = present(
-      sharedFormOf(present(this.open.get(id), 'this.open.get(id)').kind),
-      "sharedFormOf(present(this.open.get(id), 'this.open.get(id...",
-    );
+    const kind = this.plain.has(id) ? PLAIN_FILE : present(this.open.get(id), 'this.open.get(id)').kind;
+    const form = present(sharedFormOf(kind), 'the form of a shared document');
     const shared = form.sharedOf(doc, was?.shared);
     this.seen.set(id, { doc, shared });
     /* a document whose objects its file does not tell apart, as a map view whose layers have no ids, is written with
@@ -488,8 +524,9 @@ export class ScopeHosting {
       this.collaboration.toolsNow();
       const items = JSON.stringify(this.items());
       let arrived = false;
-      for (const [id, item] of this.open) {
-        const doc = this.docOf(item);
+      for (const id of [...this.open.keys(), ...this.plain.keys()]) {
+        const item = this.open.get(id);
+        const doc = item ? this.docOf(item) : this.plainNow(id);
         if (doc === undefined) {
           continue;
         }
@@ -509,7 +546,7 @@ export class ScopeHosting {
         }
       }
       for (const id of this.seen.keys()) {
-        if (!this.open.has(id)) {
+        if (!this.open.has(id) && !this.plain.has(id)) {
           this.seen.delete(id);
         }
       }
@@ -556,7 +593,7 @@ export class Hostings {
 
   /* the collaboration an item is shared by: its own, or that of a hierarchy it is in */
   of(item: Item | string): AnyHosting | undefined {
-    const id = typeof item === 'string' ? item : item.id;
+    const id = typeof item === 'string' ? item : sharedIdOf(item);
     const own = this.running.get(id);
     if (own?.collaboration.running) {
       return own;

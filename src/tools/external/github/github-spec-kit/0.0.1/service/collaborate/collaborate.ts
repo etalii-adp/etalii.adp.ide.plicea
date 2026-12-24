@@ -133,6 +133,8 @@ export const form: Sharing = kit => ({
     docOf,
     wrong: 'The Spec Kit cannot be read.',
   }),
+  /* what is in a Spec Kit is written by the skills and by hand, in its files: the guests read it (Peter, 2026-12-24) */
+  lookedAt: true,
   /* the files of the level the item shows: those of the project its text names */
   files: (doc, paths) => projectFiles(rootOf(isShared(doc) ? doc.text : typeof doc === 'string' ? doc : ''), paths),
   /* a guest's page holds the item as one text, which it reads with its files (../../shared.ts) */

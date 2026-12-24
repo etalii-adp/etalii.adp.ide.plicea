@@ -8,6 +8,7 @@ A project of source code in a solution, of any language: a container for its sou
 
 - Keep the source files of a project, in groups, as one item of the solution.
 - See them as cards on a canvas, and open each in its editor.
+- Work on its canvas and what is under it together with others through Collaborate, and let the agent arrange it.
 
 ## How it is kept
 

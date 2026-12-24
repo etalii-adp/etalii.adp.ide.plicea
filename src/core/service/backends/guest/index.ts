@@ -89,6 +89,9 @@ export class GuestBackend extends GuestWire {
   protected shared(itemId: string): boolean {
     return itemId === this.documentId;
   }
+  protected override looksAt(): boolean {
+    return this.looking || !!this.welcomed.form.lookedAt;
+  }
   protected labels(): { undo: string; redo: string } {
     return this.said;
   }
@@ -116,7 +119,7 @@ export class GuestBackend extends GuestWire {
         baseVersion?: string;
         documents?: Array<{ itemId?: string; text?: string; baseVersion?: string }>;
       };
-      if (this.looking) {
+      if (this.looksAt()) {
         throw new Refused('read-only', ONLY_LOOKED_AT);
       }
       const documents = several ? (asked.documents ?? []) : [asked];

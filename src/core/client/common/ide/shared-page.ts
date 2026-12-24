@@ -106,6 +106,14 @@ export const sharedPage: SharedPage = {
     await openedProject().content.settled(item);
     await act(openedProject().content.write(item, doc, undefined, true));
   },
+  text: item => {
+    const text = openedProject().content.text(item);
+    return text !== undefined && openedProject().content.held(item)?.notText ? null : text;
+  },
+  writeText: async (item: Item, text) => {
+    await openedProject().content.settled(item);
+    await act(openedProject().content.write(item, text, undefined, true));
+  },
   now: item => byId(item.id),
   byId,
   onArrive: listener => openedProject().content.onArrive(listener),
@@ -128,8 +136,9 @@ export const sharedPage: SharedPage = {
   },
   canvas: canvasOf,
   writeCanvas,
+  fileNow: (owner, path) => openedProject().content.again(owner, { owner, path }),
   file: (owner, path) => {
-    const read = openedProject().content.file(owner, path);
+    const read = openedProject().content.file(owner, path, true);
     return (
       read && {
         text: read.text,

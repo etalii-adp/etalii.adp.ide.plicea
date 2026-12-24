@@ -703,15 +703,17 @@ export function serveContent(workspace: Workspace): void {
        own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
        is repaired there by a person. */
     /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
-       each of them and to what its .adp keeps of it, as one command */
+       each of them and to what its .adp keeps of it, as one command; and so is what a collaboration changed of it, which
+       a person whose project shows the element as its files works on with others all the same */
     const form = project.disk.kind(node) && folderOf(present(project.disk.kind(node), 'project.disk.kind(node)'));
-    if (form && workspace.parts?.ownTools && !request.typed) {
+    if (form && (!!workspace.parts?.ownTools || request.collaborated) && !request.typed) {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     }
     const { path, byTool, binary } = writtenTo(project.disk, node);
-    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
+    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved,
+       and what others changed of it in a collaboration */
     const kind = project.disk.kind(node);
-    if (kind && fromText(workspace, kind) && !request.typed) {
+    if (kind && fromText(workspace, kind) && !request.typed && !request.collaborated) {
       throw new Refused('read-only', SHOWN_WORDS);
     }
     return inTurn(project, () =>
