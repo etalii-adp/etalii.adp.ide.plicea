@@ -9,6 +9,7 @@ import { mkdir } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
+import { servesFile } from '../../platform/kind';
 import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
 import type { ToolCall } from '../../platform/service/tool-service';
@@ -29,8 +30,26 @@ function fetchOf(error: unknown): { label: string; run: () => Promise<string> } 
 
 /* the call of a name of a tool that was added to an item (Item.tools), of the tool that is asked by its type, or else of
    the first of them that has it */
-function addedCall(node: Node, name: string, asked: string): { call: ToolCall; tool: CalledTool } | undefined {
+function addedCall(
+  node: Node,
+  name: string,
+  asked: string,
+  file: unknown,
+): { call: ToolCall; tool: CalledTool } | undefined {
   const { calls, added } = userTools();
+  /* a tool that serves files by their endings (ToolNamed.serves) answers, asked by its type, for a file it serves, and
+     for the project where the call names no file (as how its language service is), whether or not it was added to the
+     item; a file it does not serve it is not asked about */
+  const serving = asked ? added?.[asked] : undefined;
+  const served = asked ? calls?.[asked] : undefined;
+  if (
+    serving?.serves?.length &&
+    served &&
+    Object.hasOwn(served, name) &&
+    (file === undefined || servesFile(serving.serves, file))
+  ) {
+    return { call: served[name], tool: { called: asked.replace(/^adp\//, ''), name: serving.name } };
+  }
   for (const type of toolsAdded(node)) {
     const called = added?.[type];
     const of = calls?.[type];
@@ -54,11 +73,21 @@ export function serveToolCalls(workspace: Workspace): void {
       if (!node) {
         throw new Refused('not-found', 'That item is no longer in the project.');
       }
+      let args: unknown;
+      try {
+        args = request.arguments ? JSON.parse(request.arguments) : {};
+      } catch {
+        throw new Refused('invalid', `The arguments of ${request.name} are no JSON.`);
+      }
+      if (!args || typeof args !== 'object' || Array.isArray(args)) {
+        throw new Refused('invalid', `The arguments of ${request.name} are no object.`);
+      }
       const name = project.disk.kind(node)?.name;
       const kind = name ? userTools().kinds.find(one => one.name === name) : undefined;
       const own = kind && !request.tool ? userTools().calls?.[`adp/${kind.called}`]?.[request.name] : undefined;
       /* the tool of its kind answers first, and then those that were added to it, which have no kind of their own */
-      const added = own ? undefined : addedCall(node, request.name, request.tool);
+      const file = (args as { file?: unknown }).file;
+      const added = own ? undefined : addedCall(node, request.name, request.tool, file);
       const one = own ?? added?.call;
       const tool = added?.tool ?? kind;
       if (request.tool && !added) {
@@ -74,15 +103,6 @@ export function serveToolCalls(workspace: Workspace): void {
             ? `The ${kind.label ?? kind.name} answers no call named ${request.name}.`
             : 'That item is of no kind a tool answers calls for.',
         );
-      }
-      let args: unknown;
-      try {
-        args = request.arguments ? JSON.parse(request.arguments) : {};
-      } catch {
-        throw new Refused('invalid', `The arguments of ${request.name} are no JSON.`);
-      }
-      if (!args || typeof args !== 'object' || Array.isArray(args)) {
-        throw new Refused('invalid', `The arguments of ${request.name} are no object.`);
       }
       const wrong = wrongArgs(one.arguments, args as Record<string, unknown>);
       if (wrong) {

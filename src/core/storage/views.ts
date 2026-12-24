@@ -176,6 +176,8 @@ export interface Problem {
   readonly column?: number;
   /* what the program that found it calls it, as TS2322 */
   readonly toolCode?: string;
+  /* who found it, as the name of a language service, where a service told it as it found it */
+  readonly foundBy?: string;
 }
 /** How far the check of the files of an item is that is a folder; the counts, the packages that were not found and what
     checked it, as `TypeScript 6.0.3`, are of the last check that ended. */

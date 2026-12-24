@@ -256,6 +256,29 @@ export interface ToolNamed {
      an item that is one, and beside the file of any other, under that file's name (src/core/platform/kept-file.ts). The
      service checks it with the tool's checks whenever it changes, and it goes where the item's file goes */
   readonly keeps?: string;
+  /* the endings of the files it serves, as '.py', where it serves files of a project by their names (etalii.adp spec
+     126, contracts/language-tool.md): its service answers its calls for any such file of the project, named in the
+     call's `file` by its address from the project's root, and those that name no file, without the tool having been
+     added to an item */
+  readonly serves?: readonly string[];
+}
+
+/* Whether an address from a project's root is a file a tool serves by its endings: a plain path of forward slashes
+   that steps nowhere, whose name ends as one of them says, in any case. */
+export function servesFile(serves: readonly string[] | undefined, address: unknown): address is string {
+  if (!serves?.length || typeof address !== 'string' || !address || address.length > 1000) {
+    return false;
+  }
+  const parts = address.split('/');
+  if (
+    address.includes('\\') ||
+    parts.some(part => !part || part === '.' || part === '..') ||
+    /^[A-Za-z]:/.test(address)
+  ) {
+    return false;
+  }
+  const name = address.toLowerCase();
+  return serves.some(ending => name.endsWith(ending.toLowerCase()));
 }
 
 /* What a new item of a kind starts with (a tool's disk/starter.ts): newExampleFile where a person adds it, a small

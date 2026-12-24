@@ -114,6 +114,13 @@ export async function toolServiceHost(
     checkAgain: () => {
       project.checks.checkAgain(node.id);
     },
+    found: (source, files) => {
+      project.told.told(kind.called, source, files);
+    },
+    follows: (changed, closed) => project.told.follow(changed, closed),
+    forgets: source => {
+      project.told.forget(kind.called, source);
+    },
     offered: toolOffer(),
     ...(toolOffer().online
       ? {}

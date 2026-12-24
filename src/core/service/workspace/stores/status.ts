@@ -100,6 +100,34 @@ const checkedOf = ({ disk, checks }: Pick<Opened, 'disk' | 'checks'>): ProblemIn
     ...(path ? { paths: [path], action: { label: OPEN_AS_TEXT, path } } : {}),
     ...(line ? { line, column: column ?? 0 } : {}),
   }));
+/* What the services of tools told is wrong in files (../told-findings.ts), each of the element its file is or is in.
+   One that a check found as well, at the same place of the same file in the same words, is listed once: the check's. */
+const SEVERITY = { error: Severity.ERROR, warning: Severity.WARNING, remark: Severity.INFO } as const;
+const placeOf = (one: ProblemInit): string =>
+  JSON.stringify([one.paths?.[0] ?? '', one.line ?? 0, one.column ?? 0, one.message]);
+function toldOf({ disk, told }: Pick<Opened, 'disk' | 'told'>, beside: readonly ProblemInit[]): ProblemInit[] {
+  const listed = new Set(beside.map(placeOf));
+  const all: ProblemInit[] = [];
+  for (const { file, source, severity, message, line, column, code } of told.found()) {
+    const one: ProblemInit = {
+      severity: SEVERITY[severity],
+      message,
+      itemId: elementAt(disk, file),
+      /* a finding of no file is of the project as a whole, as why a language service stopped */
+      ...(file ? { paths: [file], action: { label: OPEN_AS_TEXT, path: file } } : {}),
+      ...(line ? { line, column } : {}),
+      foundBy: source,
+      ...(code ? { toolCode: code } : {}),
+    };
+    const place = placeOf(one);
+    if (!listed.has(place)) {
+      listed.add(place);
+      all.push(one);
+    }
+  }
+  return all;
+}
+
 const PROGRESS = {
   off: CheckProgress.OFF,
   waiting: CheckProgress.WAITING,
@@ -112,7 +140,7 @@ const PROGRESS = {
     environment that is connected finds wrong, with its environments and what was started on it. */
 export async function statusOf(
   workspace: Workspace,
-  project: Pick<Opened, 'disk' | 'conflicted' | 'checks'>,
+  project: Pick<Opened, 'disk' | 'conflicted' | 'checks' | 'told'>,
 ): Promise<
   { problems: ProblemInit[]; checks: Array<MessageInitShape<typeof ItemCheckSchema>> } & Partial<
     Awaited<ReturnType<EnvironmentPart['status']>>
@@ -132,18 +160,13 @@ export async function statusOf(
     message: faultSaid(name, faults),
     itemId: project.disk.root.id,
   }));
+  const checked = [...problemsOf(project.disk, project.conflicted), ...checkedOf(project)];
   return {
     ...of,
     checks: project.checks
       .states()
       .map(({ state, missing, ...one }) => ({ ...one, missing: [...missing], progress: PROGRESS[state] })),
-    problems: [
-      ...problemsOf(project.disk, project.conflicted),
-      ...checkedOf(project),
-      ...tools,
-      ...functions,
-      ...(of?.problems ?? []),
-    ],
+    problems: [...checked, ...toldOf(project, checked), ...tools, ...functions, ...(of?.problems ?? [])],
   };
 }
 

@@ -48,6 +48,19 @@ export interface ToolRepositoryChange {
   }>;
 }
 
+/** What a tool's service found wrong in a file, where it tells it as it finds it (ToolServiceHost.found): how bad it
+    is, where it starts, from 1, and where it ends where the service says so, and what the program that found it calls
+    it, as E0308. */
+export interface FoundInFile {
+  readonly message: string;
+  readonly severity: 'error' | 'warning' | 'remark';
+  readonly line: number;
+  readonly column: number;
+  readonly endLine?: number;
+  readonly endColumn?: number;
+  readonly code?: string;
+}
+
 /** What a call is handed beside its arguments. */
 export interface ToolServiceHost {
   /** the item the call is made for, and the project it is in, by their ids */
@@ -72,6 +85,18 @@ export interface ToolServiceHost {
   /** has the folder checks (FolderChecks) of the item and of what is under it run again, as after its packages were
       installed or it was built, which writes files no check follows one by one */
   readonly checkAgain?: () => void;
+  /** Tells what a source found wrong in files of the project, as a language service does when it has it and not when
+      it is asked (etalii.adp spec 126): `source` is who found it, as the name of the language service, and each file
+      is named by its path from the project's root folder, with what was found in it. What a source says of a file
+      replaces what it said of that file before, and a file with nothing is clean. The Problems list it for everyone
+      who has the project open. `forgets` takes away all a source told, or all the tool told where none is named. It
+      may be kept and called after the call that was handed it was answered, until the project is closed. */
+  readonly found?: (source: string, files: Readonly<Record<string, readonly FoundInFile[]>>) => void;
+  readonly forgets?: (source?: string) => void;
+  /** Has the service told which files of the project changed, whoever changed them, each by its path from the
+      project's root folder, until what it answers is called, and told once that the project closed, where it asks
+      that; as `found`, it may be kept until then. */
+  readonly follows?: (changed: (paths: readonly string[]) => void, closed?: () => void) => () => void;
   readonly offered: ToolOffer;
   /** a folder of the program's data the tool keeps the programs in that it made or fetched, as an analyser it compiled,
       made where it is not there yet; the same one its settings install into (ToolFoundHost.system). The online version
