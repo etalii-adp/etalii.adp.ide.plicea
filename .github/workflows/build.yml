@@ -65,8 +65,9 @@ jobs:
     name: plicea (${{ matrix.part }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    # a part takes ten minutes at most; a test that hangs ends the part rather than holding a runner for hours
-    timeout-minutes: 30
+    # the longest part, unit, takes 24 to 27 minutes and a slow runner adds three more, which the limit of 30 cut off
+    # while every test passed; a test that hangs ends the part rather than holding a runner for hours
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
