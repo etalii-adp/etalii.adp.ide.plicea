@@ -79,6 +79,7 @@ import {
   type ProjectForm,
   toolsAdded,
 } from './nodes';
+import { keptFileOf } from '../../platform/kept-file';
 import { toolOf as typeOf } from '../../platform/kind';
 import type { Finding } from '../../platform/service/statement';
 /* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
@@ -95,6 +96,16 @@ const SHORT = 7;
 const SIDE_BY_SIDE = 32;
 /* a project of more elements than this is shown before all of its files were looked at */
 const LOOKED_AT_ONCE = 2000;
+
+/* the endings of the files the tools without a kind keep of the items they were added to (ToolNamed.keeps) */
+const keptEndings = (): string[] => [
+  ...new Set(Object.values(userTools().added ?? {}).flatMap(one => (one.keeps ? [one.keeps] : []))),
+];
+/** The path of the file a tool keeps of an element: in the folder of one that is a folder, and beside any other. */
+export const keptOf = (node: Pick<Node, 'path' | 'found'>, ending: string): string =>
+  node.found.folder
+    ? join(node.path, keptFileOf(undefined, ending))
+    : join(node.path.split('/').slice(0, -1).join('/'), keptFileOf(node.path.split('/').pop(), ending));
 
 const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
 /* the files a folder has for itself, which are never listed beside its elements */
@@ -558,7 +569,8 @@ export class DiskProject {
       }
       if (!entry.folder) {
         /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
-        if (isAdpDocument(entry.name) && !own.has(entry.name)) {
+        /* one a tool keeps of an item is none: it is a file beside the elements, checked with the item (checkKept) */
+        if (isAdpDocument(entry.name) && !own.has(entry.name) && !keptEndings().some(end => entry.name.endsWith(end))) {
           const path = join(node.path, entry.name);
           const document = await this.documentAt(path);
           if (!document) {
@@ -1109,6 +1121,12 @@ export class DiskProject {
   private async deepFiles(node: Node): Promise<void> {
     await this.alone(() => this.check(node));
     const children = node.held?.children ?? [];
+    if (node.found.folder && toolsAdded(node).length) {
+      await this.alone(() => this.checkKept(node));
+    }
+    for (const file of children.filter(child => !child.found.folder && toolsAdded(child).length)) {
+      await this.alone(() => this.checkKept(file));
+    }
     const files = children.filter(child => !child.found.folder);
     const folder = files.length ? await this.holding(node.path).catch(ignored('workspace/project')) : undefined;
     for (let from = 0; from < files.length; from += SIDE_BY_SIDE) {
@@ -1265,6 +1283,53 @@ export class DiskProject {
     } else {
       this.found.delete(path);
     }
+  }
+  /* The files the tools without a kind keep of the items they were added to (ToolNamed.keeps): each checked by its tool,
+     as the document of a kind is, and what is wrong in it is a warning of the item. */
+  private async checkKept(node: Node): Promise<void> {
+    const added = node.out ? [] : toolsAdded(node);
+    const keepers = Object.entries(userTools().added ?? {});
+    for (const ending of keptEndings()) {
+      const path = keptOf(node, ending);
+      const own = keepers.filter(([type, { name, keeps }]) => {
+        return keeps === ending && added.includes(type) && userTools().checks?.[name];
+      });
+      const file = own.length ? await this.keptText(path) : undefined;
+      this.found.delete(path);
+      if (file !== undefined && hasConflictMarkers(file)) {
+        this.found.set(path, {
+          itemId: node.id,
+          messages: [{ message: conflictError(path, node.id).message, severity: 'error' }],
+        });
+      } else if (file !== undefined) {
+        /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
+        for (const [, { name }] of own) {
+          if (!this.found.has(path)) {
+            await this.findingsOf(path, node.id, name, { text: file });
+          }
+        }
+      }
+    }
+  }
+  private async keptText(path: string): Promise<string | undefined> {
+    try {
+      const bytes = await readBytes(await this.absolute(path));
+      const read = text.tooLarge(bytes.length) ? undefined : text.read(bytes);
+      return read && !('notText' in read) ? read.text : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  /* the element a tool keeps a file of, by the path of that file */
+  private keptAt(path: string): Node | undefined {
+    const cut = path.lastIndexOf('/');
+    const level = this.at(cut < 0 ? '' : path.slice(0, cut));
+    return keptEndings()
+      .filter(ending => path.endsWith(ending))
+      .flatMap(ending =>
+        (level ? [level, ...(level.held?.children ?? [])] : []).filter(one => keptOf(one, ending) === path),
+      )
+      .at(0);
   }
   /* What a check of the element at a path reads of the files beside it (etalii.adp spec 120): a file by its path from
      the folder the element's file is in, as text (beside) or as its bytes (besideBytes), or undefined where it is not
@@ -1816,6 +1881,17 @@ export class DiskProject {
       }
       /* an element whose check read a file that changed is checked again, though its own file is as it was */
       if (this.scanned) {
+        /* and so is what a tool keeps of an element: where that file changed, or the .adp that says which tools it has */
+        for (const path of touched) {
+          const cut = path.lastIndexOf('/');
+          const own = path.slice(cut + 1) === SETTINGS_FILE ? this.at(path.slice(0, Math.max(cut, 0))) : undefined;
+          const kept = own ? [own, ...(own.held?.children ?? [])] : [this.keptAt(path)];
+          for (const node of kept) {
+            if (node) {
+              await this.checkKept(node);
+            }
+          }
+        }
         for (const path of touched) {
           for (const reader of [...(this.readers.get(path) ?? [])]) {
             const node = this.writtenAt(reader);

@@ -37,6 +37,7 @@ atlas-platform/                     the root folder
 | `.adp` | The shared settings of the folder's element (section 3) | Committed |
 | `.user.adp` | What one person set for themselves there (section 6) | Ignored |
 | `preview.cache` | What a tool keeps to show the folder faster | Ignored |
+| `.<name>.adp`, as `.dependencies.adp` | What a tool that was added to the folder's element keeps of it; of an element that is a file it is beside that file, as `Program.dependencies.adp` | Committed |
 
 A project's root folder **MUST** also hold:
 

@@ -4,6 +4,7 @@ name: "Outage Dashboard"
 kind: adp/structure-group@0.0.1
 icon: code
 accepts: [adp/code-nodejs-solution, adp/code-nodejs-project, adp/structure-group]
+tools: [adp/code-nodejs-dependencies]
 children:
   - { id: 8kb5k8nvqqhf81i1njm7r0cic, file: package.json, name: "atlas-outages", kind: adp/code-nodejs-solution@0.0.1, tools: [adp/code-nodejs-tests] }
   - { id: dsfe4wrpr5vxb8582298ha15z, folder: packages }

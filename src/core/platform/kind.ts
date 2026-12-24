@@ -252,6 +252,10 @@ export interface ToolIo {
 export interface ToolNamed {
   readonly name: string;
   readonly label: string;
+  /* the file it keeps of each item it was added to, by its ending, as .dependencies.adp: under that name in the folder of
+     an item that is one, and beside the file of any other, under that file's name (src/core/platform/kept-file.ts). The
+     service checks it with the tool's checks whenever it changes, and it goes where the item's file goes */
+  readonly keeps?: string;
   /* the endings of the files it serves, as '.py', where it serves files of a project by their names (etalii.adp spec
      126, contracts/language-tool.md): its service answers its calls for any such file of the project, named in the
      call's `file` by its address from the project's root, and those that name no file, without the tool having been

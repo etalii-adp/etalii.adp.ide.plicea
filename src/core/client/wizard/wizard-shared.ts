@@ -8,6 +8,8 @@ export interface Level {
   kind: string;
   icon: string;
   colour: string;
+  /* the recipes that put it there */
+  from: string[];
   children: Level[];
 }
 

@@ -1191,7 +1191,15 @@ const lines = (page, rows) =>
           `${r.style.getPropertyValue('--d')} ${(r.querySelector('.nm') ?? r.querySelector('span')).textContent.trim()}`,
       ),
     );
-const chosen = page => page.locator('.wz-opt.on').evaluateAll(list => list.map(o => o.dataset.opt));
+const chosen = page => page.locator('.wz [data-opt].on').evaluateAll(list => list.map(o => o.dataset.opt));
+/* every choice of the step's questions, and every recipe of its areas, as a person asks for them (spec 125) */
+const closed = async (page, selector) => {
+  while (await page.locator(`${selector}[aria-expanded="false"]`).count()) {
+    await page.locator(`${selector}[aria-expanded="false"]`).first().click();
+  }
+};
+const everyChoice = page => closed(page, '.wz [data-more]');
+const everyRecipe = page => closed(page, '.wz [data-fold]');
 
 await test('wizard: a web application is asked what it is built with, and the hierarchy the wizard shows is the one the IDE opens with', async (context, errors) => {
   const page = await newPage(context, errors);
@@ -1234,6 +1242,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
     (await chosen(page)).join() === 'typescript,react,postgres,paas',
     'the usual choices of a web application are not made',
   );
+  await everyChoice(page);
   await page.locator('[data-opt="redis"]').click();
   await page.locator('[data-opt="react"]').click();
   await page.locator('[data-opt="vue"]').click();
@@ -1249,6 +1258,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.locator('[data-opt="cicd"]').click();
   await next(page);
   /* the recipes follow from the answers */
+  await everyRecipe(page);
   const offered = await page.locator('.wz-rec b').allInnerTexts();
   for (const name of [
     'TypeScript service with an API',
@@ -1482,6 +1492,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
     await next(page);
     await next(page);
     const shown = await lines(page, '.wz-tree .wz-row');
+    await everyRecipe(page);
     const recipes = await page.locator('.wz-rec.on').count();
     assert(
       recipes >= 3 && shown.length > recipes,
@@ -1776,6 +1787,257 @@ await test('wizard: an empty project is asked only its name and where it is kept
   await typed(page, 'Ideas');
   await page.keyboard.press('Enter');
   await row(page, 'Ideas').waitFor();
+});
+
+await test('wizard: a step shows what is chosen and usual with nothing to scroll, the rest on request or by typing, and the recipes area by area (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  /* nothing of the step is out of sight: neither the step as a whole nor a question or a choice in it */
+  const fits = () =>
+    page.locator('.wz-body').evaluate(body => {
+      const frame = body.getBoundingClientRect();
+      return (
+        body.scrollHeight <= body.clientHeight &&
+        [...body.querySelectorAll('.wz-q, [data-opt], [data-more]')].every(e => {
+          const box = e.getBoundingClientRect();
+          return box.height > 0 && box.top >= frame.top && box.bottom <= frame.bottom;
+        })
+      );
+    });
+  /* the examples say all of what they are and what they show, with the six kinds, and nothing to scroll */
+  const whole = () =>
+    page
+      .locator('.wz-ex')
+      .evaluateAll(list =>
+        list.every(example =>
+          [...example.querySelectorAll('small, .wz-parts')].every(
+            text =>
+              text.textContent.trim().length > 20 &&
+              text.scrollHeight <= text.clientHeight + 1 &&
+              text.scrollWidth <= text.clientWidth + 1 &&
+              getComputedStyle(text).textOverflow !== 'ellipsis',
+          ),
+        ),
+      );
+  assert(
+    (await page.locator('.wz-ex').count()) === 4 &&
+      (await whole()) &&
+      (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    'an example does not say all of what it is and shows, or the first step has to be scrolled',
+  );
+  for (const size of ['console', 'web', 'mobile', 'service', 'distributed', 'platform']) {
+    await page.locator(`[data-size="${size}"]`).click();
+    await next(page);
+    const usual = await chosen(page);
+    assert(
+      (await stepAt(page)) === 'Technology' &&
+        usual.length > 0 &&
+        (await page.locator('.wz-q').count()) >= 3 &&
+        (await page.locator('.wz-opt').count()) === 0 &&
+        (await fits()),
+      `the technology of ${size} does not show every question and usual choice at once`,
+    );
+    await next(page);
+    assert(
+      (await stepAt(page)) === 'Delivery and quality' && (await chosen(page)).length > 0 && (await fits()),
+      `the delivery of ${size} does not show every question and usual choice at once`,
+    );
+    await page.locator('.wz-step').first().click();
+  }
+  /* a platform solution, the largest: the rest of a question on request, and a choice made there stays in sight */
+  await next(page);
+  const front = page.locator('.wz-q', { has: page.locator('[data-opt="react"]') });
+  const rest = await front.locator('[data-more]').innerText();
+  assert(/^\d+ more$/.test(rest) && (await front.locator('[data-opt="vue"]').count()) === 0, `"${rest}" hides nothing`);
+  await front.locator('[data-more]').click();
+  assert(
+    (await front.locator('.wz-opt').count()) === Number.parseInt(rest) + 1 &&
+      (await front.locator('.wz-opt small').first().innerText()).length > 10 &&
+      (await front.locator('[data-more]').evaluate(e => e === document.activeElement)),
+    'asking for the rest does not show every choice with what it is',
+  );
+  await front.locator('[data-opt="vue"]').click();
+  await front.locator('[data-more]').click();
+  assert(
+    (await front.locator('.wz-sw.on').evaluateAll(list => list.map(o => o.dataset.opt))).join() === 'react,vue' &&
+      (await front.locator('[data-more]').innerText()) === `${Number.parseInt(rest) - 1} more`,
+    'a choice made among the rest does not stay in sight',
+  );
+  /* what a person took out stays where it was, to be put back */
+  await front.locator('[data-opt="vue"]').click();
+  assert(
+    (await front.locator('.wz-sw').count()) === 2 && (await front.locator('.wz-sw.on').count()) === 1,
+    'a choice that is taken out is gone from its line',
+  );
+  /* what a small switch is, is said while it has the focus */
+  await front.locator('[data-opt="react"]').focus();
+  assert((await page.locator('.wz-said').innerText()).length > 10, 'a switch does not say what it is');
+  /* all eleven tools of knowledge management are chosen, and the step still shows whole */
+  const knowledge = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
+  await knowledge.locator('[data-more]').click();
+  for (const option of await knowledge.locator('.wz-opt').all()) {
+    await option.click();
+  }
+  await knowledge.locator('[data-more]').click();
+  assert(
+    (await knowledge.locator('.wz-sw.on').count()) === 11 &&
+      (await knowledge.locator('[data-more]').count()) === 0 &&
+      (await fits()),
+    'eleven chosen tools of knowledge management do not show at once',
+  );
+  /* typing leaves what matches, of every question, by every word in any order and case */
+  const all = await page.locator('.wz-q').count();
+  await page.locator('#wz-seek').pressSequentially('rust');
+  const found = await page.locator('.wz [data-opt]').evaluateAll(list => list.map(o => o.innerText.toLowerCase()));
+  assert(
+    found.length > 0 &&
+      found.length < 6 &&
+      found.every(text => text.includes('rust')) &&
+      (await page.locator('.wz-q').count()) < all &&
+      (await page.locator('[data-more]').count()) === 0 &&
+      (await page.locator('#wz-seek').evaluate(e => e === document.activeElement)),
+    `typing rust leaves ${found.length} choices: ${found.join(' | ').slice(0, 200)}`,
+  );
+  await page.locator('.wz [data-opt="rust"]').click();
+  await page.locator('#wz-seek').fill('NODE.js typescript');
+  assert(
+    (await page.locator('.wz [data-opt]').evaluateAll(list => list.map(o => o.dataset.opt))).join() === 'typescript',
+    'two words in another order and case do not find TypeScript on Node.js',
+  );
+  await page.locator('#wz-seek').fill('zzzz');
+  assert(
+    (await page.locator('.wz-q').count()) === 0 &&
+      (await page.locator('.wz-none').innerText()).startsWith('No choice matches "zzzz".'),
+    'a search that finds nothing does not say so',
+  );
+  await page.locator('.wz-none [data-clear]').click();
+  assert(
+    (await page.locator('.wz-q').count()) === all &&
+      (await page.locator('#wz-seek').inputValue()) === '' &&
+      (await page.locator('#wz-seek').evaluate(e => e === document.activeElement)) &&
+      (await page.locator('.wz-sw[data-opt="rust"].on').count()) === 1 &&
+      (await fits()),
+    'clearing the search does not bring every question back with what was chosen',
+  );
+  /* the recipes: area by area, with how many are kept and are offered */
+  await next(page);
+  await next(page);
+  const count = () =>
+    page
+      .locator('.wz-fold small')
+      .allInnerTexts()
+      .then(list => list.map(text => text.split(' of ').map(Number)));
+  const areas = await count();
+  const total = Number((await page.locator('.wz-all span').innerText()).split(' of ')[1]);
+  assert(
+    (await stepAt(page)) === 'Recipes' &&
+      (await page.locator('#wz-seek').inputValue()) === '' &&
+      areas.length >= 4 &&
+      areas.every(([kept, offered]) => kept === offered && offered > 0) &&
+      areas.reduce((sum, [, offered]) => sum + offered, 0) === total &&
+      (await page.locator('.wz-rec').count()) === 0 &&
+      (await page.locator('.wz-list').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    `the areas do not say what they keep, or show their recipes unasked: ${areas.join(' | ')} of ${total}`,
+  );
+  const lines1 = (await lines(page, '.wz-tree .wz-row')).length;
+  const firstFold = page.locator('.wz-fold').first();
+  await firstFold.click();
+  assert(
+    (await page.locator('.wz-rec').count()) === areas[0][1] &&
+      (await firstFold.getAttribute('aria-expanded')) === 'true' &&
+      (await firstFold.evaluate(e => e === document.activeElement)),
+    'an area does not open to its recipes',
+  );
+  /* all of an area in one act, and some of it */
+  const keep = page.locator('.wz-keep').first();
+  await keep.click();
+  assert(
+    (await count())[0].join() === `0,${areas[0][1]}` &&
+      (await page.locator('.wz-rec.on').count()) === 0 &&
+      (await keep.getAttribute('aria-checked')) === 'false' &&
+      (await page.locator('.wz-all span').innerText()) === `${total - areas[0][1]} recipes of ${total}` &&
+      (await lines(page, '.wz-tree .wz-row')).length < lines1,
+    'an area is not put aside in one act',
+  );
+  await page.locator('.wz-rec').first().click();
+  assert(
+    (await keep.getAttribute('aria-checked')) === 'mixed' && (await count())[0][0] === 1,
+    'an area does not say that some of it is kept',
+  );
+  await keep.click();
+  assert(
+    (await keep.getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-rec.on').count()) === areas[0][1] &&
+      (await lines(page, '.wz-tree .wz-row')).length === lines1,
+    'an area is not kept in one act',
+  );
+  await firstFold.click();
+  assert((await page.locator('.wz-rec').count()) === 0, 'an area does not close');
+  /* typing leaves the recipes that match, of every area */
+  await page.locator('#wz-seek').pressSequentially('kafka');
+  const recipes = await page.locator('.wz-rec').evaluateAll(list => list.map(o => o.innerText.toLowerCase()));
+  assert(
+    recipes.length > 0 &&
+      recipes.every(text => text.includes('kafka')) &&
+      (await page.locator('.wz-area').count()) < areas.length &&
+      (await page.locator('#wz-seek').evaluate(e => e === document.activeElement)),
+    `typing kafka leaves ${recipes.length} recipes`,
+  );
+  await page.locator('#wz-seek').fill('zzzz');
+  assert(
+    (await page.locator('.wz-none').innerText()).startsWith('No recipe matches "zzzz".') &&
+      (await page.locator('.wz-area').count()) === 0,
+    'a search for a recipe that finds nothing does not say so',
+  );
+  await page.locator('.wz-none [data-clear]').click();
+  assert((await page.locator('.wz-area').count()) === areas.length, 'clearing does not bring the areas back');
+  /* the recipe that has the focus marks what it adds in the hierarchy, which shows it */
+  await page.locator('.wz-fold').last().click();
+  const last = page.locator('.wz-rec').last();
+  const adds = Number.parseInt(await last.locator('.wz-count').innerText());
+  await page.locator('.wz-main header').hover();
+  assert((await page.locator('.wz-row.mark').count()) === 0, 'the hierarchy marks something before a recipe is at');
+  await last.focus();
+  await page.waitForFunction(() => {
+    const tree = document.querySelector('.wz-tree');
+    const mark = tree.querySelector('.wz-row.mark');
+    if (!mark) {
+      return false;
+    }
+    const frame = tree.getBoundingClientRect();
+    const box = mark.getBoundingClientRect();
+    return box.top >= frame.top && box.bottom <= frame.bottom;
+  });
+  const marked = await page.locator('.wz-row.mark').count();
+  assert(
+    marked >= 1 && marked <= adds && (await page.locator('.wz-tree').evaluate(e => e.scrollTop > 0)),
+    `a recipe of ${adds} items marks ${marked} lines of the hierarchy`,
+  );
+  await last.blur();
+  assert((await page.locator('.wz-row.mark').count()) === 0, 'the hierarchy stays marked when the recipe is left');
+  /* pointing at one does the same, and gives way to the one that has the focus */
+  await page.locator('.wz-rec').first().hover();
+  const pointed = await page.locator('.wz-row.mark').allInnerTexts();
+  assert(pointed.length >= 1, 'pointing at a recipe marks nothing');
+  await last.focus();
+  assert(
+    (await page.locator('.wz-row.mark').allInnerTexts()).join() !== pointed.join(),
+    'the recipe with the focus does not mark what it adds while another is pointed at',
+  );
+  await last.blur();
+  assert(
+    (await page.locator('.wz-row.mark').allInnerTexts()).join() === pointed.join(),
+    'the recipe that is pointed at is not marked again when the focus leaves another',
+  );
+  /* on a narrow window the examples still say all of it */
+  await page.locator('.wz-step').first().click();
+  await page.setViewportSize({ width: 400, height: 780 });
+  assert(await whole(), 'on a narrow window an example is cut off');
 });
 
 await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {
@@ -5173,6 +5435,7 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
   await page.locator('[data-size="console"]').click();
   await next(page);
   const question = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
+  await everyChoice(page);
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),

@@ -50,14 +50,15 @@ import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../loader/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
-import type { DiskProject } from './project';
-import { leadsToOwn, levelPath, LINK, readOnly, readThrough, SOLUTION, type Node } from './nodes';
+import { keptOf, type DiskProject } from './project';
+import { leadsToOwn, levelPath, LINK, readOnly, readThrough, SOLUTION, toolsAdded, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
 import { bytesOf } from '../../platform/base64';
 import { toolOf as typeOf, type NewFolderItem } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 import { present } from '../../platform/present';
+import { userTools } from '../../loader/set';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -623,6 +624,32 @@ function wrappedRenamed(disk: DiskProject, node: Node, path: string, now: string
     }));
 }
 
+/* The files the tools added to an element that is one file keep of it beside that file (ToolNamed.keeps), each with
+   what it is called beside another file: they go where the element's file goes. Those of a folder are in it. */
+async function keptBeside(
+  disk: DiskProject,
+  node: Node,
+  path = '',
+): Promise<ReadonlyArray<{ readonly from: string; readonly to: string }>> {
+  if (node.found.folder) {
+    return [];
+  }
+  const added = toolsAdded(node);
+  const kept = Object.entries(userTools().added ?? {}).flatMap(([type, { keeps }]) =>
+    keeps && added.includes(type)
+      ? [{ from: keptOf(node, keeps), to: keptOf({ path, found: node.found }, keeps) }]
+      : [],
+  );
+  const there = await Promise.all(kept.map(async one => ((await bytesAt(disk, one.from)) ? [one] : [])));
+  return there.flat();
+}
+async function keptMoved(disk: DiskProject, node: Node, path: string): Promise<Step[]> {
+  const kept = (await keptBeside(disk, node, path)).filter(one => one.from !== one.to);
+  /* one that would take the place of another file stays where it is */
+  const free = await Promise.all(kept.map(async one => ((await bytesAt(disk, one.to)) ? [] : [one])));
+  return free.flat().map(one => ({ do: 'rename', ...one }));
+}
+
 /* the names a file or folder of a level cannot be given: what the level keeps for itself */
 const KEPT_FILES = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
 /* a name on disk as it was typed, refused where no file or folder can have it */
@@ -694,7 +721,12 @@ export async function renameFile(
   }
   return {
     label: `Rename ${found.disk} to ${name}`,
-    steps: [{ do: 'rename', from: node.path, to: path }, ...wrappedRenamed(disk, node, path, name), ...written(sheet)],
+    steps: [
+      { do: 'rename', from: node.path, to: path },
+      ...wrappedRenamed(disk, node, path, name),
+      ...(await keptMoved(disk, node, path)),
+      ...written(sheet),
+    ],
     answer: { message: '' },
   };
 }
@@ -842,7 +874,12 @@ export async function remove(disk: DiskProject, node: Node): Promise<Worked<{ me
   leaves(sheet, node);
   return {
     label: `Delete ${found.name}`,
-    steps: [{ do: 'remove', path: node.path }, ...written(sheet), ...(await ownPlaceLeft(disk, parent, node))],
+    steps: [
+      { do: 'remove', path: node.path },
+      ...(await keptBeside(disk, node)).map(one => ({ do: 'remove' as const, path: one.from })),
+      ...written(sheet),
+      ...(await ownPlaceLeft(disk, parent, node)),
+    ],
     answer: { message: `Deleted ${found.name}${holds ? ` and its ${under.length} items` : ''}` },
   };
 }
@@ -914,6 +951,7 @@ export async function move(
     steps: [
       { do: 'rename', from: node.path, to: join(to.path, disked) },
       ...(disked === found.disk ? [] : wrappedRenamed(disk, node, join(to.path, disked), disked)),
+      ...(await keptMoved(disk, node, join(to.path, disked))),
       ...written(source),
       ...(await ownPlaceLeft(disk, from, node)),
       ...written(target),

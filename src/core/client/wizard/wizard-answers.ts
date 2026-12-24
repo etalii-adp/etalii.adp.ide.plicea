@@ -164,3 +164,116 @@ export function stopsOf(answers: Answers, taken: readonly string[], repository: 
 /* what a project of a kind of solution says of itself: how much the recipes that are kept make of it */
 export const madeOf = (size: AnswerSize, items: number, recipes: number): string =>
   `${size.label} · ${plural(items, 'item')} from ${plural(recipes, 'recipe')}`;
+
+/* Whether a name and what is said of it hold every typed word, in any order and case. Nothing typed matches all. */
+export const matches = (sought: string, ...texts: readonly string[]): boolean => {
+  const text = texts.join(' ').toLowerCase();
+  return sought
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every(word => text.includes(word));
+};
+
+export interface AnswerOption {
+  readonly id: string;
+  readonly label: string;
+  readonly about: string;
+}
+export interface AnswerQuestion<O extends AnswerOption = AnswerOption> {
+  readonly id: string;
+  readonly options: readonly O[];
+}
+/* a question as a step shows it: the choices that show, whether as cards with what each is, and how many more there
+   are to ask for */
+export interface QuestionLine<Q, O> {
+  readonly question: Q;
+  readonly shown: readonly O[];
+  readonly cards: boolean;
+  readonly more: number;
+}
+
+/* The questions of a step as they show. A question is one line of what is chosen, what is usual for the kind and what
+   the person changed, with the number of the others; an open one shows every choice as a card. Something typed leaves
+   the choices that match, of every question, as cards, and no question without one. */
+export function linesOf<O extends AnswerOption, Q extends AnswerQuestion<O>>(
+  asked: readonly Q[],
+  inSight: (optionId: string) => boolean,
+  open: ReadonlySet<string>,
+  sought: string,
+): Array<QuestionLine<Q, O>> {
+  if (sought.trim()) {
+    return asked
+      .map(question => ({
+        question,
+        shown: question.options.filter(option => matches(sought, option.label, option.about)),
+        cards: true,
+        more: 0,
+      }))
+      .filter(line => line.shown.length);
+  }
+  return asked.map(question => {
+    const first = question.options.filter(option => inSight(option.id));
+    const more = question.options.length - first.length;
+    const cards = open.has(question.id);
+    return { question, shown: cards ? question.options : first, cards, more };
+  });
+}
+
+export interface AnswerArea {
+  readonly name: string;
+}
+export interface ListedRecipe {
+  readonly id: string;
+  readonly name: string;
+  readonly about: string;
+  readonly area: string;
+}
+/* an area of recipes as the step shows it: how many of its recipes are kept and are offered, and the ones that show */
+export interface AreaLine<A, R> {
+  readonly area: A;
+  readonly kept: number;
+  readonly offered: number;
+  readonly open: boolean;
+  readonly shown: readonly R[];
+}
+
+/* The recipes that are offered, area by area. An open area shows its recipes; something typed leaves the recipes that
+   match, of every area, and no area without one. */
+export function areasOf<A extends AnswerArea, R extends ListedRecipe>(
+  areas: readonly A[],
+  offered: readonly R[],
+  aside: ReadonlySet<string>,
+  open: ReadonlySet<string>,
+  sought: string,
+): Array<AreaLine<A, R>> {
+  const seeks = !!sought.trim();
+  return areas
+    .map(area => {
+      const mine = offered.filter(recipe => recipe.area === area.name);
+      const found = seeks ? mine.filter(recipe => matches(sought, recipe.name, recipe.about)) : mine;
+      const shows = seeks || open.has(area.name);
+      return {
+        area,
+        kept: mine.filter(recipe => !aside.has(recipe.id)).length,
+        offered: mine.length,
+        open: shows,
+        shown: shows ? found : [],
+        found: found.length,
+      };
+    })
+    .filter(line => line.offered && (!seeks || line.found));
+}
+
+/* All recipes of one area in one act: put aside when every one was kept, and kept otherwise. */
+export function keepArea(answers: Answers, offered: readonly ListedRecipe[], area: string): void {
+  const mine = offered.filter(recipe => recipe.area === area);
+  const all = mine.every(recipe => !answers.aside.has(recipe.id));
+  for (const recipe of mine) {
+    if (all) {
+      answers.aside.add(recipe.id);
+    } else {
+      answers.aside.delete(recipe.id);
+    }
+  }
+}
