@@ -2,10 +2,10 @@
    is found wrong with a document. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { protocol } from '../../../../adp-users/network-client-rest/0.0.1/protocol';
 import { bytesOf, dumped, fromHex } from '../model/bytes';
 import type { Exchanged } from '../model/answer';
 import type { Rule } from '../document';
+import type { Protocol } from '../model/protocol';
 import { addRequest, copyRequest, moveRequest, setVariable } from '../model/edits';
 import { findingsOf } from '../model/findings';
 import { judged, valueAt } from '../model/rules';
@@ -14,6 +14,23 @@ import { judgingOf } from '../backend/judging';
 import { bodyOf } from '../backend/sockets';
 import { one } from './client-host';
 
+/* a protocol as small as one can be */
+const protocol: Protocol = {
+  type: 'adp/network-client-rest',
+  kind: 'netrest',
+  label: 'Client',
+  agent: 'client',
+  about: 'A client.',
+  fields: [
+    { key: 'method', label: 'Method', form: 'choice', choices: [{ value: 'GET', label: 'GET' }], about: 'The method.' },
+    { key: 'url', label: 'Address', form: 'line', needed: true, about: 'The address.' },
+    { key: 'headers', label: 'Headers', form: 'pairs', tab: 'Headers', about: 'The headers.' },
+  ],
+  badge: () => 'GET',
+  address: request => String(request.url ?? ''),
+  measures: ['status', 'header', 'json'],
+  usually: 'its status is good',
+};
 const own = judgingOf({ ownComputer: true, online: false, processes: true, network: true });
 const shared = judgingOf({ ownComputer: false, online: false, processes: false, network: true });
 const answered: Exchanged = {

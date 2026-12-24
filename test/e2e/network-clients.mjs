@@ -147,7 +147,8 @@ if (process.env.SCREENSHOTS) {
       await program.stop();
     }
   });
-  await done();
+  await browser.close();
+  process.exit(done('images of the network clients'));
 }
 
 await test('a request is sent, and its answer is held to its checks', async ({ another, errors }) => {
@@ -197,6 +198,7 @@ await test('a request is written, kept in the file, and taken back', async ({ an
   try {
     await show(page, 'Energy data services');
     await page.locator('#doc button[aria-label="Add a request"]').click();
+    await page.locator('#doc .nc-row.on', { hasText: 'Request 6' }).waitFor();
     const address = page.locator('#doc .nc-address').getByLabel('Address', { exact: true });
     await address.fill('{{echo}}/things');
     await address.press('Enter');
@@ -229,7 +231,8 @@ await test('a request is written, kept in the file, and taken back', async ({ an
     /* a secret is set by a person, and is not in the file */
     await page.locator('#doc .nc-variables').click();
     await page.locator('#doc button', { hasText: 'Add Variable' }).click();
-    const added = page.locator('#doc .nc-variable').last();
+    const added = page.locator('#doc .nc-variable').nth(3);
+    await added.waitFor();
     await added.locator('input[type=checkbox]').check();
     await added.locator('input[type=password]').fill('hush-hush');
     await added.locator('input[type=password]').press('Enter');
@@ -237,6 +240,10 @@ await test('a request is written, kept in the file, and taken back', async ({ an
     await onDisk(clone, 'energy-data-services.adp', text => text.includes('secret: true'), 'the secret is no variable');
     const file = await readFile(join(clone.folder, FOLDER, 'energy-data-services.adp'), 'utf8');
     assert(!file.includes('hush'), 'the value of a secret is in the file');
+    /* each change is a step of Undo */
+    await page.locator('#doc .nc-checks .nc-none').first().click();
+    await page.keyboard.press('Control+z');
+    await onDisk(clone, 'energy-data-services.adp', text => !text.includes('secret: true'), 'Undo leaves the secret');
   } finally {
     await program.stop();
     own.close();
@@ -269,4 +276,5 @@ await test('a connection is kept open and talked over, and a line is answered', 
     own.close();
   }
 });
-await done();
+await browser.close();
+process.exit(done('tests of the network clients'));

@@ -56,10 +56,12 @@ export interface ClientPage {
   readonly tabs: readonly string[];
   readonly tab: string;
   chooseTab: (tab: string) => void;
+  /* a list is changed by what is done to it as it is then, since what was typed before may still be on its way */
   set: (field: Field, value: unknown) => void;
+  setList: <T>(field: Field, by: (now: readonly T[]) => T[]) => void;
   rename: (name: string) => void;
   describe: (words: string) => void;
-  setRules: (rules: readonly Rule[]) => void;
+  setRules: (by: (now: readonly Rule[]) => readonly Rule[]) => void;
   addRule: () => void;
   /* checks made of what the last answer is, so that a person starts from what is there */
   checkThis: (() => void) | undefined;
@@ -450,8 +452,9 @@ export function useClient(shown: ClientShown): ClientPage {
   );
   const tabs = [...tabsOf(protocol), CHECKS, NOTES];
   const rules = request?.checks ?? [];
-  const setRules = (next: readonly Rule[]): void => {
+  const setRules = (by: (now: readonly Rule[]) => readonly Rule[]): void => {
     changeRequest(one => {
+      const next = by(one.checks ?? []);
       if (next.length) {
         one.checks = [...next];
       } else {
@@ -541,6 +544,11 @@ export function useClient(shown: ClientShown): ClientPage {
     chooseTab: tab => {
       kept({ tab });
     },
+    setList: (field, by) => {
+      changeRequest(one => {
+        setField(one, field, by((one[field.key] as never[] | undefined) ?? []));
+      });
+    },
     set: (field, value) => {
       changeRequest(one => {
         setField(one, field, value);
@@ -572,12 +580,12 @@ export function useClient(shown: ClientShown): ClientPage {
     setRules,
     addRule: () => {
       const of = protocol.measures[0];
-      setRules([...rules, { id: newShortGuid(), of, is: COMPARISONS[of][0], value: '' }]);
+      setRules(now => [...now, { id: newShortGuid(), of, is: COMPARISONS[of][0], value: '' }]);
     },
     checkThis:
       answer && answer.error === undefined && !rules.length && !locked
         ? () => {
-            setRules(rulesOf(protocol, answer));
+            setRules(() => rulesOf(protocol, answer));
           }
         : undefined,
     sending: !!request && sending.has(request.id),

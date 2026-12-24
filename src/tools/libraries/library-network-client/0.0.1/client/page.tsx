@@ -203,15 +203,15 @@ const Pairs = ({
   locked,
 }: {
   value: readonly Pair[];
-  commit: (value: Pair[]) => void;
+  commit: (by: (now: readonly Pair[]) => Pair[]) => void;
   label: string;
   locked: boolean;
 }): VNode => {
   const set = (at: number, change: Partial<Pair>): void => {
-    commit(
-      at < value.length
-        ? value.map((one, other) => (other === at ? { ...one, ...change } : one))
-        : [...value, { name: '', value: '', ...change }],
+    commit(now =>
+      at < now.length
+        ? now.map((one, other) => (other === at ? { ...one, ...change } : one))
+        : [...now, { name: '', value: '', ...change }],
     );
   };
   return (
@@ -252,7 +252,7 @@ const Pairs = ({
               says={`Remove ${one.name || 'it'}`}
               off={locked}
               act={() => {
-                commit(value.filter((_, other) => other !== at));
+                commit(now => now.filter((_, other) => other !== at));
               }}
             />
           ) : (
@@ -272,7 +272,7 @@ const Messages = ({
   plain,
 }: {
   value: readonly Message[];
-  commit: (value: Message[]) => void;
+  commit: (by: (now: readonly Message[]) => Message[]) => void;
   locked: boolean;
   plain?: boolean;
 }): VNode => (
@@ -285,7 +285,7 @@ const Messages = ({
           hint="What is sent"
           locked={locked}
           commit={text => {
-            commit(value.map((each, other) => (other === at ? { ...each, value: text } : each)));
+            commit(now => now.map((each, other) => (other === at ? { ...each, value: text } : each)));
           }}
         />
         {plain ? (
@@ -294,7 +294,7 @@ const Messages = ({
             says="Format JSON"
             off={locked}
             act={() => {
-              commit(value.map((each, other) => (other === at ? { ...each, value: laidOut(each.value) } : each)));
+              commit(now => now.map((each, other) => (other === at ? { ...each, value: laidOut(each.value) } : each)));
             }}
           />
         ) : (
@@ -304,7 +304,7 @@ const Messages = ({
             label="How it is written"
             locked={locked}
             choose={as => {
-              commit(value.map((each, other) => (other === at ? { ...each, as } : each)));
+              commit(now => now.map((each, other) => (other === at ? { ...each, as } : each)));
             }}
           />
         )}
@@ -313,7 +313,7 @@ const Messages = ({
           says={`Remove message ${at + 1}`}
           off={locked}
           act={() => {
-            commit(value.filter((_, other) => other !== at));
+            commit(now => now.filter((_, other) => other !== at));
           }}
         />
       </div>
@@ -323,7 +323,7 @@ const Messages = ({
       class="btn"
       disabled={locked}
       onClick={() => {
-        commit([...value, { value: '' }]);
+        commit(now => [...now, { value: '' }]);
       }}
     >
       {ico('plus')}
@@ -338,6 +338,9 @@ const Edit = ({ p, field, request }: { p: ClientPage; field: Field; request: Net
   const text = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
   const commit = (next: unknown): void => {
     p.set(field, next);
+  };
+  const commitList = <T,>(by: (now: readonly T[]) => T[]): void => {
+    p.setList(field, by);
   };
   switch (field.form) {
     case 'choice':
@@ -369,13 +372,13 @@ const Edit = ({ p, field, request }: { p: ClientPage; field: Field; request: Net
       );
     case 'pairs':
       return (
-        <Pairs value={(value as Pair[] | undefined) ?? []} commit={commit} label={field.label} locked={p.locked} />
+        <Pairs value={(value as Pair[] | undefined) ?? []} commit={commitList} label={field.label} locked={p.locked} />
       );
     case 'messages':
       return (
         <Messages
           value={(value as Message[] | undefined) ?? []}
-          commit={commit}
+          commit={commitList}
           locked={p.locked}
           plain={field.plain}
         />
@@ -445,7 +448,7 @@ const Fields = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
 const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode => {
   const rules = request.checks ?? [];
   const set = (at: number, change: Partial<Rule>): void => {
-    p.setRules(rules.map((one, other) => (other === at ? { ...one, ...change } : one)));
+    p.setRules(now => now.map((one, other) => (other === at ? { ...one, ...change } : one)));
   };
   return (
     <div class="nc-checks">
@@ -527,7 +530,7 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
                 says="Remove the check"
                 off={p.locked}
                 act={() => {
-                  p.setRules(rules.filter((_, other) => other !== at));
+                  p.setRules(now => now.filter((_, other) => other !== at));
                 }}
               />
             </div>
