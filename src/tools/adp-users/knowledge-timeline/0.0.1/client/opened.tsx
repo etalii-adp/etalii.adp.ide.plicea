@@ -3,8 +3,8 @@
    ruler at the bottom that says round times as often as there is room for; an element is a box from its begin to its
    end on its row, in the colour of that row, a moment a diamond with its label over it, and a connection a line
    from the end of one element into the begin of what it leads to, level and upright with round corners, which goes
-   around between the rows where that begins earlier. Behind them is a sheet with a line at each time the ruler says
-   and the times between, every other row a shade darker, a dashed line down from each moment, and today.
+   around between the rows where that begins earlier. Behind them is a sheet, every other row a shade darker; no
+   line is drawn for a time, which the ruler says.
 
    It is selected in and moved as every canvas is (common/tool/shared/select.ts): a click selects an element or a
    connection, Shift or Ctrl adds it, a frame drawn from the empty surface selects what it touches, and a drag moves
@@ -34,7 +34,6 @@ import {
   Steady,
   Surface,
   onPlane,
-  type DeepReadonly,
   type Shown,
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
@@ -78,10 +77,10 @@ const TimeRuler = (props: { laid: Laid }): VNode => {
   );
 };
 
-/* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker, a line at each
-   time the ruler says, a year more strongly, a dashed line down from each moment, and today. */
-const TimeGrid = (props: { laid: Laid; doc: DeepReadonly<TimelineDocument> }): VNode => {
-  const { lines, bands, moments, now, width, height } = useTimeGrid(props);
+/* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker. It draws no line
+   for a time: the ruler says the times (Peter, 2026-12-01: no year lines in a timeline). */
+const TimeGrid = (props: { laid: Laid }): VNode => {
+  const { bands, width, height } = useTimeGrid(props);
   const [left, across] = [GRID.margin / 2, width - GRID.margin];
   return (
     <svg class="km-grid" aria-hidden="true">
@@ -89,29 +88,6 @@ const TimeGrid = (props: { laid: Laid; doc: DeepReadonly<TimelineDocument> }): V
       {bands.map(y => (
         <rect key={'b' + y} class="km-band" x={left} y={y} width={across} height={GRID.row} />
       ))}
-      {lines.map(line => (
-        <line
-          key={'t' + line.x}
-          class={'km-tick' + (line.said ? ' km-said' : '') + (line.year ? ' km-year' : '')}
-          x1={line.x}
-          x2={line.x}
-          y1={GRID.margin / 2}
-          y2={height - GRID.margin / 2}
-        />
-      ))}
-      {moments.map((x, i) => (
-        <line key={'m' + i} class="km-guide" x1={x} x2={x} y1={GRID.margin / 2} y2={height - GRID.margin / 2} />
-      ))}
-      {now === undefined ? (
-        ''
-      ) : (
-        <>
-          <line class="km-now" x1={now} x2={now} y1={GRID.margin / 2} y2={height - GRID.margin / 2} />
-          <text class="km-now" x={now + 4} y={height - GRID.margin / 2 - 5}>
-            Today
-          </text>
-        </>
-      )}
     </svg>
   );
 };
@@ -284,7 +260,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
               }
             }}
           >
-            <TimeGrid laid={laid} doc={doc} />
+            <TimeGrid laid={laid} />
             <svg>
               <Arrow />
               {connections.map((one, i) => {

@@ -7,37 +7,13 @@
 .km-time.relating .kx {
   cursor: crosshair;
 }
-/* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker, a line at each
-   time the ruler says and a stronger one at a year, a dashed line down from each moment, and today. */
+/* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker. */
 .km-time .km-grid .km-sheet {
   fill: var(--editor);
   stroke: var(--ctl);
 }
 .km-time .km-grid .km-band {
   fill: color-mix(in srgb, var(--fg) 3.5%, transparent);
-}
-.km-time .km-grid .km-tick {
-  stroke: color-mix(in srgb, var(--line) 55%, transparent);
-  stroke-width: 1;
-}
-.km-time .km-grid .km-tick.km-said {
-  stroke: var(--line);
-}
-.km-time .km-grid .km-tick.km-year {
-  stroke: var(--ctl);
-}
-.km-time .km-grid .km-guide {
-  stroke: color-mix(in srgb, var(--orange) 55%, transparent);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-}
-.km-time .km-grid line.km-now {
-  stroke: var(--red);
-  stroke-width: 1.2;
-}
-.km-time .km-grid text.km-now {
-  fill: var(--red);
-  font-size: 10.5px;
 }
 /* a period: a box in the colour of its row, which its left edge says most strongly, with what it says at its begin */
 .km-in {

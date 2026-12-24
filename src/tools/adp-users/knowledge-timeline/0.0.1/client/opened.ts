@@ -364,38 +364,16 @@ export const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Findin
   finding?.message ??
   `${shownLabel(element)}: ${timeName(element.begin)}${element.end !== undefined ? ` to ${timeName(element.end)}` : ''}`;
 
-/* What is drawn behind a timeline, worked out before it is drawn: the lines at the times its ruler says, as far apart
-   as the ruler has them at this zoom, every other row as a band, a line down from each moment, and where today is,
-   where the timeline shows it. */
-export function useTimeGrid({ laid, doc }: { laid: Laid; doc: DeepReadonly<TimelineDocument> }) {
-  const zoom = useZoom();
-  /* the times the ruler says, and between them the ones it would say with three times the room */
-  const [from, to] = [laid.timeAt(GRID.margin / 2), laid.timeAt(laid.width - GRID.margin / 2)];
-  const said = new Set(ticks(from, to, laid.per * zoom).map(tick => tick.time));
-  const lines = ticks(from, to, laid.per * zoom * 3).map(tick => ({
-    x: laid.x(tick.time),
-    year: tick.year,
-    said: said.has(tick.time),
-  }));
+/* What is drawn behind a timeline, worked out before it is drawn: how large its sheet is, and where every other row
+   is, which is a band. */
+export function useTimeGrid({ laid }: { laid: Laid }) {
   const bands: number[] = [];
   for (let row = laid.top; row <= laid.bottom; row++) {
     if ((row - laid.top) % 2) {
       bands.push(laid.y(row));
     }
   }
-  const moments = doc.elements.flatMap(element => {
-    const box = placed(laid, element);
-    return box.moment && readTime(element.begin) !== undefined ? [box.left + GRID.diamond / 2] : [];
-  });
-  const now = laid.x(today());
-  return {
-    lines,
-    bands,
-    moments,
-    now: now > GRID.margin / 2 && now < laid.width - GRID.margin / 2 ? now : undefined,
-    width: laid.width,
-    height: laid.height,
-  };
+  return { bands, width: laid.width, height: laid.height };
 }
 
 /* what TimeRuler shows and what its events do, worked out before it is drawn */
