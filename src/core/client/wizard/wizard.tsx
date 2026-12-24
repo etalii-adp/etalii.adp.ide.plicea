@@ -11,7 +11,7 @@ import type {
   WorkspaceInfo,
 } from '../../storage';
 import { plural } from '../../storage/text';
-import type { AreaLine, QuestionLine } from './wizard-answers';
+import type { AreaLine, QuestionLine, Stop } from './wizard-answers';
 import { type Level, type Drawn, useSteps } from './wizard-shared';
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
@@ -241,8 +241,8 @@ export const Summary = ({
   made: string;
   place: string;
   repository: string;
-  stops: ReadonlyArray<{ step: 'size' | 'name' | 'repository'; why: string }>;
-  go: (stop: { step: 'size' | 'name' | 'repository'; why: string }) => void;
+  stops: readonly Stop[];
+  go: (stop: Stop) => void;
   /* whether the choices of the last project of this kind can be started from, or are what is chosen, or neither */
   last: 'offered' | 'taken' | '';
   asLast: (take: boolean) => void;

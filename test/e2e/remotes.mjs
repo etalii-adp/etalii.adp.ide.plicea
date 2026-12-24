@@ -3,7 +3,7 @@
    warning away within two seconds, removing the last one brings it back, and pressing it sets a remote up. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -283,6 +283,34 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     await page.locator('#wz-name').fill('Quay Side');
     const inside = join(outer, 'quay-side');
     await page.locator('#wz-path').fill(inside);
+    /* what the location holds is said before the project is made, on the step a person is on (spec 125, FR-023) */
+    await page
+      .locator('.wz-now [data-now="repository"]', {
+        hasText: `Joins the repository at ${outer}, and keeps its remotes`,
+      })
+      .waitFor();
+    /* a folder that holds something is refused by the storage: the wizard goes to the step it is about, says why there
+       and keeps every answer (FR-024) */
+    const full = join(program.home, 'full-folder');
+    await mkdir(full);
+    await writeFile(join(full, 'notes.txt'), 'kept');
+    await page.locator('#wz-path').fill(full);
+    await page.locator('.wz-step', { hasText: 'Technology' }).click();
+    await page.locator('.wz [data-create]').click();
+    await page.locator('#wz-err', { hasText: `${full} is not empty.` }).waitFor();
+    equal(
+      [
+        await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent),
+        await page.locator('#wz-name').inputValue(),
+        await page.locator('#wz-path').inputValue(),
+        await page.locator('#wz-path').evaluate(field => field === document.activeElement),
+        await page.locator('.wz [data-next]').isEnabled(),
+      ].join(),
+      ['Name and location', 'Quay Side', full, true, true].join(),
+      'where a refusal of the location leads, and what it keeps',
+    );
+    await page.locator('#wz-path').fill(inside);
+    equal(await page.locator('#wz-err').isHidden(), true, 'whether the refusal is gone once the location is another');
     await page.locator('.wz [data-next]').click();
     await page.locator('#wz-kept').waitFor();
     equal(await page.locator('.rs-host').count(), 0, 'what is asked of a repository that goes somewhere');

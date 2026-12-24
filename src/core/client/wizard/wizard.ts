@@ -12,7 +12,7 @@ import { addIcons } from '../common/symbols';
 import { go, pageReady } from '../common/nav';
 import { startPage } from '../common/page';
 import { reason } from '../common/reason';
-import { visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
+import { Refused, visit, type RecipeElementInfo, type RecipeInfo } from '../../storage';
 import { connect, visitsClone } from '../common/connect';
 import { answersOf, folderIn, projectNameRefusal } from '../../storage/rules';
 import { RemoteSetup } from '../common/tool/shared/repository';
@@ -24,6 +24,9 @@ import {
   madeOf,
   areasOf,
   asksNoRecipes,
+  existingSays,
+  locationRefusal,
+  refusalStep,
   asLastTime,
   isAsLastTime,
   keepArea,
@@ -138,6 +141,8 @@ async function start(): Promise<void> {
   let existing: { folder: string; remotes: Array<{ name: string; address: string }> } | null = null;
   let existingFor = '';
   const keeps = (): boolean => !!existing?.remotes.length;
+  /* the answer that is on its way, which a project that is made waits for */
+  let asking: Promise<void> = Promise.resolve();
   function askExisting(): void {
     const key = [answers.name.trim(), answers.path.trim(), answers.workspace].join('\n');
     if (key === existingFor) {
@@ -145,15 +150,27 @@ async function start(): Promise<void> {
     }
     existingFor = key;
     existing = null;
-    void projects.repositoryAt(answers.name.trim(), answers.path.trim(), answers.workspace).then(at => {
+    asking = projects.repositoryAt(answers.name.trim(), answers.path.trim(), answers.workspace).then(at => {
       if (existingFor !== key) {
         return;
       }
       existing = at;
-      if (STEPS[step].id === 'repository') {
+      /* what the summary says of the location follows, on whichever step; the focus stays where it is */
+      if (!busy) {
         render(false);
       }
     });
+  }
+  /* It is asked on every step, a short pause after the name, the location or the workspace changed (spec 125,
+     FR-023), once it is said what is being built and under which name. */
+  let pause: ReturnType<typeof setTimeout> | undefined;
+  function askSoon(): void {
+    clearTimeout(pause);
+    pause = setTimeout(() => {
+      if (started(answers) && answers.name.trim()) {
+        askExisting();
+      }
+    }, 300);
   }
 
   /* What this browser keeps of the wizard for who is signed in (wizard-kept.ts): the answers of a wizard that was
@@ -226,7 +243,8 @@ async function start(): Promise<void> {
   /* the names the projects that are there have */
   const taken = (): string[] => projects.list.map(project => project.name);
   /* what keeps the project from being made now, and the step each is about */
-  const stops = (): Stop[] => stopsOf(answers, taken(), keeps() ? '' : setup.problem());
+  const stops = (): Stop[] =>
+    stopsOf(answers, taken(), keeps() ? '' : setup.problem(), locationRefusal(place(), projects.list));
   /* why the name cannot be used, to say beside it: a missing name only once it was asked for */
   const nameRefused = (): string =>
     refused || (answers.name.trim() || pressed ? projectNameRefusal(answers.name, taken()) : '');
@@ -399,6 +417,7 @@ async function start(): Promise<void> {
       chosen: answers.workspace,
       choose: id => {
         answers.workspace = id;
+        askSoon();
         render(false);
       },
       refused: nameRefused(),
@@ -409,6 +428,19 @@ async function start(): Promise<void> {
         : answersOf(answers.sizeId ? catalogue.questionsFor(answers.sizeId) : [], answers.options),
       typed,
     });
+  }
+
+  /* where the repository goes, as the summary says it: what the location holds already comes first */
+  function repositorySays(): string {
+    if (!started(answers)) {
+      return '';
+    }
+    const goes = setup.service()?.name ?? (setup.host === 'none' ? 'No remote' : 'Another address');
+    const joins = existingSays(existing);
+    if (!joins) {
+      return goes;
+    }
+    return keeps() || setup.host === 'none' ? joins : `${joins} · ${goes}`;
   }
 
   /* the wizard as it is now */
@@ -429,11 +461,7 @@ async function start(): Promise<void> {
         name: answers.name.trim(),
         made: example() ? `A copy of ${example()?.name}` : summary(),
         place: started(answers) ? place() : '',
-        repository: !started(answers)
-          ? ''
-          : keeps()
-            ? 'Keeps its remotes'
-            : (setup.service()?.name ?? (setup.host === 'none' ? 'No remote' : 'Another address')),
+        repository: repositorySays(),
         stops: started(answers) || answers.name.trim() ? stops() : [],
         go: toStop,
         last: lastState(),
@@ -505,6 +533,7 @@ async function start(): Promise<void> {
   function render(focus = true): void {
     const at = STEPS[step];
     reached = Math.max(reached, step);
+    askSoon();
     /* what was typed to find something is of the step it was typed on, and so is what was said to be left out */
     if (step !== shows) {
       sought = '';
@@ -575,6 +604,10 @@ async function start(): Promise<void> {
     refused = '';
     render(false);
     try {
+      /* what the location holds already decides whether a remote is set: the answer is waited for */
+      clearTimeout(pause);
+      askExisting();
+      await asking;
       const project = await projects.create(requestOf(answers, catalogue.recipes, remote()));
       /* what was left is made, and the next project starts from where this one went */
       made = true;
@@ -589,14 +622,22 @@ async function start(): Promise<void> {
       /* the storage says why not: under the address where it is the address, and under the name otherwise */
       try {
         const why = reason(error);
-        if (setup.host !== 'none' && /address/i.test(why)) {
+        const about = refusalStep(error instanceof Refused ? error.code : '', why, setup.host !== 'none');
+        if (about === 'repository') {
           setup.refused = why;
+          step = LAST;
         } else {
           refused = why;
-          step = NAMING;
+          /* a name is asked on the first step too: a person who made the project there stays there */
+          step = about === 'name' && step === 0 ? 0 : NAMING;
         }
-      } finally {
         render();
+        if (about === 'location') {
+          $maybe<HTMLInputElement>('#wz-path', stage)?.focus();
+        }
+      } catch (unknown) {
+        render();
+        throw unknown;
       }
     }
   }
@@ -859,7 +900,10 @@ async function start(): Promise<void> {
     } else {
       answers.name = value;
       answers.named = 'typed';
-      refused = '';
+    }
+    refused = '';
+    if (field !== 'branch') {
+      askSoon();
     }
     /* the summary and what stops the project follow what is typed; the field keeps the focus */
     draw(stage, view());
@@ -904,12 +948,16 @@ async function start(): Promise<void> {
     if (stop.step === 'repository') {
       setup.check();
       step = LAST;
+    } else if (stop.step === 'location') {
+      step = NAMING;
     } else {
       pressed = true;
       step = step === NAMING ? NAMING : 0;
     }
     render();
-    if (stop.step !== 'repository') {
+    if (stop.step === 'location') {
+      $maybe<HTMLInputElement>('#wz-path', stage)?.focus();
+    } else if (stop.step !== 'repository') {
       $maybe<HTMLInputElement>('#wz-name', stage)?.focus();
     }
   }
