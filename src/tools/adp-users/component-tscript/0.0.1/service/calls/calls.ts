@@ -1,6 +1,16 @@
 /* What the agent a person set may ask of a component (etalii.adp spec 124, contracts/agent.md): what the last check of
-   its types found. */
-import type { ToolCall, ToolCalls, ToolChecked } from '../../../../../../core/platform/service/tool-service';
+   its types found and what its last build came to; and what its page asks: whether it can be built here, installing its
+   packages, building it and stopping that, which are the calls of a Node.js project (library-nodejs) on the package.json
+   in its folder. Nothing here starts by itself: a person presses Install or Build, or the agent builds. */
+import { nodeCalls, nodeOf, readPackageJson, type Built } from '../../../../../libraries/library-nodejs/0.0.1/public';
+import { tool as declared } from '../../tool';
+import type {
+  ToolCall,
+  ToolCalls,
+  ToolChecked,
+  ToolServiceHost,
+} from '../../../../../../core/platform/service/tool-service';
+import { builtSaid } from '../../../../../ide/ide-debug/0.0.1/public';
 
 /* how long a check that is under way is waited for */
 const PATIENCE_MS = 30_000;
@@ -42,8 +52,18 @@ function said(checked: ToolChecked | undefined, most: number): string {
   ].join('\n');
 }
 
-const check: ToolCall<{ most?: number }, ToolChecked | undefined> = {
-  title: 'Read what the check of the types found',
+/* what the last build of each component came to, by its project and its id, for as long as the service runs */
+const builds = new Map<string, Built>();
+const keyOf = (host: ToolServiceHost): string => `${host.project}/${host.item}`;
+
+/** What the agent is answered: the last check of the types, and the last build where there was one. */
+interface Known {
+  readonly checked?: ToolChecked;
+  readonly built?: Built;
+}
+
+const check: ToolCall<{ most?: number }, Known> = {
+  title: 'Read what the check of the types and the last build found',
   arguments: {
     type: 'object',
     properties: {
@@ -55,19 +75,90 @@ const check: ToolCall<{ most?: number }, ToolChecked | undefined> = {
       },
     },
   },
-  run: async (_, host) => host.checked?.(PATIENCE_MS),
+  run: async (_, host) => ({ checked: await host.checked?.(PATIENCE_MS), built: builds.get(keyOf(host)) }),
   agent: {
     family: 'typescript_component',
     description:
-      'Says what the TypeScript compiler finds wrong in a component: how many errors and warnings, each with its file, line, column, code and message, and the packages whose types are missing. Waits for a check that is under way.',
+      'Says what the TypeScript compiler finds wrong in a component: how many errors and warnings, each with its file, line, column, code and message, and the packages whose types are missing. Waits for a check that is under way. Says what the last build came to as well, where there was one.',
     meta: {
       title: 'Check the types',
       effect: { does: 'reads' },
       when: 'Use it after a change to the code of a TypeScript component, to find out whether it still compiles.',
       examples: [{ most: 20 }],
     },
-    said: (checked, { most = TOLD }) => said(checked, most),
+    said: ({ checked, built }, { most = TOLD }) =>
+      [said(checked, most), ...(built ? [`The last build: ${builtSaid(built, 'the component')}`] : [])].join('\n\n'),
   },
 };
 
-export const calls = { check } satisfies ToolCalls;
+/** Why a component cannot be installed or built here, in one line, and whether a setting of Node.js would help; without
+    a line it can. */
+export interface Buildable {
+  readonly why?: string;
+  readonly settings?: boolean;
+}
+
+/* why the packages of a component cannot be installed, or it cannot be built, without starting a program to find out */
+async function buildable(host: ToolServiceHost, doing: 'install' | 'build'): Promise<Buildable> {
+  if (!host.offered.processes) {
+    return { why: 'Building needs Plicea on your own computer' };
+  }
+  if (!host.where || host.where.fixed) {
+    return { why: 'It is linked at a fixed version and cannot be changed' };
+  }
+  const { file: folder } = host.where;
+  const io = host.io(declared);
+  const text = await io.files.read(`${folder}${folder.includes('\\') ? '\\' : '/'}package.json`).then(
+    bytes => new TextDecoder().decode(bytes),
+    () => undefined,
+  );
+  if (text === undefined) {
+    return { why: 'A component is built by a package.json of its own' };
+  }
+  if (doing === 'build' && !readPackageJson(text).scripts.some(one => one.name === 'build')) {
+    return { why: 'Add a script called build to its package.json' };
+  }
+  const { command } = await nodeOf(host, declared).catch(() => ({ command: '' }));
+  return command && (command !== 'node' || (await io.locate('node')))
+    ? {}
+    : { why: 'Node.js was not found', settings: true };
+}
+
+const node = nodeCalls(declared, {
+  solution: false,
+  folder: true,
+  what: 'the component',
+  family: 'typescript_component',
+}) as Readonly<Record<'install' | 'build' | 'stop', ToolCall<Record<string, never>, Built>>>;
+
+/* the same call, refused in the words of the page where it cannot be done here */
+const refusedFirst =
+  (doing: 'install' | 'build'): ToolCall<Record<string, never>, Built>['run'] =>
+  async (args, host) => {
+    const { why } = await buildable(host, doing);
+    if (why) {
+      throw new Error(`${why}.`);
+    }
+    return node[doing].run(args, host);
+  };
+const install: ToolCall<Record<string, never>, Built> = { ...node.install, run: refusedFirst('install') };
+const build: ToolCall<Record<string, never>, Built> = {
+  ...node.build,
+  async run(args, host) {
+    const built = await refusedFirst('build')(args, host);
+    builds.set(keyOf(host), built);
+    return built;
+  },
+};
+/** Whether its packages can be installed here, and whether it can be built. */
+export interface Possible {
+  readonly install: Buildable;
+  readonly build: Buildable;
+}
+const possible: ToolCall<Record<string, never>, Possible> = {
+  title: 'Say whether the component can be built here',
+  arguments: { type: 'object', properties: {} },
+  run: async (_, host) => ({ install: await buildable(host, 'install'), build: await buildable(host, 'build') }),
+};
+
+export const calls = { check, possible, install, build, stop: node.stop } satisfies ToolCalls;

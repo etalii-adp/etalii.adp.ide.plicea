@@ -9,7 +9,7 @@ A designer for Node.js projects: the `package.json` of one package, a library, a
 - Set the package's name, version, description, module type and whether it is private on the Package page.
 - Add, change and remove its scripts on the Scripts page, and run one from its line.
 - Add, change and remove its dependencies and development dependencies, other packages of the workspace among them, on the Dependencies page.
-- Install, build, run its scripts and stop what runs from the bar at the top or from the run configurations in the title bar, and read what it wrote on the Output page. This needs Plicea on your own computer with Node.js installed.
+- Install, build, run its scripts and stop an installation, a build or a script that is under way from the bar at the top or from the run configurations in the title bar, and read what it wrote on the Output page. This needs Plicea on your own computer with Node.js installed.
 - Debug a script: set breakpoints beside the line numbers of its TypeScript and JavaScript files, choose Debug on the script's line in the run configurations, and step through the program in the Debug window, with its call stack and variables. A script that starts other Node.js programs, as one that runs npm, is debugged in each of them. This needs Node.js 22.18 or later, which runs TypeScript as it is.
 - See what the package.json says wrong in the Problems panel.
 - Edit the file as text whenever you like: the designer writes each change as npm itself writes the file, keeping its indentation and line endings.

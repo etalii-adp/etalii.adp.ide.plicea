@@ -24,6 +24,7 @@ import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from
 import { isTestFile, namePatternOf, testsInSource, type SourceTest } from './tests-source';
 import { NodeInspector, chatterOf } from './inspector';
 import { NODE_DEBUGS } from './debugs';
+import { OUTPUT, followed, running, type Following, type RunOutput } from './following';
 import { installOf, managerUsed } from './manager';
 import { nodeOf, type Manager, type Node } from './settings';
 import {
@@ -45,8 +46,17 @@ export interface Built {
   readonly ok: boolean;
   readonly code: number;
   readonly diagnostics: readonly BuildDiagnostic[];
+  /* those of the diagnostics that the check of the item's files does not list too, where it has one (FolderChecks), so
+     that the Problems have each once */
+  readonly unlisted?: readonly BuildDiagnostic[];
   /* the last lines it wrote, for what no diagnostic says */
   readonly tail: string;
+  /* whether the pages were told what it wrote as it came, so that they do not show the tail as well */
+  readonly told?: boolean;
+  /* whether a person stopped it before it was done */
+  readonly stopped?: boolean;
+  /* the version of the TypeScript compiler that is installed for the package, which its build runs */
+  readonly compiler?: string;
 }
 /** What a run of tests came to: the install before it where there was one, and the results. */
 export interface Tested extends Built {
@@ -71,17 +81,11 @@ export interface StartedRun {
   readonly run: string;
   readonly command: string;
 }
-/** What the pages are told while a script runs, under the topics OUTPUT and EXITED. */
-export interface RunOutput {
-  readonly run: string;
-  readonly line: string;
-  readonly err: boolean;
-}
+/** What the pages are told as a script ended, under the topic EXITED. */
 export interface RunExited {
   readonly run: string;
   readonly code: number;
 }
-export const OUTPUT = 'output';
 export const EXITED = 'exited';
 
 /* how long an install, a build or a run of tests may take before it is stopped */
@@ -127,7 +131,7 @@ const relativeIn = (folder: string, from: string, found: readonly BuildDiagnosti
 const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
 /* where the item's file is and what may be run there; refused where the program runs none */
-function placeOf(host: ToolServiceHost, programs = true): { root: string; file: string } {
+function whereOf(host: ToolServiceHost, programs = true): { root: string; file: string } {
   const { where, offered } = host;
   if (!where || (programs && !offered.processes)) {
     throw new Error(programs ? NO_PROGRAMS : NO_FILES);
@@ -138,9 +142,18 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
 const missing = (error: unknown): unknown =>
   error instanceof Error && error.message.includes('ENOENT') ? new Error(NO_NODE) : error;
 /* a command of node's answer, refused in words where node is not there */
-async function ranNode({ io, command, within }: Node, root: string, cwd: string, words: readonly string[]) {
+async function ranNode(
+  { io, command, within }: Node,
+  root: string,
+  cwd: string,
+  words: readonly string[],
+  following?: Following,
+) {
   try {
-    const ran = await io.run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
+    const where = { root, cwd, timeoutMs: LONG_MS, ...within };
+    const ran = following
+      ? await following.run(io, command, words, where, `node ${words.join(' ')}`)
+      : await io.run(command, words, where);
     if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) {
       throw new Error(NO_NODE);
     }
@@ -165,32 +178,70 @@ async function installed(io: ToolCallIo, root: string, folder: string): Promise<
 }
 /* installs the dependencies with the package manager of the settings or the project, in the folder of a package.json: each
    finds the root of the workspaces a package is in itself */
-async function install(node: Node, root: string, folder: string): Promise<Built & { readonly manager: Manager }> {
+async function install(
+  node: Node,
+  root: string,
+  folder: string,
+  following?: Following,
+): Promise<Built & { readonly manager: Manager }> {
   const manager = node.manager ?? (await managerUsed(node.io, root, folder));
   const { command, words } = await installOf(node, root, manager);
-  const ran = await node.io.run(command, words, {
+  const within = {
     root,
     cwd: folder,
     timeoutMs: LONG_MS,
     path: node.within.path,
     /* the Corepack that brings pnpm or yarn asks nobody whether it may */
     env: { COREPACK_ENABLE_DOWNLOAD_PROMPT: '0', ...node.within.env },
-  });
+  };
+  const ran = following
+    ? await following.run(node.io, command, words, within, `${manager} install`)
+    : await node.io.run(command, words, within);
   const output = `${ran.out}\n${ran.err}`;
-  return { ok: ran.code === 0, code: ran.code, diagnostics: [], tail: tailOf(output), manager };
+  return {
+    ok: ran.code === 0 && !following?.stopped(),
+    code: ran.code,
+    diagnostics: [],
+    tail: tailOf(output),
+    ...(following ? { told: true, stopped: following.stopped() } : {}),
+    manager,
+  };
 }
 /* installs first where nothing is installed yet: what it wrote, and refused where it failed */
-async function installedFirst(node: Node, root: string, folder: string): Promise<string> {
+async function installedFirst(node: Node, root: string, folder: string, following?: Following): Promise<string> {
   if (await installed(node.io, root, folder)) {
     return '';
   }
-  const done = await install(node, root, folder);
-  if (!done.ok) {
+  const done = await install(node, root, folder, following);
+  if (!done.ok && !done.stopped) {
     throw new Error(
       `${done.manager} install failed with exit code ${done.code}: ${done.tail.split('\n').slice(-3).join(' ')}`,
     );
   }
   return `${done.manager} install\n${done.tail}\n`;
+}
+
+/* how long the check of an item's files is waited for once a build found something wrong */
+const CHECK_MS = 10_000;
+/* the diagnostics of a build that the check of the item's files does not list at the same place too */
+async function unlistedOf(host: ToolServiceHost, found: readonly BuildDiagnostic[]): Promise<BuildDiagnostic[]> {
+  const checked = found.length ? await host.checked?.(CHECK_MS) : undefined;
+  const keyOf = (path = '', line = 0, column = 0, code = ''): string => [slashed(path), line, column, code].join('|');
+  const listed = new Set(checked?.findings.map(one => keyOf(one.path, one.line, one.column, one.code)));
+  return found.filter(one => !listed.has(keyOf(one.file, one.line, one.column, one.code)));
+}
+
+/* the version of the TypeScript compiler a build of a folder runs: that of the nearest folder above it, up to the root,
+   that has one installed; none where there is none */
+async function compilerOf(io: ToolCallIo, root: string, folder: string): Promise<string | undefined> {
+  const top = slashed(root).replace(/\/$/, '');
+  for (let at = folder; ; at = folderOf(at)) {
+    const text = await io.files.read(joined(at, 'node_modules', 'typescript', 'package.json')).then(decoded, () => '');
+    const version = /"version"\s*:\s*"([^"]+)"/.exec(text)?.[1];
+    if (version || slashed(at).replace(/\/$/, '') === top || !/[\\/]/.test(at)) {
+      return version;
+    }
+  }
 }
 
 /* the folders a walk for tests leaves out: what is installed and built, and what git and the IDEs keep */
@@ -291,7 +342,7 @@ async function inspected(
   telling: DebugTelling,
   solution: boolean,
 ): Promise<{ debugger: Debugger; program: string }> {
-  const { root, file } = placeOf(host);
+  const { root, file } = whereOf(host);
   const io = host.io(tool);
   const target = scriptFileOf(file, solution, given.package);
   const folder = folderOf(target);
@@ -389,18 +440,35 @@ const PACKAGE = {
   maxLength: 400,
 } as const;
 
-/* the scripts that run, by their ids, to stop one */
-const running = new Map<string, { stop: () => void }>();
+/** How the calls of a tool are made: whether its item is a solution of packages, whether it is the folder a package.json
+    is in rather than that file, what a person calls it where that is no package, and the name its functions of the agent
+    begin with where the tool has no agent form (ToolCallAgent.family). */
+export interface NodeCallsOf {
+  readonly solution: boolean;
+  readonly folder?: boolean;
+  readonly what?: string;
+  readonly family?: string;
+}
 
 /** The calls of a tool whose item is a package.json: install, build, test, run, stop and discover. */
-export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
-  const what = options.solution ? 'the solution' : 'the package';
+export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls {
+  const what = options.what ?? (options.solution ? 'the solution' : 'the package');
+  /* where the package.json of an item is */
+  const placeOf = (host: ToolServiceHost, programs = true): { root: string; file: string } => {
+    const { root, file } = whereOf(host, programs);
+    return { root, file: options.folder ? joined(file, 'package.json') : file };
+  };
   const installing: ToolCall<Record<string, never>, Built> = {
     title: `Install the dependencies of ${what}`,
     arguments: args({}),
     async run(_, host) {
       const { root, file } = placeOf(host);
-      return install(await nodeOf(host, tool), root, folderOf(file));
+      const node = await nodeOf(host, tool);
+      const { manager: _by, ...done } = await followed(host, 'install', one =>
+        install(node, root, folderOf(file), one),
+      );
+      host.checkAgain?.();
+      return done;
     },
   };
   const build: ToolCall<Record<string, never>, Built> = {
@@ -415,15 +483,28 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         return { ok: true, code: 0, diagnostics: [], tail: 'It has no build script, so there is nothing to build.' };
       }
       const node = await nodeOf(host, tool);
-      const before = await installedFirst(node, root, folder);
-      const ran = await ranNode(node, root, folder, ['--run', 'build']);
-      const output = `${ran.out}\n${ran.err}`;
-      return {
-        ok: ran.code === 0,
-        code: ran.code,
-        diagnostics: relativeIn(folder, folder, diagnosticsOf(output)),
-        tail: tailOf(before + output),
-      };
+      const built = await followed(host, 'build', async (one): Promise<Built> => {
+        const before = await installedFirst(node, root, folder, one);
+        if (one.stopped()) {
+          return { ok: false, code: 1, diagnostics: [], tail: tailOf(before), told: true, stopped: true };
+        }
+        const ran = await ranNode(node, root, folder, ['--run', 'build'], one);
+        const output = `${ran.out}\n${ran.err}`;
+        const compiler = await compilerOf(io, root, folder);
+        const diagnostics = relativeIn(folder, folder, diagnosticsOf(output));
+        return {
+          ok: ran.code === 0 && !one.stopped(),
+          code: ran.code,
+          diagnostics,
+          unlisted: await unlistedOf(host, diagnostics),
+          tail: tailOf(before + output),
+          told: true,
+          ...(one.stopped() ? { stopped: true } : {}),
+          ...(compiler ? { compiler } : {}),
+        };
+      });
+      host.checkAgain?.();
+      return built;
     },
     agent: {
       description: `Builds ${what} with its build script, installing its dependencies first where they are not, and says what the TypeScript compiler found wrong, by file and line.`,
@@ -432,6 +513,7 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         effect: { does: 'changes' },
         when: 'Use it after a change to the code, to find out whether it compiles.',
       },
+      ...(options.family ? { family: options.family } : {}),
       said: built => builtSaid(built, capital(what)),
     },
   };
@@ -538,9 +620,16 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
-    title: 'Stop a script that runs',
+    title: 'Stop what runs',
     arguments: args(
-      { run: { type: 'string', description: 'The id the script was started under.', minLength: 1, maxLength: 80 } },
+      {
+        run: {
+          type: 'string',
+          description: 'The id the script, the installation or the build was started under.',
+          minLength: 1,
+          maxLength: 80,
+        },
+      },
       ['run'],
     ),
     run({ run }) {
