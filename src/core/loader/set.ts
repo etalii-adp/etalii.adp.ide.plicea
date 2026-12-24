@@ -11,7 +11,7 @@ import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
 import type { AgentForm } from '../platform/service/agent';
 import type { ToolCalls, ToolFound } from '../platform/service/tool-service';
-import type { DocumentChecks, FindingChecks } from '../platform/service/statement';
+import type { DocumentChecks, FindingChecks, FolderChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
 import type { WorkerSource } from '../platform/service/tool-work';
 
@@ -65,6 +65,8 @@ export interface ToolSet extends SharedTools {
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/core/platform/service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks | FindingChecks>>;
+  /* what is wrong in the files of an item of a kind that is a folder, by the name of its kind (FolderChecks) */
+  readonly folderChecks?: Readonly<Record<string, FolderChecks>>;
   /* the items of the documents of a kind that can be linked, and how its documents follow an update of one, by the
      name of its kind (src/core/platform/service/items.ts) */
   readonly items?: Readonly<Record<string, ItemsForm<unknown>>>;
@@ -218,6 +220,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     added: Object.assign({}, ...all.map(set => set.added ?? {})),
     functions: all.flatMap(set => set.functions ?? []),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
+    folderChecks: Object.assign({}, ...all.map(set => set.folderChecks ?? {})),
     workers: Object.assign({}, ...all.map(set => set.workers ?? {})),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };

@@ -13,8 +13,8 @@
 import { settingsFindings } from './settings-checks';
 import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
-import { basename, join as onDisk } from 'node:path';
+import { readdir, realpath, stat } from 'node:fs/promises';
+import { basename, join as onDisk, sep } from 'node:path';
 import { openToRead, readBytes, readText } from '../../files';
 import { Refused } from '../../storage/backend';
 import { folderOf } from '../common/project';
@@ -715,6 +715,55 @@ export class DiskProject {
     } catch {
       return [];
     }
+  }
+  /** What a folder of the project holds, without git's own, what the project is closed to and what leads out of it. */
+  async entries(path: string): Promise<Array<{ name: string; folder: boolean }>> {
+    return (await this.listed(path))
+      .filter(
+        entry => entry.name !== '.git' && !entry.leadsOut && !this.as.closed?.(join(path, entry.name), entry.folder),
+      )
+      .sort((a, b) => textOrder(a.name, b.name));
+  }
+  /** What a path of the project holds, as text, or that it is a folder; undefined where it is not there, is no text or
+      too large, or is outside the folders of the project. */
+  async readAt(path: string): Promise<string | 'folder' | undefined> {
+    try {
+      const file = await this.absolute(path);
+      const about = await stat(file);
+      if (about.isDirectory()) {
+        return 'folder';
+      }
+      if (!about.isFile() || text.tooLarge(about.size)) {
+        return undefined;
+      }
+      const read = text.read(await readBytes(file));
+      return 'notText' in read ? undefined : read.text;
+    } catch {
+      return undefined;
+    }
+  }
+  /** Where a path of the project really is, by its path from the root folder too, with every link in the file system on
+      the way followed; undefined where that is in another folder than the one it is read from. */
+  async realAt(path: string): Promise<string | undefined> {
+    const { folder, link } = this.placed(path);
+    try {
+      const [real, root] = await Promise.all([this.absolute(path), realpath(folder)]);
+      const under = real
+        .slice(root.length + 1)
+        .split(sep)
+        .join('/');
+      return real.startsWith(root + sep) ? join(link?.path ?? '', under) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+  /** The repository a path of the project is in, and its path there: under a link, the one it leads to. */
+  repositoryAt(path: string): { repository: string; at: string } {
+    const { rest, link } = this.placed(path);
+    const followed = link?.linked?.followed;
+    return followed
+      ? { repository: followed.tree, at: join(followed.root, rest) }
+      : { repository: this.where.repository, at: join(this.where.root, rest) };
   }
   /* Every file under a folder of the project at any depth, by its path from that folder, with its size: what Save As
      in a browser saves of the folder. Git's own, what the project is closed to and what leads out of it are left

@@ -8,7 +8,13 @@ import { textOrder } from '../../../platform/order';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
-import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
+import {
+  CheckProgress,
+  Severity,
+  Status,
+  type ItemCheckSchema,
+  type ProblemSchema,
+} from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { DiskProject } from '../project';
 import type { Opened } from './faces';
 import type { EnvironmentPart, Workspace } from './shared';
@@ -84,12 +90,34 @@ export const problemsOf = (disk: DiskProject, conflicted: readonly string[] = []
   ...disk.notices.map((message): ProblemInit => ({ severity: Severity.WARNING, message, itemId: disk.root.id })),
 ];
 
+/* what the checks of the items that are folders found (../folder-checks.ts): each of the file it is in, or of the item as a whole */
+const checkedOf = ({ disk, checks }: Pick<Opened, 'disk' | 'checks'>): ProblemInit[] =>
+  checks.found().map(({ itemId, path, message, severity, line, column, code }): ProblemInit => ({
+    severity: severity === 'error' ? Severity.ERROR : Severity.WARNING,
+    message,
+    itemId: path ? elementAt(disk, path) : itemId,
+    ...(code ? { toolCode: code } : {}),
+    ...(path ? { paths: [path], action: { label: OPEN_AS_TEXT, path } } : {}),
+    ...(line ? { line, column: column ?? 0 } : {}),
+  }));
+const PROGRESS = {
+  off: CheckProgress.OFF,
+  waiting: CheckProgress.WAITING,
+  checking: CheckProgress.CHECKING,
+  checked: CheckProgress.CHECKED,
+  failed: CheckProgress.FAILED,
+} as const;
+
 /** What the Status of a project says: what is wrong in its files and what git has in conflict, then what an
     environment that is connected finds wrong, with its environments and what was started on it. */
 export async function statusOf(
   workspace: Workspace,
-  project: Pick<Opened, 'disk' | 'conflicted'>,
-): Promise<{ problems: ProblemInit[] } & Partial<Awaited<ReturnType<EnvironmentPart['status']>>>> {
+  project: Pick<Opened, 'disk' | 'conflicted' | 'checks'>,
+): Promise<
+  { problems: ProblemInit[]; checks: Array<MessageInitShape<typeof ItemCheckSchema>> } & Partial<
+    Awaited<ReturnType<EnvironmentPart['status']>>
+  >
+> {
   const of = await workspace.parts?.environment?.status(project.disk);
   /* what went wrong in finding and loading the versions of tools the project chose, and a version that is not run
      because a tool it needs, or that needs it, does not fit (tool-loading.ts) */
@@ -106,7 +134,16 @@ export async function statusOf(
   }));
   return {
     ...of,
-    problems: [...problemsOf(project.disk, project.conflicted), ...tools, ...functions, ...(of?.problems ?? [])],
+    checks: project.checks
+      .states()
+      .map(({ state, missing, ...one }) => ({ ...one, missing: [...missing], progress: PROGRESS[state] })),
+    problems: [
+      ...problemsOf(project.disk, project.conflicted),
+      ...checkedOf(project),
+      ...tools,
+      ...functions,
+      ...(of?.problems ?? []),
+    ],
   };
 }
 

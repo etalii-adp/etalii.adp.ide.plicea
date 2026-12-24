@@ -69,6 +69,9 @@ export interface ToolServiceHost {
   forget: (name: string) => Promise<void>;
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
   push: (topic: string, body: unknown) => void;
+  /** has the folder checks (FolderChecks) of the item and of what is under it run again, as after its packages were
+      installed or it was built, which writes files no check follows one by one */
+  readonly checkAgain?: () => void;
   readonly offered: ToolOffer;
   /** a folder of the program's data the tool keeps the programs in that it made or fetched, as an analyser it compiled,
       made where it is not there yet; the same one its settings install into (ToolFoundHost.system). The online version

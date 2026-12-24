@@ -48,6 +48,33 @@ message Problem {
   // Where in its first file it is, from 1, as a tool's check found it; 0 where it is of no place.
   uint32 line = 8;
   uint32 column = 9;
+  // What the program that found it calls it, such as "TS2322", as a tool's check of a folder says it; code names the
+  // errors of a project's own files alone.
+  string tool_code = 10;
+}
+
+enum CheckProgress {
+  CHECK_PROGRESS_UNSPECIFIED = 0;
+  // A setting says that it is not checked.
+  CHECK_PROGRESS_OFF = 1;
+  CHECK_PROGRESS_WAITING = 2;
+  CHECK_PROGRESS_CHECKING = 3;
+  CHECK_PROGRESS_CHECKED = 4;
+  // It could not be checked, which a warning of the item says why of.
+  CHECK_PROGRESS_FAILED = 5;
+}
+
+// How far the check of the files of an item is that is a folder, as those of a component that is compiled. The counts,
+// the packages and the program are of the last check that ended.
+message ItemCheck {
+  string item_id = 1;
+  CheckProgress progress = 2;
+  uint32 errors = 3;
+  uint32 warnings = 4;
+  // The packages whose types were not found.
+  repeated string missing = 5;
+  // What checked it, and its version.
+  string by = 6;
 }
 
 message Environment {
@@ -74,6 +101,7 @@ message StatusSnapshot {
   repeated Run runs = 4;
   // What the run button starts until another is chosen.
   string default_run_id = 5;
+  repeated ItemCheck checks = 6;
 }
 
 enum RunScope {

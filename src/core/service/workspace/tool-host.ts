@@ -110,6 +110,9 @@ export async function toolServiceHost(
         events: [{ kind: type, topic, body: JSON.stringify(body ?? null) }],
       });
     },
+    checkAgain: () => {
+      project.checks.checkAgain(node.id);
+    },
     offered: toolOffer(),
     ...(toolOffer().online
       ? {}

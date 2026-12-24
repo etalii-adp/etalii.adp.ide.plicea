@@ -464,6 +464,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       calls: withOwn(next.calls ?? {}, typeOf(kind), one.service?.calls),
       found: withOwn(next.found ?? {}, name, one.service?.found),
       checks: withOwn(next.checks ?? {}, name, one.service?.checks),
+      folderChecks: withOwn(next.folderChecks ?? {}, name, one.service?.folderChecks),
       items: withOwn(next.items ?? {}, name, one.service?.items),
     };
     next = withWorker(next, one);
@@ -533,6 +534,7 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
       calls: without(next.calls ?? {}, type),
       found: without(next.found ?? {}, kind.name),
       checks: without(next.checks ?? {}, kind.name),
+      folderChecks: without(next.folderChecks ?? {}, kind.name),
     };
   }
   for (const type of Object.keys(next.added ?? {}).filter(one => off.has(one.replace(/^adp\//, '')))) {
@@ -817,6 +819,7 @@ export function setOfPackages(
         return name && one.service?.checks ? [[name, one.service.checks] as const] : [];
       }),
     ),
+    folderChecks: byName(one => one.service?.folderChecks),
     items: byName(one => one.service?.items),
     workers: Object.fromEntries(tools.map(one => [one.package.tool, workerOf(one)])),
     settingsSchemas: [...schemas.common, ...schemas.of],
