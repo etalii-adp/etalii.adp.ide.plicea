@@ -4,8 +4,8 @@
 
    Each image of this folder is copied as well into the docs/ folder of the tools it shows (src/tools/<set>/<tool>/<version>/docs/),
    whose readme.md shows it; the images of TOOL_IMAGES are taken for those folders alone, where the catalogue has no
-   image of a tool: the IDE's system tools, the administration portal, and the kinds the examples hold none of, which
-   are made in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. */
+   image of a tool: the IDE's system tools and the administration portal. The kinds the examples hold none of are made
+   in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. */
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { versionOf } from '../../scripts/tool-needs.mjs';
 import { dirname, join } from 'node:path';
@@ -32,6 +32,57 @@ const docsOf = tool => {
 
 /* the row of a name under another of the same name, as a project under the solution that is named after it */
 const innerRow = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).last();
+/* closes every document that is open */
+const closeAll = async page => {
+  for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
+    await page.locator('#tabs .tab .x').first().click();
+    await page.waitForTimeout(100);
+  }
+};
+/* an item of a context menu, or of the menu it opens */
+const menuItem = (page, text) => page.locator('body > .menu .mi, .menu .menu .mi', { hasText: text }).first();
+/* a kind the example's solution does not accept yet is accepted, and a new item of it made under a name of its own, and
+   opened; what it holds is added to its canvas from the Toolbox */
+const made =
+  (label, name, holds = []) =>
+  async page => {
+    const root = row(page, 'Field Service App');
+    await root.click({ button: 'right' });
+    await menuItem(page, 'Accepted Tools').click();
+    await page.keyboard.type(label);
+    const exactly = new RegExp(`^\\s*${label}\\s*$`);
+    await page.locator('label').filter({ hasText: exactly }).first().click();
+    await page.keyboard.press('Escape');
+    /* the menu offers it once its acceptance is saved */
+    await page.waitForTimeout(1500);
+    await root.click({ button: 'right' });
+    await menuItem(page, /^New/).hover();
+    await page.locator('.menu .menu .mi').filter({ hasText: exactly }).first().click();
+    await page.locator('#tabs .on', { hasText: `New ${label.toLowerCase()}` }).waitFor();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+    await page.locator('#tabs .on', { hasText: name }).waitFor();
+    for (const [kind, called] of holds) {
+      await page.locator('#place-right-top').getByText(kind, { exact: true }).first().dblclick();
+      const fresh = row(page, `New ${kind.toLowerCase()}`);
+      await fresh.click();
+      await page.keyboard.press('F2');
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.type(called);
+      await page.keyboard.press('Enter');
+      await row(page, called).waitFor();
+      /* the container is what is chosen again */
+      await row(page, name).click();
+      await page.waitForTimeout(500);
+    }
+    if (holds.length > 0) {
+      await page.locator('[id$="-fit"]:visible').first().click();
+    }
+    /* what the IDE said of it has gone */
+    await page.waitForTimeout(5000);
+  };
+
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),
    whether that is the row inside another of the same name (inner), the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
@@ -63,7 +114,7 @@ const IMAGES = [
   },
   {
     file: 'code-net-project-structure.png',
-    tools: ['code-net-project-structure'],
+    tools: ['code-net-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid'],
     inner: true,
@@ -597,6 +648,86 @@ const IMAGES = [
   /* taken on the program by test/e2e/net-packages.mjs, test/e2e/net-analysis.mjs, test/e2e/claude-project.mjs and
      test/e2e/git-history.mjs (readme.md), and only copied here */
   { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
+  {
+    file: 'analysis-view.png',
+    tools: ['analysis-view'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Views', 'Outage heatmap'],
+  },
+  {
+    file: 'component.png',
+    tools: ['component-web'],
+    example: 'Atlas Platform',
+    path: ['Components', 'Design system', 'Card grid'],
+  },
+  {
+    file: 'platform-service.png',
+    tools: ['platform-service'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Platform service', 'Kubernetes cluster'),
+  },
+  {
+    file: 'message-channel.png',
+    tools: ['platform-channel'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Message channel', 'Job events'),
+  },
+  {
+    file: 'data-store.png',
+    tools: ['platform-data-store'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Data store', 'Job archive'),
+  },
+  {
+    file: 'service.png',
+    tools: ['application-service'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Service', 'Dispatch service', [
+      ['Source project', 'Dispatch'],
+      ['Schema', 'Job'],
+      ['Schema', 'Technician'],
+    ]),
+  },
+  {
+    file: 'web-application.png',
+    tools: ['application-web'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Web application', 'Dispatch board', [
+      ['Web page', 'Jobs'],
+      ['Component', 'Job card'],
+      ['Theme', 'Board theme'],
+    ]),
+  },
+  {
+    file: 'source-project.png',
+    tools: ['application-project'],
+    example: 'Field Service App',
+    context: 'made',
+    act: made('Source project', 'Dispatch tools', [
+      ['Source file', 'main'],
+      ['Group', 'Helpers'],
+    ]),
+  },
+  {
+    file: 'source-file.png',
+    tools: ['source-file'],
+    example: 'Atlas Platform',
+    path: ['Components', 'Live outage map', 'vite.config.ts'],
+  },
+  {
+    file: 'visualize.png',
+    tools: ['knowledge-causal-loop-visualization'],
+    example: 'Smart Charging Strategy',
+    path: ['Explore', 'Congestion dynamics'],
+    view: 'visualize',
+    ready: '#doc iframe',
+    wait: page => page.waitForTimeout(3000),
+  },
   { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
   { file: 'code-net-analysis-sonar.png', tools: ['code-net-analysis-sonar'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
@@ -604,25 +735,6 @@ const IMAGES = [
 
 /* a stripe button of a tool window, which shows or hides it */
 const toolWindow = (page, name) => page.locator(`[data-tw="${name}"]`).first().click();
-/* an item of a context menu, or of the menu it opens */
-const menuItem = (page, text) => page.locator('body > .menu .mi, .menu .menu .mi', { hasText: text }).first();
-/* a kind the example's solution does not accept yet is accepted, and a new item of it made and opened */
-const made = label => async page => {
-  const root = row(page, 'Field Service App');
-  await root.click({ button: 'right' });
-  await menuItem(page, 'Accepted Tools').click();
-  await page.keyboard.type(label);
-  const exactly = new RegExp(`^\\s*${label}\\s*$`);
-  await page.locator('label').filter({ hasText: exactly }).first().click();
-  await page.keyboard.press('Escape');
-  await root.click({ button: 'right' });
-  await menuItem(page, /^New/).hover();
-  await page.locator('.menu .menu .mi').filter({ hasText: exactly }).first().click();
-  await page.locator('#tabs .on', { hasText: `New ${label.toLowerCase()}` }).waitFor();
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(500);
-};
-
 /* The images of the tools' documentation alone, per image as above, and: the tools whose docs/ folder it goes into, what
    is done before it is taken (act), the part of the page it shows where it is not the viewport (clip), what is done
    after (undo), and where the page is not the example's IDE, the page (url). An image with no path opens no document. */
@@ -763,27 +875,6 @@ const TOOL_IMAGES = [
     undo: page => page.keyboard.press('Escape'),
   },
   {
-    file: 'visualize.png',
-    tools: ['knowledge-causal-loop-visualization'],
-    example: 'Smart Charging Strategy',
-    path: ['Explore', 'Congestion dynamics'],
-    view: 'visualize',
-    ready: '#doc iframe',
-    wait: page => page.waitForTimeout(3000),
-  },
-  {
-    file: 'analysis-view.png',
-    tools: ['analysis-view'],
-    example: 'Atlas Platform',
-    path: ['Data analysis', 'Views', 'Outage heatmap'],
-  },
-  {
-    file: 'component.png',
-    tools: ['component-web'],
-    example: 'Atlas Platform',
-    path: ['Components', 'Design system', 'Card grid'],
-  },
-  {
     file: 'group.png',
     tools: ['structure-group'],
     example: 'Atlas Platform',
@@ -796,54 +887,6 @@ const TOOL_IMAGES = [
     tools: ['structure-file'],
     example: 'Atlas Platform',
     path: ['Components', 'Live outage map', 'package.json'],
-  },
-  {
-    file: 'platform-service.png',
-    tools: ['platform-service'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Platform service'),
-  },
-  {
-    file: 'message-channel.png',
-    tools: ['platform-channel'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Message channel'),
-  },
-  {
-    file: 'data-store.png',
-    tools: ['platform-data-store'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Data store'),
-  },
-  {
-    file: 'service.png',
-    tools: ['application-service'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Service'),
-  },
-  {
-    file: 'web-application.png',
-    tools: ['application-web'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Web application'),
-  },
-  {
-    file: 'source-project.png',
-    tools: ['application-project'],
-    example: 'Field Service App',
-    context: 'made',
-    act: made('Source project'),
-  },
-  {
-    file: 'source-file.png',
-    tools: ['source-file'],
-    example: 'Atlas Platform',
-    path: ['Components', 'Live outage map', 'vite.config.ts'],
   },
   {
     file: 'users.png',
@@ -916,10 +959,7 @@ for (const key of [...new Set(images.map(contextOf))]) {
   await page.locator('#tree .row .nm', { hasText: example }).first().waitFor();
   await page.waitForTimeout(1000);
   /* the documents the example opens with are closed, and so is the Git panel, so the document has the room */
-  for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
-    await page.locator('#tabs .tab .x').first().click();
-    await page.waitForTimeout(100);
-  }
+  await closeAll(page);
   if (await page.getByText('HEAD (Current Branch)').isVisible()) {
     await page.locator('[data-tw="git"]').first().click();
   }
@@ -987,9 +1027,7 @@ for (const key of [...new Set(images.map(contextOf))]) {
       }
       console.log(`${image.file}: taken`);
       await image.undo?.(page);
-      if (await page.locator('#tabs .on .x').count()) {
-        await page.locator('#tabs .on .x').click();
-      }
+      await closeAll(page);
     } catch (error) {
       failed++;
       console.error(`${image.file}: ${error.message}`);
@@ -998,10 +1036,7 @@ for (const key of [...new Set(images.map(contextOf))]) {
       }
       await page.keyboard.press('Escape');
       /* what a failed image opened is closed, so the next one starts as every other does */
-      for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
-        await page.locator('#tabs .tab .x').first().click();
-        await page.waitForTimeout(100);
-      }
+      await closeAll(page);
     }
   }
   await context.close();

@@ -2,7 +2,7 @@
 
 A web application of a solution: a container for its pages, components and theme.
 
-![A new web application on its canvas, with what can be added to it in the Toolbox](web-application.png)
+![A web application on its canvas, with its page, component and theme, and what can be added to it in the Toolbox](web-application.png)
 
 ## What you can do
 

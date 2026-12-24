@@ -2,7 +2,7 @@
 
 A project of source code in a solution, of any language: a container for its source files and groups.
 
-![A new source project on its canvas, with what can be added to it in the Toolbox](source-project.png)
+![A source project on its canvas, with a source file and a group, and what can be added to it in the Toolbox](source-project.png)
 
 ## What you can do
 
