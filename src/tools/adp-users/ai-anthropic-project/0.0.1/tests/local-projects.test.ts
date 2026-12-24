@@ -58,6 +58,8 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
     connect: async () => {
       throw new Error('no program speaks here');
     },
+    call: () => Promise.reject(new Error('it calls no address of a person')),
+    open: () => Promise.reject(new Error('it opens no connection')),
     ask: async () => new Response('', { status: 404 }),
   };
 }

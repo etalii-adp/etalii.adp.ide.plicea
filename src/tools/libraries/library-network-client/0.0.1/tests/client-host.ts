@@ -1,0 +1,51 @@
+/* What the tests of the network clients hand a call in the place of the program: a document, what is kept, and ide-io's
+   real ways to the network, which reach the servers the tests start on this computer. */
+import type {
+  ToolCall,
+  ToolCalls,
+  ToolDeclaring,
+  ToolServiceHost,
+} from '../../../../../core/platform/service/tool-service';
+import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
+import type { NetDocument } from '../document';
+import type { Answer } from '../model/answer';
+
+export function clientHost(document: () => NetDocument): ToolServiceHost & { readonly pushed: string[] } {
+  const kept = new Map<string, string>();
+  const pushed: string[] = [];
+  return {
+    item: 'item',
+    project: 'project',
+    account: 'someone',
+    secret: async () => undefined,
+    setting: async () => undefined,
+    settingOf: async () => undefined,
+    kept: async name => kept.get(name) ?? null,
+    keep: async (name, text) => {
+      kept.set(name, text);
+    },
+    forget: async name => {
+      kept.delete(name);
+    },
+    push: topic => {
+      pushed.push(topic);
+    },
+    pushed,
+    offered: { ownComputer: true, online: false, processes: true, network: true },
+    io: (tool: ToolDeclaring) => callsOf(tool) as ReturnType<ToolServiceHost['io']>,
+    document: async () => JSON.stringify(document()),
+  };
+}
+/** Makes a call by its name. */
+export const made = async <R = Answer>(
+  calls: ToolCalls,
+  name: string,
+  args: Record<string, unknown>,
+  host: ToolServiceHost,
+): Promise<R> => (await (calls[name] as ToolCall).run(args, host)) as R;
+/** A document of one request, called r. */
+export const one = (request: Record<string, unknown>, more: Partial<NetDocument> = {}): NetDocument => ({
+  client: 1,
+  ...more,
+  requests: [{ id: 'r', name: 'A request', ...request }],
+});

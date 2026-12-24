@@ -1,0 +1,367 @@
+/* What the network clients draw: the list of requests, the request that is chosen and its answer, below it or at its
+   right. A sash gives the list and the answer the room a person drags them to, for every client alike. */
+.tool.nc {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+.nc-list {
+  display: flex;
+  flex: 0 0 var(--nc-list, 230px);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+.nc-tools {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.nc-rows {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 0;
+  overflow: auto;
+}
+.nc-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: var(--row);
+  padding: 2px 10px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+.nc-row:hover {
+  background: var(--hover);
+}
+.nc-row.on {
+  background: var(--sel);
+}
+.nc-variables {
+  flex: none;
+  min-height: 30px;
+  border-top: 1px solid var(--line);
+}
+.nc-badge {
+  flex: none;
+  min-width: 34px;
+  color: var(--link);
+  font: 600 10px var(--mono);
+}
+.nc-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nc-count,
+.nc-fact,
+.nc-when,
+.nc-found,
+.nc-happened {
+  color: var(--muted);
+}
+.nc-mark {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+}
+.nc-none {
+  margin: 4px 10px;
+  color: var(--muted);
+}
+.nc-panes {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.nc-below {
+  flex-direction: column;
+}
+.nc-request {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.nc-answer {
+  display: flex;
+  flex: 0 1 var(--nc-wide, 46%);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+.nc-below .nc-answer {
+  flex-basis: var(--nc-high, 54%);
+  border-top: 1px solid var(--line);
+  border-left: 0;
+}
+.nc-title,
+.nc-address {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px 0;
+}
+.nc-title .nc-line {
+  flex: 1;
+  height: 24px;
+  padding: 0 4px;
+  font-weight: 600;
+  background: none;
+  border-color: transparent;
+}
+.nc-title .nc-line:hover {
+  border-color: var(--ctl);
+}
+.nc-address {
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+.nc-in {
+  display: flex;
+}
+.nc-in-line {
+  flex: 1 1 160px;
+}
+.nc-in-number {
+  flex: 0 0 84px;
+}
+.nc-in .in {
+  width: 100%;
+}
+.nc-in-choice .in {
+  width: auto;
+}
+.nc-line {
+  width: 100%;
+}
+.nc-pane,
+.nc-shown {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.nc-fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+.nc-field {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 420px);
+  gap: 10px;
+  align-items: center;
+}
+.nc-field input[type='checkbox'],
+.nc-field select {
+  justify-self: start;
+}
+.nc-label {
+  color: var(--muted);
+}
+.nc-wide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nc-fill {
+  flex: 1;
+}
+.nc-long {
+  flex: 1;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 8px;
+  font: 12px / 1.5 var(--mono);
+  white-space: pre;
+  resize: none;
+}
+.nc-lay {
+  align-self: flex-end;
+}
+.nc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nc-grid-row {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+.nc-pairs .nc-grid-row {
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 2fr) 26px;
+}
+.nc-rule {
+  grid-template-columns: 16px 130px minmax(0, 1fr) 140px minmax(0, 1.4fr) 26px;
+}
+.nc-variable {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 74px 26px;
+}
+.nc-secret {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.nc-checks {
+  padding: 6px 10px 10px;
+  overflow: auto;
+}
+.nc-checks .nc-none {
+  margin: 4px 0 8px;
+}
+.nc-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.nc-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.nc-message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 26px;
+  gap: 6px;
+  width: 100%;
+}
+.nc-verdict {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.nc-status {
+  font-weight: 600;
+}
+.nc-received {
+  padding: 6px 10px;
+}
+.nc-text {
+  margin: 0;
+  font: 12px / 1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nc-key {
+  color: var(--key);
+}
+.nc-str {
+  color: var(--str);
+}
+.nc-num {
+  color: var(--num);
+}
+.nc-kw {
+  color: var(--kw);
+}
+.nc-picture {
+  max-width: 100%;
+}
+.nc-note {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.nc-error {
+  margin: 10px;
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.nc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.nc-table th,
+.nc-table td {
+  padding: 3px 10px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.nc-table th {
+  width: 30%;
+  color: var(--muted);
+  font-weight: 500;
+}
+.nc-judged {
+  padding: 6px 10px;
+}
+.nc-judge {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+.nc-judge .nc-mark {
+  align-self: center;
+}
+.nc-log {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px;
+  overflow: auto;
+}
+.nc-said {
+  display: grid;
+  grid-template-columns: 16px 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+.nc-said .nc-mark {
+  align-self: start;
+  padding-top: 2px;
+}
+.nc-when {
+  font-size: 11px;
+  text-align: right;
+}
+.nc-talk {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.nc-next {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+}
+@container (max-width: 760px) {
+  .nc-list {
+    flex-basis: 150px;
+  }
+  .nc-rule {
+    grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .nc-field {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}

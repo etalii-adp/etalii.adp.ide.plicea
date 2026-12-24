@@ -27,9 +27,11 @@ import { online, type Start } from './online';
 import { useFs, written } from './shims/current';
 import { offerToolCalls } from '../../service/workspace/tool-calls';
 import { present } from '../../platform/present';
+import { webIo } from './web-io';
 
-/* the online version's service runs in the browser: its tools' calls run no command, reach no network and read no secret */
-offerToolCalls({ processes: false, network: false, ownComputer: false, online: true });
+/* The online version's service runs in the browser: its tools' calls run no command, reach no network of their own accord
+   and read no secret. A tool whose person enters the address it calls reaches it as a page does (web-io.ts). */
+offerToolCalls({ processes: false, network: false, ownComputer: false, online: true }, webIo);
 
 /** The repository the online version is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';

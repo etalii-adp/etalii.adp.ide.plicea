@@ -16,6 +16,7 @@ import { startedOn } from '../core/service/workspace/stores/projects';
 import { realCatalogue } from '../core/service/workspace/stores/catalogue';
 import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
 import { files, loopbackOf, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/public';
+import { callsOf } from '../tools/ide/ide-io/0.0.1/service/net';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
 import { knowVersionsIn, readGitPath, useGitPath } from '../core/git/program/executable';
@@ -253,6 +254,7 @@ export async function start(
       locate: processesOf(tool).locate,
       ask: networkOf(tool, configured).ask,
       connect: loopbackOf(tool).connect,
+      ...callsOf(tool),
     }),
   );
   const startCode = new StartCode();

@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
 import { files, loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
 import { dotnetCalls } from '../public';
 
@@ -77,6 +78,7 @@ const hostOf = (): ToolServiceHost => ({
     start: processesOf(one).start,
     locate: processesOf(one).locate,
     ask: networkOf(one).ask,
+    ...callsOf(one),
     connect: loopbackOf(one).connect,
   }),
 });

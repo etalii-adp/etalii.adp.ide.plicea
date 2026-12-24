@@ -119,9 +119,10 @@ const bare = text =>
     .replace(/<!--[\s\S]*?-->/g, c => c.replace(/[^\n]/g, ' '));
 const lineOf = (text, at) => text.slice(0, at).split('\n').length;
 
-/* What only the storage may use: what a browser keeps, and every way of reaching a network or another tab. */
+/* What only the storage may use: what a browser keeps, and every way of reaching a network or another tab. A WebSocket
+   that a sentence speaks of, as the name of the WebSocket Client does, is no use of one. */
 const KEPT =
-  /\b(localStorage|sessionStorage|indexedDB|WebSocket|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
+  /\b(localStorage|sessionStorage|indexedDB|(?<!\ba )WebSocket(?! Client\b)|BroadcastChannel|EventSource|XMLHttpRequest)\b|(?<![.\w])fetch\(|navigator\.(locks|storage|sendBeacon)/g;
 /* The modules of the storage a page may import: the stores, what is kept in this browser, the making of ids, and what
    a page and the storage both go by: the rules of the hierarchy, and small things done to a text. */
 /* what the kit alone reads of the storage besides: what the changelists and a push of every backend share, and a
@@ -396,6 +397,8 @@ const CLONE_WORKER = 'src/core/client/worker/';
 /* what the worker holds of the storage: the one end of the wire's connection over a port, the first window and the
    words of the example it starts on, and the example archive it starts on (spec 109) */
 const WORKER_READS = new Set([
+  /* the shapes of what a tool's call asks of a network, which the worker answers with what a browser has (web-io.ts) */
+  'platform/service/tool-service',
   'service/examples-archive',
   'service/backends/worker/port-socket',
   'service/example/gen/hosting',
@@ -1153,7 +1156,7 @@ const faceOf = module => FACES.find(([pattern]) => pattern.test(module))?.[1] ??
 /* what only ide-io does: the modules of Node that reach files, processes and the network, and the browser's ways to the
    network; fetch is the network's only where the file imports no fetch of its own (git's fetch is git-storage's) */
 const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|http2|dgram|tls)'/g;
-const RAW_WEB = /(?<![.\w])(WebSocket|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
+const RAW_WEB = /(?<![.\w])((?<!\ba )WebSocket(?! Client\b)|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
 const crosses = file => file.startsWith(tools) && !SYSTEM_TOOLS.test(file) && /\.tsx?$/.test(file);
 
 /* Where a tool imports the core other than through its public face, or uses files, processes or the network itself,
