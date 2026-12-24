@@ -2,7 +2,7 @@
    work on it, and what they do to the files. It knows nothing of the page: the player (client/stage.ts) tells it what
    the commits changed and how much time went by, and it is drawn from what it holds (client/drawn.ts). */
 import { Forces, packed, planted, radiusOf, type Placed } from './layout';
-import { typeOfFile, type Change, type Commit, type SizedFile } from './history';
+import { typeOfFile, type Change, type Commit, type SizedFile, type Touched } from './history';
 
 export class Folder implements Placed {
   x = 0;
@@ -39,6 +39,8 @@ export class File {
   /* how lately it changed, from 1 to 0, and who changed it */
   heat = 0;
   by: Person | undefined;
+  /* the name of who changed it last, also long ago; not known until it was read, or for one only merges changed */
+  touchedBy: string | undefined;
   /* what is known of its changes: how many were seen, and the last one */
   changes = 0;
   last: Commit | undefined;
@@ -244,12 +246,34 @@ export class Scene {
     for (const file of this.files.values()) {
       file.heat = 0;
       file.by = undefined;
+      file.touchedBy = undefined;
       file.changes = 0;
       file.last = undefined;
     }
     for (const folder of this.folders.values()) {
       folder.heat = 0;
     }
+  }
+
+  /** Takes in who changed files last before what was played: of those it is not known of yet. Answers whether there are
+      any left. */
+  touched({ people, files }: Touched): boolean {
+    for (const [path, person] of files) {
+      const file = this.files.get(path);
+      if (file && file.touchedBy === undefined) {
+        file.touchedBy = people[person];
+      }
+    }
+    return this.untouched();
+  }
+  /** Whether there is a file of which it is not known who changed it last. */
+  untouched(): boolean {
+    for (const file of this.files.values()) {
+      if (file.touchedBy === undefined) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private personOf(name: string, near: File | undefined): Person {
@@ -296,6 +320,7 @@ export class Scene {
       person.changed[change]++;
       file.heat = 1;
       file.by = person;
+      file.touchedBy = commit.author;
       file.changes++;
       file.last = commit;
       for (let folder: Folder | undefined = file.folder; folder; folder = folder.parent) {

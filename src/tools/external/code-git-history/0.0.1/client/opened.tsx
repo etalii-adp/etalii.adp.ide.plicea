@@ -6,27 +6,58 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 import { StatusNote } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { SPEEDS } from '../model/history';
-import { BARS, useHistory, viewWith, type HistoryView } from './opened';
+import { BARS, COLOURED, useHistory, viewWith, type HistoryView, type Legend as LegendOf } from './opened';
 import { MODES } from './stage';
 
-const Legend = ({ of }: { of: HistoryView }): VNode => (
-  <ul class="gh-types" aria-label="File types">
-    {of.types.map(({ type, count, colour }) => (
-      <li
-        key={type}
-        onPointerEnter={() => {
-          of.only(type);
-        }}
-        onPointerLeave={() => {
-          of.only(undefined);
-        }}
-      >
-        <i class="gh-dot" style={{ background: `var(${colour})` }} />
-        <span class="gh-type">{type}</span>
-        <span class="gh-count">{count.toLocaleString('en')}</span>
-      </li>
-    ))}
-  </ul>
+const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode => (
+  <div class="gh-legend">
+    <select
+      class="in"
+      aria-label="Colour files by"
+      title="What the files are coloured by"
+      value={of.by}
+      onChange={event => {
+        of.colourBy(event.currentTarget.value === 'person' ? 'person' : 'type');
+      }}
+    >
+      {COLOURED.map(({ by, label }) => (
+        <option key={by} value={by}>
+          {label}
+        </option>
+      ))}
+    </select>
+    <ul aria-label={of.by === 'person' ? 'Contributors who changed files last' : 'File types'}>
+      {legend.rows.map(({ name, count, colour }) => (
+        <li
+          key={name}
+          onPointerEnter={() => {
+            of.only(name);
+          }}
+          onPointerLeave={() => {
+            of.only(undefined);
+          }}
+        >
+          <i class="gh-dot" style={{ background: colour }} />
+          <span class="gh-group" title={name}>
+            {name}
+          </span>
+          <span class="gh-count">{count.toLocaleString('en')}</span>
+        </li>
+      ))}
+      {legend.others ? (
+        <li class="gh-rest">
+          <span class="gh-group">Others</span>
+          <span class="gh-count">{legend.others.toLocaleString('en')}</span>
+        </li>
+      ) : null}
+      {legend.unknown ? (
+        <li class="gh-rest">
+          <span class="gh-group">{legend.learning ? 'Still reading' : 'Not known'}</span>
+          <span class="gh-count">{legend.unknown.toLocaleString('en')}</span>
+        </li>
+      ) : null}
+    </ul>
+  </div>
 );
 
 const Timeline = ({ of }: { of: HistoryView }): VNode => (
@@ -134,7 +165,7 @@ export const History = ({ item, host }: { item: Item; host: ToolHost }): VNode =
           onContextMenu={of.menu}
           onDblClick={of.double}
         />
-        {of.legend && of.types.length ? <Legend of={of} /> : null}
+        {of.legend ? <Legend of={of} legend={of.legend} /> : null}
         {of.course?.total ? (
           <div class="gh-now">
             <span class="gh-files">{`${of.files.toLocaleString('en')} ${of.files === 1 ? 'file' : 'files'}`}</span>

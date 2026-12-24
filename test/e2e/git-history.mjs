@@ -70,6 +70,12 @@ await test('the history of a repository is played in a view of it, followed or b
       return;
     }
 
+    /* the files in the colours of who changed them last, and the legend with them */
+    await page.getByRole('combobox', { name: 'Colour files by' }).selectOption('person');
+    await page.locator('#doc .gh-legend').getByText('Noor Haddad').waitFor();
+    await page.locator('#doc .gh-legend').getByText('Still reading').waitFor({ state: 'detached' });
+    equal(await page.locator('#doc .gh-legend').getByText('.cs', { exact: true }).count(), 0, 'types in the legend');
+
     /* the ways to look: one is on, and the wheel over the picture is by hand */
     const on = () => page.locator('#doc .gh-modes .on').innerText();
     equal((await on()).trim(), 'Fit All', 'the way it is looked at first');

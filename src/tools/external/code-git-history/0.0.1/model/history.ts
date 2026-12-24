@@ -31,6 +31,16 @@ export interface SizedFile {
   readonly size: number;
 }
 
+/** Who changed files last within a part of the commits: a file by its path, and the place of who it was in the names. */
+export interface Touched {
+  readonly people: readonly string[];
+  readonly files: ReadonlyArray<readonly [path: string, person: number]>;
+}
+/** What the files are coloured by: their type, or the contributor who changed them last. */
+export type ColouredBy = 'type' | 'person';
+
+/** how many commits are read at once to learn who changed files last, from the newest back */
+export const STRETCH = 2000;
 /** how many parts the time of a history is cut in at most, and how many commits are read at once */
 export const PARTS = 4000;
 export const PORTION = 400;

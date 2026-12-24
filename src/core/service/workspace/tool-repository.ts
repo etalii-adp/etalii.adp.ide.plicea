@@ -35,12 +35,12 @@ export async function repositoryOf(project: Pick<Opened, 'disk' | 'git'>, node: 
     head: last.hash,
     within,
     commits: async () => (await git().timeline(folder, last.hash, within)).reverse(),
-    changes: async hashes => {
+    changes: async (hashes, sized = true) => {
       if (!hashes.length) {
         return [];
       }
       const changes = await git().changes(folder, hashes, within);
-      const blobs = [...new Set(changes.flatMap(one => one.files.map(file => file.blob)))].filter(Boolean);
+      const blobs = sized ? [...new Set(changes.flatMap(one => one.files.map(file => file.blob)))].filter(Boolean) : [];
       const sizes = await sizesOf(folder, blobs);
       return changes.map(({ hash, author, subject, files }): ToolRepositoryChange => ({
         hash,

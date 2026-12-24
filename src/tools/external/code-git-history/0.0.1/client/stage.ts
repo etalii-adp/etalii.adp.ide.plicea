@@ -9,9 +9,12 @@ import {
   indexAt,
   PORTION,
   speedFor,
+  STRETCH,
+  type ColouredBy,
   type Commit,
   type Course,
   type SizedFile,
+  type Touched,
 } from '../model/history';
 import { Scene, type Box, type Person, type Thing } from '../model/scene';
 import { Colours, paint, Types } from './draw';
@@ -41,6 +44,7 @@ export interface Asks {
   course: () => Promise<Course>;
   commits: (from: number, count: number) => Promise<Commit[]>;
   files: (at?: number) => Promise<SizedFile[]>;
+  touched: (from: number, count: number) => Promise<Touched>;
 }
 /** What the player tells the page around the picture. */
 export interface Says {
@@ -77,6 +81,9 @@ export class Player {
   names = true;
   picked: Thing | undefined;
   only: string | undefined;
+  /* what the files are coloured by, and whether it is still being read who changed some of them last */
+  by: ColouredBy = 'type';
+  learning = false;
   /* what stands over the left of the picture: what is fitted into view is kept beside it */
   beside = 0;
   view: PlaneView = { x: 0, y: 0, k: 1 };
@@ -84,6 +91,11 @@ export class Player {
   private next = 0;
   private readonly portions = new Map<number, Commit[]>();
   private readonly coming = new Set<number>();
+  /* Who changed the files last before what was played is read from the newest commit back, only where a person wants to
+     see it: how many commits are left to read, a count that ends an earlier reading, and what was read already. */
+  private unread = 0;
+  private lesson = 0;
+  private readonly stretches = new Map<number, Touched>();
   /* counts the moments gone to: what was read for an earlier one is let go of */
   private going = 0;
   private frame = 0;
@@ -165,6 +177,7 @@ export class Player {
         return;
       }
       this.next = index;
+      this.unread = index;
       this.picked = undefined;
       this.scene.clearPeople();
       this.scene.hold(files);
@@ -174,6 +187,7 @@ export class Player {
       }
       this.reading = false;
       this.readAhead();
+      void this.learn();
     } catch (error) {
       if (turn === this.going) {
         this.reading = false;
@@ -197,6 +211,52 @@ export class Player {
   }
   look(mode: Mode): void {
     this.mode = mode;
+    this.tell();
+  }
+  /** Colours the files by something else. */
+  colourBy(by: ColouredBy): void {
+    this.by = by;
+    this.only = undefined;
+    void this.learn();
+    this.tell();
+  }
+  get dark(): boolean {
+    return !!this.colours?.dark;
+  }
+  /* reads who changed the files last, back from where the history was taken up, until it is known of each of them */
+  private async learn(): Promise<void> {
+    const lesson = ++this.lesson;
+    this.learning = false;
+    if (this.by !== 'person' || !this.unread || !this.scene.untouched()) {
+      return;
+    }
+    this.learning = true;
+    try {
+      while (this.unread > 0) {
+        const from = Math.floor((this.unread - 1) / STRETCH) * STRETCH;
+        const whole = this.unread - from === STRETCH;
+        const touched =
+          (whole ? this.stretches.get(from) : undefined) ?? (await this.asks.touched(from, this.unread - from));
+        if (lesson !== this.lesson || this.ended) {
+          return;
+        }
+        if (whole) {
+          this.stretches.set(from, touched);
+        }
+        this.unread = from;
+        const more = this.scene.touched(touched);
+        this.tell();
+        if (!more) {
+          break;
+        }
+      }
+    } catch (error) {
+      if (lesson !== this.lesson) {
+        return;
+      }
+      this.says.failed(error);
+    }
+    this.learning = false;
     this.tell();
   }
   pick(thing: Thing | undefined): void {
@@ -312,6 +372,8 @@ export class Player {
       files => {
         if (turn === this.going && !this.ended) {
           this.scene.hold(files);
+          this.unread = course.total;
+          void this.learn();
         }
       },
       (error: unknown) => {
@@ -438,6 +500,7 @@ export class Player {
       colours: this.colours,
       names: this.names,
       picked: this.picked,
+      by: this.by,
       only: this.only,
     });
   }

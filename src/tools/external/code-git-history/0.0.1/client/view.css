@@ -29,30 +29,43 @@
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
-.gh-types {
+.gh-legend {
   position: absolute;
   top: 10px;
   left: 12px;
-  margin: 0;
+  width: 200px;
+  box-sizing: border-box;
   padding: 8px 10px;
-  list-style: none;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
 }
-.gh-types li {
+.gh-legend .in {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.gh-legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gh-legend li {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 1px 0;
 }
+.gh-legend .gh-rest {
+  color: var(--muted);
+}
 .gh-dot {
+  flex: none;
   width: 9px;
   height: 9px;
   border-radius: 50%;
 }
-.gh-type {
-  max-width: 130px;
+.gh-group {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

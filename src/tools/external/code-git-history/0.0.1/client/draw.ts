@@ -3,7 +3,7 @@
    people, and the names there is room for. Files are painted colour after colour and what lies outside the canvas is
    left out, so that tens of thousands of them are painted many times a second. */
 import type { PlaneView } from '../../../../../core/client/common/tool/kit';
-import type { Change } from '../model/history';
+import type { Change, ColouredBy } from '../model/history';
 import { hashOf, type File, type Person, type Scene, type Thing } from '../model/scene';
 
 /* the colours of the types of files, by the names the IDE has them under, for the types there are most files of */
@@ -64,9 +64,13 @@ export function lettersOf(name: string): string {
   return letters.join('').toUpperCase() || '?';
 }
 
+/** What a file is coloured by, as its row of the legend names it; nothing where that is not known. */
+export const groupOf = (file: File, by: ColouredBy): string => (by === 'type' ? file.type : (file.touchedBy ?? ''));
+
 /** The colours of the page as they are now, by their names. */
 export class Colours {
   private readonly read = new Map<string, string>();
+  private readonly people = new Map<string, string>();
   readonly dark: boolean;
   private readonly style: CSSStyleDeclaration;
   constructor(style: CSSStyleDeclaration) {
@@ -81,12 +85,22 @@ export class Colours {
     }
     return colour;
   }
+  person(name: string): string {
+    let colour = this.people.get(name);
+    if (colour === undefined) {
+      colour = colourOfPerson(name, this.dark);
+      this.people.set(name, colour);
+    }
+    return colour;
+  }
 }
 
 /* Discs in the colours of the files, drawn once in a few sizes and copied from there: tens of thousands of small copies
    are painted many times faster than one path of as many circles. */
 const SIZES = [4, 8, 16, 32, 64] as const;
 const discs = new Map<string, HTMLCanvasElement>();
+/* how many are kept: a repository can have thousands of people with a colour each */
+const DISCS = 4000;
 function discOf(colour: string, pixels: number): HTMLCanvasElement {
   const size = SIZES.find(one => one >= pixels) ?? SIZES[SIZES.length - 1];
   const key = `${colour} ${size}`;
@@ -100,6 +114,9 @@ function discOf(colour: string, pixels: number): HTMLCanvasElement {
       context.beginPath();
       context.arc(size / 2, size / 2, size / 2, 0, TAU);
       context.fill();
+    }
+    if (discs.size >= DISCS) {
+      discs.clear();
     }
     discs.set(key, disc);
   }
@@ -118,7 +135,8 @@ export interface Painting {
   readonly colours: Colours;
   readonly names: boolean;
   readonly picked: Thing | undefined;
-  /* the type whose files stand out, where one is pointed at in the legend */
+  /* what the files are coloured by, and the group of them that stands out, where one is pointed at in the legend */
+  readonly by: ColouredBy;
   readonly only: string | undefined;
 }
 
@@ -187,11 +205,17 @@ function paintLines(context: CanvasRenderingContext2D, { scene, view, colours }:
 
 /* the files, colour after colour; answers those that are large enough for their names */
 function paintFiles(context: CanvasRenderingContext2D, painting: Painting, box: Box): File[] {
-  const { scene, view, types, colours, only } = painting;
+  const { scene, view, types, colours, by, only } = painting;
   const byColour = new Map<string, File[]>();
   const large: File[] = [];
   const put = (file: File): void => {
-    const colour = only !== undefined && file.type !== only ? '' : types.colour(file.type);
+    const group = groupOf(file, by);
+    const colour =
+      only !== undefined && group !== only
+        ? ''
+        : by === 'person' && group
+          ? colours.person(group)
+          : colours.of(by === 'person' ? '--dim' : types.colour(group));
     const list = byColour.get(colour);
     if (list) {
       list.push(file);
@@ -215,7 +239,7 @@ function paintFiles(context: CanvasRenderingContext2D, painting: Painting, box: 
   /* how many pixels of the screen one of the picture is */
   const scale = view.k * painting.sharp;
   for (const [colour, files] of byColour) {
-    const paint = colours.of(colour || '--ctl');
+    const paint = colour || colours.of('--ctl');
     context.fillStyle = paint;
     context.globalAlpha = colour ? 1 : 0.35;
     context.beginPath();

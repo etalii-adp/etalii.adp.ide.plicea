@@ -28,8 +28,9 @@ export interface ToolRepository {
   readonly within: string;
   /** every commit with the moment it was committed, in seconds since 1970, the oldest first */
   commits: () => Promise<ReadonlyArray<{ readonly hash: string; readonly at: number }>>;
-  /** what commits changed, in the order they are asked */
-  changes: (hashes: readonly string[]) => Promise<readonly ToolRepositoryChange[]>;
+  /** what commits changed, in the order they are asked; without the sizes of the files, each 0 then, where those are
+      not needed, which is sooner */
+  changes: (hashes: readonly string[], sizes?: boolean) => Promise<readonly ToolRepositoryChange[]>;
   /** every file there was at a moment, in seconds since 1970, or there is now, with its size in bytes, 0 where the clone
       has not the file */
   files: (moment?: number) => Promise<ReadonlyArray<{ readonly path: string; readonly size: number }>>;

@@ -16,10 +16,12 @@ import {
   inOrder,
   PORTION,
   sizeOf,
+  STRETCH,
   type Commit,
   type Course,
   type Moment,
   type SizedFile,
+  type Touched,
 } from '../../model/history';
 
 /* the commits of the histories that were last asked for, in the order they are played */
@@ -94,6 +96,44 @@ const historyFiles: ToolCall<{ at?: number }, readonly SizedFile[]> = {
   },
 };
 
+const historyTouched: ToolCall<{ from: number; count: number }, Touched> = {
+  title: 'Read who changed files last',
+  arguments: {
+    type: 'object',
+    properties: {
+      from: { type: 'integer', minimum: 0, description: 'How many commits come before the first one that is read.' },
+      count: { type: 'integer', minimum: 1, maximum: STRETCH, description: 'How many commits are read.' },
+    },
+    required: ['from', 'count'],
+  },
+  run: async ({ from, count }, host) => {
+    const { repository, commits } = await historyOf(host);
+    const hashes = commits.slice(from, from + count).map(one => one.hash);
+    return touchedIn(await repository.changes(hashes, false));
+  },
+};
+
+/** Who changed files last within commits that are in the order they are played; one that was only taken away is left out. */
+export function touchedIn(commits: ReadonlyArray<Pick<Commit, 'author' | 'files'>>): Touched {
+  const people = new Map<string, number>();
+  const files = new Map<string, number>();
+  for (const { author, files: changed } of commits) {
+    let person = people.get(author);
+    if (person === undefined) {
+      person = people.size;
+      people.set(author, person);
+    }
+    for (const { path, change } of changed) {
+      if (change === 'deleted') {
+        files.delete(path);
+      } else {
+        files.set(path, person);
+      }
+    }
+  }
+  return { people: [...people.keys()], files: [...files] };
+}
+
 /* how many commits a summary reads what they changed of at most, the newest, and how many of each list it names */
 const READ = 4000;
 const LISTED = 15;
@@ -117,6 +157,8 @@ export interface Summary {
   readonly contributors: readonly Counted[];
   readonly files: readonly Counted[];
   readonly largest: readonly SizedFile[];
+  /** of how many of the files that are there each was the last to change them, as far as was read */
+  readonly last: ReadonlyArray<{ readonly name: string; readonly files: number }>;
   readonly count: number;
   readonly latest: ReadonlyArray<Pick<Commit, 'hash' | 'at' | 'author' | 'subject'>>;
 }
@@ -165,6 +207,15 @@ async function summed(args: Asked, host: ToolServiceHost): Promise<Summary> {
   const files = (await repository.files(args.until === undefined ? undefined : until)).filter(file =>
     inside(file.path),
   );
+  const there = new Set(files.map(file => file.path));
+  const touched = touchedIn(found);
+  const last = new Map<string, number>();
+  for (const [path, person] of touched.files) {
+    if (there.has(path)) {
+      const name = touched.people[person];
+      last.set(name, (last.get(name) ?? 0) + 1);
+    }
+  }
   return {
     total: asked.length,
     read: reading.length,
@@ -173,6 +224,10 @@ async function summed(args: Asked, host: ToolServiceHost): Promise<Summary> {
     contributors: most(people),
     files: most(changed).slice(0, LISTED),
     largest: [...files].sort((a, b) => b.size - a.size).slice(0, LISTED),
+    last: [...last]
+      .map(([name, count]) => ({ name, files: count }))
+      .sort((a, b) => b.files - a.files || a.name.localeCompare(b.name))
+      .slice(0, LISTED),
     count: files.length,
     latest: found
       .slice(-LISTED)
@@ -198,6 +253,10 @@ export function saidOf(summary: Summary): string {
     listed(
       'Contributors by commits',
       contributors.slice(0, LISTED).map(one => `${one.name}: ${one.commits}`),
+    ),
+    listed(
+      'Contributors by how many of the files they were the last to change',
+      summary.last.map(one => `${one.name}: ${one.files}`),
     ),
     listed(
       'Files by how many commits changed them',
@@ -241,10 +300,10 @@ const summary: ToolCall<Asked, Summary> = {
   run: summed,
   agent: {
     description:
-      'Says who worked on a Git repository and what they changed: the contributors by how many commits they made, the files that changed most, the largest files, and the latest commits, over the whole history or a part of it.',
+      'Says who worked on a Git repository and what they changed: the contributors by how many commits they made, of how many files they were the last to change, the files that changed most, the largest files, and the latest commits, over the whole history or a part of it.',
     meta: { title: 'Sum up the Git history', effect: { does: 'reads' } },
     said: saidOf,
   },
 };
 
-export const calls = { history, historyCommits, historyFiles, summary } satisfies ToolCalls;
+export const calls = { history, historyCommits, historyFiles, historyTouched, summary } satisfies ToolCalls;

@@ -20,10 +20,11 @@ import {
   type Commit,
   type Course,
   type SizedFile,
+  type Touched,
 } from '../model/history';
 import { packed, radiusOf } from '../model/layout';
 import { Scene } from '../model/scene';
-import { saidOf, type Summary } from '../service/calls/calls';
+import { saidOf, touchedIn, type Summary } from '../service/calls/calls';
 
 const START = Date.UTC(2026, 0, 1) / 1000;
 const made = (at: number, author: string, files: Commit['files'], hash = String(at)): Commit => ({
@@ -141,6 +142,47 @@ test('a commit brings who wrote it to the files it changed, which glow for a whi
   assert.equal(file.heat, 0);
 });
 
+test('who changed a file last is what is played, and before that what is read back, the newest first', () => {
+  const scene = new Scene();
+  scene.hold(['a', 'b', 'c', 'd'].map(path => ({ path, size: 10 })));
+  scene.play(made(START, 'Dana Lee', [{ path: 'a', change: 'modified', size: 10 }]), true);
+  const newer = touchedIn([
+    made(START, 'Aiko Mori', [
+      { path: 'a', change: 'modified', size: 10 },
+      { path: 'b', change: 'modified', size: 10 },
+    ]),
+    made(START, 'Noor Haddad', [
+      { path: 'b', change: 'modified', size: 10 },
+      { path: 'c', change: 'deleted', size: 0 },
+    ]),
+  ]);
+  assert.equal(scene.touched(newer), true);
+  assert.equal(
+    scene.touched(
+      touchedIn([
+        made(START, 'Tomas Berg', [
+          { path: 'b', change: 'added', size: 10 },
+          { path: 'c', change: 'added', size: 10 },
+          { path: 'd', change: 'added', size: 10 },
+        ]),
+      ]),
+    ),
+    false,
+  );
+  assert.deepEqual(
+    [...scene.files.values()].map(file => [file.path, file.touchedBy]),
+    [
+      ['a', 'Dana Lee'],
+      ['b', 'Noor Haddad'],
+      ['c', 'Tomas Berg'],
+      ['d', 'Tomas Berg'],
+    ],
+  );
+  /* another moment is another story */
+  scene.clearPeople();
+  assert.equal(scene.untouched(), true);
+});
+
 test('nothing moves on for ever: a scene that is held comes to rest, everything where a number says', () => {
   const scene = new Scene();
   scene.hold(Array.from({ length: 300 }, (_, at) => ({ path: `f${at % 20}/g${at % 7}/${at}.ts`, size: at * 40 })));
@@ -192,6 +234,12 @@ test('the service tells the history of a repository the tool was added to, and n
         { path: 'src/b.txt', change: 'deleted', size: 0 },
       ],
     );
+    const { people, files: touched } = await project.tools.call<Touched>(root, 'historyTouched', { from: 0, count: 2 });
+    assert.deepEqual(Object.fromEntries(touched.map(([path, person]) => [path, people[person]])), {
+      '.adp': 'A test',
+      'docs/c.md': 'Noor Haddad',
+      'src/a.txt': 'Noor Haddad',
+    });
     const files = await project.tools.call<SizedFile[]>(root, 'historyFiles', {});
     assert.deepEqual(files.map(file => file.path).sort(), ['.adp', 'docs/c.md', 'src/a.txt']);
     await assert.rejects(project.tools.call(root, 'historyCommits', { from: -1, count: 1 }));
@@ -233,12 +281,14 @@ test('what the agent is told sums up who changed what, and says where nothing wa
     ],
     files: [{ name: 'src/a.ts', commits: 4 }],
     largest: [{ path: 'src/b.ts', size: 2500 }],
+    last: [{ name: 'Noor Haddad', files: 2 }],
     count: 2,
     latest: [{ hash: 'abc', at: START + DAY, author: 'Dana Lee', subject: 'Do it' }],
   };
   const said = saidOf(summary);
   assert.match(said, /^4 commits by 2 contributors from 1 Jan 2026 to 2 Jan 2026/);
   assert.match(said, /newest 4000 of 5000 commits/);
+  assert.match(said, /last to change:\n- Noor Haddad: 2/);
   assert.match(said, /- src\/b\.ts: 2\.5 kB/);
   assert.match(said, /- abc 2 Jan 2026 Dana Lee: Do it/);
   assert.match(saidOf({ ...summary, contributors: [] }), /No commit/);
