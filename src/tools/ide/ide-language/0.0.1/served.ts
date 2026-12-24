@@ -36,9 +36,11 @@ export interface LanguageProgram {
   readonly runsCode?: true;
 }
 
-/** What a language tool is handed to say what the worker is asked of a file: its own settings, and the schemas of
-    the settings of the tools the project runs. */
-export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas'>;
+/** What a language tool is handed to say what the worker is asked of a file: its own settings, the schemas of the
+    settings of the tools the project runs, the text of a file of the project, and ide-io's faces with what the program
+    offers where it runs. */
+export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas' | 'text'> &
+  Partial<Pick<ToolServiceHost, 'io' | 'offered'>>;
 
 /** A place in a text as the protocol counts it: lines and characters from 0. */
 export interface LanguagePosition {

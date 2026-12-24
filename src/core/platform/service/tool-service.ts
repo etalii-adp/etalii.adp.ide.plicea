@@ -124,6 +124,10 @@ export interface ToolServiceHost {
       those they are made of (each tool's settings-schema.json): what a tool that checks or completes such files holds
       them to */
   readonly settingsSchemas?: () => readonly object[];
+  /** the text of a file of the project as it is on disk, by its address from the project's root: undefined where
+      there is none, it is no text or it is larger than a text a tool reads at once. Wherever Plicea runs, the online
+      version included, as a file a document names beside it is read (the schema of a JSON file) */
+  readonly text?: (address: string) => Promise<string | undefined>;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;

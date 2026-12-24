@@ -25,7 +25,6 @@ import {
   type DataOffered,
   type DataPosition,
   type DataRange,
-  type DataSchemas,
 } from './asked';
 import { yamlRead } from './yaml';
 
@@ -42,7 +41,8 @@ let held: string | undefined;
 function serviceOf(): LanguageService {
   service ??= getLanguageService({
     schemaRequestService: uri => {
-      const text = known.get(uri);
+      /* a schema is known with or without the sign its name may end in */
+      const text = known.get(uri) ?? known.get(`${uri}#`) ?? known.get(uri.replace(/#$/, ''));
       return text === undefined ? Promise.reject(new Error(`No schema is known as ${uri}.`)) : Promise.resolve(text);
     },
     workspaceContext: { resolveRelativePath: (relative, from) => new URL(relative, from).href },
@@ -50,20 +50,36 @@ function serviceOf(): LanguageService {
   return service;
 }
 
-/* holds the texts that follow to a schema, or to none */
-function hold(schemas: DataSchemas | undefined): LanguageService {
+/* what every text is called while it is read: a name of a schema that is no address is one beside it */
+const textUri = (as: string): string => `file:///text.${as}`;
+const sameSchema = (a: string, b: string | undefined): boolean => a.replace(/#$/, '') === b?.replace(/#$/, '');
+
+/* holds the texts that follow to a schema, or to none; what a text itself calls its schema leads to the same */
+function hold({ schemas, names, as }: DataOf): LanguageService {
   const one = serviceOf();
   let changed = held !== schemas?.schema;
-  for (const schema of schemas?.all ?? []) {
-    const id = (schema as { $id?: unknown }).$id;
-    if (typeof id !== 'string') {
-      continue;
-    }
-    const text = JSON.stringify(schema);
+  const know = (id: string, text: string): void => {
     if (known.get(id) !== text) {
       known.set(id, text);
       one.resetSchema(id);
       changed = true;
+    }
+  };
+  for (const schema of schemas?.all ?? []) {
+    const id = (schema as { $id?: unknown }).$id;
+    if (typeof id === 'string') {
+      know(id, JSON.stringify(schema));
+    }
+  }
+  if (names) {
+    let named: string | undefined;
+    try {
+      named = new URL(names, textUri(as)).href;
+    } catch {
+      named = undefined;
+    }
+    if (named && !sameSchema(named, schemas?.schema)) {
+      know(named, JSON.stringify(schemas ? { $ref: schemas.schema } : {}));
     }
   }
   if (changed) {
@@ -86,8 +102,8 @@ interface Read {
 }
 
 function read(asked: DataOf & { readonly text: string }, text = asked.text): Read {
-  const one = hold(asked.schemas);
-  const document = TextDocument.create(`file:///text.${asked.as}`, asked.as, 1, text);
+  const one = hold(asked);
+  const document = TextDocument.create(textUri(asked.as), asked.as, 1, text);
   if (asked.as === 'json') {
     return { service: one, document, json: one.parseJSONDocument(document), faults: [] };
   }
@@ -112,6 +128,37 @@ const findingOf = (found: Diagnostic): DataFinding => ({
   ...(found.code === undefined ? {} : { code: String(found.code) }),
 });
 
+/* Why a text that names a schema is checked for its form only, as a remark where it names the schema: the value of
+   `$schema` in a JSON text, and the comment that names it in a YAML one. */
+function unheld(asked: DataOf & { readonly text: string }, document: Text, json: JSONDocument): DataFinding[] {
+  if (!asked.unheld) {
+    return [];
+  }
+  let [from, to] = [0, Math.max(asked.text.indexOf('\n'), 0) || Math.min(asked.text.length, 1)];
+  if (asked.as === 'json') {
+    const named =
+      json.root?.type === 'object'
+        ? json.root.properties.find(property => property.keyNode.value === '$schema')?.valueNode
+        : undefined;
+    if (named) {
+      [from, to] = [named.offset, named.offset + named.length];
+    }
+  } else {
+    const line = /^#.*\$schema.*$/m.exec(asked.text);
+    if (line) {
+      [from, to] = [line.index, line.index + line[0].trimEnd().length];
+    }
+  }
+  return [
+    {
+      range: { start: document.positionAt(from), end: document.positionAt(to) },
+      severity: 3,
+      message: asked.unheld,
+      code: 'schema',
+    },
+  ];
+}
+
 /** What is wrong in a text: in its form, and against the schema it is held to. */
 export async function checked(asked: DataOf & { readonly text: string }): Promise<DataFinding[]> {
   const { service: one, document, json, faults } = read(asked);
@@ -120,12 +167,21 @@ export async function checked(asked: DataOf & { readonly text: string }): Promis
     faults.some(fault => fault.severity === 1) && asked.as === 'yaml'
       ? []
       : await one.doValidation(document, json, {
-          comments: 'error',
-          trailingCommas: 'error',
+          comments: asked.lenient ? 'ignore' : 'error',
+          trailingCommas: asked.lenient ? 'ignore' : 'error',
           schemaValidation: asked.schemas ? 'error' : 'ignore',
           schemaRequest: 'warning',
         });
-  const all = [...faults, ...found.map(findingOf)];
+  /* the key that names the schema belongs to every JSON text, whatever keys its schema allows */
+  const naming =
+    asked.as === 'json' && json.root?.type === 'object'
+      ? json.root.properties.find(property => property.keyNode.value === '$schema')?.keyNode
+      : undefined;
+  const at = naming ? document.positionAt(naming.offset) : undefined;
+  const held = found.filter(
+    one => !at || one.range.start.line !== at.line || one.range.start.character !== at.character,
+  );
+  const all = [...unheld(asked, document, json), ...faults, ...held.map(findingOf)];
   const seen = new Set<string>();
   return all
     .filter(one => {

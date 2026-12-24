@@ -29,7 +29,7 @@ import { Avatar, BranchLabel, Menus, ProjectLabel, Status } from './titlebar.tsx
 import { openRuns, runChosen, showRuns, stopChosen } from './runs';
 /* what the update and push buttons say, as the Git tool window says it too */
 import { SyncCount } from '../tool/shared/sync-count.tsx';
-import { next } from './views';
+import { next, viewOf } from './views';
 import { undo, undoLabels } from './undo';
 import { problemsPart } from './given-parts';
 import { own, state } from './state';
@@ -447,7 +447,9 @@ export function renderStatus(): void {
   const note = storageNote();
   const tab = tabOf(item);
   const code = tab ? false : item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
-  const language = (code && !tab && languagePart()?.status(pathIn(item))) || null;
+  /* the language of a file whose text shows: one of a tool of text, or one another tool shows as its text now */
+  const asText = code || (!tab && !item.pseudo && viewOf(item) === 'text');
+  const language = (asText && !tab && languagePart()?.status(pathIn(item))) || null;
   draw(
     $('#status'),
     h(Status, {

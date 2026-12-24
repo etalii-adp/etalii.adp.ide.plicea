@@ -82,15 +82,19 @@ test('a plain .speckit.yaml file of a level of a clone is added as a Spec Kit, a
     const text = '# Another Spec Kit\nroot: ..\n';
     /* Documentation does not take a Spec Kit, so a file of its ending is a plain file there until it is added */
     await writeFile(join(clone.folder, 'documentation', 'plans.speckit.yaml'), text);
-    await writeFile(join(clone.folder, 'documentation', 'plans.yaml'), text);
-    await workspace.opened.changed(project.info.id, ['documentation/plans.speckit.yaml', 'documentation/plans.yaml']);
+    /* a YAML file is an element of Documentation by its name, so it has another name than the Spec Kit will */
+    await writeFile(join(clone.folder, 'documentation', 'other-plans.yaml'), text);
+    await workspace.opened.changed(project.info.id, [
+      'documentation/plans.speckit.yaml',
+      'documentation/other-plans.yaml',
+    ]);
     const level = await project.solution.revealPath('documentation');
     assert.ok(level, 'Documentation');
     await project.solution.expand(level, {});
     assert.ok(level.children?.length, 'what Documentation holds is read');
     assert.ok(!level.children.some(one => one.kind === 'speckit'), 'no Spec Kit in Documentation before it is added');
     /* a file whose name does not end in the kind's ending is refused, and changes nothing */
-    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'plans.yaml'))).code, 'invalid');
+    assert.equal((await refused(project.solution.add(level, 'speckit', '', 'other-plans.yaml'))).code, 'invalid');
     const { item } = await project.solution.add(level, 'speckit', '', 'plans.speckit.yaml');
     assert.equal(item.kind, 'speckit');
     assert.equal(item.name, 'plans');

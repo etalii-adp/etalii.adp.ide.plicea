@@ -18,6 +18,14 @@ export interface DataOf {
   readonly as: DataForm;
   /* none where the file is held to no schema: only its form is checked then */
   readonly schemas?: DataSchemas;
+  /* what the text itself calls its schema, where it names one (the `$schema` of a JSON text): that name leads to the
+     schema it is held to, or to none, so that nothing else is looked for under it */
+  readonly names?: string;
+  /* why the text is checked for its form only although it names a schema, in a sentence: said as a remark where the
+     schema is named */
+  readonly unheld?: string;
+  /** whether a JSON text may hold comments and commas at the end of a list, as the files of TypeScript's settings do */
+  readonly lenient?: true;
 }
 
 export interface DataPosition {
@@ -35,10 +43,10 @@ export type DataAsked =
   | ({ readonly do: 'complete'; readonly text: string; readonly position: DataPosition } & DataOf)
   | ({ readonly do: 'describe'; readonly text: string; readonly position: DataPosition } & DataOf);
 
-/** What is wrong at a place, as a diagnostic of the protocol: severity 1 an error, 2 a warning. */
+/** What is wrong at a place, as a diagnostic of the protocol: severity 1 an error, 2 a warning, 3 a remark. */
 export interface DataFinding {
   readonly range: DataRange;
-  readonly severity: 1 | 2;
+  readonly severity: 1 | 2 | 3;
   readonly message: string;
   readonly code?: string;
 }

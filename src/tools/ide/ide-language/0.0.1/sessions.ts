@@ -581,6 +581,7 @@ export type LanguageHost = Pick<
   | 'offered'
   | 'worker'
   | 'settingsSchemas'
+  | 'text'
 >;
 
 /** How a session learns whether a person trusts the project: always, until trust.ts says otherwise. */
