@@ -24,6 +24,7 @@ import {
 } from '../../../disk/settings';
 import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../storage/ids';
+import { wrapsFolder } from '../../../storage/rules';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';
 import type { DiskProject } from '../project';
 import { leadsToOwn, readOnly, readThrough, type Node } from '../nodes';
@@ -84,13 +85,22 @@ function canvasOwn(disk: DiskProject, node: Node): void {
     throw readOnly(link);
   }
 }
-/* how a level shows by what everybody gets, and by what the levels above it show as */
-function shownWithoutOwn(shared: View | undefined, node: Node): View {
+/* An element that wraps the folder of its document (a .NET solution or project, a Node.js project) shows that folder's
+   files under it where nobody said how it shows, as the pages draw it (modeOf of the IDE's model). */
+const wraps = (disk: DiskProject, node: Node): boolean =>
+  !!node.found.folder && wrapsFolder(disk.kind(node)?.storedFiles ?? []);
+/* How a level shows by what everybody gets, by what it wraps, and by what the levels above it show as. Without what it
+   wraps, a person who chose Logical Structure for a .NET project below a level that shows so kept nothing, and it
+   went on showing its files. */
+function shownWithoutOwn(shared: View | undefined, node: Node, disk: DiskProject): View {
   if (shared) {
     return shared;
   }
+  if (wraps(disk, node)) {
+    return 'files';
+  }
   for (let above = node.parent; above; above = above.parent) {
-    const view = above.held?.user?.view ?? above.held?.settings.view;
+    const view = above.held?.user?.view ?? above.held?.settings.view ?? (wraps(disk, above) ? 'files' : undefined);
     if (view) {
       return view;
     }
@@ -154,7 +164,7 @@ export function serveLevels(workspace: Workspace): void {
       const view: View = request.view === ViewMode.FILES ? 'files' : 'logical';
       /* a link shows as the folder it leads to says */
       const shared = disk.isLink(node) ? node.held?.settings.view : (await sheetOf(disk, node)).settings.view;
-      if (view === shownWithoutOwn(shared, node)) {
+      if (view === shownWithoutOwn(shared, node, disk)) {
         delete settings.view;
       } else {
         settings.view = view;
