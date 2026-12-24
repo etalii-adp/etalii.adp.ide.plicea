@@ -13,7 +13,7 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, row, viewAs } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -67,6 +67,7 @@ async function opened(another, errors, { home, env, changed } = {}) {
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
   await expand(page, 'Applications');
+  await viewAs(page, 'Grid Loss Explorer', 'File System');
   await expand(page, 'Grid Loss Explorer');
   return { program, clone, page };
 }
@@ -316,6 +317,7 @@ if (process.env.SCREENSHOT) {
         await page.locator('[data-tw="git"]').first().click();
       }
       await expand(page, 'Applications');
+      await viewAs(page, 'Grid Loss Explorer', 'File System');
       await expand(page, 'Grid Loss Explorer');
       await shown(page);
       await page.locator('#doc .np-newer').first().waitFor({ timeout: 30000 });

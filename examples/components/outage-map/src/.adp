@@ -2,7 +2,6 @@
 id: 7ryklmurr4tupnm38owkunbhy
 name: "Source"
 kind: adp/structure-group@0.0.1
-view: files
 accepts: [adp/source-tscript, adp/structure-group]
 children:
   - { id: 2yenubm3b1f5k3j5nvafid9kc, file: index.ts, name: "Entry point", kind: adp/source-tscript@0.0.1 }

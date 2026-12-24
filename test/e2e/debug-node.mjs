@@ -9,7 +9,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, row } from './page.mjs';
+import { expand, row, viewAs } from './page.mjs';
 
 /* a script beside the example's packages: it adds up the customers of the outages, outage by outage */
 const REPORT = `const outages = [
@@ -80,9 +80,11 @@ await test('a breakpoint stops a Node.js program, which shows its call stack and
     await page.setViewportSize({ width: 1400, height: 1300 });
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['Applications', 'Outage Dashboard', 'Packages', 'outage-report']) {
+    for (const folder of ['Applications', 'Outage Dashboard', 'Packages']) {
       await expand(page, folder);
     }
+    await viewAs(page, 'outage-report', 'File System');
+    await expand(page, 'outage-report');
     await row(page, 'report.ts').dblclick();
     const line = page.locator('#doc .code.debugs .lines > div').nth(LINE - 1);
     await line.waitFor();

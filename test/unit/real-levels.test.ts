@@ -42,8 +42,13 @@ const FILES: Record<string, string> = {
   'wide/.adp': WIDE,
 };
 
-async function shop(files: Record<string, string> = FILES) {
+/* beside: the files of a repository named parts beside the shop */
+async function shop(files: Record<string, string> = FILES, beside?: Record<string, string>) {
   const folder = join(await tempFolder('levels'), 'shop');
+  if (beside) {
+    await write(join(folder, '../parts'), beside);
+    commit(join(folder, '../parts'));
+  }
   await write(folder, files);
   const git = commit(folder);
   const { workspace } = await program({ watching: { watcher: SILENT } });
@@ -212,6 +217,44 @@ test('an element that wraps its folder shows its files until a person says other
   await setView('code0000', ViewMode.FILES);
   await setView('proj0000', ViewMode.LOGICAL);
   assert.equal(await onDisk(own), USER + 'view: logical\n');
+});
+
+test('a linked repository starts as Logical Structure, and so does what wraps its folder in it', async () => {
+  /* the same solution twice: in a repository beside the shop that it links to, and in the shop itself */
+  const project = (id: string) => ({
+    '.adp': adp(id, 'App', 'code-net-solution', [`id: ${id.slice(0, 4)}proj, folder: Lib`]),
+    'App.slnx': '<Solution />\n',
+    'Lib/.adp': adp(`${id.slice(0, 4)}proj`, 'Lib', 'code-net-project'),
+    'Lib/Lib.csproj': '<Project Sdk="Microsoft.NET.Sdk" />\n',
+  });
+  const under = (folder: string, files: Record<string, string>) =>
+    Object.fromEntries(Object.entries(files).map(([path, text]) => [`${folder}/${path}`, text]));
+  const { onDisk, there, level, setView } = await shop(
+    {
+      ...FILES,
+      '.adp': adp('root0000', 'Shop', 'structure-solution', [
+        'id: link0000, folder: linked',
+        'id: own00000, folder: App',
+      ]),
+      'linked/.adp': adp('link0000', 'Linked', 'structure-link', [], ['link:', '  repository: "../parts"']),
+      ...under('App', project('own00000')),
+    },
+    project('part0000'),
+  );
+
+  /* Logical Structure is what the link and the project in it have by themselves: nothing is kept */
+  await setView('link0000', ViewMode.LOGICAL);
+  await setView('partproj', ViewMode.LOGICAL);
+  assert.equal(await there('linked/.user.adp'), false);
+  assert.equal(await there('../parts/Lib/.user.adp'), false);
+  /* File System is a person's own */
+  await setView('partproj', ViewMode.FILES);
+  assert.equal(await onDisk('../parts/Lib/.user.adp'), USER + 'view: files\n');
+  await setView('link0000', ViewMode.FILES);
+  assert.equal((await level('link0000'))?.view, ViewMode.FILES);
+  /* one of the project itself shows its files by itself */
+  await setView('own00000', ViewMode.FILES);
+  assert.equal(await there('App/.user.adp'), false);
 });
 
 test('whether the files git ignores show, and the places a person gave the elements, are kept in the .user.adp beside what it holds already', async () => {

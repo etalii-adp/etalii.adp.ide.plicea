@@ -14,7 +14,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, row } from './page.mjs';
+import { expand, row, viewAs } from './page.mjs';
 
 const found = command => {
   try {
@@ -126,7 +126,9 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     }
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Report']) {
+    await expand(page, 'Applications');
+    await viewAs(page, 'Grid Loss Explorer', 'File System');
+    for (const folder of ['Grid Loss Explorer', 'src', 'Atlas.Grid.Report']) {
       await expand(page, folder);
     }
     /* the project shows every file of its folder: its C# file by its name on disk */
