@@ -21,7 +21,7 @@ Click a contributor, a file or a folder to read more about it in the Properties.
 
 ## Playing the history
 
-The view opens with the repository as it is now. **Play** starts from the first commit, and **Pause** holds the picture where it is. The timeline shows how busy each period was; drag it to go to another day. **Speed** says how much time passes in a second, from a day to a year. Periods in which nothing happened are skipped.
+The view opens with the repository as it is now. **Play** starts from the first commit, and **Pause** holds the picture where it is. The timeline shows how busy each period was; drag it to go to another day. **Speed** says how much time passes in a second, from a minute to a year; at less than a day per second the time is shown beside the day. A longer period in which nothing happened is shortened to about a second.
 
 ## Looking at it
 

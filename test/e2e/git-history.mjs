@@ -72,6 +72,15 @@ await test('the history of a repository is played in a view of it, followed or b
       return;
     }
 
+    /* less than a day in a second shows the time as well */
+    const speed = page.getByRole('combobox', { name: 'Speed' });
+    const usual = await speed.inputValue();
+    for (const label of ['12 hours per second', '1 hour per second', '1 minute per second']) {
+      await speed.selectOption({ label });
+      assert(/\d{4}, \d\d:\d\d$/.test(await page.locator('#doc .gh-day').textContent()), label);
+    }
+    await speed.selectOption(usual);
+
     /* the files in the colours of who changed them last, and the legend with them */
     await page.getByRole('combobox', { name: 'Colour files by' }).selectOption('person');
     await page.locator('#doc .gh-legend').getByText('Noor Haddad').waitFor();

@@ -23,6 +23,7 @@ import {
 import {
   busyness,
   dayOf,
+  minuteOf,
   sizeOf,
   speedFor,
   SPEEDS,
@@ -395,7 +396,8 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
   const shownAt = course && sliding !== undefined ? course.first + (span * sliding) / PLACES : (now?.at ?? 0);
   const files = now?.scene.files.size ?? 0;
   const atEnd = !!course && !!now && now.at >= course.last;
-  const day = course?.total ? dayOf(shownAt) : '';
+  /* where less than a day passes in a second, the time is what moves */
+  const day = course?.total ? (now && now.speed < 1 ? minuteOf : dayOf)(shownAt) : '';
   return {
     canvas,
     keys: keyScope(keys),
