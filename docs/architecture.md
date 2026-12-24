@@ -316,6 +316,8 @@ flowchart LR
 
 Tenancy (the architecture review's recommendation 9): the online version runs one program per browser, for the accounts made in that browser, with nothing shared between visitors and nothing kept anywhere but in that browser. The relay keeps nothing. Its first passage carries no credential; its second passes on the visitor's own Authorization to the service of their repository and logs nothing of it.
 
+GitHub now and then refuses or fails the relay for a moment, since the relay reaches it from addresses it shares with others. `src/core/client/worker/patient.ts` asks for the clone again a few times, and gives up an answer that falls silent, before the page says that the repository cannot be read.
+
 ### A call over the wire
 
 A call travels in an `Envelope`. A command carries an id; when its answer is lost it is sent again under the same id and carried out once. The events a command caused arrive before its answer.
