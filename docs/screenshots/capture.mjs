@@ -622,7 +622,7 @@ const IMAGES = [
   { file: 'theme.png', tools: ['web-theme'], example: 'Atlas Platform', path: ['Portal', 'Portal theme'] },
   {
     file: 'typescript-component.png',
-    tools: ['component-tscript', 'structure-link'],
+    tools: ['structure-link'],
     example: 'Atlas Platform',
     path: ['Components', 'Live outage map'],
     view: 'canvas',
@@ -785,6 +785,7 @@ const IMAGES = [
     ready: '#doc iframe',
     wait: page => page.waitForTimeout(3000),
   },
+  { file: 'component-tscript.png', tools: ['component-tscript', 'library-typescript'], taken: false },
   { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
   { file: 'code-net-analysis-sonar.png', tools: ['code-net-analysis-sonar'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },

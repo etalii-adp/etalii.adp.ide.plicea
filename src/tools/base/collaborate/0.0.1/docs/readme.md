@@ -8,6 +8,7 @@ Lets people work on one document together at the same time: anyone with the link
 
 - Start a collaboration on a document from its context menu, with your name, how long the link works and whether people who join can edit.
 - Share the link, and see who joined and what they do.
+- See the errors and warnings of what is shared in the Problems window, also as someone who joined.
 
 ---
 
