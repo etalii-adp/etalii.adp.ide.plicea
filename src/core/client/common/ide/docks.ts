@@ -178,6 +178,19 @@ function grab(id: PanelId, event: PointerEvent): void {
   });
 }
 
+/* A place that shows a tool window the page has no more shows the first other one docked there; where there is none it
+   stays the one that shows, so that it is in sight again once the page has it again. */
+export function leaveGone(): void {
+  const have = panelIds();
+  for (const place of PLACES) {
+    const id = state.active[place];
+    const other = id && !have.includes(id) && have.find(one => state.docks[one] === place && !inDocument(one));
+    if (other) {
+      update('active', all => void (all[place] = other));
+    }
+  }
+}
+
 /* shows the sides that have a tool window to show, with every tool window in the place it belongs to */
 export function layout(): void {
   /* a place shows only a tool window this page has: the Git window a layout kept is not there without git's tool */
@@ -208,6 +221,12 @@ export function layout(): void {
     panelElements[id].classList.remove('as-document');
     $('#place-' + place).append(panelElements[id]);
     panelElements[id].hidden = state.active[place] !== id;
+  }
+  /* one the page has no more is in no place */
+  for (const id of everyPanel) {
+    if (!have.has(id)) {
+      panelElements[id].remove();
+    }
   }
   drawStripes();
   requestAnimationFrame(() => state.fitCanvas?.(true));

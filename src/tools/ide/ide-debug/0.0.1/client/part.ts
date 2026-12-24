@@ -7,6 +7,8 @@ import { debugging, marks } from './session';
 import { renderDebug } from './window';
 
 export const part: PagePart = {
+  /* without a tool that debugs a program there is nothing to debug, and the page shows none of it */
+  forKinds: kind => !!kind.debugs?.length,
   start: reachOf,
   /* the window reads only what debugging keeps (reach.ts); the Solution, so that a project opened anew shows its own
      breakpoints */
