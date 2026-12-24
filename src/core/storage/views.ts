@@ -174,6 +174,17 @@ export interface Problem {
   /* where in that file it is, from 1, where a tool's check said so: the file opens as text there */
   readonly line?: number;
   readonly column?: number;
+  /* what the program that found it calls it, as TS2322 */
+  readonly toolCode?: string;
+}
+/** How far the check of the files of an item is that is a folder; the counts, the packages that were not found and what
+    checked it, as `TypeScript 6.0.3`, are of the last check that ended. */
+export interface ItemChecked {
+  readonly state: 'off' | 'waiting' | 'checking' | 'checked' | 'failed';
+  readonly errors: number;
+  readonly warnings: number;
+  readonly missing: readonly string[];
+  readonly by: string;
 }
 
 export interface IconChoice {

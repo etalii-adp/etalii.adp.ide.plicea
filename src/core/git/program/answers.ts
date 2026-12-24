@@ -329,7 +329,11 @@ const READ: { [N in GitRow]: (ran: Ran) => Answers[N] } = {
     return { top, own, common };
   },
   status: ran => ({ ...parseStatus(ran.out), ignored: parseIgnored(ran.out) }),
-  checkIgnore: ran => ran.out.split('\0').filter(Boolean),
+  checkIgnore: ran =>
+    ran.out
+      .split('\0')
+      .filter(Boolean)
+      .map(path => path.slice('./'.length)),
   refs: ran => parseRefs(ran.out),
   log: commits,
   logAll: commits,

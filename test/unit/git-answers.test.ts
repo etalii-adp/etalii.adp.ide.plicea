@@ -200,6 +200,11 @@ test('what is ignored is said of each path asked', async () => {
     'dist/out.js',
   ]);
   assert.deepEqual(await browser.checkIgnore(example.repo, ['notes.md']), []);
+  /* a folder that is there is ignored by a rule for folders, as git has it */
+  await fs.promises.mkdir(join(example.repo, 'dist'), { recursive: true });
+  for (const each of [browser, programGit]) {
+    assert.deepEqual(await each.checkIgnore(example.repo, ['dist', 'notes.md']), ['dist']);
+  }
 });
 
 test("the browser's version passes what the program asks of one", async () => {
