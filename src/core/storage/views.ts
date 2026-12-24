@@ -586,6 +586,7 @@ export type DocMode =
   | 'tests'
   | 'analysis'
   | 'structure'
+  | 'history'
   | 'compare'
   | 'resolve';
 export interface CanvasView {

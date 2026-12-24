@@ -27,7 +27,7 @@ import { languagesReady } from '../../src/core/loader/client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
 import type { ToolKind, ToolShared } from '../../src/core/platform/kind';
-import type { ToolClient } from '../../src/core/platform/client/statement';
+import { REPOSITORY, type ToolClient } from '../../src/core/platform/client/statement';
 import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
@@ -239,6 +239,9 @@ const OWN = [
   'notes.tsx',
   'notes.ts',
   'sizes.ts',
+  /* the picture a view plays, frame after frame, and how it is painted (Git History) */
+  'stage.ts',
+  'draw.ts',
 ];
 /* the folders of the tools of the sets */
 const foldersOfAll = (): string[] =>
@@ -256,7 +259,7 @@ const foldersOfAll = (): string[] =>
 const kindless = (folder: string): boolean =>
   !/^export const kind\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* one that is called by a name of its own (ToolShared.named), as OSM Overpass: settings and agent functions of its
-   own, and nothing on a page beside its settings */
+   own, and nothing on a page beside its settings and the ways it adds to what it is added to (Git History) */
 const naming = (folder: string): boolean =>
   kindless(folder) && /^export const named\b/m.test(readFileSync(`${at(folder)}/tool.ts`, 'utf8'));
 /* one that adds ways to show the kinds of others (ToolClient.adds), with code for the pages */
@@ -418,6 +421,7 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
     const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(tool.adds?.length, `${folder} has no kind and adds no way to show one`);
     for (const added of tool.adds ?? []) {
+      if (added.kind === REPOSITORY) continue;
       const of = byName.get(added.kind);
       assert.ok(of, `${folder} adds a way to ${added.kind}, which is no kind of the catalogue`);
       assert.ok(
@@ -428,7 +432,7 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
   }
 });
 
-test('a tool without a kind that is called by a name of its own has settings, agent functions, or both, and no document', async () => {
+test('a tool without a kind that is called by a name of its own has settings, agent functions, or ways it adds, and no document', async () => {
   const folders = foldersOfAll().filter(naming);
   assert.ok(folders.includes('data-gis-osm-overpass'), String(folders));
   for (const folder of folders) {
@@ -447,13 +451,14 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       /* it may add ways to show the items a person adds it to, which its calls are then answered for */
       assert.deepEqual(
         Object.keys(tool).sort(),
-        [...(tool.adds ? ['adds'] : []), 'named', 'settings'],
+        [...(tool.adds ? ['adds'] : []), ...(tool.settings ? ['named', 'settings'] : [])],
         `${folder} shows nothing but its settings and what it adds`,
       );
       for (const added of tool.adds ?? []) {
+        assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);
+        if (added.kind === REPOSITORY) continue;
         const of = byName.get(added.kind);
         assert.ok(of, `${folder} adds a way to ${added.kind}, which is no kind of the catalogue`);
-        assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);
         assert.ok(
           shared.needs?.some(need => need.tool === folderOf(of) && !need.optional),
           `${folder} adds a way to ${added.kind} and is not made of it`,
@@ -465,13 +470,12 @@ test('a tool without a kind that is called by a name of its own has settings, ag
         [],
         `${folder} holds a file no folder of a tool has`,
       );
-      assert.equal(tool.named, shared.named, `${folder} is called the same on both sides`);
+      if (tool.named) assert.equal(tool.named, shared.named, `${folder} is called the same on both sides`);
     }
     const functions = userTools().functions?.find(one => one.tool === folder);
-    const calls = userTools().addedCalls?.find(one => one.tool === folder);
     assert.ok(
-      tool?.settings?.length || functions?.functions.length || calls,
-      `${folder} has neither settings nor functions`,
+      tool?.settings?.length || tool?.adds?.length || functions?.functions.length,
+      `${folder} has no settings, adds no way and has no functions`,
     );
   }
 });

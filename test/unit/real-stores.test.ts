@@ -336,6 +336,13 @@ test('the levels of the settings are files: the host’s only read, the workspac
   /* an empty value takes a key away */
   await page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key: 'keymap.commit', value: '' });
   assert.deepEqual((await read()).project, {});
+
+  /* several set at once, as the Settings dialog does at OK, are all kept */
+  const keys = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'].map(name => `tools.${name}`);
+  await Promise.all(
+    keys.map(key => page.wire.call(Layers.method.set, { projectId, layer: Layer.PROJECT, key, value: 'false' })),
+  );
+  assert.deepEqual(Object.keys((await read()).project).sort(), [...keys].sort());
   close();
 });
 

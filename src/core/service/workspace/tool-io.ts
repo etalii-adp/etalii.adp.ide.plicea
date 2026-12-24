@@ -17,7 +17,7 @@ export function offerToolCalls(
   ioOf = io;
 }
 /** What the program offers its tools where it runs, and ide-io's faces for a tool, with the hosts its own settings
-    name where it declares configuredHosts (src/core/service/workspace/tool-functions.ts). */
+    name where it declares configuredHosts (hostsNamedIn). */
 export const toolOffer = (): ToolOffer => offer;
 export const toolIo = (tool: ToolDeclaring, configured?: readonly string[]): ToolCallIo =>
   (ioOf ?? noIo)(tool, configured);
@@ -37,4 +37,29 @@ function noIo(tool: ToolDeclaring): ToolCallIo {
     ask: refuse,
     connect: refuse,
   };
+}
+
+/** The hosts of the https addresses a tool's own settings name, wherever in their values they stand: the endpoints a
+    person listed, as a list kept as one text. */
+export function hostsNamedIn(values: readonly string[]): string[] {
+  const hosts = new Set<string>();
+  for (const value of values) {
+    let text = value;
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (typeof parsed === 'string') {
+        text = parsed;
+      }
+    } catch {
+      /* read as it is */
+    }
+    for (const found of text.matchAll(/https:\/\/[^\s"'<>\\]+/g)) {
+      try {
+        hosts.add(new URL(found[0]).hostname);
+      } catch {
+        /* no address */
+      }
+    }
+  }
+  return [...hosts];
 }

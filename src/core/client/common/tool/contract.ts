@@ -884,6 +884,11 @@ export interface PagePart {
      storage */
   readonly serves?: string;
   readonly uses?: string;
+  /* the kinds whose tools the part is for, as those whose tools debug a program (ide-debug): it is on the page while the
+     tool of one of them is there and switched on, and left out while none is */
+  readonly forKinds?: (kind: KindInfo) => boolean;
+  /* the folder of the tool whose part it is, as the page's source of the tools says it (page-tools.ts) */
+  readonly tool?: string;
   start?: (reach: PageReach) => void;
   readonly drawn?: readonly PartDrawn[];
   /* what a part does when the selection, or the part of a tool that was picked, changed */

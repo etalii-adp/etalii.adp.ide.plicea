@@ -29,6 +29,7 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
   tests: ['Tests', 'beaker'],
   analysis: ['Analysis', 'chart'],
   structure: ['Canvas', 'canvas'],
+  history: ['History', 'clock'],
   compare: ['Compare', 'diff'],
   resolve: ['Resolve conflicts', 'resolve'],
 };

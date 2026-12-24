@@ -4,17 +4,19 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
+import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import type { Account } from './accounts';
 import type { Node } from './nodes';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
-import { toolSettingsFor } from './stores/layers';
+import { toolLevelsFor, toolSettingsFor } from './stores/layers';
 import { documentOf } from './stores/content';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
+import { repositoryOf } from './tool-repository';
 import { readKept, writeKept } from './system';
-import { toolIo, toolOffer } from './tool-io';
+import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
 /* who tells the pages of a change a tool's service saw */
 const TOOLS: Call = { id: '', user: 'Tools' };
@@ -35,11 +37,9 @@ export function settingIn(settings: Readonly<Record<string, string>>, key: strin
   }
 }
 
-/** The tool a call is of: its folder, and the name its settings are kept under, its kind's or its own (ToolNamed). */
-export interface CalledTool {
-  readonly called: string;
-  readonly name: string;
-}
+/** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
+    it has none (ToolNamed). */
+export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
 
 /** What a tool's service is handed for an item of its kind, or one it was added to, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
@@ -50,11 +50,13 @@ export async function toolServiceHost(
   project: Opened,
   node: Node,
   kind: CalledTool,
-  /* the hosts its own settings name, where it declares configuredHosts */
-  configured: readonly string[] = [],
 ): Promise<ToolServiceHost> {
   const { server } = workspace;
   const type = `adp/${kind.called}`;
+  const levels = await toolLevelsFor(workspace, account, project, kind.name);
+  if (!levels.on) {
+    throw new Refused('invalid', `${kind.called} is switched off on Settings > Tools.`);
+  }
   const own = (prefix: string, key: string): string => `${prefix}.${kind.name}.${key}`;
   const keptFile = (keptName: string): string => {
     const refused = keptNameRefused(keptName);
@@ -76,6 +78,7 @@ export async function toolServiceHost(
   return {
     ...(where ? { where } : {}),
     item: node.id,
+    repository: () => repositoryOf(project, node),
     project: project.disk.id,
     account: account.id,
     async secret(key) {
@@ -98,6 +101,7 @@ export async function toolServiceHost(
       });
     },
     offered: toolOffer(),
-    io: tool => toolIo(tool, configured),
+    /* with the hosts its own settings name, where it declares configuredHosts */
+    io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };
 }

@@ -300,7 +300,13 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
           <Shown v={v} report={report} />
         </div>
       ) : (
-        <p class="sa-none">{state.progress ? 'What it finds shows here when it is done.' : 'Looking'}</p>
+        <p class="sa-none">
+          {state.progress
+            ? 'What it finds shows here when it is done.'
+            : state.loaded && !state.checking
+              ? 'There is no analysis to show. The Problems say why.'
+              : 'Looking'}
+        </p>
       )}
     </div>
   );

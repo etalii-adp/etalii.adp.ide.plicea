@@ -77,6 +77,7 @@ import {
   type LevelInit,
   type Node,
   type ProjectForm,
+  toolsAdded,
 } from './nodes';
 import { toolOf as typeOf } from '../../platform/kind';
 import type { Finding } from '../../platform/service/statement';
@@ -1323,13 +1324,6 @@ export class DiskProject {
   isLevel(node: Node): boolean {
     return this.levelled(node);
   }
-  /* the tools added to an element, each by its type: a file's in its entry, a folder's in its own .adp, and those of what
-     a link leads to */
-  toolsOf(node: Node): readonly string[] {
-    const { found } = node;
-    const own = (found.folder ? found.own?.tools : found.tools) ?? [];
-    return [...new Set([...(node.linked?.settings?.tools ?? []), ...own])];
-  }
   /* the types of the kinds a level takes: what its .adp says, or else what its kind names, or else what any folder
      takes */
   takes(node: Node): readonly string[] {
@@ -1375,7 +1369,7 @@ export class DiskProject {
       colour: found.colour ?? led?.colour ?? '',
       /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
       ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
-      tools: [...this.toolsOf(node)],
+      tools: toolsAdded(node),
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(

@@ -12,32 +12,7 @@ import { toolLevelsFor, toolSettingsFor } from './stores/layers';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { settingIn } from './tool-host';
-import { toolIo, toolOffer } from './tool-io';
-
-/** The hosts of the https addresses a tool's own settings name, wherever in their values they stand: the endpoints a
-    person listed, as a list kept as one text. */
-export function hostsNamedIn(values: readonly string[]): string[] {
-  const hosts = new Set<string>();
-  for (const value of values) {
-    let text = value;
-    try {
-      const parsed: unknown = JSON.parse(value);
-      if (typeof parsed === 'string') {
-        text = parsed;
-      }
-    } catch {
-      /* read as it is */
-    }
-    for (const found of text.matchAll(/https:\/\/[^\s"'<>\\]+/g)) {
-      try {
-        hosts.add(new URL(found[0]).hostname);
-      } catch {
-        /* no address */
-      }
-    }
-  }
-  return [...hosts];
-}
+import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
 /** The functions of the tools without a kind, as the agent of an account in a project is offered them, each with what
     it tells the agent beside its description, which agent/tools.ts says in it (toldOf). */
