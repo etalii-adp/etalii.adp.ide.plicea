@@ -11,6 +11,8 @@ import type { LanguageStateOf, LanguageTold } from '../served';
 const TL: ServingTool = { tool: 'adp/language-tl', name: 'tl', label: 'Tl', serves: ['.tl'] };
 const TLD: ServingTool = { tool: 'adp/language-tld', name: 'tld', label: 'Tl data', serves: ['.data.tl', '.tld'] };
 const ITEM = { id: 'file' } as unknown as Item;
+const labelOf = (line: unknown): string =>
+  typeof line === 'object' && line && 'label' in line ? String(line.label) : '';
 const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
 
 interface Asked {
@@ -109,10 +111,13 @@ test('the status bar says the language, how its service is, and offers Restart a
     does,
   );
   assert.equal(running.text, 'Tl');
-  assert.deepEqual(
-    running.menu().map(line => ('label' in line ? line.label : '')),
-    ['Its language service runs.', 'Version 1.2.3', 'Uses 150 MB of memory', 'Restart', 'Tool Settings'],
-  );
+  assert.deepEqual(running.menu().map(labelOf), [
+    'Its language service runs.',
+    'Version 1.2.3',
+    'Uses 150 MB of memory',
+    'Restart',
+    'Tool Settings',
+  ]);
   const missing = statusOf(
     TL,
     { name: 'Tl', state: 'not-installed', why: 'tl-server was not found.', offers: [] },
@@ -124,6 +129,6 @@ test('the status bar says the language, how its service is, and offers Restart a
   assert.equal(statusOf(TL, undefined, does).text, 'Tl');
   /* no line of the menu ends in an ellipsis */
   for (const line of running.menu()) {
-    assert.doesNotMatch('label' in line ? line.label : '', /(?:\.\.\.|…)$/);
+    assert.doesNotMatch(labelOf(line), /(?:\.\.\.|…)$/);
   }
 });
