@@ -44,8 +44,11 @@ async function both(name: GitRow, ...values: unknown[]): Promise<unknown> {
   const fromBrowser = await said(() => ask(browser, B, name, values));
   const both = `${name}(${JSON.stringify(values)}): git ${JSON.stringify(fromGit)}, browser ${JSON.stringify(fromBrowser)}`;
   assert.deepEqual([fromBrowser.refused, fromBrowser.code], [fromGit.refused, fromGit.code], both);
-  if (fromGit.refused) assert.equal(String(fromBrowser.answer).trim(), String(fromGit.answer).trim(), both);
-  else assert.deepEqual(fromBrowser.answer, fromGit.answer, both);
+  if (fromGit.refused) {
+    assert.equal(String(fromBrowser.answer).trim(), String(fromGit.answer).trim(), both);
+  } else {
+    assert.deepEqual(fromBrowser.answer, fromGit.answer, both);
+  }
   assert.equal(stateOf(B), stateOf(A), both);
   return fromGit.answer;
 }

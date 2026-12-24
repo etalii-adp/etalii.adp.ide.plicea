@@ -29,7 +29,9 @@ import {
 /* two sets of files held beside each other, so that what differs is named by its path */
 function same(written: Files, kept: Files, of: string): void {
   assert.deepEqual([...written.keys()].sort(), [...kept.keys()].sort(), `${of}: other files`);
-  for (const [path, text] of kept) assert.equal(written.get(path), text, `${of}: ${path}`);
+  for (const [path, text] of kept) {
+    assert.equal(written.get(path), text, `${of}: ${path}`);
+  }
 }
 test('every example is a project that reads without an error, with the files a root has and none that git ignores', () => {
   assert.deepEqual(
@@ -51,17 +53,23 @@ test('every example is a project that reads without an error, with the files a r
     const root = read(folder);
     assert.ok(root.folder!.parts.length > 0, `examples/${folder} holds nothing`);
     assert.deepEqual(rootWarnings(files.get('.gitignore'), files.get('.gitattributes')), [], `examples/${folder}`);
-    for (const path of files.keys())
+    for (const path of files.keys()) {
       assert.ok(!/(^|\/)(\.user\.adp|preview\.cache)$/.test(path), `examples/${folder}/${path} is what git ignores`);
+    }
   }
   /* every file of the examples is of one of them */
-  for (const path of Object.keys(examples))
+  for (const path of Object.keys(examples)) {
     assert.ok(path === '.gitattributes' || ROOTS.some(folder => path.startsWith(folder + '/')), `examples/${path}`);
-  for (const text of Object.values(examples)) assert.ok(!text.includes('\r'), 'a file of the examples has a CR');
+  }
+  for (const text of Object.values(examples)) {
+    assert.ok(!text.includes('\r'), 'a file of the examples has a CR');
+  }
 });
 
 test('an example that is read is written again as the same files, byte for byte', () => {
-  for (const folder of ROOTS) same(writeProject(read(folder)), under(folder), `examples/${folder}`);
+  for (const folder of ROOTS) {
+    same(writeProject(read(folder)), under(folder), `examples/${folder}`);
+  }
 });
 
 test('every .adp of the examples is what the schema of its kind allows, and every id is of one element', () => {
@@ -69,7 +77,9 @@ test('every .adp of the examples is what the schema of its kind allows, and ever
   const kinds = new Set<string>();
   let files = 0;
   for (const [path, text] of Object.entries(examples)) {
-    if (!path.endsWith('/.adp')) continue;
+    if (!path.endsWith('/.adp')) {
+      continue;
+    }
     const settings = readSettings(text);
     assert.ok('settings' in settings, `examples/${path}: ${'error' in settings ? settings.error : ''}`);
     assert.ok(
@@ -81,17 +91,19 @@ test('every .adp of the examples is what the schema of its kind allows, and ever
   }
   assert.ok(files > 60, 'the examples have fewer folders than they had');
   /* the system's own kinds, and many of the tools' */
-  for (const needed of [SOLUTION_TYPE, AREA_TYPE, GROUP_TYPE, LINK_TYPE])
+  for (const needed of [SOLUTION_TYPE, AREA_TYPE, GROUP_TYPE, LINK_TYPE]) {
     assert.ok(kinds.has(needed), `no .adp is a ${needed}`);
+  }
   assert.ok(kinds.size > 12, 'the examples hold fewer kinds than they did');
   /* a link carries an id of its own, so the ids of an example and of what it links are all different */
   const seen = new Map<string, string>();
-  for (const folder of ROOTS)
+  for (const folder of ROOTS) {
     everyPart(read(folder), part => {
       assert.match(part.id, /^[0-9a-z]{25}$/, `examples/${folder}: ${part.name}`);
       assert.equal(seen.get(part.id), undefined, `${part.name} of examples/${folder} has the id of another element`);
       seen.set(part.id, folder);
     });
+  }
 });
 
 test('a link of the example says where it leads and nothing of what is there, and leads to the root of a project among the examples', () => {

@@ -170,8 +170,9 @@ test('a merge that stopped at a conflict has the sides of each file, which is re
     () => call(Git.method.conflict, { projectId, file: BOTH }),
     () => call(Git.method.resolve, { projectId, file: BOTH, text: 'Written through the link.\n' }),
     () => call(Git.method.acceptTheirs, { projectId, files: [LOOSE] }),
-  ])
+  ]) {
     assert.equal((await refused(tried())).code, 'outside');
+  }
   assert.deepEqual([await out('both.md'), await out('plain/loose.txt')], [both, loose]);
   await rm(join(repository, 'docs'));
   await rename(away, join(repository, 'docs'));

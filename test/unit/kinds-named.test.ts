@@ -22,11 +22,15 @@ test('no shared file names the kind of a text document', () => {
   const found: string[] = [];
   const named = new RegExp(`(?<!\\[)(['"\`])(${NAMES.join('|')})\\1`);
   for (const file of files('src')) {
-    if (TOOLS.some(folder => file.startsWith(folder))) continue;
+    if (TOOLS.some(folder => file.startsWith(folder))) {
+      continue;
+    }
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, at) => {
-        if (named.test(line) && !DATA.test(line) && !ICON.test(line)) found.push(`${file}:${at + 1}: ${line.trim()}`);
+        if (named.test(line) && !DATA.test(line) && !ICON.test(line)) {
+          found.push(`${file}:${at + 1}: ${line.trim()}`);
+        }
       });
   }
   assert.deepEqual(found, []);

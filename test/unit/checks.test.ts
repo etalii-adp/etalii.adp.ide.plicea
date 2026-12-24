@@ -54,8 +54,9 @@ test('what a browser keeps and every way to a network belong to the storage', ()
 });
 
 test('a page imports the stores, what is kept in this browser and the making of ids, and nothing behind them', () => {
-  for (const open of ['../../storage', '../../storage/local', '../../storage/ids', '../../../storage/index'])
+  for (const open of ['../../storage', '../../storage/local', '../../storage/ids', '../../../storage/index']) {
     assert.equal(find('src/core/client/ide/part.ts', `import { a } from '${open}';`).length, 0, open);
+  }
   for (const shut of [
     '../../storage/backends',
     '../../service/example',
@@ -63,15 +64,17 @@ test('a page imports the stores, what is kept in this browser and the making of 
     '../../storage/stores/git',
     '../../storage/link',
     '../../storage/backend',
-  ])
+  ]) {
     assert.equal(find('src/core/client/ide/part.ts', `import { a } from '${shut}';`).length, 1, shut);
+  }
   assert.equal(find('src/core/storage/stores/git.ts', `import { a } from '../gen/adp/storage/v1/git_pb';`).length, 0);
 });
 
 test('the form of a project on disk imports its own modules, the rules, the ids and the reader of YAML, and nothing else', () => {
   const file = 'src/core/disk/level.ts';
-  for (const open of ['./errors', './root-files', '../storage/rules', '../storage/ids', 'yaml'])
+  for (const open of ['./errors', './root-files', '../storage/rules', '../storage/ids', 'yaml']) {
     assert.equal(find(file, `import { a } from '${open}';`).length, 0, open);
+  }
   assert.equal(find(file, "import type { Read } from './settings';").length, 0);
   /* the shape of a document that the form itself keeps is read as a type, on one line or on several, and as no more */
   assert.equal(find(file, "import type { TableRow } from '../storage/documents';").length, 0);
@@ -94,8 +97,9 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
     '../storage/local',
     'preact',
     './deeper/module',
-  ])
+  ]) {
     assert.equal(find(file, `const a = 1;\nimport { a } from '${shut}';`).length, 1, shut);
+  }
   assert.match(
     find(file, "const a = 1;\nimport { readFileSync } from 'node:fs';")[0],
     /^src\/core\/disk\/level\.ts:2: .* imports node:fs/,
@@ -142,8 +146,9 @@ test('the names of the example data are those of its projects, its people and th
     'Smart Charging Strategy',
     /* an item that is a file, by its entry in the .adp of the folder it is in */
     'Peak load by feeder',
-  ])
+  ]) {
     assert.ok(names.includes(name), `${name} is not held to the example data`);
+  }
   /* a name of one word says nothing about where it came from, and a file that is entered as a file is no name */
   assert.ok(names.every(name => /\s/.test(name)));
   assert.ok(names.length > 120, 'fewer names are held to the example data than were');
@@ -194,13 +199,14 @@ test('only a module that gives an entry point its tools imports what is made of 
     ['src/core/service/backends/common/server/files.ts', 'plicea:lent/service'],
     ['src/core/client/common/ide/shell.ts', 'plicea:page-tools'],
     ['src/tools/adp-users/knowledge-mind-map/client/client.ts', 'plicea:lent/client'],
-  ])
+  ]) {
     assert.ok(
       find(file, `const a = 1;\nimport { X } from '${named}';`).some(
         f => f.startsWith(`${file}:2:`) && refused.test(f),
       ),
       file,
     );
+  }
   /* a type is no import of it */
   assert.ok(!find('src/core/storage/index.ts', "import type { X } from 'plicea:tools';").some(f => refused.test(f)));
   /* the modules that give an entry point its tools do */
@@ -209,8 +215,9 @@ test('only a module that gives an entry point its tools imports what is made of 
     ['src/core/service/workspace/tools-packaged.ts', 'plicea:lent/serve'],
     ['src/core/client/common/page-tools-given.ts', 'plicea:lent/client'],
     ['src/core/client/collaborate/tools-given.ts', 'plicea:lent/service-later'],
-  ])
+  ]) {
     assert.ok(!find(file, `import { X } from '${named}';`).some(f => refused.test(f)), file);
+  }
 });
 
 test('no file of the tools is generated: what is made of their folders is made while a bundle is made', () => {
@@ -221,11 +228,12 @@ test('no file of the tools is generated: what is made of their folders is made w
     'src/tools/_client/tools-modules.generated.ts',
     'src/tools/adp-users/knowledge-mind-map/client/views.generated.tsx',
     'test/support/tools/tools-statements.generated.ts',
-  ])
+  ]) {
     assert.ok(
       (generatedIn([file]) as string[]).some(f => f.startsWith(`${file}:`) && refused.test(f)),
       file,
     );
+  }
   /* the contract's generated code and the example data's are no tool's */
   assert.deepEqual(
     generatedIn([
@@ -265,13 +273,14 @@ test('a tool provides the form of its documents in the disk folder of its backen
     'node:fs',
     '../../../../core/service/backends/common/server/files',
     '../../../../core/client/common/ide/state',
-  ])
+  ]) {
     assert.ok(
       find(form, `import { x } from '${named}';`).some(finding =>
         finding.includes('the form of a project on disk imports'),
       ),
       named,
     );
+  }
   /* a module of a tool's service/ folder is not held to the form */
   assert.equal(
     find('src/tools/adp-users/knowledge-scribbles/service/collaborate/collaborate.ts', "import { x } from 'node:fs';")
@@ -291,15 +300,17 @@ test('a call of the storage contract is answered by the program alone', () => {
     'src/core/service/common/core.ts',
     'src/core/client/worker/online.ts',
     'src/core/client/ide/part.ts',
-  ])
+  ]) {
     assert.equal(answered(file).length, 1, file);
+  }
   /* the program's stores, its example parts and its Git store answer */
   for (const file of [
     'src/core/service/workspace/stores/solution.ts',
     'src/core/service/workspace/example/agent.ts',
     'src/tools/base/git-storage/service/branches.ts',
-  ])
+  ]) {
     assert.equal(answered(file).length, 0, file);
+  }
 });
 
 test('no page imports from the program, wherever the page is and however it imports', () => {
@@ -340,12 +351,13 @@ test('a script draws through its template, and a template holds no state', () =>
     );
     assert.equal(find('src/core/client/ide/part.ts', `import { a } from '${held}';`).length, 0, held + ' in a script');
   }
-  for (const read of ['./model', './kinds', '../common/dom', './part.tsx'])
+  for (const read of ['./model', './kinds', '../common/dom', './part.tsx']) {
     assert.equal(find('src/core/client/ide/part.tsx', `import { a } from '${read}';`).length, 0, read);
+  }
 });
 
 test('the administration portal imports no page of the user portal: what both use is in a common folder', () => {
-  for (const from of ['../ide/main', '../projects/projects', '../login/login', '../wizard/wizard', '../../ide/part'])
+  for (const from of ['../ide/main', '../projects/projects', '../login/login', '../wizard/wizard', '../../ide/part']) {
     assert.match(
       find(
         from.startsWith('../../') ? 'src/core/client/admin/tools/part.ts' : 'src/core/client/admin/part.ts',
@@ -354,8 +366,10 @@ test('the administration portal imports no page of the user portal: what both us
       /^src\/core\/client\/admin\/(tools\/)?part\.ts:1: the administration portal imports .* of the user portal/,
       from,
     );
-  for (const from of ['../common/ide/shell', '../common/dom', '../../storage', '../tools/kind'])
+  }
+  for (const from of ['../common/ide/shell', '../common/dom', '../../storage', '../tools/kind']) {
     assert.equal(find('src/core/client/admin/part.ts', `import { a } from '${from}';`).length, 0, from);
+  }
   assert.equal(
     find('src/core/client/ide/main.ts', "import { a } from '../projects/part';").length,
     0,
@@ -397,8 +411,9 @@ test('a tool reaches the page through the contract alone: the host it is handed,
     './view.tsx',
     '../../data-ontology/public',
     'preact',
-  ])
+  ]) {
     assert.equal(find(view, `import { a } from '${open}';`).length, 0, open);
+  }
   for (const shut of [
     '../../../../core/client/common/ide/state',
     '../../../../core/client/common/ide/tools/shared',
@@ -408,12 +423,13 @@ test('a tool reaches the page through the contract alone: the host it is handed,
     '../../../../core/client/common/tool/parts',
     '../../../../core/storage',
     '../../../../core/storage/rules',
-  ])
+  ]) {
     assert.match(
       find(view, `import { a } from '${shut}';`)[0] ?? '',
       /a tool imports .*; a tool reaches the page through the host it is handed, and src\/core\/client\/common\/tool\/kit and contract/,
       shut,
     );
+  }
   assert.equal(
     find(view, "export { formTool as view } from '../../../../core/client/common/ide/tools/form';").length,
     1,
@@ -434,17 +450,19 @@ test('a tool reaches the page through the contract alone: the host it is handed,
 });
 
 test('the page reaches a tool through the sets it is given and the tools it loads alone', () => {
-  for (const contract of ['../../loader/client/page-tools', '../../platform/client/language', '../../loader/set'])
+  for (const contract of ['../../loader/client/page-tools', '../../platform/client/language', '../../loader/set']) {
     assert.equal(find('src/core/client/ide/main.ts', `import { a } from '${contract}';`).length, 0, contract);
+  }
   for (const tool of [
     '../../../../tools/adp-admin/admin-user/client/view',
     '../../../../tools/adp-users/data-entity/document',
-  ])
+  ]) {
     assert.match(
       find('src/core/client/common/ide/part.ts', `import { a } from '${tool}';`)[0] ?? '',
       /the page imports .*, a file of a tool; the page reaches a tool through the sets it is given/,
       tool,
     );
+  }
   assert.equal(
     find('src/core/client/admin/main.ts', "import { a } from '../../../tools/adp-admin/admin-repository/client/facts';")
       .length,
@@ -559,7 +577,9 @@ test('every backend has a folder of its own, beside what they share and the exam
     ['index.ts', 'names.ts'],
     'beside the folders there are only the module that picks a backend and the names it picks by',
   );
-  for (const name of FOLDERS) assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
+  for (const name of FOLDERS) {
+    assert.ok(existsSync(dir + name + '/index.ts'), name + ' has no index.ts');
+  }
 });
 
 test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone nothing of the IDE's window", () => {
@@ -682,8 +702,9 @@ test('nothing names a part to have it drawn: no repaint, and parts.ts is importe
     "repaint('explorer');",
     'repaintAll();',
     "import { nudge } from './parts';",
-  ])
+  ]) {
     assert.equal(find('src/core/client/common/ide/open.ts', planted).length, 1, planted);
+  }
   assert.equal(find('src/tools/adp-users/web-page/client/view.ts', "repaint('editor');").length, 1, 'in a tool');
   /* the shell registers the parts, and a lookup says to parts.ts that it waits */
   assert.equal(find('src/core/client/common/ide/shell.ts', "import { part } from './parts';").length, 0);
@@ -711,12 +732,13 @@ test('a part changes no state while it draws', () => {
     "  state.search = '';",
     "  update('expanded', set => void set.clear());",
     '  changes(() => undefined);',
-  ])
+  ]) {
     assert.match(
       find('src/core/client/common/ide/shell.ts', registered(planted))[0] ?? '',
       /a part changes the window's state/,
       planted,
     );
+  }
   assert.match(
     find('src/core/client/common/ide/shell.ts', "shown('git', ['Git'], () => {\n  state.document = ROOT;\n});")[0] ??
       '',
@@ -762,12 +784,13 @@ test('a tool uses another through its public face, and what several share is a t
     '../document',
     '../../library-graph-query/public',
     '../../library-graph-query/client/public',
-  ])
+  ]) {
     assert.deepEqual(
       find(view, `import { a } from '${named}';`).filter(f => /another tool/.test(f)),
       [],
       named,
     );
+  }
   /* what such a tool keeps to itself is not */
   assert.ok(find(view, "import { a } from '../../library-geo/geo';").some(f => kept.test(f)));
   /* and shared code outside every tool is refused */
@@ -859,8 +882,9 @@ test('the form of a project on disk is read by the storage, the program and the 
     ['src/core/service/workspace/project.ts', '../../disk/level'],
     ['src/tools/adp-users/knowledge-designer/disk/disk.ts', '../../../../core/disk/names'],
     ['src/core/client/worker/main.ts', '../../disk/level'],
-  ])
+  ]) {
     assert.ok(!find(file, `import { a } from '${named}';`).some(f => page.test(f)), file);
+  }
   assert.ok(
     find('src/core/disk/level.ts', "import { a } from '../service/common/project';").some(f =>
       /imports \.\.\/service\/common\/project/.test(f),
@@ -936,8 +960,11 @@ test('nothing of git or of the git-storage tool imports the program', async () =
     for (const file of files) {
       const path = join(folder, file);
       const text = await readFile(path, 'utf8');
-      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g))
-        if (normalize(join(dirname(path), named)).startsWith('src/core/service/')) reached.push(`${path} -> ${named}`);
+      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+        if (normalize(join(dirname(path), named)).startsWith('src/core/service/')) {
+          reached.push(`${path} -> ${named}`);
+        }
+      }
     }
   }
   assert.deepEqual(reached, []);
@@ -959,8 +986,11 @@ test('the page imports no tool of the base, and those tools import nothing of th
     for (const file of files) {
       const path = join(folder, file);
       const text = await readFile(path, 'utf8');
-      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g))
-        if (wrong(normalize(join(dirname(path), named)))) reached.push(`${path} -> ${named}`);
+      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+        if (wrong(normalize(join(dirname(path), named)))) {
+          reached.push(`${path} -> ${named}`);
+        }
+      }
     }
   };
   await imports(
@@ -1000,11 +1030,12 @@ test('files that import each other, through a type as well, are refused, and the
 
 test('the kit hands the tools the page primitives through page-base alone (etalii.adp spec 116, part G)', () => {
   const kit = 'src/core/client/common/tool/kit.ts';
-  for (const module of ['dom', 'drag', 'keys', 'popups'])
+  for (const module of ['dom', 'drag', 'keys', 'popups']) {
     assert.ok(
       find(kit, `export { a } from '../${module}';`).some(one => one.includes('through page-base alone')),
       module,
     );
+  }
   assert.deepEqual(
     find(kit, `export { a } from '../page-base';`).filter(one => one.includes('page-base alone')),
     [],

@@ -368,7 +368,9 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   assert.deepEqual((await history())[0], 'Delete a note from Shop');
   await undo();
   assert.deepEqual(lines('.adp'), ['+' + line(added.noteId, changes[4][2])]);
-  for (let back = 0; back < 6; back++) await undo();
+  for (let back = 0; back < 6; back++) {
+    await undo();
+  }
   assert.equal(git('status', '--porcelain'), '');
   assert.equal(await onDisk('.adp'), ROOT);
 
@@ -470,11 +472,16 @@ test('the settings of a level an error touches are not written', async () => {
     setShowAll('root0000', true),
     setLayout('root0000', []),
     resetLayout('root0000'),
-  ])
+  ]) {
     assert.equal(await refusal(asked), '.user.adp holds a conflict that is not resolved.');
+  }
   /* what is beside it and is as it should be can be written: the notes of a level whose .user.adp is in conflict */
   await removeNote('root0000', 'n1');
   assert.deepEqual((await history())[2], ['Delete a note from Shop']);
   const now = await moments(folder);
-  for (const path of Object.keys(now)) if (path !== '.adp') assert.equal(now[path], before[path], path);
+  for (const path of Object.keys(now)) {
+    if (path !== '.adp') {
+      assert.equal(now[path], before[path], path);
+    }
+  }
 });

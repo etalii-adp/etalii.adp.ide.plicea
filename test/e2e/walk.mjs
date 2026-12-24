@@ -18,9 +18,13 @@ const read = () => {
   /* an element as its HTML; where something in it has a tree of its own, as the sections of a web page have, with
      that tree in it, written as a template */
   const html = e => {
-    if (!e) return null;
+    if (!e) {
+      return null;
+    }
     const trees = [...e.querySelectorAll('*')].flatMap(inner => inner.shadowRoot ?? []);
-    if (!trees.length) return e.outerHTML;
+    if (!trees.length) {
+      return e.outerHTML;
+    }
     const end = `</${e.localName}>`;
     return e.cloneNode(false).outerHTML.slice(0, -end.length) + e.getHTML({ shadowRoots: trees }) + end;
   };
@@ -38,8 +42,9 @@ const read = () => {
   const fields = [];
   for (const e of every) {
     const side = e.closest('.dock');
-    if (!side) fields.push(e);
-    else if (!sides.has(side)) {
+    if (!side) {
+      fields.push(e);
+    } else if (!sides.has(side)) {
       sides.add(side);
       fields.push(...every.filter(other => other.closest('.dock') === side).sort((a, b) => rank(a) - rank(b)));
     }
@@ -55,7 +60,9 @@ const read = () => {
     theme: document.documentElement.dataset.theme ?? '',
     style: document.documentElement.getAttribute('style') ?? '',
   };
-  if (name !== 'ide') return { page: name, title: document.title, app: html(q('#app')), controls, popups, focus, root };
+  if (name !== 'ide') {
+    return { page: name, title: document.title, app: html(q('#app')), controls, popups, focus, root };
+  }
   const panels = Object.fromEntries(
     [...document.querySelectorAll('[data-panel]')].map(p => [
       p.dataset.panel,
@@ -113,9 +120,13 @@ export async function walk(page, base, { backend, through, refused = [], rested 
                takes seconds is not waited for */
             timer = setTimeout(() => {
               const root = document.documentElement;
-              if (root.hasAttribute('data-tools-loading') || root.hasAttribute('data-tools-coming')) return quiet();
+              if (root.hasAttribute('data-tools-loading') || root.hasAttribute('data-tools-coming')) {
+                return quiet();
+              }
               const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
-              if (works && Date.now() - from < longest) return quiet();
+              if (works && Date.now() - from < longest) {
+                return quiet();
+              }
               watch.disconnect();
               done();
             }, 40);
@@ -135,7 +146,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
      (data-storage-working): what that work changes, such as what git says has changed, is waited for at the service */
   const settle = async within => {
     await settled(within);
-    if (!rested) return;
+    if (!rested) {
+      return;
+    }
     await rested();
     await settled(within);
   };
@@ -145,11 +158,15 @@ export async function walk(page, base, { backend, through, refused = [], rested 
        there at once or not at all: it is given a moment rather than the time of a step, which is waited out in full
        when it fails. A refused step that works is still seen as one that works. */
     const expected = refused.includes(label);
-    if (expected) page.setDefaultTimeout(REFUSED_MS);
+    if (expected) {
+      page.setDefaultTimeout(REFUSED_MS);
+    }
     const was = page.url();
     try {
       await fn();
-      if (expected) page.setDefaultTimeout(STEP_MS);
+      if (expected) {
+        page.setDefaultTimeout(STEP_MS);
+      }
       /* a page that was just opened asks for all it shows, which a busy computer takes longer over than a step */
       await settle(page.url() === was ? undefined : PAGE_MS);
       trace.push({ label, ...(await page.evaluate(read)) });
@@ -157,13 +174,16 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       page.setDefaultTimeout(STEP_MS);
       /* a toast that is still shown goes after a while of its own (at most 7 s): the time of a step, which a refused
          step waited out in full, saw it gone, whatever backend was walked; so does the step after a refused one */
-      if (expected)
+      if (expected) {
         await page
           .waitForFunction(() => !document.querySelector('body > .toast'), null, { timeout: TOAST_MS })
           .catch(() => {});
+      }
       problems.push(`step "${label}" failed: ${e.message.split('\n')[0]}`);
       trace.push({ label, failed: true });
-      if (process.env.WALK_VERBOSE) console.log('FAILED ' + label, problems.at(-1));
+      if (process.env.WALK_VERBOSE) {
+        console.log('FAILED ' + label, problems.at(-1));
+      }
     }
   };
   const row = name => on.row(page, name);
@@ -171,7 +191,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   /* opens the rows on the way to an item, by their twisties, and then the item itself */
   const expand = name => on.expand(page, name);
   const reach = async (...path) => {
-    for (const name of path.slice(0, -1)) await expand(name);
+    for (const name of path.slice(0, -1)) {
+      await expand(name);
+    }
     await open(path.at(-1));
   };
   const item = text =>
@@ -182,7 +204,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       .first();
   const context = async (name, ...path) => {
     await row(name).click({ button: 'right' });
-    if (path.length === 1) await item(path[0]).click();
+    if (path.length === 1) {
+      await item(path[0]).click();
+    }
     if (path.length === 2) {
       await item(path[0]).click();
       await sub(path[0], path[1]).click();
@@ -190,7 +214,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   };
   const top = async (menu, text) => {
     await page.locator(`#menus [data-m="${menu}"]`).click();
-    if (text) await item(text).click();
+    if (text) {
+      await item(text).click();
+    }
   };
   const stripe = id => page.locator(`[data-tw="${id}"]`).first().click();
   const panel = id => page.locator(`[data-panel="${id}"]`);
@@ -221,8 +247,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   if (through) {
     await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''));
     await page.locator('#createForm:visible, #lg-in-browser:visible').first().waitFor({ timeout: 60000 });
-    if (!(await page.locator('#createForm').isVisible()))
+    if (!(await page.locator('#createForm').isVisible())) {
       await page.locator('[data-step="createForm"]').first().click();
+    }
     await page.fill('#cr-name', 'Ada Lovelace');
     await page.fill('#cr-email', 'ada@example.org');
     await page.fill('#cr-pw', 'a password of theirs');
@@ -232,7 +259,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
     await page.goto(base + 'projects/index.html' + (backend ? '?backend=' + backend : ''));
     await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 60000 });
     await page.locator('.pj-row').first().waitFor({ timeout: 60000 });
-  } else await signIn();
+  } else {
+    await signIn();
+  }
 
   /* projects */
   await step('projects: search', () => page.fill('#pj-q', 'tar'));
@@ -405,7 +434,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   /* the canvas */
   /* a canvas says something of its layout only while it is a person's own, where the way back to the shared one is */
   const silent = async () => {
-    if (await page.locator('#cv-note').isVisible()) throw new Error('the canvas has a note about its layout');
+    if (await page.locator('#cv-note').isVisible()) {
+      throw new Error('the canvas has a note about its layout');
+    }
   };
   await step('canvas: the root', () => page.locator('#crumbs button').first().click());
   await step('canvas: nothing is said of the shared layout', () => silent());
@@ -697,7 +728,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   });
   await step('commit: take the rest', async () => {
     const left = panel('commit').locator('.cm-g input:not(:checked)');
-    while (await left.count()) await left.first().click();
+    while (await left.count()) {
+      await left.first().click();
+    }
   });
   /* the commit is made, and what goes out shows before it goes */
   await step('commit: commit and push', async () => {
@@ -711,11 +744,12 @@ export async function walk(page, base, { backend, through, refused = [], rested 
   await step('commit: nothing left', () => stripe('explorer'));
 
   /* the title bar */
-  for (const m of ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window', 'Help'])
+  for (const m of ['File', 'Edit', 'View', 'Navigate', 'Tools', 'Git', 'Window', 'Help']) {
     await step('menu: ' + m, async () => {
       await page.keyboard.press('Escape');
       await top(m);
     });
+  }
   await step('menu: validate', async () => {
     await page.keyboard.press('Escape');
     await top('Tools', 'Validate Solution');
@@ -816,7 +850,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       await page.waitForURL(/\/(projects|ide)\//);
       await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
       await settle();
-      if (!/\/(projects|ide)\//.test(page.url())) throw new Error('the page that signing in led to is signed out');
+      if (!/\/(projects|ide)\//.test(page.url())) {
+        throw new Error('the page that signing in led to is signed out');
+      }
     } catch (e) {
       problems.push(`step "login: sign in" failed: ${e.message.split('\n')[0]}`);
     }
@@ -841,13 +877,19 @@ export function normalise(trace) {
      ticks of its list, which the field before them is none of, then its message and whether it amends. */
   trace = trace.map(step => {
     const commit = step.panels?.commit;
-    if (!commit || commit.controls) return step;
+    if (!commit || commit.controls) {
+      return step;
+    }
     const at = prefix => step.controls.findIndex(field => field.startsWith(prefix));
     const [message, amends] = [at('cm-msg='), at('cm-amend=')];
-    if (message < 0 || amends < 0) return step;
+    if (message < 0 || amends < 0) {
+      return step;
+    }
     const end = Math.max(message, amends) + 1;
     let start = Math.min(message, amends);
-    while (start > 0 && /^[^=]*=(true|false)$/.test(step.controls[start - 1])) start--;
+    while (start > 0 && /^[^=]*=(true|false)$/.test(step.controls[start - 1])) {
+      start--;
+    }
     return {
       ...step,
       controls: [...step.controls.slice(0, start), ...step.controls.slice(end)],
@@ -884,7 +926,9 @@ export function normalise(trace) {
   const seen = new Map();
   const counted = {};
   const name = (kind, v) => {
-    if (!seen.has(v)) seen.set(v, `${kind}${(counted[kind] = (counted[kind] ?? 0) + 1)}`);
+    if (!seen.has(v)) {
+      seen.set(v, `${kind}${(counted[kind] = (counted[kind] ?? 0) + 1)}`);
+    }
     return seen.get(v);
   };
   /* who last changed an item is worked out from its id, so for a new item it differs per visit */
@@ -926,8 +970,13 @@ export function normalise(trace) {
 export function differences(a, b) {
   const out = [];
   const flat = (o, at, into) => {
-    if (o && typeof o === 'object') for (const k of Object.keys(o)) flat(o[k], at ? at + '.' + k : k, into);
-    else into[at] = o;
+    if (o && typeof o === 'object') {
+      for (const k of Object.keys(o)) {
+        flat(o[k], at ? at + '.' + k : k, into);
+      }
+    } else {
+      into[at] = o;
+    }
     return into;
   };
   for (let i = 0, j = 0; i < a.length || j < b.length;) {
@@ -935,8 +984,11 @@ export function differences(a, b) {
     const y = b[j];
     if (!x || !y || x.label !== y.label) {
       /* the step of b is new where a has none of its label any more; otherwise the step of a is gone */
-      if (y && !a.slice(i).some(later => later.label === y.label)) out.push({ step: j++, label: y.label, side: 'b' });
-      else out.push({ step: i++, label: x.label, side: 'a' });
+      if (y && !a.slice(i).some(later => later.label === y.label)) {
+        out.push({ step: j++, label: y.label, side: 'b' });
+      } else {
+        out.push({ step: i++, label: x.label, side: 'a' });
+      }
       continue;
     }
     i++;
@@ -944,17 +996,23 @@ export function differences(a, b) {
     const fx = flat(x, '', {});
     const fy = flat(y, '', {});
     for (const k of new Set([...Object.keys(fx), ...Object.keys(fy)])) {
-      if (fx[k] !== fy[k]) out.push({ step: i - 1, label: x.label, field: k, a: String(fx[k]), b: String(fy[k]) });
+      if (fx[k] !== fy[k]) {
+        out.push({ step: i - 1, label: x.label, field: k, a: String(fx[k]), b: String(fy[k]) });
+      }
     }
   }
   return out;
 }
 /* a difference in words: where it is, and both sides from a little before the first character that differs */
 export function inWords(found, limit = 400) {
-  if (!found.field) return `step ${found.step}: only ${found.side} has it (${found.label})`;
+  if (!found.field) {
+    return `step ${found.step}: only ${found.side} has it (${found.label})`;
+  }
   const { a: s, b: t } = found;
   let at = 0;
-  while (at < s.length && s[at] === t[at]) at++;
+  while (at < s.length && s[at] === t[at]) {
+    at++;
+  }
   return `step ${found.step} "${found.label}" ${found.field}:\n    a: …${s.slice(Math.max(0, at - 80), at + limit)}\n    b: …${t.slice(Math.max(0, at - 80), at + limit)}`;
 }
 export const compare = (a, b, limit = 400) => differences(a, b).map(found => inWords(found, limit));

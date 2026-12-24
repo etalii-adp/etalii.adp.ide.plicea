@@ -26,7 +26,9 @@ const wrongs = page =>
   page.locator('#doc').evaluate((doc, long) => {
     const cards = [...doc.querySelectorAll('.sk-card')];
     const name = cards[0]?.querySelector('.sk-card-name');
-    if (name) name.textContent = long;
+    if (name) {
+      name.textContent = long;
+    }
     const found = [];
     const rows = new Map();
     for (const card of cards) {
@@ -39,20 +41,24 @@ const wrongs = page =>
         bottom: box.bottom - parseFloat(style.borderBottomWidth),
       };
       const what = card.dataset.feature;
-      if (card.scrollWidth > card.clientWidth + 0.5)
+      if (card.scrollWidth > card.clientWidth + 0.5) {
         found.push(`${what}: drawn ${card.scrollWidth} wide in ${card.clientWidth}`);
+      }
       for (const part of card.querySelectorAll('*')) {
         const at = part.getBoundingClientRect();
-        if (!at.width && !at.height) continue;
+        if (!at.width && !at.height) {
+          continue;
+        }
         const out =
           at.left < inner.left - 0.5 ||
           at.right > inner.right + 0.5 ||
           at.top < inner.top - 0.5 ||
           at.bottom > inner.bottom + 0.5;
-        if (out)
+        if (out) {
           found.push(
             `${what}: ${part.className || part.tagName} "${part.textContent.trim().slice(0, 20)}" crosses the border`,
           );
+        }
       }
       /* the bar takes the room the count leaves on its line, from the marks or the card's padding to the count, and
          the count keeps the card's padding on its right as the marks do on their left */
@@ -64,38 +70,53 @@ const wrongs = page =>
         const left = inner.left + parseFloat(style.paddingLeft);
         const right = inner.right - parseFloat(style.paddingRight);
         const near = (a, b) => Math.abs(a - b) <= 1;
-        if (!near(count.right, right)) found.push(`${what}: the count ends at ${count.right}, not at ${right}`);
-        if (!near(marks.left, left)) found.push(`${what}: the marks start at ${marks.left}, not at ${left}`);
-        if (!near(count.left - b.right, 8))
+        if (!near(count.right, right)) {
+          found.push(`${what}: the count ends at ${count.right}, not at ${right}`);
+        }
+        if (!near(marks.left, left)) {
+          found.push(`${what}: the marks start at ${marks.left}, not at ${left}`);
+        }
+        if (!near(count.left - b.right, 8)) {
           found.push(`${what}: ${count.left - b.right}px between the bar and the count`);
+        }
         const beside = b.top < marks.bottom;
-        if (!near(b.left, beside ? marks.right + 8 : left))
+        if (!near(b.left, beside ? marks.right + 8 : left)) {
           found.push(`${what}: the bar starts at ${b.left}, not where the room on its line starts`);
+        }
       }
       /* a bar is drawn still: it is no placeholder that shimmers */
       for (const one of card.querySelectorAll('.sk-bar, .sk-bar *')) {
         const look = getComputedStyle(one);
-        if (look.animationName !== 'none' || look.opacity !== '1')
+        if (look.animationName !== 'none' || look.opacity !== '1') {
           found.push(`${what}: a bar fades (${look.animationName}, opacity ${look.opacity})`);
+        }
       }
       const top = Math.round(box.top);
       rows.set(top, [...(rows.get(top) ?? []), card]);
     }
     for (const [top, ones] of rows) {
-      if (ones.length < 2) continue;
+      if (ones.length < 2) {
+        continue;
+      }
       const bottoms = new Set(ones.map(one => Math.round(one.getBoundingClientRect().bottom)));
-      if (bottoms.size > 1) found.push(`the cards of the row at ${top} are not as high as each other: ${[...bottoms]}`);
+      if (bottoms.size > 1) {
+        found.push(`the cards of the row at ${top} are not as high as each other: ${[...bottoms]}`);
+      }
       const feet = new Set(
         ones.map(one => Math.round(one.querySelector('.sk-card-foot').getBoundingClientRect().bottom)),
       );
-      if (feet.size > 1) found.push(`the feet of the row at ${top} do not line up: ${[...feet]}`);
+      if (feet.size > 1) {
+        found.push(`the feet of the row at ${top} do not line up: ${[...feet]}`);
+      }
       const steps = new Set(
         ones
           .map(one => one.querySelector('.sk-card-step'))
           .filter(Boolean)
           .map(step => Math.round(step.getBoundingClientRect().top)),
       );
-      if (steps.size > 1) found.push(`the steps of the row at ${top} do not line up: ${[...steps]}`);
+      if (steps.size > 1) {
+        found.push(`the steps of the row at ${top} do not line up: ${[...steps]}`);
+      }
     }
     return { found, cards: cards.length };
   }, LONG);
@@ -127,7 +148,9 @@ for (const view of ['overview', 'features']) {
       await page.evaluate(to => {
         const dock = document.getElementById('dock-right');
         dock.style.width = '';
-        if (to) dock.style.width = dock.offsetWidth + document.getElementById('doc').clientWidth - to + 'px';
+        if (to) {
+          dock.style.width = dock.offsetWidth + document.getElementById('doc').clientWidth - to + 'px';
+        }
       }, area);
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
       const drawn = await page.locator('#doc').evaluate(doc => doc.clientWidth);
@@ -136,7 +159,9 @@ for (const view of ['overview', 'features']) {
       if (!cards || found.length) {
         failed++;
         console.log(`not ok - ${name}\n  ${cards ? found.join('\n  ') : 'no card is drawn'}`);
-      } else console.log(`ok - ${name}`);
+      } else {
+        console.log(`ok - ${name}`);
+      }
     }
   }
 }
@@ -150,7 +175,9 @@ for (const theme of THEMES) {
   await page.evaluate(to => (document.documentElement.dataset.theme = to), theme);
   for (const pressed of [false, true]) {
     const button = page.locator('#doc .sk-docbar .ib');
-    if ((await button.getAttribute('aria-pressed')) !== String(pressed)) await button.click();
+    if ((await button.getAttribute('aria-pressed')) !== String(pressed)) {
+      await button.click();
+    }
     await page.mouse.move(1, 1);
     const differs = await button.evaluate(shown => {
       const plain = document.createElement('button');
@@ -167,7 +194,9 @@ for (const theme of THEMES) {
     if (differs.length) {
       failed++;
       console.log(`not ok - ${name}\n  ${differs.join('\n  ')}`);
-    } else console.log(`ok - ${name}`);
+    } else {
+      console.log(`ok - ${name}`);
+    }
   }
 }
 if (errors.length) {

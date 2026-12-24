@@ -32,14 +32,16 @@ export function systemOf(home) {
     XDG_DATA_HOME: join(home, 'data'),
     XDG_CONFIG_HOME: join(home, 'config'),
   };
-  if (process.platform === 'win32')
+  if (process.platform === 'win32') {
     return { env, data: join(env.LOCALAPPDATA, 'EtAlii', 'ADP'), settings: join(env.APPDATA, 'EtAlii', 'ADP') };
-  if (process.platform === 'darwin')
+  }
+  if (process.platform === 'darwin') {
     return {
       env,
       data: join(home, 'Library', 'Application Support', 'EtAlii', 'ADP'),
       settings: join(home, 'Library', 'Preferences', 'EtAlii', 'ADP'),
     };
+  }
   return { env, data: join(env.XDG_DATA_HOME, 'etalii-adp'), settings: join(env.XDG_CONFIG_HOME, 'etalii-adp') };
 }
 
@@ -56,7 +58,9 @@ export const ADMIN = { name: 'administrator', password: 'pw-of-the-test-administ
    program itself, as "npm run service" does, and within how long it may take to say where it is, in milliseconds:
    such a script may build first. */
 export async function startProgram({ home, args = [], env = {}, run, within = 15000, setUp = true } = {}) {
-  if (!run && !existsSync(PROGRAM)) throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
+  if (!run && !existsSync(PROGRAM)) {
+    throw new Error(`${PROGRAM} is not built. Run npm run build first.`);
+  }
   home ??= await newHome();
   const system = systemOf(home);
   const child = spawn(process.execPath, [run ?? PROGRAM, '--no-open', ...args], {
@@ -72,7 +76,9 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
   const said = new Promise((done, failed) => {
     const read = chunk => {
       output += chunk;
-      if (/Stop with Ctrl\+C/.test(output)) done();
+      if (/Stop with Ctrl\+C/.test(output)) {
+        done();
+      }
     };
     child.stdout.setEncoding('utf8').on('data', read);
     child.stderr.setEncoding('utf8').on('data', read);
@@ -87,7 +93,9 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
   const asked = args.includes('--port') ? `http://127.0.0.1:${args[args.indexOf('--port') + 1]}/` : undefined;
   const url = /(?:Open|Users)\s+(http:\/\/\S+)/.exec(output)?.[1] ?? asked ?? admin?.replace(/admin\/$/, '');
   const startCode = /Start code\s+([A-Z0-9]{4}-[A-Z0-9]{4})/.exec(output)?.[1];
-  if (!url || !admin || !startCode) throw new Error('The program did not say where it is: ' + output);
+  if (!url || !admin || !startCode) {
+    throw new Error('The program did not say where it is: ' + output);
+  }
   if (!wasSetUp && setUp) {
     const { wire, Admin } = await connection({ port: Number(new URL(admin).port) }, '', undefined, ADMIN_STORAGE);
     await wire.call(Admin.method.setUp, { ...ADMIN, startCode, folder: join(system.data, 'data') });
@@ -110,10 +118,13 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
     stop: async () => {
       if (!stopping) {
         stopping = true;
-        if (!run) child.kill();
-        else if (process.platform === 'win32')
+        if (!run) {
+          child.kill();
+        } else if (process.platform === 'win32') {
           spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true });
-        else process.kill(-child.pid);
+        } else {
+          process.kill(-child.pid);
+        }
       }
       await ended;
     },
@@ -166,7 +177,9 @@ export async function withoutApplications(folder, applications) {
   const level = join(folder, 'applications', '.adp');
   const text = await readFile(level, 'utf8');
   await writeFile(level, text.slice(0, text.indexOf('children:')));
-  for (const one of applications) await rm(join(folder, 'applications', one), { recursive: true });
+  for (const one of applications) {
+    await rm(join(folder, 'applications', one), { recursive: true });
+  }
 }
 /* A copy of one of the examples of the repository, as a clone of its own. The repositories the example has beside it,
    as Atlas Platform's applications, are each a clone beside it, and its links lead there, as the New Project wizard
@@ -180,7 +193,9 @@ export async function cloneOfExample(home, name, { alone = false } = {}) {
   const beside = {};
   const repositories = examples.find(example => example.folder === name)?.repositories ?? [];
   if (alone) {
-    if (repositories.length) await withoutApplications(folder, repositories);
+    if (repositories.length) {
+      await withoutApplications(folder, repositories);
+    }
     return { folder, git: committed(folder), beside };
   }
   for (const one of repositories) {
@@ -198,10 +213,14 @@ export async function cloneOfExample(home, name, { alone = false } = {}) {
 export async function moments(folder, under = '') {
   const found = {};
   for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
-    if (entry.name === '.git') continue;
+    if (entry.name === '.git') {
+      continue;
+    }
     const path = under ? `${under}/${entry.name}` : entry.name;
     found[path] = (await stat(join(folder, path))).mtimeMs;
-    if (entry.isDirectory()) Object.assign(found, await moments(folder, path));
+    if (entry.isDirectory()) {
+      Object.assign(found, await moments(folder, path));
+    }
   }
   return found;
 }
@@ -211,8 +230,11 @@ export async function filesUnder(folder) {
   const found = [];
   for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
     const path = join(folder, entry.name);
-    if (entry.isDirectory()) found.push(...(await filesUnder(path)));
-    else found.push(path);
+    if (entry.isDirectory()) {
+      found.push(...(await filesUnder(path)));
+    } else {
+      found.push(path);
+    }
   }
   return found;
 }
@@ -227,7 +249,9 @@ export async function filesHolding(folder, texts) {
   const found = [];
   for (const file of await filesUnder(folder)) {
     const bytes = await readFile(file);
-    if (forms.some(form => bytes.includes(form))) found.push(file);
+    if (forms.some(form => bytes.includes(form))) {
+      found.push(file);
+    }
   }
   return found;
 }
@@ -264,11 +288,15 @@ export async function menuEntry(page, menu, entry) {
 
 /* what a person does on the sign-in page */
 export async function createAccount(page, { name, email, password, code, keep = false }) {
-  if (!(await page.locator('#createForm').isVisible())) await page.click('[data-step=createForm]');
+  if (!(await page.locator('#createForm').isVisible())) {
+    await page.click('[data-step=createForm]');
+  }
   await page.fill('#cr-name', name);
   await page.fill('#cr-email', email);
   await page.fill('#cr-pw', password);
-  if (code !== undefined) await page.fill('#cr-code', code);
+  if (code !== undefined) {
+    await page.fill('#cr-code', code);
+  }
   await page.setChecked('#cr-keep', keep);
   await page.click('#createForm [type=submit]');
 }
@@ -382,7 +410,9 @@ export function runner(browser) {
   const only = process.argv[2];
   return {
     async test(name, run) {
-      if (only && !name.includes(only)) return;
+      if (only && !name.includes(only)) {
+        return;
+      }
       ran++;
       const errors = [];
       const started = Date.now();
@@ -395,14 +425,20 @@ export function runner(browser) {
       };
       try {
         await run({ another, errors });
-        if (errors.length) throw new Error(errors.join('; '));
+        if (errors.length) {
+          throw new Error(errors.join('; '));
+        }
         console.log(`ok    ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
       } catch (e) {
         failed++;
         console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 8).join('\n      ')}`);
-        if (process.env.TRACE) console.log(String(e.stack));
+        if (process.env.TRACE) {
+          console.log(String(e.stack));
+        }
       }
-      for (const context of contexts) await context.close();
+      for (const context of contexts) {
+        await context.close();
+      }
     },
     done(what) {
       console.log(failed ? `\n${failed} of ${ran} ${what} failed.` : `\nAll ${ran} ${what} passed.`);
@@ -411,9 +447,12 @@ export function runner(browser) {
   };
 }
 export const assert = (ok, what) => {
-  if (!ok) throw new Error(what);
+  if (!ok) {
+    throw new Error(what);
+  }
 };
 export const equal = (actual, expected, what) => {
-  if (JSON.stringify(actual) !== JSON.stringify(expected))
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
+  }
 };

@@ -17,7 +17,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 const same = (actual, expected, what) =>
   assert(
@@ -335,7 +337,9 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
-  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) {
+    await designer.click();
+  }
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
   same((await page.locator('#doc [data-count]').innerText()).trim(), '3 of 5', 'the tab after a reload');
   same(await page.locator('#doc [data-tab="prepared"]').getAttribute('aria-selected'), 'true', 'Prepared chosen');
@@ -370,7 +374,9 @@ await test('the Type column is made wider and narrower by dragging its border, a
   await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
-  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) {
+    await designer.click();
+  }
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
   assert(Math.abs((await width()) - wider) <= 1, 'the width after a reload');
   await page.locator('#doc .pq-cols .pq-size').dblclick();
@@ -399,7 +405,9 @@ await test('the Type header sorts the rows by type, ascending, descending and as
   await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
-  if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
+  if (!(await designer.evaluate(button => button.classList.contains('on')))) {
+    await designer.click();
+  }
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
   same(await types(), ['Test', 'Fix', 'Feature', 'Docs', ''], 'descending after a reload');
   await sort.click();

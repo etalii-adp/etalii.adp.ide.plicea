@@ -57,7 +57,9 @@ test('a path that cannot be run, and a git that is too old, are said in words', 
   const missing = await lookFor(join(folder, 'no-git'));
   assert.equal(missing.found, '');
   assert.match(missing.problem, /cannot be run as git/);
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') {
+    return;
+  }
   const old = join(folder, 'old-git');
   await writeFile(old, '#!/bin/sh\necho "git version 2.30.1"\n');
   await chmod(old, 0o755);
@@ -92,8 +94,9 @@ test('what a git said of its version is kept for the next start, and asked again
      script cannot be run as a program, as on Windows */
   const windows = process.platform === 'win32';
   const file = join(folder, windows ? 'git.exe' : 'git');
-  if (windows) await copyFile(process.execPath, file);
-  else {
+  if (windows) {
+    await copyFile(process.execPath, file);
+  } else {
     await writeFile(file, '#!/bin/sh\necho "git version 2.40.0"\n');
     await chmod(file, 0o755);
   }

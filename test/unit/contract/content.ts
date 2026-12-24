@@ -11,7 +11,9 @@ const refusal = async (run: Promise<unknown>): Promise<Refused> => {
   try {
     await run;
   } catch (error) {
-    if (error instanceof Refused) return error;
+    if (error instanceof Refused) {
+      return error;
+    }
     throw error;
   }
   throw new Error('It was not refused.');

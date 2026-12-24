@@ -49,8 +49,9 @@ export const exampleArchive = (): Promise<Uint8Array> =>
     const schema = JSON.parse(await readFile('examples/history.schema.json', 'utf8')) as object;
     const history = readHistory(await readFile('examples/history.yaml', 'utf8'), schema);
     const files = new Map<string, Uint8Array>();
-    for (const path of (await ownFiles('examples')) as string[])
+    for (const path of (await ownFiles('examples')) as string[]) {
       files.set(path, new Uint8Array(await readFile(join('examples', path))));
+    }
     const memory = memoryFs() as unknown as RunnerFs;
     await makeExamples(memory, history, files);
     return pack(memory, [REPOSITORY, REMOTES]);
@@ -88,7 +89,9 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
   } as unknown as typeof fs;
   const browser = browserGit({ fs, http, address: ADDRESS, through: '', identity: PERSON });
   useGit(checked(browser));
-  if (start === 'examples') useExamples(examplesInFolder(join(folder, REPOSITORY, 'examples')));
+  if (start === 'examples') {
+    useExamples(examplesInFolder(join(folder, REPOSITORY, 'examples')));
+  }
   const words = { ...parts, answerMs: options.answerMs ?? 0 };
   return online({
     fs: files,
@@ -203,7 +206,9 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
       return { storage, told: () => told };
     },
     async close(): Promise<void> {
-      for (const one of pages) one.close();
+      for (const one of pages) {
+        one.close();
+      }
       await shown.close();
       await rm(folder, GONE);
     },

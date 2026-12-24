@@ -90,9 +90,15 @@ export function filesOf(name, made) {
     .filter(section => section.id)
     .map(section => {
       const said = [`id: ${section.id}`, `name: ${JSON.stringify(section.name)}`];
-      if (section.component) said.push(`component: ${section.component}`);
-      if (section.binding) said.push(`binding: ${JSON.stringify(section.binding)}`);
-      if (section.refresh) said.push(`refresh: ${JSON.stringify(section.refresh)}`);
+      if (section.component) {
+        said.push(`component: ${section.component}`);
+      }
+      if (section.binding) {
+        said.push(`binding: ${JSON.stringify(section.binding)}`);
+      }
+      if (section.refresh) {
+        said.push(`refresh: ${JSON.stringify(section.refresh)}`);
+      }
       return `  - { ${said.join(', ')} }`;
     });
   return {

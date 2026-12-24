@@ -51,5 +51,7 @@ test('every colour of an avatar is a token of its own in both themes, and stands
 
 test('every figure of an avatar has a drawing, and there are sixteen', () => {
   assert.ok(FIGURES.length >= 16);
-  for (const figure of FIGURES) assert.ok(FIGURE_ICONS[figure], `${figure} has no drawing`);
+  for (const figure of FIGURES) {
+    assert.ok(FIGURE_ICONS[figure], `${figure} has no drawing`);
+  }
 });

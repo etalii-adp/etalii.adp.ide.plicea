@@ -69,7 +69,9 @@ const WRITTEN = ['Font', 'Text size', 'Weight', 'Italic', 'Alignment', 'Colour',
 export async function writes(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const sc = tool.locator('#sc');
-  if (await objectsOf(page)) fail('the document holds something before anything is added');
+  if (await objectsOf(page)) {
+    fail('the document holds something before anything is added');
+  }
   const once = await drawnOnce(page);
   /* what the page asks for from here on: nothing of it may be of another site (FR-033) */
   const asked = [];
@@ -84,7 +86,9 @@ export async function writes(page, { read } = {}) {
   const pull = async (places, meanwhile) => {
     await page.mouse.move(...(await at(...places[0])));
     await page.mouse.down();
-    for (const place of places.slice(1)) await page.mouse.move(...(await at(...place)), { steps: 6 });
+    for (const place of places.slice(1)) {
+      await page.mouse.move(...(await at(...place)), { steps: 6 });
+    }
     await meanwhile?.();
     await page.mouse.up();
   };
@@ -188,7 +192,9 @@ export async function writes(page, { read } = {}) {
       : [];
   /* the line of an object once it is as expected; the other lines are the ones they were */
   const lineIs = async (what, id, expected, before) => {
-    if (!read) return [];
+    if (!read) {
+      return [];
+    }
     const lines = await shows(
       `the line of the object after ${what}, expected ${expected}`,
       async () => linesOf(await read()),
@@ -196,8 +202,9 @@ export async function writes(page, { read } = {}) {
       1000,
     );
     const others = list => list.filter(line => idOf(line) !== id);
-    if (before && !same(others(lines), others(before)))
+    if (before && !same(others(lines), others(before))) {
       fail(`after ${what} another line of the file changed than the one of the object`);
+    }
     return lines;
   };
   const pointer = () => page.locator('#sc-surface').evaluate(surface => getComputedStyle(surface).cursor);
@@ -229,8 +236,12 @@ export async function writes(page, { read } = {}) {
   const titles = Object.fromEntries(
     await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => [way.dataset.way, way.title])),
   );
-  if (!titles.label?.startsWith('Label (T). Click the surface and type')) fail(`the label says: ${titles.label}`);
-  if (!titles.memo?.startsWith('Memo. Drag a box and type')) fail(`the memo says: ${titles.memo}`);
+  if (!titles.label?.startsWith('Label (T). Click the surface and type')) {
+    fail(`the label says: ${titles.label}`);
+  }
+  if (!titles.memo?.startsWith('Memo. Drag a box and type')) {
+    fail(`the memo says: ${titles.memo}`);
+  }
   await chooseWay(page, 'memo');
   await shows('the pointer of a memo', pointer, 'crosshair');
   await panel(page, 'properties');
@@ -253,23 +264,28 @@ export async function writes(page, { read } = {}) {
       await choices('Font'),
       FONTS.map(font => font[1]),
     )
-  )
+  ) {
     fail(`the fonts are ${await choices('Font')}`);
-  if (!same(await choices('Text size'), TEXT_SIZES)) fail(`the sizes of a text are ${await choices('Text size')}`);
+  }
+  if (!same(await choices('Text size'), TEXT_SIZES)) {
+    fail(`the sizes of a text are ${await choices('Text size')}`);
+  }
   if (
     !same(
       await choices('Weight'),
       WEIGHTS.map(weight => weight[1]),
     )
-  )
+  ) {
     fail(`the weights are ${await choices('Weight')}`);
+  }
   if (
     !same(
       await choices('Alignment'),
       ALIGNS.map(align => align[1]),
     )
-  )
+  ) {
     fail(`the alignments are ${await choices('Alignment')}`);
+  }
   await shows('the font a label is written in at first', () => field(page, 'Font').inputValue(), 'sans');
   await shows('the size a label is written in at first', () => field(page, 'Text size').inputValue(), '16');
   /* [ and ] make the letters a size smaller and larger */
@@ -287,16 +303,21 @@ export async function writes(page, { read } = {}) {
   await page.keyboard.press('Enter');
   await page.keyboard.type('and south');
   /* nothing is written while it is typed */
-  if (await objectsOf(page)) fail('a label is written while it is typed');
-  if (read && linesOf(await read()).length) fail('the file holds a label while it is typed');
+  if (await objectsOf(page)) {
+    fail('a label is written while it is typed');
+  }
+  if (read && linesOf(await read()).length) {
+    fail('the file holds a label while it is typed');
+  }
   const fresh = await shows(
     'the label while it is typed',
     texts,
     now => now.length === 1 && now[0].typed && now[0].says.replace(/\n$/, '') === 'North\nand south',
   );
   /* its first line is where the surface was clicked: a line of sixteen is twenty high */
-  if (!near(fresh[0].box[0], LABEL[0], 1) || !near(fresh[0].box[1], LABEL[1] - 10, 1))
+  if (!near(fresh[0].box[0], LABEL[0], 1) || !near(fresh[0].box[1], LABEL[1] - 10, 1)) {
     fail(`the label that is typed lies at ${fresh[0].box}`);
+  }
   await page.keyboard.press('Escape');
   await left('after Escape');
   await holds('a label is typed', 1);
@@ -319,7 +340,9 @@ export async function writes(page, { read } = {}) {
   await framed('that was typed', label);
   let lines = await filed('a label is typed', 1);
   const first = `  - { id: ${label}, type: text, order: 1, x: 60, y: 50, text: "North\\nand south" }`;
-  if (read && lines[0] !== first) fail(`the line of the label is ${lines[0]}`);
+  if (read && lines[0] !== first) {
+    fail(`the line of the label is ${lines[0]}`);
+  }
   await shows('the sheet of the label that is selected', () => sheetOf(page), 'Label Selected');
   await shows('what a label has of a look', rows, ['Colour', 'Colour value', ...WRITTEN.slice(0, 5)]);
   await undo('Add label');
@@ -333,8 +356,12 @@ export async function writes(page, { read } = {}) {
   for (const [font, , generic] of FONTS) {
     await field(page, 'Font').selectOption(font);
     const now = await written(`in the font ${font}`, label, { font });
-    if (!now.family.endsWith(generic)) fail(`the font ${font} is ${now.family}, which does not end in ${generic}`);
-    if (now.family.split(',').length < 3) fail(`the font ${font} is ${now.family}, which is no list of fonts`);
+    if (!now.family.endsWith(generic)) {
+      fail(`the font ${font} is ${now.family}, which does not end in ${generic}`);
+    }
+    if (now.family.split(',').length < 3) {
+      fail(`the font ${font} is ${now.family}, which is no list of fonts`);
+    }
   }
   await field(page, 'Font').selectOption('hand');
   for (const size of ['12', '48', '24']) {
@@ -370,7 +397,9 @@ export async function writes(page, { read } = {}) {
   /* each choice is one command */
   await undo('Change label');
   await written('once the colour is undone', label, { slant: 'italic', align: 'right', weight: '700' });
-  if ((await textOf(label)).colour === red) fail('the colour of the label is not undone');
+  if ((await textOf(label)).colour === red) {
+    fail('the colour of the label is not undone');
+  }
   await redo('Change label');
   await written('once the colour is done again', label, { colour: red });
 
@@ -387,7 +416,9 @@ export async function writes(page, { read } = {}) {
     'North\nhere and south',
   );
   /* nothing is written meanwhile */
-  if (read && !linesOf(await read()).includes(looked)) fail('the file changes while a label is typed into');
+  if (read && !linesOf(await read()).includes(looked)) {
+    fail('the file changes while a label is typed into');
+  }
   await page.keyboard.press('Escape');
   await left('after Escape');
   await written('that was typed into', label, { says: 'North\nhere and south', typed: false, colour: red });
@@ -449,17 +480,25 @@ export async function writes(page, { read } = {}) {
     const band = await tool
       .locator('#sc-band')
       .evaluate(rect => [rect.getAttribute('width'), rect.getAttribute('height')]);
-    if (!same(band, ['160', '100'])) fail(`the box of a memo that is drawn shows as ${band}`);
+    if (!same(band, ['160', '100'])) {
+      fail(`the box of a memo that is drawn shows as ${band}`);
+    }
   });
   await typed('once the box of a memo is drawn');
   await focused('once the box of a memo is drawn');
-  if (Number(await tool.locator('#sc-band').getAttribute('width'))) fail('the box that was drawn still shows');
+  if (Number(await tool.locator('#sc-band').getAttribute('width'))) {
+    fail('the box that was drawn still shows');
+  }
   const box = await tool
     .locator('#sc-typing [data-form="memo"] > foreignObject')
     .evaluate(rect => [rect.getAttribute('width'), rect.getAttribute('height')]);
-  if (!same(box, ['160', '100'])) fail(`the memo that is typed has a box of ${box}`);
+  if (!same(box, ['160', '100'])) {
+    fail(`the memo that is typed has a box of ${box}`);
+  }
   await page.keyboard.type(SAYS);
-  if ((await objectsOf(page)) !== 1) fail('a memo is written while it is typed');
+  if ((await objectsOf(page)) !== 1) {
+    fail('a memo is written while it is typed');
+  }
   await page.keyboard.press('Escape');
   await left('after Escape');
   await holds('a memo is typed', 2);
@@ -473,9 +512,13 @@ export async function writes(page, { read } = {}) {
     size: '16px',
   });
   /* what it says wraps in its box: it is as wide as the box and several lines high, and the box is as high as it */
-  if (!near(noted.box[0], 300, 0.6) || !near(noted.box[2], 460, 0.6)) fail(`the text of the memo lies at ${noted.box}`);
+  if (!near(noted.box[0], 300, 0.6) || !near(noted.box[2], 460, 0.6)) {
+    fail(`the text of the memo lies at ${noted.box}`);
+  }
   const high = noted.box[3] - noted.box[1];
-  if (!(high > 100)) fail(`the text of the memo is ${high} high, which is not more than the box that was drawn`);
+  if (!(high > 100)) {
+    fail(`the text of the memo is ${high} high, which is not more than the box that was drawn`);
+  }
   /* the background of a memo is that of the element that holds what it says, which fills its box */
   const NONE = 'rgba(0, 0, 0, 0)';
   const back = () =>
@@ -508,7 +551,9 @@ export async function writes(page, { read } = {}) {
     `^  - \\{ id: ${memo}, type: text, order: 2, x: 300, y: 40, width: 160, height: ${String(held).replace('.', '\\.')}, form: memo, fill: yellow, text: "${SAYS}" \\}$`,
   );
   lines = await lineIs('a memo is typed', memo, memoLine, lines);
-  if (read && lines.length !== 2) fail(`the file has ${lines.length} lines after a memo was typed`);
+  if (read && lines.length !== 2) {
+    fail(`the file has ${lines.length} lines after a memo was typed`);
+  }
   /* its background can be none, and is a colour again */
   await field(page, 'Background').locator('[data-sw="none"]').click();
   await shows('the background of the memo that has none', async () => (await back()).fill, NONE);
@@ -530,7 +575,9 @@ export async function writes(page, { read } = {}) {
   await click(310, 50);
   await selected('the memo is clicked', 1);
   const handle = await tool.locator('#sc-frame [data-handle="e"]').boundingBox();
-  if (!handle) fail('the memo that is selected has no handle at its right side');
+  if (!handle) {
+    fail('the memo that is selected has no handle at its right side');
+  }
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
   await page.mouse.down();
   await page.mouse.move(handle.x + handle.width / 2 - 20, handle.y + handle.height / 2, { steps: 4 });
@@ -542,8 +589,9 @@ export async function writes(page, { read } = {}) {
     now => now.width === 120 && now.height > held,
   );
   const narrowed = await textOf(memo);
-  if (!near(narrowed.box[3] - narrowed.box[1], narrow.height, 0.11))
+  if (!near(narrowed.box[3] - narrowed.box[1], narrow.height, 0.11)) {
     fail(`the memo is ${narrow.height} high and its text ${narrowed.box[3] - narrowed.box[1]}`);
+  }
   lines = await lineIs(
     'the memo is narrower',
     memo,
@@ -584,7 +632,9 @@ export async function writes(page, { read } = {}) {
   const entry = page.locator('#toolbox [data-entry="shape:basic/rectangle"]');
   await entry.scrollIntoViewIfNeeded();
   const from = await entry.boundingBox();
-  if (!from) fail('the search for "Rectangle" does not show the rectangle');
+  if (!from) {
+    fail('the search for "Rectangle" does not show the rectangle');
+  }
   await page.mouse.move(from.x + 40, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + 20, from.y + from.height / 2 + 12, { steps: 3 });
@@ -623,10 +673,13 @@ export async function writes(page, { read } = {}) {
   };
   const centred = async what => {
     const [is, expected] = [middle((await textOf(shape)).box), await about()];
-    if (!near(is[0], expected[0], 1.5) || !near(is[1], expected[1], 1.5))
+    if (!near(is[0], expected[0], 1.5) || !near(is[1], expected[1], 1.5)) {
       fail(`the text of the shape ${what} has its middle at ${is} and the shape at ${expected}`);
+    }
   };
-  if (!within) fail('the shape shows no text');
+  if (!within) {
+    fail('the shape shows no text');
+  }
   await centred('that was typed');
   lines = await lineIs(
     'a shape is typed into',
@@ -694,7 +747,9 @@ export async function writes(page, { read } = {}) {
       line => !!line && !/text|weight|textColour/.test(line.replace('type: shape', '')),
       1000,
     );
-    if (!bare) fail('the shape has no line');
+    if (!bare) {
+      fail('the shape has no line');
+    }
   }
   await undo('Delete text of shape');
   await written('of the shape once that is undone', shape, { says: 'Meter', weight: '700', colour: blue });
@@ -753,14 +808,18 @@ export async function writes(page, { read } = {}) {
   }
   await written('after the erasers', label, { says: 'North\nhere and south!' });
   await written('of the memo after the erasers', memo, { says: SAYS });
-  if (read && (await read()) !== beforeErasers) fail('the file changed when an eraser was dragged over texts');
+  if (read && (await read()) !== beforeErasers) {
+    fail('the file changed when an eraser was dragged over texts');
+  }
   await chooseWay(page, 'select');
 
   /* ---- the page asked no other site for anything, and no object was drawn twice at a moment (FR-033) ---- */
   page.off('request', asks);
   const origin = new URL(page.url()).origin;
   const others = asked.filter(url => !url.startsWith(`${origin}/`) && !/^(data|blob):/.test(url));
-  if (others.length) fail(`the page asked another site for ${others[0]}`);
+  if (others.length) {
+    fail(`the page asked another site for ${others[0]}`);
+  }
   await once('texts');
   return { label, memo, small, shape, line };
 }

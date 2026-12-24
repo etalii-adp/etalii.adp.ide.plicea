@@ -53,7 +53,9 @@ function working(folder) {
 /* a repository with the project committed in it on main, by a person the clone names */
 async function started(folder, person) {
   const made = working(folder);
-  for (const [path, content] of Object.entries(PROJECT)) await made.write(path, content);
+  for (const [path, content] of Object.entries(PROJECT)) {
+    await made.write(path, content);
+  }
   made.git('init', '--quiet', '--initial-branch=main');
   made.git('config', 'user.name', person);
   made.git('config', 'user.email', `${person.toLowerCase().replace(/\W+/g, '.')}@example.test`);

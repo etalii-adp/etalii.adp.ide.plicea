@@ -127,7 +127,9 @@ const said = async (asking: Promise<unknown>): Promise<Said> => {
     const answer = await asking;
     return { answer: answer instanceof Uint8Array ? Buffer.from(answer).toString('utf8') : answer };
   } catch (error) {
-    if (!(error instanceof GitRefused)) throw error;
+    if (!(error instanceof GitRefused)) {
+      throw error;
+    }
     return { refused: true };
   }
 };
@@ -166,8 +168,9 @@ test('every question is compared, acts or is refused', () => {
 });
 
 test('what the browser cannot do is refused in its words', async () => {
-  for (const [name, ...given] of REFUSED)
+  for (const [name, ...given] of REFUSED) {
     await assert.rejects(ask(browser, name, valuesOf(given)), (error: GitRefused) => error.words === NOT_HERE);
+  }
 });
 
 test('what is ignored is said of each path asked', async () => {

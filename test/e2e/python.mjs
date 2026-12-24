@@ -22,7 +22,9 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
 const shot = async (page, name) => {
-  if (process.env.SHOT) await page.screenshot({ path: join(process.env.SHOT, `${name}.png`) });
+  if (process.env.SHOT) {
+    await page.screenshot({ path: join(process.env.SHOT, `${name}.png`) });
+  }
 };
 /* the processes that run something of a folder */
 const processesOf = folder =>
@@ -73,7 +75,9 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     let answer;
     for (let tries = 0; !answer && tries < 50; tries++) {
       answer = await fetch(`http://127.0.0.1:${PORT}/api/areas`).catch(() => undefined);
-      if (!answer) await new Promise(settled => setTimeout(settled, 200));
+      if (!answer) {
+        await new Promise(settled => setTimeout(settled, 200));
+      }
     }
     equal((await answer.json()).length, 4, 'the areas the web application answers');
     await shot(page, '4-running');
@@ -97,7 +101,9 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
         .split('\n')
         .findIndex(one => one.includes('plan = plan_charging(')) + 1;
     await expand(page, STUDIO[1]);
-    for (const folder of ['applications', 'forecast-cli', 'src', 'atlas_forecast_cli']) await expand(page, folder);
+    for (const folder of ['applications', 'forecast-cli', 'src', 'atlas_forecast_cli']) {
+      await expand(page, folder);
+    }
     await row(page, 'commands.py').dblclick();
     const at = page.locator('#doc .code.debugs .lines > div').nth(line - 1);
     await at.scrollIntoViewIfNeeded();
@@ -122,13 +128,20 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     let left = [];
     for (let tries = 0; tries < 30; tries++) {
       left = processesOf(program.home);
-      if (!left.length) break;
+      if (!left.length) {
+        break;
+      }
       await new Promise(settled => setTimeout(settled, 200));
     }
     equal(left.join('\n'), '', 'the processes a stopped program leaves');
   } catch (error) {
-    if (process.env.SHOT)
-      for (const one of browser.contexts()) for (const page of one.pages()) await shot(page, 'failed');
+    if (process.env.SHOT) {
+      for (const one of browser.contexts()) {
+        for (const page of one.pages()) {
+          await shot(page, 'failed');
+        }
+      }
+    }
     throw error;
   } finally {
     await program.stop();
@@ -178,8 +191,13 @@ await test('a Python project of its own is installed, compiled, run and tested',
     await shot(page, 'collector-4-tested');
     equal(clone.git('status', '--porcelain'), '', 'what installing and running write is ignored');
   } catch (error) {
-    if (process.env.SHOT)
-      for (const one of browser.contexts()) for (const page of one.pages()) await shot(page, 'collector-failed');
+    if (process.env.SHOT) {
+      for (const one of browser.contexts()) {
+        for (const page of one.pages()) {
+          await shot(page, 'collector-failed');
+        }
+      }
+    }
     throw error;
   } finally {
     await program.stop();

@@ -34,5 +34,7 @@ test('without a tool that answers Git, every other call of Git is refused in the
     ),
     (error: unknown) => error instanceof Refused && error.message === NO_GIT,
   );
-  for (const method of Object.values(Git.method)) assert.ok(server.answers(method), `${method.name} is answered`);
+  for (const method of Object.values(Git.method)) {
+    assert.ok(server.answers(method), `${method.name} is answered`);
+  }
 });

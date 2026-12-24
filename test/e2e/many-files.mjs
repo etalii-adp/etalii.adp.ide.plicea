@@ -69,7 +69,9 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
         await page.locator('.pj-row').first().dblclick();
         await row(page, 'Large').waitFor();
       });
-      if (!(await log.isVisible())) await page.locator('[data-tw="git"]').first().click();
+      if (!(await log.isVisible())) {
+        await page.locator('[data-tw="git"]').first().click();
+      }
       await page.locator('#g-rows .g-row').first().waitFor();
     });
     equal(await subjects(), told('-n', '100'), 'the first screen of the log');
@@ -128,7 +130,9 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
     await page.locator('#doc-disabled', { hasText: 'holds a conflict' }).waitFor();
 
     /* scrolled to its end, the log reads the commits that follow */
-    if (!(await log.isVisible())) await page.locator('[data-tw="git"]').first().click();
+    if (!(await log.isVisible())) {
+      await page.locator('[data-tw="git"]').first().click();
+    }
     await within('reading on in the log', async () => {
       await page.locator('#g-rows').evaluate(rows => rows.scrollTo(0, rows.scrollHeight));
       await page.locator('#g-rows .g-row').nth(199).waitFor();

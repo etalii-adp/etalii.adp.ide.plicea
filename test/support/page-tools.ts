@@ -5,9 +5,15 @@
 import { ADMIN, BASE, USER } from 'plicea:page-tools';
 import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 
-if (!PAGE_TOOLS.ready) PAGE_TOOLS.say(USER);
-if (!ADMIN_TOOLS.ready) ADMIN_TOOLS.say(ADMIN);
-if (!BASE_TOOLS.ready) BASE_TOOLS.say(BASE);
+if (!PAGE_TOOLS.ready) {
+  PAGE_TOOLS.say(USER);
+}
+if (!ADMIN_TOOLS.ready) {
+  ADMIN_TOOLS.say(ADMIN);
+}
+if (!BASE_TOOLS.ready) {
+  BASE_TOOLS.say(BASE);
+}
 
 /* done once the administration portal's and the base's tools are here, but their views */
 export const pageToolsReady = (): Promise<void> =>

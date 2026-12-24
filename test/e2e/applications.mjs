@@ -23,7 +23,9 @@ import {
 } from './program.mjs';
 
 const { SHOT } = process.env;
-if (SHOT) await mkdir(SHOT, { recursive: true });
+if (SHOT) {
+  await mkdir(SHOT, { recursive: true });
+}
 const shot = (page, name) => (SHOT ? page.screenshot({ path: join(SHOT, `${name}.png`) }) : undefined);
 const APPLICATIONS = [
   'grid-loss-explorer',
@@ -50,7 +52,9 @@ async function changed(git, expected, what) {
   let now;
   for (let tries = 0; tries < 100; tries++) {
     now = git('status', '--porcelain').split('\n').filter(Boolean);
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
     await new Promise(settled => setTimeout(settled, 100));
   }
   equal(now, expected, what);
@@ -66,8 +70,12 @@ const rowsOfCommit = panel =>
     rows.map(one => {
       const under = one.matches('.cm-u') ? '  ' : '';
       const name = one.querySelector(':scope > span:not(.tw)').textContent;
-      if (one.matches('.cm-r')) return `${name} (${one.querySelector('small').textContent})`;
-      if (one.matches('.cm-l')) return `${under}${name} (${one.querySelector('small').textContent})`;
+      if (one.matches('.cm-r')) {
+        return `${name} (${one.querySelector('small').textContent})`;
+      }
+      if (one.matches('.cm-l')) {
+        return `${under}${name} (${one.querySelector('small').textContent})`;
+      }
       return under + (one.matches('.cm-g') ? '  ' : '    ') + name;
     }),
   );
@@ -93,8 +101,9 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await ready(page);
     await page.locator('[data-example="atlas"]').click();
     const next = page.locator('.wz [data-next]');
-    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await next.click();
+    }
     const folder = join(program.home, 'work', 'our-atlas');
     await page.locator('#wz-name').fill('Our Atlas');
     await page.locator('#wz-path').fill(folder);
@@ -122,12 +131,14 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     const atlas = gitIn(folder);
     atlas('add', '.');
     atlas('commit', '--quiet', '-m', 'Our Atlas');
-    for (const name of ['our-atlas', 'reading-collector'])
+    for (const name of ['our-atlas', 'reading-collector']) {
       for (const [key, value] of [
         ['user.name', 'Dana Lee'],
         ['user.email', 'dana@example.test'],
-      ])
+      ]) {
         gitOf(name)('config', key, value);
+      }
+    }
 
     /* a file of the application and one of the project are changed in the IDE */
     await expand(page, 'Applications');
@@ -146,8 +157,9 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await changed(gitOf('reading-collector'), [' M README.md'], 'what is changed in the application');
     equal(atlas('status', '--porcelain'), '', 'what is changed in the project');
 
-    if (!(await page.locator('[data-panel="commit"]').isVisible()))
+    if (!(await page.locator('[data-panel="commit"]').isVisible())) {
       await page.locator('[data-tw="commit"]').first().click();
+    }
     const panel = page.locator('[data-panel="commit"]');
     await panel.locator('.cm-f', { hasText: 'README.md' }).waitFor();
     /* with more than one repository each is a row by its name, and what is changed in it is under that row */
@@ -195,7 +207,11 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await page.locator('[data-tw="git"]').first().click();
     await shot(page, '4-git');
   } catch (error) {
-    for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'failed');
+    for (const context of browser.contexts()) {
+      for (const page of context.pages()) {
+        await shot(page, 'failed');
+      }
+    }
     throw error;
   } finally {
     await program.stop();

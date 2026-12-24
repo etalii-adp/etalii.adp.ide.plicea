@@ -47,19 +47,25 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
   let signedOut = false;
   const signedIn = (data, session) => {
     const envelope = fromBinary(EnvelopeSchema, data);
-    if (envelope.kind.case === 'request' && envelope.kind.value.method === 'adp.storage.v1.Identity/SignOut')
+    if (envelope.kind.case === 'request' && envelope.kind.value.method === 'adp.storage.v1.Identity/SignOut') {
       signedOut = true;
-    if (envelope.kind.case !== 'hello' || envelope.kind.value.session || signedOut) return data;
+    }
+    if (envelope.kind.case !== 'hello' || envelope.kind.value.session || signedOut) {
+      return data;
+    }
     envelope.kind.value.session = session;
     return toBinary(EnvelopeSchema, envelope);
   };
   /* whether a file of the repository names an item so */
   const holds = async (name, under = repository) => {
     for (const entry of await readdir(under, { withFileTypes: true })) {
-      if (entry.name === '.git') continue;
+      if (entry.name === '.git') {
+        continue;
+      }
       const path = join(under, entry.name);
-      if (entry.isDirectory() ? await holds(name, path) : (await readFile(path, 'utf8')).includes(`name: "${name}"`))
+      if (entry.isDirectory() ? await holds(name, path) : (await readFile(path, 'utf8')).includes(`name: "${name}"`)) {
         return true;
+      }
     }
     return false;
   };
@@ -107,11 +113,15 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
         const pass = data => socket.send(signedIn(new Uint8Array(data), socket.session));
         socket.onopen = () => {
           open = true;
-          for (const data of early.splice(0)) pass(data);
+          for (const data of early.splice(0)) {
+            pass(data);
+          }
         };
         socket.onmessage = data => {
           told++;
-          if (ws.readyState === WebSocket.OPEN) ws.send(data);
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(data);
+          }
         };
         socket.onclose = () => ws.close();
         ws.on('message', data => (open ? pass(data) : early.push(data)));
@@ -120,7 +130,9 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     });
   service.stop = () =>
     new Promise(done => {
-      for (const ws of server.clients) ws.terminate();
+      for (const ws of server.clients) {
+        ws.terminate();
+      }
       server.close(() => done());
     });
   /* stops it for good: the worker and its folder go */

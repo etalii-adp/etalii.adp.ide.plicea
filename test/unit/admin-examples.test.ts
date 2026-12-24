@@ -37,9 +37,13 @@ test('the example data folder reads as a data folder without an error, and is wr
   assert.deepEqual(lines(files['.gitattributes']), [ATTRIBUTES]);
   assert.deepEqual(lines(files['.gitignore']), [...IGNORED]);
   const written = writeProject(root);
-  for (const [path, text] of written) assert.equal(text, files[path], `examples/administration/${path}`);
+  for (const [path, text] of written) {
+    assert.equal(text, files[path], `examples/administration/${path}`);
+  }
   assert.deepEqual([...written.keys()].sort(), Object.keys(files).sort());
-  for (const text of Object.values(files)) assert.ok(!text.includes('\r'), 'a file of the example has a CR');
+  for (const text of Object.values(files)) {
+    assert.ok(!text.includes('\r'), 'a file of the example has a CR');
+  }
 });
 
 test('it holds five users, each with an account that is complete, an email of its own and a workspace at least', () => {
@@ -82,8 +86,14 @@ test('no file of the example holds what authenticates, or a file of a clone', ()
     assert.ok(!/password|passphrase|token|secret|credential|session|\bkey:/i.test(text), `${path} holds a secret`);
     /* what is in a workspace is its file of settings and one file for each repository */
     const names = path.split('/');
-    if (names[0] === 'users') assert.ok(names.length <= 4, `${path} is in the folder of a clone`);
-    if (path.endsWith('.adp') && path !== '.adp' && !path.endsWith('/.adp')) continue;
-    if (path.endsWith('.adp')) assert.ok('settings' in readSettings(text), `${path} cannot be read`);
+    if (names[0] === 'users') {
+      assert.ok(names.length <= 4, `${path} is in the folder of a clone`);
+    }
+    if (path.endsWith('.adp') && path !== '.adp' && !path.endsWith('/.adp')) {
+      continue;
+    }
+    if (path.endsWith('.adp')) {
+      assert.ok('settings' in readSettings(text), `${path} cannot be read`);
+    }
   }
 });

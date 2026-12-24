@@ -134,15 +134,24 @@ const readTool = (tool, { parts, keys }) => {
   /* where something of the tool can be: among its own elements, and in the open shadow tree of each of them */
   const rootsOf = start => {
     const roots = [start];
-    if (start.shadowRoot) roots.push(start.shadowRoot);
-    for (let at = 0; at < roots.length; at++)
-      for (const element of roots[at].querySelectorAll('*')) if (element.shadowRoot) roots.push(element.shadowRoot);
+    if (start.shadowRoot) {
+      roots.push(start.shadowRoot);
+    }
+    for (let at = 0; at < roots.length; at++) {
+      for (const element of roots[at].querySelectorAll('*')) {
+        if (element.shadowRoot) {
+          roots.push(element.shadowRoot);
+        }
+      }
+    }
     return roots;
   };
   const within = (start, selector) => {
     for (const root of rootsOf(start)) {
       const element = root.querySelector(selector);
-      if (element) return element;
+      if (element) {
+        return element;
+      }
     }
     return null;
   };
@@ -150,7 +159,9 @@ const readTool = (tool, { parts, keys }) => {
     let element = tool;
     for (const selector of path.split('>>>')) {
       element = within(element, selector.trim());
-      if (!element) return null;
+      if (!element) {
+        return null;
+      }
     }
     return element;
   };
@@ -163,7 +174,9 @@ const readTool = (tool, { parts, keys }) => {
   const look = {};
   for (const [part, path] of Object.entries(parts)) {
     const element = find(path);
-    if (!element) continue;
+    if (!element) {
+      continue;
+    }
     /* the value a property was given and not the one it was laid out with: a margin that is auto stays auto, where
        getComputedStyle says how many pixels were left over beside the text */
     const style = element.computedStyleMap();
@@ -199,7 +212,9 @@ async function readPages(page) {
   const sizes = {};
   let text = [];
   for (const { name, under } of PAGES) {
-    for (const group of under) await expand(page, group);
+    for (const group of under) {
+      await expand(page, group);
+    }
     await row(page, name).dblclick();
     await page.locator('#tabs .on', { hasText: name }).waitFor();
     const tool = page.locator('#doc .tool');
@@ -243,7 +258,9 @@ async function ofOnline() {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   const read = await readPages(page);
-  if (errors.length) throw new Error(errors.join('; '));
+  if (errors.length) {
+    throw new Error(errors.join('; '));
+  }
   return read;
 }
 /* The pages of a real workspace (spec 099, T021): the example in a repository that holds the components beside it, as
@@ -253,14 +270,17 @@ async function ofClone() {
   const program = await startProgram();
   try {
     const repository = join(program.home, 'adp');
-    for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
+    for (const name of ['atlas-platform', 'components', ...APPLICATIONS]) {
       await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
+    }
     committed(repository)('branch', 'develop');
     const { page, errors } = await newWindow();
     await inIde(page, program, repository, {}, `${EXAMPLES}/atlas-platform`);
     await expand(page, 'Atlas Platform');
     const read = await readPages(page);
-    if (errors.length) throw new Error(errors.join('; '));
+    if (errors.length) {
+      throw new Error(errors.join('; '));
+    }
     return read;
   } finally {
     await program.stop();
@@ -273,7 +293,9 @@ const reads = [];
 let failed = '';
 try {
   reads.push(['the online version', await ofOnline()]);
-  if (!write) reads.push(['a real workspace', await ofClone()]);
+  if (!write) {
+    reads.push(['a real workspace', await ofClone()]);
+  }
 } catch (error) {
   failed = String(error.message).split('\n').slice(0, 6).join('\n');
 }
@@ -301,15 +323,29 @@ const otherThan = (parts, base) => {
   const other = {};
   for (const [part, read] of Object.entries(parts)) {
     const changed = Object.entries(read).filter(([key, value]) => base[part]?.[key] !== value);
-    if (changed.length) other[part] = Object.fromEntries(changed);
+    if (changed.length) {
+      other[part] = Object.fromEntries(changed);
+    }
   }
-  for (const part of Object.keys(base)) if (!parts[part]) other[part] = null;
+  for (const part of Object.keys(base)) {
+    if (!parts[part]) {
+      other[part] = null;
+    }
+  }
   return other;
 };
 const whole = (other, base) => {
   const parts = {};
-  for (const [part, read] of Object.entries(base)) if (other?.[part] !== null) parts[part] = { ...read };
-  for (const [part, read] of Object.entries(other ?? {})) if (read) parts[part] = { ...parts[part], ...read };
+  for (const [part, read] of Object.entries(base)) {
+    if (other?.[part] !== null) {
+      parts[part] = { ...read };
+    }
+  }
+  for (const [part, read] of Object.entries(other ?? {})) {
+    if (read) {
+      parts[part] = { ...parts[part], ...read };
+    }
+  }
   return parts;
 };
 const written = ({ look, sizes, text }) => {
@@ -322,7 +358,9 @@ const written = ({ look, sizes, text }) => {
         const base = look[theme][name][first];
         const parts = Object.entries(w ? otherThan(look[theme][name][width], base) : base);
         const end = w === WIDTHS.length - 1 ? '' : ',';
-        if (!parts.length) return lines.push(`        ${JSON.stringify(width)}: {}${end}`);
+        if (!parts.length) {
+          return lines.push(`        ${JSON.stringify(width)}: {}${end}`);
+        }
         lines.push(`        ${JSON.stringify(width)}: {`);
         parts.forEach(([part, read], p) =>
           lines.push(`          ${JSON.stringify(part)}: ${JSON.stringify(read)}${p === parts.length - 1 ? '' : ','}`),
@@ -360,25 +398,29 @@ const kept = JSON.parse(readFileSync(RECORD, 'utf8'));
 /* where what was read is not the record, and whether a line of text is as wide here as where the record was written */
 function differsFrom({ look, sizes, text }) {
   const differs = [];
-  for (const theme of THEMES)
+  for (const theme of THEMES) {
     for (const name of names) {
       const base = kept.look?.[theme]?.[name]?.[first] ?? {};
       for (const [width] of WIDTHS) {
         const now = look[theme][name][width];
         const was = width === first ? base : whole(kept.look?.[theme]?.[name]?.[width], base);
-        for (const part of new Set([...Object.keys(now), ...Object.keys(was)]))
-          for (const key of READ)
-            if (now[part]?.[key] !== was[part]?.[key])
+        for (const part of new Set([...Object.keys(now), ...Object.keys(was)])) {
+          for (const key of READ) {
+            if (now[part]?.[key] !== was[part]?.[key]) {
               differs.push(
                 `${theme}, ${name}, ${width}, ${part}, ${key}: ${now[part]?.[key] ?? 'not drawn'}, and the record has ${was[part]?.[key] ?? 'none'}`,
               );
+            }
+          }
+        }
       }
     }
+  }
   /* how wide and how high: the heights where a line of text is as wide as it was where the record was written */
   /* a line is as wide when it is within half a pixel: another font is many pixels off */
   const sameText = text.every((width, at) => Math.abs(width - kept.text?.[at]) < 0.5);
   const [wide, high] = [0, 1];
-  for (const name of names)
+  for (const name of names) {
     for (const [width] of WIDTHS) {
       const now = sizes[name][width];
       const was = kept.sizes?.[name]?.[width] ?? { sheet: [], sections: [] };
@@ -393,16 +435,20 @@ function differsFrom({ look, sizes, text }) {
           .slice(now.sections.length)
           .map(([section, ...size], at) => [`section ${now.sections.length + at + 1}, ${section}`, [], size]),
       ];
-      for (const [box, size, recorded] of boxes)
+      for (const [box, size, recorded] of boxes) {
         for (const [side, word] of [
           [wide, 'wide'],
           [high, 'high'],
-        ])
-          if ((side === wide || sameText) && size[side] !== recorded[side])
+        ]) {
+          if ((side === wide || sameText) && size[side] !== recorded[side]) {
             differs.push(
               `${name}, ${width}, ${box}: ${size[side] ?? 'not drawn'} ${word}, and the record has ${recorded[side] ?? 'none'}`,
             );
+          }
+        }
+      }
     }
+  }
   return { differs, sameText };
 }
 let wrong = 0;
@@ -411,7 +457,9 @@ for (const [where, read] of reads) {
   if (differs.length) {
     wrong++;
     console.log(`FAIL  the look of the web pages in ${where} is not the record, in ${differs.length} places`);
-    for (const line of differs.slice(0, 20)) console.log(`      ${line}`);
+    for (const line of differs.slice(0, 20)) {
+      console.log(`      ${line}`);
+    }
     continue;
   }
   const parts =
@@ -422,9 +470,10 @@ for (const [where, read] of reads) {
   console.log(
     `ok    the look of the web pages in ${where} is the record: ${parts} parts of ${names.length} pages in ${THEMES.length} themes at ${WIDTHS.length} widths, and ${boxes} boxes ${sameText ? 'as wide and as high' : 'as wide'}`,
   );
-  if (!sameText)
+  if (!sameText) {
     console.log(
       `      how high a section is was not compared: a line of text is ${read.text.join(' and ')} wide here, and ${kept.text?.join(' and ')} where the record was written`,
     );
+  }
 }
 process.exit(wrong ? 1 : 0);

@@ -69,13 +69,19 @@ const B = side('browser');
 function elsewhere(file: string, text: string, branch = 'develop', tag = ''): void {
   for (const { other } of [A, B]) {
     const started = time;
-    if (branch !== plain(other, 'branch', '--show-current').trim()) plain(other, 'switch', '--quiet', '-c', branch);
+    if (branch !== plain(other, 'branch', '--show-current').trim()) {
+      plain(other, 'switch', '--quiet', '-c', branch);
+    }
     writeFileSync(join(other, file), text);
     plain(other, 'add', '.');
     plain(other, 'commit', '--quiet', '-m', `elsewhere: ${file}`);
-    if (tag) plain(other, 'tag', tag);
+    if (tag) {
+      plain(other, 'tag', tag);
+    }
     plain(other, 'push', '--quiet', '--tags', 'origin', branch);
-    if (other === A.other) time = started;
+    if (other === A.other) {
+      time = started;
+    }
   }
 }
 /* a commit of one's own, on both sides alike */
@@ -85,7 +91,9 @@ function here(file: string, text: string): void {
     writeFileSync(join(repo, file), text);
     plain(repo, 'add', '.');
     plain(repo, 'commit', '--quiet', '-m', `here: ${file}`);
-    if (repo === A.repo) time = started;
+    if (repo === A.repo) {
+      time = started;
+    }
   }
 }
 /* one question on both sides: to git on the one, to the browser's git on the other; what git reads of both is the same */
@@ -123,7 +131,9 @@ test('a fetch from a repository in the same file system brings what git brings',
     await programGit.log(A.repo, 10, 0, 'origin/develop', ''),
   );
   /* a branch that is gone from the remote is gone here after the next fetch */
-  for (const { remote } of [A, B]) plain(remote, 'branch', '-D', 'side');
+  for (const { remote } of [A, B]) {
+    plain(remote, 'branch', '-D', 'side');
+  }
   assert.ok(await both('fetch', 'origin'));
   assert.doesNotMatch(refsOf(B.repo), /refs\/remotes\/origin\/side /);
 });

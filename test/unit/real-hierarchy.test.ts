@@ -272,8 +272,9 @@ test('Add makes a folder with an .adp of its own for a level and for a kind that
     await onDisk('docs/new-data-pipeline/.adp'),
     `${HEADER}id: ${pipeline.itemId}\nname: "New data pipeline"\nkind: adp/data-pipeline@0.0.1\n`,
   );
-  for (const file of ['pipeline.did', 'mapping.yaml', 'transform.sql'])
+  for (const file of ['pipeline.did', 'mapping.yaml', 'transform.sql']) {
     assert.equal(await onDisk(`docs/new-data-pipeline/${file}`), '');
+  }
   assert.equal(lines('docs/.adp').at(-1), `+  - { id: ${pipeline.itemId}, folder: new-data-pipeline }`);
   /* a kind with a document of its own starts with what its tool starts a new one with */
   const map = await add('docs0000', 'mindmap');
@@ -408,8 +409,9 @@ test('Add of a plain folder is refused for a kind that is no group, for a folder
   const { git, add, history } = await shop({ ...FILES, 'docs/plain/memo.md': '# Memo\n' });
   const pipeline = await refused(add('docs0000', 'pipeline', 'plain'));
   assert.deepEqual([pipeline.code, pipeline.message], ['invalid', 'A folder cannot be converted to data pipeline.']);
-  for (const folder of ['unlisted', 'deep', 'nothing', '../side', '..'])
+  for (const folder of ['unlisted', 'deep', 'nothing', '../side', '..']) {
     assert.equal((await refused(add('docs0000', 'group', folder))).code, 'invalid', folder);
+  }
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);
 });
@@ -419,7 +421,9 @@ test('Add is refused for a kind nobody knows, in what holds no items, and for wh
   assert.equal((await refused(add('docs0000', 'nothing'))).code, 'unknown-kind');
   const file = await refused(add('note0000', 'doc'));
   assert.deepEqual([file.code, file.message], ['invalid', 'Notes does not hold items.']);
-  for (const kind of ['solution', 'link', 'file']) assert.equal((await refused(add('docs0000', kind))).code, 'invalid');
+  for (const kind of ['solution', 'link', 'file']) {
+    assert.equal((await refused(add('docs0000', kind))).code, 'invalid');
+  }
   assert.equal((await refused(add('gone0000', 'doc'))).code, 'gone');
   assert.equal(git('status', '--porcelain'), '');
   assert.deepEqual(await history(), ['', '', []]);

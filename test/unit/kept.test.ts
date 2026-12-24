@@ -83,9 +83,13 @@ test('every document of the example is kept and read back as what its tool read'
   const tools = new Set<string>();
   for (const item of items) {
     const kind = kinds.get(item.kind);
-    if (!kind?.tool) continue;
+    if (!kind?.tool) {
+      continue;
+    }
     const { text } = await wire.call(Content.method.read, { projectId, itemId: item.id });
-    if (!text) continue;
+    if (!text) {
+      continue;
+    }
     tools.add(kind.tool);
     /* the service answers with the file's own text: what its tool reads of it is kept and read back as the same */
     const read = readOf(kind, fileOf(text));
@@ -93,8 +97,9 @@ test('every document of the example is kept and read back as what its tool read'
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
     assert.equal(readOf(kind, file), read, `${item.name}: its document is not what was kept`);
   }
-  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code'])
+  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code']) {
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
+  }
 });
 
 test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {

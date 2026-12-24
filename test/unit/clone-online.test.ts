@@ -235,11 +235,12 @@ test('two accounts of one browser each sign in and out, see Atlas, and have proj
     (await page.wire.call(Projects.method.read, {})).projects.map(project => project.name);
   assert.ok((await listOf(one)).includes('Cas Notes'));
   assert.ok(!(await listOf(two)).includes('Cas Notes'), 'a project of one account is not in another’s list');
-  for (const page of [one, two])
+  for (const page of [one, two]) {
     assert.ok(
       (await listOf(page)).some(name => /Atlas/.test(name)),
       'Atlas is in both lists',
     );
+  }
   /* signed out, nothing of the account is answered; signed in again, it is as it was */
   await one.signOut();
   await assert.rejects(one.wire.call(Projects.method.read, {}));
@@ -455,7 +456,9 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   assert.equal(nothing.states.at(-1)?.state, 'failed');
   served.standIn.block(false);
   nothing.control.postMessage({ again: true });
-  for (let n = 0; n < 200 && nothing.states.at(-1)?.state !== 'ready'; n++) await wait(25);
+  for (let n = 0; n < 200 && nothing.states.at(-1)?.state !== 'ready'; n++) {
+    await wait(25);
+  }
   assert.equal(nothing.states.at(-1)?.state, 'ready');
   nothing.close();
   (await none.ready())?.opened.close();

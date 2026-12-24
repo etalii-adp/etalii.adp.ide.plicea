@@ -36,7 +36,9 @@ const openOverlay = async page => {
 
 /* waits up to 10 s for what holds, and fails with what it was */
 const until = async (page, what, holds) => {
-  for (let wait = 0; wait < 100 && !(await holds()); wait++) await page.waitForTimeout(100);
+  for (let wait = 0; wait < 100 && !(await holds()); wait++) {
+    await page.waitForTimeout(100);
+  }
   assert(await holds(), what);
 };
 
@@ -127,8 +129,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
     /* the button under the table adds a point, which is marked, and the Properties change its label */
     await page.locator('#doc #nvg-new').click();
     await until(page, 'the point added', async () => (await rows()) === 10);
-    if (await page.locator('[data-panel="properties"]').isHidden())
+    if (await page.locator('[data-panel="properties"]').isHidden()) {
       await page.locator('[data-tw="properties"]').click();
+    }
     const label = page.locator('[data-panel="properties"] [data-f="Label"]').first();
     await label.fill('Checkpoint Alpha');
     await label.press('Enter');
@@ -153,8 +156,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
         .map(one => one.getBoundingClientRect())
         .map(r => [r.top, r.bottom]),
     );
-    for (let at = 1; at < boxes.length; at++)
+    for (let at = 1; at < boxes.length; at++) {
       assert(boxes[at][0] >= boxes[at - 1][1] - 0.5, `option ${at + 1} of the list lies over the one before it`);
+    }
     /* a scroll of something the field is not in, as the explorer, leaves the list open */
     await page.evaluate(() =>
       document.querySelector('#explorer, [data-panel="explorer"]')?.dispatchEvent(new Event('scroll')),
@@ -166,7 +170,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
     const moved = await page.evaluate(() => {
       const field = document.querySelector('[data-panel="properties"] button[data-f="Function ID"]');
       let scroller = field.parentElement;
-      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) {
+        scroller = scroller.parentElement;
+      }
       const room = document.createElement('div');
       room.id = 'test-room';
       room.style.height = '2000px';
@@ -221,12 +227,13 @@ await test('an element is added from the table and the Toolbox, changed in the P
       ['Speed', 'number'],
       ['Altitude/Depth', 'number'],
       ['Date & time', 'datetime-local'],
-    ])
+    ]) {
       equal(
         await page.locator(`[data-panel="properties"] input[data-f="${field}"]`).getAttribute('type'),
         type,
         `the field ${field}`,
       );
+    }
     await page.locator('[data-panel="properties"] textarea[data-f="Staff comments"]').waitFor();
     await page.locator('[data-panel="properties"] textarea[data-f="Additional information"]').waitFor();
     /* the speed says its unit; the course is a slider from 0 to 360 degrees, which holds nothing until it is moved and
@@ -298,8 +305,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
       /<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SH[A-Z-]{9}ENL-"/.test(await file()),
     );
     /* a symbol of the Toolbox adds a point with that symbol */
-    if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
+    if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? '')) {
       await page.locator('[data-tw="toolbox"]').click();
+    }
     /* there is no section of "common" symbols (Peter, 2026-12-15): a unit is found in the groups of the symbol set */
     await page.locator('#toolbox', { hasText: 'Land units' }).waitFor({ timeout: 15000 });
     equal(await page.locator('#toolbox .tx-g', { hasText: /^Symbols$/ }).count(), 0, 'no Symbols section');
@@ -390,7 +398,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
           all.map(one => one.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]),
         );
     const near = ([x, y]) => Math.abs(x - to.x) < 12 && Math.abs(y - to.y) < 24;
-    for (let wait = 0; wait < 50 && !(await marks()).some(near); wait++) await page.waitForTimeout(100);
+    for (let wait = 0; wait < 50 && !(await marks()).some(near); wait++) {
+      await page.waitForTimeout(100);
+    }
     assert(
       (await marks()).some(near),
       `a unit drawn where it was dropped, at ${JSON.stringify(to)}: ${JSON.stringify(await marks())}`,
@@ -464,8 +474,9 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await page.mouse.click(room.x + 380, room.y + 120);
     await page.mouse.click(room.x + 380, room.y + 120, { button: 'right' });
     await until(page, 'the boundary drawn', async () => (await lines()) === had + 1);
-    if (await page.locator('body > .menu').isVisible())
+    if (await page.locator('body > .menu').isVisible()) {
       throw new Error('the right click that ended it opened the menu');
+    }
     /* a graphic drawn by measures (a circular fire support area) is placed with one click, as a circle of a radius in
        metres that fits the map, drawn as mil-sym-ts draws it, and its radius is a measure in the Properties */
     await page.locator('#tx-q').fill('fire support area');
@@ -503,8 +514,9 @@ await test('the base layer is chosen as for GeoJSON data, beside the zoom and in
     await page.locator('#doc .gm-tiles[data-base="topo"]').waitFor();
     await until(page, 'the base layer in the entry of the .adp', async () => /\bbase: topo\b/.test(await entry()));
     /* the Properties of the item choose it on the same row as GeoJSON data's, once */
-    if (await page.locator('[data-panel="properties"]').isHidden())
+    if (await page.locator('[data-panel="properties"]').isHidden()) {
       await page.locator('[data-tw="properties"]').click();
+    }
     await row(page, 'Outage response').click();
     const base = page.locator('[data-panel="properties"] select[data-f="Base layer"]');
     await base.first().waitFor();
@@ -524,13 +536,15 @@ await test('what is wrong in the file is in Problems at its line', async ({ anot
     const text = (await import('node:fs/promises')).readFile;
     const was = await text(join(clone.folder, NVG), 'utf8');
     await writeFile(join(clone.folder, NVG), was.replace('x="5.1182"', 'x="east"'));
-    if (await page.locator('[data-panel="problems"]').isHidden())
+    if (await page.locator('[data-panel="problems"]').isHidden()) {
       await page.locator('[data-tw="problems"]').first().click();
+    }
     const problem = page.locator('[data-panel="problems"]', { hasText: 'LongitudeType' });
     await problem.waitFor({ timeout: 15000 });
     /* the Properties of the document say nothing of it: a problem is in the Problems only */
-    if (await page.locator('[data-panel="properties"]').isHidden())
+    if (await page.locator('[data-panel="properties"]').isHidden()) {
       await page.locator('[data-tw="properties"]').first().click();
+    }
     await expand(page, 'Data analysis');
     await expand(page, 'Map data');
     await row(page, 'Outage response').click();
@@ -546,7 +560,9 @@ await test('what is wrong in the file is in Problems at its line', async ({ anot
     await until(page, 'the text at the line of the problem', () =>
       page.evaluate(() => {
         const field = document.querySelector('#doc textarea.typed');
-        if (!field) return false;
+        if (!field) {
+          return false;
+        }
         const line = field.value.slice(0, field.selectionStart).split('\n').length;
         return field.value.split('\n')[line - 1]?.includes('x="east"') ?? false;
       }),

@@ -31,7 +31,9 @@ const CORE_REACH = 20;
 const ROOT = 'src/tools';
 
 const base = process.argv[2];
-if (!base) throw new Error('node .github/select-tests.mjs <base commit>');
+if (!base) {
+  throw new Error('node .github/select-tests.mjs <base commit>');
+}
 const changed = execFileSync('git', ['diff', '--name-only', base, process.argv[3] ?? 'HEAD'], { encoding: 'utf8' })
   .split('\n')
   .filter(Boolean);
@@ -40,21 +42,36 @@ const changed = execFileSync('git', ['diff', '--name-only', base, process.argv[3
 const tools = new Map();
 const walk = folder => {
   for (const one of readdirSync(folder, { withFileTypes: true })) {
-    if (!one.isDirectory() || one.name.startsWith('_')) continue;
+    if (!one.isDirectory() || one.name.startsWith('_')) {
+      continue;
+    }
     const at = join(folder, one.name);
     const version = versionOf(at);
-    if (version) tools.set(one.name, join(at, version));
-    else walk(at);
+    if (version) {
+      tools.set(one.name, join(at, version));
+    } else {
+      walk(at);
+    }
   }
 };
 walk(ROOT);
 const needs = new Map([...tools].map(([name, at]) => [name, needsIn(statementOf(at)).map(need => need.tool)]));
 const neededBy = new Map([...tools.keys()].map(name => [name, []]));
-for (const [name, list] of needs) for (const one of list) neededBy.get(one)?.push(name);
+for (const [name, list] of needs) {
+  for (const one of list) {
+    neededBy.get(one)?.push(name);
+  }
+}
 const reach = (start, next) => {
   const seen = new Set([start]);
   const open = [start];
-  while (open.length) for (const one of next(open.pop()) ?? []) if (!seen.has(one) && seen.add(one)) open.push(one);
+  while (open.length) {
+    for (const one of next(open.pop()) ?? []) {
+      if (!seen.has(one) && seen.add(one)) {
+        open.push(one);
+      }
+    }
+  }
   return seen;
 };
 
@@ -62,9 +79,14 @@ const reach = (start, next) => {
    where no tool has it (a tool that was taken away, or a file of src/tools/ itself) */
 const toolOf = file => {
   const parts = file.split('/');
-  for (let at = 2; at < parts.length - 1; at++)
-    if (tools.has(parts[at]) && dirname(tools.get(parts[at])).split(sep).join('/') === parts.slice(0, at + 1).join('/'))
+  for (let at = 2; at < parts.length - 1; at++) {
+    if (
+      tools.has(parts[at]) &&
+      dirname(tools.get(parts[at])).split(sep).join('/') === parts.slice(0, at + 1).join('/')
+    ) {
       return parts[at];
+    }
+  }
   return undefined;
 };
 const documentation = file => file.endsWith('.md') || file.startsWith('docs/');
@@ -72,34 +94,48 @@ const documentation = file => file.endsWith('.md') || file.startsWith('docs/');
 let scope = 'docs';
 const touched = new Set();
 for (const file of changed) {
-  if (documentation(file)) continue;
+  if (documentation(file)) {
+    continue;
+  }
   const tool = file.startsWith(`${ROOT}/`) ? toolOf(file) : undefined;
   if (tool) {
     touched.add(tool);
-    if (scope === 'docs') scope = 'tools';
+    if (scope === 'docs') {
+      scope = 'tools';
+    }
   } else if ((file.startsWith('test/unit/') && file.endsWith('.test.ts')) || file.startsWith('test/e2e/')) {
     /* the tests of test/unit/ run on every pull request, and the browser tests in the merge queue; what the unit
        tests share in test/unit/ is read by the tests of the tools as well, and runs everything */
-    if (scope === 'docs') scope = 'tools';
-  } else scope = 'all';
+    if (scope === 'docs') {
+      scope = 'tools';
+    }
+  } else {
+    scope = 'all';
+  }
 }
 const affected = new Set([...touched].flatMap(one => [...reach(one, name => neededBy.get(name))]));
 const wide = [...touched].filter(one => reach(one, name => neededBy.get(name)).size >= CORE_REACH);
-if (wide.length) scope = 'all';
+if (wide.length) {
+  scope = 'all';
+}
 
 /* a list as the tests read it (UNIT_TOOLS, TOOLS_ONLY): * for every tool, - for none */
-const listed = names => (scope !== 'tools' ? '*' : names.size ? [...names].sort().join(' ') : '-');
+const listed = names =>
+  scope !== 'tools' ? '*' : names.size ? [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(' ') : '-';
 const out = { scope, tools: listed(affected), removable: listed(touched) };
 console.log(`${changed.length} files changed; the light run's scope is ${scope}.`);
-if (wide.length) console.log(`Changed tools that many tools need: ${wide.join(', ')}.`);
+if (wide.length) {
+  console.log(`Changed tools that many tools need: ${wide.join(', ')}.`);
+}
 if (scope === 'tools') {
   console.log(`Unit tests of: ${affected.size ? out.tools : 'no tool'}.`);
   console.log(`Taken away: ${touched.size ? out.removable : 'no tool'}.`);
 }
-if (process.env.GITHUB_OUTPUT)
+if (process.env.GITHUB_OUTPUT) {
   appendFileSync(
     process.env.GITHUB_OUTPUT,
     Object.entries(out)
       .map(([key, value]) => `${key}=${value}\n`)
       .join(''),
   );
+}

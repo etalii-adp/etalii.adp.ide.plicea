@@ -39,7 +39,9 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
       all,
       id: name => {
         const item = all.find(one => one.name === name);
-        if (!item) throw new Error('No item is called ' + name);
+        if (!item) {
+          throw new Error('No item is called ' + name);
+        }
         return item.id;
       },
     };
@@ -67,8 +69,9 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
           [true, [], 3, 'ingestion'],
         );
         /* a level that holds nothing says so, and an item that holds none is no level */
-        for (const item of children)
+        for (const item of children) {
           assert.equal(item.childCount, all.filter(one => one.parentId === item.id).length, item.name);
+        }
         close();
       },
     ],
@@ -185,7 +188,9 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
         const seen = new Set([found.levels[0].itemId]);
         for (const level of found.levels) {
           assert.ok(seen.has(level.itemId), 'a level was sent before the level its item is in');
-          for (const item of level.items) seen.add(item.id);
+          for (const item of level.items) {
+            seen.add(item.id);
+          }
         }
 
         const links = await call(Solution.method.find, { projectId, links: true });

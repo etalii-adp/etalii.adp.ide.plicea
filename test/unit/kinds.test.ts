@@ -72,10 +72,11 @@ function written(): string {
       '| Kind | Type | Kept as | Opens in | Takes |',
       '| --- | --- | --- | --- | --- |',
     );
-    for (const kind of KINDS.filter(one => familyOf(one.type!) === family))
+    for (const kind of KINDS.filter(one => familyOf(one.type!) === family)) {
       lines.push(
         `| ${kind.label} | ${code(kind.type!)} | ${keptAs(kind)} | ${opensIn(kind)} | ${(kind.takes ?? []).map(name => labelOf.get(name)).join(', ')} |`,
       );
+    }
   }
   /* the kinds of the administration portal are a catalogue of their own (spec 101) */
   const adminLabel = new Map(ADMIN.map(kind => [kind.name, kind.label]));
@@ -88,15 +89,18 @@ function written(): string {
     '| Kind | Type | Kept as | Takes |',
     '| --- | --- | --- | --- |',
   );
-  for (const kind of ADMIN)
+  for (const kind of ADMIN) {
     lines.push(
       `| ${kind.label} | ${code(kind.type)} | ${kind.storedSuffix ? 'One file, ' + code('*' + kind.storedSuffix) : 'A folder'} | ${kind.takes.map(name => adminLabel.get(name)).join(', ')} |`,
     );
+  }
   return lines.join('\n') + '\n';
 }
 
 test('docs/kinds.md lists every kind of the catalogue as the catalogue has it', () => {
-  if (process.env.WRITE_KINDS) writeFileSync(FILE, written());
+  if (process.env.WRITE_KINDS) {
+    writeFileSync(FILE, written());
+  }
   assert.equal(
     readFileSync(FILE, 'utf8'),
     written(),

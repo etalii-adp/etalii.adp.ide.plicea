@@ -72,8 +72,9 @@ await test('the first start: the browser opens on making the first account, with
   await page.click('#pj-me');
   await onPage(page, 'login');
   assert(await shown(page, '#loginForm'), 'After signing out the sign-in form does not show.');
-  for (const way of ['[data-step=ssoForm]', '[data-step=gitStep]', '.or'])
+  for (const way of ['[data-step=ssoForm]', '[data-step=gitStep]', '.or']) {
     assert(!(await shown(page, '#loginForm ' + way)), `${way} is offered on a person's own computer.`);
+  }
   assert(await page.locator('#lg-ws').evaluate(field => field.readOnly), 'The workspace can be typed over.');
   assert(await shown(page, '[data-step=createForm]'), '"Create your account" is not offered.');
   assert(await shown(page, '[data-step=resetForm]'), '"Forgot your password?" is not offered.');
@@ -119,7 +120,9 @@ await test('a page opened by its address shows the sign-in page, and nothing of 
     if (path) {
       await onPage(page, 'login');
       assert(await shown(page, '#loginForm'), `${path} does not end on the sign-in form.`);
-    } else await ready(page);
+    } else {
+      await ready(page);
+    }
     assert(!(await page.locator('.pj-row').count()), `${path || 'the start page'} shows a project to nobody.`);
     await page.close();
   }

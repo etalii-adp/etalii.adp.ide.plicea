@@ -29,7 +29,9 @@ async function pageOf(size) {
 async function until(check, what, within = 6000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -60,13 +62,17 @@ async function typeIn(page, index, words) {
   await block.evaluate(element => {
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
     let last = null;
-    while (walk.nextNode())
+    while (walk.nextNode()) {
       if (
         walk.currentNode.textContent.trim() &&
         !walk.currentNode.parentElement.closest('[contenteditable="false"], .rich-keep')
-      )
+      ) {
         last = walk.currentNode;
-    if (last) getSelection().collapse(last, last.textContent.length);
+      }
+    }
+    if (last) {
+      getSelection().collapse(last, last.textContent.length);
+    }
   });
   await page.keyboard.type(words);
   await page.waitForTimeout(1000);
@@ -75,7 +81,9 @@ async function typeIn(page, index, words) {
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
@@ -87,11 +95,14 @@ async function test(name, run) {
 /* starts collaborating on the document the host has open, and answers the link; may: whether guests may change it */
 async function started(host, may = true) {
   await collaborateOn(host);
-  if (!may) await host.locator('#co-a').selectOption('look');
+  if (!may) {
+    await host.locator('#co-a').selectOption('look');
+  }
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
   return link;
 }
@@ -178,7 +189,11 @@ for (const [kind, name, [a, b]] of [
     const mine = 'Ana types these fifty characters in at the end ok.';
     const theirs = 'The host types fifty characters here at the same.';
     await Promise.all([typeIn(host, b, ` ${theirs}`), typeIn(ana, b, ` ${mine}`)]);
-    for (const page of [host, ana]) for (const words of [mine, theirs]) await shows(page, words);
+    for (const page of [host, ana]) {
+      for (const words of [mine, theirs]) {
+        await shows(page, words);
+      }
+    }
     await alike('after typing in one paragraph at once', [host, ana]);
   });
 
@@ -193,10 +208,12 @@ for (const [kind, name, [a, b]] of [
     );
     /* the paragraph is as it was with Ana's last words taken out, and the host's beside them kept */
     const now = (await wordsOf(host))[b];
-    if (now !== was.replace(/\s?Ana types these fifty characters in at the end ok\./, ''))
+    if (now !== was.replace(/\s?Ana types these fifty characters in at the end ok\./, '')) {
       fail(`the guest's Undo did more than take its words back: ${JSON.stringify(was)} became ${JSON.stringify(now)}`);
-    if (!(await wordsOf(host)).some(one => one.includes('Host at once.')))
+    }
+    if (!(await wordsOf(host)).some(one => one.includes('Host at once.'))) {
       fail("the guest's Undo took the host's words");
+    }
     await alike("after the guest's Undo", [host, ana]);
   });
 
@@ -207,7 +224,9 @@ for (const [kind, name, [a, b]] of [
     const c = words.findIndex(
       (one, index) => index > Math.max(a, b) && one.length > 20 && !one.includes('\n') && one !== '(picture)',
     );
-    if (c < 0) fail(`no paragraph to delete: ${JSON.stringify(words).slice(0, 300)}`);
+    if (c < 0) {
+      fail(`no paragraph to delete: ${JSON.stringify(words).slice(0, 300)}`);
+    }
     gone = words[c];
     await ana.locator('#doc .rich-block').nth(c).click();
     await until(
@@ -217,11 +236,12 @@ for (const [kind, name, [a, b]] of [
     await host.locator('#doc .rich-block').nth(c).click({ clickCount: 3 });
     await host.keyboard.press('Backspace');
     await host.locator('body').click({ position: { x: 5, y: 5 } });
-    for (const page of [host, ana])
+    for (const page of [host, ana]) {
       await until(
         async () => !(await wordsOf(page)).includes(gone),
         async () => `the deleted paragraph is still shown: ${JSON.stringify(await wordsOf(page)).slice(0, 300)}`,
       );
+    }
     await alike('after the host deleted the paragraph the guest was in', [host, ana]);
     await typeIn(ana, b, ' Ana after the delete.');
     await shows(host, 'Ana after the delete.');
@@ -237,11 +257,16 @@ for (const [kind, name, [a, b]] of [
     await ben.locator('#doc .rich-block').nth(b).click();
     await ben.keyboard.type(' Not allowed.');
     await ben.waitForTimeout(1200);
-    if ((await wordsOf(host)).some(one => one.includes('Not allowed.')))
+    if ((await wordsOf(host)).some(one => one.includes('Not allowed.'))) {
       fail("the looking guest's words reach the host");
-    if (JSON.stringify(await wordsOf(host)) !== JSON.stringify(before)) fail('the host document changed');
+    }
+    if (JSON.stringify(await wordsOf(host)) !== JSON.stringify(before)) {
+      fail('the host document changed');
+    }
     const why = await ben.locator('.rich-locked').innerText();
-    if (!/look at this document/.test(why)) fail(`the looking guest is not told why: ${why}`);
+    if (!/look at this document/.test(why)) {
+      fail(`the looking guest is not told why: ${why}`);
+    }
     await stopped(host, ben);
   });
 
@@ -259,11 +284,18 @@ for (const [kind, name, [a, b]] of [
       'Ana at once.',
       'The host types fifty characters here at the same.',
       'Ana after the delete.',
-    ])
-      if (!text.includes(words)) fail(`the host's text lacks "${words}": ${JSON.stringify(text.slice(0, 600))}`);
-    if (text.includes('Ana types these fifty')) fail("the host's text keeps the words the guest's Undo took back");
+    ]) {
+      if (!text.includes(words)) {
+        fail(`the host's text lacks "${words}": ${JSON.stringify(text.slice(0, 600))}`);
+      }
+    }
+    if (text.includes('Ana types these fifty')) {
+      fail("the host's text keeps the words the guest's Undo took back");
+    }
     const piece = gone?.slice(0, 30);
-    if (piece && text.includes(piece)) fail(`the host's text keeps the deleted paragraph: ${piece}`);
+    if (piece && text.includes(piece)) {
+      fail(`the host's text keeps the deleted paragraph: ${piece}`);
+    }
   });
   await host.context().close();
 }

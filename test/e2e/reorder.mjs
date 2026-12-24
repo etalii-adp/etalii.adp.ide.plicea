@@ -14,7 +14,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -54,7 +56,9 @@ const topLevel = page =>
 /* waits until the rows right under the project's are in this order */
 async function inOrder(page, names, what) {
   for (let tries = 0; tries < 80; tries++) {
-    if (JSON.stringify(await topLevel(page)) === JSON.stringify(names)) return;
+    if (JSON.stringify(await topLevel(page)) === JSON.stringify(names)) {
+      return;
+    }
     await page.waitForTimeout(100);
   }
   throw new Error(`${what}: the order is ${(await topLevel(page)).join(', ')}, not ${names.join(', ')}`);
@@ -96,7 +100,9 @@ await test('an item clicked while another one is moved stays selected once the m
     const order = () => [...document.querySelectorAll('#tree .row .nm')].map(one => one.textContent).join();
     const before = order();
     const seen = new MutationObserver(() => {
-      if (order() === before) return;
+      if (order() === before) {
+        return;
+      }
       seen.disconnect();
       named().click();
     });

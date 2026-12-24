@@ -54,8 +54,9 @@ const HERO = '<section id="e8cprahihibawgc0u4ve50gny">';
 async function atlas(another, errors, change = async () => undefined) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
-  for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
+  for (const name of ['atlas-platform', 'components', ...APPLICATIONS]) {
     await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
+  }
   const folder = join(repository, PROJECT);
   await change(folder);
   const git = committed(repository);
@@ -70,19 +71,24 @@ const status = git => git('status', '--porcelain', '--untracked-files=all').spli
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
 const properties = async page => {
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   return page.locator('[data-panel="properties"]');
 };
 /* the Problems tool window, shown */
 const problems = async page => {
-  if (await page.locator('[data-panel="problems"]').isHidden())
+  if (await page.locator('[data-panel="problems"]').isHidden()) {
     await page.locator('[data-tw="problems"]').first().click();
+  }
   return page.locator('[data-panel="problems"]');
 };
 const said = async page => (await (await properties(page)).innerText()).replace(/\s+/g, ' ');
 /* opens a page from the Explorer, and waits for its sections */
 async function openPage(page, { name, under }) {
-  for (const level of under) await expand(page, level);
+  for (const level of under) {
+    await expand(page, level);
+  }
   await row(page, name).click();
   await page.locator('#tabs .on', { hasText: name }).waitFor();
   await page.locator('#doc .bk').first().waitFor();
@@ -117,7 +123,9 @@ const watchEmpty = page =>
   page.evaluate(() => {
     window.empty = 0;
     new MutationObserver(() => {
-      if (!document.querySelector('#doc .pg .bk')) window.empty++;
+      if (!document.querySelector('#doc .pg .bk')) {
+        window.empty++;
+      }
     }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
   });
 
@@ -259,7 +267,9 @@ await test('nothing changes a page: with every page opened, every section clicke
         }
       }
       /* the Toolbox offers nothing for the page, and says why; so do the Properties of the page itself */
-      if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+      if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+        await page.locator('[data-tw="toolbox"]').click();
+      }
       await page.locator('#toolbox .tx-lock').waitFor();
       /* what a link brings says that first: nothing of it is changed here, whatever it is */
       equal(
@@ -273,7 +283,9 @@ await test('nothing changes a page: with every page opened, every section clicke
         `how many entries of the Toolbox can be added to ${one.name}`,
       );
       const entries = page.locator('#toolbox .tx-e');
-      if (await entries.count()) await entries.first().dblclick({ force: true });
+      if (await entries.count()) {
+        await entries.first().dblclick({ force: true });
+      }
       equal(await page.locator('#doc .bk').count(), count, `how many sections ${one.name} has after the Toolbox`);
       await row(page, one.name).click();
       await (await properties(page)).locator('.pg-head b', { hasText: one.name }).first().waitFor();
@@ -425,7 +437,9 @@ await test('a page that is opened while its page.html is being written where it 
 }) => {
   const { program, folder, page } = await atlas(another, errors);
   try {
-    for (const level of PAGES[0].under) await expand(page, level);
+    for (const level of PAGES[0].under) {
+      await expand(page, level);
+    }
     const list = await problems(page);
     const before = await list.locator('.prb').allInnerTexts();
     /* from here on it is kept what the page says of a file that cannot be read */
@@ -434,7 +448,9 @@ await test('a page that is opened while its page.html is being written where it 
       new MutationObserver(() => {
         for (const part of ['#doc', '[data-panel="problems"]']) {
           const says = document.querySelector(part)?.textContent ?? '';
-          if (/cannot be read/.test(says)) window.unread.push(says.slice(0, 160));
+          if (/cannot be read/.test(says)) {
+            window.unread.push(says.slice(0, 160));
+          }
         }
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
@@ -459,7 +475,9 @@ await test('a page that is opened while its page.html is being written where it 
       await page.locator('#doc .bk').nth(1).waitFor();
       /* and what the program hears of the change a moment later changes nothing of it */
       await page.waitForTimeout(400);
-      if (filledIn < SETTLES - 20) break;
+      if (filledIn < SETTLES - 20) {
+        break;
+      }
     }
     assert(filledIn < SETTLES - 20, `This computer took ${filledIn} ms to fill a file it emptied, five times.`);
     equal(await page.evaluate(() => window.unread), [], 'what was said of a file that cannot be read');
@@ -557,11 +575,13 @@ await test('a page of a clone that is made to do harm runs nothing and loads not
       [4, [], [], [], []],
       'the trees of the sections, and what of them would run, load or lead away',
     );
-    for (const said of ['A link', 'Click', 'Text of the page', 'Nothing is known of it'])
+    for (const said of ['A link', 'Click', 'Text of the page', 'Nothing is known of it']) {
       assert(drawn.text.includes(said), `the page does not show "${said}"`);
+    }
     const address = page.url();
-    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn'])
+    for (const id of ['clicked', 'link', 'js', 'send', 'near', 'drawn']) {
       await page.locator(`#doc .bk #${id}`).click({ force: true, timeout: 5000 });
+    }
     await page.locator('#doc .bk.on .bl:text-is("Harm")').waitFor();
     await page.locator('#pg-dev [data-w="360"]').click();
     await page.waitForTimeout(600);

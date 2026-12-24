@@ -76,7 +76,9 @@ export async function columnsOfRisks(page, { read }) {
     await dialog.waitFor();
     if (says !== undefined) {
       const asked = (await dialog.locator('p').innerText()).trim();
-      if (asked !== says) fail(`The dialog asks ${JSON.stringify(asked)} where ${JSON.stringify(says)} was expected.`);
+      if (asked !== says) {
+        fail(`The dialog asks ${JSON.stringify(asked)} where ${JSON.stringify(says)} was expected.`);
+      }
     }
     await dialog.locator('.btn.pri').click();
     await dialog.waitFor({ state: 'detached' });
@@ -89,8 +91,9 @@ export async function columnsOfRisks(page, { read }) {
   const add = async (name, type) => {
     const dialog = page.locator('.veil .dlg');
     await dialog.waitFor();
-    if (!(await dialog.locator('#kp-name').evaluate(field => field === document.activeElement)))
+    if (!(await dialog.locator('#kp-name').evaluate(field => field === document.activeElement))) {
       fail('The name of a new property does not have the focus.');
+    }
     await dialog.locator('#kp-name').fill(name);
     await dialog.locator('#kp-type').selectOption({ label: type });
     await dialog.locator('.btn.pri').click();
@@ -104,7 +107,9 @@ export async function columnsOfRisks(page, { read }) {
     Object.fromEntries(
       table.rows.map(row => {
         const cell = row.cells?.find(one => one.property === id);
-        if (!cell) return [row.id, null];
+        if (!cell) {
+          return [row.id, null];
+        }
         const { property: _, ...value } = cell;
         return [row.id, value];
       }),
@@ -296,16 +301,20 @@ export async function columnsOfRisks(page, { read }) {
     sheet.scrollLeft = 150;
     return sheet.scrollLeft;
   });
-  if (scrolled < 100) fail(`The sheet does not scroll sideways: it is at ${scrolled}.`);
+  if (scrolled < 100) {
+    fail(`The sheet does not scroll sideways: it is at ${scrolled}.`);
+  }
   const after = [
     await head(RISKS.name).boundingBox(),
     await head(RISKS.severity).boundingBox(),
     await head(RISKS.handled).boundingBox(),
   ];
-  if (Math.abs(after[0].x - before[0].x) > 1 || Math.abs(after[1].x - before[1].x) > 1)
+  if (Math.abs(after[0].x - before[0].x) > 1 || Math.abs(after[1].x - before[1].x) > 1) {
     fail(`A frozen column moved when the table was scrolled sideways: ${before[1].x} to ${after[1].x}.`);
-  if (Math.abs(before[2].x - after[2].x - scrolled) > 1)
+  }
+  if (Math.abs(before[2].x - after[2].x - scrolled) > 1) {
     fail(`A column that is not frozen stayed when the table was scrolled sideways: ${before[2].x} to ${after[2].x}.`);
+  }
   await scroll.evaluate(sheet => {
     sheet.scrollLeft = 0;
     sheet.style.maxWidth = '';
@@ -342,8 +351,9 @@ export async function columnsOfRisks(page, { read }) {
   gestures++;
   await shows('the columns after "Move left"', columns, NAMES.with(2, 'Chance'));
   await menuOf(RISKS.name);
-  if (!(await page.locator('body > .menu > .mi.dis', { hasText: 'Move left' }).count()))
+  if (!(await page.locator('body > .menu > .mi.dis', { hasText: 'Move left' }).count())) {
     fail('"Move left" is offered for the first column.');
+  }
   await closeMenu();
   /* The table is wider than the document area, and a sheet scrolls by itself under a header that is held at its
      side. The header that is dragged here and the place it is dragged to are in sight together, in a window as wide
@@ -365,7 +375,9 @@ export async function columnsOfRisks(page, { read }) {
     /* the columns the view lists are those up to Handled, the last it calculates something under */
     [[RISKS.name, RISKS.threatens, RISKS.severity, RISKS.chance, RISKS.about, RISKS.handled], IDS],
   ]);
-  if (await page.locator('body > .menu').count()) fail('A header that was dragged opened its menu.');
+  if (await page.locator('body > .menu').count()) {
+    fail('A header that was dragged opened its menu.');
+  }
 
   /* ---- scenario 4: the right border of a header is dragged; the column follows, and one width is written ---- */
   const wide = await widthOf(RISKS.name);
@@ -378,7 +390,9 @@ export async function columnsOfRisks(page, { read }) {
   await shows('the width of a column while its border is dragged', () => widthOf(RISKS.name), wide - 40);
   if (read) {
     const meanwhile = view(await read()).columns.find(one => one.property === RISKS.name);
-    if (meanwhile.width !== undefined) fail('A width was written while the border was still being dragged.');
+    if (meanwhile.width !== undefined) {
+      fail('A width was written while the border was still being dragged.');
+    }
   }
   await page.mouse.move(gripX - 100, gripY, { steps: 4 });
   await page.mouse.up();
@@ -405,12 +419,16 @@ export async function columnsOfRisks(page, { read }) {
     view(table).columns.find(one => one.property === RISKS.threatens),
     column(RISKS.threatens, { width: NARROWEST }),
   ]);
-  if (await page.locator('body > .menu').count()) fail('A border that was dragged opened the menu of its column.');
+  if (await page.locator('body > .menu').count()) {
+    fail('A border that was dragged opened the menu of its column.');
+  }
   /* a width has a way without the pointer too (FR-026): the Properties of the property that a press on its header
      picks have it as a field */
   await menuOf(RISKS.severity);
   await closeMenu();
-  if (await page.locator('[data-panel="properties"]').isHidden()) await page.locator('[data-tw="properties"]').click();
+  if (await page.locator('[data-panel="properties"]').isHidden()) {
+    await page.locator('[data-tw="properties"]').click();
+  }
   const typed = page.locator('[data-panel="properties"] [data-f="Width"]').first();
   await typed.fill('120');
   await typed.press('Enter');
@@ -682,8 +700,9 @@ export async function columnsOfRisks(page, { read }) {
   gestures++;
   /* its id is a new ShortGuid (src/core/platform/ids.ts) */
   const critical = await tool.locator('.km-opt[data-option]').nth(3).getAttribute('data-option');
-  if (!/^[0-9a-z]{25}$/.test(critical ?? ''))
+  if (!/^[0-9a-z]{25}$/.test(critical ?? '')) {
     fail(`A new option has the id ${critical}, where a ShortGuid was expected.`);
+  }
   await leaves('A new option', table => [optionsOf(table)[3], { id: critical, name: 'Critical', colour: 'purple' }]);
   /* an option no row uses is deleted at once, and one that rows use after a question; the rows lose the value */
   await option(critical).locator('[data-drop]').click();

@@ -12,7 +12,9 @@ import { menuIcon } from '../../src/tools/ide/ide-symbols/0.0.1/client/menu-icon
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) return ['node_modules', 'gen', 'tests'].includes(name) ? [] : files(path);
+    if (statSync(path).isDirectory()) {
+      return ['node_modules', 'gen', 'tests'].includes(name) ? [] : files(path);
+    }
     return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
   });
 
@@ -21,14 +23,20 @@ const objectAround = (text: string, at: number): string => {
   let depth = 0;
   let start = at;
   for (; start >= 0; start--) {
-    if (text[start] === '}') depth++;
-    else if (text[start] === '{' && depth-- === 0) break;
+    if (text[start] === '}') {
+      depth++;
+    } else if (text[start] === '{' && depth-- === 0) {
+      break;
+    }
   }
   depth = 0;
   let end = at;
   for (; end < text.length; end++) {
-    if (text[end] === '{') depth++;
-    else if (text[end] === '}' && depth-- === 0) break;
+    if (text[end] === '{') {
+      depth++;
+    } else if (text[end] === '}' && depth-- === 0) {
+      break;
+    }
   }
   return text.slice(start, end + 1);
 };
@@ -40,9 +48,13 @@ const withoutIcon = (): string[] => {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(/\blabel:\s*(['"`])((?:(?!\1).)*)\1/g)) {
       const entry = objectAround(text, match.index);
-      if (!/\b(action|submenu|later)\b/.test(entry) || /\b(icon|checked)\s*:/.test(entry)) continue;
+      if (!/\b(action|submenu|later)\b/.test(entry) || /\b(icon|checked)\s*:/.test(entry)) {
+        continue;
+      }
       const words = match[1] === '`' ? match[2]!.split('${')[0]!.trim() : match[2]!;
-      if (!words || menuIcon(words, false)) continue;
+      if (!words || menuIcon(words, false)) {
+        continue;
+      }
       found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${match[2]}`);
     }
   }

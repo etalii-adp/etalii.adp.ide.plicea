@@ -18,5 +18,7 @@ const text = JSON.stringify(normalise(trace), null, 1);
 const packed = { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: 24 };
 await writeFile(out, out.endsWith('.br') ? brotliCompressSync(text, { params: packed }) : text);
 console.log(`${trace.length} steps, ${problems.length} problems`);
-for (const p of problems) console.log('  ' + p);
+for (const p of problems) {
+  console.log('  ' + p);
+}
 process.exit(problems.length ? 1 : 0);

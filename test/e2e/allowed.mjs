@@ -37,7 +37,9 @@ const about = (rule, found) =>
   !!rule.field && matches(rule.field, found.field) && (rule.step === undefined || matches(rule.step, found.label));
 /* both sides without what an entry says stands in each other's place */
 const without = (rule, sides) => {
-  if (rule.either) return sides.map(side => side.replace(new RegExp(rule.either, 'g'), MARK));
+  if (rule.either) {
+    return sides.map(side => side.replace(new RegExp(rule.either, 'g'), MARK));
+  }
   const numbers = sides.map(side => [...side.matchAll(new RegExp(rule.near, 'g'))].map(match => Number(match[1])));
   const close =
     numbers[0].length === numbers[1].length &&
@@ -66,7 +68,9 @@ function withoutNew(rules, trace) {
         id ??= new RegExp(rule.item).exec(text)?.[1];
         return text;
       });
-      if (id === undefined) return;
+      if (id === undefined) {
+        return;
+      }
       const at = Number(id.slice(2));
       now = texts(now, text =>
         text.replace(NUMBERED, (whole, kind, number) =>
@@ -97,13 +101,19 @@ export function explained(rules, a, b) {
           ? [found.a, found.b].every(side => new RegExp(rule.both).test(side))
           : rule.from !== undefined && new RegExp(rule.from).test(found.a) && new RegExp(rule.to).test(found.b)),
     );
-    if (whole) return { ...found, meant: [whole] };
+    if (whole) {
+      return { ...found, meant: [whole] };
+    }
     const took = [];
     let [s, t] = [found.a, found.b];
     for (const rule of rules) {
-      if ((!rule.either && !rule.near) || !about(rule, found)) continue;
+      if ((!rule.either && !rule.near) || !about(rule, found)) {
+        continue;
+      }
       const [u, v] = without(rule, [s, t]);
-      if (u !== s || v !== t) took.push(rule);
+      if (u !== s || v !== t) {
+        took.push(rule);
+      }
       [s, t] = [u, v];
     }
     return { ...found, meant: s === t ? took : [], left: { ...found, a: s, b: t } };

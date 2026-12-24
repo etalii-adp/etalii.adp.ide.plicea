@@ -28,8 +28,9 @@ test('a program is the one on the PATH, or the one its path or its folder leads 
   await writeFile(program, 'a program');
   await writeFile(join(home, 'other'), 'another program');
   const io = { home, files };
-  for (const none of [undefined, '', '  ', 'dotnet'])
+  for (const none of [undefined, '', '  ', 'dotnet']) {
     assert.deepEqual(await programNamed(io, none, 'dotnet'), { command: 'dotnet', path: [] });
+  }
   for (const said of [program, bin, `${bin}/`, '~/sdk', '~/sdk/dotnet']) {
     const named = await programNamed(io, said, 'dotnet');
     assert.equal(await files.real(named.command), await files.real(program), said);
@@ -50,7 +51,9 @@ test('the environment variables of a list of entries are those with a name', () 
     null,
   ];
   assert.deepEqual(variablesIn(JSON.stringify(list)), { A: 'one', B: '' });
-  for (const none of [undefined, '', 'no list', '{}', true]) assert.deepEqual(variablesIn(none), {});
+  for (const none of [undefined, '', 'no list', '{}', true]) {
+    assert.deepEqual(variablesIn(none), {});
+  }
   assert.equal(variableRefused('NODE_ENV'), undefined);
   assert.match(variableRefused('A B') ?? '', /no name of an environment variable/);
   assert.match(variableRefused('') ?? '', /no name of an environment variable/);

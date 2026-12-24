@@ -94,7 +94,9 @@ const settings = new Map(
 /* the schemas, each known by its $id as the others refer to it */
 const separate = new Ajv2020({ allErrors: true, strictTypes: true });
 separate.addSchema(common);
-for (const schema of settings.values()) separate.addSchema(schema);
+for (const schema of settings.values()) {
+  separate.addSchema(schema);
+}
 const checkOf = (id: string): ValidateFunction => {
   const check = separate.getSchema(BASE + id);
   assert.ok(check, `no schema is called ${id}`);
@@ -355,7 +357,9 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         name in CAPABILITIES && (name === 'disk') === (capability === 'disk'),
         `${folder} has a folder ${capability}, which is no capability`,
       );
-      if (name === 'service.ts' || name === 'public.ts') continue;
+      if (name === 'service.ts' || name === 'public.ts') {
+        continue;
+      }
       const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
         files.filter(file => !CAPABILITIES[name].includes(file)),
@@ -364,7 +368,9 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       );
     }
     const files = readdirSync(at(folder));
-    for (const needed of ['tool.ts', SETTINGS]) assert.ok(files.includes(needed), `${folder} has no ${needed}`);
+    for (const needed of ['tool.ts', SETTINGS]) {
+      assert.ok(files.includes(needed), `${folder} has no ${needed}`);
+    }
     assert.ok(existsSync(`${at(folder)}/tool.ts`), `${folder} has no tool.ts`);
   }
   /* beside the folders nothing: the schema every tool's settings schema is made of is beside the sets */
@@ -376,7 +382,9 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
   assert.deepEqual(filesIn(BACK), []);
   assert.ok(filesIn('src/tools').includes(COMMON), `src/tools has no ${COMMON}`);
   /* and nothing that gathers them: the bundles make that of the folders as they are made (scripts/tools.mjs) */
-  for (const side of ['_client', '_service']) assert.ok(!existsSync(`${BACK}/${side}`), `${BACK}/${side}`);
+  for (const side of ['_client', '_service']) {
+    assert.ok(!existsSync(`${BACK}/${side}`), `${BACK}/${side}`);
+  }
 });
 
 test('a tool the pages show has a folder of the pages with its view, and no folder is of another', () => {
@@ -435,8 +443,9 @@ test('a tool without a kind that is called by a name of its own has settings, ag
     const files = readdirSync(at(folder));
     /* a library may have settings of its own, which every tool made of it runs with; no other tool offers code this way */
     const library = folder.startsWith('library-');
-    for (const one of ['disk', 'settings-schema.json', 'document.ts', ...(library ? [] : ['public.ts'])])
+    for (const one of ['disk', 'settings-schema.json', 'document.ts', ...(library ? [] : ['public.ts'])]) {
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
+    }
     const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(shared.named && /^[a-z0-9]+$/.test(shared.named.name), `${folder} names itself in letters and digits`);
     assert.ok(!byName.has(shared.named.name), `${folder} is called as a kind of the catalogue is`);
@@ -462,18 +471,23 @@ test('a tool of code several tools share offers its public faces, and holds noth
     const files = readdirSync(at(folder));
     assert.ok(files.includes('public.ts'), `${folder} offers no public face`);
     assert.ok(needed.has(folder), `${folder} is code no tool needs`);
-    for (const one of ['service', 'settings-schema.json'])
+    for (const one of ['service', 'settings-schema.json']) {
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
+    }
     /* it keeps no document of its own; what the disk/ folders of several tools whose documents are alike share, it
        offers them as another face, with the shape of those documents */
-    if (files.includes('disk')) assert.deepEqual(readdirSync(`${at(folder)}/disk`), ['public.ts'], `${folder}/disk`);
-    else assert.ok(!files.includes('document.ts'), `${folder} has no kind, so it has no document.ts`);
-    if (files.includes('client'))
+    if (files.includes('disk')) {
+      assert.deepEqual(readdirSync(`${at(folder)}/disk`), ['public.ts'], `${folder}/disk`);
+    } else {
+      assert.ok(!files.includes('document.ts'), `${folder} has no kind, so it has no document.ts`);
+    }
+    if (files.includes('client')) {
       assert.deepEqual(
         readdirSync(client(folder)).filter(file => file === 'client.ts' || file === 'tool.ts'),
         [],
         `${folder} has code for the pages of its own`,
       );
+    }
   }
 });
 
@@ -481,7 +495,9 @@ test('a tool of code several tools share offers its public faces, and holds noth
 function sourcesOutside(folder = 'src'): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
     const path = `${folder}/${entry.name}`;
-    if (entry.isDirectory()) return path === 'src/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+    if (entry.isDirectory()) {
+      return path === 'src/tools' || entry.name === 'gen' ? [] : sourcesOutside(path);
+    }
     return /\.(tsx?|html|css)$/.test(entry.name) ? [path] : [];
   });
 }
@@ -495,11 +511,15 @@ export const coloursAndFontsIn = (css: string): string[] => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, property, value] of plain.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
     const said = `${property}: ${value.trim()}`;
-    if (/#[0-9a-f]{3,8}\b/i.test(value) || /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value))
+    if (/#[0-9a-f]{3,8}\b/i.test(value) || /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value)) {
       found.push(said);
-    else if (new RegExp(`(?:^|[\\s,(])(?:${NAMED_COLOURS})(?:$|[\\s,)])`, 'i').test(value.replace(/var\([^)]*\)/g, '')))
+    } else if (
+      new RegExp(`(?:^|[\\s,(])(?:${NAMED_COLOURS})(?:$|[\\s,)])`, 'i').test(value.replace(/var\([^)]*\)/g, ''))
+    ) {
       found.push(said);
-    else if (property === 'font-family' || (property === 'font' && value.trim() !== 'inherit')) found.push(said);
+    } else if (property === 'font-family' || (property === 'font' && value.trim() !== 'inherit')) {
+      found.push(said);
+    }
   }
   return found;
 };
@@ -547,7 +567,9 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* kinds that open in the same tool call it the same, and a kind that opens in none calls it nothing */
   for (const said of SAID as readonly ToolKind[]) {
     assert.equal(!!said.word, !!said.tool, `${said.called}: a tool and what it is called`);
-    if (said.tool) assert.equal(said.word, WORDS[said.tool], `${said.called} calls ${said.tool} another word`);
+    if (said.tool) {
+      assert.equal(said.word, WORDS[said.tool], `${said.called} calls ${said.tool} another word`);
+    }
   }
   /* a starter is of the kind of its folder, and so is a language */
   const folderNamed = new Map(SAID.map(said => [said.name as string, said.called as string]));
@@ -575,7 +597,9 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* every starter.ts has both: the example a person starts with and the empty one the agent starts with */
   for (const one of FROM_FOLDERS.filter(each => each.side.tool?.kind)) {
     const said = one.side.tool!;
-    if (!said.newExampleFile && !said.newEmptyFile) continue;
+    if (!said.newExampleFile && !said.newEmptyFile) {
+      continue;
+    }
     assert.ok(said.newExampleFile && said.newEmptyFile, `${said.kind!.called}: newEmptyFile and newExampleFile`);
   }
 });
@@ -601,18 +625,26 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     assert.equal(personal, folder, `${kind.name}: the settings of a person`);
   }
   /* which tools there are is what the build has: no committed schema lists them */
-  for (const tool of TOOLS) assert.match(tool, new RegExp(common.$defs.tool.pattern));
+  for (const tool of TOOLS) {
+    assert.match(tool, new RegExp(common.$defs.tool.pattern));
+  }
   assert.ok(!('enum' in common.$defs.tool));
   assert.deepEqual(common.$defs.noteColour.enum, OPTIONS['note-colours']);
-  for (const kind of KINDS) assert.match(kind.type!, new RegExp(common.$defs.kind.pattern));
+  for (const kind of KINDS) {
+    assert.match(kind.type!, new RegExp(common.$defs.kind.pattern));
+  }
 });
 
 /* the .adp file of every folder under one that has one, with the .user.adp beside it */
 type Kept = { name: string; tool: string; shared: unknown; own: unknown };
 function keptUnder(folder: string, into: Kept[] = []): Kept[] {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (entry.isDirectory() && entry.name !== '.git') keptUnder(join(folder, entry.name), into);
-    if (entry.name !== '.adp') continue;
+    if (entry.isDirectory() && entry.name !== '.git') {
+      keptUnder(join(folder, entry.name), into);
+    }
+    if (entry.name !== '.adp') {
+      continue;
+    }
     const shared = parse(readFileSync(join(folder, '.adp'), 'utf8'));
     const own = join(folder, '.user.adp');
     into.push({
@@ -637,8 +669,9 @@ test('every .adp and .user.adp file of the example is what the schema of its too
   const files = exampleFiles();
   assert.ok(files.length > 40, 'the example keeps fewer folders than it did');
   const tools = new Set(files.map(file => file.tool));
-  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'netproj'])
+  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'netproj']) {
     assert.ok(tools.has(toolNamed(needed)), `the example has no ${needed}`);
+  }
   let notes = 0;
   let linked = 0;
   for (const file of files) {
@@ -677,11 +710,14 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       const optionIds = storage.catalogue.questionsFor(size.id).flatMap(question => question.options.map(o => o.id));
       const recipeIds = storage.catalogue.recipesFor(size.id, optionIds).map(recipe => recipe.id);
       const project = await storage.projects.create({ name: `Of ${size.id}`, sizeId: size.id, optionIds, recipeIds });
-      for (const tool of check(project.path, `a ${size.label}`)) made.add(tool);
+      for (const tool of check(project.path, `a ${size.label}`)) {
+        made.add(tool);
+      }
     }
     /* the wizard makes what the example has none of */
-    for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject'])
+    for (const needed of ['webapp', 'mobileapp', 'service', 'srcproject']) {
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
+    }
     /* and so does a copy of each example */
     assert.equal(storage.catalogue.examples.length, 4);
     for (const one of storage.catalogue.examples) {
@@ -932,8 +968,9 @@ test("what is placed in what is the system's rules among the system tools, and o
       structural || parent === file || holdsFiles.includes(parent),
       `a file in ${parent}`,
     );
-    for (const one of [group, link])
+    for (const one of [group, link]) {
       assert.equal(placedIn(parent, one, []), structural || holdsGroups.includes(parent), `${one} in ${parent}`);
+    }
   }
   /* what is no system tool goes where the level accepts it, whatever its kind */
   const page = toolNamed('page');
@@ -950,7 +987,11 @@ test("the system's rules allow what the catalogue, the example and the recipes o
     pairs.set(toolNamed(parent) + ' > ' + toolNamed(child), from);
   };
   /* what a kind takes, and what an element says it takes */
-  for (const kind of KINDS) for (const taken of kind.takes ?? []) pair(kind.name!, taken, 'the catalogue');
+  for (const kind of KINDS) {
+    for (const taken of kind.takes ?? []) {
+      pair(kind.name!, taken, 'the catalogue');
+    }
+  }
   const server = await exampleServer();
   try {
     const { storage } = await server.storage();
@@ -958,7 +999,9 @@ test("the system's rules allow what the catalogue, the example and the recipes o
     const under = (parent: Item): void => {
       for (const item of parent.children ?? []) {
         pair(parent.kind, item.kind, `${item.name} of the example`);
-        for (const taken of item.accepts ?? []) pair(item.kind, taken, `what ${item.name} of the example takes`);
+        for (const taken of item.accepts ?? []) {
+          pair(item.kind, taken, `what ${item.name} of the example takes`);
+        }
         under(item);
       }
     };
@@ -970,12 +1013,20 @@ test("the system's rules allow what the catalogue, the example and the recipes o
   const walk = (parent: string, elements: Element[], from: string): void => {
     for (const element of elements) {
       pair(parent, element.kind!, from);
-      for (const taken of element.accepts ?? []) pair(element.kind!, taken, from);
+      for (const taken of element.accepts ?? []) {
+        pair(element.kind!, taken, from);
+      }
       walk(element.kind!, element.children ?? [], from);
     }
   };
-  for (const recipe of RECIPES) walk('area', (recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
-  for (const area of AREAS) for (const taken of area.accepts ?? []) pair('area', taken, `the area ${area.name}`);
+  for (const recipe of RECIPES) {
+    walk('area', (recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
+  }
+  for (const area of AREAS) {
+    for (const taken of area.accepts ?? []) {
+      pair('area', taken, `the area ${area.name}`);
+    }
+  }
   pair('solution', 'area', 'a new project');
   assert.ok(pairs.size > 80, 'fewer pairs were found than there are');
   for (const [key, from] of pairs) {
@@ -988,7 +1039,9 @@ test('what the settings of a level may say it accepts is any tool, by its type',
   for (const kind of KINDS) {
     const tool = toolOf(kind);
     const schema = settings.get(tool)!;
-    if (!schema.properties.accepts) continue;
+    if (!schema.properties.accepts) {
+      continue;
+    }
     assert.deepEqual(
       schema.properties.accepts.items,
       { $ref: '../tools-settings-common-schema.json#/$defs/tool' },
@@ -1014,23 +1067,27 @@ test('a tool says it is a system tool where src/core/loader/system.ts names it, 
     const said: readonly ToolShared[] = tools;
     /* a tool without a kind is made of the tools whose kinds it adds a way to show to, or is code several tools share,
        which says what it depends on too (test 'a tool of code several tools share') */
-    for (const tool of said) assert.ok(tool.kind || tool.needs, 'a tool of a set has no kind and says no needs');
+    for (const tool of said) {
+      assert.ok(tool.kind || tool.needs, 'a tool of a set has no kind and says no needs');
+    }
     for (const key of ['name', 'at'] as const) {
       const values: readonly unknown[] =
         key === 'at' ? said.flatMap(tool => (tool.kind ? [tool.at] : [])) : kindsOf(said).map(kind => kind.name);
       assert.equal(new Set(values).size, values.length, `two tools have the same ${key}`);
     }
-    for (const kind of kindsOf(said))
+    for (const kind of kindsOf(said)) {
       assert.equal(
         !!kind.system,
         SYSTEM_TYPES.has(`adp/${kind.called}`),
         `${kind.called}: system: true and src/core/loader/system.ts`,
       );
+    }
   }
   const all = kindsOf([...ADP_TOOLS, ...ADMIN_TOOLS]);
-  for (const type of SYSTEM_TYPES)
+  for (const type of SYSTEM_TYPES) {
     assert.ok(
       all.some(kind => `adp/${kind.called}` === type),
       `${type} is a system tool and has no folder`,
     );
+  }
 });

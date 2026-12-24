@@ -55,9 +55,12 @@ const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
    on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other). */
 test('every kind whose tool reads real files that are JSON or YAML says what its tool reads, and only an .adp of its own besides', () => {
   const real = new Set(REAL.map(kind => kind.name));
-  for (const kind of real) assert.ok(Object.hasOwn(READS, kind), kind);
-  for (const name of Object.keys(READS).filter(name => !real.has(name)))
+  for (const kind of real) {
+    assert.ok(Object.hasOwn(READS, kind), kind);
+  }
+  for (const name of Object.keys(READS).filter(name => !real.has(name))) {
     assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
+  }
 });
 
 test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {
@@ -97,8 +100,9 @@ const refusals = (
     change(document);
     assert.equal(READS[name](document), fault);
   }
-  for (const other of [[], 'a text', 12, null])
+  for (const other of [[], 'a text', 12, null]) {
     assert.equal(READS[name](other), 'the document is not an object', `${name}: ${JSON.stringify(other)}`);
+  }
   /* a member the tool does not know is kept, and is no fault */
   assert.equal(READS[name]({ ...(right as object), somethingElse: { of: 'another tool' } }), undefined);
 };

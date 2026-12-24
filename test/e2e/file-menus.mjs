@@ -15,7 +15,9 @@ const browser = await chromium.launch();
 const YAML = 'smart-meter-readings.source.yaml';
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 /* the online version in a page of its own; setUp runs before the page's scripts, as the desktop app's do */

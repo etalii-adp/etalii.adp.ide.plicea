@@ -49,5 +49,7 @@ for (const key of RESERVED) {
 test('two texts are the same only where every character is', () => {
   assert.equal(sameText('', ''), true);
   assert.equal(sameText('3f2a', '3f2a'), true);
-  for (const other of ['3f2b', '4f2a', '3f2', '3f2a0', '']) assert.equal(sameText('3f2a', other), false, other);
+  for (const other of ['3f2b', '4f2a', '3f2', '3f2a0', '']) {
+    assert.equal(sameText('3f2a', other), false, other);
+  }
 });

@@ -14,7 +14,9 @@ const browser = await chromium.launch();
 const version = (await readFile('dist/pages/VERSION', 'utf8')).trim();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -64,7 +66,11 @@ await test('Help, About Plicea shows the picture, the version, where it runs and
   const drawn = await dialog.locator('canvas.about-cloud').evaluate(canvas => {
     const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
     let filled = 0;
-    for (let i = 3; i < data.length; i += 4) if (data[i]) filled++;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i]) {
+        filled++;
+      }
+    }
     return filled;
   });
   assert(drawn > 100, `the picture drew ${drawn} pixels`);
@@ -83,8 +89,9 @@ await test('the open-source link opens the list of packages, each license with i
   await list.waitForLoadState();
   assert(list.url() === site.url + 'docs/open-source/', `the link opened ${list.url()}`);
   assert((await list.locator('h1').textContent()) === 'Open-source software', 'the heading');
-  for (const name of ['preact', 'isomorphic-git', 'yaml', 'electron'])
+  for (const name of ['preact', 'isomorphic-git', 'yaml', 'electron']) {
     assert(await list.locator('td > a', { hasText: new RegExp(`^${name}$`) }).count(), `${name} is not listed`);
+  }
   const own = await list
     .locator('td:nth-child(3) a')
     .evaluateAll(links => links.map(link => link.getAttribute('href')).filter(href => href.startsWith('licenses/')));

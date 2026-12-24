@@ -106,8 +106,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await shows('the rows that hold "pilot", however it is typed', rows, [RISKS['too-few']]);
   await leave();
   await tool.locator('#km-find').waitFor();
-  if ((await tool.locator('.km-views .find').count()) !== 0)
+  if ((await tool.locator('.km-views .find').count()) !== 0) {
     fail('The search is still there on a table that was left.');
+  }
   await shows('the rows of a table that was left while it was searched', rows, ALL);
   await shows('the view a table that was left opens in', inView, 'Open risks');
   await leaves('A search', table => [table, unsearched]);
@@ -125,13 +126,16 @@ export async function viewsOfRisks(page, { read, leave, again }) {
     ['#km-settings', '.km-editor', '.km-sheet'].map(part => tool.locator(part).boundingBox()),
   );
   const floats = await tool.locator('.km-editor').evaluate(one => getComputedStyle(one).position);
-  if (!(floats === 'fixed' && gear.y + gear.height <= editor.y + 1 && editor.y < sheet.y + sheet.height))
+  if (!(floats === 'fixed' && gear.y + gear.height <= editor.y + 1 && editor.y < sheet.y + sheet.height)) {
     fail(`An editor is not a popup under its button: ${JSON.stringify([floats, gear, editor, sheet])}`);
+  }
 
   /* ---- scenario 3: conditions, and a group of conditions that match all or any, to the depth the definition allows ---- */
   const add = async (what, into, property) => {
     await tool.locator(`[data-add="${what}"][data-into="${into}"]`).click();
-    if (property) await choose(property);
+    if (property) {
+      await choose(property);
+    }
     gestures++;
   };
   await add('condition', '', 'Handled');
@@ -188,8 +192,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   if (
     (await tool.locator('[data-add="condition"][data-into="1.2"]').count()) !== 1 ||
     (await tool.locator('[data-add="group"][data-into="1.2"]').count()) !== 0
-  )
+  ) {
     fail('A group of conditions on the third level does not take a condition, or takes a group.');
+  }
   await tool.locator('[data-drop="1.2"]').click();
   gestures++;
   await shows('the groups of conditions after the innermost was removed', () => tool.locator('.fb-conds').count(), 2);
@@ -267,8 +272,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   /* ---- the properties a view shows: each with a tick, and the one that names a row always ---- */
   await settings('columns', 'Property visibility');
   const title = tool.locator(`[data-shows="${RISKS.name}"]`);
-  if (!(await title.isChecked()) || !(await title.isDisabled()))
+  if (!(await title.isChecked()) || !(await title.isDisabled())) {
     fail('The tick of the property that names a row is not set for good.');
+  }
   await tool.locator(`[data-shows="${RISKS.seen}"]`).click();
   gestures++;
   await shows('the columns after one was hidden', columns, [
@@ -321,8 +327,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   /* a click in the table closes the popup of the editor, which opens again from the settings */
   await shows('the editors that are open after a click in the table', () => tool.locator('.km-editor').count(), 0);
   await settings('group', 'Group');
-  if (await tool.locator('[data-group-shows="true"]').isChecked())
+  if (await tool.locator('[data-group-shows="true"]').isChecked()) {
     fail('The editor of the grouping still has the tick of a group that is hidden.');
+  }
   await leaves('A group hidden', table => [view(table, 'Open risks').hiddenGroups, ['true']]);
   await tool.locator('#km-show-all').click();
   gestures++;
@@ -399,8 +406,9 @@ export async function viewsOfRisks(page, { read, leave, again }) {
   await shows('the views with one left', tabs, ['All risks']);
   await tabMenu();
   await shows('the menu of the tab of the only view', menuLines, ['Rename', 'Duplicate', 'Move left', 'Move right']);
-  if ((await page.locator('body > .menu > .mi.dis').count()) !== 2)
+  if ((await page.locator('body > .menu > .mi.dis').count()) !== 2) {
     fail('The only view is offered to be moved among the tabs.');
+  }
   await page.keyboard.press('Escape');
   await leaves('Delete of every view but one', table => [
     [table.views.map(one => one.id), table.activeView],

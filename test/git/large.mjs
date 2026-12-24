@@ -57,7 +57,9 @@ export async function makeLarge(folder, files = FILES, conflict = 0, commits = 1
       encoding: 'utf8',
     });
   git('init', '--quiet', '--initial-branch=main');
-  if (commits > 1) history(folder, commits - 1);
+  if (commits > 1) {
+    history(folder, commits - 1);
+  }
   git('add', '.');
   git('commit', '--quiet', '-m', `${files} files in one folder`);
   return { folder, git };

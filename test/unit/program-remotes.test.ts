@@ -47,8 +47,9 @@ test('the remotes of a project are what git says, and a call adds, renames, poin
         .message,
       /already exists/,
     );
-    for (const address of ['https://dana:secret@example.org/x.git', '--upload-pack=touch x', 'https://a\nb', ' '])
+    for (const address of ['https://dana:secret@example.org/x.git', '--upload-pack=touch x', 'https://a\nb', ' ']) {
       await refused(call(Git.method.addRemote, { projectId, name: 'other', address }));
+    }
     await refused(call(Git.method.addRemote, { projectId, name: '', address: 'https://example.org/x.git' }));
     assert.equal(git('remote').trim(), 'upstream');
 

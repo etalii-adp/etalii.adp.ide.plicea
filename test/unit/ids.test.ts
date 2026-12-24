@@ -59,7 +59,9 @@ test('an operation that is run again makes the ids it made the first time, in th
   let more = false;
   const operation = keptIds((list: string[]) => {
     list.push(newShortGuid(), newShortGuidBeside(list));
-    if (more) list.push(newShortGuid());
+    if (more) {
+      list.push(newShortGuid());
+    }
     return list;
   });
   const first = operation([]);
@@ -126,7 +128,9 @@ test('a starter names its parts and is given new ids for them each time, the sam
 const files = (folder: string, keep: (path: string) => boolean): string[] =>
   readdirSync(folder).flatMap(name => {
     const path = join(folder, name).replaceAll('\\', '/');
-    if (statSync(path).isDirectory()) return name === 'node_modules' ? [] : files(path, keep);
+    if (statSync(path).isDirectory()) {
+      return name === 'node_modules' ? [] : files(path, keep);
+    }
     return keep(path) ? [path] : [];
   });
 
@@ -145,15 +149,19 @@ const MADE = /\.toString\(36\)|0123456789abcdefghijklmnopqrstuvwxyz|\brandomUUID
 test('the sources make no id but through src/core/platform/ids.ts', () => {
   const found: string[] = [];
   for (const file of files('src', path => /\.(ts|tsx|mjs)$/.test(path) && !/\/tests\//.test(path))) {
-    if (ELSEWHERE.has(file)) continue;
+    if (ELSEWHERE.has(file)) {
+      continue;
+    }
     const text = readFileSync(file, 'utf8');
-    for (const match of text.matchAll(MADE))
+    for (const match of text.matchAll(MADE)) {
       found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${match[0]}`);
+    }
   }
   assert.deepEqual(found, []);
   /* and every exception is still needed */
-  for (const [file, why] of ELSEWHERE)
+  for (const [file, why] of ELSEWHERE) {
     assert.match(readFileSync(file, 'utf8'), MADE, `${file} (${why}) makes nothing of the kind any more`);
+  }
 });
 
 /* the files of the examples that are not documents of a tool, or whose ids are no ids of items */
@@ -171,7 +179,9 @@ test('every id of the example projects is a ShortGuid, the numbers of requiremen
     for (const match of text.matchAll(ID)) {
       const id = match[1] ?? match[2] ?? match[3]!;
       seen++;
-      if (!isShortGuid(id)) found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${id}`);
+      if (!isShortGuid(id)) {
+        found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${id}`);
+      }
     }
   }
   assert.ok(seen > 1000, `${seen} ids were read`);

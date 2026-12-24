@@ -27,7 +27,9 @@ export const packageName = tool => `${SCOPE}/${PREFIX}${tool}`;
 export function comesWith(root = resolve('.')) {
   const text = readTextNow(join(root, 'src/core/loader/loaded.ts'));
   const version = /^export const COMES_WITH = '([^']+)';$/m.exec(text)?.[1];
-  if (!version) throw new Error('src/core/loader/loaded.ts says no COMES_WITH');
+  if (!version) {
+    throw new Error('src/core/loader/loaded.ts says no COMES_WITH');
+  }
   return version;
 }
 
@@ -65,7 +67,9 @@ export function firstSentence(markdown) {
   const first = paragraphs
     .map(one => one.trim())
     .find(one => one && !/^(#|!\[|[-*] |\||>)/.test(one) && !/^\d+\. /.test(one));
-  if (!first) return undefined;
+  if (!first) {
+    return undefined;
+  }
   const plain = first
     .replace(/\s+/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -78,9 +82,13 @@ export function firstSentence(markdown) {
 /* the package.json of a tool, as an object in the order it is written */
 export function packageOf({ set, tool, folder, version }, root = resolve('.')) {
   const readme = join(root, folder, 'docs', 'readme.md');
-  if (!existsSync(readme)) throw new Error(`${folder} has no docs/readme.md`);
+  if (!existsSync(readme)) {
+    throw new Error(`${folder} has no docs/readme.md`);
+  }
   const description = firstSentence(readTextNow(readme));
-  if (!description) throw new Error(`${folder}/docs/readme.md has no paragraph to describe the tool with`);
+  if (!description) {
+    throw new Error(`${folder}/docs/readme.md has no paragraph to describe the tool with`);
+  }
   const needs = needsIn(statementOf(join(root, folder)));
   const optional = needs.filter(one => one.optional);
   return {
@@ -116,9 +124,14 @@ if (process.argv[1]?.endsWith('tool-npm.mjs')) {
     const path = join(root, one.folder, 'package.json');
     const text = packageText(one, root);
     const was = existsSync(path) ? readTextNow(path) : undefined;
-    if (was === text) continue;
-    if (check) differ.push(`${one.folder}/package.json`);
-    else writeFileSync(path, text);
+    if (was === text) {
+      continue;
+    }
+    if (check) {
+      differ.push(`${one.folder}/package.json`);
+    } else {
+      writeFileSync(path, text);
+    }
   }
   if (differ.length) {
     console.error(`These differ from what node scripts/tool-npm.mjs writes:\n  ${differ.join('\n  ')}`);

@@ -77,11 +77,14 @@ export async function shows(what, now, expected, within = 3000) {
   const until = Date.now() + within;
   for (;;) {
     const is = await now();
-    if (typeof expected === 'function' ? expected(is) : same(is, expected)) return is;
-    if (Date.now() > until)
+    if (typeof expected === 'function' ? expected(is) : same(is, expected)) {
+      return is;
+    }
+    if (Date.now() > until) {
       fail(
         `${what}: ${JSON.stringify(is)}${typeof expected === 'function' ? '' : ` where ${JSON.stringify(expected)} was expected`}`,
       );
+    }
     await new Promise(next => setTimeout(next, 25));
   }
 }
@@ -103,8 +106,9 @@ export const allOf = (page, selector, read) =>
   page.evaluate(`(${read})([...document.querySelectorAll(${JSON.stringify(selector)})])`);
 /* a view that is another one by what a gesture was to do to it */
 const viewIs = (what, is, expected) => {
-  if (!near(is.x, expected.x, 0.6) || !near(is.y, expected.y, 0.6) || !near(is.k, expected.k, expected.k * 0.005))
+  if (!near(is.x, expected.x, 0.6) || !near(is.y, expected.y, 0.6) || !near(is.k, expected.k, expected.k * 0.005)) {
     fail(`${what}: the surface is at ${JSON.stringify(is)} where ${JSON.stringify(expected)} was expected`);
+  }
 };
 
 /* What is drawn of the file written by hand: every object once, in its order, each as its pen and its stroke type
@@ -154,8 +158,9 @@ export async function handWritten(page) {
       drawn.map(object => object.id),
       STACKED,
     )
-  )
+  ) {
     fail(`the objects are not drawn once each from the lowest to the highest: ${drawn.map(object => object.id)}`);
+  }
   const byId = new Map(drawn.map(object => [object.id, object]));
   const dashesOf = (dash, width, ends) =>
     dash === 'solid'
@@ -167,47 +172,67 @@ export async function handWritten(page) {
     const look = LOOKS[stroke.pen];
     const width = SIZE * look.times;
     const colour = `var(--${{ ink: 'fg', grey: 'muted' }[stroke.colour] ?? stroke.colour})`;
-    if (!same([is.type, is.pen, is.dash], ['stroke', stroke.pen, stroke.dash]))
+    if (!same([is.type, is.pen, is.dash], ['stroke', stroke.pen, stroke.dash])) {
       fail(`${what} says it is ${JSON.stringify([is.type, is.pen, is.dash])}`);
-    if (is.placed !== `translate(${stroke.x} ${stroke.y})`) fail(`${what} is placed by ${is.placed}`);
-    if (!is.seen) fail(`${what} takes no room on the page`);
+    }
+    if (is.placed !== `translate(${stroke.x} ${stroke.y})`) {
+      fail(`${what} is placed by ${is.placed}`);
+    }
+    if (!is.seen) {
+      fail(`${what} takes no room on the page`);
+    }
     if (look.outline) {
       /* a brush is an outline that is filled, as wide as its points say; with a stroke type it shows through a mask
          of dashes along its middle */
-      if (is.line || !is.outline) fail(`${what} is a line and no filled outline`);
-      if (!same([is.outline.colour, is.outline.line], [colour, 'none']))
+      if (is.line || !is.outline) {
+        fail(`${what} is a line and no filled outline`);
+      }
+      if (!same([is.outline.colour, is.outline.line], [colour, 'none'])) {
         fail(`${what} is filled with ${is.outline.colour} and lined with ${is.outline.line}, where ${colour} fills it`);
-      if (!/^M[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+Z$/.test(is.outline.d))
+      }
+      if (!/^M[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+(Q[-\d. ]+)+L[-\d. ]+A[-\d. ]+Z$/.test(is.outline.d)) {
         fail(`${what} is no closed outline of two sides and two round ends: ${is.outline.d.slice(0, 80)}`);
+      }
       const masked = is.mask && [is.mask.used, is.mask.dashes, is.mask.ends];
       const expected =
         stroke.dash === 'solid' ? null : [`url(#${is.mask?.id})`, dashesOf(stroke.dash, width, 'butt'), 'butt'];
-      if (!same(masked, expected) || (is.mask && is.mask.id !== `sc-dash-${stroke.id}`))
+      if (!same(masked, expected) || (is.mask && is.mask.id !== `sc-dash-${stroke.id}`)) {
         fail(`${what} shows through ${JSON.stringify(is.mask)}, where ${JSON.stringify(expected)} was expected`);
+      }
       continue;
     }
-    if (!is.line) fail(`${what} is no line`);
+    if (!is.line) {
+      fail(`${what} is no line`);
+    }
     const { line } = is;
-    if (!/^M0 [\d.]+(Q[-\d. ]+){22}L220 [\d.]+$/.test(line.d))
+    if (!/^M0 [\d.]+(Q[-\d. ]+){22}L220 [\d.]+$/.test(line.d)) {
       fail(`${what} is no smooth curve through its 24 points: ${line.d.slice(0, 80)}`);
-    if (!near(line.width, width, 1e-6)) fail(`${what} is ${line.width} wide, where a size of ${SIZE} is ${width}`);
+    }
+    if (!near(line.width, width, 1e-6)) {
+      fail(`${what} is ${line.width} wide, where a size of ${SIZE} is ${width}`);
+    }
     const said = [line.colour, line.fill, line.ends, line.dashes, Math.round(line.opacity * 100) / 100];
     const expected = [colour, 'none', look.ends, dashesOf(stroke.dash, width, look.ends), look.opacity];
-    if (!same(said, expected))
+    if (!same(said, expected)) {
       fail(`${what} is drawn as ${JSON.stringify(said)}, where ${JSON.stringify(expected)} was expected`);
+    }
   }
   /* one point is a dot: a line of no length with round ends, which a browser draws as a dot and gives no box, and
      for a brush a circle as wide as its size */
   const [dot, blot, turned, under] = ['d000000001', 'd000000002', 'd000000003', 'd000000004'].map(id => byId.get(id));
-  if (!same([dot.line?.d, dot.line?.ends, dot.line?.width], ['M0 0L0 0', 'round', 12]))
+  if (!same([dot.line?.d, dot.line?.ends, dot.line?.width], ['M0 0L0 0', 'round', 12])) {
     fail(`a stroke of one point is no dot: ${JSON.stringify(dot)}`);
-  if (blot.outline?.d !== 'M-6 0A6 6 0 1 0 6 0A6 6 0 1 0 -6 0Z' || !blot.seen)
+  }
+  if (blot.outline?.d !== 'M-6 0A6 6 0 1 0 6 0A6 6 0 1 0 -6 0Z' || !blot.seen) {
     fail(`a brush stroke of one point is no circle of its size: ${JSON.stringify(blot.outline)}`);
+  }
   /* a stroke that is turned is turned about the middle of its box, and a colour that is no name is drawn as it is */
-  if (!same([turned.placed, turned.line?.colour], ['translate(140 330) rotate(30 50 10)', '#ff00aa']))
+  if (!same([turned.placed, turned.line?.colour], ['translate(140 330) rotate(30 50 10)', '#ff00aa'])) {
     fail(`the turned stroke is placed by ${turned.placed} in ${turned.line?.colour}`);
-  if (!same([under.pen, under.line?.width, under.line?.opacity], ['highlighter', 24, 0.35]))
+  }
+  if (!same([under.pen, under.line?.width, under.line?.opacity], ['highlighter', 24, 0.35])) {
     fail(`the highlighter under everything is drawn as ${JSON.stringify(under.line)}`);
+  }
   /* the colours are those of the theme that shows: none of them is the colour of the surface */
   const colours = await tool.locator('#sc-surface').evaluate(surface => {
     const ground = getComputedStyle(surface).backgroundColor;
@@ -219,7 +244,9 @@ export async function handWritten(page) {
     return { ground, used };
   });
   const lost = colours.used.filter(([, colour]) => colour === colours.ground || !/^(rgb|color|oklch|#)/.test(colour));
-  if (lost.length) fail(`drawn in the colour of the surface (${colours.ground}), or in none: ${JSON.stringify(lost)}`);
+  if (lost.length) {
+    fail(`drawn in the colour of the surface (${colours.ground}), or in none: ${JSON.stringify(lost)}`);
+  }
 }
 
 /* The surface of the document written by hand: it opens with everything in sight, the wheel zooms around the
@@ -252,8 +279,12 @@ export async function surface(page, { read, leave, again }) {
     () => viewOf(page),
     view => typeof view === 'object',
   );
-  if (first.k > 1) fail(`a document opens closer than 100%: ${first.k}`);
-  if ((await inSight()).length) fail(`not in sight when the document is opened: ${await inSight()}`);
+  if (first.k > 1) {
+    fail(`a document opens closer than 100%: ${first.k}`);
+  }
+  if ((await inSight()).length) {
+    fail(`not in sight when the document is opened: ${await inSight()}`);
+  }
   await shows('what the controls say the zoom is', () => zoomSaid(page), `${Math.round(first.k * 100)}%`);
   const room = await roomOf(page);
   const [midX, midY] = [room.width / 2, room.height / 2];
@@ -263,8 +294,9 @@ export async function surface(page, { read, leave, again }) {
       const [box, around] = [plane.getBoundingClientRect(), document.querySelector(surface).getBoundingClientRect()];
       return [box.left - around.left, box.top - around.top, around.right - box.right, around.bottom - box.bottom];
     }, '#sc-surface');
-    if (!(Math.min(...edges) >= 8 && Math.min(...edges) <= 40))
+    if (!(Math.min(...edges) >= 8 && Math.min(...edges) <= 40)) {
       fail(`a drawing that is fitted is ${Math.min(...edges).toFixed(0)} px from the nearest edge`);
+    }
   }
 
   /* ---- the wheel zooms around the pointer: what is under it stays under it ---- */
@@ -279,10 +311,11 @@ export async function surface(page, { read, leave, again }) {
     view => view.k > first.k,
   );
   const after = under(closer, atX, atY);
-  if (!near(before.x, after.x, 1) || !near(before.y, after.y, 1))
+  if (!near(before.x, after.x, 1) || !near(before.y, after.y, 1)) {
     fail(
       `the wheel does not zoom around the pointer: ${JSON.stringify(before)} was under it, and ${JSON.stringify(after)} is`,
     );
+  }
   await shows('what the controls say after the wheel', () => zoomSaid(page), `${Math.round(closer.k * 100)}%`);
   await page.mouse.wheel(0, 240);
   await shows(
@@ -296,22 +329,33 @@ export async function surface(page, { read, leave, again }) {
   viewIs('Fit after the wheel', await viewOf(page), first);
   await page.locator('#sc-in').click();
   const into = await viewOf(page);
-  if (!(into.k > first.k)) fail(`+ does not zoom in: ${into.k} after ${first.k}`);
+  if (!(into.k > first.k)) {
+    fail(`+ does not zoom in: ${into.k} after ${first.k}`);
+  }
   /* the controls zoom around the middle of the surface */
   const [middle, stays] = [under(first, midX, midY), under(into, midX, midY)];
-  if (!near(middle.x, stays.x, 1) || !near(middle.y, stays.y, 1))
+  if (!near(middle.x, stays.x, 1) || !near(middle.y, stays.y, 1)) {
     fail('+ does not zoom around the middle of the surface');
+  }
   await shows('what the controls say after +', () => zoomSaid(page), `${Math.round(into.k * 100)}%`);
   await page.locator('#sc-out').click();
   viewIs('− after +', await viewOf(page), first);
   /* as far out and as far in as a drawing goes, where the control that goes further is not in use */
   await page.mouse.move(room.x + midX, room.y + midY);
-  for (let turns = 0; turns < 40 && (await viewOf(page)).k > 0.1; turns++) await page.mouse.wheel(0, 600);
+  for (let turns = 0; turns < 40 && (await viewOf(page)).k > 0.1; turns++) {
+    await page.mouse.wheel(0, 600);
+  }
   await shows('how far out the surface zooms', () => zoomSaid(page), '10%');
-  if (!(await page.locator('#sc-out').isDisabled())) fail('− is in use at 10%');
-  for (let turns = 0; turns < 60 && (await viewOf(page)).k < 8; turns++) await page.mouse.wheel(0, -600);
+  if (!(await page.locator('#sc-out').isDisabled())) {
+    fail('− is in use at 10%');
+  }
+  for (let turns = 0; turns < 60 && (await viewOf(page)).k < 8; turns++) {
+    await page.mouse.wheel(0, -600);
+  }
   await shows('how far in the surface zooms', () => zoomSaid(page), '800%');
-  if (!(await page.locator('#sc-in').isDisabled())) fail('+ is in use at 800%');
+  if (!(await page.locator('#sc-in').isDisabled())) {
+    fail('+ is in use at 800%');
+  }
   await page.locator('#sc-fit').click();
   viewIs('Fit after the limits', await viewOf(page), first);
 
@@ -327,12 +371,15 @@ export async function surface(page, { read, leave, again }) {
     await page.mouse.move(room.x + midX, room.y + midY);
     await page.mouse.down({ button });
     await page.mouse.move(room.x + midX + byX / 2, room.y + midY + byY / 2, { steps: 2 });
-    if (!(await tool.locator('#sc.pan').count())) fail(`the surface does not show that the ${button} button moves it`);
+    if (!(await tool.locator('#sc.pan').count())) {
+      fail(`the surface does not show that the ${button} button moves it`);
+    }
     await page.mouse.move(room.x + midX + byX, room.y + midY + byY, { steps: 2 });
     await page.mouse.up({ button });
     viewIs(`a drag with the ${button} button`, await viewOf(page), { x: from.x + byX, y: from.y + byY, k: from.k });
-    if (await tool.locator('#sc.pan').count())
+    if (await tool.locator('#sc.pan').count()) {
       fail(`the surface still shows a drag after the ${button} button was let go`);
+    }
   }
 
   /* ---- two fingers zoom and move at once: what was between them stays between them ---- */
@@ -362,14 +409,16 @@ export async function surface(page, { read, leave, again }) {
   }, fingers);
   const pinched = await viewOf(page);
   const apart = Math.hypot(fingers.b2[0] - fingers.a[0], fingers.b2[1] - fingers.a[1]) / 100;
-  if (!near(pinched.k, from.k * apart, from.k * apart * 0.01))
+  if (!near(pinched.k, from.k * apart, from.k * apart * 0.01)) {
     fail(`two fingers that go ${apart.toFixed(2)} times as far apart zoom from ${from.k} to ${pinched.k}`);
+  }
   const [between, now] = [
     under(from, midX, midY),
     under(pinched, (fingers.a[0] + fingers.b2[0]) / 2, (fingers.a[1] + fingers.b2[1]) / 2),
   ];
-  if (!near(between.x, now.x, 1) || !near(between.y, now.y, 1))
+  if (!near(between.x, now.x, 1) || !near(between.y, now.y, 1)) {
     fail(`what was between two fingers is not between them after they moved: ${JSON.stringify([between, now])}`);
+  }
 
   /* ---- where the surface was left is kept for the document, in this window, and is not in its file ---- */
   const left = await viewOf(page);
@@ -397,11 +446,15 @@ export async function surface(page, { read, leave, again }) {
       left,
     );
   }
-  if (read && (await read()) !== was) fail('zooming and moving the surface changed the file of the document');
+  if (read && (await read()) !== was) {
+    fail('zooming and moving the surface changed the file of the document');
+  }
   /* and Fit shows everything again */
   await page.locator('#sc-fit').click();
   viewIs('Fit at the end', await viewOf(page), first);
-  if ((await inSight()).length) fail(`not in sight after Fit: ${await inSight()}`);
+  if ((await inSight()).length) {
+    fail(`not in sight after Fit: ${await inSight()}`);
+  }
 }
 
 /* The surface of a document that holds nothing: at 100%, from its origin, with its controls. */
@@ -412,10 +465,18 @@ export async function emptySurface(page) {
   await shows('what the controls say of an empty document', () => zoomSaid(page), '100%');
   /* nothing but what follows a pen while it draws and the frame that is drawn to select with, which are nothing
      until a gesture makes them */
-  if (await tool.locator('#sc-plane > :not(#sc-live):not(#sc-band)').count()) fail('an empty document draws something');
-  if (await tool.locator('#sc-live').getAttribute('d')) fail('something follows a pen that does not draw');
-  if (Number(await tool.locator('#sc-band').getAttribute('width'))) fail('a frame is drawn that nobody draws');
-  if ((await tool.locator('#sc').getAttribute('data-selected')) !== '0') fail('an empty document has a selection');
+  if (await tool.locator('#sc-plane > :not(#sc-live):not(#sc-band)').count()) {
+    fail('an empty document draws something');
+  }
+  if (await tool.locator('#sc-live').getAttribute('d')) {
+    fail('something follows a pen that does not draw');
+  }
+  if (Number(await tool.locator('#sc-band').getAttribute('width'))) {
+    fail('a frame is drawn that nobody draws');
+  }
+  if ((await tool.locator('#sc').getAttribute('data-selected')) !== '0') {
+    fail('an empty document has a selection');
+  }
 }
 
 /* the row of views of a Scribbles document: Text and Diagram, the Diagram the one it opens in */
@@ -430,15 +491,18 @@ export async function waysOf(page) {
       ['text', 'Text', false],
       ['diagram', 'Diagram', true],
     ])
-  )
+  ) {
     fail(`the row of views of a Scribbles document is ${JSON.stringify(ways)}`);
+  }
 }
 
 /* ---- drawing (spec 100, user story 1, step 2) ---- */
 
 /* a tool window of the page, brought up where it waits behind another */
 export async function panel(page, name) {
-  if (await page.locator(`[data-panel="${name}"]`).isHidden()) await page.locator(`[data-tw="${name}"]`).click();
+  if (await page.locator(`[data-panel="${name}"]`).isHidden()) {
+    await page.locator(`[data-tw="${name}"]`).click();
+  }
   await page.locator(`[data-panel="${name}"]`).waitFor();
 }
 /* the way to work that is chosen, as the surface says it */
@@ -492,7 +556,9 @@ export async function drag(page, places, held) {
   const room = await roomOf(page);
   await page.mouse.move(room.x + places[0][0], room.y + places[0][1]);
   await page.mouse.down();
-  for (const [x, y] of places.slice(1)) await page.mouse.move(room.x + x, room.y + y, { steps: 3 });
+  for (const [x, y] of places.slice(1)) {
+    await page.mouse.move(room.x + x, room.y + y, { steps: 3 });
+  }
   await held?.();
   await page.mouse.up();
 }
@@ -505,12 +571,16 @@ export async function drawnOnce(page) {
     window.drawnTwice = [];
     new MutationObserver(() => {
       const ids = [...document.querySelectorAll('#sc-plane [data-el]')].map(element => element.dataset.el);
-      if (new Set(ids).size !== ids.length) window.drawnTwice.push(ids.join(' '));
+      if (new Set(ids).size !== ids.length) {
+        window.drawnTwice.push(ids.join(' '));
+      }
     }).observe(document.querySelector('#doc'), { childList: true, subtree: true });
   });
   return async what => {
     const twice = await page.evaluate(() => window.drawnTwice);
-    if (twice.length) fail(`${what}: an object was drawn more than once at a moment: ${twice[0]}`);
+    if (twice.length) {
+      fail(`${what}: an object was drawn more than once at a moment: ${twice[0]}`);
+    }
   };
 }
 /* one stroke more than there were, once the document holds it; answers the strokes */
@@ -564,27 +634,38 @@ export async function ways(page, name) {
     'memo:Memo',
   ];
   /* under the ways are the primitives, group by group (scribbles-shapes-walk.mjs) */
-  if (!same(offered.slice(0, expected.length), expected) || offered[expected.length] !== '[Basic shapes]')
+  if (!same(offered.slice(0, expected.length), expected) || offered[expected.length] !== '[Basic shapes]') {
     fail(`the Toolbox of a Scribbles document offers ${JSON.stringify(offered.slice(0, expected.length + 1))}`);
+  }
   await shows('the way the Toolbox marks at first', () => pressed(page), ['pen']);
   const head = (await page.locator('.tx-for').innerText()).replace(/\s+/g, ' ').trim();
-  if (head !== `${name} Diagram`) fail(`the Toolbox says it is for "${head}"`);
-  if ((await pointerOf(page)) !== 'crosshair') fail(`the pointer of a pen is ${await pointerOf(page)}`);
+  if (head !== `${name} Diagram`) {
+    fail(`the Toolbox says it is for "${head}"`);
+  }
+  if ((await pointerOf(page)) !== 'crosshair') {
+    fail(`the pointer of a pen is ${await pointerOf(page)}`);
+  }
   const titles = await page.locator('#toolbox [data-way]').evaluateAll(list => list.map(way => way.title));
   /* a way says its key and, where a gesture of it is not to be seen, how it is made */
   const select =
     'Select (V). Click an object to select it, drag it to move it, and drag over the empty drawing to select with a frame';
-  if (!same(titles.slice(0, 3), [select, 'Pen (P)', 'Pencil'])) fail(`the ways say ${JSON.stringify(titles)}`);
+  if (!same(titles.slice(0, 3), [select, 'Pen (P)', 'Pencil'])) {
+    fail(`the ways say ${JSON.stringify(titles)}`);
+  }
 
   /* a click chooses, and only one is chosen */
   await chooseWay(page, 'marker');
-  if ((await pointerOf(page)) !== 'crosshair') fail(`the pointer of a marker is ${await pointerOf(page)}`);
+  if ((await pointerOf(page)) !== 'crosshair') {
+    fail(`the pointer of a marker is ${await pointerOf(page)}`);
+  }
   /* Enter chooses the way that has the focus */
   await page.locator('#toolbox [data-way="select"]').focus();
   await page.keyboard.press('Enter');
   await shows('the way after Enter on Select', () => wayOf(page), 'select');
   await shows('the way the Toolbox marks after Enter', () => pressed(page), ['select']);
-  if ((await pointerOf(page)) !== 'default') fail(`the pointer of Select is ${await pointerOf(page)}`);
+  if ((await pointerOf(page)) !== 'default') {
+    fail(`the pointer of Select is ${await pointerOf(page)}`);
+  }
   /* a way is not dragged: nothing follows the pointer, nothing is added, and no other way is chosen */
   const were = await objectsOf(page);
   const room = await roomOf(page);
@@ -593,13 +674,21 @@ export async function ways(page, name) {
   await page.mouse.down();
   await page.mouse.move(from.x - 30, from.y + 30, { steps: 3 });
   await page.mouse.move(room.x + room.width / 2, room.y + room.height / 2, { steps: 4 });
-  if (await page.locator('.tx-ghost').count()) fail('a way to work is dragged from the Toolbox');
-  if (await page.locator('#doc.tx-over').count()) fail('the document area shows that it takes a way to work');
+  if (await page.locator('.tx-ghost').count()) {
+    fail('a way to work is dragged from the Toolbox');
+  }
+  if (await page.locator('#doc.tx-over').count()) {
+    fail('the document area shows that it takes a way to work');
+  }
   await page.mouse.up();
   await page.locator('#toolbox [data-way="brush"]').dblclick();
   await shows('the way after a double click on Brush', () => wayOf(page), 'brush');
-  if ((await objectsOf(page)) !== were) fail('a way to work added something to the document');
-  if (await page.locator('.toast').count()) fail('choosing a way gives a message');
+  if ((await objectsOf(page)) !== were) {
+    fail('a way to work added something to the document');
+  }
+  if (await page.locator('.toast').count()) {
+    fail('choosing a way gives a message');
+  }
 
   /* the keys, while the surface has the focus: V and P */
   await tool.locator('#sc-surface').focus();
@@ -626,7 +715,9 @@ export async function ways(page, name) {
   /* with the pointer elsewhere Shift chooses nothing */
   await page.keyboard.down('Shift');
   await page.waitForTimeout(100);
-  if ((await wayOf(page)) !== 'marker') fail('Shift held with the pointer away from the drawing chose another way');
+  if ((await wayOf(page)) !== 'marker') {
+    fail('Shift held with the pointer away from the drawing chose another way');
+  }
   await page.keyboard.up('Shift');
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press('p');
@@ -638,14 +729,17 @@ export async function ways(page, name) {
   const rows = await page
     .locator('[data-panel="properties"] .pr')
     .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
-  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value']))
+  if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value'])) {
     fail(`the sheet of a pen has the rows ${JSON.stringify(rows)}`);
+  }
   const choices = async label =>
     field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
-  if (!same(await choices('Stroke type'), ['Solid', 'Dashed', 'Dotted', 'Dash-dot']))
+  if (!same(await choices('Stroke type'), ['Solid', 'Dashed', 'Dotted', 'Dash-dot'])) {
     fail(`the stroke types are ${JSON.stringify(await choices('Stroke type'))}`);
-  if (!same(await choices('Size'), ['1', '2', '3', '4', '6', '8', '12', '16', '24']))
+  }
+  if (!same(await choices('Size'), ['1', '2', '3', '4', '6', '8', '12', '16', '24'])) {
     fail(`the sizes are ${JSON.stringify(await choices('Size'))}`);
+  }
   const palette = await field(page, 'Colour')
     .locator('.sw')
     .evaluateAll(list => list.map(swatch => [swatch.dataset.sw, swatch.getAttribute('aria-pressed')]));
@@ -654,14 +748,16 @@ export async function ways(page, name) {
       palette,
       COLOURS.map(colour => [colour, String(colour === 'ink')]),
     )
-  )
+  ) {
     fail(`the palette of a pen is ${JSON.stringify(palette)}`);
+  }
   /* every colour of the palette shows as a colour of its own, and none as the ground of the sheet */
   const shown = await field(page, 'Colour')
     .locator('.sw')
     .evaluateAll(list => list.map(swatch => getComputedStyle(swatch).backgroundColor));
-  if (new Set(shown).size !== COLOURS.length || shown.some(colour => !/^(rgb|color|oklch)/.test(colour)))
+  if (new Set(shown).size !== COLOURS.length || shown.some(colour => !/^(rgb|color|oklch)/.test(colour))) {
     fail(`the palette shows as ${JSON.stringify(shown)}`);
+  }
   /* [ and ] make the pen a size narrower and wider */
   await tool.locator('#sc-surface').focus();
   await page.keyboard.press(']');
@@ -690,7 +786,9 @@ export async function ways(page, name) {
   await shows('the name the Properties show with Select', () => page.locator('#p-name').inputValue(), name);
   await page.keyboard.press('p');
   await shows('the sheet after P', () => sheetOf(page), 'Pen Draws next');
-  if (await page.locator('.toast').count()) fail('choosing a way gives a message');
+  if (await page.locator('.toast').count()) {
+    fail('choosing a way gives a message');
+  }
 }
 
 /* Draws (FR-010 to FR-014): a stroke follows the pointer and stays where it was drawn, as one object of the document;
@@ -704,7 +802,9 @@ export async function draws(page, { read } = {}) {
   const live = () => tool.locator('#sc-live').getAttribute('d');
   const text = async () => (read ? await read() : '');
   const began = await text();
-  if (await objectsOf(page)) fail('the document holds something before anything is drawn');
+  if (await objectsOf(page)) {
+    fail('the document holds something before anything is drawn');
+  }
   const once = await drawnOnce(page);
   /* the lines of the file once it has as many as the document holds objects, within a second of the gesture */
   const written = async (count, what) =>
@@ -736,38 +836,55 @@ export async function draws(page, { read } = {}) {
         const box = path.getBoundingClientRect();
         return { d: path.getAttribute('d'), box: [box.left, box.top, box.right, box.bottom].map(Math.round) };
       });
-      if (await objectsOf(page)) fail('a stroke is in the document before the pointer is let go');
+      if (await objectsOf(page)) {
+        fail('a stroke is in the document before the pointer is let go');
+      }
     },
   );
-  if (!/^M[\d.]+ [\d.]+Q/.test(following.d)) fail(`what follows the pointer is drawn as "${following.d}"`);
+  if (!/^M[\d.]+ [\d.]+Q/.test(following.d)) {
+    fail(`what follows the pointer is drawn as "${following.d}"`);
+  }
   let strokes = await oneMore(page, 0, 'a drag with the pen');
-  if ((await live()) !== '') fail(`what followed the pointer still shows: ${await live()}`);
+  if ((await live()) !== '') {
+    fail(`what followed the pointer still shows: ${await live()}`);
+  }
   const [first] = strokes;
-  if (!same([first.pen, first.dash, first.colour, first.width], ['pen', 'solid', 'var(--fg)', 2]))
+  if (!same([first.pen, first.dash, first.colour, first.width], ['pen', 'solid', 'var(--fg)', 2])) {
     fail(`the first stroke is drawn as ${JSON.stringify(first)}`);
-  if (first.box.some((edge, at) => Math.abs(edge - following.box[at]) > 3))
+  }
+  if (first.box.some((edge, at) => Math.abs(edge - following.box[at]) > 3)) {
     fail(`the stroke is at ${first.box} where it was drawn at ${following.box}`);
+  }
   const expected = [room.x + 100, room.y + 100, room.x + 280, room.y + 150];
-  if (first.box.some((edge, at) => Math.abs(edge - expected[at]) > 4))
+  if (first.box.some((edge, at) => Math.abs(edge - expected[at]) > 4)) {
     fail(`the stroke is at ${first.box} where the pointer went over ${expected.map(Math.round)}`);
+  }
   let lines = await written(1, 'the first stroke');
   if (read) {
     const said =
       /^ {2}- \{ id: [0-9a-z]{25}, type: stroke, order: 1, x: ([\d.]+), y: ([\d.]+), width: ([\d.]+), height: ([\d.]+), points: \[([\d., ]+)\] \}$/.exec(
         lines[0],
       );
-    if (!said) fail(`the line of the first stroke is: ${lines[0]}`);
+    if (!said) {
+      fail(`the line of the first stroke is: ${lines[0]}`);
+    }
     const numbers = said[5].split(', ');
-    if (numbers.length % 2 || numbers.length < 4 || numbers.length > 40)
+    if (numbers.length % 2 || numbers.length < 4 || numbers.length > 40) {
       fail(`a stroke over four places is kept as ${numbers.length / 2} points`);
-    if (numbers.some(number => !/^\d+(\.\d)?$/.test(number))) fail(`a point is finer than a tenth: ${said[5]}`);
-    if (!near(Number(said[3]), 180, 2) || !near(Number(said[4]), 50, 2))
+    }
+    if (numbers.some(number => !/^\d+(\.\d)?$/.test(number))) {
+      fail(`a point is finer than a tenth: ${said[5]}`);
+    }
+    if (!near(Number(said[3]), 180, 2) || !near(Number(said[4]), 50, 2)) {
       fail(`the box of the first stroke is ${said[3]} by ${said[4]}`);
-    if ((await read()).replace(lines[0] + '\n', '').replace('objects:\n', '') !== began)
+    }
+    if ((await read()).replace(lines[0] + '\n', '').replace('objects:\n', '') !== began) {
       fail('the first stroke changed more of the file than its own line');
+    }
   }
-  if (await page.locator('.toast').count())
+  if (await page.locator('.toast').count()) {
     fail(`drawing gives a message: ${await page.locator('.toast').innerText()}`);
+  }
 
   /* ---- each pen type ---- */
   const drawn = [first];
@@ -787,24 +904,39 @@ export async function draws(page, { read } = {}) {
     drawn.push(made);
     lines = await written(drawn.length, what);
     const said = lines.find(one => idOf(one) === made.id) ?? '';
-    if (read && !said) fail(`the file has no line for the stroke of ${what}: ${made.id}`);
+    if (read && !said) {
+      fail(`the file has no line for the stroke of ${what}: ${made.id}`);
+    }
     check(made, said, strokes);
     return made;
   };
   for (const pen of ['pencil', 'brush', 'marker', 'highlighter']) {
     await chooseWay(page, pen);
     await line(`a drag with the ${pen}`, (made, said, all) => {
-      if (made.pen !== pen) fail(`a stroke drawn with the ${pen} is a ${made.pen}`);
-      if (read && !said.includes(`, pen: ${pen}, `)) fail(`the line of a ${pen} stroke: ${said}`);
+      if (made.pen !== pen) {
+        fail(`a stroke drawn with the ${pen} is a ${made.pen}`);
+      }
+      if (read && !said.includes(`, pen: ${pen}, `)) {
+        fail(`the line of a ${pen} stroke: ${said}`);
+      }
       if (pen === 'brush') {
-        if (!made.outline) fail('a brush stroke is no outline');
-        if (read && !/, widths: \[[\d., ]+\] \}$/.test(said)) fail(`a brush stroke has no widths: ${said}`);
-      } else if (read && said.includes('widths')) fail(`a ${pen} stroke has widths: ${said}`);
+        if (!made.outline) {
+          fail('a brush stroke is no outline');
+        }
+        if (read && !/, widths: \[[\d., ]+\] \}$/.test(said)) {
+          fail(`a brush stroke has no widths: ${said}`);
+        }
+      } else if (read && said.includes('widths')) {
+        fail(`a ${pen} stroke has widths: ${said}`);
+      }
       /* a highlighter lies under everything, and every other stroke over everything */
       const place = all.findIndex(stroke => stroke.id === made.id);
-      if (pen === 'highlighter' ? place !== 0 : place !== all.length - 1)
+      if (pen === 'highlighter' ? place !== 0 : place !== all.length - 1) {
         fail(`a ${pen} stroke lies at ${place} of ${all.length}`);
-      if (pen === 'highlighter' && read && !said.includes(', order: 0, ')) fail(`the order of a highlighter: ${said}`);
+      }
+      if (pen === 'highlighter' && read && !said.includes(', order: 0, ')) {
+        fail(`the order of a highlighter: ${said}`);
+      }
     });
   }
   /* ---- each stroke type, three sizes, a colour of the palette and a colour by its value ---- */
@@ -813,16 +945,24 @@ export async function draws(page, { read } = {}) {
   for (const dash of ['dashed', 'dotted', 'dash-dot']) {
     await field(page, 'Stroke type').selectOption(dash);
     await line(`a ${dash} stroke`, (made, said) => {
-      if (made.dash !== dash || !made.dashes) fail(`a ${dash} stroke is drawn as ${JSON.stringify(made)}`);
-      if (read && !said.includes(`, dash: ${dash}, `)) fail(`the line of a ${dash} stroke: ${said}`);
+      if (made.dash !== dash || !made.dashes) {
+        fail(`a ${dash} stroke is drawn as ${JSON.stringify(made)}`);
+      }
+      if (read && !said.includes(`, dash: ${dash}, `)) {
+        fail(`the line of a ${dash} stroke: ${said}`);
+      }
     });
   }
   await field(page, 'Stroke type').selectOption('solid');
   for (const size of [1, 8, 24]) {
     await field(page, 'Size').selectOption(String(size));
     await line(`a stroke of size ${size}`, (made, said) => {
-      if (made.width !== size || made.dashes) fail(`a stroke of size ${size} is drawn as ${JSON.stringify(made)}`);
-      if (read && !said.includes(`, size: ${size}, `)) fail(`the line of a stroke of size ${size}: ${said}`);
+      if (made.width !== size || made.dashes) {
+        fail(`a stroke of size ${size} is drawn as ${JSON.stringify(made)}`);
+      }
+      if (read && !said.includes(`, size: ${size}, `)) {
+        fail(`the line of a stroke of size ${size}: ${said}`);
+      }
     });
   }
   await field(page, 'Size').selectOption('2');
@@ -833,16 +973,26 @@ export async function draws(page, { read } = {}) {
     'red',
   );
   await line('a red stroke', (made, said) => {
-    if (made.colour !== 'var(--red)') fail(`a red stroke is drawn in ${made.colour}`);
-    if (read && !said.includes(', colour: red, ')) fail(`the line of a red stroke: ${said}`);
+    if (made.colour !== 'var(--red)') {
+      fail(`a red stroke is drawn in ${made.colour}`);
+    }
+    if (read && !said.includes(', colour: red, ')) {
+      fail(`the line of a red stroke: ${said}`);
+    }
   });
   await field(page, 'Colour value').fill('#12AB9F');
   await page.keyboard.press('Enter');
   await shows('the colour value the pen has', () => field(page, 'Colour value').inputValue(), '#12ab9f');
-  if (await field(page, 'Colour').locator('.sw.on').count()) fail('a colour by its value picks one of the palette');
+  if (await field(page, 'Colour').locator('.sw.on').count()) {
+    fail('a colour by its value picks one of the palette');
+  }
   await line('a stroke in a colour by its value', (made, said) => {
-    if (made.colour !== '#12ab9f') fail(`a stroke in #12ab9f is drawn in ${made.colour}`);
-    if (read && !said.includes(', colour: "#12ab9f", ')) fail(`the line of a stroke in a colour by value: ${said}`);
+    if (made.colour !== '#12ab9f') {
+      fail(`a stroke in #12ab9f is drawn in ${made.colour}`);
+    }
+    if (read && !said.includes(', colour: "#12ab9f", ')) {
+      fail(`the line of a stroke in a colour by value: ${said}`);
+    }
   });
   /* a value that is no colour is not taken, and says how one is written */
   await field(page, 'Colour value').fill('teal-ish');
@@ -865,8 +1015,9 @@ export async function draws(page, { read } = {}) {
   const dot = strokes.find(stroke => !drawn.some(one => one.id === stroke.id));
   drawn.push(dot);
   lines = await written(drawn.length, 'a dot');
-  if (read && !/, width: 0, height: 0, points: \[0, 0\] \}$/.test(lines.find(one => idOf(one) === dot.id)))
+  if (read && !/, width: 0, height: 0, points: \[0, 0\] \}$/.test(lines.find(one => idOf(one) === dot.id))) {
     fail(`the line of a dot: ${lines.find(one => idOf(one) === dot.id)}`);
+  }
 
   /* ---- Space and a drag move the surface and draw nothing; so does the right button ---- */
   const held = await viewOf(page);
@@ -885,7 +1036,9 @@ export async function draws(page, { read } = {}) {
   await page.mouse.move(room.x + 240, room.y + 270, { steps: 3 });
   await page.mouse.up({ button: 'right' });
   viewIs('a drag with the right button with a pen chosen', await viewOf(page), held);
-  if ((await objectsOf(page)) !== drawn.length) fail('moving the surface drew something');
+  if ((await objectsOf(page)) !== drawn.length) {
+    fail('moving the surface drew something');
+  }
 
   /* ---- Escape gives up the stroke that is being drawn ---- */
   await drag(
@@ -896,20 +1049,29 @@ export async function draws(page, { read } = {}) {
     ],
     () => page.keyboard.press('Escape'),
   );
-  if ((await live()) !== '') fail('a stroke that was given up still shows');
+  if ((await live()) !== '') {
+    fail('a stroke that was given up still shows');
+  }
   await page.waitForTimeout(300);
-  if ((await objectsOf(page)) !== drawn.length) fail('a stroke that was given up with Escape is in the document');
+  if ((await objectsOf(page)) !== drawn.length) {
+    fail('a stroke that was given up with Escape is in the document');
+  }
 
   /* ---- zoomed in, a stroke is kept in the units of the drawing ---- */
   await page.locator('#sc-in').click();
   const zoomed = await viewOf(page);
   await line('a stroke drawn zoomed in', (made, said) => {
-    if (!read) return;
+    if (!read) {
+      return;
+    }
     const box = /, x: ([-\d.]+), y: ([-\d.]+), width: ([\d.]+), height: ([\d.]+), /.exec(said);
     /* 250 pixels of the screen across, at the zoom */
-    if (!near(Number(box[3]), 250 / zoomed.k, 2)) fail(`a stroke of 250 px at ${zoomed.k} is ${box[3]} wide`);
-    if (!near(Number(box[1]), (80 - zoomed.x) / zoomed.k, 2))
+    if (!near(Number(box[3]), 250 / zoomed.k, 2)) {
+      fail(`a stroke of 250 px at ${zoomed.k} is ${box[3]} wide`);
+    }
+    if (!near(Number(box[1]), (80 - zoomed.x) / zoomed.k, 2)) {
       fail(`a stroke from 80 px at ${zoomed.k} is at ${box[1]}`);
+    }
   });
   await page.locator('#sc-out').click();
 
@@ -964,11 +1126,16 @@ export async function draws(page, { read } = {}) {
   );
   const after = await viewOf(page);
   const apart = Math.hypot(420 - 200, 440 - 420) / Math.hypot(320 - 200, 400 - 420);
-  if (!near(after.k, pinched.k * apart, pinched.k * apart * 0.01))
+  if (!near(after.k, pinched.k * apart, pinched.k * apart * 0.01)) {
     fail(`two fingers that go ${apart.toFixed(2)} times as far apart zoom from ${pinched.k} to ${after.k}`);
-  if ((await live()) !== '') fail('a stroke that a second finger gave up still shows');
+  }
+  if ((await live()) !== '') {
+    fail('a stroke that a second finger gave up still shows');
+  }
   await page.waitForTimeout(300);
-  if ((await objectsOf(page)) !== drawn.length) fail('two fingers drew something');
+  if ((await objectsOf(page)) !== drawn.length) {
+    fail('two fingers drew something');
+  }
   await page.locator('#sc-fit').click();
 
   /* ---- the look of a stroke is changed afterwards: Select marks it, and the Properties change it ---- */
@@ -986,8 +1153,9 @@ export async function draws(page, { read } = {}) {
   const rows = await page
     .locator('[data-panel="properties"] .pr')
     .evaluateAll(list => list.map(row => row.firstElementChild.textContent.trim()));
-  if (!same(rows, ['Pen type', 'Stroke type', 'Size', 'Colour', 'Colour value']))
+  if (!same(rows, ['Pen type', 'Stroke type', 'Size', 'Colour', 'Colour value'])) {
     fail(`the sheet of a stroke has the rows ${JSON.stringify(rows)}`);
+  }
   const others = (await text()).split('\n').filter(one => idOf(one) !== first.id);
   const looked = async (label, set, what, check) => {
     await set();
@@ -1037,14 +1205,17 @@ export async function draws(page, { read } = {}) {
     );
     /* its place, its box and its points are as they were, and no other line differs */
     const cut = one => one.replace(/, (pen|dash|size|colour): [^,]+/g, '');
-    if (cut(now) !== cut(lines.find(one => idOf(one) === first.id))) fail(`a look changed more than the look: ${now}`);
+    if (cut(now) !== cut(lines.find(one => idOf(one) === first.id))) {
+      fail(`a look changed more than the look: ${now}`);
+    }
     if (
       !same(
         (await read()).split('\n').filter(one => idOf(one) !== first.id),
         others,
       )
-    )
+    ) {
       fail('a look that was changed changed another line of the file');
+    }
   }
   /* it lies where it lay: the look of a stroke does not change its place in the order */
   const places = (await strokesOf(page)).map(stroke => stroke.id);
@@ -1053,13 +1224,16 @@ export async function draws(page, { read } = {}) {
       places,
       strokes.map(stroke => stroke.id),
     )
-  )
+  ) {
     fail('a look that was changed changed which stroke lies over which');
+  }
   /* a click on the empty surface marks nothing, and the Properties show the document again */
   await page.mouse.click(room.x + room.width - 30, room.y + 30);
   await shows('how many strokes are marked after a click beside them', () => tool.locator('.sc-marked').count(), 0);
   await page.locator('#p-name').waitFor();
-  if (target.box.some(edge => !Number.isFinite(edge))) fail('the first stroke has no box');
+  if (target.box.some(edge => !Number.isFinite(edge))) {
+    fail('the first stroke has no box');
+  }
 
   /* ---- Undo takes back each look and each stroke, and Redo brings one back; the history says what each was ---- */
   await tool.locator('#sc-surface').focus();
@@ -1083,35 +1257,45 @@ export async function draws(page, { read } = {}) {
       check,
     );
   }
-  if (read)
+  if (read) {
     await shows(
       'the file after the looks were taken back',
       async () => linesOf(await read()),
       now => same(now, lines),
       1000,
     );
+  }
   for (let left = drawn.length - 1; left >= 0; left--) {
     await page.keyboard.press('Control+z');
     await said('Undid: Draw stroke');
     await shows(`how many objects are left after Undo`, () => objectsOf(page), left);
   }
-  if (await tool.locator('#sc-plane > [data-el]').count()) fail('something is drawn after every stroke was taken back');
-  if (read) await shows('the file after everything was taken back', () => read(), began, 1000);
+  if (await tool.locator('#sc-plane > [data-el]').count()) {
+    fail('something is drawn after every stroke was taken back');
+  }
+  if (read) {
+    await shows('the file after everything was taken back', () => read(), began, 1000);
+  }
   await page.keyboard.press('Control+y');
   await said('Redid: Draw stroke');
   await shows('how many objects there are after Redo', () => objectsOf(page), 1);
   const again = await strokesOf(page);
-  if (again[0].id !== first.id || again[0].colour !== 'var(--fg)') fail(`Redo brings back ${JSON.stringify(again[0])}`);
-  if (read)
+  if (again[0].id !== first.id || again[0].colour !== 'var(--fg)') {
+    fail(`Redo brings back ${JSON.stringify(again[0])}`);
+  }
+  if (read) {
     await shows(
       'the file after Redo',
       async () => linesOf(await read()),
       now => same(now, [lines.find(one => idOf(one) === first.id)]) || now.length === 1,
       1000,
     );
+  }
   await page.keyboard.press('Control+z');
   await shows('how many objects are left after the last Undo', () => objectsOf(page), 0);
-  if (read) await shows('the file at the end', () => read(), began, 1000);
+  if (read) {
+    await shows('the file at the end', () => read(), began, 1000);
+  }
   await page.keyboard.press('p');
   await once('drawing, changing and taking back');
 }
@@ -1130,38 +1314,47 @@ export async function unfinished(page, { read } = {}) {
     await page.mouse.down();
     await page.mouse.move(room.x + 200, room.y + y + 30, { steps: 4 });
     await page.mouse.move(room.x + 280, room.y + y, { steps: 4 });
-    if (!(await tool.locator('#sc-live').getAttribute('d'))) fail('no line shows while a stroke is drawn');
+    if (!(await tool.locator('#sc-live').getAttribute('d'))) {
+      fail('no line shows while a stroke is drawn');
+    }
   };
   /* the window loses the focus with the button down */
   await begin(120);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   const [stroke] = (await oneMore(page, were, 'the window lost the focus')).slice(-1);
-  if (stroke.pen !== 'pen') fail(`the stroke the window left is ${JSON.stringify(stroke)}`);
-  if (await tool.locator('#sc-live').getAttribute('d'))
+  if (stroke.pen !== 'pen') {
+    fail(`the stroke the window left is ${JSON.stringify(stroke)}`);
+  }
+  if (await tool.locator('#sc-live').getAttribute('d')) {
     fail('a line is still being drawn after the window lost the focus');
+  }
   await page.mouse.move(room.x + 330, room.y + 190, { steps: 3 });
   await page.mouse.up();
   await page.waitForTimeout(300);
-  if ((await objectsOf(page)) !== were + 1) fail('letting the button go after the window lost the focus drew a stroke');
-  if (read)
+  if ((await objectsOf(page)) !== were + 1) {
+    fail('letting the button go after the window lost the focus drew a stroke');
+  }
+  if (read) {
     await shows(
       'how many lines the file has after the window lost the focus',
       async () => linesOf(await read()).length,
       were + 1,
       1000,
     );
+  }
   /* the document is left for its text with the button down */
   await begin(240);
   await page.keyboard.press('Alt+c');
   await page.locator('#doc .code').waitFor();
   await page.mouse.up();
-  if (read)
+  if (read) {
     await shows(
       'how many lines the file has after the document was left',
       async () => linesOf(await read()).length,
       were + 2,
       1000,
     );
+  }
   await page.locator('[data-dm="diagram"]').click();
   await tool.locator('#sc-surface').waitFor();
   await shows(
@@ -1169,8 +1362,9 @@ export async function unfinished(page, { read } = {}) {
     () => objectsOf(page),
     were + 2,
   );
-  if (await page.locator('.toast').count())
+  if (await page.locator('.toast').count()) {
     fail(`a stroke that was left says: ${await page.locator('.toast').allInnerTexts()}`);
+  }
 }
 
 /* A document that cannot be changed (the edge case of a read-only document): the Toolbox says why and offers no way
@@ -1184,9 +1378,12 @@ export async function offersNothing(page, why) {
     why,
   );
   const open = await page.locator('#toolbox [data-way]:not(:disabled)').count();
-  if (open) fail(`${open} ways to work are offered on a document that cannot be changed`);
-  if ((await pointerOf(page)) !== 'grab')
+  if (open) {
+    fail(`${open} ways to work are offered on a document that cannot be changed`);
+  }
+  if ((await pointerOf(page)) !== 'grab') {
     fail(`the pointer on a document that cannot be changed is ${await pointerOf(page)}`);
+  }
   const [were, from] = [await objectsOf(page), await viewOf(page)];
   await drag(page, [
     [200, 200],
@@ -1201,8 +1398,11 @@ export async function offersNothing(page, why) {
   await page.keyboard.press('p');
   await page.mouse.click((await roomOf(page)).x + 50, (await roomOf(page)).y + 50);
   await page.waitForTimeout(300);
-  if ((await objectsOf(page)) !== were) fail('something was drawn on a document that cannot be changed');
-  if (await tool.locator('#sc-live').getAttribute('d'))
+  if ((await objectsOf(page)) !== were) {
+    fail('something was drawn on a document that cannot be changed');
+  }
+  if (await tool.locator('#sc-live').getAttribute('d')) {
     fail('a stroke follows the pointer on a document that cannot be changed');
+  }
   await page.locator('#sc-fit').click();
 }

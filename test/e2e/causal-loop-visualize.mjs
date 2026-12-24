@@ -29,28 +29,37 @@ try {
   const buttons = await page
     .locator('#dm [data-dm]')
     .evaluateAll(all => all.map(one => one.dataset.dm + (one.classList.contains('on') ? ' (shown)' : '')));
-  if (JSON.stringify(buttons) !== JSON.stringify(['text', 'diagram (shown)', 'visualize']))
+  if (JSON.stringify(buttons) !== JSON.stringify(['text', 'diagram (shown)', 'visualize'])) {
     fail(`the buttons are ${buttons.join(', ')}`);
+  }
 
   /* Visualize shows the flow page of the diagram in a frame */
   await page.locator('#dm [data-dm="visualize"]').click();
   const frame = page.frameLocator('#doc iframe.kv-frame');
   await frame.locator('#loops .loop').first().waitFor();
   const title = await frame.locator('h1').textContent();
-  if (title !== 'Data quality dynamics') fail(`the flow page is called ${title}`);
-  if ((await frame.locator('#loops .loop').count()) < 1) fail('the flow page shows no loop');
+  if (title !== 'Data quality dynamics') {
+    fail(`the flow page is called ${title}`);
+  }
+  if ((await frame.locator('#loops .loop').count()) < 1) {
+    fail('the flow page shows no loop');
+  }
   await page.locator('#crumb-side .kv-save', { hasText: 'Save as a page' }).waitFor();
 
   /* the context menu of the diagram's file offers its visualization */
   await row(page, 'Data quality dynamics').click({ button: 'right' });
   const menu = await page.locator('body > .menu').innerText();
-  if (!menu.includes('Generate visualization')) fail(`the context menu has no Generate visualization: ${menu}`);
+  if (!menu.includes('Generate visualization')) {
+    fail(`the context menu has no Generate visualization: ${menu}`);
+  }
   await page.keyboard.press('Escape');
 
   /* and back to the diagram */
   await page.locator('#dm [data-dm="diagram"]').click();
   await page.locator('#doc .km-loops').waitFor();
-  if (errors.length) fail(errors.join('; '));
+  if (errors.length) {
+    fail(errors.join('; '));
+  }
   console.log('ok    causal loop: Visualize shows the flow page of the diagram, right of Text and Diagram');
 } catch (e) {
   failed++;

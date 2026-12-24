@@ -17,11 +17,12 @@ export async function ownFiles(folder) {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (listed.status === 0)
+  if (listed.status === 0) {
     return listed.stdout
       .split('\0')
       .filter(path => path && existsSync(join(folder, path)))
       .sort(textOrder);
+  }
   return (await readdir(folder, { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile())
     .map(entry => relative(folder, join(entry.parentPath, entry.name)).split(sep).join('/'))

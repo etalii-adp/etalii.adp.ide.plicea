@@ -54,7 +54,9 @@ const around = page =>
     ['#tree', '#tabs', '#dm', '.rich-bar', '#crumb-side']
       .map(selector => {
         const element = document.querySelector(selector);
-        if (!element) return `${selector}: none`;
+        if (!element) {
+          return `${selector}: none`;
+        }
         /* the size of the Explorer, and the look of each: the tabs, the views and what shows beside the crumbs differ from
            one document to another */
         const { width, height } = element.getBoundingClientRect();
@@ -81,7 +83,7 @@ const DOCUMENTS = [
   },
 ];
 
-for (const { name, file, text, rich } of DOCUMENTS)
+for (const { name, file, text, rich } of DOCUMENTS) {
   await test(`a harmful ${file.endsWith('.md') ? 'Markdown' : 'HTML'} document runs nothing, fetches nothing and leaves Plicea as it was`, async ({
     another,
     errors,
@@ -95,7 +97,9 @@ for (const { name, file, text, rich } of DOCUMENTS)
       const page = await newPage(await another(), said);
       const fetched = [];
       page.on('request', request => {
-        if (!own(program, request.url())) fetched.push(request.url());
+        if (!own(program, request.url())) {
+          fetched.push(request.url());
+        }
       });
       page.on('dialog', dialog => {
         errors.push(`a dialog came up: ${dialog.message()}`);
@@ -132,11 +136,12 @@ for (const { name, file, text, rich } of DOCUMENTS)
       await program.stop();
     }
   });
+}
 
 /* Shared with a guest, the guest's page shows the document with the same closed lists, and runs and fetches nothing of
    it either (FR-041). The program's policy lets a page reach a relay only over wss:, and the tests' relay is on the
    loopback, so these pages leave the policy out: what holds the document is then the closed lists alone. */
-for (const { name, file, text } of DOCUMENTS)
+for (const { name, file, text } of DOCUMENTS) {
   await test(`a harmful ${file.endsWith('.md') ? 'Markdown' : 'HTML'} document shared with a guest runs nothing and fetches nothing on the guest's page`, async ({
     errors,
   }) => {
@@ -167,7 +172,9 @@ for (const { name, file, text } of DOCUMENTS)
       const guest = await newPage(await unguarded(), errors);
       const fetched = [];
       guest.on('request', request => {
-        if (!own(program, request.url()) && !request.url().startsWith(relay.url)) fetched.push(request.url());
+        if (!own(program, request.url()) && !request.url().startsWith(relay.url)) {
+          fetched.push(request.url());
+        }
       });
       guest.on('dialog', dialog => {
         errors.push(`a dialog came up at the guest: ${dialog.message()}`);
@@ -186,10 +193,13 @@ for (const { name, file, text } of DOCUMENTS)
       assert(guest.url().startsWith(program.url), `the guest's page went to ${guest.url()}`);
       assert(!fetched.length, `the guest's page fetched ${fetched.join(', ')}`);
     } finally {
-      for (const context of contexts) await context.close();
+      for (const context of contexts) {
+        await context.close();
+      }
       await program.stop();
     }
   });
+}
 
 await browser.close();
 await relay.close();

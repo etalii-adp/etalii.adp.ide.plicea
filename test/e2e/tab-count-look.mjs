@@ -46,12 +46,14 @@ try {
       /* the lowest row of device pixels that has ink within a box, the line under a chosen tab left out */
       const bottom = (box, top, end, ground) => {
         let last = null;
-        for (let y = Math.floor(top * scale); y < Math.ceil((end - 4) * scale); y++)
-          for (let x = Math.ceil(box.left * scale); x < Math.floor(box.right * scale); x++)
+        for (let y = Math.floor(top * scale); y < Math.ceil((end - 4) * scale); y++) {
+          for (let x = Math.ceil(box.left * scale); x < Math.floor(box.right * scale); x++) {
             if (at(x, y).reduce((sum, part, i) => sum + Math.abs(part - ground[i]), 0) > 150) {
               last = y;
               break;
             }
+          }
+        }
         return last === null ? null : (last + 1) / scale;
       };
       return [...document.querySelectorAll('#doc .pq-states .tab')].map(one => {
@@ -72,20 +74,26 @@ try {
         };
       });
     }, shot.toString('base64'));
-    if (seen.length !== 4) failures.push(`${theme}: the prompt queue has ${seen.length} tabs, not 4`);
+    if (seen.length !== 4) {
+      failures.push(`${theme}: the prompt queue has ${seen.length} tabs, not 4`);
+    }
     for (const { tab, name, count } of seen) {
-      if (name === null || count === null) failures.push(`${theme}, ${tab}: the name or the count is not drawn`);
-      else if (Math.abs(name - count) > 0.5)
+      if (name === null || count === null) {
+        failures.push(`${theme}, ${tab}: the name or the count is not drawn`);
+      } else if (Math.abs(name - count) > 0.5) {
         failures.push(
           `${theme}, ${tab}: the count ends ${Math.abs(name - count).toFixed(2)}px ${count < name ? 'higher' : 'lower'} than the name`,
         );
+      }
     }
   }
 } finally {
   await browser.close();
   await site.close?.();
 }
-for (const failure of failures) console.error(failure);
+for (const failure of failures) {
+  console.error(failure);
+}
 console.log(
   failures.length
     ? `${failures.length} counts do not stand on the line of their tab's name`

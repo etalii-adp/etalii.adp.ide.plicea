@@ -7,7 +7,9 @@ import { enter, indent, list, wrap, type Typed } from '../../src/core/client/com
 /* a text with what is selected in it between [ and ], or the caret at | */
 const typed = (marked: string): Typed => {
   const caret = marked.indexOf('|');
-  if (caret >= 0) return { text: marked.replace('|', ''), from: caret, to: caret };
+  if (caret >= 0) {
+    return { text: marked.replace('|', ''), from: caret, to: caret };
+  }
   const from = marked.indexOf('‹');
   const to = marked.indexOf('›') - 1;
   return { text: marked.replace('‹', '').replace('›', ''), from, to };

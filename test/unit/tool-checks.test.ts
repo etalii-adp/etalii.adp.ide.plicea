@@ -31,8 +31,9 @@ test('every tool with a file format of its own has a check', () => {
     'hypecycle',
     'requirements',
     'promptqueue',
-  ])
+  ]) {
     assert.ok(userTools().checks?.[kind], kind);
+  }
 });
 
 test('each check says what is wrong, with where, and nothing of a file that is right', async () => {

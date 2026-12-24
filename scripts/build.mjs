@@ -73,9 +73,11 @@ if (refused.length) {
 /* what earlier builds wrote where nothing is written now goes, so a clone tidies itself: the program in dist-workspace/,
    and the pages in dist/ itself before they had dist/pages/ */
 await rm('dist-workspace', { recursive: true, force: true });
-for (const entry of existsSync(buildRoot) ? await readdir(buildRoot) : [])
-  if (!['pages', 'workspace', 'tools'].includes(entry))
+for (const entry of existsSync(buildRoot) ? await readdir(buildRoot) : []) {
+  if (!['pages', 'workspace', 'tools'].includes(entry)) {
     await rm(`${buildRoot}/${entry}`, { recursive: true, force: true });
+  }
+}
 await rm(out, { recursive: true, force: true });
 /* the storage (src/core/storage/), what is behind it (src/core/service/) and the tools (src/tools/, with the declarations whose
    schemas and relations no page reads) are not under src/core/client/ and have nothing a page loads as a file: they are
@@ -98,10 +100,13 @@ const whole = async file => {
   }
   return page.replace(INCLUDE, (_line, name) => parts[name]);
 };
-for (const [page, root] of Object.entries(roots))
+for (const [page, root] of Object.entries(roots)) {
   await writeText(`${out}/${page}`, framed(await text(frame), await whole(page), root));
+}
 /* what is included is in the pages, and is no file a page loads */
-for (const file of included) await rm(`${out}/${file}`);
+for (const file of included) {
+  await rm(`${out}/${file}`);
+}
 await writeText(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
@@ -138,11 +143,15 @@ const PAGES_OF_TOOLS = 'tools/pages';
 for (const set of [...new Set(Object.values(toolSets).flat())]) {
   /* a set whose folder is not there has no tools: git keeps no empty folder, so the last tool of a set takes the
      folder with it */
-  if (!existsSync(set)) continue;
+  if (!existsSync(set)) {
+    continue;
+  }
   for (const folder of (await readdir(set, { withFileTypes: true })).filter(entry => entry.isDirectory())) {
     const version = versionOf(`${set}/${folder.name}`);
     const made = `${set}/${folder.name}/${version}/client/pages.ts`;
-    if (!version || !existsSync(made)) continue;
+    if (!version || !existsSync(made)) {
+      continue;
+    }
     const bundled = await build({
       entryPoints: [made],
       bundle: true,
@@ -155,8 +164,9 @@ for (const set of [...new Set(Object.values(toolSets).flat())]) {
       `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].text).toString('base64')}`
     );
     await mkdir(`${out}/${PAGES_OF_TOOLS}/${folder.name}`, { recursive: true });
-    for (const [name, body] of Object.entries(module.pages))
+    for (const [name, body] of Object.entries(module.pages)) {
       await writeText(`${out}/${PAGES_OF_TOOLS}/${folder.name}/${name}`, body);
+    }
   }
 }
 
@@ -265,19 +275,25 @@ if (publish) {
   const outputs = result.metafile.outputs;
   const reached = new Set();
   const reach = async file => {
-    if (reached.has(file) || !outputs[file]) return;
+    if (reached.has(file) || !outputs[file]) {
+      return;
+    }
     reached.add(file);
     const code = await readText(file);
-    for (const [, named] of code.matchAll(/["'](\.{1,2}\/[^"']+\.js)["']/g))
+    for (const [, named] of code.matchAll(/["'](\.{1,2}\/[^"']+\.js)["']/g)) {
       await reach(posix.join(posix.dirname(file), named));
+    }
   };
   /* from the scripts of the pages: esbuild counts a module that is loaded when asked for as an entry point too */
-  for (const page of pages) await reach(`${out}/${page}.js`);
-  for (const file of Object.keys(outputs))
+  for (const page of pages) {
+    await reach(`${out}/${page}.js`);
+  }
+  for (const file of Object.keys(outputs)) {
     if (!reached.has(file) && !file.endsWith('.map')) {
       await rm(file);
       await rm(file + '.map', { force: true });
     }
+  }
   const carried = [...[...reached].map(file => outputs[file]), ...Object.values(worker.metafile.outputs)]
     .flatMap(output => Object.entries(output.inputs))
     .filter(
@@ -302,12 +318,18 @@ const imports = Object.fromEntries(
 );
 const state = {};
 const circle = (file, trail) => {
-  if (state[file] === 'done') return null;
-  if (state[file] === 'open') return [...trail.slice(trail.indexOf(file)), file];
+  if (state[file] === 'done') {
+    return null;
+  }
+  if (state[file] === 'open') {
+    return [...trail.slice(trail.indexOf(file)), file];
+  }
   state[file] = 'open';
   for (const next of imports[file] ?? []) {
     const found = circle(next, [...trail, file]);
-    if (found) return found;
+    if (found) {
+      return found;
+    }
   }
   state[file] = 'done';
   return null;
@@ -343,9 +365,15 @@ if (heavy.length) {
 const loadedFirst = entry => {
   const seen = new Set();
   const walk = file => {
-    if (seen.has(file) || !result.metafile.outputs[file]) return;
+    if (seen.has(file) || !result.metafile.outputs[file]) {
+      return;
+    }
     seen.add(file);
-    for (const i of result.metafile.outputs[file].imports) if (i.kind === 'import-statement') walk(i.path);
+    for (const i of result.metafile.outputs[file].imports) {
+      if (i.kind === 'import-statement') {
+        walk(i.path);
+      }
+    }
   };
   walk(entry);
   return [...seen].flatMap(file => Object.keys(result.metafile.outputs[file].inputs));
@@ -497,10 +525,13 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   const ending = path.slice(path.lastIndexOf('.') + 1);
   /* the program has its files on the computer, so what the online version's worker starts on is not served; the worker is,
      since a guest's page of a shared view keeps what it is shown in one that starts on nothing */
-  if (ending === 'map' || path === 'examples.bin') continue;
+  if (ending === 'map' || path === 'examples.bin') {
+    continue;
+  }
   let body = await readFile(`${out}/${path}`);
-  if (ending === 'html' && !path.startsWith(`${PAGES_OF_TOOLS}/`))
+  if (ending === 'html' && !path.startsWith(`${PAGES_OF_TOOLS}/`)) {
     body = Buffer.from(workspacePage(body.toString('utf8'), path.startsWith('admin/') ? 'admin' : 'workspace'));
+  }
   served[path] = { type: types[ending] ?? 'application/octet-stream', body: body.toString('base64') };
 }
 /* the program has the example archive inside it, for the examples its New Project wizard offers a copy of; it serves

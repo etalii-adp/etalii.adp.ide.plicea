@@ -99,8 +99,16 @@ test('the arguments: a folder, a root folder, a port, and whether the browser op
   assert.ok('error' in parse(['--admin-on-user-port', '--admin-port', '5001']));
   assert.ok('error' in parse(['--port', '5000', '--admin-port', '5000']));
   assert.ok('error' in parse(['--admin-port', 'eighty']));
-  for (const wrong of [['--port'], ['--port', 'eighty'], ['--port', '0'], ['--port', '70000'], ['--loud'], ['a', 'b']])
+  for (const wrong of [
+    ['--port'],
+    ['--port', 'eighty'],
+    ['--port', '0'],
+    ['--port', '70000'],
+    ['--loud'],
+    ['a', 'b'],
+  ]) {
     assert.ok('error' in parse(wrong), wrong.join(' '));
+  }
   assert.ok('error' in parse(['--root', '--no-open']));
 });
 
@@ -155,12 +163,21 @@ test('what it writes is where it is and its start code, and the browser opens on
 test('a host and an origin are its own only when they name its address and its port', () => {
   assert.ok(ownHost('127.0.0.1:4850', 4850));
   assert.ok(ownHost('localhost:4850', 4850));
-  for (const other of [undefined, '', '127.0.0.1', '127.0.0.1:4851', 'example.com:4850', '127.0.0.1.example.com:4850'])
+  for (const other of [
+    undefined,
+    '',
+    '127.0.0.1',
+    '127.0.0.1:4851',
+    'example.com:4850',
+    '127.0.0.1.example.com:4850',
+  ]) {
     assert.ok(!ownHost(other, 4850), String(other));
+  }
   assert.ok(ownOrigin('http://127.0.0.1:4850', '127.0.0.1:4850', 4850));
   assert.ok(ownOrigin('http://localhost:4850', 'localhost:4850', 4850));
-  for (const other of [undefined, 'null', 'http://example.com', 'https://127.0.0.1:4850', 'http://127.0.0.1:4851'])
+  for (const other of [undefined, 'null', 'http://example.com', 'https://127.0.0.1:4850', 'http://127.0.0.1:4851']) {
     assert.ok(!ownOrigin(other, '127.0.0.1:4850', 4850), String(other));
+  }
   /* a page of one name of the computer is not let in under the other */
   assert.ok(!ownOrigin('http://localhost:4850', '127.0.0.1:4850', 4850));
 });
@@ -290,22 +307,25 @@ test('it serves its pages to its own address, and refuses another host, another 
       "base-uri 'none'",
       /* the website of a website bookmark, at an https address, besides the program's own pages */
       "frame-src 'self' https:",
-    ])
+    ]) {
       assert.ok(CONTENT_SECURITY_POLICY.split('; ').includes(rule), rule);
+    }
     /* a page a tool serves (build.mjs, tools/pages/) may be framed, by a page of the program alone, and frames
        nothing but those itself */
     const framed = await ask(port, '/tools/pages/a-tool/a-page.html', own);
     assert.equal(framed.headers['x-frame-options'], 'SAMEORIGIN');
     assert.equal(framed.headers['content-security-policy'], FRAMED_POLICY);
-    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "frame-ancestors 'self'", "frame-src 'self'"])
+    for (const rule of ["script-src 'self' 'wasm-unsafe-eval'", "frame-ancestors 'self'", "frame-src 'self'"]) {
       assert.ok(FRAMED_POLICY.split('; ').includes(rule), rule);
+    }
     assert.equal((await ask(port, '/login/', { Host: `localhost:${port}` })).body, '<p>login/index.html</p>');
     /* a name that was pointed at this computer */
     assert.equal((await ask(port, '/', { Host: `evil.example:${port}` })).status, 403);
     assert.equal((await ask(port, '/', { Host: '127.0.0.1' })).status, 403);
     assert.equal((await ask(port, '/', own, 'POST')).status, 405);
-    for (const path of ['/nothing', '/../package.json', '/..%2f..%2fpackage.json', '/login/../../x'])
+    for (const path of ['/nothing', '/../package.json', '/..%2f..%2fpackage.json', '/login/../../x']) {
       assert.equal((await ask(port, path, own)).status, 404, path);
+    }
 
     /* the storage: a WebSocket of its own page, and of nothing else */
     const page = { Host: `127.0.0.1:${port}`, Origin: `http://127.0.0.1:${port}` };
@@ -374,8 +394,9 @@ test("one listener serves both portals, or each has its own, and neither answers
     assert.equal((await ask(admin.port, '/admin/', ofAdmin)).status, 200);
     /* what its pages load is there, and no page of the user portal */
     assert.equal((await ask(admin.port, '/common/boot.js', ofAdmin)).status, 200);
-    for (const path of ['/', '/login/', '/offline/'])
+    for (const path of ['/', '/login/', '/offline/']) {
       assert.equal((await ask(admin.port, path, ofAdmin)).status, 404, path);
+    }
     assert.equal(await connect(admin.port, '/storage', page(admin.port)), 404);
     assert.equal(await connect(admin.port, '/admin/storage', page(admin.port)), 'open');
     assert.equal(await connect(user.port, '/storage', page(user.port)), 'open');

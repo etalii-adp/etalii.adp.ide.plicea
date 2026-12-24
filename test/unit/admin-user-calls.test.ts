@@ -18,9 +18,11 @@ const OTHER = 'another pass phrase of the test';
 /* every file under a folder, as one text */
 async function everything(folder: string): Promise<string> {
   let text = '';
-  for (const entry of await readdir(folder, { withFileTypes: true, recursive: true }))
-    if (entry.isFile() && !entry.parentPath.includes(`${join(folder, '.git')}`))
+  for (const entry of await readdir(folder, { withFileTypes: true, recursive: true })) {
+    if (entry.isFile() && !entry.parentPath.includes(`${join(folder, '.git')}`)) {
       text += await readFile(join(entry.parentPath, entry.name), 'latin1');
+    }
+  }
   return text;
 }
 

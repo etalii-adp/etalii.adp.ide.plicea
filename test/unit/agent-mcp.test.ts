@@ -122,7 +122,9 @@ test('a client that listens is told when the functions of its session are others
   const hear = async (until: RegExp): Promise<void> => {
     while (!until.test(heard)) {
       const { value, done } = await reader.read();
-      if (done) break;
+      if (done) {
+        break;
+      }
       heard += decoder.decode(value);
     }
   };

@@ -131,7 +131,9 @@ await test('started after what it is built from changed, as after a pull, "npm r
      a program that was built before the sources were written. */
   const data = join(copy, 'src/core/service/example/gen/parts.ts');
   const built = join(copy, 'dist/workspace/adp-workspace.mjs');
-  for (const file of [data, built]) await mkdir(dirname(file), { recursive: true });
+  for (const file of [data, built]) {
+    await mkdir(dirname(file), { recursive: true });
+  }
   await writeFile(data, "export const parts = { left: 'by an earlier state' } as never;\n");
   await writeFile(built, "console.log('The program of an earlier state.');\n");
   const earlier = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -162,8 +164,9 @@ await test('started after what it is built from changed, as after a pull, "npm r
     await createAccount(page, dana);
     await opened(page, 'Atlas Platform');
     await signOut(page);
-    for (const offered of ['Create your account', 'Forgot your password?'])
+    for (const offered of ['Create your account', 'Forgot your password?']) {
       await page.locator('#loginForm button', { hasText: offered }).waitFor();
+    }
 
     /* started again with nothing changed, it starts what is built */
     await program.stop();
@@ -246,8 +249,9 @@ await test('started on a repository that holds no project the projects are liste
     await page.waitForURL(/\/wizard\//);
     await ready(page);
     await page.locator('[data-size="console"]').click();
-    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location')
+    while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
+    }
     await page.locator('#wz-name').fill('Harbour Design');
     await page.locator('#wz-path').fill(join(own, 'design'));
     await page.locator('.wz [data-next]').click();

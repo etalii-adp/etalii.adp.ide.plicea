@@ -16,7 +16,9 @@ const page = async (): Promise<Storage> => (await server.storage('icons', 'wizar
 async function read(project: ProjectStorage, item: Item): Promise<Json | null> {
   for (let i = 0; i < 200; i++) {
     const doc = project.content.doc<Json>(item);
-    if (doc !== undefined) return doc as Json | null;
+    if (doc !== undefined) {
+      return doc as Json | null;
+    }
     await soon();
   }
   throw new Error(`The document of ${item.name} did not arrive.`);
@@ -113,23 +115,31 @@ test('the wizard asks about knowledge management for every kind of solution, and
       area.children!.find(child => child.kind === kind)!,
     );
   const loops = await started('causalloop');
-  for (const link of loops!.links) assert.ok(loops!.variables[link.from] && loops!.variables[link.to]);
+  for (const link of loops!.links) {
+    assert.ok(loops!.variables[link.from] && loops!.variables[link.to]);
+  }
   const graph = await started('depgraph');
   const nodes = new Set(graph!.elements.map((node: Json) => node.id));
-  for (const relation of graph!.relations) assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
+  for (const relation of graph!.relations) {
+    assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
+  }
   const map = await started('wardley');
-  for (const [component, needs] of map!.needs) assert.ok(map!.components[component] && map!.components[needs]);
+  for (const [component, needs] of map!.needs) {
+    assert.ok(map!.components[component] && map!.components[needs]);
+  }
   const timeline = await started('timeline');
   assert.ok(
     timeline!.elements.some((element: Json) => !element.end),
     'the timeline starts without a moment',
   );
   const elementIds = new Set(timeline!.elements.map((element: Json) => element.id));
-  for (const connection of timeline!.connections)
+  for (const connection of timeline!.connections) {
     assert.ok(elementIds.has(connection.from) && elementIds.has(connection.to));
+  }
   const hype = await started('hypegraph');
-  for (const influence of hype!.influences)
+  for (const influence of hype!.influences) {
     assert.ok(hype!.trends[influence.to] && (hype!.trends[influence.trend] || hype!.triggers[influence.trigger]));
+  }
   /* a table starts with a title, a row for each id, views, and relations to rows that are there */
   const table = await started('knowledgetable');
   assert.equal(table!.properties[0].title, true);
@@ -141,7 +151,9 @@ test('the wizard asks about knowledge management for every kind of solution, and
     (row.cells ?? []).flatMap((cell: Json) => (cell.property === relation.id ? (cell.rows ?? []) : [])),
   );
   assert.ok(related.length);
-  for (const one of related) assert.ok(rows.has(one.row));
+  for (const one of related) {
+    assert.ok(rows.has(one.row));
+  }
 });
 
 test('the wizard offers the project that opens, the knowledge management example, the field service app and the orchestral scores to make a copy of', async () => {
@@ -201,7 +213,9 @@ test('a copy of the knowledge management example has its nine tools in four area
   );
   assert.equal(tools.length, EXAMPLE_TOOLS.length + 4);
   /* the areas show their items along the arrows between them */
-  for (const area of root.children!.slice(0, 4)) assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
+  for (const area of root.children!.slice(0, 4)) {
+    assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
+  }
   assert.equal(root.flows!.length, 3);
   assert.equal(root.notes!.length, 1);
 
@@ -226,21 +240,24 @@ test('a copy of the knowledge management example has its nine tools in four area
     }
     leads.set(tool.id, new Set(to));
   }
-  for (const tool of tools)
+  for (const tool of tools) {
     assert.ok(
       [...leads].some(([from, to]) => from !== tool.id && to.has(tool.id)),
       `nothing leads to ${tool.name}`,
     );
+  }
   /* from any tool every other one is reached along the links, in whatever direction */
   const reached = new Set([tools[0].id]);
   for (let grew = true; grew;) {
     grew = false;
-    for (const [from, to] of leads)
-      for (const id of to)
+    for (const [from, to] of leads) {
+      for (const id of to) {
         if (ids.get(id)!.kind !== 'doc' && reached.has(from) !== reached.has(id)) {
           reached.add(from).add(id);
           grew = true;
         }
+      }
+    }
   }
   assert.equal(reached.size, tools.length);
   /* a relation of a table names rows that are there, of the table it says: its own, or that of another item; one to
@@ -255,12 +272,14 @@ test('a copy of the knowledge management example has its nine tools in four area
       const target = property.target ? ids.get(property.target as string) : tool;
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set((await read(project, target!))!.rows.map((row: Json) => row.id));
-      for (const row of table.rows)
-        for (const cell of row.cells ?? [])
+      for (const row of table.rows) {
+        for (const cell of row.cells ?? []) {
           for (const one of cell.property === property.id ? (cell.rows ?? []) : []) {
             assert.ok(there.has(one.row), `${tool.name} relates to ${one.row}, which is no row of ${target!.name}`);
             related++;
           }
+        }
+      }
     }
   }
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);

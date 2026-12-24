@@ -32,7 +32,9 @@ const namesOf = page =>
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -59,32 +61,42 @@ async function menuAt(page, at, entries, where) {
   await page
     .waitForFunction(() => window.__prevented !== undefined, null, { timeout: 2000 })
     .catch(() => fail(`a right click ${where} reaches no context menu event`));
-  if (!(await page.evaluate(() => window.__prevented))) fail(`the browser's own menu opens ${where}`);
+  if (!(await page.evaluate(() => window.__prevented))) {
+    fail(`the browser's own menu opens ${where}`);
+  }
   const menu = page.locator('body > .menu');
   await menu.waitFor({ timeout: 2000 }).catch(() => fail(`no context menu opens ${where}`));
   const text = await menu.innerText();
-  for (const entry of entries) if (!text.includes(entry)) fail(`the context menu ${where} has no ${entry}: ${text}`);
+  for (const entry of entries) {
+    if (!text.includes(entry)) {
+      fail(`the context menu ${where} has no ${entry}: ${text}`);
+    }
+  }
   return menu;
 }
 
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
     errors.length = 0;
-    if (process.env.SHOTS)
+    if (process.env.SHOTS) {
       for (const [who, page] of [
         ['host', host],
         ['ana', ana],
-      ])
+      ]) {
         await page
           ?.screenshot({
             path: `${process.env.SHOTS}/causal-loop-${name.slice(13, 33).replace(/\W/g, '-')}-${who}.png`,
           })
           .catch(() => {});
+      }
+    }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -132,7 +144,9 @@ await test('causal loop: a right click on a variable, on a loop and beside them 
   await host.locator('#doc .km-loops .km-edit').fill('Added from the menu');
   await host.keyboard.press('Enter');
   await until(async () => (await namesOf(host)).includes('Added from the menu'), 'the menu adds no variable');
-  if ((await namesOf(host)).length !== before + 1) fail('the menu did not add one variable');
+  if ((await namesOf(host)).length !== before + 1) {
+    fail('the menu did not add one variable');
+  }
   await variable(host, 'Added from the menu').click();
   await host.keyboard.press('Delete');
   await until(async () => (await namesOf(host)).length === before, 'Delete does not take the variable away');
@@ -143,8 +157,9 @@ await test('causal loop: the host starts collaborating from the context menu of 
   await host.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await host.locator('.dlg button.pri', { hasText: 'Start' }).click();
   link = await host.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await host.locator('.dlg button[data-x]').click();
 });
 
@@ -218,10 +233,13 @@ await test("causal loop: the guest's Undo takes back its own variable and keeps 
     async () => !(await namesOf(host)).includes('New variable'),
     "the guest's second Undo does not take its variable back",
   );
-  if (!(await namesOf(host)).includes('Renamed by the host')) fail("the guest's Undo took back the host's rename");
+  if (!(await namesOf(host)).includes('Renamed by the host')) {
+    fail("the guest's Undo took back the host's rename");
+  }
   await alike('after the guest took back its variable');
-  if ((await namesOf(host)).length !== before.length)
+  if ((await namesOf(host)).length !== before.length) {
     fail(`the host has ${(await namesOf(host)).length}, ${before.length} before`);
+  }
 });
 
 await test('causal loop: stopping ends it for the guest', async () => {

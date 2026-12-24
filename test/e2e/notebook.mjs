@@ -13,7 +13,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -43,7 +45,9 @@ const cells = page => page.locator('#doc .jn-cell');
 const opened = async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
-  for (const level of ['Data analysis', 'Notebooks']) await expand(page, level);
+  for (const level of ['Data analysis', 'Notebooks']) {
+    await expand(page, level);
+  }
   await row(page, 'Forecast error analysis').click();
   await page.locator('#doc .jn-column').waitFor();
 };
@@ -134,8 +138,9 @@ await test('a cell dragged from the Toolbox or by its handle lands where the lin
   /* a raw cell from the Toolbox, between the first and the second cell, once the move is written: the Toolbox takes
      a drop only for the document it was offered for, and a document written anew offers again */
   await quiet(page);
-  if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
+  if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? '')) {
     await page.locator('[data-tw="toolbox"]').click();
+  }
   const entry = page.locator('#toolbox [data-entry="cell:raw"]');
   const from = await middleOf(entry);
   const to = await gap();
@@ -156,4 +161,6 @@ await test('a cell dragged from the Toolbox or by its handle lands where the lin
 
 await browser.close();
 await site.close();
-if (failed) process.exit(1);
+if (failed) {
+  process.exit(1);
+}

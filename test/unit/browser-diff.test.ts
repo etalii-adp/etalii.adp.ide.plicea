@@ -60,16 +60,19 @@ function gitHunks(before: string, after: string): string {
   return at < 0 ? '' : done.stdout.slice(at);
 }
 
-for (const [name, [before, after]] of Object.entries(PAIRS))
+for (const [name, [before, after]] of Object.entries(PAIRS)) {
   test(`${name}: the hunks are git's, and git applies them`, () => {
     const ours = hunks(before, after);
     assert.equal(ours, gitHunks(before, after));
-    if (!ours) return;
+    if (!ours) {
+      return;
+    }
     writeFileSync(join(folder, 'f'), before);
     writeFileSync(join(folder, 'f.patch'), `--- a/f\n+++ b/f\n${ours}`);
     execFileSync('git', ['apply', '--unsafe-paths', '--directory=.', 'f.patch'], { cwd: folder });
     assert.equal(readFileSync(join(folder, 'f'), 'utf8'), after);
   });
+}
 
 test('the steps are as few as can be', () => {
   const a = linesOf('a\nb\nc\na\nb\nb\na\n').lines;

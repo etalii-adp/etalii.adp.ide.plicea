@@ -25,14 +25,17 @@ test('every recipe names only kinds of the build and needs only options that are
   const walk = (elements: Element[], of: string): void => {
     for (const element of elements) {
       assert.ok(kinds.has(element.kind!), `${of} makes a ${element.kind}, which no tool here is of`);
-      for (const kind of element.accepts ?? []) assert.ok(kinds.has(kind), `${of} takes ${kind}`);
+      for (const kind of element.accepts ?? []) {
+        assert.ok(kinds.has(kind), `${of} takes ${kind}`);
+      }
       walk(element.children ?? [], of);
     }
   };
   for (const recipe of RECIPES) {
     walk((recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
-    for (const need of recipe.needs ?? [])
+    for (const need of recipe.needs ?? []) {
       assert.ok(options.has(need), `${recipe.id} needs ${need}, which is not offered`);
+    }
     assert.ok(
       AREAS.some(area => area.name === recipe.area),
       `${recipe.id} goes in ${recipe.area}, no area`,
@@ -43,19 +46,21 @@ test('every recipe names only kinds of the build and needs only options that are
 
 test('the options and recipes of a technology are brought by the tools, each in its own order', () => {
   const brought = WIZARD.flatMap(part => part.options ?? []);
-  for (const option of brought)
+  for (const option of brought) {
     assert.ok(
       QUESTIONS.find(question => question.id === option.question)?.options?.some(one => one.id === option.id),
       `${option.id} is brought for ${option.question} and not asked`,
     );
+  }
   const languages = WIZARD.flatMap(part => part.languages ?? []);
   assert.deepEqual(
     QUESTIONS.find(question => question.id === 'language')!.options!.map(option => option.id),
     [...languages].sort((a, b) => a.at - b.at).map(language => language.id),
   );
-  for (const language of languages)
+  for (const language of languages) {
     assert.ok(
       RECIPES.some(recipe => recipe.id === `console-${language.id}`),
       `${language.id} has no console recipe`,
     );
+  }
 });

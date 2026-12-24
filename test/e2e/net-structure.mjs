@@ -22,7 +22,9 @@ async function onDisk(clone, is, what, file) {
   let now;
   for (let tries = 0; tries < 80; tries++) {
     now = await canvas(clone, file).catch(() => undefined);
-    if (now && is(now)) return now;
+    if (now && is(now)) {
+      return now;
+    }
     await new Promise(settled => setTimeout(settled, 100));
   }
   throw new Error(`${what}: ${JSON.stringify(now).slice(0, 2000)}`);
@@ -35,7 +37,9 @@ async function opened(another, errors, changed) {
   await changed?.(clone);
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
-  for (const name of ['Applications', 'Grid Loss Explorer', 'src']) await expand(page, name);
+  for (const name of ['Applications', 'Grid Loss Explorer', 'src']) {
+    await expand(page, name);
+  }
   return { program, clone, page };
 }
 async function shown(page, name = 'Atlas.Grid') {
@@ -177,7 +181,9 @@ await test('a note is typed in on the canvas, and a type its file no longer decl
     await page.keyboard.press('Escape');
     await onDisk(clone, now => now.elements.at(-1).text === 'Ask the **grid operators**', 'the note is not typed in');
     await page.locator('#doc .note strong, #doc .note b', { hasText: 'grid operators' }).waitFor();
-    if (process.env.LOOK) await page.screenshot({ path: `${process.env.LOOK}-2.png` });
+    if (process.env.LOOK) {
+      await page.screenshot({ path: `${process.env.LOOK}-2.png` });
+    }
     /* the type that is gone keeps its place, dashed, and the Problems say so */
     await page.locator('#doc .ns-el.km-warning', { hasText: 'Alert' }).first().waitFor();
     await page.locator('[data-tw="problems"]').first().click();
@@ -186,7 +192,9 @@ await test('a note is typed in on the canvas, and a type its file no longer decl
     await page.waitForTimeout(1500);
     console.log(await page.locator('[data-panel="problems"] .prb').allInnerTexts());
     equal(await problems.count(), 1, 'the problems of the type that is gone');
-    if (process.env.LOOK) await page.screenshot({ path: `${process.env.LOOK}-3.png` });
+    if (process.env.LOOK) {
+      await page.screenshot({ path: `${process.env.LOOK}-3.png` });
+    }
   } finally {
     await program.stop();
   }
@@ -202,12 +210,16 @@ await test('a project without a canvas is given one, which starts with how it wo
   });
   try {
     await shown(page, 'Atlas.Grid.Desktop');
-    if (process.env.LOOK) await page.screenshot({ path: `${process.env.LOOK}-4.png` });
+    if (process.env.LOOK) {
+      await page.screenshot({ path: `${process.env.LOOK}-4.png` });
+    }
     await page.locator('#doc button', { hasText: 'Create Canvas' }).click();
     await page.locator('#doc .ns-el', { hasText: 'Strategy' }).waitFor();
     await entry(page, 'FeederForm').waitFor();
     await page.waitForTimeout(500);
-    if (process.env.LOOK) await page.screenshot({ path: `${process.env.LOOK}-5.png` });
+    if (process.env.LOOK) {
+      await page.screenshot({ path: `${process.env.LOOK}-5.png` });
+    }
   } finally {
     await program.stop();
   }

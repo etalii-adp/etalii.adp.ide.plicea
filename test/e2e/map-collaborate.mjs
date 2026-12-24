@@ -35,13 +35,17 @@ async function pageOf(size) {
   return page;
 }
 const toolbox = async page => {
-  if (await page.locator('[data-panel="toolbox"]').isHidden()) await page.locator('[data-tw="toolbox"]').click();
+  if (await page.locator('[data-panel="toolbox"]').isHidden()) {
+    await page.locator('[data-tw="toolbox"]').click();
+  }
   await page.locator('#toolbox').waitFor();
 };
 async function until(check, what, within = 5000) {
   const end = Date.now() + within;
   while (!(await check())) {
-    if (Date.now() > end) fail(typeof what === 'function' ? await what() : what);
+    if (Date.now() > end) {
+      fail(typeof what === 'function' ? await what() : what);
+    }
     await new Promise(done => setTimeout(done, 100));
   }
 }
@@ -58,19 +62,23 @@ const alike = what =>
 async function test(name, run) {
   try {
     await run();
-    if (errors.length) fail(errors.splice(0).join('; '));
+    if (errors.length) {
+      fail(errors.splice(0).join('; '));
+    }
     console.log(`ok    ${name}`);
   } catch (e) {
     failed++;
     errors.length = 0;
-    if (process.env.SHOTS)
+    if (process.env.SHOTS) {
       for (const [who, page] of [
         ['host', host],
         ['ana', ana],
-      ])
+      ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/map-${name.slice(5, 30).replace(/\W/g, '-')}-${who}.png` })
           .catch(() => {});
+      }
+    }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
   }
 }
@@ -83,7 +91,9 @@ async function join(at, name) {
   await page.locator('#joinForm button.pri').click();
   await page.locator('#doc .gm-map, #doc #gd-features').first().waitFor({ timeout: 6000 });
   /* GeoJSON data opens as its table at a guest, as it does the first time anywhere: its map is a click away */
-  if (await page.locator('#doc #gd-features').isVisible()) await page.locator('#dm [data-dm="map"]').click();
+  if (await page.locator('#doc #gd-features').isVisible()) {
+    await page.locator('#dm [data-dm="map"]').click();
+  }
   await page.locator('#doc .gm-map .gm-point').first().waitFor();
   return page;
 }
@@ -94,8 +104,9 @@ async function start(page) {
   await page.locator('body > .menu .mi', { hasText: 'Collaborate' }).click();
   await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
   const link = await page.locator('#co-running .co-address').first().inputValue();
-  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link))
+  if (!/\/collaborate\/\?collaborate-relay=[^#]+#v1\./.test(link)) {
     fail(`the link is not one of the shared view: ${link}`);
+  }
   await page.locator('.dlg button[data-x]').click();
   return link;
 }
@@ -130,10 +141,11 @@ await test('maps: a guest joins and sees the map as the host has it, with the da
   /* the data of the layers can be opened, the items above them cannot */
   await ana.locator('[data-panel="explorer"]').waitFor();
   await expand(ana, 'Map data');
-  for (const name of ['Loaded transformers', 'Substations'])
+  for (const name of ['Loaded transformers', 'Substations']) {
     await row(ana, name)
       .waitFor({ timeout: 3000 })
       .catch(() => fail(`the guest's Explorer has no ${name}`));
+  }
 });
 
 await test("maps: the others' pointers and what they selected show on the map", async () => {

@@ -43,7 +43,9 @@ test('a file that is saved as it was shown is the same bytes, whatever its line 
     bytesOf([0xff, 0xfe], utf16('wide ✓\r\nsecond\n')),
     bytesOf([0xfe, 0xff], utf16('wide ✓\r\nsecond', true)),
   ];
-  for (const file of files) assert.equal(hex(text.saved(file, shown(file))), hex(file), JSON.stringify(latin(file)));
+  for (const file of files) {
+    assert.equal(hex(text.saved(file, shown(file))), hex(file), JSON.stringify(latin(file)));
+  }
 });
 
 test('an edit changes the line it is in: every other line keeps its ending, and a new line gets the ending most have', () => {
@@ -115,9 +117,15 @@ test('a long file with mixed endings and edits all over it keeps the ending of e
   const expected = lines
     .flatMap((line, at) => {
       const ending = endings[at % endings.length];
-      if (at % 900 === 899) return [];
-      if (at % 500 === 1) return [line + ' changed' + ending];
-      if (at % 700 === 3) return [line + ending, 'added\r\n'];
+      if (at % 900 === 899) {
+        return [];
+      }
+      if (at % 500 === 1) {
+        return [line + ' changed' + ending];
+      }
+      if (at % 700 === 3) {
+        return [line + ending, 'added\r\n'];
+      }
       return [line + ending];
     })
     .join('');
@@ -129,8 +137,11 @@ async function filesUnder(folder: string, under = ''): Promise<string[]> {
   const found: string[] = [];
   for (const entry of await readdir(join(folder, under), { withFileTypes: true })) {
     const path = under ? `${under}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) found.push(...(await filesUnder(folder, path)));
-    else found.push(path);
+    if (entry.isDirectory()) {
+      found.push(...(await filesUnder(folder, path)));
+    } else {
+      found.push(path);
+    }
   }
   return found;
 }
@@ -141,7 +152,9 @@ test('every text file of the examples is the same byte for byte when it is saved
   for (const path of files) {
     const bytes = await readFile(join('examples', path));
     const read = text.read(bytes);
-    if ('notText' in read) continue;
+    if ('notText' in read) {
+      continue;
+    }
     texts++;
     assert.equal(hex(text.saved(bytes, read.text)), hex(bytes), path);
   }

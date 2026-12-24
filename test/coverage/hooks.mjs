@@ -20,4 +20,6 @@ registerHooks({
   },
 });
 
-if (basename(process.argv[1] ?? '') === 'adp-workspace.mjs') process.once('SIGTERM', () => process.exit(0));
+if (basename(process.argv[1] ?? '') === 'adp-workspace.mjs') {
+  process.once('SIGTERM', () => process.exit(0));
+}

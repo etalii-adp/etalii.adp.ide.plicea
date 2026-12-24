@@ -36,7 +36,9 @@ async function bytesOfIdePage() {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     const sizes = [];
     page.on('response', response => {
-      if (!response.url().startsWith(site.url)) return;
+      if (!response.url().startsWith(site.url)) {
+        return;
+      }
       sizes.push(
         response
           .body()
@@ -64,16 +66,26 @@ const measures = {
   at: new Date().toISOString(),
 };
 const wanted = name => !only || only === name;
-if (wanted('check')) measures.check = timed(npm, ['run', 'check']);
-if (wanted('unit')) measures.unit = timed('node', ['test/unit/run.mjs']);
-if (wanted('browser'))
+if (wanted('check')) {
+  measures.check = timed(npm, ['run', 'check']);
+}
+if (wanted('unit')) {
+  measures.unit = timed('node', ['test/unit/run.mjs']);
+}
+if (wanted('browser')) {
   measures.browser = {
     merge: timed(npm, ['run', 'test:merge']),
     workspace: timed(npm, ['run', 'test:workspace']),
     pages: timed(npm, ['run', 'test:e2e']),
   };
-if (wanted('bytes')) measures.idePage = await bytesOfIdePage();
+}
+if (wanted('bytes')) {
+  measures.idePage = await bytesOfIdePage();
+}
 
 const text = JSON.stringify(measures, null, 2) + '\n';
-if (out) writeFileSync(out, text);
-else process.stdout.write(text);
+if (out) {
+  writeFileSync(out, text);
+} else {
+  process.stdout.write(text);
+}

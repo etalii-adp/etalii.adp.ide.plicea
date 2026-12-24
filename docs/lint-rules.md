@@ -108,6 +108,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-007 | `radix` | error |  |
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
+`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/` (Peter, 2026-12-24). In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
+
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
 
 ## What SonarQube finds

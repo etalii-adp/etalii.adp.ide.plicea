@@ -52,7 +52,7 @@ export async function placed(repository: string, file: string, within = ''): Pro
   const given = await realpath(join(repository, ...within.split('/').filter(Boolean)));
   let real = '';
   for (let folder = dirname(whole); !real; folder = dirname(folder)) {
-    real = await realpath(folder).catch(error => {
+    real = await realpath(folder).catch((error: unknown) => {
       if (dirname(folder) === folder) {
         throw error;
       }

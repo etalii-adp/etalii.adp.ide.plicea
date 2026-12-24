@@ -9,7 +9,9 @@ const PAGE = 'https://etalii.net/adp/experiment/hosting/collaborate/';
 test('a code is 128 random bits, never the same twice', () => {
   const codes = new Set(Array.from({ length: 1000 }, randomCode));
   assert.equal(codes.size, 1000);
-  for (const code of codes) assert.match(code, /^[A-Za-z0-9_-]{22}$/);
+  for (const code of codes) {
+    assert.match(code, /^[A-Za-z0-9_-]{22}$/);
+  }
 });
 
 test('a link holds its parts after # alone, and is read back', () => {

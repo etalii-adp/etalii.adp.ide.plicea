@@ -33,7 +33,9 @@ export async function shop(name: string, root = ''): Promise<{ repository: strin
   const repository = join(await tempFolder(name), 'clone');
   const folder = root ? join(repository, ...root.split('/')) : repository;
   await write(folder, SHOP);
-  if (root) await write(repository, { 'outside.txt': 'outside\n', 'other/also.txt': 'also\n' });
+  if (root) {
+    await write(repository, { 'outside.txt': 'outside\n', 'other/also.txt': 'also\n' });
+  }
   const git = commit(repository);
   git('config', 'user.name', 'A test');
   git('config', 'user.email', 'test@example.test');
@@ -86,7 +88,9 @@ export async function opened(folder: string, watched = false) {
 /* waits until something is so, as long as a watcher may take */
 export async function until(what: string, so: () => boolean | Promise<boolean>): Promise<void> {
   for (let tried = 0; tried < 200; tried++) {
-    if (await so()) return;
+    if (await so()) {
+      return;
+    }
     await wait(25);
   }
   assert.fail(`It did not come to be that ${what}.`);

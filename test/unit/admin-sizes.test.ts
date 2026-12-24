@@ -25,8 +25,9 @@ test('a folder is counted: what every file in it takes on disk, the folder of gi
     '.git/objects/ab/cdef': new Uint8Array(9000),
   });
   let bytes = 0;
-  for (const file of ['readme.md', 'src/core/main.ts', 'src/core/deep/er/notes.md', '.git/objects/ab/cdef'])
+  for (const file of ['readme.md', 'src/core/main.ts', 'src/core/deep/er/notes.md', '.git/objects/ab/cdef']) {
     bytes += await taken(join(folder, file));
+  }
   const sizes = new Sizes({ now: () => NOW });
   const first = sizes.start('repo', folder);
   assert.deepEqual([first.state, first.bytes, first.files], ['counting', 0, 0]);

@@ -56,8 +56,9 @@ const throws = (run: () => unknown, what: string): void => {
 };
 
 test('a ref, a hash, a count and a path are what they say before git is handed them', () => {
-  for (const name of ['main', 'features/096-real-files', 'v1.0', 'origin/main', 'HEAD', 'a-b_c', 'release/2.x'])
+  for (const name of ['main', 'features/096-real-files', 'v1.0', 'origin/main', 'HEAD', 'a-b_c', 'release/2.x']) {
     assert.equal(ref(name), name);
+  }
   for (const name of [
     '',
     '-',
@@ -90,16 +91,22 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     'a\nb',
     'a\0b',
     'x'.repeat(300),
-  ])
+  ]) {
     throws(() => ref(name), `the ref ${JSON.stringify(name)}`);
-  for (const one of ['abcd', '0123456789abcdef0123456789abcdef01234567']) assert.equal(hash(one), one);
-  for (const one of ['', 'abc', 'HEAD', '--all', 'ABCDEF1', 'abcdefg', 'abcd ', '0123456789abcdef'.repeat(5)])
+  }
+  for (const one of ['abcd', '0123456789abcdef0123456789abcdef01234567']) {
+    assert.equal(hash(one), one);
+  }
+  for (const one of ['', 'abc', 'HEAD', '--all', 'ABCDEF1', 'abcdefg', 'abcd ', '0123456789abcdef'.repeat(5)]) {
     throws(() => hash(one), `the hash ${JSON.stringify(one)}`);
+  }
   assert.deepEqual([count(0), count(200)], ['0', '200']);
-  for (const one of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2_000_000_000])
+  for (const one of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2_000_000_000]) {
     throws(() => count(one), `the count ${one}`);
-  for (const one of ['a.txt', 'docs/b.txt', '--amend', '-x', '*', ':(top)a', 'a b/ç.txt', '.gitignore', 'a/.adp'])
+  }
+  for (const one of ['a.txt', 'docs/b.txt', '--amend', '-x', '*', ':(top)a', 'a b/ç.txt', '.gitignore', 'a/.adp']) {
     assert.equal(path(one), one);
+  }
   for (const one of [
     '',
     '/etc/passwd',
@@ -116,8 +123,9 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     'docs/c:x',
     'docs\\b.txt',
     'a\0b',
-  ])
+  ]) {
     throws(() => path(one), `the path ${JSON.stringify(one)}`);
+  }
   for (const one of [
     'https://git.example.com/shop.git',
     'git@git.example.com:team/shop.git',
@@ -125,8 +133,9 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     'C:\\git\\shop',
     'ssh://git@git.example.com:22/team/shop.git',
     'https://git.example.com/team/a@b.git',
-  ])
+  ]) {
     assert.equal(address(one), one);
+  }
   for (const one of [
     '',
     '--upload-pack=x',
@@ -139,19 +148,21 @@ test('a ref, a hash, a count and a path are what they say before git is handed t
     'ssh://dana:a-pass-phrase@git.example.com/shop.git',
     'https://a-token-of-somebody@git.example.com/shop.git',
     'HTTP://:a-pass-phrase@git.example.com/shop.git',
-  ])
+  ]) {
     throws(() => address(one), `the address ${JSON.stringify(one)}`);
+  }
 });
 
 test('an action that is not a row of the table is refused, whatever it is called', async () => {
   const { folder, git } = await repository('git-rows');
   const before = git('status', '--porcelain=v2', '--branch');
-  for (const name of ['gc', 'config', 'push --force', 'constructor', 'toString', '__proto__', 'hasOwnProperty', ''])
+  for (const name of ['gc', 'config', 'push --force', 'constructor', 'toString', '__proto__', 'hasOwnProperty', '']) {
     assert.equal(
       (await refusal(runGit(folder, name as GitRow))).message,
       'git is not asked that here.',
       JSON.stringify(name),
     );
+  }
   assert.equal(git('status', '--porcelain=v2', '--branch'), before);
 });
 
@@ -161,9 +172,12 @@ test('what a page sends is a file or a name to git, and never an option', async 
   await write(folder, { 'a.txt': 'a changed\n', 'docs/b.txt': 'b changed\n', 'new.txt': 'new\n' });
 
   /* a path that reads as an option or as a pattern names a file, and there is no such file */
-  for (const hostile of ['--all', '-A', '-u', '*', '*.txt', ':(top)', ':(glob)**'])
+  for (const hostile of ['--all', '-A', '-u', '*', '*.txt', ':(top)', ':(glob)**']) {
     assert.match((await said(runGit(folder, 'add', [hostile]))).words, /did not match any file/, hostile);
-  for (const hostile of ['.', ':/', 'docs/..']) await refusal(runGit(folder, 'add', [hostile]));
+  }
+  for (const hostile of ['.', ':/', 'docs/..']) {
+    await refusal(runGit(folder, 'add', [hostile]));
+  }
   assert.deepEqual(staged(), [], 'something was staged by a path that is no file');
   /* where a file is called so, it is that file that is taken; on Windows no file can be called * */
   const named = process.platform === 'win32' ? ['--all'] : ['*', '--all'];
@@ -284,8 +298,11 @@ test('a row that reads runs nothing of the repository and takes no lock; one tha
   try {
     await runGit(folder, 'commit', message, false, ['a.txt']);
   } finally {
-    if (prompting === undefined) delete process.env.GIT_TERMINAL_PROMPT;
-    else process.env.GIT_TERMINAL_PROMPT = prompting;
+    if (prompting === undefined) {
+      delete process.env.GIT_TERMINAL_PROMPT;
+    } else {
+      process.env.GIT_TERMINAL_PROMPT = prompting;
+    }
   }
   assert.equal(await readFile(seen, 'utf8'), '0 1 .\n');
   assert.equal(git('log', '-1', '--format=%B').trim(), 'Change a\n\n--amend is a word of this message');
@@ -325,8 +342,11 @@ test('where the program was started does not say which repository a row is run i
     assert.match((await runGit(folder, 'status', '')).out, /^# branch\.oid [0-9a-f]+\0# branch\.head main\0/);
   } finally {
     for (const [name, value] of kept) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
+      if (value === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = value;
+      }
     }
   }
   assert.deepEqual(
@@ -353,8 +373,9 @@ test('what git says is shown without the name and the password of an address', a
     'ssh://git@git.example.com/team/shop.git: Permission denied (publickey).',
     'git@git.example.com: Permission denied (publickey).',
     "error: pathspec 'a@b' did not match any file(s) known to git",
-  ])
+  ]) {
     assert.equal(withoutSecrets(plain), plain);
+  }
 
   /* git itself, asked to fetch from an address that holds both and where nothing answers */
   const { folder, git } = await repository('git-secrets');
@@ -438,8 +459,11 @@ test('the program starts another program where it runs git, asks git its version
   const read = async (folder: string): Promise<void> => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const at = folder + '/' + entry.name;
-      if (entry.isDirectory()) await read(at);
-      else if (/\.(ts|mjs)$/.test(entry.name)) sources.push([at, await readFile(at, 'utf8')]);
+      if (entry.isDirectory()) {
+        await read(at);
+      } else if (/\.(ts|mjs)$/.test(entry.name)) {
+        sources.push([at, await readFile(at, 'utf8')]);
+      }
     }
   };
   await read('src/core/service/workspace');
@@ -477,7 +501,11 @@ test('the program starts another program where it runs git, asks git its version
   assert.equal(loading.match(/\bspawn\(/g)?.length, 1, 'the tools of a clone are built in one place');
   assert.match(loading, /spawn\(\s*process\.execPath,\s*\[\s*join\(from, 'scripts', 'tool-index\.mjs'\)/);
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */
-  for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
+  for (const [at, text] of sources) {
+    if (at.endsWith('.ts')) {
+      assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
+    }
+  }
 });
 
 test('no call of the git contract takes an account, a password or a token of a remote, but the online version’s push its visitor’s token', () => {
@@ -488,14 +516,22 @@ test('no call of the git contract takes an account, a password or a token of a r
   const allowed = new Set(['adp.storage.v1.PushRequest.credential']);
   const seen = new Set<string>();
   const look = (message: DescMessage, where: string): void => {
-    if (seen.has(message.typeName)) return;
+    if (seen.has(message.typeName)) {
+      return;
+    }
     seen.add(message.typeName);
     for (const field of message.fields) {
-      if (allowed.has(`${message.typeName}.${field.name}`)) continue;
+      if (allowed.has(`${message.typeName}.${field.name}`)) {
+        continue;
+      }
       assert.doesNotMatch(field.name, secret, `${where}: ${field.name}`);
-      if (field.message) look(field.message, where);
+      if (field.message) {
+        look(field.message, where);
+      }
     }
   };
-  for (const method of Object.values(Git.method)) look(method.input, method.name);
+  for (const method of Object.values(Git.method)) {
+    look(method.input, method.name);
+  }
   assert.ok(seen.has('adp.storage.v1.CommitRequest') && seen.has('adp.storage.v1.FileRef'));
 });

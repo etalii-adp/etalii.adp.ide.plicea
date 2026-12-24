@@ -56,23 +56,26 @@ test('a path is joined, resolved, split and compared as Node does on POSIX', () 
     ['a', ''],
     ['/', 'x'],
     ['a/b', '../../..'],
-  ])
+  ]) {
     assert.equal(path.join(a, b), posix.join(a, b), `join ${a} ${b}`);
+  }
   for (const [a, b] of [
     ['/a', 'b'],
     ['/a', '/b'],
     ['/a/b', '..'],
     ['/x/', 'y/'],
     ['/', ''],
-  ])
+  ]) {
     assert.equal(path.resolve(a, b), posix.resolve(a, b), `resolve ${a} ${b}`);
+  }
   for (const [a, b] of [
     ['/a/b', '/a/c/d'],
     ['/a', '/a'],
     ['/a/b/c', '/a'],
     ['/', '/x/y'],
-  ])
+  ]) {
     assert.equal(path.relative(a, b), posix.relative(a, b), `relative ${a} ${b}`);
+  }
   assert.equal(path.basename('/a/b.txt', '.txt'), 'b');
   assert.deepEqual(path.parse('/a/b.txt'), posix.parse('/a/b.txt'));
   assert.equal(path.posix.join('a', 'b'), 'a/b');
@@ -80,7 +83,7 @@ test('a path is joined, resolved, split and compared as Node does on POSIX', () 
 });
 
 test('the hashes, the keys of a password and the random bytes are Node’s', async () => {
-  for (const algorithm of ['sha1', 'sha256', 'sha512'])
+  for (const algorithm of ['sha1', 'sha256', 'sha512']) {
     for (const data of ['', 'abc', 'Plicea ✓']) {
       assert.equal(
         crypto.createHash(algorithm).update(data).digest('hex'),
@@ -91,6 +94,7 @@ test('the hashes, the keys of a password and the random bytes are Node’s', asy
         nodeCrypto.createHmac(algorithm, 'key').update(data).digest('base64'),
       );
     }
+  }
   assert.equal(
     crypto
       .createHash('sha256')
@@ -158,7 +162,9 @@ test('the files of node:fs/promises are the browser’s, and watch hears what is
   await opened.close();
   await assert.rejects(fsp.open('/plicea/none.txt'), (e: unknown) => (e as { code?: string }).code === 'ENOENT');
   const names: string[] = [];
-  for await (const entry of await fsp.opendir('/plicea')) names.push(entry.name + (entry.isDirectory() ? '/' : ''));
+  for await (const entry of await fsp.opendir('/plicea')) {
+    names.push(entry.name + (entry.isDirectory() ? '/' : ''));
+  }
   assert.deepEqual(names.sort(), ['.git/', 'b.txt']);
   await fsp.access('/plicea/b.txt', fsp.constants.R_OK);
   /* with recursive, everything below, as git's branches are read (src/core/git/program/status.ts) */

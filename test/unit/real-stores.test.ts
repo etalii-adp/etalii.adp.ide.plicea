@@ -101,13 +101,17 @@ test('every error of a project’s files is a problem with the files it touches,
     for (const path of files) {
       /* a file whose name no project holds is not read at all, which disables it too */
       const file = await page.wire.call(Content.method.readFile, { projectId, ownerId: root.id, path }).catch(named);
-      if (file === NAMED || file.readOnly) found.push(path);
+      if (file === NAMED || file.readOnly) {
+        found.push(path);
+      }
     }
     return found.sort();
   };
   const NAMED = 'not a path of a project' as const;
   const named = (error: unknown): typeof NAMED => {
-    if (error instanceof Refused && error.code === 'outside' && error.message.includes(NAMED)) return NAMED;
+    if (error instanceof Refused && error.code === 'outside' && error.message.includes(NAMED)) {
+      return NAMED;
+    }
     throw error;
   };
   const isFile = (path: string): boolean => files.includes(path);
@@ -117,7 +121,9 @@ test('every error of a project’s files is a problem with the files it touches,
   const write_ = (itemId: string) =>
     page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n', typed: true });
   for (const item of all) {
-    if (item.container || !item.path.endsWith('.md')) continue;
+    if (item.container || !item.path.endsWith('.md')) {
+      continue;
+    }
     const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);
     assert.equal(document === NAMED || document.readOnly, touched.has(item.path), item.path);
     const answer = await refused(write_(item.id));
@@ -131,11 +137,12 @@ test('every error of a project’s files is a problem with the files it touches,
       !locked && document !== NAMED && !document.notText,
       item.path,
     );
-    if (locked)
+    if (locked) {
       assert.ok(
         FAULTS.some(fault => fault.touches.includes(item.path) && answer.message.includes(fault.says)),
         `${item.path} is refused with: ${answer.message}`,
       );
+    }
   }
   assert.equal((await page.wire.call(Content.method.read, { projectId, itemId: FINE.itemId })).readOnly, false);
 
@@ -243,8 +250,9 @@ test('what is wrong in a file of a large project is told when its files were loo
   const says = (problems: Problem[]): boolean =>
     problems.some(problem => problem.code === 'conflict' && problem.paths[0] === `many/${fileOf(2099)}`);
   /* an answer that came before the files were looked at is followed by what they say */
-  for (let waited = 0; !says(answered) && !statusTold(page, 0).some(says) && waited < 10000; waited += 20)
+  for (let waited = 0; !says(answered) && !statusTold(page, 0).some(says) && waited < 10000; waited += 20) {
     await soon(20);
+  }
   assert.ok(says(answered) || statusTold(page, 0).some(says), 'Nothing says of the conflict in one of the files.');
   /* and whoever asks afterwards is answered with it */
   assert.ok(says((await page.wire.call(Status.method.read, { projectId })).problems));
@@ -349,7 +357,9 @@ test('the Agent tool window talks with the agent the settings name (spec 115): a
   const answered = async (conversationId: string, count: number) => {
     for (let tries = 0; tries < 400; tries++) {
       const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
-      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      if (conversation.messages.length >= count && !conversation.about?.answering) {
+        return conversation;
+      }
       await soon(25);
     }
     throw new Error('the agent did not answer');
@@ -419,7 +429,9 @@ test('Stop ends the answer the agent works on: what it said stays, the model is 
   const read = (conversationId: string) => call(Agent.method.readConversation, { projectId, conversationId });
   const until = async (done: () => boolean | Promise<boolean>, what: string): Promise<void> => {
     for (let tries = 0; tries < 400; tries++) {
-      if (await done()) return;
+      if (await done()) {
+        return;
+      }
       await soon(25);
     }
     throw new Error(what);
@@ -497,7 +509,9 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   const answered = async (conversationId: string, count: number) => {
     for (let tries = 0; tries < 400; tries++) {
       const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
-      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      if (conversation.messages.length >= count && !conversation.about?.answering) {
+        return conversation;
+      }
       await soon(25);
     }
     throw new Error('the agent did not answer');
@@ -565,12 +579,13 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   assert.match(bodies[0]!.messages[0]!.content!, /Within it, the person picked Variable "Revenue": "this" or "it"/);
   assert.ok(bodies[0]!.tools!.some(tool => tool.function.name === 'causal_loop_set_arrow'));
   /* every function it was offered says what calling it does, and the open diagram's are named (an experiment) */
-  for (const tool of bodies[0]!.tools!)
+  for (const tool of bodies[0]!.tools!) {
     assert.match(
       tool.function.description,
       /It (only reads|adds|changes what is there|takes away)/,
       tool.function.name,
     );
+  }
   assert.match(bodies[0]!.messages[0]!.content!, /The functions that change it begin with causal_loop_\./);
   assert.match(bodies[1]!.messages.at(-1)!.content!, /- "Demand" → "Revenue" \(\+\)/);
   assert.deepEqual(
@@ -623,7 +638,9 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   const answered = async (conversationId: string, count: number) => {
     for (let tries = 0; tries < 400; tries++) {
       const conversation = await call(Agent.method.readConversation, { projectId, conversationId });
-      if (conversation.messages.length >= count && !conversation.about?.answering) return conversation;
+      if (conversation.messages.length >= count && !conversation.about?.answering) {
+        return conversation;
+      }
       await soon(25);
     }
     throw new Error('the agent did not answer');
@@ -896,7 +913,9 @@ test('what a real workspace does not have is refused in the words an IDE has for
     ],
   );
   /* none of these words says of the page that it is a mockup or shows example data */
-  for (const said of [checked, asked, linked]) assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
+  for (const said of [checked, asked, linked]) {
+    assert.doesNotMatch(said.message, /mock|example|demo|sample|fake/i);
+  }
 
   /* the New Project wizard asks what the product asks */
   assert.ok((await call(Catalogue.method.readProjectWizard, {})).questions.length > 0);

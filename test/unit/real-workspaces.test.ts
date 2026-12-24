@@ -153,8 +153,9 @@ test('no call answers or changes a workspace of another user', async () => {
     () => lee.wire.call(Projects.method.deleteWorkspace, { workspaceId: mine.id, withRepositories: true }),
     () => lee.wire.call(Projects.method.create, { name: 'In yours', workspaceId: mine.id, ...WEB }),
     () => lee.wire.call(Projects.method.clone, { address: root, workspaceId: mine.id }),
-  ])
+  ]) {
     assert.equal((await refused(call())).code, 'unknown');
+  }
   assert.match(await readFile(join(mine.folder, '.adp'), 'utf8'), /\nname: "Default"\n/);
   await dana.wire.call(Projects.method.createWorkspace, { name: 'Second' });
   assert.equal(told(lee.events, 'Projects').length, 0);
@@ -181,8 +182,9 @@ test('nobody opens, makes a project in, clones into or clones from a folder of a
       'made in',
     ],
     [() => lee.wire.call(Projects.method.clone, { address: hers, folder: join(hers, '..', 'copy') }), 'cloned into'],
-  ] as const)
+  ] as const) {
     assert.equal((await refused(call())).code, 'outside', what);
+  }
   assert.deepEqual((await read(lee)).projects, []);
   /* a person's own folders are taken, and so is a folder outside the data folder */
   gitIn(hers)('add', '.');
@@ -209,8 +211,9 @@ test('a link of a project reads no folder of another user of the data folder', (
     [at('former', 'lee', 'default', 'shop'), dana],
     [root, dana],
     [at('users', 'dana', 'default', 'shop'), elsewhere('started')],
-  ])
+  ]) {
     assert.match(confinedLink(data, folder!, project!) ?? '', /is a folder of another account/, folder);
+  }
 });
 
 test('a program without a data folder has no workspaces, and makes none', async () => {

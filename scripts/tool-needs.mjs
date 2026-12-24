@@ -17,11 +17,16 @@ import { readTextNow } from './files.mjs';
 /* the text of a list that a file exports under a name, from its [ to its matching ] */
 function listText(text, name) {
   const start = new RegExp(String.raw`^export const ${name} = \[`, 'm').exec(text);
-  if (!start) return undefined;
+  if (!start) {
+    return undefined;
+  }
   let depth = 0;
   for (let at = start.index + start[0].length - 1; at < text.length; at++) {
-    if (text[at] === '[') depth++;
-    else if (text[at] === ']' && --depth === 0) return text.slice(start.index + start[0].length, at);
+    if (text[at] === '[') {
+      depth++;
+    } else if (text[at] === ']' && --depth === 0) {
+      return text.slice(start.index + start[0].length, at);
+    }
   }
   throw new Error(`export const ${name} = [ is not closed`);
 }
@@ -29,13 +34,18 @@ function listText(text, name) {
 /* the needs a statement's text says, each { tool, range, optional? }; a need that is no such object is refused */
 export function needsIn(text) {
   const list = listText(text, 'needs');
-  if (list === undefined) return [];
+  if (list === undefined) {
+    return [];
+  }
   const needs = [];
   const rest = list.replace(/\{([^{}]*)\}/g, (_, body) => {
     const need = {};
-    for (const m of body.matchAll(/\b(\w+):\s*(?:'([^']*)'|(true))/g)) need[m[1]] = m[2] ?? true;
-    if (typeof need.tool !== 'string' || typeof need.range !== 'string')
+    for (const m of body.matchAll(/\b(\w+):\s*(?:'([^']*)'|(true))/g)) {
+      need[m[1]] = m[2] ?? true;
+    }
+    if (typeof need.tool !== 'string' || typeof need.range !== 'string') {
       throw new Error(`a need says no tool and range: {${body}}`);
+    }
     needs.push({
       tool: need.tool,
       range: need.range,
@@ -43,8 +53,9 @@ export function needsIn(text) {
     });
     return '';
   });
-  if (rest.replace(/[\s,]/g, ''))
+  if (rest.replace(/[\s,]/g, '')) {
     throw new Error(`the needs hold what is no { tool, range } of a tool: ${rest.trim()}`);
+  }
   return needs;
 }
 
@@ -61,13 +72,19 @@ export function runsOnIn(text) {
    its tool.ts and its package.json first. The version Plicea is built with is the newest there is a folder of. */
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
 export function versionsOf(toolFolder) {
-  if (!existsSync(toolFolder)) return [];
+  if (!existsSync(toolFolder)) {
+    return [];
+  }
   return readdirSync(toolFolder, { withFileTypes: true })
     .filter(one => one.isDirectory() && VERSION.test(one.name) && existsSync(join(toolFolder, one.name, 'tool.ts')))
     .map(one => one.name)
     .sort((a, b) => {
       const [x, y] = [VERSION.exec(a), VERSION.exec(b)];
-      for (const at of [1, 2, 3]) if (x[at] !== y[at]) return Number(x[at]) - Number(y[at]);
+      for (const at of [1, 2, 3]) {
+        if (x[at] !== y[at]) {
+          return Number(x[at]) - Number(y[at]);
+        }
+      }
       /* a preview is before the release it precedes */
       return a.includes('-') === b.includes('-') ? a.localeCompare(b) : a.includes('-') ? -1 : 1;
     });
@@ -78,10 +95,11 @@ export const versionOf = toolFolder => versionsOf(toolFolder).at(-1);
    there is a folder of it, else the newest), and of a folder of a version itself. A folder with a tool.ts of its own
    and no version is taken as it is, as a tool made elsewhere may be. Nothing where it is no tool's. */
 export function toolSource(folder, version) {
-  if (existsSync(join(folder, 'tool.ts')))
+  if (existsSync(join(folder, 'tool.ts'))) {
     return VERSION.test(basename(folder))
       ? { tool: basename(dirname(folder)), folder }
       : { tool: basename(folder), folder };
+  }
   const at = version && existsSync(join(folder, version, 'tool.ts')) ? version : versionOf(folder);
   return at ? { tool: basename(folder), folder: join(folder, at) } : undefined;
 }

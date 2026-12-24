@@ -25,7 +25,9 @@ const { items } = await hierarchy(wire, projectId);
 test('every item the example parts and the first window name is one item of the project', () => {
   /* how often each name is an item's in the project that opens */
   const named = new Map<string, number>();
-  for (const item of items) named.set(item.name, (named.get(item.name) ?? 0) + 1);
+  for (const item of items) {
+    named.set(item.name, (named.get(item.name) ?? 0) + 1);
+  }
   const uses: [where: string, name: string][] = [
     ...parts.problems.map((p): [string, string] => ['status.yaml problems', p.item]),
     ['status.yaml defaultRun', parts.defaultRun],
@@ -37,8 +39,9 @@ test('every item the example parts and the first window name is one item of the 
     ),
   ];
   assert.ok(uses.length > 40, 'the files name fewer items than they did');
-  for (const [where, name] of uses)
+  for (const [where, name] of uses) {
     assert.equal(named.get(name), 1, `${where}: "${name}" is the name of ${named.get(name) ?? 'no'} items`);
+  }
 });
 
 test('the project the examples hold opens, and every item in it has a document its tool can read', async () => {
@@ -47,9 +50,13 @@ test('the project the examples hold opens, and every item in it has a document i
   let read = 0;
   for (const item of items) {
     const tool = kinds.get(item.kind)?.tool ?? '';
-    if (!['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc'].includes(tool)) continue;
+    if (!['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc'].includes(tool)) {
+      continue;
+    }
     const { text } = await wire.call(Content.method.read, { projectId, itemId: item.id });
-    if (!text) continue;
+    if (!text) {
+      continue;
+    }
     read++;
     assert.ok(!/\{\{\w+\}\}/.test(text), `${item.name}: a part of its document was not filled in`);
     assert.doesNotThrow(() => {
@@ -63,8 +70,9 @@ test('the project the examples hold opens, and every item in it has a document i
 
 test('every kind is called a media type with a semantic version, which no other kind has', () => {
   const types = new Map(KINDS.map(k => [k.name, k.type]));
-  for (const [name, type] of types)
+  for (const [name, type] of types) {
     assert.match(type ?? '', /^adp\/[a-z]+(-[a-z]+)+@\d+\.\d+\.\d+$/, `${name} is called ${type}`);
+  }
   assert.equal(new Set(types.values()).size, KINDS.length, 'two kinds are called the same');
   const called = (...names: string[]): (string | undefined)[] => names.map(name => types.get(name));
   assert.deepEqual(

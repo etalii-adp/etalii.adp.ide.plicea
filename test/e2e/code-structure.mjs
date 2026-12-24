@@ -49,7 +49,9 @@ for (const { of, path, project, folder, on, seek, added, sections } of LANGUAGES
       const before = await canvas();
       const page = await newPage(await another(), errors);
       await inIde(page, program, clone.folder);
-      for (const name of path) await expand(page, name);
+      for (const name of path) {
+        await expand(page, name);
+      }
       await page
         .locator('#tree .row', { has: page.locator(`.nm:text-is("${project}")`) })
         .last()
@@ -66,7 +68,9 @@ for (const { of, path, project, folder, on, seek, added, sections } of LANGUAGES
         .waitFor();
       equal(await page.locator('#doc .ns-arrow').count(), before.relations.length, 'the arrows');
       equal(await page.locator('#doc .ns-el.km-warning').count(), 0, 'the types that are not in the source');
-      for (const title of sections) await page.locator('#toolbox', { hasText: title }).waitFor();
+      for (const title of sections) {
+        await page.locator('#toolbox', { hasText: title }).waitFor();
+      }
       await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
       if (process.env.LOOK) {
         await page.waitForTimeout(800);

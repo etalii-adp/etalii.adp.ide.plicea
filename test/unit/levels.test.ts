@@ -34,7 +34,9 @@ async function fresh(): Promise<Server> {
   return server;
 }
 after(async () => {
-  for (const server of servers) await server.close();
+  for (const server of servers) {
+    await server.close();
+  }
 });
 
 /* a backend in the page that keeps the calls it was asked, and that can be made deaf to what the storage tells */
@@ -69,7 +71,9 @@ class Heard implements Backend {
   }
   watch(listener: (event: Event) => void): () => void {
     return this.inner.watch(event => {
-      if (!this.deaf) listener(event);
+      if (!this.deaf) {
+        listener(event);
+      }
     });
   }
   /* the calls of one name since the last time they were asked for, each as the item it named */
@@ -111,7 +115,9 @@ async function connection(given?: Server): Promise<{
     },
     id: name => {
       const item = everything.items.find(one => one.name === name);
-      if (!item) throw new Error('No item is called ' + name);
+      if (!item) {
+        throw new Error('No item is called ' + name);
+      }
       return item.id;
     },
   };
@@ -138,12 +144,16 @@ async function page(given?: Server): Promise<{
   let asked = 0;
   project.solution.onAsked(() => asked++);
   await soon();
-  for (const name of ['Expand', 'Collapse', 'Reveal', 'Find']) backend.since('Solution.' + name);
+  for (const name of ['Expand', 'Collapse', 'Reveal', 'Find']) {
+    backend.since('Solution.' + name);
+  }
   return { backend, storage, project, projectId, asked: () => asked, server };
 }
 const child = (level: Item, name: string): Item => {
   const found = level.children?.find(item => item.name === name);
-  if (!found) throw new Error(`${level.name} shows no ${name}`);
+  if (!found) {
+    throw new Error(`${level.name} shows no ${name}`);
+  }
   return found;
 };
 const names = (level: Item): string[] => (level.children ?? []).map(item => item.name);
@@ -173,8 +183,9 @@ test('an item is revealed under the levels down to it, and a change in a level t
 test('Move takes an item to another level, tells both levels, and says in words why it does not', async () => {
   const { backend, projectId, told, id } = await connection();
   await backend.call(Solution.method.read, { projectId });
-  for (const level of ['Ingestion', 'Pipelines'])
+  for (const level of ['Ingestion', 'Pipelines']) {
     await backend.call(Solution.method.expand, { projectId, itemId: id(level) });
+  }
   const move = (item: string, to: string, before = ''): Promise<{ message: string }> =>
     backend.call(Solution.method.move, {
       projectId,
@@ -214,8 +225,11 @@ test('Move takes an item to another level, tells both levels, and says in words 
     ['Customer sync', 'Schemas', /^Schemas does not take /],
   ] as const) {
     const refusal = await refused(move(item, to));
-    if (typeof why === 'string') assert.equal(refusal.message, why);
-    else assert.match(refusal.message, why);
+    if (typeof why === 'string') {
+      assert.equal(refusal.message, why);
+    } else {
+      assert.match(refusal.message, why);
+    }
   }
   /* a name that is taken where it goes */
   await backend.call(Solution.method.rename, { projectId, itemId: id('Telemetry stream'), name: 'Customer sync' });
@@ -238,8 +252,9 @@ test('Move takes an item to another level, tells both levels, and says in words 
 test('a level that is gone is no longer held open when it is back', async () => {
   const { backend, projectId, told, id } = await connection();
   await backend.call(Solution.method.read, { projectId });
-  for (const level of ['Ingestion', 'Pipelines'])
+  for (const level of ['Ingestion', 'Pipelines']) {
     await backend.call(Solution.method.expand, { projectId, itemId: id(level) });
+  }
   await backend.call(Solution.method.delete, { projectId, itemId: id('Pipelines') });
   const [gone] = told();
   /* what is gone is named by its top: everything under it is gone with it */
@@ -267,8 +282,9 @@ test('a window opens with the items it kept the ids of and the levels it had ope
   const project = await storage.open(projectId);
   const kept = await backend.call(Workbench.method.read, { projectId });
   assert.ok(kept.expandedIds.length > 3 && kept.tabIds.length === 4);
-  for (const id of [...kept.tabIds, kept.selectedId, kept.documentId, ...kept.expandedIds])
+  for (const id of [...kept.tabIds, kept.selectedId, kept.documentId, ...kept.expandedIds]) {
     assert.ok(!id || project.solution.byId(id), 'an item the window kept the id of was not read');
+  }
   /* the root is open for everybody, whoever holds it */
   const rows = kept.expandedIds.map(id => project.solution.byId(id)!).filter(row => row.children && row.parent);
   assert.ok(
@@ -442,7 +458,9 @@ test('a page that missed a change reads the levels it holds open again', async (
   await two.project.solution.rename(child(child(there, 'Pipelines'), 'Telemetry stream'), 'Telemetry');
   /* the page finds the gap, and reads the levels it holds again: as long as that takes on a computer that is busy */
   const after = ['Meter readings to Bronze', 'Telemetry', 'Weather enrichment', 'Customer feed'];
-  for (let tries = 0; tries < 400 && JSON.stringify(names(pipelines)) !== JSON.stringify(after); tries++) await soon();
+  for (let tries = 0; tries < 400 && JSON.stringify(names(pipelines)) !== JSON.stringify(after); tries++) {
+    await soon();
+  }
   assert.deepEqual(names(pipelines), after);
   /* a level after the one above it; the levels another store holds open are read again as well */
   assert.deepEqual(

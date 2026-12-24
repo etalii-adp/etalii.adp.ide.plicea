@@ -35,11 +35,12 @@ test('the package of a tool is named for it, and depends on the packages of the 
       peerDependencies?: Record<string, string>;
     };
     assert.equal(manifest.name, packageName(one.tool));
-    for (const name of Object.keys(manifest.peerDependencies ?? {}))
+    for (const name of Object.keys(manifest.peerDependencies ?? {})) {
       assert.ok(
         TOOLS.some(other => packageName(other.tool) === name),
         `${one.tool} depends on ${name}, which is no tool's package`,
       );
+    }
   }
 });
 
@@ -63,8 +64,9 @@ test('the images of a readme are in its docs folder, and every image there is sh
       assert.doesNotMatch(image, /[/\\]/, `${docs}/readme.md shows ${image}, which is not in its docs folder`);
       assert.ok(existsSync(join(docs, image)), `${docs}/readme.md shows ${image}, which is not there`);
     }
-    for (const file of readdirSync(docs).filter(name => name !== 'readme.md'))
+    for (const file of readdirSync(docs).filter(name => name !== 'readme.md')) {
       assert.ok(shown.includes(file), `${docs}/${file} is shown by no readme`);
+    }
   }
 });
 
@@ -77,11 +79,12 @@ test('the images of the docs folders are PNG within the budget, and a copy of th
       assert.equal(bytes.subarray(1, 4).toString('latin1'), 'PNG', `${path} is no PNG`);
       assert.ok(statSync(path).size <= BUDGET, `${path} is over 300 KB`);
       const catalogue = join(SCREENSHOTS, file);
-      if (existsSync(catalogue))
+      if (existsSync(catalogue)) {
         assert.ok(
           bytes.equals(readFileSync(catalogue)),
           `${path} differs from ${catalogue}: run node docs/screenshots/capture.mjs --copy`,
         );
+      }
     }
   }
 });

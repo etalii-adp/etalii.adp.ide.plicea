@@ -14,7 +14,9 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 
 const TOOL = join('test', 'support', 'tools', 'test-note');
 const until = async (what: string, holds: () => boolean): Promise<void> => {
-  for (let tries = 0; tries < 200 && !holds(); tries++) await new Promise(done => setTimeout(done, 50));
+  for (let tries = 0; tries < 200 && !holds(); tries++) {
+    await new Promise(done => setTimeout(done, 50));
+  }
   assert.ok(holds(), what);
 };
 

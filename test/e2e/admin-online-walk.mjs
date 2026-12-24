@@ -6,15 +6,20 @@ import { expand, row } from './page.mjs';
 
 const SOON = 2000;
 const equal = (actual, expected, what) => {
-  if (JSON.stringify(actual) !== JSON.stringify(expected))
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw new Error(`${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`);
+  }
 };
 async function becomes(read, expected, what, within = SOON) {
   const until = Date.now() + within;
   for (;;) {
     const now = await read();
-    if (JSON.stringify(now) === JSON.stringify(expected)) return;
-    if (Date.now() > until) equal(now, expected, `${what}, within ${within} ms`);
+    if (JSON.stringify(now) === JSON.stringify(expected)) {
+      return;
+    }
+    if (Date.now() > until) {
+      equal(now, expected, `${what}, within ${within} ms`);
+    }
     await new Promise(next => setTimeout(next, 25));
   }
 }
@@ -138,7 +143,9 @@ export async function adminOnline(page, site) {
   );
 
   /* a commit: both changes with a message, by the administrator, first in the log */
-  for (const box of await commit(page).locator('.cm-f input').all()) await box.setChecked(true);
+  for (const box of await commit(page).locator('.cm-f input').all()) {
+    await box.setChecked(true);
+  }
   await page.fill('#cm-msg', 'Lock out Sam Rivera, and a user more');
   await page.click('#cm-go');
   await becomes(() => commit(page).locator('.cm-f').count(), 0, 'the files to commit after the commit');

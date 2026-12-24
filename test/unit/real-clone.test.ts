@@ -138,8 +138,9 @@ test('a folder that is not named is made of the name of the repository in the pe
     ['https://git.example.com/', 'git.example.com'],
     ['https://git.example.com/..', 'repository'],
     ['  ', 'repository'],
-  ])
+  ]) {
     assert.equal(cloneFolderName(address), name, address);
+  }
 
   const home = await tempFolder('clone-home');
   const before = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
@@ -155,8 +156,11 @@ test('a folder that is not named is made of the name of the repository in the pe
     assert.equal(gitIn(join(home, 'work', 'second'))('remote', 'get-url', 'origin').trim(), join(home, 'git', 'clone'));
   } finally {
     process.env.HOME = before.HOME;
-    if (before.USERPROFILE === undefined) delete process.env.USERPROFILE;
-    else process.env.USERPROFILE = before.USERPROFILE;
+    if (before.USERPROFILE === undefined) {
+      delete process.env.USERPROFILE;
+    } else {
+      process.env.USERPROFILE = before.USERPROFILE;
+    }
   }
 });
 
@@ -188,8 +192,9 @@ test('a clone is refused without an address, with one that is none or holds a pa
     'https://dana:a-pass-phrase@127.0.0.1:9/shop.git',
     'ssh://dana:a-pass-phrase@127.0.0.1:9/shop.git',
     'https://a-token-of-somebody@127.0.0.1:9/shop.git',
-  ])
+  ]) {
     assert.deepEqual(await code({ address }), ['invalid', KEPT], address);
+  }
 
   assert.deepEqual(await code({ folder: 'relative/folder' }), [
     'not-a-folder',

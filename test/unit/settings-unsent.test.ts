@@ -38,10 +38,13 @@ function storage(answers: boolean) {
   const link = {
     listen: (_store: string, _project: string, apply: typeof told) => (told = apply),
     call: (method: { name: string }, request: { settings?: Record<string, unknown> }) => {
-      if (method.name === 'Read')
+      if (method.name === 'Read') {
         return Promise.resolve({ signedIn: true, providers: [], ways: [], accounts: [], settings: kept });
+      }
       sent.push(request.settings);
-      if (!answers) return new Promise(() => {});
+      if (!answers) {
+        return new Promise(() => {});
+      }
       kept = request.settings;
       const settings = create(SettingsSchema, request.settings);
       told?.({ changes: toBinary(IdentityChangesSchema, create(IdentityChangesSchema, { settings })) });

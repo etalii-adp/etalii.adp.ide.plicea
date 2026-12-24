@@ -17,7 +17,9 @@ const types = {
 export function serve(root, port = 0) {
   const server = createServer(async (request, response) => {
     let path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    if (path.endsWith('/')) path += 'index.html';
+    if (path.endsWith('/')) {
+      path += 'index.html';
+    }
     const file = join(root, normalize(path));
     if (!file.startsWith(root)) {
       response.writeHead(403).end();

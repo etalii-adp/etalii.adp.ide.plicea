@@ -12,7 +12,9 @@ const site = await serve(resolve('dist/pages'));
 const browser = await chromium.launch();
 let failed = 0;
 const assert = (ok, message) => {
-  if (!ok) throw new Error(message);
+  if (!ok) {
+    throw new Error(message);
+  }
 };
 
 async function test(name, body) {
@@ -65,7 +67,9 @@ const offersSoon = async (page, name, label, wanted) => {
   const until = Date.now() + 2000;
   for (;;) {
     const now = (await offered(page, name)).includes(label);
-    if (now === wanted || Date.now() > until) return now;
+    if (now === wanted || Date.now() > until) {
+      return now;
+    }
     await page.waitForTimeout(100);
   }
 };
@@ -79,8 +83,9 @@ await test('checking a kind offers it in New at once, and Undo takes it back', a
   await page.waitForFunction(() => document.querySelector('.apick input:checked'));
   /* no system tool is listed: what holds them is a rule of the system */
   await page.locator('#ap-q').fill('');
-  for (const system of ['Area', 'Group', 'File', 'Link', 'Solution'])
+  for (const system of ['Area', 'Group', 'File', 'Link', 'Solution']) {
     assert(!(await box(popup, system).count()), `${system} is listed`);
+  }
   await page.keyboard.press('Escape');
   assert(await offersSoon(page, 'Ingestion', 'Mind map', true), 'A mind map is not offered once it is accepted');
   await page.locator('#menus button', { hasText: /^Edit$/ }).click();

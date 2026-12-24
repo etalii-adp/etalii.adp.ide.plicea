@@ -35,7 +35,9 @@ const toolsWith = () => {
     run: async (method: unknown, request: unknown) => {
       const called = method === Content.method.link ? 'link' : method === Content.method.unlink ? 'unlink' : 'read';
       asked.push({ method: called, request });
-      if (called === 'unlink') return { id: 'k3m9x0a2b1', message: 'The item was unlinked.' };
+      if (called === 'unlink') {
+        return { id: 'k3m9x0a2b1', message: 'The item was unlinked.' };
+      }
       return called === 'link' ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS };
     },
   };
