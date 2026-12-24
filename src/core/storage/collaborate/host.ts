@@ -8,6 +8,7 @@ import { Avatars } from './avatars';
 import type { From, Wire } from './wire';
 import { randomCode } from './link';
 import type { SharedForm } from './forms';
+import type { SharedFindings } from './findings';
 import {
   applied,
   changeFrom,
@@ -91,6 +92,9 @@ export type HostSide = (DocSide | { scope: ScopeSide }) & {
      knows it: a guest is told before it is welcomed and whenever one is another, and takes no part with a page that
      has another version of one of them (toolsNow). */
   tools?: () => readonly SharedTool[];
+  /* what the checks of the host's project found in what is shared, where the page knows it: a guest is told once it is
+     welcomed, and whenever it is another (findingsNow) */
+  findings?: () => SharedFindings | undefined;
   /* the time now, in milliseconds; a test moves it on */
   now?: () => number;
   /* waits a while; a test does not wait */
@@ -543,7 +547,29 @@ export class HostCollaboration {
     }
   }
 
+  /* what the guests were told last of what was found */
+  private findingsTold = '';
+  /* What the checks found in what is shared may be another now: the guests are told where it is. */
+  findingsNow(): void {
+    const found = this.ended ? undefined : this.side.findings?.();
+    if (!found) {
+      return;
+    }
+    const now = JSON.stringify(found);
+    if (now !== this.findingsTold) {
+      this.findingsTold = now;
+      this.send({ v: 1, t: 'findings', ...found });
+    }
+  }
+
   private welcome(one: Kept): void {
+    this.welcomeDocuments(one);
+    const found = this.side.findings?.();
+    if (found) {
+      this.send({ v: 1, t: 'findings', ...found }, one.peer);
+    }
+  }
+  private welcomeDocuments(one: Kept): void {
     const side = this.side;
     if (side.tools) {
       /* first what the documents are made with, so that a page with another version of it shows none of them */

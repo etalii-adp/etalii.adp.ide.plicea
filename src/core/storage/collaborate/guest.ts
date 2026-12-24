@@ -5,6 +5,7 @@
 import type { DocumentIdentity } from '../../disk/identity';
 import type { From, Wire } from './wire';
 import type { FormOf, SharedForm } from './forms';
+import type { SharedFindings } from './findings';
 import {
   applied,
   changeFrom,
@@ -47,6 +48,8 @@ export interface GuestEvents {
   access?: (access: Access) => void;
   trail?: (trail: readonly Crumb[]) => void;
   labels?: (labels: { undo: string; redo: string }) => void;
+  /* what the checks of the host's project found in what is shared, all of it each time */
+  findings?: (found: SharedFindings) => void;
   refused?: (code: RefusedCode, message: string) => void;
   ended?: (why: EndedWhy) => void;
   /* the version of the tool this page makes the documents of a kind with, where it has one: the host says its own
@@ -376,6 +379,9 @@ export class GuestCollaboration {
         );
         return;
       }
+      case 'findings':
+        this.events.findings?.({ findings: message.findings, checks: message.checks });
+        return;
       case 'refused':
         if (message.code === 'link' || message.code === 'version' || message.code === 'full') {
           this.forget();

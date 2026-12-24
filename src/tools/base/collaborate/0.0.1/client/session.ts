@@ -71,6 +71,12 @@ export function trailOf(item: Item): Crumb[] {
   return path;
 }
 
+/* tells the guests what the checks found whenever the page took something in; answers how to stop */
+const findingsFollowed = (page: Page, collaboration: HostCollaboration): (() => void) =>
+  page.onChanged?.(() => {
+    collaboration.findingsNow();
+  }) ?? (() => undefined);
+
 /* One collaboration of a document: the storage's collaboration, whom this page follows, and what stops it. */
 export class Hosting {
   readonly collaboration: HostCollaboration;
@@ -85,6 +91,7 @@ export class Hosting {
   /* the document with its files, as last made, which stays the same object while nothing of it changed */
   private withFiles: { key: string; doc: WithFiles } | undefined;
   private readonly unarrive: () => void;
+  private readonly unchanged: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
   private constructor(
@@ -111,11 +118,13 @@ export class Hosting {
       write: drawing => this.write(drawing),
       trail: () => trailOf(this.item),
       tools: () => toolsOf(this.page, [this.item.kind]),
+      findings: () => this.page.findings?.([this.item]),
     };
     this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.unarrive = this.page.onArrive(() => {
       this.arrived();
     });
+    this.unchanged = findingsFollowed(this.page, this.collaboration);
     this.ticking = setInterval(() => {
       this.collaboration.tick();
     }, TICK_MS);
@@ -254,6 +263,7 @@ export class Hosting {
 
   async stop(why?: EndedWhy): Promise<void> {
     this.unarrive();
+    this.unchanged();
     clearInterval(this.ticking);
     await this.collaboration.stop(why);
   }
@@ -293,6 +303,7 @@ export class ScopeHosting {
       scope: { items: () => this.items(), doc: id => this.side(id) },
       trail: () => trailOf(this.root),
       tools: () => toolsOf(this.page, [this.root.kind, ...[...this.open.values()].map(item => item.kind)]),
+      findings: () => this.page.findings?.([...this.open.values()]),
     };
     this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.items();
@@ -309,6 +320,7 @@ export class ScopeHosting {
     this.unchanged =
       this.page.onChanged?.(() => {
         this.look();
+        this.collaboration.findingsNow();
       }) ?? (() => undefined);
     this.ticking = setInterval(() => {
       this.collaboration.tick();

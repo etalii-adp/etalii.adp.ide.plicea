@@ -1,6 +1,7 @@
 /* The shared view of a collaboration (spec 102): a page that a link opens, which asks a short name, joins the host
    over the collaboration's connection, and then shows the shared drawing in the shell the IDE is drawn by, with the
-   canvas, the Toolbox and the Properties alone (portal.ts, guest). Where the host shares an area or a group, the page
+   canvas, the Toolbox, the Properties and the Problems alone (portal.ts, guest); the Problems list what the checks at the
+   host found in what is shared. Where the host shares an area or a group, the page
    shows the Explorer too, with the items the host shares and the ones above them, which do not open. Nothing of the
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
@@ -112,6 +113,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
         toolChanged({ view: true, sheet: true });
       }
     },
+    findings: found => (scope ?? backend)?.findings(found),
     labels: labels => backend?.told(labels),
     docLabels: (doc, labels) => scope?.told(doc, labels),
     items: items => {
@@ -196,7 +198,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
    hierarchy is shared the Explorer as well, with the items that open; an item has no menu here. */
 function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal {
   return {
-    panels: scoped ? ['explorer', 'properties', 'toolbox'] : ['properties', 'toolbox'],
+    panels: scoped ? ['explorer', 'properties', 'toolbox', 'problems'] : ['properties', 'toolbox', 'problems'],
     canvas: !!scoped,
     single: true,
     guest: true,
@@ -223,9 +225,9 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     reads: READS,
     loadKinds: loadKindsOf(PAGE_TOOLS),
     onToolArrived: onToolArrivedOf(PAGE_TOOLS),
-    /* the Toolbox and the Properties are the tool windows of ide-toolbox and ide-properties: the guest's page is given
-       those parts alone */
-    parts: PARTS.filter(one => one.toolbox || one.drawn?.some(drawn => drawn.window === 'properties')),
+    /* the Toolbox, the Properties and the Problems are the tool windows of ide-toolbox, ide-properties and
+       ide-problems: the guest's page is given those parts alone */
+    parts: PARTS.filter(one => one.toolbox || one.problems || one.drawn?.some(drawn => drawn.window === 'properties')),
     ...(scoped ? { itemMenu: () => [], opens: (item: Item) => scoped.opens(item.id) } : {}),
   };
 }

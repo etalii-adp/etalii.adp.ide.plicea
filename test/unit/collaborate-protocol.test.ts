@@ -36,7 +36,8 @@ test('every message of the contract is checked, with the fields its row names an
     ['Guest → host', GUEST_MESSAGES],
     ['Host → guest', HOST_MESSAGES],
   ] as const) {
-    const rows = table(heading);
+    /* the findings of the checks came later, in a section of their own (etalii.adp spec 124) */
+    const rows = new Map([...table(heading), ...(checks === HOST_MESSAGES ? table('The findings of the checks') : [])]);
     assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
     for (const [type, fields] of rows) {
       const own = FIELDS.get(checks[type as keyof typeof checks])!.filter(f => f !== 'v' && f !== 't');
