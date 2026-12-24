@@ -62,3 +62,43 @@ for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
     assert.deepEqual(refusedBy(config, lines), [...REFUSED.map(([, rule]) => [rule]), ...LEFT.map(() => [])]);
   });
 }
+
+/* ADP-DOC-001: an exported function or class says above itself what it is for; the second signature of an overloaded
+   function shares the comment of the first */
+const UNSAID = [
+  'export function said(): void {}',
+  '/* What it is for. */',
+  'export function told(): void {}',
+  'export class Unsaid {}',
+  '/* What it is for. */',
+  'export class Told {}',
+  '/* What it is for. */',
+  'export function both(given: string): string;',
+  'export function both(given: unknown): unknown {',
+  '  return given;',
+  '}',
+  'export default function () {}',
+];
+const SAID_BY = [
+  ['plicea(documented-exports)'],
+  [],
+  [],
+  ['plicea(documented-exports)'],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+];
+SAID_BY[11] = ['plicea(documented-exports)'];
+
+for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
+  /* the other rules of the configuration are left out: the lines are empty on purpose */
+  test(`${config} refuses an exported function or class that does not say what it is for`, () => {
+    const ours = refusedBy(config, UNSAID).map(codes => codes.filter(code => code === 'plicea(documented-exports)'));
+    assert.deepEqual(ours, SAID_BY);
+  });
+}

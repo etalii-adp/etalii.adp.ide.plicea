@@ -15,6 +15,7 @@ const offered = (page, label, what) =>
 /* the address of a link: the shared view, and after # the version, the room, the link's code and the host's key */
 const LINK = /\/collaborate\/#v1\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{16,}$/;
 
+/* Walks collaboration on a scribble: what one page draws, the other sees. */
 export async function collaborates(page) {
   await page.locator('#doc #sc-surface').waitFor();
   await drag(page, [

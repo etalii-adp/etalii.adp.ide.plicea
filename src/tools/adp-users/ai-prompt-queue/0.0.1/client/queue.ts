@@ -76,6 +76,8 @@ export const writtenType = (type: string): string =>
 const unindented = (line: string): string => line.replace(/^ {1,2}/, '');
 const blank = (line: string): boolean => line.trim() === '';
 
+/* A prompt queue read from its Markdown: the text around the list, and the prompts of the list with what each says
+   of itself. */
 export function readQueue(text: string): Queue {
   const closed = text.endsWith('\n');
   const lines = (closed ? text.slice(0, -1) : text).split('\n').map(line => line.replace(/\r$/, ''));

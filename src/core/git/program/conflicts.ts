@@ -29,6 +29,7 @@ export interface ConflictRead {
   /* the file as it is on disk, with git's markers where git wrote them */
   result: Side;
 }
+/* The three sides of a file in conflict, and what the merge wrote of it, as the conflict is to be settled. */
 export async function conflictOf(repository: string, file: string, operation: Operation): Promise<ConflictRead> {
   const which = sidesIn(operation);
   const [yours, base, theirs, result] = await Promise.all([

@@ -136,6 +136,7 @@ class KeptBlock extends Component<BlockProps> {
   }
 }
 
+/* A text that is edited in place with its formatting, block by block. */
 export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
   const {
     text,

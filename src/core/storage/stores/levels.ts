@@ -36,6 +36,7 @@ export interface NoteAdded extends Done {
   readonly note: Note;
 }
 
+/* The levels of a project and how each is shown, as the program last said. */
 export class LevelsStore {
   revision = 0;
   private last: LevelsSnapshot | undefined;

@@ -52,6 +52,7 @@ function opensOf(items: readonly SharedItem[]): { documentId: string; expandedId
   return { documentId: root, expandedIds: [...above, root] };
 }
 
+/* The backend of a guest who was given a part of a project to share: the items, forms and documents the host sends. */
 export class ScopeGuestBackend extends GuestWire {
   /* the items as the host last sent them, by id */
   private sharedItems = new Map<string, SharedItem>();

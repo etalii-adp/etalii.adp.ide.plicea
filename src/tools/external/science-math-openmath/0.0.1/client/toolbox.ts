@@ -113,6 +113,8 @@ export function symbolOfEntry(id: string | undefined): SymbolEntry | undefined {
 /* the name a symbol is typed by after \: its name in letters, with its dictionary's letters before it where a command
    of the library has that name */
 const taken = new Set(COMMANDS.map(command => command.name));
+/* The name a symbol is typed by in a formula, with its content dictionary before it where another symbol has that
+   name. */
 export function commandName(symbol: SymbolEntry): string {
   const name = symbol.name.replace(/[^A-Za-z]/g, '');
   return taken.has(name) || !name ? `${symbol.cd.replace(/[^A-Za-z]/g, '')}${name}` : name;

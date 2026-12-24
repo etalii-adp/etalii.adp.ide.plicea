@@ -50,6 +50,7 @@ export function idOfKey(doc: ReadonlyDoc, key: string): string | undefined {
   }
   return found.what === 'e' ? doc.elements[found.at]?.id : doc.connections?.[found.at]?.id;
 }
+/* The key of the element an id is of, an element or a connection, or nothing where there is none. */
 export function keyOfId(doc: ReadonlyDoc, id: string): string | undefined {
   const element = placeOfId(doc, id);
   if (element >= 0) {
@@ -250,6 +251,7 @@ export function whyNotEnd(element: Readonly<TimelineElement>, end: string): stri
   }
   return undefined;
 }
+/* Why a time cannot be the begin of an element, or nothing where it can. */
 export function whyNotBegin(element: Readonly<TimelineElement>, begin: string): string | undefined {
   const time = readTime(begin);
   if (time === undefined) {

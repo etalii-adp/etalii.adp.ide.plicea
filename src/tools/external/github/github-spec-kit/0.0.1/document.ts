@@ -27,6 +27,7 @@ export function sharedOfText(text: string): SharedSpecKit | undefined {
     return undefined;
   }
 }
+/* Whether a value is a shared Spec Kit document. */
 export function isShared(value: unknown): value is SharedSpecKit {
   if (typeof value !== 'object' || value === null) {
     return false;

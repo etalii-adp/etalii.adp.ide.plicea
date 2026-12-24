@@ -7,6 +7,7 @@
   },
   "rules": {
     "plicea/clear-anchors": "error",
+    "plicea/documented-exports": ["error", { "kinds": ["function", "class"] }],
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error"

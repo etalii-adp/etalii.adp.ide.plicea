@@ -11,6 +11,7 @@ const mine = (): PartOwn | undefined => (kept ??= page()?.own());
 /* by the id of the item and who says it, the item's own tool or one that was added to it, with what it said, so that saying the same again draws nothing again */
 const byItem = new Map<string, { said: string; problems: readonly ShownProblem[] }>();
 
+/* Reports the problems a tool found in an item, in place of those it found before. */
 export function report(item: Item, found: readonly ToolProblem[], from = ''): void {
   const key = `${item.id}\n${from}`;
   const said = JSON.stringify(found.map(one => [one.severity, one.message]));
@@ -40,6 +41,7 @@ const failures: ShownProblem[] = [];
 /* the most failures that are kept; older ones go */
 const MOST_FAILURES = 20;
 
+/* Shows that something failed in Problems, where the window offers it; false where it does not. */
 export function failed(message: string, item?: Item, step?: FailedStep): boolean {
   const reach = page();
   if (!reach?.windows.offered('problems')) {

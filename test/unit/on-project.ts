@@ -7,6 +7,7 @@ import { Storage, type Item, type Writable } from '../../src/core/storage';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { soon } from './support';
 
+/* Waits until something is so, and fails saying what did not come about. */
 export async function until(what: string, is: () => boolean | Promise<boolean>): Promise<void> {
   for (let tries = 0; !(await is()); tries++) {
     assert.ok(tries < 600, `${what} did not come about.`);

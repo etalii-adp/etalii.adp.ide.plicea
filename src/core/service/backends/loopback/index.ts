@@ -16,6 +16,7 @@ export const isAnswer = (data: Uint8Array): boolean => {
   }
 };
 
+/* A backend that serves the examples in memory, on this page, through a socket that may be made to fail for tests. */
 export function loopback(faults: Faults = noFaults(), worker?: string): Wire {
   return served('loopback', 'examples', 'memory', 'user', worker, socket => faulty(socket, faults, isAnswer));
 }

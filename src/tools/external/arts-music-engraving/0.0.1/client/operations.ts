@@ -51,6 +51,7 @@ export const saveScore = (
 /* the writing of each item's last edit, while it is on its way */
 const saving = new Map<string, Promise<void>>();
 
+/* Edits the LilyPond text of an item as one command that Undo takes back, showing the change at once. */
 export function edit(
   host: ToolHost,
   item: Item,

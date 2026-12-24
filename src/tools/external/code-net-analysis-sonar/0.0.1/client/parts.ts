@@ -47,6 +47,7 @@ export const fileColour =
   (metric: Metric, most: number) =>
   (of: Branch<FileRow>): string =>
     heatColour(heatOf(metricOf(of.leaves, metric), most));
+/** What the heat map of the files says of a block under the pointer, the metric it is coloured by first. */
 export function fileSaid(of: Branch<FileRow>, metric: Metric, isCovered: boolean): Said {
   const rows = (Object.keys(METRICS) as Metric[])
     .filter(one => one !== 'uncovered' || isCovered)
@@ -75,6 +76,7 @@ export const testColour =
     byTime ? heatColour(heatOf(timeOf(of), slowest)) : `color-mix(in srgb, ${testOutcome(of)[1]} 34%, var(--editor))`;
 export const testBlockName = (of: Branch<TestRow>): string =>
   isTestLeaf(of) ? (of.leaves[0]?.label ?? of.name) : of.name.replaceAll('/', '.');
+/** What the heat map of the tests says of a block under the pointer: how a test went, or those of a class or folder. */
 export function testSaid(of: Branch<TestRow>): Said {
   const [first] = of.leaves;
   if (isTestLeaf(of) && first) {

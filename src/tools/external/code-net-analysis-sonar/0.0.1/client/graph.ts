@@ -138,6 +138,8 @@ export function roundUp(value: number): number {
   return (value <= ten ? 1 : value <= 2 * ten ? 2 : value <= 5 * ten ? 5 : 10) * ten;
 }
 const EDGE = 6;
+/** A line through the values in a room of a size, straight past one that is missing; top is the highest value the room
+    holds, by default the first round number above them all. */
 export function lineOf(
   values: ReadonlyArray<number | undefined>,
   room: { readonly width: number; readonly height: number },

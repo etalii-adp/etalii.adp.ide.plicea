@@ -215,6 +215,7 @@ function shownBars(books: readonly DumpedBook[], staff: number): (bar: number) =
   return bar => ranges.some(([from, to]) => bar >= from && bar < to);
 }
 
+/* How the score the model reads of a reference compares with what LilyPond engraved of it, staff by staff. */
 export function compare(reference: Reference, root: string): Compared {
   const score = readFile(join(root, reference.file));
   /* every staff of every score, in order, on both sides: a book or a \score outside a book is a book of the model, and

@@ -6,6 +6,7 @@ import { SHORT, commitOf, inRoot, pathOf } from './context';
 import type { GitContext } from './steps';
 import type { Opened } from './host';
 
+/* Has the server answer the calls of git about one file: its text at a commit, its history and its blame. */
 export function serveFile(context: GitContext): void {
   const { server, project, linkedBy, inLinked, seen, byGit, fileOfLinked } = context;
 

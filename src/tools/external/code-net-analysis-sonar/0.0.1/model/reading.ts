@@ -162,6 +162,7 @@ export function fileOf(file: SonarFile): AnalysedFile | undefined {
 }
 
 const RATINGS = ['A', 'B', 'C', 'D', 'E'];
+/** The numbers of the whole analysis, from the measures SonarQube answered, with a letter for each rating it gave. */
 export function totalsOf(measures: readonly SonarMeasure[] | undefined): Totals {
   const of = numbersOf(measures);
   const coverage = of.get('coverage');
@@ -195,6 +196,7 @@ export interface SonarGate {
     readonly actualValue?: string;
   }>;
 }
+/** Whether the quality gate passed, and each of its conditions with what it came to and what it needs. */
 export function gateOf(said: SonarGate | undefined): Gate {
   return {
     status: said?.status === 'OK' ? 'passed' : said?.status === 'ERROR' ? 'failed' : 'none',
@@ -280,6 +282,7 @@ export interface SonarRule {
   readonly htmlDesc?: string;
   readonly descriptionSections?: ReadonlyArray<{ readonly key: string; readonly content: string }>;
 }
+/** A rule as the view explains it: its sections in the order they are read, each as blocks of plain text. */
 export function ruleOf(rule: SonarRule): RuleExplained {
   const said = (rule.descriptionSections ?? []).filter(one => one.key in SECTIONS || one.key === 'default');
   const sections = said.length ? said : [{ key: 'default', content: rule.htmlDesc ?? '' }];

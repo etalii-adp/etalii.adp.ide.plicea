@@ -36,6 +36,8 @@ export const stays = (level: Item, accepted: ReadonlySet<string>): string =>
     })
     .join('. ');
 
+/* Shows the list of the kinds a level accepts, at a place on the page, where a person ticks the kinds that can be
+   added to it. */
 export function acceptsPick(level: Item, atX: number, atY: number): void {
   let query = '';
   const accepted = (): Set<string> => new Set(acceptsOf(level));

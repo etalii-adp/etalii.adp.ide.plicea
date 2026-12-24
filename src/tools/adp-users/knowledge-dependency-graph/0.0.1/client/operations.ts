@@ -69,6 +69,7 @@ export function addRight(doc: DependencyDocument, at: number): string {
   const node = doc.elements[at];
   return node ? addNode(doc, node.x + STEP, node.row) : addNode(doc, 0, 0);
 }
+/* Adds a node under the one at a place, or at the start where there is none, and says its id. */
 export function addBelow(doc: DependencyDocument, at: number): string {
   const node = doc.elements[at];
   return node ? addNode(doc, node.x, node.row + 1) : addNode(doc, 0, 0);
@@ -206,6 +207,7 @@ export function idOfElement(doc: DeepReadonly<DependencyDocument>, element: stri
   const [what, place] = element.split('.');
   return what === 'n' ? doc.elements[Number(place)]?.id : what === 'd' ? doc.relations[Number(place)]?.id : undefined;
 }
+/* The element of the drawing an id is of, a node or a relation, or nothing where there is none. */
 export function elementOfId(doc: DeepReadonly<DependencyDocument>, id: string): string | undefined {
   const node = nodeOf(doc, id);
   if (node >= 0) {
@@ -223,6 +225,7 @@ export interface Finding {
   element: string;
   message: string;
 }
+/* The findings of a dependency graph: ids that are missing or twice, and relations that lead nowhere. */
 export function findingsOf(doc: DeepReadonly<DependencyDocument>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();

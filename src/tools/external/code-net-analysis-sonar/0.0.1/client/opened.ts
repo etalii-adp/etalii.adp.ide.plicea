@@ -114,6 +114,7 @@ export function metricOf(files: readonly FileRow[], metric: Metric): number {
   }
   return sum(one => one[metric]);
 }
+/** A number of the heat map in words: a share, a time or a count, as its metric is one. */
 export function metricSaid(value: number, metric: Metric): string {
   if (metric === 'uncovered') {
     return percentSaid(value);
@@ -224,6 +225,7 @@ const NO_FILES: readonly FileRow[] = [];
 const NO_TESTS: readonly TestRow[] = [];
 
 export type AnalysisView = ReturnType<typeof useAnalysis>;
+/** All the view of an item draws from: its analysis, what a person looks at in it, and what they can do. */
 export function useAnalysis({ item, host }: { item: Item; host: ToolHost }) {
   const state: AnalysisState = useAnalysisOf(host, item);
   const [, redraw] = useState(0);

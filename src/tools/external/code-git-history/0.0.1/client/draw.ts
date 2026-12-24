@@ -140,6 +140,7 @@ export interface Painting {
   readonly only: string | undefined;
 }
 
+/* Draws the scene on the canvas, for the part of it that the view shows. */
 export function paint(context: CanvasRenderingContext2D, painting: Painting): void {
   const { view, wide, high } = painting;
   context.clearRect(0, 0, wide, high);

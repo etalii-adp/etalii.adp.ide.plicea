@@ -39,6 +39,7 @@ export const adminFolders = (settings: string) => ({
   session: `${settings}/admin-visitor.json`,
 });
 
+/* Starts the administration portal of the online version, with the session of the person signed in to it. */
 export async function administration(
   settings: AdministrationSettings,
   userPortal: string,

@@ -6,6 +6,7 @@ import { tracked } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Call, type DiskProject } from './host';
 
+/* Has the server answer the calls of git about changelists: make, rename, remove and move changes between them. */
 export function serveChangelists(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, named, statesOf } = context;
   const changeLists = async <T>(

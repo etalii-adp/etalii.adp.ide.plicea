@@ -526,6 +526,7 @@ export function slotOf(column: readonly Bar[], dragged: Bar, middle: number): nu
   return last ? last.y + last.height + GEOMETRY.gap / 2 : dragged.y;
 }
 
+/* What the Sankey diagram shows and does: its nodes and flows, its layout, and the changes of each gesture. */
 export function useSankey({ host, item, doc, picked, pick, locked, change, way, choose, together }: SankeyShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);

@@ -4,6 +4,8 @@ import type { ToolHost } from '../../../../../core/client/common/tool/kit';
 import { SETTING } from '../settings';
 import { named } from '../tool';
 
+/* The build configuration a .NET tool runs by default: the one of the setting where the solution has it, Debug
+   otherwise. */
 export function defaultBuildType(host: ToolHost, types?: readonly string[]): string {
   const said = host.settings.setting(named.name, SETTING.configuration);
   const chosen = typeof said === 'string' && said ? said : 'Debug';

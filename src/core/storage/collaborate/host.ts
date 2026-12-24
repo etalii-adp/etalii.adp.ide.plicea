@@ -104,6 +104,7 @@ const MESSAGES = {
   look: 'You can only look at this document.',
 };
 
+/* A host's side of a collaboration: the links to the guests, who takes part, and the steps of each shared document. */
 export class HostCollaboration {
   readonly links: Link[] = [];
   private readonly participants = new Map<string, Kept>();

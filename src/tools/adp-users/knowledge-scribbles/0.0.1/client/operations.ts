@@ -355,6 +355,7 @@ export interface SharedLook {
   look: Look;
 }
 const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill', ...WRITTEN, 'textColour'] as const;
+/* What the objects with these ids have in common in their look, as the toolbar shows it. */
 export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly string[]): SharedLook {
   const named = new Set(ids);
   const objects = doc.objects.filter(object => named.has(object.id)).map(object => ({ object, has: looksOf(object) }));

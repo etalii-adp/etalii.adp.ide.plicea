@@ -123,6 +123,8 @@ async function move(from: string, to: string): Promise<void> {
   }
 }
 
+/* The changes the program makes to a project's files, written through journals so that a change is whole or not at
+   all. */
 export class Changes {
   private count = 0;
 

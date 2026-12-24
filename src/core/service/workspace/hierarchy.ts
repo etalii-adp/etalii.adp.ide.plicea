@@ -93,6 +93,7 @@ export function untouched(disk: DiskProject, ...paths: string[]): void {
 const filesOf = (node: Node): string[] =>
   !node.parent ? [settingsPath('')] : node.found.own ? [node.path, settingsPath(node.path)] : [node.path];
 
+/* The bytes of a file of a project, or nothing where it cannot be read. */
 export async function bytesAt(disk: DiskProject, path: string): Promise<Uint8Array | null> {
   try {
     return await readBytes(await disk.absolute(path));

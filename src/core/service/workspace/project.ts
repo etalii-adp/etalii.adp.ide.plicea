@@ -114,6 +114,7 @@ const LOOKED_AT = 1024 * 1024;
 const UNSEARCHED = new Set(['.git', 'node_modules']);
 const MOST_FOUND = 1000;
 
+/* A project as it is on disk: its folders, the links it follows, and the items its files hold for each kind. */
 export class DiskProject {
   private roots: Roots;
   /* the links that were followed, by where each is from the project's root folder */

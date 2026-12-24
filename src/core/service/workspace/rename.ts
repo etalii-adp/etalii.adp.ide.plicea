@@ -13,6 +13,7 @@ export const renaming = {
   waits: [10, 20, 40, 80, 160, 320, 640],
 };
 
+/* Renames a file or folder, trying again for a while where another program still holds it, as on Windows. */
 export async function renameSoon(from: string, to: string): Promise<void> {
   for (let tries = 0; ; tries++) {
     try {

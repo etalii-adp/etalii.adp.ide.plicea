@@ -8,6 +8,7 @@ type Keeps = Pick<ToolServiceHost, 'item' | 'project' | 'kept' | 'keep'>;
 const SHAPE = 1;
 const nameOf = (host: Keeps): string => `${host.project.replace(/[^\w-]/g, '-')}/${host.item}.json`;
 
+/** The last report kept of an item for the person who asks; none where there is none or it has another shape. */
 export async function keptReport(host: Keeps): Promise<AnalysisReport | null> {
   const text = await host.kept(nameOf(host));
   if (!text) {

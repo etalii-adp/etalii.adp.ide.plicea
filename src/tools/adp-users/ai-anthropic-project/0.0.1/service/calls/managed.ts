@@ -89,6 +89,7 @@ export function managedMessageOf(event: Read): Message | null {
   }
 }
 
+/* The Claude projects of a managed workspace, as its API gives them. */
 export class ManagedSource implements Source {
   readonly id = 'managed' as const;
   readonly sends = true;

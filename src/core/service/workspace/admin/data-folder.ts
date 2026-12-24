@@ -133,6 +133,7 @@ async function settingsIn(folder: string): Promise<Settings | { error: string } 
 }
 const sameEmail = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/* The data folder of an administration: where it is, and what it holds of the users, the projects and the settings. */
 export class DataFolder {
   private constructor(
     readonly root: string,

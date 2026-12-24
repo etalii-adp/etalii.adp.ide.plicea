@@ -309,6 +309,7 @@ export const THINNEST = 0.1;
 export const THICKEST = 10;
 const drawnThickness = (doc: Read): number =>
   typeof doc.thickness === 'number' && doc.thickness > 0 ? doc.thickness : 1;
+/* Why the bands cannot be made thicker or thinner, or nothing where they can. */
 export function whyNotThicker(doc: Read, steps: 1 | -1): string | null {
   const now = drawnThickness(doc);
   if (steps > 0 && now >= THICKEST) {
@@ -352,6 +353,7 @@ export function idOfElement(doc: Read, element: string): string | undefined {
   const [what, place] = element.split('.');
   return what === 'n' ? doc.nodes[Number(place)]?.id : what === 'f' ? doc.flows[Number(place)]?.id : undefined;
 }
+/* The element of the diagram an id is of, a node or a flow, or nothing where there is none. */
 export function elementOfId(doc: Read, id: string): string | undefined {
   const node = nodeOf(doc, id);
   if (node >= 0) {
@@ -371,6 +373,7 @@ export interface Finding {
 }
 const NOT_A_COLOUR = (colour: string): string =>
   `\`${colour}\` is not a colour this diagram knows - one of ${COLOURS.join(', ')}, or #rrggbb; it is drawn as if it stated none.`;
+/* The findings of a Sankey diagram: its version, ids that are missing or twice, and flows that lead nowhere. */
 export function findingsOf(doc: Read): Finding[] {
   const findings: Finding[] = [];
   const add = (code: string, severity: Finding['severity'], element: string, message: string): void =>

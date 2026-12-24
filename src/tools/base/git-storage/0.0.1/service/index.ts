@@ -21,6 +21,7 @@ import type { Workspace } from './host';
 
 export { BY_GIT, NO_REMOTE, NO_UPSTREAM } from './context';
 
+/* Has the workspace's server answer every call of git, part by part. */
 export function serveGit(workspace: Workspace): void {
   const base = gitContext(workspace);
   const context = { ...base, ...gitSteps(base) };

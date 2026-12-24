@@ -28,6 +28,7 @@ import { present } from '../../../../../core/platform/present';
 /* how long a duration lasts, as a fraction of a whole note; once for each duration, which reading a score again
    mostly shares */
 const LENGTHS = new WeakMap<Duration, Rational>();
+/* How long a duration is, as a fraction of a whole note. */
 export function lengthOf(duration: Duration): Rational {
   let known = LENGTHS.get(duration);
   if (!known) {

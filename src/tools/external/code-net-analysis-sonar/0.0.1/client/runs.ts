@@ -118,6 +118,7 @@ interface Chosen {
 const chosenName = (item: Item): string => `sonar-with:${item.id}`;
 export const chosenOf = (host: ToolHost, item: Item): Chosen =>
   (host.shell.looked(chosenName(item)) as Chosen | undefined) ?? {};
+/** Keeps whether the next analysis takes in the tests and their coverage, and draws the item anew. */
 export function choose(host: ToolHost, item: Item, change: Chosen): void {
   host.shell.look(chosenName(item), { ...chosenOf(host, item), ...change });
   set(item.id, {});
@@ -259,6 +260,7 @@ export async function startAnalysis(host: ToolHost, item: Item): Promise<void> {
   }
 }
 
+/** Ends the analysis of an item that runs; that it could not be ended is said in the Problems. */
 export async function stopAnalysis(host: ToolHost, item: Item): Promise<void> {
   try {
     await ask(host, item, 'stop');

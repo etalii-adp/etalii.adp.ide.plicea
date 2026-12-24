@@ -98,6 +98,7 @@ const seek = async (page, text) => {
   await page.locator('#tx-q').fill(text);
 };
 
+/* Walks drawing shapes on a scribble. */
 export async function shapes(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const text = async () => (read ? await read() : '');

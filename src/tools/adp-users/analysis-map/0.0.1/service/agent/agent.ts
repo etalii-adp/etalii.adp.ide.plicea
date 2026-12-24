@@ -50,6 +50,7 @@ function filterOf(args: Args): string | undefined {
 const flag = (args: Args, name: string): boolean | undefined =>
   typeof args[name] === 'boolean' ? (args[name] as boolean) : undefined;
 
+/* What the agent is told of the document: the layers of the analysis map, the first drawn over the others. */
 export function describe(doc: Doc): string {
   const lines = [`Layers (${doc.layers.length}), the first drawn over the others:`];
   for (const layer of doc.layers) {

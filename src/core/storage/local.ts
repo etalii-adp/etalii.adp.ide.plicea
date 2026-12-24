@@ -59,6 +59,7 @@ const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
    first page that loads this: the settings, the layouts, the sign-ins, what was copied and the visit. A name already
    kept under Plicea's wins, and the former name is removed either way. */
 export const FORMERLY_UNDER = 'adp-hosted-';
+/* Moves what was kept in the browser under former names to the names used now. */
 export function moveFormerNames(): void {
   for (const name of ['localStorage', 'sessionStorage'] as const) {
     try {

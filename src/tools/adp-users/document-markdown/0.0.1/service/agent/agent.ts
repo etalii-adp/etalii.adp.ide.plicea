@@ -55,6 +55,7 @@ function headingAt(text: string, named: string): Heading {
 /* text as it ends: with one line feed */
 const ended = (text: string): string => text.trimEnd() + '\n';
 
+/* What the agent is told of the document: its outline of headings, and its text. */
 export function describe(doc: Doc): string {
   const outline = headingsOf(doc).map(heading => `${'  '.repeat(heading.level - 1)}- ${heading.words}`);
   return [`Outline (${outline.length} headings):`, ...outline, '', `Text (${doc.length} characters):`, '', doc].join(

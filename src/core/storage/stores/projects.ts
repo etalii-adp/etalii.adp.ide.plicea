@@ -27,6 +27,7 @@ const info = (project: Project): ProjectInfo => ({
   workspaceId: project.workspaceId,
 });
 
+/* The projects and workspaces of who is signed in, and the calls that make, clone, rename and remove them. */
 export class ProjectsStore {
   revision = 0;
   list: readonly ProjectInfo[] = [];

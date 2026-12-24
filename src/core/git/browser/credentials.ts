@@ -12,6 +12,7 @@ export interface TokenStore {
   clear: () => Promise<void>;
 }
 
+/* A store of tokens that keeps them in memory only. */
 export function memoryTokens(): TokenStore & { readonly kept: Map<string, string> } {
   const kept = new Map<string, string>();
   return {
@@ -63,6 +64,7 @@ export function browserTokens(name = 'plicea-credentials'): TokenStore {
   };
 }
 
+/* The tokens the browser's git pushes with: asked for where none is kept, and remembered where the person says so. */
 export class Credentials {
   /* the token given for the push that is going on, with the address it is for */
   private lent: { token: string } | null = null;

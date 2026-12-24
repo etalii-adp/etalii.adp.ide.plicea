@@ -7,6 +7,7 @@ import { commitOf, CLONED_FROM, fileOf, inRoot, type LinkedRoot } from './contex
 import type { GitContext } from './steps';
 import { accountOf, type Opened } from './host';
 
+/* Has the server answer the calls of git that read: the state of a project and of the repositories it links. */
 export function serveRead(context: GitContext): void {
   const {
     workspace,

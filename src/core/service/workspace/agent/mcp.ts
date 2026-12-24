@@ -24,6 +24,7 @@ interface Message {
   params?: Record<string, unknown>;
 }
 
+/* The MCP server through which an outside agent uses the agent functions of the tools of a project. */
 export class McpServer {
   private server?: Server;
   private port?: Promise<number>;

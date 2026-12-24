@@ -126,6 +126,7 @@ export const isSplit = (): boolean => !isGroup(state.editors);
 
 /* that the next drawing of the document area comes from another group, so nothing tweens between the two */
 let switched = false;
+/* Whether the document area was switched to another layout since it was last asked, and forgets it. */
 export function takeSwitched(): boolean {
   const was = switched;
   switched = false;

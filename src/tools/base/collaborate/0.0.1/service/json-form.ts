@@ -8,6 +8,7 @@ export type { JsonKind };
 import type { Lines, Shared, SharedObject } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 
+/* The shared form of a kind whose document is JSON, from what the kind says of it. */
 export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm {
   const unread = `The ${kind.called} cannot be read.`;
   const documentOf = (doc: unknown): D => (kind.isDocument(doc) ? doc : kind.empty());

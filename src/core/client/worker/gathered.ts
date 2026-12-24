@@ -31,6 +31,7 @@ const ROOT = '!root';
 /** What a key is changed to where it is deleted. */
 export const GONE = Symbol('gone');
 
+/* Has a backend's reads and writes taken together within one gathering, and keeps what was gathered last at hand. */
 export function gathering(backend: ManyAtOnce): Gathering {
   let held: Map<IDBValidKey, unknown> | undefined;
   let depth = 0;

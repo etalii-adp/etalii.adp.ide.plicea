@@ -61,6 +61,8 @@ const HOST = 'host';
 export const nameOf = (method: { parent: { typeName: string }; name: string }): string =>
   present(methodName(method).split('.').at(-1), "methodName(method).split('.').at(-1)").replace('/', '.');
 
+/* What every guest's backend shares: the calls to the host, the events it tells, and whether the guest may only
+   look. */
 export abstract class GuestWire implements Backend {
   readonly name = 'guest';
   /* whether this guest may only look, as the host last said (FR-031) */

@@ -22,6 +22,8 @@ export interface Registered {
   readonly takeBack?: () => void | Promise<void>;
 }
 
+/* The versions of tools that are loaded on a side, by a key of the side's own, each unloaded before another takes
+   its key. */
 export class LoadedRegistry {
   private readonly entered = new Map<string, Registered>();
 

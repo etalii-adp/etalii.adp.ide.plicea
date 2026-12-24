@@ -27,6 +27,7 @@ const KEPT = 50;
 const onlyWrite = (done: Done): Extract<Step, { do: 'write' }> | undefined =>
   done.steps.length === 1 && done.steps[0].do === 'write' ? done.steps[0] : undefined;
 
+/* The commands each account carried out, as its history to undo and redo them. */
 export class Commands implements CommandHistory {
   private readonly byAccount = new Map<string, Entry[]>();
 
@@ -150,6 +151,7 @@ export async function carryOut(
   return done;
 }
 
+/* Has the workspace's server answer the calls of History: undo, redo and what they are called. */
 export function serveHistory(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

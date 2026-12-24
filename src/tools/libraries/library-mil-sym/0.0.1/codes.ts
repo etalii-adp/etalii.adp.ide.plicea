@@ -175,6 +175,7 @@ export const ORDERS_OF_BATTLE: readonly Option[] = [
 
 /* the countries of a letter code: two letters as ISO 3166 has them, named in English where the platform knows them */
 let countries: readonly Option[] | undefined;
+/* The countries by their letter codes, with their names in the page's language, made once. */
 export function letterCountries(): readonly Option[] {
   if (countries) {
     return countries;

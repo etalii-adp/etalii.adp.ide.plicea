@@ -84,6 +84,7 @@ export function detailsOf(id: string, version: string): PackageDetails | undefin
   const known = details.get(`${keyOf(id)}@${version}`);
   return typeof known === 'object' ? known : undefined;
 }
+/* Looks up the details of a version of a package, once, unless the page is offline. */
 export async function lookIn(host: ToolHost, item: Item, id: string, version: string): Promise<void> {
   const key = `${keyOf(id)}@${version}`;
   if (details.has(key) || offline !== undefined) {
@@ -101,6 +102,7 @@ export async function lookIn(host: ToolHost, item: Item, id: string, version: st
 
 /** What the last restore of the item's projects brought along; nothing until it was read. */
 export const restoredOf = (item: Item): readonly RestoredProject[] => restored.get(item.id) ?? [];
+/* Reads what the projects restored of their packages, where the page has a service to ask. */
 export async function readRestored(host: ToolHost, item: Item, projects: readonly string[]): Promise<void> {
   try {
     restored.set(item.id, await host.service.call<readonly RestoredProject[]>(item, 'brought', { projects }));

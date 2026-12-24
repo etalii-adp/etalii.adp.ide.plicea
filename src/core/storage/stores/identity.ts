@@ -72,6 +72,7 @@ const settingsOf = (
   values: { ...kept.values },
 });
 
+/* Who is signed in, in which workspace, and the ways the storage offers to sign in. */
 export class IdentityStore {
   workspace = '';
   user: UserInfo = { id: '', name: '', email: '', initials: '' };

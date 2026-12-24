@@ -166,6 +166,7 @@ export function changeMark(doc: ImageDocument, id: string, to: Partial<Omit<Mark
     doc.marks[at] = { id, ...tidy({ ...was, ...to }) };
   }
 }
+/* Takes away the marks with these ids. */
 export function removeMarks(doc: ImageDocument, ids: readonly string[]): void {
   doc.marks = doc.marks.filter(mark => !ids.includes(mark.id));
 }

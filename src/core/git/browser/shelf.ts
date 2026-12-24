@@ -56,6 +56,7 @@ function applyHunks(base: string, part: string): string {
   return out.join('\n') + (ended ? '\n' : '');
 }
 
+/* How the browser's git answers the shelf: changes put aside as patches, and taken back. */
 export function shelf(r: Repository, w: Work): Answering {
   const { fs, at, commitOf, headOf, worktreeMode, contentOf, hashOf } = r;
   const { indexTree, exists, removeFile } = w;

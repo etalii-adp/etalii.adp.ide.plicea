@@ -67,6 +67,7 @@ export type FindingOrder = keyof typeof ORDERS;
 const weightOf = (one: AnalysisFinding): number => SEVERITIES.indexOf(one.severity);
 const inFile = (a: AnalysisFinding, b: AnalysisFinding): number =>
   textOrder(a.path, b.path) || (a.line ?? 0) - (b.line ?? 0);
+/** The findings in the order a person chose, those that are alike by the place they are in. */
 export function ordered(findings: readonly AnalysisFinding[], order: FindingOrder): AnalysisFinding[] {
   const by: Record<FindingOrder, (a: AnalysisFinding, b: AnalysisFinding) => number> = {
     severity: (a, b) => weightOf(a) - weightOf(b) || inFile(a, b),

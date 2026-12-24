@@ -15,6 +15,7 @@ const freePort = () =>
     });
   });
 
+/* Starts a relay for collaboration on a free port. */
 export async function startRelay() {
   const port = await freePort();
   const server = createWsRelayServer({ host: '127.0.0.1', port });

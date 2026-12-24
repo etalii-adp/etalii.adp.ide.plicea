@@ -187,6 +187,7 @@ function plain(object: TableObject): Members {
   const { order, ...members } = rest;
   return { id, t, ...(order !== undefined ? { order } : {}), ...sorted(members) };
 }
+/* The line a knowledge table's object is shared as, with what it was where that is kept. */
 export function lineOfTable(object: TableObject): string {
   return JSON.stringify({ ...plain(object), ...(object.was ? { was: plain(object.was) } : {}) });
 }
@@ -234,6 +235,7 @@ function objectOfValue(value: unknown, was: boolean): TableObject | undefined {
   const fits = t === 'p' ? isProperty(members) : t === 'v' ? isView(members) : isRow(members);
   return fits ? withWas({ id, t, order, ...members }) : undefined;
 }
+/* The object of a knowledge table a shared line holds, or nothing where it holds none. */
 export function tableOfLine(line: string): TableObject | undefined {
   try {
     return objectOfValue(JSON.parse(line), true);

@@ -160,6 +160,8 @@ export class ProjectStorage {
   }
 }
 
+/* The storage of a page: its stores of the catalogue, the identity, the projects and the administration, and the
+   stores of the project that is open. */
 export class Storage {
   readonly catalogue: CatalogueStore;
   readonly identity: IdentityStore;

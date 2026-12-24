@@ -60,6 +60,7 @@ export interface Registration {
 /* whether a text is a registration of FBL: line 1 is a designer type and nothing else */
 export const isRegistration = (text: string): boolean => /^\uFEFF?[a-z0-9][\w.-]*\/[\w.-]+[ \t]*(\r?\n|$)/i.test(text);
 
+/* The registration beside a requirements body: its head, its blocks and what Plicea does not know of it. */
 export function readRegistration(text: string | undefined): Registration {
   const registration: Registration = {
     exists: text !== undefined,
@@ -106,6 +107,7 @@ export function readRegistration(text: string | undefined): Registration {
   return registration;
 }
 
+/* The registration as it is written, with the body it is beside. */
 export function writeRegistration(registration: Registration, bodyName: string): string {
   const head = registration.exists ? registration.head.filter(line => line.trim() !== '') : [`body: ${bodyName}`];
   const lines = [ORIGIN, ...head];

@@ -209,6 +209,8 @@ export interface Live<T> {
   show: (doc: T | null) => void;
 }
 
+/* The document a canvas draws, with a draft that shows a change while a gesture is still going, until the document
+   itself changes. */
 export function useLive<T>(doc: DeepReadonly<T> | null): [DeepReadonly<T> | null, Live<T>] {
   const [draft, show] = useState<{ of: DeepReadonly<T> | null; doc: T } | null>(null);
   const drawn = draft && draft.of === doc ? (draft.doc as DeepReadonly<T>) : doc;
@@ -248,6 +250,8 @@ export interface Selecting {
   key: (event: KeyboardEvent) => boolean;
 }
 
+/* What a canvas does to pick, move and nudge its elements, from what it shows, how each element moves and what is
+   locked. */
 export function selectingOf<T>(
   shown: Pick<Shown<T>, 'picked' | 'pick' | 'change' | 'locked'>,
   mover: (element: string) => Mover<T> | undefined,

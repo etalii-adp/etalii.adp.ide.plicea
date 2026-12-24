@@ -24,6 +24,7 @@ export const placeId = (item: string): string => `p.${item}`;
 export const flowId = (from: string, to: string): string => `f.${from}.${to}`;
 export const noteId = (note: string): string => `n.${note}`;
 
+/* The line a canvas object is shared as. */
 export function lineOfCanvas(object: CanvasObject): string {
   const keys = [
     ...KEYS[object.t],
@@ -31,6 +32,7 @@ export function lineOfCanvas(object: CanvasObject): string {
   ];
   return JSON.stringify(Object.fromEntries(keys.map(key => [key, object[key as keyof CanvasObject]])));
 }
+/* The canvas object a shared line holds, or nothing where it holds none. */
 export function canvasOfLine(line: string): CanvasObject | undefined {
   let value: unknown;
   try {
@@ -104,6 +106,7 @@ export function canvasSharedOf(doc: CanvasDocument): CanvasShared {
   }
   return { objects };
 }
+/* The canvas document that the shared objects of a canvas make: its places, flows and notes. */
 export function canvasDocOf(shared: CanvasShared): CanvasDocument {
   const doc: CanvasDocument = { places: [], flows: [], notes: [] };
   for (const object of shared.objects) {

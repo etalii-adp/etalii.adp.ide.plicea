@@ -13,6 +13,7 @@ import { MIDDLE, stoppedIn, pathsOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn, type Call } from './host';
 
+/* Has the server answer the calls of git about history: the log, and commits applied, reverted or reset to. */
 export function serveHistory(context: GitContext): void {
   const { workspace, server, tell, project, own, now, byGit, changesAside, notInTheMiddle, commitAt } = context;
   /* Applies the change of a commit on top of what is checked out, or takes it back, as a commit of its own. The

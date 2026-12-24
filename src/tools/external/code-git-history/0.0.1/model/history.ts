@@ -51,9 +51,10 @@ export interface Moment {
   readonly at: number;
 }
 
+const GIT_MADE = Date.UTC(1990, 0, 1) / 1000;
+
 /* Puts commits in the order they are played: that of their moments. A commit with a moment that cannot be, later than
    the last one or before Git was made, as a computer with a wrong clock gave it, is placed beside the one before it. */
-const GIT_MADE = Date.UTC(1990, 0, 1) / 1000;
 export function inOrder(commits: readonly Moment[]): Moment[] {
   const last = commits.at(-1)?.at ?? 0;
   let before = commits.find(one => one.at >= GIT_MADE && one.at <= last)?.at ?? last;

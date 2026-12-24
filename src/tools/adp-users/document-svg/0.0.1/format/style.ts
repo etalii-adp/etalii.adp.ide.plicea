@@ -165,6 +165,7 @@ const UNITS: Readonly<Record<string, number>> = {
   cm: 96 / 2.54,
   in: 96,
 };
+/* A length of SVG in user units, from its number and unit, or nothing where it is not a length. */
 export function lengthOf(value: string | undefined): number | undefined {
   const match = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(?:(px|pt|pc|mm|cm|in)\s*)?$/i.exec(value ?? '');
   return match ? Number(match[1]) * present(UNITS[(match[2] ?? '').toLowerCase()], 'the size of a unit') : undefined;

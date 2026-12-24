@@ -14,6 +14,7 @@ const ANSWER_MS = 60_000;
 export const TOKEN_REFUSED =
   'SonarQube refuses the token: make a new user token under My Account > Security, and set it in Settings > Tools > .NET Sonar analysis.';
 
+/** The SonarQube at an address, asked with the token of a person, each refusal in words they can act on. */
 export function serverAt(io: ToolCallIo, address: string, token: string): Server {
   return {
     address,

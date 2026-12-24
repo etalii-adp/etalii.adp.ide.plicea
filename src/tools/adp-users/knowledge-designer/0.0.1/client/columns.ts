@@ -75,6 +75,7 @@ export interface ColumnLook {
   frozen: number | undefined;
 }
 
+/* How each column of a view of a knowledge table looks: its width, whether it is frozen, and where it is. */
 export function looksOf(view: View, properties: readonly Property[]): (property: Property) => ColumnLook {
   const upTo = properties.findIndex(one => one.id === view.freeze);
   return property => {

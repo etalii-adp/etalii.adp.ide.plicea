@@ -50,6 +50,7 @@ const keyOf = (texts: Texts): string =>
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .flat()
     .join('\u0000');
+/* The score the texts of a piece hold, read once and kept for a while. */
 export function scoreOfTexts(texts: Texts): Score {
   const key = keyOf(texts);
   const kept = scoresKept.get(key);

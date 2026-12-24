@@ -18,6 +18,7 @@ function mountMark(): void {
   }
 }
 
+/* Starts a page: its mark, its navigation and its popups, and what happens when nobody is signed in any more. */
 export function startPage(with_: { signedOut?: () => void } = {}): void {
   mountMark();
   wireNav();

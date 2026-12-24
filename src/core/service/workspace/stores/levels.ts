@@ -108,6 +108,7 @@ function shownWithoutOwn(shared: View | undefined, node: Node, disk: DiskProject
   return 'logical';
 }
 
+/* Has the workspace's server answer the calls of Levels: the levels of a project and how each is shown. */
 export function serveLevels(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

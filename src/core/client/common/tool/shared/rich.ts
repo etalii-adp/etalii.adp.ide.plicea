@@ -139,6 +139,7 @@ function offsetIn(root: Node, node: Node, offset: number): number {
   return range.toString().length;
 }
 
+/* Where the selection is in a rich text, as offsets in its text, or nothing where it is not in it. */
 export function caretIn(root: HTMLElement): { from: number; to: number } | null {
   const selection = getSelection();
   if (!selection?.rangeCount) {
@@ -154,6 +155,7 @@ export function caretIn(root: HTMLElement): { from: number; to: number } | null 
   };
 }
 
+/* Puts the selection of a rich text between two offsets of its text. */
 export function putCaret(root: HTMLElement, from: number, to = from): void {
   const start = placeOf(root, from);
   const end = placeOf(root, to);
