@@ -507,6 +507,11 @@ export class ContentStore {
     return (await this.ask(Content.method.readBytes, { ownerId: owner.id, path })).bytes;
   }
 
+  /* those of some files under an item, by their paths from it, that git ignores */
+  async ignored(owner: Item, paths: readonly string[]): Promise<readonly string[]> {
+    return (await this.ask(Content.method.findIgnored, { ownerId: owner.id, paths: [...paths] })).paths;
+  }
+
   private read(itemId: string): Promise<Document> {
     return this.ask(Content.method.read, { itemId });
   }

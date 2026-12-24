@@ -28,6 +28,9 @@ service Content {
   // The bytes of a file of the project as they are on disk, for Save As in a browser: refused for a folder and for a
   // file over 100 MB. An empty path is the owner itself, where that is a file.
   rpc ReadBytes(ReadFileRequest) returns (FileBytes);
+  // Those of some files under an item that git ignores, which a collaboration keeps from its guests: what a build
+  // writes, and what a person keeps for themselves. None where the project is in no repository.
+  rpc FindIgnored(FindIgnoredRequest) returns (IgnoredFiles);
   // The items of every document of the project whose tool lets them be linked with items of other documents (Link,
   // and Edit, Link, Find Potential Duplicates), each with the number of documents its id is used in. Read from the
   // documents as they are; the program keeps what it read in a cache of the project's own, outside its repository.
@@ -172,6 +175,17 @@ message Picture {
   bytes bytes = 1;
   // image/png, image/jpeg, image/gif or image/webp, as the first bytes say.
   string type = 2;
+}
+
+message FindIgnoredRequest {
+  string project_id = 1;
+  string owner_id = 2;
+  // The files, each by its path from the item, with / between its parts.
+  repeated string paths = 3;
+}
+
+message IgnoredFiles {
+  repeated string paths = 1;
 }
 
 message FileList {

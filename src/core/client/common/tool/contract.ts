@@ -960,6 +960,8 @@ export interface SharedPage {
   /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
      it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
   file?: (owner: Item, path: string) => SharedFile | undefined;
+  /* those of some files of an item's level that git ignores, which are not shared */
+  ignored?: (owner: Item, paths: readonly string[]) => Promise<readonly string[]>;
   /* the same file read anew, as where a save of it was refused because it is another by now */
   fileNow?: (owner: Item, path: string) => Promise<{ text: string; version: string }>;
   saveFile?: (owner: Item, path: string, text: string, version: string) => Promise<unknown>;

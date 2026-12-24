@@ -6,10 +6,12 @@
    SCREENSHOT=<image.png> it also takes the tool's image for the catalogue (docs/screenshots/readme.md). */
 import '../git-settings.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { delimiter, join } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { startRelay } from '../support/relay.mjs';
 import { standInPrograms, standInSonar, TOKEN } from '../support/sonar-answers.mjs';
 import { expand, row } from './page.mjs';
+import { serve } from './serve.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
 if (process.platform === 'win32') {
@@ -150,6 +152,75 @@ await test('a build that fails says why, and the token is never shown', async ({
     await page.locator('[data-panel="problems"] .prb', { hasText: '; expected' }).waitFor();
   } finally {
     await walk.end();
+  }
+});
+
+/* bypassCSP: the program lets a page reach signalling relays at wss: addresses alone, and the tests' relay on the
+   loopback is a ws: one */
+await test('a guest of a collaboration looks at the analysis and at the Git History of a project, and runs nothing', async ({
+  errors,
+}) => {
+  const size = { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' };
+  const relay = await startRelay();
+  const site = await serve(resolve('dist/pages'));
+  const context = await browser.newContext({ ...size, bypassCSP: true });
+  const theirs = await browser.newContext(size);
+  const walk = await opened(context, errors);
+  const { page } = walk;
+  try {
+    await setUp(walk);
+    await analysed(page);
+    const code = row(page, 'Grid Loss Explorer');
+    await code.click({ button: 'right' });
+    await page.locator('.menu').getByText('Add Tool', { exact: true }).hover();
+    await page.locator('.menu').getByText('Git History', { exact: true }).click();
+    const address = new URL(page.url());
+    address.searchParams.set('collaborate-relay', relay.url);
+    await page.goto(address.href);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await row(page, 'Applications').click({ button: 'right' });
+    await page.locator('.menu .mi', { hasText: /^Collaborate$/ }).click();
+    await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
+    /* the program's links open the shared view at plicea.net: the same page, served here */
+    const link = new URL(await page.locator('#co-running .co-address').first().inputValue());
+    const ana = await newPage(theirs, errors);
+    await ana.goto(`${site.url}collaborate/${link.search}${link.hash}`);
+    await ana.locator('#co-name').fill('Ana');
+    await ana.locator('#joinForm button.pri').click();
+    await row(ana, 'Grid Loss Explorer').dblclick();
+    await ana.locator('button:has-text("Analysis")').first().click();
+    await ana.locator('.sa-overview').waitFor();
+    equal(await count(ana, '.sa-run, .sa-with'), 0, 'what runs an analysis, at the guest');
+    await to(ana, 'Findings');
+    equal(await count(ana, '.sa-list .sa-row'), 36, 'the findings at the guest');
+    await ana.locator('.sa-list .sa-row', { hasText: 'ReadingImporter' }).first().click();
+    await ana.locator('.sa-code .on', { hasText: 'of the importer' }).waitFor();
+    await ana.locator('.sa-details', { hasText: 'Write it another way.' }).waitFor();
+    await row(ana, 'Grid Loss Explorer').click({ button: 'right' });
+    equal(await ana.locator('.menu .mi', { hasText: 'Run Analysis' }).count(), 0, 'Run Analysis at the guest');
+    await ana.keyboard.press('Escape');
+    await ana.locator('button:has-text("History")').first().click();
+    await ana.locator('#doc .gh[data-reading="false"]').waitFor();
+    equal(Number.parseInt(await ana.locator('#doc .gh-files').innerText(), 10) > 10, true, 'the files at the guest');
+    if (process.env.SHOTS) {
+      await ana.screenshot({ path: `${process.env.SHOTS}/guest-history.png` });
+    }
+  } catch (error) {
+    if (process.env.SHOTS) {
+      for (const [who, one] of [
+        ['host', page],
+        ['ana', theirs.pages()[0]],
+      ]) {
+        await one?.screenshot({ path: `${process.env.SHOTS}/looks-${who}.png` });
+      }
+    }
+    throw error;
+  } finally {
+    await walk.end();
+    await context.close();
+    await theirs.close();
+    await relay.close();
+    await site.close?.();
   }
 });
 

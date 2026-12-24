@@ -138,6 +138,7 @@ export const sharedPage: SharedPage = {
   },
   canvas: canvasOf,
   writeCanvas,
+  ignored: (owner, paths) => openedProject().content.ignored(owner, paths),
   fileNow: (owner, path) => openedProject().content.again(owner, { owner, path }),
   file: (owner, path) => {
     const read = openedProject().content.file(owner, path, true);

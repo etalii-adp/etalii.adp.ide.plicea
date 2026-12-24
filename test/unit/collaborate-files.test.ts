@@ -65,8 +65,11 @@ test('source files and plain files of a folder are read and changed by a guest',
     await writeFile(join(folder, '.env'), 'SECRET=1\n');
     await mkdir(join(folder, 'more'), { recursive: true });
     await writeFile(join(folder, 'more', 'notes.csv'), 'a,b\n1,2\n');
+    await writeFile(join(folder, '.gitignore'), 'local.txt\n');
+    await writeFile(join(folder, 'local.txt'), 'For Dana alone.\n');
     await real.workspace.opened.changed(real.project.info.id, [
       'ontology/remarks.txt',
+      'ontology/local.txt',
       'ontology/.env',
       'ontology/more/notes.csv',
     ]);
@@ -74,7 +77,7 @@ test('source files and plain files of a folder are read and changed by a guest',
   const remarks = await at.item('remarks.txt');
   assert.equal(await at.text(remarks, now => now.startsWith('One')), 'One line.\n\nAnother line.\n');
   assert.equal(await at.text(await at.item('more/notes.csv'), now => !!now), 'a,b\n1,2\n');
-  assert.ok(![...at.project.solution.all()].some(one => one.name.includes('.env')));
+  assert.ok(![...at.project.solution.all()].some(one => one.name.includes('.env') || one.name === 'local.txt'));
   const version = at.project.content.held(remarks)?.version ?? '';
   await at.project.content.save(remarks, 'One line, longer.\n\nAnother line.\n', version);
   await at.onDisk('ontology/remarks.txt', now => now === 'One line, longer.\n\nAnother line.\n');

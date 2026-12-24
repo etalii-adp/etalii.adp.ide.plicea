@@ -8,6 +8,9 @@ Lets people work on one document together at the same time: anyone with the link
 
 - Start a collaboration on a document from its context menu, with your name, how long the link works and whether people who join can edit.
 - Share the link, and see who joined and what they do.
+- Share an area, a group or the whole project: guests open and change its documents, canvases, source files and plain files as you do.
+- Let guests look on where there is nothing to change: they read a Spec Kit project, a Git History, a .NET Sonar analysis and the pages of a PDF file up to 8 MB.
+- Keep what is yours: files that git ignores, hidden files such as `.env` and key files are never shared.
 
 ---
 

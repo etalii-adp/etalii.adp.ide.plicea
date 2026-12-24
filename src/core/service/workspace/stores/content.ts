@@ -22,6 +22,7 @@ import { OUTSIDE, partsOf } from '../paths';
 import type { DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
 import * as text from '../text';
+import { ignoredOf } from '../ignored';
 import { refusedIn } from '../../../disk/names';
 import { besideAddress, besidePath, PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
 import { CONFLICT, type Step } from '../write';
@@ -613,6 +614,19 @@ export function serveContent(workspace: Workspace): void {
         throw new Refused('invalid', `${path} is larger than 100 MB, and is not saved.`);
       }
       return { bytes: await disk.readFilled(file) };
+    },
+    true,
+  );
+
+  /* those of some files under an item that git ignores, which a collaboration keeps from its guests */
+  server.on(
+    Content.method.findIgnored,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const owner = await nodeOf(disk, request.ownerId);
+      const files = new Map(request.paths.map(path => [join(owner.path, path), path]));
+      const out = await ignoredOf(disk, [...files.keys()]);
+      return { paths: [...files].flatMap(([at, path]) => (out.has(at) ? [path] : [])) };
     },
     true,
   );

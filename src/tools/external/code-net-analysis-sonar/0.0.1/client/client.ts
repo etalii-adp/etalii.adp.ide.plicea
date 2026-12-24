@@ -18,6 +18,7 @@ const adds: readonly AddedWay[] = [solution.name, project.name].map(kind => ({
   way: 'analysis',
   view,
   added: ADDED,
+  guests: true,
   /* a guest of a collaboration looks at the last analysis, and runs none */
   menu: (item, host): readonly MenuEntry[] =>
     host.service.forGuest

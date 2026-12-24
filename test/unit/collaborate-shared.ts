@@ -67,6 +67,7 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
         }
       );
     },
+    ignored: (owner, paths) => content.ignored(owner, paths),
     fileNow: (owner, path) => content.again(owner, { owner, path }),
     saveFile: (owner, path, text, version) => content.save(owner, text, version, { owner, path }),
     onChanged: listener => solution.onArrived(listener),

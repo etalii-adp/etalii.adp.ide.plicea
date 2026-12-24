@@ -383,17 +383,45 @@ export class ScopeHosting {
     return items;
   }
 
+  /* the files of an item that git ignores, by the item, with the files that were asked about; nothing while the answer
+     is on its way, or where there was none: nothing of the item's files is shared then */
+  private readonly ignored = new Map<string, { of: string; paths?: ReadonlySet<string> }>();
+  private ignoredIn(owner: Item): ReadonlySet<string> | undefined {
+    const files = (owner.files ?? []).filter(sharesPath);
+    const of = files.join('\n');
+    const held = this.ignored.get(owner.id);
+    if (held?.of === of) {
+      return held.paths;
+    }
+    /* a file that came is not shared before it was asked about; the others stay as they were */
+    const before = held?.paths && held.of.split('\n');
+    const asked: { of: string; paths?: ReadonlySet<string> } = {
+      of,
+      ...(held?.paths ? { paths: new Set([...held.paths, ...files.filter(path => !before?.includes(path))]) } : {}),
+    };
+    this.ignored.set(owner.id, asked);
+    void (this.page.ignored?.(owner, files) ?? Promise.resolve([])).then(
+      paths => {
+        asked.paths = new Set(paths);
+        this.look();
+      },
+      () => undefined,
+    );
+    return asked.paths;
+  }
+
   /* how long the texts of the plain files that are shared are together */
   private plainText = 0;
   /* The plain files under an item, as items a guest opens as text: each whose text the page read by now, that is one,
      and that is not too long. One that is on its way comes once it is here. */
   private filesOf(owner: Item, most: number): SharedItem[] {
     const items: SharedItem[] = [];
-    for (const path of owner.files ?? []) {
+    const ignored = this.ignoredIn(owner);
+    for (const path of ignored ? (owner.files ?? []) : []) {
       if (items.length >= most) {
         break;
       }
-      const read = sharesPath(path) ? this.page.file?.(owner, path) : undefined;
+      const read = sharesPath(path) && !ignored?.has(path) ? this.page.file?.(owner, path) : undefined;
       if (!read || read.notText || !read.version || read.text.length > MOST_PLAIN_TEXT) {
         continue;
       }

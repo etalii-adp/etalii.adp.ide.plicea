@@ -40,7 +40,7 @@ const {
   besideOf,
   settingsOf,
   namedTools,
-} = viewsOf(PAGE_TOOLS);
+} = viewsOf(PAGE_TOOLS, true);
 import type { GuestPresenceOf } from '../common/tool/contract';
 import { present } from '../../platform/present';
 

@@ -113,6 +113,10 @@ export class GuestProject {
   private readonly placed = new Set<string>();
   /* one thing after the other: the files, the project, and every write */
   private queue: Promise<unknown> = Promise.resolve();
+  /* settles once the project is there: what the host sent of its documents by then may still be on its way into it */
+  private made: Promise<unknown> = Promise.resolve();
+  /* the writing of the project's files that waits for its turn: one for every canvas that came until then */
+  private syncing: Promise<unknown> | undefined;
 
   private constructor(
     private readonly server: GuestServer,
@@ -127,7 +131,8 @@ export class GuestProject {
     opens: { documentId: string; expandedIds: readonly string[] },
   ): GuestProject {
     const project = new GuestProject(server, items);
-    project.queue = project.make(opens);
+    project.made = project.make(opens);
+    project.queue = project.made.catch(ignored('backends/guest/project'));
     return project;
   }
   /* writes the files, adds the project to the program, and opens in it what the guest sees first */
@@ -145,9 +150,9 @@ export class GuestProject {
       }),
     });
   }
-  /** settles once the project is there */
+  /** settles once the project is there; its documents are written into it as they come */
   get ready(): Promise<void> {
-    return this.queue.then(() => undefined);
+    return this.made.then(() => undefined);
   }
   /* runs after everything that was asked before it; what fails does not hold up what comes after */
   private next<T>(run: () => Promise<T>): Promise<T> {
@@ -329,8 +334,13 @@ export class GuestProject {
       return Promise.resolve();
     }
     this.canvases.set(id, lines);
+    this.syncing ??= this.next(() => {
+      this.syncing = undefined;
+      return this.sync();
+    });
+    const written = this.syncing;
     return this.next(async () => {
-      await this.sync();
+      await written;
       const path = this.paths.get(id);
       if (path && this.placed.delete(id)) {
         await this.server.files([[`${path}/${USER_SETTINGS_FILE}`, null]]);

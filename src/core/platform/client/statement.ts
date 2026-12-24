@@ -37,6 +37,9 @@ export interface AddedWay {
   /* where the way shows only on the items a person added its tool to (Item.tools): the tool's name as they add it, as
      .NET XUnit Tests; without it the way shows on every item of the kind */
   readonly added?: string;
+  /* whether a guest of a collaboration sees it as well, where it shows only on the items its tool was added to: it asks
+     its service only for what guests may look at (ToolCall.looked) */
+  readonly guests?: boolean;
   /* the type of the tool that adds it, as adp/code-net-tests-xunit: written by the page as the tool comes, never by the
      tool */
   readonly tool?: string;
