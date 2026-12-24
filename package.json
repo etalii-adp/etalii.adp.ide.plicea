@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "generate": "buf lint src/core/storage/contract && buf generate --template src/core/storage/contract/buf.gen.yaml && node scripts/tools.mjs && node scripts/example.mjs",
-    "typecheck": "tsc --noEmit && node scripts/style-units.mjs && tsc --noEmit -p test && tsc --noEmit -p src/core/service/workspace && tsc --noEmit -p src/service && tsc --noEmit -p src/collaboration-relay && tsc --noEmit -p src/core/client/worker",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit && node scripts/style-units.mjs && node node_modules/typescript/bin/tsc --noEmit -p test && node node_modules/typescript/bin/tsc --noEmit -p src/core/service/workspace && node node_modules/typescript/bin/tsc --noEmit -p src/service && node node_modules/typescript/bin/tsc --noEmit -p src/collaboration-relay && node node_modules/typescript/bin/tsc --noEmit -p src/core/client/worker",
     "build": "node scripts/build.mjs",
     "format": "prettier --write .",
     "lint": "oxlint --type-aware --quiet src scripts test .github/select-tests.mjs docs/screenshots",
@@ -41,9 +41,11 @@
     "@trystero-p2p/ws-relay": "0.27.0",
     "@types/node": "22.20.7",
     "@types/opentype.js": "1.3.8",
+    "@types/react": "19.3.4",
     "@types/semver": "^7.8.0",
     "@types/ws": "8.18.2",
     "ajv": "8.20.0",
+    "csstype": "3.2.4",
     "esbuild": "0.28.2",
     "isomorphic-git": "1.45.3",
     "mdast-util-from-markdown": "2.1.0",
@@ -62,6 +64,7 @@
     "scslre": "0.3.0",
     "trystero": "0.27.0",
     "typescript": "7.0.2",
+    "typescript-6": "npm:typescript@6.0.3",
     "ws": "8.23.1",
     "yaml": "2.9.1"
   },

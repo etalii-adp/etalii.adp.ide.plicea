@@ -1,0 +1,73 @@
+# A component of React with faults of many kinds, as npm installs its packages.
+react: true
+files:
+  package.json: |
+    { "name": "counter", "private": true, "dependencies": { "react": "19.2.0" } }
+  tsconfig.json: |
+    {
+      "compilerOptions": {
+        "strict": true,
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "react-jsx",
+        "noUnusedLocals": true,
+        "noUncheckedIndexedAccess": true,
+        "skipLibCheck": true,
+        "outDir": "out",
+        "incremental": true,
+        "noEmit": true
+      },
+      "include": ["src"]
+    }
+  src/counter.tsx: |
+    import { useState, type ReactNode } from 'react';
+    import { label } from './label';
+    import { gone } from './label';
+    import { nowhere } from './nowhere';
+
+    export interface CounterProps {
+      readonly start: number;
+      readonly children?: ReactNode;
+    }
+    export function Counter({ start, children }: CounterProps) {
+      const [count, setCount] = useState(start);
+      const unused = 1;
+      return (
+        <button type="buton" onClick={() => setCount('one')} title={label(count)}>
+          {children} {count.toUpperCase()} {gone} {nowhere}
+        </button>
+      );
+    }
+    export const used = <Counter begin={1} />;
+    export const right = <Counter start={1}>Clicks</Counter>;
+  src/label.ts: |
+    const names = ['no clicks', 'one click'];
+    export function label(count: string): string {
+      return names[count.length];
+    }
+    export function untyped(value) {
+      return value;
+    }
+    export const place: { x: number; y: number } = { x: 1 };
+    document.querySelector('a').href = 1;
+  src/words.test.ts: |
+    import { label } from './label.ts';
+    label('one', 'two');
+faults:
+  - "src/counter.tsx(12,9): TS6133: 'unused' is declared but its value is never read."
+  - "src/counter.tsx(14,13): TS2820: Type '\"buton\"' is not assignable to type '\"button\" | \"submit\" | \"reset\" | undefined'. Did you mean '\"button\"'?"
+  - "src/counter.tsx(14,50): TS2345: Argument of type 'string' is not assignable to parameter of type 'SetStateAction<number>'."
+  - "src/counter.tsx(14,71): TS2345: Argument of type 'number' is not assignable to parameter of type 'string'."
+  - "src/counter.tsx(15,25): TS2339: Property 'toUpperCase' does not exist on type 'number'."
+  - "src/counter.tsx(19,30): TS2322: Type '{ begin: number; }' is not assignable to type 'IntrinsicAttributes & CounterProps'. Property 'begin' does not exist on type 'IntrinsicAttributes & CounterProps'."
+  - "src/counter.tsx(3,10): TS2305: Module '\"./label\"' has no exported member 'gone'."
+  - "src/counter.tsx(4,25): TS2307: Cannot find module './nowhere' or its corresponding type declarations."
+  - "src/label.ts(3,3): TS2322: Type 'string | undefined' is not assignable to type 'string'. Type 'undefined' is not assignable to type 'string'."
+  - "src/label.ts(5,25): TS7006: Parameter 'value' implicitly has an 'any' type."
+  - "src/label.ts(8,14): TS2741: Property 'y' is missing in type '{ x: number; }' but required in type '{ x: number; y: number; }'."
+  - "src/label.ts(9,1): TS2322: Type 'number' is not assignable to type 'string'."
+  - "src/label.ts(9,1): TS2531: Object is possibly 'null'."
+  - "src/words.test.ts(1,23): TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled."
+  - "src/words.test.ts(2,14): TS2554: Expected 1 arguments, but got 2."

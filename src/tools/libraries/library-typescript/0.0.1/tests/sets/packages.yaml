@@ -1,0 +1,80 @@
+# Packages as pnpm installs them, by links into one folder: one that says its types by exports, one with types of its own
+# folder, one of code alone, and one that needs another only it can see. The folder's workspace stands above it.
+folder: packages/map
+# the package of code alone: said once, as one whose types are missing
+missing: [ plain-code ]
+links:
+  packages/map/node_modules/chart-kit: .pnpm/chart-kit@2.0.0/node_modules/chart-kit
+  packages/map/node_modules/plain-code: .pnpm/plain-code@1.0.0/node_modules/plain-code
+  packages/map/node_modules/@acme/words: ../../../words
+  node_modules/.pnpm/chart-kit@2.0.0/node_modules/scale-kit: ../../scale-kit@1.0.0/node_modules/scale-kit
+files:
+  packages/map/package.json: |
+    { "name": "map", "type": "module", "dependencies": { "chart-kit": "2.0.0", "plain-code": "1.0.0", "@acme/words": "workspace:*" } }
+  packages/map/tsconfig.json: |
+    { "extends": "../../tsconfig.base.json", "include": ["src/**/*.ts"], "exclude": ["src/old"] }
+  tsconfig.base.json: |
+    // the options of every package
+    {
+      "compilerOptions": {
+        "strict": true,
+        "target": "ES2022",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "types": [],
+      },
+    }
+  packages/map/src/index.ts: |
+    import { chart, type Chart } from 'chart-kit';
+    import { line } from 'chart-kit/lines';
+    import { hidden } from 'chart-kit/hidden';
+    import { word } from '@acme/words';
+    import plain from 'plain-code';
+    import { near } from './near';
+
+    export const one: Chart = chart(word);
+    export const two: string = one.scale.from;
+    export const three = line('1');
+    export const four = [hidden, plain, near];
+  packages/map/src/near.ts: |
+    export const near = 1;
+  packages/map/src/old/broken.ts: |
+    export const broken: string = 1;
+  packages/words/package.json: |
+    { "name": "@acme/words", "type": "module", "types": "./src/index.ts" }
+  packages/words/src/index.ts: |
+    export const word: string = 2;
+  node_modules/.pnpm/chart-kit@2.0.0/node_modules/chart-kit/package.json: |
+    {
+      "name": "chart-kit",
+      "version": "2.0.0",
+      "type": "module",
+      "exports": {
+        ".": { "types": "./types/index.d.ts", "default": "./index.js" },
+        "./lines": { "types": "./types/lines.d.ts", "default": "./lines.js" }
+      }
+    }
+  node_modules/.pnpm/chart-kit@2.0.0/node_modules/chart-kit/types/index.d.ts: |
+    import type { Scale } from 'scale-kit';
+    export interface Chart { readonly scale: Scale }
+    export declare function chart(points: readonly number[]): Chart;
+  node_modules/.pnpm/chart-kit@2.0.0/node_modules/chart-kit/types/lines.d.ts: |
+    export declare function line(width: number): string;
+  node_modules/.pnpm/chart-kit@2.0.0/node_modules/chart-kit/types/hidden.d.ts: |
+    export declare const hidden: number;
+  node_modules/.pnpm/scale-kit@1.0.0/node_modules/scale-kit/package.json: |
+    { "name": "scale-kit", "version": "1.0.0", "types": "index.d.ts" }
+  node_modules/.pnpm/scale-kit@1.0.0/node_modules/scale-kit/index.d.ts: |
+    export interface Scale { readonly from: number }
+  node_modules/.pnpm/plain-code@1.0.0/node_modules/plain-code/package.json: |
+    { "name": "plain-code", "version": "1.0.0", "main": "index.js" }
+  node_modules/.pnpm/plain-code@1.0.0/node_modules/plain-code/index.js: |
+    module.exports = 1;
+faults:
+  - "../words/src/index.ts(1,14): TS2322: Type 'number' is not assignable to type 'string'."
+  - "src/index.ts(10,27): TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."
+  - "src/index.ts(3,24): TS2307: Cannot find module 'chart-kit/hidden' or its corresponding type declarations."
+  - "src/index.ts(5,19): TS7016: Could not find a declaration file for module 'plain-code'. 'node_modules/plain-code/index.js' implicitly has an 'any' type. Try `npm i --save-dev @types/plain-code` if it exists or add a new declaration (.d.ts) file containing `declare module 'plain-code';`"
+  - "src/index.ts(6,22): TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './near.js'?"
+  - "src/index.ts(8,33): TS2345: Argument of type 'string' is not assignable to parameter of type 'readonly number[]'."
+  - "src/index.ts(9,14): TS2322: Type 'number' is not assignable to type 'string'."

@@ -20,6 +20,11 @@ declare module 'plicea:page-tools' {
   export const ADMIN: ReadonlyArray<import('./client/page-tools').PageTool>;
   export const BASE: ReadonlyArray<import('./client/page-tools').PageTool>;
 }
+/* the texts of files of a package of npm that are read and never run, as the declarations of a language, by their paths
+   from the folder that is named: package-texts:<package>/<folder>/<names with *> (scripts/package-texts.mjs) */
+declare module 'package-texts:*' {
+  export const texts: Readonly<Record<string, string>>;
+}
 declare module 'plicea:lent/client' {
   /* what the pages lend a package's code at once, and what when it first takes it */
   export const MODULES: import('./loaded').LentModules;

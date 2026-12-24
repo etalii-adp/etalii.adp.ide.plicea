@@ -1,0 +1,22 @@
+# A tsconfig.json with faults of its own.
+files:
+  tsconfig.json: |
+    {
+      "compilerOptions": {
+        "strict": "yes",
+        "target": "ES1999",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "strictNull": true,
+        "types": [],
+        "isolatedDeclarations": true
+      },
+      "include": ["src"]
+    }
+  src/main.ts: |
+    export const main: string = 1;
+faults:
+  - "tsconfig.json(3,15): TS5024: Compiler option 'strict' requires a value of type boolean."
+  - "tsconfig.json(4,15): TS6046: Argument for '--target' option must be: 'es6', 'es2015', 'es2016', 'es2017', 'es2018', 'es2019', 'es2020', 'es2021', 'es2022', 'es2023', 'es2024', 'es2025', 'esnext'."
+  - "tsconfig.json(7,5): TS5023: Unknown compiler option 'strictNull'."
+  - "tsconfig.json(9,5): TS5069: Option 'isolatedDeclarations' cannot be specified without specifying option 'declaration' or option 'composite'."
