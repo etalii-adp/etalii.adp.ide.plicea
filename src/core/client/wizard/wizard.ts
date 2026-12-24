@@ -21,7 +21,10 @@ import { Examples, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary,
 import {
   keptOf,
   madeOf,
+  areasOf,
   asksNoRecipes,
+  keepArea,
+  linesOf,
   noAnswers,
   offeredOf,
   requestOf,
@@ -99,6 +102,12 @@ async function start(): Promise<void> {
 
   let step = 0;
   let reached = 0;
+  /* what the page shows of a step, and no answer: what is typed to find a choice or a recipe, the questions and the
+     areas that are open, and the choices a person changed, which stay in sight */
+  let sought = '';
+  const openQuestions = new Set<string>();
+  const openAreas = new Set<string>();
+  const changed = new Set<string>();
   let busy = false;
   /* what the storage refused the name for, until another name is typed */
   let refused = '';
@@ -161,7 +170,7 @@ async function start(): Promise<void> {
   function hierarchy(): Level[] {
     const mine = kept();
     const areas: Level[] = [];
-    const put = (parent: Level, element: RecipeElementInfo): void => {
+    const put = (parent: Level, element: RecipeElementInfo, from: string): void => {
       const kind = catalogue.kinds[element.kind];
       /* a recipe that asks for a kind whose tool is not in the build leaves it out, and says so (spec 110, FR-009) */
       if (!kind) {
@@ -183,12 +192,14 @@ async function start(): Promise<void> {
           kind: element.kind,
           icon: element.icon || kind.icon,
           colour: kind.colour,
+          from: [],
           children: [],
         };
         parent.children.push(level);
       }
+      level.from.push(from);
       for (const child of element.children) {
-        put(level, child);
+        put(level, child, from);
       }
     };
     for (const area of catalogue.areas) {
@@ -201,11 +212,12 @@ async function start(): Promise<void> {
         kind: AREA,
         icon: area.icon || catalogue.kind(AREA).icon,
         colour: catalogue.kind(AREA).colour,
+        from: [],
         children: [],
       };
       for (const picked of recipes) {
         for (const element of picked.elements) {
-          put(level, element);
+          put(level, element, picked.id);
         }
       }
       areas.push(level);
@@ -266,11 +278,21 @@ async function start(): Promise<void> {
       );
     }
     if (id === 'technology' || id === 'delivery') {
+      const usual = new Set(size()?.suggests);
       return h(Questions, {
         key: id,
-        asked: catalogue.questionsFor(answers.sizeId).filter(question => question.step === id),
+        lines: linesOf(
+          catalogue.questionsFor(answers.sizeId).filter(question => question.step === id),
+          option => answers.options.has(option) || usual.has(option) || changed.has(option),
+          openQuestions,
+          sought,
+        ),
         chosen: answers.options,
+        sought,
         toggle: toggleOption,
+        open: openQuestion,
+        seek,
+        says,
       });
     }
     if (id === 'recipes') {
@@ -282,9 +304,10 @@ async function start(): Promise<void> {
       }
       return h(Recipes, {
         key: id,
-        areas: catalogue.areas,
-        offered: all,
+        lines: areasOf(catalogue.areas, all, answers.aside, openAreas, sought),
+        offered: all.length,
         aside: answers.aside,
+        sought,
         kept: kept().length,
         tree: hierarchy(),
         name: answers.name,
@@ -292,6 +315,10 @@ async function start(): Promise<void> {
         brief: brief && { name: catalogue.brief, icon: brief.icon, colour: brief.colour },
         toggle: toggleRecipe,
         all: keepAll,
+        open: openArea,
+        area: toggleArea,
+        seek,
+        points,
       });
     }
     const copied = example();
@@ -405,14 +432,18 @@ async function start(): Promise<void> {
   function render(focus = true): void {
     const at = STEPS[step];
     reached = Math.max(reached, step);
-    const scroll = $maybe('.wz-recs', stage)?.scrollTop ?? 0;
+    /* what was typed to find something is of the step it was typed on */
+    if (step !== shows) {
+      sought = '';
+    }
+    const scroll = $maybe('.wz-list', stage)?.scrollTop ?? 0;
     /* a picture of the step that is left, taken while it still shows */
     const left = step === shows || still ? null : $maybe('.wz-page:not(.was)', stage);
     const was = left ? (left.cloneNode(true) as HTMLElement) : null;
     draw(stage, view());
     turn(was, step > shows ? 1 : -1);
     shows = step;
-    const list = $maybe('.wz-recs', stage);
+    const list = $maybe('.wz-list', stage);
     if (list) {
       list.scrollTop = scroll;
     }
@@ -557,8 +588,68 @@ async function start(): Promise<void> {
     if (!answers.options.delete(id)) {
       answers.options.add(id);
     }
+    changed.add(id);
     show(`[data-opt="${id}"]`);
   });
+  const flip = (set: Set<string>, id: string): void => {
+    if (!set.delete(id)) {
+      set.add(id);
+    }
+  };
+  const openQuestion = idle((id: string) => {
+    flip(openQuestions, id);
+    show(`[data-more="${id}"]`);
+  });
+  const openArea = idle((name: string) => {
+    flip(openAreas, name);
+    show(`[data-fold="${name}"]`);
+  });
+  const toggleArea = idle((name: string) => {
+    keepArea(answers, offered(), name);
+    show(`[data-keep="${name}"]`);
+  });
+  /* what is typed to find a choice or a recipe: the field keeps the focus */
+  const seek = idle((text: string) => {
+    sought = text;
+    render(false);
+    if (!text) {
+      $maybe('#wz-seek', stage)?.focus();
+    }
+  });
+  /* what a small switch is, said under the questions while it is pointed at or has the focus */
+  function says(text: string): void {
+    const line = $maybe('.wz-said', stage);
+    if (line) {
+      line.textContent = text;
+    }
+  }
+  /* The recipe that is pointed at or has the focus marks what it adds in the hierarchy, and the hierarchy shows the
+     first of it; it does not glide there for who asked for less motion. */
+  const at = { pointer: '', focus: '' };
+  function points(by: 'pointer' | 'focus', recipe: string): void {
+    at[by] = recipe;
+    /* the one with the focus where there is one: leaving it gives the hierarchy back to the one that is pointed at */
+    const id = at.focus || at.pointer;
+    const tree = $maybe('.wz-tree', stage);
+    if (!tree) {
+      return;
+    }
+    let first: HTMLElement | undefined;
+    for (const row of tree.querySelectorAll<HTMLElement>('.wz-row')) {
+      const mine = !!id && (row.dataset.from ?? '').split(' ').includes(id);
+      row.classList.toggle('mark', mine);
+      if (mine) {
+        first ??= row;
+      }
+    }
+    if (!first) {
+      return;
+    }
+    const top = first.offsetTop - tree.offsetTop;
+    if (top < tree.scrollTop || top + first.offsetHeight > tree.scrollTop + tree.clientHeight) {
+      tree.scrollTo({ top: Math.max(0, top - first.offsetHeight * 2), behavior: still ? 'auto' : 'smooth' });
+    }
+  }
   const toggleRecipe = idle((id: string) => {
     if (!answers.aside.delete(id)) {
       answers.aside.add(id);
