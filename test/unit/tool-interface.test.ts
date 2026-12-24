@@ -194,10 +194,7 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.repositoryOf': 'the repository a link reads, for any tool that shows a link',
   'hierarchy.setEntryKey':
     'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
-  'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
-  'shell.closePopup': 'the popups of the page, which any tool opens',
-  'shell.popup': 'the popups of the page, which any tool opens',
   'shell.animated': 'whether moving is animated, for any tool that shows the button that says so beside its zoom',
   'shell.animate': 'turns animated moving on or off, for any tool that shows that button beside its zoom',
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
@@ -205,7 +202,6 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'links.link': 'links items of several documents as one command, for any tool that makes an item as one that exists',
   'shell.shownAs': 'the way an item shows now, which any tool that draws a document itself reads',
-  'shell.openText': 'opens a file as text at a line, for any tool that says where in a file something is',
   'settings.open': 'opens the settings at those of a tool, for any tool that cannot start without one of them',
   'debug.start': 'debugs a program through a connection to its debugger, for any tool that starts programs',
   'debug.debugging': 'whether a program is debugged now, for any tool that starts programs to be debugged',

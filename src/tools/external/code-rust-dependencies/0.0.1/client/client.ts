@@ -1,0 +1,16 @@
+/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient). It is a tool a person
+   adds to a folder, a Rust solution, a Rust project or a Rust file (Add Tool in its context menu, kept in the
+   .adp under tools), and only there it adds Dependencies to the ways the item shows in. */
+import type { AddedWay, ToolClient } from '../../../../../core/platform/client/statement';
+import { kind as area } from '../../../../adp-users/structure-area/0.0.1/public';
+import { kind as group } from '../../../../adp-users/structure-group/0.0.1/public';
+import { kind as file } from '../../../../adp-users/source-rust/0.0.1/public';
+import { kind as project } from '../../../code-rust-project/0.0.1/public';
+import { kind as solution } from '../../../code-rust-solution/0.0.1/public';
+import { view } from './view';
+
+const KINDS = [solution.name, project.name, group.name, area.name, file.name] as const;
+
+export const tool = {
+  adds: KINDS.map((kind): AddedWay => ({ kind, way: 'dependencies', view, added: 'Rust Dependencies' })),
+} satisfies ToolClient;

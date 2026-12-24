@@ -229,12 +229,11 @@
 .wz-size {
   border: 1px solid var(--ctl);
   border-radius: 8px;
-  padding: 12px;
+  padding: 9px 12px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   text-align: left;
-  min-height: 158px;
 }
 .wz-size:hover {
   background: var(--hover);
@@ -247,21 +246,26 @@
 .wz-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2px;
+  gap: 8px;
+}
+.wz-top b {
+  flex: 1;
+  min-width: 0;
 }
 .wz-top .i {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+  flex: none;
   color: var(--link);
 }
 .wz-scale {
   display: inline-flex;
-  gap: 3px;
+  gap: 2px;
+  flex: none;
 }
 .wz-scale i {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--ctl);
 }
@@ -276,12 +280,13 @@
   font-size: 12px;
   line-height: 1.35;
 }
+/* what a kind of solution or an example holds, as one sentence of parts */
 .wz-parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
 }
 .wz .chip {
   display: inline-flex;
@@ -293,10 +298,6 @@
   color: var(--muted);
   font-size: 11px;
   white-space: nowrap;
-}
-.wz-size.on .chip {
-  background: rgba(127, 127, 127, 0.22);
-  color: var(--fg);
 }
 
 /* the examples, under the kinds of solution: each is one line of a tile, its icon beside what it is */
@@ -353,7 +354,8 @@
   color: var(--muted);
 }
 .wz-exs .wz-sizes {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 .wz-ex {
   border: 1px solid var(--ctl);
@@ -391,12 +393,6 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
-  /* four examples side by side: what each is about takes one line, and the whole of it shows on hover */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden;
 }
 
 /* a question and what there is to choose */
@@ -417,6 +413,103 @@
   font-weight: 600;
 }
 .wz-q legend small {
+  color: var(--muted);
+  font-size: 12px;
+}
+/* what is typed to find a choice or a recipe */
+.wz-seek {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin-bottom: 10px;
+  padding: 0 8px;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  background: var(--editor);
+  color: var(--muted);
+}
+.wz-seek:focus-within {
+  border-color: var(--accent);
+}
+.wz-seek .i {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.wz-seek input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+}
+.wz-none button {
+  margin-left: 8px;
+  color: var(--link);
+}
+.wz-none button:hover {
+  text-decoration: underline;
+}
+/* a question as one line: its name, then what is chosen and what is usual, then the number of the others */
+.wz-q:not(.open) {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 8px;
+}
+.wz-q:not(.open) legend {
+  float: left;
+  margin: 0;
+  min-height: 24px;
+}
+.wz-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.wz-sw {
+  height: 24px;
+  padding: 0 8px 0 5px;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.wz-sw:hover {
+  background: var(--hover);
+}
+.wz-sw.on {
+  border-color: var(--accent);
+  background: var(--sel);
+}
+.wz-sw .wz-box {
+  margin: 0;
+}
+.wz-more {
+  height: 24px;
+  padding: 0 4px;
+  color: var(--link);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.wz-more:hover {
+  text-decoration: underline;
+}
+.wz-q.open .wz-more {
+  justify-self: start;
+}
+/* what the switch that is pointed at or has the focus is */
+.wz-said {
+  margin: 4px 0 0;
+  min-height: 17px;
   color: var(--muted);
   font-size: 12px;
 }
@@ -494,11 +587,70 @@
 .wz-recs {
   flex: 1.25;
   min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wz-recs .wz-seek {
+  margin-bottom: 8px;
+}
+.wz-list {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
   gap: 5px;
   padding-right: 4px;
+  margin-top: 4px;
+}
+/* an area: whether its recipes are kept, and its name, which opens it */
+.wz-recs h4.wz-area {
+  flex: none;
+  margin: 0;
+  gap: 2px;
+  font-weight: 500;
+}
+.wz-keep {
+  width: 24px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.wz-keep .wz-box {
+  margin: 0;
+}
+.wz-fold {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px 0 2px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  font-weight: 600;
+}
+.wz-fold:hover,
+.wz-keep:hover {
+  background: var(--hover);
+}
+.wz-fold span {
+  flex: 1;
+  min-width: 0;
+}
+.wz-fold small {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.wz-fold .i.down {
+  transform: rotate(90deg);
+}
+.wz-rec {
+  margin-left: 26px;
 }
 .wz-all {
   display: flex;
@@ -563,6 +715,14 @@
 .wz-row span {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.wz-tree {
+  position: relative;
+}
+/* what the recipe that is pointed at adds */
+.wz-row.mark {
+  background: var(--sel);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .wz-row.root {
   font-weight: 500;
@@ -673,9 +833,13 @@
     flex-direction: column;
   }
   .wz-recs,
+  .wz-list,
   .wz-tree {
     overflow: visible;
     flex: none;
+  }
+  .wz-q:not(.open) {
+    grid-template-columns: minmax(0, 1fr);
   }
   .wz-main header {
     padding: 14px 16px 10px;
