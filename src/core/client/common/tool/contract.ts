@@ -52,6 +52,7 @@ import type {
   PropSheet,
   ToolboxEntry,
   ToolboxGroup,
+  ItemChecked,
   ToolProblem,
   ShownProblem,
   FailedStep,
@@ -393,6 +394,13 @@ export interface HostProblems {
   /* says that something the person did to an item failed, in the Problems tool window instead of a notice: it stays
      an error of the item until the person dismisses it (etalii.adp's validation rules, Peter 2026-12-13) */
   failed: (item: Item, message: string) => void;
+  /* how far the service's check of an item's files is, where the tool of its kind checks them as a whole (FolderChecks,
+     src/core/platform/service/statement.ts), and what the last one came to; what it found is in the Problems */
+  checked: (item: Item) => ItemChecked | undefined;
+  /* told at once, and whenever what checked answers may be another, until let go */
+  onChecked: (run: () => void) => () => void;
+  /* shows the Problems; false where this page offers none */
+  show: () => boolean;
 }
 
 /* ide-toolbox, the Toolbox: what it offers while the tool shows */
@@ -785,6 +793,10 @@ export interface PageToolbox extends HostToolbox {
 export interface PageProblems {
   report: (item: Item, found: readonly ToolProblem[], from?: string) => void;
   now: () => readonly ShownProblem[];
+  /* how far the service's check of an item's files is, where its tool checks them as a whole */
+  checked: (item: Item) => ItemChecked | undefined;
+  /* shows the window of the Problems; false where the page offers none */
+  show: () => boolean;
   /* lists a failure of something that was done as an error of an item (the root where it is of no item), with a step
      that takes it again where there is one, and shows the Problems; false where this page shows no Problems, which
      says it in a notice then */
@@ -1028,6 +1040,9 @@ export interface ToolViews {
   textFileOf: (kind: string) => string | undefined;
   /* the small picture on the card of an item on a canvas, where its tool draws one of its own */
   thumbOf: (kind: string) => (() => VNode) | undefined;
+  /* what the tool of a kind shows at the right of the breadcrumbs while an item of it shows on the canvas of a level
+     (ToolClient.beside), where it has any; a page whose tools have none says nothing */
+  besideOf?: (kind: string) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
   /* the settings of the tool of a kind, where it has any; a page whose tools have none says nothing */
   settingsOf?: (kind: string) => readonly ToolSetting[];
   /* the tools without a kind that have settings of their own, as OSM Overpass, each with what it is called and its

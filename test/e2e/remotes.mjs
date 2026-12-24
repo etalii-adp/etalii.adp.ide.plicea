@@ -3,7 +3,7 @@
    warning away within two seconds, removing the last one brings it back, and pressing it sets a remote up. */
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
@@ -122,7 +122,10 @@ await test('a linked repository that goes nowhere is warned of too, and Manage R
     inParts('-c', 'user.name=Dana', '-c', 'user.email=dana@example.test', 'commit', '-q', '-m', 'Parts');
     const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
     const link = join(clone.folder, 'components', 'outage-map', '.adp');
-    await writeFile(link, (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"`));
+    await writeFile(
+      link,
+      (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"\n  ref: develop`),
+    );
     clone.git('commit', '-q', '-am', 'The outage map from the parts');
     const page = await newPage(await another(), errors);
     await inIde(page, program, clone.folder);
@@ -178,8 +181,9 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       code: program.startCode,
     });
     await onPage(page, 'projects');
-    /* makes a project, with what was chosen at the last step, and says where it is */
-    const make = async (name, choose) => {
+    /* makes a project, with what was chosen at the last step, and says where it is; starts is where the last step
+       says its repository goes before anything is chosen: where the last project went (spec 125, FR-018) */
+    const make = async (name, choose, starts = 'none') => {
       await open(page, program, 'wizard/');
       await ready(page);
       await page.locator('[data-size="console"]').click();
@@ -190,7 +194,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
       const folder = join(program.home, name.toLowerCase().replace(/ /g, '-'));
       await page.locator('#wz-path').fill(folder);
       await page.locator('.wz [data-next]').click();
-      equal(await page.locator('.rs-host.on').getAttribute('data-host'), 'none', 'what the last step starts with');
+      equal(await page.locator('.rs-host.on').getAttribute('data-host'), starts, 'what the last step starts with');
       await choose();
       equal(await page.locator('.wz [data-next]').innerText(), 'Create Project', 'what the last step offers');
       await page.locator('.wz [data-next]').click();
@@ -222,21 +226,32 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     );
     await warns(page, '', 'the warning of a project whose repository goes somewhere');
 
-    /* Azure DevOps names the repository on its page by hand; the address can be changed before it is written */
-    const azure = await make('Tide Tables', async () => {
-      await page.locator('[data-host="azure"]').click();
-      await page.locator('#wz-f-organization').fill('contoso');
-      await page.locator('#wz-f-project').fill('Harbour');
-      assert(
-        /and name it Tide-Tables/.test(await page.locator('.rs-new').innerText()),
-        'the name to type at Azure DevOps',
-      );
-      /* a field that is missing is said, and nothing is made */
-      await page.locator('#wz-f-project').fill('');
-      await page.locator('.wz [data-next]').click();
-      equal(await page.locator('#wz-rerr').innerText(), 'Fill in the project of the address.', 'a field left out');
-      await page.locator('#wz-remote').fill('https://dev.azure.com/contoso/Harbour/_git/tides');
-    });
+    /* Azure DevOps names the repository on its page by hand; the address can be changed before it is written. The step
+       starts with GitHub and its owner, where the project before this one went. */
+    const azure = await make(
+      'Tide Tables',
+      async () => {
+        equal(await page.locator('#wz-f-owner').inputValue(), 'dana-lee', 'the owner the last project had');
+        equal(
+          await page.locator('#wz-remote').inputValue(),
+          'https://github.com/dana-lee/Tide-Tables.git',
+          'the address the next project starts with',
+        );
+        await page.locator('[data-host="azure"]').click();
+        await page.locator('#wz-f-organization').fill('contoso');
+        await page.locator('#wz-f-project').fill('Harbour');
+        assert(
+          /and name it Tide-Tables/.test(await page.locator('.rs-new').innerText()),
+          'the name to type at Azure DevOps',
+        );
+        /* a field that is missing is said, and nothing is made */
+        await page.locator('#wz-f-project').fill('');
+        await page.locator('.wz [data-next]').click();
+        equal(await page.locator('#wz-rerr').innerText(), 'Fill in the project of the address.', 'a field left out');
+        await page.locator('#wz-remote').fill('https://dev.azure.com/contoso/Harbour/_git/tides');
+      },
+      'github',
+    );
     equal(
       remotesOf(azure).split('\n')[0],
       'origin\thttps://dev.azure.com/contoso/Harbour/_git/tides (fetch)',
@@ -271,6 +286,34 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     await page.locator('#wz-name').fill('Quay Side');
     const inside = join(outer, 'quay-side');
     await page.locator('#wz-path').fill(inside);
+    /* what the location holds is said before the project is made, on the step a person is on (spec 125, FR-023) */
+    await page
+      .locator('.wz-now [data-now="repository"]', {
+        hasText: `Joins the repository at ${outer}, and keeps its remotes`,
+      })
+      .waitFor();
+    /* a folder that holds something is refused by the storage: the wizard goes to the step it is about, says why there
+       and keeps every answer (FR-024) */
+    const full = join(program.home, 'full-folder');
+    await mkdir(full);
+    await writeFile(join(full, 'notes.txt'), 'kept');
+    await page.locator('#wz-path').fill(full);
+    await page.locator('.wz-step', { hasText: 'Technology' }).click();
+    await page.locator('.wz [data-create]').click();
+    await page.locator('#wz-err', { hasText: `${full} is not empty.` }).waitFor();
+    equal(
+      [
+        await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent),
+        await page.locator('#wz-name').inputValue(),
+        await page.locator('#wz-path').inputValue(),
+        await page.locator('#wz-path').evaluate(field => field === document.activeElement),
+        await page.locator('.wz [data-next]').isEnabled(),
+      ].join(),
+      ['Name and location', 'Quay Side', full, true, true].join(),
+      'where a refusal of the location leads, and what it keeps',
+    );
+    await page.locator('#wz-path').fill(inside);
+    equal(await page.locator('#wz-err').isHidden(), true, 'whether the refusal is gone once the location is another');
     await page.locator('.wz [data-next]').click();
     await page.locator('#wz-kept').waitFor();
     equal(await page.locator('.rs-host').count(), 0, 'what is asked of a repository that goes somewhere');

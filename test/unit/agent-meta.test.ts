@@ -62,7 +62,9 @@ test("every call of a tool's service the agent may make has a name an API takes,
   const offered = Object.entries(userTools().calls ?? {}).flatMap(([type, calls]) => {
     /* a tool without a kind that a person adds to an item is called by its own name */
     const family = agentForms().find(([one]) => one === type)?.[1].name ?? userTools().added?.[type]?.name ?? type;
-    return Object.entries(calls).flatMap(([name, one]) => (one.agent ? [{ name: `${family}_${name}`, one }] : []));
+    return Object.entries(calls).flatMap(([name, one]) =>
+      one.agent ? [{ name: `${one.agent.family ?? family}_${name}`, one }] : [],
+    );
   });
   const names = offered.map(({ name }) => name);
   for (const expected of [
@@ -75,6 +77,7 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'nodejs_project_test',
     'nodejs_project_debug_start',
     'nodejs_solution_debug_start',
+    'typescript_component_check',
     'sonar_run',
     'sonar_findings',
     'githistory_summary',

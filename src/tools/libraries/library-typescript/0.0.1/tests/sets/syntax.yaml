@@ -1,0 +1,18 @@
+# What cannot be read: only that is said, and nothing of the types.
+files:
+  tsconfig.json: |
+    { "compilerOptions": { "strict": true, "module": "ESNext", "moduleResolution": "Bundler", "jsx": "preserve" } }
+  src/open.tsx: |
+    export const open = <div>;
+    export const type: string = 1;
+  src/brace.ts: |
+    export function brace( {
+      return 1;
+  src/right.ts: |
+    export const right: string = 1;
+faults:
+  - "src/brace.ts(2,10): TS1005: ':' expected."
+  - "src/brace.ts(2,11): TS1005: ':' expected."
+  - "src/brace.ts(3,1): TS1005: '}' expected."
+  - "src/open.tsx(1,22): TS17008: JSX element 'div' has no corresponding closing tag."
+  - "src/open.tsx(3,1): TS1005: '</' expected."

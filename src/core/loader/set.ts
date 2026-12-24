@@ -5,7 +5,16 @@
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
 import type { Sharing } from '../storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
-import type { Starter, ToolDiscovery, ToolIo, ToolKind, ToolNamed, ToolPlace, WizardPart } from '../platform/kind';
+import type {
+  Starter,
+  ToolDiscovery,
+  ToolIo,
+  ToolKind,
+  ToolNamed,
+  ToolPlace,
+  ToolShared,
+  WizardPart,
+} from '../platform/kind';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
@@ -45,6 +54,8 @@ export interface ToolSet extends SharedTools {
   readonly wizard: readonly WizardPart[];
   /* what a new item starts with, by the name of its kind: where a person adds it, and where the agent does */
   readonly starters: Readonly<Record<string, Starter>>;
+  /* what the folder of a new item of a kind that is a level starts with, by the name of its kind */
+  readonly newFolders?: Readonly<Record<string, NonNullable<ToolShared['newFolder']>>>;
   /* the forms on disk of the kinds kept as the files of a folder, by the type of their kind */
   readonly folders: Readonly<Record<string, FolderForm<unknown>>>;
   /* what keeps a tool from reading a document, by the name of its kind */
@@ -209,6 +220,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     offered: all.flatMap(set => set.offered),
     wizard: all.flatMap(set => set.wizard),
     starters: Object.assign({}, ...all.map(set => set.starters)),
+    newFolders: Object.assign({}, ...all.map(set => set.newFolders ?? {})),
     forms: Object.assign({}, ...all.map(set => set.forms)),
     folders: Object.assign({}, ...all.map(set => set.folders)),
     unnamed: unnamed[0],

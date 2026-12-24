@@ -52,7 +52,13 @@ export const gitPart = (): (PageGit & PageCommit) | undefined => {
 };
 /* the part that holds the Problems (ide-problems, a system tool every page is given); a page given none lists nothing
    and takes no report */
-const noProblems: PageProblems = { report: () => undefined, now: () => [], failed: () => false };
+const noProblems: PageProblems = {
+  report: () => undefined,
+  now: () => [],
+  checked: () => undefined,
+  show: () => false,
+  failed: () => false,
+};
 export const problemsPart = (): PageProblems => partWith(one => one.problems)?.problems ?? noProblems;
 /* the part that holds the Toolbox (ide-toolbox, a system tool every page with a Toolbox is given) */
 export const toolboxPart = (): PageToolbox => {

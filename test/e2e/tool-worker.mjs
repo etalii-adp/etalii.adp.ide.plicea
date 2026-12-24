@@ -84,7 +84,9 @@ try {
   await first.close();
   equal(await waits, { text: 'SIX', asked: 1 }, 'the answer of the worker the other page lent');
   equal(fetched.length, 3, "fetches of the tool's work in all");
-  assert(second.workers().length === 1, 'the page that is left lends the worker');
+  /* the page lends a worker to other tools as well, as to the one that checks the example's component */
+  const lent = second.workers().filter(worker => worker.url().endsWith(`${NOTE}worker.js`));
+  equal(lent.length, 1, 'workers of the tool that the page that is left lends');
   console.log('ok   work beside the service in the online version, lent by a page');
 } finally {
   await browser.close();

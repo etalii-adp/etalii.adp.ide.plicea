@@ -11,7 +11,20 @@ import {
 } from '../../src/core/service/common/catalogue/wizard';
 import {
   areasOf,
+  asLastTime,
+  entryOf,
+  existingSays,
+  locationRefusal,
+  refusalStep,
+  isAsLastTime,
   keepArea,
+  keptRemote,
+  leftOf,
+  remembered,
+  rememberedNow,
+  restored,
+  switchOption,
+  type Offer,
   keptOf,
   linesOf,
   matches,
@@ -352,4 +365,301 @@ test('every choice and recipe the tools of the build bring is in the lists of it
     [finance?.area.name, finance?.offered, finance?.shown.map(recipe => recipe.id).join()],
     ['Finance', 1, 'books'],
   );
+});
+
+/* what each kind of solution is asked about, and what is offered now */
+const ASKED = (sizeId: string): Set<string> =>
+  new Set(
+    questionsOf()
+      .filter(question => !question.sizes?.length || question.sizes.includes(sizeId))
+      .flatMap(question => (question.options ?? []).map(option => option.id ?? '')),
+  );
+const OFFER: Offer = {
+  sizes: SIZES,
+  examples: [example],
+  asked: ASKED,
+  recipes: RECIPES,
+  workspaces: ['w1', 'w2'],
+  services: ['github', 'gitlab'],
+  steps: 6,
+};
+const size = (id: string): AnswerSize => SIZES.find(one => one.id === id) ?? SIZES[0];
+const sorted = (set: Iterable<string>): string[] => [...set].sort();
+
+test('another kind of solution keeps what a person switched where it is asked about it, replaces what was only usual, and keeps aside what is still offered (FR-013)', () => {
+  const answers = noAnswers('w1');
+  startWithSize(answers, size('service'), ASKED('service'), RECIPES);
+  const usual = new Set(size('service').suggests);
+  /* a person adds Python and Redis, and takes a usual choice out */
+  const out = size('service').suggests.find(option => ASKED('distributed').has(option)) ?? '';
+  for (const option of ['python', 'redis', out]) {
+    assert.ok(ASKED('service').has(option) && usual.has(option) === (option === out), option);
+    switchOption(answers, option);
+  }
+  const first = offeredOf(answers, RECIPES)[0].id;
+  answers.aside.add(first);
+  startWithSize(answers, size('distributed'), ASKED('distributed'), RECIPES);
+  /* what is usual for the new kind, with what the person did applied in the direction they did it */
+  const expected = new Set(size('distributed').suggests);
+  expected.add('python');
+  expected.add('redis');
+  expected.delete(out);
+  assert.deepEqual(sorted(answers.options), sorted(expected));
+  assert.deepEqual(sorted(answers.touched), sorted(['python', 'redis', out]));
+  assert.equal(
+    answers.aside.has(first),
+    offeredOf(answers, RECIPES).some(recipe => recipe.id === first),
+  );
+  /* what was only usual is replaced: nothing of a backend service's own usual choices is left but by the above */
+  const plain = noAnswers('w1');
+  startWithSize(plain, size('service'), ASKED('service'), RECIPES);
+  startWithSize(plain, size('console'), ASKED('console'), RECIPES);
+  assert.deepEqual(sorted(plain.options), sorted(size('console').suggests));
+  assert.deepEqual([...plain.touched], []);
+  /* a choice the new kind is not asked about is not made, and is no longer the person's */
+  const mobile = [...ASKED('mobile')].find(option => !ASKED('console').has(option)) ?? '';
+  assert.ok(mobile);
+  const app = noAnswers('w1');
+  startWithSize(app, size('mobile'), ASKED('mobile'), RECIPES);
+  if (app.options.has(mobile)) {
+    switchOption(app, mobile);
+  }
+  switchOption(app, mobile);
+  startWithSize(app, size('console'), ASKED('console'), RECIPES);
+  assert.deepEqual([app.options.has(mobile), app.touched.has(mobile)], [false, false]);
+  /* an example or an empty project in between loses nothing of it, and asks for none of it */
+  const back = noAnswers('w1');
+  startWithSize(back, size('service'), ASKED('service'), RECIPES);
+  switchOption(back, 'python');
+  startWithExample(back, example, name => name);
+  assert.deepEqual(requestOf(back, RECIPES, '').optionIds, []);
+  startEmpty(back);
+  assert.deepEqual(requestOf(back, RECIPES, '').optionIds, []);
+  startWithSize(back, size('distributed'), ASKED('distributed'), RECIPES);
+  assert.ok(back.options.has('python') && back.touched.has('python'));
+});
+
+test('answers that were left are written without an address, and gone on with as they were (FR-014, FR-017)', () => {
+  const answers = noAnswers('w2');
+  assert.equal(leftOf(answers, 0, undefined, new Date()), undefined);
+  startWithSize(answers, size('web'), ASKED('web'), RECIPES);
+  answers.name = 'Meter portal';
+  answers.branch = 'trunk';
+  switchOption(answers, 'redis');
+  const aside = offeredOf(answers, RECIPES)[0].id;
+  answers.aside.add(aside);
+  /* where the repository goes: the parts a hosting service asks, never an address, never the repository's name, and no
+     part that is written as a user name, a password or a token is */
+  assert.equal(keptRemote('none', {}), undefined);
+  assert.deepEqual(keptRemote('other', { owner: 'x' }), { host: 'other', fields: {} });
+  assert.deepEqual(
+    keptRemote('github', {
+      owner: 'etalii-adp',
+      name: 'meter-portal',
+      project: 'https://user:ghp_secret@github.com/x',
+      namespace: 'user:token',
+      workspace: 'me@host',
+    }),
+    { host: 'github', fields: { owner: 'etalii-adp' } },
+  );
+  const at = new Date('2026-12-24T12:50:00Z');
+  const left = leftOf(answers, 3, keptRemote('github', { owner: 'etalii-adp' }), at);
+  assert.ok(left);
+  const text = JSON.stringify({ version: 1, left });
+  assert.ok(!/:\/\/|@|address|typed"\s*:\s*"http/.test(text), text);
+  const entry = entryOf(text, new Date('2026-12-25T00:00:00Z'));
+  assert.deepEqual(entry?.left, left);
+  const again = restored(left, OFFER);
+  assert.deepEqual(
+    [
+      again?.step,
+      again?.gone,
+      again?.remote,
+      again?.answers.name,
+      again?.answers.sizeId,
+      again?.answers.workspace,
+      again?.answers.branch,
+    ],
+    [3, 0, { host: 'github', fields: { owner: 'etalii-adp' } }, 'Meter portal', 'web', 'w2', 'trunk'],
+  );
+  assert.deepEqual(sorted(again?.answers.options ?? []), sorted(answers.options));
+  assert.deepEqual([...(again?.answers.touched ?? [])], ['redis']);
+  assert.deepEqual([...(again?.answers.aside ?? [])], [aside]);
+  assert.deepEqual(
+    requestOf(again?.answers ?? noAnswers(), RECIPES, ''),
+    requestOf(answers, RECIPES, ''),
+    'the project that is made after going on is the one that was being made',
+  );
+  /* a copy of an example and an empty project are gone on with too */
+  const copy = noAnswers('w1');
+  startWithExample(copy, example, name => name);
+  const copied = leftOf(copy, 4, undefined, at);
+  assert.deepEqual(copied?.start, { example: 'atlas' });
+  assert.equal(restored(copied ?? left, OFFER)?.answers.exampleId, 'atlas');
+  const blank = noAnswers('w1');
+  startEmpty(blank);
+  assert.equal(restored(leftOf(blank, 0, undefined, at) ?? left, OFFER)?.answers.empty, true);
+});
+
+test('what was kept and is no longer offered is left out and counted, and nothing is gone on with when its kind or example is gone (FR-016)', () => {
+  const answers = noAnswers('w9');
+  startWithSize(answers, size('web'), ASKED('web'), RECIPES);
+  const left = leftOf(answers, 9, keptRemote('bitbucket', { workspace: 'team' }), new Date());
+  assert.ok(left);
+  left.chosen.push('cobol');
+  left.touched.push('cobol');
+  left.aside.push('mainframe-recipe');
+  const again = restored(left, OFFER);
+  /* a choice, a recipe, a workspace and a hosting service: four things */
+  assert.equal(again?.gone, 4);
+  assert.deepEqual(
+    [again?.answers.workspace, again?.remote, again?.step, again?.answers.options.has('cobol')],
+    ['w1', undefined, 5, false],
+  );
+  assert.deepEqual([...(again?.answers.touched ?? [])], []);
+  assert.deepEqual([...(again?.answers.aside ?? [])], []);
+  assert.equal(restored({ ...left, start: { size: 'mainframe' } }, OFFER), undefined);
+  assert.equal(restored({ ...left, start: { example: 'gone' } }, OFFER), undefined);
+  /* another address was only chosen, and is not a hosting service that can be gone */
+  assert.deepEqual(restored({ ...left, remote: { host: 'other', fields: {} } }, OFFER)?.remote, {
+    host: 'other',
+    fields: {},
+  });
+});
+
+test('what the browser keeps is read with suspicion: no JSON, another version or shape, an address in it, or answers older than 30 days (contract kept-answers, rules 1 to 4)', () => {
+  const now = new Date('2026-12-24T12:00:00Z');
+  const answers = noAnswers('w1');
+  startWithSize(answers, size('web'), ASKED('web'), RECIPES);
+  const left = leftOf(answers, 1, keptRemote('github', { owner: 'etalii-adp' }), new Date('2026-12-20T12:00:00Z'));
+  const last = remembered(undefined, answers, RECIPES, keptRemote('github', { owner: 'etalii-adp' }));
+  const good = { version: 1, left, last };
+  assert.deepEqual(entryOf(JSON.stringify(good), now), good);
+  assert.deepEqual(entryOf('{"version":1}', now), { version: 1 });
+  for (const bad of [
+    '',
+    'not json',
+    'null',
+    '[]',
+    '"text"',
+    JSON.stringify({ ...good, version: 2 }),
+    JSON.stringify({ left, last }),
+    JSON.stringify({ ...good, more: 1 }),
+    JSON.stringify({ ...good, left: { ...left, step: 'three' } }),
+    JSON.stringify({ ...good, left: { ...left, start: {} } }),
+    JSON.stringify({ ...good, left: { ...left, start: { size: 'web', example: 'atlas' } } }),
+    JSON.stringify({ ...good, left: { ...left, chosen: [1] } }),
+    JSON.stringify({ ...good, left: { ...left, at: 'yesterday' } }),
+    JSON.stringify({ ...good, last: { ...last, kinds: { web: { chosen: 'all', aside: [] } } } }),
+    /* an address, wherever it is put: as a field of its own, in place of a part, and beside another address */
+    JSON.stringify({ ...good, left: { ...left, address: 'https://user:token@github.com/x/y.git' } }),
+    JSON.stringify({ ...good, left: { ...left, remote: { host: 'github', fields: {}, address: 'https://x' } } }),
+    JSON.stringify({ ...good, left: { ...left, remote: { host: 'github', fields: { owner: 'user:token@host' } } } }),
+    JSON.stringify({ ...good, left: { ...left, remote: { host: 'other', fields: { typed: 'git.example/x' } } } }),
+    JSON.stringify({ ...good, last: { ...last, remote: { host: 'https://user:token@github.com', fields: {} } } }),
+  ]) {
+    assert.equal(entryOf(bad, now), undefined, bad.slice(0, 120));
+  }
+  /* 30 days are kept, a day more is not; what the last project remembers has no age */
+  const old = (at: string): unknown => entryOf(JSON.stringify({ ...good, left: { ...left, at } }), now)?.left;
+  assert.ok(old('2026-11-24T12:00:00Z'));
+  assert.equal(old('2026-11-23T12:00:00Z'), undefined);
+  assert.deepEqual(entryOf(JSON.stringify({ ...good, left: { ...left, at: '2026-01-01T00:00:00Z' } }), now), {
+    version: 1,
+    last,
+  });
+});
+
+test('a project that was made remembers its hosting service, workspace and branch, and for its kind its choices, to start from as last time (FR-018, FR-019)', () => {
+  const answers = noAnswers('w2');
+  startWithSize(answers, size('web'), ASKED('web'), RECIPES);
+  switchOption(answers, 'vue');
+  switchOption(answers, 'react');
+  answers.branch = 'trunk';
+  const aside = offeredOf(answers, RECIPES)[0].id;
+  answers.aside.add(aside);
+  answers.aside.add('not-offered');
+  const last = remembered(undefined, answers, RECIPES, keptRemote('github', { owner: 'etalii-adp', name: 'x' }));
+  assert.deepEqual(
+    [last.remote, last.workspace, last.branch, Object.keys(last.kinds), last.kinds.web.aside],
+    [{ host: 'github', fields: { owner: 'etalii-adp' } }, 'w2', 'trunk', ['web'], [aside]],
+  );
+  assert.ok(!JSON.stringify(last).includes('://'));
+  /* another address is not what the next project goes to; a copy and an empty project remember no choices, and keep
+     those of the kinds */
+  const copy = noAnswers('w1');
+  startWithExample(copy, example, name => name);
+  const after = remembered(last, copy, RECIPES, keptRemote('other', {}));
+  assert.deepEqual([after.remote, after.workspace, Object.keys(after.kinds)], [undefined, 'w1', ['web']]);
+  /* filled in for the next where it is still offered */
+  assert.deepEqual(rememberedNow(last, OFFER), {
+    workspace: 'w2',
+    branch: 'trunk',
+    remote: { host: 'github', fields: { owner: 'etalii-adp' } },
+  });
+  assert.deepEqual(rememberedNow({ ...last, workspace: 'w9', remote: { host: 'sourcehut', fields: {} } }, OFFER), {
+    workspace: '',
+    branch: 'trunk',
+    remote: undefined,
+  });
+  /* as last time: the choices of that project in place of the usual ones, each the person's own where it differs */
+  const next = noAnswers('w1');
+  startWithSize(next, size('web'), ASKED('web'), RECIPES);
+  assert.equal(isAsLastTime(next, last.kinds.web, ASKED('web')), false);
+  const gone = asLastTime(
+    next,
+    { chosen: [...last.kinds.web.chosen, 'cobol'], aside: [aside, 'gone-recipe'] },
+    size('web'),
+    ASKED('web'),
+    RECIPES,
+  );
+  assert.equal(gone, 2);
+  assert.deepEqual(sorted(next.options), sorted(answers.options));
+  assert.deepEqual(sorted(next.touched), ['react', 'vue']);
+  assert.deepEqual([...next.aside], [aside]);
+  assert.equal(isAsLastTime(next, last.kinds.web, ASKED('web')), true);
+  /* and what differs goes with the person to another kind */
+  startWithSize(next, size('mobile'), ASKED('mobile'), RECIPES);
+  assert.equal(next.options.has('vue'), ASKED('mobile').has('vue'));
+});
+
+test('a location that holds a project or a repository is said before the project is made, and a refusal names the step it is about (FR-023, FR-024)', () => {
+  const listed = [
+    { name: 'Atlas Platform', path: '/data/me/atlas-platform' },
+    { name: 'Meter hub', path: 'C:\\git\\meter-hub' },
+  ];
+  assert.equal(locationRefusal('/data/me/atlas-platform/', listed), 'Atlas Platform is kept in this folder already.');
+  assert.equal(locationRefusal(' C:/git/meter-hub ', listed), 'Meter hub is kept in this folder already.');
+  assert.equal(locationRefusal('/data/me/atlas', listed), '');
+  assert.equal(locationRefusal('', [{ name: 'Nowhere', path: '' }]), '');
+  /* it stops the project, with its step */
+  const answers = noAnswers('w1');
+  startWithSize(answers, SIZES[0]);
+  answers.name = 'Second';
+  assert.deepEqual(stopsOf(answers, [], '', locationRefusal('/data/me/atlas-platform', listed)), [
+    { step: 'location', why: 'Atlas Platform is kept in this folder already.' },
+  ]);
+  /* a repository that is there: what happens is said, and nothing where the project gets one of its own */
+  assert.equal(existingSays(null), '');
+  assert.equal(existingSays({ folder: '', remotes: [] }), '');
+  assert.equal(existingSays({ folder: '/git/mono', remotes: [] }), 'Joins the repository at /git/mono');
+  assert.equal(
+    existingSays({ folder: '/git/mono', remotes: [{ name: 'origin' }] }),
+    'Joins the repository at /git/mono, and keeps its remotes',
+  );
+  /* what the storage refuses, by the step it is about */
+  assert.equal(refusalStep('taken', 'There is already a project called "X".', false), 'name');
+  assert.equal(refusalStep('invalid', 'A name cannot contain \\ / : * ? " < > |', true), 'name');
+  assert.equal(refusalStep('not-empty', '/git/x is not empty. Choose an empty folder.', true), 'location');
+  assert.equal(
+    refusalStep('not-a-folder', 'x is not a whole path. Enter the folder as your computer names it.', false),
+    'location',
+  );
+  assert.equal(refusalStep('outside', '/etc is not a folder in /data.', false), 'location');
+  assert.equal(refusalStep('invalid', '"a b" is not a name a branch can have.', false), 'location');
+  assert.equal(refusalStep('incomplete', 'Enter the address of the repository.', true), 'repository');
+  assert.equal(refusalStep('git', 'The address is not one git takes.', true), 'repository');
+  /* with no remote asked for, nothing is about the repository; what says nothing of a step is said with the name */
+  assert.equal(refusalStep('git', 'The address is not one git takes.', false), 'name');
+  assert.equal(refusalStep('', 'The storage does not answer.', false), 'name');
 });

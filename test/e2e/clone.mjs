@@ -40,9 +40,10 @@ const site = await serve(resolve('dist/pages'));
 /* What a real workspace does not show of the online version: an element that is kept inside the file of its model is none
    of the files'. And this clone is of the project's folder alone, without the components its links lead to, so each
    link shows as a link, under its own name and with the branch it follows, with nothing under it (links.mjs has the
-   example with its components). */
+   example with its components). The map follows no branch, so online its row says of no link: it is told by its name. */
 const INSIDE = ['Entity type'];
 const LINK = 'Link';
+const FOLLOWS_NOTHING = ['Live outage map'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
@@ -88,6 +89,7 @@ await test('every item of the online version is in a clone under its name, kind 
     /* the online version as a real workspace has it: without what is kept inside a file, and with a link as itself */
     const expected = [];
     let underLink = Infinity;
+    const asLink = item => `${item.depth} ${item.name} | ${LINK} | ${item.link}`;
     shown.forEach((item, at) => {
       if (item.depth <= underLink) {
         underLink = Infinity;
@@ -95,14 +97,13 @@ await test('every item of the online version is in a clone under its name, kind 
       if (underLink < Infinity || INSIDE.includes(shownKinds[at])) {
         return;
       }
-      if (item.link) {
+      const link = item.link || FOLLOWS_NOTHING.includes(item.name);
+      if (link) {
         underLink = item.depth;
       }
-      expected.push(item.link ? `${item.depth} ${item.name} | ${LINK} | ${item.link}` : line(item, shownKinds[at]));
+      expected.push(link ? asLink(item) : line(item, shownKinds[at]));
     });
-    const found = real.map((item, at) =>
-      item.link ? `${item.depth} ${item.name} | ${realKinds[at]} | ${item.link}` : line(item, realKinds[at]),
-    );
+    const found = real.map((item, at) => (realKinds[at] === LINK ? asLink(item) : line(item, realKinds[at])));
     assert(expected.length > 100, `The online version shows ${expected.length} items, which is not all of it.`);
     /* the online version is the program on the examples (etalii.adp spec 109): it shows no item kept inside a file either */
     assert(

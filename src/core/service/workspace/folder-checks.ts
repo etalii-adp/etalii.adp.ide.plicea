@@ -6,6 +6,7 @@ import { git } from '../../git/program/answers';
 import { ignored, log } from '../../log';
 import { userTools } from '../../loader/set';
 import type { FolderChecked, FolderChecks, FolderFinding } from '../../platform/service/statement';
+import type { ToolChecked } from '../../platform/service/tool-service';
 import type { Node } from './nodes';
 import type { DiskProject } from './project';
 import { workersFor } from './tool-workers';
@@ -89,9 +90,14 @@ export class ProjectChecks {
   private readonly items = new Map<string, Checked>();
   /* one check at a time: the next one starts when the last ended */
   private queue: Promise<void> = Promise.resolve();
-  private started = false;
+  /* whether the project was read, and whether somebody has asked what is wrong in it: a page that only needs its
+     settings, as the New Project wizard, starts no check and so downloads no compiler */
+  private wasRead = false;
+  private wanted = false;
   private stopped = false;
   private told = JSON.stringify([[], []]);
+  /* who waits for a check to end, told of every change */
+  private readonly waiting = new Set<() => void>();
 
   constructor(
     private readonly disk: DiskProject,
@@ -101,10 +107,25 @@ export class ProjectChecks {
     private readonly tell: () => Promise<void>,
   ) {}
 
-  /** Starts them, once the project was read. */
+  /** The project was read: they start, where somebody wants them. */
   start(): void {
-    this.started = true;
-    this.follow();
+    this.wasRead = true;
+    if (this.wanted) {
+      this.follow();
+    }
+  }
+  /** Somebody asks what is wrong in the project: they start, once it was read. */
+  want(): void {
+    if (this.wanted) {
+      return;
+    }
+    this.wanted = true;
+    if (this.wasRead && !this.stopped) {
+      this.follow();
+    }
+  }
+  private get started(): boolean {
+    return this.wasRead && this.wanted;
   }
   /** Ends what runs and waits, when the project closes. */
   stop(): void {
@@ -113,6 +134,7 @@ export class ProjectChecks {
       this.end(one);
     }
     this.items.clear();
+    this.wake();
   }
 
   /** Every state there is, in the order the items were found. */
@@ -121,6 +143,39 @@ export class ProjectChecks {
   }
   found(): FolderFound[] {
     return [...this.items.values()].flatMap(one => one.found);
+  }
+
+  /** What the check of an item came to, once the one that waits or runs ended, or after so many milliseconds;
+      undefined where its kind has none. */
+  async checked(itemId: string, waitMs: number): Promise<ToolChecked | undefined> {
+    this.want();
+    const until = Date.now() + waitMs;
+    for (;;) {
+      const one = this.items.get(itemId);
+      const left = until - Date.now();
+      if (!one) {
+        return undefined;
+      }
+      if (!['waiting', 'checking'].includes(one.state.state) || left <= 0) {
+        const { itemId: _, ...state } = one.state;
+        return {
+          ...state,
+          findings: one.found.map(({ itemId: __, path, ...found }) => ({
+            ...found,
+            path: path && relative(one.path, path),
+          })),
+        };
+      }
+      await new Promise<void>(go => {
+        const ended = (): void => {
+          clearTimeout(timer);
+          this.waiting.delete(ended);
+          go();
+        };
+        const timer = setTimeout(ended, left);
+        this.waiting.add(ended);
+      });
+    }
   }
 
   /** Files changed, each by its path from the project's root folder; one that ends in /. is a folder that was read
@@ -380,11 +435,17 @@ export class ProjectChecks {
     return real === undefined ? undefined : relative(one.path, real);
   }
 
+  private wake(): void {
+    for (const ended of [...this.waiting]) {
+      ended();
+    }
+  }
   /* tells the pages where what there is to say is another */
   private say(): void {
     if (this.stopped) {
       return;
     }
+    this.wake();
     const now = JSON.stringify([this.states(), this.found()]);
     if (now !== this.told) {
       this.told = now;

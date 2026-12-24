@@ -41,6 +41,7 @@ import { existsSync, readdirSync, rmdirSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { readTextNow } from './files.mjs';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
+import { packageTexts } from './package-texts.mjs';
 import { sideEntry } from './tool-package.mjs';
 import { diskPartsOf, needsIn, statementOf, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
@@ -325,6 +326,8 @@ export function toolSources(root = process.cwd()) {
   return {
     name: 'tool-sources',
     setup(on) {
+      /* the texts of a package that the worker of a tool holds, read where the program of a test runs */
+      packageTexts({ root, later: true }).setup(on);
       on.onResolve({ filter: /^plicea:/ }, args => {
         if (!(args.path in made)) {
           throw new Error(`${args.importer} imports ${args.path}, which tools.mjs does not make`);

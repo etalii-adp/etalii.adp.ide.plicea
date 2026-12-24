@@ -42,6 +42,7 @@ export type {
   NoteBox,
   NoteChange,
   Point,
+  ItemChecked,
   Problem,
   Relation,
   RepoLink,
