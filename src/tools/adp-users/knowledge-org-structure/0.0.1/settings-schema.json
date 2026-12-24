@@ -25,15 +25,19 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the unit, its own within the file.",
             "type": "string"
           },
           "name": {
+            "description": "The name of the unit, as its box shows it.",
             "type": "string"
           },
           "type": {
+            "description": "What kind of unit it is, as a department or a team.",
             "type": "string"
           },
           "parent": {
+            "description": "The id of the unit it is under; none for a unit at the top.",
             "type": "string"
           }
         }
@@ -51,15 +55,19 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the line, its own within the file.",
             "type": "string"
           },
           "from": {
+            "description": "The id of the unit the line leaves.",
             "type": "string"
           },
           "to": {
+            "description": "The id of the unit the line leads to.",
             "type": "string"
           },
           "type": {
+            "description": "What the line says of the two units, as that one reports to the other beside the hierarchy.",
             "type": "string"
           }
         }

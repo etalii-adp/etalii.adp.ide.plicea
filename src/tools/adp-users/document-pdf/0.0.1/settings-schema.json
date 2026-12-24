@@ -30,25 +30,32 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the passage, its own within the file.",
             "type": "string"
           },
           "name": {
+            "description": "The name of the passage, as a link to it shows.",
             "type": "string"
           },
           "page": {
+            "description": "The page the passage is on, counted from 1.",
             "type": "integer",
             "minimum": 1
           },
           "quote": {
+            "description": "The text of the passage, as the page holds it.",
             "type": "string"
           },
           "before": {
+            "description": "The text right before the passage, by which it is found again where its quote is on the page more than once.",
             "type": "string"
           },
           "after": {
+            "description": "The text right after the passage, by which it is found again where its quote is on the page more than once.",
             "type": "string"
           },
           "kind": {
+            "description": "How much the passage marks: a sentence, a paragraph or a text of any length.",
             "type": "string"
           }
         }

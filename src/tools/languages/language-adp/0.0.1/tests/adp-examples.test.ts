@@ -96,3 +96,43 @@ test("a person's own .user.adp is held to what Plicea keeps there", async () => 
   assert.equal(found.length, 1, JSON.stringify(found));
   assert.equal(found[0].range.start.line, 1);
 });
+
+/* a key says what it is for itself, or by what it refers to; a schema under `if` only tells two forms apart */
+function undescribed(schema: unknown, path: string, into: string[]): void {
+  if (Array.isArray(schema)) {
+    for (const [at, one] of schema.entries()) {
+      undescribed(one, `${path}[${at}]`, into);
+    }
+    return;
+  }
+  if (!schema || typeof schema !== 'object') {
+    return;
+  }
+  const { properties } = schema as { properties?: unknown };
+  if (properties && typeof properties === 'object' && !Array.isArray(properties)) {
+    for (const [key, of] of Object.entries(properties as Record<string, unknown>)) {
+      const said = of as { description?: unknown; $ref?: unknown; const?: unknown } | null;
+      const names = key === 'kind' && typeof said?.const === 'string';
+      if (said && typeof said === 'object' && !said.description && !said.$ref && !names) {
+        into.push(`${path}/properties/${key}`);
+      }
+    }
+  }
+  for (const [key, of] of Object.entries(schema)) {
+    if (key !== 'if' && key !== 'properties') {
+      undescribed(of, `${path}/${key}`, into);
+    } else if (key === 'properties') {
+      for (const [name, one] of Object.entries(of as Record<string, unknown>)) {
+        undescribed(one, `${path}/properties/${name}`, into);
+      }
+    }
+  }
+}
+
+test('every key of the settings of every kind says what it is for', () => {
+  const lacking: string[] = [];
+  for (const schema of settingsSchemas()) {
+    undescribed(schema, (schema as { $id?: string }).$id ?? '', lacking);
+  }
+  assert.deepEqual(lacking, []);
+});
