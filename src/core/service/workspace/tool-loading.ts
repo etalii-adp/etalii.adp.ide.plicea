@@ -48,6 +48,7 @@ import {
   unlendFacesOf,
 } from '../../loader/loaded';
 import { LoadedRegistry, type Registered } from '../../loader/registry';
+import { endWorkersOf } from './tool-workers';
 import { EVERY_PLACE, type ToolKind, type ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, listFolderIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
@@ -1015,6 +1016,7 @@ export class ProjectTools implements ToolsRun {
           this.packages.delete(`${one.tool}@${one.version}`);
         }
         unlendFacesOf(new Set([one.tool]));
+        endWorkersOf(key);
       },
     });
     return {
@@ -1022,6 +1024,7 @@ export class ProjectTools implements ToolsRun {
       shared: made.tool,
       ...(made.service ? { service: made.service } : {}),
       ...(made.reads ? { reads: made.reads } : {}),
+      ...(read.worker ? { worker: { tool: one.tool, key, file: inFolder(folder, read.worker) } } : {}),
     };
   }
   /* a version of a repository, cloned at its tag into the data folder once: its package is the folder of its tool, or

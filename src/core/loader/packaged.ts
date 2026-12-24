@@ -20,6 +20,7 @@ import {
 } from './loaded';
 import type { GivenTools } from './set';
 import type { FolderReader } from '../platform/disk';
+import type { ToolWork, WorkerSource } from '../platform/service/tool-work';
 import { present } from '../platform/present';
 
 /* where the packages are, among the files the pages are served with */
@@ -182,7 +183,14 @@ export async function packagedSet<Host = never>(
       }
       return {
         set: one.set,
-        tool: loadedOf(one.tool, said, made),
+        tool: loadedOf(
+          one.tool,
+          said,
+          made,
+          said.worker
+            ? { tool: one.tool, key: `${one.tool}@${said.version}`, packaged: `${one.package}${said.worker}` }
+            : undefined,
+        ),
         ...(serve ? { serve } : {}),
         ...(one.settingsSchema ? { settingsSchema: schemaOf(one.settingsSchema) } : {}),
       };
@@ -192,7 +200,7 @@ export async function packagedSet<Host = never>(
 }
 
 /* a tool as a package's service side or a tool's folder says it is */
-function loadedOf(tool: string, said: ToolPackage, made: ServiceSide): LoadedTool {
+function loadedOf(tool: string, said: ToolPackage, made: ServiceSide, worker?: WorkerSource): LoadedTool {
   if (!made.tool) {
     throw new Error(`The service of ${tool} says no tool`);
   }
@@ -202,6 +210,7 @@ function loadedOf(tool: string, said: ToolPackage, made: ServiceSide): LoadedToo
     ...(made.service ? { service: made.service } : {}),
     ...(made.reads ? { reads: made.reads } : {}),
     ...(made.reader ? { reader: made.reader } : {}),
+    ...(worker ? { worker } : {}),
   };
 }
 
@@ -268,6 +277,8 @@ export interface SourceTool<Host = never> {
   readonly set: string;
   readonly side: ServiceSide;
   readonly serve?: Serve<Host>;
+  /* its work beside the service, which runs in the thread of the test */
+  readonly work?: () => Promise<ToolWork>;
   readonly settingsSchema?: object;
 }
 
@@ -300,6 +311,7 @@ export function sourcedSet<Host = never>(
           ...(one.side.tool ? { runsOn: one.side.tool.runsOn } : {}),
         },
         one.side,
+        one.work ? { tool: one.tool, key: `${one.tool}@${COMES_WITH}`, work: one.work } : undefined,
       ),
       ...(one.serve ? { serve: one.serve } : {}),
       ...(one.settingsSchema ? { settingsSchema: one.settingsSchema } : {}),

@@ -218,6 +218,10 @@ function sourcesText(root, sets) {
       `set: ${JSON.stringify(setOf(one))}`,
       `side: side_${at}`,
       ...(one.serve ? [`serve: serve_${at}`] : []),
+      /* its work beside the service, loaded when a test first asks for it */
+      ...(existsSync(join(one.path, 'worker', 'worker.ts'))
+        ? [`work: async () => (await import(${named(join(one.path, 'worker', 'worker'))})).work`]
+        : []),
       ...(one.settings ? [`settingsSchema: schema_${at}`] : []),
     ];
   });

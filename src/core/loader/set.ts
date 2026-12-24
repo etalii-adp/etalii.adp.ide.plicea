@@ -13,6 +13,7 @@ import type { AgentForm } from '../platform/service/agent';
 import type { ToolCalls, ToolFound } from '../platform/service/tool-service';
 import type { DocumentChecks, FindingChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
+import type { WorkerSource } from '../platform/service/tool-work';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
@@ -67,9 +68,17 @@ export interface ToolSet extends SharedTools {
   /* the items of the documents of a kind that can be linked, and how its documents follow an update of one, by the
      name of its kind (src/core/platform/service/items.ts) */
   readonly items?: Readonly<Record<string, ItemsForm<unknown>>>;
+  /* the workers of its tools, and which each may ask, by the folder of the tool (src/core/platform/service/tool-work.ts) */
+  readonly workers?: Readonly<Record<string, ToolWorking>>;
   /* the JSON Schemas of the settings the .adp of an element of each of its kinds keeps, with those they are made of
      (settings-schema.json of each tool) */
   readonly settingsSchemas?: readonly object[];
+}
+
+/* the worker of a tool, where it has one, and the tools whose workers it may ask: itself and those it needs */
+export interface ToolWorking {
+  readonly source?: WorkerSource;
+  readonly asks: readonly string[];
 }
 
 /* the functions of one tool without a kind, as the agent is offered them */
@@ -209,6 +218,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     added: Object.assign({}, ...all.map(set => set.added ?? {})),
     functions: all.flatMap(set => set.functions ?? []),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
+    workers: Object.assign({}, ...all.map(set => set.workers ?? {})),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };
 }

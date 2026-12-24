@@ -8,6 +8,7 @@
    answers goes to a page, and a page never learns a secret. */
 import type { ToolIo } from '../kind';
 import type { AgentFunctionMeta, AgentParameters } from './agent';
+import type { ToolWorkers } from './tool-work';
 
 /** What the program offers a tool's service where it runs (ide-io's offer): whether it runs on a person's own
     computer, the online version in a browser, and whether its tools may run commands and reach the network. */
@@ -82,6 +83,10 @@ export interface ToolServiceHost {
   /** The history of the repository the item is, or is in: the project's, or the one the nearest link leads to. It is
       read on a person's computer and in the online version alike. Refused where there is no commit yet */
   readonly repository?: () => Promise<ToolRepository>;
+  /** the workers of the tool and of the tools it needs, for work that takes longer than an answer may
+      (src/core/platform/service/tool-work.ts): there wherever a call is answered; only a test that makes a host by hand
+      leaves it out */
+  readonly worker?: ToolWorkers;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;
