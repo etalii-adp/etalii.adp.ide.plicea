@@ -536,7 +536,7 @@ flowchart LR
   end
 
   subgraph made["made of the folders, in no file of src/tools/"]
-    package["tools/packages/&lt;tool&gt;@0.0.1/<br/>tool.json · client.js · service.js · serve.js · style.css<br/>scripts/tool-package.mjs, tool-index.mjs"]
+    package["tools/packages/&lt;tool&gt;@0.0.1/<br/>tool.json · client.js · service.js · serve.js · worker.js · style.css<br/>scripts/tool-package.mjs, tool-index.mjs"]
     sources["plicea:tools · plicea:page-tools<br/>the same, while a test is bundled (scripts/tools.mjs)"]
   end
   gSchemas["src/tools/tools-settings-common-schema.json"]

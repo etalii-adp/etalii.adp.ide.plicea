@@ -16,9 +16,10 @@ import {
   type ToolPlace,
   type ToolShared,
 } from '../platform/kind';
-import type { GivenTools, SharedTools, ToolSet } from './set';
+import type { GivenTools, SharedTools, ToolSet, ToolWorking } from './set';
 import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
+import type { WorkerSource } from '../platform/service/tool-work';
 import { present } from '../platform/present';
 
 /* what a package's tool.json says of it */
@@ -36,6 +37,8 @@ export interface ToolPackage {
   /* the services of the storage contract it answers, which the program and the online version's worker run and no page
      does (src/core/platform/service/store-host.ts) */
   readonly serve?: string;
+  /* its work beside the service (src/core/platform/service/tool-work.ts), one file that takes nothing Plicea lends */
+  readonly worker?: string;
   /* the files the page side loads only when its code first asks for them, beside client */
   readonly chunks?: readonly string[];
   /* the tools it depends on (src/core/platform/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
@@ -112,7 +115,7 @@ export function packageRefused(said: unknown): string {
   if (!said || typeof said !== 'object' || Array.isArray(said)) {
     return 'It is no JSON object.';
   }
-  const { tool, version, plicea, client, style, service, serve } = said as Record<string, unknown>;
+  const { tool, version, plicea, client, style, service, serve, worker } = said as Record<string, unknown>;
   if (typeof tool !== 'string' || !isToolName(tool)) {
     return 'Its "tool" is no name of a tool, as knowledge-mind-map.';
   }
@@ -122,7 +125,7 @@ export function packageRefused(said: unknown): string {
   if (typeof plicea !== 'string') {
     return 'Its "plicea" does not say which Plicea it was made with.';
   }
-  for (const [name, file] of Object.entries({ client, style, service, serve })) {
+  for (const [name, file] of Object.entries({ client, style, service, serve, worker })) {
     if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.'))) {
       return `Its "${name}" is no file beside it.`;
     }
@@ -362,6 +365,8 @@ export interface LoadedTool {
   readonly reads?: (document: unknown) => string | undefined;
   /* how the service reads a document that is the files of a folder with a parser for Node, where it does (disk/html.ts) */
   readonly reader?: FolderReader<unknown>;
+  /* where the code of its worker is, where it has one */
+  readonly worker?: WorkerSource;
 }
 /* what each tool of a set says of itself, as the set is made of them: to find what of a set is the tool's own */
 export interface Statements {
@@ -429,7 +434,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
     const was = replaced(statements, one);
     const kind = one.shared.kind;
     if (!kind) {
-      next = withNamed(next, one);
+      next = withWorker(withNamed(next, one), one);
       continue;
     }
     const added = !was.shared;
@@ -461,9 +466,21 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       checks: withOwn(next.checks ?? {}, name, one.service?.checks),
       items: withOwn(next.items ?? {}, name, one.service?.items),
     };
+    next = withWorker(next, one);
   }
   return next;
 }
+
+/* what a set says of the worker of a tool, and of the tools whose workers it may ask, its own first */
+const workerOf = (one: LoadedTool): ToolWorking => ({
+  ...(one.worker ? { source: one.worker } : {}),
+  asks: [one.package.tool, ...needsGiven(one.package.needs ?? one.shared.needs).map(need => need.tool)],
+});
+/* a set with the worker of a loaded version in place of that of the one it came with */
+const withWorker = (set: ToolSet, one: LoadedTool): ToolSet => ({
+  ...set,
+  workers: { ...set.workers, [one.package.tool]: workerOf(one) },
+});
 
 /* A set with a loaded version of a tool without a kind that is called by a name of its own (ToolNamed), as OSM
    Overpass, in place of the one it came with: the functions it offers the agent on no document
@@ -520,7 +537,11 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
   for (const type of Object.keys(next.added ?? {}).filter(one => off.has(one.replace(/^adp\//, '')))) {
     next = { ...next, calls: without(next.calls ?? {}, type), added: without(next.added ?? {}, type) };
   }
-  return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
+  return {
+    ...next,
+    functions: (next.functions ?? []).filter(one => !off.has(one.tool)),
+    workers: Object.fromEntries(Object.entries(next.workers ?? {}).filter(([tool]) => !off.has(tool))),
+  };
 }
 
 /* where a loaded tool can run: as its package says, or, of a package that says nothing, as its code says; a tool that
@@ -786,6 +807,7 @@ export function setOfPackages(
     ),
     checks: byName(one => one.service?.checks),
     items: byName(one => one.service?.items),
+    workers: Object.fromEntries(tools.map(one => [one.package.tool, workerOf(one)])),
     settingsSchemas: [...schemas.common, ...schemas.of],
   };
   return {

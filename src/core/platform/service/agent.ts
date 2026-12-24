@@ -4,6 +4,7 @@
    one item, as the tool's own file holds it, and answers in words what it found or did; one that changes the document
    answers the document as it is afterwards, which the program writes as one command of the person who asked, so that
    Undo takes it back and every canvas that shows it follows. Nothing here reads a disk or knows a model. */
+import type { ToolWorkers } from './tool-work';
 
 /** The parameters of a function, as JSON Schema describes an object: what the models' APIs and MCP take alike. */
 export interface AgentParameters {
@@ -89,6 +90,9 @@ export interface AgentContext {
     the folder it is in, as its bytes; refused, in words for the agent, where it is not there. */
 export interface AgentFiles {
   readonly bytes: (path: string) => Promise<Uint8Array>;
+  /** the workers of the tool and of the tools it needs (src/core/platform/service/tool-work.ts); only a test that
+      makes this by hand leaves it out */
+  readonly worker?: ToolWorkers;
 }
 
 export interface AgentFunction<D> {

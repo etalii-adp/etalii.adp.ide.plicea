@@ -1,7 +1,7 @@
 /* Makes a package of a version of a tool (src/core/loader/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
    <version> --out <folder> [--npm]. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are, and its code is read from its folder of that version (src/tools/<set>/<tool>/<version>/), or of its newest where it has none of that version; the package is
    written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
-   reads, serve.js with the services of the storage contract it answers where it answers any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
+   reads, serve.js with the services of the storage contract it answers where it answers any, worker.js with its work beside the service where it does any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
    the root of a repository with the tag <tool>@<version>, and Plicea finds that version of the tool (the settings
    toolLocations.folders and toolLocations.repositories).
 
@@ -41,6 +41,9 @@ const EXPORTS = {
      (src/core/platform/service/store-host.ts) and no page runs */
   serve: [['serve', ['service/serve.ts']]],
 };
+/* its work beside the service (src/core/platform/service/tool-work.ts), and what serves it in the worker */
+const WORK = 'worker/worker.ts';
+const WORK_SERVED = 'src/core/platform/service/tool-work-served';
 const NAMED = {
   tool: 'tool',
   client: 'tool',
@@ -194,6 +197,51 @@ export function sideEntry(folder, side, root = ROOT) {
   return lines;
 }
 
+/* Writes worker.js, the tool's work with what serves it in a worker (src/core/platform/service/tool-work-served.ts), as
+   one script that asks nothing of Plicea and imports nothing: the program runs its text in a thread, and a page starts
+   a worker from it, where Plicea lends no module. So it may import its own files, types and packages of npm alone. */
+async function packageWork(folder, into) {
+  const own = resolve(folder) + sep;
+  const served = join(ROOT, WORK_SERVED);
+  return build({
+    /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+    resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
+    stdin: {
+      contents: `import { work } from './${WORK.replace(/\.ts$/, '')}';
+import { serveWork } from ${JSON.stringify(served.split(sep).join('/'))};
+serveWork(work);`,
+      resolveDir: folder,
+      loader: 'ts',
+      sourcefile: 'worker.ts',
+    },
+    bundle: true,
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'none',
+    logLevel: 'silent',
+    outfile: join(into, 'worker.js'),
+    metafile: true,
+    plugins: [
+      {
+        name: 'own',
+        setup(on) {
+          on.onResolve({ filter: /^\./ }, args => {
+            const reached = resolved(join(args.resolveDir, 'x.ts'), args.path);
+            if (reached && args.importer.startsWith(own) && !reached.startsWith(own)) {
+              throw new Error(
+                `${lentName(ROOT, reached)} is not the tool's own: the code of a worker takes nothing of Plicea or of another tool.`,
+              );
+            }
+            return undefined;
+          });
+        },
+      },
+    ],
+  });
+}
+
 /* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone
    for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs).
    With npm, it is a package of npm as well: the tool's package.json at that version (tool-npm.mjs), its settings
@@ -297,6 +345,11 @@ export async function packageTool(
         files.chunks = chunks;
       }
     }
+  }
+  if (existsSync(join(folder, WORK))) {
+    const made = await packageWork(folder, into);
+    metafiles?.push(made.metafile);
+    files.worker = 'worker.js';
   }
   /* the styles of its views, as the page gathers them of every tool */
   const styles =

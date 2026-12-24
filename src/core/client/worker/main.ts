@@ -26,10 +26,16 @@ import { examplesInFolder, useExamples } from '../../service/workspace/examples'
 import { online, type Start } from './online';
 import { useFs, written } from './shims/current';
 import { offerToolCalls } from '../../service/workspace/tool-calls';
+import { offerToolWorkers } from '../../service/workspace/tool-workers';
+import { lender } from '../../service/backends/worker/lent';
 import { present } from '../../platform/present';
 
 /* the online version's service runs in the browser: its tools' calls run no command, reach no network and read no secret */
 offerToolCalls({ processes: false, network: false, ownComputer: false, online: true });
+/* and the work they do beside it runs in workers its pages lend, from the packages the site serves beside the worker's
+   folder (tools-given.ts) */
+const borrows = lender(new URL('../', self.location.href).href);
+offerToolWorkers(borrows.start);
 
 /** The repository the online version is a clone of. */
 export const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
@@ -107,6 +113,7 @@ const made = () =>
     examples: ['examples/smart-charging-strategy', 'examples/field-service-app'],
     commit: given.get('commit') ?? '',
     kept,
+    lender: borrows,
     /* the administration portal's page is a folder beside the user portal's, as the program serves them */
     userPortal: '../',
     forgetTokens: () => credentials.forgetAll(),

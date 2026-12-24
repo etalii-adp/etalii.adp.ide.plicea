@@ -399,6 +399,8 @@ const CLONE_WORKER = 'src/core/client/worker/';
 const WORKER_READS = new Set([
   'service/examples-archive',
   'service/backends/worker/port-socket',
+  /* and what borrows the workers of the tools from its pages (spec 124) */
+  'service/backends/worker/lent',
   'service/example/gen/hosting',
   'service/example/gen/projects',
   'service/example/gen/parts',
