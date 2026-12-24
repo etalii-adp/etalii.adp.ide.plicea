@@ -123,5 +123,6 @@ export const shows = ['text'] as const;
   execFileSync(join(copy, 'node_modules/.bin/tsc'), ['--noEmit', '-p', '.'], { cwd: copy, stdio: 'inherit' });
   console.log('a tool is added by adding its folder: no other committed file changes');
 } finally {
-  rmSync(copy, { recursive: true, force: true });
+  /* git may still tidy up after its commit, in the background */
+  rmSync(copy, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

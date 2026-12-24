@@ -417,20 +417,22 @@ const Body = ({
   staged,
   collaboration,
   first,
+  words,
   own,
 }: {
   staged: Map<string, Staged>;
   collaboration: CollaborationShown;
   first: string;
+  words: string;
   own: readonly OwnSettings[];
 }): ComponentChild => {
   const { pages, levels } = shownHere();
   const [page, setPage] = useState(pages.includes(first) ? first : present(pages[0], 'pages[0]'));
-  const [sought, seek] = useState('');
+  const [sought, seek] = useState(words);
   const [level, setLevel] = useState<LevelName>(
     levels.length === 1
       ? present(levels[0], 'levels[0]')
-      : first === PAGES.tools && !lockedWhy('project')
+      : first === PAGES.tools && !words && !lockedWhy('project')
         ? 'project'
         : 'user',
   );
@@ -539,8 +541,9 @@ async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
 /* the name this browser keeps the size of the Settings dialog under */
 const SIZE_KEPT = 'settings-dialog-size';
 
-/* opens the Settings dialog, at a page where one is named */
-export function openSettings(page: string = PAGES.appearance): void {
+/* opens the Settings dialog, at a page where one is named, and searched for words where some are given; `done` is
+   called once what a person changed is kept */
+export function openSettings(page: string = PAGES.appearance, words = '', done?: () => void): void {
   const now = personal.get().collaborate;
   const deployed = pageStorage().identity.collaborateDefaults;
   const staged = new Map<string, Staged>();
@@ -553,6 +556,7 @@ export function openSettings(page: string = PAGES.appearance): void {
       staged,
       own: sections,
       first: page,
+      words,
       collaboration: {
         relays: (now?.relays ?? []).join('\n'),
         stun: (now?.stun ?? []).join('\n'),
@@ -568,7 +572,7 @@ export function openSettings(page: string = PAGES.appearance): void {
     }),
     'OK',
     form => {
-      void keep(staged);
+      void keep(staged).then(done);
       for (const one of sections) {
         one.accept?.(form);
       }

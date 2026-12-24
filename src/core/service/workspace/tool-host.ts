@@ -10,13 +10,13 @@ import type { Call } from '../common/core';
 import type { Account } from './accounts';
 import type { Node } from './nodes';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
-import { toolSettingsFor } from './stores/layers';
+import { toolLevelsFor, toolSettingsFor } from './stores/layers';
 import { documentOf } from './stores/content';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { repositoryOf } from './tool-repository';
 import { readKept, writeKept } from './system';
-import { toolIo, toolOffer } from './tool-io';
+import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
 /* who tells the pages of a change a tool's service saw */
 const TOOLS: Call = { id: '', user: 'Tools' };
@@ -53,6 +53,10 @@ export async function toolServiceHost(
 ): Promise<ToolServiceHost> {
   const { server } = workspace;
   const type = `adp/${kind.called}`;
+  const levels = await toolLevelsFor(workspace, account, project, kind.name);
+  if (!levels.on) {
+    throw new Refused('invalid', `${kind.called} is switched off on Settings > Tools.`);
+  }
   const own = (prefix: string, key: string): string => `${prefix}.${kind.name}.${key}`;
   const keptFile = (keptName: string): string => {
     const refused = keptNameRefused(keptName);
@@ -97,6 +101,7 @@ export async function toolServiceHost(
       });
     },
     offered: toolOffer(),
-    io: tool => toolIo(tool),
+    /* with the hosts its own settings name, where it declares configuredHosts */
+    io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };
 }

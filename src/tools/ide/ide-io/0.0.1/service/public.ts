@@ -5,7 +5,8 @@
    - files: reads, by an absolute path the program gave it (a project's folder, its repository), and nothing writes.
    - processes: runs a command the tool declares (ToolShared.io.commands), with its arguments as a list and no shell, in
      a folder inside the root it names.
-   - network: asks a host the tool declares (ToolShared.io.hosts), over https alone.
+   - network: asks a host the tool declares (ToolShared.io.hosts), over https alone, and a server on this computer over
+     http where the tool declares the loopback.
    - loopback: speaks over a WebSocket with a program on this computer, at the loopback alone, for a tool that declares
      it (ToolShared.io.loopback), as a debugger speaks with the inspector of a program it started.
 
@@ -350,7 +351,11 @@ export function processesOf(tool: Declaring) {
   };
 }
 
-/* The hosts a tool may ask: those it declares, over https alone, and, where it declares configuredHosts, those of the
+/* the hosts of the loopback, as a program this computer runs listens on them */
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/* The hosts a tool may ask: those it declares, over https alone, a server on this computer over http where it declares
+   loopback, as what it says goes over no network (a local SonarQube), and, where it declares configuredHosts, those of the
    addresses its own settings name that only a person or the host instance sets (configured), as the program reads
    them for the person it asks for. */
 export function networkOf(tool: Declaring, configured: readonly string[] = []) {
@@ -367,6 +372,10 @@ export function networkOf(tool: Declaring, configured: readonly string[] = []) {
       } catch {
         throw new Error(`${address} is no address.`);
       }
+      /* a program that others reach runs no commands, and its own computer is not theirs to ask either */
+      if (url.protocol === 'http:' && LOOPBACK.has(url.hostname) && tool.io?.loopback && offer.processes) {
+        return fetch(url, { ...init, redirect: 'error' });
+      }
       if (url.protocol !== 'https:') {
         throw new Error(`${nameOf(tool)} asks ${address}, which is not https.`);
       }
@@ -381,9 +390,6 @@ export function networkOf(tool: Declaring, configured: readonly string[] = []) {
     },
   };
 }
-
-/* the hosts of the loopback, as a program this computer runs listens on them */
-const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 /* The programs on this computer a tool may speak with over a WebSocket: at the loopback alone, where it declares
    loopback, as the inspector of a program of Node.js it started listens there. */

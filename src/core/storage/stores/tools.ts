@@ -37,9 +37,14 @@ export class ToolsStore {
     );
   }
 
-  /** Asks the service of the tool of an item's kind; what it answers, or an Error with the sentence it was refused with. */
-  async call<R>(itemId: string, name: string, args: unknown): Promise<R> {
-    const { answer } = await this.calls(Tools.method.call, { itemId, name, arguments: JSON.stringify(args ?? {}) });
+  /** Asks the service of the tool of an item's kind, or of a tool that was added to the item by its type; what it answers, or an Error with the sentence it was refused with. */
+  async call<R>(itemId: string, name: string, args: unknown, tool = ''): Promise<R> {
+    const { answer } = await this.calls(Tools.method.call, {
+      itemId,
+      name,
+      arguments: JSON.stringify(args ?? {}),
+      tool,
+    });
     return (answer ? JSON.parse(answer) : null) as R;
   }
 

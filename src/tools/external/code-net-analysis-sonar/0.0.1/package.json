@@ -1,0 +1,41 @@
+{
+  "name": "@etalii/adp-plicea-tool-code-net-analysis-sonar",
+  "version": "0.0.1",
+  "description": "An Analysis view for .NET code: it has SonarQube on your own computer read a .NET solution or project, runs its tests with their code coverage beside it, and shows what was found as one report that you filter, search and work through.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "external"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/external/code-net-analysis-sonar/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/external/code-net-analysis-sonar/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-code-net-solution": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-code-net-project": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-dotnet": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0"
+  }
+}

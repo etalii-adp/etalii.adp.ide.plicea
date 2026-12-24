@@ -196,6 +196,9 @@ export interface HostShell {
   animate: () => void;
   /* opens an item, in a way of it where one is named */
   openDoc: (item: Item, mode?: DocMode) => void;
+  /* opens a file of the project as text, by its path from the project's root folder, at a line of it where one is given,
+     as the finding of an analysis names the file it is in */
+  openText: (path: string, at?: { readonly line: number; readonly column?: number }) => Promise<void>;
   /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
   openNow: (item: Item, element?: string) => void;
   /* what leads a level higher from the tool of an item; nothing for the root */
@@ -363,6 +366,9 @@ export interface HostSettings {
   /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
      default; undefined for a setting the tool does not have */
   setting: (kind: string, key: string) => string | boolean | undefined;
+  /* opens the Settings dialog at the tools, searched for these words, as the label of the tool that asks for a setting
+     of its own, at the level of the person; `kept` is called once what they changed there is kept */
+  open: (words: string, kept?: () => void) => void;
 }
 
 /* ide-properties, the Properties: the part of a tool they show in place of the selection, and the rows a tool shows
@@ -381,8 +387,9 @@ export interface HostProperties {
 /* ide-problems, the Problems: what was found wrong with an item */
 export interface HostProblems {
   /* says what the tool found wrong with the document of an item while it shows it, which the Problems tool window
-     lists instead of a notice of the tool's own; each time it says all of it, and an empty list takes it away */
-  report: (item: Item, found: readonly ToolProblem[]) => void;
+     lists instead of a notice of the tool's own; each time it says all of it, and an empty list takes it away. A tool
+     that was added to the item says who it is in from, so that what it finds stands beside what the item's own found */
+  report: (item: Item, found: readonly ToolProblem[], from?: string) => void;
   /* says that something the person did to an item failed, in the Problems tool window instead of a notice: it stays
      an error of the item until the person dismisses it (etalii.adp's validation rules, Peter 2026-12-13) */
   failed: (item: Item, message: string) => void;
@@ -528,7 +535,9 @@ export interface ToolHost {
    service declares, for an item of its kind, and what its service tells the pages that show such an item. A refusal is
    an Error with the sentence it was refused with, which the tool reports in the Problems (host.problems.failed). */
 export interface HostService {
-  call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>) => Promise<R>;
+  /* a call of the service of the item's kind; tool names, by its type, the one without a kind that was added to the item
+     and asks its own service, as adp/code-net-analysis-sonar */
+  call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>, tool?: string) => Promise<R>;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
   on: (kind: string, topic: string, run: (body: unknown) => void) => () => void;
 }
@@ -769,7 +778,7 @@ export interface PageToolbox extends HostToolbox {
    documents they show, and every problem there is now, which the Problems, the status bar, the Explorer and the
    Properties list alike */
 export interface PageProblems {
-  report: (item: Item, found: readonly ToolProblem[]) => void;
+  report: (item: Item, found: readonly ToolProblem[], from?: string) => void;
   now: () => readonly ShownProblem[];
   /* lists a failure of something that was done as an error of an item (the root where it is of no item), with a step
      that takes it again where there is one, and shows the Problems; false where this page shows no Problems, which

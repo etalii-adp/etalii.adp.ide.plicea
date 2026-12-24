@@ -75,6 +75,8 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'nodejs_project_test',
     'nodejs_project_debug_start',
     'nodejs_solution_debug_start',
+    'sonar_run',
+    'sonar_findings',
     'githistory_summary',
   ]) {
     assert.ok(names.includes(expected), `${expected} is offered`);

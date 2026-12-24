@@ -8,13 +8,14 @@ import { page } from './reach';
 /* what this module keeps for itself, made once the page started the part */
 let kept: PartOwn | undefined;
 const mine = (): PartOwn | undefined => (kept ??= page()?.own());
-/* by the id of the item, with what it said, so that saying the same again draws nothing again */
+/* by the id of the item and who says it, the item's own tool or one that was added to it, with what it said, so that saying the same again draws nothing again */
 const byItem = new Map<string, { said: string; problems: readonly ShownProblem[] }>();
 
 /* Reports the problems a tool found in an item, in place of those it found before. */
-export function report(item: Item, found: readonly ToolProblem[]): void {
+export function report(item: Item, found: readonly ToolProblem[], from = ''): void {
+  const key = `${item.id}\n${from}`;
   const said = JSON.stringify(found.map(one => [one.severity, one.message]));
-  const was = byItem.get(item.id);
+  const was = byItem.get(key);
   const problems = found.map((one): ShownProblem => ({
     severity: one.severity,
     message: one.message,
@@ -24,9 +25,9 @@ export function report(item: Item, found: readonly ToolProblem[]): void {
     ...(one.select ? { select: one.select } : {}),
   }));
   if (problems.length) {
-    byItem.set(item.id, { said, problems });
+    byItem.set(key, { said, problems });
   } else {
-    byItem.delete(item.id);
+    byItem.delete(key);
   }
   /* the same problems again keep what picking them selects up to date, and draw nothing again */
   if ((was?.said ?? '[]') !== said) {

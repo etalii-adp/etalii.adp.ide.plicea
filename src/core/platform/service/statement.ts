@@ -77,7 +77,8 @@ export interface ToolService {
      (src/core/platform/service/items.ts); every diagram has it */
   // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly items?: ItemsForm<any>;
-  /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls */
+  /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls; those of a
+     tool without a kind (named) are answered for the items it was added to */
   readonly calls?: ToolCalls;
   /* what its settings come to on the computer the program runs on, by their keys, as the program a path leads to and its
      version, which the Settings dialog shows under each (ToolSetting.found) */

@@ -1,6 +1,6 @@
 /* The calls a tool's page makes of its own service, and what its service tells the pages (etalii.adp spec 119, part A,
    contracts/tool-calls.md). A call is made for an item: the tool of the item's kind answers it, if it declares a call of
-   that name, or a tool without a kind that a person added to the item, with arguments that are what the call says it takes (held as an agent function's are, wrongArgs). The tool
+   that name, or a tool without a kind that a person added to the item, which the page may name in the call, with arguments that are what the call says it takes (held as an agent function's are, wrongArgs). The tool
    is handed what it may reach for the person who asks (ToolServiceHost): its own secrets, its own settings as the levels
    say them for that person, data of its own kept in the program's data folder for that person, and the pages that show
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
@@ -28,13 +28,14 @@ function fetchOf(error: unknown): { label: string; run: () => Promise<string> } 
     : undefined;
 }
 
-/* the call of a name of a tool that was added to an item (Item.tools), of the first of them that has it */
-function addedCall(node: Node, name: string): { call: ToolCall; tool: CalledTool } | undefined {
+/* the call of a name of a tool that was added to an item (Item.tools), of the tool that is asked by its type, or else of
+   the first of them that has it */
+function addedCall(node: Node, name: string, asked: string): { call: ToolCall; tool: CalledTool } | undefined {
   const { calls, added } = userTools();
   for (const type of toolsAdded(node)) {
     const called = added?.[type];
     const of = calls?.[type];
-    if (called && of && Object.hasOwn(of, name)) {
+    if ((!asked || asked === type) && called && of && Object.hasOwn(of, name)) {
       return { call: of[name], tool: { called: type.replace(/^adp\//, ''), name: called.name } };
     }
   }
@@ -56,11 +57,17 @@ export function serveToolCalls(workspace: Workspace): void {
       }
       const name = project.disk.kind(node)?.name;
       const kind = name ? userTools().kinds.find(one => one.name === name) : undefined;
-      const own = kind && userTools().calls?.[`adp/${kind.called}`]?.[request.name];
+      const own = kind && !request.tool ? userTools().calls?.[`adp/${kind.called}`]?.[request.name] : undefined;
       /* the tool of its kind answers first, and then those that were added to it, which have no kind of their own */
-      const added = own ? undefined : addedCall(node, request.name);
+      const added = own ? undefined : addedCall(node, request.name, request.tool);
       const one = own ?? added?.call;
       const tool = added?.tool ?? kind;
+      if (request.tool && !added) {
+        throw new Refused(
+          'invalid',
+          `${request.tool.replace(/^adp\//, '')} answers no call named ${request.name} for "${node.found.name}": Add Tool in its context menu adds a tool to an item.`,
+        );
+      }
       if (!one || !tool) {
         throw new Refused(
           'invalid',

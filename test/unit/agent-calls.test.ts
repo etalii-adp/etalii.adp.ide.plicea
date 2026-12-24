@@ -82,3 +82,23 @@ test('the calls the agent may make are functions on an item of their kind, named
   await assert.rejects(run.run({ item: 'project0000000000000000000', script: 'start' }), /is no Node\.JS Project/);
   await assert.rejects(run.run({ item: 'gone', script: 'start' }), /No item has the id "gone"/);
 });
+
+test('the calls of a tool without a kind are functions on the items it was added to, and refused for another', async () => {
+  const withTools = {
+    ...disk,
+    node: (id: string) => {
+      const node = nodeOf(id);
+      const tools = id.startsWith('project') ? ['adp/code-net-analysis-sonar'] : [];
+      return node && { ...node, found: { ...node.found, tools } };
+    },
+  } as unknown as Parameters<typeof callTools>[0];
+  const findings = callTools(withTools, hostOf).find(one => one.name === 'sonar_findings');
+  assert.ok(findings, 'the agent has the function');
+  await assert.rejects(
+    Promise.resolve(findings.run({ item: 'package0000000000000000000' })),
+    /\.NET Sonar analysis is not added to "run"/,
+  );
+  /* it answers for the item it was added to, which has no analysis yet */
+  const answer = await findings.run({ item: 'project0000000000000000000' }).catch((error: Error) => error.message);
+  assert.doesNotMatch(JSON.stringify(answer), /is not added/);
+});

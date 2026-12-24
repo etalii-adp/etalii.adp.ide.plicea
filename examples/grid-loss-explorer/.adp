@@ -3,7 +3,7 @@ id: 9qzh3rt1gjq5twle67qy2mqbs
 name: "Grid Loss Explorer"
 kind: adp/code-net-solution@0.0.1
 accepts: [adp/code-net-project, adp/code-net-packages, adp/structure-group]
-tools: [adp/code-net-tests-xunit]
+tools: [adp/code-net-tests-xunit, adp/code-net-analysis-sonar]
 children:
   - { id: dnsb3st93u9u6k833keq93e91, file: Directory.Packages.props, name: "Packages", kind: adp/code-net-packages@0.0.1 }
   - { id: cmly5vftadfbrb4zcl0n0ekjv, folder: src }

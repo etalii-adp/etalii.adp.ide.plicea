@@ -361,6 +361,7 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
       'netstructure',
       'nodestructure',
       'netpkgs',
+      'sonar',
       'code-net-tests-xunit',
       'code-nodejs-tests',
       'code-python-tests',
