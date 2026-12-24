@@ -102,6 +102,9 @@ export async function toolServiceHost(
         events: [{ kind: type, topic, body: JSON.stringify(body ?? null) }],
       });
     },
+    checkAgain: () => {
+      project.checks.checkAgain(node.id);
+    },
     offered: toolOffer(),
     worker: workersFor(kind.called, project.disk.id),
     /* with the hosts its own settings name, where it declares configuredHosts */

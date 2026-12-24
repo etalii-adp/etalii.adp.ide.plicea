@@ -143,6 +143,8 @@ interface Row {
   noFetch?: true;
   /* git writes a message of its own where it would open an editor for one */
   noEditor?: true;
+  /* git takes no word on how paths are read here: each is given so that it can be read in no other way */
+  plainPaths?: true;
 }
 const reads = (...args: string[]): Row => ({ args, reads: true });
 const does = (...args: string[]): Row => ({ args });
@@ -204,7 +206,11 @@ const TABLE = {
   checkIgnore: (paths: readonly string[]): Row => ({
     args: ['check-ignore', '-z', '--stdin'],
     reads: true,
-    input: several(paths).join('\0') + '\0',
+    /* this one refuses to be told that paths are literal, and ./ keeps one from starting as anything else */
+    input: several(paths)
+      .map(one => `./${one}\0`)
+      .join(''),
+    plainPaths: true,
     answers: [1],
   }),
   /* branches and tags */
@@ -503,7 +509,11 @@ export function tracked<N extends GitRow, T>(
 
 /* runs git itself */
 function execute(within: string, row: Row): Promise<Ran> {
-  const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LITERAL_PATHSPECS: '1' };
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    GIT_TERMINAL_PROMPT: '0',
+    GIT_LITERAL_PATHSPECS: row.plainPaths ? '0' : '1',
+  };
   for (const key of ELSEWHERE) {
     delete env[key];
   }
