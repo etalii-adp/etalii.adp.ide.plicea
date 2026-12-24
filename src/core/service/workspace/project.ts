@@ -77,6 +77,7 @@ import {
   type LevelInit,
   type Node,
   type ProjectForm,
+  toolsAdded,
 } from './nodes';
 import { toolOf as typeOf } from '../../platform/kind';
 import type { Finding } from '../../platform/service/statement';
@@ -1368,8 +1369,7 @@ export class DiskProject {
       colour: found.colour ?? led?.colour ?? '',
       /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
       ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
-      /* the tools added to it: a file's in its entry, a folder's in its own .adp, and those of what a link leads to */
-      tools: [...new Set([...(led?.tools ?? []), ...((found.folder ? found.own?.tools : found.tools) ?? [])])],
+      tools: toolsAdded(node),
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
