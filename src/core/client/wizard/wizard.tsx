@@ -11,6 +11,7 @@ import type {
   WorkspaceInfo,
 } from '../../storage';
 import { plural } from '../../storage/text';
+import type { AreaLine, QuestionLine } from './wizard-answers';
 import { type Level, type Drawn, useSteps } from './wizard-shared';
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
@@ -252,6 +253,7 @@ export const Sizes = ({
         role="radio"
         aria-checked={size.id === sizeId}
         data-size={size.id}
+        title={size.parts.join(' · ')}
         onClick={event => {
           choose(size.id, event.detail > 1);
         }}
@@ -263,19 +265,14 @@ export const Sizes = ({
       >
         <span class="wz-top">
           {ico(size.icon)}
+          <b>{size.label}</b>
           <span class="wz-scale" title={`Size ${size.scale} of ${sizes.length}`}>
             {sizes.map((_, i) => (
               <i class={i < size.scale ? 'on' : undefined}></i>
             ))}
           </span>
         </span>
-        <b>{size.label}</b>
         <small>{size.about}</small>
-        <span class="wz-parts">
-          {size.parts.map(part => (
-            <span class="chip">{part}</span>
-          ))}
-        </span>
       </button>
     ))}
   </div>
@@ -330,7 +327,6 @@ export const Examples = ({
             role="radio"
             aria-checked={example.id === exampleId}
             data-example={example.id}
-            title={example.about}
             onClick={event => {
               choose(example.id, event.detail > 1);
             }}
@@ -344,6 +340,7 @@ export const Examples = ({
             <span class="wz-ext">
               <b>{example.name}</b>
               <small>{example.about}</small>
+              <span class="wz-parts">{example.parts.join(' · ')}</span>
             </span>
           </button>
         ))}
@@ -359,45 +356,141 @@ export const Examples = ({
   );
 };
 
-/* the questions of a step, each with the options that can be chosen together */
-export const Questions = ({
-  asked,
-  chosen,
-  toggle,
+/* what is typed to find a choice or a recipe, at the top of a step, and the one line that says nothing matches */
+export const Search = ({
+  sought,
+  what,
+  seek,
 }: {
-  asked: readonly WizardQuestionInfo[];
+  sought: string;
+  what: string;
+  seek: (text: string) => void;
+}): VNode => (
+  <label class="wz-seek">
+    {ico('search')}
+    <input
+      id="wz-seek"
+      type="search"
+      placeholder={`Search ${what}`}
+      aria-label={`Search ${what}`}
+      autocomplete="off"
+      spellcheck={false}
+      value={sought}
+      onInput={event => {
+        seek(event.currentTarget.value);
+      }}
+    />
+  </label>
+);
+const NoMatch = ({ sought, what, seek }: { sought: string; what: string; seek: (text: string) => void }): VNode => (
+  <div class="hint wz-none" role="status">
+    No {what} matches "{sought.trim()}".
+    <button
+      type="button"
+      data-clear=""
+      onClick={() => {
+        seek('');
+      }}
+    >
+      Clear
+    </button>
+  </div>
+);
+
+/* The questions of a step. A question is one line: its choices that are chosen or usual as small switches, and the
+   number of the others, which opens it to every choice as a card with what it is. says is told what a switch is when it
+   is pointed at or has the focus, and nothing when it is left. */
+export const Questions = ({
+  lines,
+  chosen,
+  sought,
+  toggle,
+  open,
+  seek,
+  says,
+}: {
+  lines: ReadonlyArray<QuestionLine<WizardQuestionInfo, WizardQuestionInfo['options'][number]>>;
   chosen: ReadonlySet<string>;
+  sought: string;
   toggle: (optionId: string) => void;
+  open: (questionId: string) => void;
+  seek: (text: string) => void;
+  says: (text: string) => void;
 }): VNode => (
   <>
-    {asked.map(question => (
-      <fieldset class="wz-q">
-        <legend>
+    <Search sought={sought} what="choices" seek={seek} />
+    {lines.length ? '' : <NoMatch sought={sought} what="choice" seek={seek} />}
+    {lines.map(({ question, shown, cards, more }) => (
+      <fieldset class={'wz-q' + (cards ? ' open' : '')} data-q={question.id}>
+        <legend title={question.about}>
           <b>{question.title}</b>
-          <small>{question.about}</small>
+          {cards && <small>{question.about}</small>}
         </legend>
-        <div class="wz-opts">
-          {question.options.map(option => (
+        <div class={cards ? 'wz-opts' : 'wz-line'}>
+          {shown.map(option =>
+            cards ? (
+              <button
+                type="button"
+                class={'wz-opt' + (chosen.has(option.id) ? ' on' : '')}
+                role="checkbox"
+                aria-checked={chosen.has(option.id)}
+                data-opt={option.id}
+                onClick={() => {
+                  toggle(option.id);
+                }}
+              >
+                <Box on={chosen.has(option.id)} />
+                <span>
+                  <b>{option.label}</b>
+                  <small>{option.about}</small>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                class={'wz-sw' + (chosen.has(option.id) ? ' on' : '')}
+                role="checkbox"
+                aria-checked={chosen.has(option.id)}
+                data-opt={option.id}
+                title={option.about}
+                onClick={() => {
+                  toggle(option.id);
+                }}
+                onMouseEnter={() => {
+                  says(option.about);
+                }}
+                onMouseLeave={() => {
+                  says('');
+                }}
+                onFocus={() => {
+                  says(option.about);
+                }}
+                onBlur={() => {
+                  says('');
+                }}
+              >
+                <Box on={chosen.has(option.id)} />
+                {option.label}
+              </button>
+            ),
+          )}
+          {(more > 0 || cards) && !sought.trim() && (
             <button
               type="button"
-              class={'wz-opt' + (chosen.has(option.id) ? ' on' : '')}
-              role="checkbox"
-              aria-checked={chosen.has(option.id)}
-              data-opt={option.id}
+              class="wz-more"
+              data-more={question.id}
+              aria-expanded={cards}
               onClick={() => {
-                toggle(option.id);
+                open(question.id);
               }}
             >
-              <Box on={chosen.has(option.id)} />
-              <span>
-                <b>{option.label}</b>
-                <small>{option.about}</small>
-              </span>
+              {cards ? 'Fewer' : `${more} more`}
             </button>
-          ))}
+          )}
         </div>
       </fieldset>
     ))}
+    <p class="wz-said" aria-live="polite" />
   </>
 );
 
@@ -405,7 +498,7 @@ const Rows = ({ list, depth }: { list: readonly Level[]; depth: number }): VNode
   <>
     {list.map(level => (
       <>
-        <div class="wz-row" style={`--d:${depth}`}>
+        <div class="wz-row" style={`--d:${depth}`} data-from={level.from.join(' ')}>
           {ico(level.icon, 'c-' + level.colour)}
           <span>{level.name}</span>
         </div>
@@ -422,9 +515,11 @@ export const NoRecipes = (): VNode => (
   </div>
 );
 
-/* the recipes that are offered, area by area, beside the hierarchy the ones that are kept make */
+/* The recipes that are offered, area by area, beside the hierarchy the ones that are kept make. An area says how many
+   of its recipes are kept, opens to them, and keeps or puts aside all of them at once. points is told the recipe that
+   is pointed at or has the focus, and nothing when it is left: what it adds is marked in the hierarchy. */
 export const Recipes = ({
-  areas,
+  lines,
   offered,
   aside,
   kept,
@@ -432,11 +527,16 @@ export const Recipes = ({
   name,
   root,
   brief,
+  sought,
   toggle,
   all,
+  open,
+  area,
+  seek,
+  points,
 }: {
-  areas: readonly RecipeAreaInfo[];
-  offered: readonly RecipeInfo[];
+  lines: ReadonlyArray<AreaLine<RecipeAreaInfo, RecipeInfo>>;
+  offered: number;
   aside: ReadonlySet<string>;
   kept: number;
   tree: readonly Level[];
@@ -444,14 +544,20 @@ export const Recipes = ({
   root: Drawn;
   /* none where no tool of the build writes a brief */
   brief: (Drawn & { name: string }) | undefined;
+  sought: string;
   toggle: (recipeId: string) => void;
   all: (kept: boolean) => void;
+  open: (area: string) => void;
+  area: (area: string) => void;
+  seek: (text: string) => void;
+  points: (by: 'pointer' | 'focus', recipeId: string) => void;
 }): VNode => (
   <div class="wz-two">
     <div class="wz-recs">
+      <Search sought={sought} what="recipes" seek={seek} />
       <div class="wz-all">
         <span>
-          {plural(kept, 'recipe')} of {offered.length}
+          {plural(kept, 'recipe')} of {offered}
         </span>
         <button
           type="button"
@@ -472,41 +578,86 @@ export const Recipes = ({
           Select none
         </button>
       </div>
-      {areas.map(area => {
-        const mine = offered.filter(recipe => recipe.area === area.name);
-        return mine.length ? (
-          <>
-            <h4>
-              {ico(area.icon)}
-              {area.name}
-            </h4>
-            {mine.map(recipe => {
-              const on = !aside.has(recipe.id);
-              return (
+      <div class="wz-list">
+        {lines.length ? '' : <NoMatch sought={sought} what="recipe" seek={seek} />}
+        {lines.map(line => {
+          const some = line.kept > 0 && line.kept < line.offered;
+          return (
+            <>
+              <h4 class="wz-area" data-area={line.area.name}>
                 <button
                   type="button"
-                  class={'wz-rec' + (on ? ' on' : '')}
+                  class={'wz-keep' + (line.kept ? ' on' : '')}
                   role="checkbox"
-                  aria-checked={on}
-                  data-rec={recipe.id}
+                  aria-checked={some ? 'mixed' : line.kept > 0}
+                  aria-label={`Keep every recipe of ${line.area.name}`}
+                  title={
+                    line.kept === line.offered
+                      ? `Put every recipe of ${line.area.name} aside`
+                      : `Keep every recipe of ${line.area.name}`
+                  }
+                  data-keep={line.area.name}
                   onClick={() => {
-                    toggle(recipe.id);
+                    area(line.area.name);
                   }}
                 >
-                  <Box on={on} />
-                  <span>
-                    <b>{recipe.name}</b>
-                    <small>{recipe.about}</small>
-                  </span>
-                  <span class="wz-count">{plural(recipe.count, 'item')}</span>
+                  <span class="wz-box">{some ? ico('minus') : line.kept ? ico('check') : ''}</span>
                 </button>
-              );
-            })}
-          </>
-        ) : (
-          ''
-        );
-      })}
+                <button
+                  type="button"
+                  class="wz-fold"
+                  aria-expanded={line.open}
+                  data-fold={line.area.name}
+                  onClick={() => {
+                    open(line.area.name);
+                  }}
+                >
+                  {ico('chev', line.open ? 'down' : '')}
+                  {ico(line.area.icon)}
+                  <span>{line.area.name}</span>
+                  <small>
+                    {line.kept} of {line.offered}
+                  </small>
+                </button>
+              </h4>
+              {line.shown.map(recipe => {
+                const on = !aside.has(recipe.id);
+                return (
+                  <button
+                    type="button"
+                    class={'wz-rec' + (on ? ' on' : '')}
+                    role="checkbox"
+                    aria-checked={on}
+                    data-rec={recipe.id}
+                    onClick={() => {
+                      toggle(recipe.id);
+                    }}
+                    onMouseEnter={() => {
+                      points('pointer', recipe.id);
+                    }}
+                    onMouseLeave={() => {
+                      points('pointer', '');
+                    }}
+                    onFocus={() => {
+                      points('focus', recipe.id);
+                    }}
+                    onBlur={() => {
+                      points('focus', '');
+                    }}
+                  >
+                    <Box on={on} />
+                    <span>
+                      <b>{recipe.name}</b>
+                      <small>{recipe.about}</small>
+                    </span>
+                    <span class="wz-count">{plural(recipe.count, 'item')}</span>
+                  </button>
+                );
+              })}
+            </>
+          );
+        })}
+      </div>
     </div>
     <div class="wz-tree" aria-label="The hierarchy the project starts with">
       <h4>Hierarchy</h4>
