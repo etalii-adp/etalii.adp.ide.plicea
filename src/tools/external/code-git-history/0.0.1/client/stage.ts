@@ -206,7 +206,8 @@ export class Player {
       return;
     }
     this.playing = !this.playing;
-    if (this.playing && this.next >= course.total) {
+    /* by the moment, which is the one gone to also while its files are still being read */
+    if (this.playing && this.at >= course.last) {
       void this.goTo(course.first);
     }
     this.tell();
