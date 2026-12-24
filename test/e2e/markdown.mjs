@@ -3,7 +3,7 @@
    Every Markdown document of the example opens in Rich text and shows the words it showed as HTML before the examples
    were written as Markdown (test/golden/markdown-text.json); Text and Rich text switch; a change of each format by its
    key and by the bar changes only the lines of its block, and Undo and Redo take it back and make it again; a box of a
-   check list is ticked; a link is followed only by Ctrl-click, into the project; the Properties outline brings a heading into sight; Enter splits a paragraph and a heading emptied of its words is gone, both at once; a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
+   check list is ticked; a link is followed only by Ctrl-click, into the project; the Properties outline brings a heading into sight; Enter splits a paragraph and a heading emptied of its words is gone, both at once; the arrow keys go on from a block into the one beside it, and Enter is what each kind of block takes it for (a line of code, the cell below, a paragraph of the quote, the end of a list); a new document from the Explorer is typed in at once. It needs dist/ (npm run build). */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -230,6 +230,173 @@ async function linked(page, index, words, address) {
   await settled(page);
   return page.locator('#doc .rich-doc a[data-h]', { hasText: words });
 }
+
+/* a document of every kind of block, written in the Text view */
+const KINDS = `# Title
+
+A first paragraph that is long enough to take several lines of the page, so that the caret has lines to go through in one block before it comes to the edge of that block and has to go on in the next one, as a person expects of the arrow keys in any text they read and type in.
+
+## Heading two
+
+- item one
+- item two
+
+> quoted line
+
+\`\`\`js
+const a = 1;
+const b = 2;
+\`\`\`
+
+| A | B |
+| --- | --- |
+| 1 | 2 |
+| 3 | 4 |
+
+---
+
+Last paragraph.
+`;
+const withKinds = async page => {
+  await opened(page, 'Onboarding guide', 'Documentation');
+  await page.locator('#dm button[data-dm="text"]').click();
+  await page.locator('#doc .code').click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.insertText(KINDS);
+  await settled(page);
+  await page.locator('#dm button[data-dm="rich"]').click();
+  await page.locator('#doc .rich-doc').waitFor();
+};
+/* where the caret is: the number of its block, what the block is, and the place in the block's words */
+const caretAt = page =>
+  page.evaluate(() => {
+    const selection = getSelection();
+    const node = selection.anchorNode;
+    const found = (node instanceof Element ? node : node?.parentElement)?.closest('.rich-block');
+    if (!found) return 'nowhere';
+    const range = document.createRange();
+    range.setStart(found, 0);
+    range.setEnd(node, selection.anchorOffset);
+    return `${found.dataset.b} ${found.dataset.type} ${range.toString().length}`;
+  });
+const press = async (page, ...keys) => {
+  for (const key of keys) await page.keyboard.press(key);
+};
+
+await test('the arrow keys go on from a block into the one beside it, through every kind of block and past a rule', async page => {
+  await withKinds(page);
+  const before = await textOf(page);
+  await block(page, 0).click();
+  await page.keyboard.press('Home');
+  const down = [];
+  for (let at = 0; at < 16; at++) {
+    await page.keyboard.press('ArrowDown');
+    down.push((await caretAt(page)).split(' ').slice(0, 2).join(' '));
+  }
+  const passed = [...new Set(down)].join(', ');
+  assert(
+    passed === '1 paragraph, 2 heading, 3 list, 4 quote, 5 code, 6 table, 8 paragraph',
+    `Down from the title goes through: ${passed}`,
+  );
+  /* the long paragraph is gone through a line at a time, and each row of the table is stopped at */
+  assert(down.filter(at => at === '1 paragraph').length >= 3, `Down stops in the long paragraph: ${down}`);
+  assert(down.filter(at => at === '6 table').length === 3, `Down stops in the table: ${down}`);
+  const up = [];
+  for (let at = 0; at < 16; at++) {
+    await page.keyboard.press('ArrowUp');
+    up.push((await caretAt(page)).split(' ')[0]);
+  }
+  assert([...new Set(up)].join('') === '6543210', `Up from the last paragraph goes through: ${[...new Set(up)]}`);
+  await block(page, 0).click();
+  await press(page, 'End', 'ArrowRight');
+  assert((await caretAt(page)) === '1 paragraph 0', `Right at the end of the title: ${await caretAt(page)}`);
+  await page.keyboard.press('ArrowLeft');
+  assert((await caretAt(page)) === '0 heading 5', `Left at the start of the paragraph: ${await caretAt(page)}`);
+  /* a key that only moved the caret wrote nothing */
+  await settled(page);
+  assert((await textOf(page)) === before, 'the arrow keys changed the text');
+});
+
+await test('Enter before the first word of a heading opens a paragraph above it, and a paragraph Enter opened is typed in after a pause too', async page => {
+  await withKinds(page);
+  await block(page, 2).click();
+  await press(page, 'Home', 'Enter');
+  await page.keyboard.type('Above');
+  await settled(page);
+  await block(page, 0).click();
+  await press(page, 'End', 'Enter');
+  await settled(page);
+  await page.keyboard.type('Below');
+  await settled(page);
+  const text = await textOf(page);
+  assert(
+    text.startsWith('# Title\n\nBelow\n\nA first paragraph'),
+    `after the title: ${JSON.stringify(text.slice(0, 40))}`,
+  );
+  assert(
+    text.includes('\n\nAbove\n\n## Heading two\n\n- item one'),
+    `before the heading: ${JSON.stringify(text.slice(290, 360))}`,
+  );
+  /* Shift+Enter leaves a heading the one line it is */
+  await block(page, 0).click();
+  await press(page, 'Home', 'ArrowRight', 'Shift+Enter');
+  await page.keyboard.type('x');
+  await settled(page);
+  assert((await textOf(page)).startsWith('# Txitle\n'), 'Shift+Enter broke the heading in two lines');
+});
+
+await test('Enter is a line of code in a code block, and the cell below in a table, with a new row below the last', async page => {
+  await withKinds(page);
+  await block(page, 5).click();
+  await press(page, 'Control+Home', 'End', 'Enter');
+  await page.keyboard.type('const between = 0;');
+  await press(page, 'Control+End', 'Enter');
+  await page.keyboard.type('const c = 3;');
+  await settled(page);
+  let text = await textOf(page);
+  assert(
+    text.includes('```js\nconst a = 1;\nconst between = 0;\nconst b = 2;\nconst c = 3;\n```\n'),
+    `the code: ${JSON.stringify(text.slice(text.indexOf('```js'), text.indexOf('| A')))}`,
+  );
+  await block(page, 6).locator('th').first().click();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('!');
+  await press(page, 'Enter', 'Enter');
+  await page.keyboard.type('5');
+  await press(page, 'Shift+Enter');
+  await page.keyboard.type('5');
+  await settled(page);
+  text = await textOf(page);
+  assert(
+    text.includes('| A | B |\n| --- | --- |\n| 1! | 2 |\n| 3 | 4 |\n| 55 |  |\n\n---'),
+    `the table: ${JSON.stringify(text.slice(text.indexOf('| A'), text.indexOf('Last')))}`,
+  );
+});
+
+await test('Enter in a quote is a paragraph of the quote, and in a paragraph or an item of no words it ends the quote or the list', async page => {
+  await withKinds(page);
+  await block(page, 4).click();
+  await press(page, 'End', 'Enter');
+  await page.keyboard.type('quoted too');
+  await press(page, 'Enter', 'Enter');
+  await page.keyboard.type('After the quote');
+  await settled(page);
+  await block(page, 3).locator('li').nth(1).click();
+  await press(page, 'End', 'Enter', 'Enter');
+  await page.keyboard.type('After the list');
+  await settled(page);
+  const text = await textOf(page);
+  assert(
+    text.includes(
+      '- item one\n- item two\n\nAfter the list\n\n> quoted line\n>\n> quoted too\n\nAfter the quote\n\n```js',
+    ),
+    `the list and the quote: ${JSON.stringify(text.slice(text.indexOf('- item'), text.indexOf('```js')))}`,
+  );
+  /* each paragraph shows once: the block it was typed in does not keep it beside the block it became */
+  const shown = await page.locator('#doc .rich-doc').innerText();
+  assert(shown.split('After the list').length === 2, 'the paragraph after the list shows twice');
+  assert(shown.split('After the quote').length === 2, 'the paragraph after the quote shows twice');
+});
 
 await test('a click on a link follows nothing; Ctrl-click opens a file of the project, and offers to copy any other address', async page => {
   await opened(page, 'Architecture overview', 'Documentation');

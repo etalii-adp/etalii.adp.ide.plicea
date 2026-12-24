@@ -3,7 +3,8 @@
    package a search found to a project and takes it out again, each one step of Undo over every file it changed, moves
    the versions a project says itself to the file, and restores, after which the packages the others bring along are
    listed and a vulnerable one is in the Problems. A plain Directory.Packages.props is made one from the File System
-   view. nuget.org is answered by the test (test/support/nuget-answers.mjs), and dotnet by a script of it, so the walk
+   view. The sash between the list and the details gives the details the room it is dragged to, beside the list and
+   below it. nuget.org is answered by the test (test/support/nuget-answers.mjs), and dotnet by a script of it, so the walk
    needs neither. It needs dist/ (npm run build). With SCREENSHOT=<image.png> it also takes the tool's image for the
    catalogue (docs/screenshots/readme.md), then with what nuget.org itself answers: the online version reaches no
    network for its tools. */
@@ -106,6 +107,57 @@ await test('the packages are listed with what is newer, and one is given its new
     /* a scope lists the packages of one project */
     await page.locator('#doc .np-scope').selectOption({ label: 'Atlas.Grid.Viewer' });
     equal(await packages(section(page, 'Installed Packages in')), [], 'the packages of a project that has none');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('the sash gives the details the room it is dragged to, beside the list and below it, and that is kept', async ({
+  another,
+  errors,
+}) => {
+  const { program, page } = await opened(another, errors);
+  try {
+    /* wide enough for the details to stand beside the list: a narrow document area has them below it */
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await shown(page);
+    const details = page.locator('#doc .np-details');
+    const box = async () => {
+      const { width, height } = await details.boundingBox();
+      return { width: Math.round(width), height: Math.round(height) };
+    };
+    /* the sash is dragged by so much, from its middle */
+    const drag = async (dx, dy) => {
+      const sash = await page.locator('#doc #np-sash').boundingBox();
+      const [x, y] = [sash.x + sash.width / 2, sash.y + sash.height / 2];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 4 });
+      await page.mouse.up();
+    };
+    const beside = await box();
+    await drag(-120, 0);
+    equal((await box()).width, beside.width + 120, 'the width of the details after the sash went left');
+    /* as far as the list keeps some room, and no further */
+    await drag(-3000, 0);
+    const panes = await page.locator('#doc .np-panes').boundingBox();
+    equal((await box()).width, Math.round(panes.width) - 160, 'the width of the details at their widest');
+    await drag(3000, 0);
+    equal((await box()).width, 160, 'the width of the details at their narrowest');
+    await drag(-90, 0);
+
+    /* below the list it is their height, which is another than their width */
+    await act(page, 'Show the details below');
+    const below = await box();
+    await drag(0, -70);
+    equal((await box()).height, below.height + 70, 'the height of the details after the sash went up');
+    await act(page, 'Show the details at the right');
+    equal((await box()).width, 250, 'the width of the details beside the list again');
+
+    /* the page read again has them as they were left */
+    await page.reload();
+    await page.locator('#doc .np-section').first().waitFor();
+    equal((await box()).width, 250, 'the width of the details after the page was read again');
   } finally {
     await program.stop();
   }

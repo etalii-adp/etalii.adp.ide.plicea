@@ -3,7 +3,7 @@
    the installed packages, each folded by its head) and the details of the package that is chosen beside or below it.
    Everything this draws is worked out in opened.ts (useNetPackages). */
 import type { ComponentChildren, VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { OutputPane } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { frameworkSaid, rangeSaid, severityOf } from '../model/nuget';
@@ -483,7 +483,7 @@ const Details = ({ p }: { p: NetPackagesView }): VNode => {
 const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
   <div class="np-page">
     <Bar p={p} />
-    <div class={'np-panes' + (p.below ? ' np-below' : '')}>
+    <div class={'np-panes' + (p.below ? ' np-below' : '')} style={p.sized}>
       <div class="np-list">
         <div class="np-filter">
           <input
@@ -538,6 +538,7 @@ const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
           {p.list === 'Discover' ? <Discover p={p} /> : <Installed p={p} />}
         </div>
       </div>
+      <Sash id="np-sash" row={p.below} grab={p.resize} />
       <Details p={p} />
     </div>
   </div>
