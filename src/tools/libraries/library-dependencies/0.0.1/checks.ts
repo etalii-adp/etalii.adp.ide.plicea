@@ -14,6 +14,10 @@ export const dependenciesChecks =
   (language: DependenciesLanguage): FindingChecks =>
   ({ text }) => {
     const { document, wrong } = readDependencies(text);
+    /* the tools of all languages keep a file of one name, and each checks what is of its own language */
+    if (document.language && document.language !== language.id) {
+      return [];
+    }
     const compositions = examined(document, cardsOf(document), language.lives);
     return [
       ...wrong.map((one): Finding => ({ message: `${one}.`, severity: 'error' })),

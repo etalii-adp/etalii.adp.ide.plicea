@@ -1239,22 +1239,26 @@ export class DiskProject {
      as the document of a kind is, and what is wrong in it is a warning of the item. */
   private async checkKept(node: Node): Promise<void> {
     const added = node.out ? [] : toolsAdded(node);
-    for (const [type, { name, keeps }] of Object.entries(userTools().added ?? {})) {
-      const checks = keeps ? userTools().checks?.[name] : undefined;
-      if (!keeps || !checks) {
-        continue;
-      }
-      const path = keptOf(node, keeps);
-      const file = added.includes(type) ? await this.keptText(path) : undefined;
-      if (file === undefined) {
-        this.found.delete(path);
-      } else if (hasConflictMarkers(file)) {
+    const keepers = Object.entries(userTools().added ?? {});
+    for (const ending of keptEndings()) {
+      const path = keptOf(node, ending);
+      const own = keepers.filter(([type, { name, keeps }]) => {
+        return keeps === ending && added.includes(type) && userTools().checks?.[name];
+      });
+      const file = own.length ? await this.keptText(path) : undefined;
+      this.found.delete(path);
+      if (file !== undefined && hasConflictMarkers(file)) {
         this.found.set(path, {
           itemId: node.id,
           messages: [{ message: conflictError(path, node.id).message, severity: 'error' }],
         });
-      } else {
-        await this.findingsOf(path, node.id, name, { text: file });
+      } else if (file !== undefined) {
+        /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
+        for (const [, { name }] of own) {
+          if (!this.found.has(path)) {
+            await this.findingsOf(path, node.id, name, { text: file });
+          }
+        }
       }
     }
   }

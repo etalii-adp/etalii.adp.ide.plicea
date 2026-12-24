@@ -7,3 +7,24 @@ export { cardsOf, composed, examined, problemSaid } from './composition';
 export { analysisSaid } from './said';
 export { dependenciesCalls, type SourceReader } from './calls';
 export { dependenciesChecks } from './checks';
+export { analysisBy } from './choices';
+export {
+  codeOf,
+  contained,
+  isPlain,
+  objectsIn,
+  uncapped,
+  unread,
+  type Frameworks,
+  type Handed,
+  type Marked,
+  type Place,
+  type Registered,
+  type Run,
+  type Scope,
+  type TypeAt,
+  type Value,
+  type Words,
+} from './follow';
+export type * from './program';
+export { analysisOfItem, sourcesOf, type Sources } from './sources';

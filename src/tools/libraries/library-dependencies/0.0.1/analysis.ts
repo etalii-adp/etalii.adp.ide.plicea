@@ -49,6 +49,10 @@ export interface Given {
   readonly service?: string;
   readonly key?: string;
   readonly type?: string;
+  /* several types, as a list of rules made by hand */
+  readonly all?: readonly string[];
+  /* one of these, each under values of the switches */
+  readonly ways?: ReadonlyArray<Given & { readonly when?: When }>;
 }
 export interface Registration {
   readonly service: string;

@@ -88,8 +88,10 @@ export function cardsOf(analysis: Analysis): Map<string, Card> {
     }
     /* a class a factory makes for another one that nobody registered */
     for (const given of Object.values(one.gives ?? {})) {
-      if (given.type && types.get(given.type)?.file) {
-        add(given.type);
+      for (const each of [given, ...(given.ways ?? [])].flatMap(way => [way.type ?? [], way.all ?? []].flat())) {
+        if (types.get(each)?.file) {
+          add(each);
+        }
       }
     }
   }
@@ -232,6 +234,10 @@ function answered(
   cards: ReadonlyMap<string, Card>,
   pick: Pick,
 ): { state: RowState; to: Array<{ id: string; service: string; key?: string }> } {
+  if (given?.all) {
+    const to = given.all.filter(one => cards.has(one)).map(id => ({ id, service: take.type }));
+    return { state: to.length ? 'answered' : 'given', to };
+  }
   if (given?.type) {
     return cards.has(given.type)
       ? { state: 'answered', to: [{ id: given.type, service: take.type }] }
@@ -278,12 +284,14 @@ export function composed(analysis: Analysis, cards: ReadonlyMap<string, Card>, p
       continue;
     }
     used.add(id);
-    const gives = Object.assign({}, ...active(card).map(one => one.gives ?? {})) as Record<string, Given>;
+    const gives = Object.assign({}, ...active(card).map(one => one.gives ?? {})) as Record<string, Given | undefined>;
     card.takes.forEach((take, row) => {
       if (!holds(take.when, pick)) {
         return;
       }
-      const { state, to } = answered(take, card, gives[take.name], register, cards, pick);
+      const held = gives[take.name];
+      const given = held?.ways ? held.ways.find(one => holds(one.when, pick)) : held;
+      const { state, to } = answered(take, card, given, register, cards, pick);
       rows.set(rowOf(card.id, row), state);
       for (const one of to) {
         links.push({

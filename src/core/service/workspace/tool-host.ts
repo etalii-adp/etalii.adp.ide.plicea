@@ -75,10 +75,14 @@ export async function toolServiceHost(
     settingIn(await toolSettingsFor(workspace, account, project, name), key);
   /* where the project and the item's file are, where the program runs on the folders of a computer: the folder a link
      leads to for what is under one that is read as it is checked out, where its programs run */
+  const home = project.disk.homeOf(node);
+  const document = documentOf(project.disk, node);
+  /* a link that leads to a folder without a document of its own is that folder, and not the place the link has */
+  const linked = document === undefined && home.at !== '' && home.at === node.path;
   const where = toolOffer().online
     ? undefined
-    : await project.disk.absolute(documentOf(project.disk, node) ?? node.path).then(
-        file => ({ ...project.disk.homeOf(node), file }),
+    : await (linked ? Promise.resolve(home.root) : project.disk.absolute(document ?? node.path)).then(
+        file => ({ ...home, file }),
         () => undefined,
       );
   return {
