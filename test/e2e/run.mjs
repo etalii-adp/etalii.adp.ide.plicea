@@ -185,9 +185,13 @@ const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).
 /* .NET Sonar Analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
 const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
 const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
+/* a language tool whose language service is a program runs on a computer alone too: the status bar of a hosted service
+   names the language of a file it serves, where the online version names none */
+const LOCAL_LANGUAGES = button(' class="st hide-s" id="st-language"[^>]*>(?:Python) language', '');
 const withoutLocalTools = trace =>
   trace.map(step => ({
     ...step,
+    ...(step.status ? { status: step.status.replace(LOCAL_LANGUAGES, '') } : {}),
     ...(step.dm ? { dm: step.dm.replace(LOCAL_WAYS, '') } : {}),
     ...(step.popups
       ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '').replace(CONFIGURATIONS, '$1')) }

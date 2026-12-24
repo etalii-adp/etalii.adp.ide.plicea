@@ -123,6 +123,7 @@ export const Status = ({
     {code ? <span class="st hide-s">Ln 1, Col 1 · LF · UTF-8</span> : ''}
     {language ? (
       <button
+        key="language"
         class="st hide-s"
         id="st-language"
         title={language.title}
@@ -147,6 +148,7 @@ export const Status = ({
     ))}
     {git && (
       <button
+        key="git"
         class="st"
         data-tw="git"
         title="Open Git"
