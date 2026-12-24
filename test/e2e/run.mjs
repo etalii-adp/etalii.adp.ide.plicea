@@ -3201,6 +3201,8 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* the storage keeps the log to what is asked, and the log shows once it answered */
   const rowsAre = count =>
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
+  /* a ready page does not say the log is whole: a slow runner read 13 of its 23 rows here, so it is waited for */
+  await rowsAre(23);
   const whole = await graph();
   assert(
     whole.rows === 23 && whole.dots === 23 && whole.ends.length === 14 && whole.lanes === 3,
