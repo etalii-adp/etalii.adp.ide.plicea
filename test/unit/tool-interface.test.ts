@@ -441,6 +441,7 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   const SETS = [
     'src/tools/adp-users',
     'src/tools/libraries',
+    'src/tools/languages',
     'src/tools/external/github',
     'src/tools/external',
     'src/tools/adp-admin',

@@ -503,7 +503,10 @@ const Body = ({
       record: keyOf,
       found: ({ tool, key, settings: held }) =>
         openedProject()?.tools.found(tool, key, held) ?? Promise.resolve(NOTHING),
-      fetch: ({ tool, key, settings: held }) => openedProject()?.tools.fetch(tool, key, held) ?? Promise.resolve(''),
+      fetch: ({ tool, key, settings: held }, progress) =>
+        openedProject()?.tools.fetch(tool, key, held, progress) ?? Promise.resolve(''),
+      cancelFetch: ({ tool, key }) => openedProject()?.tools.cancelFetch(tool, key) ?? Promise.resolve(),
+      remove: ({ tool, key, settings: held }) => openedProject()?.tools.remove(tool, key, held) ?? Promise.resolve(),
       act: key =>
         actOn(key).then(
           () => {
