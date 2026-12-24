@@ -701,17 +701,12 @@ function cardSheet(
           ],
         ]
       : [];
-  const problems = compositions.problems.filter(one => one.card === card.id);
   const links = compositionsOf(analysis.switches, pick).flatMap(one => composed(analysis, cards, one).links);
   return {
     icon: 'cube',
     title: card.label,
     subtitle: capital(card.form === 'unknown' ? language.type.one : card.form),
     groups: [
-      problems.length > 0 && [
-        'Problems',
-        problems.map(one => [capital(one.severity), problemSaid(one, analysis, compositions), one.severity !== 'info']),
-      ],
       [
         `${language.name} ${language.type.one.toLowerCase()}`,
         [

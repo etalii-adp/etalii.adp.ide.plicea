@@ -38,7 +38,7 @@ function nameOf(version: string): string {
   for (let at = 0; at < ANALYSER.length; at++) {
     hash = (Math.imul(hash, 33) ^ ANALYSER.charCodeAt(at)) >>> 0;
   }
-  return `dependencies-${hash.toString(36)}-${version.replace(/[^\w.-]/g, '_')}.dll`;
+  return `dependencies-${hash.toString(16)}-${version.replace(/[^\w.-]/g, '_')}.dll`;
 }
 const join = (...parts: string[]): string => parts.join('/');
 

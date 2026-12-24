@@ -4,7 +4,7 @@
    the cards. A person may have changed it by hand, or git merged it, so it is read with care. */
 import { Document, isCollection, parse, visit } from 'yaml';
 import { isObject } from '../../../../core/platform/service/checking';
-import { LIVES, NOTHING_READ, WAYS_IN, type Analysis } from './analysis';
+import { LIVES, NOTHING_READ, WAYS_IN, type Analysis, type Switch } from './analysis';
 
 /** What the file of the diagram ends with (src/core/platform/kind.ts, ToolNamed.keeps). */
 export const KEEPS = '.dependencies.adp';
@@ -90,8 +90,8 @@ const SAYS: Readonly<Record<string, Says>> = {
   ),
   roots: conditional(text('type')),
   switches: one =>
-    text('id', 'label')(one) ??
-    (Array.isArray(one.values) && one.values.every(each => isObject(each) && isText(each.id) && isText(each.label))
+    text('switch', 'label')(one) ??
+    (Array.isArray(one.values) && one.values.every(each => isObject(each) && isText(each.value) && isText(each.label))
       ? undefined
       : 'has no values'),
   notes: text('message'),
@@ -102,6 +102,23 @@ const SAYS: Readonly<Record<string, Says>> = {
       : `has a level that is none of ${LEVELS.join(', ')}`) ??
     (isNumber(one.x) && isNumber(one.y) ? undefined : 'has no x and y'),
 };
+
+/* A switch and its values as the file says them. What they are called there is the source's own, and no id of Plicea,
+   so no key of the file says id. */
+interface SwitchKept extends Omit<Switch, 'id' | 'values'> {
+  readonly switch: string;
+  readonly values: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+}
+const switchKept = ({ id, values, ...one }: Switch): SwitchKept => ({
+  switch: id,
+  ...one,
+  values: values.map(each => ({ value: each.id, label: each.label })),
+});
+const switchRead = ({ switch: id, values, ...one }: SwitchKept): Switch => ({
+  id,
+  ...one,
+  values: values.map(each => ({ id: each.value, label: each.label })),
+});
 
 /** What the text of the file holds, and what of it is wrong, in words for the person who keeps it. What is wrong is left
     out of the document; a file that is no YAML holds nothing. */
@@ -129,7 +146,8 @@ export function readDependencies(source: string): {
       language: isText(own.language) ? own.language : '',
       read: isText(own.read) ? own.read : '',
       ...(isNumber(own.files) ? { files: own.files } : {}),
-      ...(lists as unknown as Omit<DependenciesDocument, 'language' | 'read' | 'files'>),
+      ...(lists as unknown as Omit<DependenciesDocument, 'language' | 'read' | 'files' | 'switches'>),
+      switches: (lists.switches as SwitchKept[]).map(switchRead),
     },
     wrong,
   };
@@ -138,7 +156,7 @@ export function readDependencies(source: string): {
 /** The text of the file for what was read. */
 export function writeDependencies(document: DependenciesDocument): string {
   const types = document.types.map(({ takes, ...one }) => (takes?.length ? { ...one, takes } : one));
-  const written = new Document({ ...document, types });
+  const written = new Document({ ...document, types, switches: document.switches.map(switchKept) });
   /* an entry of a list is one line, so that a change of the program is a change of its lines alone */
   visit(written, {
     Seq: (_, list) => {
@@ -155,12 +173,15 @@ export function writeDependencies(document: DependenciesDocument): string {
 
 /** What a reader answered, as the document keeps it: the same lists, whatever it left out. */
 export function analysisOf(answer: unknown): Analysis {
-  const { document, wrong } = readDependencies(JSON.stringify(answer));
+  const switches =
+    isObject(answer) && Array.isArray(answer.switches) ? (answer.switches as Switch[]).map(switchKept) : [];
+  const { document, wrong } = readDependencies(JSON.stringify(isObject(answer) ? { ...answer, switches } : answer));
   if (wrong.length) {
     throw new Error(`What was read of the source is not understood: ${wrong[0]}.`);
   }
-  const { types, registrations, roots, switches, notes, files } = document;
-  return { ...(files === undefined ? {} : { files }), types, registrations, roots, switches, notes };
+  const { types, registrations, roots, notes, files } = document;
+  const read = { types, registrations, roots, switches: document.switches, notes };
+  return { ...(files === undefined ? {} : { files }), ...read };
 }
 
 /** The document after the source was read again: the cards a person moved stay where they are, as far as there still are

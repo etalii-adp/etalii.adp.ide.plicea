@@ -39,7 +39,7 @@ registrations:
 roots:
   - { type: Program, note: Where the program begins }
 switches:
-  - { id: args.Contains("--live"), label: Live, code: args.Contains("--live"), values: [ { id: Yes, label: Yes }, { id: No, label: No } ], file: src/Atlas.ConsoleClient/Program.cs, line: 22 }
-  - { id: 'settings["Journal"]', label: Journal, code: 'settings["Journal"]', values: [ { id: file, label: file }, { id: Other, label: Other } ], file: src/Atlas.ConsoleClient/Composition.cs, line: 31 }
+  - { switch: args.Contains("--live"), label: Live, code: args.Contains("--live"), values: [ { value: Yes, label: Yes }, { value: No, label: No } ], file: src/Atlas.ConsoleClient/Program.cs, line: 22 }
+  - { switch: 'settings["Journal"]', label: Journal, code: 'settings["Journal"]', values: [ { value: file, label: file }, { value: Other, label: Other } ], file: src/Atlas.ConsoleClient/Composition.cs, line: 31 }
 notes: []
 places: []
