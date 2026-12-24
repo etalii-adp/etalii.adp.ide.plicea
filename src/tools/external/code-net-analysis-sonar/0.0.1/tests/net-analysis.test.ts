@@ -333,8 +333,11 @@ test('an analysis scans, builds, tests with coverage and reads the results, and 
   const second = await calls.run.run({ tests: false }, host);
   assert.deepEqual([second.report?.fixed, second.report?.findings[0]?.isNew], [1, true]);
   assert.equal(second.report?.tests, undefined, 'the tests were left out');
-  assert.match(calls.findings.agent.said(await calls.findings.run({ severities: ['medium'] }, host), {}), /Dispose it/);
-  assert.match(calls.summary.agent.said(await calls.summary.run({}, host), {}), /1 new and 1 gone/);
+  assert.match(
+    calls.findings.agent?.said(await calls.findings.run({ severities: ['medium'] }, host), {}) ?? '',
+    /Dispose it/,
+  );
+  assert.match(calls.summary.agent?.said(await calls.summary.run({}, host), {}) ?? '', /1 new and 1 gone/);
 });
 
 test('an analysis of code that does not compile says where, and leaves the last report', async () => {

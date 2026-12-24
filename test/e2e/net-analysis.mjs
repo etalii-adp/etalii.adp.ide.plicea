@@ -79,6 +79,15 @@ await test('a person is led from what is missing to a report, and works through 
     /* the overview: every file a block, and a click on what to do first leads to it */
     await page.locator('.sa-overview').waitFor();
     equal((await count(page, '.sa-block:not(.frame)')) > 30, true, 'the files are blocks');
+    /* a block says what it has beside itself, not in a corner of the map */
+    const block = page.locator('.sa-block:not(.frame)', { hasText: 'ReadingImporter' }).first();
+    await block.hover();
+    const [tip, of] = [await page.locator('.sa-tip').boundingBox(), await block.boundingBox()];
+    equal(
+      Math.abs(tip.y - of.y) < 160 && tip.x < of.x + of.width && of.x < tip.x + tip.width,
+      true,
+      `the tip ${JSON.stringify(tip)} is beside the block ${JSON.stringify(of)}`,
+    );
     await page.locator('.sa-todo button', { hasText: 'AHolidayIsCheapAllDay' }).first().click();
     await page.locator('.sa-open', { hasText: 'Values are not within 3 decimal places' }).waitFor();
 

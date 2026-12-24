@@ -38,10 +38,10 @@ export interface Said {
   readonly rows: ReadonlyArray<readonly [value: string, label: string]>;
 }
 export interface TipAt extends Said {
-  readonly left?: number;
-  readonly right?: number;
-  readonly top?: number;
-  readonly bottom?: number;
+  readonly left?: string;
+  readonly right?: string;
+  readonly top?: string;
+  readonly bottom?: string;
 }
 /** The tip beside a mark, on the side of it with the most room. */
 export function tipBeside(mark: Element, within: Element, said: Said): TipAt {
@@ -52,8 +52,10 @@ export function tipBeside(mark: Element, within: Element, said: Said): TipAt {
   const isLow = box.top - all.top > all.height / 2;
   return {
     ...said,
-    ...(isRight ? { right: all.width - x } : { left: x }),
-    ...(isLow ? { bottom: all.bottom - box.top + 4 } : { top: Math.min(box.bottom, box.top + 60) - all.top + 4 }),
+    ...(isRight ? { right: `${all.width - x}px` } : { left: `${x}px` }),
+    ...(isLow
+      ? { bottom: `${all.bottom - box.top + 4}px` }
+      : { top: `${Math.min(box.bottom, box.top + 60) - all.top + 4}px` }),
   };
 }
 
