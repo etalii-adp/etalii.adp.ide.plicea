@@ -1,6 +1,6 @@
 /* What a tool's service is handed for an item of its kind (etalii.adp spec 119, part A, contracts/tool-calls.md), whoever
    makes the call: a page (tool-calls.ts) or the agent a person set (agent/tools.ts). */
-import { rm } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
@@ -36,6 +36,11 @@ export function settingIn(settings: Readonly<Record<string, string>>, key: strin
     return undefined;
   }
 }
+
+/** The folder of the program's data that holds the programs a tool fetched or made, by the name its settings are kept
+    under. */
+export const programsOf = (workspace: Workspace, name: string): string =>
+  join(workspace.folders.data, 'tools', name.replace(/[^\w.-]/g, '_'), 'programs');
 
 /** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
     it has none (ToolNamed). */
@@ -101,6 +106,15 @@ export async function toolServiceHost(
       });
     },
     offered: toolOffer(),
+    ...(toolOffer().online
+      ? {}
+      : {
+          programs: async () => {
+            const folder = programsOf(workspace, kind.name);
+            await mkdir(folder, { recursive: true });
+            return folder;
+          },
+        }),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };

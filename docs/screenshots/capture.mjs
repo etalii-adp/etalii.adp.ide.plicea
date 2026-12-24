@@ -113,6 +113,21 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-net-dependencies.png',
+    tools: ['code-net-dependencies', 'library-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Grid Operator Console'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Journal"] button', { hasText: /^file$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('#doc .dp-legend-open').click();
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
     file: 'code-net-project-structure.png',
     tools: ['code-net-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',

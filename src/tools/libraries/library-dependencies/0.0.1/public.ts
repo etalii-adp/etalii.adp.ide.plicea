@@ -1,0 +1,9 @@
+/* What other tools may use of the library of the dependencies, on either side: what a language says of itself, what its
+   reader answers, the file of the diagram, and what the service statement of a tool is made of. */
+export type * from './analysis';
+export type { DependenciesLanguage } from './language';
+export { KEEPS, readDependencies, writeDependencies, analysisOf } from './kept';
+export { cardsOf, composed, examined, problemSaid } from './composition';
+export { analysisSaid } from './said';
+export { dependenciesCalls, type SourceReader } from './calls';
+export { dependenciesChecks } from './checks';

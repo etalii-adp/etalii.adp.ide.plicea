@@ -1,0 +1,173 @@
+/* The library of the dependencies: what is put together under each choice of a program, what is wrong in it and under
+   which choice, how it is laid out, and the file that keeps it. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { Analysis } from '../analysis';
+import { dependenciesChecks } from '../checks';
+import { cardsOf, composed, compositionsOf, examined, problemSaid } from '../composition';
+import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
+import type { DependenciesLanguage } from '../language';
+import { laidOut } from '../layout';
+import { analysisSaid } from '../said';
+
+const language: DependenciesLanguage = {
+  id: 'test',
+  name: 'Test',
+  tool: 'adp/test',
+  lives: { singleton: 'Singleton', scoped: 'Scoped', transient: 'Transient', unknown: 'Unknown' },
+  means: { singleton: 'one', scoped: 'one a scope', transient: 'always new', unknown: 'not said' },
+  service: { one: 'Interface', many: 'Interfaces', letter: 'I' },
+  type: { one: 'Class', many: 'Classes' },
+  ways: { constructor: 'Constructor parameter', property: 'Property', field: 'Field' },
+  needs: 'nothing',
+};
+const LIVE = [{ switch: 'live', values: ['Yes'] }];
+const SAMPLE = [{ switch: 'live', values: ['No'] }];
+const type = (name: string, form: string, takes?: Analysis['types'][number]['takes']) => ({
+  name: `App.${name}`,
+  label: name,
+  form,
+  ...(takes ? { takes } : {}),
+});
+const registered = (
+  service: string,
+  by: string,
+  life: Analysis['registrations'][number]['life'],
+  more: Partial<Analysis['registrations'][number]> = {},
+) => ({ service: `App.${service}`, type: `App.${by}`, life, how: 'type', ...more });
+
+/* a program that reads live or from a sample: its live source needs a clock that is registered for the sample alone */
+const PROGRAM: DependenciesDocument = {
+  language: 'test',
+  read: '2026-12-24',
+  types: [
+    type('Program', 'program', [{ name: 'app', type: 'App.App', by: 'asked' }]),
+    type('App', 'class', [
+      { name: 'source', type: 'App.ISource' },
+      { name: 'rules', type: 'App.IRule', many: true },
+      { name: 'title', type: 'string', value: true },
+    ]),
+    type('ISource', 'interface'),
+    type('LiveSource', 'class', [{ name: 'clock', type: 'App.IClock', by: 'property' }]),
+    type('SampleSource', 'class'),
+    type('IClock', 'interface'),
+    type('Clock', 'class'),
+    type('IRule', 'interface'),
+    type('Over', 'class'),
+    type('Under', 'class'),
+  ],
+  registrations: [
+    registered('App', 'App', 'singleton'),
+    registered('ISource', 'LiveSource', 'scoped', { when: LIVE }),
+    registered('ISource', 'SampleSource', 'singleton', { when: SAMPLE }),
+    registered('IClock', 'Clock', 'singleton', { when: SAMPLE }),
+    registered('IRule', 'Over', 'transient'),
+    registered('IRule', 'Under', 'transient'),
+  ],
+  roots: [{ type: 'App.Program' }],
+  switches: [
+    {
+      id: 'live',
+      label: 'Live',
+      code: 'args.Contains("--live")',
+      values: [
+        { id: 'Yes', label: 'Yes' },
+        { id: 'No', label: 'No' },
+      ],
+    },
+  ],
+  notes: [],
+  places: [],
+};
+const cards = cardsOf(PROGRAM);
+const labelOf = (id: string): string => cards.get(id)?.label ?? id;
+
+test('a choice of the program puts together what is registered under it, and nothing of the other', () => {
+  assert.deepEqual(compositionsOf(PROGRAM.switches), [{ live: 'Yes' }, { live: 'No' }]);
+  const used = (live: string): string[] => [...composed(PROGRAM, cards, { live }).used].map(labelOf).sort();
+  assert.deepEqual(used('Yes'), ['App', 'LiveSource', 'Over', 'Program', 'Under']);
+  assert.deepEqual(used('No'), ['App', 'Over', 'Program', 'SampleSource', 'Under']);
+});
+
+test('what is wrong is said with the choice it goes wrong under, and what is fine under another is not', () => {
+  const found = examined(PROGRAM, cards, language.lives);
+  const said = found.problems
+    .filter(one => one.severity !== 'info')
+    .map(one => `${one.severity}: ${problemSaid(one, PROGRAM, found)}`);
+  assert.equal(said.length, 2, said.join('\n'));
+  assert.match(said.join('\n'), /error: .*IClock/);
+  assert.match(said.join('\n'), /warning: .*App.*LiveSource/i);
+  assert.ok(
+    said.every(one => /live/i.test(one)),
+    said.join('\n'),
+  );
+  /* the same as the Problems have it, of the text of the file */
+  const listed: unknown = dependenciesChecks(language)({ text: writeDependencies(PROGRAM) } as never);
+  assert.deepEqual((listed as ReadonlyArray<{ severity: string }>).map(one => one.severity).sort(), [
+    'error',
+    'warning',
+  ]);
+});
+
+test('classes that need each other are said once, as the circle they are', () => {
+  const circle: Analysis = {
+    ...PROGRAM,
+    types: [type('A', 'class', [{ name: 'b', type: 'App.B' }]), type('B', 'class', [{ name: 'a', type: 'App.A' }])],
+    registrations: [registered('A', 'A', 'singleton'), registered('B', 'B', 'singleton')],
+    roots: [{ type: 'App.A' }],
+    switches: [],
+  };
+  const found = examined(circle, cardsOf(circle), language.lives);
+  const errors = found.problems.filter(one => one.severity === 'error');
+  assert.equal(errors.length, 1);
+  assert.match(problemSaid(errors[0], circle, found), /A.*B/);
+});
+
+test('every level lays the program out from left to right, with nothing over anything else', () => {
+  for (const level of ['interfaces', 'both', 'classes'] satisfies Level[]) {
+    const laid = laidOut(PROGRAM, level, []);
+    const boxes = [...laid.frames, ...[...laid.cards.values()].filter(one => one.frame === undefined)];
+    for (const [at, one] of boxes.entries()) {
+      assert.ok(
+        one.x >= 0 && one.y >= 0 && one.x + one.width <= laid.width && one.y + one.height <= laid.height,
+        level,
+      );
+      for (const other of boxes.slice(at + 1)) {
+        const apart =
+          one.x + one.width <= other.x ||
+          other.x + other.width <= one.x ||
+          one.y + one.height <= other.y ||
+          other.y + other.height <= one.y;
+        assert.ok(apart, `${level}: two of them lie over each other`);
+      }
+    }
+    assert.ok(laid.lines.length > 0, level);
+  }
+});
+
+test('the file has an entry to a line, is read back as it was, and says what of it cannot be read', () => {
+  const written = writeDependencies(PROGRAM);
+  assert.deepEqual(readDependencies(written), { document: PROGRAM, wrong: [] });
+  assert.equal(written.split('\n').filter(line => line.startsWith('  - {')).length, 10 + 6 + 1 + 1);
+  const { document, wrong } = readDependencies('language: test\ntypes:\n  - { label: Nameless }\nswitches: 3\n');
+  assert.deepEqual([document.types, document.switches], [[], []]);
+  assert.equal(wrong.length, 2, wrong.join('\n'));
+  assert.equal(readDependencies('types: [').wrong.length, 1);
+  assert.deepEqual(readDependencies('').wrong, []);
+});
+
+test('reading the source again keeps where a person put the cards that are still there', () => {
+  const places = [
+    { level: 'both', card: [...cards.keys()][1], x: 10, y: 20 },
+    { level: 'both', card: 'gone', x: 1, y: 2 },
+  ] as const;
+  const { language: _, read: __, places: ___, ...analysis } = PROGRAM;
+  const now = readAgain({ ...PROGRAM, places }, 'test', analysis, '2026-12-25', one => new Set(cardsOf(one).keys()));
+  assert.deepEqual(now.places, [places[0]]);
+});
+
+test('the agent is told what answers under a choice, and which switches there are where it names one that is none', () => {
+  const said = analysisSaid(PROGRAM, language, [{ switch: 'Live', value: 'No' }]);
+  assert.match(said, /SampleSource/);
+  assert.throws(() => analysisSaid(PROGRAM, language, [{ switch: 'Colour', value: 'No' }]), /Live/);
+});

@@ -248,6 +248,10 @@ export interface ToolIo {
 export interface ToolNamed {
   readonly name: string;
   readonly label: string;
+  /* the file it keeps of each item it was added to, by its ending, as .dependencies.adp: under that name in the folder of
+     an item that is one, and beside the file of any other, under that file's name (src/core/platform/kept-file.ts). The
+     service checks it with the tool's checks whenever it changes, and it goes where the item's file goes */
+  readonly keeps?: string;
 }
 
 /* What a new item of a kind starts with (a tool's disk/starter.ts): newExampleFile where a person adds it, a small

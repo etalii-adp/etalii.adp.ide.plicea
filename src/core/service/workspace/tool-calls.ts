@@ -6,7 +6,6 @@
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
    page, and a tool that put a key in one would put it there itself. */
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
@@ -14,7 +13,7 @@ import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
 import type { ToolCall } from '../../platform/service/tool-service';
 import { toolsAdded, type Node } from './nodes';
-import { settingIn, toolServiceHost, type CalledTool } from './tool-host';
+import { programsOf, settingIn, toolServiceHost, type CalledTool } from './tool-host';
 import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
@@ -111,7 +110,7 @@ export function serveToolCalls(workspace: Workspace): void {
       const offered = toolOffer();
       const root = offered.online ? undefined : await Promise.resolve(project.disk.absolute('')).catch(() => undefined);
       /* a folder of the program's data for the programs the tool fetched, made where one is fetched */
-      const programs = join(workspace.folders.data, 'tools', request.tool.replace(/[^\w.-]/g, '_'), 'programs');
+      const programs = programsOf(workspace, request.tool);
       try {
         const said = await one({
           setting: key => Promise.resolve(settingIn(request.settings, key)),

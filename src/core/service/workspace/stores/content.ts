@@ -663,7 +663,12 @@ export function serveContent(workspace: Workspace): void {
   );
   server.on(Content.method.addBeside, async (request, call) => {
     const project = await opened(request, call);
-    const { folder } = await folderOfDocument(project.disk, request.itemId);
+    /* beside the document of the item, or, of a level, which has none, in its own folder */
+    const level = await nodeOf(project.disk, request.itemId);
+    const folder =
+      level.found.folder && documentOf(project.disk, level) === undefined
+        ? level.path
+        : (await folderOfDocument(project.disk, request.itemId)).folder;
     if (request.bytes.length > SAVED_MOST) {
       throw new Refused('invalid', `${request.name} is larger than 100 MB, and is not added.`);
     }

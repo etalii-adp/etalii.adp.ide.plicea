@@ -481,6 +481,7 @@ function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
     calls: withOwn(set.calls ?? {}, `adp/${tool}`, calls),
     added: withOwn(set.added ?? {}, `adp/${tool}`, calls && named),
     found: withOwn(set.found ?? {}, named.name, one.service?.found),
+    checks: withOwn(set.checks ?? {}, named.name, one.service?.checks),
     functions: [
       ...(set.functions ?? []).filter(each => each.tool !== tool),
       ...(functions.length ? [{ tool, named, ...(io ? { io } : {}), functions }] : []),
@@ -518,7 +519,12 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
     };
   }
   for (const type of Object.keys(next.added ?? {}).filter(one => off.has(one.replace(/^adp\//, '')))) {
-    next = { ...next, calls: without(next.calls ?? {}, type), added: without(next.added ?? {}, type) };
+    next = {
+      ...next,
+      calls: without(next.calls ?? {}, type),
+      checks: without(next.checks ?? {}, next.added?.[type]?.name ?? ''),
+      added: without(next.added ?? {}, type),
+    };
   }
   return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
 }
@@ -784,7 +790,12 @@ export function setOfPackages(
           ]
         : [],
     ),
-    checks: byName(one => one.service?.checks),
+    checks: Object.fromEntries(
+      tools.flatMap(one => {
+        const name = one.shared.kind?.name ?? one.shared.named?.name;
+        return name && one.service?.checks ? [[name, one.service.checks] as const] : [];
+      }),
+    ),
     items: byName(one => one.service?.items),
     settingsSchemas: [...schemas.common, ...schemas.of],
   };
