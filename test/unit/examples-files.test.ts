@@ -4,6 +4,7 @@
 import Ajv2020 from 'ajv/dist/2020.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parse } from 'yaml';
 import type { Item } from '../../src/core/storage';
 import { writeProject, type Files } from '../../src/core/disk/project';
 import { rootWarnings } from '../../src/core/disk/root-files';
@@ -103,6 +104,27 @@ test('every .adp of the examples is what the schema of its kind allows, and ever
       assert.equal(seen.get(part.id), undefined, `${part.name} of examples/${folder} has the id of another element`);
       seen.set(part.id, folder);
     });
+  }
+});
+
+/* a document that is an .adp of its own (<name>.adp) names its kind as a folder's .adp does; an .adp that names none is
+   a file of another form, as the registration of a requirements document */
+test('every document of the examples that is an .adp of its own is what the schema of its kind allows', () => {
+  const allowed = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));
+  const kinds = new Set<string>();
+  for (const [path, text] of Object.entries(examples)) {
+    if (!path.endsWith('.adp') || path.endsWith('/.adp') || !/^kind: adp\//m.test(text)) {
+      continue;
+    }
+    const plain = parse(text) as { kind: string };
+    assert.ok(
+      allowed(plain),
+      `examples/${path}: ${(allowed.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; ')}`,
+    );
+    kinds.add(typeOf(plain.kind));
+  }
+  for (const needed of ['adp/knowledge-scribbles', 'adp/knowledge-designer']) {
+    assert.ok(kinds.has(needed), `no document that is an .adp of its own is a ${needed}`);
   }
 });
 
