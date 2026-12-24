@@ -22,7 +22,7 @@ import {
   type WorkspaceSchema,
 } from '../../../storage/gen/adp/storage/v1/projects_pb';
 import { shortGuidOf } from '../../../storage/ids';
-import { cloneFolderName, SETTINGS_FILE, slug } from '../../../storage/rules';
+import { cloneFolderName, projectNameRefusal, SETTINGS_FILE, slug } from '../../../storage/rules';
 import { BADGE_COLOURS, initialsOf } from '../../../storage/text';
 import type { Account } from '../accounts';
 import { DEFAULT_WORKSPACE, type DataFolder, type DataUser, type DataWorkspace } from '../admin/data-folder';
@@ -567,8 +567,12 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.create, async (request, call) => {
     const account = accountOf(workspace, call);
     const name = projectName(request.name);
-    if ((await listOf(account)).projects.some(project => project.name.toLowerCase() === name.toLowerCase())) {
-      throw new Refused('taken', `There is already a project called "${name}".`);
+    const had = projectNameRefusal(
+      name,
+      (await listOf(account)).projects.map(project => project.name),
+    );
+    if (had) {
+      throw new Refused('taken', had);
     }
     /* where no folder is named it is one in the workspace that was chosen, or the person's first */
     const place = await placeOf(account);
