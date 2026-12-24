@@ -37,7 +37,7 @@ async function opened(another, errors, changed) {
   await changed?.(clone);
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
-  for (const name of ['Applications', 'Grid Loss Explorer', 'src']) {
+  for (const name of ['Applications', 'Grid Loss Explorer', 'Source']) {
     await expand(page, name);
   }
   return { program, clone, page };

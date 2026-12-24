@@ -2,7 +2,6 @@
 id: 54b4cgm37u1fkws08es7pcxkq
 name: "Live outage map"
 kind: adp/component-tscript@0.0.1
-view: files
 accepts: [adp/source-tscript, adp/structure-group]
 children:
   - { id: 7ryklmurr4tupnm38owkunbhy, folder: src }
