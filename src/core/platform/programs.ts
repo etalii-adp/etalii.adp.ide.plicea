@@ -19,10 +19,16 @@ const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndex
 const isWhole = (path: string): boolean => /^(?:[a-z]:[\\/]|[\\/])/i.test(path);
 
 /** The program of a name a setting says: the one on the PATH where it says nothing or the name alone, else the one its
-    whole path leads to, which may be the program or the folder it is in, and may start with ~ for the person's home
-    folder. Refused in words where it leads to none. */
+    whole path leads to, which may be the program or the folder it is in, may start with ~ for the person's home
+    folder, and may stand in the quotes Windows copies a path with. Refused in words where it leads to none. */
 export async function programNamed(io: Reading, said: unknown, name: string): Promise<ProgramNamed> {
-  const typed = typeof said === 'string' ? said.trim() : '';
+  const typed =
+    typeof said === 'string'
+      ? said
+          .trim()
+          .replace(/^"(.*)"$/, '$1')
+          .trim()
+      : '';
   if (!typed || typed === name) {
     return { command: name, path: [] };
   }

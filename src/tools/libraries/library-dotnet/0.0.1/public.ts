@@ -14,3 +14,4 @@ export { withAttribute, withoutAttribute, withText, withoutElement, withChild } 
 export * from './debug-calls';
 /* the dotnet CLI and the build type as the settings of .NET say them, for a tool that runs it for a purpose of its own */
 export { configurationOf, sdkOf, type Sdk } from './settings';
+export * from './debug-install';

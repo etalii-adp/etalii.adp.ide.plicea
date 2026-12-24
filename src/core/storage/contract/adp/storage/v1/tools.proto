@@ -40,6 +40,9 @@ message ToolFoundRequest {
   // The tool's settings as the dialog holds them, by their keys, each as JSON: what waits for OK included. A setting that
   // is not here is unset. A secret is never here.
   map<string, string> settings = 4;
+  // Whether what is wrong with the setting is to be put right now, where its tool offers to (ToolFoundAnswer.fetches),
+  // as downloading and installing the program it names: the answer then has the value the setting takes.
+  bool fetch = 5;
 }
 
 message ToolFoundAnswer {
@@ -47,6 +50,12 @@ message ToolFoundAnswer {
   string said = 1;
   // Whether it comes to something that works; said is why not where it does not.
   bool ok = 2;
+  // What the tool offers to do to put it right where it does not work, as the words of a button, as "Download and
+  // install"; empty where it offers nothing.
+  string fetches = 3;
+  // The value the setting takes once that was done (ToolFoundRequest.fetch), as the path of the program that was
+  // installed; empty where nothing was done.
+  string value = 4;
 }
 
 // What a tool's service told the pages, in order.

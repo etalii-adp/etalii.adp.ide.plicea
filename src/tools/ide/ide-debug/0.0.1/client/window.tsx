@@ -2,7 +2,7 @@
    tabs, the debugger (the call stack beside the variables), the console (what the program wrote) and the breakpoints
    of the project. */
 import type { VNode } from 'preact';
-import { Tab, TabCount, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { Tab, TabCount, TabStrip, useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import type { DebugVariable } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import type { Debugged } from './session';
@@ -43,6 +43,23 @@ const Variables = ({
     })}
   </>
 );
+
+/* what the program wrote, whose last line stays in view as a console's does */
+const Console = ({ output, clear }: { output: Debugged['output']; clear: () => void }): VNode => {
+  const end = useFollowEnd<HTMLDivElement>(output);
+  return (
+    <div class="dbg-console mono" aria-label="Console" ref={end.ref} onScroll={end.onScroll}>
+      {output.map(line => (
+        <div class={line.err ? 'err' : ''}>{line.text}</div>
+      ))}
+      {output.length ? (
+        <button type="button" class="btn dbg-clear" onClick={clear}>
+          Clear
+        </button>
+      ) : null}
+    </div>
+  );
+};
 
 /* the window: what is debugged where something is, the tab that shows, and what each control does */
 export const Debug = ({
@@ -164,16 +181,7 @@ export const Debug = ({
           </div>
         )
       ) : shown === 'console' ? (
-        <div class="dbg-console mono" aria-label="Console">
-          {(debugged?.output ?? []).map(line => (
-            <div class={line.err ? 'err' : ''}>{line.text}</div>
-          ))}
-          {debugged?.output.length ? (
-            <button type="button" class="btn dbg-clear" onClick={clear}>
-              Clear
-            </button>
-          ) : null}
-        </div>
+        <Console output={debugged?.output ?? []} clear={clear} />
       ) : (
         <div class="dbg-breakpoints" aria-label="Breakpoints">
           {count ? (

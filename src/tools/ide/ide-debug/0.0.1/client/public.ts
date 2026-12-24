@@ -3,7 +3,7 @@
    connection to that debugger in its own words (DebugConnection), which keeps the breakpoints, shows where the program
    stopped and steps it (the Debug tool window). What the Debug Adapter Protocol calls things is said here and nowhere
    else in the IDE; which debugger it is, and what is done before, as a build, is the tool's. A failure is said in the
-   Problems, as a failure of the item. */
+   Problems, as a failure of the item, and where the program could not be started the Problems are shown. */
 import type {
   DebugBreakpoint,
   DebugConnection,
@@ -13,6 +13,7 @@ import type {
   ToolHost,
 } from '../../../../../core/client/common/tool/kit';
 import { DEBUG, type DebugAsk, type DebugStarted, type DebugTold } from '../told';
+import { showProblems } from './reach';
 
 /* what the protocol answers, as far as the IDE needs it */
 interface Source {
@@ -153,6 +154,7 @@ export async function debugItem(
   } catch (error) {
     off();
     host.problems.failed(item, error instanceof Error ? error.message : String(error));
+    showProblems();
     return;
   }
   session = started.session;

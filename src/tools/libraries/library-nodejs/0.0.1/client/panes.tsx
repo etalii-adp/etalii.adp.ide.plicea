@@ -3,6 +3,7 @@
    Visual Studio Code's NPM Scripts offer them) and the output of the last install, build or run, as a console shows it.
    What it shows is worked out in runner.ts. */
 import type { VNode } from 'preact';
+import { useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { doingOf, type NodeRuns, type Written } from './runner';
 import type { ScriptChoice } from './scripts';
@@ -67,22 +68,25 @@ export const RunBar = ({
 };
 
 /** What the last install, build, run of tests or script wrote. */
-export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => (
-  <div class="node-output">
-    <div class="node-output-head">
-      <span>Output</span>
-      <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
-        {ico('trash')}
-      </button>
+export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => {
+  const end = useFollowEnd<HTMLPreElement>(lines);
+  return (
+    <div class="node-output">
+      <div class="node-output-head">
+        <span>Output</span>
+        <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
+          {ico('trash')}
+        </button>
+      </div>
+      <pre class="node-lines" role="log" ref={end.ref} onScroll={end.onScroll}>
+        {lines.length
+          ? lines.map((one, at) => (
+              <div key={at} class={one.err ? 'node-err' : undefined}>
+                {one.line}
+              </div>
+            ))
+          : 'Nothing was installed, built or run yet.'}
+      </pre>
     </div>
-    <pre class="node-lines" role="log">
-      {lines.length
-        ? lines.map((one, at) => (
-            <div key={at} class={one.err ? 'node-err' : undefined}>
-              {one.line}
-            </div>
-          ))
-        : 'Nothing was installed, built or run yet.'}
-    </pre>
-  </div>
-);
+  );
+};
