@@ -10,6 +10,7 @@ import type { Server } from '../common/core';
 
 export const NO_GIT = 'Git is not part of this program: its projects are kept, but not as repositories.';
 
+/* Has a server answer every call of git by saying that git is not there. */
 export function serveNoGit(server: Server): void {
   if (server.answers(Git.method.read)) {
     return;

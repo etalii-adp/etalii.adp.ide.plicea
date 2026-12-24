@@ -59,6 +59,7 @@ function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | n
 const SHOWN_AFTER_MS = 300;
 let showing = 0;
 
+/* Shows the skeleton of the IDE while a project opens, after a moment, so that a quick open shows none. */
 export function showSkeleton(): void {
   const ide = $maybe('#v-ide');
   if (!ide) {

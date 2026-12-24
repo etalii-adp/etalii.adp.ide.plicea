@@ -24,6 +24,7 @@ const AROUND = [
   [3, -3],
 ] as const;
 
+/* Where an SVG drawing is drawn, in a shadow root of its own, with the elements it holds by their keys. */
 export class Paper {
   private readonly shadow: ShadowRoot;
   private root: SVGSVGElement | null = null;

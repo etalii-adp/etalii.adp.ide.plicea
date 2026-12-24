@@ -20,6 +20,7 @@ const added = table => {
   return /^[0-9a-z]{25}$/.test(id ?? '') ? id : `a ShortGuid, not ${id}`;
 };
 
+/* Walks the views of the Risks table: making, renaming, sorting, filtering and grouping them, with Undo after each. */
 export async function viewsOfRisks(page, { read, leave, again }) {
   /* how many steps of Undo the gestures made so far are */
   let gestures = 0;

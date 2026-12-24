@@ -337,6 +337,7 @@ export async function setMode(level: Item, mode: ViewMode): Promise<void> {
   update('expanded', set => void set.add(level.id));
 }
 
+/* Starts renaming an item in the Explorer, showing it there first. */
 export function rename(item: Item): void {
   state.renaming = item;
   reveal(item);

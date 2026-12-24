@@ -55,6 +55,7 @@ export class Held implements Backend {
   }
 }
 
+/* Waits until something is so, and fails saying what did not come about. */
 export async function until(what: string, is: () => boolean | Promise<boolean>): Promise<void> {
   for (let tries = 0; !(await is()); tries++) {
     assert.ok(tries < 600, `${what} did not come about.`);

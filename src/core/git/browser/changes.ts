@@ -17,6 +17,7 @@ import type { Work } from './work';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
 
+/* How the browser's git answers the rows about changes: status, diff, add, commit and their like. */
 export function changes(r: Repository, w: Work): Answering {
   const {
     fs,

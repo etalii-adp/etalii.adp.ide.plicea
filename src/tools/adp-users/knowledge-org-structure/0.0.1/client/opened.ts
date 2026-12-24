@@ -428,6 +428,7 @@ export interface Dragging {
   onto: number;
 }
 
+/* What the organization chart shows and does: its tree, its layout, and the changes of each gesture. */
 export function useOrgChart({ host, item, doc, picked, pick, locked, change, way, choose, together }: OrgShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);

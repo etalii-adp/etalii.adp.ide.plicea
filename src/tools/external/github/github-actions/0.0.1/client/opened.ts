@@ -530,6 +530,7 @@ export function walked(workflow: Workflow, laid: Laid, element: string, key: str
   return at < 0 && next.steps.length ? stepElement(next.id, next.steps.length - 1) : jobElement(next.id);
 }
 
+/* The state and handlers of the workflow canvas: the workflow read from the text, its layout, and what a gesture changes. */
 export function useWorkflow(props: WorkflowShown) {
   const { host, item, doc, picked, pick, locked, change, way, choose, together } = props;
   const text = doc?.text ?? '';

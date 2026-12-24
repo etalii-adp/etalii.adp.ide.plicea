@@ -31,6 +31,7 @@ const column = (property, said = {}) => ({
 /* the least a column is wide, in pixels: "at least 32" */
 const NARROWEST = 32;
 
+/* Walks the columns of the Risks table: their width, order, freezing and hiding, with Undo after each. */
 export async function columnsOfRisks(page, { read }) {
   /* how many steps of Undo the gestures made so far are */
   let gestures = 0;

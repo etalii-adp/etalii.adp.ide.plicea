@@ -44,6 +44,7 @@ export const formationCode = (set: string, letter: string, digits: string): stri
 /* the catalogues asked for, by scheme: what came, or undefined while it is on its way */
 const catalogues = new Map<string, readonly CatalogueSymbol[] | undefined>();
 
+/* The symbols of a symbol set, read once; until they came nothing, and came is called when they do. */
 export function catalogueOf(set: string, came: () => void): readonly CatalogueSymbol[] | undefined {
   if (catalogues.has(set)) {
     return catalogues.get(set);
@@ -97,6 +98,7 @@ export interface EntryShape {
   readonly label?: string;
 }
 
+/* The geometry an entry of the toolbox draws and how many points it needs at least, or nothing where it is not one. */
 export function entryShape(entry: string, set: string): EntryShape | undefined {
   if (entry === 'point') {
     return { geometry: 'point', least: 1 };

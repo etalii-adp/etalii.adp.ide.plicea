@@ -21,6 +21,7 @@ const idsOf = (kept: EditorsKept | undefined): string[] =>
 /* how long after a change it is kept, so a run of changes is one write */
 const KEEP_MS = 300;
 
+/* What a window shows, as it was kept: the selection, the document, the tabs and what is expanded. */
 export class WorkbenchStore {
   /* the state as it was read; a window takes it once, and hands in its own from then on */
   state: WindowState = {

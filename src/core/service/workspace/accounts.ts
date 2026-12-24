@@ -103,6 +103,7 @@ export class StartCode {
   }
 }
 
+/* The accounts of a Plicea program and who is signed in, with the wrong tries of each address held back. */
 export class Accounts {
   private accounts: Account[] = [];
   private signIns: SignIn[] = [];

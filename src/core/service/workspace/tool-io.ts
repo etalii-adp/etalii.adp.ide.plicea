@@ -9,6 +9,7 @@ import type { ToolCallIo, ToolDeclaring, ToolOffer } from '../../platform/servic
 let offer: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };
 /* ide-io's faces for a tool, as the entry point that offers them hands them (src/service/main.ts) */
 let ioOf: ((tool: ToolDeclaring, configured?: readonly string[]) => ToolCallIo) | undefined;
+/* Sets what the tools offer to be called, and the files, processes and network each call may use. */
 export function offerToolCalls(
   offered: ToolOffer,
   io?: (tool: ToolDeclaring, configured?: readonly string[]) => ToolCallIo,

@@ -65,6 +65,8 @@ function waitingFor(by: number): void {
   }
 }
 
+/* The backend that a page reaches the program through, over a socket: it sends the calls and gives the answers and
+   the events back. */
 export class Wire implements Backend {
   private readonly signal = new StateSignal('connecting');
   private readonly listeners = new Listeners<[event: Event]>();

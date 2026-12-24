@@ -71,6 +71,7 @@ export function runsOnIn(text) {
    src/tools/<set>/<tool>/<version>/, as knowledge-causal-loop/0.0.1/, which holds everything of the tool at that version,
    its tool.ts and its package.json first. The version Plicea is built with is the newest there is a folder of. */
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
+/* The versions of a tool, from the folders of its tool folder that hold a tool.ts, oldest first. */
 export function versionsOf(toolFolder) {
   if (!existsSync(toolFolder)) {
     return [];
@@ -109,6 +110,7 @@ const VERSIONED = /^(src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+)\/\d+\.\d+\
 export const versionless = file => file.replace(VERSIONED, '$1');
 /* and back: where that file is at the version Plicea is built with */
 const TOOL_FILE = /^(src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+)\/(.*)$/;
+/* A file named without its version, as src/tools/<set>/<tool>/<file>, named with the newest version of its tool. */
 export function versioned(root, name) {
   const m = TOOL_FILE.exec(name);
   const version = m && versionOf(join(root, m[1]));

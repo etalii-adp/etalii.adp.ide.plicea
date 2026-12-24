@@ -24,6 +24,7 @@ import { textOrder } from '../../platform/order';
 /* what a link to another repository is in a tree, as the number of its mode: no file of this one */
 const SUBMODULE = 0o160000;
 
+/* How the browser's git answers the rows that only read: the log, refs, files and their history. */
 export function reads(r: Repository): Answering {
   const { settings, fs, at, shallowOf, commitOf, commitNamed, headOf, branchOf, reachable, logOf, upstreamOf, apart } =
     r;

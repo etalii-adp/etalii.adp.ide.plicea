@@ -547,6 +547,7 @@ export function stylesOf(text: string, tree = treeOf(text)): string {
   walk(tree);
   return found.join('\n');
 }
+/* The title of an HTML document, from its title element. */
 export function titleOf(text: string, tree = treeOf(text)): string {
   let title = '';
   const walk = (node: Node | ParentNode): void => {

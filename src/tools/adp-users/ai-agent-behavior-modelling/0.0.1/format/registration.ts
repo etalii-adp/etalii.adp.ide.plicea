@@ -23,6 +23,8 @@ export interface Registration {
 /* the file a registration is kept in, beside its Markdown file: bug-fixer.adp for bug-fixer.md */
 export const registrationPath = (bodyFile: string): string => bodyFile.replace(/\.(md|markdown)$/i, '') + '.adp';
 
+/* The registration beside a behavior tree's file: its layout and the text before and after what Plicea keeps, or why
+   it cannot be read. */
 export function readRegistration(text: string | undefined): Registration {
   const registration: Registration = {
     exists: text !== undefined,

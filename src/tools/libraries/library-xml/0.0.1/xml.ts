@@ -55,6 +55,7 @@ export interface XmlDocument {
 
 /* the attributes of a start tag as written, with where each is */
 const ATTRIBUTE = /(?<![^\s=/>"'])([^\s=/>"']+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+/* The attributes of an XML tag of a text, each with where its name and value are. */
 export function attributesOf(text: string, tag: Span): XmlAttribute[] {
   const inside = text.slice(tag.start, tag.end);
   const found: XmlAttribute[] = [];

@@ -19,6 +19,7 @@ const refusal = async (run: Promise<unknown>): Promise<Refused> => {
   throw new Error('It was not refused.');
 };
 
+/* The expectations every backend of Content meets, on two text documents of the examples. */
 export function contentContract(open: () => Promise<Subject>): Expectation[] {
   /* the subject with two documents of it that are text: two queries of the Atlas example */
   const subject = async () => {

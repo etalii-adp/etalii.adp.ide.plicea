@@ -10,6 +10,7 @@ export function useFs(fs: BrowserFs): void {
   used = fs;
 }
 
+/* The file system of the online version, once it has one. */
 export function current(): BrowserFs {
   if (!used) {
     throw new Error('The online version has no file system yet.');
@@ -48,6 +49,7 @@ export interface Watcher {
   unref: () => Watcher;
   ref: () => Watcher;
 }
+/* Watches a folder of the online version's file system, as node:fs.watch does. */
 export function watchOf(folder: string, recursive: boolean, listener: Listener): Watcher {
   const at: Watching = { folder: folder.length > 1 ? folder.replace(/(?<!\/)\/+$/, '') : folder, recursive, listener };
   watching.add(at);

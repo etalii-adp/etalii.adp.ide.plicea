@@ -195,6 +195,7 @@ const isClaudeProject = (id: string): boolean => /^chan_[A-Za-z0-9]+$/.test(id);
 const PROJECTS = 'projects';
 const decoder = new TextDecoder();
 
+/* The Claude sessions of this computer, read from their files. */
 export class LocalSource implements Source {
   readonly id = 'local' as const;
   readonly sends = true;

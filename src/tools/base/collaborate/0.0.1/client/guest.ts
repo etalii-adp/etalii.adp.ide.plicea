@@ -13,6 +13,7 @@ import type {
 import type { Item } from '../../../../../core/client/common/tool/kit';
 import { collaborator, keptPlaces, reported, type KeptPlaces } from './presence';
 
+/* A guest's view of who takes part in a collaboration: the participants, what each is doing, and who is followed. */
 export class GuestPresence {
   private participants: readonly Participant[] = [];
   private readonly doings = new Map<string, Reported>();

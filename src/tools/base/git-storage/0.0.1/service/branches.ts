@@ -22,6 +22,7 @@ import type { GitContext } from './steps';
 import { accountOf, inTurn, type Account, type Call, type Opened } from './host';
 import { textOrder } from '../../../../../core/platform/order';
 
+/* Has the server answer the calls of git about branches: check out, make, rename, delete and compare them. */
 export function serveBranches(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, own, now, seen, byGit, changesAside, notInTheMiddle } = context;
   /* a branch that was checked out is among the person's recent ones */

@@ -12,8 +12,11 @@ import { Listeners } from '../listeners';
 export interface FoundSetting {
   readonly said: string;
   readonly ok: boolean;
+  /* what the tool offers to do to put it right, as the words of a button; none where it offers nothing */
+  readonly fetches?: string;
 }
 
+/* The calls to the services of a project's tools, and what the tools tell the page. */
 export class ToolsStore {
   private revision = 0;
   private readonly calls: ProjectCall;
@@ -42,12 +45,24 @@ export class ToolsStore {
 
   /** What a setting of a tool comes to where the program runs, with the tool's settings as the dialog holds them. */
   async found(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<FoundSetting> {
-    const { said, ok } = await this.calls(Tools.method.found, {
+    const { said, ok, fetches } = await this.calls(Tools.method.found, {
       tool,
       key,
       settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
     });
-    return { said, ok };
+    return { said, ok, ...(fetches ? { fetches } : {}) };
+  }
+
+  /** Has the tool put right what is wrong with a setting, as it offered (FoundSetting.fetches): the value the setting
+      takes, as the path of the program that was installed. */
+  async fetch(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<string> {
+    const { value } = await this.calls(Tools.method.found, {
+      tool,
+      key,
+      settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
+      fetch: true,
+    });
+    return value;
   }
 
   /** Is told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go. */

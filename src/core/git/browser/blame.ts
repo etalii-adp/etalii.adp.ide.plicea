@@ -16,6 +16,7 @@ interface Pending {
   to: Array<number | undefined>;
 }
 
+/* How the browser's git answers blame: who last changed each line of a file. */
 export function blame(r: Repository): Answering {
   const { at, shallowOf, commitOf, commitNamed } = r;
 

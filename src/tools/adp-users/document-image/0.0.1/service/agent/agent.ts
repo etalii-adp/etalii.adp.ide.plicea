@@ -60,6 +60,7 @@ interface Doc {
 type Args = Readonly<Record<string, unknown>>;
 
 const saidSize = ({ width, height }: Size): string => `${width} by ${height} pixels`;
+/* What the agent is told of the document: the kind and size of its picture, or that it has none. */
 export function describe({ info }: Doc): string {
   if (!info) {
     return 'The file is empty: a person puts a picture in it.';

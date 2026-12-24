@@ -236,6 +236,8 @@ export function pathOf(disk: DiskProject, file: FileRef): string {
   return owner.path ? `${owner.path}/${file.path}` : file.path;
 }
 
+/* What every part of the git service shares: the changelists of each account, the project a call is for, and how
+   what git says is told to every window. */
 export function gitContext(workspace: Workspace) {
   const { server } = workspace;
   const lists = new Map<string, KeptLists>();

@@ -277,6 +277,12 @@
 .st-found.st-wrong {
   color: var(--orange, var(--red));
 }
+/* what the tool offers to do about it, on a line of its own under why it does not work */
+.st-found .st-fetch {
+  display: block;
+  margin-top: 4px;
+  color: var(--fg);
+}
 .st-lines {
   min-height: 3.6em;
   resize: vertical;

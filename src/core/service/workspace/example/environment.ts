@@ -23,6 +23,7 @@ const SEVERITY = { error: Severity.ERROR, warning: Severity.WARNING, info: Sever
 /* how many of what was started a project keeps */
 const KEPT = 20;
 
+/* The environment of the examples: what can be started from a project, and what was. */
 export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
   /* what was started, by the project */
   const started = new Map<string, Started>();

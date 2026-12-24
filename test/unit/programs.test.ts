@@ -1,7 +1,7 @@
 /* Which program a tool runs where a person named one in its settings, and the environment variables its settings add
    (platform/programs.ts), as ide-io starts them; and what Settings > Tools is told a setting comes to. */
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -18,6 +18,16 @@ const offer = (offered: ToolOffer): void =>
   offerToolCalls(offered, tool => ({ home: tmpdir(), files, ...processesOf(tool) }) as unknown as ToolCallIo);
 
 const WINDOWS = process.platform === 'win32';
+/* the systems the test of the download runs on, by what a release of netcoredbg calls each (library-dotnet's
+   debug-install.ts): no release is made for a Mac with Apple's processor */
+const RELEASED =
+  process.platform === 'linux' && process.arch === 'x64'
+    ? 'linux-amd64'
+    : process.platform === 'linux' && process.arch === 'arm64'
+      ? 'linux-arm64'
+      : process.platform === 'darwin' && process.arch === 'x64'
+        ? 'osx-amd64'
+        : '';
 const NODE = { kind: { called: 'knowledge-example' }, io: { commands: ['node'] } };
 
 test('a program is the one on the PATH, or the one its path or its folder leads to; another path is refused in words', async () => {
@@ -31,7 +41,8 @@ test('a program is the one on the PATH, or the one its path or its folder leads 
   for (const none of [undefined, '', '  ', 'dotnet']) {
     assert.deepEqual(await programNamed(io, none, 'dotnet'), { command: 'dotnet', path: [] });
   }
-  for (const said of [program, bin, `${bin}/`, '~/sdk', '~/sdk/dotnet']) {
+  /* also in the quotes Windows copies a path with */
+  for (const said of [program, bin, `${bin}/`, '~/sdk', '~/sdk/dotnet', `"${program}"`, ` "${bin}" `]) {
     const named = await programNamed(io, said, 'dotnet');
     assert.equal(await files.real(named.command), await files.real(program), said);
     assert.equal(await files.real(named.path[0] ?? ''), await files.real(bin), said);
@@ -126,3 +137,62 @@ test('dotnet and cargo say their version through the settings of their tools', {
   assert.equal(path.ok, false);
   assert.match(path.said, /no name of a Rust toolchain/);
 });
+
+test(
+  'netcoredbg says its version through the Debugger setting, and is downloaded and installed where there is none',
+  { skip: !RELEASED },
+  async () => {
+    offer(OWN);
+    const bin = await mkdtemp(join(tmpdir(), 'programs-debugger-'));
+    const fake = async (name: string, says: string): Promise<void> => {
+      await writeFile(join(bin, name), `#!/bin/sh\n${says}\n`);
+      await chmod(join(bin, name), 0o755);
+    };
+    const { project } = await page(await withNotes());
+
+    /* one a person named, by its folder */
+    await fake('netcoredbg', 'echo "NET Core debugger 3.1.2-1054 (b0bfc48, Release)"');
+    assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: bin }), {
+      said: `netcoredbg 3.1.2-1054, ${join(bin, 'netcoredbg')}`,
+      ok: true,
+    });
+
+    /* none on the PATH: it is said, with what the tool offers to do */
+    const none = await project.tools.found('netproj', 'debugger', {});
+    assert.equal(none.ok, false);
+    assert.match(none.said, /netcoredbg is not on the PATH/);
+    assert.equal(none.fetches, 'Download and install');
+    const wrong = await project.tools.found('netproj', 'debugger', { debugger: join(bin, 'nowhere') });
+    assert.equal(wrong.fetches, 'Download and install', wrong.said);
+
+    /* the download and the unpacking, with a curl and a tar that write what the real ones would: the release's file
+     for this system, and the folder netcoredbg it holds */
+    const tools = await mkdtemp(join(tmpdir(), 'programs-fetch-'));
+    const asked = join(tools, 'asked');
+    await writeFile(join(tools, 'curl'), `#!/bin/sh\necho "$@" > "${asked}"\necho archive > "$6"\n`);
+    await writeFile(
+      join(tools, 'tar'),
+      `#!/bin/sh\nmkdir -p netcoredbg\nprintf '#!/bin/sh\\necho "NET Core debugger 9.9.9-1 (fake)"\\n' > netcoredbg/netcoredbg\nchmod +x netcoredbg/netcoredbg\n`,
+    );
+    await chmod(join(tools, 'curl'), 0o755);
+    await chmod(join(tools, 'tar'), 0o755);
+    const path = process.env.PATH;
+    process.env.PATH = `${tools}:${path ?? ''}`;
+    try {
+      const program = await project.tools.fetch('netproj', 'debugger', {});
+      assert.match(program, /tools[\\/]netproj[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
+      const address = (await readFile(asked, 'utf8')).trim().split(' ').pop() ?? '';
+      assert.equal(
+        address,
+        `https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-${RELEASED}.tar.gz`,
+      );
+      /* the setting takes what was installed */
+      assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: program }), {
+        said: `netcoredbg 9.9.9-1, ${program}`,
+        ok: true,
+      });
+    } finally {
+      process.env.PATH = path;
+    }
+  },
+);

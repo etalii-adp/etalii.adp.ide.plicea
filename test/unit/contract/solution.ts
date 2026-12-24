@@ -29,6 +29,7 @@ export interface Subject {
 
 const sentNames = (level: Children): string[] => level.items.map(item => item.name);
 
+/* The expectations every backend of Solution meets, with the items named as the project was opened. */
 export function solutionContract(open: () => Promise<Subject>): Expectation[] {
   /* the subject, and the id of every item by the name it had when the project was opened */
   const subject = async (): Promise<Subject & { id: (name: string) => string; all: Sent[] }> => {

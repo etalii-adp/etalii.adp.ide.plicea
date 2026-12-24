@@ -38,6 +38,7 @@ export function openHistory(file: FileNamed, name: string): void {
   shown = { file, name, asked: '', commits: [], next: '', further: false, words: ' ', selected: '' };
   mine.changed();
 }
+/* Closes the history of a file. */
 export function closeHistory(): void {
   shown = null;
   mine.changed();

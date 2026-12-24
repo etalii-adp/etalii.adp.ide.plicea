@@ -155,6 +155,7 @@ export async function standIn() {
   };
 }
 
+/* Walks the online version on a clone: sign up, open Atlas on the visitor's branch, change, commit and push. */
 export async function onlineClone(context, site, newPage, stand) {
   const page = await newPage(context);
   await signedUp(page, stand, site);

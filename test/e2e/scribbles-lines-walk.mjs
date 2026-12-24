@@ -118,6 +118,7 @@ const anchorsShown = page =>
     })),
   );
 
+/* Walks drawing lines between objects of a scribble, and how they follow their ends. */
 export async function connects(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const text = async () => (read ? await read() : '');

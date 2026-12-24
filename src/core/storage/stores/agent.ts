@@ -25,6 +25,7 @@ const info = (summary: ConversationSummary): ConversationInfo => ({
   answering: summary.answering,
 });
 
+/* The conversations with the agent and what was said in each. */
 export class AgentStore {
   revision = 0;
   /* newest first */

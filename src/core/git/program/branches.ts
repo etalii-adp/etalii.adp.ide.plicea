@@ -55,6 +55,7 @@ export async function inTheWay(repository: string, state: RootRead, at: string, 
   return state.changed.filter(change => moving.has(change.path) || (!!change.previous && moving.has(change.previous)));
 }
 
+/* Checks out a branch, or a commit without a branch, in a repository. */
 export function checkout(repository: string, to: Destination): Promise<void> {
   return changing(repository, async () => {
     if (to.branch) {
@@ -94,6 +95,7 @@ export function createBranch(repository: string, name: string, at: string, check
   });
 }
 
+/* Renames a branch, refusing a name git does not take. */
 export function renameBranch(repository: string, name: string, to: string): Promise<void> {
   return changing(repository, async () => {
     await git().checkName(repository, to);
@@ -130,6 +132,8 @@ export interface Compared {
   /* the files of the project's root folder that are another there, each by its path from that folder */
   files: FileRead[];
 }
+/* How the branch that is checked out and another differ: the commits of each the other lacks, and the files that
+   differ. */
 export async function compare(repository: string, state: RootRead, other: string, root: Within): Promise<Compared> {
   const here = state.branch || state.head;
   const [theirs, ours, files] = await Promise.all([

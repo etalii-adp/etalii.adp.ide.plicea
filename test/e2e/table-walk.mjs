@@ -4,6 +4,8 @@
 export const SOON = 1000;
 export const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
+/* What the walks of a knowledge table share: looking for its rows, headings, menus and chips, and waiting until the
+   page shows what is expected. */
 export function walker(page, { read, undone }) {
   const tool = page.locator('#doc .tool');
   const fail = what => {

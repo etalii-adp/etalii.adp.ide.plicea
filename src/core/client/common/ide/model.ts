@@ -293,6 +293,7 @@ const tabWhat = new WeakMap<Item, string>();
 const retired = new WeakSet<Item>();
 export const retireTab = (tab: Item): void => void retired.add(tab);
 export const reviveTab = (tab: Item): void => void retired.delete(tab);
+/* The item that stands for a tab that shows no item of the project, such as a diff, made once for each key. */
 export function tabItem(key: string, name: string, what: string, icon = 'diff'): Item {
   let tab = tabs.get(key);
   if (!tab) {

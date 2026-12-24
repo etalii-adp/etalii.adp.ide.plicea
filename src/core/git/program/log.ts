@@ -53,6 +53,8 @@ interface Place {
   skip: number;
   lanes: string[];
 }
+/* Where the log goes on from: how many commits to skip and the lanes they were drawn in, read from what a page sent;
+   nothing where that is not one. */
 export function placeOf(after: string): Place | null {
   if (!after) {
     return { skip: 0, lanes: [] };
@@ -182,6 +184,8 @@ interface Places {
   lanes: string[];
 }
 const PLACES = /^r(\d{1,9}(?:,\d{1,9}){0,255})(?:;((?:(?:\d{1,3}\.[0-9a-f]{4,64})?,){0,199}\d{1,3}\.[0-9a-f]{4,64}))?$/;
+/* Where the log of several roots goes on from, one skip for each root, read from what a page sent; nothing where
+   that is not one. */
 export function placesOf(after: string, roots: number): Places | null {
   if (!after) {
     return { skips: new Array<number>(roots).fill(0), lanes: [] };

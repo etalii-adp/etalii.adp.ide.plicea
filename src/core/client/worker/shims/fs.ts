@@ -8,6 +8,7 @@ export { promises };
 export const constants = promises.constants;
 export type FSWatcher = Watcher;
 
+/* Watches a folder of the online version's file system, as node:fs does. */
 export function watch(
   folder: string,
   options: { recursive?: boolean; persistent?: boolean } | Listener,

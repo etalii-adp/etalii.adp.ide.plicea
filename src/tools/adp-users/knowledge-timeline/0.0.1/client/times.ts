@@ -110,6 +110,7 @@ export const today = (): number => dayOf(Date.now());
 
 /* how a time reads to a person: 3 Mar 2027, with the time of day where it has one */
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* A time as a timeline names it, such as 3 Mar 2025 or 3 Mar 2025 14:00. */
 export function timeName(text: string | undefined): string {
   const time = readTime(text);
   if (time === undefined) {

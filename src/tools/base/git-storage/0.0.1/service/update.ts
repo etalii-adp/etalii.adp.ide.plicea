@@ -6,6 +6,7 @@ import { type UpdateInfo, NO_REMOTE, NO_UPSTREAM, TAKING, sentences } from './co
 import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
 
+/* Has the server answer the calls of git about updating a project and the repositories it links from their remotes. */
 export function serveUpdate(context: GitContext): void {
   const {
     workspace,

@@ -180,6 +180,7 @@ export const SOUND = {
 /* a file nothing is wrong with, and the item it is */
 export const FINE = { path: 'fine/readme.md', itemId: 'read0000', name: 'Read me' };
 
+/* Writes files into a folder, taking away each that is given as null. */
 export async function writeInto(folder, files) {
   for (const [path, content] of Object.entries(files)) {
     const file = join(folder, ...path.split('/'));

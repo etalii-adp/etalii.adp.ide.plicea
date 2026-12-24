@@ -6,6 +6,7 @@ import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering, type Repository
 import type { Work } from './work';
 import git from 'isomorphic-git';
 
+/* How the browser's git answers the rows about merges: merge, its conflicts, and how it ends or is called off. */
 export function merges(r: Repository, w: Work): Answering {
   const { fs, at, commitOf, commitNamed, headOf, branchOf, reachable } = r;
   const {

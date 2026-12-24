@@ -70,6 +70,7 @@ const passageNamed = (doc: Doc, named: string): number =>
     one => one.name,
   );
 
+/* What the agent is told of the document: the PDF file it shows and its passages, or that it shows none. */
 export function describe(doc: Doc): string {
   if (!doc.pdf) {
     return 'It shows no PDF file yet: set one with set_pdf.';

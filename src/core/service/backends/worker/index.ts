@@ -92,6 +92,8 @@ const SIGNED_OUT = 'signed-out';
 /** What stands between the page and a connection to the worker: the loopback backend's faults. */
 export type Around = (socket: Socket) => Socket;
 
+/* The backend of the online version, whose program runs in a worker that first clones the example, and says how far
+   that is. */
 export class CloneWire extends Wire {
   private said: CloneState = { state: 'preparing' };
   /** whether the worker is this page's own and gone with it: a sign-in it took is not known to the next page's */

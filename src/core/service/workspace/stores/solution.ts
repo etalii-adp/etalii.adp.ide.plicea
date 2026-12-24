@@ -68,6 +68,7 @@ async function nodeAt(disk: DiskProject, path: string): Promise<Node | undefined
   return node;
 }
 
+/* Has the workspace's server answer the calls of Solution: the items of a project, made, moved, renamed and removed. */
 export function serveSolution(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

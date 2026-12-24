@@ -226,6 +226,7 @@ function press(event: PointerEvent, id: string): void {
 /* the groups, by their title, that were folded or opened by hand: the other way than they show by themselves */
 const toggled = new Set<string>();
 
+/* Draws the Toolbox window: the ways the document that shows offers. */
 export function renderToolbox(): void {
   const current = offer;
   draw(

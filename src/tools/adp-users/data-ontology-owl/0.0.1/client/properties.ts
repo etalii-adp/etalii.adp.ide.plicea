@@ -85,6 +85,8 @@ export function renamedTo(value: string, typedName: string): string {
   return (/^(.*[#/])[^#/]*$/.exec(value)?.[1] ?? '') + local;
 }
 
+/* The property sheet of a class, property or individual of an ontology, or nothing where the element is none of
+   them. */
 export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): PropSheet | null {
   const { change, locked, host, item } = sheets;
   const { ontology, stale } = ontologyOfItem(item, box.text);

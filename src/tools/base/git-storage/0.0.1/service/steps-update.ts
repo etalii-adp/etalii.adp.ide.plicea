@@ -31,6 +31,7 @@ import {
 import type { asideSteps } from './steps-aside';
 import type { Account, Call, Opened } from './host';
 
+/* The steps of git that update a project from its remote, which several calls share. */
 export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<typeof asideSteps>, 'changesAside'>) {
   const { workspace, tell, fileUnder, now, byGit } = context;
   const hasRemote = (state: RootRead): boolean => state.refs.some(ref => ref.kind === RefKind.REMOTE);

@@ -23,6 +23,7 @@ export type RepositoryRead = { identity: DocumentIdentity; repository: Repositor
 const WHOLE = /^(\/|[A-Za-z]:[\\/]|\\\\)/;
 const isName = (folder: string): boolean => !!folder && !/[\\/]/.test(folder) && folder !== '.' && folder !== '..';
 
+/* Reads the description of a repository from its YAML, or says what is wrong with it. */
 export function readRepository(source: string): RepositoryRead {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });

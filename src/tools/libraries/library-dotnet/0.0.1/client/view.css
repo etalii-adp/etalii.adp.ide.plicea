@@ -25,8 +25,8 @@
 .net-output {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-height: 0;
-  border-top: 1px solid var(--line);
 }
 .net-output-head {
   display: flex;
@@ -41,7 +41,7 @@
 .net-lines {
   margin: 0;
   padding: 4px 12px 10px;
-  max-height: 220px;
+  flex: 1;
   overflow: auto;
   font: 12px var(--mono);
   white-space: pre-wrap;

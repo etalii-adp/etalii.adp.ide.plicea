@@ -179,6 +179,7 @@ export const NONE = 'none';
 export const filled = (form: DeepReadonly<Form>, fill: string, colour: string): string =>
   form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? colour : fill;
 
+/* How a shape of a scribble is drawn: its outline, size and colours, or nothing where it is of no known primitive. */
 export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
   const primitive = primitiveOf(shape.primitive);
   if (!primitive) {
@@ -213,6 +214,7 @@ export interface LineLook {
   marks: Array<{ at: 'begin' | 'end'; d: string; fill: string; placed: string }>;
 }
 
+/* How a line of a scribble is drawn: its route among the other objects, its colour, width and marks at its ends. */
 export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
   const colour = colourOf(line.colour);
   const width = line.size ?? DEFAULTS.size;

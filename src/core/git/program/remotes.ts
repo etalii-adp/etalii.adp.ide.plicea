@@ -7,24 +7,28 @@ import { changing } from './run';
 import type { RootRead } from './status';
 import { git } from './answers';
 
+/* Adds a remote to a repository. */
 export function addRemote(repository: string, name: string, address: string): Promise<void> {
   return changing(repository, async () => {
     await git().remoteAdd(repository, name, address);
   });
 }
 
+/* Renames a remote of a repository. */
 export function renameRemote(repository: string, from: string, to: string): Promise<void> {
   return changing(repository, async () => {
     await git().remoteRename(repository, from, to);
   });
 }
 
+/* Sets the address of a remote of a repository. */
 export function setRemoteAddress(repository: string, name: string, address: string): Promise<void> {
   return changing(repository, async () => {
     await git().remoteSetUrl(repository, name, address);
   });
 }
 
+/* Removes a remote of a repository. */
 export function removeRemote(repository: string, name: string): Promise<void> {
   return changing(repository, async () => {
     await git().remoteRemove(repository, name);

@@ -8,6 +8,7 @@ interface Asked {
   steal?: boolean;
 }
 
+/* Keeps lightning-fs's lock timers from holding a test's process open after its tests are done. */
 export function installLocks(): void {
   /* lightning-fs gives up waiting for a lock after ten minutes, with a timer it never clears; such a timer must not
      keep the test's process alive after its tests are done */

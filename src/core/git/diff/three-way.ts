@@ -43,6 +43,7 @@ function kept(base: readonly string[], other: readonly string[]): Map<number, nu
   return found;
 }
 
+/* The chunks of a three-way merge: where both sides keep the base, and where yours, theirs or both changed it. */
 export function chunksOf(base: readonly string[], yours: readonly string[], theirs: readonly string[]): Chunk[] {
   const [inYours, inTheirs] = [kept(base, yours), kept(base, theirs)];
   const chunks: Chunk[] = [];
@@ -104,6 +105,8 @@ export interface Merging {
   readonly changes: Change[];
   noEnd: boolean;
 }
+/* A three-way merge of three texts, as the merge window shows it: the parts that are the same and those that differ,
+   with what is taken of each. */
 export function merging(base: string, yours: string, theirs: string): Merging {
   const chunks = chunksOf(linesOf(base), linesOf(yours), linesOf(theirs));
   /* a text is typed into a part, so there is one even where all three are empty */

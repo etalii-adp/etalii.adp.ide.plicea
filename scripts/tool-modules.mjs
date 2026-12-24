@@ -135,6 +135,7 @@ function needsNode(path, seen = new Set()) {
    as does a face whose code needs Node.
    There is one of each, which Plicea lends as it has it, and no package offers it. */
 const held = new Map();
+/* The names of the tools whose code Plicea itself imports from under src/tools, read once for each clone. */
 export function heldByPlicea(root) {
   if (held.has(root)) {
     return held.get(root);

@@ -122,6 +122,7 @@ export function add(lists: Lists, name: string, active: boolean, changed: readon
   }
   return list;
 }
+/* Renames a changelist, to a name no other has. */
 export function rename(lists: Lists, id: string, name: string): void {
   const list = found(lists, id);
   list.name = named(lists, name, list.id);
@@ -139,9 +140,11 @@ export function remove(lists: Lists, id: string): void {
     }
   }
 }
+/* Makes a changelist the active one, into which changes that are in no other go. */
 export function setActive(lists: Lists, id: string, changed: readonly string[]): void {
   activate(lists, found(lists, id), changed);
 }
+/* Moves files into a changelist. */
 export function move(lists: Lists, paths: readonly string[], id: string): void {
   const list = found(lists, id);
   for (const path of paths) {
@@ -167,6 +170,7 @@ export function prune(lists: Lists, changed: ReadonlySet<string>): boolean {
 export function checkedOut(lists: Lists, branch: string): void {
   lists.branches = [branch, ...lists.branches.filter(recent => recent !== branch)].slice(0, RECENT_BRANCHES + 1);
 }
+/* Remembers the message of a commit at the top of the recent ones. */
 export function committedWith(lists: Lists, message: string): void {
   lists.messages = [message, ...lists.messages.filter(recent => recent !== message)].slice(0, RECENT_MESSAGES);
 }

@@ -3,6 +3,9 @@
   "plugins": [
     "typescript"
   ],
+  "jsPlugins": [
+    "../scripts/lint-rules.mjs"
+  ],
   "categories": {
     "correctness": "off"
   },
@@ -33,6 +36,15 @@
               "afterEach"
             ]
           }
+        ]
+      }
+    ],
+    "plicea/documented-exports": [
+      "error",
+      {
+        "kinds": [
+          "function",
+          "class"
         ]
       }
     ]

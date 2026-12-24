@@ -15,6 +15,8 @@ import { NAMED, inRoot, pathsOf, pathOf } from './context';
 import type { GitContext } from './steps';
 import { conflictedIn, inTurn, type Call, type Opened } from './host';
 
+/* Has the server answer the calls of git about conflicts: which files are in conflict, their sides, and how each is
+   settled. */
 export function serveConflicts(context: GitContext): void {
   const { workspace, server, tell, project, own, now, byGit } = context;
   /* The files a page names that git says are in conflict at this moment, each by its path from the project's root

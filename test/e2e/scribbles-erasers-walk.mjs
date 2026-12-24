@@ -53,6 +53,7 @@ const LOOSE = [
 ];
 const SIZES = ['8', '16', '24', '40', '64', '96'];
 
+/* Walks erasing on a scribble: what is drawn is erased again, and Undo brings it back. */
 export async function erases(page, { read } = {}) {
   const tool = page.locator('#doc .tool');
   const sc = tool.locator('#sc');

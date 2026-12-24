@@ -655,6 +655,7 @@ function refRows(kind: string, icon = 'branch'): RefRow[] {
   });
 }
 
+/* Draws the Git window: its log with its filters, the branches, and the repositories the project links. */
 export function renderGit(): void {
   mine.read();
   const log = filters;

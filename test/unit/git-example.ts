@@ -17,6 +17,7 @@ export interface GitExample {
   remove(): void;
 }
 
+/* A repository with an origin and a few commits an hour apart, made in a temporary folder. */
 export function gitExample(): GitExample {
   const top = mkdtempSync(join(tmpdir(), 'git-answers-'));
   const repo = join(top, 'repo');

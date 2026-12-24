@@ -26,6 +26,7 @@ export type ProjectCall = <I extends DescMessage, O extends DescMessage>(
   id?: string,
 ) => Promise<MessageShape<O>>;
 
+/* The link of the stores to a backend: it hands each store its events, and tells which store changed. */
 export class Link {
   private readonly own = new Set<string>();
   private readonly stores = new Map<string, (event: Event) => void>();

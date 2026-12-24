@@ -300,6 +300,7 @@ export async function createAccount(page, { name, email, password, code, keep = 
   await page.setChecked('#cr-keep', keep);
   await page.click('#createForm [type=submit]');
 }
+/* Signs in on the sign-in page. */
 export async function signIn(page, { email, password, keep = false }) {
   await page.fill('#lg-email', email);
   await page.fill('#lg-pw', password);
@@ -343,6 +344,7 @@ export const tokenOf = page =>
    program sent over it, as its bytes. */
 let wire = null;
 export const ADMIN_STORAGE = '/admin/storage';
+/* A connection to a program over its wire, as a page has it, built once. */
 export async function connection(program, token = '', origin = undefined, storage = '/storage', carried = undefined) {
   const out = 'test/out/e2e/program-wire.mjs';
   if (!wire) {

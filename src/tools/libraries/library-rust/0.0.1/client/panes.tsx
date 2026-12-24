@@ -2,6 +2,7 @@
    profile, Build, Check, the program to run, Run and Stop, as RustRover's toolbar offers them) and the output of the
    last build or run, as a console shows it. What it shows is worked out in look.ts and runner.ts. */
 import type { VNode } from 'preact';
+import { useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { PROFILES } from '../calls';
 import type { RustActions } from './look';
@@ -79,22 +80,25 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
 };
 
 /** What the last build, check, run of tests or program wrote. */
-export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => (
-  <div class="rust-output">
-    <div class="rust-output-head">
-      <span>Output</span>
-      <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
-        {ico('trash')}
-      </button>
+export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => {
+  const end = useFollowEnd<HTMLPreElement>(lines);
+  return (
+    <div class="rust-output">
+      <div class="rust-output-head">
+        <span>Output</span>
+        <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
+          {ico('trash')}
+        </button>
+      </div>
+      <pre class="rust-lines" role="log" ref={end.ref} onScroll={end.onScroll}>
+        {lines.length
+          ? lines.map((one, at) => (
+              <div key={at} class={one.err ? 'rust-err' : undefined}>
+                {one.line}
+              </div>
+            ))
+          : 'Nothing was built, tested or run yet.'}
+      </pre>
     </div>
-    <pre class="rust-lines" role="log">
-      {lines.length
-        ? lines.map((one, at) => (
-            <div key={at} class={one.err ? 'rust-err' : undefined}>
-              {one.line}
-            </div>
-          ))
-        : 'Nothing was built, tested or run yet.'}
-    </pre>
-  </div>
-);
+  );
+};

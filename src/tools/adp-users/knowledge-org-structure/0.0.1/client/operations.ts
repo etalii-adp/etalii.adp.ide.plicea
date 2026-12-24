@@ -78,6 +78,7 @@ export interface Tree {
   tops: number[];
   loops: number[][];
 }
+/* The units of an organization as a tree, from the lines between them. */
 export function treeOf(doc: Read): Tree {
   const first = new Map<string, number>();
   doc.units.forEach((unit, at) => {
@@ -176,6 +177,7 @@ export function addBelow(doc: Doc, at: number, type?: UnitType): string {
   }
   return addUnit(doc, type ?? TYPES[typeOf(unit.type)].below, unit.id);
 }
+/* Adds a unit beside the one at a place, under the same parent, and says its id. */
 export function addBeside(doc: Doc, at: number, type?: UnitType): string {
   const unit = doc.units[at];
   if (!unit) {
@@ -390,6 +392,7 @@ export function idOfElement(doc: Read, element: string): string | undefined {
   const [what, place] = element.split('.');
   return what === 'u' ? doc.units[Number(place)]?.id : what === 'l' ? doc.lines[Number(place)]?.id : undefined;
 }
+/* The element of the chart an id is of, a unit or a line, or nothing where there is none. */
 export function elementOfId(doc: Read, id: string): string | undefined {
   const unit = unitOf(doc, id);
   if (unit >= 0) {
@@ -407,6 +410,7 @@ export interface Finding {
   element: string;
   message: string;
 }
+/* The findings of an organization chart: ids that are missing or twice, and lines that lead nowhere. */
 export function findingsOf(doc: Read): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();

@@ -28,6 +28,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
 | ADP-COLLECTION-008 | `typescript/prefer-reduce-type-parameter` | error |  |
+| ADP-DOC-001 | `plicea/documented-exports` | error | functions and classes; interfaces and types not yet |
 | ADP-ENUM-001 | `typescript/no-namespace` | error |  |
 | ADP-ENUM-003 | `typescript/no-duplicate-enum-values` | error |  |
 | ADP-ENUM-003 | `typescript/no-mixed-enums` | error |  |
@@ -108,7 +109,9 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-007 | `radix` | error |  |
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
-`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/` (Peter, 2026-12-24). In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
+`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
+
+`plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
 
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
 

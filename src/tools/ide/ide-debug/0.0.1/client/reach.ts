@@ -19,3 +19,10 @@ export const marked = (): void => {
   changed();
   reach?.redrawDocument();
 };
+/* shows the Problems, where a tool said why a program could not be debugged: nothing else opens then, and a person who
+   asked to debug would see nothing happen */
+export const showProblems = (): void => {
+  if (reach?.windows.offered('problems')) {
+    reach.windows.show('problems');
+  }
+};

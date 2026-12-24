@@ -7,6 +7,8 @@ import { filesOf, refuse, mode, type Leaf, type Who, type Repository } from './r
 import git from 'isomorphic-git';
 
 export type Work = ReturnType<typeof work>;
+/* What the browser's git does to the work tree and the index: who a commit is by, the index's tree, and the files it
+   moves or removes. */
 export function work(r: Repository) {
   const { settings, fs, now, at, commitOf, hashOf } = r;
 

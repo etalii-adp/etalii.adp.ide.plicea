@@ -976,6 +976,7 @@ export const onLayersChanged = (listener: () => void): (() => void) =>
   openedProject()?.layers.onChanged(listener) ?? (() => undefined);
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
 let following: (() => void) | null = null;
+/* Follows the layers of the opened project, so that a change of a layer changes what the IDE shows. */
 export function followLayers(): void {
   wentBefore = undefined;
   following?.();

@@ -6,6 +6,7 @@ import { BY_GIT, pathsOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
 
+/* Has the server answer the calls of git about the shelf: changes put aside and brought back. */
 export function serveShelf(context: GitContext): void {
   const { workspace, server, shelfOf, tell, project, own, now, named, setAside, shelvedIn, bringBack, cameBack } =
     context;

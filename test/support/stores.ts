@@ -13,6 +13,7 @@ import { writeTestNote } from './tools/test-note/0.0.1/disk/disk';
 export type Server = Awaited<ReturnType<typeof exampleServer>>;
 /* a service of its own for a test, as a change of one is not another's */
 const servers: Server[] = [];
+/* A fresh example server, closed after the tests. */
 export async function fresh(start: 'examples' | 'nothing' = 'examples'): Promise<Server> {
   const server = await exampleServer(start);
   servers.push(server);
@@ -48,6 +49,7 @@ export async function page(
    and no tool of Plicea's */
 export const NOTES = 'atlas-platform/ingestion/pipelines/readings.adp';
 const NOTES_ID = '0t3s7n0t3r3ad1ngs00000000';
+/* A fresh example server with notes on a level of the Atlas example. */
 export async function withNotes(): Promise<Server> {
   const server = await fresh();
   /* the examples' repository is there once a page asked for the projects */

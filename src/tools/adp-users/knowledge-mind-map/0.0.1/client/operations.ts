@@ -155,6 +155,7 @@ export function whyNotIn(_doc: DeepReadonly<MindMapDocument>, path: string): str
   }
   return placeOf(path) === 0 ? 'No branch comes before it to go under.' : null;
 }
+/* Why a node cannot move out from under its parent, or nothing where it can. */
 export function whyNotOut(_doc: DeepReadonly<MindMapDocument>, path: string): string | null {
   if (path === 'r') {
     return 'The central topic is under no node.';

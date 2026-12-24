@@ -70,6 +70,7 @@ export async function windowOn(page: Page, folder: string) {
       .map(event => fromBinary(GitSnapshotSchema, event.changes));
   return { projectId, items, id, read, changes, told, call: page.wire.call.bind(page.wire) };
 }
+/* Opens a folder as a project on a program for Dana Lee, with the page and window. */
 export async function opened(folder: string, watched = false) {
   const { workspace, home } = await program(watched ? {} : { watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');

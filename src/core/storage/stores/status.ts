@@ -22,6 +22,7 @@ export interface EnvironmentInfo {
   readonly note: string;
 }
 
+/* The problems of the open project, its environments, and what the run button starts. */
 export class StatusStore {
   revision = 0;
   problems: readonly Problem[] = [];

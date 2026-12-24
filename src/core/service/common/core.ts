@@ -33,6 +33,7 @@ interface Handler {
 /* how many answers are remembered, so a command that is sent again is not carried out twice */
 const REMEMBERED = 400;
 
+/* The server of a backend's side: it answers each call by its method, once, and tells events to who watches. */
 export class Server {
   private readonly handlers = new Map<string, Handler>();
   private readonly watchers = new Set<{ listener: (event: Event) => void; connection: Connection }>();

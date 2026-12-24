@@ -47,6 +47,7 @@ const MEASURES: Readonly<Record<string, ReadonlyArray<readonly [Measure, string,
 export const calledOf = (element: NvgElement): string =>
   element.label ?? element.modifiers.T ?? element.content?.trim() ?? element.key;
 
+/* The property sheet of an element of an NVG drawing, or nothing where the element is not one. */
 export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox>): PropSheet | null {
   if (!element.startsWith(ELEMENT)) {
     return null;

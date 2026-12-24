@@ -20,24 +20,28 @@ export function inFolder(folder: string, ...names: string[]): string {
   return join(folder, ...names);
 }
 
+/* Reads the bytes of a file, refusing a path that climbs out of its folder with `..`. */
 export async function readBytes(path: string): Promise<Buffer> {
   if (path.split(/[\\/]/).includes('..')) {
     throw climbs(path);
   }
   return readFile(path);
 }
+/* Reads a text file, refusing a path that climbs out of its folder with `..`. */
 export async function readText(path: string): Promise<string> {
   if (path.split(/[\\/]/).includes('..')) {
     throw climbs(path);
   }
   return readFile(path, 'utf8');
 }
+/* Reads the bytes of a file at once, refusing a path that climbs out of its folder with `..`. */
 export function readBytesNow(path: string): Buffer {
   if (path.split(/[\\/]/).includes('..')) {
     throw climbs(path);
   }
   return readFileSync(path);
 }
+/* Writes a file, refusing a path that climbs out of its folder with `..`. */
 export async function writeTo(
   path: string,
   data: string | Uint8Array,

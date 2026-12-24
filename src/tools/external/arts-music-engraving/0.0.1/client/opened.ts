@@ -270,6 +270,7 @@ export const markSounding = (within: Element, heard: ReadonlySet<string>): void 
 /* the page each note, chord and rest of an engraving is drawn on, by where it is written */
 const pagesOfFroms = new WeakMap<Engraved, Map<string, number>>();
 
+/* The page of the engraving that shows the music a place of the text starts, worked out once for each engraving. */
 export function pageOfFrom(engraved: Engraved, from: string): number | undefined {
   let pages = pagesOfFroms.get(engraved);
   if (!pages) {

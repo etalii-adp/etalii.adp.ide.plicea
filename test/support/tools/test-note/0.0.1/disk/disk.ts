@@ -37,6 +37,7 @@ export function noteOfLine(line: string): TestNote | undefined {
   }
 }
 
+/* Reads the document of the test note tool from its YAML, or says why it cannot. */
 export function readTestNote(source: string): FormRead<TestNoteDocument> {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
@@ -65,6 +66,7 @@ export function readTestNote(source: string): FormRead<TestNoteDocument> {
   }
 }
 
+/* Writes the document of the test note tool as YAML. */
 export function writeTestNote(identity: DocumentIdentity, document: TestNoteDocument): string {
   const lines = identityLines(identity);
   if (document.objects.length) {

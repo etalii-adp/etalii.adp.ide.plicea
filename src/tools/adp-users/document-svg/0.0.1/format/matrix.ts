@@ -66,6 +66,7 @@ export const scaled = (x: number, y: number, about: Point = ORIGIN): Matrix => (
   e: about.x - x * about.x,
   f: about.y - y * about.y,
 });
+/* The matrix that turns by degrees about a point. */
 export function turned(degrees: number, about: Point = ORIGIN): Matrix {
   const angle = (degrees * Math.PI) / 180;
   const cos = Math.cos(angle);

@@ -139,6 +139,8 @@ export interface Online {
 /** What a worker tells its pages where a worker of another published version waits for the browser's database. */
 export const NEWER = { newer: true } as const;
 
+/* Starts the online version of Plicea in the worker: it clones the published example, and tells every page how far
+   that is. */
 export function online(settings: OnlineSettings): Online {
   const published: Published = { ...settings, record: `${settings.settings}/showcase.json` };
   const controls = new Set<MessagePort>();
