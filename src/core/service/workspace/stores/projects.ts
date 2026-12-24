@@ -584,6 +584,10 @@ export function serveProjects(workspace: Workspace): void {
     const repository = holding(place, folder) ? null : await repositoryOf(folder);
     /* a copy of an example is the example's files, and what its links lead to beside it (examples.ts) */
     const taken = new Set([folder]);
+    /* a project with nothing in it is no copy: said before anything is copied (planOf says the rest) */
+    if (request.empty && request.exampleId) {
+      throw new Refused('invalid', 'An empty project is of no kind, and has no choices, recipes or example.');
+    }
     const copy = request.exampleId
       ? await exampleCopy(
           request.exampleId,

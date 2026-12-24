@@ -1716,6 +1716,68 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
   );
 });
 
+await test('wizard: an empty project is asked only its name and where it is kept, and opens as the solution alone (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  const empty = page.locator('.wz [data-empty]');
+  assert(
+    (await empty.getAttribute('aria-checked')) === 'false' &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    'an empty project is chosen by itself, or the first step has to be scrolled to offer it',
+  );
+  /* it takes the place of a kind, and a kind takes its place again */
+  await page.locator('[data-size="web"]').click();
+  await empty.click();
+  assert(
+    (await empty.getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-size.on, .wz-ex.on').count()) === 0 &&
+      (await page.locator('.wz [data-create]').isDisabled()),
+    'an empty project is chosen beside a kind, or is made without a name',
+  );
+  await page.locator('[data-size="web"]').click();
+  assert((await empty.getAttribute('aria-checked')) === 'false', 'a kind is chosen beside an empty project');
+  await empty.click();
+  await page.locator('#wz-name').fill('Blank slate');
+  assert(
+    (await page.locator('.wz-now [data-now="made"]').innerText()) === 'Empty project',
+    'the wizard does not say that the project is empty',
+  );
+  /* technology, delivery and recipes are asked nothing about */
+  await next(page);
+  assert(
+    (await stepAt(page)) === 'Name and location' &&
+      /* the three steps between, and the last, which was not reached yet */
+      (await page.locator('.wz-step:disabled').count()) === 4 &&
+      (await page.locator('#wz-name').inputValue()) === 'Blank slate' &&
+      (await page.locator('.wz-ans').count()) === 0,
+    `an empty project is asked more than its name and place: at ${await stepAt(page)}`,
+  );
+  await page.locator('.wz [data-back]').click();
+  assert((await stepAt(page)) === 'Solution', 'Back from the name of an empty project does not go to the first step');
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(
+    (await explorer(page)).join() === '0 Blank slate' &&
+      (await page.locator('#tabs .tab').allInnerTexts()).map(t => t.trim()).join() === 'Blank slate',
+    `an empty project opens with something in it: ${(await explorer(page)).join(' | ')}`,
+  );
+  /* it is composed from there, as any project: its first area */
+  await row(page, 'Blank slate').click({ button: 'right' });
+  await menuItem(page, 'New').click();
+  await menuItem(page, 'New')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("Area")') })
+    .first()
+    .click();
+  await typed(page, 'Ideas');
+  await page.keyboard.press('Enter');
+  await row(page, 'Ideas').waitFor();
+});
+
 await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);

@@ -357,6 +357,41 @@ test('a project without a name, with a name that is taken or cannot be a folder,
   assert.equal((await ask('fine')).code, 'taken', 'the name of a project that was made is taken as well');
 });
 
+test('an empty project is the solution alone, takes a first area, and is refused beside a kind, a choice, a recipe or an example (etalii.adp spec 125)', async () => {
+  const { storage } = await page();
+  const none = { sizeId: '', optionIds: [], recipeIds: [] };
+  const count = storage.projects.list.length;
+  for (const [what, beside] of [
+    ['a kind', { ...none, sizeId: 'web' }],
+    ['a choice', { ...none, optionIds: ['csharp'] }],
+    ['a recipe', { ...none, recipeIds: ['console-csharp'] }],
+    ['an example', { ...none, exampleId: storage.catalogue.examples[0]?.id ?? 'atlas' }],
+  ] as const) {
+    const said = await refused(storage.projects.create({ name: 'Nothing', ...beside, empty: true }));
+    assert.deepEqual(
+      [said.code, said.message],
+      ['invalid', 'An empty project is of no kind, and has no choices, recipes or example.'],
+      `an empty project beside ${what} is made`,
+    );
+  }
+  assert.equal(storage.projects.list.length, count, 'a refused project is listed');
+  /* without the flag, no kind is still no project */
+  assert.equal(
+    (await refused(storage.projects.create({ name: 'Nothing', ...none }))).message,
+    'Choose what kind of solution it is.',
+  );
+  const made = await storage.projects.create({ name: 'Nothing', ...none, empty: true });
+  assert.equal(made.name, 'Nothing');
+  assert.equal(made.branch, 'main');
+  assert.match(made.path, /\/nothing$/);
+  const project = await opened(storage, made.id);
+  const root = project.solution.root;
+  assert.equal(root.kind, 'solution');
+  assert.deepEqual(names(root), [], 'an empty project starts with something in it');
+  const area = await project.solution.add(root, 'area');
+  assert.equal(area.item.parent, root, 'an empty project takes no first area');
+});
+
 test('another window hears of the project in its list, and is not told to draw everything again', async () => {
   const mine = await page();
   const other = await page(mine.server);

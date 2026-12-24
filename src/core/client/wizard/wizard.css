@@ -316,6 +316,42 @@
   font-size: 12px;
   font-weight: 400;
 }
+/* a project with nothing in it, at the end of that line */
+.wz-exs h4 {
+  display: flex;
+  align-items: center;
+  min-height: 18px;
+}
+.wz-exs h4 span {
+  flex: 1;
+  min-width: 0;
+}
+.wz-empty {
+  flex: none;
+  margin: -3px 0;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.wz-empty:hover {
+  background: var(--hover);
+}
+.wz-empty.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.wz-empty .i {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
 .wz-exs .wz-sizes {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }

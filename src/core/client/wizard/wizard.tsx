@@ -289,16 +289,38 @@ export const Examples = ({
   exampleId,
   choose,
   press,
+  empty,
+  chooseEmpty,
 }: {
   examples: readonly ProjectExampleInfo[];
   exampleId: string;
   choose: (id: string, again: boolean) => void;
   press: (id: string, key: string) => boolean;
-}): VNode | null =>
-  examples.length ? (
+  /* whether a project with nothing in it is what is made, and the click that chooses it, with whether it was a second */
+  empty: boolean;
+  chooseEmpty: (again: boolean) => void;
+}): VNode | null => {
+  const blank = (
+    <button
+      type="button"
+      class={'wz-empty' + (empty ? ' on' : '')}
+      role="radio"
+      aria-checked={empty}
+      data-empty=""
+      title="A project with nothing in it, to compose yourself"
+      onClick={event => {
+        chooseEmpty(event.detail > 1);
+      }}
+    >
+      {ico('folder')}
+      Empty project
+    </button>
+  );
+  return examples.length ? (
     <section class="wz-exs">
       <h4>
         Or start from an example <span>A copy of a whole project, to look around in and to change.</span>
+        {blank}
       </h4>
       <div class="wz-sizes" role="radiogroup" aria-label="Example">
         {examples.map(example => (
@@ -327,7 +349,15 @@ export const Examples = ({
         ))}
       </div>
     </section>
-  ) : null;
+  ) : (
+    <section class="wz-exs">
+      <h4>
+        Or start with nothing
+        {blank}
+      </h4>
+    </section>
+  );
+};
 
 /* the questions of a step, each with the options that can be chosen together */
 export const Questions = ({
