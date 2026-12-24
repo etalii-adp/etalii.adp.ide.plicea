@@ -2,7 +2,7 @@
 
 A service of a solution: a container for the source projects and schemas it is built from.
 
-![A new service on its canvas, with what can be added to it in the Toolbox](service.png)
+![A service on its canvas, with its source project and schemas, and what can be added to it in the Toolbox](service.png)
 
 ## What you can do
 
