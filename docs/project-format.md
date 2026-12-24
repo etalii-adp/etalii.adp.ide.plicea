@@ -591,11 +591,11 @@ id: 5v0e2a6k1m9q3s7u4w8y0b2d4
 name: "Platform sketch"
 kind: adp/knowledge-scribbles@0.0.1
 objects:
-  - { id: k3x9p2aq7m, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }
-  - { id: 8hd2nq0c5t, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }
-  - { id: w4r7j1zb9e, type: line, order: 3, route: rounded, from: { object: k3x9p2aq7m, anchor: right, x: 240, y: 100 }, to: { object: 8hd2nq0c5t, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }
-  - { id: p0f6y3ua2s, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
-  - { id: c5m8v1xk4g, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }
+  - { id: acxvg8d3qn00uf70ss1duibmi, type: shape, order: 1, x: 80, y: 60, width: 160, height: 80, primitive: basic/rounded-rectangle, fill: blue, text: "Ingest" }
+  - { id: 96ydyusa5ymash15424puway8, type: shape, order: 2, x: 360, y: 52, width: 96, height: 112, primitive: flowchart/database, size: 3, dash: dashed, colour: teal }
+  - { id: 84aux4pd9vaecw9vxprukl8cp, type: line, order: 3, route: rounded, from: { object: acxvg8d3qn00uf70ss1duibmi, anchor: right, x: 240, y: 100 }, to: { object: 96ydyusa5ymash15424puway8, anchor: left, x: 360, y: 108 }, begin: dot, end: arrow, colour: green }
+  - { id: dhbul6639t5d91dxxzmrpzkcn, type: stroke, order: 4, x: 92, y: 150, width: 131.5, height: 9.2, pen: marker, colour: yellow, points: [0, 4.1, 22.5, 0, 61, 9.2, 98.4, 2, 131.5, 5.5] }
+  - { id: 2s18v9bzgmfyevdziqhd16p7k, type: text, order: 5, x: 300, y: 190, text: "every 15 minutes", font: hand, textSize: 20 }
 ```
 
 ### 13.3 What every object has
@@ -604,7 +604,7 @@ One line of `objects`. Its keys, in the order they are written; the keys of its 
 
 | Key | Holds | Written |
 | --- | --- | --- |
-| `id` | The object's id: ten characters of `0-9a-z`, its own within the document | Always |
+| `id` | The object's id: a ShortGuid, 25 characters of `0-9a-z`, its own within the document. The ten characters of `0-9a-z` that drawings gave their objects before are read, and kept, as they are | Always |
 | `type` | `stroke`, `shape`, `line` or `text` | Always |
 | `order` | A whole number, which may be negative. An object with a higher one lies over an object with a lower one; of two with the same number the one whose id sorts later lies over the other | Always |
 | `x`, `y` | The top left corner of its box before turning, in the units of the drawing | For a stroke, a shape and a text |
