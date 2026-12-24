@@ -2,6 +2,7 @@
    (Install, Compile, the program to run with its parameters, Run, Debug and Stop, as PyCharm's toolbar offers them) and
    the output of the last of them, as a console shows it. What it shows is worked out in look.ts and runner.ts. */
 import type { VNode } from 'preact';
+import { useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { PythonActions } from './look';
 import { doingOf, type Written } from './runner';
@@ -83,22 +84,25 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
 };
 
 /** What the last install, compiling, run of tests or program wrote. */
-export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => (
-  <div class="python-output">
-    <div class="python-output-head">
-      <span>Output</span>
-      <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
-        {ico('trash')}
-      </button>
+export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => {
+  const end = useFollowEnd<HTMLPreElement>(lines);
+  return (
+    <div class="python-output">
+      <div class="python-output-head">
+        <span>Output</span>
+        <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
+          {ico('trash')}
+        </button>
+      </div>
+      <pre class="python-lines" role="log" ref={end.ref} onScroll={end.onScroll}>
+        {lines.length
+          ? lines.map((one, at) => (
+              <div key={at} class={one.err ? 'python-err' : undefined}>
+                {one.line}
+              </div>
+            ))
+          : 'Nothing was installed, compiled, tested or run yet.'}
+      </pre>
     </div>
-    <pre class="python-lines" role="log">
-      {lines.length
-        ? lines.map((one, at) => (
-            <div key={at} class={one.err ? 'python-err' : undefined}>
-              {one.line}
-            </div>
-          ))
-        : 'Nothing was installed, compiled, tested or run yet.'}
-    </pre>
-  </div>
-);
+  );
+};

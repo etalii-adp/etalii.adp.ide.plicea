@@ -5,6 +5,8 @@
    say them for that person, data of its own kept in the program's data folder for that person, and the pages that show
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
    page, and a tool that put a key in one would put it there itself. */
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
@@ -16,6 +18,15 @@ import { settingIn, toolServiceHost, type CalledTool } from './tool-host';
 import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
+
+/* what a tool offers to do about what is wrong with a setting (ToolFetchable), read by its shape: a tool that was
+   loaded from a package may hold a class of its own */
+function fetchOf(error: unknown): { label: string; run: () => Promise<string> } | undefined {
+  const fetch = (error as { fetch?: { label?: unknown; run?: unknown } } | null)?.fetch;
+  return fetch && typeof fetch.label === 'string' && typeof fetch.run === 'function'
+    ? { label: fetch.label, run: fetch.run as () => Promise<string> }
+    : undefined;
+}
 
 /* the call of a name of a tool that was added to an item (Item.tools), of the first of them that has it */
 function addedCall(node: Node, name: string): { call: ToolCall; tool: CalledTool } | undefined {
@@ -91,16 +102,33 @@ export function serveToolCalls(workspace: Workspace): void {
       }
       const offered = toolOffer();
       const root = offered.online ? undefined : await Promise.resolve(project.disk.absolute('')).catch(() => undefined);
+      /* a folder of the program's data for the programs the tool fetched, made where one is fetched */
+      const programs = join(workspace.folders.data, 'tools', request.tool.replace(/[^\w.-]/g, '_'), 'programs');
       try {
         const said = await one({
           setting: key => Promise.resolve(settingIn(request.settings, key)),
           offered,
           ...(root ? { root } : {}),
+          ...(offered.online ? {} : { system: { platform: process.platform, arch: process.arch, programs } }),
           io: tool => toolIo(tool),
         });
         return { said, ok: true };
       } catch (error) {
-        return { said: error instanceof Error ? error.message : String(error), ok: false };
+        const said = error instanceof Error ? error.message : String(error);
+        const fetch = fetchOf(error);
+        if (!fetch) {
+          return { said, ok: false };
+        }
+        if (!request.fetch) {
+          return { said, ok: false, fetches: fetch.label };
+        }
+        /* the person asked to have it put right: what the setting takes then, or why it could not be done */
+        await mkdir(programs, { recursive: true });
+        try {
+          return { said: '', ok: true, value: await fetch.run() };
+        } catch (failed) {
+          throw new Refused('invalid', failed instanceof Error ? failed.message : String(failed));
+        }
       }
     },
     true,

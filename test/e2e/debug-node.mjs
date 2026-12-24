@@ -23,6 +23,10 @@ for (const outage of outages) {
   total += customers;
   console.log(\`\${outage.area}: \${customers} customers\`);
 }
+/* more lines than the Console has room for */
+for (let feeder = 1; feeder <= 40; feeder++) {
+  console.log(\`Feeder \${feeder} checked\`);
+}
 console.log(\`All outages: \${total} customers without power\`);
 `;
 /* the line of the loop the breakpoint is set on: total += customers */
@@ -135,6 +139,15 @@ await test('a breakpoint stops a Node.js program, which shows its call stack and
     await page.locator('.dbg-state', { hasText: 'ended' }).waitFor({ timeout: 60000 });
     await page.locator('[role="tab"]', { hasText: 'Console' }).click();
     await page.locator('.dbg-console', { hasText: 'All outages: 1805 customers' }).waitFor();
+
+    /* the Console keeps the last line in view of more than it has room for */
+    const room = await page.locator('.dbg-console').evaluate(one => ({
+      all: one.scrollHeight,
+      shown: one.clientHeight,
+      left: one.scrollHeight - one.scrollTop - one.clientHeight,
+    }));
+    equal(room.all > room.shown + 100, true, 'the console holds more than it shows');
+    equal(room.left <= 4, true, 'the console shows its last line');
   } finally {
     await program.stop();
   }

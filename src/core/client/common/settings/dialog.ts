@@ -122,13 +122,22 @@ export interface SettingsActions {
   /* does what the button of an action does, by its key: answers once it is done */
   act: (key: string) => Promise<void> | void;
   /* asks what a setting comes to where the program runs, in words, and whether it works */
-  found: (asked: FoundAsked) => Promise<{ readonly said: string; readonly ok: boolean }>;
+  found: (asked: FoundAsked) => Promise<FoundAnswer>;
+  /* has the tool put right what is wrong with a setting, as it offered: the value the setting takes then */
+  fetch: (asked: FoundAsked) => Promise<string>;
+}
+/* what a setting comes to: in words, whether it works, and what its tool offers to do where it does not, as the words
+   of a button ("Download and install") */
+export interface FoundAnswer {
+  readonly said: string;
+  readonly ok: boolean;
+  readonly fetches?: string;
 }
 
 /* What a setting comes to where the program runs: asked when its row is drawn and again whenever a setting of its tool
    changes. Nothing is said while the first answer is awaited, and an answer to what is no longer asked is left. */
 export function useFound({ asked, on }: { asked: FoundAsked; on: SettingsActions }) {
-  const [answer, setAnswer] = useState<{ said: string; ok: boolean } | null>(null);
+  const [answer, setAnswer] = useState<FoundAnswer | null>(null);
   const key = JSON.stringify(asked);
   useEffect(() => {
     let current = true;
@@ -165,6 +174,36 @@ export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActi
     });
   };
   return { busy, press };
+}
+
+/* The button of what a tool offers to do about a setting that does not work, as downloading and installing the program
+   it names: while it is pressed the tool does it, the setting then takes the value the tool answers, at the level that
+   is chosen, and what it comes to is asked again. Why it could not be done is said under the setting. */
+export function useFetch({ row, asked, on }: { row: SettingRow; asked: FoundAsked; on: SettingsActions }) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState('');
+  const press = (): void => {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    setFailed('');
+    on.fetch(asked)
+      .then(
+        value => {
+          if (value) {
+            on.change(row.key, value);
+          }
+        },
+        (error: unknown) => {
+          setFailed(error instanceof Error ? error.message : String(error));
+        },
+      )
+      .finally(() => {
+        setBusy(false);
+      });
+  };
+  return { busy, failed, press };
 }
 
 /* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not

@@ -155,12 +155,29 @@ export interface ToolFoundHost {
   readonly offered: ToolOffer;
   /** the folder of the project; none where it is no folder of a computer, as in the online version */
   readonly root?: string;
+  /** the computer the program runs on, as Node.js names its system and its processor (win32, linux, darwin; x64,
+      arm64), and a folder of the program's own data the tool keeps the programs in that it fetched (ToolFetchable);
+      none in the online version */
+  readonly system?: { readonly platform: string; readonly arch: string; readonly programs: string };
   io: (tool: ToolDeclaring) => ToolCallIo;
 }
 /** Says what a setting comes to on the computer the program runs on, in a few words the Settings dialog shows under it,
     as the program a path leads to and its version; empty where there is nothing to say. What it throws is said as what
     is wrong with the setting. A ToolSetting with `found` asks it, by the setting's key. */
 export type ToolFound = (host: ToolFoundHost) => Promise<string>;
+
+/** What is wrong with a setting that its tool can put right itself, as a program that is not on the computer and can be
+    downloaded and installed (as IntelliJ offers for Git): a ToolFound throws it in place of a plain Error. The
+    Settings dialog says the message under the setting with a button of the label, and where the person presses it the
+    program runs `run`, which answers the value the setting takes, as the path of the program it installed. */
+export class ToolFetchable extends Error {
+  constructor(
+    message: string,
+    readonly fetch: { readonly label: string; readonly run: () => Promise<string> },
+  ) {
+    super(message);
+  }
+}
 
 /** One call a tool's page may make. */
 export interface ToolCall<A = Record<string, unknown>, R = unknown> {
