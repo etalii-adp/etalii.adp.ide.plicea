@@ -34,7 +34,7 @@ export const needs = [
 export const discovery = {
   purpose: 'run',
   about: 'See and change a GitHub Actions workflow on a canvas: what starts it, its jobs and their steps.',
-  keywords: ['github', 'actions', 'workflow', 'ci', 'cd', 'pipeline', 'build', 'deploy', 'yaml', 'yml'],
+  keywords: ['github', 'workflow', 'ci', 'cd', 'pipeline', 'build', 'deploy', 'yaml'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
