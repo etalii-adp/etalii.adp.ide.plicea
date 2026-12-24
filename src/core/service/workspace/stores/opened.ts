@@ -15,6 +15,7 @@ import { WatchedRoot } from '../../../git/program/status';
 import { underLink } from '../../../git/program/within';
 import { DiskProject } from '../project';
 import type { ItemInit, Node } from '../nodes';
+import { endWorkersIn } from '../tool-workers';
 import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';
@@ -194,6 +195,7 @@ export class OpenProjects implements OpenedProjects {
         stop();
       }
       opened.linked.clear();
+      endWorkersIn(disk.id);
       for (const root of [opened.git, ...opened.roots.values()]) {
         root.stop();
       }

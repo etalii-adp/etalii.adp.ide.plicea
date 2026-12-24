@@ -28,6 +28,7 @@ import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 import { LINKS_ABOUT, linkTools } from './links';
 import { namedFunctionTools } from '../tool-functions';
 import { toolServiceHost } from '../tool-host';
+import { workersFor } from '../tool-workers';
 import { toolOf } from '../../../platform/kind';
 import { callTools } from './calls';
 import type { AgentTool, AgentToolAnswer } from './function';
@@ -371,6 +372,7 @@ export async function agentTools(
           const prepared = one.prepares
             ? await one.prepares(form.read((await documentForAgent(opened, node.id)).text), args, {
                 bytes: path => bytesBeside(opened.disk, folderOf(node.path), path),
+                worker: workersFor(kindOf(opened, node).replace(/^adp\//, ''), opened.disk.id),
               })
             : undefined;
           return changeForAgent(workspace, opened, nextCall(), node.id, text => {

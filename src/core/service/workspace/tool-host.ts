@@ -16,6 +16,7 @@ import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { repositoryOf } from './tool-repository';
 import { readKept, writeKept } from './system';
+import { workersFor } from './tool-workers';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
 /* who tells the pages of a change a tool's service saw */
@@ -101,6 +102,7 @@ export async function toolServiceHost(
       });
     },
     offered: toolOffer(),
+    worker: workersFor(kind.called, project.disk.id),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };
