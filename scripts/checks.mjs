@@ -14,6 +14,7 @@ import { exampleData, exampleNamed } from './example.mjs';
 import { versionless, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
 import { ofTypes, statementsIn } from './statements.mjs';
+import { singleUsesIn } from './checks-single.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -1383,6 +1384,9 @@ export async function checkBoundary() {
   delete upward.$comment;
   const crossing = JSON.parse(await readFile('scripts/checks.boundary.json', 'utf8'));
   delete crossing.$comment;
+  const single = JSON.parse(await readFile('scripts/checks.single.json', 'utf8'));
+  delete single.$comment;
+  const plain = Object.fromEntries(Object.entries(texts).map(([file, text]) => [file, bare(text)]));
   return [
     ...found,
     ...copiesIn(texts),
@@ -1396,6 +1400,7 @@ export async function checkBoundary() {
     ...cyclesIn(texts),
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
+    ...singleUsesIn(plain, single),
     ...guideIn(texts),
   ].map(really);
 }

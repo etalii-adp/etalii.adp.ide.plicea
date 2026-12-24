@@ -40,15 +40,6 @@ export const oneOf = (...words: string[]): Check =>
 /* a text in a form, as a date */
 export const textLike = (what: string, form: RegExp): Check =>
   not(what, value => typeof value === 'string' && form.test(value));
-/* a date (2027-03-01), a month (2027-03) or a date and a time of day (2027-03-01T14:30:00), at offset zero */
-export const time = textLike(
-  'a time, as 2027-03-01, 2027-03 or 2027-03-01T14:30:00',
-  /^-?\d{4,}-\d{2}(-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z?)?)?$/,
-);
-/* a month, as 2027-03 */
-export const month = textLike('a month, as 2027-03', /^-?\d{4,}-\d{2}$/);
-/* a colour as #rrggbb */
-export const hexColour = textLike('a colour as #rrggbb', /^#[0-9a-fA-F]{6}$/);
 
 /* a value that is any of several forms: what the first says where none fits */
 export const either =

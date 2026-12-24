@@ -3,7 +3,6 @@ import {
   choice,
   removes,
   slid,
-  stepped,
   typed,
   type Choice,
   type DeepReadonly,
@@ -11,6 +10,7 @@ import {
   type PropGroup,
   type PropRow,
   type PropSheet,
+  type PropStepper,
   type Sheets,
   toolBy,
   type Tool,
@@ -83,6 +83,15 @@ import { cycleKey, cycleName, cyclesOf, idsOfCycle, findingsOf, type Finding, lo
 import { laidOut, arrow, BOX } from './layout';
 import { useState, useEffect, useRef, useLayoutEffect } from 'preact/hooks';
 import { useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
+
+/* a value stepped through a list, with a button on each side of it */
+const stepped = (
+  value: string,
+  among: readonly string[],
+  set: (value: string) => void,
+  locked: boolean,
+  say?: string,
+): PropStepper => ({ stepper: value, among, set, say, lock: locked });
 
 type Link = CausalLoopDocument['links'][number];
 
