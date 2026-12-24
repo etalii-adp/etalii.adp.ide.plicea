@@ -1,0 +1,100 @@
+# Measures which lines of the Atlas applications their tests run. Started by hand only, on any branch: it takes longer
+# than the tests alone, says nothing of whether a change is right, and is never a required check. Each application is
+# measured with the tool of its own language; the report job puts what they found together. The artifact `coverage`
+# holds one report an application: Cobertura for .NET and Python, and lcov for Node.js and Rust.
+name: Coverage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: measure (${{ matrix.application }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # of the .NET applications the Grid Loss Explorer collects coverage (coverlet.collector); its tests are of its
+        # library, which runs on Linux too
+        application: [grid-loss-explorer, outage-dashboard, load-forecast-studio, reading-collector, smart-meter-hub]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/${{ matrix.application }}
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@v6
+        if: matrix.application == 'grid-loss-explorer'
+        with:
+          dotnet-version: 10.0.x
+      - name: Measure the .NET tests
+        if: matrix.application == 'grid-loss-explorer'
+        run: |
+          dotnet test tests/Atlas.Grid.Tests --collect "XPlat Code Coverage" --results-directory results
+          mkdir -p coverage && cp results/*/coverage.cobertura.xml coverage/grid-loss-explorer.xml
+      - uses: actions/setup-node@v7
+        if: matrix.application == 'outage-dashboard'
+        with:
+          node-version: '24'
+      - name: Measure the Node.js tests
+        if: matrix.application == 'outage-dashboard'
+        run: |
+          npm install
+          mkdir -p coverage
+          node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/outage-dashboard.info "packages/*/src/**/*.test.ts"
+      - uses: astral-sh/setup-uv@v7
+        if: matrix.application == 'load-forecast-studio' || matrix.application == 'reading-collector'
+      - name: Measure the Python tests
+        if: matrix.application == 'load-forecast-studio' || matrix.application == 'reading-collector'
+        run: |
+          uv sync --locked --all-packages
+          uv run --with pytest-cov pytest --cov --cov-report=xml:coverage/${{ matrix.application }}.xml
+      - uses: taiki-e/install-action@v2
+        if: matrix.application == 'smart-meter-hub'
+        with:
+          tool: cargo-llvm-cov
+      - name: Measure the Rust tests
+        if: matrix.application == 'smart-meter-hub'
+        run: |
+          mkdir -p coverage
+          cargo llvm-cov --workspace --locked --lcov --output-path coverage/smart-meter-hub.info
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-part-${{ matrix.application }}
+          path: coverage
+          if-no-files-found: error
+
+  report:
+    needs: measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-part-*
+          path: coverage
+          merge-multiple: true
+      - name: Say how much of each application its tests run
+        run: |
+          python3 - >> "$GITHUB_STEP_SUMMARY" <<'END'
+          import pathlib, re
+          import xml.etree.ElementTree as tree
+
+          print("| Application | Lines its tests run |\n| --- | --- |")
+          for path in sorted(pathlib.Path("coverage").iterdir()):
+              if path.suffix == ".xml":
+                  share = float(tree.parse(path).getroot().get("line-rate", 0))
+              else:
+                  text = path.read_text(encoding="utf-8")
+                  found, hit = (sum(map(int, re.findall(rf"^{key}:(\d+)$", text, re.M))) for key in ("LF", "LH"))
+                  share = hit / found if found else 0
+              print(f"| {path.stem} | {share:.1%} |")
+          END
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: error

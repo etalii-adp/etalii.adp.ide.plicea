@@ -1,0 +1,188 @@
+# The downloads of the Atlas applications, each kept as an artifact of the run:
+# - console: the Grid Operator Console as one executable for Linux, macOS and Windows, started once before it is kept;
+# - desktop: the two Windows applications of the Grid Loss Explorer, each as a .zip;
+# - dashboard: the Outage Dashboard with its service, as a .tar.gz that Node.js starts;
+# - python: the wheels of the Load Forecast Studio and the Reading Collector;
+# - meter: the command and the service of the Smart Meter Hub for Linux.
+# Build runs it on every pull request and every change to develop; Release runs it on a vX.Y.Z tag and attaches what it
+# made to the GitHub release of that tag.
+name: Outputs
+
+on:
+  workflow_call:
+    secrets:
+      # reads the repositories of the applications, where they are private
+      ATLAS_READ_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # a tag vX.Y.Z is version X.Y.Z; anything else is 0.0.0 with the run's number
+      - id: version
+        run: |
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+          else
+            version="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version"
+
+  console:
+    name: console (${{ matrix.system }})
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: linux-x64
+            runner: ubuntu-latest
+          - system: osx-arm64
+            runner: macos-latest
+          - system: win-x64
+            runner: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/grid-operator-console
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Make the console one executable
+        run: dotnet publish src/Atlas.ConsoleClient --configuration Release --runtime ${{ matrix.system }} --self-contained -p:PublishSingleFile=true -p:Version="$VERSION" --output "out/atlas-console-$VERSION"
+      - name: Pack it
+        working-directory: out
+        run: tar -czf "atlas-console-$VERSION-${{ matrix.system }}.tar.gz" "atlas-console-$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-console-${{ matrix.system }}
+          path: out/*.tar.gz
+          if-no-files-found: error
+
+  desktop:
+    name: desktop (${{ matrix.product }})
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [Desktop, Viewer]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      PRODUCT: Atlas.Grid.${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/grid-loss-explorer
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish the application for Windows
+        run: dotnet publish "src/$env:PRODUCT" --configuration Release --runtime win-x64 --self-contained "-p:Version=$env:VERSION" --output "out/$env:PRODUCT"
+      # the name winget.yml looks for in the release
+      - name: Pack it
+        run: Compress-Archive -Path "out/$env:PRODUCT/*" -DestinationPath "out/$env:PRODUCT-$env:VERSION-win-x64.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-grid-${{ matrix.product }}
+          path: out/*.zip
+          if-no-files-found: error
+
+  dashboard:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/outage-dashboard
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+          path: outage-dashboard
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Build the packages
+        working-directory: outage-dashboard
+        run: |
+          npm install
+          npm run build
+          npm prune --omit=dev
+      - name: Pack them
+        run: tar -czf "atlas-outage-dashboard-$VERSION.tar.gz" --exclude=.git outage-dashboard
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-outage-dashboard
+          path: atlas-outage-dashboard-*.tar.gz
+          if-no-files-found: error
+
+  python:
+    name: python (${{ matrix.application }})
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        application: [load-forecast-studio, reading-collector]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/${{ matrix.application }}
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: astral-sh/setup-uv@v7
+      # the version of a wheel is the one its pyproject.toml has
+      - name: Build the wheels
+        run: uv build --all-packages --wheel --out-dir out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-${{ matrix.application }}
+          path: out/*.whl
+          if-no-files-found: error
+
+  meter:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/smart-meter-hub
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - name: Build the command and the service
+        run: cargo build --workspace --release --locked
+      - name: Pack them
+        run: tar -czf "atlas-meter-$VERSION-linux-x64.tar.gz" -C target/release meter-cli meter-service
+      - uses: actions/upload-artifact@v7
+        with:
+          name: atlas-meter
+          path: atlas-meter-*.tar.gz
+          if-no-files-found: error
