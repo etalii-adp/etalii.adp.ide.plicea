@@ -51,6 +51,7 @@ export const Problems = ({
             <span>
               {problem.message}
               {problem.toolCode ? <code class="code"> {problem.toolCode}</code> : ''}
+              {problem.foundBy ? <small class="by"> {problem.foundBy}</small> : ''}
               <small>{where(problem.item).join(' › ')}</small>
               {problem.paths.length ? <small class="files mono">{problem.paths.join('  ')}</small> : ''}
             </span>

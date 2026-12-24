@@ -51,6 +51,8 @@ message Problem {
   // What the program that found it calls it, such as "TS2322", as a tool's check of a folder says it; code names the
   // errors of a project's own files alone.
   string tool_code = 10;
+  // Who found it, where a service told it as it found it, such as the name of a language service; empty otherwise.
+  string found_by = 11;
 }
 
 enum CheckProgress {

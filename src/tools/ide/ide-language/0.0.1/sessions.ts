@@ -1,0 +1,782 @@
+/* The language services that run, one for each project and language (etalii.adp spec 126, FR-005 to FR-011): started
+   when a file of its language is first opened or asked about, told the text of the files as they are typed, asked what
+   the editor shows, and ended when nobody asked it anything for a while or its project is closed. What it finds is told
+   to the service's Problems (ToolServiceHost.found), so everyone who has the project open sees it, and what is marked
+   in a file is told to the pages under the topic LANGUAGE.
+
+   A language service that is a program is spoken to in the Language Server Protocol (lsp.ts). Files are named by their
+   address from the project's root, with forward slashes; the paths of the computer stay here. Lines and columns are
+   from 1 here and from 0 in the protocol, whose columns count as JavaScript's strings do. */
+import type { FoundInFile, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import { addressIn, pathOf } from '../../ide-debug/0.0.1/public';
+import { LspClient, Unanswered } from './lsp';
+import { io } from './tool';
+import {
+  LANGUAGE,
+  LANGUAGE_OFFERS,
+  type LanguageMark,
+  type LanguageOffer,
+  type LanguageSaid,
+  type LanguageState,
+  type LanguageStateOf,
+  type LanguageTold,
+} from './served';
+
+/* how long a language service nobody asks anything is kept, where its tool's settings say nothing: ten minutes */
+export const IDLE_MS = 10 * 60_000;
+/* how long it is given to start, and to end once asked */
+const START_MS = 60_000;
+const END_MS = 2000;
+/* how often a program that ends by itself is started again within RESTART_WINDOW_MS, before it is left stopped */
+export const MOST_RESTARTS = 3;
+const RESTART_WINDOW_MS = 3 * 60_000;
+/* the files that are told to it as open at once: more are told as closed, the oldest first */
+const MOST_OPEN = 200;
+
+/** What times a session: the clock, which a test replaces. */
+export const clock = {
+  now: (): number => Date.now(),
+  later: (run: () => void, ms: number): (() => void) => {
+    const timer = setTimeout(run, ms);
+    return () => {
+      clearTimeout(timer);
+    };
+  },
+};
+
+interface Position {
+  readonly line: number;
+  readonly character: number;
+}
+interface Range {
+  readonly start: Position;
+  readonly end: Position;
+}
+interface Diagnostic {
+  readonly range: Range;
+  readonly severity?: number;
+  readonly code?: number | string;
+  readonly message: string;
+}
+
+/* what a session keeps of the host of the call that started it: what outlives the call */
+type Kept = Pick<ToolServiceHost, 'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered'>;
+
+interface Session {
+  readonly key: string;
+  readonly said: LanguageSaid;
+  readonly project: string;
+  /* the folder its program runs in, and where that is from the project's root: empty for the project's own */
+  readonly root: string;
+  readonly at: string;
+  host: Kept;
+  state: LanguageState;
+  why?: string;
+  version?: string;
+  pid?: number;
+  client?: LspClient;
+  stop?: () => void;
+  offers: readonly LanguageOffer[];
+  /* whether it tells what it finds itself, or is asked for it */
+  pulls: boolean;
+  /* the files it was told are open, by their address, with the page's count of the text and the count it was told */
+  readonly open: Map<string, { version: number; text: string; told: number }>;
+  readonly marks: Map<string, readonly LanguageMark[]>;
+  /* when it was started again after ending by itself */
+  restarts: number[];
+  starting?: Promise<void>;
+  /* it was asked to end: its end is no failure */
+  ending: boolean;
+  unidle?: () => void;
+  unfollow?: () => void;
+  /* what its program wrote to its errors last */
+  heard: string[];
+  idleMs: number;
+  /* true once a person trusted the project, where the language asks that (trust.ts) */
+  trusted: () => Promise<boolean>;
+}
+
+const sessions = new Map<string, Session>();
+const keyOf = (project: string, language: string, at: string): string => `${project}\n${language}\n${at}`;
+
+/* ---- addresses, paths and the protocol's names of files ------------------------------------------------------------ */
+
+/** A path of this computer as the protocol names a file. */
+export function uriOf(path: string): string {
+  const slashed = path.replaceAll('\\', '/');
+  const whole = /^[A-Za-z]:/.test(slashed) ? `/${slashed}` : slashed;
+  return `file://${whole
+    .split('/')
+    .map(part => encodeURIComponent(part).replace(/%3A/gi, ':'))
+    .join('/')}`;
+}
+/** The path of this computer the protocol names a file by; undefined for what is no file. */
+export function pathOfUri(uri: string, windows: boolean): string | undefined {
+  if (!uri.startsWith('file://')) {
+    return undefined;
+  }
+  let path: string;
+  try {
+    path = decodeURIComponent(uri.slice('file://'.length));
+  } catch {
+    return undefined;
+  }
+  if (/^\/[A-Za-z]:/.test(path)) {
+    path = path.slice(1);
+  }
+  return windows ? path.replaceAll('/', '\\') : path;
+}
+
+const isWindows = (root: string): boolean => /^[A-Za-z]:/.test(root) || root.includes('\\');
+const uriIn = (session: Session, address: string): string | undefined => {
+  const path = pathOf({ root: session.root, at: session.at }, address);
+  return path === undefined ? undefined : uriOf(path);
+};
+const addressOf = (session: Session, uri: string): string | undefined => {
+  const path = pathOfUri(uri, isWindows(session.root));
+  const address = path === undefined ? undefined : addressIn(session.root, path);
+  return address === undefined ? undefined : session.at ? `${session.at}/${address}` : address;
+};
+
+/* ---- what a session tells --------------------------------------------------------------------------------------- */
+
+const SEVERITIES = ['error', 'error', 'warning', 'remark', 'remark'] as const;
+const markOf = ({ range, severity, code, message }: Diagnostic): LanguageMark => ({
+  severity: SEVERITIES[severity ?? 1] ?? 'error',
+  message,
+  line: range.start.line + 1,
+  column: range.start.character + 1,
+  endLine: range.end.line + 1,
+  endColumn: range.end.character + 1,
+  ...(code === undefined || code === '' ? {} : { code: String(code) }),
+});
+const foundOf = ({ endLine, endColumn, ...mark }: LanguageMark): FoundInFile => ({ ...mark, endLine, endColumn });
+
+function tellState(session: Session, file?: string): void {
+  const told: LanguageTold = {
+    language: session.said.name,
+    state: session.state,
+    ...(file === undefined ? {} : { file, marks: session.marks.get(file) ?? [] }),
+  };
+  session.host.push(LANGUAGE, told);
+}
+
+/* what the language service found in a file, in place of what it found there before */
+function marked(session: Session, uri: string, diagnostics: readonly Diagnostic[]): void {
+  const file = addressOf(session, uri);
+  if (file === undefined) {
+    return;
+  }
+  const marks = diagnostics.map(markOf);
+  if (marks.length) {
+    session.marks.set(file, marks);
+  } else {
+    session.marks.delete(file);
+  }
+  session.host.found?.(session.said.name, { [file]: marks.map(foundOf) });
+  tellState(session, file);
+}
+
+/* takes away all it found, as when it is switched off or stopped */
+function unmarked(session: Session): void {
+  const files = [...session.marks.keys()];
+  session.marks.clear();
+  session.host.forgets?.(session.said.name);
+  for (const file of files) {
+    tellState(session, file);
+  }
+}
+
+/* ---- starting and ending ---------------------------------------------------------------------------------------- */
+
+const offersOf = (capabilities: Record<string, unknown>): LanguageOffer[] => {
+  const has: Record<LanguageOffer, unknown> = {
+    describe: capabilities.hoverProvider,
+    complete: capabilities.completionProvider,
+    definition: capabilities.definitionProvider,
+    uses: capabilities.referencesProvider,
+    rename: capabilities.renameProvider,
+  };
+  return LANGUAGE_OFFERS.filter(one => !!has[one]);
+};
+
+/* what the editor of Plicea can do with what a language service answers */
+const CAPABILITIES = {
+  general: { positionEncodings: ['utf-16'] },
+  textDocument: {
+    synchronization: { didSave: false, willSave: false, dynamicRegistration: false },
+    publishDiagnostics: { relatedInformation: false },
+    diagnostic: { dynamicRegistration: false },
+    hover: { contentFormat: ['plaintext', 'markdown'] },
+    completion: { completionItem: { snippetSupport: false, documentationFormat: ['plaintext', 'markdown'] } },
+    definition: { linkSupport: false },
+    references: {},
+    rename: { prepareSupport: false },
+  },
+  workspace: {
+    configuration: true,
+    workspaceFolders: true,
+    workspaceEdit: { documentChanges: false },
+    didChangeWatchedFiles: { dynamicRegistration: false },
+  },
+  window: { workDoneProgress: false },
+} as const;
+
+function touch(session: Session): void {
+  session.unidle?.();
+  session.unidle = clock.later(() => {
+    if (session.state === 'running') {
+      end(session, 'resting');
+    }
+  }, session.idleMs);
+}
+
+/* what it answers the program where the program asks */
+function asked(session: Session, method: string, params: unknown): unknown {
+  switch (method) {
+    case 'workspace/configuration':
+      return ((params as { items?: Array<{ section?: string }> }).items ?? []).map(
+        item => session.said.program?.configuration?.(item.section) ?? null,
+      );
+    case 'workspace/workspaceFolders':
+      return [{ uri: uriOf(session.root), name: session.root.split(/[\\/]/).pop() ?? '' }];
+    case 'client/registerCapability':
+    case 'client/unregisterCapability':
+    case 'window/workDoneProgress/create':
+    case 'workspace/diagnostic/refresh':
+    case 'workspace/semanticTokens/refresh':
+    case 'workspace/inlayHint/refresh':
+    case 'workspace/codeLens/refresh':
+      return null;
+    case 'workspace/applyEdit':
+      /* a file is changed only as the answer to a person's or the agent's act (FR-033) */
+      return { applied: false, failureReason: 'Plicea applies no edit a language service asks for by itself.' };
+    case 'window/showMessageRequest':
+      return null;
+    default:
+      return undefined;
+  }
+}
+
+async function started(session: Session): Promise<void> {
+  const program = session.said.program;
+  if (!program) {
+    throw new Error(`${session.said.name} has no language service to start.`);
+  }
+  const { offered } = session.host;
+  if (!offered.processes || offered.online) {
+    session.state = 'not-installed';
+    session.why = `The ${session.said.name} language service is a program, and this Plicea runs no programs for its tools.`;
+    return;
+  }
+  if ((await session.host.setting('on')) === false) {
+    session.state = 'off';
+    session.why = `The ${session.said.name} language service is switched off in its settings.`;
+    return;
+  }
+  if (program.runsCode && !(await session.trusted())) {
+    session.state = 'untrusted';
+    session.why = `The ${session.said.name} language service can run code of this project, so it starts only once you trust the project.`;
+    return;
+  }
+  let found: Awaited<ReturnType<typeof program.find>>;
+  try {
+    found = await program.find(session.host);
+  } catch (error) {
+    session.state = 'not-installed';
+    session.why = error instanceof Error ? error.message : String(error);
+    return;
+  }
+  session.state = 'starting';
+  session.why = undefined;
+  session.ending = false;
+  session.heard = [];
+  tellState(session);
+  const io = session.host.io(program.tool);
+  let client: LspClient | undefined;
+  /* the code it ended with, where it ended before it was spoken to */
+  let gone: number | undefined;
+  const process = await io.start(
+    found.command,
+    program.arguments,
+    {
+      root: session.root,
+      cwd: session.root,
+      path: found.path,
+      input: true,
+      ...(program.env ? { env: program.env } : {}),
+    },
+    {
+      out: (line, err) => {
+        if (err && line.trim()) {
+          session.heard = [...session.heard, line.trim()].slice(-5);
+        }
+      },
+      bytes: chunk => client?.read(chunk),
+      exit: code => {
+        if (client) {
+          exited(session, client, code);
+        } else {
+          gone = code;
+        }
+      },
+    },
+  );
+  if (gone !== undefined) {
+    throw new Error(`it ended as it started (exit code ${gone})`);
+  }
+  client = new LspClient(frame => process.write?.(frame), {
+    told: (method, params) => {
+      if (method === 'textDocument/publishDiagnostics' && session.client === client) {
+        const { uri, diagnostics } = params as { uri: string; diagnostics?: Diagnostic[] };
+        marked(session, uri, diagnostics ?? []);
+      }
+    },
+    asked: (method, params) => asked(session, method, params),
+  });
+  session.client = client;
+  session.stop = process.stop;
+  session.pid = process.pid;
+  const initialized = await client.ask<{
+    capabilities?: Record<string, unknown>;
+    serverInfo?: { version?: string };
+  }>(
+    'initialize',
+    {
+      processId: null,
+      clientInfo: { name: 'Plicea' },
+      rootUri: uriOf(session.root),
+      workspaceFolders: [{ uri: uriOf(session.root), name: session.root.split(/[\\/]/).pop() ?? '' }],
+      capabilities: CAPABILITIES,
+      ...(program.options ? { initializationOptions: program.options(session.root) } : {}),
+    },
+    { timeoutMs: START_MS },
+  );
+  if (session.client !== client) {
+    return;
+  }
+  const capabilities = initialized.capabilities ?? {};
+  session.offers = offersOf(capabilities);
+  session.pulls = !!capabilities.diagnosticProvider;
+  session.version = initialized.serverInfo?.version;
+  client.tell('initialized', {});
+  await program.ready?.({ tell: (method, params) => client.tell(method, params), root: session.root });
+  session.state = 'running';
+  for (const [file, open] of session.open) {
+    open.told = 0;
+    tellOpen(session, file);
+  }
+  touch(session);
+  tellState(session);
+}
+
+/* the program ended: by itself, which is a failure that is put right by starting it again a few times, or as asked */
+function exited(session: Session, client: LspClient, code: number): void {
+  client.ended();
+  if (session.client !== client) {
+    return;
+  }
+  session.client = undefined;
+  session.stop = undefined;
+  session.pid = undefined;
+  session.unidle?.();
+  if (session.ending) {
+    return;
+  }
+  const now = clock.now();
+  session.restarts = [...session.restarts.filter(at => now - at < RESTART_WINDOW_MS), now];
+  if (session.restarts.length <= MOST_RESTARTS && sessions.get(session.key) === session) {
+    session.state = 'starting';
+    start(session).catch(() => undefined);
+    return;
+  }
+  session.state = 'stopped';
+  session.why = `The ${session.said.name} language service ended by itself ${session.restarts.length} times in a row (exit code ${code})${
+    session.heard.length ? `: ${session.heard.at(-1)}` : '.'
+  }`;
+  unmarked(session);
+  /* why it stopped is a problem of the project: a person who waits for its findings would see nothing happen */
+  session.host.found?.(session.said.name, { '': [{ severity: 'warning', message: session.why, line: 0, column: 0 }] });
+  tellState(session);
+}
+
+function start(session: Session): Promise<void> {
+  session.starting ??= started(session)
+    .catch((error: unknown) => {
+      /* it did not come up: what it is left as says why */
+      const client = session.client;
+      session.ending = true;
+      session.stop?.();
+      client?.ended();
+      session.client = undefined;
+      session.state = 'stopped';
+      session.why = `The ${session.said.name} language service could not be started: ${
+        error instanceof Unanswered
+          ? 'it did not answer'
+          : (error instanceof Error ? error.message : String(error)).replace(/\.$/, '')
+      }${session.heard.length ? ` (${session.heard.at(-1)})` : ''}.`;
+      tellState(session);
+    })
+    .finally(() => {
+      session.starting = undefined;
+    });
+  return session.starting;
+}
+
+/* ends its program, leaving the session as what it is from then on */
+function end(session: Session, as: LanguageState, why?: string): void {
+  session.unidle?.();
+  const { client, stop } = session;
+  session.ending = true;
+  session.client = undefined;
+  session.stop = undefined;
+  session.pid = undefined;
+  session.state = as;
+  session.why = why;
+  if (client) {
+    client
+      .ask('shutdown', undefined, { timeoutMs: END_MS })
+      .catch(() => undefined)
+      .then(() => {
+        client.tell('exit');
+        client.ended();
+      })
+      .catch(() => undefined);
+    clock.later(() => stop?.(), END_MS);
+  } else {
+    stop?.();
+  }
+  if (as !== 'resting') {
+    unmarked(session);
+  }
+  tellState(session);
+}
+
+/* ---- the text of the files -------------------------------------------------------------------------------------- */
+
+function tellOpen(session: Session, file: string): void {
+  const open = session.open.get(file);
+  const uri = uriIn(session, file);
+  const client = session.client;
+  if (!open || !uri || !client || session.state !== 'running') {
+    return;
+  }
+  if (!open.told) {
+    open.told = 1;
+    client.tell('textDocument/didOpen', {
+      textDocument: { uri, languageId: session.said.id(file), version: open.told, text: open.text },
+    });
+  } else {
+    open.told++;
+    client.tell('textDocument/didChange', {
+      textDocument: { uri, version: open.told },
+      contentChanges: [{ text: open.text }],
+    });
+  }
+  if (session.pulls) {
+    pull(session, file, uri, client, open.told);
+  }
+}
+
+/* asks a language service that tells nothing by itself what it finds in a file */
+function pull(session: Session, file: string, uri: string, client: LspClient, told: number): void {
+  client
+    .ask<{ kind?: string; items?: Diagnostic[] }>(
+      'textDocument/diagnostic',
+      { textDocument: { uri } },
+      { timeoutMs: 30_000 },
+    )
+    .then(report => {
+      if (session.client === client && session.open.get(file)?.told === told && report.kind !== 'unchanged') {
+        marked(session, uri, report.items ?? []);
+      }
+    })
+    .catch(() => undefined);
+}
+
+/* ---- what the calls ask ----------------------------------------------------------------------------------------- */
+
+/** What a call needs of its host to reach the session of its language in the project. */
+export type LanguageHost = Pick<
+  ToolServiceHost,
+  'project' | 'where' | 'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered'
+>;
+
+/** How a session learns whether a person trusts the project: always, until trust.ts says otherwise. */
+let trustOf: (host: LanguageHost) => Promise<boolean> = () => Promise.resolve(true);
+export const trustBy = (asks: typeof trustOf): void => void (trustOf = asks);
+
+/** The session of a language in the project of a call, made where there is none; it is not started by being asked for. */
+function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
+  const root = host.where?.root ?? '';
+  const at = host.where?.at ?? '';
+  const key = keyOf(host.project, said.name, at);
+  let session = sessions.get(key);
+  if (!session) {
+    session = {
+      key,
+      said,
+      project: host.project,
+      root,
+      at,
+      host,
+      state: 'resting',
+      offers: [],
+      pulls: false,
+      open: new Map(),
+      marks: new Map(),
+      restarts: [],
+      ending: false,
+      heard: [],
+      idleMs: IDLE_MS,
+      trusted: () => trustOf(host),
+    };
+    sessions.set(key, session);
+    const made = session;
+    made.unfollow = host.follows?.(
+      paths => {
+        changedOnDisk(made, paths);
+      },
+      () => {
+        /* its project closed */
+        if (sessions.get(key) === made) {
+          sessions.delete(key);
+          end(made, 'resting');
+        }
+      },
+    );
+  }
+  /* the newest call's host is the one that is asked from then on: its settings are the person's who asks now */
+  session.host = host;
+  return session;
+}
+
+/* files of the project changed on disk: a running language service is told, and one that rests wakes where it said
+   something of one of them, which may no longer hold */
+function changedOnDisk(session: Session, paths: readonly string[]): void {
+  const served = paths.filter(path => {
+    const name = path.toLowerCase();
+    return (
+      (!session.at || path.startsWith(`${session.at}/`)) && session.said.endings.some(ending => name.endsWith(ending))
+    );
+  });
+  if (!served.length) {
+    return;
+  }
+  if (session.state === 'running' && session.client) {
+    session.client.tell('workspace/didChangeWatchedFiles', {
+      changes: served.flatMap(path => {
+        const uri = uriIn(session, path);
+        return uri ? [{ uri, type: 2 }] : [];
+      }),
+    });
+  } else if (session.state === 'resting' && served.some(path => session.marks.has(path))) {
+    start(session).catch(() => undefined);
+  }
+}
+
+/* has the session run, where it may: started where it rests, waited for where it starts */
+async function running(session: Session): Promise<boolean> {
+  const idle = Number(await session.host.setting('idle'));
+  session.idleMs = Number.isFinite(idle) && idle >= 1 ? idle * 60_000 : IDLE_MS;
+  if (
+    session.state === 'resting' ||
+    session.state === 'not-installed' ||
+    session.state === 'off' ||
+    session.state === 'untrusted'
+  ) {
+    await start(session);
+  } else if (session.starting) {
+    await session.starting;
+  }
+  if (session.state === 'running') {
+    touch(session);
+    return true;
+  }
+  return false;
+}
+
+/** The state of a language's service in the project, without starting it. */
+export async function languageState(said: LanguageSaid, host: LanguageHost): Promise<LanguageStateOf> {
+  const session = sessionOf(said, host);
+  let memory: number | undefined;
+  if (session.pid !== undefined && session.state === 'running') {
+    memory = await memoryOf(session.pid, host).catch(() => undefined);
+  }
+  return {
+    name: said.name,
+    state: session.state,
+    ...(session.why ? { why: session.why } : {}),
+    ...(session.version ? { version: session.version } : {}),
+    ...(memory ? { memory } : {}),
+    offers: session.state === 'running' ? session.offers : [],
+  };
+}
+
+/* the tool that asks the system how much memory a program uses: the IDE's own part, which declares the commands */
+const self = { named: { label: 'Languages' }, io };
+async function memoryOf(pid: number, host: LanguageHost): Promise<number | undefined> {
+  const { where } = host;
+  if (!where) {
+    return undefined;
+  }
+  const io = host.io(self);
+  const within = { root: where.root, timeoutMs: 3000 };
+  if (isWindows(where.root)) {
+    const ran = await io.run('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], within);
+    const kilobytes = /"([\d.,\s]+) K"/.exec(ran.out)?.[1]?.replace(/\D/g, '');
+    return kilobytes ? Number(kilobytes) * 1024 : undefined;
+  }
+  const ran = await io.run('ps', ['-o', 'rss=', '-p', String(pid)], within);
+  const kilobytes = Number(ran.out.trim());
+  return Number.isFinite(kilobytes) && kilobytes > 0 ? kilobytes * 1024 : undefined;
+}
+
+/** A file shows on a page, or its text was typed in: the language service is told, and started where it rests. */
+export async function languageText(
+  said: LanguageSaid,
+  host: LanguageHost,
+  file: string,
+  text: string,
+  version: number,
+): Promise<void> {
+  const session = sessionOf(said, host);
+  /* an address that is none of the project is refused before anything is kept of it */
+  uriIn(session, file);
+  const was = session.open.get(file);
+  session.open.delete(file);
+  session.open.set(file, { version, text, told: was?.told ?? 0 });
+  for (const oldest of [...session.open.keys()].slice(0, Math.max(0, session.open.size - MOST_OPEN))) {
+    languageClosed(said, host, oldest);
+  }
+  if ((await running(session)) && session.open.get(file)?.version === version && (was?.text !== text || !was.told)) {
+    tellOpen(session, file);
+  }
+}
+
+/** A file no longer shows: the language service is told, where it runs. */
+export function languageClosed(said: LanguageSaid, host: LanguageHost, file: string): void {
+  const session = sessionOf(said, host);
+  const open = session.open.get(file);
+  session.open.delete(file);
+  const uri = uriIn(session, file);
+  if (open?.told && uri && session.state === 'running') {
+    session.client?.tell('textDocument/didClose', { textDocument: { uri } });
+  }
+}
+
+/** What a session answers an ask of the protocol about a place in a file; undefined where it does not run, does not
+    offer it, the text it knows is another than the one asked about, or it does not answer in time. */
+export async function languageAsk(
+  said: LanguageSaid,
+  host: LanguageHost,
+  offer: LanguageOffer,
+  method: string,
+  place: { readonly file: string; readonly line: number; readonly column: number; readonly version?: number },
+  more: Readonly<Record<string, unknown>> = {},
+  timeoutMs?: number,
+): Promise<{ readonly answer: unknown; readonly address: (uri: string) => string | undefined } | undefined> {
+  const session = sessionOf(said, host);
+  if (!(await running(session)) || !session.offers.includes(offer)) {
+    return undefined;
+  }
+  const open = session.open.get(place.file);
+  if (place.version !== undefined && open && open.version !== place.version) {
+    return undefined;
+  }
+  const uri = uriIn(session, place.file);
+  const client = session.client;
+  if (!uri || !client) {
+    return undefined;
+  }
+  try {
+    const answer = await client.ask(
+      method,
+      {
+        textDocument: { uri },
+        position: { line: place.line - 1, character: place.column - 1 },
+        ...more,
+      },
+      timeoutMs === undefined ? {} : { timeoutMs },
+    );
+    return { answer, address: one => addressOf(session, one) };
+  } catch (error) {
+    if (error instanceof Unanswered) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+/** What a language service found, in a file or in every file under a folder; the session is started where it rests. */
+export async function languageMarks(
+  said: LanguageSaid,
+  host: LanguageHost,
+  path: string,
+): Promise<{
+  readonly state: LanguageStateOf;
+  readonly marks: ReadonlyArray<LanguageMark & { readonly file: string }>;
+}> {
+  const session = sessionOf(said, host);
+  await running(session);
+  const under = path.replace(/\/$/, '');
+  const marks = [...session.marks].flatMap(([file, of]) =>
+    !under || file === under || file.startsWith(`${under}/`) ? of.map(mark => ({ ...mark, file })) : [],
+  );
+  return { state: await languageState(said, host), marks };
+}
+
+/** Starts the language service of the project again, as a person asks: what it found before goes with it. */
+export async function languageRestart(said: LanguageSaid, host: LanguageHost): Promise<void> {
+  const session = sessionOf(said, host);
+  if (session.starting) {
+    await session.starting;
+  }
+  if (session.client) {
+    end(session, 'resting');
+  }
+  session.restarts = [];
+  unmarked(session);
+  session.state = 'resting';
+  await start(session);
+}
+
+/** Ends every session of a language, as when its tool is switched off or goes: what they found leaves the Problems. */
+export function languageDisposed(said: LanguageSaid): void {
+  for (const [key, session] of [...sessions]) {
+    if (session.said.name === said.name) {
+      sessions.delete(key);
+      session.unfollow?.();
+      end(session, 'off');
+    }
+  }
+}
+
+/** The sessions there are, for a test. */
+export const languageSessions = (): ReadonlyArray<{
+  readonly key: string;
+  readonly state: LanguageState;
+  readonly pid?: number;
+}> => [...sessions.values()].map(({ key, state, pid }) => ({ key, state, ...(pid === undefined ? {} : { pid }) }));
+
+/** The text of a file of the project as the session knows it: what a page shows of it, else what is on disk;
+    undefined where it cannot be read. */
+export async function languageFile(said: LanguageSaid, host: LanguageHost, file: string): Promise<string | undefined> {
+  const session = sessionOf(said, host);
+  const open = session.open.get(file);
+  if (open) {
+    return open.text;
+  }
+  const path = pathOf({ root: session.root, at: session.at }, file);
+  const tool = said.program?.tool ?? self;
+  if (path === undefined) {
+    return undefined;
+  }
+  return host
+    .io(tool)
+    .files.read(path)
+    .then(
+      bytes => (bytes.length > 2_000_000 ? undefined : new TextDecoder().decode(bytes)),
+      () => undefined,
+    );
+}

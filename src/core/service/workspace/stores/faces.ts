@@ -11,6 +11,7 @@ import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind'
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
 import type { ProjectChecks } from '../folder-checks';
+import type { ProjectTold } from '../told-findings';
 import type { Changes, Done } from '../write';
 
 /* A project that is open in the program, as the stores keep it while it is (opened.ts) */
@@ -42,6 +43,8 @@ export interface Opened {
   knowing: Promise<void>;
   /* the checks of its items that are folders (../folder-checks.ts) */
   checks: ProjectChecks;
+  /* what the services of tools told is wrong in its files (../told-findings.ts) */
+  told: ProjectTold;
   /* ends the watching of its folder */
   stop: () => void;
   /* the program stopped it: what was still being worked out for it is said to nobody, and kept nowhere */

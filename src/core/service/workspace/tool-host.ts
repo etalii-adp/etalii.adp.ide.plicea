@@ -106,6 +106,13 @@ export async function toolServiceHost(
       project.checks.checkAgain(node.id);
     },
     checked: waitMs => project.checks.checked(node.id, waitMs),
+    found: (source, files) => {
+      project.told.told(kind.called, source, files);
+    },
+    follows: (changed, closed) => project.told.follow(changed, closed),
+    forgets: source => {
+      project.told.forget(kind.called, source);
+    },
     offered: toolOffer(),
     worker: workersFor(kind.called, project.disk.id),
     /* with the hosts its own settings name, where it declares configuredHosts */
