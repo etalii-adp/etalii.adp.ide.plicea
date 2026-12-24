@@ -5222,6 +5222,9 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   );
   /* related from its end to another element, and without it again */
   const ending = page.locator('#doc .kx[data-move="e.1"] .km-end');
+  /* the element it is related to is brought into the room first: marking the first moment, whose name is over its
+     diamond at the left edge of the plane, moved the plane to the right */
+  await page.locator('#doc .kx[data-move="e.8"] .kn').scrollIntoViewIfNeeded();
   const target = await page.locator('#doc .kx[data-move="e.8"]').boundingBox();
   const anchor = await ending.boundingBox();
   await page.mouse.move(anchor.x + anchor.width / 2, anchor.y + anchor.height / 2);
