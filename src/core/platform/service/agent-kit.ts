@@ -2,7 +2,6 @@
    arguments it was given read as what they are, and a thing of a document found by its id or its name. A mistake is
    thrown as an Error, whose words the agent is answered with. */
 import type { AgentFunction, AgentFunctionMeta, AgentParameter } from './agent';
-import { newShortGuid } from '../ids';
 import { present } from '../present';
 
 /** A function of a tool's agent statement, from its name, what it does, its parameters and what it runs. */
@@ -68,9 +67,6 @@ export function textsArg(args: Args, name: string): string[] {
 }
 /** A copy of a document, which a function changes and answers, leaving the one it was given as it was. */
 export const copyOf = <D>(doc: D): D => structuredClone(doc);
-
-/** A new id: a ShortGuid, as every id (src/core/platform/ids.ts). */
-export const randomId = (): string => newShortGuid();
 
 /** The place in a list of the one named: by its id, or by its name, case aside, where no other has that name. What says
     which and what it is called are given; refused where none or two have it, with the names it has. */

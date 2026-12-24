@@ -3,7 +3,8 @@
    of the file's text (nvg/write.ts), so that the rest of the file, its comments and what NVG does not know of, stays
    as it was. Nothing here reads a disk. */
 import type { AgentContext, AgentFunction, AgentForm } from '../../../../../../core/platform/service/agent';
-import { agentFunction as fn, randomId, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
+import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
+import { newShortGuid } from '../../../../../../core/platform/ids';
 import type { NvgText } from '../../document';
 import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
@@ -82,7 +83,7 @@ const EXAMPLE: Readonly<Record<string, string>> = {
 function namedAttributes(args: Args, context: AgentContext | undefined): string {
   const said: string[] = [];
   for (const name of ['uri', 'label', 'symbol'] as const) {
-    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId()}` : '');
+    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${newShortGuid()}` : '');
     if (!value) {
       continue;
     }

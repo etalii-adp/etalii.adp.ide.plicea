@@ -5,13 +5,16 @@ import {
   checked,
   isObject,
   listOf,
-  month,
   objectOf,
   outOfRange,
   text,
+  textLike,
   whole,
   wholeFrom,
 } from '../../../../../../core/platform/service/checking';
+
+/* a month, as 2027-03 */
+const month = textLike('a month, as 2027-03', /^-?\d{4,}-\d{2}$/);
 
 const trend = objectOf(
   {

@@ -231,11 +231,6 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
   surface.addEventListener('pointercancel', up);
 }
 
-/* how wide a month is at least for its name to be on the ruler, and how far apart the years it says are at least */
-export const RULED = { month: 34, year: 44 };
-
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 /* what Surface shows and what its events do, worked out before it is drawn */
 export function useSurface({
   of,
@@ -345,28 +340,6 @@ export function useSurface({
     }
   });
   return { room, redraw, clear, next, zoom, to, fit, of, ruled, menu, band, unpick, stretch, bar, children };
-}
-
-/* what Ruler shows and what its events do, worked out before it is drawn */
-export function useRuler({
-  first,
-  count,
-  months,
-  at,
-  width,
-}: {
-  first: number;
-  count: number;
-  months?: boolean;
-  at: (month: number) => number;
-  width: number;
-}) {
-  const zoom = useContext(Zoomed);
-  const wide = (at(first + 1) - at(first)) * zoom;
-  const named = months && wide >= RULED.month;
-  /* where the years are too close to each be said, every second, fifth or tenth is */
-  const every = [1, 2, 5, 10].find(years => years * 12 * wide >= RULED.year) ?? 20;
-  return { zoom, named, every, first, count, at, width };
 }
 
 /* what Steady shows and what its events do, worked out before it is drawn */

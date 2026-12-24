@@ -7,7 +7,7 @@ import { ico } from '../../symbols';
 import { isTaken } from '../../drag';
 import { besideEverything, drawBand, spaceHeld } from './select';
 import { framesOnEmpty, wheelTurn } from './gestures';
-import { OVER, ZOOM, Zoomed, shifts, movedOf, shifted, place, pan, MONTHS, useSurface, useRuler } from './shared';
+import { OVER, ZOOM, Zoomed, shifts, movedOf, shifted, place, pan, useSurface } from './shared';
 import { useSteady } from './shared';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
@@ -426,39 +426,3 @@ export const Unread = (): VNode => (
     </div>
   </div>
 );
-
-/* The ruler of time under a diagram, which stays at the bottom of its room: the months from first on, each so wide,
-   where at says how far across a month is. A January says its year; the other months say their name when months
-   asks for that and the surface is zoomed so that there is room for a name. The ruler is as wide as its diagram is
-   zoomed, and as high and as readable as it always is. */
-export const Ruler = (props: {
-  first: number;
-  count: number;
-  months?: boolean;
-  at: (month: number) => number;
-  width: number;
-}): VNode => {
-  const { zoom, named, every, first, count, at, width } = useRuler(props);
-
-  return (
-    <div class="km-ruler" style={`width:${width * zoom}px`}>
-      {Array.from({ length: count }, (_, i) => first + i).map(month =>
-        month % 12 === 0 ? (
-          Math.floor(month / 12) % every ? (
-            ''
-          ) : (
-            <span key={month} class="y" style={`left:${at(month) * zoom}px`}>
-              <b>{Math.floor(month / 12)}</b>
-            </span>
-          )
-        ) : named ? (
-          <span key={month} style={`left:${at(month) * zoom}px`}>
-            {MONTHS[((month % 12) + 12) % 12]}
-          </span>
-        ) : (
-          ''
-        ),
-      )}
-    </div>
-  );
-};

@@ -1,10 +1,6 @@
 import {
   type Shown,
   choice,
-  isMonth,
-  monthName,
-  monthOf,
-  monthText,
   placesOf,
   removes,
   typed,
@@ -22,6 +18,7 @@ import {
 import type { VNode } from 'preact';
 import type { HypeGraphDocument } from '../document';
 import { useState } from 'preact/hooks';
+import { isMonth, monthName, monthOf, monthText } from './months';
 import { textOrder } from '../../../../../core/platform/order';
 import { present } from '../../../../../core/platform/present';
 
