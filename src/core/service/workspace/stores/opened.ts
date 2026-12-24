@@ -16,6 +16,7 @@ import { underLink } from '../../../git/program/within';
 import { DiskProject } from '../project';
 import type { ItemInit, Node } from '../nodes';
 import { ProjectChecks } from '../folder-checks';
+import { ProjectTold } from '../told-findings';
 import { endWorkersIn } from '../tool-workers';
 import { watch } from '../watch';
 import { Changes } from '../write';
@@ -159,6 +160,7 @@ export class OpenProjects implements OpenedProjects {
         run => (this.workspace.tools ? this.workspace.tools.within(projectId, run) : run()),
         () => this.tellStatus(opened),
       ),
+      told: new ProjectTold(() => this.tellStatus(opened)),
       stop: () => undefined,
       stopped: false,
       linked: new Map(),
@@ -205,6 +207,7 @@ export class OpenProjects implements OpenedProjects {
       }
       opened.linked.clear();
       opened.checks.stop();
+      opened.told.stop();
       endWorkersIn(disk.id);
       for (const root of [opened.git, ...opened.roots.values()]) {
         root.stop();
@@ -401,6 +404,7 @@ export class OpenProjects implements OpenedProjects {
     /* what spans the project is told once the whole of it was read */
     await disk.whole();
     opened.checks.changed(paths);
+    opened.told.changed(paths as string[]);
     const levels = JSON.stringify(disk.levels());
     if (levels !== opened.levels) {
       opened.levels = levels;
