@@ -506,6 +506,7 @@ flowchart TB
 | --- | --- | --- |
 | A sign-in | The tab, or the browser for thirty days; the program keeps its SHA-256 | `accounts.ts`, `src/core/storage/local.ts` (`plicea-session`, and `plicea-admin-session` for the administration portal) |
 | The list of projects, what was opened last | The account | `stores/projects.ts` |
+| What the New Project wizard remembers: a wizard that was left, for 30 days, and the choices and hosting service of the last project | The person, in this browser only; never a password, a token or an address, and never sent to the storage (etalii.adp spec 125) | `src/core/storage/local.ts` (`plicea-wizard-<person>`), `src/core/client/wizard/wizard-kept.ts` |
 | Undo and Redo | The account and the project, while the program runs | `stores/history.ts` (`byAccount`) |
 | Changelists and the shelf | The account and the project | The system's data folder, `accounts/<account>/projects/<project>/` |
 | A workspace in the data folder | The account: what is entered, made, cloned into or cloned from in the data folder must be in one of the person's own workspaces (spec 101, FR-018) | `stores/projects.ts` (`confined`), `links.ts` (`confine`) |
