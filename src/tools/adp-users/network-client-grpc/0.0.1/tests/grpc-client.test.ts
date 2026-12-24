@@ -25,7 +25,7 @@ import {
 } from '../model/methods';
 import { readProto } from '../model/proto';
 import { protocol } from '../model/protocol';
-import { calls } from '../backend/calls/calls';
+import { calls } from '../service/calls/calls';
 
 const PROTO = `
 // a service for the tests
@@ -57,6 +57,8 @@ service Shop {
 `;
 const registry = registryOfText(PROTO);
 const file = readProto(PROTO, OWN_FILES);
+/* the service says its messages without the names of their fields in JSON, as some do */
+file.messageType[1].field[0].jsonName = '';
 const REFLECTION = `syntax = "proto3"; package grpc.reflection.v1alpha;
 service ServerReflection { rpc ServerReflectionInfo(stream Ask) returns (stream Told); }
 message Ask { string file_by_filename = 3; string file_containing_symbol = 4; string list_services = 7; }
@@ -167,7 +169,7 @@ test('it asks the service what its methods are where there is no .proto', async 
     found.map(each => each.value),
     ['shop.v1.Shop/Get', 'shop.v1.Shop/List', 'shop.v1.Shop/Add', 'shop.v1.Shop/Refuse'],
   );
-  assert.match(JSON.stringify(found[0].sets), /name/);
+  assert.match(JSON.stringify(found[0].sets), /\\"name\\"/);
 });
 test('it hears a stream and sends one', async () => {
   const listed = await sent({ method: 'shop.v1.Shop/List', proto: PROTO });

@@ -113,6 +113,8 @@ const WORDS: Readonly<Record<string, string>> = {
   UNABLE_TO_GET_ISSUER_CERT_LOCALLY: 'its certificate is not one this computer trusts',
   CERT_HAS_EXPIRED: 'its certificate has expired',
   ERR_TLS_CERT_ALTNAME_INVALID: 'its certificate is of another name',
+  ERR_SSL_WRONG_VERSION_NUMBER: 'it speaks no TLS there',
+  EPROTO: 'it speaks no TLS there that this computer knows',
 };
 function failed(where: string, error: unknown): Error {
   interface Failure {

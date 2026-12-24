@@ -10,13 +10,13 @@ export const newExampleFile = (): NetDocument => ({
       id: newShortGuid(),
       name: 'Say hello',
       description:
-        'A public service for trying gRPC. Change the address to that of your own service, then choose a method.',
-      address: 'grpcb.in:9001',
-      method: 'hello.HelloService/SayHello',
-      messages: [{ value: '{ "greeting": "Plicea" }' }],
+        'Eliza is a public service for trying gRPC. Change the address to that of your own service, then choose a method.',
+      address: 'demo.connectrpc.com:443',
+      method: 'connectrpc.eliza.v1.ElizaService/Say',
+      messages: [{ value: '{ "sentence": "Hello from Plicea" }' }],
       checks: [
         { id: newShortGuid(), of: 'status', is: 'equals', value: 'OK' },
-        { id: newShortGuid(), of: 'json', at: 'reply', is: 'contains', value: 'Plicea' },
+        { id: newShortGuid(), of: 'json', at: 'sentence', is: 'exists' },
       ],
     },
   ],

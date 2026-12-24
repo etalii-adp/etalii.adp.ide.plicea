@@ -10,8 +10,8 @@ import type { Answer } from '../../../../libraries/library-network-client/0.0.1/
 import { newExampleFile } from '../disk/starter';
 import { protocol } from '../model/protocol';
 import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
-import { calls } from '../backend/calls/calls';
-import { addressOf } from '../backend/exchange';
+import { calls } from '../service/calls/calls';
+import { addressOf } from '../service/exchange';
 
 let server: Server;
 let base = '';

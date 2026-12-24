@@ -10,7 +10,7 @@ import { textIn } from '../../../../libraries/library-network-client/0.0.1/model
 import { clientHost, made, one } from '../../../../libraries/library-network-client/0.0.1/tests/client-host';
 import { newExampleFile } from '../disk/starter';
 import { protocol } from '../model/protocol';
-import { calls } from '../backend/calls/calls';
+import { calls } from '../service/calls/calls';
 
 let server: WebSocketServer;
 let url = '';

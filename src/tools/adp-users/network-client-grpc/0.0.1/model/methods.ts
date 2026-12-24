@@ -23,9 +23,10 @@ import {
   file_google_protobuf_struct,
   file_google_protobuf_timestamp,
   file_google_protobuf_wrappers,
+  type DescriptorProto,
   type FileDescriptorProto,
 } from '@bufbuild/protobuf/wkt';
-import { readProto } from './proto';
+import { jsonNameOf, readProto } from './proto';
 
 /** The files protobuf brings itself, by their paths. */
 export const OWN_FILES: ReadonlyMap<string, FileDescriptorProto> = new Map(
@@ -41,9 +42,21 @@ export const OWN_FILES: ReadonlyMap<string, FileDescriptorProto> = new Map(
   ].map(file => [file.proto.name, file.proto]),
 );
 
+/* A service may say its messages without the names their fields have in JSON, which are then those protoc makes. */
+function named(messages: readonly DescriptorProto[]): void {
+  for (const message of messages) {
+    for (const field of message.field) {
+      field.jsonName ||= jsonNameOf(field.name);
+    }
+    named(message.nestedType);
+  }
+}
 /** The services of files, with everything they are made of: the last is the one asked for, the others what it imports. */
 export function registryOf(files: readonly FileDescriptorProto[]): FileRegistry {
   const byName = new Map([...OWN_FILES, ...files.map(file => [file.name, file] as const)]);
+  files.forEach(file => {
+    named(file.messageType);
+  });
   const wanted = files.at(-1);
   if (!wanted) {
     throw new Error('There is no .proto to read the methods from.');

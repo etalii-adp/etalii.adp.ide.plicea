@@ -116,7 +116,7 @@ if (process.env.SCREENSHOTS) {
   const SHOTS = [
     ['rest', 'Energy data services', 'Carbon intensity now'],
     ['websockets', 'Meter event feed', 'Two events in a row'],
-    ['grpc', 'Forecast service calls', 'Say hello'],
+    ['grpc', 'gRPC service calls', 'Hear a stream of answers'],
     ['tcp', 'Line protocol checks', 'Who runs .energy'],
     ['udp', 'Clock and name lookups', 'Look up the meter gateway'],
   ];
