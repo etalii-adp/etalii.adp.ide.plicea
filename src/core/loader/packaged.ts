@@ -100,6 +100,7 @@ const SET_OF: Readonly<
 > = {
   'adp-users': 'user',
   libraries: 'user',
+  languages: 'user',
   external: 'user',
   'external/github': 'user',
   'adp-admin': 'admin',

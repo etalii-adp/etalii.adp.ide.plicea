@@ -36,6 +36,8 @@ import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
 import { sharedPage } from './shared-page';
 import { failed } from './failed';
+import { onSettingsChanged, PAGES } from './layered';
+import { openSettings } from './settings';
 
 const reach: PageReach = {
   state: state satisfies PartState,
@@ -83,6 +85,11 @@ const reach: PageReach = {
   },
   open: openDoc,
   redrawDocument: () => toolChanged(),
+  serving: () => pagePortal().views.servingTools?.() ?? [],
+  openToolSettings: () => {
+    openSettings(PAGES.tools);
+  },
+  onSettings: onSettingsChanged,
   openAsText,
   windows: { body, element: id => panelElements[id], show, offered: id => pagePortal().panels.includes(id) },
   kinds: {

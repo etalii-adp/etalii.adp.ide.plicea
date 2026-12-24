@@ -55,7 +55,13 @@ const colours = 'common/css/tokens.css';
 /* the sheet of the tools each portal loads, and the sets it is made of: the user portal's tools are ADP's set and the
    GitHub set (etalii.adp spec 112) */
 const toolSets = {
-  'tools/adp': ['src/tools/adp-users', 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'],
+  'tools/adp': [
+    'src/tools/adp-users',
+    'src/tools/libraries',
+    'src/tools/languages',
+    'src/tools/external/github',
+    'src/tools/external',
+  ],
   'admin/tools': ['src/tools/adp-admin'],
 };
 

@@ -185,9 +185,13 @@ const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).
 /* .NET Sonar Analysis adds the Analysis of the examples' .NET solution, with a run configuration of its own */
 const LOCAL_WAYS = button('[^>]* data-dm="analysis"[^>]*>', '');
 const CONFIGURATIONS = /(<span>All Configurations<\/span><span class="mi-hint">)\d+/g;
+/* a language tool whose language service is a program runs on a computer alone too: the status bar of a hosted service
+   names the language of a file it serves, where the online version names none */
+const LOCAL_LANGUAGES = button(' class="st hide-s" id="st-language"[^>]*>(?:Python) language', '');
 const withoutLocalTools = trace =>
   trace.map(step => ({
     ...step,
+    ...(step.status ? { status: step.status.replace(LOCAL_LANGUAGES, '') } : {}),
     ...(step.dm ? { dm: step.dm.replace(LOCAL_WAYS, '') } : {}),
     ...(step.popups
       ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '').replace(CONFIGURATIONS, '$1')) }
@@ -3197,6 +3201,8 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   /* the storage keeps the log to what is asked, and the log shows once it answered */
   const rowsAre = count =>
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
+  /* a ready page does not say the log is whole: a slow runner read 13 of its 23 rows here, so it is waited for */
+  await rowsAre(23);
   const whole = await graph();
   assert(
     whole.rows === 23 && whole.dots === 23 && whole.ends.length === 14 && whole.lanes === 3,

@@ -45,7 +45,7 @@ const STARTERS = userTools().starters;
 /* what each tool of these sets says of itself, from its folder */
 const statementsOf = (...sets: readonly string[]): readonly ToolShared[] =>
   FROM_FOLDERS.filter(one => sets.includes(one.set)).map(one => one.side.tool!);
-const ADP_TOOLS = statementsOf('adp-users', 'libraries', 'external/github', 'external');
+const ADP_TOOLS = statementsOf('adp-users', 'libraries', 'languages', 'external/github', 'external');
 const ADMIN_TOOLS = statementsOf('adp-admin');
 const OPTIONS = optionsOf();
 const WORDS = wordsOf();
@@ -53,7 +53,7 @@ const WORDS = wordsOf();
 /* the folder of the set, which has the folders of its tools */
 const BACK = 'src/tools/adp-users';
 /* the sets of the user portal's tools: adp's and the folders of tools beside it (etalii.adp spec 112) */
-const SETS = [BACK, 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'];
+const SETS = [BACK, 'src/tools/libraries', 'src/tools/languages', 'src/tools/external/github', 'src/tools/external'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
 /* the folder of one tool: that of the version Plicea is built with, in the tool's own (src/tools/<set>/<tool>/<version>/) */

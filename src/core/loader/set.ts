@@ -230,6 +230,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
     calls: Object.assign({}, ...all.map(set => set.calls ?? {})),
     added: Object.assign({}, ...all.map(set => set.added ?? {})),
+    found: Object.assign({}, ...all.map(set => set.found ?? {})),
     functions: all.flatMap(set => set.functions ?? []),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
     folderChecks: Object.assign({}, ...all.map(set => set.folderChecks ?? {})),

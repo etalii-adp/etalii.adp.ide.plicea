@@ -17,6 +17,7 @@ import { ofTypes, statementsIn } from './statements.mjs';
 export const LOADABLE = [
   'src/tools/adp-users',
   'src/tools/libraries',
+  'src/tools/languages',
   'src/tools/external/github',
   'src/tools/external',
 ];

@@ -305,10 +305,27 @@ export type ToolFound = (host: ToolFoundHost) => Promise<string>;
 export class ToolFetchable extends Error {
   constructor(
     message: string,
-    readonly fetch: { readonly label: string; readonly run: () => Promise<string> },
+    readonly fetch: { readonly label: string; readonly run: (told?: ToolFetching) => Promise<string> },
   ) {
     super(message);
   }
+}
+
+/** A file of a program a tool fetched: its path inside the program's folder, with forward slashes, what it holds, and
+    whether it is a program the system runs. */
+export interface ToolFetchedFile {
+  readonly path: string;
+  readonly bytes: Uint8Array;
+  readonly runs?: boolean;
+}
+/** What a tool is handed while it puts a setting right (ToolFetchable.fetch.run), where the program that asks follows
+    it: how far it is, which the Settings dialog shows; a signal that ends where the person cancels; and writing the
+    files of the program it fetched into a folder of a name under the tool's programs (ToolFoundHost.system.programs),
+    whole or not at all, which answers the folder. */
+export interface ToolFetching {
+  progress: (done: number, of: number) => void;
+  readonly signal: AbortSignal;
+  put: (folder: string, files: readonly ToolFetchedFile[]) => Promise<string>;
 }
 
 /** One call a tool's page may make. */
