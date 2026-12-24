@@ -421,6 +421,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
     await row('Applications').locator('.tw.open').click();
     await reach('Components', 'Live outage map');
   });
+  await step('components: as files', () => context('Live outage map', 'View As', 'File System'));
   await step('components: a source file', () => reach('Live outage map', 'src', 'OutageMap.tsx'));
   await step('components: its package', () => open('package.json'));
   await step('components: the page that shows it', async () => {

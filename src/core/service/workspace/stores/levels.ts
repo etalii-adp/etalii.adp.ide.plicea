@@ -86,9 +86,10 @@ function canvasOwn(disk: DiskProject, node: Node): void {
   }
 }
 /* An element that wraps the folder of its document (a .NET solution or project, a Node.js project) shows that folder's
-   files under it where nobody said how it shows, as the pages draw it (modeOf of the IDE's model). */
-const wraps = (disk: DiskProject, node: Node): boolean =>
-  !!node.found.folder && wrapsFolder(disk.kind(node)?.storedFiles ?? []);
+   files under it where nobody said how it shows, as the pages draw it (modeOf of the IDE's model). A linked repository,
+   and what is read through one, starts as Logical Structure all the same. */
+const showsFiles = (disk: DiskProject, node: Node): boolean =>
+  !!node.found.folder && !node.via && !disk.isLink(node) && wrapsFolder(disk.kind(node)?.storedFiles ?? []);
 /* How a level shows by what everybody gets, by what it wraps, and by what the levels above it show as. Without what it
    wraps, a person who chose Logical Structure for a .NET project below a level that shows so kept nothing, and it
    went on showing its files. */
@@ -96,11 +97,11 @@ function shownWithoutOwn(shared: View | undefined, node: Node, disk: DiskProject
   if (shared) {
     return shared;
   }
-  if (wraps(disk, node)) {
+  if (showsFiles(disk, node)) {
     return 'files';
   }
   for (let above = node.parent; above; above = above.parent) {
-    const view = above.held?.user?.view ?? above.held?.settings.view ?? (wraps(disk, above) ? 'files' : undefined);
+    const view = above.held?.user?.view ?? above.held?.settings.view ?? (showsFiles(disk, above) ? 'files' : undefined);
     if (view) {
       return view;
     }

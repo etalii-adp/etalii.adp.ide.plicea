@@ -2,13 +2,13 @@
    test/e2e/applications.mjs [name]. The New Project wizard makes a copy of the example with each application as a
    repository beside it, committed and without a remote, which Atlas links. A file of one is changed as a file of the
    project is, the Commit window has the changes of each repository apart, and a commit of an application is in its
-   repository and in no other. An application shows the files of its folder, and as Logical Structure where a person
-   chooses that. With SHOT=<folder> it keeps pictures. It needs dist/ (npm run build). */
+   repository and in no other. An application starts as Logical Structure, and shows the files of its folder where a
+   person chooses that. With SHOT=<folder> it keeps pictures. It needs dist/ (npm run build). */
 import '../git-settings.mjs';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, opened, row, typed } from './page.mjs';
+import { expand, opened, quiet, row, typed, viewAs } from './page.mjs';
 import {
   createAccount,
   equal,
@@ -35,18 +35,6 @@ const APPLICATIONS = [
   'reading-collector',
   'smart-meter-hub',
 ];
-/* an entry of the context menu that is open, and one of the menu under it */
-const menuItem = (page, text) =>
-  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const subItem = (page, parent, text) =>
-  menuItem(page, parent)
-    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) })
-    .first();
-async function viewAs(page, name, view) {
-  await row(page, name).click({ button: 'right' });
-  await menuItem(page, 'View As').click();
-  await subItem(page, 'View As', view).click();
-}
 /* what git says changed, once it is what is expected: a file is written a moment after it is typed in */
 async function changed(git, expected, what) {
   let now;
@@ -144,7 +132,16 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await expand(page, 'Applications');
     await expand(page, 'Reading collector');
     await shot(page, '1-explorer');
-    /* the application wraps its folder, so it shows its files; a person has it as Logical Structure and as files again */
+    /* A linked repository starts as Logical Structure, and so does a project in one, though each wraps its folder. A
+       person has it as files, as Logical Structure and as files again. */
+    await row(page, 'Collector').waitFor();
+    equal(await row(page, 'README.md').count(), 0, 'the files that show before anybody chose a view');
+    await expand(page, 'Grid Loss Explorer');
+    await expand(page, 'Source');
+    await expand(page, 'Atlas.Grid');
+    await quiet(page);
+    equal(await row(page, 'Atlas.Grid.csproj').count(), 0, 'the files that show of a project in a linked repository');
+    await viewAs(page, 'Reading collector', 'File System');
     await row(page, 'README.md').waitFor();
     await viewAs(page, 'Reading collector', 'Logical Structure');
     await row(page, 'Collector').waitFor();
