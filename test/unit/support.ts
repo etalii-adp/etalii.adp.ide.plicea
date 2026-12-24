@@ -7,6 +7,7 @@ import { Solution, type SolutionSnapshot } from '../../src/core/storage/gen/adp/
    is open, for a test that names items wherever they are. What a page is told of a level it does not hold open is
    tested by the tests that say so. */
 const EVERY_ROW = { holds: 'every level' };
+/* Opens a project and expands every level of it. */
 export async function opened(storage: Storage, id: string): Promise<ProjectStorage> {
   const project = await storage.open(id);
   for (const item of await project.solution.find({})) if (item.children) await project.solution.expand(item, EVERY_ROW);

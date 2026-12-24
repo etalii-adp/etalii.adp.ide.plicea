@@ -14,6 +14,7 @@ export interface FoundSetting {
   readonly ok: boolean;
 }
 
+/* The calls to the services of a project's tools, and what the tools tell the page. */
 export class ToolsStore {
   private revision = 0;
   private readonly calls: ProjectCall;

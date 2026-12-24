@@ -55,6 +55,7 @@ function afterTurn(opened: Opened, run: () => Promise<void>): Promise<void> {
 export const sent = (projectId: string, item: ItemInit, connection: Connection | undefined): ItemInit =>
   connection?.holds(projectId, item.id ?? '') ? item : { ...item, children: [] };
 
+/* The projects a program has open, each opened once for all who ask, and told when git changed one by itself. */
 export class OpenProjects implements OpenedProjects {
   private readonly open = new Map<string, Promise<Opened>>();
   /* told when what git says of a project is another, and no call of the program made it so */

@@ -55,6 +55,8 @@ export function roomConfig(room: string, connecting: Connecting) {
 export const RELAY_PARAMETER = 'collaborate-relay';
 export const RELAYS_PARAMETER = 'collaborate-relays';
 const RELAY = /^wss?:\/\/[^\s,]+$/;
+/* How to connect for a collaboration, from the address of the page: the relays and the STUN servers to use; nothing
+   where it asks for none. */
 export function connectingOf(search: string): Connecting | undefined {
   const asked = new URLSearchParams(search);
   const relay = asked.get(RELAY_PARAMETER);

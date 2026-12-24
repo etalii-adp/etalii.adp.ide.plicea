@@ -16,6 +16,7 @@ import {
 import { pathsOf, type GitBase } from './context';
 import type { Account, Call, Opened } from './host';
 
+/* The steps of git that set changes aside and bring them back, which several calls share. */
 export function asideSteps(context: GitBase) {
   const { workspace, listsOf, shelfOf, tell, byGit, viewOf } = context;
   /* Sets changes aside under a name: null where there was nothing in them. Whoever calls it tells what that changed

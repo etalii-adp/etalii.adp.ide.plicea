@@ -9,6 +9,7 @@ import type { MenuEntry, MenuItem } from './menus';
 
 let openPopup: HTMLElement | null = null;
 
+/* Closes the popup that is open, and marks no button of the title bar as open. */
 export function closePopup(): void {
   drop(openPopup);
   openPopup = null;
@@ -88,6 +89,7 @@ export function popup(what: (choose: (item: MenuItem) => void) => ComponentChild
   place(raised, x, y);
   return raised;
 }
+/* Shows a menu of these entries at a place on the page. */
 export function menu(items: MenuEntry[], x: number, y: number): void {
   popup(choose => h(Menu, { items, choose }), x, y);
 }
@@ -139,6 +141,7 @@ export function toast(message: string, actionLabel?: string, action?: () => void
 /* A notice that stays until it is closed or one of its actions is chosen, at the top right under the title bar. One
    notice of an id shows at a time: a second takes the place of the first. */
 const notices = new Map<string, HTMLElement>();
+/* Shows a notice with a title, a text and buttons, in the place of the one of the same id. */
 export function notice(
   id: string,
   title: string,
@@ -165,6 +168,7 @@ export function notice(
   element.dataset.notice = id;
   notices.set(id, element);
 }
+/* Takes away the notice of an id. */
 export function closeNotice(id: string): void {
   drop(notices.get(id));
   notices.delete(id);
@@ -226,6 +230,7 @@ export function dialog(
   $maybe('input', element)?.focus();
 }
 
+/* Copies a text to the clipboard, and says so in a toast. */
 export function copy(text: string): void {
   const written = async (): Promise<void> => {
     try {

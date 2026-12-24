@@ -77,6 +77,7 @@ export const API_NAMES: Record<ModelApi, string> = {
     An address that names /chat/completions is asked there, and the OpenAI-compatible servers, most of which have no
     Responses API, are asked through chat completions unless their address names /responses. */
 export type Dialect = 'anthropic' | 'gemini' | 'chat' | 'responses';
+/* How to speak to a model, from the settings: Anthropic's or Gemini's API, or the OpenAI dialect the endpoint takes. */
 export function dialectOf(settings: Pick<ModelSettings, 'api' | 'endpoint'>): Dialect {
   if (settings.api === 'anthropic' || settings.api === 'gemini') {
     return settings.api;

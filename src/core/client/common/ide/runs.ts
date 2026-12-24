@@ -188,6 +188,7 @@ export async function runChosen(debug: boolean): Promise<void> {
     start(now, debug);
   }
 }
+/* Stops the run of the chosen configuration, and reads the runs again soon after. */
 export function stopChosen(): void {
   chosen()?.stop?.();
   setTimeout(() => void refresh(), WHILE_RUNNING_MS / 2);

@@ -84,6 +84,7 @@ function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[
 /* how many of the texts a document was written as lately are kept, each by its version */
 const KEPT_VERSIONS = 16;
 
+/* The project a guest sees: what the host shared of it, held on the guest's side. */
 export class GuestProject {
   /** the id the program gave the project; empty until it is there */
   id = '';

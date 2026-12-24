@@ -22,6 +22,8 @@ export type { BrowserGitSettings } from './repository';
 export type { RunnerFs } from './file-system';
 export { NOT_HERE, SENDS_NOTHING } from './repository';
 
+/* Git in the browser: every row Plicea asks of git, answered with isomorphic-git on the online version's file
+   system. */
 export function browserGit(settings: BrowserGitSettings): Git {
   const r = repository(settings);
   const w = work(r);

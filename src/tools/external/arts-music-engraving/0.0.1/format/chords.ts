@@ -8,6 +8,7 @@ import { present } from '../../../../../core/platform/present';
 /* the semitones of each step of the scale above the root, as a dominant chord stacks them (the seventh minor) */
 const STEP: Readonly<Record<number, number>> = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 10, 9: 14, 11: 17, 13: 21 };
 
+/* The tones of a chord, as steps above C, from its root, the suffix of its name and its bass. */
 export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] {
   const [name = '', slash] = suffix.split('/');
   const steps = new Map<number, number>([

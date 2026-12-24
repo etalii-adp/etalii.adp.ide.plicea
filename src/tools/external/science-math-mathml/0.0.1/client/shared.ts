@@ -29,6 +29,7 @@ export const saidOf = (error: unknown): string => (error instanceof Error ? erro
 /* The keys of what can be selected on a sheet: a card, a step or a frame by its id, and an item of a step's formula
    by the step, the path to its row and its place there (s…@0.1#2). */
 export const itemKey = (step: string, path: string, at: number): string => `${step}@${path}#${at}`;
+/* The step, path and place a key of a MathML element names, or nothing where it is not one. */
 export function partsOfKey(key: string): { step: string; path: string; at: number } | undefined {
   const found = /^([^@\s]+)@([^#\s]*)#(\d+)$/.exec(key);
   return found

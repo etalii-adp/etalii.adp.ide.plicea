@@ -110,6 +110,8 @@ export async function statusOf(
   };
 }
 
+/* Has the workspace's server answer the calls of Status: the problems, the environments and what git says of a
+   project. */
 export function serveStatus(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

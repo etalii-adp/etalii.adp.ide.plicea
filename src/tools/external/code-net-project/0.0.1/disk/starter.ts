@@ -8,6 +8,7 @@ export const newEmptyFile = (): string => newCsproj('classlib');
 /* What a new project file holds, as `dotnet new classlib`, `console`, `winforms` and `xunit` write it. */
 /** The kinds of project a new project file is made as. */
 export type NewProjectKind = 'classlib' | 'console' | 'winforms' | 'xunit';
+/* The text of a new .csproj of a kind (console, class library, WinForms and the like), for a framework. */
 export function newCsproj(kind: NewProjectKind, framework = 'net10.0'): string {
   const windows = kind === 'winforms';
   const properties = [

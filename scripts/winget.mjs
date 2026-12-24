@@ -130,6 +130,8 @@ export const folderOf = (product, version) => {
   return join('manifests', id[0].toLowerCase(), ...id.split('.'), version);
 };
 
+/* Writes the winget manifests of one version of a product into their folder under out, with the checksum of its
+   installer. */
 export function write(product, version, file, out, date = new Date().toISOString().slice(0, 10)) {
   const sha256 = createHash('sha256').update(readBytesNow(file)).digest('hex');
   const folder = join(out, folderOf(product, version));

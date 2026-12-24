@@ -119,6 +119,8 @@ function passage(url: URL): 'refs' | 'pack' | undefined {
   return undefined;
 }
 
+/* Answers one request to the collaboration relay: a passage between the people of a shared document, or its own
+   address. */
 export async function relay(request: Request, settings: Settings): Promise<Response> {
   const url = new URL(request.url);
   const { method } = request;

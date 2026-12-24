@@ -76,6 +76,8 @@ const TOOL_TESTS = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/tests$/;
    is said of the file where it really is. Nothing else here knows of versions. */
 export { versionless };
 const SPECIFIER = /(['"])(\.{1,2}\/[^'"\s]*)\1/g;
+/* The texts with the version folders of tools taken out of every path and import, so that a check reads the tree as
+   if each tool had one version; with the path each plain one stands for. */
 export function versionlessTexts(texts) {
   const plain = {};
   const real = new Map();
@@ -661,6 +663,7 @@ function resolvedIn(texts, from, named) {
   const path = posix.join(posix.dirname(from), named);
   return [path, path + '.ts', path + '.tsx', path + '/index.ts'].find(candidate => candidate in texts);
 }
+/* Where a declaration of a tool, which the storage reads, imports something of a page, followed through its imports. */
 export function declarationsIn(texts) {
   const found = [];
   const seen = new Set();
@@ -696,6 +699,8 @@ export function declarationsIn(texts) {
    but types. */
 const WINDOW =
   /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
+/* Where the tool kit (src/core/client/common/tool/) reaches, through its imports and leaving types aside, a module
+   that keeps the window's state. */
 export function toolSideIn(texts) {
   const found = [];
   for (const start of Object.keys(texts).filter(file => file.startsWith(TOOL_SIDE))) {
@@ -739,6 +744,7 @@ const ORDINARY = new Set([
 /* the tools that are no one tool's own: the generic designers a kind opens in */
 const GENERIC = new Set(['form', 'flow', 'check', 'code']);
 const OWN_FOLDER = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\//;
+/* The name, folder and type of every tool of every set under src/tools, as the checks of names compare them. */
 export async function toolNames(root = '.') {
   const named = [];
   for (const set of await readdir(posix.join(root, tools), { withFileTypes: true })) {
@@ -774,6 +780,8 @@ export async function toolNames(root = '.') {
   }
   return named;
 }
+/* Where code that is no one tool's names a tool that can be taken away, other than where checks.names.json allows
+   it. */
 export function kindNamesIn(texts, named, allowed = {}) {
   const found = [];
   const names = new Map(named.map(one => [one.name, one]));
@@ -876,6 +884,7 @@ const LAYERS = [
 ];
 export const layerOf = file => LAYERS.find(([, pattern]) => pattern.test(file));
 
+/* The imports that go up a layer (LAYERS), other than those checks.layers.json lists with a reason. */
 export function layersIn(texts, allowed) {
   const found = [];
   const listed = new Set(Object.values(allowed).flatMap(group => group.imports));
@@ -908,6 +917,7 @@ export function layersIn(texts, allowed) {
    builds on. The composition roots are left out, which import what they compose by design: the tools a page or the
    program is given (tools-given.ts, tools-loaded.ts, tools-packaged.ts). */
 const COMPOSED = /(\/tools-given|\/tools-loaded|\/tools-packaged)\.tsx?$/;
+/* The cycles of static imports between the modules of src/, each as the files it goes through. */
 export function cyclesIn(texts) {
   const code = Object.keys(texts).filter(file => /\.tsx?$/.test(file) && !COMPOSED.test(file));
   const known = new Set(code);
@@ -1009,6 +1019,8 @@ const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|htt
 const RAW_WEB = /(?<![.\w])(WebSocket|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
 const crosses = file => file.startsWith(tools) && !SYSTEM_TOOLS.test(file) && /\.tsx?$/.test(file);
 
+/* Where a tool imports the core other than through its public face, or uses files, processes or the network itself,
+   apart from what checks.boundary.json lists. */
 export function crossingsIn(texts, allowed) {
   const found = [];
   const listed = new Set(
@@ -1060,6 +1072,8 @@ export function crossingsIn(texts, allowed) {
    (src/core/platform/, src/core/loader/), is in the core and no tool, and the core reads it freely. So no import of
    the core goes into a tool, and no circle runs between the core and the tools. */
 const TOOL_CONTRACT = /^src\/tools\/[\w.-]+$/;
+/* Where the core imports the code of a tool, other than the entry points that checks.boundary.json lists, and the
+   listed imports that no longer go into a tool. */
 export function coreReachesIn(texts, allowed) {
   const found = [];
   const listed = new Set(allowed['composition-root']?.imports ?? []);
@@ -1166,6 +1180,8 @@ export function guideIn(texts) {
   return found;
 }
 
+/* Runs every check of the boundaries between the core, the tools, the relay and the service, and says what each
+   found. */
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();

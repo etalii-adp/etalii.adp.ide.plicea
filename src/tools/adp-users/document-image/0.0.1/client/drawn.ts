@@ -70,6 +70,7 @@ export function placePicture(picture: Fabric.FabricImage, doc: Drawable): void {
   });
   picture.setCoords();
 }
+/* The picture of an image document as Fabric draws it, turned and flipped as the document says. */
 export function pictureOf(F: typeof Fabric, from: HTMLImageElement, doc: Drawable): Fabric.FabricImage {
   const picture = new F.FabricImage(from, {
     width: from.naturalWidth,

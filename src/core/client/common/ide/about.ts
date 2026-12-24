@@ -13,6 +13,8 @@ import { pageStorage } from './storage';
 declare const PLICEA_BUILT: string | undefined;
 declare const PLICEA_COMMIT: string | undefined;
 
+/* What the About dialog says of this Plicea: its version, when and from which commit it was built, and what it runs
+   on. */
 export function aboutFacts(): AboutFacts {
   const built = typeof PLICEA_BUILT === 'string' && PLICEA_BUILT ? `Built on ${dayOf(PLICEA_BUILT)}` : 'Built locally';
   const commit = typeof PLICEA_COMMIT === 'string' && PLICEA_COMMIT ? `, from commit ${PLICEA_COMMIT.slice(0, 7)}` : '';
@@ -44,6 +46,7 @@ export const aboutText = (facts: AboutFacts): string =>
     'Copyright © 2026 Peter Vrenken',
   ].join('\n');
 
+/* Shows the About dialog, which copies what it says when it is closed. */
 export function openAbout(): void {
   const facts = aboutFacts();
   dialog(

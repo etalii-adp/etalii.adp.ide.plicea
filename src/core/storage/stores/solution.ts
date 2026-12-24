@@ -48,6 +48,7 @@ interface Search {
   flight: Promise<void> | null;
 }
 
+/* The items of the open project, from its root, and the calls that change them. */
 export class SolutionStore {
   root!: Item;
   /* the folder the project is in */

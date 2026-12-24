@@ -67,6 +67,7 @@ function faultOf(text: string, error: unknown): Fault {
 const READ_LAST = 256;
 const readLast = new Map<string, ReadLily>();
 
+/* A LilyPond text read, or where it is not whole, kept for a while. */
 export function readLily(text: string): ReadLily {
   const kept = readLast.get(text);
   if (kept) {

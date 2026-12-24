@@ -21,6 +21,7 @@ import {
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
 
+/* How the browser's git answers the rows that only read: the log, refs, files and their history. */
 export function reads(r: Repository): Answering {
   const { settings, fs, at, shallowOf, commitOf, commitNamed, headOf, branchOf, reachable, logOf, upstreamOf, apart } =
     r;

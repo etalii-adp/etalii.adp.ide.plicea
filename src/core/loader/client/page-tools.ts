@@ -65,6 +65,7 @@ const typeOf = (called: string): string => `adp/${called}`;
 export const addedBy = (tool: string, adds: NonNullable<ToolClient['adds']>): NonNullable<ToolClient['adds']> =>
   adds.map(added => ({ ...added, tool: typeOf(tool) }));
 
+/* The tools of a page, loaded when a kind of theirs is first shown, with the tools that add ways to items. */
 export class PageTools {
   /* the views, by the name of a kind, as they came */
   private readonly loads = new Map<string, () => Promise<ToolClient>>();

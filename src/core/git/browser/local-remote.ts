@@ -8,6 +8,7 @@ import type { Bytes } from './file-system';
 import { refuse, type Repository } from './repository';
 import git from 'isomorphic-git';
 
+/* Fetching from, cloning and pushing to a repository that is a folder of the same file system. */
 export function localRemote(r: Repository) {
   const { fs, cache, at, shallowOf, reachable } = r;
 

@@ -55,6 +55,7 @@ function whereOf(geometry: Geometry): string {
   return `${geometry.type === 'LineString' ? 'line' : 'area'} of ${places.length} places: ${shown}${more}`;
 }
 
+/* What the agent is told of the document: its features, each with its place and properties. */
 export function describe(doc: Doc): string {
   const lines = [`Features (${doc.features.length}); a place is longitude latitude:`];
   for (const feature of doc.features.slice(0, MOST_FEATURES)) {

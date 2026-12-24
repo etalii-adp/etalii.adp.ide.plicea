@@ -7,6 +7,7 @@ const sizeVars: readonly SizeVar[] = ['--fs', '--row'];
 /* What the other levels of the Settings dialog set of these, where a project is open (ide/layered.ts): the host
    instance's under the person's own, and the workspace's and the project's over it. */
 let layered: { below: Personal; above: Personal } = { below: {}, above: {} };
+/* Sets the preferences that lie below and above the person's own, and applies them all. */
 export function layerPrefs(below: Personal, above: Personal): void {
   layered = { below, above };
   applyPrefs();
@@ -15,6 +16,8 @@ export function layerPrefs(below: Personal, above: Personal): void {
 const setOf = (prefs: Personal): Personal =>
   Object.fromEntries(Object.entries(prefs).filter(([, value]) => value !== undefined && value !== null)) as Personal;
 
+/* Puts the preferences on the page, the layer above winning over the person's own and those over the layer below:
+   the theme, the sizes and the rest. */
 export function applyPrefs(): void {
   const root = document.documentElement;
   const prefs = { ...setOf(layered.below), ...setOf(personal.get()), ...setOf(layered.above) };
@@ -37,6 +40,7 @@ export function setTheme(theme: Theme | null): void {
   personal.set({ theme });
   applyPrefs();
 }
+/* Sets a size of the page as the person's own preference, and applies it. */
 export function setVar(name: SizeVar, value: string): void {
   personal.set({ [name]: value });
   applyPrefs();

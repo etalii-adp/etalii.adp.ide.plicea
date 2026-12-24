@@ -343,6 +343,7 @@ export interface Mark {
   filled: boolean;
   back: number;
 }
+/* The mark at an end of a line of a scribble, of a type and size, or nothing for none. */
 export function markOf(type: ScribblesLineEnd, size: number): Mark | undefined {
   const [long, wide] = [6 + 3 * size, 3 + 1.5 * size];
   switch (type) {

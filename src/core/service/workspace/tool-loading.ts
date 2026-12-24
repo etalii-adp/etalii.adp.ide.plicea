@@ -134,6 +134,7 @@ async function hashOf(folder: string): Promise<string> {
 const folderOf = (line: string): string =>
   resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
 
+/* The tools of a project as the program runs them: loaded, watched and called in the scope of the project. */
 export class ProjectTools implements ToolsRun {
   /* the project a call is answered for, and what is done after it, as a watch of its files that was started then */
   private readonly scope = new AsyncLocalStorage<string>();

@@ -71,6 +71,7 @@ interface Held {
   pending: Map<number, Change>;
 }
 
+/* A guest's side of a collaboration: what the host shared, and the changes sent to it and taken from it. */
 export class GuestCollaboration {
   private host?: From;
   private seq = 0;

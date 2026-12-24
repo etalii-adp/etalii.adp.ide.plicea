@@ -46,6 +46,7 @@ export async function openAdmin(page, site) {
   return page.locator('#w-proj').getAttribute('title');
 }
 
+/* Walks the administration portal of the online version: its data folder, users and settings. */
 export async function adminOnline(page, site) {
   /* no set-up and no sign-in: the page opens on the data folder, with "Users" as its document */
   /* the program in the page keeps the data folder among the online version's own settings, which Start Over clears */

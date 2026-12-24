@@ -150,6 +150,7 @@ const followable = (refs: readonly RefRead[], branches: RefKind): string[] => [
   ]),
 ];
 
+/* The links of a project to other repositories: their clones, what was read of each, and why one failed. */
 export class Links {
   private readonly failed = new Map<string, { at: number; why: string }>();
   /* when the remote of a clone was last asked for a branch or a tag it did not have */

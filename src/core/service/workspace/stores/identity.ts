@@ -82,6 +82,7 @@ export async function ownValues(workspace: Workspace, account: Account): Promise
   return valuesOf(text ? (parse(text) as Partial<Settings> | null)?.values : undefined);
 }
 
+/* Has the workspace's server answer the calls of Identity: sign in and out, accounts and their own settings. */
 export function serveIdentity(workspace: Workspace, creates = true): void {
   const { server, accounts, startCode, clock } = workspace;
   let revision = 0;

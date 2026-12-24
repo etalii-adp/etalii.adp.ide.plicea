@@ -7,6 +7,8 @@ import { ownerOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
 
+/* Has the server answer the calls of git about committing: the changes of a changelist committed, with their
+   message. */
 export function serveCommit(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, own, now, named, byGit, send } = context;
   server.on(Git.method.commit, async (request, call) => {

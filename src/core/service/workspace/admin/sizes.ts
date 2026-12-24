@@ -35,6 +35,7 @@ const isGone = (error: unknown): boolean =>
 /* the program's other work gets its turn */
 const otherWork = (): Promise<void> => new Promise(done => setImmediate(done));
 
+/* How large each project is, counted now and then and told to who asks. */
 export class Sizes {
   private readonly counts = new Map<string, Count>();
   private readonly told: (id: string, size: Size) => void;

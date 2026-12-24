@@ -25,12 +25,14 @@ export const boxOf = (box: Box | undefined, otherwise?: Box): NoteBox =>
 const colours = (): string[] => options()['note-colours'];
 /* the colour a note has when nobody says one: the first of the note colours (catalogue/kinds.ts) */
 export const FIRST_COLOUR = 'yellow';
+/* The colour of a note, refusing one that notes do not have. */
 export function colourOf(colour: string): string {
   if (!colours().includes(colour)) {
     throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
   }
   return colour;
 }
+/* The text of a note, with its line breaks made plain, refusing one longer than a note holds. */
 export function textOf(text: string): string {
   if (text.length > LONGEST) {
     throw new Refused('invalid', 'That is more than a note holds.');

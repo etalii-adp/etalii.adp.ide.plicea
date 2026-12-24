@@ -29,6 +29,7 @@ const invalid = (words: string): Refused => new Refused('invalid', words);
 /* A name of a branch, a tag or a remote branch. Not all of git's rules, which git applies itself: what is refused here
    is what could be read as something else than a name, as an option, a range or a path. */
 const REF = /^(?![-/.])(?!.*(?:\.\.|\/\/|\/\.|@\{|\.lock(?:\/|$)))[^\0-\x20\x7f~^:?*[\\]+(?<![/.])$/;
+/* A name of a branch or a tag, as given, refusing one that git would read as something else. */
 export function ref(value: string): string {
   if (value.length > 250 || !REF.test(value) || value === '@') {
     throw invalid(`"${value}" is not a name of a branch or a tag.`);
@@ -413,6 +414,7 @@ export interface PushCredentials {
   forgetAll: () => Promise<void>;
 }
 let credentials: PushCredentials | undefined;
+/* Sets the credentials git pushes with. */
 export function useCredentials(given: PushCredentials): void {
   credentials = given;
 }

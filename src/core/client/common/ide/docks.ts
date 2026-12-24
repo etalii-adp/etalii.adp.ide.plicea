@@ -257,6 +257,7 @@ export function drawStripes(): void {
     }),
   );
 }
+/* Shows a panel where it is hidden and hides it where it shows. */
 export function toggle(id: PanelId): void {
   /* one that shows as a document opens its tab, or closes it where it is the document that shows */
   if (inDocument(id)) {
@@ -267,6 +268,7 @@ export function toggle(id: PanelId): void {
   update('active', all => void (all[place] = state.active[place] === id ? null : id));
   layout();
 }
+/* Shows a panel, in its dock or as the document it is shown as. */
 export function show(id: PanelId): void {
   if (inDocument(id)) {
     present(asDocument, 'asDocument').open(id);

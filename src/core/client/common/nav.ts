@@ -37,6 +37,7 @@ function leave(url: string): void {
   }, 200);
 }
 
+/* Goes to another page of Plicea, unless it is the one that shows. */
 export function go(page: PageName): void {
   if (page === here) {
     return;

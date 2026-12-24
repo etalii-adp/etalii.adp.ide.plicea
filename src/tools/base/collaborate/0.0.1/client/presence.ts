@@ -178,6 +178,7 @@ const placeKey = (places: Places): string =>
   JSON.stringify(
     [...places].map(([doc, all]) => [doc, all.map(one => [one.id, one.name, one.figure, one.colour, one.away])]),
   );
+/* The places where the others look, kept as they were where nothing of them changed, so that nothing is drawn again. */
 export function keptPlaces(before: KeptPlaces | undefined, now: Places): KeptPlaces {
   const key = placeKey(now);
   return before?.key === key ? before : { key, places: now };

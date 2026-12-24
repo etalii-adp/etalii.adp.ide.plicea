@@ -585,6 +585,7 @@ const firstLine = (message: string): string => {
   return line.length > 60 ? line.slice(0, 59) + '…' : line;
 };
 
+/* Draws the Commit window: its changes and changelists, and the shelf once something is shelved. */
 export function renderCommit(): void {
   mine.read();
   const panel = body('commit');

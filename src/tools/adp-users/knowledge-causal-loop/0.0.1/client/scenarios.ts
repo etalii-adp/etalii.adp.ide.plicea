@@ -70,6 +70,7 @@ export function effectiveOf(doc: DeepReadonly<CausalLoopDocument>): CausalLoopDo
 }
 /* the same, the one time for each document as it is: the tool draws what it is given, and is given the same */
 const shownBefore = new WeakMap<object, CausalLoopDocument>();
+/* The causal loop diagram as its scenario shows it, worked out once for each document. */
 export function shownOf(doc: DeepReadonly<CausalLoopDocument>): DeepReadonly<CausalLoopDocument> {
   let shown = shownBefore.get(doc);
   if (!shown) {

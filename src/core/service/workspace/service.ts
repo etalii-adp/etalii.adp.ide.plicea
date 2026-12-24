@@ -44,6 +44,7 @@ const WITHOUT_SIGN_IN: ReadonlySet<string> = new Set(
   ].map(methodName),
 );
 
+/* Makes the workspace of a program: its folders, accounts, server and the stores that answer. */
 export async function makeWorkspace(given: {
   folders: Folders;
   name: string;

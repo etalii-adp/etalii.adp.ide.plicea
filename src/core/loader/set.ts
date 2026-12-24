@@ -108,6 +108,7 @@ let given: GivenTools | GivenToPages | undefined;
    the places tools are found in, as the project's settings chose them (src/core/loader/loaded.ts). The program says which
    they are at each call (useToolScope); elsewhere, and where a project has none, the sets that were given hold. */
 let scoped: () => GivenTools | undefined = () => undefined;
+/* Sets where the tools of the scope come from, which loading a set reads. */
 export function useToolScope(scope: () => GivenTools | undefined): void {
   scoped = scope;
 }

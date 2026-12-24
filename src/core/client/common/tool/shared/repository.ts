@@ -4,6 +4,8 @@
 import { addressRefusal, filled, hostOf, repositoryName } from '../../../../storage/remotes';
 import type { HostingServiceInfo } from '../types';
 
+/* What a person sets up of a remote repository in a dialog: its hosting service, the fields of its address, and the
+   address as typed. */
 export class RemoteSetup {
   /* a hosting service's id, other, or none */
   host: string;

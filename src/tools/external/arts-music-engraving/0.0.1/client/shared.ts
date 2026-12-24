@@ -49,6 +49,7 @@ const kept = new Map<string, Kept>();
    made, not only once the storage has answered that they are written. They are let go once it answered, either way. */
 const ahead = new Map<string, ReadonlyMap<string, string>>();
 const aheadListeners = new Set<() => void>();
+/* Shows the texts of an item as they will be once an edit is written, or stops showing them where nothing is given. */
 export function showAhead(item: Item, texts: ReadonlyMap<string, string> | undefined): void {
   if (texts) {
     ahead.set(item.id, texts);
@@ -67,6 +68,7 @@ export const onAhead = (listener: () => void): (() => void) => {
 /* What an edit of the Properties selects: the music it changed, where it is written now, as the context menu's edits
    select it. The Properties have no selection of their own to change, so the score's pages, which do, are told. */
 const repickListeners = new Set<(item: string, froms: readonly string[]) => void>();
+/* Has every view of an item pick these places of the music again. */
 export function repick(item: Item, froms: readonly string[]): void {
   for (const listener of repickListeners) {
     listener(item.id, froms);

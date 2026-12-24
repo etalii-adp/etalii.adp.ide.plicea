@@ -100,6 +100,8 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
   };
 };
 
+/* What the items of a project hold: their documents and the texts of their files, read when asked for and changed by
+   commands. */
 export class ContentStore {
   revision = 0;
   private readonly docs = new Map<string, Held>();

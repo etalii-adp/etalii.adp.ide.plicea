@@ -79,6 +79,7 @@ export const DATA_PROJECT_ID = 'data-folder';
 const NOT_HERE = (): Refused =>
   new Refused('not-here', 'The administration portal has one project, which is its data folder.');
 
+/* The administration portal of a program, served beside its user portal. */
 export function makeAdmin(given: {
   setUp: SetUp;
   folders: Folders;

@@ -11,6 +11,7 @@ import { meta } from './meta';
 
 type Doc = ClaudeProjectDocument;
 
+/* What the agent is told of the document: which Claude project it shows, or that none was chosen. */
 export function describe(doc: Doc): string {
   const chosen = chosenOf(doc);
   return chosen

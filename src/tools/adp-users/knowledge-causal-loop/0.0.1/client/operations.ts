@@ -27,6 +27,7 @@ export function removeVariable(doc: CausalLoopDocument, at: number): string {
     .map(link => ({ ...link, from: link.from - (link.from > at ? 1 : 0), to: link.to - (link.to > at ? 1 : 0) }));
   return '';
 }
+/* Takes away the loop at a place. */
 export function removeLoop(doc: CausalLoopDocument, at: number): string {
   doc.loops.splice(at, 1);
   return '';

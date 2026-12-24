@@ -97,6 +97,8 @@ export type RepositoryInfo =
       branches: string[];
     };
 
+/* What the administration portal holds and no project does: the sizes, the users and their settings, as the backend
+   tells them. */
 export class AdminStore {
   /* every size that is known, by the id of the repository or the workspace, once loadSizes read them */
   readonly sizes = new Map<string, SizeInfo>();

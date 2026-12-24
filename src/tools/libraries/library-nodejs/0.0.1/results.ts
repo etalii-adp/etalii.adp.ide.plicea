@@ -103,6 +103,7 @@ function resultOf(element: XmlElement, suites: readonly string[]): TestResult {
 const fileOnly = (testcase: XmlElement, suites: readonly string[]): boolean =>
   suites.length === 0 && /[\\/][^\\/]+\.test\.[cm]?[jt]sx?$/.test(attributeOf(testcase, 'name') ?? '');
 
+/* The tests of a run and how each went, read from a JUnit report. */
 export function resultsOfJunit(text: string): TestRun {
   const document = readXml(text);
   const results: TestResult[] = [];

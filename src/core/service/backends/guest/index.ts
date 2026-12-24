@@ -55,6 +55,7 @@ function itemsOf(welcomed: Welcomed): Held[] {
   }));
 }
 
+/* The backend of a guest of a shared project: its calls go to the host, which carries them out and answers. */
 export class GuestBackend extends GuestWire {
   /* the labels of this guest's own Undo and Redo, as the host last said them */
   private said = { undo: '', redo: '' };

@@ -92,6 +92,7 @@ let follows: (() => void) | null = null;
 export const conflictsFollow = (): void => follows?.();
 /* "Conflicts": the files in conflict, and what resolves them. One is open at a time. */
 let asked: HTMLElement | null = null;
+/* Asks how each conflict of a merge is to be settled, as far as each side's change of the file is read. */
 export function askConflicts(): void {
   drop(asked);
   const git = openedProject().git;

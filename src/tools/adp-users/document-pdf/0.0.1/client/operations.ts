@@ -42,6 +42,7 @@ export function markPassage(
   return passage.id;
 }
 
+/* Takes away the passages with these ids. */
 export function removePassages(doc: PdfDocument, ids: readonly string[]): void {
   doc.passages = doc.passages.filter(passage => !ids.includes(passage.id));
 }

@@ -104,6 +104,7 @@ export interface Placed {
   middle: number;
   moment: boolean;
 }
+/* Where an element of a timeline is drawn, from its begin and end. */
 export function placed(laid: Laid, element: DeepReadonly<TimelineDocument>['elements'][number]): Placed {
   const begin = beginOf(element);
   const middle = laid.y(element.row) + GRID.row / 2;

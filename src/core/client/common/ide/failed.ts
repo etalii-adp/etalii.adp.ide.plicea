@@ -7,6 +7,7 @@ import type { FailedStep, Item } from '../tool/types';
 import { toast } from '../popups';
 import { problemsPart } from './given-parts';
 
+/* Tells a person that something failed: in Problems where the failure belongs there, and in a toast otherwise. */
 export function failed(message: string, step?: FailedStep, item?: Item): void {
   if (!problemsPart().failed(message, item, step)) {
     toast(message, step?.label, step?.run);

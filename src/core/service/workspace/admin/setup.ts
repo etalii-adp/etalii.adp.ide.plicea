@@ -66,6 +66,7 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
   );
 }
 
+/* Sets up the data folder of an administration, and says what went wrong where it could not. */
 export class SetUp {
   private folder = '';
   private problem = '';

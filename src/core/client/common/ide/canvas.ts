@@ -1128,6 +1128,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
 }
 /* the document area shows something else from here on, or with next the canvas of that level, drawn afresh */
 let carried: { level: string; picked: string | null; coming?: string | null } | null = null;
+/* Leaves the canvas that shows, keeping what was picked where the next item is the same level. */
 export function leaveCanvas(next: Item | null = null): void {
   carried = live && next?.id === live.level.id ? { level: next.id, picked: live.picked, coming: live.coming } : null;
   live?.unwatch?.();

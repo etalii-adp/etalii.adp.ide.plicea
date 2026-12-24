@@ -40,6 +40,7 @@ export interface Icons {
   readonly count: number;
 }
 
+/* What the product offers: its version, the kinds and what each takes, the tools and their settings. */
 export class CatalogueStore {
   /* the version of the product, as its pages show it */
   product = '';

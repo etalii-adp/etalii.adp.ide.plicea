@@ -43,6 +43,7 @@ export const createHash = (algorithm: string): Hashing => hashing(hashOf(algorit
 export const createHmac = (algorithm: string, key: string | Uint8Array): Hashing =>
   hashing(hmac.create(hashOf(algorithm), bytesOf(key)));
 
+/* Random bytes, from the browser's crypto, as node:crypto gives them. */
 export function randomBytes(size: number): Buffer {
   const bytes = new Uint8Array(size);
   globalThis.crypto.getRandomValues(bytes);
@@ -50,6 +51,8 @@ export function randomBytes(size: number): Buffer {
 }
 export const randomUUID = (): string => globalThis.crypto.randomUUID();
 
+/* Whether two byte arrays are equal, compared in a time that does not depend on where they differ, as node:crypto
+   does. */
 export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) {
     throw new RangeError('Input buffers must have the same byte length');
@@ -61,6 +64,7 @@ export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
   return differs === 0;
 }
 
+/* Derives a key from a password with scrypt, as node:crypto does, in the browser. */
 export function scrypt(
   password: string | Uint8Array,
   salt: string | Uint8Array,

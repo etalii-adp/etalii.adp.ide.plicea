@@ -15,6 +15,7 @@ import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
 
+/* Has the workspace's server answer the calls of the tools' own services, each for the account that calls. */
 export function serveToolCalls(workspace: Workspace): void {
   const { server } = workspace;
 

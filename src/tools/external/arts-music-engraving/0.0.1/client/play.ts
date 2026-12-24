@@ -597,6 +597,7 @@ function toned(audio: AudioContext, master: GainNode, timed: readonly Timed[], b
   };
 }
 
+/* Stops the music that plays. */
 export function stop(): void {
   playing?.stop();
 }

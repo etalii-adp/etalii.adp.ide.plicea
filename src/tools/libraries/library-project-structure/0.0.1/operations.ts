@@ -127,6 +127,7 @@ export const addType = (doc: Doc, at: Point, type: AddedType): string =>
     file: type.file,
     ...typeSize(type.members.length),
   });
+/* Adds a figure of a name at a place, with its label, and says its id; nothing where there is no such figure. */
 export function addFigure(doc: Doc, at: Point, name: string, label?: string): string {
   const figure = figureOf(name);
   if (!figure) {
@@ -163,6 +164,7 @@ export function moveElement(doc: Doc, id: string, dx: number, dy: number): void 
     one.y = Math.round(one.y + dy);
   }
 }
+/* Gives an element another width and height. */
 export function resizeElement(doc: Doc, id: string, width: number, height: number): void {
   const one = element(doc, id);
   if (one) {
@@ -312,6 +314,7 @@ export function reconnect(doc: Doc, id: string, which: 'from' | 'to', end: End):
     delete arrow[key];
   }
 }
+/* Turns an arrow round, so that it goes from where it went to. */
 export function turn(doc: Doc, id: string): void {
   const arrow = relation(doc, id);
   if (!arrow) {
@@ -343,6 +346,7 @@ export interface Finding {
   readonly id: string;
   readonly message: string;
 }
+/* The findings of a project structure: ids that are missing or twice, and relations that lead nowhere. */
 export function findingsOf(doc: Read): Finding[] {
   const found: Finding[] = [];
   const seen = new Set<string>();

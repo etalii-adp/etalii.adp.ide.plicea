@@ -8,6 +8,7 @@ import { meta } from './meta';
 
 type Doc = BookmarkDocument;
 
+/* What the agent is told of the document: the website it shows, or why it shows none. */
 export function describe(doc: Doc): string {
   const url = urlOf(doc);
   if (!url) {

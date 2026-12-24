@@ -24,6 +24,7 @@ export interface Slowness {
 /* a call that changes nothing a person made: one that reads, and opening a project */
 const reads = (method: { name: string }): boolean => readsOnly(method) || method.name === 'Open';
 
+/* A backend that holds the calls of another one back, to show how a page behaves on a slow connection. */
 export class Slow implements Backend {
   readonly name: string;
   private readonly signal: StateSignal;

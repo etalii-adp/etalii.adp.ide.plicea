@@ -59,6 +59,7 @@ const millimetres = (value: string | undefined): number | undefined => {
 const yes = (value: string | undefined): boolean | undefined =>
   value === undefined ? undefined : /#t|##t/.test(value) ? true : /#f|##f/.test(value) ? false : undefined;
 
+/* The sheet music is engraved on: the size of the paper, its margins, and the size of a staff. */
 export function sheetOf(paper: Paper): Sheet {
   const size = SIZES[(paper.size ?? 'a4').toLowerCase().replace(/\s+/g, '')] ?? present(SIZES.a4, 'SIZES.a4');
   const [paperWidth, paperHeight] = paper.landscape ? [size[1], size[0]] : size;

@@ -26,6 +26,7 @@ export interface Side {
   notText: string;
 }
 export const NONE: Side = { text: '', missing: true, notText: '' };
+/* One side of a file as a diff shows it: its text, or why it shows no text (too large, or not a text). */
 export function sideOf(bytes: Buffer): Side {
   if (bytes.length > MOST) {
     return { text: '', missing: false, notText: TOO_LARGE };

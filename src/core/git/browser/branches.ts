@@ -4,6 +4,7 @@ import { refuse, type Answering, type Repository } from './repository';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 
+/* How the browser's git answers the rows about branches: make, switch, rename and delete them. */
 export function branches(r: Repository, w: Work): Answering {
   const { fs, cache, at, commitNamed, headOf, branchOf, reachable, upstreamOf } = r;
   const { indexTree, treeFiles, pointHead, moveFiles, isWorktree } = w;

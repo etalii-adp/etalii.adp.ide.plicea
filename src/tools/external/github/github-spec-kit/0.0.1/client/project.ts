@@ -197,6 +197,7 @@ export interface SpecHead {
   readonly status?: string;
   readonly branch?: string;
 }
+/* What the head of a specification says: its title, status, branch and date. */
 export function headOf(text: string): SpecHead {
   const title = /^# (.+)$/m
     .exec(text)?.[1]

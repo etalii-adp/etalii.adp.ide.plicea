@@ -458,6 +458,7 @@ export function moveTrend(trend: Trend, months: number, rows: number): void {
   trend.row = Math.max(0, trend.row + rows);
 }
 
+/* Moves a trigger on the hype cycle by months and rows. */
 export function moveTrigger(trigger: Trigger, months: number, rows: number): void {
   trigger.at = monthText(monthOf(trigger.at) + months);
   trigger.row = Math.max(0, trigger.row + rows);

@@ -9,6 +9,7 @@ import { Problems } from './window.tsx';
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 let kept: PartOwn | undefined;
 
+/* Draws the Problems window. */
 export function renderProblems(): void {
   const reach = page();
   if (!reach) {

@@ -84,6 +84,8 @@ const OWN_NAME = 'This repository';
 /* what shows in place of what git says until it said it */
 const READING = 'Reading what git says of the project';
 
+/* What git says of a project: the branch, the changes and the changelists, the remotes, the log, and whether git is
+   there. */
 export class GitStore {
   revision = 0;
   /* whether git said anything yet: the page is drawn before it did (load beside the rest, storage/index.ts) */

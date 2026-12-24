@@ -23,6 +23,7 @@ const toolOf = (kind: string): string => kind.replace(/@.*/, '');
 /* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/core/loader/set.ts,
    provideTools), as a project with versions of tools of its own has others */
 let source: () => ReadonlyArray<readonly object[]> = () => [];
+/* Sets where the keys an entry may carry come from: the schemas the tools that are here give. */
 export function entryKeysFrom(schemas: () => ReadonlyArray<readonly object[]>): void {
   source = schemas;
 }
@@ -30,6 +31,7 @@ export function entryKeysFrom(schemas: () => ReadonlyArray<readonly object[]>): 
    give them beside their schemas. Until they are given every kind counts as known, so that a reader that was given no
    tools refuses a key it cannot place, as it always did. */
 let known: (() => Pick<ReadonlySet<string>, 'has'>) | undefined;
+/* Sets where the names of the kinds that the tools here know come from. */
 export function kindsKnownFrom(called: () => Pick<ReadonlySet<string>, 'has'>): void {
   known = called;
 }

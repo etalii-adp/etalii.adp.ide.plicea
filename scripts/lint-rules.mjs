@@ -90,7 +90,74 @@ const reduceInitialValue = {
   }),
 };
 
+/* What a module exports that others call or build on, a function, a class, an interface or a type, says above itself
+   what it is for, in a comment of its own (ADP-DOC-001). A second signature of an overloaded function shares the
+   comment of the first, and a declaration file (.d.ts) leans on the comments of its module. */
+const documentedExports = {
+  meta: {
+    schema: [
+      {
+        type: 'object',
+        properties: { kinds: { type: 'array', items: { enum: ['function', 'class', 'interface', 'type'] } } },
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context) {
+    if (/\.d\.[cm]?ts$/.test(context.filename)) {
+      return {}; // a declaration file restates a module whose own code says what each export is for
+    }
+    /* the kinds of export it holds for, by default all four: { kinds: ['function', 'class', 'interface', 'type'] } */
+    const asked = new Set(context.options[0]?.kinds ?? ['function', 'class', 'interface', 'type']);
+    const NODES = {
+      function: ['FunctionDeclaration', 'TSDeclareFunction'],
+      class: ['ClassDeclaration'],
+      interface: ['TSInterfaceDeclaration'],
+      type: ['TSTypeAliasDeclaration'],
+    };
+    const kinds = new Set(Object.entries(NODES).flatMap(([kind, nodes]) => (asked.has(kind) ? nodes : [])));
+    let named = '';
+    const look = node => {
+      const declared = node.declaration;
+      if (!declared || !kinds.has(declared.type)) {
+        named = '';
+        return;
+      }
+      const name = declared.id?.name ?? 'default';
+      const again =
+        name === named && (declared.type === 'FunctionDeclaration' || declared.type === 'TSDeclareFunction');
+      named = name;
+      if (again) {
+        return;
+      }
+      const said = context.sourceCode.getCommentsBefore(node).some(comment => comment.type === 'Block');
+      if (!said) {
+        const what =
+          { ClassDeclaration: 'class', TSInterfaceDeclaration: 'interface', TSTypeAliasDeclaration: 'type' }[
+            declared.type
+          ] ?? 'function';
+        context.report({
+          node: declared.id ?? node,
+          message: `Say in a comment above the exported ${what} ${name} what it is for.`,
+        });
+      }
+    };
+    return {
+      ExportNamedDeclaration: look,
+      ExportDefaultDeclaration: look,
+      ':matches(Program > :not(ExportNamedDeclaration, ExportDefaultDeclaration))'() {
+        named = '';
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'plicea' },
-  rules: { 'clear-anchors': clearAnchors, 'linear-regex': linearRegex, 'reduce-initial-value': reduceInitialValue },
+  rules: {
+    'clear-anchors': clearAnchors,
+    'documented-exports': documentedExports,
+    'linear-regex': linearRegex,
+    'reduce-initial-value': reduceInitialValue,
+  },
 };

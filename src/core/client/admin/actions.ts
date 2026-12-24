@@ -41,6 +41,7 @@ async function carry<T>(call: () => Promise<T>, said: (done: T) => string): Prom
 }
 const typed = (form: HTMLElement, id: string): string => $<HTMLInputElement>(id, form).value;
 
+/* Asks for the name, address and password of a new user, and adds the user. */
 export function newUser(): void {
   dialog('New User', h(NewUser, null), 'Add User', form => {
     const name = typed(form, '#nu-name').trim();
@@ -70,6 +71,7 @@ export const setEmail = (user: Item, email: string): void =>
     () => pageStorage().admin.setAccount(user.id, { email: email.trim() }),
     () => '',
   );
+/* Asks for a new password for a user, and sets it. */
 export function setPassword(user: Item): void {
   dialog('Set Password', h(NewPassword, { name: user.name }), 'Set Password', form => {
     void carry(
@@ -84,6 +86,7 @@ export const endSignIns = (user: Item): void =>
     ended =>
       ended ? `Ended ${ended} sign-in${ended === 1 ? '' : 's'} of ${user.name}` : `${user.name} is not signed in`,
   );
+/* Asks whether a user is to be deleted, and deletes the user. */
 export function deleteUser(user: Item): void {
   const facts = pageStorage().admin.users.get(user.id);
   dialog(

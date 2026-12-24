@@ -265,6 +265,7 @@ function eventSaid(event: MusicEvent, index: number): string {
   return `${index}. ${what}${duration}${marks.length ? ` [${marks.join(', ')}]` : ''} (line ${event.from.line}${event.from.file ? ` of ${event.from.file}` : ''})`;
 }
 
+/* What the agent is told of the document: the score as staves, bars and their notes, or why it cannot be read. */
 export function describe(doc: Doc): string {
   const fault = readLily(doc).fault;
   if (fault) {

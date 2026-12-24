@@ -28,6 +28,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
 | ADP-COLLECTION-008 | `typescript/prefer-reduce-type-parameter` | error |  |
+| ADP-DOC-001 | `plicea/documented-exports` | error | functions and classes; interfaces and types not yet |
 | ADP-ENUM-001 | `typescript/no-namespace` | error |  |
 | ADP-ENUM-003 | `typescript/no-duplicate-enum-values` | error |  |
 | ADP-ENUM-003 | `typescript/no-mixed-enums` | error |  |
@@ -107,6 +108,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-007 | `no-implicit-coercion` | error |  |
 | ADP-VAR-007 | `radix` | error |  |
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
+
+`plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
 
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
 
