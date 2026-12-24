@@ -10,6 +10,7 @@ import type { Answer } from './conversations';
 import type { AgentParameters } from '../../../platform/service/agent';
 import type { AgentToolAnswer } from './tools';
 import { DOWNLOAD_CHECK, downloadsOf, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
+import { base64Of } from '../../../platform/base64';
 import { present } from '../../../platform/present';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
@@ -902,7 +903,7 @@ class Gathered {
           content: calls.map((call, at) => ({
             type: 'tool_result',
             tool_use_id: call.id,
-            content: answers[at].said,
+            content: anthropicContent(answers[at]),
             ...(answers[at].failed ? { is_error: true } : {}),
           })),
         },
@@ -918,6 +919,7 @@ class Gathered {
               name: call.name,
               ...(call.id.startsWith('call') ? {} : { id: call.id }),
               response: answers[at].failed ? { error: answers[at].said } : { result: answers[at].said },
+              ...geminiParts(answers[at].file),
             },
           })),
         },
@@ -926,7 +928,11 @@ class Gathered {
     if (this.api === 'responses') {
       return [
         ...this.responseItems(calls),
-        ...calls.map((call, at) => ({ type: 'function_call_output', call_id: call.id, output: answers[at].said })),
+        ...calls.map((call, at) => ({
+          type: 'function_call_output',
+          call_id: call.id,
+          output: responsesOutput(answers[at]),
+        })),
       ];
     }
     return [
@@ -942,6 +948,58 @@ class Gathered {
       ...calls.map((call, at) => ({ role: 'tool', tool_call_id: call.id, content: answers[at].said })),
     ];
   }
+}
+
+/* An answer with a file it shows, as each API takes one in what a function answered: a document in the tool's result of
+   Anthropic's, a file among the output of OpenAI's Responses API, and a part of the function's response of Gemini's. */
+const anthropicContent = ({ said, file }: AgentToolAnswer): unknown =>
+  file
+    ? [
+        { type: 'text', text: said },
+        {
+          type: 'document',
+          source: { type: 'base64', media_type: file.mediaType, data: base64Of(file.bytes) },
+          title: file.name,
+        },
+      ]
+    : said;
+const responsesOutput = ({ said, file }: AgentToolAnswer): unknown =>
+  file
+    ? [
+        { type: 'input_text', text: said },
+        {
+          type: 'input_file',
+          filename: file.name,
+          file_data: `data:${file.mediaType};base64,${base64Of(file.bytes)}`,
+        },
+      ]
+    : said;
+const geminiParts = (file: AgentToolAnswer['file']): { parts?: unknown[] } =>
+  file
+    ? { parts: [{ inlineData: { mimeType: file.mediaType, data: base64Of(file.bytes), displayName: file.name } }] }
+    : {};
+
+/* the most bytes of files one answer of a model is sent, all its requests holding them: Anthropic's takes 32 MB, which
+   they are a third larger in as text */
+const MOST_SHOWN = 20 * 1024 * 1024;
+/* whether the API and the model take a file in what a function answered: Gemini's do from the third generation on, and the
+   chat completions other servers copy take words alone */
+const takesFiles = (api: Dialect, model: string): boolean =>
+  api === 'anthropic' || api === 'responses' || (api === 'gemini' && Number(/gemini-(\d+)/.exec(model)?.[1] ?? 0) >= 3);
+/* an answer as the model can be sent it: with its file, or with words that say why not */
+function sendable(answer: AgentToolAnswer, api: Dialect, model: string, shown: number): AgentToolAnswer {
+  const { file, ...words } = answer;
+  if (!file) {
+    return answer;
+  }
+  const why = !takesFiles(api, model)
+    ? `${model} is not sent files`
+    : shown + file.bytes.length > MOST_SHOWN
+      ? 'too much was shown in this answer already'
+      : '';
+  return why
+    ? { ...words, said: `"${file.name}" is not shown, as ${why}: read its words instead.`, failed: true }
+    : answer;
 }
 
 const called = (id: string, name: string, args: Record<string, unknown> | undefined): ModelCall =>
@@ -1134,6 +1192,8 @@ export async function askModel(
   const fetched: string[] = [];
   const checked: string[] = [];
   let reminded = false;
+  /* the bytes of the files the model was shown, which each of its requests holds again */
+  let shown = 0;
   for (let round = 1; ; round++) {
     /* the person stopped the answer: no more requests, and what was said so far is what it said */
     if (stop?.aborted) {
@@ -1210,10 +1270,12 @@ export async function askModel(
       break;
     }
     const answers: AgentToolAnswer[] = [];
+    const api = dialectOf(settings);
     for (const call of calls) {
-      const answer = call.broken
+      const answer: AgentToolAnswer = call.broken
         ? { said: BROKEN, failed: true }
-        : await present(tools, 'tools').run(call.name, call.args);
+        : sendable(await present(tools, 'tools').run(call.name, call.args), api, settings.model, shown);
+      shown += answer.file?.bytes.length ?? 0;
       answers.push(answer);
       if (call.name === DOWNLOAD_CHECK && !answer.failed) {
         checked.push(...downloadsOf(call.args));

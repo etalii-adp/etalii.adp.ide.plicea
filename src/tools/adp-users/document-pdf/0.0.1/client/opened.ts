@@ -182,6 +182,8 @@ interface Reading {
   readonly pages: ReadonlyArray<PdfPage | undefined>;
   readonly done: boolean;
   readonly failed?: boolean;
+  /* why a guest of a collaboration was not sent it, as the host says */
+  readonly refused?: string;
 }
 
 /* Reads the PDF file a document names, and the text of its pages one after another: those with a passage first, so that a
@@ -223,9 +225,10 @@ function useFile(host: ToolHost, item: Item, path: string, marked: readonly numb
         }
       }
     };
-    read().catch(() => {
+    read().catch((error: unknown) => {
       if (!left) {
-        setReading({ path, pages: [], done: true, failed: true });
+        const refused = host.service.forGuest && error instanceof Error ? { refused: error.message } : {};
+        setReading({ path, pages: [], done: true, failed: true, ...refused });
       }
     });
     return () => {
@@ -770,6 +773,7 @@ export function usePdf({ host, item, doc, picked, pick, locked, change, way, cho
     pages,
     done,
     failed: !!reading.failed,
+    refused: reading.refused,
     choosing: !path || choosing,
     leaveChoosing: path
       ? () => {

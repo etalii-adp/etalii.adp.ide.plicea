@@ -43,6 +43,9 @@ export interface SharedForm {
   /* The items whose documents a document shows besides its own, by their ids, as the GeoJSON data of the layers of a
      map view: a collaboration of the document shares them with it, as one of a hierarchy shares what is under it. */
   companions?: (doc: unknown) => readonly string[];
+  /* The files a document shows whose bytes a guest may ask for while it looks at it, by their paths as the document
+     names them, as the PDF file of a PDF document (ToolHost.hierarchy.bytes). No other file is ever answered. */
+  bytes?: (doc: unknown) => readonly string[];
   /* The files of the item's level a document shows besides its own text, of the paths of that level's files, as a
      Spec Kit shows the files of its project. Where a form says them, the document it shares is { text, files }: the
      page's document and the text of each file by its path, null where it is not shared; the host's page reads and
@@ -77,6 +80,7 @@ export interface JsonKind<D, O extends SharedObject> {
   /* what a guest's page is told where the text it wrote is no document of the kind */
   wrong: string;
   companions?: (doc: D) => readonly string[];
+  bytes?: (doc: D) => readonly string[];
   /* how the text of the file of a document is read and written, where that is YAML (src/core/disk/yaml-document.ts): JSON
      without it */
   text?: TextForm<D>;

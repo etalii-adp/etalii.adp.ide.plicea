@@ -11,8 +11,8 @@ A viewer for a PDF file of your project, in which sentences and paragraphs are m
 - Right-click a sentence, a paragraph or the text you selected to link it with an item of another document: a variable of a causal loop, a requirement, a team.
 - Press the link icon beside a passage to go to where it is linked, and the link icon of the item to come back to the very sentence.
 - Mark many passages one after another with Sentence and Paragraph in the Toolbox.
-- Ask the agent to read the PDF, find words in it, and mark and link what matters.
-- Mark passages together with others while you share the document.
+- Ask the agent to read the PDF, find words in it, and mark and link what matters. A file of up to 8 MB and 100 pages it can also look at as you do, with its pictures, charts and tables, where the model you set takes files (Anthropic, OpenAI, and Gemini from version 3).
+- Share it with Collaborate: your guests read the PDF file as you do, up to 8 MB, and mark passages together with you. Of a larger file they see the passages that are marked.
 
 ## How it is kept
 

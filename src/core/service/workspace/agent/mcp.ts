@@ -10,6 +10,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { annotationsOf, type AgentTools } from './tools';
+import { base64Of } from '../../../platform/base64';
 import { present } from '../../../platform/present';
 
 /* the versions of MCP this server speaks, the latest first */
@@ -213,7 +214,24 @@ export class McpServer {
           name,
           typeof args === 'object' && args !== null ? (args as Record<string, unknown>) : {},
         );
-        return ok({ content: [{ type: 'text', text: answer.said }], isError: !!answer.failed });
+        return ok({
+          content: [
+            { type: 'text', text: answer.said },
+            ...(answer.file
+              ? [
+                  {
+                    type: 'resource',
+                    resource: {
+                      uri: `file:///${encodeURIComponent(answer.file.name)}`,
+                      mimeType: answer.file.mediaType,
+                      blob: base64Of(answer.file.bytes),
+                    },
+                  },
+                ]
+              : []),
+          ],
+          isError: !!answer.failed,
+        });
       }
       default:
         return refused(-32601, `Plicea's MCP server answers no ${message.method}.`);

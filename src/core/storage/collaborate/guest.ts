@@ -18,6 +18,7 @@ import {
 } from './patch';
 import {
   hostMessage,
+  MOST_PARTS,
   otherVersion,
   type Access,
   type Crumb,
@@ -99,6 +100,7 @@ export class GuestCollaboration {
     });
     wire.onLeave(from => {
       if (from.peer === this.host?.peer) {
+        this.unanswered();
         this.events.roster?.([]);
       }
     });
@@ -174,6 +176,49 @@ export class GuestCollaboration {
       this.wire.send({ v: 1, t: redo ? 'redo' : 'undo', ...this.ofDoc(this.keyOf(doc)) }, this.host.peer);
     }
   }
+  /* what was asked of the host and not answered whole yet, by the id it was asked with */
+  private readonly asked = new Map<
+    number,
+    { parts: string[]; done: (text: string) => void; fail: (why: Error) => void }
+  >();
+  /* Asks the host for what a document shows and does not hold (HostSide.asked): the text of the answer, or an Error with
+     the sentence the host refused it with. */
+  ask(name: string, args: string, doc?: string): Promise<string> {
+    const { host } = this;
+    if (!host || this.over) {
+      return Promise.reject(new Error('The host is not here.'));
+    }
+    const id = ++this.sentId;
+    return new Promise((done, fail) => {
+      this.asked.set(id, { parts: [], done, fail });
+      this.wire.send({ v: 1, t: 'ask', id, name, args, ...this.ofDoc(this.keyOf(doc)) }, host.peer);
+    });
+  }
+  /* a part of an answer; the parts come in their order, and one that does not is no answer */
+  private answered({ id, part, parts, text, wrong }: Extract<HostMessage, { t: 'answer' }>): void {
+    const one = this.asked.get(id);
+    if (!one) {
+      return;
+    }
+    if (wrong !== undefined || part !== one.parts.length || part >= parts || parts > MOST_PARTS) {
+      this.asked.delete(id);
+      one.fail(new Error(wrong ?? 'The answer of the host did not arrive whole.'));
+      return;
+    }
+    one.parts.push(text);
+    if (one.parts.length === parts) {
+      this.asked.delete(id);
+      one.done(one.parts.join(''));
+    }
+  }
+  /* what was asked is answered no more, as once the host is away */
+  private unanswered(): void {
+    const asked = [...this.asked.values()];
+    this.asked.clear();
+    for (const one of asked) {
+      one.fail(new Error('The host did not answer.'));
+    }
+  }
   /* what this page does now; sent at most thirty times a second, the last of a burst always */
   doing(doing: Doing): void {
     if (!this.host || this.over) {
@@ -215,6 +260,7 @@ export class GuestCollaboration {
   /* forgets the drawing, as when the collaboration ended (FR-013) */
   private forget(): void {
     this.over = true;
+    this.unanswered();
     this.held.clear();
     this.items = undefined;
   }
@@ -345,6 +391,9 @@ export class GuestCollaboration {
         this.events.presence?.(by, doing);
         return;
       }
+      case 'answer':
+        this.answered(message);
+        return;
       case 'roster':
         this.events.roster?.(message.participants);
         return;

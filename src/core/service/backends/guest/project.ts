@@ -50,6 +50,8 @@ export interface Held {
   kind: string;
   icon?: string;
   colour?: string;
+  /* the tools that were added to it, by their types without a version */
+  tools?: readonly string[];
 }
 
 /* the folder of the project in the worker's folder */
@@ -201,6 +203,7 @@ export class GuestProject {
         kind: one.kind,
         ...(one.icon ? { icon: one.icon } : {}),
         ...(one.colour ? { colour: one.colour } : {}),
+        ...(one.tools?.length ? { tools: one.tools } : {}),
         document: starterOf(one.kind, one.name) ?? '',
         canvas: this.canvases.get(one.id) ?? [],
         children: children.map(child => {

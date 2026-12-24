@@ -325,7 +325,7 @@ const Mark = ({
 const Unshown = ({ host, item, shown }: { host: ToolHost; item: Item; shown: ReturnType<typeof usePdf> }): VNode => (
   <div class="pd-unshown">
     <p>
-      The PDF file is not shown here.{' '}
+      The PDF file is not shown here. {shown.refused ? `${shown.refused} ` : ''}
       {shown.passages.length ? 'These passages of it are marked:' : 'No passage of it is marked.'}
     </p>
     {shown.passages.map(passage => (

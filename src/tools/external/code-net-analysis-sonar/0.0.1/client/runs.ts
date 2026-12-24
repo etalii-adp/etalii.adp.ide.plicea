@@ -187,7 +187,7 @@ export async function load(host: ToolHost, item: Item): Promise<void> {
   try {
     const there = await ask<State>(host, item, 'state');
     set(item.id, { ...there, loaded: true });
-    if (!there.report && !there.progress) {
+    if (!there.report && !there.progress && !host.service.forGuest) {
       await look(host, item);
     }
   } catch (error) {
@@ -196,6 +196,34 @@ export async function load(host: ToolHost, item: Item): Promise<void> {
   }
   tellProblems(host, item);
 }
+
+/** Asks again what there is of an item, for a guest of a collaboration, whom nothing is told of an analysis: only what is
+    new is drawn. The host may be away for a moment, so an answer that does not come is asked for the next time. */
+export async function loadAgain(host: ToolHost, item: Item): Promise<void> {
+  const { report: had, progress, lines } = keptOf(item.id).state;
+  let there: State;
+  try {
+    there = await ask<State>(host, item, 'state', had ? { has: had.at } : {});
+  } catch {
+    return;
+  }
+  const report = there.same ? had : there.report;
+  if (
+    report?.at === had?.at &&
+    there.progress?.step === progress?.step &&
+    there.progress?.startedAt === progress?.startedAt &&
+    there.lines.length === lines.length &&
+    there.lines.at(-1) === lines.at(-1)
+  ) {
+    return;
+  }
+  set(item.id, { ...there, report, loaded: true });
+  if (report?.at !== had?.at) {
+    tellProblems(host, item);
+  }
+}
+/* how often a guest's page asks again while it shows an analysis, in milliseconds */
+const AGAIN = 10_000;
 
 /** Looks what an analysis needs that is not here. */
 export async function look(host: ToolHost, item: Item): Promise<void> {
@@ -280,7 +308,9 @@ export function useAnalysisOf(host: ToolHost, item: Item): AnalysisState {
     if (!started.has(item.id)) {
       void load(host, item);
     }
+    const again = host.service.forGuest ? setInterval(() => void loadAgain(host, item), AGAIN) : undefined;
     return () => {
+      clearInterval(again);
       one.told.delete(tell);
     };
   }, [item.id]);

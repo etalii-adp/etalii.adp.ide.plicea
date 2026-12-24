@@ -20,7 +20,7 @@ import type { Shared } from '../../../storage/collaborate/patch';
 import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, isLevel, type GuestServer } from './project';
-import { ALLOWED, GuestWire, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
+import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 import { present } from '../../../platform/present';
 
 /* what a guest's page writes the canvas of a level with, and what each is called as a change */
@@ -40,6 +40,8 @@ export interface ScopePort {
   /* from: the document the page changed, where that is not the last one written for it (GuestCollaboration.changed) */
   changed: (after: unknown, label: string, doc: string, from?: unknown) => void;
   undo: (redo: boolean, doc: string) => void;
+  /* asks the host for what a document shows and does not hold; a page that asks nothing has none */
+  ask?: (name: string, args: string, doc: string) => Promise<string>;
 }
 
 /* the item that opens: the first the host shares, with the items above it */
@@ -93,6 +95,9 @@ export class ScopeGuestBackend extends GuestWire {
   protected override looksAt(itemId: string): boolean {
     return this.looking || !!this.forms.get(itemId)?.lookedAt;
   }
+  protected askHost(name: string, args: string, itemId: string): Promise<string> {
+    return this.port.ask?.(name, args, itemId) ?? Promise.reject(new Error(ONLY_DRAWN));
+  }
   protected labels(): { undo: string; redo: string } {
     const [undo, redo] = [this.said.get(this.target(false)), this.said.get(this.target(true))];
     return { undo: undo?.undo ?? '', redo: redo?.redo ?? '' };
@@ -118,6 +123,9 @@ export class ScopeGuestBackend extends GuestWire {
     }
     if (!ALLOWED.has(name)) {
       throw new Refused('read-only', ONLY_DRAWN);
+    }
+    if (HOST_ANSWERS.has(name)) {
+      return this.fromHost(name, method.output, request as HostAsked);
     }
     if (name === 'History.Undo' || name === 'History.Redo') {
       this.takeBack(name === 'History.Redo');

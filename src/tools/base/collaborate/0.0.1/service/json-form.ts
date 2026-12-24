@@ -25,6 +25,9 @@ export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): Share
     ...(kind.companions
       ? { companions: (doc: unknown) => (kind.isDocument(doc) ? present(kind.companions, 'kind.companions')(doc) : []) }
       : {}),
+    ...(kind.bytes
+      ? { bytes: (doc: unknown) => (kind.isDocument(doc) ? present(kind.bytes, 'kind.bytes')(doc) : []) }
+      : {}),
     welcomeText: (identity, shared) =>
       JSON.stringify({
         identity: { id: identity.id, name: identity.name, kind: identity.kind },

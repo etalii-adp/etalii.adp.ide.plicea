@@ -128,6 +128,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
           undo: (redo, doc) => {
             guest.undo(redo, doc);
           },
+          ask: (name, args, doc) => guest.ask(name, args, doc),
         },
         guestServer(),
       );
@@ -172,6 +173,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
           undo: redo => {
             guest.undo(redo);
           },
+          ask: (name, args) => guest.ask(name, args),
         },
         guestServer(),
       );

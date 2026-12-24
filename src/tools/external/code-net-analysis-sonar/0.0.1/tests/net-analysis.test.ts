@@ -338,6 +338,16 @@ test('an analysis scans, builds, tests with coverage and reads the results, and 
     /Dispose it/,
   );
   assert.match(calls.summary.agent?.said(await calls.summary.run({}, host), {}) ?? '', /1 new and 1 gone/);
+  /* a page that has the last report is not sent it again */
+  const at = second.report?.at;
+  assert.equal((await calls.state.run({}, host)).report?.at, at);
+  const again = await calls.state.run({ has: at }, host);
+  assert.deepEqual([again.report, again.same], [null, true]);
+});
+
+test('a guest of a collaboration only looks at an analysis', () => {
+  const looked = Object.entries(calls).flatMap(([name, call]) => ('looked' in call ? [name] : []));
+  assert.deepEqual(looked.sort(), ['rule', 'source', 'state', 'uncovered']);
 });
 
 test('an analysis of code that does not compile says where, and leaves the last report', async () => {

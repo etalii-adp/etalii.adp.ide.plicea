@@ -592,12 +592,31 @@ export function notRunningOn(
   }
   return not;
 }
+/* The tools that are off for a guest of a collaboration. A tool without a kind shows what its service answers, which for a
+   guest the host's does: one whose calls guests may look at (ToolCall.looked) is there wherever the guest is, and one
+   that answers calls and none for guests is nowhere. */
+export function notLookedAt(
+  place: ToolPlace,
+  named: Parameters<typeof notRunningOn>[1],
+  user: Pick<ToolSet, 'added' | 'calls'>,
+): ReadonlySet<string> {
+  const not = new Set(notRunningOn(place, named));
+  for (const type of Object.keys(user.added ?? {})) {
+    const tool = type.replace(/^adp\//, '');
+    if (Object.values(user.calls?.[type] ?? {}).some(call => call.looked)) {
+      not.delete(tool);
+    } else {
+      not.add(tool);
+    }
+  }
+  return not;
+}
 /* The sets as an entry point gives them at the place it runs: without what the tools do that do not run there, as a
    project that switched them off has them (setWithout), with which those are, where each tool can run and its tag,
    which the pages are told (layers.proto, tools_off, tool_places, tool_tags and tool_discoveries). */
-export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace): GivenTools {
+export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace, forGuest = false): GivenTools {
   const named = statements.named ?? {};
-  const notHere = notRunningOn(place, named);
+  const notHere = forGuest ? notLookedAt(place, named, tools.user) : notRunningOn(place, named);
   return {
     ...tools,
     user: setWithout(tools.user, statements, notHere),

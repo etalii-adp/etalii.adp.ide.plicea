@@ -32,7 +32,7 @@ Settings > Tools > .NET Sonar analysis has the address of the server and the tok
 
 For the coverage, a project of tests needs the package `coverlet.collector`, which the xUnit template of .NET adds.
 
-An analysis runs programs, so it needs Plicea on your own computer: the online version does not have it. The guests of a collaboration do not see the view.
+An analysis runs programs, so it needs Plicea on your own computer: the online version does not have it. The guests of a collaboration on the solution or project look at your last analysis, search and filter it, and see one that runs, but only you run or stop one.
 
 ## The agent
 

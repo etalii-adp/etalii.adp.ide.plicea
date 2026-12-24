@@ -27,6 +27,8 @@ export {
   Steps,
   type Taken,
 } from '../../../../core/storage/collaborate/patch';
+/* the name a guest asks the bytes of a file by, of those a form says it shares (SharedForm.bytes) */
+export { BYTES } from '../../../../core/storage/collaborate/protocol';
 export type {
   CanvasDocument,
   CanvasNote,

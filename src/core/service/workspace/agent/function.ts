@@ -1,6 +1,6 @@
 /* A function as an agent is offered it, and what it answers: the shape Plicea's own functions (tools.ts, downloads.ts,
    hierarchy.ts) and those of the tools are offered in, to a model (model.ts) and over MCP (mcp.ts). */
-import type { AgentEffect, AgentParameters } from '../../../platform/service/agent';
+import type { AgentEffect, AgentFile, AgentParameters } from '../../../platform/service/agent';
 
 /** A function as an agent is offered it. */
 export interface AgentTool {
@@ -23,6 +23,8 @@ export interface AgentTool {
 }
 export interface AgentToolAnswer {
   readonly said: string;
+  /* a file it shows, as it is */
+  readonly file?: AgentFile;
   readonly failed?: boolean;
   /* the items it changed */
   readonly changed?: readonly string[];

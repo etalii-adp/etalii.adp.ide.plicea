@@ -125,6 +125,8 @@ export const sharedPage: SharedPage = {
   sharedView: () =>
     sharedViewFor(new URL(pageStorage().identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
   toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
+  callForGuest: (item, tool, name, args) => openedProject().tools.callForGuest(item.id, name, args, tool),
+  bytes: (item, path) => openedProject().content.beside(item, path),
   children: (item, holder) => {
     if (!openedProject().solution.held(item, holder)) {
       void openedProject().solution.expand(item, holder);

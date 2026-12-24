@@ -5,10 +5,8 @@
 import assert from 'node:assert/strict';
 import { appendFile, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
-import type { SharedPage } from '../../src/core/client/common/tool/contract';
-import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
-import { Refused, Storage, type Item, type ProjectStorage } from '../../src/core/storage';
+import { test } from 'node:test';
+import { Refused } from '../../src/core/storage';
 import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
 import { linkOf } from '../../src/core/storage/collaborate/link';
 import { Hostings } from '../../src/tools/base/collaborate/0.0.1/client/session';
@@ -17,138 +15,9 @@ import { sharedFormOf, sharedKinds } from '../../src/tools/base/collaborate/0.0.
 import { newShortGuid } from '../../src/core/platform/ids';
 import { present } from '../../src/core/platform/present';
 import { Room } from './collaborate-wires';
-import { guestServer } from './example-server';
 import { commit, write } from './on-disk';
 import { opened as realOpened, until } from '../support/real-files';
-
-type Real = Awaited<ReturnType<typeof realOpened>>;
-const closing: Array<() => Promise<unknown>> = [];
-after(async () => {
-  for (const close of closing) {
-    await close();
-  }
-});
-
-/* what the page of the host hands a collaboration (src/core/client/common/ide/shared-page.ts), on its stores */
-function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []): SharedPage {
-  const { content, solution } = project;
-  return {
-    doc: item => content.doc(item),
-    write: async (item, doc) => {
-      await content.settled(item);
-      await content.write(item, doc, undefined, true);
-    },
-    text: item => {
-      const text = content.text(item);
-      return text !== undefined && content.held(item)?.notText ? null : text;
-    },
-    writeText: async (item, text) => {
-      await content.settled(item);
-      await content.write(item, text, undefined, true);
-    },
-    now: item => solution.byId(item.id),
-    byId: id => solution.byId(id),
-    onArrive: listener => content.onArrive(listener),
-    redraw: () => undefined,
-    wire: () => room.join(),
-    sharedView: () => 'https://example.test/collaborate/',
-    children: (item, holder) => {
-      if (!solution.held(item, holder)) {
-        void solution.expand(item, holder);
-      }
-      return item.children;
-    },
-    release: holder => {
-      solution.release(holder);
-    },
-    canvas: () => ({ places: [], flows: [], notes: [] }),
-    writeCanvas: async (level, _before, now) =>
-      void drawn.push(`${level.kind} ${now.notes.map(note => note.text).join()}`),
-    file: (owner, path) => {
-      const read = content.file(owner, path, true);
-      return (
-        read && {
-          text: read.text,
-          version: read.version,
-          notText: read.notText,
-          writable: read.editable && !read.readOnly,
-        }
-      );
-    },
-    fileNow: (owner, path) => content.again(owner, { owner, path }),
-    saveFile: (owner, path, text, version) => content.save(owner, text, version, { owner, path }),
-    onChanged: listener => solution.onArrived(listener),
-  };
-}
-
-/* a host who shares an item of an example, and Ana, who opens its link */
-async function shared(example: string, path: string, before?: (real: Real) => Promise<void>) {
-  const real = await realOpened(example);
-  await before?.(real);
-  const root = path ? await real.item(path) : real.project.solution.root;
-  const room = new Room();
-  /* the canvases a guest changed, each as the kind of its level and the notes on it */
-  const drawn: string[] = [];
-  const hostings = new Hostings(pageOn(real.project, room, drawn));
-  const { link, hosting } = await hostings.start(root, { name: 'Dana', access: 'edit' });
-  const parts = linkOf(new URL(link).hash);
-  assert.ok(!('wrong' in parts));
-  const worker = await guestServer();
-  closing.push(() => hostings.stopAll(), worker.close);
-  let backend: ScopeGuestBackend | undefined;
-  const refused: string[] = [];
-  const ana = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
-    items: items => {
-      if (backend) {
-        backend.items(items);
-        return;
-      }
-      backend = new ScopeGuestBackend(
-        items,
-        {
-          changed: (now, label, doc, from) => {
-            ana.changed(now, label, doc, from);
-          },
-          undo: (redo, doc) => {
-            ana.undo(redo, doc);
-          },
-        },
-        worker.server,
-      );
-    },
-    drawing: (drawing, identity, form) => backend?.shown(drawing, identity, form),
-    refused: (_code, message) => void refused.push(message),
-  });
-  ana.join(parts.link, 'Ana');
-  await until('The welcome', () => !!backend);
-  const guest = backend as unknown as ScopeGuestBackend;
-  const storage = new Storage(guest);
-  await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
-  const project = await storage.open(guest.projectId);
-  const holder = {};
-  /* an item as Ana sees it, by its name, once it is there */
-  const item = async (name: string): Promise<Item> => {
-    let found: Item | undefined;
-    await until(`${name} at the guest`, async () => {
-      for (const one of project.solution.all()) {
-        if (one.children && !project.solution.held(one, holder)) {
-          await project.solution.expand(one, holder);
-        }
-      }
-      found = [...project.solution.all()].find(one => one.name === name);
-      return !!found && guest.opens(found.id);
-    });
-    return found as unknown as Item;
-  };
-  const text = async (of: Item, is: (now: string) => boolean): Promise<string> => {
-    await until(`The text of ${of.name} at the guest`, () => is(project.content.text(of) ?? ''));
-    return project.content.text(of) ?? '';
-  };
-  /* what is on the host's disk, once it is so */
-  const onDisk = (file: string, is: (now: string) => boolean): Promise<void> =>
-    until(`${file} on disk`, async () => is(await real.onDisk(file)));
-  return { real, hosting, hostings, project, guest, item, text, onDisk, refused, ana, drawn };
-}
+import { pageOn, shared } from './collaborate-shared';
 
 test('every kind Peter named is shared', () => {
   const kinds = new Set(sharedKinds());

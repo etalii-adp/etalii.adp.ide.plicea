@@ -65,6 +65,8 @@ export interface SharedItem {
   icon?: string;
   colour?: string;
   open: boolean;
+  /* the tools that were added to it, by their types: what they show of it a guest looks at (ask) */
+  tools?: string[];
 }
 
 /* the version of the tool the host's project makes the documents of a kind with (etalii.adp spec 102, contracts/
@@ -80,6 +82,7 @@ export type GuestMessage =
   | { v: 1; t: 'undo'; doc?: string }
   | { v: 1; t: 'redo'; doc?: string }
   | ({ v: 1; t: 'presence' } & Doing)
+  | { v: 1; t: 'ask'; id: number; name: string; args: string; doc?: string }
   | { v: 1; t: 'again' }
   | { v: 1; t: 'leave' };
 
@@ -113,6 +116,7 @@ export type HostMessage =
   | { v: 1; t: 'trail'; trail: Crumb[] }
   | { v: 1; t: 'items'; items: SharedItem[] }
   | { v: 1; t: 'document'; doc: string; document: string; undo: string; redo: string }
+  | { v: 1; t: 'answer'; id: number; part: number; parts: number; text: string; wrong?: string }
   | { v: 1; t: 'tools'; tools: SharedTool[] }
   | { v: 1; t: 'ended'; why: EndedWhy };
 
@@ -181,9 +185,18 @@ const participant = shape({ id: ID, name: nameOk, avatar, access: oneOf(ACCESSES
 const crumb = shape({ name: str(400), kind: str(200) }, { icon: str(200), colour: str(40) });
 const sharedItem = shape(
   { id: ID, parent: str(64), name: str(400), kind: str(200), open: value => typeof value === 'boolean' },
-  { icon: str(200), colour: str(40) },
+  { icon: str(200), colour: str(40), tools: list(str(200), 64) },
 );
 const sharedTool = shape({ kind: str(200), version: str(64) });
+/* the longest arguments a guest asks with, and the longest part an answer is sent in, both in characters: a part that is
+   all quotes, or all characters of three bytes, is still a message */
+const MOST_ASKED = 20_000;
+export const ANSWER_PART = 600_000;
+/* what a guest asks for the bytes of a file its document names by; a call of a tool is asked by the tool's type and the
+   call's name, with a slash between them */
+export const BYTES = 'bytes';
+/* the most parts an answer is sent in */
+export const MOST_PARTS = 24;
 /* the most items a shared hierarchy shows */
 export const MOST_ITEMS = 5_000;
 const doing = {
@@ -203,6 +216,7 @@ export const GUEST_MESSAGES: Record<GuestMessage['t'], Check> = {
   undo: shape({ ...V, t: oneOf(['undo']) }, { doc: ID }),
   redo: shape({ ...V, t: oneOf(['redo']) }, { doc: ID }),
   presence: shape({ ...V, t: oneOf(['presence']) }, doing),
+  ask: shape({ ...V, t: oneOf(['ask']), id: count, name: str(300), args: str(MOST_ASKED) }, { doc: ID }),
   again: shape({ ...V, t: oneOf(['again']) }),
   leave: shape({ ...V, t: oneOf(['leave']) }),
 };
@@ -233,6 +247,10 @@ export const HOST_MESSAGES: Record<HostMessage['t'], Check> = {
   trail: shape({ ...V, t: oneOf(['trail']), trail: list(crumb, 64) }),
   items: shape({ ...V, t: oneOf(['items']), items: list(sharedItem, MOST_ITEMS) }),
   document: shape({ ...V, t: oneOf(['document']), doc: ID, document: str(), undo: str(80), redo: str(80) }),
+  answer: shape(
+    { ...V, t: oneOf(['answer']), id: count, part: count, parts: count, text: str(ANSWER_PART) },
+    { wrong: str(400) },
+  ),
   tools: shape({ ...V, t: oneOf(['tools']), tools: list(sharedTool, 1_000) }),
   ended: shape({ ...V, t: oneOf(['ended']), why: oneOf(ENDED_WHY) }),
 };

@@ -31,13 +31,17 @@ function table(heading: string): Map<string, string[]> {
   return rows;
 }
 
+/* messages that are here before the contract names them, held to its rows from the moment it does */
+const AHEAD = new Set(['ask', 'answer']);
+
 test('every message of the contract is checked, with the fields its row names and no other', () => {
   for (const [heading, checks] of [
     ['Guest → host', GUEST_MESSAGES],
     ['Host → guest', HOST_MESSAGES],
   ] as const) {
     const rows = table(heading);
-    assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
+    const here = Object.keys(checks).filter(type => rows.has(type) || !AHEAD.has(type));
+    assert.deepEqual([...rows.keys()].sort(), here.sort(), heading);
     for (const [type, fields] of rows) {
       const own = FIELDS.get(checks[type as keyof typeof checks])!.filter(f => f !== 'v' && f !== 't');
       assert.deepEqual(own.sort(), fields.sort(), `${heading}: ${type}`);

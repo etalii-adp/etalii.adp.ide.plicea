@@ -371,6 +371,8 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }) {
       one.quality === 'hotspot'
         ? (report?.address ?? '').replace('/dashboard?', '/security_hotspots?') + `&hotspots=${one.key}`
         : (report?.address ?? '').replace('/dashboard?', '/project/issues?') + `&open=${one.key}`,
+    /* whether the analysis is only looked at, by a guest of a collaboration */
+    onlyLooks: host.service.forGuest,
     with: takesIn(host, item),
     setTests: (on: boolean) => {
       choose(host, item, on ? { tests: true } : { tests: false, coverage: false });

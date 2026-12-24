@@ -23,6 +23,7 @@ export { PACKAGES } from '../../loader/packaged';
 export async function packagedTools(
   module: PackageModule,
   place: ToolPlace,
+  forGuest = false,
 ): Promise<{ tools: GivenTools; statements: Statements }> {
   const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, {
     serving: true,
@@ -31,7 +32,7 @@ export async function packagedTools(
       log.error('tools', words);
     },
   });
-  const tools = givenHere({ ...sets, readers }, statements, place);
+  const tools = givenHere({ ...sets, readers }, statements, place, forGuest);
   provideTools(tools);
   provideStores(serves);
   return { tools, statements };

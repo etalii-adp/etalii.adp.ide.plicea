@@ -19,7 +19,7 @@ import type { SharedForm } from '../../../storage/collaborate/forms';
 import type { Shared } from '../../../storage/collaborate/patch';
 import type { Crumb } from '../../../storage/collaborate/protocol';
 import { GuestProject, type GuestServer, type Held } from './project';
-import { ALLOWED, GuestWire, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
+import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 
 export { ALLOWED, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 export type { GuestServer } from './project';
@@ -30,6 +30,8 @@ export interface GuestPort {
      is not the last one written for it (GuestCollaboration.changed) */
   changed: (after: unknown, label: string, from?: unknown) => void;
   undo: (redo: boolean) => void;
+  /* asks the host for what the document shows and does not hold; a page that asks nothing has none */
+  ask?: (name: string, args: string) => Promise<string>;
 }
 
 /* what the host's welcome brings: the document as its objects, what identifies it, the path to it, and how it is
@@ -92,6 +94,9 @@ export class GuestBackend extends GuestWire {
   protected override looksAt(): boolean {
     return this.looking || !!this.welcomed.form.lookedAt;
   }
+  protected askHost(name: string, args: string): Promise<string> {
+    return this.port.ask?.(name, args) ?? Promise.reject(new Error(ONLY_DRAWN));
+  }
   protected labels(): { undo: string; redo: string } {
     return this.said;
   }
@@ -104,6 +109,9 @@ export class GuestBackend extends GuestWire {
   ): Promise<MessageShape<O>> {
     if (!ALLOWED.has(name)) {
       throw new Refused('read-only', ONLY_DRAWN);
+    }
+    if (HOST_ANSWERS.has(name)) {
+      return this.fromHost(name, method.output, request as HostAsked);
     }
     if (name === 'History.Undo' || name === 'History.Redo') {
       /* carried out at the host, of this guest's own steps; what changed arrives from there */

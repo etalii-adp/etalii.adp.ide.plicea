@@ -546,6 +546,9 @@ export interface HostService {
   /* a call of the service of the item's kind; tool names, by its type, the one without a kind that was added to the item
      and asks its own service, as adp/code-net-analysis-sonar */
   call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>, tool?: string) => Promise<R>;
+  /* true in the page of a guest of a collaboration, who only looks: the host answers the calls the tool lets guests
+     look at (ToolCall.looked) and no other, and pushes nothing */
+  readonly forGuest: boolean;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
   on: (kind: string, topic: string, run: (body: unknown) => void) => () => void;
 }
@@ -942,6 +945,10 @@ export interface SharedPage {
   /* the version of the tool the project makes the documents of a kind with, by the name of the kind, where the page
      knows it: the guests of a collaboration are told, and one whose page has another takes no part */
   toolVersion?: (kind: string) => string | undefined;
+  /* What a guest looks at that is no part of a document: the answer of a call a tool of the item lets guests look at, by
+     the type of the tool ('' for that of its kind), as JSON; and the bytes of a file its document names. */
+  callForGuest?: (item: Item, tool: string, name: string, args: string) => Promise<string>;
+  bytes?: (item: Item, path: string) => Promise<Uint8Array>;
   /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
      while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
      items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */

@@ -4,6 +4,7 @@
    keeps no command of the history (research R8), and the breadcrumb of the document. A change of the document that the
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
+import { answered } from './asks';
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { sharedFormOf, sharedKinds, sharingReady } from '../service/forms';
@@ -117,6 +118,7 @@ export class Hosting {
       write: drawing => this.write(drawing),
       trail: () => trailOf(this.item),
       tools: () => toolsOf(this.page, [this.item.kind]),
+      asked: (name, args) => answered(this.page, this.item, { form: this.form, doc: this.docNow() }, name, args),
     };
     this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.unarrive = this.page.onArrive(() => {
@@ -252,6 +254,14 @@ export class ScopeHosting {
           ...[...this.open.values()].map(item => item.kind),
           ...(this.plain.size ? [PLAIN_FILE] : []),
         ]),
+      asked: async (name, args, doc) => {
+        const item = this.open.get(doc ?? '');
+        if (!item) {
+          throw new Error('The host does not share that.');
+        }
+        const form = sharedFormOf(item.kind);
+        return answered(this.page, item, { form, doc: form?.bytes && this.docOf(item) }, name, args);
+      },
     };
     this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.items();
@@ -298,6 +308,7 @@ export class ScopeHosting {
       kind: item.kind,
       ...(item.icon ? { icon: item.icon } : {}),
       ...(item.colour ? { colour: item.colour } : {}),
+      ...(opens && item.tools?.length ? { tools: [...item.tools] } : {}),
       open: opens,
     });
     const above: Item[] = [];

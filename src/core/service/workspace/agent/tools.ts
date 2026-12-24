@@ -390,6 +390,7 @@ export async function agentTools(
               label: done.label && `Agent: ${done.label}`,
               answer: {
                 said: done.said,
+                ...(done.file ? { file: done.file } : {}),
                 changed: done.document === undefined ? [] : [node.id],
                 step: done.label ? `${done.label} in ${node.found.name}` : undefined,
               } satisfies AgentToolAnswer,

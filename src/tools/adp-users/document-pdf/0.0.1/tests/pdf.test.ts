@@ -109,6 +109,10 @@ test('the agent sets the PDF file, reads its pages and finds words in it', async
   assert.match(read.said, /^Page 2 of 3:/);
   assert.match(read.said, /Every batch passes the same checks/);
   await assert.rejects(run(policy(), 'read_pages', { from: 9 }), /a page from 1 to 3/);
+  const { said, file } = await run(policy(), 'view_pdf');
+  assert.equal(said, '"data-quality-policy.pdf", of 3 pages.');
+  assert.equal(file?.mediaType, 'application/pdf');
+  assert.equal(Buffer.from(file.bytes.subarray(0, 5)).toString(), '%PDF-');
   assert.match((await run(policy(), 'find_text', { words: 'TWO PERCENT' })).said, /page 1: When more than two percent/);
   assert.match((await run(policy(), 'find_text', { words: 'unicorn' })).said, /No page says/);
 });
