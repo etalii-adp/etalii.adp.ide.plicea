@@ -15,6 +15,7 @@ import { WatchedRoot } from '../../../git/program/status';
 import { underLink } from '../../../git/program/within';
 import { DiskProject } from '../project';
 import type { ItemInit, Node } from '../nodes';
+import { ProjectChecks } from '../folder-checks';
 import { endWorkersIn } from '../tool-workers';
 import { watch } from '../watch';
 import { Changes } from '../write';
@@ -153,6 +154,11 @@ export class OpenProjects implements OpenedProjects {
       linkedRoots: linkedOf(disk),
       asked: new Set(),
       knowing: Promise.resolve(),
+      checks: new ProjectChecks(
+        disk,
+        run => (this.workspace.tools ? this.workspace.tools.within(projectId, run) : run()),
+        () => this.tellStatus(opened),
+      ),
       stop: () => undefined,
       stopped: false,
       linked: new Map(),
@@ -168,6 +174,9 @@ export class OpenProjects implements OpenedProjects {
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole(true);
+        if (!opened.stopped) {
+          opened.checks.start();
+        }
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) {
           return;
         }
@@ -195,6 +204,7 @@ export class OpenProjects implements OpenedProjects {
         stop();
       }
       opened.linked.clear();
+      opened.checks.stop();
       endWorkersIn(disk.id);
       for (const root of [opened.git, ...opened.roots.values()]) {
         root.stop();
@@ -344,6 +354,7 @@ export class OpenProjects implements OpenedProjects {
         void root.refresh().catch(ignored('workspace/stores/opened'));
       }
     }
+    paths = [...paths];
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);
     /* a link that is new or gone, or that reads another commit, is another repository in what git says (FR-041) */
@@ -389,6 +400,7 @@ export class OpenProjects implements OpenedProjects {
     }
     /* what spans the project is told once the whole of it was read */
     await disk.whole();
+    opened.checks.changed(paths);
     const levels = JSON.stringify(disk.levels());
     if (levels !== opened.levels) {
       opened.levels = levels;

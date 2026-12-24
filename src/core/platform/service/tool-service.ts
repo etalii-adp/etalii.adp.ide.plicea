@@ -69,6 +69,9 @@ export interface ToolServiceHost {
   forget: (name: string) => Promise<void>;
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
   push: (topic: string, body: unknown) => void;
+  /** has the folder checks (FolderChecks) of the item and of what is under it run again, as after its packages were
+      installed or it was built, which writes files no check follows one by one */
+  readonly checkAgain?: () => void;
   readonly offered: ToolOffer;
   /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
       where the project is no folder there, as in the online version. For an item under a link to a repository that is

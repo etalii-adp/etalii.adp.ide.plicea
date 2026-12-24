@@ -276,7 +276,12 @@ export function changes(r: Repository, w: Work): Answering {
     checkIgnore: async (dir, [paths]) => {
       const found: string[] = [];
       for (const path of paths as string[]) {
-        if (await ignored(dir, path)) {
+        /* a folder that is there is one to git, whether it is asked with a / at its end or without */
+        const folder = await fs.promises.stat(`${dir}/${path}`).then(
+          about => about.isDirectory(),
+          () => false,
+        );
+        if (await ignored(dir, folder ? `${path}/` : path)) {
           found.push(path);
         }
       }

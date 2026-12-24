@@ -10,6 +10,7 @@ import type { ToolVersionThere } from '../../../loader/loaded';
 import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
+import type { ProjectChecks } from '../folder-checks';
 import type { Changes, Done } from '../write';
 
 /* A project that is open in the program, as the stores keep it while it is (opened.ts) */
@@ -39,6 +40,8 @@ export interface Opened {
   asked: Set<string>;
   /* the last time the levels were made to know the files git names: the next one starts when it is done */
   knowing: Promise<void>;
+  /* the checks of its items that are folders (../folder-checks.ts) */
+  checks: ProjectChecks;
   /* ends the watching of its folder */
   stop: () => void;
   /* the program stopped it: what was still being worked out for it is said to nobody, and kept nowhere */
