@@ -171,6 +171,9 @@ const answers = {
   },
   'textDocument/rename': ({ textDocument, position, newName }) => {
     const { word } = wordAt(textOf(textDocument.uri), position);
+    if (!word) {
+      return null;
+    }
     const changes = {};
     for (const uri of new Set([textDocument.uri, ...texts.keys()])) {
       const edits = usesOf(uri, word).map(({ range }) => ({ range, newText: newName }));

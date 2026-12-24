@@ -9,6 +9,7 @@ import type {
   PageCompleted,
   PageLanguage,
   PagePlace,
+  PageRenamed,
   PageReach,
   ServingTool,
 } from '../../../../../core/client/common/tool/kit';
@@ -317,6 +318,25 @@ export const language: PageLanguage = {
   definition: async (address, line, column) =>
     (await askAt<readonly PagePlace[]>('definition', address, line, column)) ?? [],
   uses: async (address, line, column) => (await askAt<readonly PagePlace[]>('uses', address, line, column)) ?? [],
+  rename: async (address, line, column, to, apply) => {
+    const reach = page();
+    const one = shown.get(address);
+    if (!reach || !one) {
+      return { files: [], applied: false };
+    }
+    /* the language service is told the text that shows first; what it refuses is the reason the page gives */
+    clearTimeout(one.timer);
+    one.timer = undefined;
+    await tell(address);
+    return reach
+      .project()
+      .tools.call<PageRenamed>(
+        reach.model.root().id,
+        'rename',
+        { file: address, line, column, to, apply },
+        one.by.tool,
+      );
+  },
 };
 
 /* the settings were kept: how each language that was asked is, is asked again, since its tool may have been switched

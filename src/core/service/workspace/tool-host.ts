@@ -12,13 +12,16 @@ import type { Account } from './accounts';
 import { readThrough, type Node } from './nodes';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
 import { toolLevelsFor, toolSettingsFor } from './stores/layers';
-import { documentForAgent, documentOf } from './stores/content';
+import { documentForAgent, documentOf, saving } from './stores/content';
+import { carryOut, inTurn } from './stores/history';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { repositoryOf } from './tool-repository';
 import { bytesAt } from './hierarchy';
 import { readKept, writeKept } from './system';
+import { versionOf } from './text';
 import { workersFor } from './tool-workers';
+import type { Step } from './write';
 import { toolTrust } from './trust';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
@@ -73,6 +76,8 @@ export async function toolServiceHost(
   kind: CalledTool,
   /* true only where a page of the person makes the call: the agent's calls answer no question a person is asked */
   byPerson = false,
+  /* the call it is handed for, where it is one: what a tool writes is a command of the person who made it */
+  call?: Call,
 ): Promise<ToolServiceHost> {
   const type = `adp/${kind.called}`;
   const levels = await toolLevelsFor(workspace, account, project, kind.name);
@@ -157,6 +162,27 @@ export async function toolServiceHost(
       }
       return new TextDecoder().decode(bytes);
     },
+    ...(call
+      ? {
+          rewrite: (label: string, texts: Readonly<Record<string, string>>) =>
+            inTurn(project, async () => {
+              const steps: Step[] = [];
+              for (const [address, written] of Object.entries(texts)) {
+                const bytes = await bytesAt(project.disk, address);
+                if (!bytes) {
+                  throw new Refused('gone', `${address} is no longer there. Nothing was written.`);
+                }
+                const { step } = await saving(project, address, versionOf(bytes), written, true);
+                if (step) {
+                  steps.push(step);
+                }
+              }
+              if (steps.length) {
+                await carryOut(workspace, project, call, label, steps);
+              }
+            }),
+        }
+      : {}),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };

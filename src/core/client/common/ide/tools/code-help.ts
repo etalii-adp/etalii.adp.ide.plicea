@@ -5,15 +5,17 @@
    asked on a key's own turn, an answer for a text that is another by then is dropped, and nothing is offered that the
    language service does not offer. */
 import { h, type ComponentChild } from 'preact';
-import { raise } from '../../dom';
+import { $, $maybe, raise } from '../../dom';
 import { KEYS, pressed } from '../../keys';
-import { closePopup, menu, place, type MenuEntry } from '../../popups';
+import { closePopup, dialog, menu, place, type MenuEntry } from '../../popups';
+import { reason } from '../../reason';
 import type { Item, PageCompleted, PageLanguage, PagePlace } from '../../tool/kit';
+import { failed } from '../failed';
 import { languagePart } from '../given-parts';
 import { pathIn } from '../model';
 import { openAsText } from '../open';
 import { offsetOf } from '../text-place';
-import { HelpOffered, HelpPlaces, HelpSaid } from './code-help.tsx';
+import { HelpOffered, HelpPlaces, HelpSaid, RenameFiles, RenameName } from './code-help.tsx';
 import { asksToComplete, columnAt, foundAt, linesIn, narrowed, onPage, placeOf, readable } from './code-marks';
 
 /* how long the pointer rests at a place before what stands there is described */
@@ -295,6 +297,75 @@ async function places(one: Editing, at: At, what: 'definition' | 'uses'): Promis
   );
 }
 
+/* ---- another name for a name, everywhere --------------------------------------------------------------------------- */
+
+/* the name at a place of a text: the letters, digits, _ and $ around it */
+function nameAt(text: string, at: Place): string {
+  const line = linesIn(text)[at.line - 1] ?? '';
+  const part = /[\p{L}\p{N}_$]/u;
+  let [from, to] = [at.column - 1, at.column - 1];
+  while (from > 0 && part.test(line[from - 1])) {
+    from--;
+  }
+  while (to < line.length && part.test(line[to])) {
+    to++;
+  }
+  return line.slice(from, to);
+}
+/* Asks the new name beside the old one, shows the files that change, and changes them once that is confirmed: nothing
+   changes before, and what is refused is said with its reason (FR-017). */
+function rename(one: Editing, at: At): void {
+  const language = languageOf(one);
+  const field = fieldOf(one);
+  const name = field ? nameAt(field.value, at) : '';
+  if (!language || !field || !name || !offers(one, 'rename')) {
+    return;
+  }
+  closeHelp();
+  const address = one.address;
+  /* a rename that is refused is said in the Problems, of the item its text is of */
+  const { item } = one;
+  const refused = (error: unknown): void => {
+    failed(reason(error), undefined, item);
+  };
+  dialog(`Rename ${name}`, h(RenameName, { name }), 'Next', form => {
+    const to = $<HTMLInputElement>('#rn-n', form).value.trim();
+    if (!to || to === name) {
+      return;
+    }
+    language.rename(address, at.line, at.column, to, false).then(would => {
+      if (!would.files.length) {
+        return;
+      }
+      dialog(
+        `Rename ${name} to ${to}`,
+        h(RenameFiles, { files: would.files }),
+        'Rename',
+        () => {
+          language.rename(address, at.line, at.column, to, true).catch(refused);
+        },
+        'Cancel',
+        undefined,
+        { wide: true },
+      );
+    }, refused);
+  });
+  $maybe<HTMLInputElement>('#rn-n')?.select();
+}
+/** Whether the name at the cursor of the text that had the focus last can be given another name everywhere. */
+export const canRename = (): boolean => {
+  const one = shownLast();
+  return !!one && offers(one, 'rename');
+};
+/** Rename in Code: of the name at the cursor of the text that had the focus. */
+export function renameAtCursor(): void {
+  const one = shownLast();
+  const field = one && fieldOf(one);
+  if (one && field) {
+    rename(one, cursor(field));
+  }
+}
+
 /* the text the commands are about, where it still shows, and whether its language offers something */
 const shownLast = (): Editing | undefined => (last?.area.isConnected && fieldOf(last) ? last : undefined);
 /** Whether the text that had the focus last has a language service that offers something: 'definition' or 'uses'. */
@@ -330,7 +401,7 @@ const editingOf = (within: Element): Editing | undefined => {
 export function helpMenu(event: MouseEvent): void {
   const field = event.target instanceof HTMLTextAreaElement ? event.target : null;
   const one = field && editingOf(field);
-  if (!field || !one || !['describe', 'definition', 'uses'].some(what => offers(one, what))) {
+  if (!field || !one || !['describe', 'definition', 'uses', 'rename'].some(what => offers(one, what))) {
     return;
   }
   event.preventDefault();
@@ -357,6 +428,14 @@ export function helpMenu(event: MouseEvent): void {
       label: 'Show Description',
       shortcut: KEYS.describe,
       action: () => void describe(one, at, true),
+    },
+    {
+      label: 'Rename in Code',
+      shortcut: KEYS.renameName,
+      disabled: !offers(one, 'rename'),
+      action: () => {
+        rename(one, at);
+      },
     },
     '-',
     { label: 'Cut', shortcut: KEYS.cut, icon: 'cut', action: edit('cut') },
@@ -415,6 +494,10 @@ export function helpPressed(event: KeyboardEvent): boolean {
   }
   if (pressed(event, KEYS.complete)) {
     void complete(one);
+    return take();
+  }
+  if (pressed(event, KEYS.renameName) && offers(one, 'rename')) {
+    rename(one, cursor(field));
     return take();
   }
   if (pressed(event, KEYS.describe)) {

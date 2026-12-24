@@ -203,6 +203,29 @@
 .code.editing .marks i.warning {
   border-bottom-color: var(--yellow);
 }
+/* the files a rename changes, in the dialog that asks before it changes them */
+.rename-files {
+  max-height: min(320px, 50vh);
+  margin: 8px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  font-size: 12.5px;
+}
+.rename-files li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+.rename-files b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.rename-files span {
+  color: var(--muted);
+  white-space: nowrap;
+}
 /* the help of a language beside a place of a text: what stands there, what can be written and where a name is used */
 .menu.code-help {
   max-width: min(640px, calc(100vw - 24px));

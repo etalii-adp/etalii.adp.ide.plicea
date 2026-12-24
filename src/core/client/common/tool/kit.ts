@@ -83,6 +83,7 @@ export type {
   PageCompleted,
   PageLanguage,
   PagePlace,
+  PageRenamed,
   PagePart,
   ServingTool,
   PageReach,
