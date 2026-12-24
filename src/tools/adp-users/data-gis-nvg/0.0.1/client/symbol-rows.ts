@@ -7,7 +7,15 @@
    functions, the entities, the countries) is searched as it is typed. The modifiers the symbol takes are rows of their
    own, each typed as what it holds (modifierRows). What depends on the symbols comes from mil-sym-ts, loaded the first
    time; the rows are drawn again once it came. */
-import { choice, numbered, slid, sought, timed, typed, type PropRow } from '../../../../../core/client/common/tool/kit';
+import {
+  choice,
+  numbered,
+  slid,
+  sought,
+  typed,
+  type PropField,
+  type PropRow,
+} from '../../../../../core/client/common/tool/kit';
 import {
   dtgOf,
   localOf,
@@ -33,6 +41,14 @@ import {
 } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
 import { setLabel, symbolRefused } from '../format/symbol-set';
 import { present } from '../../../../../core/platform/present';
+
+/* a date and a time of day, as the browser picks them (2026-12-15T12:00); '' where it is emptied */
+const timed = (value: string, set: (value: string) => void, locked: boolean): PropField => ({
+  field: value,
+  set,
+  lock: locked,
+  input: 'datetime-local',
+});
 
 /* what came of a lookup, by what was asked: undefined while it is on its way */
 const came = new Map<string, unknown>();

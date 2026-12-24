@@ -21,9 +21,11 @@ import { Examples, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary,
 import {
   keptOf,
   madeOf,
+  asksNoRecipes,
   noAnswers,
   offeredOf,
   requestOf,
+  startEmpty,
   startWithExample,
   startWithSize,
   started,
@@ -215,6 +217,9 @@ async function start(): Promise<void> {
   /* what the project will say of itself in the list */
   const summary = (): string => {
     const chosen = size();
+    if (answers.empty) {
+      return 'Empty project';
+    }
     return chosen
       ? madeOf(
           chosen,
@@ -255,6 +260,8 @@ async function start(): Promise<void> {
           exampleId: answers.exampleId,
           choose: pickExample,
           press: pressExample,
+          empty: answers.empty,
+          chooseEmpty: pickEmpty,
         }),
       );
     }
@@ -302,7 +309,7 @@ async function start(): Promise<void> {
         render(false);
       },
       refused: nameRefused(),
-      icon: copied ? copied.icon : present(size(), 'size()').icon,
+      icon: copied ? copied.icon : (size()?.icon ?? catalogue.kind(SOLUTION).icon),
       summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
       asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(answers.sizeId), answers.options),
       typed,
@@ -317,7 +324,7 @@ async function start(): Promise<void> {
       step,
       reached,
       sized: started(answers),
-      skipped: !!answers.exampleId,
+      skipped: asksNoRecipes(answers),
       creates: !stops().length,
       named:
         at.id === 'size'
@@ -496,7 +503,7 @@ async function start(): Promise<void> {
   });
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
-    step = answers.exampleId && step === NAMING ? 0 : Math.max(0, step - 1);
+    step = asksNoRecipes(answers) && step === NAMING ? 0 : Math.max(0, step - 1);
     render();
   });
   const goTo = idle((to: number) => {
@@ -521,6 +528,20 @@ async function start(): Promise<void> {
       render();
     } else {
       show(`[data-example="${id}"]`);
+    }
+  });
+  /* a project with nothing in it: a second click goes on with it, to its name and where it is kept */
+  const pickEmpty = idle((again: boolean) => {
+    if (!answers.empty) {
+      startEmpty(answers);
+      refused = '';
+      reached = 0;
+    }
+    if (again) {
+      step = NAMING;
+      render();
+    } else {
+      show('[data-empty]');
     }
   });
   function pressExample(id: string, key: string): boolean {
@@ -608,7 +629,7 @@ async function start(): Promise<void> {
       }
     }
     if (step < LAST) {
-      step = answers.exampleId && step === 0 ? NAMING : step + 1;
+      step = asksNoRecipes(answers) && step === 0 ? NAMING : step + 1;
       render();
       return;
     }

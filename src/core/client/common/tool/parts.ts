@@ -1,5 +1,5 @@
 /* The parts a tool is made with that hold nothing of the window: the shapes a tool and the document area hand each
-   other, the curves of a diagram, dragging an element on a plane, months, and the rows of a sheet. The page has them
+   other, the curves of a diagram, dragging an element on a plane, and the rows of a sheet. The page has them
    from here as well (src/core/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe, draw } from '../dom';
 import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from './contract';
@@ -8,7 +8,7 @@ import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from './
 export type { Adding, Change, KeptView, Sheets, Shown, Tool };
 import { still, take } from '../drag';
 import { menuAfterPress, moveButton } from './shared/gestures';
-import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider, PropStepper } from './types';
+import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider } from './types';
 import { present } from '../../../platform/present';
 
 /* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares
@@ -159,22 +159,6 @@ export function drag(
   addEventListener('pointercancel', end, true);
 }
 
-/* A month as a number that goes up by one every month, and back as "2027-03". */
-export const monthOf = (text: string): number => {
-  const [year, month] = text.split('-').map(Number);
-  return (year || 0) * 12 + (month || 1) - 1;
-};
-export const monthText = (month: number): string =>
-  `${Math.floor(month / 12)}-${String((((month % 12) + 12) % 12) + 1).padStart(2, '0')}`;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-/* a month as people write it */
-export const monthName = (text: string | number): string => {
-  const month = typeof text === 'number' ? text : monthOf(text);
-  return `${MONTHS[((month % 12) + 12) % 12]} ${Math.floor(month / 12)}`;
-};
-/* whether a text is a month as the tools keep one */
-export const isMonth = (text: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(text);
-
 /* The rows of a sheet that a part of a tool is changed with. */
 /* a text that can be changed; long for one of several lines */
 export const typed = (value: string, set: (value: string) => void, locked: boolean, long = false): PropField => ({
@@ -210,13 +194,6 @@ export const numbered = (
   locked: boolean,
   bounds: { min?: number; max?: number; step?: number; hint?: string; unit?: string } = {},
 ): PropField => ({ field: value, set, lock: locked, input: 'number', ...bounds });
-/* a date and a time of day, as the browser picks them (2026-12-15T12:00); '' where it is emptied */
-export const timed = (value: string, set: (value: string) => void, locked: boolean): PropField => ({
-  field: value,
-  set,
-  lock: locked,
-  input: 'datetime-local',
-});
 /* a number between two bounds, dragged with a slider and told once it is let go */
 export const slid = (
   value: number,
@@ -227,14 +204,6 @@ export const slid = (
   locked: boolean,
   said: { unit?: string; unset?: boolean } = {},
 ): PropSlider => ({ slider: { value, min, max, step, set, ...said }, lock: locked });
-/* a value stepped through a list, with a button on each side of it */
-export const stepped = (
-  value: string,
-  among: readonly string[],
-  set: (value: string) => void,
-  locked: boolean,
-  say?: string,
-): PropStepper => ({ stepper: value, among, set, say, lock: locked });
 /* the rows that take a part of a tool away, by what it is called; none where nothing can be changed */
 export const removes = (what: string, run: () => void, locked: boolean): PropGroup | Falsy =>
   !locked && ['Change', [['', { action: `Remove ${what}`, icon: 'x', run }]]];

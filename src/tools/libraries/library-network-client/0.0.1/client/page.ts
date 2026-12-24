@@ -691,8 +691,14 @@ export function useClient(shown: ClientShown): ClientPage {
     answer arrives, leaves it as it is. */
 export function useTyped(value: string, commit: (value: string) => void) {
   const [typed, setTyped] = useState<string | undefined>();
+  /* what was typed is let go once the value is another; not as the field first shows, where a person can have typed
+     before this runs */
+  const shown = useRef(value);
   useEffect(() => {
-    setTyped(undefined);
+    if (shown.current !== value) {
+      shown.current = value;
+      setTyped(undefined);
+    }
   }, [value]);
   return {
     value: typed ?? value,

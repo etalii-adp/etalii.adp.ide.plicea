@@ -187,4 +187,8 @@ message CreateProjectRequest {
   string workspace_id = 8;
   // Where its repository goes, as its remote `origin`; empty where the person chose "Not now".
   string remote = 9;
+  // True for a project with nothing in it (etalii.adp spec 125): the solution alone, with no area, no item and no
+  // brief. With it the size, the options, the recipes and the example are empty; a request that names one beside it
+  // is refused.
+  bool empty = 10;
 }

@@ -22,7 +22,13 @@ export function newProject(
   wizard: ProjectWizard,
   real: CatalogueSnapshot,
   name: string,
-  request: { readonly sizeId: string; readonly optionIds: readonly string[]; readonly recipeIds: readonly string[] },
+  request: {
+    readonly sizeId: string;
+    readonly optionIds: readonly string[];
+    readonly recipeIds: readonly string[];
+    readonly exampleId?: string;
+    readonly empty?: boolean;
+  },
 ): NewProject {
   const kinds = new Map(real.kinds.map(kind => [kind.name, kind]));
   const plan = planOf(wizard, kind => kinds.get(kind), name, request);
