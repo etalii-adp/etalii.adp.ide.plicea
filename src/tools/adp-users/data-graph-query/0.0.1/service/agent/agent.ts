@@ -3,7 +3,7 @@
    refused before it is written. Nothing here reads a disk: the graph is read beside the document. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
-import { graphBeside } from '../../../../data-knowledge-graph/0.0.1/disk/public';
+import { graphBeside } from '../../../../data-knowledge-graph/0.0.1/public';
 import {
   askedOf,
   foundSaid,

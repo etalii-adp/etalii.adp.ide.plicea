@@ -1,9 +1,9 @@
 /* What the tools made of a knowledge graph read of its file on the service's side: the graph beside a query or a view,
    from the file of the folder they are in. */
-import type { AgentFiles } from '../../../../../core/platform/service/agent';
-import type { KnowledgeGraphDocument } from '../document';
-import { kind } from '../tool';
-import { form } from './disk';
+import type { AgentFiles } from '../../../../core/platform/service/agent';
+import type { KnowledgeGraphDocument } from './document';
+import { kind } from './tool';
+import { form } from './disk/disk';
 
 const text = new TextDecoder();
 
