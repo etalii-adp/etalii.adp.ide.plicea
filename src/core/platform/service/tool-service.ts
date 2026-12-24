@@ -387,6 +387,9 @@ export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
   readonly family?: string;
   /** what the call answered, in words a model reads well */
   said: (answer: R, args: A) => string;
+  /** the same where the words need what the call ran with, as an answer that holds nothing because a service does not
+      run: asked in the place of `said` where it is there */
+  saidWith?: (answer: R, args: A, host: ToolServiceHost) => Promise<string>;
 }
 
 /** A tool's calls, by their names. */

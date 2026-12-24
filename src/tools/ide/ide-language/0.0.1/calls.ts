@@ -4,7 +4,7 @@
    are addresses from the project's root, lines and columns count from 1, and `version` is the page's count of the text
    it shows: an answer about another text than the session knows is nothing. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
-import type { ToolCalls } from '../../../../core/platform/service/tool-service';
+import type { ToolCalls, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { foundSaid, stateSaid } from './functions';
 import type { LanguageMark, LanguageSaid, LanguageStateOf } from './served';
 import {
@@ -305,6 +305,19 @@ function edited(file: string, text: string, edits: readonly TextEdit[]): string 
 /** The calls of a language tool, for the language it says. */
 export function languageCalls(said: LanguageSaid): ToolCalls {
   const label = said.name;
+  /* how an answer is said to the agent: in its words, and where it holds nothing, why, where that is because the
+     language service does not run (FR-042) */
+  const orWhyNot = <R>(words: (answer: R) => string | undefined, nothing: string) => ({
+    said: (answer: R): string => words(answer) || nothing,
+    saidWith: async (answer: R, _: unknown, host: ToolServiceHost): Promise<string> => {
+      const told = words(answer);
+      if (told) {
+        return told;
+      }
+      const state = await languageState(said, host);
+      return state.state === 'running' ? nothing : stateSaid(state);
+    },
+  });
   return {
     state: {
       title: `Say how the ${label} language service is`,
@@ -350,7 +363,10 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
       agent: {
         description: `Says what the ${label} language service knows of the name at a place in a file: its kind, its type and its documentation.`,
         meta: { title: `Describe in ${label}`, effect: { does: 'reads', repeatable: true } },
-        said: (answer: LanguageDescribed | null) => answer?.text ?? 'The language service says nothing of this place.',
+        ...orWhyNot(
+          (answer: LanguageDescribed | null) => answer?.text,
+          'The language service says nothing of this place.',
+        ),
       },
     },
     complete: {
@@ -378,10 +394,10 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
       agent: {
         description: `Says where the name at a place in a ${label} file is defined, as files of the project with a line and a column. A definition outside the project is left out.`,
         meta: { title: `Definition in ${label}`, effect: { does: 'reads', repeatable: true } },
-        said: (answer: readonly LanguagePlace[]) =>
-          answer.length
-            ? answer.map(one => `${one.file}:${one.line}:${one.column}`).join('\n')
-            : 'No definition in the project was found.',
+        ...orWhyNot(
+          (answer: readonly LanguagePlace[]) => answer.map(one => `${one.file}:${one.line}:${one.column}`).join('\n'),
+          'No definition in the project was found.',
+        ),
       },
     },
     uses: {
@@ -413,10 +429,11 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
       agent: {
         description: `Lists where the name at a place in a ${label} file is used in the project, each with its file, line, column and the text of the line. At most ${MOST_PLACES} are answered.`,
         meta: { title: `Uses in ${label}`, effect: { does: 'reads', repeatable: true } },
-        said: (answer: ReadonlyArray<LanguagePlace & { text: string }>) =>
-          answer.length
-            ? answer.map(one => `${one.file}:${one.line}:${one.column}: ${one.text}`).join('\n')
-            : 'No use in the project was found.',
+        ...orWhyNot(
+          (answer: ReadonlyArray<LanguagePlace & { text: string }>) =>
+            answer.map(one => `${one.file}:${one.line}:${one.column}: ${one.text}`).join('\n'),
+          'No use in the project was found.',
+        ),
       },
     },
     rename: {
@@ -436,8 +453,11 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
           30_000,
         );
         if (!asked) {
+          const state = await languageState(said, host);
           throw new Error(
-            `The ${label} language service does not rename here: it is not running, or it cannot rename.`,
+            state.state === 'running'
+              ? `The ${label} language service cannot rename here. Nothing was changed.`
+              : `${stateSaid(state)} Nothing was changed.`,
           );
         }
         const byFile = editsOf(asked.answer, asked.address);
