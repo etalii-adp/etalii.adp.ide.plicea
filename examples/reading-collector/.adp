@@ -2,7 +2,7 @@
 id: 1h44j3gisyodh5ynivvchtoyi
 name: "Reading collector"
 kind: adp/code-python-project@0.0.1
-tools: [adp/code-python-tests]
+tools: [adp/code-python-tests, adp/code-python-dependencies]
 children:
   - { id: 1fc10ctuca3klcmgosk5n5q1q, folder: reading_collector }
   - { id: 944nqc7ysfmril6b81biayj4p, folder: tests }

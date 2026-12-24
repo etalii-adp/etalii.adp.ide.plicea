@@ -1,0 +1,39 @@
+{
+  "name": "@etalii/adp-plicea-tool-code-python-dependencies",
+  "version": "0.0.1",
+  "description": "A Dependencies view for Python: a diagram of how a program is put together with dependency injection, with which class answers for which interface, what each of them takes, how long it lives, and which of them are never used together.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "external"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/external/code-python-dependencies/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/external/code-python-dependencies/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-source-python": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-code-python-solution": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-code-python-project": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-structure-group": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-structure-area": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-python": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-dependencies": ">=0.0.1 <1.0.0"
+  }
+}

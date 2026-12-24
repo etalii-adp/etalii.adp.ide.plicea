@@ -150,6 +150,8 @@ export interface Handed {
 export interface Words {
   /* between the names of modules, types and what is in them */
   readonly between: string;
+  /* a field of a type is made with those before it by their bare names, as in a class of Python */
+  readonly fieldsByName?: boolean;
   readonly frameworks?: Frameworks;
 }
 
@@ -199,6 +201,7 @@ export class Run {
   private readonly modules: ReadonlyMap<string, Module>;
   private readonly scopes = new Map<string, Scope>();
   private readonly types = new Map<TypeSeen, TypeAt>();
+  private readonly shared = new Map<string, Map<string, Value>>();
   private readonly calls: Fn[] = [];
   private answers: Value[] = [];
   private often = 0;
@@ -249,6 +252,14 @@ export class Run {
   /** Every type of the program. */
   allTypes(): TypeAt[] {
     return this.program.modules.flatMap(module => module.types.map(type => this.typeAt(type, module)));
+  }
+  /** Every module of the program. */
+  allModules(): readonly Module[] {
+    return this.program.modules;
+  }
+  /** Every function of the program that is of no type. */
+  allFunctions(): Array<{ readonly fn: Fn; readonly module: Module }> {
+    return this.program.modules.flatMap(module => module.functions.map(fn => ({ fn, module })));
   }
   /** What a module holds, once it did what it does when it is first used. */
   scopeOf(module: Module): Scope {
@@ -482,9 +493,27 @@ export class Run {
     }
     this.invoke(maker.fn, handed, { module: maker.at.module, names: new Map(), self, type: maker.at });
   }
+  /* what the fields of a type are where it is asked for them itself, and not an object of it */
+  private fieldsShared(at: TypeAt): ReadonlyMap<string, Value> {
+    const held = this.shared.get(at.id);
+    if (held) {
+      return held;
+    }
+    const names = new Map<string, Value>();
+    this.shared.set(at.id, names);
+    for (const { type, module } of this.lineOf(at).reverse()) {
+      for (const { name, first } of type.fields) {
+        if (first) {
+          names.set(name, this.valueOf(first, { module, names }));
+        }
+      }
+    }
+    return names;
+  }
   private fieldsOf(at: TypeAt, made: Made, self: Value): void {
     for (const one of this.lineOf(at).reverse()) {
-      const scope: Scope = { module: one.module, names: new Map(), self, type: one };
+      const names = this.words.fieldsByName ? made.fields : new Map<string, Value>();
+      const scope: Scope = { module: one.module, names, self, type: one };
       for (const field of one.type.fields) {
         if (field.first && !field.shared) {
           made.fields.set(field.name, this.valueOf(field.first, scope));
@@ -661,8 +690,7 @@ export class Run {
         this.loop(one, scope);
         return undefined;
       case 'try':
-        this.try(one, scope);
-        return undefined;
+        return this.try(one, scope);
     }
   }
   private loop({ names, over, body }: Extract<Step, { is: 'loop' }>, scope: Scope): void {
@@ -680,17 +708,19 @@ export class Run {
       this.often -= 1;
     }
   }
-  private try(one: Extract<Step, { is: 'try' }>, scope: Scope): void {
+  private try(one: Extract<Step, { is: 'try' }>, scope: Scope): Value | undefined {
+    let given: Value | undefined;
     try {
-      this.follow(one.body, scope);
+      given = this.follow(one.body, scope);
     } catch (error) {
       if (!(error instanceof Ends) || error.how !== 'fail') {
         this.follow(one.after, scope);
         throw error;
       }
-      this.follow(one.else, scope);
+      given = this.follow(one.else, scope);
     }
     this.follow(one.after, scope);
+    return given;
   }
   /* a name, which is one of two things where it may have been given another */
   private keep(names: Map<string, Value>, name: string, value: Value): void {
@@ -919,7 +949,9 @@ export class Run {
           return { is: 'case', text: name };
         }
         return field?.each.first
-          ? this.valueOf(field.each.first, { module: field.module, names: new Map() })
+          ? this.words.fieldsByName
+            ? (this.fieldsShared(of.at).get(name) ?? NULL)
+            : this.valueOf(field.each.first, { module: field.module, names: new Map() })
           : unread(`${of.at.type.name}.${name}`, true);
       }
       case 'object':
@@ -953,8 +985,8 @@ export class Run {
       ? this.partOf(of, Number(at.text))
       : unread(`${codeOf(of)}[${codeOf(at)}]`, isSteady(of) && isSteady(at), objectsIn(of).length ? [of] : []);
   }
-  /* what a table has under something that is chosen on: { memory: …, file: … }[store] */
-  private pickOf(entries: ReadonlyMap<string, Value>, at: Value): Value {
+  /** What a table has under something that is chosen on: { memory: …, file: … }[store] */
+  pickOf(entries: ReadonlyMap<string, Value>, at: Value): Value {
     if (at.is !== 'unread' || !at.steady) {
       return someOf([...entries.values()]);
     }

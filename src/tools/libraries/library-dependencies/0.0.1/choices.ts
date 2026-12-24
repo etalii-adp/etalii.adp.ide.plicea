@@ -40,7 +40,9 @@ interface Said {
 function shown(objects: readonly Made[]): Set<Made> {
   const owners = new Set(objects.map(one => one.owner));
   const counts = (one: Made): boolean => {
-    const given = [...one.gives.values()].some(each => objectsIn(each.value).length > 0);
+    const given = [...one.gives.values()].some(each =>
+      objectsIn(each.value).some(object => !one.at.type.data || !object.at.type.data),
+    );
     return one.at.type.data ? given : given || one.handed || owners.has(one);
   };
   return new Set(objects.filter(one => !one.contained && counts(one)));
@@ -75,7 +77,8 @@ function factsOf(run: Run, start: string | undefined): Said {
     };
     for (const one of made) {
       for (const [name, { value, take }] of one.gives) {
-        const objects = objectsIn(value);
+        /* a text or a number that is asked of an object, as its address, is no dependency on it */
+        const objects = take.value && value.is === 'unread' ? [] : objectsIn(value);
         const { value: plain, given, ...rest } = take;
         const [object, ...others] = objects.filter(each => cards.has(each));
         /* what the source does not say the type of is of the type of what it is given */

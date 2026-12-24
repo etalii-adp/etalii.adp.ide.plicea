@@ -142,6 +142,20 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-python-dependencies.png',
+    tools: ['code-python-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Reading collector'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Command"] button', { hasText: /^demo$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
     file: 'code-net-project-structure.png',
     tools: ['code-net-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',

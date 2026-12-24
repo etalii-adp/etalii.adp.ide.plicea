@@ -27,4 +27,4 @@ export {
   type Words,
 } from './follow';
 export type * from './program';
-export { analysisOfItem, sourcesOf, type Sources } from './sources';
+export { analysisOfItem, sourcesOf, type SourceFile, type Sources } from './sources';
