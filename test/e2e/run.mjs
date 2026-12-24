@@ -1464,9 +1464,12 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await projectsAgain(page);
   assert((await page.locator('.wz').count()) === 0, 'Cancel does not lead back to the projects');
   await wizard(page);
+  /* what was answered is offered to go on with, and none of it is applied until that is asked (spec 125) */
   assert(
-    (await page.locator('.wz-size.on').count()) === 0,
-    'a wizard that was cancelled is opened with its old answers',
+    (await page.locator('.wz-size.on').count()) === 0 &&
+      (await page.locator('#wz-name').inputValue()) === '' &&
+      (await page.locator('.wz-left b').innerText()) === 'Harbour Logistics',
+    'a wizard that was cancelled is opened with its old answers, or does not offer them',
   );
   await page.keyboard.press('Escape');
   await projectsAgain(page);
@@ -2038,6 +2041,295 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   await page.locator('.wz-step').first().click();
   await page.setViewportSize({ width: 400, height: 780 });
   assert(await whole(), 'on a narrow window an example is cut off');
+});
+
+/* what the browser keeps of the wizard, by the names it is kept under (etalii.adp spec 125) */
+const wizardKept = page =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      Object.keys(localStorage)
+        .filter(name => name.startsWith('plicea-wizard'))
+        .map(name => [name, localStorage.getItem(name)]),
+    ),
+  );
+
+await test('wizard: a wizard that is left is offered to go on with, applies nothing until it is taken, and another kind keeps what a person chose (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-left').count()) === 0 && (await page.locator('[data-forget]').count()) === 0,
+    'a wizard that was never left offers to go on, or to forget',
+  );
+  await page.locator('[data-size="service"]').click();
+  await page.locator('#wz-name').fill('Meter hub');
+  await next(page);
+  await page.locator('#wz-seek').fill('python');
+  await page.locator('.wz [data-opt="python"]').click();
+  await next(page);
+  await next(page);
+  await page.locator('.wz-fold').first().click();
+  const aside = await page.locator('.wz-rec b').first().innerText();
+  await page.locator('.wz-rec').first().click();
+  const kept = await page.locator('.wz-all span').innerText();
+  /* left with Escape */
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  const names = Object.keys(await wizardKept(page));
+  assert(
+    names.length === 1 && /^plicea-wizard(-[0-9a-z]+)?$/.test(names[0]),
+    `what the wizard keeps is not under one name of the person: ${names.join()}`,
+  );
+  const mine = names[0];
+  /* it is offered, and nothing of it is applied */
+  await wizard(page);
+  const offer = await page.locator('.wz-left').innerText();
+  assert(
+    offer.includes('Meter hub') &&
+      offer.includes('Backend service · left at Recipes, today') &&
+      (await page.locator('.wz-size.on').count()) === 0 &&
+      (await page.locator('#wz-name').inputValue()) === '' &&
+      (await page.locator('.wz [data-create]').isDisabled()) &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    `the wizard that was left is not offered as it was, or is applied unasked: ${offer}`,
+  );
+  /* leaving without having said anything keeps the offer */
+  await page.locator('.wz [data-x]').click();
+  await projectsAgain(page);
+  await wizard(page);
+  await page.locator('[data-go-on]').click();
+  assert(
+    (await stepAt(page)) === 'Recipes' &&
+      (await page.locator('.wz-now [data-now="name"]').innerText()) === 'Meter hub' &&
+      (await page.locator('.wz-all span').innerText()) === kept &&
+      (await page.locator('.wz-left').count()) === 0 &&
+      (await page.locator('[data-gone]').count()) === 0,
+    'going on does not lead to the step that was left with what was answered',
+  );
+  await page.locator('.wz-fold').first().click();
+  assert(
+    (await page.locator('.wz-rec:not(.on) b').allInnerTexts()).join() === aside,
+    'the recipe that was put aside is kept after going on',
+  );
+  await page.locator('.wz [data-back]').click();
+  await page.locator('.wz [data-back]').click();
+  assert(
+    (await page.locator('.wz-sw[data-opt="python"].on').count()) === 1,
+    'a choice that was made is lost by going on',
+  );
+  /* another kind of solution: what is usual for it, with what the person chose themselves */
+  await page.locator('.wz-step').first().click();
+  const before = await page.locator('.wz-now [data-now="made"]').innerText();
+  await page.locator('[data-size="distributed"]').click();
+  await next(page);
+  const now = await chosen(page);
+  assert(
+    now.includes('python') &&
+      now.includes('kafka') &&
+      (await page.locator('.wz-now [data-now="made"]').innerText()) !== before,
+    `a distributed system after a backend service with Python is asked ${now.join()}`,
+  );
+  /* what was taken out stays out where the new kind has it as usual too */
+  await page.locator('.wz [data-opt="kafka"]').click();
+  await page.locator('.wz-step').first().click();
+  await page.locator('[data-size="platform"]').click();
+  await next(page);
+  assert(
+    !(await chosen(page)).includes('kafka') && (await chosen(page)).includes('python'),
+    'what a person took out comes back with another kind of solution',
+  );
+  /* left by loading the page again: the same offer, of what it is now; Start again takes it away for good */
+  await page.reload();
+  await ready(page);
+  await page.locator('.wz').waitFor();
+  assert(
+    (await page.locator('.wz-left').innerText()).includes('Platform solution · left at Technology, today'),
+    'a page that is loaded again does not offer what it was told',
+  );
+  await page.locator('[data-again]').click();
+  assert(
+    (await page.locator('.wz-left').count()) === 0 && Object.keys(await wizardKept(page)).length === 0,
+    'Start again keeps what was left',
+  );
+  /* something that was chosen then is no longer offered: it is left out, and said once */
+  const left = {
+    at: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+    step: 1,
+    name: 'Ledger',
+    named: 'typed',
+    start: { size: 'console' },
+    chosen: ['csharp', 'cobol'],
+    touched: ['cobol'],
+    aside: [],
+    workspace: '',
+    path: '',
+    branch: 'main',
+  };
+  const keep = entry => page.evaluate(([name, text]) => localStorage.setItem(name, text), [mine, entry]);
+  await keep(JSON.stringify({ version: 1, left }));
+  await page.reload();
+  await ready(page);
+  assert(
+    (await page.locator('.wz-left').innerText()).includes('Console application · left at Technology, 2 days ago'),
+    'what was left two days ago is not offered with its age',
+  );
+  await page.locator('[data-go-on]').click();
+  assert(
+    (await stepAt(page)) === 'Technology' &&
+      (await page.locator('[data-gone]').innerText()) ===
+        'One thing chosen then is no longer offered and was left out.' &&
+      (await chosen(page)).join() === 'csharp',
+    'a choice that is gone is not left out and said',
+  );
+  await next(page);
+  assert((await page.locator('[data-gone]').count()) === 0, 'what was left out is said on every step');
+  await page.locator('.wz [data-x]').click();
+  await projectsAgain(page);
+  /* what cannot be trusted is not offered and is removed: no JSON, another version, an address in it, too old */
+  for (const [what, entry] of [
+    ['is no JSON', 'not json'],
+    ['is of another version', JSON.stringify({ version: 2, left })],
+    ['holds an address', JSON.stringify({ version: 1, left: { ...left, address: 'https://user:token@host/x.git' } })],
+    [
+      'holds an address as a part of one',
+      JSON.stringify({
+        version: 1,
+        left: { ...left, remote: { host: 'github', fields: { owner: 'user:token@host' } } },
+      }),
+    ],
+  ]) {
+    await keep(entry);
+    await wizard(page);
+    assert(
+      (await page.locator('.wz-left').count()) === 0 && Object.keys(await wizardKept(page)).length === 0,
+      `an entry that ${what} is offered or kept`,
+    );
+    await page.locator('.wz [data-x]').click();
+    await projectsAgain(page);
+  }
+  await keep(
+    JSON.stringify({ version: 1, left: { ...left, at: new Date(Date.now() - 31 * 86_400_000).toISOString() } }),
+  );
+  await wizard(page);
+  assert((await page.locator('.wz-left').count()) === 0, 'answers that were left 31 days ago are offered');
+  await page.locator('.wz [data-x]').click();
+  await projectsAgain(page);
+  /* what is kept of another person in the same browser is not this person's */
+  await page.evaluate(
+    ([name, text]) => {
+      localStorage.removeItem(name);
+      localStorage.setItem('plicea-wizard-someoneelse0000000000000a', text);
+    },
+    [mine, JSON.stringify({ version: 1, left: { ...left, at: new Date().toISOString() } })],
+  );
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-left').count()) === 0 && (await page.locator('[data-forget]').count()) === 0,
+    'what another person left in this browser is offered',
+  );
+  await page.locator('[data-size="console"]').click();
+  await page.locator('.wz [data-x]').click();
+  await projectsAgain(page);
+  const both = await wizardKept(page);
+  assert(
+    Object.keys(both).length === 2 &&
+      JSON.parse(both['plicea-wizard-someoneelse0000000000000a']).left.name === 'Ledger',
+    'leaving the wizard changes what is kept of another person',
+  );
+});
+
+await test('wizard: the next project starts from where the last one went, takes its choices as last time in one act, and forgets all of it in another (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  await page.locator('[data-size="web"]').click();
+  await page.locator('#wz-name').fill('First portal');
+  assert((await page.locator('[data-last]').count()) === 0, 'a first project is offered the choices of a last one');
+  await next(page);
+  await page.locator('#wz-seek').fill('vue');
+  await page.locator('.wz [data-opt="vue"]').click();
+  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  for (let at = 0; at < 4; at++) {
+    await next(page);
+  }
+  await page.locator('#wz-branch').fill('trunk');
+  await next(page);
+  await page.locator('[data-host="github"]').click();
+  await page.locator('#wz-f-owner').fill('etalii-adp');
+  await next(page);
+  await page.waitForURL(/ide/);
+  await ready(page);
+  const kept = Object.values(await wizardKept(page)).join();
+  assert(
+    kept.includes('"last"') && !kept.includes('"left"') && !kept.includes('://') && !/first-portal/i.test(kept),
+    `what a made project remembers holds an address, or what was left: ${kept}`,
+  );
+  /* the second project: its repository, its branch and "As last time" */
+  await page.goto(site.url + 'projects/index.html');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  await wizard(page);
+  assert((await page.locator('.wz-left').count()) === 0, 'a project that was made is offered to go on with');
+  await page.locator('[data-size="console"]').click();
+  assert((await page.locator('[data-last]').count()) === 0, 'a kind no project was made of offers a last time');
+  await page.locator('[data-size="web"]').click();
+  await page.locator('#wz-name').fill('Second portal');
+  assert(
+    (await page.locator('.wz-now [data-now="repository"]').innerText()) === 'GitHub' &&
+      (await page.locator('[data-last]').innerText()) === 'As last time' &&
+      !(await page.locator('.wz [data-create]').isDisabled()),
+    'the second project does not go where the first went, or is not offered its choices',
+  );
+  await next(page);
+  assert(!(await chosen(page)).includes('vue'), 'the choices of the last project are applied unasked');
+  await page.locator('[data-last]').click();
+  assert(
+    (await chosen(page)).includes('vue') &&
+      (await page.locator('[data-last]').innerText()) === 'The usual choices' &&
+      (await page.locator('[data-last]').evaluate(e => e === document.activeElement)),
+    'As last time does not bring the choices of the last project',
+  );
+  await page.locator('[data-last]').click();
+  assert(
+    !(await chosen(page)).includes('vue') && (await page.locator('[data-last]').innerText()) === 'As last time',
+    'The usual choices does not bring them back',
+  );
+  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  for (let at = 0; at < 4; at++) {
+    await next(page);
+  }
+  assert(
+    (await page.locator('#wz-branch').inputValue()) === 'trunk',
+    'the branch of the last project is not filled in',
+  );
+  await next(page);
+  assert(
+    (await page.locator('.rs-host.on').getAttribute('data-host')) === 'github' &&
+      (await page.locator('#wz-f-owner').inputValue()) === 'etalii-adp' &&
+      (await page.locator('#wz-remote').inputValue()).endsWith('etalii-adp/Second-portal.git'),
+    `the hosting service of the last project is not filled in for this one: ${await page.locator('.rs-host.on').getAttribute('data-host')} ${await page.locator('#wz-f-owner').inputValue()} ${await page.locator('#wz-remote').inputValue()}`,
+  );
+  /* not now is one press away, and changes nothing of what is remembered */
+  await page.locator('[data-host="none"]').click();
+  assert(
+    (await page.locator('.wz-now [data-now="repository"]').innerText()) === 'No remote',
+    'Not now does not take the remembered repository out',
+  );
+  /* forgetting is one act on the first step */
+  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('[data-forget]').click();
+  assert(
+    (await page.locator('[data-forget]').count()) === 0 &&
+      (await page.locator('[data-last]').count()) === 0 &&
+      Object.keys(await wizardKept(page)).length === 0,
+    'Forget keeps something of what the wizard remembered',
+  );
 });
 
 await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {

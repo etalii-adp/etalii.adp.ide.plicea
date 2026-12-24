@@ -17,14 +17,25 @@ import { connect, visitsClone } from '../common/connect';
 import { answersOf, folderIn, projectNameRefusal } from '../../storage/rules';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
-import { Examples, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary, Wizard } from './wizard.tsx';
+import { Examples, Left, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary, Wizard } from './wizard.tsx';
+import { keptFor } from './wizard-kept';
 import {
   keptOf,
   madeOf,
   areasOf,
   asksNoRecipes,
+  asLastTime,
+  isAsLastTime,
   keepArea,
+  keptRemote,
+  leftOf,
   linesOf,
+  remembered,
+  rememberedNow,
+  restored,
+  switchOption,
+  type KeptRemote,
+  type Offer,
   noAnswers,
   offeredOf,
   requestOf,
@@ -95,19 +106,24 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function start(): Promise<void> {
   startPage();
   const storage = await connect();
-  const { catalogue, projects } = storage;
-  await Promise.all([catalogue.load(), projects.load(), catalogue.loadWizard(), catalogue.loadIcons()]);
+  const { catalogue, identity, projects } = storage;
+  await Promise.all([
+    catalogue.load(),
+    identity.load(),
+    projects.load(),
+    catalogue.loadWizard(),
+    catalogue.loadIcons(),
+  ]);
   addIcons(catalogue.icons.drawings);
   const stage = $('#wz-stage');
 
   let step = 0;
   let reached = 0;
-  /* what the page shows of a step, and no answer: what is typed to find a choice or a recipe, the questions and the
-     areas that are open, and the choices a person changed, which stay in sight */
+  /* what the page shows of a step, and no answer: what is typed to find a choice or a recipe, and the questions and
+     the areas that are open */
   let sought = '';
   const openQuestions = new Set<string>();
   const openAreas = new Set<string>();
-  const changed = new Set<string>();
   let busy = false;
   /* what the storage refused the name for, until another name is typed */
   let refused = '';
@@ -139,6 +155,56 @@ async function start(): Promise<void> {
       }
     });
   }
+
+  /* What this browser keeps of the wizard for who is signed in (wizard-kept.ts): the answers of a wizard that was
+     left, which are offered and applied only when asked, and what the last project remembers, which is filled in. */
+  const keptIn = keptFor(identity.user.id);
+  let entry = keptIn.read(new Date());
+  const askedOf = (sizeId: string): Set<string> =>
+    new Set(catalogue.questionsFor(sizeId).flatMap(question => question.options.map(option => option.id)));
+  const offerNow = (): Offer => ({
+    sizes: catalogue.sizes,
+    examples: catalogue.examples,
+    asked: askedOf,
+    recipes: catalogue.recipes,
+    workspaces: projects.makesIn.map(workspace => workspace.id),
+    services: catalogue.hosting.map(service => service.id),
+    steps: STEPS.length,
+  });
+  function goesTo(remote: KeptRemote | undefined): void {
+    setup.choose(remote?.host ?? 'none');
+    for (const [name, value] of Object.entries(remote?.fields ?? {})) {
+      setup.field(name, value);
+    }
+  }
+  let waiting = entry.left ? restored(entry.left, offerNow()) : undefined;
+  if (entry.left && !waiting) {
+    delete entry.left;
+    keptIn.write(entry);
+  }
+  if (entry.last) {
+    const last = rememberedNow(entry.last, offerNow());
+    answers.workspace = last.workspace || answers.workspace;
+    answers.branch = last.branch || answers.branch;
+    goesTo(last.remote);
+  }
+  /* how many things that were kept are no longer offered, said on the step that was gone on with */
+  let gone = 0;
+  let saysGone = false;
+  /* whether the project was made: what was left is then no longer to go on with */
+  let made = false;
+  /* an address that was typed over the one a hosting service makes is another address: its parts do not say it */
+  const keptNow = (): KeptRemote | undefined =>
+    keptRemote(setup.typed !== null && setup.host !== 'none' ? 'other' : setup.host, setup.fields);
+  /* the wizard is left: what it was told is kept, where it was said what is being built */
+  function leave(): void {
+    const left = made ? undefined : leftOf(answers, step, keptNow(), new Date());
+    if (left) {
+      entry.left = left;
+      keptIn.write(entry);
+    }
+  }
+  addEventListener('pagehide', leave);
 
   const size = () => catalogue.sizes.find(size => size.id === answers.sizeId);
   const example = () => catalogue.examples.find(example => example.id === answers.exampleId);
@@ -283,7 +349,7 @@ async function start(): Promise<void> {
         key: id,
         lines: linesOf(
           catalogue.questionsFor(answers.sizeId).filter(question => question.step === id),
-          option => answers.options.has(option) || usual.has(option) || changed.has(option),
+          option => answers.options.has(option) || usual.has(option) || answers.touched.has(option),
           openQuestions,
           sought,
         ),
@@ -338,7 +404,9 @@ async function start(): Promise<void> {
       refused: nameRefused(),
       icon: copied ? copied.icon : (size()?.icon ?? catalogue.kind(SOLUTION).icon),
       summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
-      asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(answers.sizeId), answers.options),
+      asked: copied
+        ? [['It shows', copied.parts]]
+        : answersOf(answers.sizeId ? catalogue.questionsFor(answers.sizeId) : [], answers.options),
       typed,
     });
   }
@@ -368,7 +436,12 @@ async function start(): Promise<void> {
             : (setup.service()?.name ?? (setup.host === 'none' ? 'No remote' : 'Another address')),
         stops: started(answers) || answers.name.trim() ? stops() : [],
         go: toStop,
+        last: lastState(),
+        asLast,
+        gone,
       }),
+      left: at.id === 'size' && waiting ? h(Left, { ...leftSays(), goOn, again: startAgain }) : null,
+      forget: at.id === 'size' && (entry.left || entry.last) ? forget : null,
       title: at.title,
       about: at.about,
       at: at.id,
@@ -432,10 +505,12 @@ async function start(): Promise<void> {
   function render(focus = true): void {
     const at = STEPS[step];
     reached = Math.max(reached, step);
-    /* what was typed to find something is of the step it was typed on */
+    /* what was typed to find something is of the step it was typed on, and so is what was said to be left out */
     if (step !== shows) {
       sought = '';
+      gone = saysGone ? gone : 0;
     }
+    saysGone = false;
     const scroll = $maybe('.wz-list', stage)?.scrollTop ?? 0;
     /* a picture of the step that is left, taken while it still shows */
     const left = step === shows || still ? null : $maybe('.wz-page:not(.was)', stage);
@@ -480,7 +555,7 @@ async function start(): Promise<void> {
       return;
     }
     /* another kind of solution starts from what is usual for it, and is no copy of an example */
-    startWithSize(answers, chosen);
+    startWithSize(answers, chosen, askedOf(chosen.id), catalogue.recipes);
     reached = 0;
   }
 
@@ -500,9 +575,14 @@ async function start(): Promise<void> {
     refused = '';
     render(false);
     try {
-      const made = await projects.create(requestOf(answers, catalogue.recipes, remote()));
+      const project = await projects.create(requestOf(answers, catalogue.recipes, remote()));
+      /* what was left is made, and the next project starts from where this one went */
+      made = true;
+      delete entry.left;
+      entry.last = remembered(entry.last, answers, catalogue.recipes, keeps() ? undefined : keptNow());
+      keptIn.write(entry);
       /* the IDE page opens the project the visit remembers */
-      visit.set('project', made.id);
+      visit.set('project', project.id);
       go('ide');
     } catch (error) {
       busy = false;
@@ -530,7 +610,87 @@ async function start(): Promise<void> {
       }
     };
   const close = idle(() => {
+    leave();
     go('projects');
+  });
+  /* goes on with the wizard that was left, at the step it was at */
+  const goOn = idle(() => {
+    if (!waiting) {
+      return;
+    }
+    Object.assign(answers, waiting.answers);
+    goesTo(waiting.remote);
+    step = asksNoRecipes(answers) && waiting.step > 0 && waiting.step < NAMING ? NAMING : waiting.step;
+    reached = step;
+    gone = waiting.gone;
+    saysGone = true;
+    waiting = undefined;
+    render();
+  });
+  const startAgain = idle(() => {
+    waiting = undefined;
+    delete entry.left;
+    keptIn.write(entry);
+    render();
+  });
+  const forget = idle(() => {
+    waiting = undefined;
+    entry = { version: entry.version };
+    keptIn.forget();
+    render();
+  });
+  /* what was being made, and at which step and when it was left */
+  function leftSays(): { what: string; where: string } {
+    const was = waiting?.answers;
+    const days = Math.floor((Date.now() - Date.parse(entry.left?.at ?? '')) / 86_400_000);
+    let when = `${days} days ago`;
+    if (days <= 0) {
+      when = 'today';
+    } else if (days === 1) {
+      when = 'yesterday';
+    }
+    let of = 'Empty project';
+    if (was?.sizeId) {
+      of = catalogue.sizes.find(one => one.id === was.sizeId)?.label ?? '';
+    } else if (was?.exampleId) {
+      of = `A copy of ${catalogue.examples.find(one => one.id === was.exampleId)?.name ?? ''}`;
+    }
+    return {
+      what: was?.name.trim() || 'A project without a name',
+      where: `${of} · left at ${STEPS[waiting?.step ?? 0].label}, ${when}`,
+    };
+  }
+  /* the choices of the last project of this kind, or the usual ones again */
+  const lastOfKind = () => (answers.sizeId ? entry.last?.kinds[answers.sizeId] : undefined);
+  const lastState = (): 'offered' | 'taken' | '' => {
+    const chosen = size();
+    const last = lastOfKind();
+    if (!chosen || !last) {
+      return '';
+    }
+    const asked = askedOf(chosen.id);
+    if (!isAsLastTime(answers, last, asked)) {
+      return 'offered';
+    }
+    const usual = new Set(chosen.suggests);
+    return answers.options.size === usual.size && [...usual].every(option => answers.options.has(option))
+      ? ''
+      : 'taken';
+  };
+  const asLast = idle((take: boolean) => {
+    const chosen = size();
+    const last = lastOfKind();
+    if (!chosen || !last) {
+      return;
+    }
+    if (take) {
+      gone = asLastTime(answers, last, chosen, askedOf(chosen.id), catalogue.recipes);
+      saysGone = true;
+    } else {
+      answers.touched.clear();
+      startWithSize(answers, chosen, askedOf(chosen.id), catalogue.recipes);
+    }
+    show('.wz-last');
   });
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
@@ -585,10 +745,7 @@ async function start(): Promise<void> {
     return true;
   }
   const toggleOption = idle((id: string) => {
-    if (!answers.options.delete(id)) {
-      answers.options.add(id);
-    }
-    changed.add(id);
+    switchOption(answers, id);
     show(`[data-opt="${id}"]`);
   });
   const flip = (set: Set<string>, id: string): void => {
