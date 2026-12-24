@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/network-client-grpc/settings-schema.json",
+  "title": "gRPC Client",
+  "description": "What the .adp file of a gRPC Client says of the element: its id, name, kind, icon and the colour of its icon. A gRPC Client is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/network-client-grpc@0.0.1"
+    },
+    "client": {
+      "description": "The version of the form, 1.",
+      "type": "integer"
+    },
+    "variables": {
+      "description": "The variables the requests name as {{name}}, one to a line. The value of a secret is never here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "requests": {
+      "description": "The requests, one to a line, each with what it sends and the checks its answer is held to.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "of",
+                "is"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "of": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "is": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

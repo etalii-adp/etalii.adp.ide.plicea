@@ -956,6 +956,7 @@ flows: []
 | Graph view | `<name>.gview` | The same file with JSON in it |
 | Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
 | Data source, Environment, Data store, Message channel, Platform service | `<name>.source.yaml`, `.env.yaml`, `.store.yaml`, `.channel.yaml` and `.service.yaml` | The same file with JSON in it |
+| REST API Client, WebSocket Client, gRPC Client, TCP Client, UDP Client | `<name>.adp` | |
 | Test suite | `suite.yaml` in its folder, whose own `.adp` says what it is | The same file with JSON in it |
 
 A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.

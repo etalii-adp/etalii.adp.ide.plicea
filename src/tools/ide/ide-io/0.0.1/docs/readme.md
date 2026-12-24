@@ -7,6 +7,7 @@ The files, processes and network of the computer the tools run on, which every t
 ## What you can do
 
 - Read and write the files of a project, on the computer the program runs on or in the browser.
+- Let the network clients (REST, WebSockets, gRPC, TCP and UDP) call the address you enter. In a Plicea that others reach, an address of its own network is refused.
 
 ---
 

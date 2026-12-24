@@ -37,6 +37,8 @@ function noIo(tool: ToolDeclaring): ToolCallIo {
     locate: refuse,
     ask: refuse,
     connect: refuse,
+    call: refuse,
+    open: refuse,
   };
 }
 

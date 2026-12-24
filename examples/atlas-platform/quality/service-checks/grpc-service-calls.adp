@@ -1,0 +1,10 @@
+id: bh7uph733wzyjsda1t7a8qs03
+name: "gRPC service calls"
+kind: adp/network-client-grpc@0.0.1
+client: 1
+variables:
+  - { id: 0kwn4qp7vc0on23y5pqnsyknv, name: eliza, value: "demo.connectrpc.com:443" }
+requests:
+  - { id: 606hcyafed4mzbdlylnv35u3p, name: "Say something to Eliza", description: "Eliza is a public service for trying gRPC, which answers as a therapist of 1966 did. It says itself what its methods are, so that no .proto is needed.", address: "{{eliza}}", method: connectrpc.eliza.v1.ElizaService/Say, messages: [{ value: "{ \"sentence\": \"The load forecast worries me\" }" }], checks: [{ id: 0vvjh77zg4dsjkezaj4e7oymz, of: status, is: equals, value: OK }, { id: 9243usns2adjvcme2mhcs0s8e, of: json, at: sentence, is: matches, value: "." }, { id: aa5u8n925bsdhv9gsvg49bt46, of: time, is: below, value: "5000" }] }
+  - { id: 67f37bm68d44a27zytixkgg6v, name: "Hear a stream of answers", description: "One message that is answered by a stream of them.", address: "{{eliza}}", method: connectrpc.eliza.v1.ElizaService/Introduce, messages: [{ value: "{ \"name\": \"Atlas Platform\" }" }], checks: [{ id: ds16qdtolje2a1jtclmq8pqj4, of: status, is: equals, value: OK }, { id: 41omrbttqwew7dzy2v4d6zwuk, of: count, is: above, value: "1" }, { id: bb6hi67fkoqoayqtp3mxrso0b, of: text, is: contains, value: "Atlas Platform" }] }
+  - { id: cx9lp9kubj90n4439fysdi1lg, name: "Send a stream of greetings", description: "Postman gRPC Echo, without TLS and with the .proto of the service, as for one that has no server reflection.", address: "grpc.postman-echo.com:443", tls: false, method: HelloService/LotsOfGreetings, messages: [{ value: "{ \"greeting\": \"Atlas\" }" }, { value: "{ \"greeting\": \"Platform\" }" }], proto: "syntax = \"proto3\";\n\nservice HelloService {\n  rpc SayHello (HelloRequest) returns (HelloResponse);\n  rpc LotsOfGreetings (stream HelloRequest) returns (HelloResponse);\n}\nmessage HelloRequest {\n  string greeting = 1;\n}\nmessage HelloResponse {\n  string reply = 1;\n}\n", checks: [{ id: 4ewmprb8erom9ll1betoqwrh7, of: status, is: equals, value: OK }, { id: e9cf4ut3ppnabkynlqfuw0y5y, of: json, at: reply, is: contains, value: Platform }] }
