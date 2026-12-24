@@ -20,6 +20,7 @@ import type {
 } from '../../../../../core/client/common/tool/kit';
 import { Refused } from '../../../../../core/storage/backend';
 import { FILES_AT_ONCE, PUSH_ACTION, REJECTED } from '../../../../../core/storage/changes';
+import { sameText } from '../../../../../core/platform/same-text';
 import { visitsClone } from './reach';
 import type { UpdateMethod } from '../../../../../core/client/common/tool/kit';
 import { body, show } from './reach';
@@ -429,7 +430,7 @@ function readDetails(hash: string, root: string): void {
     return;
   }
   detailsOf = asked;
-  if (details?.hash === hash) {
+  if (details && sameText(details.hash, hash)) {
     details = null;
   }
   void project.git.readCommit(hash, filesAsked, root).then(

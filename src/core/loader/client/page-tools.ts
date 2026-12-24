@@ -145,7 +145,11 @@ export class PageTools {
           .catch(() => undefined);
       }
       if (one.part) {
-        this.partsLater.push(one.part);
+        const load = one.part;
+        this.partsLater.push(async () => {
+          const part = await load();
+          return part && { ...part, tool: one.tool };
+        });
       }
       if (one.kind && one.adds && one.client) {
         const client = one.client;

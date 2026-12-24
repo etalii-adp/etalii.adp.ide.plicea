@@ -2,7 +2,7 @@
    (portal.ts), and registers every part, which draws it once and again whenever what it read changed. */
 import { followLayers } from './layered';
 import { addIcons } from '../symbols';
-import { layout, mountDocks } from './docks';
+import { layout, leaveGone, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderDisabledLine, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { readLevels } from './levels';
@@ -13,9 +13,11 @@ import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, openedProject, refused, pageStorage } from './storage';
 import { pagePortal } from './portal';
-import { pageParts } from './given-parts';
+import type { PagePart } from '../tool/contract';
+import { kindsAre, pageParts } from './given-parts';
+import { kindsOn } from './kinds';
 import { startParts } from './page-parts';
-import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
+import { mountTitlebar, renderStatus, renderTitle, showOfTools } from './titlebar';
 import { saveTyped } from './tools/code';
 import { conflictsFollow } from './tools/merge';
 import { dropSkeleton, showSkeleton } from './skeleton';
@@ -23,12 +25,52 @@ import { mountWindowDocuments } from './window-documents';
 
 /* A part of the page: it reads the stores it names, what every part shows (state.ts pageChanged), and what it draws
    reads besides; it is drawn again when any of that changed. */
-function shown(name: Part, stores: readonly string[], draw: () => void): void {
-  part(name, () => {
+function shown(name: Part, stores: readonly string[], draw: () => void): () => void {
+  return part(name, () => {
     void state.redrawn.page;
     readsStore(...stores);
     draw();
   });
+}
+
+/* What the parts the tools add have on the page now, each with how it is taken away */
+const onPage = new Map<PagePart, () => void>();
+/* Puts what the tools' parts draw on the page, and takes away what a part drew that is on the page no more: the parts
+   come and go with the tools they are for, as when git storage or the last tool that debugs is switched off or on in
+   Settings > Tools (Peter, 2026-12-23). Answers whether that changed anything. */
+function followParts(): boolean {
+  const now = new Set(pageParts());
+  const gone = [...onPage].filter(([one]) => !now.has(one));
+  const come = [...now].filter(one => !onPage.has(one));
+  for (const [one, takeAway] of gone) {
+    takeAway();
+    onPage.delete(one);
+  }
+  for (const one of come) {
+    const stops: Array<() => void> = [];
+    onPage.set(one, () => {
+      for (const stop of stops) {
+        stop();
+      }
+    });
+    if (one.follows) {
+      const follows = one.follows;
+      stops.push(
+        effect(() => {
+          void state.selected;
+          void state.inspected;
+          untracked(follows);
+        }),
+      );
+    }
+    /* a page without one of the tool windows a part draws draws nothing of it */
+    for (const drawn of one.drawn ?? []) {
+      if (pagePortal().panels.includes(drawn.window)) {
+        stops.push(shown(drawn.window, drawn.stores, drawn.draw));
+      }
+    }
+  }
+  return !!gone.length || !!come.length;
 }
 
 /* False when there is no project to open: the page says where to go then. */
@@ -39,6 +81,7 @@ export async function startShell(): Promise<boolean> {
     return false;
   }
   addIcons(pageStorage().catalogue.icons.drawings);
+  kindsAre(kindsOn);
   bindModel();
   /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
      the items the stores name */
@@ -105,16 +148,6 @@ export async function startShell(): Promise<boolean> {
     readsStore('Git');
     untracked(conflictsFollow);
   });
-  for (const one of pageParts()) {
-    if (one.follows) {
-      const follows = one.follows;
-      effect(() => {
-        void state.selected;
-        void state.inspected;
-        untracked(follows);
-      });
-    }
-  }
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
   shown('explorer', ['Solution', 'Git', 'Levels', 'Admin'], () => {
     renderExplorer();
@@ -127,15 +160,19 @@ export async function startShell(): Promise<boolean> {
     renderStatus();
   });
   /* the tool windows the tools draw: the Properties (ide-properties, T046), the Agent (ide-agent, T049), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
-     (T049, etalii.adp spec 113) */
-  /* a page without one of those tool windows draws nothing of it */
-  for (const one of pageParts()) {
-    for (const drawn of one.drawn ?? []) {
-      if (pagePortal().panels.includes(drawn.window)) {
-        shown(drawn.window, drawn.stores, drawn.draw);
+     (T049, etalii.adp spec 113). Which there are follows the tools: when one is switched off or on the page is told
+     (layered.ts), and the docks, their stripes and the title bar are laid out with the windows there are then. */
+  followParts();
+  effect(() => {
+    void state.redrawn.page;
+    untracked(() => {
+      if (followParts()) {
+        leaveGone();
+        layout();
+        showOfTools();
       }
-    }
-  }
+    });
+  });
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
      again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
      card placed after an earlier drawing shows where it was placed. The administration portal's own store (its users,

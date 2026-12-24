@@ -1,0 +1,85 @@
+# A tag vX.Y.Z makes a GitHub release of the Atlas platform: the downloads of its applications (outputs.yml), attached
+# to the release of the tag. Tags are made on develop, which Build checked. A tag with a suffix after the version, as
+# v0.9.0-preview.1, is made a pre-release and goes no further. Of a release without one, the winget job submits the
+# desktop applications to winget (winget.yml), and the production job hands it to production, where the environment's
+# reviewers approve it first.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions:
+  contents: read
+
+jobs:
+  outputs:
+    uses: ./.github/workflows/outputs.yml
+    secrets: inherit
+
+  release:
+    needs: outputs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: atlas-*
+          path: assets
+          merge-multiple: true
+      - name: Make the release of the tag, with the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la assets
+          notes="Atlas Platform ${TAG#v}.
+
+          - **Grid Operator Console**: atlas-console-*.tar.gz, one executable for Linux, macOS and Windows.
+          - **Grid Loss Explorer**: Atlas.Grid.Desktop-*.zip and Atlas.Grid.Viewer-*.zip, for Windows.
+          - **Outage Dashboard**: atlas-outage-dashboard-*.tar.gz. It needs Node.js 24: npm start in its folder.
+          - **Load Forecast Studio** and **Reading Collector**: the .whl files. They need Python 3.13 or newer.
+          - **Smart Meter Hub**: atlas-meter-*.tar.gz, for Linux."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            preview=()
+            if [[ "$TAG" == *-* ]]; then preview=(--prerelease); fi
+            gh release create "$TAG" assets/* --repo "$GITHUB_REPOSITORY" --title "Atlas Platform ${TAG#v}" --notes "$notes" --verify-tag "${preview[@]}"
+          fi
+
+  winget:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    uses: ./.github/workflows/winget.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+
+  # The secret ATLAS_DEPLOY_TOKEN is the production environment's own; without it the job says so and passes, so a copy
+  # of this repository deploys nothing.
+  production:
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://production.atlas.example.com
+    steps:
+      - name: Deploy to production
+        env:
+          TOKEN: ${{ secrets.ATLAS_DEPLOY_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::ATLAS_DEPLOY_TOKEN is not set for production; nothing was deployed."
+            exit 0
+          fi
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 10 -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/json" \
+            https://production.atlas.example.com/deployments \
+            -d "{\"release\":\"$TAG\"}"
+          echo "Production takes release $TAG."

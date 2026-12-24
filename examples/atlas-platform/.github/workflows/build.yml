@@ -1,0 +1,203 @@
+# Checks every pull request into develop and every change to develop of the Atlas platform: the files of this repository, and
+# the six applications it is made of. Each application is a repository of its own beside this one, with the name its
+# folder has here, and is checked out from the same owner. Where those repositories are private, the secret
+# ATLAS_READ_TOKEN holds a fine-grained token that may read them.
+# - project: every YAML, .adp and JSON file of the platform can be read.
+# - dotnet, node, python and rust: each application is built and tested as its developers do it.
+# - outputs: the downloads of the applications (outputs.yml), kept as artifacts of the run.
+# - staging: a change to develop is handed to the staging environment, once everything before it passed.
+name: Build
+
+on:
+  pull_request:
+    branches: [develop]
+  # the merge queue tests a pull request merged with what is ahead of it
+  merge_group:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a pull request's newer run ends its older one; every change to develop runs on its own
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  project:
+    name: The platform's files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Read every YAML, .adp and JSON file
+        run: |
+          python -m pip install --quiet pyyaml==6.0.3
+          python - <<'END'
+          import json, pathlib, sys
+          import yaml
+
+          wrong = 0
+          read = 0
+          for path in sorted(pathlib.Path(".").rglob("*")):
+              if not path.is_file() or ".git" in path.parts:
+                  continue
+              reader = {".json": json.loads, ".geojson": json.loads}.get(path.suffix)
+              if path.name == ".adp" or path.suffix in {".adp", ".yaml", ".yml"}:
+                  reader = lambda text: list(yaml.load_all(text, Loader=yaml.BaseLoader))
+              if reader is None:
+                  continue
+              text = path.read_text(encoding="utf-8")
+              # a registration names its tool on its first line, and is no YAML
+              if text.startswith("etalii/"):
+                  continue
+              read += 1
+              try:
+                  reader(text)
+              except Exception as error:
+                  wrong += 1
+                  print(f"::error file={path}::{str(error).splitlines()[0]}")
+          print(f"{read} files read, {wrong} of them wrong.")
+          sys.exit(1 if wrong else 0)
+          END
+
+  # the Grid Operator Console runs anywhere; the Grid Loss Explorer has two desktop applications, which need Windows
+  dotnet:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Grid Operator Console
+            application: grid-operator-console
+            solution: Atlas.ConsoleClient.slnx
+            runner: ubuntu-latest
+          - name: Grid Loss Explorer
+            application: grid-loss-explorer
+            solution: Atlas.Grid.slnx
+            runner: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/${{ matrix.application }}
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      # the packages are kept between runs for the versions Directory.Packages.props names
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+      - name: Build the solution
+        run: dotnet build ${{ matrix.solution }} --configuration Release
+      - name: Run its tests
+        run: dotnet test ${{ matrix.solution }} --configuration Release --no-build
+
+  node:
+    name: Outage Dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/outage-dashboard
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      # Node.js 24 runs the TypeScript of the service and the tests as it is
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm install
+      - name: Check the types and build the packages
+        run: npm run build
+      - name: Run the tests
+        run: npm test
+
+  python:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Load Forecast Studio
+            application: load-forecast-studio
+            check: uv run mypy packages applications
+          - name: Reading Collector
+            application: reading-collector
+            check: uv run ruff check && uv run mypy
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/${{ matrix.application }}
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: astral-sh/setup-uv@v7
+      - name: Install what the lock file names
+        run: uv sync --locked --all-packages
+      - name: Check the types
+        run: ${{ matrix.check }}
+      - name: Run the tests
+        run: uv run pytest
+
+  rust:
+    name: Smart Meter Hub
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: ${{ github.repository_owner }}/smart-meter-hub
+          token: ${{ secrets.ATLAS_READ_TOKEN || github.token }}
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: Build the crates
+        run: cargo build --workspace --locked
+      - name: Run their tests
+        run: cargo test --workspace --locked
+
+  outputs:
+    needs: [project, dotnet, node, python, rust]
+    uses: ./.github/workflows/outputs.yml
+    secrets: inherit
+
+  # Hands a change to develop to staging, which takes the artifacts of this run. The secret ATLAS_DEPLOY_TOKEN is the
+  # staging environment's own; without it the job says so and passes, so a copy of this repository deploys nothing.
+  staging:
+    needs: outputs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.atlas.example.com
+    steps:
+      - name: Deploy to staging
+        env:
+          TOKEN: ${{ secrets.ATLAS_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::ATLAS_DEPLOY_TOKEN is not set for staging; nothing was deployed."
+            exit 0
+          fi
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 10 -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Content-Type: application/json" \
+            https://staging.atlas.example.com/deployments \
+            -d "{\"run\":\"$GITHUB_RUN_ID\",\"commit\":\"$GITHUB_SHA\"}"
+          echo "Staging takes the artifacts of run $GITHUB_RUN_ID."

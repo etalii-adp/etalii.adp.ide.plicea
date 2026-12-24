@@ -1,0 +1,252 @@
+/* What a workflow draws inside the document area: a card for what starts it and one for each job, with a row for each
+   event or step, and the lines from a job to those that wait for it. */
+.gha .gha-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.gha .gha-job {
+  --own: var(--blue);
+}
+.gha .gha-start {
+  --own: var(--yellow);
+}
+/* a job that runs over a matrix stands for several: a pile of cards */
+.gha .gha-pile {
+  box-shadow:
+    4px 4px 0 -1px var(--bg),
+    4px 4px 0 0 var(--ctl),
+    8px 8px 0 -1px var(--bg),
+    8px 8px 0 0 var(--ctl);
+}
+.gha .gha-lifted {
+  z-index: 3;
+}
+.gha .gha-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  border-radius: 7px 7px 0 0;
+  background: color-mix(in srgb, var(--own) 14%, var(--bg));
+}
+.gha .gha-press {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 18px 0 11px;
+  text-align: left;
+}
+.gha .gha-press > .i {
+  flex: none;
+  color: var(--own);
+}
+.gha .gha-names {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.gha .gha-name,
+.gha .gha-under,
+.gha .gha-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gha .gha-head .gha-name {
+  font-weight: 600;
+}
+.gha .gha-under,
+.gha .gha-detail {
+  color: var(--muted);
+  font-size: 11px;
+}
+.gha .gha-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 11px;
+  background: var(--bg);
+  text-align: left;
+  font-size: 12px;
+  touch-action: none;
+}
+.gha .gha-row > .i {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+.gha .gha-row .gha-name {
+  flex: 0 1 auto;
+}
+.gha .gha-row .gha-detail {
+  flex: 1 1 0;
+  min-width: 40px;
+  text-align: right;
+}
+.gha .gha-row:hover {
+  background: color-mix(in srgb, var(--own) 9%, var(--bg));
+}
+.gha .gha-head.on,
+.gha .gha-row.on {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.gha .gha-row.on {
+  border-radius: 5px;
+}
+/* what is wrong: an error red, a warning yellow */
+.gha .gha-error {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.gha .gha-warning {
+  box-shadow: inset 3px 0 0 var(--yellow);
+}
+.gha .gha-error.on {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 5px 0 0 var(--red);
+}
+/* something that only happens on a condition */
+.gha .gha-if {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--ctl);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 13px;
+}
+.gha .gha-if-job {
+  position: absolute;
+  right: 12px;
+  top: 6px;
+  pointer-events: none;
+}
+.gha .gha-dragged {
+  position: relative;
+  z-index: 2;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--accent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.gha .gha-landing {
+  position: absolute;
+  z-index: 4;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.gha .gha-foot,
+.gha .gha-first {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gha .gha-foot {
+  flex: none;
+  margin-top: auto;
+  padding: 0 11px;
+  border-radius: 0 0 7px 7px;
+}
+.gha .gha-first {
+  position: absolute;
+  height: 48px;
+  justify-content: center;
+  border: 1px dashed var(--ctl);
+  border-radius: 8px;
+}
+.gha .gha-foot:hover,
+.gha .gha-first:hover {
+  color: var(--fg);
+}
+.gha .gha-foot .i,
+.gha .gha-first .i {
+  width: 12px;
+  height: 12px;
+}
+/* where a line to a job that waits is drawn from */
+.gha .gha-port {
+  position: absolute;
+  right: -7px;
+  width: 13px;
+  height: 13px;
+  margin-top: -7px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--own);
+  cursor: crosshair;
+  touch-action: none;
+}
+.gha .gha-port:hover {
+  background: var(--accent);
+}
+.gha.relating .gha-job {
+  cursor: crosshair;
+}
+.gha path.gha-drawn {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+.gha .gha-line.on path.gha-drawn {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.gha path.gha-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.gha .gha-line:hover path.gha-drawn {
+  stroke: var(--fg);
+}
+/* the name typed in place */
+.gha .gha-edit {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0 8px;
+  padding: 0 7px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+/* what a line that was let go was refused for */
+.gha .gha-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 5;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* what the others do while the workflow is shared (spec 102): above the cards, and in the way of no pointer */
+.gha > svg.gha-others {
+  z-index: 4;
+  pointer-events: none;
+}

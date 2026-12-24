@@ -325,6 +325,7 @@
 }
 /* a changelist, an item with changes in it, and a file of that item, spaced as the rows of the Explorer are: a level
    further in by 16px, and 4px between the arrow, the tick, the icon and the name */
+.cm-r,
 .cm-l,
 .cm-g {
   display: flex;
@@ -389,9 +390,23 @@
   cursor: default;
   user-select: none;
 }
+/* a repository, where there is more than one, with what is changed in it a level further in */
+.cm-r {
+  font-weight: 600;
+}
+.cm-l.cm-u {
+  padding-left: 22px;
+}
+.cm-g.cm-u {
+  padding-left: 38px;
+}
+.cm-f.cm-u {
+  padding-left: 74px;
+}
 .cm-f:hover,
 .cm-g:hover,
-.cm-l:hover {
+.cm-l:hover,
+.cm-r:hover {
   background: var(--hover);
 }
 .cm-list input[type='checkbox'] {
@@ -430,8 +445,18 @@
   color: var(--fg);
   font-size: inherit;
 }
+.dlg .cm-rb .cm-r,
 .dlg .cm-rb .cm-l {
   padding-left: 10px;
+}
+.dlg .cm-rb .cm-l.cm-u {
+  padding-left: 30px;
+}
+.dlg .cm-rb .cm-g.cm-u {
+  padding-left: 50px;
+}
+.dlg .cm-rb .cm-f.cm-u {
+  padding-left: 70px;
 }
 .dlg .cm-rb .cm-g {
   padding-left: 30px;

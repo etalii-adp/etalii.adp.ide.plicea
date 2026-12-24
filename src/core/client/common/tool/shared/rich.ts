@@ -2,6 +2,7 @@
    holds only what is drawn. */
 import type { ComponentChild } from 'preact';
 import { type RichTogether, placeOf, caretLine } from './carets';
+import { caretElement, cellBelow, codeLine, crossed, emptyItem, quoteParagraph } from './rich-keys';
 import type { MenuEntry } from '../../popups';
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'preact/hooks';
 import { present } from '../../../../platform/present';
@@ -344,9 +345,12 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       putCaret(next, Math.min(after.at, next.textContent?.length ?? 0));
     }
   });
-  /* the paragraph Enter opened at the end of a block: it has no words yet, and a paragraph of no words is no block,
-     so it is written once something is typed in it */
-  const opened = useRef<{ element: HTMLElement; paragraph: HTMLElement; index: number } | null>(null);
+  /* the paragraph Enter opened at the end of a block, or before its first word: it has no words yet, and a paragraph
+     of no words is no block, so it is written once something is typed in it; until then it is kept for as long as
+     the caret is in it */
+  const opened = useRef<{ element: HTMLElement; paragraph: HTMLElement; index: number; before: boolean } | null>(null);
+  /* where across the page the caret goes on while Up or Down passes one block after another */
+  const goal = useRef<{ x: number | null }>({ x: null });
   const writeOwn = (next: string, label: string, from: string): void => {
     now.current.write(next, label, from);
     setOwn({ text: next, given: now.current.given });
@@ -360,8 +364,10 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     const block = blocksNow.current[index];
     return block ? { block, index } : undefined;
   };
-  /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was */
-  const settle = (label = 'Typing'): string => {
+  /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was. Where
+     it ends because nothing was typed for a moment (quiet), a paragraph Enter opened that the caret is still in is
+     kept for what is typed in it next. */
+  const settle = (label = 'Typing', quiet = false): string => {
     const was = pending.current;
     const { text: current, format: shape, merged } = now.current;
     if (!was) {
@@ -369,9 +375,21 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     }
     clearTimeout(was.timer);
     pending.current = null;
-    typing.delete(was.element);
+    const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
+    /* a block whose words were all taken out, with no picture or rule left in it, is taken away: an empty heading
+       is not kept as a heading of no words */
+    const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
     const open = opened.current?.element === was.element ? opened.current : null;
-    if (open) {
+    const waits =
+      !!open &&
+      quiet &&
+      !emptied &&
+      !open.paragraph.textContent &&
+      open.paragraph.contains(getSelection()?.anchorNode ?? null);
+    if (!waits) {
+      typing.delete(was.element);
+    }
+    if (open && !waits) {
       opened.current = null;
       if (!open.paragraph.textContent) {
         open.paragraph.remove();
@@ -379,7 +397,11 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
         /* the caret stays where it is in the new paragraph, once it is a block of its own */
         const at = caretIn(open.paragraph);
         if (at) {
-          caretAfter.current = { index: open.index + 1, count: blocksNow.current.length, at: at.from };
+          caretAfter.current = {
+            index: open.before ? open.index : open.index + 1,
+            count: blocksNow.current.length,
+            at: at.from,
+          };
         }
       }
     }
@@ -387,13 +409,10 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (!found) {
       return current;
     }
-    const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
-    /* a block whose words were all taken out, with no picture or rule left in it, is taken away: an empty heading
-       is not kept as a heading of no words */
-    const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
-    let next = shape.write(current, found.block, emptied ? [] : shownFrom(inner.childNodes));
+    const held = Array.from(inner.childNodes).filter(node => !waits || node !== open.paragraph);
+    let next = shape.write(current, found.block, emptied ? [] : shownFrom(held));
     /* the opened paragraph is drawn as a block of its own from now on, also where the block it left did not change */
-    if (open?.paragraph.isConnected) {
+    if (!waits && open?.paragraph.isConnected) {
       open.paragraph.remove();
     }
     /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
@@ -418,11 +437,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       ? node.closest<HTMLElement>('.rich-block')
       : (node?.parentElement?.closest<HTMLElement>('.rich-block') ?? null);
 
-  const onInput = (event: Event): void => {
-    const element = blockElement(event.target as Node);
-    if (!element || locked) {
-      return;
-    }
+  /* a block was changed: the change ends once nothing is typed for a moment */
+  const touched = (element: HTMLElement): void => {
+    goal.current.x = null;
     if (pending.current && pending.current.element !== element) {
       settle();
     }
@@ -430,7 +447,15 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (pending.current) {
       clearTimeout(pending.current.timer);
     }
-    pending.current = { element, timer: window.setTimeout(() => settle(), QUIET) };
+    pending.current = { element, timer: window.setTimeout(() => settle('Typing', true), QUIET) };
+  };
+
+  const onInput = (event: Event): void => {
+    const element = blockElement(event.target as Node);
+    if (!element || locked) {
+      return;
+    }
+    touched(element);
   };
 
   /* the block the caret is in, and where in it */
@@ -543,67 +568,121 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       }
       return;
     }
-    if (event.key === 'Enter' && !event.shiftKey) {
+    const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+    /* an arrow key at the edge of a block goes on in the block beside it */
+    if (plain && !event.shiftKey && event.key.startsWith('Arrow')) {
       const place = caretBlock();
-      if (!place) {
-        return;
-      }
-      if (place.element.querySelector('pre')) {
+      if (place && crossed(place.element, event.key, goal.current)) {
         event.preventDefault();
-        document.execCommand('insertText', false, '\n');
-        return;
       }
-      /* a list makes its next item itself; a paragraph or a heading ends there, and what is after the caret is a
-         paragraph of its own */
-      if (place.element.querySelector('li')) {
-        return;
-      }
+      return;
+    }
+    goal.current.x = null;
+    if (event.key !== 'Enter' || !plain) {
+      return;
+    }
+    const place = caretBlock();
+    const at = caretElement();
+    if (!place || !at) {
+      return;
+    }
+    const selection = getSelection();
+    const inner = place.element.querySelector(':scope > .rich-in') ?? place.element;
+    if (at.closest('pre')) {
+      /* a line of code, with Shift too */
       event.preventDefault();
-      const inner = place.element.querySelector(':scope > .rich-in') ?? place.element;
-      const selection = getSelection();
-      if (!selection?.rangeCount) {
+      codeLine(present(at.closest('pre'), "at.closest('pre')"));
+      touched(place.element);
+      return;
+    }
+    const cell = at.closest<HTMLTableCellElement>('td, th');
+    if (cell) {
+      /* a cell holds one line: Enter goes to the cell below */
+      event.preventDefault();
+      if (!event.shiftKey && cellBelow(cell)) {
+        touched(place.element);
+      }
+      return;
+    }
+    if (event.shiftKey) {
+      /* a line break within a paragraph is the browser's; a heading holds one line */
+      if (at.closest('h1, h2, h3, h4, h5, h6')) {
+        event.preventDefault();
+      }
+      return;
+    }
+    const item = at.closest<HTMLElement>('li');
+    if (item) {
+      /* a list makes its next item itself; an item of no words ends the list */
+      const ended = emptyItem(item);
+      if (!ended) {
         return;
       }
-      const range = selection.getRangeAt(0);
-      range.deleteContents();
+      if (ended === 'next') {
+        event.preventDefault();
+        touched(place.element);
+        return;
+      }
+      selection?.collapse(inner, inner.childNodes.length);
+    }
+    const quote = at.closest<HTMLElement>('blockquote');
+    const quoted = quote && !item ? at.closest<HTMLElement>('p') : null;
+    if (quote && quoted && quote.contains(quoted)) {
+      if (quoteParagraph(quoted, quote) === 'split') {
+        event.preventDefault();
+        touched(place.element);
+        return;
+      }
+      selection?.collapse(inner, inner.childNodes.length);
+    }
+    /* a paragraph or a heading ends there, and what is after the caret is a paragraph of its own */
+    event.preventDefault();
+    if (!selection?.rangeCount) {
+      return;
+    }
+    const range = selection.getRangeAt(0);
+    /* Enter before the first word of a block opens a paragraph before it, and the block stays what it is */
+    const before = range.collapsed && !!inner.textContent && caretIn(place.element)?.from === 0;
+    range.deleteContents();
+    const paragraph = document.createElement('p');
+    if (!before) {
       const after = document.createRange();
       after.setStart(range.endContainer, range.endOffset);
       after.setEnd(inner, inner.childNodes.length);
       const rest = after.extractContents();
-      const paragraph = document.createElement('p');
       paragraph.append(...Array.from(rest.textContent ? rest.childNodes : [document.createTextNode('')]));
       for (const node of Array.from(paragraph.querySelectorAll('h1,h2,h3,h4,h5,h6,p'))) {
         node.replaceWith(...Array.from(node.childNodes));
       }
       inner.append(paragraph);
-      typing.add(place.element);
-      if (!paragraph.textContent) {
-        /* Enter at the end of a block: the caret goes in the new paragraph, which is written with what is typed in it */
-        paragraph.replaceChildren(document.createElement('br'));
-        const caret = document.createRange();
-        caret.setStart(paragraph, 0);
-        selection.removeAllRanges();
-        selection.addRange(caret);
-        if (pending.current && pending.current.element !== place.element) {
-          settle();
-        }
-        if (pending.current) {
-          clearTimeout(pending.current.timer);
-        }
-        opened.current = { element: place.element, paragraph, index: place.index };
-        pending.current = { element: place.element, timer: window.setTimeout(() => settle(), QUIET) };
-        return;
-      }
-      if (pending.current && pending.current.element !== place.element) {
-        settle();
-      }
-      pending.current = { element: place.element, timer: 0 };
-      caretAfter.current = { index: place.index + 1, count: blocksNow.current.length, at: 0 };
-      settle('Typing');
+    } else {
+      inner.prepend(paragraph);
     }
+    typing.add(place.element);
+    if (!paragraph.textContent) {
+      /* the caret goes in the new paragraph, which is written with what is typed in it */
+      paragraph.replaceChildren(document.createElement('br'));
+      const caret = document.createRange();
+      caret.setStart(paragraph, 0);
+      selection.removeAllRanges();
+      selection.addRange(caret);
+      touched(place.element);
+      opened.current = { element: place.element, paragraph, index: place.index, before };
+      return;
+    }
+    if (pending.current && pending.current.element !== place.element) {
+      settle();
+    }
+    if (pending.current) {
+      clearTimeout(pending.current.timer);
+    }
+    pending.current = { element: place.element, timer: 0 };
+    caretAfter.current = { index: place.index + 1, count: blocksNow.current.length, at: 0 };
+    settle('Typing');
   };
 
   const onClick = (event: MouseEvent): void => {
+    goal.current.x = null;
     const target = event.target as HTMLElement;
     const link = target.closest<HTMLElement>('a[data-h]');
     if (link && (event.ctrlKey || event.metaKey)) {
@@ -634,6 +713,11 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (pending.current?.element === element) {
       settle();
     } else {
+      /* a paragraph Enter opened in it, in which nothing was typed, goes with the caret */
+      if (opened.current?.element === element) {
+        opened.current.paragraph.remove();
+        opened.current = null;
+      }
       typing.delete(element);
     }
   };

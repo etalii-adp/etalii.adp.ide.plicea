@@ -23,9 +23,11 @@ export interface CommitList {
   readonly groups: readonly CommitGroup[];
 }
 
-/* a row of the list: a changelist, an item in it, or a file of that item, each by its place */
+/* a row of the list: a changelist, an item in it, or a file of that item, each by its place; or, where there is more
+   than one repository, the repository of a changelist, which is the row its changelists are under */
 export interface CommitRow {
   list: number;
+  repository?: boolean;
   group?: number;
   file?: number;
 }
@@ -36,6 +38,10 @@ export interface CommitLine {
   readonly key: string;
   readonly row: CommitRow;
   readonly list: CommitList;
+  /* the row is the repository of the changelist, and not the changelist */
+  readonly repository?: boolean;
+  /* the row is under that of its repository, a level further in */
+  readonly under?: boolean;
   readonly group?: CommitGroup;
   readonly file?: ChangedFile;
   readonly open: boolean;
@@ -103,8 +109,48 @@ export function movedFrom(file: string, was: string): string {
   return slash < 0 ? 'moved from the root folder' : `moved from ${was.slice(0, slash)}`;
 }
 
-export const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: ChangedFile }): string =>
-  line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '');
+export const rowClass = (line: {
+  list: CommitList;
+  group?: CommitGroup;
+  file?: ChangedFile;
+  repository?: boolean;
+  under?: boolean;
+}): string =>
+  line.repository
+    ? 'cm-r'
+    : (line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '')) +
+      (line.under ? ' cm-u' : '');
+
+/* a changelist with its place among the lists */
+export interface PlacedList {
+  readonly list: CommitList;
+  readonly at: number;
+}
+
+/* a repository with its changelists; one with no name is the only one there is, and is no row */
+export interface CommitRepository {
+  readonly repository?: string;
+  readonly root: string;
+  readonly lists: PlacedList[];
+}
+
+/* The changelists by the repository each is of, in their order, where there is more than one repository to tell apart:
+   the repository is then the row its changelists are under. Where there is one, they are under nothing. */
+export function byRepository(lists: readonly CommitList[]): CommitRepository[] {
+  const parts: CommitRepository[] = [];
+  lists.forEach((list, at) => {
+    const last = parts.at(-1);
+    if (last && last.root === list.root && last.repository === list.repository) {
+      last.lists.push({ list, at });
+    } else {
+      parts.push({ repository: list.repository, root: list.root, lists: [{ list, at }] });
+    }
+  });
+  return parts;
+}
+
+export const countOf = (lists: readonly CommitList[]): number =>
+  lists.reduce((sum, list) => sum + list.groups.reduce((under, one) => under + one.files.length, 0), 0);
 
 /* how a count of files reads by what git says of them; one that got another name counts as modified */
 export const COUNTED: ReadonlyArray<readonly [string, readonly Vcs[]]> = [

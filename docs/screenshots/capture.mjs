@@ -22,7 +22,8 @@ const VIEWPORT = { width: 1600, height: 1000 };
 /* the docs/ folder of a tool, by the name of its folder */
 const TOOLS = join(ROOT, 'src', 'tools');
 const docsOf = tool => {
-  const set = readdirSync(TOOLS).find(one => versionOf(join(TOOLS, one, tool)));
+  /* external/github/ holds tools of its own, as docs/tools.md says */
+  const set = [...readdirSync(TOOLS), join('external', 'github')].find(one => versionOf(join(TOOLS, one, tool)));
   if (!set) throw new Error(`no tool ${tool} in src/tools`);
   return join(TOOLS, set, tool, versionOf(join(TOOLS, set, tool)), 'docs');
 };
@@ -475,6 +476,14 @@ const IMAGES = [
     fit: true,
   },
   {
+    file: 'github-actions.png',
+    tools: ['github-actions'],
+    example: 'Atlas Platform',
+    path: ['GitHub', 'Workflows', 'Release'],
+    ready: '#doc .gha-job',
+    fit: true,
+  },
+  {
     file: 'timeline.png',
     tools: ['knowledge-timeline'],
     example: 'Smart Charging Strategy',
@@ -583,8 +592,9 @@ const IMAGES = [
     view: 'canvas',
     ready: '#doc .card',
   },
-  /* taken on the program by test/e2e/net-packages.mjs and test/e2e/claude-project.mjs (readme.md), and only copied
-     here */
+  /* taken on the program by test/e2e/net-packages.mjs, test/e2e/claude-project.mjs and test/e2e/git-history.mjs
+     (readme.md), and only copied here */
+  { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
   { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
 ];

@@ -6,7 +6,7 @@
    always the computed one. Down, all children of one parent share one row, drawn at the first height the registration
    stores for any of its nodes, or hanging below its parent where none is, and never closer to the parent than the least
    gap; so everything beneath a row follows it. Top-left corners, as the registration stores them. Nothing here draws. */
-import type { Behavior } from './body';
+import type { AbmNode, Behavior } from './body';
 import { present } from '../../../../../core/platform/present';
 
 /* every node is 200 by 60; neighbouring subtrees are 28 apart, a parent's bottom 56 above its children's top */
@@ -128,6 +128,62 @@ export function subtreeOf(behavior: Behavior, id: string): string[] {
   };
   visit(id);
   return ids;
+}
+
+/* Which node of a tree read again is which node of the tree before it. A node's id is its place, so a move gives the
+   node and every node it passed another id; what is drawn of a node has to stay its own all the same, or a node is
+   seen to slide from where another one stood. A node is the one that stood at its place where that one says the
+   same, then one from another place that says the same, in the order of the file, then the one that stood at its
+   place saying something else (a label typed over, another kind), and otherwise it is new. Two nodes that say the same
+   cannot be told apart so, which is why an edit that knows where it put every node says it (`places`, from the place
+   before to the place after), and is believed first. Returns what each node of the tree is drawn as: the name it had
+   before, or one that `fresh` gives. */
+export function drawnAfter(
+  before: Behavior | undefined,
+  names: ReadonlyMap<string, string>,
+  after: Behavior,
+  fresh: () => string,
+  places?: ReadonlyMap<string, string>,
+): Map<string, string> {
+  const says = (node: AbmNode): string => JSON.stringify([node.kind, node.attempts, node.label, node.notes]);
+  const taken = new Set<string>();
+  const found = new Map<string, string>();
+  const take = (node: AbmNode, was: AbmNode | undefined): void => {
+    const name = was && !taken.has(was.id) ? names.get(was.id) : undefined;
+    if (was && name !== undefined) {
+      taken.add(was.id);
+      found.set(node.id, name);
+    }
+  };
+  for (const [from, to] of places ?? []) {
+    const node = after.byId.get(to);
+    if (node) {
+      take(node, before?.byId.get(from));
+    }
+  }
+  for (const node of after.nodes) {
+    const was = found.has(node.id) ? undefined : before?.byId.get(node.id);
+    if (was && says(was) === says(node)) {
+      take(node, was);
+    }
+  }
+  const elsewhere = new Map<string, AbmNode[]>();
+  for (const was of before?.nodes ?? []) {
+    if (!taken.has(was.id)) {
+      elsewhere.set(says(was), [...(elsewhere.get(says(was)) ?? []), was]);
+    }
+  }
+  for (const node of after.nodes) {
+    if (!found.has(node.id)) {
+      take(node, elsewhere.get(says(node))?.shift());
+    }
+  }
+  for (const node of after.nodes) {
+    if (!found.has(node.id)) {
+      take(node, before?.byId.get(node.id));
+    }
+  }
+  return new Map(after.nodes.map(node => [node.id, found.get(node.id) ?? fresh()]));
 }
 
 /* the siblings of a node, its parent's children or the roots, by their places */

@@ -55,7 +55,8 @@ test('every function a tool without a kind offers the agent has a title, an effe
 
 test("every call of a tool's service the agent may make has a name an API takes, a title, an effect, and examples that are arguments it takes", () => {
   const offered = Object.entries(userTools().calls ?? {}).flatMap(([type, calls]) => {
-    const family = agentForms().find(([one]) => one === type)?.[1].name ?? type;
+    /* a tool without a kind that a person adds to an item is called by its own name */
+    const family = agentForms().find(([one]) => one === type)?.[1].name ?? userTools().added?.[type]?.name ?? type;
     return Object.entries(calls).flatMap(([name, one]) => (one.agent ? [{ name: `${family}_${name}`, one }] : []));
   });
   const names = offered.map(({ name }) => name);
@@ -69,6 +70,7 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'nodejs_project_test',
     'nodejs_project_debug_start',
     'nodejs_solution_debug_start',
+    'githistory_summary',
   ]) {
     assert.ok(names.includes(expected), `${expected} is offered`);
   }

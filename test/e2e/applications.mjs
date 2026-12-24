@@ -2,7 +2,8 @@
    test/e2e/applications.mjs [name]. The New Project wizard makes a copy of the example with each application as a
    repository beside it, committed and without a remote, which Atlas links. A file of one is changed as a file of the
    project is, the Commit window has the changes of each repository apart, and a commit of an application is in its
-   repository and in no other. With SHOT=<folder> it keeps pictures. It needs dist/ (npm run build). */
+   repository and in no other. An application shows the files of its folder, and as Logical Structure where a person
+   chooses that. With SHOT=<folder> it keeps pictures. It needs dist/ (npm run build). */
 import '../git-settings.mjs';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -32,6 +33,18 @@ const APPLICATIONS = [
   'reading-collector',
   'smart-meter-hub',
 ];
+/* an entry of the context menu that is open, and one of the menu under it */
+const menuItem = (page, text) =>
+  page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
+const subItem = (page, parent, text) =>
+  menuItem(page, parent)
+    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) })
+    .first();
+async function viewAs(page, name, view) {
+  await row(page, name).click({ button: 'right' });
+  await menuItem(page, 'View As').click();
+  await subItem(page, 'View As', view).click();
+}
 /* what git says changed, once it is what is expected: a file is written a moment after it is typed in */
 async function changed(git, expected, what) {
   let now;
@@ -45,6 +58,19 @@ async function changed(git, expected, what) {
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
+
+/* the rows of the Commit part in their order: a repository and a changelist by its name and how many files it holds, an
+   item and a file by its name, each as far in as it shows */
+const rowsOfCommit = panel =>
+  panel.locator('.cm-r, .cm-l, .cm-g, .cm-f').evaluateAll(rows =>
+    rows.map(one => {
+      const under = one.matches('.cm-u') ? '  ' : '';
+      const name = one.querySelector(':scope > span:not(.tw)').textContent;
+      if (one.matches('.cm-r')) return `${name} (${one.querySelector('small').textContent})`;
+      if (one.matches('.cm-l')) return `${under}${name} (${one.querySelector('small').textContent})`;
+      return under + (one.matches('.cm-g') ? '  ' : '    ') + name;
+    }),
+  );
 
 await test('a copy of Atlas has its applications as repositories beside it, and a change in one is committed there', async ({
   another,
@@ -107,6 +133,13 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await expand(page, 'Applications');
     await expand(page, 'Reading collector');
     await shot(page, '1-explorer');
+    /* the application wraps its folder, so it shows its files; a person has it as Logical Structure and as files again */
+    await row(page, 'README.md').waitFor();
+    await viewAs(page, 'Reading collector', 'Logical Structure');
+    await row(page, 'Collector').waitFor();
+    equal(await row(page, 'README.md').count(), 0, 'the files that show in the Logical Structure');
+    await viewAs(page, 'Reading collector', 'File System');
+    await row(page, 'README.md').waitFor();
     await row(page, 'README.md').dblclick();
     await opened(page, 'collector').click({ position: { x: 300, y: 30 } });
     await typed(page, 'Changed under the link. ');
@@ -117,12 +150,37 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
       await page.locator('[data-tw="commit"]').first().click();
     const panel = page.locator('[data-panel="commit"]');
     await panel.locator('.cm-f', { hasText: 'README.md' }).waitFor();
+    /* with more than one repository each is a row by its name, and what is changed in it is under that row */
+    equal(
+      await rowsOfCommit(panel),
+      [
+        'Our Atlas (0 files)',
+        '  Changes (0 files)',
+        'Reading collector (1 file)',
+        '  Changes (1 file)',
+        '    Reading collector',
+        '      README.md',
+      ],
+      'the rows of the Commit part with two repositories',
+    );
+    await panel.locator('.cm-r', { hasText: 'Reading collector' }).locator('.tw').click();
+    equal(
+      await rowsOfCommit(panel),
+      ['Our Atlas (0 files)', '  Changes (0 files)', 'Reading collector (1 file)'],
+      'the rows with the repository closed',
+    );
+    await panel.locator('.cm-r', { hasText: 'Reading collector' }).locator('.tw').click();
+    await panel.locator('.cm-f', { hasText: 'README.md' }).waitFor();
     await shot(page, '2-commit');
     await panel.locator('textarea').first().fill('Say more of the collector');
     await panel.locator('.cm-f', { hasText: 'README.md' }).locator('input').check();
     await shot(page, '3-message');
     await panel.getByRole('button', { name: 'Commit', exact: true }).click();
     await changed(gitOf('reading-collector'), [], 'what is left to commit in the application');
+    /* one repository with a change is one repository to show: its changelists are under nothing again */
+    await panel.locator('.cm-l').first().waitFor();
+    await panel.locator('.cm-r').first().waitFor({ state: 'detached' });
+    equal(await rowsOfCommit(panel), ['Changes (0 files)'], 'the rows of the Commit part with one repository');
     equal(
       gitOf('reading-collector')('log', '--format=%s').trim().split('\n'),
       ['Say more of the collector', 'First commit'],
