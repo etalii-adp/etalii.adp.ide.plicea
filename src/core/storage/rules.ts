@@ -171,6 +171,24 @@ export const fits = (
   sizeId: string,
   chosen: ReadonlySet<string>,
 ): boolean => (!recipe.sizes.length || recipe.sizes.includes(sizeId)) && recipe.needs.every(id => chosen.has(id));
+/* the name of a project as it is kept: without space around it, and one space between its words */
+export const projectNameOf = (given: string): string => given.trim().replace(/\s+/g, ' ');
+/* Why a name cannot be a project's, in words, or nothing: it is empty, it holds what no folder's name can, or one of
+   the projects that are there has it already. The page says it while the name is typed, and the service refuses the
+   same names in the same words. */
+export function projectNameRefusal(given: string, taken: readonly string[] = []): string {
+  const name = projectNameOf(given);
+  if (!name) {
+    return 'A project needs a name.';
+  }
+  if (/[\\/:*?"<>|]/.test(name)) {
+    return 'A name cannot contain \\ / : * ? " < > |';
+  }
+  if (taken.some(one => one.toLowerCase() === name.toLowerCase())) {
+    return `There is already a project called "${name}".`;
+  }
+  return '';
+}
 /* what the wizard was told: every question that has an answer, with the options that were chosen for it */
 export const answersOf = (
   questions: ReadonlyArray<{

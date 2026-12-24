@@ -57,6 +57,9 @@ export const Wizard = ({
   reached,
   sized,
   skipped,
+  creates,
+  named,
+  summary,
   title,
   about,
   at,
@@ -70,13 +73,19 @@ export const Wizard = ({
   reached: number;
   sized: boolean;
   skipped: boolean;
+  /* whether nothing keeps the project from being made now */
+  creates: boolean;
+  /* the name, where the step asks it beside its title: the first */
+  named: ComponentChild;
+  /* what would be made now, under the steps */
+  summary: ComponentChild;
   title: string;
   about: string;
   at: string;
   body: ComponentChild;
   note: string;
   busy: boolean;
-  on: { close: () => void; back: () => void; step: (step: number) => void; next: () => void };
+  on: { close: () => void; back: () => void; step: (step: number) => void; next: () => void; create: () => void };
 }): VNode => (
   <form
     class="sheet wz"
@@ -92,12 +101,16 @@ export const Wizard = ({
       <ol>
         <Steps labels={labels} step={step} reached={reached} sized={sized} skipped={skipped} go={on.step} />
       </ol>
+      {summary}
     </aside>
     <div class="wz-main">
       <div class="wz-page">
-        <header>
-          <h3 id="wz-t">{title}</h3>
-          <p>{about}</p>
+        <header class={named ? 'wz-head' : undefined}>
+          <div>
+            <h3 id="wz-t">{title}</h3>
+            <p>{about}</p>
+          </div>
+          {named}
         </header>
         <div class="wz-body" data-at={at}>
           {body}
@@ -111,13 +124,110 @@ export const Wizard = ({
         <button type="button" class="btn" data-back="" hidden={step === 0} onClick={on.back}>
           Back
         </button>
-        <button type="submit" class="btn pri" data-next="" disabled={busy || !sized}>
-          {step < labels.length - 1 ? 'Next' : busy ? 'Creating…' : 'Create Project'}
-        </button>
+        {/* the last step only makes the project; before it the steps go on, and the project can be made at once */}
+        {step < labels.length - 1 ? (
+          <>
+            <button type="submit" class={'btn' + (creates ? '' : ' pri')} data-next="" disabled={busy || !sized}>
+              Next
+            </button>
+            <button
+              type="button"
+              class={'btn' + (creates ? ' pri' : '')}
+              data-create=""
+              disabled={busy || !creates}
+              onClick={on.create}
+            >
+              {busy ? 'Creating…' : 'Create Project'}
+            </button>
+          </>
+        ) : (
+          <button type="submit" class="btn pri" data-next="" disabled={busy || !sized}>
+            {busy ? 'Creating…' : 'Create Project'}
+          </button>
+        )}
       </footer>
     </div>
   </form>
 );
+
+/* the name of the project, asked on the first step beside what is being built; refused says why it cannot be used,
+   while it is typed */
+export const Named = ({
+  name,
+  refused,
+  typed,
+}: {
+  name: string;
+  refused: string;
+  typed: (value: string) => void;
+}): VNode => (
+  <div class="wz-named">
+    <label htmlFor="wz-name">Name</label>
+    <input
+      class="in"
+      id="wz-name"
+      maxlength={60}
+      autocomplete="off"
+      spellcheck={false}
+      value={name}
+      placeholder="What it is called"
+      aria-invalid={refused ? 'true' : undefined}
+      aria-describedby={refused ? 'wz-err' : undefined}
+      onInput={event => {
+        typed(event.currentTarget.value);
+      }}
+    />
+    <p class="wz-err" id="wz-err" role="alert" hidden={!refused}>
+      {refused}
+    </p>
+  </div>
+);
+
+/* What would be made now, under the steps on every one of them: its name, what it is and holds, where it is kept and
+   where its repository goes; and what keeps it from being made, each a way to the step it is about. Nothing shows
+   before the wizard was told anything. */
+export const Summary = ({
+  name,
+  made,
+  place,
+  repository,
+  stops,
+  go,
+}: {
+  name: string;
+  made: string;
+  place: string;
+  repository: string;
+  stops: ReadonlyArray<{ step: 'size' | 'name' | 'repository'; why: string }>;
+  go: (stop: { step: 'size' | 'name' | 'repository'; why: string }) => void;
+}): VNode | null =>
+  made || stops.length ? (
+    <section class="wz-now" aria-label="What is made" aria-live="polite">
+      {made && (
+        <>
+          <b data-now="name">{name || 'New project'}</b>
+          <span data-now="made">{made}</span>
+          <span class="mono" data-now="place" title={place}>
+            {place}
+          </span>
+          <span data-now="repository">{repository}</span>
+        </>
+      )}
+      {stops.map(stop => (
+        <button
+          type="button"
+          class="wz-stop"
+          data-stop={stop.step}
+          onClick={() => {
+            go(stop);
+          }}
+        >
+          {ico('warning', 'c-yellow')}
+          <span>{stop.why}</span>
+        </button>
+      ))}
+    </section>
+  ) : null;
 
 const Box = ({ on }: { on: boolean }): VNode => <span class="wz-box">{on ? ico('check') : ''}</span>;
 

@@ -1526,6 +1526,196 @@ await test('wizard: every kind of solution makes a project that opens, from a co
   );
 });
 
+/* every level of the Explorer opened, and its lines */
+const explorer = async page => {
+  for (;;) {
+    const closed = page.locator('#tree .row .tw:not(.open):has(svg)');
+    if (!(await closed.count())) {
+      break;
+    }
+    await closed.first().click();
+  }
+  return lines(page, '#tree .row');
+};
+
+await test('wizard: a kind, a name and Create Project on the first step make the project that every step makes when nothing is changed (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=empty');
+  await ready(page);
+  const create = page.locator('.wz [data-create]');
+  const now = what => page.locator(`.wz-now [data-now="${what}"]`).innerText();
+  for (const size of ['console', 'web', 'mobile', 'service', 'distributed', 'platform']) {
+    /* the short way: what is being built, its name, and the project is made */
+    await wizard(page);
+    if (size === 'console') {
+      assert(
+        (await create.isDisabled()) && (await page.locator('.wz-now').count()) === 0,
+        'the wizard offers to make a project, or says what is made, before it was told anything',
+      );
+      assert(
+        await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight),
+        'the first step has to be scrolled now that it asks the name',
+      );
+      await page.locator('#wz-name').fill('Short console');
+      assert(
+        (await create.isDisabled()) &&
+          (await page.locator('.wz-stop').allInnerTexts()).join().includes('Choose what you are building.'),
+        'a name alone makes a project, or what is missing is not said',
+      );
+      await page.locator('#wz-name').fill('');
+    }
+    await page.locator(`[data-size="${size}"]`).click();
+    assert(await create.isDisabled(), `a ${size} without a name can be made`);
+    await page.locator('#wz-name').fill('Short ' + size);
+    assert(await create.isEnabled(), `a ${size} with a name cannot be made on the first step`);
+    assert(
+      (await now('name')) === 'Short ' + size &&
+        /items? from \d+ recipes?$/.test(await now('made')) &&
+        (await now('place')).endsWith('/short-' + size) &&
+        (await now('repository')) === 'No remote' &&
+        (await page.locator('.wz-stop').count()) === 0,
+      `the first step does not say what is made of a ${size}: ${await page.locator('.wz-now').innerText()}`,
+    );
+    const said = await now('made');
+    await create.click();
+    await page.waitForURL(/ide/);
+    await ready(page);
+    const short = await explorer(page);
+    await page.locator('.tab', { hasText: 'Project brief' }).click();
+    await page.locator('#doc', { hasText: 'Short ' + size + ' was started' }).waitFor();
+    const briefed = (await page.locator('#doc').innerText()).replaceAll('Short ' + size, '');
+    await page.goto(site.url + 'projects/index.html');
+    await ready(page);
+
+    /* the detailed way, with nothing changed */
+    await wizard(page);
+    await page.locator(`[data-size="${size}"]`).click();
+    await next(page);
+    assert(await create.isDisabled(), 'a later step makes a project that has no name');
+    await next(page);
+    await next(page);
+    /* what the step of the recipes shows is what the short way made, which never saw that step */
+    const shown = await lines(page, '.wz-tree .wz-row');
+    /* the areas and what is in them; below that the Explorer shows the files of a project of code where the wizard
+       shows its items */
+    const upper = list => list.filter(line => /^[12] /.test(line)).join('\n');
+    assert(
+      upper(shown) === upper(short),
+      `the short way made another ${size} than the recipes show: ${upper(short)} where they show ${upper(shown)}`,
+    );
+    await next(page);
+    await page.locator('#wz-name').fill('Long ' + size);
+    assert(
+      (await now('made')) === said && (await create.isEnabled()),
+      `the step of the name says something else is made of a ${size} than the first did`,
+    );
+    await next(page);
+    await next(page);
+    await page.waitForURL(/ide/);
+    await ready(page);
+    const long = await explorer(page);
+    assert(
+      short.slice(1).join('\n') === long.slice(1).join('\n') && short[0] === '0 Short ' + size,
+      `the short way makes another ${size} than every step does: ${short.length} lines and ${long.length}`,
+    );
+    await page.locator('.tab', { hasText: 'Project brief' }).click();
+    await page.locator('#doc', { hasText: 'Long ' + size + ' was started' }).waitFor();
+    assert(
+      (await page.locator('#doc').innerText()).replaceAll('Long ' + size, '') === briefed,
+      `the brief of a ${size} made the short way says something else`,
+    );
+    await page.goto(site.url + 'projects/index.html');
+    await ready(page);
+  }
+});
+
+await test('wizard: a name that cannot be used is said while it is typed, Create Project is offered on every step, and what stops it leads to its step (etalii.adp spec 125)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await page.locator('.pj-row').first().waitFor();
+  const taken = (await page.locator('.pj-row b').first().innerText()).trim();
+  await wizard(page);
+  const create = page.locator('.wz [data-create]');
+  const err = page.locator('#wz-err');
+  /* nothing is said of a name that was not typed yet */
+  assert(await err.isHidden(), 'an empty name is refused before anything was typed');
+  /* an example is named by the wizard, so its copy can be made at once; a kind after it starts without that name */
+  await page.locator('.wz-ex').first().click();
+  assert(
+    (await page.locator('#wz-name').inputValue()).length > 0 &&
+      (await create.isEnabled()) &&
+      (await page.locator('.wz-now [data-now="made"]').innerText()).startsWith('A copy of '),
+    'a copy of an example cannot be made on the first step',
+  );
+  await page.locator('[data-size="service"]').click();
+  assert((await page.locator('#wz-name').inputValue()) === '', 'the name of an example stays with another kind');
+  for (const [name, why] of [
+    [taken.toLowerCase(), `There is already a project called "${taken.toLowerCase()}".`],
+    ['a/b', 'A name cannot contain \\ / : * ? " < > |'],
+  ]) {
+    await page.locator('#wz-name').fill(name);
+    assert(
+      (await err.innerText()) === why &&
+        (await create.isDisabled()) &&
+        (await page.locator('#wz-name').getAttribute('aria-invalid')) === 'true' &&
+        (await page.locator('.wz-stop span').allInnerTexts()).join() === why,
+      `"${name}" is not refused while it is typed: ${await err.innerText()}`,
+    );
+  }
+  await page.locator('#wz-name').fill('Tide tables');
+  assert((await err.isHidden()) && (await create.isEnabled()), 'a name that can be used is still refused');
+  /* every step before the last offers both ways on; the last only makes the project */
+  for (const step of ['Technology', 'Delivery and quality', 'Recipes', 'Name and location']) {
+    await next(page);
+    assert(
+      (await stepAt(page)) === step &&
+        (await create.isEnabled()) &&
+        (await page.locator('.wz [data-next]').innerText()) === 'Next',
+      `the step ${step} does not offer to go on and to make the project`,
+    );
+  }
+  assert(
+    (await page.locator('#wz-name').inputValue()) === 'Tide tables',
+    'the step of the name does not show the name the first step was given',
+  );
+  /* a repository whose address is not whole stops the project, on whatever step, and leads to its own */
+  await next(page);
+  assert(
+    (await create.count()) === 0 && (await page.locator('.wz [data-next]').innerText()) === 'Create Project',
+    'the last step offers two ways to make the project',
+  );
+  await page.locator('[data-host="github"]').click();
+  await page.locator('.wz-step', { hasText: 'Technology' }).click();
+  assert(
+    (await create.isDisabled()) && (await page.locator('.wz-stop[data-stop="repository"]').count()) === 1,
+    'a repository without an owner does not stop the project on another step',
+  );
+  await page.locator('.wz-stop[data-stop="repository"]').click();
+  assert(
+    (await stepAt(page)) === 'Repository' && (await page.locator('#wz-rerr').isVisible()),
+    'what stops the project does not lead to its step, or is not said there',
+  );
+  await page.locator('[data-host="none"]').click();
+  /* the keyboard alone: back to the first step, another name, and the project */
+  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('#wz-name').focus();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('Tide tables 2');
+  for (let tabs = 0; tabs < 40 && !(await create.evaluate(e => e === document.activeElement)); tabs++) {
+    await page.keyboard.press('Tab');
+  }
+  assert(await create.evaluate(e => e === document.activeElement), 'Create Project is not reached with Tab');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert(
+    (await page.locator('#tree .row .nm').first().innerText()) === 'Tide tables 2',
+    'the project made with the keyboard does not open',
+  );
+});
+
 await test('wizard: with the storage in the browser another tab lists the project at once, and it is kept with what was done in it', async (context, errors) => {
   const one = await newPage(context, errors);
   const two = await newPage(context, errors);

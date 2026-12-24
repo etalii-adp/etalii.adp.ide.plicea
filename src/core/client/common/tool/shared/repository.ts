@@ -75,7 +75,8 @@ export class RemoteSetup {
     this.refused = this.problem();
     return this.refused;
   }
-  private problem(): string {
+  /* the same, asked without keeping what is said */
+  problem(): string {
     if (this.host === 'none') {
       return '';
     }
