@@ -59,6 +59,19 @@ export const expand = async (page, name) => {
     await tw.click();
   }
 };
+/* Has a level show as 'File System' or as 'Logical Structure', from its context menu. A linked repository starts as
+   Logical Structure, so a test that opens files of one by their names on disk asks for File System first. */
+export const viewAs = async (page, name, view) => {
+  await row(page, name).click({ button: 'right' });
+  const entry = page.locator('body > .menu > .mi', { has: page.locator(':scope > span:text-is("View As")') }).first();
+  await entry.click();
+  await entry
+    .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${view}")`) })
+    .first()
+    .click();
+  /* choosing a view opens the row once the storage answered, so a click on its twisty before that would close it */
+  await row(page, name).locator('.tw.open').waitFor();
+};
 /* shows the document that is open as its text, where it has a view of its own beside it, as a Markdown document has */
 export const asText = async page => {
   const button = page.locator('#dm button[data-dm="text"]');

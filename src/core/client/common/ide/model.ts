@@ -230,10 +230,16 @@ export const unwritable = (item: Item): string | null => {
 /* why the storage shows the document of an item and does not change it, where it gave a reason */
 export const shownOnly = (item: Item): string =>
   item.pseudo ? '' : (openedProject().content.held(item)?.notWritten ?? '');
-/* an item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
-   person chose otherwise for it */
+/* An item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
+   person chose otherwise for it. A linked repository, and what is in one, starts as Logical Structure all the same.
+   The service has the same rule (showsFiles of core/service/workspace/stores/levels.ts). */
 export const modeOf = (item: Item): ViewMode =>
-  rules.inherited(item, parentOf, one => one.mode || (wrapsFolder(one) ? 'files' : undefined), 'logical');
+  rules.inherited(
+    item,
+    parentOf,
+    one => one.mode || (wrapsFolder(one) && !linkedIn(one) ? 'files' : undefined),
+    'logical',
+  );
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {

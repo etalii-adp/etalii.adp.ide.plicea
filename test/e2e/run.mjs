@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { errorsTo, expand, KEYS, quiet, row, shownText, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, quiet, row, shownText, typed, viewAs } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -4099,6 +4099,20 @@ await test('components: a component of the project shows the TypeScript files it
   const ofGroup = await defaultOf('Design system');
   assert(ofGroup === 'Use the default for group', `the icon picker of a group: ${ofGroup}`);
   await expand(page, 'Live outage map');
+  /* a linked repository starts as Logical Structure: its parts by their names, and no files */
+  await row(page, 'Stories').waitFor();
+  const parts = await rows();
+  assert(
+    parts
+      .slice(parts.indexOf('Live outage map') + 1)
+      .slice(0, 3)
+      .join(' ') === 'Source Tests Stories' && !parts.includes('vite.config.ts'),
+    `the component starts with: ${parts
+      .slice(parts.indexOf('Live outage map') + 1)
+      .slice(0, 4)
+      .join(' ')}`,
+  );
+  await viewAs(page, 'Live outage map', 'File System');
   /* the files beside its elements show at once, its folders once the storage answered */
   await row(page, 'src').waitFor();
   const under = await rows();

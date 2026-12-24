@@ -11,7 +11,7 @@ import { versionOf } from '../../scripts/tool-needs.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { expand, row } from '../../test/e2e/page.mjs';
+import { expand, row, viewAs } from '../../test/e2e/page.mjs';
 import { serve } from '../../test/e2e/serve.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -986,8 +986,16 @@ for (const key of [...new Set(images.map(contextOf))]) {
       await page.locator('#ex-col').click();
       await expand(page, example);
       if (image.path) {
-        for (const folder of image.path.slice(0, -1)) {
-          await expand(page, folder);
+        for (const [at, folder] of image.path.entries()) {
+          /* the images show the files of a linked repository of code, which starts as Logical Structure */
+          if (at === 1 && (image.path[0] === 'Applications' || folder === 'Live outage map')) {
+            await viewAs(page, folder, 'File System');
+            /* it says that it was saved, over the panels, for a few seconds */
+            await page.waitForFunction(() => !document.querySelector('body > .toast'));
+          }
+          if (at < image.path.length - 1) {
+            await expand(page, folder);
+          }
         }
         const name = image.path.at(-1) ?? example;
         await (image.inner ? innerRow(page, name) : row(page, name)).dblclick();

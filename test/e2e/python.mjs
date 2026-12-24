@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, row } from './page.mjs';
+import { expand, row, viewAs } from './page.mjs';
 
 /* what installing, testing and debugging a real workspace take, at most */
 const LONG = { timeout: 30000 };
@@ -100,6 +100,7 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
       (await readFile(join(clone.folder, COMMANDS), 'utf8'))
         .split('\n')
         .findIndex(one => one.includes('plan = plan_charging(')) + 1;
+    await viewAs(page, STUDIO[1], 'File System');
     await expand(page, STUDIO[1]);
     for (const folder of ['applications', 'forecast-cli', 'src', 'atlas_forecast_cli']) {
       await expand(page, folder);
