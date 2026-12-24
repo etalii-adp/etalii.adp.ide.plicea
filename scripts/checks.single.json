@@ -192,12 +192,5 @@
       "src/core/platform/ids.ts#keptIds",
       "src/core/platform/ids.ts#sameId"
     ]
-  },
-  "fetchable": {
-    "tool": "libraries/library-dotnet",
-    "reason": "The contract of a setting its tool can put right itself, which the Settings dialog answers; the .NET debugger is the first.",
-    "exports": [
-      "src/core/platform/service/tool-service.ts#ToolFetchable"
-    ]
   }
 }
