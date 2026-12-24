@@ -156,6 +156,20 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-rust-dependencies.png',
+    tools: ['code-rust-dependencies'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Smart Meter Hub'],
+    view: 'dependencies',
+    ready: '#doc .dp-card',
+    act: async page => {
+      await page.locator('#dp-options').click();
+      await page.locator('.dp-options [data-switch="Tariff"] button', { hasText: /^flat$/ }).click();
+      await page.keyboard.press('Escape');
+      await page.locator('button.tbtn', { hasText: /^Fit$/ }).click();
+    },
+  },
+  {
     file: 'code-net-project-structure.png',
     tools: ['code-net-project-structure', 'library-project-structure'],
     example: 'Atlas Platform',

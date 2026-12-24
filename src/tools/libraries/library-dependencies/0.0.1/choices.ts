@@ -8,6 +8,7 @@ import {
   objectsIn,
   OTHER,
   Run,
+  takenIn,
   uncapped,
   type Made,
   type Met,
@@ -77,8 +78,7 @@ function factsOf(run: Run, start: string | undefined): Said {
     };
     for (const one of made) {
       for (const [name, { value, take }] of one.gives) {
-        /* a text or a number that is asked of an object, as its address, is no dependency on it */
-        const objects = take.value && value.is === 'unread' ? [] : objectsIn(value);
+        const objects = takenIn(take, value);
         const { value: plain, given, ...rest } = take;
         const [object, ...others] = objects.filter(each => cards.has(each));
         /* what the source does not say the type of is of the type of what it is given */
@@ -174,7 +174,8 @@ const RUNS = 400;
 const MOST = 256;
 
 interface Choice extends Met {
-  readonly tried: Map<string, { readonly said: Said; readonly under: Picked }>;
+  /* what each value comes to, under what was picked beside it; sound where the program does not fail by that already */
+  readonly tried: Map<string, { readonly said: Said; readonly under: Picked; readonly sound: boolean }>;
 }
 interface Way {
   readonly start: Start;
@@ -188,17 +189,20 @@ const same = (a: Said, b: Said): boolean =>
 function wayOf(start: Start, name: string | undefined, seen: ProgramSeen, words: Words): Way {
   const say = (picked: Picked): Said => factsOf(new Run(seen, words, picked).begin(start), name);
   const choices = new Map<string, Choice>();
-  const waiting: Array<{ code: string; value: string; under: Picked }> = [];
+  const waiting: Array<{ code: string; value: string; under: Picked; sound: boolean }> = [];
   const meet = (said: Said, under: Picked): void => {
     for (const one of said.met.values()) {
       const held = choices.get(one.code) ?? { ...one, tried: new Map() };
       choices.set(one.code, held);
       for (const [value, label] of one.values) {
-        if (!held.values.has(value) || !held.tried.has(value)) {
-          held.values.set(value, label);
-          if (!waiting.some(each => each.code === one.code && each.value === value)) {
-            waiting.push({ code: one.code, value, under });
+        const queued = waiting.find(each => each.code === one.code && each.value === value);
+        held.values.set(value, held.values.get(value) ?? label);
+        if (queued) {
+          if (!queued.sound && !said.failed) {
+            Object.assign(queued, { under, sound: true });
           }
+        } else if (!held.tried.has(value) || (!said.failed && !held.tried.get(value)?.sound)) {
+          waiting.push({ code: one.code, value, under, sound: !said.failed });
         }
       }
     }
@@ -208,7 +212,7 @@ function wayOf(start: Start, name: string | undefined, seen: ProgramSeen, words:
     const { [next.code]: _, ...under } = next.under;
     const picked = { ...under, [next.code]: next.value };
     const said = say(picked);
-    present(choices.get(next.code), next.code).tried.set(next.value, { said, under });
+    present(choices.get(next.code), next.code).tried.set(next.value, { said, under, sound: next.sound });
     meet(said, picked);
   }
   const fixed: Record<string, string> = {};

@@ -23,6 +23,11 @@ name = "shop"
 version = "0.1.0"
 `;
 
+const taken = ({ types }: Analysis): string[] =>
+  types.flatMap(one =>
+    (one.takes ?? []).map(take => `${one.name}: ${take.name} ${take.type} ${JSON.stringify(take.when)}`),
+  );
+
 async function read(sources: Record<string, string>): Promise<Analysis> {
   const folder = await tempFolder('python-dependencies');
   try {
@@ -231,6 +236,7 @@ test('the file the Reading collector of the Atlas Platform keeps is what its sou
   const kept = readDependencies(await readFile(join(folder, '.dependencies.adp'), 'utf8')).document;
   const found = analysisOf(await readSource(host, { root: folder, file: folder }));
   assert.deepEqual(said(kept), said(found));
+  assert.deepEqual(taken(kept), taken(found));
   assert.deepEqual(
     kept.switches.map(one => [one.label, one.values.map(value => value.label)]),
     [['Command', ['demo', 'collect', 'watch', 'status', 'head-end']]],

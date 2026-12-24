@@ -49,6 +49,9 @@ export interface Place {
   readonly line: number;
   readonly code: string;
 }
+/** The objects something is a dependency on: a text or a number that is asked of an object, as its address, is none. */
+export const takenIn = (take: Take, value: Value): Made[] =>
+  take.value && value.is === 'unread' ? [] : objectsIn(value);
 /** An object the program makes. */
 export class Made {
   /* what it was given, under the name of the parameter, the property or the field */
@@ -445,7 +448,7 @@ export class Run {
   /* keeps what an object is given, and that what it is given is handed on */
   private give(to: Made, take: Take, value: Value): void {
     to.gives.set(take.name, { value, take });
-    for (const one of objectsIn(value)) {
+    for (const one of takenIn(take, value)) {
       if (one !== to) {
         one.handed = true;
         if (!take.value && !take.given && take.type !== 'unknown') {

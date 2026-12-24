@@ -28,3 +28,4 @@ export {
 } from './follow';
 export type * from './program';
 export { analysisOfItem, sourcesOf, type SourceFile, type Sources } from './sources';
+export { withRecords } from './records';

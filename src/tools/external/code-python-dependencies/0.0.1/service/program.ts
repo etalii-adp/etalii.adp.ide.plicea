@@ -1,14 +1,15 @@
 /* The Python of an item as one program: the module each import leads to, by the packages its files are in, and where the
    program begins: the scripts of a pyproject.toml, a module that is run by itself, and an application a server runs. */
-import type {
-  Fn,
-  Import,
-  Module,
-  ProgramSeen,
-  SourceFile,
-  Start,
-  Step,
-  TypeSeen,
+import {
+  type Fn,
+  type Import,
+  type Module,
+  type ProgramSeen,
+  type SourceFile,
+  type Start,
+  type Step,
+  type TypeSeen,
+  withRecords,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { readPyproject } from '../../../../libraries/library-python/0.0.1/public';
 
@@ -170,69 +171,17 @@ const asked = (type: TypeSeen): TypeSeen =>
     ? { ...type, makes: { ...type.makes, params: type.makes.params.map(({ kept: _, ...one }) => one) } }
     : type;
 
-/* A record of values with something to ask it, as a period or an amount, is data as well, unless something that is none
-   takes it, as what a collector writes with. */
-class Records {
-  private readonly own = new Map<string, TypeSeen>();
-  private readonly data = new Set<string>();
-  constructor(
-    private readonly modules: readonly Module[],
-    parsed: readonly Parsed[],
-  ) {
-    parsed.forEach((one, at) => {
-      for (const type of one.types) {
-        const id = `${modules[at].id}.${type.name}`;
-        this.own.set(id, type);
-        if (type.data || (type.record && !type.bases.length)) {
-          this.data.add(id);
-        }
-      }
-    });
-    while (this.fewer()) {
-      /* what one of them is not decides on another */
-    }
+/* numbers in rows and tables, by the package they are of or by a name the source has for them */
+function isAmount(modules: readonly Module[], module: Module, name = ''): boolean {
+  const [first] = name.split('.');
+  const from = module.imports.find(one => one.name === first);
+  if (from?.module === undefined) {
+    return from
+      ? /^(numpy|pandas|polars)\b/.test(from.from)
+      : module.body.some(one => one.is === 'let' && one.name === first);
   }
-  isData(module: Module, type: TypeSeen): boolean {
-    return this.data.has(`${module.id}.${type.name}`);
-  }
-  private fewer(): boolean {
-    const before = this.data.size;
-    for (const module of this.modules) {
-      for (const type of module.types) {
-        const takes = (type.makes?.params ?? []).map(one => ({ one, id: this.idOf(module, one.type?.name) }));
-        const id = `${module.id}.${type.name}`;
-        const isRecord = this.data.has(id) && !type.data;
-        if (
-          isRecord &&
-          takes.some(
-            ({ one, id: of }) => !one.type?.value && !this.data.has(of ?? '') && !this.isAmount(module, one.type?.name),
-          )
-        ) {
-          this.data.delete(id);
-        }
-        if (!this.data.has(id)) {
-          takes.filter(each => !this.own.get(each.id ?? '')?.data).forEach(each => this.data.delete(each.id ?? ''));
-        }
-      }
-    }
-    return this.data.size < before;
-  }
-  /* numbers in rows and tables, by the package they are of or by a name the source has for them */
-  private isAmount(module: Module, name = ''): boolean {
-    const [first] = name.split('.');
-    const from = module.imports.find(one => one.name === first);
-    if (from?.module === undefined) {
-      return from
-        ? /^(numpy|pandas|polars)\b/.test(from.from)
-        : module.body.some(one => one.is === 'let' && one.name === first);
-    }
-    const there = this.modules.find(one => one.id === from.module);
-    return !!there && there !== module && this.isAmount(there, from.what);
-  }
-  private idOf(module: Module, name: string | undefined): string | undefined {
-    const from = module.imports.find(one => one.name === name);
-    return from ? `${from.module}.${from.what}` : name && `${module.id}.${name}`;
-  }
+  const there = modules.find(one => one.id === from.module);
+  return !!there && there !== module && isAmount(modules, there, from.what);
 }
 
 /** The program the parser found in the files. */
@@ -257,13 +206,17 @@ export function programOf(answered: Answered, manifests: readonly SourceFile[]):
       body: one.body,
     };
   });
-  const records = new Records(read, answered.modules);
-  const modules = read.map(one => ({
+  const settled = read.map(one => ({
     ...one,
-    types: one.types
-      .map(type => (isSettings(one, type) ? asked(type) : type))
-      .map(type => (records.isData(one, type) ? { ...type, data: true } : type)),
+    types: one.types.map(type => (isSettings(one, type) ? asked(type) : type)),
   }));
+  /* a dataclass of values with something to ask it, as a period, is data as well */
+  const records = new Set(answered.modules.flatMap(one => one.types.flatMap(type => (type.record ? [type.name] : []))));
+  const modules = withRecords(settled, {
+    saidOf: (_, type) => (records.has(type.name) && !type.bases.length ? 'works' : undefined),
+    holds: type => type.makes?.params ?? [],
+    isValue: (module, type) => isAmount(settled, module, type?.name),
+  });
   return {
     modules,
     starts: startsOf(modules, manifests),
