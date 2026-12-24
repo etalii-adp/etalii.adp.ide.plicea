@@ -175,6 +175,10 @@ const OWN = [
   'graph.ts',
   'layout.ts',
   'times.ts',
+  /* the months a hype cycle graph is dated in, and the ruler of them under its curve */
+  'months.ts',
+  'ruler.ts',
+  'ruler.tsx',
   'lark.ts',
   /* the run configurations a tool offers the title bar's run widget, and the tests a Tests view finds and runs */
   'runs.ts',
