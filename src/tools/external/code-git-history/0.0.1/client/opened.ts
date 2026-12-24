@@ -271,7 +271,6 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
       {
         label: now.playing ? 'Pause' : 'Play',
         icon: now.playing ? 'pause' : 'play',
-        shortcut: 'Space',
         action: () => {
           now.toggle();
         },

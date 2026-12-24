@@ -23,6 +23,7 @@ import {
 } from '../model/history';
 import { packed, radiusOf } from '../model/layout';
 import { Scene } from '../model/scene';
+import { saidOf, type Summary } from '../service/calls/calls';
 
 const START = Date.UTC(2026, 0, 1) / 1000;
 const made = (at: number, author: string, files: Commit['files'], hash = String(at)): Commit => ({
@@ -218,4 +219,27 @@ test('of a link it is the history of the repository the link leads to, and of th
   } finally {
     await rm(repository, { recursive: true, force: true });
   }
+});
+
+test('what the agent is told sums up who changed what, and says where nothing was found', () => {
+  const summary: Summary = {
+    total: 5000,
+    read: 4000,
+    from: START,
+    to: START + DAY,
+    contributors: [
+      { name: 'Dana Lee', commits: 3 },
+      { name: 'Noor Haddad', commits: 1 },
+    ],
+    files: [{ name: 'src/a.ts', commits: 4 }],
+    largest: [{ path: 'src/b.ts', size: 2500 }],
+    count: 2,
+    latest: [{ hash: 'abc', at: START + DAY, author: 'Dana Lee', subject: 'Do it' }],
+  };
+  const said = saidOf(summary);
+  assert.match(said, /^4 commits by 2 contributors from 1 Jan 2026 to 2 Jan 2026/);
+  assert.match(said, /newest 4000 of 5000 commits/);
+  assert.match(said, /- src\/b\.ts: 2\.5 kB/);
+  assert.match(said, /- abc 2 Jan 2026 Dana Lee: Do it/);
+  assert.match(saidOf({ ...summary, contributors: [] }), /No commit/);
 });
