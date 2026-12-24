@@ -32,7 +32,8 @@ export interface Planned {
   children: Planned[];
 }
 export interface Plan {
-  size: SolutionSize;
+  /* none for a project with nothing in it */
+  size: SolutionSize | undefined;
   recipes: Recipe[];
   root: Planned;
   /* every element, the root first, in the order they were made */
@@ -59,8 +60,32 @@ export function planOf(
   wizard: ProjectWizard,
   kindOf: (name: string) => { readonly name: string; readonly takes: readonly string[] } | undefined,
   name: string,
-  request: { readonly sizeId: string; readonly optionIds: readonly string[]; readonly recipeIds: readonly string[] },
+  request: {
+    readonly sizeId: string;
+    readonly optionIds: readonly string[];
+    readonly recipeIds: readonly string[];
+    readonly exampleId?: string;
+    readonly empty?: boolean;
+  },
 ): Plan {
+  /* a project with nothing in it is the solution alone: the wizard was told nothing, so there is no brief of it */
+  if (request.empty) {
+    if (request.sizeId || request.optionIds.length || request.recipeIds.length || request.exampleId) {
+      throw new Refused('invalid', 'An empty project is of no kind, and has no choices, recipes or example.');
+    }
+    const root: Planned = {
+      order: 0,
+      name,
+      kind: SOLUTION,
+      icon: '',
+      file: '',
+      accepts: [AREA, ...defaultAccepts()],
+      level: true,
+      fresh: false,
+      children: [],
+    };
+    return { size: undefined, recipes: [], root, all: [root], brief: undefined, about: 'Empty project' };
+  }
   const size = wizard.sizes.find(size => size.id === request.sizeId);
   const chosen = new Set(request.optionIds);
   if (!size) {

@@ -82,6 +82,7 @@ export class ProjectsStore {
         exampleId: answers.exampleId ?? '',
         workspaceId: answers.workspaceId ?? '',
         remote: answers.remote ?? '',
+        empty: !!answers.empty,
       })
     ).project;
     if (!made) {

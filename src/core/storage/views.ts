@@ -515,6 +515,8 @@ export interface ProjectAnswers {
   readonly workspaceId?: string;
   /* where its repository goes, as origin; nothing for "Not now" (spec 106) */
   readonly remote?: string;
+  /* true for a project with nothing in it: no kind, no choice, no recipe and no example beside it (spec 125) */
+  readonly empty?: boolean;
 }
 
 /* one thing said in a conversation with the agent: by the user or by the agent, about which items, and for the agent
