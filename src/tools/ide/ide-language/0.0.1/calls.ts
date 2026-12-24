@@ -1,0 +1,356 @@
+/* The calls of every language tool (etalii.adp spec 126, contracts/language-calls.md): made here once, so they are the
+   same for every language, and a language tool's service hands them on as its own. A page tells the text of the files
+   it shows and asks what the editor shows about a place; the agent asks what was found and how the service is. Files
+   are addresses from the project's root, lines and columns count from 1, and `version` is the page's count of the text
+   it shows: an answer about another text than the session knows is nothing. */
+import type { AgentParameters } from '../../../../core/platform/service/agent';
+import type { ToolCalls } from '../../../../core/platform/service/tool-service';
+import { foundSaid, stateSaid } from './functions';
+import type { LanguageMark, LanguageSaid, LanguageStateOf } from './served';
+import {
+  languageAsk,
+  languageClosed,
+  languageFile,
+  languageMarks,
+  languageRestart,
+  languageState,
+  languageText,
+} from './sessions';
+
+const FILE = {
+  type: 'string',
+  description: 'The file, by its address from the root of the project, with forward slashes.',
+  minLength: 1,
+  maxLength: 1000,
+} as const;
+const LINE = { type: 'integer', description: 'The line, counted from 1.', minimum: 1, maximum: 10_000_000 } as const;
+const COLUMN = {
+  type: 'integer',
+  description: 'The column, counted from 1.',
+  minimum: 1,
+  maximum: 10_000_000,
+} as const;
+const VERSION = {
+  type: 'integer',
+  description: 'The count of the text the page shows.',
+  minimum: 0,
+  maximum: Number.MAX_SAFE_INTEGER,
+} as const;
+/* the most text of one file a page tells: a larger file gets no help */
+export const MOST_TEXT = 2_000_000;
+const TEXT = { type: 'string', description: 'The whole text of the file.', maxLength: MOST_TEXT } as const;
+
+const NONE: AgentParameters = { type: 'object', properties: {} };
+const SHOWN: AgentParameters = {
+  type: 'object',
+  properties: { file: FILE, text: TEXT, version: VERSION },
+  required: ['file', 'text', 'version'],
+};
+const PLACE: AgentParameters = {
+  type: 'object',
+  properties: { file: FILE, line: LINE, column: COLUMN, version: VERSION },
+  required: ['file', 'line', 'column'],
+};
+
+interface Shown {
+  readonly file: string;
+  readonly text: string;
+  readonly version: number;
+}
+interface Place {
+  readonly file: string;
+  readonly line: number;
+  readonly column: number;
+  readonly version?: number;
+}
+
+/** A place in a file of the project. */
+export interface LanguagePlace {
+  readonly file: string;
+  readonly line: number;
+  readonly column: number;
+}
+/** What `describe` answers: what the language service says of a place, as plain text. */
+export interface LanguageDescribed {
+  readonly text: string;
+  readonly from?: { readonly line: number; readonly column: number };
+  readonly to?: { readonly line: number; readonly column: number };
+}
+/** What `complete` answers: what can be written at a place, and whether there is more than was answered. */
+export interface LanguageCompleted {
+  readonly items: ReadonlyArray<{
+    readonly label: string;
+    readonly detail?: string;
+    readonly insert: string;
+    readonly from: { readonly line: number; readonly column: number };
+    readonly to: { readonly line: number; readonly column: number };
+  }>;
+  readonly more: boolean;
+}
+/* the most that is answered at once */
+export const MOST_ITEMS = 100;
+export const MOST_PLACES = 500;
+const MOST_DESCRIBED = 20_000;
+
+/* ---- what the protocol answers, read ------------------------------------------------------------------------------ */
+
+interface Position {
+  readonly line: number;
+  readonly character: number;
+}
+interface Range {
+  readonly start: Position;
+  readonly end: Position;
+}
+const placeOf = ({ line, character }: Position) => ({ line: line + 1, column: character + 1 });
+const isRange = (range: unknown): range is Range =>
+  typeof (range as Range | undefined)?.start?.line === 'number' && typeof (range as Range).end?.line === 'number';
+
+type Marked = string | { readonly kind?: string; readonly language?: string; readonly value?: string };
+const plain = (one: Marked): string => (typeof one === 'string' ? one : (one.value ?? ''));
+
+function describedOf(answer: unknown): LanguageDescribed | null {
+  const hover = answer as { contents?: Marked | readonly Marked[]; range?: unknown } | null;
+  if (!hover?.contents) {
+    return null;
+  }
+  const contents = hover.contents;
+  const text = (
+    Array.isArray(contents) ? (contents as readonly Marked[]).map(plain).join('\n\n') : plain(contents as Marked)
+  )
+    .trim()
+    .slice(0, MOST_DESCRIBED);
+  if (!text) {
+    return null;
+  }
+  return { text, ...(isRange(hover.range) ? { from: placeOf(hover.range.start), to: placeOf(hover.range.end) } : {}) };
+}
+
+interface Item {
+  readonly label?: unknown;
+  readonly detail?: unknown;
+  readonly insertText?: unknown;
+  readonly sortText?: unknown;
+  readonly textEdit?: { readonly newText?: unknown; readonly range?: unknown; readonly replace?: unknown };
+}
+/* where the word under a place begins, in its line: what an item with no place of its own takes the place of */
+function wordStart(text: string | undefined, place: Place): number {
+  const line = text?.split('\n')[place.line - 1] ?? '';
+  let column = Math.min(place.column, line.length + 1);
+  while (column > 1 && /[\p{L}\p{N}_$-]/u.test(line[column - 2] ?? '')) {
+    column--;
+  }
+  return column;
+}
+function completedOf(answer: unknown, place: Place, text: string | undefined): LanguageCompleted {
+  const list = answer as { isIncomplete?: boolean; items?: readonly Item[] } | readonly Item[] | null;
+  const all = (
+    Array.isArray(list) ? list : ((list as { items?: readonly Item[] } | null)?.items ?? [])
+  ) as readonly Item[];
+  const sorted = all
+    .filter(item => typeof item.label === 'string' && item.label)
+    .sort((one, other) =>
+      String(one.sortText ?? one.label) < String(other.sortText ?? other.label)
+        ? -1
+        : String(one.sortText ?? one.label) > String(other.sortText ?? other.label)
+          ? 1
+          : 0,
+    );
+  const word = { line: place.line, column: wordStart(text, place) };
+  const here = { line: place.line, column: place.column };
+  return {
+    items: sorted.slice(0, MOST_ITEMS).map(item => {
+      const edit = item.textEdit;
+      const range = isRange(edit?.range) ? edit.range : isRange(edit?.replace) ? edit.replace : undefined;
+      const insert =
+        typeof edit?.newText === 'string'
+          ? edit.newText
+          : typeof item.insertText === 'string'
+            ? item.insertText
+            : String(item.label);
+      return {
+        label: String(item.label).slice(0, 200),
+        ...(typeof item.detail === 'string' && item.detail ? { detail: item.detail.slice(0, 500) } : {}),
+        insert: insert.slice(0, 10_000),
+        from: range ? placeOf(range.start) : word,
+        to: range ? placeOf(range.end) : here,
+      };
+    }),
+    more:
+      sorted.length > MOST_ITEMS ||
+      (!Array.isArray(list) && !!(list as { isIncomplete?: boolean } | null)?.isIncomplete),
+  };
+}
+
+interface Located {
+  readonly uri?: string;
+  readonly range?: unknown;
+  readonly targetUri?: string;
+  readonly targetSelectionRange?: unknown;
+  readonly targetRange?: unknown;
+}
+/* the places an answer names that are files of the project: what is outside it is left out (FR-019) */
+function placesOf(answer: unknown, address: (uri: string) => string | undefined): LanguagePlace[] {
+  const all = (
+    answer === null || answer === undefined ? [] : Array.isArray(answer) ? answer : [answer]
+  ) as readonly Located[];
+  return all.slice(0, MOST_PLACES * 4).flatMap(one => {
+    const uri = one.uri ?? one.targetUri;
+    const range = one.range ?? one.targetSelectionRange ?? one.targetRange;
+    const file = typeof uri === 'string' ? address(uri) : undefined;
+    return file !== undefined && isRange(range) ? [{ file, ...placeOf(range.start) }] : [];
+  });
+}
+
+/* ---- the calls -------------------------------------------------------------------------------------------------- */
+
+/** The calls of a language tool, for the language it says. */
+export function languageCalls(said: LanguageSaid): ToolCalls {
+  const label = said.name;
+  return {
+    state: {
+      title: `Say how the ${label} language service is`,
+      arguments: NONE,
+      run: (_: Record<string, never>, host): Promise<LanguageStateOf> => languageState(said, host),
+      agent: {
+        description: `Says how the ${label} language service of the project is: whether it runs, why not where it does not, its version and what it can answer. It starts nothing.`,
+        meta: { title: `State of ${label}`, effect: { does: 'reads', repeatable: true } },
+        said: stateSaid,
+      },
+    },
+    opened: {
+      title: `Tell the ${label} language service a file is shown`,
+      arguments: SHOWN,
+      run: async ({ file, text, version }: Shown, host) => {
+        await languageText(said, host, file, text, version);
+        return null;
+      },
+    },
+    typed: {
+      title: `Tell the ${label} language service what was typed`,
+      arguments: SHOWN,
+      run: async ({ file, text, version }: Shown, host) => {
+        await languageText(said, host, file, text, version);
+        return null;
+      },
+    },
+    closed: {
+      title: `Tell the ${label} language service a file is no longer shown`,
+      arguments: { type: 'object', properties: { file: FILE }, required: ['file'] },
+      run: ({ file }: { file: string }, host) => {
+        languageClosed(said, host, file);
+        return null;
+      },
+    },
+    describe: {
+      title: `Describe a place in a ${label} file`,
+      arguments: PLACE,
+      run: async (place: Place, host): Promise<LanguageDescribed | null> => {
+        const asked = await languageAsk(said, host, 'describe', 'textDocument/hover', place);
+        return asked ? describedOf(asked.answer) : null;
+      },
+      agent: {
+        description: `Says what the ${label} language service knows of the name at a place in a file: its kind, its type and its documentation.`,
+        meta: { title: `Describe in ${label}`, effect: { does: 'reads', repeatable: true } },
+        said: (answer: LanguageDescribed | null) => answer?.text ?? 'The language service says nothing of this place.',
+      },
+    },
+    complete: {
+      title: `Complete at a place in a ${label} file`,
+      arguments: PLACE,
+      run: async (place: Place, host): Promise<LanguageCompleted> => {
+        const asked = await languageAsk(said, host, 'complete', 'textDocument/completion', place, {
+          context: { triggerKind: 1 },
+        });
+        return asked
+          ? completedOf(asked.answer, place, await languageFile(said, host, place.file))
+          : { items: [], more: false };
+      },
+    },
+    definition: {
+      title: `Find the definition of a name in a ${label} file`,
+      arguments: PLACE,
+      run: async (place: Place, host): Promise<LanguagePlace[]> => {
+        const asked = await languageAsk(said, host, 'definition', 'textDocument/definition', {
+          ...place,
+          version: undefined,
+        });
+        return asked ? placesOf(asked.answer, asked.address).slice(0, MOST_PLACES) : [];
+      },
+      agent: {
+        description: `Says where the name at a place in a ${label} file is defined, as files of the project with a line and a column. A definition outside the project is left out.`,
+        meta: { title: `Definition in ${label}`, effect: { does: 'reads', repeatable: true } },
+        said: (answer: readonly LanguagePlace[]) =>
+          answer.length
+            ? answer.map(one => `${one.file}:${one.line}:${one.column}`).join('\n')
+            : 'No definition in the project was found.',
+      },
+    },
+    uses: {
+      title: `Find the uses of a name in a ${label} file`,
+      arguments: PLACE,
+      run: async (place: Place, host): Promise<Array<LanguagePlace & { text: string }>> => {
+        const asked = await languageAsk(
+          said,
+          host,
+          'uses',
+          'textDocument/references',
+          { ...place, version: undefined },
+          { context: { includeDeclaration: true } },
+          30_000,
+        );
+        if (!asked) {
+          return [];
+        }
+        const places = placesOf(asked.answer, asked.address).slice(0, MOST_PLACES);
+        const lines = new Map<string, string[]>();
+        for (const file of new Set(places.map(one => one.file))) {
+          lines.set(file, (await languageFile(said, host, file))?.split('\n') ?? []);
+        }
+        return places.map(one => ({
+          ...one,
+          text: (lines.get(one.file)?.[one.line - 1] ?? '').replace(/\r$/, '').trim().slice(0, 300),
+        }));
+      },
+      agent: {
+        description: `Lists where the name at a place in a ${label} file is used in the project, each with its file, line, column and the text of the line. At most ${MOST_PLACES} are answered.`,
+        meta: { title: `Uses in ${label}`, effect: { does: 'reads', repeatable: true } },
+        said: (answer: ReadonlyArray<LanguagePlace & { text: string }>) =>
+          answer.length
+            ? answer.map(one => `${one.file}:${one.line}:${one.column}: ${one.text}`).join('\n')
+            : 'No use in the project was found.',
+      },
+    },
+    findings: {
+      title: `Say what the ${label} language service found`,
+      arguments: {
+        type: 'object',
+        properties: {
+          path: {
+            type: 'string',
+            description:
+              'A file or a folder, by its address from the root of the project; empty for the whole project. What was found in it, or in every file under it, is answered.',
+            maxLength: 1000,
+          },
+        },
+        required: ['path'],
+      },
+      run: ({ path }: { path: string }, host) => languageMarks(said, host, path),
+      agent: {
+        description: `Lists the errors, warnings and remarks the ${label} language service found in a file or under a folder of the project, as the Problems show them. It starts the language service where it rests; what it has not looked at yet is not listed.`,
+        meta: { title: `Findings of ${label}`, effect: { does: 'reads', repeatable: true } },
+        said: foundSaid,
+      },
+    },
+    restart: {
+      title: `Restart the ${label} language service`,
+      arguments: NONE,
+      run: async (_: Record<string, never>, host) => {
+        await languageRestart(said, host);
+        return null;
+      },
+    },
+  };
+}
+
+export type { LanguageMark };

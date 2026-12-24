@@ -21,7 +21,18 @@ const ITEM = {
 } as const;
 
 /* the disk of a project, as far as the functions read it */
-type Disk = Pick<Opened['disk'], 'node' | 'levelsRead' | 'kind'>;
+type Disk = Pick<Opened['disk'], 'node' | 'levelsRead' | 'kind' | 'at' | 'root'>;
+
+/* the element a path of the project is, or is in, as far as the project was read: the root where it is in none */
+function elementAt(disk: Disk, path: string): Node {
+  for (let at = path; at; at = at.includes('/') ? at.slice(0, at.lastIndexOf('/')) : '') {
+    const node = disk.at(at);
+    if (node) {
+      return node;
+    }
+  }
+  return disk.root;
+}
 
 /** The functions the calls of the tools' services make, on the items of a project's disk; hostOf hands a call what its
     tool may reach for an item, and focused is the type of the item in focus, whose tool's functions are always shown. */
@@ -44,7 +55,11 @@ export function callTools(
     }
     const family = agentFormOf(type)?.name ?? tool.name;
     const label = kind?.label ?? added?.label ?? tool.name;
-    const answers = (node: Node): boolean => (added ? toolsAdded(node).includes(type) : typeOf(node) === type);
+    /* one that serves files by their endings (ToolNamed.serves) answers for the project, with no item named: for the
+       element the file or folder it is asked about is, or is in */
+    const serves = !!added?.serves?.length;
+    const answers = (node: Node): boolean =>
+      serves || (added ? toolsAdded(node).includes(type) : typeOf(node) === type);
     return Object.entries(calls).flatMap(([callName, one]): AgentTool[] => {
       const agent = one.agent;
       if (!agent || !/^[A-Za-z0-9_]+$/.test(callName) || documentFunctionFaults(one.arguments).length) {
@@ -59,14 +74,19 @@ export function callTools(
           family,
           ...(agent.openWorld ? { openWorld: true as const } : {}),
           deferrable: focused !== type,
-          parameters: {
-            type: 'object',
-            properties: { item: ITEM, ...one.arguments.properties },
-            required: ['item', ...(one.arguments.required ?? [])],
-          },
+          parameters: serves
+            ? one.arguments
+            : {
+                type: 'object',
+                properties: { item: ITEM, ...one.arguments.properties },
+                required: ['item', ...(one.arguments.required ?? [])],
+              },
           run: async args => {
             const itemId = String(args.item ?? '');
-            const node = disk.node(itemId) ?? (await disk.levelsRead(), disk.node(itemId));
+            const asked = [args.file, args.path].find(path => typeof path === 'string');
+            const node = serves
+              ? (await disk.levelsRead(), elementAt(disk, typeof asked === 'string' ? asked : ''))
+              : (disk.node(itemId) ?? (await disk.levelsRead(), disk.node(itemId)));
             if (!node) {
               throw new Refused('gone', `No item has the id "${itemId}". list_items gives the ids.`);
             }
@@ -80,7 +100,10 @@ export function callTools(
             }
             const { item: _, ...rest } = args;
             const answer: unknown = await one.run(rest, await hostOf(node, tool));
-            return { said: agent.said(answer, rest), step: `${agent.meta.title}: ${node.found.name}` };
+            return {
+              said: agent.said(answer, rest),
+              step: `${agent.meta.title}: ${typeof asked === 'string' && serves ? asked : node.found.name}`,
+            };
           },
         },
       ];

@@ -107,6 +107,7 @@ export class StatusStore {
           ...(action ? { action } : {}),
           ...(problem.line ? { line: problem.line, column: problem.column } : {}),
           ...(problem.toolCode ? { toolCode: problem.toolCode } : {}),
+          ...(problem.foundBy ? { foundBy: problem.foundBy } : {}),
         },
       ];
     });

@@ -705,6 +705,10 @@ flowchart LR
   file --> fiDoc["Document"]
 ```
 
+### What a tool's service tells is wrong as it finds it
+
+A check of a tool's file format answers when the file changed (`DocumentChecks`). A service that learns what is wrong at its own time, as a language service does while a person types, tells it instead: `ToolServiceHost.found(source, files)` hands the project what a source found in each file, in place of what that source said of the file before, and `forgets` takes it away. The project keeps it by tool and source (`src/core/service/workspace/told-findings.ts`, `ProjectTold`), settles a moment, and lists it in the Problems with the checks' findings, each with who found it (`Problem.foundBy`), leaving out one a check found at the same place too (`stores/status.ts`). `follows` tells such a service which files of the project changed, whoever changed them, and that the project closed. A tool without a kind that names the endings of the files it serves (`ToolNamed.serves`) is asked by its type for any such file of a project (`tool-calls.ts`), and its calls for the agent are functions on the project (`agent/calls.ts`). The language tools are built on both, through the system tool `ide-language` ([tools.md](tools.md)).
+
 ### Kinds by the tool they open in
 
 A kind opens in the canvas (a level), or in a tool, which is a diagram, a designer or an editor (`ToolWord`). The tool is named by `ToolName`; several kinds share a designer of `src/tools/base/library-designers/0.0.1/` (flow, form, check, code) or what `common/ide/tools/` draws (the code editor, contents, differences, merges), and the others have a view of their own.

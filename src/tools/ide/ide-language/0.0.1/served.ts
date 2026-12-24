@@ -1,0 +1,86 @@
+/* What a language tool says of its language (etalii.adp spec 126, contracts/language-tool.md): the files it serves and
+   where its language service comes from. Everything that is of one language is said here by its tool; the IDE's part
+   keeps the sessions, speaks the protocol and offers the same calls for every language. */
+import type { ProgramNamed } from '../../../../core/platform/programs';
+import type { ToolCallIo, ToolDeclaring, ToolOffer } from '../../../../core/platform/service/tool-service';
+
+/** What a language tool is handed to find its program: its own settings, what the program offers, and ide-io's faces
+    for the tool that declares the command. A call's host and a setting's host both fit. */
+export interface LanguageFinding {
+  setting: (key: string) => Promise<string | boolean | undefined>;
+  readonly offered: ToolOffer;
+  io: (tool: ToolDeclaring) => ToolCallIo;
+}
+
+/** A language service that is a program on the computer the program runs on. */
+export interface LanguageProgram {
+  /** the tool that declares the command it starts (its tool.ts io) */
+  readonly tool: ToolDeclaring;
+  /** where the program is on this computer, by the tool's settings or the PATH; refused in words where it is not there */
+  find: (host: LanguageFinding) => Promise<ProgramNamed>;
+  /** what it is started with: written by the tool, never read from a project */
+  readonly arguments: readonly string[];
+  readonly env?: Readonly<Record<string, string>>;
+  /** what it is handed as it starts, beside what every language service is handed (initializationOptions) */
+  options?: (root: string) => unknown;
+  /** what it is answered where it asks for a section of settings */
+  configuration?: (section: string | undefined) => unknown;
+  /** what it is told once it started, as the solution it opens, before any file */
+  ready?: (service: { tell: (method: string, params: unknown) => void; readonly root: string }) => void | Promise<void>;
+  /** true where it can run code of the project it opens, as build scripts: it starts only in a project a person trusts */
+  readonly runsCode?: true;
+}
+
+/** A language, as its tool says it. Exactly one of program and builtIn is there. */
+export interface LanguageSaid {
+  /** what a person reads, and who the Problems say found a finding */
+  readonly name: string;
+  /** the endings of the files it serves, as its tool.ts says them (ToolNamed.serves) */
+  readonly endings: readonly string[];
+  /** what the protocol calls the language of a file, by the file's address */
+  id: (file: string) => string;
+  readonly program?: LanguageProgram;
+  /** a language service that is part of Plicea: the tool whose worker answers, and what it is asked as */
+  readonly builtIn?: { readonly tool: string; readonly as: string };
+}
+
+/** How far the language service of a project is. */
+export type LanguageState = 'not-installed' | 'off' | 'untrusted' | 'starting' | 'running' | 'resting' | 'stopped';
+
+/** What the pages are told under the topic LANGUAGE: the state of a language in a project changed, or what is marked
+    in a file did. */
+export const LANGUAGE = 'language';
+export interface LanguageTold {
+  readonly language: string;
+  readonly state: LanguageState;
+  /* the file whose marks changed, with them; none where only the state changed */
+  readonly file?: string;
+  readonly marks?: readonly LanguageMark[];
+}
+
+/** What a language service found in a file, with where it ends: what the editor underlines. Lines and columns from 1. */
+export interface LanguageMark {
+  readonly severity: 'error' | 'warning' | 'remark';
+  readonly message: string;
+  readonly line: number;
+  readonly column: number;
+  readonly endLine: number;
+  readonly endColumn: number;
+  readonly code?: string;
+}
+
+/** The calls a language service may answer, as `offers` names them. */
+export const LANGUAGE_OFFERS = ['describe', 'complete', 'definition', 'uses', 'rename'] as const;
+export type LanguageOffer = (typeof LANGUAGE_OFFERS)[number];
+
+/** What the state call answers. */
+export interface LanguageStateOf {
+  readonly name: string;
+  readonly state: LanguageState;
+  /* why it is not running, in a sentence, where it is not */
+  readonly why?: string;
+  readonly version?: string;
+  /* the memory its program uses, in bytes, where the system says it */
+  readonly memory?: number;
+  readonly offers: readonly LanguageOffer[];
+}
