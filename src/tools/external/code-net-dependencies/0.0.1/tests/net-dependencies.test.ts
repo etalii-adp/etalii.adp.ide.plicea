@@ -10,7 +10,7 @@ import { adp, commit, onProject, tempFolder, until, write } from '../../../../..
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { files, offerIo, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
 import { analysisOf } from '../../../../libraries/library-dependencies/0.0.1/public';
-import { partsIn, readSource, runtimeFor } from '../service/reader';
+import { assembliesIn, partsIn, readSource, runtimeFor } from '../service/reader';
 import { tool } from '../tool';
 
 const TOOL = 'adp/code-net-dependencies';
@@ -69,6 +69,32 @@ async function repository(more: Record<string, string> = {}) {
   return { folder, git: commit(folder) };
 }
 
+test('the native libraries beside the assemblies of .NET on Windows are left out', () => {
+  assert.deepEqual(
+    assembliesIn([
+      'clrjit.dll',
+      'coreclr.dll',
+      'Microsoft.CSharp.dll',
+      'Microsoft.DiaSymReader.Native.amd64.dll',
+      'Microsoft.NETCore.App.deps.json',
+      'Microsoft.Win32.Registry.dll',
+      'mscorlib.dll',
+      'netstandard.dll',
+      'System.IO.Compression.dll',
+      'System.IO.Compression.Native.dll',
+      'System.Private.CoreLib.dll',
+    ]),
+    [
+      'Microsoft.CSharp.dll',
+      'Microsoft.Win32.Registry.dll',
+      'mscorlib.dll',
+      'netstandard.dll',
+      'System.IO.Compression.dll',
+      'System.Private.CoreLib.dll',
+    ],
+  );
+});
+
 test('what dotnet lists of itself is read, and the runtime of the generation of the SDK is chosen', () => {
   const runtimes = partsIn(
     [
@@ -124,7 +150,7 @@ test(
         );
       }
     } finally {
-      await rm(folder, { recursive: true, force: true });
+      await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
       await rm(programs, { recursive: true, force: true });
     }
   },
@@ -143,7 +169,7 @@ test('what is wrong in the file of an item is among the problems, and follows th
     await at.typed('.dependencies.adp', 'types: 3\n');
     await until('The problem of the folder', () => at.errors().some(one => one.message.includes('types')));
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });
 
@@ -157,6 +183,6 @@ test('the file of the diagram is renamed and deleted with the file it is of', as
     await at.project.solution.remove(await at.item('Start.cs'));
     assert.ok(!(await at.there('Start.dependencies.adp')));
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });

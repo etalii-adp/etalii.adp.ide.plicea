@@ -32,6 +32,15 @@ export function runtimeFor(sdk: string, parts: readonly Part[]): Part | undefine
   return own.find(one => one.version.split('.')[0] === sdk.split('.')[0]) ?? own.at(0);
 }
 
+/** The assemblies among the files of a runtime, which the reader is compiled against. On Windows the native libraries
+    beside them end in .dll as well, as System.IO.Compression.Native.dll does, and the compiler refuses those. */
+export const assembliesIn = (names: readonly string[]): string[] =>
+  names.filter(
+    one =>
+      /^(System.*|netstandard|mscorlib|Microsoft\.CSharp|Microsoft\.Win32.*)\.dll$/i.test(one) &&
+      !/\.Native\./i.test(one),
+  );
+
 /* what one of them is called: another reader, or another SDK, is another file */
 function nameOf(version: string): string {
   let hash = 5381;
@@ -59,9 +68,7 @@ async function compiled(
   if (there.some(one => join(at.folder, one.name) === at.file)) {
     return;
   }
-  const assemblies = (await sdk.io.files.list(at.runtime)).filter(one =>
-    /^(System.*|netstandard|mscorlib|Microsoft\.CSharp|Microsoft\.Win32.*)\.dll$/.test(one.name),
-  );
+  const assemblies = assembliesIn((await sdk.io.files.list(at.runtime)).map(one => one.name));
   const ran = await sdk.io.run(
     sdk.command,
     [
@@ -71,7 +78,7 @@ async function compiled(
       '-nullable:enable',
       '-optimize+',
       `-out:${at.file}`,
-      ...assemblies.map(one => `-r:${join(at.runtime, one.name)}`),
+      ...assemblies.map(one => `-r:${join(at.runtime, one)}`),
       `-r:${join(at.compiler, 'Microsoft.CodeAnalysis.dll')}`,
       `-r:${join(at.compiler, 'Microsoft.CodeAnalysis.CSharp.dll')}`,
       '-',

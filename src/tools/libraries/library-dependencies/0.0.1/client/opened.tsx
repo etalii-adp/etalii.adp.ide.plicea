@@ -80,7 +80,7 @@ const Levels = ({ of }: { of: DependenciesView }): VNode => (
         disabled={of.reading}
         onClick={of.refresh}
       >
-        {of.reading ? <InfinitySpark /> : ico('reload')}
+        {of.reading ? <InfinitySpark size={18} /> : ico('reload')}
       </button>
     </div>
   </Side>

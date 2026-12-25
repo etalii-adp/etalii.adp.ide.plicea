@@ -33,7 +33,7 @@ import {
 } from '../composition';
 import { KEEPS, readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
-import { laidOut, shown, type Laid, type Line, type PlacedCard } from '../layout';
+import { laidOut, placedIn, shown, type Laid, type Line, type PlacedCard } from '../layout';
 
 /* how a person looks at the diagram of an item, kept in the browser */
 interface Look {
@@ -221,7 +221,7 @@ export function useDependencies({
   /* a file of another language's diagram is none of this one's: both are kept under the one name */
   const own = kept && (!kept.language || kept.language === language.id) ? kept : undefined;
   const document = ahead ?? (own?.read ? own : undefined);
-  const { analysis, cards, compositions, laid } = useMemo(() => {
+  const { analysis, cards, compositions } = useMemo(() => {
     if (!document) {
       return {};
     }
@@ -230,9 +230,8 @@ export function useDependencies({
       analysis: document,
       cards: found,
       compositions: examined(document, found, language.lives),
-      laid: laidOut(document, look.level, document.places),
     };
-  }, [document, look.level]);
+  }, [document]);
   /* a choice of a switch the program no longer has counts for nothing */
   const pick: Pick = Object.fromEntries(
     Object.entries(look.pick).filter(([id, value]) =>
@@ -240,6 +239,21 @@ export function useDependencies({
     ),
   );
   const picked = JSON.stringify(pick);
+  /* the choice whose cards alone show, where a person leaves out what is not used and there is any: they lie closer
+     together then, so what is moved among them is kept apart from the picture with everything */
+  const only = useMemo(() => {
+    if (look.idle || !analysis || !cards) {
+      return undefined;
+    }
+    const used = new Set(
+      compositionsOf(analysis.switches, pick).flatMap(one => [...composed(analysis, cards, one).used]),
+    );
+    return [...cards.keys()].every(id => used.has(id)) ? undefined : pick;
+  }, [analysis, look.idle, picked]);
+  const laid = useMemo(
+    () => (document ? laidOut(document, look.level, document.places, only) : undefined),
+    [document, look.level, only],
+  );
   const showing = useMemo(
     () => (analysis && cards && laid ? showingOf(analysis, cards, compositions, laid, pick) : undefined),
     [analysis, laid, picked],
@@ -406,13 +420,19 @@ export function useDependencies({
       const spot = laid.frames.find(one => one.id === unit) ?? laid.cards.get(unit);
       drag(event, (dx, dy) => {
         if (spot) {
-          const places = document.places.filter(one => one.card !== unit || one.level !== look.level);
-          const to = { level: look.level, card: unit, x: Math.round(spot.x + dx), y: Math.round(spot.y + dy) };
+          const places = document.places.filter(one => one.card !== unit || !placedIn(one, look.level, only));
+          const to = {
+            level: look.level,
+            card: unit,
+            x: Math.round(spot.x + dx),
+            y: Math.round(spot.y + dy),
+            ...(only ? { used: only } : {}),
+          };
           void save({ ...document, places: [...places, to] });
         }
       });
     };
-  const movedHere = document?.places.some(one => one.level === look.level);
+  const movedHere = document?.places.some(one => placedIn(one, look.level, only));
 
   const levels: ReadonlyArray<[Level, string]> = levelsOf(language);
   const menu = (event: MouseEvent): void => {
@@ -446,7 +466,8 @@ export function useDependencies({
         document && {
           label: 'Arrange Automatically',
           icon: 'flow',
-          action: () => void save({ ...document, places: document.places.filter(one => one.level !== look.level) }),
+          action: () =>
+            void save({ ...document, places: document.places.filter(one => !placedIn(one, look.level, only)) }),
         },
       '-',
       ...levels.map(([level, label]) => ({

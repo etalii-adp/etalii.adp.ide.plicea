@@ -429,6 +429,11 @@ textarea.in {
   display: block;
   flex: none;
 }
+/* in an icon button it never draws past the edges of the button (Peter, 2026-12-25) */
+.ib > .infinity-spark {
+  max-width: 20px;
+  max-height: 20px;
+}
 
 /* the waiting splash of the tool kit (shared/waiting-splash.tsx): a veil over the whole window, dialogs included, as
    dark as the veil of a dialog (popups.css), with the infinity spark large in the middle in the dark blue of the
