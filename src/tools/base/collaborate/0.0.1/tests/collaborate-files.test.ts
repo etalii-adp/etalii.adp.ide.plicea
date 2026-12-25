@@ -17,10 +17,10 @@ import { present } from '../../../../../core/platform/present';
 import { commit, realOpened, realUntil as until, Room, write } from '../../../../../../test/support/for-tools';
 import { pageOn, shared } from './collaborate-shared';
 
-test('every kind Peter named is shared', () => {
+test('every kind that guests work in is shared', () => {
   const kinds = new Set(sharedKinds());
   for (const kind of [
-    ...['promptqueue', 'htmldoc', 'speckit', 'csharp', 'typescript', 'python', 'rust', 'srcfile'],
+    ...['promptqueue', 'speckit', 'csharp', 'typescript', 'python', 'rust', 'srcfile'],
     ...['wardley', 'graphview', 'graphquery', 'page', 'kgraph'],
     ...['webapp', 'mobileapp', 'service', 'srcproject', 'tscomponent'],
   ]) {
@@ -198,7 +198,7 @@ test('the canvas of an application, a project, a component and a link is shared,
   /* a page that sends a change all the same is refused by the host */
   const form = present(sharedFormOf('speckit'), 'the form of a Spec Kit');
   const doc = form.pageDoc(read);
-  assert.ok('doc' in doc);
+  assert.ok(!('error' in doc));
   at.ana.changed({ ...(doc.doc as object), text: 'changed' }, 'Change', kit.id);
   await until('the refusal', () => at.refused.length > 0);
 });

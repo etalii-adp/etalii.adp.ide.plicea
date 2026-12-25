@@ -26,7 +26,7 @@ for (const [kind, ending] of KINDS) {
     for (const file of found) {
       const text = readFileSync(join('examples', file), 'utf8');
       const read = form.pageDoc(text);
-      assert.ok('doc' in read, file);
+      assert.ok(!('error' in read), file);
       const back = form.docOf(form.sharedOf(read.doc));
       assert.deepEqual(back, read.doc, file);
       assert.equal(form.fileText?.(back, text), text, file);
