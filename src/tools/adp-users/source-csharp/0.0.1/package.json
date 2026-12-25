@@ -29,6 +29,13 @@
   ],
   "peerDependencies": {
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-library-designers": ">=0.0.1 <1.0.0"
+    "@etalii/adp-plicea-tool-library-designers": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
   }
 }

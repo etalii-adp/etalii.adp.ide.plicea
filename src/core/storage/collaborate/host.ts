@@ -34,6 +34,8 @@ import {
   type RefusedCode,
   type SharedItem,
   type SharedTool,
+  ANSWER_PART,
+  MOST_PARTS,
 } from './protocol';
 
 /* how long a link can be used to join, in minutes (FR-022) */
@@ -45,6 +47,8 @@ export const MOST_GUESTS = 10;
 export const AWAY_MS = 60_000;
 /* how often a guest's presence is taken, at most (research R6) */
 const PRESENCE_PER_SECOND = 30;
+/* how many questions of one guest are answered at once */
+const MOST_ASKING = 16;
 /* the wait before a wrong code is answered: doubling from this, to the most (FR-025) */
 const FIRST_WAIT_MS = 500;
 const MOST_WAIT_MS = 60_000;
@@ -92,6 +96,11 @@ export type HostSide = (DocSide | { scope: ScopeSide }) & {
      knows it: a guest is told before it is welcomed and whenever one is another, and takes no part with a page that
      has another version of one of them (toolsNow). */
   tools?: () => readonly SharedTool[];
+  /* What a guest asks of a document that is shared, which it looks at and which is no part of the document: the answer of
+     a call of a tool that is only looked at, or the bytes of a file the document shows (asks.ts of collaborate). A
+     guest that may only look asks as well, since nothing changes. The text of the answer, or an Error with the sentence
+     the guest is told. */
+  asked?: (name: string, args: string, doc?: string) => Promise<string>;
   /* what the checks of the host's project found in what is shared, where the page knows it: a guest is told once it is
      welcomed, and whenever it is another (findingsNow) */
   findings?: () => SharedFindings | undefined;
@@ -659,6 +668,11 @@ export class HostCollaboration {
           if (!found) {
             return;
           }
+          if (found.side.form.lookedAt) {
+            this.refuse(one.peer, 'look');
+            this.welcome(one);
+            return;
+          }
           const change = changeFrom(message.patch, found.side.form.lines);
           const now = found.side.drawing();
           if ('wrong' in change || !now) {
@@ -668,6 +682,9 @@ export class HostCollaboration {
           }
           await this.carryOut(one, message.patch.label, found, now.drawing, change, true, message.id);
         });
+        return;
+      case 'ask':
+        await this.answer(one, message);
         return;
       case 'undo':
       case 'redo':
@@ -682,6 +699,47 @@ export class HostCollaboration {
           }
         });
         return;
+    }
+  }
+
+  /* how many questions of each guest are being answered */
+  private readonly asking = new Map<string, number>();
+  /* Answers what a guest asks to look at, in as many parts as its text takes. It waits for no change that is carried
+     out, and none waits for it. */
+  private async answer(one: Kept, { id, name, args, doc }: Extract<GuestMessage, { t: 'ask' }>): Promise<void> {
+    const wrong = (why: string): void => {
+      this.send({ v: 1, t: 'answer', id, part: 0, parts: 1, text: '', wrong: why.slice(0, 400) }, one.peer);
+    };
+    const under = this.asking.get(one.id) ?? 0;
+    if (!this.side.asked || (this.scoped && !this.docSide(doc))) {
+      wrong('The host does not share that.');
+      return;
+    }
+    if (under >= MOST_ASKING) {
+      wrong('Too much is asked of the host at once.');
+      return;
+    }
+    this.asking.set(one.id, under + 1);
+    try {
+      const text = await this.side.asked(name, args, doc);
+      const parts = Math.max(1, Math.ceil(text.length / ANSWER_PART));
+      if (parts > MOST_PARTS) {
+        wrong('That is too large to be sent.');
+        return;
+      }
+      for (let part = 0; part < parts && !this.ended && one.state !== 'gone'; part++) {
+        const said = text.slice(part * ANSWER_PART, (part + 1) * ANSWER_PART);
+        this.send({ v: 1, t: 'answer', id, part, parts, text: said }, one.peer);
+      }
+    } catch (error) {
+      wrong(error instanceof Error ? error.message : String(error));
+    } finally {
+      const left = (this.asking.get(one.id) ?? 1) - 1;
+      if (left) {
+        this.asking.set(one.id, left);
+      } else {
+        this.asking.delete(one.id);
+      }
     }
   }
 

@@ -17,6 +17,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { kind } from '../tool';
+import { removeNode } from './operations';
 import { ask, loaded, ready, type Found } from '../../../../libraries/library-graph-query/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 
@@ -131,8 +132,7 @@ export function nodeSheet(
         'node',
         () =>
           void change(doc => {
-            doc.nodes = doc.nodes.filter(one => one.id !== id);
-            doc.edges = doc.edges.filter(edge => edge[0] !== id && edge[2] !== id);
+            removeNode(doc, id);
           }, ''),
         locked,
       ),

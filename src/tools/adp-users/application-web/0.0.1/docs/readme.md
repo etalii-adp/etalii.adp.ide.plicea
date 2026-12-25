@@ -8,6 +8,7 @@ A web application of a solution: a container for its pages, components and theme
 
 - Keep the pages, components and theme of a web application together.
 - See them as cards on a canvas and open each in its designer.
+- Work on its canvas and what is under it together with others through Collaborate, and let the agent arrange it.
 
 ## How it is kept
 

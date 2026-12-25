@@ -7,6 +7,7 @@ An editor for a TypeScript file, highlighted, with numbered lines.
 ## What you can do
 
 - Read and change TypeScript and TSX code with its highlighting.
+- Work on it together with others through Collaborate, and let the agent read and change it.
 
 ## How it is kept
 

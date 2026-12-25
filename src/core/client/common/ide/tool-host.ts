@@ -177,6 +177,9 @@ export const toolHost: ToolHost = {
   },
   /* what a tool's page asks its own service, and what that service tells it (ide-io) */
   service: {
+    get forGuest() {
+      return !!pagePortal().guest;
+    },
     call: (item, name, args, tool) => openedProject().tools.call(item.id, name, args ?? {}, tool),
     on: (kind, topic, run) => openedProject().tools.on(kind, topic, run),
   },

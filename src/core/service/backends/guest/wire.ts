@@ -11,7 +11,7 @@ import {
   type MessageInitShape,
   type MessageShape,
 } from '@bufbuild/protobuf';
-import { methodName, type Backend, type BackendState, type CallOptions } from '../../../storage/backend';
+import { Refused, methodName, type Backend, type BackendState, type CallOptions } from '../../../storage/backend';
 import {
   ContentChangesSchema,
   DocumentSchema,
@@ -20,6 +20,8 @@ import {
 } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { EventSchema, type Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
+import { BYTES } from '../../../storage/collaborate/protocol';
+import { bytesOf } from '../../../platform/base64';
 import { CheckProgress, Severity, StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import type { SharedFindings } from '../../../storage/collaborate/findings';
 import type { GuestProject, GuestServer } from './project';
@@ -46,6 +48,7 @@ export const ALLOWED = new Set([
   'Levels.Read',
   'Levels.SetView',
   'Content.Read',
+  'Content.ReadBeside',
   'Content.Write',
   'Content.WriteSeveral',
   'Git.Read',
@@ -53,9 +56,20 @@ export const ALLOWED = new Set([
   'History.Undo',
   'History.Redo',
   'Status.Read',
+  'Tools.Call',
   'Workbench.Read',
   'Workbench.Write',
 ]);
+/* the calls the host answers, since what they read is on its computer alone */
+export const HOST_ANSWERS = new Set(['Content.ReadBeside', 'Tools.Call']);
+/* what such a call asks */
+export interface HostAsked {
+  readonly itemId?: string;
+  readonly tool?: string;
+  readonly name?: string;
+  readonly arguments?: string;
+  readonly path?: string;
+}
 const SEVERITIES = { error: Severity.ERROR, warning: Severity.WARNING, info: Severity.INFO } as const;
 const PROGRESS = {
   off: CheckProgress.OFF,
@@ -128,6 +142,24 @@ export abstract class GuestWire implements Backend {
     request: MessageInitShape<I>,
     options?: CallOptions,
   ): Promise<MessageShape<O>>;
+  /* asks the host for what an item shows and does not hold: a call of a tool that guests may look at, or the bytes of a
+     file its document names (GuestCollaboration.ask) */
+  protected abstract askHost(name: string, args: string, itemId: string): Promise<string>;
+  /* The answer of the host, where a call is one it answers: this page's own program has neither the files nor the
+     repository a tool of the item reads. */
+  protected async fromHost<O extends DescMessage>(name: string, output: O, asked: HostAsked): Promise<MessageShape<O>> {
+    const id = asked.itemId ?? '';
+    const said = (question: string, args: string): Promise<string> =>
+      this.askHost(question, args, id).catch((error: unknown) => {
+        throw new Refused('read-only', error instanceof Error ? error.message : String(error));
+      });
+    if (name === 'Content.ReadBeside') {
+      const bytes = bytesOf(await said(BYTES, JSON.stringify({ path: asked.path })));
+      return create(output, { bytes } as unknown as MessageInitShape<O>);
+    }
+    const answer = await said(`${asked.tool ?? ''}/${asked.name ?? ''}`, asked.arguments ?? '');
+    return create(output, { answer } as unknown as MessageInitShape<O>);
+  }
   /* the program's answer */
   protected asked<I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
@@ -191,9 +223,13 @@ export abstract class GuestWire implements Backend {
 
   /* whether a document is one the guest draws on */
   protected abstract shared(itemId: string): boolean;
+  /* whether this guest only looks at a document: at every one, or at one that nobody but the host changes */
+  protected looksAt(_itemId: string): boolean {
+    return this.looking;
+  }
   /* a document as this guest is shown it: one it only looks at is not written */
   private marked(doc: Document): Document {
-    if (!this.looking || !this.shared(doc.itemId)) {
+    if (!this.looksAt(doc.itemId) || !this.shared(doc.itemId)) {
       return doc;
     }
     const told = clone(DocumentSchema, doc);

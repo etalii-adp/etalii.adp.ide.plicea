@@ -107,6 +107,14 @@ export const sharedPage: SharedPage = {
     await openedProject().content.settled(item);
     await act(openedProject().content.write(item, doc, undefined, true));
   },
+  text: item => {
+    const text = openedProject().content.text(item);
+    return text !== undefined && openedProject().content.held(item)?.notText ? null : text;
+  },
+  writeText: async (item: Item, text) => {
+    await openedProject().content.settled(item);
+    await act(openedProject().content.write(item, text, undefined, true));
+  },
   now: item => byId(item.id),
   byId,
   onArrive: listener => openedProject().content.onArrive(listener),
@@ -118,6 +126,8 @@ export const sharedPage: SharedPage = {
   sharedView: () =>
     sharedViewFor(new URL(pageStorage().identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
   toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
+  callForGuest: (item, tool, name, args) => openedProject().tools.callForGuest(item.id, name, args, tool),
+  bytes: (item, path) => openedProject().content.beside(item, path),
   children: (item, holder) => {
     if (!openedProject().solution.held(item, holder)) {
       void openedProject().solution.expand(item, holder);
@@ -129,9 +139,11 @@ export const sharedPage: SharedPage = {
   },
   canvas: canvasOf,
   writeCanvas,
+  ignored: (owner, paths) => openedProject().content.ignored(owner, paths),
+  fileNow: (owner, path) => openedProject().content.again(owner, { owner, path }),
   findings: items => findingsOf(items, openedProject().status, pathIn),
   file: (owner, path) => {
-    const read = openedProject().content.file(owner, path);
+    const read = openedProject().content.file(owner, path, true);
     return (
       read && {
         text: read.text,

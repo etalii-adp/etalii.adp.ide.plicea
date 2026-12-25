@@ -10,8 +10,8 @@ A TypeScript component of a solution, often one linked from a repository of its 
 - Open each TypeScript file in its editor.
 - See the type errors of the component in the Problems window as you change its files, in the online version as well, and open the file at the line by clicking one. Above the canvas stands how many there are and the version of TypeScript that found them.
 - Install its packages and build it with the buttons above the canvas, read what that writes as it comes, and stop it. This needs Plicea on your own computer with Node.js installed. Where it cannot be done, the button says why.
-- Let the agent read what the check found, build the component and read how that went.
-- Work on it together with others through Collaborate: who joins sees the errors of the check too, and only you install and build.
+- Let the agent arrange its canvas, read what the check found, build the component and read how that went.
+- Work on its canvas and its files together with others through Collaborate: who joins sees the errors of the check too, and only you install and build.
 
 ## How the types are checked
 

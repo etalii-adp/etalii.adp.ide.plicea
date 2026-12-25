@@ -459,6 +459,48 @@ for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calli
   });
 }
 
+/* A function may show the model a file, as a PDF file: each API is sent it as it takes one, and a model that takes none
+   is told so in words. */
+const PDF = { name: 'Policy.pdf', mediaType: 'application/pdf' as const, bytes: new TextEncoder().encode('%PDF-') };
+const DATA = Buffer.from(PDF.bytes).toString('base64');
+const files: Record<Calling, unknown> = {
+  anthropic: {
+    type: 'document',
+    source: { type: 'base64', media_type: 'application/pdf', data: DATA },
+    title: 'Policy.pdf',
+  },
+  openai: { type: 'input_file', filename: 'Policy.pdf', file_data: `data:application/pdf;base64,${DATA}` },
+  gemini: { inlineData: { mimeType: 'application/pdf', data: DATA, displayName: 'Policy.pdf' } },
+  'openai-compatible': undefined,
+  'openai-compatible-streamed': undefined,
+};
+for (const [one, file] of Object.entries(files) as [Calling, unknown][]) {
+  test(`${one}: a file a function shows is ${file ? 'sent to the model' : 'said not to be shown'}`, async () => {
+    const showing = { ...offered, run: () => Promise.resolve({ said: 'Three pages.', file: PDF }) };
+    const { first, second, result } = calling[one];
+    const sent = async (model: string): Promise<string> => {
+      seen.length = 0;
+      reply = () =>
+        seen.length === 1
+          ? { status: 200, body: first.body ?? {}, events: first.events }
+          : { status: 200, body: {}, events: second };
+      const settings = { api: apiOf(one), endpoint: base, model, key: KEY };
+      await askModel(settings, 's', conversation, () => {}, undefined, showing);
+      return JSON.stringify(result(seen[1]!.body));
+    };
+    const said = await sent('gemini-3-pro');
+    if (file) {
+      assert.ok(said.includes(JSON.stringify(file)), said);
+      assert.match(said, /Three pages/);
+    } else {
+      assert.match(said, /is not shown, as gemini-3-pro is not sent files/);
+    }
+    if (one === 'gemini') {
+      assert.match(await sent('gemini-2.5-pro'), /is not shown, as gemini-2.5-pro is not sent files/);
+    }
+  });
+}
+
 test('a model that keeps calling functions is stopped', async () => {
   seen.length = 0;
   reply = () => ({ status: 200, body: calling['openai-compatible'].first.body! });

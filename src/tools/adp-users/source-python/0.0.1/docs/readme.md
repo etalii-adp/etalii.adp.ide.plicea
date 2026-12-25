@@ -7,6 +7,7 @@ An editor for a Python module, highlighted, with numbered lines.
 ## What you can do
 
 - Read and change Python code with its highlighting.
+- Work on it together with others through Collaborate, and let the agent read and change it.
 
 ## How it is kept
 

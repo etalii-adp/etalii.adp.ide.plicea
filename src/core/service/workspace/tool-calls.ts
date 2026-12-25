@@ -113,6 +113,9 @@ export function serveToolCalls(workspace: Workspace): void {
             : 'That item is of no kind a tool answers calls for.',
         );
       }
+      if (request.forGuest && !one.looked) {
+        throw new Refused('read-only', `${one.title}: only the host can do that.`);
+      }
       const wrong = wrongArgs(one.arguments, args as Record<string, unknown>);
       if (wrong) {
         throw new Refused('invalid', `${one.title}: ${wrong}.`);

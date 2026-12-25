@@ -1,9 +1,8 @@
 /* Collaborate on a Spec Kit item (spec 102, applied to etalii.adp spec 112): a host and a guest, each in a browser
    context of its own, connected through the tests' signalling relay on the loopback. In the online version the host starts
    collaborating from the context menu of the designer; the guest joins and reads the same project, its features,
-   specification and tasks, from what the host sent; a box the host's page cannot save is one the guest cannot tick
-   either. On the program, with a clone of the example, a task the guest ticks is saved in the host's tasks.md and
-   shows at the host, and one the host ticks shows at the guest. node test/e2e/spec-kit-collaborate.mjs; it needs
+   specification and tasks, from what the host sent, and ticks none of them: guests look at a Spec Kit project (Peter,
+   2026-12-24). There and on the program, with a clone of the example, a task the host ticks shows at the guest. node test/e2e/spec-kit-collaborate.mjs; it needs
    dist/pages/ and dist/workspace/ (npm run build). */
 import '../git-settings.mjs';
 import { readFile } from 'node:fs/promises';
@@ -94,7 +93,28 @@ async function joined(link) {
   return guest;
 }
 
-await test('spec kit: in the online version a guest reads the project the host shares, and a task the guest ticks shows at the host', async () => {
+/* a guest ticks no task, and a task the host ticks shows at the guest, in the feature both have open; answers its id */
+async function looksOn(host, ana) {
+  const open = (await boxesOf(host)).filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
+  if (!open.length) {
+    fail('the feature has no open task');
+  }
+  await until(
+    async () => (await boxesOf(ana)).length === (await boxesOf(host)).length,
+    'the guest does not show every task',
+  );
+  if (await ana.locator('#doc .sk-task input:not([disabled])').count()) {
+    fail('the guest can tick a task');
+  }
+  await host.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
+  await until(
+    async () => (await boxesOf(ana)).includes(`${open[0]}:x`),
+    async () => `the host's tick does not show at the guest: ${(await boxesOf(ana)).join(' ')}`,
+  );
+  return open[0];
+}
+
+await test('spec kit: in the online version a guest reads the project the host shares and ticks nothing, and a task the host ticks shows at the guest', async () => {
   const host = await pageOf({ width: 1440, height: 900 });
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
   await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
@@ -113,7 +133,6 @@ await test('spec kit: in the online version a guest reads the project the host s
   await feature(ana, 'specs/002-tariff-classes');
   await tab(ana, 'Specification');
   await ana.locator('#doc .sk-detail h1, #doc .sk-detail h2').first().waitFor();
-  /* the online version saves a tick as the program does (etalii.adp spec 109): the guest's shows at the host */
   for (const page of [host, ana]) {
     if (page === host) {
       await feature(page, 'specs/002-tariff-classes');
@@ -121,20 +140,12 @@ await test('spec kit: in the online version a guest reads the project the host s
     await tab(page, 'Tasks');
     await page.locator('#doc .sk-task').first().waitFor();
   }
-  const open = (await boxesOf(host)).filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
-  if (!open.length) {
-    fail('the feature has no open task');
-  }
-  await ana.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
-  await until(
-    async () => (await boxesOf(host)).includes(`${open[0]}:x`),
-    async () => `the guest's tick does not show at the host: ${(await boxesOf(host)).join(' ')}`,
-  );
+  await looksOn(host, ana);
   await host.context().close();
   await ana.context().close();
 });
 
-await test('spec kit: on the program a task the guest ticks is saved at the host, and one the host ticks shows at the guest', async () => {
+await test('spec kit: on the program a task the host ticks is saved, and shows at the guest, who ticks none', async () => {
   const program = await startProgram();
   try {
     const clone = await cloneOfExample(program.home, 'atlas-platform');
@@ -156,30 +167,11 @@ await test('spec kit: on the program a task the guest ticks is saved at the host
       await tab(page, 'Tasks');
       await page.locator('#doc .sk-task').first().waitFor();
     }
-    const start = await boxesOf(host);
-    const open = start.filter(one => one.endsWith(' ')).map(one => one.split(':')[0]);
-    if (open.length < 2) {
-      fail(`the feature has ${open.length} open tasks`);
-    }
-    /* the guest ticks the first open task: the host's file has it, and the host shows it */
-    await ana.locator(`#doc .sk-task[data-task="${open[0]}"] input`).click();
-    await until(
-      async () => (await boxesOf(host)).includes(`${open[0]}:x`),
-      async () => `the guest's tick does not show at the host: ${(await boxesOf(host)).join(' ')}`,
-    );
+    const task = await looksOn(host, ana);
     const file = await readFile(join(clone.folder, 'specs/002-tariff-classes/tasks.md'), 'utf8');
-    if (!new RegExp(`^- \\[[xX]\\] ${open[0]}\\b`, 'm').test(file)) {
-      fail(`tasks.md does not have ${open[0]} ticked`);
+    if (!new RegExp(`^- \\[[xX]\\] ${task}\\b`, 'm').test(file)) {
+      fail(`tasks.md does not have ${task} ticked`);
     }
-    /* the host ticks the second: the guest shows it, and keeps the first */
-    await host.locator(`#doc .sk-task[data-task="${open[1]}"] input`).click();
-    await until(
-      async () => {
-        const boxes = await boxesOf(ana);
-        return boxes.includes(`${open[0]}:x`) && boxes.includes(`${open[1]}:x`);
-      },
-      async () => `the host's tick does not show at the guest: ${(await boxesOf(ana)).join(' ')}`,
-    );
     await host.context().close();
     await ana.context().close();
   } finally {

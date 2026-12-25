@@ -60,6 +60,8 @@ export const exampleArchive = (): Promise<Uint8Array> =>
 export interface WorkerOptions {
   /* the archive it is given when it asks for one; the examples' where nothing is said */
   archive?: () => Promise<Uint8Array>;
+  /* the worker of a guest's page, which shows each document in its own tool */
+  guest?: boolean;
   /* how long the example agent takes to answer; no time where nothing is said */
   answerMs?: number;
 }
@@ -120,7 +122,9 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
             others: otherProjects(),
           },
         }
-      : {}),
+      : options.guest
+        ? { parts: { ownTools: true } }
+        : {}),
   });
 }
 
@@ -219,7 +223,7 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
     that goes when it is closed, with the files the page writes into it. */
 export async function guestServer() {
   const folder = await mkdtemp(join(tmpdir(), 'guest-server-'));
-  const shown = workerOn(folder, 'nothing');
+  const shown = workerOn(folder, 'nothing', { guest: true });
   const page = pageOf(shown);
   return {
     folder,

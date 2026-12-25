@@ -1,7 +1,8 @@
 /* The shared view of a collaboration (spec 102, FR-005 to FR-009): the canvas, the Toolbox and the Properties, a
    breadcrumb that leads nowhere and the theme, and nothing else of the IDE. Where a hierarchy is shared (scoped), the
    Explorer shows it on the left, and a tab of a document can be closed. A document that shows as a map and as a table,
-   as GeoJSON data and a map view, keeps those two buttons. */
+   as GeoJSON data and a map view, keeps those two buttons, and so does one with a way a person added to the item, as the
+   history of a repository. */
 html.guest #burger,
 html.guest #menus,
 html.guest #w-proj,
@@ -13,7 +14,7 @@ html.guest .runw,
 html.guest #w-search,
 html.guest #w-user,
 html.guest #status,
-html.guest #dm:not(:has([data-dm='map'])),
+html.guest #dm:not(:has([data-dm='map'], [data-added])),
 html.guest #dm [data-dm='text'],
 html.guest:not(.scoped) #tabs .x,
 html.guest:not(.scoped) #stripe-l,

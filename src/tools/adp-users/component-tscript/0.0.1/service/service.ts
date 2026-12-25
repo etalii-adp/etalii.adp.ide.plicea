@@ -4,4 +4,4 @@ import { form as collaborate } from './collaborate/collaborate';
 import { calls } from './calls/calls';
 import { folderChecks } from './checks/folder';
 
-export const tool = { folderChecks, calls, collaborate } satisfies ToolService;
+export const tool = { collaborate, folderChecks, calls } satisfies ToolService;

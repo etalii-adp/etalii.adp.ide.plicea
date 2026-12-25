@@ -76,6 +76,8 @@ export interface Analysed {
 }
 /** What a page finds when it opens: the last report, and the analysis that runs. */
 export interface State {
+  /* the report is the one the page said it has, and is not sent again */
+  readonly same?: true;
   readonly report: AnalysisReport | null;
   readonly progress: Progress | null;
   readonly lines: readonly string[];
@@ -198,13 +200,23 @@ const install: ToolCall<Record<string, never>, { said: string }> = {
 };
 const scannerInstalled = 'The SonarScanner for .NET is installed.';
 
-const state: ToolCall<Record<string, never>, State> = {
+const state: ToolCall<{ has?: string }, State> = {
   title: 'The last analysis',
-  arguments: args(),
-  async run(_, host) {
+  looked: true,
+  arguments: args({
+    has: {
+      type: 'string',
+      description: 'When the report was made that the page has already, which is then not sent again.',
+      maxLength: 40,
+    },
+  }),
+  async run({ has }, host) {
     const own = running?.key === keyOf(host) ? running : undefined;
+    const report = await keptReport(host);
+    const isKnown = !!report && report.at === has;
     return {
-      report: await keptReport(host),
+      report: isKnown ? null : report,
+      ...(isKnown ? { same: true as const } : {}),
       progress: own?.progress ?? null,
       lines: own?.lines.slice(-SHOWN_LINES) ?? [],
       tests: await isOn(host, SETTING.tests),
@@ -614,6 +626,7 @@ const coverage: ToolCall<{ path?: string; most?: number }, { report: AnalysisRep
 
 const rule: ToolCall<{ key: string }, RuleExplained> = {
   title: 'A rule explained',
+  looked: true,
   arguments: args(
     {
       key: { type: 'string', description: 'The key of the rule, as csharpsquid:S1118.', minLength: 1, maxLength: 200 },
@@ -652,6 +665,7 @@ export interface SourceLines {
 const AROUND = 4;
 const source: ToolCall<{ path: string; line: number }, SourceLines> = {
   title: 'The code of a finding',
+  looked: true,
   arguments: args({ path: PATH, line: { type: 'integer', description: 'The line it is at.', minimum: 1 } }, [
     'path',
     'line',
@@ -669,6 +683,7 @@ const source: ToolCall<{ path: string; line: number }, SourceLines> = {
 };
 const uncovered: ToolCall<{ path: string }, { lines: ReadonlyArray<readonly [from: number, to: number]> }> = {
   title: 'The lines no test runs',
+  looked: true,
   arguments: args({ path: PATH }, ['path']),
   async run({ path }, host) {
     placeOf(host);

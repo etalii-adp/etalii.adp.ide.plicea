@@ -4,7 +4,8 @@
    rust-analyzer start the same commands. What the compiler finds wrong comes back as its diagnostics, which the pages list
    in the Problems; what the tests came to comes back from what the test harness of Rust writes, target by target, so
    that each result is known to be of its crate; what a running program says is told to the pages line by line (push),
-   with how it ended.
+   with how it ended. The agent a person set builds, checks and tests with the same calls, and runs a program until it
+   ends or its time is up (run_program).
 
    The online version runs no programs, and a program without Rust cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
@@ -17,6 +18,15 @@ import type {
   ToolDeclaring,
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
+import {
+  MOST_RUN_S,
+  RUN_S,
+  builtSaid,
+  ranFor,
+  ranSaid,
+  testedSaid,
+  type RanFor,
+} from '../../../ide/ide-debug/0.0.1/public';
 import { crateNameOf, isGlob, readCargoToml, workspaceHolds, type CargoToml } from './cargo-toml';
 import {
   blocksOf,
@@ -289,10 +299,49 @@ const exactly = (names: readonly string[]): string[] => (names.length ? ['--', '
 /* whether a result is of a test of the documentation */
 const isDocs = (one: TestResult): boolean => partsOfName(one.name).binary === docsOf(one.crate);
 
-/** The calls of a tool whose item is a Cargo.toml: build, check, test, run, stop and discover. */
+/* a program to start, as the pages and the agent name it */
+interface GivenProgram {
+  readonly program: string;
+  readonly crate?: string;
+  readonly profile?: Profile;
+  readonly arguments?: readonly string[];
+}
+/* what the agent is told of a run of tests: of one that failed, what it wrote with its panic */
+const saidOf = (tested: Tested, what: string): string =>
+  testedSaid(
+    {
+      ...tested,
+      run: { ...tested.run, results: tested.run.results.map(one => ({ ...one, stack: one.output ?? one.place })) },
+    },
+    what,
+  );
+
+/** The calls of a tool whose item is a Cargo.toml: build, check, test, run, stop and discover, and running a program for
+    the agent. */
 export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
   const what = options.solution ? 'the workspace' : 'the crate';
+  const What = options.solution ? 'The workspace' : 'The crate';
   const every = options.solution ? ['--workspace'] : [];
+  const PROGRAM: AgentParameters['properties'] = {
+    program: {
+      type: 'string',
+      description: 'The program to run, by the name of its target, as the crate for its src/main.rs.',
+      minLength: 1,
+      maxLength: 200,
+    },
+    profile: PROFILE,
+    ...(options.solution
+      ? {
+          crate: {
+            type: 'string',
+            description:
+              "The crate whose program it is, by the path of its Cargo.toml from the workspace's folder; the workspace's own package where none is given.",
+            minLength: 1,
+            maxLength: 400,
+          },
+        }
+      : {}),
+  };
   const making = (word: 'build' | 'check', title: string): ToolCall<{ profile?: Profile }, Built> => ({
     title: `${title} ${what}`,
     arguments: args({ profile: PROFILE }),
@@ -309,6 +358,24 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         diagnostics: diagnosticsIn(folder, from, said, ran),
         tail: tailOf(`${said.rendered}\n${ran.err}`),
       };
+    },
+    agent: {
+      description:
+        word === 'build'
+          ? `Builds ${what} with cargo build and says what the compiler found wrong, by file and line.`
+          : `Checks ${what} with cargo check, which finds what a build would without making the programs, and says what is wrong, by file and line.`,
+      meta: {
+        title: `${title} ${what}`,
+        effect: { does: 'changes', repeatable: true },
+        when:
+          word === 'build'
+            ? 'Use it where the programs themselves are needed; to find out whether a change compiles, check is faster.'
+            : 'Use it after a change to the code, to find out whether it compiles.',
+      },
+      said: built =>
+        word === 'check' && built.ok && !built.diagnostics.length
+          ? `${What} compiles: nothing is wrong.`
+          : builtSaid(built, What),
     },
   });
   const test: ToolCall<{ tests?: string[]; profile?: Profile }, Tested> = {
@@ -428,67 +495,99 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
       const kept = tests.length ? results.filter(one => wanted.has(one.name) || isDocs(one)) : results;
       return { ok: code === 0, code, diagnostics, tail: tailOf(wrote.join('\n')), run: runOf(kept, ms) };
     },
+    agent: {
+      description: `Runs the tests of ${what} with cargo test, all of them or those named, and says how many passed and why each that failed failed.`,
+      meta: { title: `Run the tests of ${what}`, effect: { does: 'changes' } },
+      said: tested => saidOf(tested, what),
+    },
   };
-  const start: ToolCall<{ program: string; crate?: string; profile?: Profile }, StartedRun> = {
+  /* a program ready to start: the cargo that builds and runs it, in the folder of its crate */
+  const ready = async (given: GivenProgram, host: ToolServiceHost) => {
+    const { root, file } = placeOf(host);
+    const folder = options.solution && given.crate ? folderOf(joined(folderOf(file), given.crate)) : folderOf(file);
+    const io = host.io(tool);
+    const held = await crateIn(io, folder);
+    if (!held) {
+      throw new Error(`${folder} has no Cargo.toml.`);
+    }
+    const programs = (await targetsIn(io, held)).targets.filter(one => one.kind === 'bin').map(one => one.name);
+    if (!programs.includes(given.program)) {
+      throw new Error(
+        `${crateNameOf(held.read, folder)} has no program called ${given.program}. ${programs.length ? `Its programs are: ${programs.join(', ')}.` : 'It has no programs.'}`,
+      );
+    }
+    const cargo = await cargoOf(host, tool);
+    const words = ['run', '--bin', given.program, ...profiled(await profileFor(host, given.profile))];
+    const own = given.arguments ?? [];
+    return {
+      io,
+      cargo,
+      words: own.length ? [...words, '--', ...own] : words,
+      within: { root, cwd: folder, ...cargo.within },
+      command: `${cargo.command} ${words.join(' ')} (${crateNameOf(held.read, folder)})`,
+    };
+  };
+  const start: ToolCall<GivenProgram, StartedRun> = {
     title: options.solution ? 'Run a program of the workspace' : 'Run a program of the crate',
-    arguments: args(
-      {
-        program: {
-          type: 'string',
-          description: 'The program to run, by the name of its target, as the crate for its src/main.rs.',
-          minLength: 1,
-          maxLength: 200,
-        },
-        profile: PROFILE,
-        ...(options.solution
-          ? {
-              crate: {
-                type: 'string',
-                description:
-                  "The crate whose program it is, by the path of its Cargo.toml from the workspace's folder; the workspace's own package where none is given.",
-                minLength: 1,
-                maxLength: 400,
-              },
-            }
-          : {}),
-      },
-      ['program'],
-    ),
-    async run({ program, crate, profile }, host) {
-      const { root, file } = placeOf(host);
-      const io = host.io(tool);
-      const folder = options.solution && crate ? folderOf(joined(folderOf(file), crate)) : folderOf(file);
-      const held = await crateIn(io, folder);
-      if (!held) {
-        throw new Error(`${folder} has no Cargo.toml.`);
-      }
-      if (!(await targetsIn(io, held)).targets.some(one => one.kind === 'bin' && one.name === program)) {
-        throw new Error(`${crateNameOf(held.read, folder)} has no program called ${program}.`);
-      }
+    arguments: args(PROGRAM, ['program']),
+    async run(given, host) {
+      const { io, cargo, words, within, command } = await ready(given, host);
       const id = newShortGuid();
-      const cargo = await cargoOf(host, tool);
-      const words = ['run', '--bin', program, ...profiled(await profileFor(host, profile))];
       let started: { stop: () => void };
       try {
-        started = await io.start(
-          cargo.command,
-          words,
-          { root, cwd: folder, ...cargo.within },
-          {
-            out: (line, err) => {
-              host.push(OUTPUT, { run: id, line, err: err && !isProgress(line) } satisfies RunOutput);
-            },
-            exit: code => {
-              running.delete(id);
-              host.push(EXITED, { run: id, code } satisfies RunExited);
-            },
+        started = await io.start(cargo.command, words, within, {
+          out: (line, err) => {
+            host.push(OUTPUT, { run: id, line, err: err && !isProgress(line) } satisfies RunOutput);
           },
-        );
+          exit: code => {
+            running.delete(id);
+            host.push(EXITED, { run: id, code } satisfies RunExited);
+          },
+        });
       } catch (error) {
         throw missing(error);
       }
       running.set(id, started);
-      return { run: id, command: `${cargo.command} ${words.join(' ')} (${crateNameOf(held.read, folder)})` };
+      return { run: id, command };
+    },
+  };
+  const run_program: ToolCall<GivenProgram & { readonly seconds?: number }, RanFor> = {
+    title: options.solution ? 'Run a program of the workspace and wait' : 'Run a program of the crate and wait',
+    arguments: args(
+      {
+        ...PROGRAM,
+        arguments: {
+          type: 'array',
+          description: 'What the program is given on its command line, one text for each word.',
+          items: { type: 'string', maxLength: 1000 },
+          maxItems: 100,
+        },
+        seconds: {
+          type: 'integer',
+          description: `How long it may run, building it included, before it is stopped: ${RUN_S} seconds where none is given.`,
+          minimum: 1,
+          maximum: MOST_RUN_S,
+        },
+      },
+      ['program'],
+    ),
+    async run({ seconds = RUN_S, ...given }, host) {
+      const { io, cargo, words, within } = await ready(given, host);
+      try {
+        return await ranFor(io, cargo.command, words, within, seconds);
+      } catch (error) {
+        throw missing(error);
+      }
+    },
+    agent: {
+      description: `Builds a program of ${what} and runs it until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A server runs until its time is up.`,
+      meta: {
+        title: `Run a program of ${what}`,
+        effect: { does: 'changes', repeatable: false },
+        when: 'Build first where the program was not built yet, so that building does not take its time.',
+        examples: [{ program: 'service', arguments: ['--help'], seconds: 10 }],
+      },
+      said: (ran, given) => ranSaid(ran, `The program ${given.program}`, given.seconds ?? RUN_S),
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
@@ -535,6 +634,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     run: start,
     stop,
     discover,
+    run_program,
   };
 }
 

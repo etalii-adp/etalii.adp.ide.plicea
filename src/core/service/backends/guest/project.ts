@@ -50,6 +50,8 @@ export interface Held {
   kind: string;
   icon?: string;
   colour?: string;
+  /* the tools that were added to it, by their types without a version */
+  tools?: readonly string[];
 }
 
 /* the folder of the project in the worker's folder */
@@ -59,6 +61,8 @@ const FOLDER = 'shared';
 const kindsNow = (): ReadonlyMap<string, Kind> => new Map(catalogue().kinds.map(kind => [kind.name, kind]));
 /* true for an item that holds items: one of a kind that has no tool */
 export const isLevel = (kind: string): boolean => kindsNow().get(kind)?.tool === '';
+/* the ending of a file of a kind that names none, as a plain file: what the page highlights its text by */
+const endingOf = (name: string): string => /\.(?!adp$)[A-Za-z0-9]{1,12}$/.exec(name)?.[0] ?? '';
 const baseOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 const isSettings = (path: string): boolean => [SETTINGS_FILE, USER_SETTINGS_FILE].includes(baseOf(path));
 
@@ -81,6 +85,9 @@ function linesOf(canvas: CanvasDocument, here: ReadonlySet<string>): CanvasLine[
   ];
 }
 
+/* how often an item that came just now is asked for before its document is let go, and how long between */
+const COMES_TRIES = 50;
+const COMES_MS = 100;
 /* how many of the texts a document was written as lately are kept, each by its version */
 const KEPT_VERSIONS = 16;
 
@@ -106,6 +113,10 @@ export class GuestProject {
   private readonly placed = new Set<string>();
   /* one thing after the other: the files, the project, and every write */
   private queue: Promise<unknown> = Promise.resolve();
+  /* settles once the project is there: what the host sent of its documents by then may still be on its way into it */
+  private made: Promise<unknown> = Promise.resolve();
+  /* the writing of the project's files that waits for its turn: one for every canvas that came until then */
+  private syncing: Promise<unknown> | undefined;
 
   private constructor(
     private readonly server: GuestServer,
@@ -120,7 +131,8 @@ export class GuestProject {
     opens: { documentId: string; expandedIds: readonly string[] },
   ): GuestProject {
     const project = new GuestProject(server, items);
-    project.queue = project.make(opens);
+    project.made = project.make(opens);
+    project.queue = project.made.catch(ignored('backends/guest/project'));
     return project;
   }
   /* writes the files, adds the project to the program, and opens in it what the guest sees first */
@@ -138,9 +150,9 @@ export class GuestProject {
       }),
     });
   }
-  /** settles once the project is there */
+  /** settles once the project is there; its documents are written into it as they come */
   get ready(): Promise<void> {
-    return this.queue.then(() => undefined);
+    return this.made.then(() => undefined);
   }
   /* runs after everything that was asked before it; what fails does not hold up what comes after */
   private next<T>(run: () => Promise<T>): Promise<T> {
@@ -196,11 +208,12 @@ export class GuestProject {
         kind: one.kind,
         ...(one.icon ? { icon: one.icon } : {}),
         ...(one.colour ? { colour: one.colour } : {}),
+        ...(one.tools?.length ? { tools: one.tools } : {}),
         document: starterOf(one.kind, one.name) ?? '',
         canvas: this.canvases.get(one.id) ?? [],
         children: children.map(child => {
           const of = present(KINDS.get(child.kind), 'KINDS.get(child.kind)');
-          const disk = asFolder(of) ? child.id : child.id + of.storedSuffix;
+          const disk = asFolder(of) ? child.id : child.id + (of.storedSuffix || endingOf(child.name));
           return { ...given(child, `${path}/${disk}`), disk };
         }),
       };
@@ -266,7 +279,7 @@ export class GuestProject {
           options,
         );
       };
-      const answer = await put().catch((error: unknown) => {
+      const answer = await this.once(id, put).catch((error: unknown) => {
         /* the file is another by now, as right after it was written again for an item that was renamed */
         if (!(error instanceof Refused) || error.code !== 'conflict') {
           throw error;
@@ -286,6 +299,20 @@ export class GuestProject {
       }
       return answer;
     });
+  }
+  /* Writes a document of an item that may have come just now: the files it is made of are written, and the program reads
+     them a moment later. Until then it knows no such item, and is asked again. */
+  private async once<T>(id: string, put: () => Promise<T>): Promise<T> {
+    for (let tries = 0; ; tries++) {
+      try {
+        return await put();
+      } catch (error) {
+        if (!(error instanceof Refused) || error.code !== 'gone' || !this.item(id) || tries >= COMES_TRIES) {
+          throw error;
+        }
+        await new Promise<void>(done => setTimeout(done, COMES_MS));
+      }
+    }
   }
   /** the text a document was last written as, where it was */
   text(id: string): string | undefined {
@@ -307,8 +334,13 @@ export class GuestProject {
       return Promise.resolve();
     }
     this.canvases.set(id, lines);
+    this.syncing ??= this.next(() => {
+      this.syncing = undefined;
+      return this.sync();
+    });
+    const written = this.syncing;
     return this.next(async () => {
-      await this.sync();
+      await written;
       const path = this.paths.get(id);
       if (path && this.placed.delete(id)) {
         await this.server.files([[`${path}/${USER_SETTINGS_FILE}`, null]]);

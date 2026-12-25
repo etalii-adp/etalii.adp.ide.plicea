@@ -6,6 +6,7 @@ import * as rules from '../../../storage/rules';
 import type { Query } from '../../../storage';
 import { KINDS, switchedOff } from './kinds';
 import { awaited } from './parts';
+import { pagePortal } from './portal';
 import { openedProject, pageStorage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
 import { FILE } from '../../../loader/system';
@@ -231,13 +232,14 @@ export const unwritable = (item: Item): string | null => {
 export const shownOnly = (item: Item): string =>
   item.pseudo ? '' : (openedProject().content.held(item)?.notWritten ?? '');
 /* An item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
-   person chose otherwise for it. A linked repository, and what is in one, starts as Logical Structure all the same.
+   person chose otherwise for it. A linked repository, and what is in one, starts as Logical Structure all the same, and
+   so does what a guest of a collaboration sees, whose files are not the host's.
    The service has the same rule (showsFiles of core/service/workspace/stores/levels.ts). */
 export const modeOf = (item: Item): ViewMode =>
   rules.inherited(
     item,
     parentOf,
-    one => one.mode || (wrapsFolder(one) && !linkedIn(one) ? 'files' : undefined),
+    one => one.mode || (wrapsFolder(one) && !linkedIn(one) && !pagePortal().guest ? 'files' : undefined),
     'logical',
   );
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);

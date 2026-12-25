@@ -147,8 +147,9 @@ const made = () =>
           },
         }
       : start === 'nothing'
-        ? /* the example agent answers from whatever is made there */
-          { parts: { agent: exampleAgent(parts) } }
+        ? /* the example agent answers from whatever is made there; a guest of a shared view, who names its person, works on
+             each document in its own tool, whichever way the host's project opens it */
+          { parts: { agent: exampleAgent(parts), ...(given.get('person') ? { ownTools: true } : {}) } }
         : {}),
   });
 

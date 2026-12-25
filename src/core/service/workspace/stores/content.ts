@@ -22,6 +22,7 @@ import { OUTSIDE, partsOf } from '../paths';
 import type { DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
 import * as text from '../text';
+import { ignoredOf } from '../ignored';
 import { refusedIn } from '../../../disk/names';
 import { besideAddress, besidePath, PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
 import { CONFLICT, type Step } from '../write';
@@ -279,6 +280,11 @@ export async function bytesBeside(disk: DiskProject, folder: string, address: st
     throw new Refused('invalid', `${path} is larger than 100 MB, and is not read.`);
   }
   return disk.readFilled(file);
+}
+/** The files under a folder beside a document, at any depth, by their paths from the folder the document is in. */
+export async function filesBeside(disk: DiskProject, folder: string, under: string): Promise<string[]> {
+  const from = besidePath(folder, under);
+  return (await disk.filesUnder(from)).map(file => join(under, file.path));
 }
 /* a name no file of a folder has: the one given, or that with a number before its ending */
 function freeName(name: string, others: readonly string[]): string {
@@ -612,6 +618,19 @@ export function serveContent(workspace: Workspace): void {
     true,
   );
 
+  /* those of some files under an item that git ignores, which a collaboration keeps from its guests */
+  server.on(
+    Content.method.findIgnored,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const owner = await nodeOf(disk, request.ownerId);
+      const files = new Map(request.paths.map(path => [join(owner.path, path), path]));
+      const out = await ignoredOf(disk, [...files.keys()]);
+      return { paths: [...files].flatMap(([at, path]) => (out.has(at) ? [path] : [])) };
+    },
+    true,
+  );
+
   /* A picture a document shows that is a file of the project (spec 107): read where it is inside the root folder and
      no link leads out of it, and refused where it is none, by its first bytes, or larger than 5 MB. */
   server.on(
@@ -698,15 +717,17 @@ export function serveContent(workspace: Workspace): void {
        own and cannot be read does not say which kind it is: it is an element of no kind, which shows as its text and
        is repaired there by a person. */
     /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
-       each of them and to what its .adp keeps of it, as one command */
+       each of them and to what its .adp keeps of it, as one command; and so is what a collaboration changed of it, which
+       a person whose project shows the element as its files works on with others all the same */
     const form = project.disk.kind(node) && folderOf(present(project.disk.kind(node), 'project.disk.kind(node)'));
-    if (form && workspace.parts?.ownTools && !request.typed) {
+    if (form && (!!workspace.parts?.ownTools || request.collaborated) && !request.typed) {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     }
     const { path, byTool, binary } = writtenTo(project.disk, node);
-    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
+    /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved,
+       and what others changed of it in a collaboration */
     const kind = project.disk.kind(node);
-    if (kind && fromText(workspace, kind) && !request.typed) {
+    if (kind && fromText(workspace, kind) && !request.typed && !request.collaborated) {
       throw new Refused('read-only', SHOWN_WORDS);
     }
     return inTurn(project, () =>
@@ -835,5 +856,43 @@ export function changeForAgent<T>(
       ]);
     }
     return changed.answer;
+  });
+}
+
+/** A file of the project as its text, for the agent a person set: that of an item, by the path of its document, or one
+    beside the items; with whether its text can be saved. */
+export async function fileForAgent(
+  opened: Opened,
+  path: string,
+): Promise<{ text: string; version: string; editable: boolean }> {
+  const file = await fileAt(opened.disk, path);
+  if (file.notText) {
+    throw new Refused('invalid', `${path} is not opened. ${file.notText}`);
+  }
+  return { text: file.text, version: file.version, editable: file.editable && !file.readOnly };
+}
+
+/** Changes the text of a file of the project for the agent a person set, as a person who types in it does: worked out
+    from the file as it is when its turn comes, and written as one command under a label of its own. A change that
+    leaves the text as it was writes nothing. Answers whether anything was written. */
+export function changeFileForAgent(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  path: string,
+  label: string,
+  change: (text: string) => string,
+): Promise<boolean> {
+  return inTurn(opened, async () => {
+    const { text: was, version, editable } = await fileForAgent(opened, path);
+    if (!editable) {
+      throw new Refused(READ_ONLY, `${path} cannot be changed here.`);
+    }
+    const now = change(was);
+    const { step } = await saving(opened, path, version, now);
+    if (step) {
+      await carryOut(workspace, opened, call, label, [step, ...(await followed(workspace, opened, path, now))]);
+    }
+    return !!step;
   });
 }

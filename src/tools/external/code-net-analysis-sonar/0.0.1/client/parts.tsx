@@ -466,10 +466,12 @@ const FindingDetails = ({ v, one }: V & { one: AnalysisFinding }): VNode => {
           {ico('copy')}
           Copy
         </button>
-        <a class="btn" href={v.sonarAt(one)} target="_blank" rel="noreferrer">
-          {ico('external')}
-          SonarQube
-        </a>
+        {v.onlyLooks ? null : (
+          <a class="btn" href={v.sonarAt(one)} target="_blank" rel="noreferrer">
+            {ico('external')}
+            SonarQube
+          </a>
+        )}
       </div>
       {one.path ? (
         <p class="sa-where-at" title={one.path}>
@@ -698,18 +700,20 @@ export const Files = ({ v }: Of): VNode => {
 const LeftOut = ({ v, says, turn }: V & { says: string; turn: () => void }): VNode => (
   <div class="sa-out">
     <p>{says}</p>
-    <button
-      type="button"
-      class="btn pri"
-      disabled={!!v.state.progress}
-      onClick={() => {
-        turn();
-        v.run();
-      }}
-    >
-      {ico('play')}
-      Run with it
-    </button>
+    {v.onlyLooks ? null : (
+      <button
+        type="button"
+        class="btn pri"
+        disabled={!!v.state.progress}
+        onClick={() => {
+          turn();
+          v.run();
+        }}
+      >
+        {ico('play')}
+        Run with it
+      </button>
+    )}
   </div>
 );
 

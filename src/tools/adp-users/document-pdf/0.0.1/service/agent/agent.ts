@@ -34,6 +34,9 @@ type Args = Readonly<Record<string, unknown>>;
 /* the most letters of pages and the most places one call answers */
 const MOST_READ = 40_000;
 const MOST_FOUND = 50;
+/* the largest PDF file the agent is shown as it is, in bytes and in pages; it reads the words of a larger one */
+const MOST_SHOWN_MB = 8;
+const MOST_SHOWN_PAGES = 100;
 
 /* the text of the PDF file a document names, read before a function runs */
 async function readFor(path: string, files: AgentFiles): Promise<PdfText> {
@@ -47,6 +50,18 @@ async function readFor(path: string, files: AgentFiles): Promise<PdfText> {
       cause: error,
     });
   }
+}
+/* the PDF file itself with the number of its pages, for a model to look at */
+async function showable(path: string, files: AgentFiles): Promise<{ bytes: Uint8Array; pages: number }> {
+  /* pages are read from a copy, as the reader keeps what it is given */
+  const { pages } = await readFor(path, files);
+  const bytes = await files.bytes(path);
+  if (bytes.length > MOST_SHOWN_MB * 1024 * 1024 || pages.length > MOST_SHOWN_PAGES) {
+    throw new Error(
+      `"${path}" is too large to be shown: ${MOST_SHOWN_MB} MB and ${MOST_SHOWN_PAGES} pages at most. Read its words with read_pages.`,
+    );
+  }
+  return { bytes, pages: pages.length };
 }
 const pagesOf = (context: AgentContext | undefined): readonly PdfPage[] => (context?.prepared as PdfText).pages;
 /* a function that reads the PDF file the document names */
@@ -76,7 +91,7 @@ export function describe(doc: Doc): string {
     return 'It shows no PDF file yet: set one with set_pdf.';
   }
   return [
-    `It shows the PDF file "${doc.pdf}". Read its text with read_pages, or look for words with find_text.`,
+    `It shows the PDF file "${doc.pdf}". Read its text with read_pages, look for words with find_text, or see its pages with view_pdf.`,
     '',
     `Marked passages (${doc.passages.length}), each with its id, its page and what it says:`,
     ...(doc.passages.length
@@ -197,6 +212,20 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       };
     },
   ),
+  {
+    ...agentFunction<Doc>(
+      'view_pdf',
+      `Shows you the PDF file itself, so that you see its pages as a person does: the pictures, charts, tables and layout. Of ${MOST_SHOWN_MB} MB and ${MOST_SHOWN_PAGES} pages at most.`,
+      {},
+      [],
+      (doc, _args, context) => {
+        const { bytes, pages } = context?.prepared as Awaited<ReturnType<typeof showable>>;
+        const name = doc.pdf.slice(doc.pdf.lastIndexOf('/') + 1);
+        return { said: `"${name}", of ${pages} pages.`, file: { name, mediaType: 'application/pdf', bytes } };
+      },
+    ),
+    prepares: (doc, _args, files) => showable(doc.pdf, files),
+  },
   reading(
     'mark_passages',
     `Marks passages of the PDF, each by a quote of what it says, as one change. A quote is what one page says; a space, a line end or a hyphen at a line end makes no difference. extend marks the whole sentence or paragraph the quote starts in. One that is not found is refused alone, with its place in the list. ${MOST_IMPORTED} at most in one call. A marked passage is an item, which link_items links with items of other documents.`,
@@ -275,7 +304,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 export const agent: AgentForm<Doc> = {
   name: 'pdf',
   about:
-    'A PDF document shows a PDF file of the project and keeps the passages marked in it: sentences, paragraphs and other words, each with an id and a name. The PDF file itself is never changed. Read what the file says with read_pages or find_text, mark what matters with mark_passages, and link a marked passage with items of other documents by link_items, so that a person goes from the item to the very sentence.',
+    'A PDF document shows a PDF file of the project and keeps the passages marked in it: sentences, paragraphs and other words, each with an id and a name. The PDF file itself is never changed. Read what the file says with read_pages or find_text, look at its pictures, charts and tables with view_pdf, mark what matters with mark_passages, and link a marked passage with items of other documents by link_items, so that a person goes from the item to the very sentence.',
   read: source => {
     const doc: unknown = source.trim() ? form.text.read(source) : { pdf: '', passages: [] };
     if (!isPdfDocument(doc)) {

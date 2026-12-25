@@ -85,10 +85,11 @@ await test('a guest sees the type error of a shared component come and go, and i
     }
     equal(await problem.locator('.act').count(), 0, 'what the guest can do about it');
     equal(await guest.locator('.component-hammer, .component-download').count(), 0, 'the buttons that build');
-    /* choosing it opens the shared component */
-    await row(guest, 'Components').click();
-    await guest.locator('.types-checked').waitFor({ state: 'detached' });
+    /* choosing it opens the file it is in, which the component shares as well, and the component still tells it */
     await problem.click();
+    await guest.locator('.types-checked').waitFor({ state: 'detached' });
+    await guest.locator('#doc .code', { hasText: "'the middle'" }).waitFor();
+    await row(guest, 'Live outage map').click();
     await says(guest, '1 error · TypeScript');
 
     await writeFile(file, was);

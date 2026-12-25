@@ -8,6 +8,7 @@ A designer for a page of a web application, drawn as it will look, with the comp
 
 - Place components from the Toolbox on a page.
 - See it at the Desktop, Tablet and Phone widths.
+- Work on it together with others through Collaborate.
 
 ## How it is kept
 

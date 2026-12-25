@@ -65,10 +65,20 @@ export interface AgentFunctionMeta {
   readonly examples?: ReadonlyArray<Readonly<Record<string, unknown>>>;
 }
 
+/** A file a function shows the agent as it is, as a PDF file, whose pages a model sees with their pictures and layout. Only
+    a model whose API takes files in an answer is sent it (src/core/service/workspace/agent/model.ts); any other is told
+    so, so the words of the answer say what to do without it. */
+export interface AgentFile {
+  readonly name: string;
+  readonly mediaType: 'application/pdf';
+  readonly bytes: Uint8Array;
+}
+
 /** What a function answers: its words, and the document as it is afterwards where it changed it, with the name of
     the command that writes it, as History lists it. */
 export interface AgentDone<D> {
   readonly said: string;
+  readonly file?: AgentFile;
   readonly document?: D;
   readonly label?: string;
 }
@@ -90,6 +100,9 @@ export interface AgentContext {
     the folder it is in, as its bytes; refused, in words for the agent, where it is not there. */
 export interface AgentFiles {
   readonly bytes: (path: string) => Promise<Uint8Array>;
+  /** the files under a folder beside the document, by their paths from the folder the document is in; none where the
+      folder is not there. Only a test that makes this by hand leaves it out */
+  readonly under?: (folder: string) => Promise<readonly string[]>;
   /** the workers of the tool and of the tools it needs (src/core/platform/service/tool-work.ts); only a test that
       makes this by hand leaves it out */
   readonly worker?: ToolWorkers;

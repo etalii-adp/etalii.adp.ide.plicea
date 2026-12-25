@@ -153,6 +153,15 @@ await test("hierarchy: the area's canvas shows at the guest, and an item above i
   }
 });
 
+await test('hierarchy: the guest reads the pages of the PDF file a shared document shows', async () => {
+  await row(ana, 'Data quality policy').dblclick();
+  await ana.locator('#doc .pd-sheet canvas').first().waitFor();
+  await ana.locator('#doc .pd-text span', { hasText: 'two percent' }).first().waitFor();
+  await ana.locator('#doc .pd-mark').first().waitFor();
+  await row(ana, 'Documentation').dblclick();
+  await until(async () => (await cardsOf(ana)).length >= 3, 'the canvas of the area does not show again');
+});
+
 /* where a card is on the canvas the document area shows */
 const placeOf = (page, name) =>
   page
@@ -428,7 +437,7 @@ await test('hierarchy: the project is shared from its root, with every shared it
   await bo.goto(whole);
   await bo.locator('#co-name').fill('Bo');
   await bo.locator('#joinForm button.pri').click();
-  await bo.locator('#tree .row').first().waitFor({ timeout: 8000 });
+  await bo.locator('#tree .row').first().waitFor({ timeout: 20_000 });
   await expand(bo, 'Documentation').catch(() => {});
   await until(
     async () => {

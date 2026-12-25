@@ -44,10 +44,11 @@ const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 function findingOf(
   { severity, message, paths, line, column, toolCode }: Problem,
   item: Item,
-  folder: string,
+  folders: readonly string[],
 ): SharedFinding {
-  const inside = `${folder}/`;
-  const [file] = folder ? paths.filter(path => path.startsWith(inside)) : [];
+  const [file] = folders
+    .filter(folder => !!folder)
+    .flatMap(folder => paths.filter(path => path.startsWith(`${folder}/`)).map(path => path.slice(folder.length + 1)));
   /* the longest first, so that a path that begins another is not cut out of it */
   const words = [...paths]
     .sort((one, other) => other.length - one.length)
@@ -56,7 +57,7 @@ function findingOf(
     item: item.id,
     severity,
     message: words.slice(0, LONGEST_FINDING),
-    ...(file ? { file: file.slice(inside.length) } : {}),
+    ...(file ? { file } : {}),
     ...(line ? { line, column: column ?? 1 } : {}),
     ...(toolCode ? { code: toolCode } : {}),
   };
@@ -83,11 +84,22 @@ export function findingsOf(
     }
     return undefined;
   };
+  /* the folders the file of a problem is named from: that of the item it is told of, or, where that item is the file
+     itself, that of the shared item above it whose check found it */
+  const foldersOf = (item: Item): string[] => {
+    const folders = [folderOf(item)];
+    for (let at = item.parent; at; at = at.parent) {
+      if (shared.has(at.id) && status.checked(at)) {
+        folders.push(folderOf(at));
+      }
+    }
+    return folders;
+  };
   return {
     findings: status.problems
       .flatMap(problem => {
         const item = toldOf(problem);
-        return item ? [findingOf(problem, item, folderOf(item))] : [];
+        return item ? [findingOf(problem, item, foldersOf(item))] : [];
       })
       .slice(0, MOST_FINDINGS),
     checks: items.flatMap(item => {

@@ -201,3 +201,9 @@ export function textForm(kind: string, fileKind: string, called: string): Shared
     pageDoc: text => (text.includes('\0') ? { error: unread } : { doc: text }),
   };
 }
+/* A file of source as a shared document: a text a project opens as text, of which it holds many. */
+export const sourceForm = (kind: string, fileKind: string, called: string): SharedForm => ({
+  ...textForm(kind, fileKind, called),
+  ofText: true,
+  many: true,
+});

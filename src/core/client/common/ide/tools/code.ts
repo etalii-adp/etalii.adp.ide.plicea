@@ -5,12 +5,13 @@ import { h } from 'preact';
 import { draw, escapeHtml } from '../../dom';
 import type { Language } from '../../../../platform/client/language';
 import { menu } from '../../popups';
-import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
+import { mergedText, Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';
 import { debugPart, gitPart, languagePart } from '../given-parts';
 import { KEYS } from '../../keys';
 import { binary, disk, fileOf, ownerOf, pathIn } from '../model';
 import { pagePortal } from '../portal';
+import { sharing } from '../sharing';
 import { state as shownNow, toolChanged } from '../state';
 import { openedProject, refused } from '../storage';
 import { Code, CodeEditor } from './code.tsx';
@@ -67,6 +68,27 @@ const PAUSE = 600;
 const fileAt = (item: Item): { owner: Item; path: string } | undefined =>
   item.pseudo ? { owner: ownerOf(item), path: fileOf(item) } : undefined;
 
+/* whether a text is worked on with others now: as one who hosts it, or as a guest */
+const together = (item: Item): boolean => !!pagePortal().guest || sharing().shares(item);
+/* A text that others changed while it was typed in, as theirs in a collaboration: what was typed is kept in theirs, and
+   nobody is asked, since both are at work on it. */
+function keepBoth(typed: Typed, theirs: { text: string; version: string }): void {
+  typed.text = mergedText(typed.saved, theirs.text, typed.text);
+  [typed.saved, typed.base] = [theirs.text, theirs.version];
+  typed.onDisk = undefined;
+  typed.followed = true;
+}
+
+/* where the cursor of a field is in the text it is given: at the same place of it, whether what changed is before it or
+   after it */
+function cursorIn(field: HTMLTextAreaElement, text: string): number {
+  const at = field.selectionStart;
+  const after = field.value.slice(at);
+  return !text.startsWith(field.value.slice(0, at)) && text.endsWith(after)
+    ? text.length - after.length
+    : Math.min(at, text.length);
+}
+
 /* Saves what was typed, unless it is saved already or waits for the person to choose. What was typed while the text
    before it is being saved is saved as soon as that is answered: whoever asks for it by then, the pause after the
    last key or the person going elsewhere, has waited, and a pause more would leave the file without its end for as
@@ -100,6 +122,8 @@ function save(item: Item, typed: Typed): Promise<void> {
         const now = await openedProject().content.again(item, fileAt(item));
         if (now.text === typed.text) {
           [typed.base, typed.saved] = [now.version, now.text];
+        } else if (together(item)) {
+          keepBoth(typed, now);
         } else {
           typed.onDisk = { ...now, shown: false };
         }
@@ -158,6 +182,9 @@ function typedIn(item: Item, stored: (FileState & { text: string }) | undefined)
       typed.text = typed.saved = stored.text;
       typed.base = stored.version;
       typed.onDisk = undefined;
+    } else if (together(item)) {
+      keepBoth(typed, stored);
+      typed.timer ??= setTimeout(() => void save(item, present(typing.get(item.id), 'typing.get(item.id)')), PAUSE);
     } else if (typed.onDisk?.version !== stored.version) {
       typed.onDisk = { ...stored, shown: !!typed.onDisk?.shown };
     }
@@ -401,7 +428,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
     const field = typed.followed ? area.querySelector<HTMLTextAreaElement>('textarea.typed') : null;
     typed.followed = false;
     if (field && field.value !== typed.text) {
-      const at = Math.min(field.selectionStart, typed.text.length);
+      const at = cursorIn(field, typed.text);
       field.value = typed.text;
       field.setSelectionRange(at, at);
     }

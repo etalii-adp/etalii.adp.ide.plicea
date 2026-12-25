@@ -42,6 +42,10 @@ Panning or zooming starts **Manual** by itself; any other button takes the pictu
 | Home, End | The first commit, and now |
 | +, - | Zoom in and out |
 
+## With others
+
+The guests of a collaboration on the item the tool was added to see its Git History too, and play, pan and zoom it for themselves. They look at it only: your repository is not sent to them.
+
 ## With the agent
 
 The agent can sum up the history of a repository the tool was added to: who worked on it, who was the last to change how many files, which files changed most, which are the largest, and the latest commits, over all of it or for a period, a folder or a contributor.

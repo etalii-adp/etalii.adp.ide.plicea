@@ -36,7 +36,7 @@ import { toolHost } from './tool-host';
 import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
 import type { Item } from './types';
-import { choose, viewOf, viewsOf } from './views';
+import { choose, viewOf, viewsOf, type View } from './views';
 import { buttonsOf, drawWindow, takeWindowsFrom, windowOf } from './window-documents';
 import type { WindowDocument } from '../tool/contract';
 import type { PanelId } from './types';
@@ -302,6 +302,16 @@ const drawIn = (group: string, item: Item, decided: Shows): void => {
   });
   drewIn.set(group, item);
 };
+/* the ways of an item that a tool a person added to it brings */
+const addedWays = (item: Item, views: readonly View[]): ReadonlySet<View> =>
+  new Set(
+    item.pseudo
+      ? []
+      : views.filter(view => {
+          const by = pagePortal().views.addedByOf?.(item.kind, view, item);
+          return !!by && !!item.tools?.includes(`adp/${by}`);
+        }),
+  );
 /* what an item shows as, and what draws it */
 function decide(item: Item): Shows {
   const views = viewsOf(item);
@@ -385,7 +395,12 @@ function drawEditor(
   if (active) {
     visited(item, shows ?? 'editor');
   }
-  draw($('#dm'), buttons ? h(WindowButtons, { buttons: buttons.ways }) : h(Modes, { views, shows, choose }));
+  draw(
+    $('#dm'),
+    buttons
+      ? h(WindowButtons, { buttons: buttons.ways })
+      : h(Modes, { views, shows, added: addedWays(item, views), choose }),
+  );
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);

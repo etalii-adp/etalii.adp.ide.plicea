@@ -19,6 +19,11 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'reads' },
     when: 'Use it rather than read_pages where you know the words you look for.',
   },
+  view_pdf: {
+    title: 'Look at a PDF',
+    effect: { does: 'reads' },
+    when: 'Use it where a picture, a chart, a table or the layout matters, or where read_pages finds no text on a page; read_pages costs less for words.',
+  },
   mark_passages: {
     title: 'Mark passages of a PDF',
     effect: { does: 'adds', repeatable: true },

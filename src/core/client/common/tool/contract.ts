@@ -547,6 +547,9 @@ export interface HostService {
   /* a call of the service of the item's kind; tool names, by its type, the one without a kind that was added to the item
      and asks its own service, as adp/code-net-analysis-sonar */
   call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>, tool?: string) => Promise<R>;
+  /* true in the page of a guest of a collaboration, who only looks: the host answers the calls the tool lets guests
+     look at (ToolCall.looked) and no other, and pushes nothing */
+  readonly forGuest: boolean;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
   on: (kind: string, topic: string, run: (body: unknown) => void) => () => void;
 }
@@ -961,6 +964,10 @@ export interface SharedPage {
   doc: (item: Item) => unknown;
   /* writes it for a collaboration, as no command of the history */
   write: (item: Item, doc: unknown) => Promise<void>;
+  /* The text of the file of an item, undefined while it is on its way and null where it is no text that is shared, and
+     writing it for a collaboration: what a document that is shared as the text of its file needs (SharedForm, ofText) */
+  text?: (item: Item) => string | null | undefined;
+  writeText?: (item: Item, text: string) => Promise<void>;
   /* the item as it is now, which a rename or a move changed */
   now: (item: Item) => Item | undefined;
   /* an item the page knows, by its id */
@@ -976,6 +983,10 @@ export interface SharedPage {
   /* the version of the tool the project makes the documents of a kind with, by the name of the kind, where the page
      knows it: the guests of a collaboration are told, and one whose page has another takes no part */
   toolVersion?: (kind: string) => string | undefined;
+  /* What a guest looks at that is no part of a document: the answer of a call a tool of the item lets guests look at, by
+     the type of the tool ('' for that of its kind), as JSON; and the bytes of a file its document names. */
+  callForGuest?: (item: Item, tool: string, name: string, args: string) => Promise<string>;
+  bytes?: (item: Item, path: string) => Promise<Uint8Array>;
   /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
      while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
      items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
@@ -989,6 +1000,10 @@ export interface SharedPage {
   /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
      it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
   file?: (owner: Item, path: string) => SharedFile | undefined;
+  /* those of some files of an item's level that git ignores, which are not shared */
+  ignored?: (owner: Item, paths: readonly string[]) => Promise<readonly string[]>;
+  /* the same file read anew, as where a save of it was refused because it is another by now */
+  fileNow?: (owner: Item, path: string) => Promise<{ text: string; version: string }>;
   saveFile?: (owner: Item, path: string, text: string, version: string) => Promise<unknown>;
 }
 /* a file of a level as a collaboration reads it */

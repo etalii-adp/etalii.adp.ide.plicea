@@ -12,6 +12,7 @@ import {
 import type { VNode } from 'preact';
 import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import { nodeSheet } from './shared';
+import { COLOURS, removeType, renameRelation, renameType } from './operations';
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import { useState, useEffect } from 'preact/hooks';
 
@@ -104,24 +105,8 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                   to =>
                     void change(doc => {
                       const name = to.trim();
-                      const was = doc.types[at].name;
-                      if (!name || doc.types.some(one => one.name === name)) {
-                        return;
-                      }
-                      /* everything that names the type goes on naming it */
-                      doc.types[at].name = name;
-                      for (const node of doc.nodes) {
-                        if (node.type === was) {
-                          node.type = name;
-                        }
-                      }
-                      for (const relation of doc.relations) {
-                        if (relation.from === was) {
-                          relation.from = name;
-                        }
-                        if (relation.to === was) {
-                          relation.to = name;
-                        }
+                      if (name && !doc.types.some(one => one.name === name)) {
+                        renameType(doc, at, name);
                       }
                     }),
                   locked,
@@ -164,8 +149,7 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                   'node type',
                   () =>
                     void change(doc => {
-                      doc.types.splice(at, 1);
-                      doc.relations = doc.relations.filter(one => one.from !== type.name && one.to !== type.name);
+                      removeType(doc, at);
                     }, ''),
                   locked,
                 ),
@@ -193,15 +177,8 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                     to =>
                       void change(doc => {
                         const name = to.trim().replace(/\s+/g, '');
-                        const was = doc.relations[at].name;
-                        if (!name || doc.relations.some(one => one.name === name)) {
-                          return;
-                        }
-                        doc.relations[at].name = name;
-                        for (const edge of doc.edges) {
-                          if (edge[1] === was) {
-                            edge[1] = name;
-                          }
+                        if (name && !doc.relations.some(one => one.name === name)) {
+                          renameRelation(doc, at, name);
                         }
                       }),
                     locked,
@@ -247,9 +224,6 @@ export const TABS: ReadonlyArray<readonly [Shows, string]> = [
   ['relations', 'Relations'],
   ['types', 'Types'],
 ];
-
-/* the colours the types of a graph get by turns */
-export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
 
 /* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {

@@ -24,6 +24,7 @@ export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },

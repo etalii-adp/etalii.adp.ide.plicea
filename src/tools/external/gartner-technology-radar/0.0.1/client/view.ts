@@ -11,6 +11,9 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../document';
+import { PHASES, phaseOf, PLATEAUS } from './operations';
+
+export { PHASES, phaseOf, PLATEAUS };
 
 /* how far along the curve a trend that is added by a double click starts: at the peak */
 const PEAK = 22;
@@ -107,26 +110,6 @@ export const shows = ['text', 'diagram'] as const;
 
 /* the plane the curve is drawn on */
 export const PLANE = { width: 740, height: 430, left: 56, right: 690, top: 34, bottom: 340 } as const;
-
-/* the phases, each with where along the curve it ends */
-export const PHASES: Array<[name: string, to: number]> = [
-  ['Innovation trigger', 12],
-  ['Peak of inflated expectations', 32],
-  ['Trough of disillusionment', 54],
-  ['Slope of enlightenment', 78],
-  ['Plateau of productivity', 100],
-];
-
-export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
-
-/* the colour of each time to the plateau */
-export const PLATEAUS: Array<[plateau: Plateau, colour: string]> = [
-  ['under 2 years', 'green'],
-  ['2 to 5 years', 'blue'],
-  ['5 to 10 years', 'yellow'],
-  ['over 10 years', 'purple'],
-  ['obsolete before', 'red'],
-];
 
 /* how high expectations are at a place along the curve, from 0 to 1: the peak, and then the rise to the plateau */
 const expected = (at: number): number => Math.exp(-(((at - 22) / 11) ** 2)) + 0.55 / (1 + Math.exp(-(at - 54) / 8));

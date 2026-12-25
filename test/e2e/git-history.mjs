@@ -22,14 +22,29 @@ const chosen = async (page, ...labels) => {
   await page.locator('.menu').getByText(labels.at(-1), { exact: true }).click();
 };
 const read = page => page.locator('#doc .gh[data-reading="false"]').waitFor();
-const slide = async (page, place) => {
-  await page.getByRole('slider', { name: 'Timeline' }).evaluate((input, to) => {
-    input.value = String(to);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }, place);
-  await page.locator('#doc .gh[data-reading="true"]').waitFor();
-  await read(page);
-};
+/* goes to a place on the timeline, and waits until the files of that day were read. The reading is watched from before
+   the slider moves, since a small repository is read sooner than a look from here would see it begin. */
+const slide = (page, place) =>
+  page.getByRole('slider', { name: 'Timeline' }).evaluate(
+    (input, to) =>
+      new Promise((done, failed) => {
+        const view = document.querySelector('#doc .gh');
+        let began = false;
+        const late = setTimeout(() => failed(new Error('The files of the day were not read.')), 8000);
+        const watch = new MutationObserver(changes => {
+          began ||= view.dataset.reading === 'true' || changes.some(change => change.oldValue === 'true');
+          if (began && view.dataset.reading === 'false') {
+            clearTimeout(late);
+            watch.disconnect();
+            done();
+          }
+        });
+        watch.observe(view, { attributes: true, attributeFilter: ['data-reading'], attributeOldValue: true });
+        input.value = String(to);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }),
+    place,
+  );
 const daySaid = async page => Date.parse(await page.locator('#doc .gh-day').innerText());
 const filesSaid = async page => Number.parseInt(await page.locator('#doc .gh-files').innerText(), 10);
 

@@ -50,6 +50,12 @@ export class ToolsStore {
     return (answer ? JSON.parse(answer) : null) as R;
   }
 
+  /** The same for a guest of a collaboration, who only looks at the item: the answer as the text it is, of a call its tool
+      lets guests look at (ToolCall.looked). */
+  async callForGuest(itemId: string, name: string, args: string, tool = ''): Promise<string> {
+    return (await this.calls(Tools.method.call, { itemId, name, arguments: args, tool, forGuest: true })).answer;
+  }
+
   /** What a setting of a tool comes to where the program runs, with the tool's settings as the dialog holds them. */
   async found(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<FoundSetting> {
     const { said, ok, fetches, removes } = await this.calls(Tools.method.found, {

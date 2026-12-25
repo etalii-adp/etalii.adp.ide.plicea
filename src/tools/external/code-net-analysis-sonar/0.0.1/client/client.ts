@@ -18,18 +18,23 @@ const adds: readonly AddedWay[] = [solution.name, project.name].map(kind => ({
   way: 'analysis',
   view,
   added: ADDED,
-  menu: (item, host): readonly MenuEntry[] => [
-    {
-      label: 'Run Analysis',
-      icon: 'chart',
-      action: () => {
-        host.shell.openDoc(item, 'analysis');
-        void import('./runs').then(({ startAnalysis }) => startAnalysis(host, item));
-      },
-    },
-  ],
+  guests: true,
+  /* a guest of a collaboration looks at the last analysis, and runs none */
+  menu: (item, host): readonly MenuEntry[] =>
+    host.service.forGuest
+      ? []
+      : [
+          {
+            label: 'Run Analysis',
+            icon: 'chart',
+            action: () => {
+              host.shell.openDoc(item, 'analysis');
+              void import('./runs').then(({ startAnalysis }) => startAnalysis(host, item));
+            },
+          },
+        ],
   runs: (items, host): readonly RunConfiguration[] =>
-    items.map(item => ({
+    (host.service.forGuest ? [] : items).map(item => ({
       id: `${item.id}:analysis`,
       label: `Analysis of ${item.name}`,
       icon: 'chart',

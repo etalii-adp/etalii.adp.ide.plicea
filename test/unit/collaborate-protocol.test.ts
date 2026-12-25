@@ -31,13 +31,23 @@ function table(heading: string): Map<string, string[]> {
   return rows;
 }
 
+/* the messages a guest looks at more with, which the contract names in a section of their own */
+const LOOKS = 'What a guest looks at';
+
 test('every message of the contract is checked, with the fields its row names and no other', () => {
+  const looks = table(LOOKS);
+  assert.deepEqual([...looks.keys()], ['ask', 'answer']);
   for (const [heading, checks] of [
     ['Guest → host', GUEST_MESSAGES],
     ['Host → guest', HOST_MESSAGES],
   ] as const) {
     /* the findings of the checks came later, in a section of their own (etalii.adp spec 124) */
     const rows = new Map([...table(heading), ...(checks === HOST_MESSAGES ? table('The findings of the checks') : [])]);
+    for (const [type, fields] of looks) {
+      if (type in checks) {
+        rows.set(type, fields);
+      }
+    }
     assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
     for (const [type, fields] of rows) {
       const own = FIELDS.get(checks[type as keyof typeof checks])!.filter(f => f !== 'v' && f !== 't');

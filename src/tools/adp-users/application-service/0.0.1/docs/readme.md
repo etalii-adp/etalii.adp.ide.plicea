@@ -8,6 +8,7 @@ A service of a solution: a container for the source projects and schemas it is b
 
 - Keep the source projects and schemas of one service together.
 - See them as cards on a canvas, draw relations between them and add notes.
+- Work on its canvas and what is under it together with others through Collaborate, and let the agent arrange it.
 
 ## How it is kept
 

@@ -59,6 +59,7 @@ const NOTHING = { type: 'object', properties: {} } as const satisfies AgentParam
 
 const history: ToolCall<Record<string, never>, Course> = {
   title: 'Read the history of the repository',
+  looked: true,
   arguments: NOTHING,
   run: async (_, host) => {
     const { repository, commits } = await historyOf(host);
@@ -68,6 +69,7 @@ const history: ToolCall<Record<string, never>, Course> = {
 
 const historyCommits: ToolCall<{ from: number; count: number }, Commit[]> = {
   title: 'Read commits of the repository',
+  looked: true,
   arguments: {
     type: 'object',
     properties: {
@@ -84,6 +86,7 @@ const historyCommits: ToolCall<{ from: number; count: number }, Commit[]> = {
 
 const historyFiles: ToolCall<{ at?: number }, readonly SizedFile[]> = {
   title: 'Read the files of the repository',
+  looked: true,
   arguments: {
     type: 'object',
     properties: {
@@ -98,6 +101,7 @@ const historyFiles: ToolCall<{ at?: number }, readonly SizedFile[]> = {
 
 const historyTouched: ToolCall<{ from: number; count: number }, Touched> = {
   title: 'Read who changed files last',
+  looked: true,
   arguments: {
     type: 'object',
     properties: {

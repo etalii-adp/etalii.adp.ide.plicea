@@ -2,12 +2,12 @@
    files of an item of its kind as a whole, as a compiler does (FolderChecks, src/core/platform/service/statement.ts).
    They run beside everything else, one at a time in a project: once the project was read, and again a moment after a
    file changed that a check listed or read, or tried to read. What a check found stands until the next one ends. */
-import { git } from '../../git/program/answers';
 import { ignored, log } from '../../log';
 import { userTools } from '../../loader/set';
 import type { FolderChecked, FolderChecks, FolderFinding } from '../../platform/service/statement';
 import type { ToolChecked } from '../../platform/service/tool-service';
 import type { Node } from './nodes';
+import { ignoredOf } from './ignored';
 import type { DiskProject } from './project';
 import { workersFor } from './tool-workers';
 
@@ -380,7 +380,10 @@ export class ProjectChecks {
           }
         }
       }
-      const out = await this.ignoredOf(entries);
+      const out = await ignoredOf(
+        this.disk,
+        entries.map(entry => entry.path),
+      );
       folders = [];
       for (const { path, folder } of entries) {
         if (out.has(path)) {
@@ -397,28 +400,6 @@ export class ProjectChecks {
     }
     const from = one.path ? one.path.length + 1 : 0;
     return found.map(path => path.slice(from));
-  }
-  /* those of some paths that git ignores, asked of the repository each is in; none where there is no git */
-  private async ignoredOf(entries: ReadonlyArray<{ path: string }>): Promise<ReadonlySet<string>> {
-    const byRepository = new Map<string, Map<string, string>>();
-    for (const { path } of entries) {
-      const { repository, at } = this.disk.repositoryAt(path);
-      const asked = byRepository.get(repository) ?? new Map<string, string>();
-      byRepository.set(repository, asked.set(at, path));
-    }
-    const out = new Set<string>();
-    for (const [repository, asked] of byRepository) {
-      const said = await git()
-        .checkIgnore(repository, [...asked.keys()])
-        .catch((): string[] => []);
-      for (const at of said) {
-        const path = asked.get(at);
-        if (path !== undefined) {
-          out.add(path);
-        }
-      }
-    }
-    return out;
   }
   private async readOf(one: Checked, path: string): Promise<string | 'folder' | undefined> {
     const from = resolved(one.path, path);

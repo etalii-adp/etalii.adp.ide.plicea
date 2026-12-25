@@ -11,18 +11,21 @@ import { present } from '../../platform/present';
 /* whether an item is a Git repository: the project, whose root it is, or a link, which leads to one */
 const isRepository = (item: Item): boolean => !item.pseudo && (!item.parent || !!item.link);
 
-/* what draws the items of each kind of a source, and what its tools add to the kinds of others */
-export function viewsOf(tools: PageTools) {
+/* What draws the items of each kind of a source, and what its tools add to the kinds of others. In the shared view of a
+   collaboration (guest), of the ways a person adds to an item the ones that say guests see them alone. */
+export function viewsOf(tools: PageTools, guest = false) {
   const shown = tools.shown;
   const of = (kind: string): ToolClient | undefined => shown.of(kind);
   /* the ways the tools without a kind add, as far as they came */
-  const adds = (): readonly AddedWay[] => shown.addingNow().flatMap(tool => tool.adds ?? []);
+  const adds = (): readonly AddedWay[] =>
+    shown.addingNow().flatMap(tool => (tool.adds ?? []).filter(added => !guest || !added.added || added.guests));
   /* those to a kind, of kinds that have a tool here or that the page draws itself (a group, an area); and to an item
-     that is a repository, those to every repository */
+     that is a repository, those to every repository. A guest is not told which items are repositories; the host's page
+     adds them to no other. */
   const addedToKind = (kind: string, item?: Item): readonly AddedWay[] => {
     const here = shown.shown.has(kind) || shown.ownless(kind);
     return adds().filter(added =>
-      added.kind === REPOSITORY ? !!item && isRepository(item) : here && added.kind === kind,
+      added.kind === REPOSITORY ? !!item && (guest || isRepository(item)) : here && added.kind === kind,
     );
   };
   /* of those, the ones an item shows: a way that shows only where its tool was added, where it was added to the item */

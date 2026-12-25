@@ -33,13 +33,9 @@ interface V {
   v: AnalysisView;
 }
 
-const Beside = ({ v }: V): VNode => (
+/* what the next analysis takes in, and the button that starts or stops one */
+const Runs = ({ v }: V): VNode => (
   <>
-    {v.report && !v.state.progress ? (
-      <span class="sa-ago" title={`${new Date(v.report.at).toLocaleString()}, it took ${tookSaid(v.report.took)}`}>
-        {agoSaid(v.report.at)}
-      </span>
-    ) : null}
     <label class="sa-with" title="Run the tests and take what they came to into the report">
       <input
         type="checkbox"
@@ -69,6 +65,16 @@ const Beside = ({ v }: V): VNode => (
         Run
       </button>
     )}
+  </>
+);
+const Beside = ({ v }: V): VNode => (
+  <>
+    {v.report && !v.state.progress ? (
+      <span class="sa-ago" title={`${new Date(v.report.at).toLocaleString()}, it took ${tookSaid(v.report.took)}`}>
+        {agoSaid(v.report.at)}
+      </span>
+    ) : null}
+    {v.onlyLooks ? null : <Runs v={v} />}
   </>
 );
 
@@ -267,9 +273,11 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
               v.filterBy({ text: text || undefined });
             }}
           />
-          <a class="ib" href={report.address} target="_blank" rel="noreferrer" title="Open in SonarQube">
-            {ico('external')}
-          </a>
+          {v.onlyLooks ? null : (
+            <a class="ib" href={report.address} target="_blank" rel="noreferrer" title="Open in SonarQube">
+              {ico('external')}
+            </a>
+          )}
         </div>
       ) : null}
       {state.progress ? <Steps v={v} progress={state.progress} /> : <Failed v={v} />}
@@ -304,7 +312,9 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
           {state.progress
             ? 'What it finds shows here when it is done.'
             : state.loaded && !state.checking
-              ? 'There is no analysis to show. The Problems say why.'
+              ? v.onlyLooks
+                ? 'The host has not analysed this yet.'
+                : 'There is no analysis to show. The Problems say why.'
               : 'Looking'}
         </p>
       )}

@@ -4,7 +4,7 @@
 import './tools-given';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { givenHere, notRunningOn, packageRefused, placesOf } from '../../src/core/loader/loaded';
+import { givenHere, notLookedAt, notRunningOn, packageRefused, placesOf } from '../../src/core/loader/loaded';
 import { EVERY_PLACE } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 
@@ -38,6 +38,23 @@ test('a tool that cannot run without one that does not run at a place does not r
     older: {},
   });
   assert.deepEqual([...not].sort(), ['lists', 'reads', 'shows']);
+});
+
+test('a guest of a collaboration has the tools that show what its host answers, and none that answers only its own user', () => {
+  const off = notLookedAt('web', USER_STATEMENTS.named ?? {}, GIVEN.user);
+  for (const tool of ['code-net-analysis-sonar', 'code-git-history']) {
+    assert.ok(GIVEN.user.added?.[`adp/${tool}`], tool);
+    assert.equal(off.has(tool), false, tool);
+  }
+  for (const [type, calls] of Object.entries(GIVEN.user.calls ?? {})) {
+    if (GIVEN.user.added?.[type] && !Object.values(calls).some(call => call.looked)) {
+      assert.ok(off.has(type.replace('adp/', '')), type);
+    }
+  }
+  assert.ok(off.has('ai-anthropic-project'), 'one the online version lacks is still off');
+  const guest = givenHere(GIVEN, USER_STATEMENTS, 'web', true);
+  assert.ok(guest.user.added?.['adp/code-net-analysis-sonar']);
+  assert.equal(givenHere(GIVEN, USER_STATEMENTS, 'web').user.added?.['adp/code-net-analysis-sonar'], undefined);
 });
 
 test('in the online version the tools that run on a computer alone are off, and in the program none is', () => {

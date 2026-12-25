@@ -62,10 +62,13 @@ export const Tabs = ({
 export const Modes = ({
   views,
   shows,
+  added,
   choose,
 }: {
   views: readonly View[];
   shows: View | undefined;
+  /* the ones of tools that were added to the item */
+  added: ReadonlySet<View>;
   choose: (view: View) => void;
 }): VNode => (
   <>
@@ -73,6 +76,7 @@ export const Modes = ({
       <button
         key={view}
         data-dm={view}
+        data-added={added.has(view) ? '' : undefined}
         class={view === shows ? 'on' : ''}
         title={views.length > 1 ? 'Alt+C shows the next' : undefined}
         onClick={() => {

@@ -335,6 +335,10 @@ export interface ToolCall<A = Record<string, unknown>, R = unknown> {
   /** what it takes, held before it runs as an agent function's arguments are */
   readonly arguments: AgentParameters;
   run: (args: A, host: ToolServiceHost) => Promise<R> | R;
+  /** True where it only reads what the tool shows, so that a guest of a collaboration may have it answered by the host's
+      page while it looks at the item (etalii.adp spec 102, ask): what it answers leaves the host's computer. A call
+      without it is refused to a guest. */
+  readonly looked?: true;
   /** where the agent a person set may make it too, on an item of the tool's kind, as building, running or debugging a
       program: what it is told of it, and what it answers in words. Its name is the call's, after the name of the
       tool's agent form (src/core/service/workspace/agent/tools.ts), so a call the agent makes is named in letters,

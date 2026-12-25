@@ -7,6 +7,7 @@ An editor for a source file of any language that no other tool reads, highlighte
 ## What you can do
 
 - Read and change any source file as text, with numbered lines.
+- Work on it together with others through Collaborate, and let the agent read and change it.
 
 ## How it is kept
 

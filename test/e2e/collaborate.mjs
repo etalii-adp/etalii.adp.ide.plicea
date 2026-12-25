@@ -123,6 +123,8 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  /* the page takes keys once it shows the project */
+  await page.locator('#tree .row').first().waitFor();
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Collaboration"]').click();
   if ((await page.locator('#set-relays').inputValue()) !== 'wss://relay.example.org') {

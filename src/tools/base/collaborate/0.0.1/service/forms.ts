@@ -3,13 +3,14 @@
    item. The storage knows a form only as what it is handed (FormOf, src/core/storage/collaborate/forms.ts). */
 import { allShared, once, sharedLater, sharingReady } from '../../../../../core/loader/set';
 import type { FormOf, SharedForm, Sharing, SharingKit } from '../../../../ide/ide-collaboration/0.0.1/public';
-import { canvasForm } from './canvas';
 import { jsonForm } from './json-form';
 import { ordersOf } from './order';
-import { textForm } from './text';
+import { canvasForm } from './canvas';
+import { partsForm } from './parts-form';
+import { sourceForm, textForm } from './text';
 
 /* what a tool's form is made with: a tool imports none of it, so that it builds without collaborate */
-const KIT: SharingKit = { textForm, jsonForm, canvasForm, ordersOf };
+const KIT: SharingKit = { textForm, sourceForm, jsonForm, partsForm, canvasForm, ordersOf };
 /* a tool's form, made where the tool says it with the kit */
 export const formOfSharing = (sharing: Sharing): SharedForm => (typeof sharing === 'function' ? sharing(KIT) : sharing);
 

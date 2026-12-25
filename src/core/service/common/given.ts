@@ -66,6 +66,8 @@ export interface Given {
   kind: string;
   icon?: string;
   colour?: string;
+  /* the tools that were added to it, by their types without a version */
+  tools?: readonly string[];
   disk?: string;
   accepts?: readonly string[];
   document?: string;
@@ -85,6 +87,9 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
     part.colour = given.colour;
   }
   if (!asFolder(kind)) {
+    if (given.tools?.length) {
+      part.tools = [...given.tools];
+    }
     part.text = keptAs(kind.name, given.document ?? '');
     /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
     if (isOwnAdp(kind)) {
@@ -100,6 +105,9 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
     children: [],
     canvas: [...(given.canvas ?? [])],
   };
+  if (given.tools?.length) {
+    settings.tools = [...given.tools];
+  }
   const accepts = (given.accepts ?? []).flatMap(taken => kinds.get(taken)?.type ?? []).map(typeOf);
   if (accepts.length) {
     settings.accepts = accepts;
