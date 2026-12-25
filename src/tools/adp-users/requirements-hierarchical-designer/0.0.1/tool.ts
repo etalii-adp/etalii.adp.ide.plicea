@@ -46,7 +46,7 @@ export const needs = [
 export const discovery = {
   purpose: 'specify',
   about: 'Write the requirements of a subject, ordered by its parts, on one page.',
-  keywords: ['requirements', 'specification', 'acceptance criteria', 'user stories', 'scope', 'analysis'],
+  keywords: ['requirements', 'specification', 'acceptance criteria', 'user stories', 'scope', 'analysis', 'tracking'],
   usual: true,
 } as const satisfies ToolDiscovery;
 
