@@ -6,17 +6,15 @@ import assert from 'node:assert/strict';
 import { appendFile, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Refused } from '../../src/core/storage';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { linkOf } from '../../src/core/storage/collaborate/link';
-import { Hostings } from '../../src/tools/base/collaborate/0.0.1/client/session';
-import { sharesPath } from '../../src/tools/base/collaborate/0.0.1/client/documents';
-import { sharedFormOf, sharedKinds } from '../../src/tools/base/collaborate/0.0.1/service/forms';
-import { newShortGuid } from '../../src/core/platform/ids';
-import { present } from '../../src/core/platform/present';
-import { Room } from './collaborate-wires';
-import { commit, write } from './on-disk';
-import { opened as realOpened, until } from '../support/real-files';
+import { Refused } from '../../../../../core/storage';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { Hostings } from '../client/session';
+import { sharesPath } from '../client/documents';
+import { sharedFormOf, sharedKinds } from '../service/forms';
+import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
+import { commit, realOpened, realUntil as until, Room, write } from '../../../../../../test/support/for-tools';
 import { pageOn, shared } from './collaborate-shared';
 
 test('every kind Peter named is shared', () => {

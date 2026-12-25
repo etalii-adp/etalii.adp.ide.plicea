@@ -2,16 +2,14 @@
    (spec 102): the host is a page of the program on a clone of the example, the guest the backend of the shared view. */
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import type { SharedPage } from '../../src/core/client/common/tool/contract';
-import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
-import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { linkOf } from '../../src/core/storage/collaborate/link';
-import { Hostings } from '../../src/tools/base/collaborate/0.0.1/client/session';
-import { sharedFormOf } from '../../src/tools/base/collaborate/0.0.1/service/forms';
-import { Room } from './collaborate-wires';
-import { guestServer } from './example-server';
-import { opened as realOpened, until } from '../support/real-files';
+import type { SharedPage } from '../../../../../core/client/common/tool/contract';
+import { ScopeGuestBackend } from '../../../../../core/service/backends/guest/scope';
+import { Storage, type Item, type ProjectStorage } from '../../../../../core/storage';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { linkOf } from '../../../../../core/storage/collaborate/link';
+import { Hostings } from '../client/session';
+import { sharedFormOf } from '../service/forms';
+import { guestServer, realOpened, realUntil as until, Room } from '../../../../../../test/support/for-tools';
 
 export type Real = Awaited<ReturnType<typeof realOpened>>;
 export const closing: Array<() => Promise<unknown>> = [];

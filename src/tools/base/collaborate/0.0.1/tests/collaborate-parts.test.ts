@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { present } from '../../src/core/platform/present';
-import { mergedValue } from '../../src/tools/base/collaborate/0.0.1/service/parts-form';
-import { sharedFormOf } from '../../src/tools/base/collaborate/0.0.1/service/forms';
+import { present } from '../../../../../core/platform/present';
+import { mergedValue } from '../service/parts-form';
+import { sharedFormOf } from '../service/forms';
 
 const KINDS = [
   ['wardley', '.owm'],
