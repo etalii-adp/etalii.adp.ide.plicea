@@ -17,7 +17,21 @@ import { connect, visitsClone } from '../common/connect';
 import { answersOf, folderIn, projectNameRefusal } from '../../storage/rules';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
-import { Examples, Left, Named, Naming, NoRecipes, Questions, Recipes, Sizes, Summary, Wizard } from './wizard.tsx';
+import {
+  Brought,
+  Examples,
+  Fields,
+  Left,
+  Named,
+  Naming,
+  NoRecipes,
+  Questions,
+  Recipes,
+  Sizes,
+  Summary,
+  Wizard,
+} from './wizard.tsx';
+import { chooseField, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
 import { keptFor } from './wizard-kept';
 import {
   keptOf,
@@ -25,6 +39,7 @@ import {
   areasOf,
   asksNoRecipes,
   existingSays,
+  goesOn,
   locationRefusal,
   refusalStep,
   asLastTime,
@@ -53,13 +68,15 @@ import type { Level } from './wizard-shared';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
 import { present } from '../../platform/present';
+import { SOFTWARE } from '../../platform/kind';
+import { plural } from '../../storage/text';
 
 const STEPS = [
   {
     id: 'size',
-    label: 'Solution',
-    title: 'What are you building?',
-    about: 'From one application to a whole solution on a platform.',
+    label: 'Project',
+    title: 'What is the project for?',
+    about: 'Choose one or more. Each brings the tools that are made for it.',
   },
   {
     id: 'technology',
@@ -183,6 +200,8 @@ async function start(): Promise<void> {
     sizes: catalogue.sizes,
     examples: catalogue.examples,
     asked: askedOf,
+    fields: catalogue.fields.map(field => field.id),
+    toolsOf: fields => toolOptions(fields, catalogue.tools),
     recipes: catalogue.recipes,
     workspaces: projects.makesIn.map(workspace => workspace.id),
     services: catalogue.hosting.map(service => service.id),
@@ -204,7 +223,26 @@ async function start(): Promise<void> {
     answers.workspace = last.workspace || answers.workspace;
     answers.branch = last.branch || answers.branch;
     goesTo(last.remote);
+    /* the fields of the last project are chosen again, each with what is usual for it (etalii.adp spec 127, FR-024) */
+    for (const field of last.fields) {
+      chooseField(answers, field, catalogue.tools);
+    }
   }
+  /* what the wizard was told when it opened, before a person told it anything: a wizard that is left as it opened
+     leaves nothing to go on with, and says nothing of what stops a project */
+  const told = (): string =>
+    JSON.stringify([
+      answers.name,
+      answers.sizeId,
+      answers.exampleId,
+      answers.empty,
+      answers.fields,
+      [...answers.options],
+      [...answers.aside],
+      answers.path,
+    ]);
+  const opened = told();
+  const acted = (): boolean => told() !== opened;
   /* how many things that were kept are no longer offered, said on the step that was gone on with */
   let gone = 0;
   let saysGone = false;
@@ -215,7 +253,7 @@ async function start(): Promise<void> {
     keptRemote(setup.typed !== null && setup.host !== 'none' ? 'other' : setup.host, setup.fields);
   /* the wizard is left: what it was told is kept, where it was said what is being built */
   function leave(): void {
-    const left = made ? undefined : leftOf(answers, step, keptNow(), new Date());
+    const left = made || !acted() ? undefined : leftOf(answers, step, keptNow(), new Date());
     if (left) {
       entry.left = left;
       keptIn.write(entry);
@@ -310,11 +348,38 @@ async function start(): Promise<void> {
   }
   const countOf = (list: readonly Level[]): number =>
     list.reduce((count, level) => count + 1 + countOf(level.children), 0);
+  /* the fields that are chosen, as the catalogue has them and in its order */
+  const fields = () => catalogue.fields.filter(field => answers.fields.includes(field.id));
+  /* the steps that ask nothing of what is being made: all between the first and the name for a copy of an example and
+     an empty project, and those on technology and delivery for a project that is no software */
+  const skipped = (): number[] => {
+    if (asksNoRecipes(answers)) {
+      return STEPS.flatMap((_one, i) => (i > 0 && i < NAMING ? [i] : []));
+    }
+    return answers.sizeId
+      ? []
+      : STEPS.flatMap((one, i) => (one.id === 'technology' || one.id === 'delivery' ? [i] : []));
+  };
+  /* the step after or before one, past those that ask nothing */
+  const beside = (from: number, by: 1 | -1): number => {
+    const none = skipped();
+    let to = from + by;
+    while (none.includes(to)) {
+      to += by;
+    }
+    return Math.min(Math.max(to, 0), LAST);
+  };
   /* what the project will say of itself in the list */
   const summary = (): string => {
     const chosen = size();
     if (answers.empty) {
       return 'Empty project';
+    }
+    if (!chosen && answers.fields.length) {
+      const items = hierarchy().reduce((count, level) => count + countOf(level.children), 0);
+      return `${fields()
+        .map(field => field.label)
+        .join(', ')} · ${plural(items, 'item')}`;
     }
     return chosen
       ? madeOf(
@@ -350,8 +415,25 @@ async function start(): Promise<void> {
       return h(
         Fragment,
         { key: id },
-        h(Sizes, { sizes: catalogue.sizes, sizeId: answers.sizeId, choose: pickSize, press: pressSize }),
+        h(Fields, { fields: catalogue.fields, chosen: answers.fields, choose: pickField }),
+        h(Brought, {
+          groups: fields()
+            .filter(field => !field.software)
+            .map(field => ({ field, tools: toolsOfFields([field.id], catalogue.tools) })),
+          kept: answers.options,
+          toggle: pickTool,
+          kinds: answers.fields.includes(SOFTWARE)
+            ? h(Sizes, {
+                sizes: catalogue.sizes,
+                sizeId: answers.sizeId,
+                choose: pickSize,
+                press: pressSize,
+                label: 'Kind of software',
+              })
+            : null,
+        }),
         h(Examples, {
+          fieldOf: id => catalogue.fields.find(field => field.id === id)?.label ?? '',
           examples: catalogue.examples,
           exampleId: answers.exampleId,
           choose: pickExample,
@@ -450,8 +532,8 @@ async function start(): Promise<void> {
       labels: STEPS.map(step => step.label),
       step,
       reached,
-      sized: started(answers),
-      skipped: asksNoRecipes(answers),
+      sized: goesOn(answers),
+      skipped: skipped(),
       creates: !stops().length,
       named:
         at.id === 'size'
@@ -462,7 +544,7 @@ async function start(): Promise<void> {
         made: example() ? `A copy of ${example()?.name}` : summary(),
         place: started(answers) ? place() : '',
         repository: repositorySays(),
-        stops: started(answers) || answers.name.trim() ? stops() : [],
+        stops: (started(answers) && acted()) || answers.name.trim() ? stops() : [],
         go: toStop,
         last: lastState(),
         asLast,
@@ -584,7 +666,7 @@ async function start(): Promise<void> {
       return;
     }
     /* another kind of solution starts from what is usual for it, and is no copy of an example */
-    startWithSize(answers, chosen, askedOf(chosen.id), catalogue.recipes);
+    startWithSize(answers, chosen, askedOf(chosen.id), catalogue.recipes, toolOptions(answers.fields, catalogue.tools));
     reached = 0;
   }
 
@@ -661,7 +743,7 @@ async function start(): Promise<void> {
     }
     Object.assign(answers, waiting.answers);
     goesTo(waiting.remote);
-    step = asksNoRecipes(answers) && waiting.step > 0 && waiting.step < NAMING ? NAMING : waiting.step;
+    step = skipped().includes(waiting.step) ? beside(waiting.step, 1) : waiting.step;
     reached = step;
     gone = waiting.gone;
     saysGone = true;
@@ -696,6 +778,12 @@ async function start(): Promise<void> {
     } else if (was?.exampleId) {
       of = `A copy of ${catalogue.examples.find(one => one.id === was.exampleId)?.name ?? ''}`;
     }
+    if (was && !was.sizeId && was.fields.length) {
+      of = catalogue.fields
+        .filter(field => was.fields.includes(field.id))
+        .map(field => field.label)
+        .join(', ');
+    }
     return {
       what: was?.name.trim() || 'A project without a name',
       where: `${of} · left at ${STEPS[waiting?.step ?? 0].label}, ${when}`,
@@ -729,18 +817,39 @@ async function start(): Promise<void> {
       saysGone = true;
     } else {
       answers.touched.clear();
-      startWithSize(answers, chosen, askedOf(chosen.id), catalogue.recipes);
+      startWithSize(
+        answers,
+        chosen,
+        askedOf(chosen.id),
+        catalogue.recipes,
+        toolOptions(answers.fields, catalogue.tools),
+      );
     }
     show('.wz-last');
   });
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
-    step = asksNoRecipes(answers) && step === NAMING ? 0 : Math.max(0, step - 1);
+    step = beside(step, -1);
     render();
   });
   const goTo = idle((to: number) => {
     step = to;
     render();
+  });
+  /* a field of work is chosen, or no longer; the project can be for more than one */
+  const pickField = idle((id: string) => {
+    chooseField(answers, id, catalogue.tools, askedOf(answers.sizeId));
+    refused = '';
+    reached = 0;
+    show(`[data-field="${id}"]`);
+  });
+  /* a tool of a field that is chosen is kept, or put back */
+  const pickTool = idle((id: string) => {
+    const tool = catalogue.tools.find(one => one.id === id);
+    if (tool) {
+      keepTool(answers, tool, catalogue.tools);
+      show(`[data-tool="${id}"]`);
+    }
   });
   /* a second click on a kind of solution goes on with it */
   const pickSize = idle((id: string, again: boolean) => {
@@ -909,7 +1018,7 @@ async function start(): Promise<void> {
     draw(stage, view());
   }
   function next(): void {
-    if (busy || !started(answers)) {
+    if (busy || !goesOn(answers)) {
       return;
     }
     if (step === NAMING) {
@@ -921,7 +1030,7 @@ async function start(): Promise<void> {
       }
     }
     if (step < LAST) {
-      step = asksNoRecipes(answers) && step === 0 ? NAMING : step + 1;
+      step = beside(step, 1);
       render();
       return;
     }

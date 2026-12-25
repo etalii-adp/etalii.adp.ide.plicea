@@ -1,0 +1,96 @@
+/* What the fields of work a project is for bring to the New Project wizard (etalii.adp spec 127): the tools of the
+   fields that are chosen, which of them a project starts with, and the questions that are asked. A field and a tool are
+   what the catalogue hands out, made of what the tools say of themselves: nothing here names one. Nothing here draws or
+   keeps anything. */
+import { SOFTWARE } from '../../platform/kind';
+import type { Answers } from './wizard-answers';
+
+/* what the wizard reads of a tool a project can start with */
+export interface FieldTool {
+  readonly id: string;
+  readonly field: string;
+  /* the choice that keeps it */
+  readonly option: string;
+  readonly usual: boolean;
+  /* false where it does not run here: it is shown, and not kept */
+  readonly here: boolean;
+}
+
+/* the tools of some fields, in the order of the catalogue; those of the field of software are reached through its
+   questions and are none of these */
+export const toolsOfFields = <T extends FieldTool>(fields: readonly string[], tools: readonly T[]): T[] =>
+  tools.filter(tool => tool.field !== SOFTWARE && fields.includes(tool.field));
+/* the choices that keep them */
+export const toolOptions = (fields: readonly string[], tools: readonly FieldTool[]): Set<string> =>
+  new Set(toolsOfFields(fields, tools).map(tool => tool.option));
+
+/* A field is chosen, or is no longer: a project can be for more than one. A field that is chosen brings the tools that
+   are usual for it, but one a person switched themselves, which stays as they left it; one that is no longer chosen
+   takes its tools with it, but those the kind of solution is asked about (asked), which are that kind's as well. The
+   field of software goes with its kind of solution. A field in place of an example or an empty project starts from
+   nothing but itself. */
+export function chooseField(
+  answers: Answers,
+  field: string,
+  tools: readonly FieldTool[],
+  asked: ReadonlySet<string> = new Set(),
+): void {
+  if (answers.exampleId || answers.empty) {
+    answers.exampleId = '';
+    answers.empty = false;
+    answers.options = new Set();
+    if (answers.named === 'suggested') {
+      answers.name = '';
+      answers.named = 'typed';
+    }
+  }
+  const mine = toolsOfFields([field], tools);
+  if (answers.fields.includes(field)) {
+    answers.fields = answers.fields.filter(one => one !== field);
+    if (field === SOFTWARE) {
+      /* what is left is the tools of the other fields */
+      const stays = toolOptions(answers.fields, tools);
+      answers.sizeId = '';
+      answers.options = new Set([...answers.options].filter(option => stays.has(option)));
+      return;
+    }
+    for (const tool of mine) {
+      if (!(answers.sizeId && asked.has(tool.option) && answers.touched.has(tool.option))) {
+        answers.options.delete(tool.option);
+      }
+    }
+    return;
+  }
+  /* the first field after choices that were no field's starts from the tools alone */
+  if (!answers.sizeId && !answers.fields.length) {
+    answers.options = new Set();
+  }
+  answers.fields.push(field);
+  for (const tool of mine) {
+    if (tool.usual && tool.here && !answers.touched.has(tool.option)) {
+      answers.options.add(tool.option);
+    }
+  }
+}
+
+/* A tool is kept or put back by a person, and is theirs from then on; keeping one chooses its field. One that does
+   not run here is not kept. */
+export function keepTool(answers: Answers, tool: FieldTool, tools: readonly FieldTool[]): void {
+  if (!tool.here) {
+    return;
+  }
+  if (!answers.fields.includes(tool.field) && tool.field !== SOFTWARE) {
+    chooseField(answers, tool.field, tools);
+    answers.options.add(tool.option);
+  } else if (!answers.options.delete(tool.option)) {
+    answers.options.add(tool.option);
+  }
+  answers.touched.add(tool.option);
+}
+
+/* the questions that are asked for the fields that are chosen: one that names no field is asked for every field */
+export const askedForFields = <Q extends { readonly fields: readonly string[] }>(
+  questions: readonly Q[],
+  fields: readonly string[],
+): Q[] =>
+  questions.filter(question => !question.fields.length || question.fields.some(field => fields.includes(field)));

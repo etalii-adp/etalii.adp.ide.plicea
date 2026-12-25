@@ -169,3 +169,13 @@ export const restOn = async (page, on, shows, { x = 8, y = 8 } = {}) => {
     }
   }
 };
+
+/* The kinds of solution show once the field of software is chosen on the first step of the New Project wizard (etalii.adp
+   spec 127): chooses it where it is not, and gives the button of the kind. */
+export async function kindOf(page, size) {
+  const field = page.locator('[data-field="software"]');
+  if ((await field.getAttribute('aria-checked')) !== 'true') {
+    await field.click();
+  }
+  return page.locator(`[data-size="${size}"]`);
+}

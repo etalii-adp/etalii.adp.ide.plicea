@@ -4,6 +4,7 @@
    and is the one that walking every step and changing nothing makes. Nothing here draws or keeps anything. */
 import { fits, projectNameRefusal } from '../../storage/rules';
 import { plural } from '../../storage/text';
+import { SOFTWARE } from '../../platform/kind';
 
 /* what the wizard reads of a kind of solution, a question and a recipe */
 export interface AnswerSize {
@@ -33,6 +34,9 @@ export interface Answers {
   sizeId: string;
   exampleId: string;
   empty: boolean;
+  /* the fields of work it is for, in the order they were chosen (etalii.adp spec 127); a kind of solution is of the
+     field of software, and a copy of an example or an empty project is of none */
+  fields: string[];
   /* the choices that are made, and those of them and of the others that a person switched themselves, in either
      direction: what was only usual goes with its kind of solution, what a person switched stays */
   options: Set<string>;
@@ -51,6 +55,7 @@ export const noAnswers = (workspace = ''): Answers => ({
   sizeId: '',
   exampleId: '',
   empty: false,
+  fields: [],
   options: new Set(),
   touched: new Set(),
   aside: new Set(),
@@ -60,7 +65,12 @@ export const noAnswers = (workspace = ''): Answers => ({
 });
 
 /* whether it was said what is being built */
-export const started = (answers: Answers): boolean => !!answers.sizeId || !!answers.exampleId || answers.empty;
+export const started = (answers: Answers): boolean =>
+  !!answers.sizeId || !!answers.exampleId || answers.empty || answers.fields.length > 0;
+/* whether there is a next step to go to: not for the field of software alone until its kind is said, since every step
+   after the first asks about that kind */
+export const goesOn = (answers: Answers): boolean =>
+  !!answers.sizeId || !!answers.exampleId || answers.empty || answers.fields.some(field => field !== SOFTWARE);
 /* whether the steps on technology, delivery and recipes ask nothing: of a copy of an example and of an empty project */
 export const asksNoRecipes = (answers: Answers): boolean => !!answers.exampleId || answers.empty;
 
@@ -72,8 +82,13 @@ export function startWithSize(
   size: AnswerSize,
   asked: ReadonlySet<string> = new Set(),
   recipes: readonly AnswerRecipe[] = [],
+  /* the choices that are no kind's: the tools of the other fields that are chosen, which stay as they are */
+  stays: ReadonlySet<string> = new Set(),
 ): void {
   answers.sizeId = size.id;
+  if (!answers.fields.includes(SOFTWARE)) {
+    answers.fields.push(SOFTWARE);
+  }
   answers.exampleId = '';
   answers.empty = false;
   if (answers.named === 'suggested') {
@@ -81,8 +96,8 @@ export function startWithSize(
     answers.named = 'typed';
   }
   const was = answers.options;
-  answers.options = new Set(size.suggests);
-  answers.touched = new Set([...answers.touched].filter(option => asked.has(option)));
+  answers.options = new Set([...size.suggests, ...[...was].filter(option => stays.has(option))]);
+  answers.touched = new Set([...answers.touched].filter(option => asked.has(option) || stays.has(option)));
   for (const option of answers.touched) {
     if (was.has(option)) {
       answers.options.add(option);
@@ -109,6 +124,7 @@ export function startWithExample(answers: Answers, example: AnswerExample, free:
   answers.exampleId = example.id;
   answers.sizeId = '';
   answers.empty = false;
+  answers.fields = [];
   if (!answers.name.trim() || answers.named === 'suggested') {
     answers.name = free(example.name);
     answers.named = 'suggested';
@@ -121,15 +137,23 @@ export function startEmpty(answers: Answers): void {
   answers.empty = true;
   answers.sizeId = '';
   answers.exampleId = '';
+  answers.fields = [];
   if (answers.named === 'suggested') {
     answers.name = '';
     answers.named = 'typed';
   }
 }
 
-/* the recipes the answers are offered, and those of them that are kept, in the order the wizard lists them */
-export const offeredOf = <R extends AnswerRecipe>(answers: Answers, recipes: readonly R[]): R[] =>
-  answers.sizeId ? recipes.filter(recipe => fits(recipe, answers.sizeId, answers.options)) : [];
+/* The recipes the answers are offered, and those of them that are kept, in the order the wizard lists them. A project
+   that is no software is offered the recipes of the tools that are kept: those of every size that a choice brings. */
+export const offeredOf = <R extends AnswerRecipe>(answers: Answers, recipes: readonly R[]): R[] => {
+  if (answers.sizeId) {
+    return recipes.filter(recipe => fits(recipe, answers.sizeId, answers.options));
+  }
+  return answers.fields.length
+    ? recipes.filter(recipe => !recipe.sizes.length && recipe.needs.length && fits(recipe, '', answers.options))
+    : [];
+};
 export const keptOf = <R extends AnswerRecipe>(answers: Answers, recipes: readonly R[]): R[] =>
   offeredOf(answers, recipes).filter(recipe => !answers.aside.has(recipe.id));
 
@@ -156,7 +180,7 @@ export const requestOf = (
   branch: answers.branch,
   workspaceId: answers.workspace,
   sizeId: answers.sizeId,
-  optionIds: answers.sizeId ? [...answers.options] : [],
+  optionIds: answers.sizeId || answers.fields.length ? [...answers.options] : [],
   recipeIds: keptOf(answers, recipes).map(recipe => recipe.id),
   exampleId: answers.exampleId,
   remote,
@@ -175,7 +199,15 @@ export interface Stop {
 export function stopsOf(answers: Answers, taken: readonly string[], repository: string, location = ''): Stop[] {
   const stops: Stop[] = [];
   if (!started(answers)) {
-    stops.push({ step: 'size', why: 'Choose what you are building.' });
+    stops.push({ step: 'size', why: 'Choose what the project is for.' });
+  } else if (!answers.sizeId && answers.fields.length && !answers.options.size) {
+    /* a field alone makes no project: software asks its kind, and another field a tool to start with */
+    stops.push({
+      step: 'size',
+      why: answers.fields.every(field => field === SOFTWARE)
+        ? 'Choose what kind of software it is.'
+        : 'Keep a tool to start with.',
+    });
   }
   const name = projectNameRefusal(answers.name, taken);
   if (name) {
@@ -350,7 +382,7 @@ export function keepArea(answers: Answers, offered: readonly ListedRecipe[], are
    wizard that was left, and what the last project that was made remembers for the next. Here they are plain values and
    the rules they are read and written by; wizard-kept.ts keeps them. No address is in them, since an address can hold a
    user name, a password or a token. */
-export const KEPT_VERSION = 1;
+export const KEPT_VERSION = 2;
 const KEPT_DAYS = 30;
 /* where a repository goes: a hosting service by its id with the parts of its address, or another address, of which
    only that is kept */
@@ -358,13 +390,17 @@ export interface KeptRemote {
   host: string;
   fields: Record<string, string>;
 }
-export type KeptStart = { size: string } | { example: string } | { empty: true };
+/* what is being built: a kind of solution, a copy of an example, a project with nothing in it, or what the fields
+   that are chosen bring (fields) */
+export type KeptStart = { size: string } | { example: string } | { empty: true } | { fields: true };
 export interface Left {
   at: string;
   step: number;
   name: string;
   named: 'typed' | 'suggested';
   start: KeptStart;
+  /* the fields of work that were chosen */
+  fields: string[];
   chosen: string[];
   touched: string[];
   aside: string[];
@@ -381,6 +417,8 @@ export interface Last {
   remote?: KeptRemote;
   workspace: string;
   branch: string;
+  /* the fields of work the last project was for */
+  fields: string[];
   kinds: Record<string, LastOfKind>;
 }
 export interface KeptEntry {
@@ -424,7 +462,10 @@ const isRemote = (value: unknown): value is KeptRemote =>
 const isStart = (value: unknown): value is KeptStart =>
   isRecord(value) &&
   Object.keys(value).length === 1 &&
-  ((isText(value.size) && !!value.size) || (isText(value.example) && !!value.example) || value.empty === true);
+  ((isText(value.size) && !!value.size) ||
+    (isText(value.example) && !!value.example) ||
+    value.empty === true ||
+    value.fields === true);
 const isLeft = (value: unknown): value is Left =>
   isRecord(value) &&
   only(
@@ -434,6 +475,7 @@ const isLeft = (value: unknown): value is Left =>
     'name',
     'named',
     'start',
+    'fields',
     'chosen',
     'touched',
     'aside',
@@ -448,6 +490,7 @@ const isLeft = (value: unknown): value is Left =>
   isText(value.name) &&
   (value.named === 'typed' || value.named === 'suggested') &&
   isStart(value.start) &&
+  isTexts(value.fields) &&
   isTexts(value.chosen) &&
   isTexts(value.touched) &&
   isTexts(value.aside) &&
@@ -457,10 +500,11 @@ const isLeft = (value: unknown): value is Left =>
   (value.remote === undefined || isRemote(value.remote));
 const isLast = (value: unknown): value is Last =>
   isRecord(value) &&
-  only(value, 'remote', 'workspace', 'branch', 'kinds') &&
+  only(value, 'remote', 'workspace', 'branch', 'fields', 'kinds') &&
   (value.remote === undefined || isRemote(value.remote)) &&
   isText(value.workspace) &&
   isText(value.branch) &&
+  isTexts(value.fields) &&
   isRecord(value.kinds) &&
   Object.values(value.kinds).every(
     kind => isRecord(kind) && only(kind, 'chosen', 'aside') && isTexts(kind.chosen) && isTexts(kind.aside),
@@ -475,6 +519,20 @@ export function entryOf(text: string, now: Date): KeptEntry | undefined {
     value = JSON.parse(text);
   } catch {
     return undefined;
+  }
+  /* what was kept before the fields of work (version 1) is read as it would be kept now: a kind of solution was of
+     the field of software, and nothing else was of a field */
+  if (isRecord(value) && value.version === 1) {
+    if (isRecord(value.left)) {
+      value.left = {
+        ...value.left,
+        fields: isRecord(value.left.start) && 'size' in value.left.start ? [SOFTWARE] : [],
+      };
+    }
+    if (isRecord(value.last)) {
+      value.last = { ...value.last, fields: [] };
+    }
+    value.version = KEPT_VERSION;
   }
   if (
     !isRecord(value) ||
@@ -501,11 +559,13 @@ export function leftOf(answers: Answers, step: number, remote: KeptRemote | unde
   if (!started(answers)) {
     return undefined;
   }
-  let start: KeptStart = { empty: true };
+  let start: KeptStart = { fields: true };
   if (answers.sizeId) {
     start = { size: answers.sizeId };
   } else if (answers.exampleId) {
     start = { example: answers.exampleId };
+  } else if (answers.empty) {
+    start = { empty: true };
   }
   return {
     at: at.toISOString(),
@@ -513,6 +573,7 @@ export function leftOf(answers: Answers, step: number, remote: KeptRemote | unde
     name: answers.name,
     named: answers.named,
     start,
+    fields: [...answers.fields],
     chosen: [...answers.options],
     touched: [...answers.touched],
     aside: [...answers.aside],
@@ -529,6 +590,9 @@ export interface Offer {
   readonly examples: readonly AnswerExample[];
   /* the choices a kind of solution is asked about */
   readonly asked: (sizeId: string) => ReadonlySet<string>;
+  /* the fields of work, and the choices that keep the tools of some of them */
+  readonly fields: readonly string[];
+  readonly toolsOf: (fields: readonly string[]) => ReadonlySet<string>;
   readonly recipes: readonly AnswerRecipe[];
   readonly workspaces: readonly string[];
   readonly services: readonly string[];
@@ -575,9 +639,15 @@ export function restored(left: Left, offer: Offer): Restored | undefined {
   answers.branch = left.branch || 'main';
   answers.empty = 'empty' in left.start;
   answers.exampleId = example?.id ?? '';
-  if (size) {
-    answers.sizeId = size.id;
-    const asked = offer.asked(size.id);
+  if (size || 'fields' in left.start) {
+    answers.fields = left.fields.filter(field => offer.fields.includes(field));
+    gone += left.fields.length - answers.fields.length;
+    /* nothing to go on with where none of its fields is offered any more */
+    if (!size && !answers.fields.length) {
+      return undefined;
+    }
+    answers.sizeId = size?.id ?? '';
+    const asked = new Set([...(size ? offer.asked(size.id) : []), ...offer.toolsOf(answers.fields)]);
     answers.options = new Set(left.chosen.filter(option => asked.has(option)));
     answers.touched = new Set(left.touched.filter(option => asked.has(option)));
     gone += left.chosen.length - answers.options.size;
@@ -616,6 +686,7 @@ export function remembered(
     ...(remote && remote.host !== 'other' ? { remote } : {}),
     workspace: answers.workspace,
     branch: answers.branch,
+    fields: answers.fields.length ? [...answers.fields] : (last?.fields ?? []),
     kinds,
   };
 }
@@ -624,8 +695,9 @@ export function remembered(
 export function rememberedNow(
   last: Last,
   offer: Offer,
-): { workspace: string; branch: string; remote: KeptRemote | undefined } {
+): { workspace: string; branch: string; remote: KeptRemote | undefined; fields: string[] } {
   return {
+    fields: last.fields.filter(field => offer.fields.includes(field)),
     workspace: offer.workspaces.includes(last.workspace) ? last.workspace : '',
     branch: last.branch,
     remote: remoteNow(last.remote, offer).remote,

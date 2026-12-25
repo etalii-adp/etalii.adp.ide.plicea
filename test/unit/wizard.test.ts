@@ -439,7 +439,9 @@ test('a project that is no software is made of the tools that were kept, each as
   /* one tool of each of three fields that are no software, the last a field's own area's first */
   const others = FIELDS.filter(field => !field.software).slice(0, 3);
   const kept = others.map(field => TOOLS.find(tool => tool.field === field.id && tool.option!.startsWith('tool-'))!);
-  const areasMade = AREAS.map(area => area.name!).filter(name => others.some(field => field.label === name));
+  /* each in the area its tool says, or in one called as its field */
+  const areaOf = (tool: (typeof TOOLS)[number]): string => RECIPES.find(recipe => recipe.id === tool.recipe)!.area!;
+  const areasMade = AREAS.map(area => area.name!).filter(name => kept.some(tool => areaOf(tool) === name));
   const made = await storage.projects.create({
     name: 'Quartet',
     sizeId: '',
@@ -448,8 +450,8 @@ test('a project that is no software is made of the tools that were kept, each as
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), [...areasMade, 'Project brief']);
-  assert.equal(areasMade.length, 3);
-  const area = child(project.solution.root, areasMade[0]);
+  assert.ok(areasMade.length >= 1);
+  const area = child(project.solution.root, areaOf(kept[0]));
   const first = area.children![0];
   assert.equal(first.kind, kept[0].kind);
   /* it starts with what New starts an item of its kind with */

@@ -393,7 +393,8 @@ const made = once(() => {
   /* The tools a project can start with, each as it says itself (etalii.adp spec 127): every kind of the build whose
      tool says what it is for (discovery) and is of a field, but one whose items are kept inside another's file. What keeps one is an
      option, and that option brings a recipe of one item of its kind: the option and the recipe a tool to think with
-     offers already (offer), and else `tool-<its folder>` for both, in an area that is called as its field. */
+     offers already (offer), and else `tool-<its folder>` for both, in the first area its kind says it goes in (areas)
+     and, where it says none, in an area that is called as its field. */
   const DISCOVERIES = toolDiscoveries();
   const NOT_HERE = new Set(toolsNotHere());
   const fieldLabel = (field: string): string =>
@@ -431,7 +432,7 @@ const made = once(() => {
       toolRecipes.push({
         id: own,
         name: kind.label,
-        area: fieldLabel(field),
+        area: kind.areas?.find(name => AREAS.some(area => area.name === name)) ?? fieldLabel(field),
         sizes: all,
         needs: [own],
         about: discovery.about,

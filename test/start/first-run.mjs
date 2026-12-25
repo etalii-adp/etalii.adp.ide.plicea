@@ -22,7 +22,7 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { row } from '../e2e/page.mjs';
+import { kindOf, row } from '../e2e/page.mjs';
 import {
   adminOpen,
   committed,
@@ -191,7 +191,7 @@ try {
     await page.locator('#pj-new').click();
     await page.waitForURL(/\/wizard\//);
     await ready(page);
-    await page.locator('[data-size="web"]').click();
+    await (await kindOf(page, 'web')).click();
     while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
     }

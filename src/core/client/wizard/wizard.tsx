@@ -7,7 +7,9 @@ import type {
   RecipeAreaInfo,
   RecipeInfo,
   SolutionSizeInfo,
+  WizardFieldInfo,
   WizardQuestionInfo,
+  WizardToolInfo,
   WorkspaceInfo,
 } from '../../storage';
 import { plural } from '../../storage/text';
@@ -22,7 +24,7 @@ const Steps = (props: {
   step: number;
   reached: number;
   sized: boolean;
-  skipped: boolean;
+  skipped: readonly number[];
   go: (step: number) => void;
 }): VNode => {
   const { asksNothing, labels, step, reached, sized, go } = useSteps(props);
@@ -75,7 +77,7 @@ export const Wizard = ({
   step: number;
   reached: number;
   sized: boolean;
-  skipped: boolean;
+  skipped: readonly number[];
   /* whether nothing keeps the project from being made now */
   creates: boolean;
   /* the name, where the step asks it beside its title: the first */
@@ -304,13 +306,15 @@ export const Sizes = ({
   sizeId,
   choose,
   press,
+  label = 'Kind of solution',
 }: {
   sizes: readonly SolutionSizeInfo[];
   sizeId: string;
+  label?: string;
   choose: (id: string, again: boolean) => void;
   press: (id: string, key: string) => boolean;
 }): VNode => (
-  <div class="wz-sizes" role="radiogroup" aria-label="Kind of solution">
+  <div class="wz-sizes" role="radiogroup" aria-label={label}>
     {sizes.map(size => (
       <button
         type="button"
@@ -318,7 +322,7 @@ export const Sizes = ({
         role="radio"
         aria-checked={size.id === sizeId}
         data-size={size.id}
-        title={size.parts.join(' · ')}
+        title={`${size.about} ${size.parts.join(' · ')}`}
         onClick={event => {
           choose(size.id, event.detail > 1);
         }}
@@ -343,6 +347,96 @@ export const Sizes = ({
   </div>
 );
 
+/* The fields of work a project can be for (etalii.adp spec 127), as the tools of the build say them: a project is for
+   one or more, and the field of software is one among them. choose gets the one that was clicked. */
+export const Fields = ({
+  fields,
+  chosen,
+  choose,
+}: {
+  fields: readonly WizardFieldInfo[];
+  chosen: readonly string[];
+  choose: (id: string) => void;
+}): VNode => (
+  <div class="wz-fields" role="group" aria-label="What the project is for">
+    {fields.map(field => {
+      const on = chosen.includes(field.id);
+      return (
+        <button
+          type="button"
+          class={'wz-field' + (on ? ' on' : '')}
+          role="checkbox"
+          aria-checked={on}
+          data-field={field.id}
+          title={field.about}
+          onClick={() => {
+            choose(field.id);
+          }}
+        >
+          <span class="wz-top">
+            {ico(field.icon)}
+            <b>{field.label}</b>
+          </span>
+          <small>{field.about}</small>
+        </button>
+      );
+    })}
+  </div>
+);
+
+/* What the fields that are chosen bring, under them: the tools of each field that is no software, each kept or not,
+   and under the field of software its kinds of solution (kinds). Nothing where no field is chosen. */
+export const Brought = ({
+  groups,
+  kept,
+  toggle,
+  kinds,
+}: {
+  groups: ReadonlyArray<{ readonly field: WizardFieldInfo; readonly tools: readonly WizardToolInfo[] }>;
+  kept: ReadonlySet<string>;
+  toggle: (id: string) => void;
+  kinds: ComponentChild;
+}): VNode | null =>
+  groups.length || kinds ? (
+    <section class="wz-brought" aria-label="What the project starts with">
+      {kinds && (
+        <>
+          <h4>
+            What kind of software? <span>From one application to a whole solution on a platform.</span>
+          </h4>
+          {kinds}
+        </>
+      )}
+      {groups.map(({ field, tools }) => (
+        <div class="wz-tools" role="group" aria-label={field.label}>
+          <h4>
+            {field.label} <span>starts with</span>
+          </h4>
+          {tools.map(tool => {
+            const on = kept.has(tool.option);
+            return (
+              <button
+                type="button"
+                class={'wz-tool' + (on ? ' on' : '')}
+                role="checkbox"
+                aria-checked={on}
+                data-tool={tool.id}
+                disabled={!tool.here}
+                title={tool.here ? tool.about : `${tool.about} Runs in the program on your own computer.`}
+                onClick={() => {
+                  toggle(tool.id);
+                }}
+              >
+                {ico(tool.icon)}
+                {tool.label}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </section>
+  ) : null;
+
 /* The examples, under the kinds of solution: a project is made as a copy of one in place of answering the questions.
    choose gets the one that was clicked and whether it was clicked a second time; press gets the one a key was pressed
    on, and says whether the key was meant for it. Where there is no example, there is nothing. */
@@ -353,6 +447,7 @@ export const Examples = ({
   press,
   empty,
   chooseEmpty,
+  fieldOf,
 }: {
   examples: readonly ProjectExampleInfo[];
   exampleId: string;
@@ -361,6 +456,8 @@ export const Examples = ({
   /* whether a project with nothing in it is what is made, and the click that chooses it, with whether it was a second */
   empty: boolean;
   chooseEmpty: (again: boolean) => void;
+  /* what the field of work an example is of is called, or nothing */
+  fieldOf: (id: string) => string;
 }): VNode | null => {
   const blank = (
     <button
@@ -392,6 +489,7 @@ export const Examples = ({
             role="radio"
             aria-checked={example.id === exampleId}
             data-example={example.id}
+            title={example.parts.join(' · ')}
             onClick={event => {
               choose(example.id, event.detail > 1);
             }}
@@ -403,7 +501,14 @@ export const Examples = ({
           >
             {ico(example.icon)}
             <span class="wz-ext">
-              <b>{example.name}</b>
+              <span class="wz-exn">
+                <b>{example.name}</b>
+                {fieldOf(example.field) && (
+                  <span class="wz-of" data-of={example.field}>
+                    {fieldOf(example.field)}
+                  </span>
+                )}
+              </span>
               <small>{example.about}</small>
               <span class="wz-parts">{example.parts.join(' · ')}</span>
             </span>
