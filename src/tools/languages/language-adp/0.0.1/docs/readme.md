@@ -21,6 +21,10 @@ Open **Settings > Tools** and the row **ADP settings language**.
 
 - **Check .adp files**: switched off, `.adp` files are not checked.
 
+## The language service
+
+The language service is Plicea's own: it holds a file to the schema of what Plicea and its tools keep in it, with vscode-json-languageservice and the yaml library beneath it, which Microsoft publishes under the MIT licence and Eemeli Aro under the ISC licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere.
+
 ## Where it runs
 
 Everywhere Plicea does, the online version included: its language service is part of Plicea, and nothing is installed for it.

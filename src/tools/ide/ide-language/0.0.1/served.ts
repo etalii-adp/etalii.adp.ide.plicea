@@ -41,16 +41,42 @@ export interface LanguageProgram {
     readonly root: string;
     list: (folder: string) => Promise<readonly ToolListed[]>;
     uri: (file: string) => string;
-  }) => void | Promise<void>;
+  }) => LanguageReady | void | Promise<LanguageReady | void>;
+  /** how the ways it offers to put a finding right are read, where it says them in a way of its own */
+  readonly fixes?: LanguageFixing;
   /** true where it can run code of the project it opens, as build scripts: it starts only in a project a person trusts */
   readonly runsCode?: true;
 }
 
+/** What a language service does once it was told what to open. */
+export interface LanguageReady {
+  /** what it tells once it read the project (the method of its notification): what it finds before that is of a
+      project it does not know yet, so it is asked what it finds only from then on */
+  readonly until?: string;
+}
+
+/** A way to put something right, or to change the code, as a language service of the protocol answers it (a
+    CodeAction): its tool reads what is its own in it. */
+export type LanguageAction = Readonly<Record<string, unknown>> & { readonly title?: unknown };
+
+/** How the ways a language service offers are read where the protocol's own are not all it uses. */
+export interface LanguageFixing {
+  /** the ways a way stands for, where it is a group of them (a submenu); undefined for one that is a way itself */
+  nested?: (action: LanguageAction) => readonly LanguageAction[] | undefined;
+  /** the change (a WorkspaceEdit) of a way the protocol's own asks do not give, asked of the language service;
+      undefined for a way the protocol's own asks give */
+  change?: (
+    action: LanguageAction,
+    ask: (method: string, params: unknown) => Promise<unknown>,
+  ) => Promise<unknown> | undefined;
+}
+
 /** What a language tool is handed to say what the worker is asked of a file: its own settings, the schemas of the
     settings of the tools the project runs, the text of a file of the project, ide-io's faces with what the program
-    offers where it runs, and the workers of the tool and of those it needs, for what it loads only when asked. */
+    offers where it runs, the workers of the tool and of those it needs, for what it loads only when asked, and what a
+    folder of the project holds. */
 export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas' | 'text'> &
-  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker'>>;
+  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker' | 'names'>>;
 
 /** A place in a text as the protocol counts it: lines and characters from 0. */
 export interface LanguagePosition {
@@ -67,12 +93,15 @@ export interface LanguageBuiltIn {
   readonly offers: readonly LanguageOffer[];
   /** What the worker is asked: what is wrong in the text of a file ('check'), or what `offers` names, at a place. The
       worker answers as a language service of the protocol answers the same: a list of diagnostics, the items of a
-      completion, a hover, locations. Undefined where the file gets no help. */
+      completion, a hover, locations, the changes of a rename. Undefined where the file gets no help. A file is named
+      by its address and by what the protocol calls it (`uri`), which the places of an answer are named by; `more` is
+      what the protocol's request says beside the file and the place, as the new name of a rename. */
   asked: (
     what: 'check' | LanguageOffer,
-    file: { readonly address: string; readonly text: string },
+    file: { readonly address: string; readonly text: string; readonly uri: string },
     position: LanguagePosition | undefined,
     host: LanguageAsking,
+    more?: Readonly<Record<string, unknown>>,
   ) => unknown;
 }
 
@@ -112,10 +141,16 @@ export interface LanguageMark {
   readonly endLine: number;
   readonly endColumn: number;
   readonly code?: string;
+  /* a remark that is only a hint: the least of what a language service says */
+  readonly hint?: true;
+  /* what it is about is not needed, as a name nothing uses: the editor draws it faded */
+  readonly unneeded?: true;
+  /* what it is about is not to be used any more: the editor strikes it through */
+  readonly deprecated?: true;
 }
 
 /** The calls a language service may answer, as `offers` names them. */
-export const LANGUAGE_OFFERS = ['describe', 'complete', 'definition', 'uses', 'rename'] as const;
+export const LANGUAGE_OFFERS = ['describe', 'complete', 'definition', 'uses', 'rename', 'fix'] as const;
 export type LanguageOffer = (typeof LANGUAGE_OFFERS)[number];
 
 /** What the state call answers. */

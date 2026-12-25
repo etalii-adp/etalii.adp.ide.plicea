@@ -14,13 +14,33 @@ export interface Found {
   readonly endColumn: number;
   readonly severity: 'error' | 'warning' | 'remark';
   readonly message: string;
+  readonly code?: string;
+  readonly hint?: boolean;
+  readonly unneeded?: boolean;
+  readonly deprecated?: boolean;
 }
+/** How a finding is drawn, as a JetBrains IDE draws it: a wave under an error (red), a warning (yellow) and a remark
+    (green); a short dotted line under the first letters of a hint; what is not needed faded, with no line; and what
+    is not to be used any more struck through. */
+export type Look = 'error' | 'warning' | 'remark' | 'hint' | 'unneeded' | 'deprecated';
+export const lookOf = (found: Found): Look =>
+  found.severity === 'error'
+    ? 'error'
+    : found.deprecated
+      ? 'deprecated'
+      : found.unneeded
+        ? 'unneeded'
+        : found.hint
+          ? 'hint'
+          : found.severity;
+/* how many letters a hint is underlined */
+const HINT_LETTERS = 2;
 /** A piece of one line that is underlined: its line from 1, where it starts on the page and how many letters wide. */
 export interface Underline {
   readonly line: number;
   readonly from: number;
   readonly length: number;
-  readonly severity: Found['severity'];
+  readonly look: Look;
 }
 
 export const linesIn = (text: string): string[] => text.split('\n').map(line => line.replace(/\r$/, ''));
@@ -50,22 +70,50 @@ export function columnAt(line: string, page: number): number {
 /* the most that is underlined of one text: a file with more findings than that shows the first of them */
 const MOST = 2000;
 const ORDER = { remark: 0, warning: 1, error: 2 } as const;
+/* the looks from the least to the worst: of two at one place, the worse is drawn over the other */
+const LOOKS: readonly Look[] = ['unneeded', 'deprecated', 'hint', 'remark', 'warning', 'error'];
 
 /** What is underlined of a text: a piece for each line a finding reaches over, at least a letter wide, the worst last
-    so that it is drawn over the others. A finding beyond the text, as of a text that is another by now, is left out. */
+    so that it is drawn over the others; two findings that look the same at the same place are one piece, and a wave
+    takes the place of a lesser wave it covers wholly. A line's piece begins at its first letter, not in the space
+    before it. A finding beyond the text, as of a text that is another by now, is left out. */
 export function underlinesOf(text: string, found: readonly Found[]): Underline[] {
   const lines = linesIn(text);
   const pieces: Underline[] = [];
-  for (const one of [...found].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])) {
+  const drawn = new Set<string>();
+  const looked = found.map(one => ({ one, look: lookOf(one) }));
+  for (const { one, look } of looked.sort((a, b) => LOOKS.indexOf(a.look) - LOOKS.indexOf(b.look))) {
     const last = Math.min(Math.max(one.endLine, one.line), lines.length);
     for (let line = one.line; line >= 1 && line <= last && pieces.length < MOST; line++) {
       const of = lines[line - 1];
-      const from = line === one.line ? onPage(of, one.column) : 0;
-      const to = line === one.endLine ? onPage(of, one.endColumn) : onPage(of, of.length + 1);
-      pieces.push({ line, from, length: Math.max(to - from, 1), severity: one.severity });
+      const indent = of.length - of.trimStart().length;
+      if (line !== one.line && line !== one.endLine && !of.trim()) {
+        continue;
+      }
+      const from = line === one.line ? onPage(of, one.column) : onPage(of, indent + 1);
+      const to = line === one.endLine ? onPage(of, one.endColumn) : onPage(of, of.trimEnd().length + 1);
+      const length = look === 'hint' ? Math.min(Math.max(to - from, 1), HINT_LETTERS) : Math.max(to - from, 1);
+      const key = `${line}:${from}:${length}:${look}`;
+      if (!drawn.has(key)) {
+        drawn.add(key);
+        pieces.push({ line, from, length, look });
+      }
     }
   }
-  return pieces;
+  /* a wave under a wave: the lesser of two at the very same letters is not drawn */
+  const WAVES: readonly Look[] = ['remark', 'warning', 'error'];
+  return pieces.filter(
+    piece =>
+      !WAVES.includes(piece.look) ||
+      !pieces.some(
+        other =>
+          other !== piece &&
+          other.line === piece.line &&
+          other.from === piece.from &&
+          other.length === piece.length &&
+          WAVES.indexOf(other.look) > WAVES.indexOf(piece.look),
+      ),
+  );
 }
 
 /** What was found at a place: the findings that reach over it, the worst first. One that is no letter wide is at the

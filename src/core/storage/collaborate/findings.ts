@@ -7,6 +7,8 @@ import type { Item, ItemChecked, Problem } from '../views';
 /* the most findings a message holds, and the longest text of one, in characters: more are counted, and not told */
 export const MOST_FINDINGS = 500;
 export const LONGEST_FINDING = 1_000;
+/* the longest name of who found one */
+export const LONGEST_BY = 64;
 
 export const FINDING_SEVERITIES = ['error', 'warning', 'info'] as const;
 export const CHECK_STATES = ['off', 'waiting', 'checking', 'checked', 'failed'] as const;
@@ -22,6 +24,8 @@ export interface SharedFinding {
   column?: number;
   /* what the program that found it calls it, as TS2322 */
   code?: string;
+  /* who found it, as the name of a language service (etalii.adp spec 126, FR-044) */
+  by?: string;
 }
 /** How far the check of a shared item is. */
 export interface SharedCheck {
@@ -42,7 +46,7 @@ export interface SharedFindings {
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 function findingOf(
-  { severity, message, paths, line, column, toolCode }: Problem,
+  { severity, message, paths, line, column, toolCode, foundBy }: Problem,
   item: Item,
   folders: readonly string[],
 ): SharedFinding {
@@ -60,6 +64,7 @@ function findingOf(
     ...(file ? { file } : {}),
     ...(line ? { line, column: column ?? 1 } : {}),
     ...(toolCode ? { code: toolCode } : {}),
+    ...(foundBy ? { by: foundBy.slice(0, LONGEST_BY) } : {}),
   };
 }
 

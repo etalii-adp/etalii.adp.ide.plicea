@@ -27,7 +27,8 @@ before(async () => {
   await writeFile(join(root, 'lib', 'b.tl'), 'use alpha here\n');
 });
 after(async () => {
-  await rm(root, { recursive: true, force: true });
+  /* on Windows a language service that is still ending holds its folder for a moment */
+  await rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 const used: LanguageSaid[] = [];
 afterEach(() => {
@@ -122,6 +123,39 @@ test('an answer about another text than the session knows is nothing', async () 
   assert.notEqual(await call(said, 'describe', { file: 'a.tl', line: 2, column: 6, version: 5 }, host), null);
 });
 
+test('rename lists the files it changes, hands their whole new texts over as one, and is refused where it cannot', async () => {
+  const said = language('Renames');
+  const written: Array<{ label: string; texts: Readonly<Record<string, string>> }> = [];
+  const host: ToolServiceHost = {
+    ...hostOf(root, heard()),
+    rewrite: async (label, texts) => void written.push({ label, texts }),
+  };
+  await call(said, 'opened', { file: 'a.tl', text: TEXT, version: 1 }, host);
+  await call(said, 'opened', { file: 'lib/b.tl', text: 'use alpha here\n', version: 1 }, host);
+  const place = { file: 'a.tl', line: 1, column: 6, to: 'beta' };
+  const files = [
+    { file: 'a.tl', changes: 2 },
+    { file: 'lib/b.tl', changes: 1 },
+  ];
+  assert.deepEqual(await call(said, 'rename', { ...place, apply: false }, host), { files, applied: false });
+  assert.deepEqual(written, []);
+  assert.deepEqual(await call(said, 'rename', { ...place, apply: true }, host), { files, applied: true });
+  assert.deepEqual(written, [
+    {
+      label: 'Rename to beta',
+      texts: { 'a.tl': 'def beta\nuse beta and alphabet\nalp\n', 'lib/b.tl': 'use beta here\n' },
+    },
+  ]);
+  /* a place with no name, and a host that changes no files */
+  await assert.rejects(call(said, 'rename', { ...place, line: 4, column: 1, apply: true }, host), /nothing to rename/);
+  await assert.rejects(
+    call(said, 'rename', { ...place, apply: true }, { ...host, rewrite: undefined }),
+    /cannot be changed from here/,
+  );
+  /* held before it runs: a rename says whether it applies */
+  await assert.rejects(call(said, 'rename', place, host), /apply/);
+});
+
 test('offers holds only what the language service said it can', async () => {
   const said = language('Offers', ['--no-rename']);
   const host = hostOf(root, heard());
@@ -185,14 +219,19 @@ test('the agent is answered what was found and how the service is, in words', as
     state.agent?.said(await state.run({}, host), {}),
     'The Words language service runs (version 1.0.0). It answers: describe, complete, definition, uses, rename.',
   );
-  /* every call the agent may make says what it does, and none of them changes anything */
+  /* every call the agent may make says what it does, and rename and fix alone change anything */
   for (const [name, one] of Object.entries(calls)) {
     if (one.agent) {
-      assert.ok(one.agent.meta.title && one.agent.meta.effect.does === 'reads', name);
+      assert.ok(one.agent.meta.title, name);
+      assert.equal(one.agent.meta.effect.does, name === 'rename' || name === 'fix' ? 'changes' : 'reads', name);
     }
   }
   assert.deepEqual(
     Object.entries(calls).flatMap(([name, one]) => (one.agent ? [name] : [])),
-    ['state', 'describe', 'definition', 'uses', 'findings'],
+    ['state', 'describe', 'definition', 'uses', 'rename', 'fixes', 'fix', 'findings'],
+  );
+  assert.equal(
+    calls.rename.agent?.said({ files: [{ file: 'a.tl', changes: 2 }], applied: true }, {}),
+    'Changed 1 file:\na.tl: 2 places',
   );
 });

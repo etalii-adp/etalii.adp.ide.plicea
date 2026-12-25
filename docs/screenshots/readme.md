@@ -73,6 +73,9 @@ The examples hold no item of some kinds: a service, a web application, a source 
 | `csharp-file.png` | Atlas Platform → Applications → Grid Operator Console → src → Atlas.ConsoleClient → Program.cs | The C# program, highlighted, with its numbered lines. |
 | `python-file.png` | Atlas Platform → Applications → Reading collector → reading_collector → head_end.py | The Python module, highlighted, with its numbered lines. |
 | `rust-file.png` | Atlas Platform → Applications → Smart Meter Hub → Crates → meter-readings → src → reading.rs | The Rust of the readings, highlighted, with its numbered lines. |
+| `json-file.png` | Atlas Platform → Documentation → meter-readings, made for the image | A JSON file as text, highlighted, with its numbered lines; a trailing comma underlined where it is and listed in the Problems as found by JSON; the status bar names the JSON language. |
+| `yaml-file.png` | Atlas Platform → Documentation → collector-settings, made for the image | A YAML file as text, highlighted; a key that is indented wrongly underlined where it is and listed in the Problems as found by YAML. |
+| `css-file.png` | Atlas Platform → Documentation → meter-card, made for the image | A CSS file as text, highlighted; a property that does not exist underlined with a yellow wave and listed in the Problems as found by CSS. |
 | `mobile-app.png` | Field Service App → Technician app | The canvas of the mobile app: the group of its screens and its theme. |
 | `geojson-data.png` | Atlas Platform → Data analysis → Map data → Substations | The substations as points with their names on the base map of Utrecht; the Toolbox with its drawing tools. |
 | `graph-query.png` | Atlas Platform → Ontology → Grid knowledge graph → Large transformers | The graph query above its result: the substations, feeders, transformers and their ratings as a table, and Run. |

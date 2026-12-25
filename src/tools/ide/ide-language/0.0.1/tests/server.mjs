@@ -6,8 +6,14 @@
 
    What it does besides is asked in its arguments: `--slow` never answers a hover, `--crash` ends when it is told the
    word `crash`, `--outside` answers a definition outside the project beside one in it, `--no-rename` says it cannot
-   rename, `--version=<v>` is the version it says. */
-import { readFileSync } from 'node:fs';
+   rename, `--version=<v>` is the version it says. `--pieces` has it take the changes of a text as the pieces that
+   changed, and end itself as the Roslyn language server does on a change that names no place; `--loads` has it call
+   the first line of every text not needed until it was told what to open, and tell `test/loaded` then; `--twice` has
+   it be asked by a third name, under which it says everything again; and `--fixes` has it offer ways to put right
+   what it found. A line that holds `old` is a warning of what is not to be used any more, and one that holds
+   `spare` a hint of what is not needed. `--on-disk` has it call a text wrong whose file is not where it was named:
+   a file is named to a language service by the path it has on the computer. */
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const flags = process.argv.slice(2);
@@ -52,7 +58,26 @@ const named = flags.includes('--named');
 let loaded = false;
 let asks = 100;
 
+/* the name of a file nothing is at: what a language service would look for beside it, it would not find */
+const missing = uri => {
+  try {
+    return flags.includes('--on-disk') && !existsSync(fileURLToPath(uri));
+  } catch {
+    return true;
+  }
+};
+
 function foundIn(uri) {
+  const first = { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } };
+  return [
+    ...(missing(uri)
+      ? [{ range: first, severity: 1, code: 'T404', source: 'test', message: 'This file is not on disk.' }]
+      : []),
+    ...foundInText(uri),
+  ];
+}
+
+function foundInText(uri) {
   return textOf(uri)
     .split('\n')
     .flatMap((line, at) =>
@@ -60,7 +85,9 @@ function foundIn(uri) {
         ['wrong', 1, 'T001', 'This is wrong.'],
         ['odd', 2, 'T002', 'This is odd.'],
         ['note', 3, 'T003', 'This is noted.'],
-      ].flatMap(([word, severity, code, message]) => {
+        ['old', 2, 'T004', 'This is old.', [2]],
+        ['spare', 4, 'T005', 'This is not needed.', [1]],
+      ].flatMap(([word, severity, code, message, tags]) => {
         const start = line.indexOf(word);
         return start < 0
           ? []
@@ -71,6 +98,7 @@ function foundIn(uri) {
                 code,
                 source: 'test',
                 message,
+                ...(tags ? { tags } : {}),
               },
             ];
       }),
@@ -86,7 +114,8 @@ function check(uri) {
 const answers = {
   initialize: () => ({
     capabilities: {
-      textDocumentSync: 1,
+      textDocumentSync: flags.includes('--pieces') ? { openClose: true, change: 2 } : 1,
+      ...(flags.includes('--fixes') ? { codeActionProvider: { resolveProvider: true } } : {}),
       hoverProvider: true,
       completionProvider: { triggerCharacters: ['.'] },
       definitionProvider: true,
@@ -98,9 +127,101 @@ const answers = {
   shutdown: () => null,
   'textDocument/diagnostic': ({ textDocument, identifier }) => ({
     kind: 'full',
-    items: foundIn(textDocument.uri).filter(one =>
-      identifier === 'errors' ? loaded && one.severity === 1 : identifier === 'rest' ? one.severity !== 1 : false,
-    ),
+    items: [
+      ...foundIn(textDocument.uri).filter(one =>
+        identifier === 'errors'
+          ? loaded && one.severity === 1
+          : identifier === 'rest'
+            ? one.severity !== 1
+            : identifier === 'all',
+      ),
+      /* what a language service says of a file whose project it has not read yet, and takes back once it has */
+      ...(flags.includes('--loads') && !loaded && identifier === 'rest'
+        ? [
+            {
+              range: { start: { line: 0, character: 0 }, end: { line: 0, character: 1 } },
+              severity: 4,
+              code: 'T900',
+              message: 'This line is not needed.',
+              tags: [1],
+            },
+          ]
+        : []),
+    ],
+  }),
+  /* the ways to put right what was found at a place: for what is odd, one whose change is asked for afterwards; a
+     group, as a command of its own editor that holds the ways; one that would ask more first; and one that is a
+     command of its editor alone */
+  'textDocument/codeAction': ({ textDocument, context }) => {
+    const { uri } = textDocument;
+    const odd = (context?.diagnostics ?? []).filter(one => one.code === 'T002');
+    return [
+      ...odd.map(one => ({
+        title: 'Make it even',
+        kind: 'quickfix',
+        diagnostics: [one],
+        data: { uri, range: one.range },
+      })),
+      ...odd.slice(0, 1).map(one => ({
+        title: 'Make every such even',
+        kind: 'quickfix',
+        command: { command: 'test.all', arguments: [{ reaches: ['file', 'project'] }] },
+        data: { uri },
+      })),
+      {
+        title: 'More',
+        kind: 'refactor',
+        command: {
+          command: 'test.nested',
+          arguments: [
+            {
+              nested: [
+                {
+                  title: 'Begin with a remark',
+                  kind: 'refactor',
+                  edit: {
+                    documentChanges: [
+                      {
+                        textDocument: { uri, version: null },
+                        edits: [
+                          {
+                            range: { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } },
+                            newText: '# \n',
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+      { title: 'Extract...', kind: 'refactor', data: { uri } },
+      { title: 'Editor only', kind: 'refactor', command: { command: 'test.editor' } },
+      { title: 'Switched off', kind: 'refactor', disabled: { reason: 'not here' }, data: { uri } },
+    ];
+  },
+  'codeAction/resolve': action => ({
+    ...action,
+    ...(action.title === 'Make it even'
+      ? { edit: { changes: { [action.data.uri]: [{ range: action.data.range, newText: 'even' }] } } }
+      : {}),
+  }),
+  'test/resolveAll': ({ data, reach }) => ({
+    edit: {
+      changes: Object.fromEntries(
+        [...(reach === 'project' ? new Set([data.uri, ...texts.keys()]) : [data.uri])]
+          .map(uri => [
+            uri,
+            foundIn(uri)
+              .filter(one => one.code === 'T002')
+              .map(one => ({ range: one.range, newText: 'even' })),
+          ])
+          .filter(([, edits]) => edits.length),
+      ),
+    },
   }),
   'textDocument/hover': ({ textDocument, position }) => {
     if (flags.includes('--slow')) {
@@ -171,6 +292,9 @@ const answers = {
   },
   'textDocument/rename': ({ textDocument, position, newName }) => {
     const { word } = wordAt(textOf(textDocument.uri), position);
+    if (!word) {
+      return null;
+    }
     const changes = {};
     for (const uri of new Set([textDocument.uri, ...texts.keys()])) {
       const edits = usesOf(uri, word).map(({ range }) => ({ range, newText: newName }));
@@ -189,7 +313,7 @@ const tellings = {
         id: ++asks,
         method: 'client/registerCapability',
         params: {
-          registrations: ['errors', 'rest'].map(identifier => ({
+          registrations: ['errors', 'rest', ...(flags.includes('--twice') ? ['all'] : [])].map(identifier => ({
             id: `id-${identifier}`,
             method: 'textDocument/diagnostic',
             registerOptions: { identifier },
@@ -200,6 +324,9 @@ const tellings = {
   },
   'test/open': () => {
     loaded = true;
+    if (flags.includes('--loads')) {
+      send({ method: 'test/loaded' });
+    }
     send({ id: ++asks, method: 'workspace/diagnostic/refresh' });
   },
   'textDocument/didOpen': ({ textDocument }) => {
@@ -207,7 +334,25 @@ const tellings = {
     check(textDocument.uri);
   },
   'textDocument/didChange': ({ textDocument, contentChanges }) => {
-    const text = contentChanges.at(-1)?.text ?? '';
+    let text = texts.get(textDocument.uri) ?? '';
+    for (const change of contentChanges) {
+      if (!flags.includes('--pieces')) {
+        text = change.text ?? '';
+      } else if (!change.range) {
+        /* as the Roslyn language server ends: its error, where it went wrong, and the report of the part that ended */
+        process.stderr.write(
+          'Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\n' +
+            '   at Test.RangeToLinePositionSpan(Range range)\n   at Test.Main(String[] args)\n' +
+            'Language server child exited with code 134.\n',
+        );
+        process.exit(134);
+      } else {
+        const lines = text.split('\n');
+        const offset = ({ line, character }) =>
+          lines.slice(0, line).reduce((sum, one) => sum + one.length + 1, 0) + character;
+        text = text.slice(0, offset(change.range.start)) + change.text + text.slice(offset(change.range.end));
+      }
+    }
     if (flags.includes('--crash') && text.includes('crash')) {
       process.exit(3);
     }

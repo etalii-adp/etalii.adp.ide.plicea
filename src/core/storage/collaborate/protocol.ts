@@ -4,6 +4,7 @@
 import {
   CHECK_STATES,
   FINDING_SEVERITIES,
+  LONGEST_BY,
   LONGEST_FINDING,
   MOST_FINDINGS,
   type SharedCheck,
@@ -211,7 +212,7 @@ export const MOST_PARTS = 24;
 export const MOST_ITEMS = 5_000;
 const sharedFinding = shape(
   { item: ID, severity: oneOf(FINDING_SEVERITIES), message: str(LONGEST_FINDING) },
-  { file: str(1_000), line: count, column: count, code: str(64) },
+  { file: str(1_000), line: count, column: count, code: str(64), by: str(LONGEST_BY) },
 );
 const sharedCheck = shape({
   item: ID,

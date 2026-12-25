@@ -11,11 +11,12 @@
    there. */
 import '../git-settings.mjs';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, restOn, row, viewAs } from './page.mjs';
+import { errorsTo, expand, restOn, row, viewAs } from './page.mjs';
+import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -139,7 +140,7 @@ if (process.platform !== 'win32') {
       const field = page.locator('#doc .code textarea');
       const mark = page.locator('#doc .code .marks i.error');
       await mark.waitFor();
-      equal(await mark.evaluate(one => one.style.width), '5ch', 'how much is underlined');
+      equal(await mark.evaluate(one => one.textContent.length), 5, 'how many letters are underlined');
       const said = page.locator('body > .code-help.said');
       await restOn(page, mark, said.locator('.found.error', { hasText: 'This is wrong.' }));
       /* with what the language service says of the word there */
@@ -243,6 +244,54 @@ if (process.platform !== 'win32') {
       await page.keyboard.up('Control');
       await tab(page, 'Gaps and estimates').waitFor();
 
+      /* Rename in Code asks the new name beside the old one and lists the files that change; nothing changes when it
+         is cancelled, every file changes when it is confirmed, and one Undo takes all of it back (story 8) */
+      const listed = await readdir(program.home, { recursive: true });
+      const onDisk = async name =>
+        readFile(
+          join(
+            program.home,
+            listed.find(one => one.endsWith(join('reading_collector', name)) && !one.includes('.git')),
+          ),
+          'utf8',
+        );
+      const renames = async () => {
+        await field.focus();
+        await field.evaluate(one => one.setSelectionRange(4, 4));
+        await page.keyboard.press('Shift+F6');
+        await page.locator('.dlg label', { hasText: 'New name for zebra_marker' }).waitFor();
+        await page.locator('#rn-n').fill('quagga_marker');
+        await page.locator('.dlg button.pri', { hasText: 'Next' }).click();
+        await page.locator('.dlg', { hasText: 'Rename zebra_marker to quagga_marker' }).waitFor();
+      };
+      await renames();
+      const changing = page.locator('.dlg .rename-files li');
+      equal(await changing.count(), 2, 'the files that change');
+      equal(
+        (await changing.allTextContents()).map(line => line.replace(/^.*\//, '')),
+        ['gaps.py 2 places', 'store.py 1 place'],
+        'the places in each',
+      );
+      await shot(page, 'python-language-rename', page.locator('.dlg'));
+      await page.locator('.dlg button', { hasText: 'Cancel' }).click();
+      await page.locator('.dlg').waitFor({ state: 'detached' });
+      equal((await field.inputValue()).startsWith('def zebra_marker\nzebra_marker\n'), true, 'Cancel changes nothing');
+      equal((await onDisk('store.py')).startsWith('zebra_marker\n'), true, 'Cancel changes no other file');
+      await renames();
+      await page.locator('.dlg button.pri', { hasText: 'Rename' }).click();
+      await page.waitForFunction(() =>
+        document.querySelector('#doc .code textarea')?.value.startsWith('def quagga_marker\nquagga_marker\n'),
+      );
+      equal((await onDisk('store.py')).startsWith('quagga_marker\n'), true, 'the other file changed with it');
+      await page.locator('#menus button', { hasText: /^Edit$/ }).click();
+      const undo = page.locator('body > .menu > .mi', { hasText: /^Undo/ }).first();
+
+      await undo.click();
+      await page.waitForFunction(() =>
+        document.querySelector('#doc .code textarea')?.value.startsWith('def zebra_marker\nzebra_marker\n'),
+      );
+      equal((await onDisk('store.py')).startsWith('zebra_marker\n'), true, 'one Undo takes the other file back too');
+
       /* the menu of the status bar says how it is, and restarts it */
       await page.locator('#st-language').click();
       await page.locator('body > .menu .mi', { hasText: 'Its language service runs.' }).waitFor();
@@ -258,6 +307,44 @@ if (process.platform !== 'win32') {
       await program.stop();
     }
   });
+}
+
+/* In the online version a language whose language service is a program is not served: a Python file opens as it did,
+   and the status bar says in one line what its language needs (story 1, scenario 5). Nothing is offered or asked. */
+const site = await serve(resolve('dist/pages'));
+try {
+  await test('in the online version a Python file says that its language needs Plicea on your own computer', async ({
+    another,
+    errors,
+  }) => {
+    const page = await (await another()).newPage();
+    await page.setViewportSize({ width: 1500, height: 1000 });
+    page.setDefaultTimeout(20000);
+    errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+    await page.goto(`${site.url}ide/index.html?backend=browser`);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await row(page, 'Applications').waitFor();
+    await expand(page, 'Applications');
+    await viewAs(page, 'Reading collector', 'File System');
+    await expand(page, 'reading_collector');
+    await row(page, 'settings.py').dblclick();
+    await page.locator('#doc .code').waitFor();
+    const entry = page.locator('#st-language');
+    await entry.waitFor();
+    equal(await entry.textContent(), 'Python language: needs Plicea on your own computer', 'the status bar');
+    await entry.click();
+    const lines = page.locator('body > .menu > .mi');
+    equal(await lines.count(), 1, 'the lines of its menu');
+    equal(
+      await lines.first().textContent(),
+      'Its language service is a program, which needs Plicea on your own computer.',
+      'what the menu says',
+    );
+    await page.keyboard.press('Escape');
+    equal(await page.locator('[data-panel="problems"] .prb', { hasText: 'Python' }).count(), 0, 'findings of it');
+  });
+} finally {
+  await site.close();
 }
 
 process.exit(done('tests of the Python language'));

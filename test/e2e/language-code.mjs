@@ -20,6 +20,8 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
 const SERVER = resolve('src/tools/ide/ide-language/0.0.1/tests/server.mjs');
+/* between two keys, so that each is told on its own: the page tells a text 150 ms after the last key */
+const TYPED_MS = 220;
 const status = (page, says) => page.locator(`#st-language:text-is("${says}")`);
 const notice = page => page.locator('[data-notice="language-trust"]');
 const shot = async (page, name, of = page) => {
@@ -47,7 +49,10 @@ if (process.platform !== 'win32') {
     const started = join(bin, 'started');
     await writeFile(
       join(bin, 'rust-analyzer'),
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "rust-analyzer 0.3.3162-standalone"; exit 0; fi\necho started >> "${started}"\nexec "${process.execPath}" "${SERVER}"\n`,
+      /* it takes what is typed as pieces and ends itself on a change that names no place, as the Roslyn language
+         server does; it offers ways to put right what it finds; and it calls a file wrong that is not on disk where it
+         was named */
+      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "rust-analyzer 0.3.3162-standalone"; exit 0; fi\necho started >> "${started}"\nexec "${process.execPath}" "${SERVER}" --pieces --fixes --on-disk\n`,
     );
     await writeFile(join(bin, 'cargo'), '#!/bin/sh\necho "cargo 1.101.0"\n');
     await chmod(join(bin, 'rust-analyzer'), 0o755);
@@ -117,6 +122,73 @@ if (process.platform !== 'win32') {
       const told = page.locator('[data-panel="problems"] .prb > button', { hasText: 'This is wrong.' });
       await told.waitFor();
       equal(/Rust/.test((await told.textContent()) ?? ''), true, 'who found it');
+      /* the file is under a link to a repository: it was named to the language service by the path it has on disk */
+      equal(
+        await page.locator('[data-panel="problems"] .prb > button', { hasText: 'This file is not on disk.' }).count(),
+        0,
+        'the file was named by its path on disk',
+      );
+
+      /* typed on, a key at a time: the language service stays, and what it finds is drawn as a JetBrains IDE draws
+         it, an error with a red wave and a warning with a yellow one */
+      const field = page.locator('#doc .code textarea');
+      await field.focus();
+      await page.keyboard.press('Control+Home');
+      for (const key of ['o', 'd', 'd', ' ', 'o', 'n', 'e', 'Enter']) {
+        await page.keyboard.press(key === ' ' ? 'Space' : key);
+        await page.waitForTimeout(TYPED_MS);
+      }
+      const odd = page.locator('[data-panel="problems"] .prb > button', { hasText: 'This is odd.' });
+      await odd.waitFor();
+      await status(page, 'Rust language').waitFor();
+      equal((await readFile(started, 'utf8')).trim(), 'started', 'it did not end and start again while typing');
+      const drawn = look =>
+        page
+          .locator(`#doc .marks i.${look}`)
+          .first()
+          .evaluate(one => {
+            const style = getComputedStyle(one);
+            return [style.textDecorationLine, style.textDecorationStyle, style.textDecorationColor].join(' ');
+          });
+      await page.locator('#doc .marks i.warning').waitFor();
+      const colour = name =>
+        page.evaluate(of => {
+          const probe = document.createElement('i');
+          probe.style.color = `var(${of})`;
+          document.body.append(probe);
+          const is = getComputedStyle(probe).color;
+          probe.remove();
+          return is;
+        }, name);
+      equal(await drawn('error'), `underline wavy ${await colour('--red')}`, 'an error has a red wave');
+      equal(await drawn('warning'), `underline wavy ${await colour('--yellow')}`, 'a warning has a yellow wave');
+
+      /* a right click offers the context actions first, and Alt+Enter lists the ways of the place of the cursor: the
+         fix of what was found there first, and no line ends in an ellipsis */
+      const box = await field.boundingBox();
+      await page.mouse.click(box.x + 12, box.y + 10, { button: 'right' });
+      await lines.first().waitFor();
+      equal((await lines.first().textContent())?.includes('Show Context Actions'), true, 'the context actions first');
+      await page.keyboard.press('Escape');
+      await field.focus();
+      await page.keyboard.press('Control+Home');
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Alt+Enter');
+      await lines.filter({ hasText: 'Make it even' }).waitFor();
+      const ways = (await lines.allTextContents()).map(one => one.trim());
+      equal(ways[0], 'Make it even', 'the fix of what was found there is first');
+      /* a way that would ask more first, and one that is a command of the language service's own editor, are no ways
+         here */
+      equal(
+        ways.some(one => /(\.\.\.|…)$/.test(one) || one === 'Editor only' || one === 'More'),
+        false,
+        'only what can be done here',
+      );
+      await shot(page, 'language-context-actions');
+      await lines.filter({ hasText: 'Make it even' }).click();
+      await page.waitForFunction(() => document.querySelector('#doc .code textarea')?.value.startsWith('even one\n'));
+      await odd.waitFor({ state: 'detached' });
+      await status(page, 'Rust language').waitFor();
 
       /* the answer is kept for the person in the data folder, and nowhere in the project */
       const kept = join(program.data, 'trust');
@@ -147,7 +219,13 @@ await test('the settings of the TypeScript, Rust and C# languages name what Plic
 }) => {
   const without = (process.env.PATH ?? '')
     .split(delimiter)
-    .filter(folder => !['tsc', 'rust-analyzer', 'roslyn-language-server'].some(name => existsSync(join(folder, name))))
+    .filter(
+      folder =>
+        /* on Windows a program has an ending */
+        !['tsc', 'rust-analyzer', 'roslyn-language-server'].some(name =>
+          ['', '.exe', '.cmd'].some(ending => existsSync(join(folder, name + ending))),
+        ),
+    )
     .join(delimiter);
   const program = await startProgram({ env: { PATH: without } });
   try {

@@ -94,10 +94,9 @@ export const CodeEditor = ({
           {marks.length ? (
             <section class="marks" aria-hidden="true">
               {marks.map(mark => (
-                <i
-                  class={mark.severity}
-                  style={`top:${mark.line - 1}lh;left:calc(58px + ${mark.from}ch);width:${mark.length}ch`}
-                />
+                <i class={mark.look} style={`top:${mark.line - 1}lh;left:calc(58px + ${mark.from}ch)`}>
+                  {' '.repeat(mark.length)}
+                </i>
               ))}
             </section>
           ) : null}

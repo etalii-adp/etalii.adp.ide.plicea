@@ -89,6 +89,12 @@ const reach: PageReach = {
   },
   redrawDocument: () => toolChanged(),
   serving: () => pagePortal().views.servingTools?.() ?? [],
+  servingElsewhere: () => {
+    const notHere = new Set(
+      (openedProject()?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => `adp/${one.tool}`),
+    );
+    return (pagePortal().views.servingTools?.(true) ?? []).filter(one => notHere.has(one.tool));
+  },
   openToolSettings: () => {
     openSettings(PAGES.tools);
   },

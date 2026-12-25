@@ -11,6 +11,7 @@ import {
   languageDisposed,
   languageFound,
   programFound,
+  type LanguageAction,
   type LanguageSaid,
   type ProgramSaid,
 } from '../../../../ide/ide-language/0.0.1/public';
@@ -83,6 +84,51 @@ export async function opened(list: Listing): Promise<{ solution?: string; projec
   return { projects };
 }
 
+/* ---- the ways Roslyn says in a way of its own --------------------------------------------------------------------- */
+
+/* a group of ways is a command of its editor that holds them, and a way that puts every such finding right is one that
+   holds the reaches it can be asked for */
+const NESTED = 'roslyn.client.nestedCodeAction';
+const FIX_ALL = 'roslyn.client.fixAllCodeAction';
+const REACHES: Readonly<Record<string, string>> = {
+  Document: 'In this file',
+  Project: 'In its project',
+  Solution: 'In the solution',
+};
+interface RoslynSaid {
+  readonly NestedCodeActions?: readonly LanguageAction[];
+  readonly FixAllFlavors?: readonly string[];
+}
+const commandOf = (action: LanguageAction): { command?: string; arguments?: readonly RoslynSaid[] } =>
+  (action.command ?? {}) as { command?: string; arguments?: readonly RoslynSaid[] };
+
+/** The ways a way of Roslyn stands for: those of a group, or the reaches of a way that puts all of a kind right. */
+export function nested(action: LanguageAction): readonly LanguageAction[] | undefined {
+  const { command, arguments: said } = commandOf(action);
+  if (command === NESTED) {
+    return said?.[0]?.NestedCodeActions ?? [];
+  }
+  if (command === FIX_ALL) {
+    return (said?.[0]?.FixAllFlavors ?? [])
+      .filter(reach => reach in REACHES)
+      .map(reach => ({ title: REACHES[reach], kind: action.kind, data: action.data, fixAll: action.title, reach }));
+  }
+  return undefined;
+}
+/** The change of a way that puts all of a kind right, in the reach it was listed with: Roslyn is asked it in a
+    request of its own. */
+export function change(
+  action: LanguageAction,
+  ask: (method: string, params: unknown) => Promise<unknown>,
+): Promise<unknown> | undefined {
+  if (typeof action.reach !== 'string' || typeof action.fixAll !== 'string') {
+    return undefined;
+  }
+  return ask('codeAction/resolveFixAll', { title: action.fixAll, data: action.data, scope: action.reach }).then(
+    resolved => (resolved as { edit?: unknown } | null)?.edit,
+  );
+}
+
 const found = programFound(program);
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
 
@@ -117,8 +163,13 @@ export const said: LanguageSaid = {
         tell('solution/open', { solution: uri(solution) });
       } else if (projects.length) {
         tell('project/open', { projects: projects.map(uri) });
+      } else {
+        return undefined;
       }
+      /* until it read the projects it knows no reference of a file, and calls every using of it unnecessary */
+      return { until: 'workspace/projectInitializationComplete' };
     },
+    fixes: { nested, change },
     /* nor does the runtime it runs on, or the build it loads a project with */
     env: { DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_NOLOGO: '1' },
     /* it loads a project with MSBuild, which runs what the project says */

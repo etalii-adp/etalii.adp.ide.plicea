@@ -28,6 +28,10 @@ Open **Settings > Tools** and the row **JSON language**.
 - **Check JSON files**: switched off, JSON files are not checked.
 - **Fetch schemas from the internet**: switched on, a schema a file names at an https address is fetched from there, kept for ten minutes, and the file is held to it. It is off until you switch it on, and only you or the host instance set it: a project that names a schema never makes your computer ask for it by itself.
 
+## The language service
+
+The language service is vscode-json-languageservice, the one Visual Studio Code uses for JSON. Microsoft publishes it under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere; it asks the internet only for a schema a file names, where the setting allows that.
+
 ## Where it runs
 
 Everywhere Plicea does, the online version included: its language service is part of Plicea, and nothing is installed for it. Schemas of the internet are fetched by Plicea on your own computer alone.

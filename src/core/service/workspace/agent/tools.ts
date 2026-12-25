@@ -402,7 +402,7 @@ export async function agentTools(
   /* the calls of a tool's service the agent may make too, on an item of its kind (calls.ts) */
   const called = callTools(
     opened.disk,
-    (node, kind) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, kind),
+    (node, kind) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, kind, false, nextCall()),
     focused && toolOf(kindOf(opened, focused)),
     (description, meta) => toldOf(description, meta, true),
   );

@@ -722,6 +722,9 @@ export interface PageReach {
   redrawDocument: () => void;
   /* the tools that serve files by their endings, as the page was given them, and the Settings at the tools */
   serving: () => readonly ServingTool[];
+  /* those of them that are off because they do not run where this Plicea does, as a language whose language service
+     is a program in the online version: their files are served on a person's own computer */
+  servingElsewhere: () => readonly ServingTool[];
   openToolSettings: () => void;
   /* tells of every change of the settings that hold for the open project, at any level; answers how to stop */
   onSettings: (run: () => void) => () => void;
@@ -924,6 +927,12 @@ export interface PageLanguage {
     readonly endColumn: number;
     readonly severity: 'error' | 'warning' | 'remark';
     readonly message: string;
+    /* the name of the rule that found it, as `CS0219`; a remark that is only a hint; and what it is about being not
+       needed (drawn faded) or not to be used any more (struck through) */
+    readonly code?: string;
+    readonly hint?: boolean;
+    readonly unneeded?: boolean;
+    readonly deprecated?: boolean;
   }>;
   /* what the status bar says of the language of a file, where it is served: a few words, what they mean, and the menu
      its button opens (its state, version and memory, Restart, and the way to its settings) */
@@ -938,6 +947,27 @@ export interface PageLanguage {
   /* where the name at a place is defined, and where it is used, each with the text of its line where that was read */
   definition: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
   uses: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
+  /* Another name for the name at a place, in every file that uses it: the files that change, with the places in each.
+     Without `apply` nothing changes; with it they change as one step of the history, all or none. Refused with the
+     reason where it cannot be done */
+  rename: (address: string, line: number, column: number, to: string, apply: boolean) => Promise<PageRenamed>;
+  /* The ways the language service offers at a place: the fixes of what it found there, and other changes of the code
+     there, a group with the ways in it. `fix` makes the change of one, by its number and title as listed, as one step
+     of the history; refused with the reason where it cannot be done, as where the ways are others by now. */
+  fixes: (address: string, line: number, column: number) => Promise<readonly PageFix[]>;
+  fix: (address: string, line: number, column: number, id: string, title: string) => Promise<PageRenamed>;
+}
+/* a way a language service offers at a place: a fix of what it found there, or another change of the code */
+export interface PageFix {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: 'fix' | 'change';
+  readonly nested?: readonly PageFix[];
+}
+/* what a rename changes, or would */
+export interface PageRenamed {
+  readonly files: ReadonlyArray<{ readonly file: string; readonly changes: number }>;
+  readonly applied: boolean;
 }
 /* a place in a file of the project, as a language service names it */
 export interface PagePlace {
@@ -1095,7 +1125,7 @@ export interface ToolViews {
      settings, as far as they came; a page whose tools have none says nothing */
   namedTools?: () => readonly NamedSettings[];
   /* the tools without a kind that serve files by their endings, as the language tools, as far as they came */
-  servingTools?: () => readonly ServingTool[];
+  servingTools?: (off?: boolean) => readonly ServingTool[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */

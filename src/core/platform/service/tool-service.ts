@@ -141,6 +141,16 @@ export interface ToolServiceHost {
       there is none, it is no text or it is larger than a text a tool reads at once. Wherever Plicea runs, the online
       version included, as a file a document names beside it is read (the schema of a JSON file) */
   readonly text?: (address: string) => Promise<string | undefined>;
+  /** the names of what a folder of the project holds, files and folders alike, by the folder's address from the
+      project's root ('' for the root itself): none where it is no folder of the project. Wherever Plicea runs, the
+      online version included, as the files a document is made of beside it are found (the parts of a description) */
+  readonly names?: (folder: string) => Promise<readonly string[]>;
+  /** Writes the whole texts of files of the project, each by its address from the project's root, as one command of
+      the person who asks, under a label the history lists it by: all of them are written or none, and one Undo takes
+      all of it back (etalii.adp spec 126, FR-017). Refused, with nothing written, where one of them is not there, is
+      no text or cannot be changed, as a file a link brings at a fixed version or one that is read-only on disk. A
+      text that is the file as it is writes nothing. There wherever a page or the agent makes the call */
+  readonly rewrite?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;
@@ -377,6 +387,9 @@ export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
   readonly family?: string;
   /** what the call answered, in words a model reads well */
   said: (answer: R, args: A) => string;
+  /** the same where the words need what the call ran with, as an answer that holds nothing because a service does not
+      run: asked in the place of `said` where it is there */
+  saidWith?: (answer: R, args: A, host: ToolServiceHost) => Promise<string>;
 }
 
 /** A tool's calls, by their names. */

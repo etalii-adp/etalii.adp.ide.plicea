@@ -6,12 +6,15 @@ Checks C# files as you type. It shows nothing of its own and keeps no document: 
 
 ## What it does
 
-- What is wrong in a file is underlined in the text and listed in **Problems** while you type, with the file and the line, and found by "C#". Rest the pointer on what is underlined to read what is wrong.
+- What is wrong in a file is underlined in the text and listed in **Problems** while you type, with the file and the line, and found by "C#". An error has a red wave under it, a warning a yellow one and a remark a green one; a hint is a short dotted line, what is not needed, as a using nothing uses, is faded, and what should not be used any more is struck through. Rest the pointer on such a place to read everything that was found there, each with the rule that found it.
+- Show Context Actions (Alt+Enter, the first line of the right-click menu, or a link under what the pointer rests on) lists what the language service offers to do at the cursor: the ways to put a finding right, as removing an unused variable or adding a missing using, and other changes of the code. A way that has several forms, as one for this file, its project or the solution, opens a submenu. The chosen one is applied as one step, which one Undo takes back. Alt+Shift+Enter applies the first without the list.
+- Findings are asked for once the solution was read, so a using is not called unnecessary before the language service knows what uses it.
 - Rest the pointer on a name, or press Ctrl+Q, to read what it is.
 - Names are offered while you type and with Ctrl+Space; Enter or Tab puts the chosen one in.
 - Go to Definition (Ctrl+B, or a click with Ctrl held) opens where a name is defined, Find Usages (Alt+F7) lists where it is used, and Back (Ctrl+Alt+Left) returns to where you were.
+- Rename in Code (Shift+F6) gives the name at the cursor another name in every file that uses it: you type the new name, see the files that change, and confirm. All of them change or none, and one Undo takes it back.
 - The status bar names the language of the file you look at, and says where its language service is starting, not installed, switched off, stopped or waiting for the project to be trusted. Its menu says why, restarts it and opens these settings.
-- The agent can ask what a name is, where it is defined, where it is used and what is wrong in a file.
+- The agent can ask what a name is, where it is defined, where it is used and what is wrong in a file, list the ways to put a place right and apply one.
 - The language service starts when the first of its files is opened, and is stopped when none was shown for a while. It starts again by itself.
 - It opens the solution in the project's folder (`.slnx` or `.sln`), or else the C# projects in its folders, so what it finds agrees with a build.
 - It is started with its reports of use to its publisher switched off.
@@ -52,7 +55,7 @@ A Plicea that may not reach the network, or runs on a system the Roslyn language
 
 ## Where it runs
 
-Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so C# files are not checked there.
+Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so C# files are not checked there: the status bar says that the language needs Plicea on your own computer.
 
 ---
 

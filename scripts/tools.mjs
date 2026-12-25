@@ -296,6 +296,25 @@ const lentOf = root => {
   return lending.get(root);
 };
 
+/* A file a tool imports as bytes (`with { type: 'bytes' }`), read from where it is when the bundle runs instead of
+   carried in it: for the bundles of the unit tests, which run in this folder and each hold the whole of Plicea, so
+   that a large file, as the WebAssembly build of a language service, is not written into every one of them. */
+export function bytesFromDisk() {
+  return {
+    name: 'plicea-bytes-from-disk',
+    setup(build) {
+      build.onLoad({ filter: /\.wasm$/, namespace: 'file' }, args =>
+        args.with?.type === 'bytes'
+          ? {
+              contents: `import { readFileSync } from 'node:fs';\nexport default new Uint8Array(readFileSync(${JSON.stringify(args.path)}));\n`,
+              loader: 'js',
+            }
+          : undefined,
+      );
+    },
+  };
+}
+
 /* The modules made of the tools' folders while a bundle is made (see above): an esbuild plugin. */
 export function toolSources(root = process.cwd()) {
   const made = {

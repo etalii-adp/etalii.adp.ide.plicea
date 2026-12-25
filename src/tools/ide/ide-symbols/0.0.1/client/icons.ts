@@ -204,6 +204,8 @@ export const ICONS: Record<string, string> = {
   /* what a drawing is drawn with */
   pen: '<path d="M8 1.500l3 5.500-1.500 5h-3L5 7zM8 7v2.500M5.500 14.500h5"/>',
   pencil: '<path d="M3 13l.5-3L11 2.500l2.500 2.500L6 12.500zM9.500 4l2.500 2.500M3.500 10l2.500 2.500"/>',
+  /* a way to put something right, as the bulb of a JetBrains IDE */
+  bulb: '<path d="M5.500 10.500a4.500 4.500 0 115 0V12h-5zM6 14h4"/>',
   marker: '<path d="M10 1.500l4.500 4.500-6 6H5l-1.500 1.500-1-1L4 11V7.500zM7 4.500L11.500 9"/>',
   highlighter: '<path d="M10.500 1.500l4 4-5.500 5.500-4-4zM5 7l-1.500 3.500 2 2L9 11M2 14.500h12"/>',
   /* the two erasers: one that takes a stroke, and one that takes what is under its circle */

@@ -12,6 +12,8 @@ export {
   clock,
   IDLE_MS,
   MOST_RESTARTS,
+  changedPiece,
+  causeOf,
 } from './sessions';
 export { LspClient, Unanswered } from './lsp';
 export * from './install';

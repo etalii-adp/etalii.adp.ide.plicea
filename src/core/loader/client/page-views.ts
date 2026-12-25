@@ -90,9 +90,10 @@ export function viewsOf(tools: PageTools, guest = false) {
             ]
           : [],
       ),
-    /* the tools without a kind that serve files by their endings, as far as they came */
-    servingTools: () =>
-      shown.addingNow().flatMap(tool => {
+    /* the tools without a kind that serve files by their endings, as far as they came; with `off`, those of them the
+       project runs none of */
+    servingTools: (off = false) =>
+      (off ? shown.addingOff() : shown.addingNow()).flatMap(tool => {
         const by = shown.adderOf.get(tool);
         return tool.named?.serves?.length && by
           ? [{ tool: `adp/${by}`, name: tool.named.name, label: tool.named.label, serves: tool.named.serves }]

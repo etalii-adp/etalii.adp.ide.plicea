@@ -10,6 +10,7 @@ Checks TypeScript and JavaScript files as you type. It shows nothing of its own 
 - Rest the pointer on a name, or press Ctrl+Q, to read what it is.
 - Names are offered while you type and with Ctrl+Space; Enter or Tab puts the chosen one in.
 - Go to Definition (Ctrl+B, or a click with Ctrl held) opens where a name is defined, Find Usages (Alt+F7) lists where it is used, and Back (Ctrl+Alt+Left) returns to where you were.
+- Rename in Code (Shift+F6) gives the name at the cursor another name in every file that uses it: you type the new name, see the files that change, and confirm. All of them change or none, and one Undo takes it back.
 - The status bar names the language of the file you look at, and says where its language service is starting, not installed, switched off, stopped. Its menu says why, restarts it and opens these settings.
 - The agent can ask what a name is, where it is defined, where it is used and what is wrong in a file.
 - The language service starts when the first of its files is opened, and is stopped when none was shown for a while. It starts again by itself.
@@ -36,7 +37,7 @@ A Plicea that may not reach the network, or runs on a system TypeScript is not p
 
 ## Where it runs
 
-Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so TypeScript and JavaScript files are not checked there.
+Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so TypeScript and JavaScript files are not checked there: the status bar says that the language needs Plicea on your own computer.
 
 ---
 

@@ -121,7 +121,7 @@ export function serveToolCalls(workspace: Workspace): void {
         throw new Refused('invalid', `${one.title}: ${wrong}.`);
       }
 
-      const host = await toolServiceHost(workspace, account, project, node, tool, true);
+      const host = await toolServiceHost(workspace, account, project, node, tool, true, call);
       const answer = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
     },
