@@ -5,7 +5,7 @@
    repository and in no other. An application starts as Logical Structure, and shows the files of its folder where a
    person chooses that. With SHOT=<folder> it keeps pictures. It needs dist/ (npm run build). */
 import '../git-settings.mjs';
-import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { appendFile, mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expand, opened, quiet, row, typed, viewAs } from './page.mjs';
@@ -178,6 +178,29 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
       ['Our Atlas (0 files)', '  Changes (0 files)', 'Reading collector (1 file)'],
       'the rows with the repository closed',
     );
+    /* The first change of a file adds its rows and leaves the others alone: each keeps its own element, where the
+       elements were handed from row to row and the arrow of every row that was closed was seen to turn (Peter,
+       2026-12-25). */
+    const kept = () =>
+      panel.locator('.cm-r, .cm-l, .cm-g, .cm-f').evaluateAll(rows =>
+        rows.map(one => {
+          const name = one.querySelector(':scope > span:not(.tw)').textContent;
+          const was = one.dataset.was ?? 'new';
+          one.dataset.was = name;
+          return `${name}: ${was}`;
+        }),
+      );
+    await kept();
+    const first = 'our-atlas/ai/behavior-models/readme.md';
+    await appendFile(join(folder, first), 'Changed for the first time.\n');
+    await panel.locator('.cm-f', { hasText: 'readme.md' }).waitFor();
+    equal(
+      (await kept()).filter(one => !one.endsWith(': new')),
+      ['Our Atlas: Our Atlas', 'Changes: Changes', 'Reading collector: Reading collector'],
+      'the rows that were there before a file of the project was changed, each with what its element showed',
+    );
+    atlas('checkout', '--quiet', '--', first);
+    await panel.locator('.cm-f', { hasText: 'readme.md' }).waitFor({ state: 'detached' });
     await panel.locator('.cm-r', { hasText: 'Reading collector' }).locator('.tw').click();
     await panel.locator('.cm-f', { hasText: 'README.md' }).waitFor();
     await shot(page, '2-commit');

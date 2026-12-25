@@ -43,6 +43,7 @@ export const Shelf = ({
     <div class="cm-list" role="tree" aria-label="Shelf" tabindex={0} ref={keyScope(on.keys)}>
       {lines.map(line => (
         <div
+          key={line.key}
           class={
             (line.file ? 'sf-f' : line.shelved ? 'sf-s' : 'sf-d') +
             (line.under ? ' sf-u' : '') +

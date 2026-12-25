@@ -148,8 +148,8 @@ export async function startShell(): Promise<boolean> {
     readsStore('Git');
     untracked(conflictsFollow);
   });
-  /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
-  shown('explorer', ['Solution', 'Git', 'Levels', 'Admin'], () => {
+  /* the Explorer shows the hierarchy, what git says of each item, its errors and the levels' settings (etalii.adp spec 109, T044) */
+  shown('explorer', ['Solution', 'Git', 'Status', 'Levels', 'Admin'], () => {
     renderExplorer();
   });
   /* the bars say where the repository is, what the storage does and what runs (T047) */
