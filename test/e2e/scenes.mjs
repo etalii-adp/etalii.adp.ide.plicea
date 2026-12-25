@@ -5,7 +5,7 @@
    The substation of the Atlas Platform, a USD scene that refers to GLB and glTF models, shows its prims in the outline;
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
-   what moves is played. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   what moves is played, and a prim is given keys of where it is over time. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
    USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
@@ -137,6 +137,44 @@ await test('the tabs list what moves and the files a scene names, and what moves
   await page.locator('#doc .scene-time button').first().click();
   await until(page, async () => (await moment.textContent()) !== 'Time code 0', 'the scene does not play');
   await page.locator('#doc .scene-time button').first().click();
+});
+
+await test('a prim that moves is placed at a moment, which sets a key there; keys are gone to, set and taken away', async page => {
+  await open(page, 'Riverside substation');
+  const moment = page.locator('#doc .scene-moment');
+  const marks = page.locator('#doc .scene-mark');
+  const key = page.locator('#doc .scene-key');
+  const marked = (count, what) => until(page, async () => (await marks.count()) === count, what);
+  const says = (text, what) => until(page, async () => (await moment.textContent()) === text, what);
+  await part(page, '/Substation/InspectionDrone').click();
+  await marked(5, 'the bar of time does not mark the five keys of the drone');
+  await valued(page, 'Position X', '-8', 'the Properties do not say where the drone is at the start');
+  await page.getByTitle('The key after').click();
+  await says('Time code 24', 'the key after the start is not gone to');
+  await valued(page, 'Position X', '-4', 'the Properties do not say where the drone is at its second key');
+  /* between two keys the drone is on the line between them, and a change there sets a key */
+  await page.locator('#doc .scene-slider').fill('1.5');
+  await says('Time code 36', 'the bar of time does not stop at a time code');
+  await valued(page, 'Position X', '-2', 'the Properties do not say where the drone is between two keys');
+  assert((await key.getAttribute('aria-pressed')) === 'false', 'a key is said to be where none is');
+  await type(page, 'Position Y', '7');
+  await marked(6, 'a change between two keys sets no key');
+  await until(page, async () => (await key.getAttribute('aria-pressed')) === 'true', 'the new key is not shown');
+  await valued(page, 'Position Y', '7', 'the drone is not where it was put');
+  await key.click();
+  await marked(5, 'the key is not taken away');
+  await valued(page, 'Position Y', '4.75', 'the drone is not back on the line between its keys');
+  /* a prim that stands still gets its first key, and moves from then on */
+  await part(page, '/Substation/Transformer_T1').click();
+  await marked(0, 'a prim that stands still is said to have keys');
+  await part(page, '/Substation/Transformer_T1').click({ button: 'right' });
+  await menuItem(page, 'Set a Key Here').click();
+  await marked(1, 'the menu sets no key');
+  await tab(page, 'Animations');
+  await until(page, async () => (await parts(page).count()) === 2, 'the transformer is not said to move');
+  await part(page, '/Substation/Transformer_T1').click({ button: 'right' });
+  await menuItem(page, 'Make It Stand Still').click();
+  await until(page, async () => (await parts(page).count()) === 1, 'the transformer still moves');
 });
 
 await test('a material of a glTF model is changed, and its animation is played', async page => {

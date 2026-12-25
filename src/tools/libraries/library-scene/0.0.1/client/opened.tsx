@@ -144,18 +144,58 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
             ) : (
               <span class="scene-clip">{clip.label}</span>
             )}
-            <input
-              class="scene-slider"
-              type="range"
-              aria-label="Moment"
-              min={0}
-              max={clip.seconds}
-              step={clip.seconds / 500 || 0.01}
-              value={timed.seconds}
-              onInput={event => {
-                shown.seek(Number(event.currentTarget.value));
-              }}
-            />
+            {shown.keyed ? (
+              <span class="scene-keying">
+                <button
+                  class="ib"
+                  title="The key before"
+                  disabled={!shown.keyed.at.some(at => at < timed.seconds - 1e-4)}
+                  onClick={() => {
+                    shown.keyed?.go(-1);
+                  }}
+                >
+                  {ico('left')}
+                </button>
+                <button
+                  class={`ib scene-key${shown.keyed.here ? ' on' : ''}`}
+                  title={shown.keyed.here ? 'Remove the key here (K)' : 'Set a key here (K)'}
+                  aria-pressed={shown.keyed.here}
+                  disabled={!shown.keyed.takes}
+                  onClick={shown.keyed.toggle}
+                >
+                  <i class="scene-diamond" />
+                </button>
+                <button
+                  class="ib"
+                  title="The key after"
+                  disabled={!shown.keyed.at.some(at => at > timed.seconds + 1e-4)}
+                  onClick={() => {
+                    shown.keyed?.go(1);
+                  }}
+                >
+                  {ico('right')}
+                </button>
+              </span>
+            ) : (
+              ''
+            )}
+            <span class="scene-track">
+              {(shown.keyed?.at ?? []).map(at => (
+                <i key={at} class="scene-mark" style={`left:${clip.seconds ? (at / clip.seconds) * 100 : 0}%`} />
+              ))}
+              <input
+                class="scene-slider"
+                type="range"
+                aria-label="Moment"
+                min={0}
+                max={clip.seconds}
+                step={clip.step ?? (clip.seconds / 500 || 0.01)}
+                value={timed.seconds}
+                onInput={event => {
+                  shown.seek(Number(event.currentTarget.value));
+                }}
+              />
+            </span>
             <span class="scene-moment">{shown.said}</span>
           </div>
         ) : (

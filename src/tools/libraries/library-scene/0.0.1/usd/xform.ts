@@ -2,7 +2,17 @@
    where one of them has values over time. A prim whose order is translate, rotateXYZ and scale, each at most once and in
    that order, is `simple`: it is the one the Properties and the handles of the viewport write. Angles are in degrees,
    as USD keeps them. Nothing here knows a page. */
-import { numbersOf, propertyOf, textsOf, type UsdPrim, type UsdProperty, type UsdValue } from './read';
+import {
+  eachPrim,
+  metaOf,
+  numbersOf,
+  propertyOf,
+  textsOf,
+  type UsdLayer,
+  type UsdPrim,
+  type UsdProperty,
+  type UsdValue,
+} from './read';
 
 export type Vec3 = readonly [number, number, number];
 export type XformOp =
@@ -138,3 +148,44 @@ export function transformOf(prim: UsdPrim, time?: number): Transform {
     times: [...times].sort((one, other) => one - other),
   };
 }
+
+/* ---- the time of a stage ---- */
+
+export interface Timing {
+  /* the time codes the stage starts and ends at, and how many of them pass in a second */
+  readonly start: number;
+  readonly end: number;
+  readonly perSecond: number;
+  /* whether anything of the layer has values over time */
+  readonly moves: boolean;
+}
+/** The time of a layer: what it says of its start, its end and its time codes a second, and else what its time
+    samples span, at 24 a second. */
+export function timingOf(layer: UsdLayer): Timing {
+  const said = (name: string): number | undefined => {
+    const value = metaOf(layer.metadata, name)?.value;
+    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  };
+  let first = Infinity;
+  let last = -Infinity;
+  for (const prim of eachPrim(layer)) {
+    for (const property of prim.properties) {
+      for (const sample of property.samples ?? []) {
+        first = Math.min(first, sample.time);
+        last = Math.max(last, sample.time);
+      }
+    }
+  }
+  const moves = first <= last;
+  const start = said('startTimeCode') ?? (moves ? first : 0);
+  const perSecond = said('timeCodesPerSecond') ?? said('framesPerSecond') ?? 24;
+  return {
+    start,
+    end: Math.max(start, said('endTimeCode') ?? (moves ? last : 0)),
+    perSecond: perSecond > 0 ? perSecond : 24,
+    moves,
+  };
+}
+/** The time code a number of seconds after the start of a stage, as a layer writes it. */
+export const codeAfter = (timing: Timing, seconds: number): number =>
+  Math.round((timing.start + seconds * timing.perSecond) * 1e4) / 1e4;

@@ -595,8 +595,9 @@ const IMAGES = [
     ready: '#doc .scene-room[data-ready]',
     wait: async page => {
       await page.locator('#crumb-side').getByRole('button', { name: 'Look at It' }).click();
-      await page.locator('#doc .scene-row[data-key="/Substation/Transformer_T1"]').click();
+      await page.locator('#doc .scene-row[data-key="/Substation/InspectionDrone"]').click();
       await page.locator('#toolbox').getByText('Move', { exact: true }).first().click();
+      await page.locator('#doc .scene-slider').fill('2');
       await page.waitForTimeout(1500);
     },
   },

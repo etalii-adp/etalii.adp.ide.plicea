@@ -31,7 +31,7 @@ test('every function says what it does and asks for typed values, never a text o
       }
     }
   }
-  assert.equal(usdAgent.functions.length, 13);
+  assert.equal(usdAgent.functions.length, 15);
   assert.equal(gltfAgent(false).functions.length, 12);
 });
 
@@ -39,7 +39,7 @@ test('the agent reads a scene by the paths of its prims, with the files it refer
   const said = usdAgent.describe(LAYER);
   assert.match(said, /- \/World\/Crate \(Cube\): at \(1, 0.5, 0\); size 1/);
   assert.match(said, /- \/World\/Pump \(Group\): refers to \.\/models\/pump\.glb; material \/World\/Looks\/Steel/);
-  assert.match(said, /moves over 2 time samples/);
+  assert.match(said, /moves over time, with keys at 0, 48/);
   assert.match(said, /Files it refers to:\n- \.\/models\/pump\.glb \(reference\)/);
   assert.match(run(usdAgent, LAYER, 'read_prim', { prim: '/World/Crate' }).said, /^def Cube "Crate"/);
 });

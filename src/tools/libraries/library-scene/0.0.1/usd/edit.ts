@@ -7,6 +7,7 @@ import {
   isPrimName,
   metaOf,
   nameOfPath,
+  numbersOf,
   parentPath,
   propertyOf,
   readUsd,
@@ -14,8 +15,11 @@ import {
   type UsdLayer,
   type UsdMeta,
   type UsdPrim,
+  type UsdProperty,
+  type UsdSample,
+  type UsdValue,
 } from './read';
-import { AT_REST, SIMPLE_ORDER, transformOf, type Simple, type Vec3 } from './xform';
+import { animated, AT_REST, SIMPLE_ORDER, timingOf, transformOf, valueAt, type Simple, type Vec3 } from './xform';
 
 export interface Edited {
   readonly text: string;
@@ -393,47 +397,221 @@ export function setLayerMeta(text: string, name: string, value: string | null): 
   return { text: metaSet(text, layer.metadata, layer.metaSpan, 0, '', name, value), paths: [] };
 }
 
-/* ---- where a prim stands ---- */
+/* ---- values over time ---- */
 
-/** Places a prim: where it is, how it is turned (degrees about X, Y and Z) and how large it is. Only a prim whose
-    transform is written as translate, rotateXYZ and scale, or not at all, is placed so; what is not given stays. */
-export function placePrim(text: string, path: string, to: Partial<Simple>): Edited {
+/* two times are one moment where they differ by less than a layer writes */
+const sameTime = (one: number, other: number): boolean => Math.abs(one - other) < 5e-7;
+/* a value of numbers as a layer writes it; nothing for what is none */
+function valueSaid(value: UsdValue | undefined): string | undefined {
+  const numbers = numbersOf(value);
+  if (!numbers?.length) {
+    return undefined;
+  }
+  return typeof value === 'number' ? numberSaid(value) : tupleSaid(numbers);
+}
+function samplesSaid(
+  text: string,
+  indent: string,
+  samples: ReadonlyArray<readonly [time: number, said: string]>,
+): string {
+  const nl = newline(text);
+  return `{${nl}${samples.map(([time, said]) => `${indent}${INDENT}${numberSaid(time)}: ${said},${nl}`).join('')}${indent}}`;
+}
+function saidOf(prim: UsdPrim, property: UsdProperty): Array<[number, string]> {
+  return (property.samples ?? []).map((sample: UsdSample): [number, string] => {
+    const said = valueSaid(sample.value);
+    if (said === undefined) {
+      throw new Error(
+        `The time samples of ${property.name} of "${prim.name}" are no numbers: change them in the text of the file.`,
+      );
+    }
+    return [sample.time, said];
+  });
+}
+/* the statement of a property written anew as a value or as time samples, with what stands around its name kept */
+function restated(text: string, property: UsdProperty, moving: boolean, said: string): string {
+  const end = property.valueSpan?.end ?? property.span.end;
+  const head = text.slice(property.span.start, property.valueSpan?.start ?? property.span.end);
+  const at = head.lastIndexOf(property.name);
+  const before = at < 0 ? head : head.slice(0, at);
+  return splice(
+    text,
+    { start: property.span.start, end },
+    `${before}${property.name}${moving ? '.timeSamples' : ''} = ${said}`,
+  );
+}
+
+/** The times a property of a prim has a value at, in their order; none where it does not change over time. */
+export const keyTimes = (prim: UsdPrim, name: string): number[] =>
+  (animated(prim, name)?.samples ?? []).map(sample => sample.time);
+
+/** Sets what a property of a prim is at a time: a key. A property that said one value says it over time from then
+    on, with this one key. */
+export function setKey(
+  text: string,
+  path: string,
+  { type, name }: Written,
+  time: number,
+  value: number | readonly number[],
+): Edited {
+  if (!Number.isFinite(time)) {
+    throw new Error('A key is at a time, which is a number.');
+  }
   const layer = readable(text);
   const prim = primAt(layer, path);
-  const { simple, times } = transformOf(prim);
+  const said = typeof value === 'number' ? numberSaid(value) : tupleSaid(value);
+  const has = animated(prim, name);
+  const done = { paths: [path] };
+  if (!has) {
+    return setProperty(
+      text,
+      path,
+      { type, name: `${name}.timeSamples` },
+      samplesSaid(text, indentAt(text, prim.span.start) + INDENT, [[time, said]]),
+    );
+  }
+  if (has.written === 'connect' || has.targets) {
+    throw new Error(`${name} of "${prim.name}" is connected to another prim and holds no value of its own.`);
+  }
+  const samples = saidOf(prim, has).filter(([at]) => !sameTime(at, time));
+  samples.push([time, said]);
+  samples.sort((one, other) => one[0] - other[0]);
+  return { text: restated(text, has, true, samplesSaid(text, indentAt(text, has.span.start), samples)), ...done };
+}
+
+/** Takes the key of a property at a time away. With its last key the property says that value from then on. */
+export function removeKey(text: string, path: string, name: string, time: number): Edited {
+  const layer = readable(text);
+  const prim = primAt(layer, path);
+  const has = animated(prim, name);
+  const done = { paths: [path] };
+  if (has?.written !== 'timeSamples' || !has.samples?.some(sample => sameTime(sample.time, time))) {
+    throw new Error(`${name} of "${prim.name}" has no key at ${numberSaid(time)}.`);
+  }
+  const all = saidOf(prim, has);
+  const samples = all.filter(([at]) => !sameTime(at, time));
+  return {
+    text: samples.length
+      ? restated(text, has, true, samplesSaid(text, indentAt(text, has.span.start), samples))
+      : restated(text, has, false, all[0]?.[1] ?? '0'),
+    ...done,
+  };
+}
+
+/** Makes a property that changes over time say one value: the one it has at a time. */
+export function holdStill(text: string, path: string, name: string, time: number): Edited {
+  const layer = readable(text);
+  const prim = primAt(layer, path);
+  const has = animated(prim, name);
+  if (has?.written !== 'timeSamples') {
+    return { text, paths: [path] };
+  }
+  const said = valueSaid(valueAt(has, time));
+  if (said === undefined) {
+    throw new Error(
+      `The time samples of ${name} of "${prim.name}" are no numbers: change them in the text of the file.`,
+    );
+  }
+  return { text: restated(text, has, false, said), paths: [path] };
+}
+
+/* ---- where a prim stands ---- */
+
+const PLACED = [
+  ['xformOp:translate', 'double3', 'translate'],
+  ['xformOp:rotateXYZ', 'float3', 'rotate'],
+  ['xformOp:scale', 'float3', 'scale'],
+] as const;
+function simpleAt(prim: UsdPrim, time?: number): Simple {
+  const { simple } = transformOf(prim, time);
   if (!simple) {
     throw new Error(
       `"${prim.name}" is placed in another way than by translate, rotateXYZ and scale: change it in the text of the file.`,
     );
   }
-  if (times.length) {
-    throw new Error(`"${prim.name}" moves over time: change its time samples in the text of the file.`);
+  return simple;
+}
+/* writes the order of the operations a prim is placed by, as they are written now */
+function ordered(text: string, path: string): string {
+  const prim = primAt(readable(text), path);
+  const order = SIMPLE_ORDER.filter(name => !!animated(prim, name));
+  return setProperty(
+    text,
+    path,
+    { type: 'token[]', name: 'xformOpOrder', uniform: true },
+    order.length ? `[${order.map(textSaid).join(', ')}]` : null,
+  ).text;
+}
+
+/** Places a prim: where it is, how it is turned (degrees about X, Y and Z) and how large it is. Only a prim whose
+    transform is written as translate, rotateXYZ and scale, or not at all, is placed so; what is not given stays. A
+    prim that moves over time is placed at a time, which sets a key of what is given there. */
+export function placePrim(text: string, path: string, to: Partial<Simple>, time?: number): Edited {
+  const layer = readable(text);
+  const prim = primAt(layer, path);
+  const simple = simpleAt(prim, time);
+  if (transformOf(prim).times.length && time === undefined) {
+    throw new Error(`"${prim.name}" moves over time: say the time at which it is placed.`);
   }
   const next: Simple = { ...simple, ...to };
   const same = (one: Vec3, other: Vec3): boolean => one.every((value, at) => Math.abs(value - (other[at] ?? 0)) < 1e-9);
-  const typeOf = (name: string, fallback: string): string => propertyOf(prim, name)?.type ?? fallback;
-  const parts = [
-    ['xformOp:translate', 'double3', next.translate, AT_REST.translate],
-    ['xformOp:rotateXYZ', 'float3', next.rotate, AT_REST.rotate],
-    ['xformOp:scale', 'float3', next.scale, AT_REST.scale],
-  ] as const;
   let now = text;
-  const order: string[] = [];
-  for (const [name, type, value, rest] of parts) {
-    const written = !!propertyOf(prim, name);
-    /* an operation at rest is not written anew, and one that is written stays, at its new value */
-    if (written || !same(value, rest)) {
-      now = setProperty(now, path, { type: typeOf(name, type), name }, tupleSaid(value)).text;
-      order.push(name);
+  for (const [name, fallback, part] of PLACED) {
+    const has = animated(prim, name);
+    const type = has?.type ?? fallback;
+    if (has?.written === 'timeSamples') {
+      if (to[part] && time !== undefined) {
+        now = setKey(now, path, { type, name }, time, next[part]).text;
+      }
+    } else if (has || !same(next[part], AT_REST[part])) {
+      /* an operation at rest is not written anew, and one that is written stays, at its new value */
+      now = setProperty(now, path, { type, name }, tupleSaid(next[part])).text;
     }
   }
-  const said = `[${order.map(textSaid).join(', ')}]`;
-  now = setProperty(
-    now,
-    path,
-    { type: 'token[]', name: 'xformOpOrder', uniform: true },
-    order.length ? said : null,
-  ).text;
+  return { text: ordered(now, path), paths: [path] };
+}
+
+/** Sets a key of where a prim is, how it is turned and how large it is, at a time: as it is there, or as given. From
+    then on the prim moves over time. */
+export function keyPlace(text: string, path: string, time: number, to: Partial<Simple> = {}): Edited {
+  const prim = primAt(readable(text), path);
+  const next: Simple = { ...simpleAt(prim, time), ...to };
+  let now = text;
+  for (const [name, fallback, part] of PLACED) {
+    now = setKey(now, path, { type: animated(prim, name)?.type ?? fallback, name }, time, next[part]).text;
+  }
+  return { text: timed(ordered(now, path), time), paths: [path] };
+}
+/* a layer that says no end of its time gets one with its first keys: two seconds, or as far as its keys reach */
+function timed(text: string, time: number): string {
+  const layer = readUsd(text);
+  if (metaOf(layer.metadata, 'endTimeCode')) {
+    return text;
+  }
+  const { start, end, perSecond } = timingOf(layer);
+  const from = Math.min(start, time, metaOf(layer.metadata, 'startTimeCode') ? start : 0);
+  const withStart = setLayerMeta(text, 'startTimeCode', numberSaid(from)).text;
+  return setLayerMeta(withStart, 'endTimeCode', numberSaid(Math.max(end, time, from + 2 * perSecond))).text;
+}
+/** Takes the keys of where a prim is, how it is turned and how large it is at a time away. */
+export function unkeyPlace(text: string, path: string, time: number): Edited {
+  const prim = primAt(readable(text), path);
+  const names = SIMPLE_ORDER.filter(name => keyTimes(prim, name).some(at => sameTime(at, time)));
+  if (!names.length) {
+    throw new Error(`"${prim.name}" has no key at ${numberSaid(time)}.`);
+  }
+  let now = text;
+  for (const name of names) {
+    now = removeKey(now, path, name, time).text;
+  }
+  return { text: now, paths: [path] };
+}
+/** Makes a prim that moves over time stand still, as it is at a time. */
+export function stillPlace(text: string, path: string, time: number): Edited {
+  let now = text;
+  for (const name of SIMPLE_ORDER) {
+    now = holdStill(now, path, name, time).text;
+  }
   return { text: now, paths: [path] };
 }
 export { SIMPLE_ORDER };

@@ -17,6 +17,12 @@ export const usdMeta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [{ file: './models/pump.glb', name: 'Pump', parent: '/World' }],
   },
   place_prim: { title: 'Move, turn or scale a prim', effect: { does: 'changes', repeatable: true } },
+  set_key: {
+    title: 'Set a key of a prim at a time',
+    effect: { does: 'changes', repeatable: true },
+    examples: [{ prim: '/World/Crane/Hook', time: 48, position: [0, 6, 0] }],
+  },
+  remove_key: { title: 'Remove a key of a prim', effect: { does: 'removes' } },
   set_attribute: {
     title: 'Set an attribute of a prim',
     effect: { does: 'changes', repeatable: true },
