@@ -419,7 +419,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
-.wz-ans {
+.wz-say {
   min-height: 34px;
   padding: 6px 10px;
   border: 1px solid var(--ctl);
@@ -427,10 +427,10 @@
   text-align: left;
   font-size: 13px;
 }
-.wz-ans:hover {
+.wz-say:hover {
   background: var(--hover);
 }
-.wz-ans.on {
+.wz-say.on {
   border-color: var(--accent);
   background: var(--sel);
   box-shadow: 0 0 0 1px var(--accent);
@@ -495,6 +495,88 @@
 .wz-proposals .wz-none {
   grid-column: 1 / -1;
 }
+/* the step of the tools: the tools of each field as lines, each kept or not */
+.wz-picks {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* a list that is scrolled within the step, as that of the recipes */
+.wz-body[data-at='tools'] {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wz-list.wz-pickl {
+  gap: 0;
+}
+.wz-pickg {
+  flex: none;
+}
+.wz-pickg h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wz-pickg:first-child h4 {
+  margin-top: 0;
+}
+.wz-pickg h4 .i {
+  width: 14px;
+  height: 14px;
+  color: var(--link);
+}
+.wz-pickg h4 span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.wz-pick {
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 14px 16px minmax(120px, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+}
+.wz-pick:hover {
+  background: var(--hover);
+}
+.wz-pick[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.wz-pick .i {
+  width: 16px;
+  height: 16px;
+  color: var(--link);
+}
+.wz-pick small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 12px;
+}
+.wz-pick .wz-box {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ctl);
+  border-radius: 3px;
+  background: var(--editor);
+}
+.wz-pick.on .wz-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--editor);
+}
 /* the card of the tool that is pointed at or has the focus, over the page */
 .wz-card {
   position: fixed;
@@ -503,7 +585,7 @@
   padding: 10px;
   border: 1px solid var(--ctl);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--bg);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
   font-size: 12px;
   pointer-events: none;

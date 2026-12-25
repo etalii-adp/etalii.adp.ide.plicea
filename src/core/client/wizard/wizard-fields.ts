@@ -20,6 +20,20 @@ export interface FieldTool {
    questions and are none of these */
 export const toolsOfFields = <T extends FieldTool>(fields: readonly string[], tools: readonly T[]): T[] =>
   tools.filter(tool => tool.field !== SOFTWARE && fields.includes(tool.field));
+/* those of them that a search finds: every word that is typed is in the tool's name, its sentence or one of the words
+   it is found by; all of them where nothing is typed */
+export const toolsSought = <
+  T extends { readonly label: string; readonly about: string; readonly keywords: readonly string[] },
+>(
+  tools: readonly T[],
+  sought: string,
+): T[] => {
+  const words = sought.toLowerCase().split(/\s+/).filter(Boolean);
+  return tools.filter(tool => {
+    const said = [tool.label, tool.about, ...tool.keywords].join(' ').toLowerCase();
+    return words.every(word => said.includes(word));
+  });
+};
 /* the choices that keep them */
 export const toolOptions = (fields: readonly string[], tools: readonly FieldTool[]): Set<string> =>
   new Set(toolsOfFields(fields, tools).map(tool => tool.option));

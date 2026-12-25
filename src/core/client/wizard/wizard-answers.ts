@@ -382,7 +382,7 @@ export function keepArea(answers: Answers, offered: readonly ListedRecipe[], are
    wizard that was left, and what the last project that was made remembers for the next. Here they are plain values and
    the rules they are read and written by; wizard-kept.ts keeps them. No address is in them, since an address can hold a
    user name, a password or a token. */
-export const KEPT_VERSION = 2;
+export const KEPT_VERSION = 3;
 const KEPT_DAYS = 30;
 /* where a repository goes: a hosting service by its id with the parts of its address, or another address, of which
    only that is kept */
@@ -531,6 +531,13 @@ export function entryOf(text: string, now: Date): KeptEntry | undefined {
     }
     if (isRecord(value.last)) {
       value.last = { ...value.last, fields: [] };
+    }
+    value.version = 2;
+  }
+  /* what was kept before the step of the tools (version 2) was left at a step that is now one further */
+  if (isRecord(value) && value.version === 2) {
+    if (isRecord(value.left) && typeof value.left.step === 'number' && value.left.step > 0) {
+      value.left = { ...value.left, step: value.left.step + 1 };
     }
     value.version = KEPT_VERSION;
   }

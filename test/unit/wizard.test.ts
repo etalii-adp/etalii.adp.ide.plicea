@@ -1,7 +1,8 @@
 /* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the
    project that is made of the answers. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/core/storage';
 import {
@@ -518,4 +519,29 @@ test('another window hears of the project in its list, and is not told to draw e
     [...theirs.solution.all()].map(x => x.id),
     [...ours.solution.all()].map(x => x.id),
   );
+});
+
+test('the wizard names no tool and no field of work but software: what it shows of them is what the catalogue hands it (etalii.adp spec 127, FR-020, SC-006)', () => {
+  const folder = 'src/core/client/wizard';
+  const files = readdirSync(folder).filter(file => /\.tsx?$/.test(file));
+  assert.ok(files.length >= 6, files.join());
+  /* the folders and the labels of the tools, and the fields but that of software, as words in quotes */
+  const names = [
+    ...toolsOf().flatMap(tool => [tool.id ?? '', tool.label ?? '']),
+    ...fieldsOf()
+      .filter(field => !field.software)
+      .flatMap(field => [field.id ?? '', field.label ?? '']),
+  ].filter(name => name.length > 1);
+  assert.ok(names.length > 150, `${names.length} names`);
+  const found: string[] = [];
+  for (const file of files) {
+    const text = readFileSync(join(folder, file), 'utf8');
+    for (const name of names) {
+      const quoted = new RegExp(`(['"\`])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`);
+      if (quoted.test(text)) {
+        found.push(`${file} names ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(found, []);
 });

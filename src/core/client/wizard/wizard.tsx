@@ -440,8 +440,11 @@ const pointing = (tool: string, point: Point): object => ({
   onPointerLeave: () => {
     point(null);
   },
+  /* the focus that the keyboard gave: a step that opens with its first tool focused shows no card unasked */
   onFocus: (event: { currentTarget: HTMLElement }) => {
-    point(tool, event.currentTarget);
+    if (event.currentTarget.matches(':focus-visible')) {
+      point(tool, event.currentTarget);
+    }
   },
   onBlur: () => {
     point(null);
@@ -514,7 +517,7 @@ export const Asked = ({
         return (
           <button
             type="button"
-            class={'wz-ans' + (on ? ' on' : '')}
+            class={'wz-say' + (on ? ' on' : '')}
             role="checkbox"
             aria-checked={on}
             data-ans={one.id}
@@ -653,6 +656,65 @@ export const Brought = ({
       ))}
     </section>
   ) : null;
+
+/* The step of the tools (etalii.adp spec 127, FR-025): every tool of the fields the project is for, by field, each
+   with what it is, kept or not; a search finds one by its name, its sentence or the words it is found by. A tool shows
+   its card as everywhere. */
+export const Tools = ({
+  groups,
+  kept,
+  toggle,
+  point,
+  sought,
+  seek,
+}: {
+  groups: ReadonlyArray<{ readonly field: WizardFieldInfo; readonly tools: readonly WizardToolInfo[] }>;
+  kept: ReadonlySet<string>;
+  toggle: (id: string) => void;
+  point: Point;
+  sought: string;
+  seek: (text: string) => void;
+}): VNode => (
+  <div class="wz-picks">
+    <Search sought={sought} what="tools" seek={seek} />
+    {groups.some(group => group.tools.length) ? '' : <NoMatch sought={sought} what="tool" seek={seek} />}
+    <div class="wz-list wz-pickl">
+      {groups
+        .filter(group => group.tools.length)
+        .map(({ field, tools }) => (
+          <section class="wz-pickg" role="group" aria-label={field.label}>
+            <h4>
+              {ico(field.icon)}
+              {field.label}
+              <span>{tools.filter(tool => kept.has(tool.option)).length} kept</span>
+            </h4>
+            {tools.map(tool => {
+              const on = kept.has(tool.option);
+              return (
+                <button
+                  type="button"
+                  class={'wz-pick' + (on ? ' on' : '')}
+                  role="checkbox"
+                  aria-checked={on}
+                  aria-disabled={!tool.here}
+                  data-tool={tool.id}
+                  onClick={() => {
+                    toggle(tool.id);
+                  }}
+                  {...pointing(tool.id, point)}
+                >
+                  <span class="wz-box" aria-hidden="true" />
+                  {ico(tool.icon)}
+                  <b>{tool.label}</b>
+                  <small>{tool.about}</small>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+    </div>
+  </div>
+);
 
 /* The examples, under the kinds of solution: a project is made as a copy of one in place of answering the questions.
    choose gets the one that was clicked and whether it was clicked a second time; press gets the one a key was pressed

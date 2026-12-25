@@ -403,7 +403,7 @@ const OFFER: Offer = {
   recipes: RECIPES,
   workspaces: ['w1', 'w2'],
   services: ['github', 'gitlab'],
-  steps: 6,
+  steps: 7,
   fields: fieldsOf().map(field => field.id ?? ''),
   toolsOf: fields => toolOptions(fields, TOOLS),
 };
@@ -489,7 +489,7 @@ test('answers that were left are written without an address, and gone on with as
   const at = new Date('2026-12-24T12:50:00Z');
   const left = leftOf(answers, 3, keptRemote('github', { owner: 'etalii-adp' }), at);
   assert.ok(left);
-  const text = JSON.stringify({ version: 2, left });
+  const text = JSON.stringify({ version: 3, left });
   assert.ok(!/:\/\/|@|address|typed"\s*:\s*"http/.test(text), text);
   const entry = entryOf(text, new Date('2026-12-25T00:00:00Z'));
   assert.deepEqual(entry?.left, left);
@@ -538,7 +538,7 @@ test('what was kept and is no longer offered is left out and counted, and nothin
   assert.equal(again?.gone, 4);
   assert.deepEqual(
     [again?.answers.workspace, again?.remote, again?.step, again?.answers.options.has('cobol')],
-    ['w1', undefined, 5, false],
+    ['w1', undefined, 6, false],
   );
   assert.deepEqual([...(again?.answers.touched ?? [])], []);
   assert.deepEqual([...(again?.answers.aside ?? [])], []);
@@ -557,18 +557,25 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   startWithSize(answers, size('web'), ASKED('web'), RECIPES);
   const left = leftOf(answers, 1, keptRemote('github', { owner: 'etalii-adp' }), new Date('2026-12-20T12:00:00Z'));
   const last = remembered(undefined, answers, RECIPES, keptRemote('github', { owner: 'etalii-adp' }));
-  const good = { version: 2, left, last };
+  const good = { version: 3, left, last };
   assert.deepEqual(entryOf(JSON.stringify(good), now), good);
-  assert.deepEqual(entryOf('{"version":2}', now), { version: 2 });
+  assert.deepEqual(entryOf('{"version":3}', now), { version: 3 });
   /* what was kept before the fields of work is still read (etalii.adp spec 127, FR-027): a kind of solution was of the
      field of software */
   const { fields: _leftFields, ...leftThen } = left!;
   const { fields: _lastFields, ...lastThen } = last;
   assert.deepEqual(entryOf(JSON.stringify({ version: 1, left: leftThen, last: lastThen }), now), {
-    version: 2,
-    left: { ...leftThen, fields: [SOFTWARE] },
+    version: 3,
+    left: { ...leftThen, fields: [SOFTWARE], step: leftThen.step + 1 },
     last: { ...lastThen, fields: [] },
   });
+  /* and what was kept before the step of the tools: a step after the first is one further, the first is the first */
+  assert.deepEqual(entryOf(JSON.stringify({ version: 2, left, last }), now), {
+    version: 3,
+    left: { ...left, step: left!.step + 1 },
+    last,
+  });
+  assert.equal(entryOf(JSON.stringify({ version: 2, left: { ...left, step: 0 } }), now)?.left?.step, 0);
   assert.deepEqual(
     restored(entryOf(JSON.stringify({ version: 1, left: leftThen }), now)!.left!, OFFER)?.answers.fields,
     [SOFTWARE],
@@ -579,7 +586,7 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
     'null',
     '[]',
     '"text"',
-    JSON.stringify({ ...good, version: 3 }),
+    JSON.stringify({ ...good, version: 4 }),
     JSON.stringify({ ...good, left: { ...left, fields: 'software' } }),
     JSON.stringify({ ...good, last: { ...last, fields: [1] } }),
     JSON.stringify({ left, last }),
@@ -604,7 +611,7 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   assert.ok(old('2026-11-24T12:00:00Z'));
   assert.equal(old('2026-11-23T12:00:00Z'), undefined);
   assert.deepEqual(entryOf(JSON.stringify({ ...good, left: { ...left, at: '2026-01-01T00:00:00Z' } }), now), {
-    version: 2,
+    version: 3,
     last,
   });
 });
@@ -807,7 +814,7 @@ test('the fields are kept with what is left and remembered with the last project
   answers.name = 'Quartet';
   const left = leftOf(answers, 0, undefined, new Date('2026-12-25T12:00:00Z'));
   assert.deepEqual([left?.start, left?.fields], [{ fields: true }, [other]]);
-  const entry = entryOf(JSON.stringify({ version: 2, left }), new Date('2026-12-26T00:00:00Z'));
+  const entry = entryOf(JSON.stringify({ version: 3, left }), new Date('2026-12-26T00:00:00Z'));
   const again = restored(entry!.left!, OFFER);
   assert.deepEqual(
     [again?.answers.fields, sorted(again!.answers.options), again?.gone],

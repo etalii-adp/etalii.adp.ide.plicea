@@ -33,10 +33,11 @@ import {
   Sizes,
   Summary,
   ToolCard,
+  Tools,
   Wizard,
   type Proposed,
 } from './wizard.tsx';
-import { cardOf, chooseField, keepProposed, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
+import { cardOf, chooseField, keepProposed, keepTool, toolOptions, toolsOfFields, toolsSought } from './wizard-fields';
 import { FIRST, proposalsOf, proposalsOfAnswers, questionsOf, type Proposal } from './wizard-guide';
 import { keptFor } from './wizard-kept';
 import {
@@ -83,6 +84,12 @@ const STEPS = [
     label: 'Project',
     title: 'What is the project for?',
     about: 'Choose one or more. Each brings the tools that are made for it.',
+  },
+  {
+    id: 'tools',
+    label: 'Tools',
+    title: 'Which tools does it start with?',
+    about: 'The tools of what the project is for. Keep the ones it starts with: every other can be added later.',
   },
   {
     id: 'technology',
@@ -362,15 +369,20 @@ async function start(): Promise<void> {
     list.reduce((count, level) => count + 1 + countOf(level.children), 0);
   /* the fields that are chosen, as the catalogue has them and in its order */
   const fields = () => catalogue.fields.filter(field => answers.fields.includes(field.id));
-  /* the steps that ask nothing of what is being made: all between the first and the name for a copy of an example and
-     an empty project, and those on technology and delivery for a project that is no software */
+  /* the steps that ask nothing of what is being made (etalii.adp spec 127, FR-025): all between the first and the name
+     for a copy of an example and an empty project, that of the tools where no field with tools is chosen, and those on
+     technology and delivery for a project that is no software */
   const skipped = (): number[] => {
     if (asksNoRecipes(answers)) {
       return STEPS.flatMap((_one, i) => (i > 0 && i < NAMING ? [i] : []));
     }
-    return answers.sizeId
-      ? []
-      : STEPS.flatMap((one, i) => (one.id === 'technology' || one.id === 'delivery' ? [i] : []));
+    /* the tools are those of the fields that are no software, which has its questions instead */
+    const tools = toolsOfFields(answers.fields, catalogue.tools).length > 0;
+    return STEPS.flatMap((one, i) =>
+      (one.id === 'tools' && !tools) || ((one.id === 'technology' || one.id === 'delivery') && !answers.sizeId)
+        ? [i]
+        : [],
+    );
   };
   /* the step after or before one, past those that ask nothing */
   const beside = (from: number, by: 1 | -1): number => {
@@ -471,6 +483,19 @@ async function start(): Promise<void> {
                   }),
             ]),
       );
+    }
+    if (id === 'tools') {
+      return h(Tools, {
+        key: id,
+        groups: fields()
+          .filter(field => !field.software)
+          .map(field => ({ field, tools: toolsSought(toolsOfFields([field.id], catalogue.tools), sought) })),
+        kept: answers.options,
+        toggle: pickTool,
+        point,
+        sought,
+        seek,
+      });
     }
     if (id === 'technology' || id === 'delivery') {
       const usual = new Set(size()?.suggests);
@@ -647,6 +672,7 @@ async function start(): Promise<void> {
     askSoon();
     /* what was typed to find something is of the step it was typed on, and so is what was said to be left out */
     if (step !== shows) {
+      point(null);
       sought = '';
       gone = saysGone ? gone : 0;
     }
@@ -912,7 +938,7 @@ async function start(): Promise<void> {
       }
       now.at++;
       render(false);
-      ($maybe('.wz-ans', stage) ?? $maybe('.wz-prop', stage) ?? $maybe('[data-help]', stage))?.focus();
+      ($maybe('.wz-say', stage) ?? $maybe('.wz-prop', stage) ?? $maybe('[data-help]', stage))?.focus();
     });
     return h(Asked, {
       title: question.title,
@@ -943,7 +969,7 @@ async function start(): Promise<void> {
     described = '';
     point(null);
     render(false);
-    $maybe(helping ? '.wz-ans' : '[data-help]', stage)?.focus();
+    $maybe(helping ? '.wz-say' : '[data-help]', stage)?.focus();
   });
   function proposed(): Proposed[] {
     const software = catalogue.fields.find(field => field.software);
@@ -999,7 +1025,7 @@ async function start(): Promise<void> {
   const pickSize = idle((id: string, again: boolean) => {
     choose(id);
     if (again) {
-      step = 1;
+      step = beside(0, 1);
       render();
     } else {
       show(`[data-size="${id}"]`);
@@ -1137,7 +1163,7 @@ async function start(): Promise<void> {
     }
     choose(to);
     if (key === 'Enter') {
-      step = 1;
+      step = beside(0, 1);
       render();
     } else {
       show(`[data-size="${to}"]`);
