@@ -6,7 +6,7 @@ The help of a language in the IDE: what a language service finds wrong in the fi
 
 ## What you can do
 
-- See what a language service found in a file of its language in the Problems window, each finding at its file, line and column, with the language that found it beside it. What you put right goes from the list as you type.
+- See what a language service found in a file of its language in the Problems window, each finding at its file, line and column, with the language that found it beside it. What you put right goes from the list as you type, and what a change does to the other files you have open shows there a moment later: a name you change in one file is marked in the open files that use it.
 - Rely on it without setting anything up for each file: a language tool serves every file of its language in a project, wherever the file is, and its language service starts when the first of them is shown.
 - Put a finding right where its language service offers a way: Show Context Actions (Alt+Enter, or the first line of the right-click menu of the text) lists the ways for the place of the cursor and applies the one you choose as one step of the history.
 - Leave it alone: a language service that nobody asked anything for ten minutes is ended, keeps what it found in the Problems, and starts again when it is next needed. One that ends by itself is started again, three times at most; after that the Problems say why it stopped, with the error the language service gave.

@@ -167,6 +167,21 @@ test('one that says when it read the project is asked what it finds only from th
   );
 });
 
+test('a change of one file asks again what is found in the other open files', async () => {
+  const said = language('Across', ['--named', '--across']);
+  const to = heard();
+  const host = hostOf(root, to);
+  await call(said, 'opened', { file: 'a.tl', text: 'def alpha\n', version: 1 }, host);
+  await call(said, 'opened', { file: 'b.tl', text: 'needs alpha\n', version: 1 }, host);
+  assert.equal((await call<LanguageStateOf>(said, 'state', {}, host)).state, 'running');
+  await new Promise(done => setTimeout(done, 400));
+  assert.equal(to.found.get('Across')?.get('b.tl'), undefined, 'the other file says what alpha is');
+  await call(said, 'typed', { file: 'a.tl', text: 'def gamma\n', version: 2 }, host);
+  await until(() => to.found.get('Across')?.get('b.tl')?.length === 1, 'the file that was not typed in is asked again');
+  await call(said, 'typed', { file: 'a.tl', text: 'def alpha\n', version: 3 }, host);
+  await until(() => to.found.get('Across')?.get('b.tl') === undefined, 'and again once the name is back');
+});
+
 test('a finding said under two names is one finding, and how it is to be drawn is kept', async () => {
   let open: (() => void) | undefined;
   const said = language('Twice', ['--named', '--twice'], {
