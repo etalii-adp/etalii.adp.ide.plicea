@@ -53,6 +53,22 @@ const PLACE: AgentParameters = {
   required: ['file', 'line', 'column'],
 };
 
+const RENAME: AgentParameters = {
+  type: 'object',
+  properties: {
+    file: FILE,
+    line: LINE,
+    column: COLUMN,
+    to: { type: 'string', description: 'The new name.', minLength: 1, maxLength: 500 },
+    apply: {
+      type: 'boolean',
+      description:
+        'True to change the files. False to list the files that would change, and how many places in each, without changing anything.',
+    },
+  },
+  required: ['file', 'line', 'column', 'to', 'apply'],
+};
+
 interface Shown {
   readonly file: string;
   readonly text: string;
@@ -203,6 +219,87 @@ function placesOf(answer: unknown, address: (uri: string) => string | undefined)
   });
 }
 
+/** What `rename` answers: the files a rename changes, with the places it changes in each, and whether it was applied. */
+export interface LanguageRenamed {
+  readonly files: ReadonlyArray<{ readonly file: string; readonly changes: number }>;
+  readonly applied: boolean;
+}
+/* the most files one rename changes */
+export const MOST_RENAMED = 2000;
+
+interface TextEdit {
+  readonly range?: unknown;
+  readonly newText?: unknown;
+}
+interface Edited {
+  readonly kind?: unknown;
+  readonly textDocument?: { readonly uri?: unknown };
+  readonly edits?: readonly TextEdit[];
+}
+/* What a rename changes, by file of the project: read from either form the protocol answers it in. A rename that
+   reaches a file outside the project, or that makes, moves or removes a file, is refused as a whole: it is all of it
+   or nothing (FR-017). */
+function editsOf(answer: unknown, address: (uri: string) => string | undefined): Map<string, TextEdit[]> {
+  const edit = answer as {
+    changes?: Readonly<Record<string, readonly TextEdit[]>>;
+    documentChanges?: readonly Edited[];
+  } | null;
+  const byUri: Array<[string, readonly TextEdit[]]> = [];
+  for (const one of edit?.documentChanges ?? []) {
+    if (one.kind !== undefined || typeof one.textDocument?.uri !== 'string') {
+      throw new Error('The rename would make, move or remove a file, which is not done here. Nothing was changed.');
+    }
+    byUri.push([one.textDocument.uri, one.edits ?? []]);
+  }
+  if (!edit?.documentChanges) {
+    byUri.push(...Object.entries(edit?.changes ?? {}));
+  }
+  const byFile = new Map<string, TextEdit[]>();
+  for (const [uri, edits] of byUri) {
+    if (!edits.length) {
+      continue;
+    }
+    const file = address(uri);
+    if (file === undefined) {
+      throw new Error(
+        `The rename would change ${uri.replace(/^file:\/\//, '')}, which is outside the project. Nothing was changed.`,
+      );
+    }
+    byFile.set(file, [...(byFile.get(file) ?? []), ...edits]);
+  }
+  if (byFile.size > MOST_RENAMED) {
+    throw new Error(`The rename would change ${byFile.size} files, more than ${MOST_RENAMED}. Nothing was changed.`);
+  }
+  return byFile;
+}
+/* a text with the edits of a rename made in it; refused where they are no places of it, or two of them overlap */
+function edited(file: string, text: string, edits: readonly TextEdit[]): string {
+  const starts = [0];
+  for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) {
+    starts.push(at + 1);
+  }
+  const offset = ({ line, character }: Position): number =>
+    line >= starts.length ? text.length : Math.min(starts[line] + character, starts[line + 1] ?? text.length);
+  const placed = edits
+    .map(one => {
+      if (!isRange(one.range) || typeof one.newText !== 'string') {
+        throw new Error(`The language service answered a change of ${file} that cannot be read. Nothing was changed.`);
+      }
+      return { from: offset(one.range.start), to: offset(one.range.end), text: one.newText };
+    })
+    .sort((one, other) => other.from - one.from || other.to - one.to);
+  let now = text;
+  let before = text.length;
+  for (const one of placed) {
+    if (one.to < one.from || one.to > before) {
+      throw new Error(`The language service answered changes of ${file} that overlap. Nothing was changed.`);
+    }
+    now = now.slice(0, one.from) + one.text + now.slice(one.to);
+    before = one.from;
+  }
+  return now;
+}
+
 /* ---- the calls -------------------------------------------------------------------------------------------------- */
 
 /** The calls of a language tool, for the language it says. */
@@ -320,6 +417,65 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
           answer.length
             ? answer.map(one => `${one.file}:${one.line}:${one.column}: ${one.text}`).join('\n')
             : 'No use in the project was found.',
+      },
+    },
+    rename: {
+      title: `Rename a name in every ${label} file that uses it`,
+      arguments: RENAME,
+      run: async (
+        { file, line, column, to, apply }: Place & { to: string; apply: boolean },
+        host,
+      ): Promise<LanguageRenamed> => {
+        const asked = await languageAsk(
+          said,
+          host,
+          'rename',
+          'textDocument/rename',
+          { file, line, column },
+          { newName: to },
+          30_000,
+        );
+        if (!asked) {
+          throw new Error(
+            `The ${label} language service does not rename here: it is not running, or it cannot rename.`,
+          );
+        }
+        const byFile = editsOf(asked.answer, asked.address);
+        const files = [...byFile]
+          .map(([one, edits]) => ({ file: one, changes: edits.length }))
+          .sort((one, other) => (one.file < other.file ? -1 : one.file > other.file ? 1 : 0));
+        if (!files.length) {
+          throw new Error('There is nothing to rename at this place.');
+        }
+        if (!apply) {
+          return { files, applied: false };
+        }
+        const { rewrite } = host;
+        if (!rewrite) {
+          throw new Error('Files of the project cannot be changed from here. Nothing was changed.');
+        }
+        const texts: Record<string, string> = {};
+        for (const [one, edits] of byFile) {
+          const text = await languageFile(said, host, one);
+          if (text === undefined) {
+            throw new Error(`${one} cannot be read as text. Nothing was changed.`);
+          }
+          texts[one] = edited(one, text, edits);
+        }
+        await rewrite(`Rename to ${to}`, texts);
+        return { files, applied: true };
+      },
+      agent: {
+        description: `Renames the name at a place in a ${label} file, in every file of the project that uses it, as one step of the history that one Undo takes back. With apply false nothing is changed and the files that would change are listed. All files change or none: where one cannot be changed, nothing is.`,
+        meta: {
+          title: `Rename in ${label}`,
+          effect: { does: 'changes', repeatable: false },
+          when: 'To give a function, a type or a variable another name everywhere it is used, rather than editing each file.',
+        },
+        said: (answer: LanguageRenamed) =>
+          `${answer.applied ? 'Changed' : 'Would change'} ${answer.files.length} ${answer.files.length === 1 ? 'file' : 'files'}:\n${answer.files
+            .map(one => `${one.file}: ${one.changes} ${one.changes === 1 ? 'place' : 'places'}`)
+            .join('\n')}`,
       },
     },
     findings: {

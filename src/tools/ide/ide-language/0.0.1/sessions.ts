@@ -231,7 +231,7 @@ const CAPABILITIES = {
     configuration: true,
     diagnostics: { refreshSupport: true },
     workspaceFolders: true,
-    workspaceEdit: { documentChanges: false },
+    workspaceEdit: { documentChanges: true },
     didChangeWatchedFiles: { dynamicRegistration: false },
   },
   window: { workDoneProgress: false },

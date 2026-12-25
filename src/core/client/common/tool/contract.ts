@@ -938,6 +938,15 @@ export interface PageLanguage {
   /* where the name at a place is defined, and where it is used, each with the text of its line where that was read */
   definition: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
   uses: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
+  /* Another name for the name at a place, in every file that uses it: the files that change, with the places in each.
+     Without `apply` nothing changes; with it they change as one step of the history, all or none. Refused with the
+     reason where it cannot be done */
+  rename: (address: string, line: number, column: number, to: string, apply: boolean) => Promise<PageRenamed>;
+}
+/* what a rename changes, or would */
+export interface PageRenamed {
+  readonly files: ReadonlyArray<{ readonly file: string; readonly changes: number }>;
+  readonly applied: boolean;
 }
 /* a place in a file of the project, as a language service names it */
 export interface PagePlace {

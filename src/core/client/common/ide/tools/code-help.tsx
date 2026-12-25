@@ -85,3 +85,29 @@ export const HelpPlaces = ({
     ))}
   </div>
 );
+
+/** What a rename asks: the new name, beside the one it takes the place of. */
+export const RenameName = ({ name }: { name: string }): VNode => (
+  <>
+    <label htmlFor="rn-n">New name for {name}</label>
+    <input class="in mono" id="rn-n" value={name} spellcheck={false} />
+  </>
+);
+
+/** The files a rename changes, before it changes them. */
+export const RenameFiles = ({
+  files,
+}: {
+  files: ReadonlyArray<{ readonly file: string; readonly changes: number }>;
+}): VNode => (
+  <>
+    <p>{files.length === 1 ? 'One file changes.' : `${files.length} files change.`} One Undo takes all of it back.</p>
+    <ul class="rename-files mono">
+      {files.map(one => (
+        <li>
+          <b>{one.file}</b> <span>{one.changes === 1 ? '1 place' : `${one.changes} places`}</span>
+        </li>
+      ))}
+    </ul>
+  </>
+);
