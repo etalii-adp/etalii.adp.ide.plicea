@@ -2698,6 +2698,13 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   /* the Relation tool: a drag from one card to another draws an arrow, which is selected */
   await page.locator('#toolbox [data-way="relation"]').click();
   await page.locator('#doc .cv.relating').waitFor();
+  /* the cards move while the Toolbox opens beside them: the drag starts once they stand still */
+  for (let at = await middle('Quality'), still = 0, tries = 0; still < 3 && tries < 60; tries++) {
+    await page.waitForTimeout(100);
+    const now = await middle('Quality');
+    still = now[0] === at[0] && now[1] === at[1] ? still + 1 : 0;
+    at = now;
+  }
   await drag(await middle('Documentation'), await middle('Quality'));
   await page.waitForFunction(
     key => [...document.querySelectorAll('#cv-hits path')].some(p => p.dataset.arrow === key),
@@ -2722,16 +2729,19 @@ await test('canvas: the Relation tool draws an arrow from one item to another, a
   await page.keyboard.press('Escape');
   await page.locator('#doc .cv-end').first().waitFor({ state: 'detached' });
   /* a point of the arrow, on its line, where no card lies over it */
-  const [x, y] = await page.locator(`#cv-hits path[data-arrow="${documentation}>${delivery}"]`).evaluate(path => {
-    const length = path.getTotalLength();
-    for (let i = 1; i < 20; i++) {
-      const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
-      if (document.elementFromPoint(at.x, at.y) === path) {
-        return [at.x, at.y];
+  const [x, y] = await (
+    await page.waitForFunction(key => {
+      const path = [...document.querySelectorAll('#cv-hits path')].find(one => one.dataset.arrow === key);
+      const length = path?.getTotalLength() ?? 0;
+      for (let i = 1; path && i < 20; i++) {
+        const at = path.getPointAtLength((length * i) / 20).matrixTransform(path.getScreenCTM());
+        if (document.elementFromPoint(at.x, at.y) === path) {
+          return [at.x, at.y];
+        }
       }
-    }
-    return [0, 0];
-  });
+      return null;
+    }, `${documentation}>${delivery}`)
+  ).jsonValue();
   await page.mouse.click(x, y);
   await page.locator('#doc .cv-end').first().waitFor();
   await page.keyboard.press('Delete');
