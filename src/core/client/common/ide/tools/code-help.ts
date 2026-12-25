@@ -441,8 +441,14 @@ function typed(event: Event): void {
     }
     return;
   }
-  /* asked once the key was drawn, never on its own turn */
-  setTimeout(() => void complete(one), 0);
+  /* asked once the key was drawn, never on its own turn, and not where another key came first: a new line after a
+     name asks for nothing */
+  const [text, offset] = [field.value, field.selectionStart];
+  setTimeout(() => {
+    if (field.value === text && field.selectionStart === offset) {
+      void complete(one);
+    }
+  }, 0);
 }
 
 function clicked(event: MouseEvent): void {
