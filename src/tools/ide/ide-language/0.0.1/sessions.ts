@@ -656,6 +656,7 @@ export type LanguageHost = Pick<
   | 'worker'
   | 'settingsSchemas'
   | 'text'
+  | 'names'
   | 'trust'
 >;
 

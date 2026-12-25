@@ -1,6 +1,6 @@
 /* What a tool's service is handed for an item of its kind (etalii.adp spec 119, part A, contracts/tool-calls.md), whoever
    makes the call: a page (tool-calls.ts) or the agent a person set (agent/tools.ts). */
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { allTools } from '../../loader/set';
@@ -161,6 +161,18 @@ export async function toolServiceHost(
         return undefined;
       }
       return new TextDecoder().decode(bytes);
+    },
+    names: async folder => {
+      if (folder.startsWith('/') || folder.split('/').includes('..')) {
+        return [];
+      }
+      try {
+        /* a folder a link leads to is read where the link leads, as its files are */
+        await project.disk.absolute(folder ? `${folder}/-` : '-');
+        return await readdir(await project.disk.holds(folder ? `${folder}/-` : '-'));
+      } catch {
+        return [];
+      }
     },
     ...(call
       ? {

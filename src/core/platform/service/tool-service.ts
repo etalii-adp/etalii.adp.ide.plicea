@@ -141,6 +141,10 @@ export interface ToolServiceHost {
       there is none, it is no text or it is larger than a text a tool reads at once. Wherever Plicea runs, the online
       version included, as a file a document names beside it is read (the schema of a JSON file) */
   readonly text?: (address: string) => Promise<string | undefined>;
+  /** the names of what a folder of the project holds, files and folders alike, by the folder's address from the
+      project's root ('' for the root itself): none where it is no folder of the project. Wherever Plicea runs, the
+      online version included, as the files a document is made of beside it are found (the parts of a description) */
+  readonly names?: (folder: string) => Promise<readonly string[]>;
   /** Writes the whole texts of files of the project, each by its address from the project's root, as one command of
       the person who asks, under a label the history lists it by: all of them are written or none, and one Undo takes
       all of it back (etalii.adp spec 126, FR-017). Refused, with nothing written, where one of them is not there, is
