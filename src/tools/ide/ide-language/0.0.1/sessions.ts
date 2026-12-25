@@ -104,6 +104,8 @@ interface Session {
      so it is not asked until then */
   until?: string;
   ununtil?: () => void;
+  /* the wait after a change of one file, before the other open files are asked again */
+  others?: ReturnType<typeof setTimeout>;
   /* who waits to hear what it found in a file, by the file's address */
   readonly looks: Map<string, () => void>;
   /* when it was started again after ending by itself */
@@ -682,10 +684,38 @@ function tellOpen(session: Session, file: string): void {
       contentChanges: [piece ?? { text: open.text }],
     });
   }
+  const changed = open.toldText !== undefined;
   open.toldText = open.text;
   if (session.pulls) {
     pull(session, file, uri, client, open.told);
+    if (changed) {
+      pullOthers(session, file);
+    }
   }
+}
+
+/* how long after the last change of a file the other open files are asked again, in milliseconds: typing asks once */
+const OTHERS_AFTER = 300;
+
+/* A change of one file changes what is found in the files that use it, and a language service that tells nothing by
+   itself says so of no file it is not asked of: the other open files are asked again, once typing rests. */
+function pullOthers(session: Session, changed: string): void {
+  clearTimeout(session.others);
+  const wait = setTimeout(() => {
+    session.others = undefined;
+    const client = session.client;
+    if (!client || !session.pulls || session.state !== 'running') {
+      return;
+    }
+    for (const [file, open] of session.open) {
+      const uri = uriIn(session, file);
+      if (file !== changed && uri && open.told) {
+        pull(session, file, uri, client, open.told);
+      }
+    }
+  }, OTHERS_AFTER);
+  (wait as { unref?: () => void }).unref?.();
+  session.others = wait;
 }
 
 /* where an offset of a text is, as the protocol counts it: a line ends at \r\n, \n or \r */

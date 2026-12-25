@@ -74,7 +74,33 @@ function foundIn(uri) {
       ? [{ range: first, severity: 1, code: 'T404', source: 'test', message: 'This file is not on disk.' }]
       : []),
     ...foundInText(uri),
+    ...foundAcross(uri),
   ];
+}
+
+/* with --across, a line `needs <word>` is odd unless a file that is open says `def <word>`: what is found in one file
+   depends on the text of another */
+function foundAcross(uri) {
+  if (!flags.includes('--across')) {
+    return [];
+  }
+  const said = [...texts.values()].join('\n');
+  return textOf(uri)
+    .split('\n')
+    .flatMap((line, at) => {
+      const needs = /^needs (\w+)/.exec(line);
+      return !needs || said.includes(`def ${needs[1]}`)
+        ? []
+        : [
+            {
+              range: { start: { line: at, character: 6 }, end: { line: at, character: 6 + needs[1].length } },
+              severity: 2,
+              code: 'T006',
+              source: 'test',
+              message: `No file says what ${needs[1]} is.`,
+            },
+          ];
+    });
 }
 
 function foundInText(uri) {
