@@ -22,6 +22,8 @@ import { EventSchema, type Event } from '../../../storage/gen/adp/storage/v1/env
 import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import { BYTES } from '../../../storage/collaborate/protocol';
 import { bytesOf } from '../../../platform/base64';
+import { CheckProgress, Severity, StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
+import type { SharedFindings } from '../../../storage/collaborate/findings';
 import type { GuestProject, GuestServer } from './project';
 import { present } from '../../../platform/present';
 
@@ -68,6 +70,14 @@ export interface HostAsked {
   readonly arguments?: string;
   readonly path?: string;
 }
+const SEVERITIES = { error: Severity.ERROR, warning: Severity.WARNING, info: Severity.INFO } as const;
+const PROGRESS = {
+  off: CheckProgress.OFF,
+  waiting: CheckProgress.WAITING,
+  checking: CheckProgress.CHECKING,
+  checked: CheckProgress.CHECKED,
+  failed: CheckProgress.FAILED,
+} as const;
 /* the call the host's changes are told under: no page made it */
 const HOST = 'host';
 
@@ -86,6 +96,9 @@ export abstract class GuestWire implements Backend {
   /* the changes of the documents are numbered here: the program's, and the ones this says itself */
   private contentRevision = 0;
   private historyRevision = 1;
+  /* what the host's checks found in what is shared, as the host last said it */
+  private found: SharedFindings = { findings: [], checks: [] };
+  private statusRevision = 1;
 
   constructor(
     protected readonly server: GuestServer,
@@ -109,6 +122,9 @@ export abstract class GuestWire implements Backend {
     const name = nameOf(method);
     if (name === 'History.Read') {
       return create(method.output, this.history() as unknown as MessageInitShape<O>);
+    }
+    if (name === 'Status.Read') {
+      return create(method.output, this.status() as unknown as MessageInitShape<O>);
     }
     const answer = await this.answer(name, method, request, options);
     /* a guest's settings are its browser's own: the worker keeps none of them, and is gone with the page */
@@ -167,7 +183,8 @@ export abstract class GuestWire implements Backend {
       this.tell(event);
       return;
     }
-    if (event.store === 'History') {
+    /* what the program in the worker finds in its own copy is not told either: the host's checks saw the whole */
+    if (event.store === 'History' || event.store === 'Status') {
       return;
     }
     if (event.store !== 'Content') {
@@ -242,6 +259,42 @@ export abstract class GuestWire implements Backend {
   private history() {
     const { undo, redo } = this.labels();
     return { revision: this.historyRevision, entries: [], undoLabel: undo, redoLabel: redo };
+  }
+
+  /** What the host's checks found in what is shared now, which the page lists as the host's does. */
+  findings(found: SharedFindings): void {
+    this.found = found;
+    void this.ready.then(() => {
+      this.statusRevision++;
+      this.tell(
+        create(EventSchema, {
+          store: 'Status',
+          projectId: this.project.id,
+          revision: this.statusRevision,
+          cause: HOST,
+          user: '',
+          changes: toBinary(StatusSnapshotSchema, create(StatusSnapshotSchema, this.status())),
+        }),
+      );
+    });
+  }
+  private status(): MessageInitShape<typeof StatusSnapshotSchema> {
+    return {
+      revision: this.statusRevision,
+      problems: this.found.findings.map(({ item, severity, message, file, line, column, code }) => ({
+        itemId: item,
+        severity: SEVERITIES[severity],
+        message,
+        paths: file ? [file] : [],
+        ...(line ? { line, column: column ?? 1 } : {}),
+        ...(code ? { toolCode: code } : {}),
+      })),
+      checks: this.found.checks.map(({ item, state, ...counted }) => ({
+        itemId: item,
+        progress: PROGRESS[state],
+        ...counted,
+      })),
+    };
   }
 
   get state(): BackendState {

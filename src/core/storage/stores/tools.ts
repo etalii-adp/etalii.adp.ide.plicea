@@ -14,6 +14,8 @@ export interface FoundSetting {
   readonly ok: boolean;
   /* what the tool offers to do to put it right, as the words of a button; none where it offers nothing */
   readonly fetches?: string;
+  /* true where the setting names a program its tool fetched, which can be taken away again */
+  readonly removes?: boolean;
 }
 
 /* The calls to the services of a project's tools, and what the tools tell the page. */
@@ -56,24 +58,55 @@ export class ToolsStore {
 
   /** What a setting of a tool comes to where the program runs, with the tool's settings as the dialog holds them. */
   async found(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<FoundSetting> {
-    const { said, ok, fetches } = await this.calls(Tools.method.found, {
+    const { said, ok, fetches, removes } = await this.calls(Tools.method.found, {
       tool,
       key,
       settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
     });
-    return { said, ok, ...(fetches ? { fetches } : {}) };
+    return { said, ok, ...(fetches ? { fetches } : {}), ...(removes ? { removes } : {}) };
   }
 
   /** Has the tool put right what is wrong with a setting, as it offered (FoundSetting.fetches): the value the setting
       takes, as the path of the program that was installed. */
-  async fetch(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<string> {
-    const { value } = await this.calls(Tools.method.found, {
+  async fetch(
+    tool: string,
+    key: string,
+    settings: Readonly<Record<string, unknown>>,
+    /* told how far it is while it runs, as the bytes of a download that came of those there are */
+    progress?: (done: number, of: number) => void,
+  ): Promise<string> {
+    const unheard = progress
+      ? this.on('found', `${tool}/${key}`, body => {
+          const { done, of } = body as { done?: number; of?: number };
+          progress(Number(done) || 0, Number(of) || 0);
+        })
+      : undefined;
+    try {
+      const { value } = await this.calls(Tools.method.found, {
+        tool,
+        key,
+        settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
+        fetch: true,
+      });
+      return value;
+    } finally {
+      unheard?.();
+    }
+  }
+
+  /** Ends a fetch of a setting that runs, as the person asked: the fetch is refused then. */
+  async cancelFetch(tool: string, key: string): Promise<void> {
+    await this.calls(Tools.method.found, { tool, key, settings: {}, cancel: true });
+  }
+
+  /** Takes away the program a setting names, where its tool fetched it (FoundSetting.removes). */
+  async remove(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<void> {
+    await this.calls(Tools.method.found, {
       tool,
       key,
       settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
-      fetch: true,
+      remove: true,
     });
-    return value;
   }
 
   /** Is told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go. */

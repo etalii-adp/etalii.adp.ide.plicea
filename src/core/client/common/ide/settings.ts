@@ -497,13 +497,19 @@ const Body = ({
         if (value === '' && levelledSettingOf(key)) {
           value = undefined;
         }
-        staged.set(stagedKey(level, key), { level, key, value });
+        /* what is set of a setting only a person sets while the dialog shows another level, as the program a tool
+           installed for it, is the person's (etalii.adp spec 126, FR-024) */
+        const at = settableAt(key, level) || !levels.includes('user') ? level : 'user';
+        staged.set(stagedKey(at, key), { level: at, key, value });
         redraw(count => count + 1);
       },
       record: keyOf,
       found: ({ tool, key, settings: held }) =>
         openedProject()?.tools.found(tool, key, held) ?? Promise.resolve(NOTHING),
-      fetch: ({ tool, key, settings: held }) => openedProject()?.tools.fetch(tool, key, held) ?? Promise.resolve(''),
+      fetch: ({ tool, key, settings: held }, progress) =>
+        openedProject()?.tools.fetch(tool, key, held, progress) ?? Promise.resolve(''),
+      cancelFetch: ({ tool, key }) => openedProject()?.tools.cancelFetch(tool, key) ?? Promise.resolve(),
+      remove: ({ tool, key, settings: held }) => openedProject()?.tools.remove(tool, key, held) ?? Promise.resolve(),
       act: key =>
         actOn(key).then(
           () => {

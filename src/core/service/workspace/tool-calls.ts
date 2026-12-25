@@ -12,21 +12,30 @@ import { userTools } from '../../loader/set';
 import { servesFile } from '../../platform/kind';
 import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
-import type { ToolCall } from '../../platform/service/tool-service';
+import type { ToolCall, ToolFetching } from '../../platform/service/tool-service';
 import { toolsAdded, type Node } from './nodes';
-import { programsOf, settingIn, toolServiceHost, type CalledTool } from './tool-host';
+import { programsOf, settingIn, tellPages, toolServiceHost, type CalledTool } from './tool-host';
+import { programOf, putProgram, removeProgram } from './tool-programs';
 import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
 
 /* what a tool offers to do about what is wrong with a setting (ToolFetchable), read by its shape: a tool that was
    loaded from a package may hold a class of its own */
-function fetchOf(error: unknown): { label: string; run: () => Promise<string> } | undefined {
+function fetchOf(error: unknown): { label: string; run: (told?: ToolFetching) => Promise<string> } | undefined {
   const fetch = (error as { fetch?: { label?: unknown; run?: unknown } } | null)?.fetch;
   return fetch && typeof fetch.label === 'string' && typeof fetch.run === 'function'
-    ? { label: fetch.label, run: fetch.run as () => Promise<string> }
+    ? { label: fetch.label, run: fetch.run as (told?: ToolFetching) => Promise<string> }
     : undefined;
 }
+
+/** The kind and the topic the pages are told under how far a fetch of a setting is (ToolFetching.progress). */
+export const FETCHING = 'found';
+export const fetchingTopic = (tool: string, key: string): string => `${tool}/${key}`;
+/* the fetches that run, each with what ends it, by project, tool and setting */
+const fetching = new Map<string, AbortController>();
+/* who told the Problems that a fetch failed */
+const FETCH_SOURCE = 'Settings';
 
 /* the call of a name of a tool that was added to an item (Item.tools), of the tool that is asked by its type, or else of
    the first of them that has it */
@@ -134,6 +143,20 @@ export function serveToolCalls(workspace: Workspace): void {
       const root = offered.online ? undefined : await Promise.resolve(project.disk.absolute('')).catch(() => undefined);
       /* a folder of the program's data for the programs the tool fetched, made where one is fetched */
       const programs = programsOf(workspace, request.tool);
+      const running = `${project.disk.id}\n${request.tool}\n${request.key}`;
+      if (request.cancel) {
+        fetching.get(running)?.abort();
+        return { said: '', ok: true };
+      }
+      const value = settingIn(request.settings, request.key);
+      const fetched = typeof value === 'string' && !offered.online ? programOf(programs, value) : undefined;
+      if (request.remove) {
+        /* the person asked to have a program the tool fetched taken away: the setting is empty then */
+        if (typeof value !== 'string' || !(await removeProgram(programs, value))) {
+          throw new Refused('invalid', `The setting ${request.key} names no program that was downloaded for Plicea.`);
+        }
+        return { said: '', ok: true, value: '' };
+      }
       try {
         const said = await one({
           setting: key => Promise.resolve(settingIn(request.settings, key)),
@@ -142,22 +165,44 @@ export function serveToolCalls(workspace: Workspace): void {
           ...(offered.online ? {} : { system: { platform: process.platform, arch: process.arch, programs } }),
           io: tool => toolIo(tool),
         });
-        return { said, ok: true };
+        return { said, ok: true, removes: !!fetched };
       } catch (error) {
         const said = error instanceof Error ? error.message : String(error);
         const fetch = fetchOf(error);
         if (!fetch) {
-          return { said, ok: false };
+          return { said, ok: false, removes: !!fetched };
         }
         if (!request.fetch) {
-          return { said, ok: false, fetches: fetch.label };
+          return { said, ok: false, fetches: fetch.label, removes: !!fetched };
         }
-        /* the person asked to have it put right: what the setting takes then, or why it could not be done */
+        /* the person asked to have it put right: what the setting takes then, or why it could not be done, which the
+           Problems say too */
+        if (fetching.has(running)) {
+          throw new Refused('invalid', `${fetch.label} of ${request.key} is running already.`);
+        }
+        const ending = new AbortController();
+        fetching.set(running, ending);
+        project.told.forget(request.tool, FETCH_SOURCE);
         await mkdir(programs, { recursive: true });
         try {
-          return { said: '', ok: true, value: await fetch.run() };
+          const took = await fetch.run({
+            signal: ending.signal,
+            progress: (done, of) => {
+              tellPages(workspace, project.disk.id, FETCHING, fetchingTopic(request.tool, request.key), { done, of });
+            },
+            put: (folder, files) => putProgram(programs, folder, files),
+          });
+          return { said: '', ok: true, value: took };
         } catch (failed) {
-          throw new Refused('invalid', failed instanceof Error ? failed.message : String(failed));
+          const why = failed instanceof Error ? failed.message : String(failed);
+          if (!ending.signal.aborted) {
+            project.told.told(request.tool, FETCH_SOURCE, {
+              '': [{ severity: 'error', message: `${fetch.label}: ${why}`, line: 0, column: 0 }],
+            });
+          }
+          throw new Refused('invalid', ending.signal.aborted ? `${fetch.label} was cancelled.` : why);
+        } finally {
+          fetching.delete(running);
         }
       }
     },

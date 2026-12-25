@@ -24,14 +24,14 @@ export const needs = [
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-nodejs', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-typescript', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
-  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what it reaches beyond the project's files: Node.js, which installs its packages (with npm, pnpm or yarn) and runs its

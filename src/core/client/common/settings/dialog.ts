@@ -124,7 +124,11 @@ export interface SettingsActions {
   /* asks what a setting comes to where the program runs, in words, and whether it works */
   found: (asked: FoundAsked) => Promise<FoundAnswer>;
   /* has the tool put right what is wrong with a setting, as it offered: the value the setting takes then */
-  fetch: (asked: FoundAsked) => Promise<string>;
+  fetch: (asked: FoundAsked, progress?: (done: number, of: number) => void) => Promise<string>;
+  /* ends a fetch that runs, as the person asked */
+  cancelFetch?: (asked: FoundAsked) => Promise<void>;
+  /* takes away the program a setting names, where its tool fetched it */
+  remove?: (asked: FoundAsked) => Promise<void>;
 }
 /* what a setting comes to: in words, whether it works, and what its tool offers to do where it does not, as the words
    of a button ("Download and install") */
@@ -132,6 +136,8 @@ export interface FoundAnswer {
   readonly said: string;
   readonly ok: boolean;
   readonly fetches?: string;
+  /* true where the setting names a program its tool fetched, which can be taken away again */
+  readonly removes?: boolean;
 }
 
 /* What a setting comes to where the program runs: asked when its row is drawn and again whenever a setting of its tool
@@ -182,13 +188,18 @@ export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActi
 export function useFetch({ row, asked, on }: { row: SettingRow; asked: FoundAsked; on: SettingsActions }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
+  /* how far it is, in hundredths, once its tool said so */
+  const [percent, setPercent] = useState<number | null>(null);
   const press = (): void => {
     if (busy) {
       return;
     }
     setBusy(true);
     setFailed('');
-    on.fetch(asked)
+    setPercent(null);
+    on.fetch(asked, (done, of) => {
+      setPercent(of > 0 ? Math.min(100, Math.floor((done / of) * 100)) : null);
+    })
       .then(
         value => {
           if (value) {
@@ -201,9 +212,33 @@ export function useFetch({ row, asked, on }: { row: SettingRow; asked: FoundAske
       )
       .finally(() => {
         setBusy(false);
+        setPercent(null);
       });
   };
-  return { busy, failed, press };
+  const cancel = (): void => {
+    void on.cancelFetch?.(asked);
+  };
+  /* takes the program the tool fetched away, and with it the setting's value */
+  const remove = (): void => {
+    if (busy || !on.remove) {
+      return;
+    }
+    setBusy(true);
+    setFailed('');
+    on.remove(asked)
+      .then(
+        () => {
+          on.change(row.key, '');
+        },
+        (error: unknown) => {
+          setFailed(error instanceof Error ? error.message : String(error));
+        },
+      )
+      .finally(() => {
+        setBusy(false);
+      });
+  };
+  return { busy, failed, percent, press, cancel, remove, cancels: !!on.cancelFetch, removes: !!on.remove };
 }
 
 /* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not

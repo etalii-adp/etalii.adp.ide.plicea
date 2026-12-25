@@ -4,7 +4,7 @@
    that shares nothing never loads it. */
 import { effect } from '@preact/signals-core';
 import { layoutOf } from './card-places';
-import { byId } from './model';
+import { byId, pathIn } from './model';
 import { state, toolChanged } from './state';
 import { personal } from '../../../storage';
 import { act, openedProject, pageStorage } from './storage';
@@ -12,6 +12,7 @@ import type { Item } from './types';
 import type { SharedPage } from '../tool/contract';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../../loader/client/page-tools';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
+import { findingsOf } from '../../../storage/collaborate/findings';
 import { connectingFor, sharedViewFor } from '../../../storage/collaborate/wire';
 
 /* the canvas of a level as a guest sees it: the places of the cards it shows, the arrows between them, and the notes */
@@ -140,6 +141,7 @@ export const sharedPage: SharedPage = {
   writeCanvas,
   ignored: (owner, paths) => openedProject().content.ignored(owner, paths),
   fileNow: (owner, path) => openedProject().content.again(owner, { owner, path }),
+  findings: items => findingsOf(items, openedProject().status, pathIn),
   file: (owner, path) => {
     const read = openedProject().content.file(owner, path, true);
     return (

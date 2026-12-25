@@ -119,9 +119,9 @@ export interface SharingKit {
   /* a file of source, which its project opens as text and holds many of */
   sourceForm: (kind: string, fileKind: string, called: string) => SharedForm;
   partsForm: <D>(kind: PartsKind<D>) => SharedForm;
-  /* a kind that is a level: its canvas, with the items under it */
-  canvasForm: (kind: string, fileKind: string, called: string) => SharedForm;
   jsonForm: <D, O extends SharedObject>(kind: JsonKind<D, O>) => SharedForm;
+  /* the canvas of a kind of item that is a folder of others: its cards, arrows and notes */
+  canvasForm: (kind: string, fileKind: string, called: string) => SharedForm;
   ordersOf: (ids: readonly string[], was: ReadonlyMap<string, number>) => number[];
 }
 /* how a tool says its document is shared, in its service/service.ts: the form itself, or made with what collaborate hands */

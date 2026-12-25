@@ -143,7 +143,29 @@ const Found = (props: { row: SettingRow; asked: FoundAsked; on: SettingsActions;
           onClick={fetch.press}
         >
           {fetch.busy ? <WaitingSplash label={`${answer.fetches}: working`} /> : ''}
-          {answer.fetches}
+          {fetch.busy && fetch.percent !== null ? `${answer.fetches}: ${fetch.percent}%` : answer.fetches}
+        </button>
+      ) : (
+        ''
+      )}
+      {/* a download that runs can be ended */}
+      {answer.fetches && fetch.busy && fetch.cancels ? (
+        <button type="button" class="btn st-fetch st-cancel" onClick={fetch.cancel}>
+          Cancel
+        </button>
+      ) : (
+        ''
+      )}
+      {/* a program the tool downloaded for Plicea can be taken away again */}
+      {answer.removes && fetch.removes ? (
+        <button
+          type="button"
+          class="btn st-fetch st-remove"
+          disabled={props.off || fetch.busy}
+          title="Deletes the program that was downloaded for Plicea, and clears this setting"
+          onClick={fetch.remove}
+        >
+          Remove
         </button>
       ) : (
         ''

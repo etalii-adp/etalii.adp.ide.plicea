@@ -2,7 +2,7 @@
 
 The help of a language in the IDE: what a language service finds wrong in the files of a project, listed in the Problems as you type, and what it knows of a place in a file.
 
-![A drawing of how a language tool, the Languages tool and the Problems work together, with two findings as the Problems list them](languages.png)
+![A Python file in the editor: the Problems list what the language service found in it, and the status bar names the language](languages.png)
 
 ## What you can do
 
@@ -10,6 +10,8 @@ The help of a language in the IDE: what a language service finds wrong in the fi
 - Rely on it without setting anything up for each file: a language tool serves every file of its language in a project, wherever the file is, and its language service starts when the first of them is shown.
 - Leave it alone: a language service that nobody asked anything for ten minutes is ended, keeps what it found in the Problems, and starts again when it is next needed. One that ends by itself is started again, three times at most; after that the Problems say why it stopped.
 - Switch a language off in Settings > Tools, in the row of its tool. What it found leaves the Problems with it.
+- See in the status bar how the language of the file you look at is: starting, not installed, switched off or stopped. Its menu says why, restarts the language service and opens the settings of its tool.
+- Install a language service that is a program from Settings > Tools, where its tool offers that: the row of the tool names the program, its publisher, its version, its licence, its size and the host it comes from beside **Download and install**. The download shows how far it is and can be cancelled, is held to the checksum its publisher gave, and is installed in Plicea's own data folder, for Plicea alone. **Remove** takes it away again.
 - Let the agent ask too. The agent you set in Settings > Agent asks what a language service found in a file or under a folder, how the service is, what it knows of a name, where a name is defined and where it is used.
 
 This tool knows no language itself. Which files a language has, and where its language service comes from, is said by the language's own tool; this tool keeps the language services running, speaks with them, and shows what they say the same way for every language.

@@ -36,6 +36,8 @@ import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
 import { sharedPage } from './shared-page';
 import { failed } from './failed';
+import { onSettingsChanged, PAGES } from './layered';
+import { openSettings } from './settings';
 
 const reach: PageReach = {
   state: state satisfies PartState,
@@ -81,8 +83,16 @@ const reach: PageReach = {
     asCheckedOut: AS_CHECKED_OUT,
     picked: pickedPart,
   },
-  open: openDoc,
+  /* a guest of a collaboration sees a document in the one way it is shared, so no other is asked for */
+  open: (item, mode) => {
+    openDoc(item, pagePortal().guest ? undefined : mode);
+  },
   redrawDocument: () => toolChanged(),
+  serving: () => pagePortal().views.servingTools?.() ?? [],
+  openToolSettings: () => {
+    openSettings(PAGES.tools);
+  },
+  onSettings: onSettingsChanged,
   openAsText,
   windows: { body, element: id => panelElements[id], show, offered: id => pagePortal().panels.includes(id) },
   kinds: {

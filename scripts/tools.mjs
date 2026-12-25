@@ -53,7 +53,13 @@ export const SETS = [
      part I) */
   {
     at: 'src/tools/adp-users',
-    of: ['src/tools/adp-users', 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'],
+    of: [
+      'src/tools/adp-users',
+      'src/tools/libraries',
+      'src/tools/languages',
+      'src/tools/external/github',
+      'src/tools/external',
+    ],
     page: 'USER',
   },
   /* the administration portal's and the base's tools come with Plicea at its version, and are never taken away */

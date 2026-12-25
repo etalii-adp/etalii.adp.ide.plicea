@@ -599,6 +599,7 @@ async function running(session: Session): Promise<boolean> {
 /** The state of a language's service in the project, without starting it. */
 export async function languageState(said: LanguageSaid, host: LanguageHost): Promise<LanguageStateOf> {
   const session = sessionOf(said, host);
+  await settled(session);
   let memory: number | undefined;
   if (session.pid !== undefined && session.state === 'running') {
     memory = await memoryOf(session.pid, host).catch(() => undefined);
@@ -611,6 +612,33 @@ export async function languageState(said: LanguageSaid, host: LanguageHost): Pro
     ...(memory ? { memory } : {}),
     offers: session.state === 'running' ? session.offers : [],
   };
+}
+
+/* Brings a session in step with the settings of its tool, which may have changed since it was started or refused: one
+   that is switched off or whose program is gone is ended, and one that was off or had no program is started again where
+   it has files open. A
+   page asks how a language is when its settings were kept, so the status bar follows them. */
+async function settled(session: Session): Promise<void> {
+  const was = session.state;
+  if (was === 'off' || was === 'not-installed') {
+    if (session.open.size) {
+      await start(session);
+      if (session.state !== was && session.state !== 'starting' && session.state !== 'running') {
+        tellState(session);
+      }
+    }
+  } else if (was !== 'untrusted' && (await session.host.setting('on')) === false) {
+    end(session, 'off', `The ${session.said.name} language service is switched off in its settings.`);
+  } else if (was === 'running' || was === 'resting' || was === 'stopped') {
+    /* its program was taken away, as with Remove in its settings: it is ended and says why */
+    const gone = await session.said.program?.find(session.host).then(
+      () => undefined,
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    );
+    if (gone !== undefined && session.state === was) {
+      end(session, 'not-installed', gone);
+    }
+  }
 }
 
 /* the tool that asks the system how much memory a program uses: the IDE's own part, which declares the commands */

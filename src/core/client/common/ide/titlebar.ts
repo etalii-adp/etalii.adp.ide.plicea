@@ -18,10 +18,10 @@ import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './exp
 import { EDITS, editEntries } from './edits';
 import { KEYS, keyScope, listenKeys } from '../keys';
 import { KINDS } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, path, lockedWhy, rootItem, tabOf } from './model';
+import { binary, crumbsOf, linkedRepos, modeOf, path, pathIn, lockedWhy, rootItem, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { pagePortal } from './portal';
-import { gitPart, linksPart } from './given-parts';
+import { gitPart, languagePart, linksPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
@@ -427,6 +427,7 @@ export function renderStatus(): void {
   const note = storageNote();
   const tab = tabOf(item);
   const code = tab ? false : item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
+  const language = (code && !tab && languagePart()?.status(pathIn(item))) || null;
   draw(
     $('#status'),
     h(Status, {
@@ -448,6 +449,13 @@ export function renderStatus(): void {
               ? 'File System'
               : 'Logical Structure',
       code,
+      language: language && {
+        text: language.text,
+        title: language.title,
+        open: (button: HTMLElement) => {
+          menuAt(button, language.menu());
+        },
+      },
       linked: linkedRepos().length,
       environments: openedProject().status.environments.map(environment => environment.note),
       git: !!gitPart(),

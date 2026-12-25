@@ -24,6 +24,15 @@ const TOOLS: Call = { id: '', user: 'Tools' };
 /* how many changes each project's pages were told, as a store's revision, whoever made the call */
 const TOLD = new Map<string, number>();
 
+/** Tells the pages of a project something under a kind and a topic, as a tool's service tells them (ToolServiceHost.push). */
+export function tellPages(workspace: Workspace, projectId: string, kind: string, topic: string, body: unknown): void {
+  const revision = (TOLD.get(projectId) ?? 0) + 1;
+  TOLD.set(projectId, revision);
+  workspace.server.emit('Tools', projectId, revision, TOOLS, ToolChangesSchema, {
+    events: [{ kind, topic, body: JSON.stringify(body ?? null) }],
+  });
+}
+
 /** A setting of a tool's settings, each a JSON text by its key; undefined where none is there or it is no JSON. */
 export function settingIn(settings: Readonly<Record<string, string>>, key: string): string | boolean | undefined {
   const text = settings[key];
@@ -57,7 +66,6 @@ export async function toolServiceHost(
   node: Node,
   kind: CalledTool,
 ): Promise<ToolServiceHost> {
-  const { server } = workspace;
   const type = `adp/${kind.called}`;
   const levels = await toolLevelsFor(workspace, account, project, kind.name);
   if (!levels.on) {
@@ -106,11 +114,7 @@ export async function toolServiceHost(
     keep: (keptName, text) => writeKept(keptFile(keptName), text),
     forget: async keptName => rm(keptFile(keptName), { force: true, recursive: true }),
     push(topic, body) {
-      const revision = (TOLD.get(project.disk.id) ?? 0) + 1;
-      TOLD.set(project.disk.id, revision);
-      server.emit('Tools', project.disk.id, revision, TOOLS, ToolChangesSchema, {
-        events: [{ kind: type, topic, body: JSON.stringify(body ?? null) }],
-      });
+      tellPages(workspace, project.disk.id, type, topic, body);
     },
     checkAgain: () => {
       project.checks.checkAgain(node.id);

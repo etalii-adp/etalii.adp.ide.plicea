@@ -41,7 +41,8 @@ test('every message of the contract is checked, with the fields its row names an
     ['Guest → host', GUEST_MESSAGES],
     ['Host → guest', HOST_MESSAGES],
   ] as const) {
-    const rows = table(heading);
+    /* the findings of the checks came later, in a section of their own (etalii.adp spec 124) */
+    const rows = new Map([...table(heading), ...(checks === HOST_MESSAGES ? table('The findings of the checks') : [])]);
     for (const [type, fields] of looks) {
       if (type in checks) {
         rows.set(type, fields);

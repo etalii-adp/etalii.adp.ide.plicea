@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import { DiskProject } from '../../src/core/service/workspace/project';
 import { problemsOf } from '../../src/core/service/workspace/stores/status';
 import { Severity } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
+import { findingsOf } from '../../src/core/storage/collaborate/findings';
+import type { Item, ItemChecked, Problem } from '../../src/core/storage/views';
 import { offsetOf, showTextAt, textPlaceOf } from '../../src/core/client/common/ide/text-place';
 
 /* a project as far as its warnings go: what the checks found, in the file of one element */
@@ -53,4 +55,36 @@ test('the text of an item is shown once at the place Problems asked for, by its 
   showTextAt('item0000', { line: 2, column: 3 });
   assert.deepEqual(textPlaceOf('item0000'), { line: 2, column: 3 });
   assert.equal(textPlaceOf('item0000'), undefined);
+});
+
+test('a guest is told the file of a finding from the folder of the shared item whose check found it', () => {
+  const group = { id: 'group', parent: undefined } as unknown as Item;
+  const component = { id: 'component', parent: group } as unknown as Item;
+  const file = { id: 'file', parent: component } as unknown as Item;
+  const folders = new Map([
+    [group, 'components'],
+    [component, 'components/map'],
+    [file, 'components/map/src/projection.ts'],
+  ]);
+  const problem = {
+    item: file,
+    severity: 'error',
+    message: 'components/map/src/projection.ts does not fit',
+    paths: ['components/map/src/projection.ts'],
+  } as unknown as Problem;
+  const told = (items: Item[]): unknown[] =>
+    findingsOf(
+      items,
+      {
+        problems: [problem],
+        checked: one => (one === component ? ({ state: 'checked', missing: [] } as unknown as ItemChecked) : undefined),
+      },
+      one => folders.get(one) ?? '',
+    ).findings.map(one => [one.item, one.file, one.message]);
+  const words = 'projection.ts does not fit';
+  /* a file that is shared itself, one that is told of the component above it, and one that is alone: no path of the project */
+  assert.deepEqual(told([group, component, file]), [['file', 'src/projection.ts', words]]);
+  assert.deepEqual(told([group, component]), [['component', 'src/projection.ts', words]]);
+  assert.deepEqual(told([file]), [['file', undefined, words]]);
+  assert.deepEqual(told([group]), []);
 });

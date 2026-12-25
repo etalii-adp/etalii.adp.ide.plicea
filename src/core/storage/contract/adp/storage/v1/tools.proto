@@ -46,6 +46,12 @@ message ToolFoundRequest {
   // Whether what is wrong with the setting is to be put right now, where its tool offers to (ToolFoundAnswer.fetches),
   // as downloading and installing the program it names: the answer then has the value the setting takes.
   bool fetch = 5;
+  // Whether a fetch of this setting that runs is to be ended, as the person asked: the fetch is refused then, and
+  // leaves nothing behind.
+  bool cancel = 6;
+  // Whether the program the setting names is to be taken away, where the tool fetched it (ToolFoundAnswer.removes):
+  // the answer then has the empty value the setting takes.
+  bool remove = 7;
 }
 
 message ToolFoundAnswer {
@@ -59,6 +65,8 @@ message ToolFoundAnswer {
   // The value the setting takes once that was done (ToolFoundRequest.fetch), as the path of the program that was
   // installed; empty where nothing was done.
   string value = 4;
+  // Whether the setting names a program its tool fetched, which can be taken away again (ToolFoundRequest.remove).
+  bool removes = 5;
 }
 
 // What a tool's service told the pages, in order.

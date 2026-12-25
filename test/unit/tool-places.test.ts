@@ -64,6 +64,7 @@ test('in the online version the tools that run on a computer alone are off, and 
     'ai-anthropic-project',
     'code-net-analysis-sonar',
     'data-gis-osm-overpass',
+    'language-python',
   ]);
   assert.deepEqual(web.places?.['data-gis-osm-overpass'], ['local']);
   assert.deepEqual(web.places?.['knowledge-mind-map'], ['web', 'local']);

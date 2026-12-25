@@ -18,6 +18,7 @@ lendLater(MODULES_LATER);
 const OF_SET: Readonly<Record<string, PageTools>> = {
   'adp-users': PAGE_TOOLS,
   libraries: PAGE_TOOLS,
+  languages: PAGE_TOOLS,
   external: PAGE_TOOLS,
   'external/github': PAGE_TOOLS,
   'adp-admin': ADMIN_TOOLS,
