@@ -73,6 +73,8 @@ export interface Working {
 export interface Adapter<P> {
   /* what the tool calls what it shows: the scene, the model */
   readonly word: string;
+  /* a format that is looked at and not changed: the Toolbox offers no way to move, turn or scale */
+  readonly viewOnly?: boolean;
   readonly empty: () => string;
   /* the document read; it never throws */
   readonly read: (text: string) => P;

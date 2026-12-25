@@ -8,4 +8,5 @@ export { filesNamed, layerFindings, usdFindings } from './usd/findings';
 export * from './gltf/read';
 export * as gltfEdit from './gltf/edit';
 export { assetFindings, glbFindings, gltfFindings } from './gltf/findings';
+export { entriesOf, isCrate, isPackage, readPacked, type Packed, type PackedPrim } from './usd/packed';
 export * from './backend/public';

@@ -73,19 +73,19 @@ const modelIn = (shared: Shared): string =>
 /* what a participant may put in the place of the model: a .glb file, or nothing yet */
 const isModel = (text: string): boolean =>
   text === '' || (text.length <= MOST_SHARED && isBase64(text) && isGlb(bytesOf(text)));
-const LINES: Lines = {
+const linesOf = (is: (text: string) => boolean): Lines => ({
   lineOf: object => JSON.stringify({ id: ID, model: (object as ModelObject).model }),
   objectOf: line => {
     try {
       const { id, model, ...more } = JSON.parse(line) as Partial<ModelObject>;
-      return id === ID && typeof model === 'string' && !Object.keys(more).length && isModel(model)
+      return id === ID && typeof model === 'string' && !Object.keys(more).length && is(model)
         ? ({ id, model } as ModelObject)
         : undefined;
     } catch {
       return undefined;
     }
   },
-};
+});
 
 /* what the JSON of a file sent without its binary buffer says of that buffer, in its extras: a mark of the buffer the
    host holds */
@@ -145,21 +145,37 @@ export function sharedWithout(json: GltfJson): boolean {
 }
 
 type Identity = Extract<Welcomed, { identity: unknown }>['identity'];
-const UNREAD = 'The model cannot be read.';
-export const glbSharing = (kind: string, fileKind: string): SharedForm => ({
+/* a file that is no text, shared as one object: what it is called, what may stand in its place, what is sent of it, the
+   file again of what was sent, and the files of the project it names */
+export interface BinaryShared {
+  readonly kind: string;
+  readonly fileKind: string;
+  readonly called: string;
+  readonly is: (text: string) => boolean;
+  readonly sent: (text: string) => string;
+  readonly whole: (text: string) => string;
+  readonly bytes: (text: string) => string[];
+  readonly unread: string;
+}
+/** How a file that is no text is shared by a collaboration: as one object, whole, so that of two who change it at once
+    the last one is kept. */
+export const binarySharing = ({
   kind,
   fileKind,
-  called: 'GLB model',
-  lines: LINES,
-  sharedOf: doc => sharedAs(sentGlb(typeof doc === 'string' ? doc : '')),
-  docOf: shared => wholeGlb(modelIn(shared)),
-  bytes: doc => {
-    try {
-      return typeof doc === 'string' && doc ? gltfFiles(gltfOf(glbParts(bytesOf(doc)).json)) : [];
-    } catch {
-      return [];
-    }
-  },
+  called,
+  is,
+  sent,
+  whole,
+  bytes,
+  unread: UNREAD,
+}: BinaryShared): SharedForm => ({
+  kind,
+  fileKind,
+  called,
+  lines: linesOf(is),
+  sharedOf: doc => sharedAs(sent(typeof doc === 'string' ? doc : '')),
+  docOf: shared => whole(modelIn(shared)),
+  bytes: doc => (typeof doc === 'string' && doc ? bytes(doc) : []),
   welcomeText: (identity, shared) =>
     JSON.stringify({ identity: { id: identity.id, name: identity.name, kind: identity.kind }, model: modelIn(shared) }),
   welcomed: text => {
@@ -171,7 +187,7 @@ export const glbSharing = (kind: string, fileKind: string): SharedForm => ({
         typeof name !== 'string' ||
         typeof said !== 'string' ||
         typeof read.model !== 'string' ||
-        !isModel(read.model)
+        !is(read.model)
       ) {
         return { error: UNREAD };
       }
@@ -181,5 +197,24 @@ export const glbSharing = (kind: string, fileKind: string): SharedForm => ({
     }
   },
   pageText: (_identity, shared) => modelIn(shared),
-  pageDoc: text => (isModel(text) ? { doc: text } : { error: UNREAD }),
+  pageDoc: text => (is(text) ? { doc: text } : { error: UNREAD }),
 });
+
+/** How a .glb model is shared: whole where it is small, and as its JSON alone where it is larger. */
+export const glbSharing = (kind: string, fileKind: string): SharedForm =>
+  binarySharing({
+    kind,
+    fileKind,
+    called: 'GLB model',
+    is: isModel,
+    sent: sentGlb,
+    whole: wholeGlb,
+    bytes: doc => {
+      try {
+        return gltfFiles(gltfOf(glbParts(bytesOf(doc)).json));
+      } catch {
+        return [];
+      }
+    },
+    unread: 'The model cannot be read.',
+  });

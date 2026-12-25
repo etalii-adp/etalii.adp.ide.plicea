@@ -12,3 +12,4 @@ export {
   usdSharing,
   wholeGlb,
 } from './sharing';
+export { packedAgent, packedChecks, packedSharing } from './packed';

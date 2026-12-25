@@ -475,6 +475,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'structural-formula in structural-formula',
       'svg in svg',
       'timeline in timeline',
+      'usd-binary in usd-binary',
       'usd-scene in usd-scene',
     ],
   );

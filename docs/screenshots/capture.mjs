@@ -601,6 +601,18 @@ const IMAGES = [
     },
   },
   {
+    file: 'scene-usd-binary.png',
+    tools: ['scene-usd-binary'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Equipment models', 'Switchgear cabinet'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#crumb-side').getByRole('button', { name: 'Look at It' }).click();
+      await page.locator('#doc .scene-row[data-key="/SwitchgearCabinet/Door"]').click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
     file: 'scene-gltf.png',
     tools: ['scene-gltf'],
     example: 'Atlas Platform',

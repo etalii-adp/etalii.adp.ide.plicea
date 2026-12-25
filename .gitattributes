@@ -14,6 +14,9 @@
 # A 3D model in the binary form of glTF and the buffer of one are binary as well.
 *.glb binary
 *.bin binary
+# So are a crate file and a package of USD.
+*.usdc binary
+*.usdz binary
 # The settings of a folder that Plicea reads (docs/project-format.md, section 7): two people who each change one merge
 # without a conflict.
 *.adp text eol=lf merge=union
