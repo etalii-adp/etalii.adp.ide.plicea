@@ -1,0 +1,174 @@
+/* The scene tools (src/tools/libraries/library-scene, src/tools/external/scene-usd, scene-gltf and scene-glb):
+   node test/e2e/scenes.mjs
+
+   The substation of the Atlas Platform, a USD scene that refers to GLB and glTF models, shows its prims in the outline;
+   a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
+   selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
+   what moves is played. A material of a glTF model and a node of a GLB model are changed the same way. Nothing here
+   looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
+   It needs dist/ (npm run build). */
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo, expand, KEYS, quiet, row } from './page.mjs';
+import { serve } from './serve.mjs';
+
+const site = await serve(resolve('dist/pages'));
+const browser = await chromium.launch();
+let failed = 0;
+const assert = (ok, message) => {
+  if (!ok) {
+    throw new Error(message);
+  }
+};
+
+async function test(name, body) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) {
+    return;
+  }
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  /* a browser without a graphics card says how it draws, which is no error of the page */
+  errorsTo(page, errors, /Failed to load resource|WebGL|GPU stall|GL Driver/);
+  try {
+    await page.goto(`${site.url}ide/index.html?backend=browser`);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await quiet(page);
+    await page.locator('#tree .row').first().waitFor();
+    await expand(page, 'Digital twin');
+    await body(page);
+    assert(!errors.length, errors.join('\n'));
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(
+      `not ok - ${name}\n  ${String(error?.stack ?? error)
+        .split('\n')
+        .join(' | ')}`,
+    );
+  } finally {
+    await context.close();
+  }
+}
+
+const open = async (page, name) => {
+  await row(page, name).dblclick();
+  await page.locator('#doc .scene-room[data-ready]').waitFor();
+  await quiet(page);
+};
+const part = (page, key) => page.locator(`#doc .scene-row[data-key="${key}"]`);
+const parts = page => page.locator('#doc .scene-row');
+const tab = (page, label) => page.locator('#doc .scene-outline').getByRole('tab', { name: label }).click();
+const field = (page, label) => page.locator(`[data-panel="properties"] [data-f="${label}"]`);
+const entry = (page, label) => page.locator('#toolbox').getByText(label, { exact: true }).first();
+const menuItem = (page, label) => page.locator('body > .menu > .mi', { hasText: new RegExp(`^\\s*${label}`) }).first();
+/* until something holds */
+const until = async (page, holds, what) => {
+  const end = Date.now() + 10000;
+  while (!(await holds())) {
+    if (Date.now() > end) {
+      throw new Error(what);
+    }
+    await page.waitForTimeout(50);
+  }
+};
+const valued = (page, label, value, what) =>
+  until(page, async () => (await field(page, label).inputValue()) === value, what);
+/* types a value into a field of the Properties, and leaves the field */
+const type = async (page, label, value) => {
+  await field(page, label).fill(value);
+  await field(page, label).press('Enter');
+  await quiet(page);
+};
+
+await test('a USD scene shows its prims, and a prim is placed by its numbers, which Undo takes back', async page => {
+  await open(page, 'Riverside substation');
+  await part(page, '/Substation/Breaker_Q2').waitFor();
+  assert((await page.locator('#doc .scene-says').count()) === 0, 'something of the scene is not shown');
+  await part(page, '/Substation/Transformer_T1').click();
+  await valued(page, 'Position X', '-4', 'the Properties do not say where the transformer is');
+  await type(page, 'Position X', '-5.5');
+  await part(page, '/Substation/Yard').click();
+  await part(page, '/Substation/Transformer_T1').click();
+  await valued(page, 'Position X', '-5.5', 'the transformer is not where it was put');
+  await part(page, '/Substation/Transformer_T1').focus();
+  await page.keyboard.press(`${KEYS.mod}+z`);
+  await valued(page, 'Position X', '-4', 'Undo does not put the transformer back');
+});
+
+await test('the Toolbox adds a shape under what is selected, Delete removes it, and the menu copies a prim', async page => {
+  await open(page, 'Riverside substation');
+  const before = await parts(page).count();
+  await part(page, '/Substation/Busbar').click();
+  await entry(page, 'Sphere').dblclick();
+  await part(page, '/Substation/Busbar/Sphere').waitFor();
+  await until(
+    page,
+    async () => (await part(page, '/Substation/Busbar/Sphere').getAttribute('aria-selected')) === 'true',
+    'the new shape is not selected',
+  );
+  await valued(page, 'Radius', '0.5', 'the Properties do not show the new shape');
+  await part(page, '/Substation/Busbar/Sphere').focus();
+  await page.keyboard.press('Delete');
+  await until(page, async () => (await parts(page).count()) === before, 'Delete does not remove the shape');
+  await part(page, '/Substation/Breaker_Q1').click({ button: 'right' });
+  await menuItem(page, 'Duplicate').click();
+  await until(page, async () => (await parts(page).count()) === before + 1, 'the menu does not copy the breaker');
+});
+
+await test('the tabs list what moves and the files a scene names, and what moves is played', async page => {
+  await open(page, 'Riverside substation');
+  await tab(page, 'Animations');
+  await part(page, '/Substation/InspectionDrone').waitFor();
+  assert((await parts(page).count()) === 1, 'more than the drone is said to move');
+  await tab(page, 'Physics');
+  await part(page, '/Substation/Physics/Scene').waitFor();
+  await tab(page, 'Files');
+  await until(page, async () => (await parts(page).count()) === 4, 'the scene does not name its four files');
+  const moment = page.locator('#doc .scene-moment');
+  assert((await moment.textContent()) === 'Time code 0', 'the scene does not start at its first time code');
+  await page.locator('#doc .scene-time button').first().click();
+  await until(page, async () => (await moment.textContent()) !== 'Time code 0', 'the scene does not play');
+  await page.locator('#doc .scene-time button').first().click();
+});
+
+await test('a material of a glTF model is changed, and its animation is played', async page => {
+  await expand(page, 'Equipment models');
+  await open(page, 'Cooling fan');
+  await part(page, 'nodes/1').waitFor();
+  await tab(page, 'Materials');
+  await part(page, 'materials/1').click();
+  await valued(page, 'Roughness', '0.5', 'the Properties do not show the material');
+  await type(page, 'Roughness', '0.2');
+  await part(page, 'materials/0').click();
+  await part(page, 'materials/1').click();
+  await valued(page, 'Roughness', '0.2', 'the material is not as it was set');
+  const moment = page.locator('#doc .scene-moment');
+  await page.locator('#doc .scene-time button').first().click();
+  await until(page, async () => (await moment.textContent()) !== '0.00 s', 'the animation does not play');
+});
+
+await test('a node of a GLB model is placed, in the file itself, and Undo takes it back', async page => {
+  await expand(page, 'Equipment models');
+  await open(page, 'Power transformer');
+  await part(page, 'nodes/0').waitFor();
+  const conservator = page.locator('#doc .scene-row', { hasText: 'Conservator' });
+  await conservator.click();
+  await valued(page, 'Position Y', '2.45', 'the Properties do not say where the conservator is');
+  await type(page, 'Position Y', '2.6');
+  await part(page, 'nodes/0').click();
+  await conservator.click();
+  await valued(page, 'Position Y', '2.6', 'the conservator is not where it was put');
+  await conservator.focus();
+  await page.keyboard.press(`${KEYS.mod}+z`);
+  await valued(page, 'Position Y', '2.45', 'Undo does not put the conservator back');
+});
+
+await browser.close();
+await site.close();
+console.log(failed ? `${failed} failed` : 'scenes: all passed');
+process.exit(failed ? 1 : 0);

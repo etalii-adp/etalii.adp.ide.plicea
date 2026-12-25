@@ -435,6 +435,8 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'geodata in geodata',
       'geomap in geomap',
       'ghactions in ghactions',
+      'glb-model in glb-model',
+      'gltf-model in gltf-model',
       'htmldoc in html',
       'image-document in image-document',
       'jupyter-notebook in jupyter-notebook',
@@ -473,6 +475,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'structural-formula in structural-formula',
       'svg in svg',
       'timeline in timeline',
+      'usd-scene in usd-scene',
     ],
   );
   /* seven since the Jupyter notebook has a tool of its own (etalii.adp spec 123) */

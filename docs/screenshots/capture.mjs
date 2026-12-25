@@ -588,6 +588,45 @@ const IMAGES = [
     },
   },
   {
+    file: 'scene-usd.png',
+    tools: ['scene-usd', 'library-scene'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Riverside substation'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#crumb-side').getByRole('button', { name: 'Look at It' }).click();
+      await page.locator('#doc .scene-row[data-key="/Substation/Transformer_T1"]').click();
+      await page.locator('#toolbox').getByText('Move', { exact: true }).first().click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    file: 'scene-gltf.png',
+    tools: ['scene-gltf'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Equipment models', 'Cooling fan'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#crumb-side').getByRole('button', { name: 'Look at It' }).click();
+      await page.locator('#doc .scene-row[data-key="nodes/1"]').click();
+      await page.locator('#doc .scene-slider').fill('0.2');
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    file: 'scene-glb.png',
+    tools: ['scene-glb'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Equipment models', 'Power transformer'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#crumb-side').getByRole('button', { name: 'Look at It' }).click();
+      await page.locator('#doc .scene-outline').getByRole('tab', { name: 'Materials' }).click();
+      await page.locator('#doc .scene-row[data-key="materials/2"]').click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
     file: 'website-bookmark.png',
     tools: ['content-bookmark-website'],
     example: 'Atlas Platform',

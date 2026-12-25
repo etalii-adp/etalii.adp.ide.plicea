@@ -30,7 +30,8 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
 export const APPLICATIONS = SAID.examples.find(one => one.id === 'atlas')!.repositories!;
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
    would take, without the PDF files, the data folder of the administration, what says how the examples are kept and
-   what is said around them (source/). A picture is the base64 of its bytes, as its document is */
+   what is said around them (source/). A picture is the base64 of its bytes, as its document is, and so is any other
+   file that is no text, as a 3D model (.glb) and the buffer of one (.bin) */
 export const examples: Record<string, string> = Object.fromEntries(
   ((await ownFiles('examples')) as string[])
     .filter(
@@ -42,7 +43,12 @@ export const examples: Record<string, string> = Object.fromEntries(
     )
     .map(path => {
       const bytes = readFileSync('examples/' + path);
-      return [path, pictureType(bytes) ? bytes.toString('base64') : bytes.toString('utf8').replace(/\r\n/g, '\n')];
+      return [
+        path,
+        pictureType(bytes) || bytes.includes(0)
+          ? bytes.toString('base64')
+          : bytes.toString('utf8').replace(/\r\n/g, '\n'),
+      ];
     }),
 );
 

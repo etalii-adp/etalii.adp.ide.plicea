@@ -1,0 +1,5 @@
+/* What is wrong in the file of a GLB Model, checked on the service whenever the file changes, as the scene library
+   finds it (library-scene, backend/checks.ts). */
+import { glbChecks } from '../../../../../libraries/library-scene/0.0.1/public';
+
+export const checks = glbChecks;
