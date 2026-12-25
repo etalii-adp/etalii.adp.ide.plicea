@@ -84,7 +84,9 @@ const read = () => {
     crumbs: html(q('#crumbs')),
     doc: html(q('#doc')),
     panels,
-    status: html(q('#status')),
+    /* how far the language service of the shown file is, in the hint of the status bar's entry, is a matter of the
+       moment: one walk may have asked it where another is about to */
+    status: html(q('#status'))?.replace(/( id="st-language" title="[^".]*\.)[^"]*"/g, '$1"'),
     docks: ['left', 'right', 'bottom'].map(d => q('#dock-' + d).hidden),
     controls,
     popups,
