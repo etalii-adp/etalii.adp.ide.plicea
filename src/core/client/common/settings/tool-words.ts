@@ -19,6 +19,7 @@ export interface FoundBy {
 interface ToolRow {
   readonly label: string;
   readonly foundBy?: FoundBy;
+  readonly tag?: { readonly name: string };
   readonly panel?: ReadonlyArray<{ readonly label: string }>;
 }
 
@@ -31,14 +32,19 @@ export const groupOf = (row: ToolRow): string => {
 };
 
 /* the words of a tool's row, those that say most of it first: its name, its keywords with its kind and its files, and the
-   sentence it says with the names of its settings and of its group */
+   sentence it says with its tag (as "showcase") and the names of its settings and of its group */
 export const wordsBy = (row: ToolRow): ReadonlyArray<readonly string[]> => {
   const by = row.foundBy;
   const group = Object.entries(PURPOSES).find(([id]) => id === groupOf(row))?.[1].name;
   return [
     [row.label],
     [...(by?.keywords ?? []), ...(by?.word ? [by.word] : []), ...(by?.ending ? [by.ending] : [])],
-    [...(by?.about ? [by.about] : []), ...(row.panel ?? []).map(one => one.label), ...(group ? [group] : [])],
+    [
+      ...(by?.about ? [by.about] : []),
+      ...(row.tag ? [row.tag.name] : []),
+      ...(row.panel ?? []).map(one => one.label),
+      ...(group ? [group] : []),
+    ],
   ];
 };
 

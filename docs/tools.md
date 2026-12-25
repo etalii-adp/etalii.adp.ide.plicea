@@ -172,7 +172,7 @@ A tool can say how far it is with a word of its own, the `tag` of its `tool.ts` 
 export const tag = 'showcase';
 ```
 
-Settings > Tools shows it as a tag beside the tool's name, with a tooltip that says what it means (`TAGS_SAID` in `src/core/client/common/ide/layered.ts`), and has a row for the tool also where its kind opens as text. The snapshot of the levels tells the pages (`tool_tags` in `layers.proto`), and a version that was loaded says its own. A `showcase` tool is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. One that becomes a real tool drops the tag in the same change; `test/unit/tool-places.test.ts` lists the tools that have a tag.
+Settings > Tools shows it as a tag beside the tool's name, with a tooltip that says what it means (`TAGS_SAID` in `src/core/client/common/ide/layered.ts`), and has a row for the tool also where its kind opens as text. The snapshot of the levels tells the pages (`tool_tags` in `layers.proto`), and a version that was loaded says its own. The tag is one of the words the tool is found by, in both views of Tools and in the dialog's own field: typing `showcase` leaves the showcase tools. A `showcase` tool is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. One that becomes a real tool drops the tag in the same change; `test/unit/tool-places.test.ts` lists the tools that have a tag.
 
 ### What a person finds a tool by
 
