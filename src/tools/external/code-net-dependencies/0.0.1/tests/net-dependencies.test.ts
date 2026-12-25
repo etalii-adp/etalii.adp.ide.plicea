@@ -150,7 +150,7 @@ test(
         );
       }
     } finally {
-      await rm(folder, { recursive: true, force: true });
+      await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
       await rm(programs, { recursive: true, force: true });
     }
   },
@@ -169,7 +169,7 @@ test('what is wrong in the file of an item is among the problems, and follows th
     await at.typed('.dependencies.adp', 'types: 3\n');
     await until('The problem of the folder', () => at.errors().some(one => one.message.includes('types')));
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });
 
@@ -183,6 +183,6 @@ test('the file of the diagram is renamed and deleted with the file it is of', as
     await at.project.solution.remove(await at.item('Start.cs'));
     assert.ok(!(await at.there('Start.dependencies.adp')));
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });
