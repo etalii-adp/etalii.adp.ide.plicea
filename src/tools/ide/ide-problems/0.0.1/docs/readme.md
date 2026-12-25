@@ -8,6 +8,7 @@ The Problems window of the IDE: the one place the errors, warnings and notes of 
 
 - See every error, warning and note of a project, counted by kind.
 - Open the item a problem is about by clicking it, or the file at the line where it was found.
+- See what is wrong in a document or a component somebody shares with you, as they see it.
 - See the code a compiler gives an error, as `TS2322`, to look it up.
 
 ---

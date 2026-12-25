@@ -28,10 +28,14 @@ await test('the type errors of a component are said over its canvas and in the P
   const program = await startProgram();
   try {
     const repository = join(program.home, 'adp');
-    for (const name of ['atlas-platform', 'components']) {
+    /* the image has every example, so that the Problems lists nothing of the links between them */
+    for (const name of image ? [''] : ['atlas-platform', 'components']) {
       await copyOwn(join('examples', name), join(repository, 'examples', name));
     }
-    committed(repository);
+    const git = committed(repository);
+    if (image) {
+      git('branch', 'develop');
+    }
     const context = await (image
       ? browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' })
       : another());
@@ -53,6 +57,7 @@ await test('the type errors of a component are said over its canvas and in the P
     const problem = page.locator('[data-panel="problems"]').getByText('is not assignable to').first();
     await problem.waitFor();
     if (image) {
+      await page.locator('[data-panel="git"]').getByTitle('Hide', { exact: true }).click();
       await page.screenshot({ path: image });
       return;
     }
