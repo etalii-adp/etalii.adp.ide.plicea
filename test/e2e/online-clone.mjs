@@ -257,6 +257,20 @@ export async function onlineBlocked(context, site, newPage, stand) {
   await page.locator('text=Try Again').first().waitFor({ timeout: 30000 });
 }
 
+/* GitHub answers again while the notice is up: the page opens by itself, with nobody pressing Try Again */
+export async function onlineBack(context, site, newPage, stand) {
+  const page = await newPage(context);
+  stand.served.standIn.block(true);
+  try {
+    await signedUp(page, stand, site);
+    await page.goto(stand.address(site));
+    await page.locator('.veil .dlg', { hasText: 'opens by itself once it can' }).waitFor({ timeout: 30000 });
+  } finally {
+    stand.served.standIn.block(false);
+  }
+  await row(page, 'Atlas Platform').waitFor({ timeout: 60000 });
+}
+
 /* A page of another published version while a page of this one is open: the worker of this one hands the browser's
    database over, its page loads again, and the other version's page is answered at once instead of waiting until it
    says the storage does not answer. */

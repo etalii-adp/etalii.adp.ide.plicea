@@ -2,7 +2,7 @@
 import type { VNode } from 'preact';
 import { alertdialog } from './away-shared';
 
-export const Away = ({ why, again }: { why: string; again: () => void }): VNode => (
+export const Away = ({ why, again, itself }: { why: string; again: () => void; itself?: boolean }): VNode => (
   <div class="veil">
     <form
       class="dlg"
@@ -16,6 +16,7 @@ export const Away = ({ why, again }: { why: string; again: () => void }): VNode 
       <h2 id="away-t">No connection to the storage</h2>
       <p style="margin:0;color:var(--muted)">
         {why} What this page shows is kept there, so there is nothing to show yet.
+        {itself ? ' The page keeps trying for a few minutes, and opens by itself once it can.' : ''}
       </p>
       <div class="acts">
         <button type="submit" class="btn pri">

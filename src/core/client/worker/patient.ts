@@ -17,7 +17,12 @@ export const LATER_VISIT: readonly number[] = [1000];
 /** How long an answer may say nothing, in ms, before it is given up. */
 export const SILENT = 20_000;
 
-const passing = (status: number): boolean => status === 403 || status === 408 || status === 429 || status >= 500;
+/** How long to wait before each time the repository is asked for again once the page said that it cannot be read, in ms:
+    for about four minutes, after which Try Again is the person's. */
+export const BEHIND: readonly number[] = [15_000, 30_000, 60_000, 60_000, 60_000];
+
+/** Whether an answer of this status is one that passes, so that asking again may help. */
+export const passing = (status: number): boolean => status === 403 || status === 408 || status === 429 || status >= 500;
 
 /* `what`, or a failure where it takes longer than `ms` */
 async function within<T>(what: Promise<T>, ms: number): Promise<T> {

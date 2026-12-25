@@ -465,6 +465,57 @@ test('a later visit asks nothing of GitHub; GitHub out of reach is said, and a k
   await rm(empty, { recursive: true, force: true });
 });
 
+test('a clone that failed is asked for again behind the notice, and the page is told once it is there', async () => {
+  const empty = await mkdtemp(join(tmpdir(), 'clone-online-behind-'));
+  const made = (name: string, behind: readonly number[]) =>
+    online({
+      ...settingsOf(shown),
+      dir: join(empty, name, 'plicea'),
+      settings: join(empty, name, 'settings'),
+      commit: published,
+      waits: [],
+      behind,
+    });
+  const until = async (is: () => boolean) => {
+    for (let n = 0; n < 400 && !is(); n++) {
+      await wait(25);
+    }
+    assert.ok(is());
+  };
+  const failures = (page: ReturnType<typeof pageOf>) => page.states.filter(state => state.state === 'failed');
+
+  /* GitHub answers again while the worker still asks: nobody has to press Try Again */
+  served.standIn.block(true);
+  const one = made('one', [50, 200, 200, 200, 200]);
+  const page = pageOf(one);
+  await page.create('Eve', 'eve@example.org');
+  await assert.rejects(page.wire.call(Projects.method.read, {}));
+  await until(() => failures(page).length >= 2);
+  assert.equal(failures(page)[0].asks, true);
+  served.standIn.block(false);
+  await until(() => page.states.at(-1)?.state === 'ready');
+  assert.ok((await page.wire.call(Projects.method.read, {})).projects.length);
+  page.close();
+  (await one.ready())?.opened.close();
+
+  /* it stops after the last wait, and says so */
+  served.standIn.block(true);
+  const two = made('two', [10]);
+  const other = pageOf(two);
+  await other.create('Fay', 'fay@example.org');
+  await assert.rejects(other.wire.call(Projects.method.read, {}));
+  await until(() => failures(other).length === 2);
+  await wait(100);
+  assert.deepEqual(
+    failures(other).map(state => state.asks),
+    [true, false],
+  );
+  other.close();
+  await two.close();
+  served.standIn.block(false);
+  await rm(empty, { recursive: true, force: true });
+});
+
 /* the settings an online version was made with, for another made on the same folders */
 const settingsOf = (_: Online) => ({
   fs,

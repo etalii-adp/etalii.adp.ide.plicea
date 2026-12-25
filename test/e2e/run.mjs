@@ -26,6 +26,7 @@ import {
   noRelay,
   quietPages,
   onlineAdmin,
+  onlineBack,
   onlineBlocked,
   onlineNewer,
   onlineAccounts,
@@ -9715,6 +9716,10 @@ await test('online clone: a page of a newer version is answered at once, and a p
 await test('online clone: GitHub out of reach with nothing kept is said, with Try Again', async (context, errors) => {
   /* the page that cannot reach the repository says so in the console too */
   await onlineBlocked(context, site.url, one => newPage(one, []), await standing());
+  errors.length = 0;
+});
+await test('online clone: a page that could not reach GitHub opens by itself once GitHub answers', async (context, errors) => {
+  await onlineBack(context, site.url, one => newPage(one, []), await standing());
   errors.length = 0;
 });
 /* the whole walk on the clone (etalii.adp spec 105, T030): every step works but those the clone refuses, each with its
