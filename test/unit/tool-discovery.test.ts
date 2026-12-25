@@ -130,3 +130,16 @@ test("the dialog's own field finds a tool by its keywords in the Structured view
   assert.ok(rowFound('roadmap', structured));
   assert.ok(!rowFound('roadmap', standard));
 });
+
+test('typing a tag finds the tools that have it, in both views', () => {
+  const tag = { name: 'showcase', about: 'This is an example tool.' };
+  const tagged = row('Service', { purpose: 'map', keywords: ['api'] }, { tag });
+  assert.deepEqual(
+    toolGroups([...ROWS, tagged], 'Showcase').map(group => group.rows.map(one => one.label)),
+    [['Service']],
+  );
+  const { foundBy, ...standard } = tagged;
+  assert.ok(foundBy);
+  assert.ok(rowFound('showcase', standard));
+  assert.ok(!rowFound('showcase', { ...standard, tag: undefined }));
+});

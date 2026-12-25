@@ -266,6 +266,7 @@ export const rowFound = (sought: string, row: SettingRow & { page?: string }): b
     row.label,
     ...(row.page ? [row.page] : []),
     ...(row.about ? [row.about] : []),
+    ...(row.tag ? [row.tag.name] : []),
     ...(row.beside ? [row.beside.label] : []),
   ]);
 

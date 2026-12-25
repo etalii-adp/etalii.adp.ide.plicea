@@ -57,6 +57,19 @@ for (const theme of ['dark', 'light']) {
     const listed = await page.locator('.st-rows [data-key^="tools."].st-row').count();
     assert(!(await structured.count()), 'the Tools are not one list to begin with');
     assert(!(await page.locator('.st-said').count()), 'the Standard view says more than it did');
+    /* the tag of a tool is one of the words it is found by, in the dialog's own field as in that of the Structured view */
+    const showcase = page.locator('.st-tag', { hasText: 'showcase' });
+    const tagged = await page.locator('.st-rows .st-row[data-key^="tools."]').filter({ has: showcase }).count();
+    const allTagged = async (rows, where) => {
+      await page.waitForFunction(([at, count]) => document.querySelectorAll(at).length === count, [rows, tagged]);
+      const found = await page.locator(rows).filter({ has: showcase }).count();
+      assert(tagged > 0 && found === tagged, `${where} finds ${found} of the ${tagged} showcase tools`);
+    };
+    const search = page.locator('[name="settings-search"]');
+    await search.fill('showcase');
+    await allTagged('.st-rows .st-row', 'the field of the dialog');
+    await shot('showcase-standard');
+    await search.fill('');
 
     await go('Features');
     assert((await view.inputValue()) === 'standard', 'the Tools view is not Standard to begin with');
@@ -85,6 +98,9 @@ for (const theme of ['dark', 'light']) {
     /* a click on a word finds the tools that share it */
     await tool('timeline').locator('.st-chip', { hasText: 'milestones' }).click();
     assert((await field.inputValue()) === 'milestones', 'a click on a keyword does not find by it');
+    await field.fill('showcase');
+    await allTagged('.st-structured .st-row[data-key^="tools."]', 'the Structured view');
+    await shot('showcase');
     await field.fill('no such tool');
     await page.locator('.st-structured .hint').waitFor();
     await page.locator('.st-clear').click();
