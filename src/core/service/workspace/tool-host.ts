@@ -16,6 +16,7 @@ import { documentForAgent, documentOf } from './stores/content';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { repositoryOf } from './tool-repository';
+import { bytesAt } from './hierarchy';
 import { readKept, writeKept } from './system';
 import { workersFor } from './tool-workers';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
@@ -56,6 +57,9 @@ export const programsOf = (workspace: Workspace, name: string): string =>
 /** The tool a call is of: its folder, and the name its settings are kept under, which is its kind's, or its own where
     it has none (ToolNamed). */
 export type CalledTool = Pick<ToolKind, 'called' | 'name'>;
+
+/* the most a file may hold to be read as a text for a tool */
+const MOST_TEXT = 2_000_000;
 
 /** What a tool's service is handed for an item of its kind, or one it was added to, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
@@ -140,6 +144,16 @@ export async function toolServiceHost(
         }),
     worker: workersFor(kind.called, project.disk.id),
     settingsSchemas: () => allTools().flatMap(set => set.settingsSchemas ?? []),
+    text: async address => {
+      if (!address || address.startsWith('/') || address.split('/').includes('..')) {
+        return undefined;
+      }
+      const bytes = await bytesAt(project.disk, address).catch(() => null);
+      if (!bytes || bytes.length > MOST_TEXT || bytes.includes(0)) {
+        return undefined;
+      }
+      return new TextDecoder().decode(bytes);
+    },
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };

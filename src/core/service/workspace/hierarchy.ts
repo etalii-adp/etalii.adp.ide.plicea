@@ -512,7 +512,10 @@ export async function adopt(
   if (!found?.isFile()) {
     throw invalid(`${parent.found.name} has no file "${file}".`);
   }
-  const sheet = await sheetOf(disk, parent);
+  /* a file nobody entered that is an element by another kind's ending alone, as a plans.speckit.yaml is a YAML file
+     of a level that takes no Spec Kit, is still a file to add: its entry is the one written here */
+  const byEnding = (await disk.children(parent)).find(child => child.found.disk === file && !child.found.entered);
+  const sheet = await sheetOf(disk, parent, byEnding);
   if (sheet.settings.children.some(entry => 'file' in entry && entry.file === file)) {
     throw invalid(`"${file}" is an element already.`);
   }
