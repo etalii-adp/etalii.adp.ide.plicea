@@ -83,6 +83,82 @@ const made =
     await page.waitForTimeout(5000);
   };
 
+/* A file of a kind added to the Documentation of Atlas Platform from the New menu, under a name, with a text: the
+   examples keep no JSON, YAML or CSS file of their own. Each text holds one mistake, so what the file's language
+   finds in it is underlined and in the Problems. */
+const written = (kind, name, text) => async page => {
+  await expand(page, 'Atlas Platform');
+  await row(page, 'Documentation').click({ button: 'right' });
+  await menuItem(page, 'New').hover();
+  await page
+    .locator('.menu .menu .mi')
+    .filter({ hasText: new RegExp(`^\\s*${kind}\\s*$`) })
+    .first()
+    .click();
+  await page.locator('input:focus').waitFor();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type(name);
+  await page.keyboard.press('Enter');
+  await row(page, name).dblclick();
+  await page.locator('#tabs .on', { hasText: name }).waitFor();
+  const field = page.locator('#doc .code textarea');
+  await field.waitFor();
+  await field.focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.insertText(text);
+  await page.locator('[data-tw="problems"]').first().click();
+  /* what its language found is underlined and listed, and what the IDE said of the new file has gone */
+  await page.locator('#doc .code .marks i').first().waitFor();
+  await page.waitForTimeout(5000);
+};
+const JSON_TEXT = `{
+  "meter": "E-0042-7781",
+  "phase": "L1",
+  "interval": 15,
+  "readings": [
+    { "at": "2026-12-01T00:00:00Z", "kWh": 0.412 },
+    { "at": "2026-12-01T00:15:00Z", "kWh": 0.398 },
+    { "at": "2026-12-01T00:30:00Z", "kWh": "0.405" }
+  ],
+  "tariff": { "name": "night", "from": "23:00", "to": "07:00" },
+}
+`;
+const YAML_TEXT = `# The settings of the reading collector
+collector:
+  name: Reading collector
+  interval: 15m
+  head-end:
+    address: https://head-end.atlas.example
+    timeout: 30s
+  meters:
+    - id: E-0042-7781
+      phase: L1
+    - id: E-0042-7790
+      phase: L2
+   retries: 3
+`;
+const CSS_TEXT = `/* The look of the meter cards of the portal */
+:root {
+  --card: #16202b;
+  --accent: #4aa3ff;
+}
+
+.meter-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 16px;
+  background: var(--card);
+  border-radius: 8px;
+  colour: var(--accent);
+}
+
+.meter-card .reading {
+  font-size: 28px;
+  font-weight: 600;
+}
+`;
+
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),
    whether that is the row inside another of the same name (inner), the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
@@ -716,6 +792,27 @@ const IMAGES = [
     tools: ['component-web'],
     example: 'Atlas Platform',
     path: ['Components', 'Design system', 'Card grid'],
+  },
+  {
+    file: 'json-file.png',
+    tools: ['source-json'],
+    example: 'Atlas Platform',
+    context: 'written',
+    act: written('JSON file', 'meter-readings', JSON_TEXT),
+  },
+  {
+    file: 'yaml-file.png',
+    tools: ['source-yaml'],
+    example: 'Atlas Platform',
+    context: 'written',
+    act: written('YAML file', 'collector-settings', YAML_TEXT),
+  },
+  {
+    file: 'css-file.png',
+    tools: ['source-css'],
+    example: 'Atlas Platform',
+    context: 'written',
+    act: written('CSS file', 'meter-card', CSS_TEXT),
   },
   {
     file: 'platform-service.png',
