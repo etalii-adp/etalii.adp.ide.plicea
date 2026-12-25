@@ -126,7 +126,7 @@ export const PURPOSES = {
     field: 'specify',
     icon: 'checkbox',
   },
-  write: { name: 'Write and read', about: 'Documents, pages and what you keep to read.', field: 'write', icon: 'doc' },
+  write: { name: 'Write and read', about: 'Documents, pages and what you keep to read.', field: 'write', icon: 'text-memo' },
   data: {
     name: 'Data and knowledge',
     about: 'Describe, connect, question and show what is known.',
