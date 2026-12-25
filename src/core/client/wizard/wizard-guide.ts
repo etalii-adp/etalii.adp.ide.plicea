@@ -173,3 +173,78 @@ export function proposalsOf(
     .slice(0, MOST)
     .map(({ here: _here, at: _at, ...proposal }) => proposal);
 }
+
+/* The questions for a person who does not know what to type (etalii.adp spec 127, research R6). They are made of the
+   catalogue, so a tool that is added is asked about by itself: the first asks what the person wants to do, and its
+   answers are the fields' own sentences; each field that was answered, three at most, then asks which of its tools'
+   sentences comes closest, without the tools' names. Every question can be passed. */
+export interface GuideField {
+  readonly id: string;
+  readonly label: string;
+  readonly about: string;
+}
+export interface GuideFieldTool extends GuideTool {
+  readonly field: string;
+  readonly usual: boolean;
+}
+export interface GuideQuestion {
+  /* FIRST, or the field it asks about */
+  readonly id: string;
+  readonly title: string;
+  readonly answers: ReadonlyArray<{ readonly id: string; readonly text: string }>;
+}
+/* the first question, and how many fields are asked about and answers are offered at most */
+export const FIRST = 'fields';
+const FIELDS_MOST = 3;
+const ANSWERS_MOST = 8;
+
+/* the fields that were answered and are asked about: in the order of the catalogue, three at most */
+const askedFields = (fields: readonly GuideField[], said: Readonly<Record<string, readonly string[]>>): GuideField[] =>
+  fields.filter(field => (said[FIRST] ?? []).includes(field.id)).slice(0, FIELDS_MOST);
+/* the tools of a field that run here, those that are usual for it first */
+const toolsFor = (field: string, tools: readonly GuideFieldTool[]): GuideFieldTool[] => {
+  const mine = tools.filter(tool => tool.field === field && tool.here);
+  return [...mine.filter(tool => tool.usual), ...mine.filter(tool => !tool.usual)];
+};
+
+/** The questions, for what was answered so far: the first, and one for each field that was answered and has tools
+    that run here. Four at most. */
+export function questionsOf(
+  fields: readonly GuideField[],
+  tools: readonly GuideFieldTool[],
+  said: Readonly<Record<string, readonly string[]>> = {},
+): GuideQuestion[] {
+  return [
+    {
+      id: FIRST,
+      title: 'What do you want to do?',
+      answers: fields.map(field => ({ id: field.id, text: field.about })),
+    },
+    ...askedFields(fields, said).flatMap(field => {
+      const answers = toolsFor(field.id, tools)
+        .slice(0, ANSWERS_MOST)
+        .map(tool => ({ id: tool.id, text: tool.about }));
+      return answers.length ? [{ id: field.id, title: `${field.label}: what comes closest?`, answers }] : [];
+    }),
+  ];
+}
+
+/** What the answers propose: for each field that was answered, the tools whose sentences were chosen, and where its
+    question was passed the tools that are usual for it. The reason of each is its field. Six at most, the answered
+    before the usual. */
+export function proposalsOfAnswers(
+  said: Readonly<Record<string, readonly string[]>>,
+  fields: readonly GuideField[],
+  tools: readonly GuideFieldTool[],
+): Proposal[] {
+  const found: Proposal[] = [];
+  for (const field of askedFields(fields, said)) {
+    const mine = toolsFor(field.id, tools);
+    const chosen = mine.filter(tool => (said[field.id] ?? []).includes(tool.id));
+    for (const tool of chosen.length ? chosen : mine.filter(one => one.usual)) {
+      found.push({ tool: tool.id, reasons: [field.label], fit: chosen.length ? 2 : 1 });
+    }
+  }
+  /* a sort keeps the order of what is equal */
+  return found.sort((a, b) => b.fit - a.fit).slice(0, MOST);
+}

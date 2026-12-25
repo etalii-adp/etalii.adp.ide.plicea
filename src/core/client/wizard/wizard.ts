@@ -18,6 +18,7 @@ import { answersOf, folderIn, projectNameRefusal } from '../../storage/rules';
 import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
 import {
+  Asked,
   Brought,
   Described,
   Examples,
@@ -31,11 +32,12 @@ import {
   Recipes,
   Sizes,
   Summary,
+  ToolCard,
   Wizard,
   type Proposed,
 } from './wizard.tsx';
-import { chooseField, keepProposed, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
-import { proposalsOf, type Proposal } from './wizard-guide';
+import { cardOf, chooseField, keepProposed, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
+import { FIRST, proposalsOf, proposalsOfAnswers, questionsOf, type Proposal } from './wizard-guide';
 import { keptFor } from './wizard-kept';
 import {
   keptOf,
@@ -149,6 +151,9 @@ async function start(): Promise<void> {
   /* what a person typed of what they want to do: it is read for the proposals while the first step shows, and is kept
      nowhere, sent nowhere and gone with the page (etalii.adp spec 127, FR-016) */
   let described = '';
+  /* the questions for a person who does not know what to type, while they are asked: the one that is asked and what
+     was answered. Like the description, it is of the open page only. */
+  let helping: { at: number; said: Record<string, string[]> } | null = null;
   const openQuestions = new Set<string>();
   const openAreas = new Set<string>();
   let busy = false;
@@ -422,37 +427,49 @@ async function start(): Promise<void> {
       return h(
         Fragment,
         { key: id },
-        h(Fields, { fields: catalogue.fields, chosen: answers.fields, choose: pickField }),
-        h(Described, { described, describe }),
-        described.trim() ? h(Proposals, { proposed: proposed(), keep: pickProposed }) : null,
-        h(Brought, {
-          groups: fields()
-            .filter(field => !field.software)
-            .map(field => ({ field, tools: toolsOfFields([field.id], catalogue.tools) })),
-          kept: answers.options,
-          toggle: pickTool,
-          kinds: answers.fields.includes(SOFTWARE)
-            ? h(Sizes, {
-                sizes: catalogue.sizes,
-                sizeId: answers.sizeId,
-                choose: pickSize,
-                press: pressSize,
-                label: 'Kind of software',
-              })
-            : null,
-        }),
-        /* the proposals take the place of the examples while something is typed */
-        described.trim()
-          ? null
-          : h(Examples, {
-              fieldOf: id => catalogue.fields.find(field => field.id === id)?.label ?? '',
-              examples: catalogue.examples,
-              exampleId: answers.exampleId,
-              choose: pickExample,
-              press: pressExample,
-              empty: answers.empty,
-              chooseEmpty: pickEmpty,
-            }),
+        helping ? null : h(Fields, { fields: catalogue.fields, chosen: answers.fields, choose: pickField }),
+        h(Described, { described, describe, helping: !!helping, help }),
+        ...(helping
+          ? [asked()]
+          : [
+              described.trim()
+                ? h(Proposals, {
+                    proposed: proposed(),
+                    none: 'Nothing fits these words. Choose above what the project is for.',
+                    keep: pickProposed,
+                    point,
+                  })
+                : null,
+              h(Brought, {
+                groups: fields()
+                  .filter(field => !field.software)
+                  .map(field => ({ field, tools: toolsOfFields([field.id], catalogue.tools) })),
+                kept: answers.options,
+                toggle: pickTool,
+                point,
+                kinds: answers.fields.includes(SOFTWARE)
+                  ? h(Sizes, {
+                      sizes: catalogue.sizes,
+                      sizeId: answers.sizeId,
+                      choose: pickSize,
+                      press: pressSize,
+                      label: 'Kind of software',
+                    })
+                  : null,
+              }),
+              /* the proposals take the place of the examples while something is typed */
+              described.trim()
+                ? null
+                : h(Examples, {
+                    fieldOf: id => catalogue.fields.find(field => field.id === id)?.label ?? '',
+                    examples: catalogue.examples,
+                    exampleId: answers.exampleId,
+                    choose: pickExample,
+                    press: pressExample,
+                    empty: answers.empty,
+                    chooseEmpty: pickEmpty,
+                  }),
+            ]),
       );
     }
     if (id === 'technology' || id === 'delivery') {
@@ -855,8 +872,79 @@ async function start(): Promise<void> {
     reached = 0;
     show(`[data-field="${id}"]`);
   });
+  /* The card of the tool that is pointed at or has the focus, over the page and no part of a step, so that showing it
+     moves nothing. It is under the tool where there is room, and over it where there is none. */
+  const cardAt = document.createElement('div');
+  document.body.append(cardAt);
+  draw(cardAt, h(ToolCard, { card: null }));
+  function point(id: string | null, at?: HTMLElement): void {
+    const tool = id && at ? catalogue.tools.find(one => one.id === id) : undefined;
+    if (!tool || !at) {
+      draw(cardAt, h(ToolCard, { card: null }));
+      return;
+    }
+    const recipe = catalogue.recipes.find(one => one.id === tool.recipe);
+    const made = (recipe?.elements ?? []).map(element => element.name);
+    const box = at.getBoundingClientRect();
+    draw(cardAt, h(ToolCard, { card: cardOf(tool, recipe?.area ?? '', made, box, innerWidth, innerHeight) }));
+  }
   /* the tools and the choices that fit what is typed, as the page shows them */
-  const fitting = (): Proposal[] => proposalsOf(described, catalogue.tools, catalogue.choices);
+  const fitting = (): Proposal[] =>
+    helping
+      ? proposalsOfAnswers(helping.said, catalogue.fields, catalogue.tools)
+      : proposalsOf(described, catalogue.tools, catalogue.choices);
+  /* the question that is asked, or after the last one what the answers propose */
+  function asked(): ComponentChild {
+    const now = helping ?? { at: 0, said: {} };
+    const questions = questionsOf(catalogue.fields, catalogue.tools, now.said);
+    const question = now.at < questions.length ? questions[now.at] : undefined;
+    if (!question) {
+      return h(Proposals, {
+        proposed: proposed(),
+        none: 'Nothing was chosen. Go back to the fields, or say what you want to do.',
+        keep: pickProposed,
+        point,
+      });
+    }
+    const on = idle((passed: boolean) => {
+      if (passed) {
+        now.said[question.id] = [];
+      }
+      now.at++;
+      render(false);
+      ($maybe('.wz-ans', stage) ?? $maybe('.wz-prop', stage) ?? $maybe('[data-help]', stage))?.focus();
+    });
+    return h(Asked, {
+      title: question.title,
+      at: now.at + 1,
+      /* how many there are is known once the first is answered */
+      of: Math.max(questions.length, now.at === 0 ? 2 : 0),
+      answers: question.answers,
+      chosen: now.said[question.id] ?? [],
+      answer: idle((answer: string) => {
+        const said = (now.said[question.id] ??= []);
+        const at = said.indexOf(answer);
+        at < 0 ? said.push(answer) : said.splice(at, 1);
+        show(`[data-ans="${answer}"]`);
+      }),
+      on: {
+        next: () => {
+          on(false);
+        },
+        pass: () => {
+          on(true);
+        },
+      },
+    });
+  }
+  /* the questions are asked from the first, or left for the fields */
+  const help = idle(() => {
+    helping = helping ? null : { at: 0, said: { [FIRST]: [] } };
+    described = '';
+    point(null);
+    render(false);
+    $maybe(helping ? '.wz-ans' : '[data-help]', stage)?.focus();
+  });
   function proposed(): Proposed[] {
     const software = catalogue.fields.find(field => field.software);
     return fitting().flatMap(proposal => {
@@ -873,15 +961,19 @@ async function start(): Promise<void> {
               about: said.about,
               icon: tool?.icon ?? field?.icon ?? '',
               field: field?.label ?? '',
-              reasons: proposal.reasons,
+              why: helping
+                ? `For ${proposal.reasons.join(', ')}`
+                : `Fits ${proposal.reasons.map(word => `"${word}"`).join(', ')}`,
               here: tool?.here ?? true,
               kept: answers.options.has(option) && answers.fields.includes(field?.id ?? ''),
+              tool: !!tool,
             },
           ]
         : [];
     });
   }
   const describe = idle((text: string) => {
+    helping = null;
     described = text;
     render(false);
   });

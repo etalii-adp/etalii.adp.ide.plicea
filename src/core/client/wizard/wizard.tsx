@@ -384,25 +384,158 @@ export const Fields = ({
   </div>
 );
 
+/* what the card of a tool says, and where on the page it is */
+export interface Carded {
+  readonly label: string;
+  readonly about: string;
+  /* the address of its small picture, which is shown where there is one */
+  readonly picture: string;
+  /* what a project that keeps it starts with */
+  readonly starts: string;
+  readonly here: boolean;
+  readonly top: number;
+  readonly left: number;
+}
+/* The card of the tool that is pointed at or has the focus: its picture where it has one, what it is, what a project
+   starts with when it is kept, and that it does not run here where it does not. Every tool on the page is described by
+   it (aria-describedby), so a screen reader says it with the tool. Nothing of it is asked for until a tool is pointed
+   at. */
+export const ToolCard = ({ card }: { card: Carded | null }): VNode => (
+  <div
+    id="wz-card"
+    class="wz-card"
+    role="tooltip"
+    hidden={!card}
+    style={card ? { top: `${card.top}px`, left: `${card.left}px` } : undefined}
+  >
+    {card && (
+      <>
+        {card.picture && (
+          <img
+            key={card.picture}
+            src={card.picture}
+            alt=""
+            width={300}
+            height={188}
+            onError={event => {
+              event.currentTarget.hidden = true;
+            }}
+          />
+        )}
+        <b>{card.label}</b>
+        <p>{card.about}</p>
+        <p class="wz-starts">{card.starts}</p>
+        {!card.here && <p class="wz-away">It runs in the program on your own computer, and cannot be kept here.</p>}
+      </>
+    )}
+  </div>
+);
+/* what a tool on the page tells when it is pointed at or gets the focus, and when that ends */
+export type Point = (tool: string | null, at?: HTMLElement) => void;
+const pointing = (tool: string, point: Point): object => ({
+  'aria-describedby': 'wz-card',
+  onPointerEnter: (event: { currentTarget: HTMLElement }) => {
+    point(tool, event.currentTarget);
+  },
+  onPointerLeave: () => {
+    point(null);
+  },
+  onFocus: (event: { currentTarget: HTMLElement }) => {
+    point(tool, event.currentTarget);
+  },
+  onBlur: () => {
+    point(null);
+  },
+});
+
 /* Where a person says in their own words what they want to do (etalii.adp spec 127): what is typed is only shown here,
    and is kept nowhere. */
-export const Described = ({ described, describe }: { described: string; describe: (text: string) => void }): VNode => (
-  <label class="wz-seek wz-described">
-    {ico('search')}
-    <input
-      id="wz-described"
-      type="search"
-      placeholder="Or say what you want to do, such as: plan a move, write a score, map our routes"
-      aria-label="Say what you want to do"
-      aria-controls="wz-proposals"
-      autocomplete="off"
-      spellcheck={false}
-      value={described}
-      onInput={event => {
-        describe(event.currentTarget.value);
-      }}
-    />
-  </label>
+export const Described = ({
+  described,
+  describe,
+  helping,
+  help,
+}: {
+  described: string;
+  describe: (text: string) => void;
+  /* whether the questions are being asked, and what asks them or ends them */
+  helping: boolean;
+  help: () => void;
+}): VNode => (
+  <div class="wz-describe">
+    <label class="wz-seek wz-described">
+      {ico('search')}
+      <input
+        id="wz-described"
+        type="search"
+        placeholder="Or say what you want to do, such as: plan a move, write a score, map our routes"
+        aria-label="Say what you want to do"
+        aria-controls="wz-proposals"
+        autocomplete="off"
+        spellcheck={false}
+        value={described}
+        onInput={event => {
+          describe(event.currentTarget.value);
+        }}
+      />
+    </label>
+    <button type="button" class="btn" data-help="" aria-pressed={helping} onClick={help}>
+      {helping ? 'Back to the fields' : 'Help me choose'}
+    </button>
+  </div>
+);
+
+/* A question for a person who does not know what to type (wizard-guide.ts): its answers, of which more than one can be
+   chosen, and the ways on: with what was chosen, or past it. */
+export const Asked = ({
+  title,
+  at,
+  of,
+  answers,
+  chosen,
+  answer,
+  on,
+}: {
+  title: string;
+  at: number;
+  of: number;
+  answers: ReadonlyArray<{ readonly id: string; readonly text: string }>;
+  chosen: readonly string[];
+  answer: (id: string) => void;
+  on: { next: () => void; pass: () => void };
+}): VNode => (
+  <section class="wz-asked" aria-labelledby="wz-asked-t">
+    <h4 id="wz-asked-t">
+      {title} <span>Question {at}. Choose what fits, one or more.</span>
+    </h4>
+    <div class="wz-answers" role="group" aria-labelledby="wz-asked-t">
+      {answers.map(one => {
+        const on = chosen.includes(one.id);
+        return (
+          <button
+            type="button"
+            class={'wz-ans' + (on ? ' on' : '')}
+            role="checkbox"
+            aria-checked={on}
+            data-ans={one.id}
+            onClick={() => {
+              answer(one.id);
+            }}
+          >
+            {one.text}
+          </button>
+        );
+      })}
+    </div>
+    <div class="wz-asked-on">
+      <button type="button" class="btn" data-pass="" onClick={on.pass}>
+        {at < of ? 'Pass this question' : 'Pass'}
+      </button>
+      <button type="button" class="btn pri" data-answered="" disabled={!chosen.length} onClick={on.next}>
+        {at < of ? 'Next question' : 'Show what fits'}
+      </button>
+    </div>
+  </section>
 );
 
 /* what is shown of a proposal: a tool or a choice of the detailed way, the field it is of, and the typed words that
@@ -413,13 +546,27 @@ export interface Proposed {
   readonly about: string;
   readonly icon: string;
   readonly field: string;
-  readonly reasons: readonly string[];
+  /* why it is proposed, in words */
+  readonly why: string;
   readonly here: boolean;
   readonly kept: boolean;
+  /* whether it is a tool, which has a card, and no choice of the detailed way */
+  readonly tool: boolean;
 }
 /* The tools that fit what was typed, the best first, in the place of what the fields bring: each says why it is there
    and is kept or put back with one press. Where nothing fits, that is said, and the fields are what there is. */
-export const Proposals = ({ proposed, keep }: { proposed: readonly Proposed[]; keep: (id: string) => void }): VNode => (
+export const Proposals = ({
+  proposed,
+  none,
+  keep,
+  point,
+}: {
+  proposed: readonly Proposed[];
+  /* what is said where nothing fits */
+  none: string;
+  keep: (id: string) => void;
+  point: Point;
+}): VNode => (
   <section id="wz-proposals" class="wz-proposals" aria-label="What fits" aria-live="polite">
     {proposed.length ? (
       proposed.map(one => (
@@ -429,23 +576,24 @@ export const Proposals = ({ proposed, keep }: { proposed: readonly Proposed[]; k
           role="checkbox"
           aria-checked={one.kept}
           data-prop={one.id}
-          disabled={!one.here}
+          aria-disabled={!one.here}
           onClick={() => {
             keep(one.id);
           }}
+          {...(one.tool ? pointing(one.id, point) : {})}
         >
           {ico(one.icon)}
           <span class="wz-propn">
             <b>{one.label}</b>
             <span class="wz-of">{one.field}</span>
           </span>
-          <small>{one.here ? one.about : `${one.about} Runs in the program on your own computer.`}</small>
-          <em>Fits {one.reasons.map(word => `"${word}"`).join(', ')}</em>
+          <small>{one.about}</small>
+          <em>{one.why}</em>
         </button>
       ))
     ) : (
       <div class="hint wz-none" role="status">
-        Nothing fits these words. Choose above what the project is for.
+        {none}
       </div>
     )}
   </section>
@@ -458,11 +606,13 @@ export const Brought = ({
   kept,
   toggle,
   kinds,
+  point,
 }: {
   groups: ReadonlyArray<{ readonly field: WizardFieldInfo; readonly tools: readonly WizardToolInfo[] }>;
   kept: ReadonlySet<string>;
   toggle: (id: string) => void;
   kinds: ComponentChild;
+  point: Point;
 }): VNode | null =>
   groups.length || kinds ? (
     <section class="wz-brought" aria-label="What the project starts with">
@@ -488,11 +638,11 @@ export const Brought = ({
                 role="checkbox"
                 aria-checked={on}
                 data-tool={tool.id}
-                disabled={!tool.here}
-                title={tool.here ? tool.about : `${tool.about} Runs in the program on your own computer.`}
+                aria-disabled={!tool.here}
                 onClick={() => {
                   toggle(tool.id);
                 }}
+                {...pointing(tool.id, point)}
               >
                 {ico(tool.icon)}
                 {tool.label}

@@ -7,7 +7,7 @@
    page.js says them with their set (src/core/client/common/page-tools-given.ts). node scripts/tool-index.mjs
    [--out <folder>] [--plicea <version>] */
 import { build } from 'esbuild';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { readText, readTextNow, writeText } from './files.mjs';
@@ -99,6 +99,8 @@ async function pageSaidOf(folder, said, kind) {
 export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = {}) {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
+  /* the small pictures of the tools, in a folder among the packages that is none */
+  const pictures = join(out, 'pictures');
   const tools = [];
   for (const folder of packagedTools(root)) {
     const said = await kindOf(folder);
@@ -119,6 +121,18 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const schema = join(folder, 'settings-schema.json');
     if (existsSync(schema)) {
       await copyFile(schema, join(into, 'settings-schema.json'));
+    }
+    /* its small picture, which the New Project wizard shows where the tool is pointed at (etalii.adp spec 127,
+       docs/screenshots/small.mjs): among the packages and by the tool's folder alone, since the wizard knows no version */
+    const docs = join(folder, 'docs');
+    const small = existsSync(docs)
+      ? readdirSync(docs)
+          .filter(name => name.endsWith('.small.webp'))
+          .sort()[0]
+      : undefined;
+    if (small) {
+      await mkdir(pictures, { recursive: true });
+      await copyFile(join(docs, small), join(pictures, `${tool}.webp`));
     }
     const told = JSON.parse(await readText(join(into, 'tool.json')));
     tools.push({

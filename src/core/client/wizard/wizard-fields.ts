@@ -116,3 +116,38 @@ export const askedForFields = <Q extends { readonly fields: readonly string[] }>
   fields: readonly string[],
 ): Q[] =>
   questions.filter(question => !question.fields.length || question.fields.some(field => fields.includes(field)));
+
+/* the card of a tool (wizard.tsx, ToolCard): 300 wide and at most 330 high, a little off the tool it is of */
+export const CARD = { width: 300, height: 330, gap: 6 };
+/* What the card of a tool says, and where it is, for the box of the tool it is of in a window of that size: under the
+   tool where that fits, and over it where it does not; never past a side of the window. */
+export function cardOf(
+  tool: { readonly label: string; readonly about: string; readonly picture: string; readonly here: boolean },
+  area: string,
+  made: readonly string[],
+  box: { readonly left: number; readonly top: number; readonly bottom: number },
+  width: number,
+  height: number,
+): {
+  label: string;
+  about: string;
+  picture: string;
+  starts: string;
+  here: boolean;
+  top: number;
+  left: number;
+} {
+  const under = box.bottom + CARD.gap + CARD.height <= height;
+  return {
+    label: tool.label,
+    about: tool.about,
+    /* from the page of the wizard, which is one folder into the pages */
+    picture: tool.picture ? `../${tool.picture}` : '',
+    starts: made.length
+      ? `The project starts with ${made.map(name => `"${name}"`).join(' and ')}${area ? ` in ${area}` : ''}.`
+      : '',
+    here: tool.here,
+    top: under ? box.bottom + CARD.gap : Math.max(CARD.gap, box.top - CARD.gap - CARD.height),
+    left: Math.max(CARD.gap, Math.min(box.left, width - CARD.width - CARD.gap)),
+  };
+}

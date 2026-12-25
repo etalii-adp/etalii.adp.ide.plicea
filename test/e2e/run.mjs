@@ -2548,6 +2548,181 @@ await test('wizard: what a person types of what they want to do proposes the too
   assert(!sent.length, `the description was sent to ${sent.join()}`);
 });
 
+await test('wizard: a tool that is pointed at or has the focus shows its card, with its picture, what it is and what the project starts with; no picture is asked for before, and a tool that does not run here says so and is not kept (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const pictures = [];
+  page.on('request', request => {
+    if (/\/pictures\/[^/]+\.webp$/.test(request.url())) {
+      pictures.push(request.url().split('/').pop());
+    }
+  });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await wizard(page);
+  const fields = await page.locator('.wz-field').evaluateAll(list => list.map(e => e.dataset.field));
+  await page.locator(`[data-field="${fields.find(field => field !== 'software')}"]`).click();
+  const card = page.locator('#wz-card');
+  assert(
+    (await card.isHidden()) && !pictures.length,
+    `a card shows or ${pictures.join()} is asked for before a tool is pointed at`,
+  );
+  /* pointed at: the card is of that tool, over the page, and moves nothing of the step */
+  const tool = page.locator('.wz-tool').first();
+  const [id, name] = [await tool.getAttribute('data-tool'), (await tool.innerText()).trim()];
+  const before = await page.locator('.wz-body').evaluate(e => e.scrollHeight);
+  await tool.hover();
+  await card.locator('img').evaluate(image => image.decode());
+  const said = (await card.innerText()).split('\n').filter(Boolean);
+  assert(
+    said[0] === name && said[1].length > 12 && said[2].startsWith('The project starts with "') && said.length === 3,
+    `the card of ${name} says ${said.join(' | ')}`,
+  );
+  assert(
+    pictures.join() === `${id}.webp` &&
+      (await card.locator('img').evaluate(image => image.naturalWidth)) === 480 &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight)) === before,
+    `the card of ${name} shows no small picture of its own (${pictures.join()}), or moves the step`,
+  );
+  const [box, view] = [await card.boundingBox(), page.viewportSize()];
+  assert(
+    box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height,
+    `the card is not within the window: ${JSON.stringify(box)}`,
+  );
+  await page.mouse.move(5, 5);
+  assert(await card.isHidden(), 'the card stays when its tool is no longer pointed at');
+  /* by the keyboard alone: the tool that has the focus is described by its card */
+  await page.locator('#wz-described').focus();
+  await page.keyboard.press('Tab');
+  assert(
+    (await page.evaluate(() => document.activeElement?.dataset.tool)) === id &&
+      (await tool.getAttribute('aria-describedby')) === 'wz-card' &&
+      (await card.getAttribute('role')) === 'tooltip' &&
+      (await card.locator('b').innerText()) === name,
+    'a tool that gets the focus is not described by its card',
+  );
+  await page.keyboard.press('Space');
+  const on = await tool.getAttribute('aria-checked');
+  await page.keyboard.press('Space');
+  assert(on !== (await tool.getAttribute('aria-checked')), 'a tool is not kept or put back with the keyboard');
+  /* a proposal has the card of its tool as well */
+  await page.locator('#wz-described').fill(name);
+  const proposal = page.locator(`.wz-prop[data-prop="${id}"]`);
+  await proposal.hover();
+  assert((await card.locator('b').innerText()) === name, 'a proposal shows no card of its tool');
+  /* a tool that does not run here says so on its card, and is not kept */
+  await page.mouse.move(5, 5);
+  await page.locator('#wz-described').fill('');
+  const away = page.locator('.wz-tool[aria-disabled="true"]');
+  if (!(await away.count())) {
+    for (const field of fields.filter(one => one !== 'software')) {
+      if ((await page.locator(`[data-field="${field}"]`).getAttribute('aria-checked')) !== 'true') {
+        await page.locator(`[data-field="${field}"]`).click();
+      }
+    }
+  }
+  assert((await away.count()) >= 1, 'every tool runs in the online version: none shows that it does not');
+  await away.first().hover();
+  assert((await card.innerText()).includes('cannot be kept here'), 'a tool that does not run here does not say so');
+  await away.first().click({ force: true });
+  assert((await away.first().getAttribute('aria-checked')) === 'false', 'a tool that does not run here is kept');
+});
+
+await test("wizard: Help me choose asks at most four questions made of the fields' and the tools' own sentences, each of which can be passed, and proposes the tools of the answers, which are kept as any proposal and remembered nowhere (etalii.adp spec 127)", async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await wizard(page);
+  const fields = await page
+    .locator('.wz-field')
+    .evaluateAll(list => list.map(e => [e.dataset.field, e.querySelector('small').textContent]));
+  await page.locator('[data-help]').click();
+  /* the first question: the sentence of every field, in the place of the fields, and nothing is chosen for it */
+  const first = await page.locator('.wz-ans').evaluateAll(list => list.map(e => [e.dataset.ans, e.textContent]));
+  assert(
+    JSON.stringify(first) === JSON.stringify(fields) &&
+      (await page.locator('.wz-field').count()) === 0 &&
+      (await page.locator('.wz-ex').count()) === 0 &&
+      (await page.locator('[data-answered]').isDisabled()) &&
+      (await page.evaluate(() => document.activeElement?.classList.contains('wz-ans'))),
+    `the first question does not ask the fields by their sentences: ${JSON.stringify(first)}`,
+  );
+  /* three fields are answered, of which the first two that are no software are asked about, with the keyboard */
+  const others = fields.map(([id]) => id).filter(id => id !== 'software');
+  await page.keyboard.press('Space');
+  for (const id of others.slice(0, 2)) {
+    if ((await page.locator(`[data-ans="${id}"]`).getAttribute('aria-checked')) !== 'true') {
+      await page.locator(`[data-ans="${id}"]`).click();
+    }
+  }
+  if (!others.slice(0, 2).includes(first[0][0])) {
+    await page.locator(`[data-ans="${first[0][0]}"]`).click();
+  }
+  await page.locator('[data-answered]').click();
+  /* a field's question: sentences of its tools, none of which is a tool's name */
+  const sentences = await page.locator('.wz-ans').allInnerTexts();
+  assert(
+    (await page.locator('.wz-asked h4').innerText()).includes('what comes closest?') &&
+      sentences.length >= 1 &&
+      sentences.length <= 8 &&
+      sentences.every(text => /^[A-Z].+\.$/.test(text)) &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    `the second question asks ${sentences.join(' | ')}, or has to be scrolled`,
+  );
+  /* the last of them, which is not what is usual for the field where it has more than one tool */
+  const answered = await page.locator('.wz-ans').last().getAttribute('data-ans');
+  await page.locator('.wz-ans').last().click();
+  await page.locator('[data-answered]').click();
+  /* the next field's question is passed: what is usual for it is proposed */
+  let asked = 2;
+  while (await page.locator('[data-pass]').count()) {
+    await page.locator('[data-pass]').click();
+    asked++;
+  }
+  assert(asked <= 4, `${asked} questions were asked`);
+  const proposals = await page
+    .locator('.wz-prop')
+    .evaluateAll(list => list.map(one => ({ id: one.dataset.prop, why: one.querySelector('em').textContent })));
+  assert(
+    proposals.length >= 2 &&
+      proposals.length <= 6 &&
+      proposals[0].id === answered &&
+      proposals.every(one => one.why.startsWith('For ')) &&
+      (await page.locator('.wz-field.on').count()) === 0,
+    `the answers propose ${JSON.stringify(proposals)}, or choose something unasked`,
+  );
+  /* kept as any proposal: its tool and its field, and its card shows */
+  await page.locator('.wz-prop').first().hover();
+  assert(!(await page.locator('#wz-card').isHidden()), 'a proposal of the answers shows no card');
+  await page.locator('.wz-prop').first().click();
+  await page.locator('[data-help]').click();
+  assert(
+    (await page.locator('.wz-field.on').count()) === 1 &&
+      (await page.locator('.wz-tool.on').evaluateAll(list => list.map(e => e.dataset.tool))).join() === answered,
+    'the proposal that was kept is not what the project starts with, back at the fields',
+  );
+  /* every question passed: nothing is proposed, and that is said */
+  await page.locator('[data-help]').click();
+  await page.locator('[data-pass]').click();
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 &&
+      (await page.locator('.wz-proposals').innerText()).includes('Nothing was chosen'),
+    'questions that were all passed propose something, or say nothing',
+  );
+  /* typing ends the questions; and the answers are in nothing the wizard keeps */
+  await page.locator('#wz-described').fill('map');
+  assert(
+    (await page.locator('.wz-asked').count()) === 0 && (await page.locator('.wz-field').count()) === fields.length,
+    'a description does not end the questions',
+  );
+  await page.locator('#wz-name').fill('Asked');
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  const left = Object.values(await wizardKept(page)).join();
+  assert(left.includes('Asked') && !/said|helping|closest/.test(left), `the answers are kept: ${left}`);
+});
+
 await test('wizard: the next project starts from where the last one went, takes its choices as last time in one act, and forgets all of it in another (etalii.adp spec 125)', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.setViewportSize({ width: 1280, height: 800 });

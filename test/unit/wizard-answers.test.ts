@@ -13,6 +13,7 @@ import {
 } from '../../src/core/service/common/catalogue/wizard';
 import {
   askedForFields,
+  cardOf,
   chooseField,
   keepProposed,
   keepTool,
@@ -856,4 +857,29 @@ test('a proposal that is kept brings its tool and the field of that tool alone, 
   keepProposed(fresh, { tool: 'nobody' }, TOOLS);
   keepProposed(fresh, {}, TOOLS);
   assert.deepEqual([fresh.fields, fresh.options.size], [[], 0]);
+});
+
+test('the card of a tool says what it is and what a project starts with, under the tool where there is room and over it where there is none (FR-018)', () => {
+  const tool = {
+    label: 'Score',
+    about: 'Write sheet music.',
+    picture: 'tools/packages/pictures/score.webp',
+    here: true,
+  };
+  const card = cardOf(tool, 'Music', ['Score'], { left: 100, top: 200, bottom: 224 }, 1280, 800);
+  assert.deepEqual(card, {
+    label: 'Score',
+    about: 'Write sheet music.',
+    picture: '../tools/packages/pictures/score.webp',
+    starts: 'The project starts with "Score" in Music.',
+    here: true,
+    top: 230,
+    left: 100,
+  });
+  /* near the bottom it is over the tool, near the right side it stays in the window */
+  const low = cardOf(tool, '', ['A', 'B'], { left: 1200, top: 700, bottom: 724 }, 1280, 800);
+  assert.deepEqual([low.top, low.left, low.starts], [364, 974, 'The project starts with "A" and "B".']);
+  /* one that does not run here says so, and one with nothing to start with says nothing of it */
+  const away = cardOf({ ...tool, here: false, picture: '' }, 'Music', [], { left: 0, top: 0, bottom: 20 }, 1280, 800);
+  assert.deepEqual([away.here, away.picture, away.starts, away.left], [false, '', '', 6]);
 });

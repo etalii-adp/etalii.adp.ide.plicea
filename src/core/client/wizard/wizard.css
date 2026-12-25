@@ -377,7 +377,7 @@
   background: var(--sel);
   box-shadow: 0 0 0 1px var(--accent);
 }
-.wz-tool:disabled {
+.wz-tool[aria-disabled='true'] {
   opacity: 0.55;
 }
 .wz-tool .i {
@@ -386,8 +386,60 @@
   color: var(--link);
 }
 /* what a person says they want to do, and the tools that fit it */
-.wz-described {
-  margin: 8px 0 0;
+.wz-describe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.wz-describe .wz-described {
+  flex: 1;
+  margin: 0;
+}
+.wz-describe .btn {
+  flex: none;
+}
+/* a question for a person who is unsure: its answers as sentences, in two columns */
+.wz-asked {
+  margin-top: 14px;
+}
+.wz-asked h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wz-asked h4 span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.wz-answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.wz-ans {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+.wz-ans:hover {
+  background: var(--hover);
+}
+.wz-ans.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.wz-asked-on {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
 }
 .wz-proposals {
   display: grid;
@@ -414,7 +466,7 @@
   background: var(--sel);
   box-shadow: 0 0 0 1px var(--accent);
 }
-.wz-prop:disabled {
+.wz-prop[aria-disabled='true'] {
   opacity: 0.55;
 }
 .wz-prop .i {
@@ -442,6 +494,37 @@
 }
 .wz-proposals .wz-none {
   grid-column: 1 / -1;
+}
+/* the card of the tool that is pointed at or has the focus, over the page */
+.wz-card {
+  position: fixed;
+  z-index: 30;
+  width: 300px;
+  padding: 10px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+  font-size: 12px;
+  pointer-events: none;
+}
+.wz-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.wz-card b {
+  font-size: 13px;
+}
+.wz-card p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.wz-card .wz-away {
+  color: var(--fg);
 }
 /* the field of work an example is of, beside its name */
 .wz-of {

@@ -15,6 +15,7 @@ import type {
   WizardToolSchema,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { log } from '../../../log';
+import { PACKAGES } from '../../../loader/packaged';
 import { once, toolDiscoveries, toolsNotHere, userTools } from '../../../loader/set';
 
 import { fieldOf, PURPOSES, SOFTWARE, SOFTWARE_FIELD } from '../../../platform/kind';
@@ -422,7 +423,8 @@ const made = once(() => {
       keywords: [...discovery.keywords],
       field,
       icon: kind.icon,
-      picture: '',
+      /* where the build puts its small picture, if its docs have one (scripts/tool-index.mjs) */
+      picture: `${PACKAGES}/pictures/${kind.called}.webp`,
       usual: discovery.usual === true,
       here: !NOT_HERE.has(kind.called),
       option: offered ? `km-${offered.id}` : own,
