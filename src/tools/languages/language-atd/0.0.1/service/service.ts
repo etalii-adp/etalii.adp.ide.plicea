@@ -70,7 +70,7 @@ export const said: LanguageSaid = {
     tool: OWN,
     offers: ['describe', 'complete', 'definition', 'uses', 'rename'],
     asked: async (what, file, position, host, more): Promise<AtdAsked | undefined> => {
-      if (what !== 'check' && !position) {
+      if (what === 'fix' || (what !== 'check' && !position)) {
         return undefined;
       }
       return {

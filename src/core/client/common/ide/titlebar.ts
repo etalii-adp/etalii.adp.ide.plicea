@@ -35,7 +35,16 @@ import { problemsPart } from './given-parts';
 import { own, state } from './state';
 import { act, openedProject, refused, pageStorage, turnsWaiting } from './storage';
 import { goingEntries } from './tools/merge';
-import { canNavigate, canNavigateBack, canRename, navigate, navigateBack, renameAtCursor } from './tools/code-help';
+import {
+  canFix,
+  canNavigate,
+  canNavigateBack,
+  canRename,
+  contextActionsAtCursor,
+  navigate,
+  navigateBack,
+  renameAtCursor,
+} from './tools/code-help';
 import { editorTabsEntries, oneGroup } from './splits';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
@@ -277,6 +286,12 @@ const menus = (): Record<string, MenuEntry[]> => ({
       },
     },
     { label: 'Rename in Code', shortcut: KEYS.renameName, disabled: !canRename(), action: renameAtCursor },
+    {
+      label: 'Show Context Actions',
+      shortcut: KEYS.contextActions,
+      disabled: !canFix(),
+      action: contextActionsAtCursor,
+    },
     { label: 'Back', shortcut: KEYS.navigateBack, disabled: !canNavigateBack(), action: navigateBack },
   ],
   Tools: [

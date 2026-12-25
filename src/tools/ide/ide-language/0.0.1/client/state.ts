@@ -7,6 +7,7 @@ import type {
   Item,
   MenuEntry,
   PageCompleted,
+  PageFix,
   PageLanguage,
   PagePlace,
   PageRenamed,
@@ -58,15 +59,27 @@ const serverOf = (address: string): ServingTool | undefined => {
   return reach ? servedBy(reach.serving(), address) : undefined;
 };
 
-/* asks a language tool's service, for the project: nothing where it refuses, as when the tool is switched off */
+/* the item of the file of each language that showed last, by the type of its tool: what is asked of a language as a
+   whole (how it is, to start again, whether its project is trusted) is asked for that item */
+const lastOf = new Map<string, Item>();
+/* The item a language's service is asked for. A language service is of the folder its files are checked out in: the
+   project's, or the one a link to a repository leads to, and the service learns which from the item of the call
+   (ToolServiceHost.where). So a call about a file is made for the file's own item, never for the project's root, or
+   a file under a link would be named to its language service by a path nothing is at. */
+const itemOf = (reach: PageReach, by: ServingTool, item?: Item): string =>
+  (item ?? lastOf.get(by.tool))?.id ?? reach.model.root().id;
+
+/* asks a language tool's service, for the item of a file or the one that showed last: nothing where it refuses, as
+   when the tool is switched off */
 async function ask<R>(
   reach: PageReach,
   by: ServingTool,
   name: string,
   args: Record<string, unknown>,
+  item?: Item,
 ): Promise<R | undefined> {
   try {
-    return await reach.project().tools.call<R>(reach.model.root().id, name, args, by.tool);
+    return await reach.project().tools.call<R>(itemOf(reach, by, item), name, args, by.tool);
   } catch {
     return undefined;
   }
@@ -157,7 +170,7 @@ async function tell(address: string): Promise<void> {
   const version = one.version;
   const first = !one.told;
   one.told = version;
-  await ask(reach, one.by, first ? 'opened' : 'typed', { file: address, text: one.text, version });
+  await ask(reach, one.by, first ? 'opened' : 'typed', { file: address, text: one.text, version }, one.item);
   if (first) {
     await stateOf(reach, one.by);
   }
@@ -169,7 +182,7 @@ function sweep(reach: PageReach): void {
   for (const [address, one] of shown) {
     if (now - one.seen > KEPT_MS && !one.timer) {
       shown.delete(address);
-      void ask(reach, one.by, 'closed', { file: address });
+      void ask(reach, one.by, 'closed', { file: address }, one.item);
     }
   }
 }
@@ -183,6 +196,7 @@ function shows(item: Item, address: string, text: string): void {
   follow(reach, by);
   const one = shown.get(address) ?? { item, by, text: '', version: 0, told: 0, seen: 0 };
   shown.set(address, one);
+  lastOf.set(by.tool, item);
   one.seen = Date.now();
   if (one.version && one.text === text) {
     return;
@@ -282,7 +296,7 @@ async function askAt<R>(name: string, address: string, line: number, column: num
   }
   await tell(address);
   const version = one.version;
-  const answer = await ask<R | null>(reach, one.by, name, { file: address, line, column, version });
+  const answer = await ask<R | null>(reach, one.by, name, { file: address, line, column, version }, one.item);
   return shown.get(address) === one && one.version === version ? (answer ?? undefined) : undefined;
 }
 
@@ -333,7 +347,9 @@ export const language: PageLanguage = {
   definition: async (address, line, column) =>
     (await askAt<readonly PagePlace[]>('definition', address, line, column)) ?? [],
   uses: async (address, line, column) => (await askAt<readonly PagePlace[]>('uses', address, line, column)) ?? [],
-  rename: async (address, line, column, to, apply) => {
+  fixes: async (address, line, column) =>
+    (await askAt<{ readonly fixes: readonly PageFix[] }>('fixes', address, line, column))?.fixes ?? [],
+  fix: async (address, line, column, id, title) => {
     const reach = page();
     const one = shown.get(address);
     if (!reach || !one) {
@@ -346,11 +362,25 @@ export const language: PageLanguage = {
     return reach
       .project()
       .tools.call<PageRenamed>(
-        reach.model.root().id,
-        'rename',
-        { file: address, line, column, to, apply },
+        one.item.id,
+        'fix',
+        { file: address, line, column, version: one.version, fix: id, title, apply: true },
         one.by.tool,
       );
+  },
+  rename: async (address, line, column, to, apply) => {
+    const reach = page();
+    const one = shown.get(address);
+    if (!reach || !one) {
+      return { files: [], applied: false };
+    }
+    /* the language service is told the text that shows first; what it refuses is the reason the page gives */
+    clearTimeout(one.timer);
+    one.timer = undefined;
+    await tell(address);
+    return reach
+      .project()
+      .tools.call<PageRenamed>(one.item.id, 'rename', { file: address, line, column, to, apply }, one.by.tool);
   },
 };
 
@@ -381,6 +411,7 @@ onStart(() => {
   shown.clear();
   marks.clear();
   states.clear();
+  lastOf.clear();
   followed.clear();
   asking = false;
 });

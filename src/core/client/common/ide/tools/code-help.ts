@@ -9,7 +9,7 @@ import { $, $maybe, raise } from '../../dom';
 import { KEYS, pressed } from '../../keys';
 import { closePopup, dialog, menu, place, type MenuEntry } from '../../popups';
 import { reason } from '../../reason';
-import type { Item, PageCompleted, PageLanguage, PagePlace } from '../../tool/kit';
+import type { Item, PageCompleted, PageFix, PageLanguage, PagePlace } from '../../tool/kit';
 import { failed } from '../failed';
 import { languagePart } from '../given-parts';
 import { pathIn } from '../model';
@@ -99,13 +99,18 @@ function closeHelp(): void {
 const otherPopup = (): boolean =>
   [...document.querySelectorAll('body > .menu')].some(one => one !== said && one !== listed?.popup);
 
-function say(at: At, found: Parameters<typeof HelpSaid>[0]['found'], text: string): void {
+function say(
+  at: At,
+  found: Parameters<typeof HelpSaid>[0]['found'],
+  text: string,
+  ways: Pick<Parameters<typeof HelpSaid>[0], 'fix' | 'more'> = {},
+): void {
   closeHelp();
   if (!found.length && !text) {
     return;
   }
   closePopup();
-  said = raise(h(HelpSaid, { found, text }));
+  said = raise(h(HelpSaid, { found, text, ...ways }));
   place(said, at.x, at.y + 2);
 }
 function list(at: At, tab: boolean, count: number, choose: (index: number) => void, drawn: () => ComponentChild): void {
@@ -152,12 +157,41 @@ async function describe(one: Editing, at: At, asked: boolean): Promise<void> {
   }
   const found = foundAt(language.marks(one.address), at.line, at.column);
   const address = one.address;
-  const answer = offers(one, 'describe') ? await language.describe(address, at.line, at.column) : undefined;
+  /* the ways to put right what was found here are asked beside what stands here */
+  const [answer, ways] = await Promise.all([
+    offers(one, 'describe') ? language.describe(address, at.line, at.column) : undefined,
+    found.length && offers(one, 'fix') ? language.fixes(address, at.line, at.column).catch(() => []) : [],
+  ]);
   /* the pointer went elsewhere, or the text is of another file by now */
   if (one.address !== address || (!asked && resting?.at !== at) || otherPopup()) {
     return;
   }
-  say(at, found, readable(answer?.text ?? '') || (asked && !found.length ? 'Nothing is known of this place.' : ''));
+  const first = firstFix(ways);
+  say(at, found, readable(answer?.text ?? '') || (asked && !found.length ? 'Nothing is known of this place.' : ''), {
+    ...(first
+      ? {
+          fix: {
+            title: first.title,
+            key: KEYS.firstFix,
+            apply: () => {
+              closeHelp();
+              applyFix(one, at, first);
+            },
+          },
+        }
+      : {}),
+    ...(ways.length
+      ? {
+          more: {
+            key: KEYS.contextActions,
+            show: () => {
+              closeHelp();
+              showWays(one, at, ways);
+            },
+          },
+        }
+      : {}),
+  });
 }
 
 function moved(event: MouseEvent): void {
@@ -177,6 +211,73 @@ function moved(event: MouseEvent): void {
   }
   const now = { field, at, timer: setTimeout(() => void describe(one, at, false), REST_MS) };
   resting = now;
+}
+
+/* ---- the ways to put right what was found ---------------------------------------------------------------------------- */
+
+/* the first way that is a fix of what was found, in a group where the first is one */
+const firstFix = (ways: readonly PageFix[]): PageFix | undefined => {
+  const first = ways.find(way => way.kind === 'fix');
+  return first?.nested ? first.nested.find(way => !way.nested) : first;
+};
+/* makes the change of a way; what is refused is said in the Problems, of the item its text is of */
+function applyFix(one: Editing, at: Place, way: PageFix): void {
+  const { item, address } = one;
+  languageOf(one)
+    ?.fix(address, at.line, at.column, way.id, way.title)
+    .catch((error: unknown) => {
+      failed(reason(error), undefined, item);
+    });
+}
+/* the list of the ways of a place, as the context actions of a JetBrains IDE: the fixes first, a group as a submenu */
+function showWays(one: Editing, at: At, ways: readonly PageFix[]): void {
+  const entry = (way: PageFix): MenuEntry => ({
+    label: way.title,
+    icon: way.kind === 'fix' ? 'bulb' : 'pencil',
+    ...(way.nested
+      ? { submenu: way.nested.map(entry) }
+      : {
+          action: () => {
+            applyFix(one, at, way);
+          },
+        }),
+  });
+  const [fixes, changes] = [ways.filter(way => way.kind === 'fix'), ways.filter(way => way.kind !== 'fix')];
+  menu([...fixes.map(entry), fixes.length && changes.length ? '-' : null, ...changes.map(entry)], at.x, at.y + 2);
+}
+/* Show Context Actions: asks the ways of a place and lists them; `first` makes the change of the first fix at once */
+async function contextActions(one: Editing, at: At, first = false): Promise<void> {
+  const language = languageOf(one);
+  if (!language || !offers(one, 'fix')) {
+    return;
+  }
+  const address = one.address;
+  const ways = await language.fixes(address, at.line, at.column).catch(() => []);
+  if (one.address !== address || !one.area.isConnected) {
+    return;
+  }
+  const fix = first ? firstFix(ways) : undefined;
+  if (fix) {
+    applyFix(one, at, fix);
+  } else if (!ways.length || first) {
+    say(at, [], first ? 'There is no fix here.' : 'There are no context actions here.');
+  } else {
+    closeHelp();
+    showWays(one, at, ways);
+  }
+}
+/** Whether the text that had the focus last has a language service that offers ways to put things right. */
+export const canFix = (): boolean => {
+  const one = shownLast();
+  return !!one && offers(one, 'fix');
+};
+/** Show Context Actions: of the place of the cursor of the text that had the focus. */
+export function contextActionsAtCursor(): void {
+  const one = shownLast();
+  const field = one && fieldOf(one);
+  if (one && field) {
+    void contextActions(one, cursor(field));
+  }
 }
 
 /* ---- what can be written ---------------------------------------------------------------------------------------------- */
@@ -401,7 +502,7 @@ const editingOf = (within: Element): Editing | undefined => {
 export function helpMenu(event: MouseEvent): void {
   const field = event.target instanceof HTMLTextAreaElement ? event.target : null;
   const one = field && editingOf(field);
-  if (!field || !one || !['describe', 'definition', 'uses', 'rename'].some(what => offers(one, what))) {
+  if (!field || !one || !['describe', 'definition', 'uses', 'rename', 'fix'].some(what => offers(one, what))) {
     return;
   }
   event.preventDefault();
@@ -412,6 +513,16 @@ export function helpMenu(event: MouseEvent): void {
     document.execCommand(command);
   };
   const entries: MenuEntry[] = [
+    /* first, as in the menu of a JetBrains IDE */
+    offers(one, 'fix')
+      ? {
+          label: 'Show Context Actions',
+          shortcut: KEYS.contextActions,
+          icon: 'bulb',
+          action: () => void contextActions(one, at),
+        }
+      : null,
+    offers(one, 'fix') ? '-' : null,
     {
       label: 'Go to Definition',
       shortcut: KEYS.definition,
@@ -494,6 +605,14 @@ export function helpPressed(event: KeyboardEvent): boolean {
   }
   if (pressed(event, KEYS.complete)) {
     void complete(one);
+    return take();
+  }
+  if (pressed(event, KEYS.firstFix) && offers(one, 'fix')) {
+    void contextActions(one, cursor(field), true);
+    return take();
+  }
+  if (pressed(event, KEYS.contextActions) && offers(one, 'fix')) {
+    void contextActions(one, cursor(field));
     return take();
   }
   if (pressed(event, KEYS.renameName) && offers(one, 'rename')) {

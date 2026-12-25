@@ -60,6 +60,8 @@ interface Diagnostic {
   readonly severity?: number;
   readonly code?: number | string;
   readonly message: string;
+  /* what the protocol says of how it shows: 1 for what is not needed, 2 for what is not to be used any more */
+  readonly tags?: readonly number[];
 }
 
 /* what a session keeps of the host of the call that started it: what outlives the call */
@@ -90,9 +92,18 @@ interface Session {
   readonly sources: Map<string, string>;
   /* what it answered last of each file, by what it was asked for */
   readonly pulled: Map<string, Map<string, readonly Diagnostic[]>>;
-  /* the files it was told are open, by their address, with the page's count of the text and the count it was told */
-  readonly open: Map<string, { version: number; text: string; told: number }>;
+  /* the files it was told are open, by their address, with the page's count of the text, the count it was told and
+     the text it was told last */
+  readonly open: Map<string, { version: number; text: string; told: number; toldText?: string }>;
   readonly marks: Map<string, readonly LanguageMark[]>;
+  /* what it found in a file as it said it itself, which it is handed back where it is asked how to put it right */
+  readonly raw: Map<string, readonly Diagnostic[]>;
+  /* true where it takes the changes of a text as the pieces that changed, and not as the whole text */
+  pieces: boolean;
+  /* what it tells once it read the project, where it does: what it finds before is of a project it does not know yet,
+     so it is not asked until then */
+  until?: string;
+  ununtil?: () => void;
   /* who waits to hear what it found in a file, by the file's address */
   readonly looks: Map<string, () => void>;
   /* when it was started again after ending by itself */
@@ -154,7 +165,9 @@ const addressOf = (session: Session, uri: string): string | undefined => {
 /* ---- what a session tells --------------------------------------------------------------------------------------- */
 
 const SEVERITIES = ['error', 'error', 'warning', 'remark', 'remark'] as const;
-const markOf = ({ range, severity, code, message }: Diagnostic): LanguageMark => ({
+const HINT = 4;
+const [UNNEEDED, DEPRECATED] = [1, 2];
+const markOf = ({ range, severity, code, message, tags }: Diagnostic): LanguageMark => ({
   severity: SEVERITIES[severity ?? 1] ?? 'error',
   message,
   line: range.start.line + 1,
@@ -162,7 +175,19 @@ const markOf = ({ range, severity, code, message }: Diagnostic): LanguageMark =>
   endLine: range.end.line + 1,
   endColumn: range.end.character + 1,
   ...(code === undefined || code === '' ? {} : { code: String(code) }),
+  ...(severity === HINT ? { hint: true } : {}),
+  ...(tags?.includes(UNNEEDED) ? { unneeded: true } : {}),
+  ...(tags?.includes(DEPRECATED) ? { deprecated: true } : {}),
 });
+/* what a language service found, each finding once: one that is asked by more than one name may say a finding under
+   each of them */
+function once(diagnostics: readonly Diagnostic[]): Diagnostic[] {
+  const seen = new Set<string>();
+  return diagnostics.filter(one => {
+    const key = JSON.stringify([one.range, one.severity, one.code, one.message]);
+    return !seen.has(key) && !!seen.add(key);
+  });
+}
 const foundOf = ({ endLine, endColumn, ...mark }: LanguageMark): FoundInFile => ({ ...mark, endLine, endColumn });
 
 function tellState(session: Session, file?: string): void {
@@ -180,11 +205,14 @@ function marked(session: Session, uri: string, diagnostics: readonly Diagnostic[
   if (file === undefined) {
     return;
   }
-  const marks = diagnostics.map(markOf);
+  const found = once(diagnostics);
+  const marks = found.map(markOf);
   if (marks.length) {
     session.marks.set(file, marks);
+    session.raw.set(file, found);
   } else {
     session.marks.delete(file);
+    session.raw.delete(file);
   }
   session.host.found?.(session.said.name, { [file]: marks.map(foundOf) });
   tellState(session, file);
@@ -195,6 +223,7 @@ function marked(session: Session, uri: string, diagnostics: readonly Diagnostic[
 function unmarked(session: Session): void {
   const files = [...session.marks.keys()];
   session.marks.clear();
+  session.raw.clear();
   session.host.forgets?.(session.said.name);
   for (const file of files) {
     tellState(session, file);
@@ -203,6 +232,19 @@ function unmarked(session: Session): void {
 
 /* ---- starting and ending ---------------------------------------------------------------------------------------- */
 
+/* how many lines of what a program wrote to its errors are kept */
+const MOST_HEARD = 60;
+/** Why a program ended, as far as what it wrote to its errors says it: the line that names what went wrong, which is
+    the last one that is no line of a stack and not only the report that a part of it ended; a program that crashed
+    writes its error first, and where it went wrong after it. Nothing where it wrote nothing. */
+export function causeOf(heard: readonly string[]): string | undefined {
+  const lines = heard.map(line => line.trim()).filter(line => line && !/^(at |--- |\^|File "|in )/.test(line));
+  const named = [...lines]
+    .reverse()
+    .find(line => /exception|error|fatal|panic|abort|cannot|could not|failed/i.test(line));
+  return (named ?? lines.at(-1))?.slice(0, 400);
+}
+
 const offersOf = (capabilities: Record<string, unknown>): LanguageOffer[] => {
   const has: Record<LanguageOffer, unknown> = {
     describe: capabilities.hoverProvider,
@@ -210,6 +252,7 @@ const offersOf = (capabilities: Record<string, unknown>): LanguageOffer[] => {
     definition: capabilities.definitionProvider,
     uses: capabilities.referencesProvider,
     rename: capabilities.renameProvider,
+    fix: capabilities.codeActionProvider,
   };
   return LANGUAGE_OFFERS.filter(one => !!has[one]);
 };
@@ -219,13 +262,19 @@ const CAPABILITIES = {
   general: { positionEncodings: ['utf-16'] },
   textDocument: {
     synchronization: { didSave: false, willSave: false, dynamicRegistration: false },
-    publishDiagnostics: { relatedInformation: false },
+    publishDiagnostics: { relatedInformation: false, tagSupport: { valueSet: [1, 2] } },
     diagnostic: { dynamicRegistration: true },
     hover: { contentFormat: ['plaintext', 'markdown'] },
     completion: { completionItem: { snippetSupport: false, documentationFormat: ['plaintext', 'markdown'] } },
     definition: { linkSupport: false },
     references: {},
     rename: { prepareSupport: false },
+    codeAction: {
+      dynamicRegistration: false,
+      codeActionLiteralSupport: { codeActionKind: { valueSet: ['quickfix', 'refactor', 'source'] } },
+      dataSupport: true,
+      resolveSupport: { properties: ['edit'] },
+    },
   },
   workspace: {
     configuration: true,
@@ -244,6 +293,21 @@ function touch(session: Session): void {
       end(session, 'resting');
     }
   }, session.idleMs);
+}
+
+/* how the protocol names a language service that takes the changes of a text as the pieces that changed */
+const INCREMENTAL = 2;
+/* how long a language service is waited for to say it read the project, before it is asked what it finds anyway */
+const READ_MS = 90_000;
+/* the language service read the project: what it finds from now on is of the project, and it is asked */
+function projectRead(session: Session): void {
+  if (!session.until) {
+    return;
+  }
+  session.until = undefined;
+  session.ununtil?.();
+  session.ununtil = undefined;
+  pullOpen(session);
 }
 
 /* notes what a language service asks to be asked for by name, or no longer */
@@ -359,7 +423,7 @@ async function programStarted(
     {
       out: (line, err) => {
         if (err && line.trim()) {
-          session.heard = [...session.heard, line.trim()].slice(-5);
+          session.heard = [...session.heard, line.trim()].slice(-MOST_HEARD);
         }
       },
       bytes: read,
@@ -436,9 +500,14 @@ async function started(session: Session): Promise<void> {
   const { write } = spoken;
   client = new LspClient(write, {
     told: (method, params) => {
-      if (method === 'textDocument/publishDiagnostics' && session.client === client) {
+      if (session.client !== client) {
+        return;
+      }
+      if (method === 'textDocument/publishDiagnostics') {
         const { uri, diagnostics } = params as { uri: string; diagnostics?: Diagnostic[] };
         marked(session, uri, diagnostics ?? []);
+      } else if (method === session.until) {
+        projectRead(session);
       }
     },
     asked: (method, params) => asked(session, method, params),
@@ -467,19 +536,35 @@ async function started(session: Session): Promise<void> {
   const capabilities = initialized.capabilities ?? {};
   session.offers = offersOf(capabilities);
   session.pulls = !!capabilities.diagnosticProvider;
+  const sync = capabilities.textDocumentSync as number | { change?: number } | undefined;
+  session.pieces = (typeof sync === 'object' ? sync.change : sync) === INCREMENTAL;
   session.version = initialized.serverInfo?.version;
   client.tell('initialized', {});
   const running = client;
   const { root } = session;
-  await program?.ready?.({
+  const waits = await program?.ready?.({
     tell: (method, params) => running.tell(method, params),
     root,
     list: folder => session.host.io(program.tool).files.list(folder ? `${root}/${folder}` : root),
     uri: file => uriOf(`${root}/${file}`),
   });
+  if (session.client !== client) {
+    return;
+  }
+  session.ununtil?.();
+  session.until = waits?.until;
+  if (session.until) {
+    /* a program that never says it read the project is asked all the same, after a while */
+    session.ununtil = clock.later(() => {
+      if (session.client === client) {
+        projectRead(session);
+      }
+    }, READ_MS);
+  }
   session.state = 'running';
   for (const [file, open] of session.open) {
     open.told = 0;
+    open.toldText = undefined;
     tellOpen(session, file);
   }
   touch(session);
@@ -507,8 +592,9 @@ function exited(session: Session, client: LspClient, code: number): void {
     return;
   }
   session.state = 'stopped';
+  const cause = causeOf(session.heard);
   session.why = `The ${session.said.name} language service ended by itself ${session.restarts.length} times in a row (exit code ${code})${
-    session.heard.length ? `: ${session.heard.at(-1)}` : '.'
+    cause ? `: ${cause}` : '.'
   }`;
   unmarked(session);
   /* why it stopped is a problem of the project: a person who waits for its findings would see nothing happen */
@@ -530,7 +616,7 @@ function start(session: Session): Promise<void> {
         error instanceof Unanswered
           ? 'it did not answer'
           : (error instanceof Error ? error.message : String(error)).replace(/\.$/, '')
-      }${session.heard.length ? ` (${session.heard.at(-1)})` : ''}.`;
+      }${causeOf(session.heard) ? ` (${causeOf(session.heard)})` : ''}.`;
       tellState(session);
     })
     .finally(() => {
@@ -551,6 +637,8 @@ function end(session: Session, as: LanguageState, why?: string): void {
   session.why = why;
   session.sources.clear();
   session.pulled.clear();
+  session.ununtil?.();
+  session.until = session.ununtil = undefined;
   if (client) {
     client
       .ask('shutdown', undefined, { timeoutMs: END_MS })
@@ -586,14 +674,60 @@ function tellOpen(session: Session, file: string): void {
     });
   } else {
     open.told++;
+    /* a language service that takes pieces is told the piece that changed: the whole text with no place is what the
+       protocol allows too, and what the Roslyn language server ends itself on */
+    const piece = session.pieces && open.toldText !== undefined ? changedPiece(open.toldText, open.text) : undefined;
     client.tell('textDocument/didChange', {
       textDocument: { uri, version: open.told },
-      contentChanges: [{ text: open.text }],
+      contentChanges: [piece ?? { text: open.text }],
     });
   }
+  open.toldText = open.text;
   if (session.pulls) {
     pull(session, file, uri, client, open.told);
   }
+}
+
+/* where an offset of a text is, as the protocol counts it: a line ends at \r\n, \n or \r */
+function positionAt(text: string, offset: number): Position {
+  let [line, start] = [0, 0];
+  for (const end of text.slice(0, offset).matchAll(/\r\n|\r|\n/g)) {
+    line++;
+    start = end.index + end[0].length;
+  }
+  return { line, character: offset - start };
+}
+/** The one piece of a text that became another, as the protocol tells a change: the place of what was there, and what
+    stands there now. The piece never begins or ends within a pair of code units that are one letter, or between the
+    two of a line's end. */
+export function changedPiece(was: string, now: string): { range: Range; text: string } {
+  const within = (text: string, at: number): boolean => {
+    const [before, after] = [text.charCodeAt(at - 1), text.charCodeAt(at)];
+    return (
+      at > 0 &&
+      at < text.length &&
+      ((before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff) || (before === 13 && after === 10))
+    );
+  };
+  const most = Math.min(was.length, now.length);
+  let from = 0;
+  while (from < most && was.charCodeAt(from) === now.charCodeAt(from)) {
+    from++;
+  }
+  while (from > 0 && (within(was, from) || within(now, from) || was.charCodeAt(from - 1) === 13)) {
+    from--;
+  }
+  let kept = 0;
+  while (kept < most - from && was.charCodeAt(was.length - 1 - kept) === now.charCodeAt(now.length - 1 - kept)) {
+    kept++;
+  }
+  while (kept > 0 && (within(was, was.length - kept) || within(now, now.length - kept))) {
+    kept--;
+  }
+  return {
+    range: { start: positionAt(was, from), end: positionAt(was, was.length - kept) },
+    text: now.slice(from, now.length - kept),
+  };
 }
 
 /* asks again what is found in every file that is open, of a language service that tells nothing by itself */
@@ -613,6 +747,9 @@ function pullOpen(session: Session): void {
 /* asks a language service that tells nothing by itself what it finds in a file: once, or once for each name it asked
    to be asked for */
 function pull(session: Session, file: string, uri: string, client: LspClient, told: number): void {
+  if (session.until) {
+    return;
+  }
   const sources = session.sources.size ? [...new Set(session.sources.values())] : [''];
   const answered = session.pulled.get(file) ?? new Map<string, readonly Diagnostic[]>();
   session.pulled.set(file, answered);
@@ -689,6 +826,8 @@ function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       pulled: new Map(),
       open: new Map(),
       marks: new Map(),
+      raw: new Map(),
+      pieces: false,
       looks: new Map(),
       restarts: [],
       ending: false,
@@ -882,7 +1021,12 @@ export async function languageText(
   const was = session.open.get(file);
   session.open.delete(file);
   session.pulled.delete(file);
-  session.open.set(file, { version, text, told: was?.told ?? 0 });
+  session.open.set(file, {
+    version,
+    text,
+    told: was?.told ?? 0,
+    ...(was?.toldText === undefined ? {} : { toldText: was.toldText }),
+  });
   for (const oldest of [...session.open.keys()].slice(0, Math.max(0, session.open.size - MOST_OPEN))) {
     languageClosed(said, host, oldest);
   }
@@ -993,6 +1137,55 @@ export async function languageAsk(
     throw error;
   }
 }
+
+/** The ways a running language service offers at a place of a file, as it answers them (the protocol's code actions),
+    with the way to ask it more of one of them; undefined where it does not run, offers none, or knows another text
+    than the one asked about. It is handed back what it found at the place, as it said it. */
+export async function languageWays(
+  said: LanguageSaid,
+  host: LanguageHost,
+  place: { readonly file: string; readonly line: number; readonly column: number; readonly version?: number },
+): Promise<
+  | {
+      readonly ways: readonly unknown[];
+      readonly address: (uri: string) => string | undefined;
+      readonly ask: (method: string, params: unknown) => Promise<unknown>;
+    }
+  | undefined
+> {
+  const session = sessionOf(said, host);
+  const at = { line: place.line - 1, character: place.column - 1 };
+  const before = (one: Position, other: Position): boolean =>
+    one.line < other.line || (one.line === other.line && one.character <= other.character);
+  const asked = await languageAsk(
+    said,
+    host,
+    'fix',
+    'textDocument/codeAction',
+    place,
+    {
+      range: { start: at, end: at },
+      context: {
+        diagnostics: (session.raw.get(place.file) ?? []).filter(
+          one => before(one.range.start, at) && before(at, one.range.end),
+        ),
+        triggerKind: 1,
+      },
+    },
+    FIX_MS,
+  );
+  const client = session.client;
+  if (!asked || !client) {
+    return undefined;
+  }
+  return {
+    ways: Array.isArray(asked.answer) ? (asked.answer as readonly unknown[]) : [],
+    address: asked.address,
+    ask: (method, params) => client.ask(method, params, { timeoutMs: FIX_MS }),
+  };
+}
+/* how long a language service is given to say its ways, or the change of one: a change of every file takes a while */
+const FIX_MS = 30_000;
 
 /** What a language service found, in a file or in every file under a folder; the session is started where it rests. */
 export async function languageMarks(

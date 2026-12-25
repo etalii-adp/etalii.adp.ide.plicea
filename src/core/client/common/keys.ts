@@ -90,6 +90,9 @@ export const DEFAULT_KEYS = {
   usages: 'Alt+F7',
   renameName: 'Shift+F6',
   navigateBack: 'Ctrl+Alt+Left',
+  /* the ways to put right what stands at the cursor, as a JetBrains IDE lists them, and the first of them at once */
+  contextActions: 'Alt+Enter',
+  firstFix: 'Alt+Shift+Enter',
 } as const;
 export type Command = keyof typeof DEFAULT_KEYS;
 /* the keys as they are now: the defaults, with what the Keymap sets in their place */
@@ -177,6 +180,8 @@ export const COMMAND_NAMES: Record<Command, string> = {
   usages: 'Find Usages',
   renameName: 'Rename in Code',
   navigateBack: 'Back',
+  contextActions: 'Show Context Actions',
+  firstFix: 'Apply First Fix',
 };
 /* A key press as the Keymap writes it, as Ctrl+Shift+K: the keys held down first, then the key. A press of a key that
    is held down alone, as Shift, is no key of a command. */

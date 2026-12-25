@@ -3,18 +3,42 @@
    place; the field keeps the focus, so nothing here takes a key. */
 import type { VNode } from 'preact';
 
-/** What was found at a place and what the language service says of it. */
+/** What was found at a place, every finding of it with the rule that found it, the ways to put it right, and what the
+    language service says of the place: as a JetBrains IDE says it, the first fix can be pressed and the others are a
+    press away. */
 export const HelpSaid = ({
   found,
   text,
+  fix,
+  more,
 }: {
-  found: ReadonlyArray<{ readonly severity: string; readonly message: string }>;
+  found: ReadonlyArray<{ readonly severity: string; readonly message: string; readonly code?: string }>;
   text: string;
+  /* the first fix of what was found here, and the list of every way there is */
+  fix?: { readonly title: string; readonly key: string; readonly apply: () => void };
+  more?: { readonly key: string; readonly show: () => void };
 }): VNode => (
   <div class="menu code-help said" role="tooltip">
     {found.map(one => (
-      <p class={`found ${one.severity}`}>{one.message}</p>
+      <p class={`found ${one.severity}`}>
+        {one.message}
+        {one.code ? <span class="rule"> {one.code}</span> : null}
+      </p>
     ))}
+    {fix || more ? (
+      <p class="ways">
+        {fix ? (
+          <button type="button" class="way" onClick={fix.apply}>
+            {fix.title} <kbd>{fix.key}</kbd>
+          </button>
+        ) : null}
+        {more ? (
+          <button type="button" class="way" onClick={more.show}>
+            More actions <kbd>{more.key}</kbd>
+          </button>
+        ) : null}
+      </p>
+    ) : null}
     {text ? <pre>{text}</pre> : null}
   </div>
 );
