@@ -32,7 +32,8 @@ before(async () => {
   await writeFile(join(root, 'b.tl'), 'odd beta\n');
 });
 after(async () => {
-  await rm(root, { recursive: true, force: true });
+  /* on Windows a language service that is still ending holds its folder for a moment */
+  await rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 const used: LanguageSaid[] = [];
 afterEach(() => {
