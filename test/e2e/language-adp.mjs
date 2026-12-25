@@ -51,7 +51,7 @@ async function walk(page) {
   const field = page.locator('#doc .code textarea');
   const mark = page.locator('#doc .code .marks i.error');
   await mark.waitFor();
-  equal(await mark.evaluate(one => one.style.width), '9ch', 'how much is underlined');
+  equal(await mark.evaluate(one => one.textContent.length), 9, 'how many letters are underlined');
   const said = page.locator('body > .code-help.said');
   await restOn(page, mark, said.locator('.found.error', { hasText: 'Property colourful is not allowed.' }));
   /* a key its kind keeps is described by what its schema says of it */

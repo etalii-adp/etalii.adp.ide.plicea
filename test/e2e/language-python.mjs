@@ -140,7 +140,7 @@ if (process.platform !== 'win32') {
       const field = page.locator('#doc .code textarea');
       const mark = page.locator('#doc .code .marks i.error');
       await mark.waitFor();
-      equal(await mark.evaluate(one => one.style.width), '5ch', 'how much is underlined');
+      equal(await mark.evaluate(one => one.textContent.length), 5, 'how many letters are underlined');
       const said = page.locator('body > .code-help.said');
       await restOn(page, mark, said.locator('.found.error', { hasText: 'This is wrong.' }));
       /* with what the language service says of the word there */

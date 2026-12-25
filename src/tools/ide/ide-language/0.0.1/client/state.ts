@@ -67,7 +67,9 @@ const lastOf = new Map<string, Item>();
    (ToolServiceHost.where). So a call about a file is made for the file's own item, never for the project's root, or
    a file under a link would be named to its language service by a path nothing is at. */
 const itemOf = (reach: PageReach, by: ServingTool, item?: Item): string =>
-  (item ?? lastOf.get(by.tool))?.id ?? reach.model.root().id;
+  owner(item ?? lastOf.get(by.tool))?.id ?? reach.model.root().id;
+/* a file of the File System view is no item of the project: the item it belongs to is asked for it */
+const owner = (item?: Item): Item | undefined => (item?.pseudo && item.parent ? owner(item.parent) : item);
 
 /* asks a language tool's service, for the item of a file or the one that showed last: nothing where it refuses, as
    when the tool is switched off */
@@ -362,7 +364,7 @@ export const language: PageLanguage = {
     return reach
       .project()
       .tools.call<PageRenamed>(
-        one.item.id,
+        itemOf(reach, one.by, one.item),
         'fix',
         { file: address, line, column, version: one.version, fix: id, title, apply: true },
         one.by.tool,
@@ -380,7 +382,12 @@ export const language: PageLanguage = {
     await tell(address);
     return reach
       .project()
-      .tools.call<PageRenamed>(one.item.id, 'rename', { file: address, line, column, to, apply }, one.by.tool);
+      .tools.call<PageRenamed>(
+        itemOf(reach, one.by, one.item),
+        'rename',
+        { file: address, line, column, to, apply },
+        one.by.tool,
+      );
   },
 };
 
