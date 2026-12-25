@@ -19,6 +19,7 @@ import { repositoryOf } from './tool-repository';
 import { bytesAt } from './hierarchy';
 import { readKept, writeKept } from './system';
 import { workersFor } from './tool-workers';
+import { toolTrust } from './trust';
 import { hostsNamedIn, toolIo, toolOffer } from './tool-io';
 
 /* who tells the pages of a change a tool's service saw */
@@ -70,6 +71,8 @@ export async function toolServiceHost(
   project: Opened,
   node: Node,
   kind: CalledTool,
+  /* true only where a page of the person makes the call: the agent's calls answer no question a person is asked */
+  byPerson = false,
 ): Promise<ToolServiceHost> {
   const type = `adp/${kind.called}`;
   const levels = await toolLevelsFor(workspace, account, project, kind.name);
@@ -100,7 +103,7 @@ export async function toolServiceHost(
         () => undefined,
       );
   return {
-    ...(where ? { where } : {}),
+    ...(where ? { where, trust: toolTrust(workspace.folders.data, account.id, where.root, byPerson) } : {}),
     item: node.id,
     document: async () => (await documentForAgent(project, node.id)).text,
     repository: () => repositoryOf(project, node),

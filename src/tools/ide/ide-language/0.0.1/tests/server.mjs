@@ -46,8 +46,14 @@ const usesOf = (uri, word) =>
       })),
     );
 
-function check(uri) {
-  const diagnostics = textOf(uri)
+/* with --named it tells nothing by itself: it asks to be asked, by two names, for the errors and for the rest, and
+   answers no error before it was told what to open (test/open), as a language service that first loads a project */
+const named = flags.includes('--named');
+let loaded = false;
+let asks = 100;
+
+function foundIn(uri) {
+  return textOf(uri)
     .split('\n')
     .flatMap((line, at) =>
       [
@@ -69,7 +75,12 @@ function check(uri) {
             ];
       }),
     );
-  send({ method: 'textDocument/publishDiagnostics', params: { uri, diagnostics } });
+}
+
+function check(uri) {
+  if (!named) {
+    send({ method: 'textDocument/publishDiagnostics', params: { uri, diagnostics: foundIn(uri) } });
+  }
 }
 
 const answers = {
@@ -85,6 +96,12 @@ const answers = {
     serverInfo: { name: 'test-language-server', version },
   }),
   shutdown: () => null,
+  'textDocument/diagnostic': ({ textDocument, identifier }) => ({
+    kind: 'full',
+    items: foundIn(textDocument.uri).filter(one =>
+      identifier === 'errors' ? loaded && one.severity === 1 : identifier === 'rest' ? one.severity !== 1 : false,
+    ),
+  }),
   'textDocument/hover': ({ textDocument, position }) => {
     if (flags.includes('--slow')) {
       return undefined;
@@ -166,6 +183,25 @@ const answers = {
 };
 
 const tellings = {
+  initialized: () => {
+    if (named) {
+      send({
+        id: ++asks,
+        method: 'client/registerCapability',
+        params: {
+          registrations: ['errors', 'rest'].map(identifier => ({
+            id: `id-${identifier}`,
+            method: 'textDocument/diagnostic',
+            registerOptions: { identifier },
+          })),
+        },
+      });
+    }
+  },
+  'test/open': () => {
+    loaded = true;
+    send({ id: ++asks, method: 'workspace/diagnostic/refresh' });
+  },
   'textDocument/didOpen': ({ textDocument }) => {
     texts.set(textDocument.uri, textDocument.text);
     check(textDocument.uri);
@@ -180,7 +216,9 @@ const tellings = {
   },
   'textDocument/didClose': ({ textDocument }) => {
     texts.delete(textDocument.uri);
-    send({ method: 'textDocument/publishDiagnostics', params: { uri: textDocument.uri, diagnostics: [] } });
+    if (!named) {
+      send({ method: 'textDocument/publishDiagnostics', params: { uri: textDocument.uri, diagnostics: [] } });
+    }
   },
   exit: () => process.exit(0),
 };

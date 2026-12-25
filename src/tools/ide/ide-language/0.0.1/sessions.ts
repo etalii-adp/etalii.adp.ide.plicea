@@ -21,6 +21,7 @@ import {
   type LanguageSaid,
   type LanguageState,
   type LanguageStateOf,
+  type LanguageTrust,
   type LanguageTold,
 } from './served';
 
@@ -84,6 +85,11 @@ interface Session {
   offers: readonly LanguageOffer[];
   /* whether it tells what it finds itself, or is asked for it */
   pulls: boolean;
+  /* what it asked to be asked for by name, beside or in place of what it finds unnamed: by the id it registered each
+     under (a language service as Roslyn's keeps what a compiler finds and what a rule finds apart) */
+  readonly sources: Map<string, string>;
+  /* what it answered last of each file, by what it was asked for */
+  readonly pulled: Map<string, Map<string, readonly Diagnostic[]>>;
   /* the files it was told are open, by their address, with the page's count of the text and the count it was told */
   readonly open: Map<string, { version: number; text: string; told: number }>;
   readonly marks: Map<string, readonly LanguageMark[]>;
@@ -214,7 +220,7 @@ const CAPABILITIES = {
   textDocument: {
     synchronization: { didSave: false, willSave: false, dynamicRegistration: false },
     publishDiagnostics: { relatedInformation: false },
-    diagnostic: { dynamicRegistration: false },
+    diagnostic: { dynamicRegistration: true },
     hover: { contentFormat: ['plaintext', 'markdown'] },
     completion: { completionItem: { snippetSupport: false, documentationFormat: ['plaintext', 'markdown'] } },
     definition: { linkSupport: false },
@@ -223,6 +229,7 @@ const CAPABILITIES = {
   },
   workspace: {
     configuration: true,
+    diagnostics: { refreshSupport: true },
     workspaceFolders: true,
     workspaceEdit: { documentChanges: false },
     didChangeWatchedFiles: { dynamicRegistration: false },
@@ -239,6 +246,33 @@ function touch(session: Session): void {
   }, session.idleMs);
 }
 
+/* notes what a language service asks to be asked for by name, or no longer */
+function registered(session: Session, on: boolean, params: unknown): void {
+  const said = params as {
+    registrations?: Array<{ id?: string; method?: string; registerOptions?: { identifier?: string } }>;
+    unregisterations?: Array<{ id?: string; method?: string }>;
+  };
+  let changed = false;
+  for (const one of (on ? said.registrations : said.unregisterations) ?? []) {
+    if (one.method !== 'textDocument/diagnostic' || !one.id) {
+      continue;
+    }
+    if (on) {
+      session.sources.set(
+        one.id,
+        (one as { registerOptions?: { identifier?: string } }).registerOptions?.identifier ?? '',
+      );
+    } else {
+      session.sources.delete(one.id);
+    }
+    changed = true;
+  }
+  if (changed) {
+    session.pulls = true;
+    pullOpen(session);
+  }
+}
+
 /* what it answers the program where the program asks */
 function asked(session: Session, method: string, params: unknown): unknown {
   switch (method) {
@@ -250,11 +284,16 @@ function asked(session: Session, method: string, params: unknown): unknown {
       return [{ uri: uriOf(session.root), name: session.root.split(/[\\/]/).pop() ?? '' }];
     case 'client/registerCapability':
     case 'client/unregisterCapability':
+      registered(session, method === 'client/registerCapability', params);
+      return null;
     case 'window/workDoneProgress/create':
-    case 'workspace/diagnostic/refresh':
     case 'workspace/semanticTokens/refresh':
     case 'workspace/inlayHint/refresh':
     case 'workspace/codeLens/refresh':
+      return null;
+    case 'workspace/diagnostic/refresh':
+      /* what it finds may differ now, as once it read the project: the open files are asked again */
+      pullOpen(session);
       return null;
     case 'workspace/applyEdit':
       /* a file is changed only as the answer to a person's or the agent's act (FR-033) */
@@ -315,7 +354,7 @@ async function programStarted(
       cwd: session.root,
       path: found.path,
       input: true,
-      ...(program.env ? { env: program.env } : {}),
+      ...(program.env || found.env ? { env: { ...program.env, ...found.env } } : {}),
     },
     {
       out: (line, err) => {
@@ -431,7 +470,13 @@ async function started(session: Session): Promise<void> {
   session.version = initialized.serverInfo?.version;
   client.tell('initialized', {});
   const running = client;
-  await program?.ready?.({ tell: (method, params) => running.tell(method, params), root: session.root });
+  const { root } = session;
+  await program?.ready?.({
+    tell: (method, params) => running.tell(method, params),
+    root,
+    list: folder => session.host.io(program.tool).files.list(folder ? `${root}/${folder}` : root),
+    uri: file => uriOf(`${root}/${file}`),
+  });
   session.state = 'running';
   for (const [file, open] of session.open) {
     open.told = 0;
@@ -504,6 +549,8 @@ function end(session: Session, as: LanguageState, why?: string): void {
   session.pid = undefined;
   session.state = as;
   session.why = why;
+  session.sources.clear();
+  session.pulled.clear();
   if (client) {
     client
       .ask('shutdown', undefined, { timeoutMs: END_MS })
@@ -549,20 +596,47 @@ function tellOpen(session: Session, file: string): void {
   }
 }
 
-/* asks a language service that tells nothing by itself what it finds in a file */
+/* asks again what is found in every file that is open, of a language service that tells nothing by itself */
+function pullOpen(session: Session): void {
+  const client = session.client;
+  if (!client || !session.pulls || session.state !== 'running') {
+    return;
+  }
+  for (const [file, open] of session.open) {
+    const uri = uriIn(session, file);
+    if (uri && open.told) {
+      pull(session, file, uri, client, open.told);
+    }
+  }
+}
+
+/* asks a language service that tells nothing by itself what it finds in a file: once, or once for each name it asked
+   to be asked for */
 function pull(session: Session, file: string, uri: string, client: LspClient, told: number): void {
-  client
-    .ask<{ kind?: string; items?: Diagnostic[] }>(
-      'textDocument/diagnostic',
-      { textDocument: { uri } },
-      { timeoutMs: 30_000 },
-    )
-    .then(report => {
-      if (session.client === client && session.open.get(file)?.told === told && report.kind !== 'unchanged') {
-        marked(session, uri, report.items ?? []);
-      }
-    })
-    .catch(() => undefined);
+  const sources = session.sources.size ? [...new Set(session.sources.values())] : [''];
+  const answered = session.pulled.get(file) ?? new Map<string, readonly Diagnostic[]>();
+  session.pulled.set(file, answered);
+  for (const known of answered.keys()) {
+    if (!sources.includes(known)) {
+      answered.delete(known);
+    }
+  }
+  for (const source of sources) {
+    client
+      .ask<{ kind?: string; items?: Diagnostic[] }>(
+        'textDocument/diagnostic',
+        { textDocument: { uri }, ...(source ? { identifier: source } : {}) },
+        { timeoutMs: 30_000 },
+      )
+      .then(report => {
+        if (session.client !== client || session.open.get(file)?.told !== told || report.kind === 'unchanged') {
+          return;
+        }
+        answered.set(source, report.items ?? []);
+        marked(session, uri, [...answered.values()].flat());
+      })
+      .catch(() => undefined);
+  }
 }
 
 /* ---- what the calls ask ----------------------------------------------------------------------------------------- */
@@ -582,10 +656,15 @@ export type LanguageHost = Pick<
   | 'worker'
   | 'settingsSchemas'
   | 'text'
+  | 'trust'
 >;
 
-/** How a session learns whether a person trusts the project: always, until trust.ts says otherwise. */
-let trustOf: (host: LanguageHost) => Promise<boolean> = () => Promise.resolve(true);
+/** How a session learns whether the person who asks trusts the project: by what they answered (ToolServiceHost.trust),
+    and not where they were not asked, or where the host has no trust to ask, as one a test made by hand. */
+const answeredOf = async (host: LanguageHost): Promise<boolean> => (await host.trust?.answered()) === true;
+let trustOf: (host: LanguageHost) => Promise<boolean> = answeredOf;
+/** Has the sessions learn it as they do by themselves again, after a test had them learn it another way. */
+export const trustAsAnswered = (): void => void (trustOf = answeredOf);
 export const trustBy = (asks: typeof trustOf): void => void (trustOf = asks);
 
 /** The session of a language in the project of a call, made where there is none; it is not started by being asked for. */
@@ -605,6 +684,8 @@ function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       state: 'resting',
       offers: [],
       pulls: false,
+      sources: new Map(),
+      pulled: new Map(),
       open: new Map(),
       marks: new Map(),
       looks: new Map(),
@@ -679,6 +760,31 @@ async function running(session: Session): Promise<boolean> {
   return false;
 }
 
+/* what the person who asks answered about trusting the project */
+async function trustSaid(host: LanguageHost): Promise<LanguageTrust> {
+  const answered = await host.trust?.answered();
+  return answered === undefined ? 'unasked' : answered ? 'trusted' : 'refused';
+}
+
+/** Keeps what a person answered about trusting the project, and brings the language in step with it: its service
+    starts where it waited for the answer and has files open, and ends where the trust was taken back. Only a call a
+    page of the person makes can answer (ToolServiceHost.trust). */
+export async function languageTrust(said: LanguageSaid, host: LanguageHost, trusted: boolean): Promise<void> {
+  const answer = host.trust?.answer;
+  if (!answer) {
+    throw new Error(
+      'Only the person whose computer this is answers whether a project is trusted, on a page of Plicea.',
+    );
+  }
+  await answer(trusted);
+  const session = sessionOf(said, host);
+  const was = session.state;
+  await settled(session);
+  if (session.state !== was) {
+    tellState(session);
+  }
+}
+
 /** The state of a language's service in the project, without starting it. */
 export async function languageState(said: LanguageSaid, host: LanguageHost): Promise<LanguageStateOf> {
   const session = sessionOf(said, host);
@@ -694,6 +800,7 @@ export async function languageState(said: LanguageSaid, host: LanguageHost): Pro
     ...(session.version ? { version: session.version } : {}),
     ...(memory ? { memory } : {}),
     offers: session.state === 'running' ? session.offers : [],
+    ...(said.program?.runsCode ? { trust: await trustSaid(host) } : {}),
   };
 }
 
@@ -703,7 +810,24 @@ export async function languageState(said: LanguageSaid, host: LanguageHost): Pro
    page asks how a language is when its settings were kept, so the status bar follows them. */
 async function settled(session: Session): Promise<void> {
   const was = session.state;
-  if (was === 'off' || was === 'not-installed') {
+  const { program } = session.said;
+  if (
+    program?.runsCode &&
+    was !== 'untrusted' &&
+    was !== 'off' &&
+    was !== 'not-installed' &&
+    !(await session.trusted())
+  ) {
+    /* the trust was taken back: its program ends, and what it found leaves */
+    end(
+      session,
+      'untrusted',
+      `The ${session.said.name} language service can run code of this project, so it starts only once you trust the project.`,
+    );
+    unmarked(session);
+    return;
+  }
+  if (was === 'off' || was === 'not-installed' || (was === 'untrusted' && (await session.trusted()))) {
     if (session.open.size) {
       await start(session);
       if (session.state !== was && session.state !== 'starting' && session.state !== 'running') {
@@ -756,6 +880,7 @@ export async function languageText(
   uriIn(session, file);
   const was = session.open.get(file);
   session.open.delete(file);
+  session.pulled.delete(file);
   session.open.set(file, { version, text, told: was?.told ?? 0 });
   for (const oldest of [...session.open.keys()].slice(0, Math.max(0, session.open.size - MOST_OPEN))) {
     languageClosed(said, host, oldest);
@@ -770,6 +895,7 @@ export function languageClosed(said: LanguageSaid, host: LanguageHost, file: str
   const session = sessionOf(said, host);
   const open = session.open.get(file);
   session.open.delete(file);
+  session.pulled.delete(file);
   const uri = uriIn(session, file);
   if (open?.told && uri && session.state === 'running') {
     session.client?.tell('textDocument/didClose', { textDocument: { uri } });

@@ -16,8 +16,11 @@ export interface ProgramSaid {
   readonly command: string;
   /* the key of the tool's setting that names it */
   readonly setting: string;
-  /* what it is asked for its version with, and the version in what it writes then; '' where that is none */
-  readonly version: { readonly arguments: readonly string[]; read: (written: string) => string };
+  /* what it is asked for its version with, and the version in what it writes then; '' where that is none. A program
+     that says its version to no question has it in a file beside it (`beside`), which is read instead */
+  readonly version:
+    | { readonly arguments: readonly string[]; read: (written: string) => string }
+    | { readonly beside: string; read: (written: string) => string };
   readonly installable?: Installable;
 }
 
@@ -60,8 +63,22 @@ export const languageFound =
     if (!at) {
       throw missing(`${said.command} is not on the PATH.`);
     }
-    const ran = await io.run(found.command, said.version.arguments, { root, path: found.path, timeoutMs: 20_000 });
-    const version = said.version.read(`${ran.out}\n${ran.err}`);
+    const { version: asks } = said;
+    if ('beside' in asks) {
+      const separator = at.includes('\\') ? '\\' : '/';
+      const file = at.slice(0, at.lastIndexOf(separator) + 1) + asks.beside;
+      const written = await io.files.readFrom(file, 0, 10_000).then(
+        bytes => new TextDecoder().decode(bytes),
+        () => '',
+      );
+      const version = asks.read(written);
+      if (!version) {
+        throw missing(`${at} does not say it is ${said.command}: there is no ${asks.beside} beside it.`);
+      }
+      return `${said.command} ${version}, ${at}`;
+    }
+    const ran = await io.run(found.command, asks.arguments, { root, path: found.path, timeoutMs: 20_000 });
+    const version = asks.read(`${ran.out}\n${ran.err}`);
     if (ran.code !== 0 || !version) {
       throw missing(`${at} does not say it is ${said.command}: ${lastLine(ran)}.`);
     }

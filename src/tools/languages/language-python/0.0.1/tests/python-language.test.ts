@@ -41,7 +41,7 @@ test('every file of ty is an https address of a declared host, with its size, it
     assert.ok((io.hosts as readonly string[]).includes(address.host), `${system}: ${address.host}`);
     assert.ok(address.pathname.includes(`ty-${TY.version}-`), system);
     assert.match(file.sha256 ?? '', /^[0-9a-f]{64}$/, system);
-    assert.ok(file.bytes > 5_000_000 && file.bytes < 50_000_000, system);
+    assert.ok(file.bytes !== undefined && file.bytes > 5_000_000 && file.bytes < 50_000_000, system);
     assert.equal(file.unpack, 'zip', system);
     assert.equal(file.program, `ty-${TY.version}.data/scripts/${system.startsWith('win32') ? 'ty.exe' : 'ty'}`);
   }

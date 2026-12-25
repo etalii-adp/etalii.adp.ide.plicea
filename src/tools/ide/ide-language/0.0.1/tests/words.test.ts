@@ -10,14 +10,15 @@ import { test } from 'node:test';
 const OWN = join(process.cwd(), 'src/tools/ide/ide-language/0.0.1');
 const LANGUAGES = join(process.cwd(), 'src/tools/languages');
 
-/* the files of the part, its tests and its documentation aside */
+/* the files of the part, its tests and its documentation aside, and its package.json, which is written for every tool
+   alike (scripts/tool-npm.mjs) and names the files of a package by their endings */
 function filesOf(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
     entry.isDirectory()
       ? ['tests', 'docs'].includes(entry.name)
         ? []
         : filesOf(join(folder, entry.name))
-      : /\.(?:tsx?|css|json)$/.test(entry.name)
+      : /\.(?:tsx?|css|json)$/.test(entry.name) && entry.name !== 'package.json'
         ? [join(folder, entry.name)]
         : [],
   );

@@ -20,12 +20,19 @@ export type InstallSystem = `${'win32' | 'darwin' | 'linux'}-${'x64' | 'arm64'}`
 export interface InstallFile {
   /* https, of a host the tool declares in its io */
   readonly address: string;
-  readonly bytes: number;
-  /* in hexadecimal; absent only where the publisher gives none, which the button's words say */
+  /* its size where its publisher states it, which the download is held to; else the most it may be (`most`) */
+  readonly bytes?: number;
+  readonly most?: number;
+  /* in hexadecimal: the SHA-256, or the SHA-512 where that is what its publisher states; both absent only where the
+     publisher gives none, which the button's words say */
   readonly sha256?: string;
+  readonly sha512?: string;
   readonly unpack: Unpack;
   /* the program's path inside what was unpacked, with forward slashes */
   readonly program: string;
+  /* more files of it the system runs, by their paths inside what was unpacked: the programs the program starts itself,
+     where the archive does not say that they run */
+  readonly runs?: readonly string[];
 }
 
 /** A program a person can download and install for Plicea alone. */
@@ -53,6 +60,9 @@ export const installFileOf = (
 export const installFolder = (installable: Installable): string =>
   `${installable.name}-${installable.version}`.replace(/[^A-Za-z0-9._+-]/g, '-');
 
+/* the most a download may be where its publisher states no size */
+const MOST_UNSTATED = 512 * 1024 * 1024;
+
 const hex = (bytes: ArrayBuffer): string =>
   [...new Uint8Array(bytes)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 
@@ -66,25 +76,40 @@ async function downloaded(io: ToolCallIo, file: InstallFile, told: ToolFetching)
   if (!answered.ok || !answered.body) {
     throw new Error(`${new URL(file.address).host} answered ${answered.status} for the download.`);
   }
-  const held = new Uint8Array(file.bytes);
+  /* held to the size its publisher states, or to the most it may be where none is stated */
+  const stated = file.bytes;
+  const most = stated ?? file.most ?? MOST_UNSTATED;
+  const length = Number(answered.headers.get('content-length'));
+  const total = stated ?? (Number.isFinite(length) && length > 0 ? length : 0);
+  const parts: Uint8Array[] = [];
   let done = 0;
-  told.progress(0, file.bytes);
+  told.progress(0, total);
   const reader = answered.body.getReader();
   for (;;) {
     const { done: over, value } = await reader.read();
     if (over) {
       break;
     }
-    if (done + value.length > file.bytes) {
+    if (done + value.length > most) {
       await reader.cancel().catch(() => undefined);
-      throw new Error('The download is larger than its publisher said it is.');
+      throw new Error(
+        stated === undefined
+          ? `The download is larger than ${sizeSaid(most)}, the most it may be.`
+          : 'The download is larger than its publisher said it is.',
+      );
     }
-    held.set(value, done);
+    parts.push(value);
     done += value.length;
-    told.progress(done, file.bytes);
+    told.progress(done, Math.max(total, done));
   }
-  if (done !== file.bytes) {
-    throw new Error(`The download ended after ${done} of ${file.bytes} bytes.`);
+  if (stated !== undefined && done !== stated) {
+    throw new Error(`The download ended after ${done} of ${stated} bytes.`);
+  }
+  const held = new Uint8Array(done);
+  let at = 0;
+  for (const part of parts) {
+    held.set(part, at);
+    at += part.length;
   }
   return held;
 }
@@ -110,15 +135,20 @@ export async function installed(
       { cause: error },
     );
   }
-  if (file.sha256) {
-    const sum = hex(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
-    if (sum !== file.sha256.toLowerCase()) {
-      throw new Error(
-        `The download of ${installable.name} is not the file its publisher made: its SHA-256 is ${sum}, and ${file.sha256.toLowerCase()} was expected. Nothing was installed.`,
-      );
+  for (const [name, expected] of [
+    ['SHA-256', file.sha256],
+    ['SHA-512', file.sha512],
+  ] as const) {
+    if (expected) {
+      const sum = hex(await crypto.subtle.digest(name, bytes as Uint8Array<ArrayBuffer>));
+      if (sum !== expected.toLowerCase()) {
+        throw new Error(
+          `The download of ${installable.name} is not the file its publisher made: its ${name} is ${sum}, and ${expected.toLowerCase()} was expected. Nothing was installed.`,
+        );
+      }
     }
   }
-  const files = unpacked(bytes, file.unpack, file.program);
+  const files = unpacked(bytes, file.unpack, file.program, file.runs);
   if (told.signal.aborted) {
     throw new Error(`The download of ${installable.name} was cancelled.`);
   }
@@ -142,7 +172,7 @@ export function installOffer(
     );
   }
   return new ToolFetchable(
-    `${why} Plicea can download ${installable.name} ${installable.version} by ${installable.publisher} (${installable.licence}, ${sizeSaid(file.bytes)}) from ${new URL(file.address).host} and install it for Plicea alone${file.sha256 ? '' : '; its publisher gives no checksum to hold the download to'}.`,
+    `${why} Plicea can download ${installable.name} ${installable.version} by ${installable.publisher} (${installable.licence}${file.bytes === undefined ? '' : `, ${sizeSaid(file.bytes)}`}) from ${new URL(file.address).host} and install it for Plicea alone${file.sha256 || file.sha512 ? '' : '; its publisher gives no checksum to hold the download to'}.`,
     {
       label: 'Download and install',
       run: told => {

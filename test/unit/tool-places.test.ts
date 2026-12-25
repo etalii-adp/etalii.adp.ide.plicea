@@ -64,7 +64,10 @@ test('in the online version the tools that run on a computer alone are off, and 
     'ai-anthropic-project',
     'code-net-analysis-sonar',
     'data-gis-osm-overpass',
+    'language-csharp',
     'language-python',
+    'language-rust',
+    'language-tscript',
   ]);
   assert.deepEqual(web.places?.['data-gis-osm-overpass'], ['local']);
   assert.deepEqual(web.places?.['knowledge-mind-map'], ['web', 'local']);
@@ -78,7 +81,7 @@ test('in the online version the tools that run on a computer alone are off, and 
   assert.equal(web.user.agents?.['adp/knowledge-mind-map'], GIVEN.user.agents?.['adp/knowledge-mind-map']);
 });
 
-test('the example tools are tagged showcase, and no other tool has a tag', () => {
+test('the example tools are tagged showcase, the C# language preview, and no other tool has a tag', () => {
   assert.deepEqual(
     Object.entries(NAMED)
       .flatMap(([tool, said]) => (said.tag ? [`${tool}: ${said.tag}`] : []))
@@ -99,6 +102,8 @@ test('the example tools are tagged showcase, and no other tool has a tag', () =>
       'data-vocabulary: showcase',
       'deployment-environment: showcase',
       'deployment-release: showcase',
+      /* its language service is one its publisher still calls a preview (etalii.adp spec 126, FR-031) */
+      'language-csharp: preview',
       'platform-channel: showcase',
       'platform-data-store: showcase',
       'platform-service: showcase',

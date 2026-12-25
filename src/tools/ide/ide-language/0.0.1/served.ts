@@ -5,6 +5,7 @@ import type { ProgramNamed } from '../../../../core/platform/programs';
 import type {
   ToolCallIo,
   ToolDeclaring,
+  ToolListed,
   ToolOffer,
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
@@ -21,8 +22,10 @@ export interface LanguageFinding {
 export interface LanguageProgram {
   /** the tool that declares the command it starts (its tool.ts io) */
   readonly tool: ToolDeclaring;
-  /** where the program is on this computer, by the tool's settings or the PATH; refused in words where it is not there */
-  find: (host: LanguageFinding) => Promise<ProgramNamed>;
+  /** where the program is on this computer, by the tool's settings or the PATH; refused in words where it is not
+      there. Where the program needs something of this computer named to it as it starts, as the runtime it runs on,
+      that is said with it (`env`), beside what the tool always starts it with. */
+  find: (host: LanguageFinding) => Promise<ProgramNamed & { readonly env?: Readonly<Record<string, string>> }>;
   /** what it is started with: written by the tool, never read from a project */
   readonly arguments: readonly string[];
   readonly env?: Readonly<Record<string, string>>;
@@ -30,8 +33,15 @@ export interface LanguageProgram {
   options?: (root: string) => unknown;
   /** what it is answered where it asks for a section of settings */
   configuration?: (section: string | undefined) => unknown;
-  /** what it is told once it started, as the solution it opens, before any file */
-  ready?: (service: { tell: (method: string, params: unknown) => void; readonly root: string }) => void | Promise<void>;
+  /** what it is told once it started, as the solution it opens, before any file; `list` names what a folder of the
+      project holds, by its path from the project's folder ('' for that folder itself), and `uri` is how a file there
+      is named to the language service */
+  ready?: (service: {
+    tell: (method: string, params: unknown) => void;
+    readonly root: string;
+    list: (folder: string) => Promise<readonly ToolListed[]>;
+    uri: (file: string) => string;
+  }) => void | Promise<void>;
   /** true where it can run code of the project it opens, as build scripts: it starts only in a project a person trusts */
   readonly runsCode?: true;
 }
@@ -118,4 +128,9 @@ export interface LanguageStateOf {
   /* the memory its program uses, in bytes, where the system says it */
   readonly memory?: number;
   readonly offers: readonly LanguageOffer[];
+  /* of a language whose service can run code of the project alone: what the person who asks answered when asked
+     whether they trust the project, or that they were not asked yet */
+  readonly trust?: LanguageTrust;
 }
+/** What a person answered about trusting a project to run its own code. */
+export type LanguageTrust = 'unasked' | 'refused' | 'trusted';

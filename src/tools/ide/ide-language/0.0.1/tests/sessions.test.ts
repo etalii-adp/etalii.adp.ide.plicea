@@ -106,6 +106,47 @@ test('a session starts when a file is first shown, not before, and tells what it
   await until(() => !to.found.get('First')?.get('a.tl'), 'the findings to go');
 });
 
+test('one that asks to be asked, by more than one name, is asked for each, and again when it says that changed', async () => {
+  let open: (() => void) | undefined;
+  let listed: readonly string[] = [];
+  const said = saidOf('Named', ['--named'], {
+    ready: async ({ tell, list, uri }) => {
+      listed = (await list('')).map(one => one.name);
+      assert.match(uri('a.tl'), /^file:\/\/.*\/a\.tl$/);
+      open = () => tell('test/open', {});
+    },
+  });
+  used.push(said);
+  const to = heard();
+  const host = hostOf(root, to);
+  await call(said, 'opened', { file: 'a.tl', text: 'def alpha\nwrong alpha\nodd\n', version: 1 }, host);
+  /* what it finds by one name is told, while the other has nothing yet */
+  await until(() => !!to.found.get('Named')?.get('a.tl'), 'the findings of the rest');
+  assert.deepEqual(
+    to.found
+      .get('Named')
+      ?.get('a.tl')
+      ?.map(one => one.code),
+    ['T002'],
+  );
+  assert.deepEqual(listed, ['a.tl'], 'it was handed what the folder holds');
+  /* it says that what it finds changed: both are asked again, and told as one */
+  open?.();
+  await until(() => to.found.get('Named')?.get('a.tl')?.length === 2, 'the findings of both');
+  assert.deepEqual(
+    to.found
+      .get('Named')
+      ?.get('a.tl')
+      ?.map(one => one.code)
+      .sort(),
+    ['T001', 'T002'],
+  );
+  /* typing asks again, for the text as it is now */
+  await call(said, 'typed', { file: 'a.tl', text: 'def alpha\nwrong alpha\n', version: 2 }, host);
+  await until(() => to.found.get('Named')?.get('a.tl')?.length === 1, 'the finding that went');
+  assert.equal(to.found.get('Named')?.get('a.tl')?.[0]?.code, 'T001');
+});
+
 test('two projects have a program each', async () => {
   const said = language('Second');
   const one = hostOf(root, heard(), 'project-one');

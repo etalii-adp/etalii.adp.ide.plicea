@@ -138,8 +138,14 @@ function unzip(bytes: Uint8Array): ToolFetchedFile[] {
 }
 
 /** The files an archive holds. `program` is the path of the program inside it: of a gzipped single file its name, and
-    in every archive the file that is made one the system runs, whatever the archive says of it. */
-export function unpacked(bytes: Uint8Array, how: Unpack, program: string): ToolFetchedFile[] {
+    in every archive the file that is made one the system runs, whatever the archive says of it. `beside` names more
+    files that are made so where the archive holds them: the programs the program starts itself. */
+export function unpacked(
+  bytes: Uint8Array,
+  how: Unpack,
+  program: string,
+  beside: readonly string[] = [],
+): ToolFetchedFile[] {
   let files: ToolFetchedFile[];
   try {
     files =
@@ -166,5 +172,5 @@ export function unpacked(bytes: Uint8Array, how: Unpack, program: string): ToolF
   if (!files.some(file => file.path === program)) {
     throw new Error(`The archive holds no ${program}.`);
   }
-  return files.map(file => (file.path === program ? { ...file, runs: true } : file));
+  return files.map(file => (file.path === program || beside.includes(file.path) ? { ...file, runs: true } : file));
 }

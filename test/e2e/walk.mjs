@@ -108,6 +108,13 @@ export async function walk(page, base, { backend, through, refused = [], rested 
     r => r.abort(),
   );
 
+  /* A program asks once whether the project is trusted, when a file is shown whose language service can run code of it
+     (etalii.adp spec 126, FR-031); the online version starts no such service and never asks. The walk closes the
+     question unanswered, as a person who goes on working does, so that it is not over what the next step presses. */
+  await page.addLocatorHandler(page.locator('.notice[data-notice="language-trust"]'), async notice => {
+    await notice.locator('.notice-close').click();
+  });
+
   /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
      come a little later than the click that asked for it */
   const settled = (within = 2500) =>

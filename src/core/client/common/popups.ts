@@ -8,6 +8,8 @@ export type { MenuEntry, MenuItem } from './menus';
 import type { MenuEntry, MenuItem } from './menus';
 
 let openPopup: HTMLElement | null = null;
+/* the button the open popup was opened from (popupAt) */
+let openButton: HTMLElement | null = null;
 
 /* Closes the popup that is open, and marks no button of the title bar as open. */
 export function closePopup(): void {
@@ -16,6 +18,9 @@ export function closePopup(): void {
   $$('.tbtn.open').forEach(button => {
     button.classList.remove('open');
   });
+  /* the button a popup was opened from, whatever kind of button it is: left marked, its next click would only close */
+  openButton?.classList.remove('open');
+  openButton = null;
 }
 
 /* places a popup that is on the page at a point, kept inside the window; it is the popup a click outside it closes */
@@ -107,6 +112,7 @@ export function popupAt(
   const rect = button.getBoundingClientRect();
   const raised = popup(what, rect.left, rect.bottom + 3);
   button.classList.add('open');
+  openButton = button;
   return raised;
 }
 /* the menu of a button */

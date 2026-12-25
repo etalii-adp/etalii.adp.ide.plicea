@@ -14,6 +14,7 @@ import type {
 } from '../../../../../core/client/common/tool/kit';
 import { LANGUAGE, type LanguageMark, type LanguageStateOf, type LanguageTold } from '../served';
 import { changed, marked, onStart, page, read } from './reach';
+import { TRUST_NOTICE, trustQuestion } from './trust';
 
 /* how long the text of a file waits before it is told on, so that typing tells it once */
 export const TOLD_MS = 150;
@@ -102,7 +103,47 @@ async function stateOf(reach: PageReach, by: ServingTool): Promise<void> {
   if (state) {
     states.set(by.tool, state);
     changed();
+    trustAsked(reach, by, state);
   }
+}
+
+/* Keeps what the person answered about trusting the project, for a language that waits for it, and reads how every
+   language that was asked is then: the answer is for the project, so each that waited for it starts. */
+function trusts(reach: PageReach, by: ServingTool, trusted: boolean): void {
+  void ask(reach, by, 'trust', { trusted }).then(() => {
+    for (const one of reach.serving()) {
+      if (followed.has(one.tool)) {
+        void stateOf(reach, one);
+      }
+    }
+  });
+}
+
+/* Asks once whether the person trusts the project, when the first language that needs it waits for the answer
+   (FR-029): the question stays until it is answered, and either answer is kept, so it is not asked again. */
+let asking = false;
+function trustAsked(reach: PageReach, by: ServingTool, state: LanguageStateOf): void {
+  if (state.state !== 'untrusted' || state.trust !== 'unasked' || asking) {
+    return;
+  }
+  asking = true;
+  const question = trustQuestion(by.label);
+  reach.popups.notice(TRUST_NOTICE, question.title, question.text, [
+    {
+      label: question.trust,
+      action: () => {
+        asking = false;
+        trusts(reach, by, true);
+      },
+    },
+    {
+      label: question.not,
+      action: () => {
+        asking = false;
+        trusts(reach, by, false);
+      },
+    },
+  ]);
 }
 
 /* tells the service the text of a file, where it changed since it was told */
@@ -170,7 +211,7 @@ const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / (
 export function statusOf(
   by: ServingTool,
   state: LanguageStateOf | undefined,
-  does: { restart: () => void; settings: () => void },
+  does: { restart: () => void; settings: () => void; trust: (trusted: boolean) => void },
 ): { text: string; title: string; menu: () => MenuEntry[] } {
   const word = state ? WORDS[state.state] : '';
   const how = state
@@ -188,6 +229,29 @@ export function statusOf(
       ...(state?.version ? [{ label: `Version ${state.version}`, disabled: true }] : []),
       ...(state?.memory ? [{ label: `Uses ${megabytes(state.memory)} of memory`, disabled: true }] : []),
       { label: 'Restart', icon: 'refresh', disabled: !state || state.state === 'off', action: does.restart },
+      /* of a language whose service can run code of the project: the person's answer, which they can change here */
+      ...(state?.trust && state.trust !== 'trusted'
+        ? [
+            {
+              label: 'Trust Project',
+              icon: 'shield',
+              action: () => {
+                does.trust(true);
+              },
+            },
+          ]
+        : []),
+      ...(state?.trust === 'trusted'
+        ? [
+            {
+              label: 'Stop Trusting Project',
+              icon: 'shield',
+              action: () => {
+                does.trust(false);
+              },
+            },
+          ]
+        : []),
       { label: 'Tool Settings', icon: 'settings', action: does.settings },
     ],
   };
@@ -241,6 +305,11 @@ export const language: PageLanguage = {
       settings: () => {
         reach.openToolSettings();
       },
+      trust: trusted => {
+        reach.popups.closeNotice(TRUST_NOTICE);
+        asking = false;
+        trusts(reach, by, trusted);
+      },
     });
   },
   describe: (address, line, column) => askAt<{ text: string }>('describe', address, line, column),
@@ -278,4 +347,5 @@ onStart(() => {
   marks.clear();
   states.clear();
   followed.clear();
+  asking = false;
 });
