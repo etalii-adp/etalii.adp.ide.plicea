@@ -571,6 +571,7 @@ export function discoveryOf(shared: Partial<Pick<ToolShared, 'discovery'>> | und
     purpose: said.purpose as Purpose,
     about: said.about,
     keywords: keywords.filter((word): word is string => typeof word === 'string'),
+    ...(said.usual === true ? { usual: true as const } : {}),
   };
 }
 

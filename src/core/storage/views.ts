@@ -460,6 +460,8 @@ export interface SolutionSizeInfo {
   readonly scale: number;
   readonly parts: readonly string[];
   readonly suggests: readonly string[];
+  /* the field of work it is a kind of */
+  readonly field: string;
 }
 export interface WizardOptionInfo {
   readonly id: string;
@@ -472,6 +474,8 @@ export interface WizardQuestionInfo {
   readonly about: string;
   readonly step: 'technology' | 'delivery';
   readonly options: readonly WizardOptionInfo[];
+  /* the fields of work it is asked for; none means every field */
+  readonly fields: readonly string[];
 }
 export interface RecipeElementInfo {
   readonly name: string;
@@ -501,6 +505,32 @@ export interface ProjectExampleInfo {
   readonly parts: readonly string[];
   readonly branch: string;
   readonly summary: string;
+  /* the field of work it is of, or empty */
+  readonly field: string;
+}
+/* A field of work a project can be for, and a tool a project can start with, each as the tools of the build say them
+   (etalii.adp spec 127). A tool is kept by its option, which brings its recipe: one item of its kind. */
+export interface WizardFieldInfo {
+  readonly id: string;
+  readonly label: string;
+  readonly about: string;
+  readonly icon: string;
+  readonly tools: readonly string[];
+  readonly software: boolean;
+}
+export interface WizardToolInfo {
+  readonly id: string;
+  readonly kind: KindName;
+  readonly label: string;
+  readonly about: string;
+  readonly keywords: readonly string[];
+  readonly field: string;
+  readonly icon: string;
+  readonly picture: string;
+  readonly usual: boolean;
+  readonly here: boolean;
+  readonly option: string;
+  readonly recipe: string;
 }
 /* A service that keeps repositories, as the wizard and Manage Remotes offer it (spec 106): what it asks, and the
    patterns of a remote's address, of its page for a new repository and of its page that makes a token, each with its

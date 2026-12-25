@@ -10,12 +10,16 @@ import type {
   RecipeElementSchema,
   RecipeSchema,
   SolutionSizeSchema,
+  WizardFieldSchema,
   WizardQuestionSchema,
+  WizardToolSchema,
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { log } from '../../../log';
-import { once, userTools } from '../../../loader/set';
+import { once, toolDiscoveries, toolsNotHere, userTools } from '../../../loader/set';
 
+import { fieldOf, PURPOSES, SOFTWARE, SOFTWARE_FIELD } from '../../../platform/kind';
 import type {
+  Purpose,
   ToolKind,
   WizardElement,
   WizardLanguage,
@@ -31,9 +35,11 @@ type Question = MessageInitShape<typeof WizardQuestionSchema>;
 type Recipe = MessageInitShape<typeof RecipeSchema>;
 type Element = MessageInitShape<typeof RecipeElementSchema>;
 type Area = MessageInitShape<typeof RecipeAreaSchema>;
+type Field = MessageInitShape<typeof WizardFieldSchema>;
+type Tool = MessageInitShape<typeof WizardToolSchema>;
 
 /* changes when anything in this file does */
-export const WIZARD_VERSION = '2026.3-3';
+export const WIZARD_VERSION = '2026.4-1';
 
 /* What the wizard offers, made of the user portal's tools the first time it is asked for, never while the module loads
    (modularity analysis F5). */
@@ -57,6 +63,7 @@ const made = once(() => {
       label: 'Console application',
       icon: 'terminal',
       scale: 1,
+      field: SOFTWARE,
       about: 'A command-line tool or a job that runs and ends.',
       parts: ['One application', 'Its commands'],
       suggests: ['csharp', 'tests', 'docs'],
@@ -66,6 +73,7 @@ const made = once(() => {
       label: 'Web application',
       icon: 'window',
       scale: 2,
+      field: SOFTWARE,
       about: 'A site or a web app: its pages, the service behind them, and its data.',
       parts: ['A web client', 'One service', 'A database'],
       suggests: ['typescript', 'react', 'postgres', 'paas', 'tests', 'cicd', 'docs'],
@@ -75,6 +83,7 @@ const made = once(() => {
       label: 'Mobile app',
       icon: 'phone',
       scale: 3,
+      field: SOFTWARE,
       about: 'An app for phones and tablets, and the service it talks to.',
       parts: ['A mobile app', 'One service', 'A database'],
       suggests: ['typescript', 'reactnative', 'postgres', 'paas', 'tests', 'cicd'],
@@ -84,6 +93,7 @@ const made = once(() => {
       label: 'Backend service',
       icon: 'server',
       scale: 4,
+      field: SOFTWARE,
       about: 'An API or a worker without a user interface of its own.',
       parts: ['One service', 'Its API', 'A database'],
       suggests: ['csharp', 'postgres', 'kubernetes', 'tests', 'cicd', 'docs'],
@@ -93,6 +103,7 @@ const made = once(() => {
       label: 'Distributed system',
       icon: 'org',
       scale: 5,
+      field: SOFTWARE,
       about: 'Several services that talk through APIs and messages, each released by itself.',
       parts: ['A gateway', 'Services and workers', 'Messaging', 'Environments'],
       suggests: [
@@ -114,6 +125,7 @@ const made = once(() => {
       label: 'Platform solution',
       icon: 'cloud',
       scale: 6,
+      field: SOFTWARE,
       about: 'A whole solution on a platform as a service: data, AI, portals and delivery in one hierarchy.',
       parts: ['Data and a domain model', 'AI', 'Portals and apps', 'Managed services', 'Delivery'],
       suggests: [
@@ -176,6 +188,7 @@ const made = once(() => {
       about: 'What the code is written in.',
       options: LANGUAGES,
       sizes: all,
+      fields: [SOFTWARE],
     },
     {
       id: 'web',
@@ -184,6 +197,7 @@ const made = once(() => {
       about: 'What the pages are built with.',
       options: WEB,
       sizes: ['web', 'distributed', 'platform'],
+      fields: [SOFTWARE],
     },
     {
       id: 'mobile',
@@ -192,6 +206,7 @@ const made = once(() => {
       about: 'What the app is built with.',
       options: MOBILE,
       sizes: ['mobile', 'platform'],
+      fields: [SOFTWARE],
     },
     {
       id: 'data',
@@ -200,6 +215,7 @@ const made = once(() => {
       about: 'Where the solution keeps what it knows.',
       options: DATA,
       sizes: ['web', 'mobile', 'service', 'distributed', 'platform'],
+      fields: [SOFTWARE],
     },
     {
       id: 'messaging',
@@ -208,6 +224,7 @@ const made = once(() => {
       about: 'How its parts tell each other what happened.',
       options: MESSAGING,
       sizes: ['service', 'distributed', 'platform'],
+      fields: [SOFTWARE],
     },
     {
       id: 'hosting',
@@ -216,8 +233,17 @@ const made = once(() => {
       about: 'Where it runs.',
       options: HOSTING,
       sizes: ['web', 'mobile', 'service', 'distributed', 'platform'],
+      fields: [SOFTWARE],
     },
-    { id: 'ai', step: 'technology', title: 'AI', about: 'What it uses models for.', options: AI, sizes: all },
+    {
+      id: 'ai',
+      step: 'technology',
+      title: 'AI',
+      about: 'What it uses models for.',
+      options: AI,
+      sizes: all,
+      fields: [SOFTWARE],
+    },
     {
       id: 'knowledge',
       step: 'technology',
@@ -225,6 +251,7 @@ const made = once(() => {
       about: 'What the team thinks, plans and decides with.',
       options: KNOWLEDGE,
       sizes: all,
+      fields: [SOFTWARE],
     },
     {
       id: 'delivery',
@@ -233,6 +260,7 @@ const made = once(() => {
       about: 'What the project needs beside its code.',
       options: DELIVERY,
       sizes: all,
+      fields: [SOFTWARE],
     },
   ];
 
@@ -362,11 +390,95 @@ const made = once(() => {
     elements: [item(offer.item, kind)],
   }));
 
-  const RECIPES: Recipe[] = [...BROUGHT, ...knowledge];
+  /* The tools a project can start with, each as it says itself (etalii.adp spec 127): every kind of the build whose
+     tool says what it is for (discovery) and is of a field, but one whose items are kept inside another's file. What keeps one is an
+     option, and that option brings a recipe of one item of its kind: the option and the recipe a tool to think with
+     offers already (offer), and else `tool-<its folder>` for both, in an area that is called as its field. */
+  const DISCOVERIES = toolDiscoveries();
+  const NOT_HERE = new Set(toolsNotHere());
+  const fieldLabel = (field: string): string =>
+    field === SOFTWARE
+      ? SOFTWARE_FIELD.name
+      : (Object.entries(PURPOSES).find(([purpose]) => fieldOf(purpose as Purpose) === field)?.[1].name ?? field);
+  const TOOLS: Tool[] = [];
+  const toolRecipes: Recipe[] = [];
+  for (const kind of KINDS as readonly ToolKind[]) {
+    const discovery = Object.hasOwn(DISCOVERIES, kind.called) ? DISCOVERIES[kind.called] : undefined;
+    const field = discovery ? fieldOf(discovery.purpose) : undefined;
+    if (!discovery || !field || kind.stored === '@') {
+      continue;
+    }
+    if (TOOLS.some(tool => tool.id === kind.called)) {
+      continue;
+    }
+    const offered = OFFERED.find(one => one.name === kind.name)?.offer;
+    const own = `tool-${kind.called}`;
+    TOOLS.push({
+      id: kind.called,
+      kind: kind.name,
+      label: kind.label,
+      about: discovery.about,
+      keywords: [...discovery.keywords],
+      field,
+      icon: kind.icon,
+      picture: '',
+      usual: discovery.usual === true,
+      here: !NOT_HERE.has(kind.called),
+      option: offered ? `km-${offered.id}` : own,
+      recipe: offered ? `knowledge-${offered.id}` : own,
+    });
+    if (!offered) {
+      toolRecipes.push({
+        id: own,
+        name: kind.label,
+        area: fieldLabel(field),
+        sizes: all,
+        needs: [own],
+        about: discovery.about,
+        elements: [item(kind.label, kind.name)],
+      });
+    }
+  }
+  /* the fields, in the order of the purposes; one no tool of the build is of is not there */
+  const FIELDS: Field[] = [];
+  for (const [purpose, said] of Object.entries(PURPOSES)) {
+    const id = fieldOf(purpose as Purpose);
+    const tools = TOOLS.filter(tool => tool.field === id).map(tool => present(tool.id, 'tool.id'));
+    if (!id || !tools.length || FIELDS.some(field => field.id === id)) {
+      continue;
+    }
+    const software = id === SOFTWARE;
+    FIELDS.push({
+      id,
+      label: software ? SOFTWARE_FIELD.name : said.name,
+      about: software ? SOFTWARE_FIELD.about : said.about,
+      icon: software ? SOFTWARE_FIELD.icon : ((said as { readonly icon?: string }).icon ?? ''),
+      tools,
+      software,
+    });
+  }
+  /* an area for each field that has none of today's, after them, which takes the kinds of its tools */
+  for (const field of FIELDS) {
+    const name = present(field.label, 'field.label');
+    if (toolRecipes.some(recipe => recipe.area === name) && !AREAS.some(area => area.name === name)) {
+      AREAS.push({
+        name,
+        icon: field.icon,
+        accepts: accepting(
+          name,
+          ...TOOLS.filter(tool => tool.field === field.id).map(tool => present(tool.kind, 'tool.kind')),
+        ),
+      });
+    }
+  }
 
-  return { SIZES, QUESTIONS, AREAS, RECIPES };
+  const RECIPES: Recipe[] = [...BROUGHT, ...knowledge, ...toolRecipes];
+
+  return { SIZES, QUESTIONS, AREAS, RECIPES, FIELDS, TOOLS };
 });
 export const sizes = (): Size[] => made().SIZES;
 export const questions = (): Question[] => made().QUESTIONS;
 export const areas = (): Area[] => made().AREAS;
 export const recipes = (): Recipe[] => made().RECIPES;
+export const fields = (): Field[] => made().FIELDS;
+export const tools = (): Tool[] => made().TOOLS;

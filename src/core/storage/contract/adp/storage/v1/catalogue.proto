@@ -124,6 +124,8 @@ message SolutionSize {
   repeated string parts = 6;
   // The options that are chosen for it until a person chooses others.
   repeated string suggests = 7;
+  // The field of work it is a kind of (WizardField.id).
+  string field = 8;
 }
 
 message WizardOption {
@@ -142,6 +144,8 @@ message WizardQuestion {
   repeated WizardOption options = 5;
   // The sizes it is asked for; none means every size.
   repeated string sizes = 6;
+  // The fields of work it is asked for; none means every field.
+  repeated string fields = 7;
 }
 
 // One thing a recipe puts in the hierarchy, with what is under it.
@@ -189,8 +193,43 @@ message ProjectExample {
   string branch = 6;
   // What the list of projects says of a copy of it.
   string summary = 7;
+  // The field of work it is of (WizardField.id); empty where it says none.
+  string field = 8;
 }
 
+// A field of work a project can be for, made of what the tools of the build say they are for.
+message WizardField {
+  string id = 1;
+  string label = 2;
+  string about = 3;
+  string icon = 4;
+  // The tools that are of it (WizardTool.id), in the order of the catalogue.
+  repeated string tools = 5;
+  // True for the one field that opens to the sizes of a solution.
+  bool software = 6;
+}
+// A tool as the New Project wizard offers it: what it says of itself, and what keeps it.
+message WizardTool {
+  // Its folder.
+  string id = 1;
+  // The name of its kind.
+  string kind = 2;
+  string label = 3;
+  string about = 4;
+  repeated string keywords = 5;
+  // WizardField.id
+  string field = 6;
+  string icon = 7;
+  // The address of its small picture, or empty where it has none.
+  string picture = 8;
+  // True where a project of its field starts with it.
+  bool usual = 9;
+  // False where it does not run where the catalogue was asked.
+  bool here = 10;
+  // The option that keeps it, and the recipe that option brings.
+  string option = 11;
+  string recipe = 12;
+}
 message ProjectWizard {
   string version = 1;
   repeated SolutionSize sizes = 2;
@@ -206,6 +245,10 @@ message ProjectWizard {
   repeated HostingService hosting = 8;
   // The kind of the document a new project starts with (brief), as the kind declares it.
   string brief_kind = 9;
+  // The fields of work a project can be for, in the order they are offered (etalii.adp spec 127).
+  repeated WizardField fields = 10;
+  // Every tool a person can start a project with, as the tool says itself.
+  repeated WizardTool tools = 11;
 }
 
 // A service that keeps repositories. Each pattern has its fields between { and }; nothing here calls the service.

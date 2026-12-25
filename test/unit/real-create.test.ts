@@ -349,7 +349,8 @@ test('a new project is refused without a name or a kind of solution, under a nam
 
   assert.deepEqual(await code({ name: '  ' }), ['invalid', 'A project needs a name.']);
   assert.deepEqual(await code({ name: 'a/b' }), ['invalid', 'A name cannot contain \\ / : * ? " < > |']);
-  assert.deepEqual(await code({ sizeId: '' }), ['invalid', 'Choose what kind of solution it is.']);
+  assert.deepEqual(await code({ sizeId: '' }), ['invalid', 'Choose what the project is for.']);
+  assert.deepEqual(await code({ sizeId: 'none-such' }), ['invalid', 'Choose what kind of solution it is.']);
   assert.deepEqual(await code({ exampleId: 'nothing' }), ['invalid', 'That example is not here.']);
   assert.deepEqual(await code({ path: 'relative/folder' }), [
     'not-a-folder',

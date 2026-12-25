@@ -6,6 +6,7 @@ import {
   areas as areasOf,
   questions as questionsOf,
   recipes as recipesOf,
+  tools as toolsOf,
 } from '../../src/core/service/common/catalogue/wizard';
 import { userTools } from '../../src/core/loader/set';
 import { GROUP } from '../../src/core/loader/system';
@@ -18,7 +19,11 @@ type Element = { kind?: string; accepts?: string[]; children?: Element[] };
 /* the user portal's kinds and what its tools bring the New Project wizard */
 const { kinds: KINDS, wizard: WIZARD } = userTools();
 const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);
-const options = new Set(QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)));
+/* what can be chosen: the options of the questions, and the option that keeps each tool (etalii.adp spec 127) */
+const options = new Set([
+  ...QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)),
+  ...toolsOf().map(tool => tool.option!),
+]);
 
 test('every recipe names only kinds of the build and needs only options that are offered', () => {
   assert.ok(RECIPES.length > 60, 'fewer recipes than there are');

@@ -43,6 +43,7 @@ export const discovery = {
   purpose: 'think',
   about: 'Put what lasts, what matters and what leads to what on a scale of time.',
   keywords: ['planning', 'roadmap', 'schedule', 'history', 'milestones', 'Gantt', 'events'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
