@@ -30,6 +30,7 @@
             "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
           },
           "type": {
+            "description": "What the object is: a stroke drawn by hand, a shape, a connection line or a text.",
             "enum": [
               "stroke",
               "shape",
@@ -42,16 +43,20 @@
             "type": "integer"
           },
           "x": {
+            "description": "Where its left edge is on the surface.",
             "type": "number"
           },
           "y": {
+            "description": "Where its top edge is on the surface.",
             "type": "number"
           },
           "width": {
+            "description": "How wide it is.",
             "type": "number",
             "minimum": 0
           },
           "height": {
+            "description": "How high it is.",
             "type": "number",
             "minimum": 0
           },
@@ -62,6 +67,7 @@
             "maximum": 180
           },
           "pen": {
+            "description": "What a stroke was drawn with: pen, pencil, brush, marker or highlighter.",
             "enum": [
               "pen",
               "pencil",
@@ -71,6 +77,7 @@
             ]
           },
           "dash": {
+            "description": "How its line is drawn: solid, dashed, dotted or dash-dot.",
             "enum": [
               "solid",
               "dashed",
@@ -85,10 +92,12 @@
             "maximum": 64
           },
           "colour": {
+            "description": "The colour of its line, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           },
           "fill": {
+            "description": "The colour it is filled with, by its name; none for one that is not filled.",
             "type": "string",
             "pattern": "^(none|ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           },
@@ -117,6 +126,7 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
           },
           "route": {
+            "description": "How a connection line runs between its ends: straight, as a curve, angled or rounded.",
             "enum": [
               "straight",
               "curve",
@@ -125,20 +135,25 @@
             ]
           },
           "from": {
+            "description": "Where a connection line begins: at an object, or at a place on the surface.",
             "type": "object",
             "properties": {
               "object": {
+                "description": "The id of the object the line begins, where it is attached to one.",
                 "type": "string",
                 "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
               },
               "anchor": {
+                "description": "The place on that object the line is attached to, by its name.",
                 "type": "string",
                 "minLength": 1
               },
               "x": {
+                "description": "Where the line begins on the surface, from the left, where it is attached to nothing.",
                 "type": "number"
               },
               "y": {
+                "description": "Where the line begins on the surface, from the top, where it is attached to nothing.",
                 "type": "number"
               }
             },
@@ -157,20 +172,25 @@
             "additionalProperties": false
           },
           "to": {
+            "description": "Where a connection line ends: at an object, or at a place on the surface.",
             "type": "object",
             "properties": {
               "object": {
+                "description": "The id of the object the line ends, where it is attached to one.",
                 "type": "string",
                 "pattern": "^([0-9a-z]{10}|[0-9a-z]{25})$"
               },
               "anchor": {
+                "description": "The place on that object the line is attached to, by its name.",
                 "type": "string",
                 "minLength": 1
               },
               "x": {
+                "description": "Where the line ends on the surface, from the left, where it is attached to nothing.",
                 "type": "number"
               },
               "y": {
+                "description": "Where the line ends on the surface, from the top, where it is attached to nothing.",
                 "type": "number"
               }
             },
@@ -189,6 +209,7 @@
             "additionalProperties": false
           },
           "begin": {
+            "description": "What the line ends with where it begins: nothing, an arrow, an open arrow, a triangle, a dot, a diamond or a bar.",
             "enum": [
               "none",
               "arrow",
@@ -200,6 +221,7 @@
             ]
           },
           "end": {
+            "description": "What the line ends with where it ends: nothing, an arrow, an open arrow, a triangle, a dot, a diamond or a bar.",
             "enum": [
               "none",
               "arrow",
@@ -220,16 +242,19 @@
             }
           },
           "form": {
+            "description": "How a text shows: as a label on the surface, or as a memo on a card.",
             "enum": [
               "label",
               "memo"
             ]
           },
           "text": {
+            "description": "What a text says.",
             "type": "string",
             "minLength": 1
           },
           "font": {
+            "description": "The font a text is written in: sans, serif, mono, hand or rounded.",
             "enum": [
               "sans",
               "serif",
@@ -239,11 +264,13 @@
             ]
           },
           "textSize": {
+            "description": "How large a text is written.",
             "type": "number",
             "minimum": 4,
             "maximum": 256
           },
           "weight": {
+            "description": "How heavy a text is written: light, normal, semibold or bold.",
             "enum": [
               "light",
               "normal",
@@ -252,9 +279,11 @@
             ]
           },
           "italic": {
+            "description": "true where a text is written in italics.",
             "const": true
           },
           "align": {
+            "description": "Where a text stands in its box: left, centre or right.",
             "enum": [
               "left",
               "centre",
@@ -262,6 +291,7 @@
             ]
           },
           "textColour": {
+            "description": "The colour a text is written in, by its name.",
             "type": "string",
             "pattern": "^(ink|grey|red|orange|yellow|lime|green|teal|blue|purple|pink|brown|#[0-9a-f]{6})$"
           }

@@ -28,9 +28,11 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of what is on the canvas, its own within the file.",
             "type": "string"
           },
           "is": {
+            "description": "What it is: a type of the code, a figure or a note.",
             "enum": [
               "type",
               "figure",
@@ -38,15 +40,19 @@
             ]
           },
           "x": {
+            "description": "Where its left edge is on the canvas.",
             "type": "number"
           },
           "y": {
+            "description": "Where its top edge is on the canvas.",
             "type": "number"
           },
           "width": {
+            "description": "How wide it is drawn.",
             "type": "number"
           },
           "height": {
+            "description": "How high it is drawn.",
             "type": "number"
           }
         }
@@ -64,12 +70,15 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the arrow, its own within the file.",
             "type": "string"
           },
           "from": {
+            "description": "The id of what the arrow leaves.",
             "type": "string"
           },
           "to": {
+            "description": "The id of what the arrow points at.",
             "type": "string"
           }
         }

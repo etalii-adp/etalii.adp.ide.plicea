@@ -337,7 +337,7 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
       },
       run: ({ path }: { path: string }, host) => languageMarks(said, host, path),
       agent: {
-        description: `Lists the errors, warnings and remarks the ${label} language service found in a file or under a folder of the project, as the Problems show them. It starts the language service where it rests; what it has not looked at yet is not listed.`,
+        description: `Lists the errors, warnings and remarks the ${label} language service found in a file or under a folder of the project, as the Problems show them. It starts the language service where it rests. A file is looked at for the answer where nobody has it open; under a folder, what the language service has not looked at yet is not listed.`,
         meta: { title: `Findings of ${label}`, effect: { does: 'reads', repeatable: true } },
         said: foundSaid,
       },

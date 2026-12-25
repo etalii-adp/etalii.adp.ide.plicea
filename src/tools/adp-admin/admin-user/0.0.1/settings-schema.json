@@ -27,16 +27,19 @@
       "type": "object",
       "properties": {
         "email": {
+          "description": "The email address the user signs in with.",
           "type": "string",
           "pattern": "^[^@\\s]+@[^@\\s]+$"
         },
         "state": {
+          "description": "Whether the user may sign in: active, or locked.",
           "enum": [
             "active",
             "locked"
           ]
         },
         "created": {
+          "description": "When the account was made, as a moment in UTC.",
           "type": "string",
           "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
         }

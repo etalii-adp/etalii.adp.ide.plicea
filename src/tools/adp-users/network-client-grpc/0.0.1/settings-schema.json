@@ -28,15 +28,19 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the variable, its own within the file.",
             "type": "string"
           },
           "name": {
+            "description": "The name of the variable: a request names it as {{name}}.",
             "type": "string"
           },
           "value": {
+            "description": "What the variable stands for. A secret keeps none here.",
             "type": "string"
           },
           "secret": {
+            "description": "true where the value is a secret: it is kept with the secrets of the person, and shown hidden.",
             "type": "boolean"
           }
         }
@@ -53,15 +57,19 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the request, its own within the file.",
             "type": "string"
           },
           "name": {
+            "description": "The name of the request, as the list shows it.",
             "type": "string"
           },
           "description": {
+            "description": "What the request is for, in a sentence.",
             "type": "string"
           },
           "checks": {
+            "description": "What the answer to the request is held to, one check to a line.",
             "type": "array",
             "items": {
               "type": "object",
@@ -72,18 +80,23 @@
               ],
               "properties": {
                 "id": {
+                  "description": "The id of the check, its own within the request.",
                   "type": "string"
                 },
                 "of": {
+                  "description": "What of the answer is looked at: status, header, json, text, hex, schema, time, size or count.",
                   "type": "string"
                 },
                 "at": {
+                  "description": "Where in that it is looked, where it is one of many: the name of a header, or the path of a value in the JSON.",
                   "type": "string"
                 },
                 "is": {
+                  "description": "What it is to be: equals, differs, contains, lacks, matches, above, below, exists, missing or fits.",
                   "type": "string"
                 },
                 "value": {
+                  "description": "What it is compared with.",
                   "type": "string"
                 }
               }

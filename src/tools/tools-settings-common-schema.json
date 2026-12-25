@@ -72,17 +72,21 @@
       "type": "object",
       "properties": {
         "x": {
+          "description": "Where the left edge of the note is on the canvas.",
           "type": "integer"
         },
         "y": {
+          "description": "Where the top edge of the note is on the canvas.",
           "type": "integer"
         },
         "width": {
+          "description": "How wide the note is.",
           "type": "integer",
           "minimum": 120,
           "maximum": 1200
         },
         "height": {
+          "description": "How high the note is.",
           "type": "integer",
           "minimum": 72,
           "maximum": 1200
@@ -121,6 +125,7 @@
           "$ref": "#/$defs/id"
         },
         "by": {
+          "description": "The name of the person who added the note.",
           "type": "string",
           "minLength": 1
         },
@@ -134,6 +139,7 @@
           "$ref": "#/$defs/box"
         },
         "text": {
+          "description": "What the note says, as Markdown. Empty for a note that shows an element in the place of its card.",
           "type": "string",
           "maxLength": 20000
         }
@@ -156,9 +162,11 @@
           "$ref": "#/$defs/id"
         },
         "x": {
+          "description": "Where the left edge of what is placed is on the canvas.",
           "type": "number"
         },
         "y": {
+          "description": "Where the top edge of what is placed is on the canvas.",
           "type": "number"
         }
       },
@@ -278,6 +286,7 @@
           "type": "object",
           "properties": {
             "file": {
+              "description": "The name of the file, which is an .adp of its own.",
               "type": "string",
               "pattern": ".\\.adp$"
             }
@@ -393,6 +402,7 @@
           "$ref": "#/$defs/view"
         },
         "showAllFiles": {
+          "description": "true where the files git ignores show in the Explorer too.",
           "type": "boolean"
         }
       }
@@ -402,6 +412,7 @@
       "type": "object",
       "properties": {
         "accepts": {
+          "description": "The kinds of element the level takes, each by the type of its tool.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/tool"
@@ -409,6 +420,7 @@
           "uniqueItems": true
         },
         "children": {
+          "description": "The elements of the level, one to a line, in the order they show.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/child"
@@ -424,10 +436,12 @@
       "type": "object",
       "properties": {
         "children": {
+          "description": "The elements of an element that holds none: an empty list.",
           "type": "array",
           "maxItems": 0
         },
         "canvas": {
+          "description": "The canvas of an element that holds no elements: an empty list.",
           "type": "array",
           "maxItems": 0
         }
@@ -441,6 +455,7 @@
           "$ref": "#/$defs/view"
         },
         "showAllFiles": {
+          "description": "true where the files git ignores show in the Explorer too, for this person.",
           "type": "boolean"
         },
         "canvas": {

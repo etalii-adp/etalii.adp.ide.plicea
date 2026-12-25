@@ -31,12 +31,15 @@
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
           },
           "name": {
+            "description": "The name of the element, as its box shows it.",
             "type": "string"
           },
           "x": {
+            "description": "Where the left edge of its box is on the canvas.",
             "type": "number"
           },
           "y": {
+            "description": "Where the top edge of its box is on the canvas.",
             "type": "number"
           },
           "knockout": {
@@ -71,14 +74,17 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the dependency, its own within the graph.",
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
           },
           "from": {
+            "description": "The id of the element that depends on the other.",
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
           },
           "to": {
+            "description": "The id of the element it depends on.",
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{1,60}$"
           },

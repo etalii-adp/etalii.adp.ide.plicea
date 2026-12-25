@@ -39,9 +39,11 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the node, by which a flow names it.",
             "type": "string"
           },
           "name": {
+            "description": "The name of the node, as its bar shows it; its id where it has none.",
             "type": "string"
           }
         }
@@ -58,15 +60,19 @@
         ],
         "properties": {
           "id": {
+            "description": "The id of the flow, its own within the file.",
             "type": "string"
           },
           "from": {
+            "description": "The id of the node the flow leaves.",
             "type": "string"
           },
           "to": {
+            "description": "The id of the node the flow enters.",
             "type": "string"
           },
           "value": {
+            "description": "How much flows, which is how thick the band is drawn.",
             "type": "number"
           }
         }

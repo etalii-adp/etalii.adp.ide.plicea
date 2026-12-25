@@ -2981,6 +2981,9 @@ await test('a merge that conflicts opens "Conflicts": a file is taken from a sid
       'Merge Conflicts: 1 file',
       'what the Commit part says over its files',
     );
+    /* a runner of the merge queue read the menu with "Resolve Conflicts" alone, the Commit part knowing of the file in
+       conflict already: the menu is read once the title bar says the repository is in the middle of a merge */
+    await page.locator('#w-branch .op', { hasText: 'Merging' }).waitFor();
     equal(
       await gitMenu(page),
       ['Resolve Conflicts', 'Continue Merge (off)', 'Abort Merge'],

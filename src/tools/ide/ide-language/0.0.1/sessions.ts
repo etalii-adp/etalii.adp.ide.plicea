@@ -8,12 +8,14 @@
    address from the project's root, with forward slashes; the paths of the computer stay here. Lines and columns are
    from 1 here and from 0 in the protocol, whose columns count as JavaScript's strings do. */
 import type { FoundInFile, ToolServiceHost } from '../../../../core/platform/service/tool-service';
-import { addressIn, pathOf } from '../../ide-debug/0.0.1/public';
+import { DapReader, addressIn, dapFrame, pathOf } from '../../ide-debug/0.0.1/public';
+import { type BuiltInMessage, builtInService } from './builtin';
 import { LspClient, Unanswered } from './lsp';
 import { io } from './tool';
 import {
   LANGUAGE,
   LANGUAGE_OFFERS,
+  type LanguageBuiltIn,
   type LanguageMark,
   type LanguageOffer,
   type LanguageSaid,
@@ -60,7 +62,10 @@ interface Diagnostic {
 }
 
 /* what a session keeps of the host of the call that started it: what outlives the call */
-type Kept = Pick<ToolServiceHost, 'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered'>;
+type Kept = Pick<
+  ToolServiceHost,
+  'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered' | 'worker' | 'settingsSchemas'
+>;
 
 interface Session {
   readonly key: string;
@@ -82,6 +87,8 @@ interface Session {
   /* the files it was told are open, by their address, with the page's count of the text and the count it was told */
   readonly open: Map<string, { version: number; text: string; told: number }>;
   readonly marks: Map<string, readonly LanguageMark[]>;
+  /* who waits to hear what it found in a file, by the file's address */
+  readonly looks: Map<string, () => void>;
   /* when it was started again after ending by itself */
   restarts: number[];
   starting?: Promise<void>;
@@ -175,6 +182,7 @@ function marked(session: Session, uri: string, diagnostics: readonly Diagnostic[
   }
   session.host.found?.(session.said.name, { [file]: marks.map(foundOf) });
   tellState(session, file);
+  session.looks.get(file)?.();
 }
 
 /* takes away all it found, as when it is switched off or stopped */
@@ -258,26 +266,30 @@ function asked(session: Session, method: string, params: unknown): unknown {
   }
 }
 
-async function started(session: Session): Promise<void> {
-  const program = session.said.program;
-  if (!program) {
-    throw new Error(`${session.said.name} has no language service to start.`);
-  }
+/* what a session speaks to once it started: a program, or the part of Plicea that answers as one */
+interface Spoken {
+  write: (frame: Uint8Array) => void;
+  stop: () => void;
+  pid?: number;
+}
+
+/* starts the program of a language; nothing where the session is left as what says why it did not */
+async function programStarted(
+  session: Session,
+  program: NonNullable<LanguageSaid['program']>,
+  read: (chunk: Uint8Array) => void,
+  exit: (code: number) => boolean,
+): Promise<Spoken | undefined> {
   const { offered } = session.host;
   if (!offered.processes || offered.online) {
     session.state = 'not-installed';
     session.why = `The ${session.said.name} language service is a program, and this Plicea runs no programs for its tools.`;
-    return;
-  }
-  if ((await session.host.setting('on')) === false) {
-    session.state = 'off';
-    session.why = `The ${session.said.name} language service is switched off in its settings.`;
-    return;
+    return undefined;
   }
   if (program.runsCode && !(await session.trusted())) {
     session.state = 'untrusted';
     session.why = `The ${session.said.name} language service can run code of this project, so it starts only once you trust the project.`;
-    return;
+    return undefined;
   }
   let found: Awaited<ReturnType<typeof program.find>>;
   try {
@@ -285,7 +297,7 @@ async function started(session: Session): Promise<void> {
   } catch (error) {
     session.state = 'not-installed';
     session.why = error instanceof Error ? error.message : String(error);
-    return;
+    return undefined;
   }
   session.state = 'starting';
   session.why = undefined;
@@ -293,7 +305,6 @@ async function started(session: Session): Promise<void> {
   session.heard = [];
   tellState(session);
   const io = session.host.io(program.tool);
-  let client: LspClient | undefined;
   /* the code it ended with, where it ended before it was spoken to */
   let gone: number | undefined;
   const process = await io.start(
@@ -312,11 +323,9 @@ async function started(session: Session): Promise<void> {
           session.heard = [...session.heard, line.trim()].slice(-5);
         }
       },
-      bytes: chunk => client?.read(chunk),
+      bytes: read,
       exit: code => {
-        if (client) {
-          exited(session, client, code);
-        } else {
+        if (!exit(code)) {
           gone = code;
         }
       },
@@ -325,7 +334,68 @@ async function started(session: Session): Promise<void> {
   if (gone !== undefined) {
     throw new Error(`it ended as it started (exit code ${gone})`);
   }
-  client = new LspClient(frame => process.write?.(frame), {
+  return { write: frame => process.write?.(frame), stop: process.stop, pid: process.pid };
+}
+
+/* the part of Plicea that answers for a language as a program would: it is handed the frames a session writes, and
+   what it writes is read as a program's */
+function builtInStarted(session: Session, builtIn: LanguageBuiltIn, read: (chunk: Uint8Array) => void): Spoken {
+  const { worker } = session.host;
+  if (!worker) {
+    throw new Error('this Plicea gives its tools no workers');
+  }
+  session.state = 'starting';
+  session.why = undefined;
+  session.ending = false;
+  session.heard = [];
+  tellState(session);
+  const reader = new DapReader();
+  const service = builtInService({
+    builtIn,
+    worker,
+    host: () => session.host,
+    addressOf: uri => addressOf(session, uri),
+    write: message => {
+      read(dapFrame({ jsonrpc: '2.0', ...message }));
+    },
+  });
+  return {
+    write: frame => {
+      for (const message of reader.push(frame) as BuiltInMessage[]) {
+        service.heard(message);
+      }
+    },
+    stop: service.end,
+  };
+}
+
+async function started(session: Session): Promise<void> {
+  const { program, builtIn } = session.said;
+  if ((await session.host.setting('on')) === false) {
+    session.state = 'off';
+    session.why = `The ${session.said.name} language service is switched off in its settings.`;
+    return;
+  }
+  let client: LspClient | undefined;
+  const read = (chunk: Uint8Array): void => client?.read(chunk);
+  let spoken: Spoken | undefined;
+  if (builtIn) {
+    spoken = builtInStarted(session, builtIn, read);
+  } else if (program) {
+    spoken = await programStarted(session, program, read, code => {
+      if (client) {
+        exited(session, client, code);
+      }
+      return !!client;
+    });
+  } else {
+    throw new Error(`${session.said.name} has no language service to start.`);
+  }
+  if (!spoken) {
+    return;
+  }
+  const { write } = spoken;
+  client = new LspClient(write, {
     told: (method, params) => {
       if (method === 'textDocument/publishDiagnostics' && session.client === client) {
         const { uri, diagnostics } = params as { uri: string; diagnostics?: Diagnostic[] };
@@ -335,8 +405,8 @@ async function started(session: Session): Promise<void> {
     asked: (method, params) => asked(session, method, params),
   });
   session.client = client;
-  session.stop = process.stop;
-  session.pid = process.pid;
+  session.stop = spoken.stop;
+  session.pid = spoken.pid;
   const initialized = await client.ask<{
     capabilities?: Record<string, unknown>;
     serverInfo?: { version?: string };
@@ -348,7 +418,7 @@ async function started(session: Session): Promise<void> {
       rootUri: uriOf(session.root),
       workspaceFolders: [{ uri: uriOf(session.root), name: session.root.split(/[\\/]/).pop() ?? '' }],
       capabilities: CAPABILITIES,
-      ...(program.options ? { initializationOptions: program.options(session.root) } : {}),
+      ...(program?.options ? { initializationOptions: program.options(session.root) } : {}),
     },
     { timeoutMs: START_MS },
   );
@@ -360,7 +430,8 @@ async function started(session: Session): Promise<void> {
   session.pulls = !!capabilities.diagnosticProvider;
   session.version = initialized.serverInfo?.version;
   client.tell('initialized', {});
-  await program.ready?.({ tell: (method, params) => client.tell(method, params), root: session.root });
+  const running = client;
+  await program?.ready?.({ tell: (method, params) => running.tell(method, params), root: session.root });
   session.state = 'running';
   for (const [file, open] of session.open) {
     open.told = 0;
@@ -499,7 +570,17 @@ function pull(session: Session, file: string, uri: string, client: LspClient, to
 /** What a call needs of its host to reach the session of its language in the project. */
 export type LanguageHost = Pick<
   ToolServiceHost,
-  'project' | 'where' | 'push' | 'found' | 'forgets' | 'follows' | 'io' | 'setting' | 'offered'
+  | 'project'
+  | 'where'
+  | 'push'
+  | 'found'
+  | 'forgets'
+  | 'follows'
+  | 'io'
+  | 'setting'
+  | 'offered'
+  | 'worker'
+  | 'settingsSchemas'
 >;
 
 /** How a session learns whether a person trusts the project: always, until trust.ts says otherwise. */
@@ -525,6 +606,7 @@ function sessionOf(said: LanguageSaid, host: LanguageHost): Session {
       pulls: false,
       open: new Map(),
       marks: new Map(),
+      looks: new Map(),
       restarts: [],
       ending: false,
       heard: [],
@@ -693,6 +775,52 @@ export function languageClosed(said: LanguageSaid, host: LanguageHost, file: str
   }
 }
 
+/* how long a language service is waited for to say what it found in a file it was shown for one question */
+const LOOK_MS = 10_000;
+
+/* Has a running language service know a file of its language that no page shows, for one question (the agent's, which
+   asks about files nobody has open): it is told the text as it is on disk, the question is asked, and the file is
+   told as closed again. With `found`, the question waits until the service said what it found in the file, or for a
+   while. A file a page shows, and one that cannot be read, is asked about as it is. */
+async function shown<R>(
+  session: Session,
+  host: LanguageHost,
+  file: string,
+  found: boolean,
+  ask: () => R | Promise<R>,
+): Promise<R> {
+  const name = file.toLowerCase();
+  if (session.open.has(file) || !session.said.endings.some(ending => name.endsWith(ending))) {
+    return ask();
+  }
+  const text = await languageFile(session.said, host, file);
+  if (text === undefined || session.open.has(file) || session.state !== 'running') {
+    return ask();
+  }
+  const mine = { version: 0, text, told: 0 };
+  session.open.set(file, mine);
+  try {
+    let heard: (() => void) | undefined;
+    const told = new Promise<void>(done => {
+      heard = done;
+    });
+    if (found) {
+      session.looks.set(file, () => heard?.());
+    }
+    tellOpen(session, file);
+    if (found) {
+      await Promise.race([told, new Promise<void>(done => clock.later(done, LOOK_MS))]);
+    }
+    return await ask();
+  } finally {
+    session.looks.delete(file);
+    /* a page that began to show it meanwhile keeps it open */
+    if (session.open.get(file) === mine) {
+      languageClosed(session.said, host, file);
+    }
+  }
+}
+
 /** What a session answers an ask of the protocol about a place in a file; undefined where it does not run, does not
     offer it, the text it knows is another than the one asked about, or it does not answer in time. */
 export async function languageAsk(
@@ -718,14 +846,16 @@ export async function languageAsk(
     return undefined;
   }
   try {
-    const answer = await client.ask(
-      method,
-      {
-        textDocument: { uri },
-        position: { line: place.line - 1, character: place.column - 1 },
-        ...more,
-      },
-      timeoutMs === undefined ? {} : { timeoutMs },
+    const answer = await shown(session, host, place.file, false, () =>
+      client.ask(
+        method,
+        {
+          textDocument: { uri },
+          position: { line: place.line - 1, character: place.column - 1 },
+          ...more,
+        },
+        timeoutMs === undefined ? {} : { timeoutMs },
+      ),
     );
     return { answer, address: one => addressOf(session, one) };
   } catch (error) {
@@ -746,11 +876,13 @@ export async function languageMarks(
   readonly marks: ReadonlyArray<LanguageMark & { readonly file: string }>;
 }> {
   const session = sessionOf(said, host);
-  await running(session);
   const under = path.replace(/\/$/, '');
-  const marks = [...session.marks].flatMap(([file, of]) =>
-    !under || file === under || file.startsWith(`${under}/`) ? of.map(mark => ({ ...mark, file })) : [],
-  );
+  const marksOf = () =>
+    [...session.marks].flatMap(([file, of]) =>
+      !under || file === under || file.startsWith(`${under}/`) ? of.map(mark => ({ ...mark, file })) : [],
+    );
+  /* a file no page shows is looked at for this question; a folder is answered by what was looked at before */
+  const marks = (await running(session)) && under ? await shown(session, host, under, true, marksOf) : marksOf();
   return { state: await languageState(said, host), marks };
 }
 
