@@ -49,6 +49,7 @@ const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(Set Password|Lock Out|Forget Credentials|Freeze|Unfreeze)\b/, 'lock'],
   [/^(New|Add|Insert)\b/, 'plus'],
   [/^(Find|Search)\b/, 'search'],
+  [/^Show Context Actions$/, 'bulb'],
   [/^(Go to Item|Go to Definition|Select Open Document|Jump to Source)\b/, 'target'],
   /* back to where Go to Definition was asked from */
   [/^Back$/, 'left'],

@@ -78,8 +78,10 @@ test('the text of a shown file is told once typing paused, first as opened and t
   assert.deepEqual(
     to.asked.map(one => [one.name, one.args.text, one.args.version, one.tool, one.item]),
     [
-      ['opened', 'one two three', 3, 'adp/language-tl', 'root'],
-      ['state', undefined, undefined, 'adp/language-tl', 'root'],
+      /* asked for the file's own item, and not for the project's root: its language service is of the folder the
+         file is checked out in, which under a link to a repository is another than the project's */
+      ['opened', 'one two three', 3, 'adp/language-tl', 'file'],
+      ['state', undefined, undefined, 'adp/language-tl', 'file'],
     ],
   );
   /* the same text shown again, as when the page is drawn again, tells nothing */

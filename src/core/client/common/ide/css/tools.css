@@ -184,8 +184,11 @@
   background: var(--sel-text);
   color: transparent;
 }
-/* what the language service of a file found in it (etalii.adp spec 126): a line under each piece, in the colour of how
-   bad it is, over the letters and under the pointer, which reaches the field through it */
+/* what the language service of a file found in it (etalii.adp spec 126), over the letters and under the pointer, which
+   reaches the field through it, drawn as a JetBrains IDE draws it: a wave under an error (red), a warning (yellow) and
+   a remark (green), a short dotted line under the first letters of a hint, what is not needed faded with no line, and
+   what is not to be used any more struck through. A piece holds as many spaces as it is letters wide, which carry
+   the line. */
 .code.editing .marks {
   position: absolute;
   z-index: 2;
@@ -195,13 +198,30 @@
 .code.editing .marks i {
   position: absolute;
   height: 1lh;
-  border-bottom: 2px solid var(--muted);
+  font-style: normal;
+  white-space: pre;
+  color: transparent;
+  text-decoration: underline wavy var(--green);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
 }
 .code.editing .marks i.error {
-  border-bottom-color: var(--red);
+  text-decoration-color: var(--red);
 }
 .code.editing .marks i.warning {
-  border-bottom-color: var(--yellow);
+  text-decoration-color: var(--yellow);
+}
+.code.editing .marks i.hint {
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+}
+.code.editing .marks i.unneeded {
+  background: color-mix(in srgb, var(--editor) 55%, transparent);
+  text-decoration: none;
+}
+.code.editing .marks i.deprecated {
+  text-decoration: line-through solid var(--muted);
 }
 /* the files a rename changes, in the dialog that asks before it changes them */
 .rename-files {
@@ -251,8 +271,36 @@
   color: var(--yellow);
 }
 .code-help .title,
-.code-help .more {
+.code-help .more,
+.code-help .found .rule {
   color: var(--muted);
+}
+.code-help .found.remark {
+  color: var(--fg);
+}
+/* the ways to put right what was found, under it: links, as in the popup of a finding of a JetBrains IDE */
+.code-help .ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.code-help .way {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+.code-help .way:hover {
+  text-decoration: underline;
+}
+.code-help .way kbd {
+  margin-left: 4px;
+  color: var(--muted);
+  font: inherit;
 }
 .code-help [role='option'] {
   display: flex;

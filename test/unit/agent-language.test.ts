@@ -163,19 +163,21 @@ test('where the project is not trusted, the agent is told so by every function, 
   assert.equal(answers, 0, 'a function of the agent answered the question of trust');
 });
 
-test('the agent is offered what reads and the rename alone: nothing installs, trusts or restarts', async () => {
+test('the agent is offered what reads, the rename and the fix alone: nothing installs, trusts or restarts', async () => {
   const { tools } = await agentOf('offered');
   assert.deepEqual(tools.map(tool => tool.name.replace('testlanguage_', '')).sort(), [
     'definition',
     'describe',
     'findings',
+    'fix',
+    'fixes',
     'rename',
     'served',
     'state',
     'uses',
   ]);
   for (const tool of tools) {
-    assert.equal(tool.effect?.does, tool.name.endsWith('_rename') ? 'changes' : 'reads', tool.name);
+    assert.equal(tool.effect?.does, /_(rename|fix)$/.test(tool.name) ? 'changes' : 'reads', tool.name);
     assert.doesNotMatch(
       `${tool.name} ${tool.title} ${tool.description}`,
       /install|trust|telemetry|restart/i,
