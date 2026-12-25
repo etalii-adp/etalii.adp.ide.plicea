@@ -13,7 +13,7 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { expand, row, viewAs } from './page.mjs';
+import { expand, row, viewAs, watchSpark } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -98,6 +98,11 @@ await test('the packages are listed with what is newer, and one is given its new
     equal(await packages(updates), ['Microsoft.NET.Test.Sdk', 'xunit.runner.visualstudio'], 'the packages to update');
     equal(await updates.locator('.np-newer').allInnerTexts(), ['18.0.0', '3.1.5'], 'their newer versions');
     equal((await packages(section(page, 'Installed Packages in'))).length, 4, 'the installed packages');
+    /* Refresh works with the spark in the place of its icon */
+    const sparkWithin = await watchSpark(page, '#doc button[aria-label="Refresh"]');
+    await act(page, 'Refresh');
+    await page.locator('#doc button[aria-label="Refresh"]:not(:disabled) .i').waitFor();
+    equal(await sparkWithin(), true, 'the spark stays within the button of Refresh');
     /* prereleases count once they are asked for */
     await page.locator('#doc .np-early input').check();
     await updates.locator('.np-newer', { hasText: '19.0.0-preview.1' }).waitFor();

@@ -3,7 +3,7 @@
    the installed packages, each folded by its head) and the details of the package that is chosen beside or below it.
    Everything this draws is worked out in opened.ts (useNetPackages). */
 import type { ComponentChildren, VNode } from 'preact';
-import { Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { InfinitySpark, Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { OutputPane } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { frameworkSaid, rangeSaid, severityOf } from '../model/nuget';
@@ -37,12 +37,15 @@ const Tool = ({
   says,
   off,
   on,
+  works,
   act,
 }: {
   icon: string;
   says: string;
   off?: boolean;
   on?: boolean;
+  /* whether it is at work, which the infinity spark shows in the place of its icon */
+  works?: boolean;
   act: () => void;
 }): VNode => (
   <button
@@ -54,14 +57,14 @@ const Tool = ({
     disabled={off}
     onClick={act}
   >
-    {ico(icon)}
+    {works ? <InfinitySpark size={18} /> : ico(icon)}
   </button>
 );
 
 const Bar = ({ p }: { p: NetPackagesView }): VNode => (
   <div class="np-tools" role="toolbar" aria-label="NuGet" aria-orientation="vertical">
     <Tool icon="download" says="Restore" off={p.runs.doing !== null} act={p.restore} />
-    <Tool icon="reload" says="Refresh" off={p.looking} act={p.refresh} />
+    <Tool icon="reload" says="Refresh" off={p.looking} works={p.looking} act={p.refresh} />
     <Tool
       icon={p.below ? 'place-right-bottom' : 'place-bottom-right'}
       says={p.below ? 'Show the details at the right' : 'Show the details below'}

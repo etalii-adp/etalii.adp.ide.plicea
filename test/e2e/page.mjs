@@ -169,3 +169,24 @@ export const restOn = async (page, on, shows, { x = 8, y = 8 } = {}) => {
     }
   }
 };
+
+/* Notes whether the infinity spark stays within the edges of a button while it stands in the place of its icon. It may show
+   for a moment only, so it is measured as soon as it is there; what this answers tells it, or undefined where none showed. */
+export const watchSpark = async (page, selector) => {
+  await page.evaluate(selector => {
+    const button = document.querySelector(selector);
+    new MutationObserver(() => {
+      const spark = button.querySelector('.infinity-spark')?.getBoundingClientRect();
+      if (spark) {
+        const edge = button.getBoundingClientRect();
+        globalThis.sparkWithin =
+          spark.width > 0 &&
+          spark.left >= edge.left &&
+          spark.right <= edge.right &&
+          spark.top >= edge.top &&
+          spark.bottom <= edge.bottom;
+      }
+    }).observe(button, { childList: true });
+  }, selector);
+  return () => page.evaluate(() => globalThis.sparkWithin);
+};

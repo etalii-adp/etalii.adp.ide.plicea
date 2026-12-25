@@ -10,7 +10,7 @@ import { adp, commit, onProject, tempFolder, until, write } from '../../../../..
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { files, offerIo, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
 import { analysisOf } from '../../../../libraries/library-dependencies/0.0.1/public';
-import { partsIn, readSource, runtimeFor } from '../service/reader';
+import { assembliesIn, partsIn, readSource, runtimeFor } from '../service/reader';
 import { tool } from '../tool';
 
 const TOOL = 'adp/code-net-dependencies';
@@ -68,6 +68,32 @@ async function repository(more: Record<string, string> = {}) {
   });
   return { folder, git: commit(folder) };
 }
+
+test('the native libraries beside the assemblies of .NET on Windows are left out', () => {
+  assert.deepEqual(
+    assembliesIn([
+      'clrjit.dll',
+      'coreclr.dll',
+      'Microsoft.CSharp.dll',
+      'Microsoft.DiaSymReader.Native.amd64.dll',
+      'Microsoft.NETCore.App.deps.json',
+      'Microsoft.Win32.Registry.dll',
+      'mscorlib.dll',
+      'netstandard.dll',
+      'System.IO.Compression.dll',
+      'System.IO.Compression.Native.dll',
+      'System.Private.CoreLib.dll',
+    ]),
+    [
+      'Microsoft.CSharp.dll',
+      'Microsoft.Win32.Registry.dll',
+      'mscorlib.dll',
+      'netstandard.dll',
+      'System.IO.Compression.dll',
+      'System.Private.CoreLib.dll',
+    ],
+  );
+});
 
 test('what dotnet lists of itself is read, and the runtime of the generation of the SDK is chosen', () => {
   const runtimes = partsIn(
