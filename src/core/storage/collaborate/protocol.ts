@@ -1,6 +1,15 @@
 /* The messages of a collaboration (spec 102, contracts/protocol.md): what a guest sends the host, what the host sends a
    guest, and the check of each. A message that fails its check is dropped and counted, never acted on (FR-047). The
    tables of the contract are held to the shapes here by a unit test (collaborate-protocol.test.ts). */
+import {
+  CHECK_STATES,
+  FINDING_SEVERITIES,
+  LONGEST_FINDING,
+  MOST_FINDINGS,
+  type SharedCheck,
+  type SharedFinding,
+} from './findings';
+
 export const PROTOCOL_VERSION = 1;
 /* the most a message may be, as JSON */
 export const MAX_MESSAGE_BYTES = 2 * 1024 * 1024;
@@ -114,6 +123,7 @@ export type HostMessage =
   | { v: 1; t: 'items'; items: SharedItem[] }
   | { v: 1; t: 'document'; doc: string; document: string; undo: string; redo: string }
   | { v: 1; t: 'tools'; tools: SharedTool[] }
+  | { v: 1; t: 'findings'; findings: SharedFinding[]; checks: SharedCheck[] }
   | { v: 1; t: 'ended'; why: EndedWhy };
 
 /* ---- the checks ---------------------------------------------------------------------------------------------- */
@@ -186,6 +196,18 @@ const sharedItem = shape(
 const sharedTool = shape({ kind: str(200), version: str(64) });
 /* the most items a shared hierarchy shows */
 export const MOST_ITEMS = 5_000;
+const sharedFinding = shape(
+  { item: ID, severity: oneOf(FINDING_SEVERITIES), message: str(LONGEST_FINDING) },
+  { file: str(1_000), line: count, column: count, code: str(64) },
+);
+const sharedCheck = shape({
+  item: ID,
+  state: oneOf(CHECK_STATES),
+  errors: count,
+  warnings: count,
+  missing: list(str(400), 1_000),
+  by: str(200),
+});
 const doing = {
   pointer: nullable(place),
   selection: list(ID, 10_000),
@@ -234,6 +256,12 @@ export const HOST_MESSAGES: Record<HostMessage['t'], Check> = {
   items: shape({ ...V, t: oneOf(['items']), items: list(sharedItem, MOST_ITEMS) }),
   document: shape({ ...V, t: oneOf(['document']), doc: ID, document: str(), undo: str(80), redo: str(80) }),
   tools: shape({ ...V, t: oneOf(['tools']), tools: list(sharedTool, 1_000) }),
+  findings: shape({
+    ...V,
+    t: oneOf(['findings']),
+    findings: list(sharedFinding, MOST_FINDINGS),
+    checks: list(sharedCheck, MOST_ITEMS),
+  }),
   ended: shape({ ...V, t: oneOf(['ended']), why: oneOf(ENDED_WHY) }),
 };
 

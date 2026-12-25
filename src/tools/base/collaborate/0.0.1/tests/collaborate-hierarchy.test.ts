@@ -127,6 +127,11 @@ function page(at: Tree) {
       written.push(after);
       at.canvases.set(level.id, JSON.parse(JSON.stringify(after)));
     },
+    /* one thing is wrong with every item that is asked for */
+    findings: items => ({
+      findings: items.map(one => ({ item: one.id, severity: 'error' as const, message: `${one.name} is wrong` })),
+      checks: [],
+    }),
     onChanged: listener => {
       changed.add(listener);
       return () => changed.delete(listener);
@@ -146,9 +151,14 @@ function page(at: Tree) {
 function guest(room: Room, address: string) {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
-  const told = { items: [] as Array<{ id: string; parent: string; open: boolean; name: string }>, docs: new Map() };
+  const told = {
+    items: [] as Array<{ id: string; parent: string; open: boolean; name: string }>,
+    docs: new Map(),
+    found: [] as string[],
+  };
   const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     items: items => void (told.items = [...items]),
+    findings: ({ findings }) => void (told.found = findings.map(one => one.message)),
     drawing: (shared, identity, form) => void told.docs.set(identity.id, form.docOf(shared)),
   });
   collaboration.join(parts.link, 'Ana');
@@ -176,6 +186,11 @@ test('an area is shared with what is under it: its items, its canvas and its doc
     ],
   );
   assert.deepEqual(ana.told.docs.get('area000000'), canvas());
+  /* what was found is told of the items that open, and not of the project above them or of what is not shared */
+  assert.deepEqual(
+    ana.told.found.sort(),
+    ['Documentation', 'Dynamics', 'Notes', 'Platform map'].map(name => `${name} is wrong`),
+  );
   assert.deepEqual(ana.told.docs.get('loop000000'), at.docs.get('loop000000'));
   assert.ok(
     host.hostings.of(present(find(at.root, 'map0000000'), "find(at.root, 'map0000000')")),

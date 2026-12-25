@@ -3,6 +3,7 @@
    tool (src/tools/base/collaborate/), which can be taken away, draws and runs sharing with them; it reaches them here,
    of the IDE's collaboration, and never in the core. */
 export * from '../../../../../core/storage/collaborate/protocol';
+export type { SharedFindings } from '../../../../../core/storage/collaborate/findings';
 export * from '../../../../../core/storage/collaborate/link';
 export * from '../../../../../core/storage/collaborate/wire';
 export * from '../../../../../core/storage/collaborate/guest';

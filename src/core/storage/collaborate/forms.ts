@@ -76,6 +76,8 @@ export interface JsonKind<D, O extends SharedObject> {
 export interface SharingKit {
   textForm: (kind: string, fileKind: string, called: string) => SharedForm;
   jsonForm: <D, O extends SharedObject>(kind: JsonKind<D, O>) => SharedForm;
+  /* the canvas of a kind of item that is a folder of others: its cards, arrows and notes */
+  canvasForm: (kind: string, fileKind: string, called: string) => SharedForm;
   ordersOf: (ids: readonly string[], was: ReadonlyMap<string, number>) => number[];
 }
 /* how a tool says its document is shared, in its service/service.ts: the form itself, or made with what collaborate hands */

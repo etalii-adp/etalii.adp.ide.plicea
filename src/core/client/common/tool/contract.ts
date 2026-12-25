@@ -33,6 +33,7 @@ import type {
 import type { Language } from '../../../platform/client/language';
 import type { Connecting, Wire } from '../../../storage/collaborate/wire';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
+import type { SharedFindings } from '../../../storage/collaborate/findings';
 import type { GuestCollaboration } from '../../../storage/collaborate/guest';
 import type { FormOf } from '../../../storage/collaborate/forms';
 import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
@@ -983,6 +984,8 @@ export interface SharedPage {
   canvas?: (level: Item, shown: ReadonlySet<string>) => CanvasDocument;
   writeCanvas?: (level: Item, before: CanvasDocument, after: CanvasDocument) => Promise<void>;
   onChanged?: (listener: () => void) => () => void;
+  /* what the checks of the project found in the items named, as the guests they are shared with are told it */
+  findings?: (items: readonly Item[]) => SharedFindings;
   /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
      it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
   file?: (owner: Item, path: string) => SharedFile | undefined;

@@ -151,6 +151,8 @@ const OPEN = new Set([
   'storage/collaborate/patch',
   /* the canvas of an area or a group as a shared document, which the page reads from its levels and writes to them */
   'storage/collaborate/canvas',
+  /* what the checks found, as the page of a host names it for its guests */
+  'storage/collaborate/findings',
 ]);
 
 /* The composition roots of the pages, the one place each that reaches behind the storage (modularity analysis F1):

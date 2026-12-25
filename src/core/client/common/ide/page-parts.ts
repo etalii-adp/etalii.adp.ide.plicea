@@ -83,7 +83,10 @@ const reach: PageReach = {
     asCheckedOut: AS_CHECKED_OUT,
     picked: pickedPart,
   },
-  open: openDoc,
+  /* a guest of a collaboration sees a document in the one way it is shared, so no other is asked for */
+  open: (item, mode) => {
+    openDoc(item, pagePortal().guest ? undefined : mode);
+  },
   redrawDocument: () => toolChanged(),
   serving: () => pagePortal().views.servingTools?.() ?? [],
   openToolSettings: () => {
