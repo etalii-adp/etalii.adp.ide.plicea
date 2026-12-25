@@ -9,6 +9,7 @@ A 3D view of a glTF model (`.gltf`), with the buffers and pictures it names besi
 - See the model in 3D, and walk through its nodes, meshes, materials, pictures and animations in the tabs of the outline.
 - Move, turn and scale a node with handles in the viewport, or type its numbers in the Properties.
 - Change a material: its colour, how much of a metal and how rough it is, its glow and whether it is see-through.
+- Give a material pictures: for its colour, its roughness, its bumps, its shadows and its glow, each a PNG or JPEG file beside the model, named in the Properties.
 - Add nodes and materials, give a node another material, copy and remove nodes.
 - Play its animations, and drag through them.
 - Open the file as text at any time: it is JSON, written back the way it was written.

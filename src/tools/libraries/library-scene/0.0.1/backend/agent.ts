@@ -22,8 +22,11 @@ import {
   removeAnimation,
   removeNodes,
   rename,
+  PICTURES,
   setImageFile,
   setLook,
+  setPicture,
+  type Picture,
 } from '../gltf/edit';
 import { assetFindings } from '../gltf/findings';
 import {
@@ -53,6 +56,7 @@ import {
   removePrims,
   renamePrim,
   setLayerMeta,
+  setMaterialPicture,
   setPrimMeta,
   setProperty,
   stillPlace,
@@ -422,6 +426,26 @@ const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
         ),
         'Set on',
         'Set an attribute',
+      ),
+  ),
+  fn(
+    'set_material_picture',
+    'Has the colour of a material read from a picture file of the project, or makes it a colour alone again. A mesh shows the picture where it has texture coordinates (primvars:st).',
+    {
+      material: { type: 'string', maxLength: 500, description: 'The Material prim, by its path.' },
+      file: {
+        type: 'string',
+        maxLength: 500,
+        description:
+          'The picture, by its path from the folder of the scene, as ./textures/gravel.png. Left out, the picture is taken away.',
+      },
+    },
+    ['material'],
+    (doc, args) =>
+      usdDone(
+        setMaterialPicture(doc, textArg(args, 'material'), textArg(args, 'file', true) || null),
+        'Set the picture of',
+        'Set the picture of a material',
       ),
   ),
   fn(
@@ -904,6 +928,40 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
           setImageFile(model.json, textArg(args, 'image'), textArg(args, 'file')),
           'Set the file of',
           'Set a picture file',
+        );
+      },
+    ),
+    fn(
+      'set_picture',
+      'Gives a material a picture read from a PNG or JPEG file beside the model, or takes that picture away. A mesh shows it where it has texture coordinates.',
+      {
+        material: { type: 'string', description: 'The material, by its key as materials/0.' },
+        picture: {
+          type: 'string',
+          enum: [...PICTURES],
+          description:
+            'What the picture is for: colour (base colour), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
+        },
+        file: {
+          type: 'string',
+          maxLength: 500,
+          description:
+            'The file, by its path from the folder of the model, as textures/steel.png. Left out, the picture is taken away.',
+        },
+      },
+      ['material', 'picture'],
+      (doc, args) => {
+        const model = copy(doc);
+        const file = textArg(args, 'file', true);
+        const picture = textArg(args, 'picture');
+        if (!(PICTURES as readonly string[]).includes(picture)) {
+          throw new Error(`picture is one of ${PICTURES.join(', ')}.`);
+        }
+        return done(
+          model,
+          setPicture(model.json, textArg(args, 'material'), picture as Picture, file || null),
+          file ? 'Gave a picture to' : 'Took a picture of',
+          'Set a picture of a material',
         );
       },
     ),

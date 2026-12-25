@@ -25,8 +25,12 @@ import {
   removeAnimation,
   removeNodes,
   rename,
+  PICTURES,
+  pictureOf,
   setImageFile,
   setLook,
+  setPicture,
+  type Picture,
   showScene,
   type Look,
 } from '../gltf/edit';
@@ -95,6 +99,14 @@ function changed(
   return { text: glb ? base64Of(glbOf(JSON.stringify(was.json), was.bin)) : gltfText(was.json, text), keys };
 }
 
+/* what each picture of a material is called in the Properties: a PNG or JPEG file beside the model */
+const PICTURE_LABELS: Readonly<Record<Picture, string>> = {
+  colour: 'Colour picture',
+  roughness: 'Roughness picture',
+  bumps: 'Bumps picture',
+  shadows: 'Shadows picture',
+  glow: 'Glow picture',
+};
 const ICONS: Readonly<Record<Collection, string>> = {
   scenes: 'globe',
   nodes: 'shape-box',
@@ -414,14 +426,22 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
           ],
           [
             'Pictures',
-            [
-              [
-                'Colour',
-                pbr?.baseColorTexture?.index === undefined
-                  ? 'none'
-                  : nameOf(json, keyOf('textures', pbr.baseColorTexture.index)),
-              ],
-            ],
+            PICTURES.map((picture): PropRow => {
+              const image = json.images?.[Number(pictureOf(json, key, picture).split('/')[1] ?? -1)];
+              const from = image ? imageSource(image) : '';
+              return [
+                PICTURE_LABELS[picture],
+                typed(
+                  from,
+                  value => {
+                    if (value.trim() !== from) {
+                      edit(sheets, now => setPicture(now, key, picture, value.trim() || null));
+                    }
+                  },
+                  locked,
+                ),
+              ];
+            }),
           ],
         ],
       };

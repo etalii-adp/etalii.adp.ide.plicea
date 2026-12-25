@@ -17,12 +17,14 @@ import {
   duplicatePrim,
   freeName,
   keyPlace,
+  materialPicture,
   numberSaid,
   placePrim,
   referTo,
   removePrims,
   renamePrim,
   setLayerMeta,
+  setMaterialPicture,
   setPrimMeta,
   setProperty,
   stillPlace,
@@ -376,6 +378,26 @@ function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locked: bool
               edit(sheets, text =>
                 setProperty(text, prim.path, { type: 'rel', name: 'material:binding' }, value ? `<${value}>` : null),
               );
+            },
+            locked,
+          ),
+        ],
+      ],
+    ];
+  }
+  if (prim.type === 'Material') {
+    const file = materialPicture(layer, prim.path);
+    return [
+      'Look',
+      [
+        [
+          'Colour picture',
+          typed(
+            file,
+            value => {
+              if (value.trim() !== file) {
+                edit(sheets, text => setMaterialPicture(text, prim.path, value.trim() || null));
+              }
             },
             locked,
           ),

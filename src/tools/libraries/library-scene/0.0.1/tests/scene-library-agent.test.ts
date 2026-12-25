@@ -31,8 +31,8 @@ test('every function says what it does and asks for typed values, never a text o
       }
     }
   }
-  assert.equal(usdAgent.functions.length, 15);
-  assert.equal(gltfAgent(false).functions.length, 12);
+  assert.equal(usdAgent.functions.length, 16);
+  assert.equal(gltfAgent(false).functions.length, 13);
 });
 
 test('the agent reads a scene by the paths of its prims, with the files it refers to', () => {

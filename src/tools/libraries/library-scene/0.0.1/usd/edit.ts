@@ -397,6 +397,103 @@ export function setLayerMeta(text: string, name: string, value: string | null): 
   return { text: metaSet(text, layer.metadata, layer.metaSpan, 0, '', name, value), paths: [] };
 }
 
+/* ---- the picture of a material ---- */
+
+const idOf = (prim: UsdPrim | undefined): string => {
+  const value = prim ? propertyOf(prim, 'info:id')?.value : undefined;
+  return typeof value === 'string' ? value : '';
+};
+/* the shader of a material that says how its surface looks, and the picture its colour is read from where it has one */
+function surfaceOf(layer: UsdLayer, material: UsdPrim): { surface?: UsdPrim; picture?: UsdPrim; connected: boolean } {
+  const surface = material.children.find(one => one.type === 'Shader' && idOf(one) === 'UsdPreviewSurface');
+  const colour = surface?.properties.find(one => one.name === 'inputs:diffuseColor' && one.written === 'connect');
+  const from = colour?.targets?.[0];
+  const picture = from ? layer.byPath.get(from.slice(0, from.lastIndexOf('.'))) : undefined;
+  return {
+    ...(surface ? { surface } : {}),
+    ...(picture && idOf(picture) === 'UsdUVTexture' ? { picture } : {}),
+    connected: !!colour,
+  };
+}
+/** The file the colour of a material is read from, as the layer names it; '' where it is a colour alone. */
+export function materialPicture(layer: UsdLayer, path: string): string {
+  const material = layer.byPath.get(path);
+  const picture = material ? surfaceOf(layer, material).picture : undefined;
+  const value = picture ? propertyOf(picture, 'inputs:file')?.value : undefined;
+  return value && typeof value === 'object' && 'asset' in value ? value.asset : '';
+}
+/** Has the colour of a material read from a picture file, by its path from the folder of the scene; null makes it a
+    colour alone again. The picture is a shader of the material (UsdUVTexture) that reads the texture coordinates
+    called st, as every program that reads USD expects it. */
+export function setMaterialPicture(text: string, path: string, file: string | null): Edited {
+  const layer = readable(text);
+  const material = primAt(layer, path);
+  if (material.type !== 'Material') {
+    throw new Error(`"${path}" is no material.`);
+  }
+  const { surface, picture, connected } = surfaceOf(layer, material);
+  if (!surface) {
+    throw new Error(`"${material.name}" has no surface (a UsdPreviewSurface shader) a picture could colour.`);
+  }
+  const done = { paths: [path] };
+  const colour = { type: 'color3f', name: 'inputs:diffuseColor' };
+  if (picture && file !== null) {
+    return {
+      text: setProperty(text, picture.path, { type: 'asset', name: 'inputs:file' }, assetSaid(file)).text,
+      ...done,
+    };
+  }
+  if (connected && !picture) {
+    throw new Error(
+      `The colour of "${material.name}" is connected in a way of its own: change it in the text of the file.`,
+    );
+  }
+  if (file === null) {
+    if (!picture) {
+      return { text, ...done };
+    }
+    const link = surface.properties.find(one => one.name === colour.name && one.written === 'connect');
+    const unlinked = link ? splice(text, wholeLines(text, link.span), '') : text;
+    const coloured = setProperty(unlinked, surface.path, colour, '(0.6, 0.6, 0.6)').text;
+    const reader = picture.properties.find(one => one.name === 'inputs:st' && one.written === 'connect')?.targets?.[0];
+    const readerPath = reader ? reader.slice(0, reader.lastIndexOf('.')) : '';
+    const gone = [picture.path, ...(layer.byPath.get(readerPath)?.path.startsWith(`${path}/`) ? [readerPath] : [])];
+    return { text: removePrims(coloured, gone).text, ...done };
+  }
+  const said = assetSaid(file);
+  const reader = freeName(layer, path, 'Coordinates');
+  const name = freeName(layer, path, 'Picture');
+  let now = addPrim(text, path, {
+    type: 'Shader',
+    name: reader,
+    properties: [
+      'uniform token info:id = "UsdPrimvarReader_float2"',
+      'string inputs:varname = "st"',
+      'float2 outputs:result',
+    ],
+  }).text;
+  now = addPrim(now, path, {
+    type: 'Shader',
+    name,
+    properties: [
+      'uniform token info:id = "UsdUVTexture"',
+      `asset inputs:file = ${said}`,
+      `float2 inputs:st.connect = <${path}/${reader}.outputs:result>`,
+      'token inputs:wrapS = "repeat"',
+      'token inputs:wrapT = "repeat"',
+      'float3 outputs:rgb',
+    ],
+  }).text;
+  now = setProperty(now, surface.path, colour, null).text;
+  now = setProperty(
+    now,
+    surface.path,
+    { ...colour, name: `${colour.name}.connect` },
+    `<${path}/${name}.outputs:rgb>`,
+  ).text;
+  return { text: now, ...done };
+}
+
 /* ---- values over time ---- */
 
 /* two times are one moment where they differ by less than a layer writes */

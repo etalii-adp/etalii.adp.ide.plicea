@@ -29,6 +29,11 @@ export const usdMeta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [{ prim: '/World/Ball', type: 'double', name: 'radius', value: '0.75' }],
   },
   set_look: { title: 'Set the colour or the material of a prim', effect: { does: 'changes', repeatable: true } },
+  set_material_picture: {
+    title: 'Give a material a picture for its colour',
+    effect: { does: 'changes', repeatable: true },
+    examples: [{ material: '/World/Looks/Gravel', file: './textures/gravel.png' }],
+  },
   set_physics: { title: 'Make a prim a rigid body or a collider', effect: { does: 'changes', repeatable: true } },
   rename_prim: { title: 'Rename a prim', effect: { does: 'changes' } },
   move_prim: { title: 'Put a prim under another', effect: { does: 'changes' } },
@@ -57,4 +62,9 @@ export const gltfMeta: Readonly<Record<string, AgentFunctionMeta>> = {
   assign_material: { title: 'Give a node a material', effect: { does: 'changes', repeatable: true } },
   remove_animation: { title: 'Remove an animation', effect: { does: 'removes' } },
   set_image_file: { title: 'Set the file of a picture', effect: { does: 'changes', repeatable: true } },
+  set_picture: {
+    title: 'Give a material a picture',
+    effect: { does: 'changes', repeatable: true },
+    examples: [{ material: 'materials/0', picture: 'colour', file: 'textures/steel.png' }],
+  },
 };

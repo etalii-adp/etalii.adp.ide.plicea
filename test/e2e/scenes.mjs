@@ -5,7 +5,8 @@
    The substation of the Atlas Platform, a USD scene that refers to GLB and glTF models, shows its prims in the outline;
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
-   what moves is played, and a prim is given keys of where it is over time. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   what moves is played, and a prim is given keys of where it is over time; a material of
+   a scene and of a model is given a picture. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
    USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
@@ -177,6 +178,21 @@ await test('a prim that moves is placed at a moment, which sets a key there; key
   await until(page, async () => (await parts(page).count()) === 1, 'the transformer still moves');
 });
 
+await test('a material of a scene reads its colour from a picture, or is a colour alone', async page => {
+  await open(page, 'Riverside substation');
+  const picture = part(page, '/Substation/Looks/Gravel/Picture');
+  await picture.waitFor();
+  await part(page, '/Substation/Looks/Gravel').click();
+  await valued(page, 'Colour picture', './textures/gravel.png', 'the Properties do not name the picture of the gravel');
+  await type(page, 'Colour picture', '');
+  await until(page, async () => (await picture.count()) === 0, 'the picture is not taken away');
+  await part(page, '/Substation/Looks/Gravel').click();
+  await valued(page, 'Colour picture', '', 'the material is still said to have a picture');
+  await type(page, 'Colour picture', './textures/gravel.png');
+  await picture.waitFor();
+  await part(page, '/Substation/Looks/Gravel/Coordinates').waitFor();
+});
+
 await test('a material of a glTF model is changed, and its animation is played', async page => {
   await expand(page, 'Equipment models');
   await open(page, 'Cooling fan');
@@ -188,6 +204,18 @@ await test('a material of a glTF model is changed, and its animation is played',
   await part(page, 'materials/0').click();
   await part(page, 'materials/1').click();
   await valued(page, 'Roughness', '0.2', 'the material is not as it was set');
+  /* a picture for its colour is an image of the model from then on */
+  await tab(page, 'Textures');
+  const pictures = await parts(page).count();
+  await tab(page, 'Materials');
+  await part(page, 'materials/1').click();
+  await valued(page, 'Colour picture', '', 'the material is said to have a picture');
+  await type(page, 'Colour picture', 'brushed-steel.png');
+  await part(page, 'materials/0').click();
+  await part(page, 'materials/1').click();
+  await valued(page, 'Colour picture', 'brushed-steel.png', 'the material does not keep its picture');
+  await tab(page, 'Textures');
+  await until(page, async () => (await parts(page).count()) === pictures + 1, 'the picture is no image of the model');
   const moment = page.locator('#doc .scene-moment');
   await page.locator('#doc .scene-time button').first().click();
   await until(page, async () => (await moment.textContent()) !== '0.00 s', 'the animation does not play');

@@ -11,6 +11,7 @@ A 3D view of a Universal Scene Description file (`.usda`), the root of a scene m
 - Add groups, shapes, cameras, lights and materials from the Toolbox, and place a model file of your project in the scene.
 - Move, turn and scale what is selected with handles in the viewport (Move, Turn and Scale in the Toolbox), or type its numbers in the Properties.
 - Set colours, bind materials, make something a rigid body or a collider and set its mass in the Properties.
+- Have a material read its colour from a picture file of your project: name the file in the Properties of the material.
 - Look through the cameras of the scene, and play what moves over time.
 - Make something move: set a key of where it is at a moment with the key button of the time bar (K), go to another moment and place it there. The time bar marks the keys of what is selected, and its arrows go from one key to the next.
 - Open the file as text at any time: a change made in the viewport changes only the lines it is about, so comments and layout stay as you wrote them.
