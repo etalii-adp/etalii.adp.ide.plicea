@@ -19,19 +19,23 @@ import { RemoteSetup } from '../common/tool/shared/repository';
 import { KeptRemotes, Repository } from '../common/tool/shared/repository.tsx';
 import {
   Brought,
+  Described,
   Examples,
   Fields,
   Left,
   Named,
   Naming,
   NoRecipes,
+  Proposals,
   Questions,
   Recipes,
   Sizes,
   Summary,
   Wizard,
+  type Proposed,
 } from './wizard.tsx';
-import { chooseField, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
+import { chooseField, keepProposed, keepTool, toolOptions, toolsOfFields } from './wizard-fields';
+import { proposalsOf, type Proposal } from './wizard-guide';
 import { keptFor } from './wizard-kept';
 import {
   keptOf,
@@ -142,6 +146,9 @@ async function start(): Promise<void> {
   /* what the page shows of a step, and no answer: what is typed to find a choice or a recipe, and the questions and
      the areas that are open */
   let sought = '';
+  /* what a person typed of what they want to do: it is read for the proposals while the first step shows, and is kept
+     nowhere, sent nowhere and gone with the page (etalii.adp spec 127, FR-016) */
+  let described = '';
   const openQuestions = new Set<string>();
   const openAreas = new Set<string>();
   let busy = false;
@@ -416,6 +423,8 @@ async function start(): Promise<void> {
         Fragment,
         { key: id },
         h(Fields, { fields: catalogue.fields, chosen: answers.fields, choose: pickField }),
+        h(Described, { described, describe }),
+        described.trim() ? h(Proposals, { proposed: proposed(), keep: pickProposed }) : null,
         h(Brought, {
           groups: fields()
             .filter(field => !field.software)
@@ -432,15 +441,18 @@ async function start(): Promise<void> {
               })
             : null,
         }),
-        h(Examples, {
-          fieldOf: id => catalogue.fields.find(field => field.id === id)?.label ?? '',
-          examples: catalogue.examples,
-          exampleId: answers.exampleId,
-          choose: pickExample,
-          press: pressExample,
-          empty: answers.empty,
-          chooseEmpty: pickEmpty,
-        }),
+        /* the proposals take the place of the examples while something is typed */
+        described.trim()
+          ? null
+          : h(Examples, {
+              fieldOf: id => catalogue.fields.find(field => field.id === id)?.label ?? '',
+              examples: catalogue.examples,
+              exampleId: answers.exampleId,
+              choose: pickExample,
+              press: pressExample,
+              empty: answers.empty,
+              chooseEmpty: pickEmpty,
+            }),
       );
     }
     if (id === 'technology' || id === 'delivery') {
@@ -842,6 +854,46 @@ async function start(): Promise<void> {
     refused = '';
     reached = 0;
     show(`[data-field="${id}"]`);
+  });
+  /* the tools and the choices that fit what is typed, as the page shows them */
+  const fitting = (): Proposal[] => proposalsOf(described, catalogue.tools, catalogue.choices);
+  function proposed(): Proposed[] {
+    const software = catalogue.fields.find(field => field.software);
+    return fitting().flatMap(proposal => {
+      const tool = catalogue.tools.find(one => one.id === proposal.tool);
+      const choice = catalogue.choices.find(one => one.id === proposal.choice);
+      const field = tool ? catalogue.fields.find(one => one.id === tool.field) : software;
+      const option = tool?.option ?? choice?.id;
+      const said = tool ?? choice;
+      return said && option
+        ? [
+            {
+              id: said.id,
+              label: said.label,
+              about: said.about,
+              icon: tool?.icon ?? field?.icon ?? '',
+              field: field?.label ?? '',
+              reasons: proposal.reasons,
+              here: tool?.here ?? true,
+              kept: answers.options.has(option) && answers.fields.includes(field?.id ?? ''),
+            },
+          ]
+        : [];
+    });
+  }
+  const describe = idle((text: string) => {
+    described = text;
+    render(false);
+  });
+  /* a proposal is kept, or put back */
+  const pickProposed = idle((id: string) => {
+    const proposal = fitting().find(one => (one.tool ?? one.choice) === id);
+    if (proposal) {
+      keepProposed(answers, proposal, catalogue.tools);
+      refused = '';
+      reached = 0;
+      show(`[data-prop="${id}"]`);
+    }
   });
   /* a tool of a field that is chosen is kept, or put back */
   const pickTool = idle((id: string) => {

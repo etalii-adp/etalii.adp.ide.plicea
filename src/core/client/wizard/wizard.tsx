@@ -384,6 +384,73 @@ export const Fields = ({
   </div>
 );
 
+/* Where a person says in their own words what they want to do (etalii.adp spec 127): what is typed is only shown here,
+   and is kept nowhere. */
+export const Described = ({ described, describe }: { described: string; describe: (text: string) => void }): VNode => (
+  <label class="wz-seek wz-described">
+    {ico('search')}
+    <input
+      id="wz-described"
+      type="search"
+      placeholder="Or say what you want to do, such as: plan a move, write a score, map our routes"
+      aria-label="Say what you want to do"
+      aria-controls="wz-proposals"
+      autocomplete="off"
+      spellcheck={false}
+      value={described}
+      onInput={event => {
+        describe(event.currentTarget.value);
+      }}
+    />
+  </label>
+);
+
+/* what is shown of a proposal: a tool or a choice of the detailed way, the field it is of, and the typed words that
+   made it fit */
+export interface Proposed {
+  readonly id: string;
+  readonly label: string;
+  readonly about: string;
+  readonly icon: string;
+  readonly field: string;
+  readonly reasons: readonly string[];
+  readonly here: boolean;
+  readonly kept: boolean;
+}
+/* The tools that fit what was typed, the best first, in the place of what the fields bring: each says why it is there
+   and is kept or put back with one press. Where nothing fits, that is said, and the fields are what there is. */
+export const Proposals = ({ proposed, keep }: { proposed: readonly Proposed[]; keep: (id: string) => void }): VNode => (
+  <section id="wz-proposals" class="wz-proposals" aria-label="What fits" aria-live="polite">
+    {proposed.length ? (
+      proposed.map(one => (
+        <button
+          type="button"
+          class={'wz-prop' + (one.kept ? ' on' : '')}
+          role="checkbox"
+          aria-checked={one.kept}
+          data-prop={one.id}
+          disabled={!one.here}
+          onClick={() => {
+            keep(one.id);
+          }}
+        >
+          {ico(one.icon)}
+          <span class="wz-propn">
+            <b>{one.label}</b>
+            <span class="wz-of">{one.field}</span>
+          </span>
+          <small>{one.here ? one.about : `${one.about} Runs in the program on your own computer.`}</small>
+          <em>Fits {one.reasons.map(word => `"${word}"`).join(', ')}</em>
+        </button>
+      ))
+    ) : (
+      <div class="hint wz-none" role="status">
+        Nothing fits these words. Choose above what the project is for.
+      </div>
+    )}
+  </section>
+);
+
 /* What the fields that are chosen bring, under them: the tools of each field that is no software, each kept or not,
    and under the field of software its kinds of solution (kinds). Nothing where no field is chosen. */
 export const Brought = ({

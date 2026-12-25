@@ -14,6 +14,7 @@ import {
 import {
   askedForFields,
   chooseField,
+  keepProposed,
   keepTool,
   toolOptions,
   toolsOfFields,
@@ -822,4 +823,37 @@ test('the fields are kept with what is left and remembered with the last project
   startWithExample(copy, example, name => name);
   assert.deepEqual(remembered(last, copy, RECIPES, undefined).fields, [other]);
   assert.deepEqual(rememberedNow({ ...last, fields: [other, 'alchemy'] }, OFFER).fields, [other]);
+});
+
+test('a proposal that is kept brings its tool and the field of that tool alone, and a choice of the detailed way brings software with that choice made (FR-011, FR-013)', () => {
+  const tool = TOOLS.find(one => one.field !== SOFTWARE && !one.usual && one.here)!;
+  const answers = noAnswers('w1');
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], [tool.option]]);
+  /* put back: the field stays, as a person may be choosing in it */
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], []]);
+  /* in a field that is chosen already, the tools that are kept stay */
+  const usual = toolsOfFields([tool.field], TOOLS).find(one => one.usual && one.here)!;
+  keepProposed(answers, { tool: usual.id }, TOOLS);
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual(sorted(answers.options), sorted([tool.option, usual.option]));
+  /* a choice of the detailed way: software, which asks its kind, and the choice stays through the kind that asks it */
+  const choice = [...ASKED('console')][0];
+  keepProposed(answers, { choice }, TOOLS);
+  assert.deepEqual([answers.fields, answers.options.has(choice), answers.sizeId], [[tool.field, SOFTWARE], true, '']);
+  startWithSize(
+    answers,
+    SIZES.find(size => size.id === 'console')!,
+    ASKED('console'),
+    RECIPES,
+    toolOptions(answers.fields, TOOLS),
+  );
+  assert.ok(answers.options.has(choice) && answers.options.has(tool.option));
+  /* one that does not run here is not kept, and one nobody offers is nothing */
+  const fresh = noAnswers('w1');
+  keepProposed(fresh, { tool: 'away' }, [{ ...tool, id: 'away', here: false }]);
+  keepProposed(fresh, { tool: 'nobody' }, TOOLS);
+  keepProposed(fresh, {}, TOOLS);
+  assert.deepEqual([fresh.fields, fresh.options.size], [[], 0]);
 });

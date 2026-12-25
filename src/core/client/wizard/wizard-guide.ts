@@ -87,7 +87,7 @@ function runAt(typed: readonly string[], run: readonly string[]): number {
 /** The tools and the choices that fit a description, the best first and six at most. A tool is proposed only where a
     typed word is one of its keywords or a word of its name, or two typed words are in its sentence; a word that many
     tools have counts for less than one few have; a tool that does not run here comes after every one that does; equal
-    fits keep the order they were given in. A choice is proposed where its name is typed. */
+    fits keep the order they were given in. A choice is proposed where a word of its name is typed. */
 export function proposalsOf(
   description: string,
   tools: readonly GuideTool[],
@@ -155,13 +155,14 @@ export function proposalsOf(
     });
   }
   for (const [at, choice] of choices.entries()) {
-    const name = wordsOf(choice.label).map(stem);
-    const place = name.length ? runAt(stems, name) : -1;
-    if (place >= 0) {
+    /* the words of its name that say something: "on" in a name is none */
+    const name = new Set(stemsOf(choice.label));
+    const places = [...stems.keys()].filter(place => name.has(stems[place]));
+    if (places.length) {
       found.push({
         choice: choice.id,
-        reasons: name.map((_, i) => typed[place + i]),
-        fit: CHOICE * name.length,
+        reasons: [...new Set(places.map(place => typed[place]))],
+        fit: CHOICE * new Set(places.map(place => stems[place])).size,
         here: true,
         at: tools.length + at,
       });

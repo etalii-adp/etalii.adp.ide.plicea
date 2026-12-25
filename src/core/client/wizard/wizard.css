@@ -385,6 +385,64 @@
   height: 14px;
   color: var(--link);
 }
+/* what a person says they want to do, and the tools that fit it */
+.wz-described {
+  margin: 8px 0 0;
+}
+.wz-proposals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.wz-prop {
+  padding: 6px 8px;
+  border: 1px solid var(--ctl);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 1px 6px;
+  align-items: center;
+  text-align: left;
+  font-size: 12px;
+}
+.wz-prop:hover {
+  background: var(--hover);
+}
+.wz-prop.on {
+  border-color: var(--accent);
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.wz-prop:disabled {
+  opacity: 0.55;
+}
+.wz-prop .i {
+  width: 16px;
+  height: 16px;
+  color: var(--link);
+}
+.wz-propn {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wz-prop small,
+.wz-prop em {
+  grid-column: 2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 11px;
+}
+.wz-prop em {
+  font-style: normal;
+  color: var(--link);
+}
+.wz-proposals .wz-none {
+  grid-column: 1 / -1;
+}
 /* the field of work an example is of, beside its name */
 .wz-of {
   margin-left: 6px;

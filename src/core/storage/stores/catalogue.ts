@@ -16,6 +16,7 @@ import type {
   ToolName,
   ToolWord,
   WizardFieldInfo,
+  WizardOptionInfo,
   WizardQuestionInfo,
   WizardToolInfo,
 } from '../views';
@@ -235,7 +236,6 @@ export class CatalogueStore {
   get examples(): readonly ProjectExampleInfo[] {
     return this.wizard?.examples ?? [];
   }
-  /* the services a new project's repository can be set to go to (spec 106) */
   /* the fields of work a project can be for, and the tools a project can start with (etalii.adp spec 127) */
   get fields(): readonly WizardFieldInfo[] {
     return this.wizard?.fields ?? [];
@@ -243,6 +243,17 @@ export class CatalogueStore {
   get tools(): readonly WizardToolInfo[] {
     return this.wizard?.tools ?? [];
   }
+  /* every choice of the questions, whatever they are asked for, each once */
+  get choices(): readonly WizardOptionInfo[] {
+    const once = new Map<string, WizardOptionInfo>();
+    for (const option of (this.wizard?.questions ?? []).flatMap(question => question.options)) {
+      if (!once.has(option.id)) {
+        once.set(option.id, option);
+      }
+    }
+    return [...once.values()];
+  }
+  /* the services a new project's repository can be set to go to (spec 106) */
   get hosting(): readonly HostingServiceInfo[] {
     return this.wizard?.hosting ?? [];
   }

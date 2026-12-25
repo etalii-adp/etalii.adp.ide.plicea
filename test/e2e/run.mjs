@@ -2375,6 +2375,179 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
   );
 });
 
+/* Everything the browser keeps for the site that holds a word: what is under each name of its two stores, and what is
+   in each database, with the bytes read as text. */
+const keptWith = (page, word) =>
+  page.evaluate(async word => {
+    const has = (value, seen = new Set()) => {
+      if (typeof value === 'string') {
+        return value.includes(word);
+      }
+      if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+        const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer);
+        return new TextDecoder().decode(bytes).includes(word);
+      }
+      if (!value || typeof value !== 'object' || seen.has(value)) {
+        return false;
+      }
+      seen.add(value);
+      return (value instanceof Map ? [...value.entries()].flat() : Object.entries(value).flat()).some(one =>
+        has(one, seen),
+      );
+    };
+    const found = [];
+    for (const [called, store] of [
+      ['localStorage', localStorage],
+      ['sessionStorage', sessionStorage],
+    ]) {
+      for (const name of Object.keys(store)) {
+        if (has(name) || has(store.getItem(name))) {
+          found.push(`${called} ${name}`);
+        }
+      }
+    }
+    const asked = request =>
+      new Promise((done, failed) => {
+        request.onsuccess = () => done(request.result);
+        request.onerror = () => failed(request.error);
+      });
+    for (const { name } of await indexedDB.databases()) {
+      const database = await asked(indexedDB.open(name));
+      for (const store of database.objectStoreNames) {
+        const from = database.transaction(store).objectStore(store);
+        const [keys, values] = [await asked(from.getAllKeys()), await asked(from.getAll())];
+        keys.forEach((key, i) => {
+          if (has(key) || has(values[i])) {
+            found.push(`${name} ${store} ${String(key)}`);
+          }
+        });
+      }
+      database.close();
+    }
+    return found;
+  }, word);
+
+await test('wizard: what a person types of what they want to do proposes the tools that fit, each with the words that made it fit, within a frame; a proposal that is kept brings its tool and its field alone, and what was typed is kept nowhere and sent nowhere (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  /* a word no tool has, which is looked for afterwards wherever something could be kept */
+  const MARKER = 'Zyqxwvut';
+  const sent = [];
+  page.on('request', request => {
+    if (`${request.url()} ${request.postData() ?? ''}`.includes(MARKER)) {
+      sent.push(request.url());
+    }
+  });
+  const home = site.url + 'projects/index.html?backend=browser';
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 && (await page.locator('.wz-ex').count()) > 0,
+    'the wizard proposes something before anything is typed, or opens without its examples',
+  );
+  /* nothing fits words no tool has: that is said, and the fields are what there is */
+  await page.locator('#wz-described').fill(`${MARKER} plugh`);
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 &&
+      (await page.locator('.wz-proposals').innerText()).includes('Nothing fits') &&
+      (await page.locator('.wz-field').count()) >= 3,
+    'words no tool has propose something, or the wizard does not say that nothing fits beside the fields',
+  );
+  /* a proposal is there within one frame of what is typed (SC-008) */
+  const said = `Write the score of the ${MARKER} quartet as sheet music`;
+  const within = await page.evaluate(async text => {
+    const field = document.querySelector('#wz-described');
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(done => requestAnimationFrame(done));
+    return document.querySelectorAll('.wz-prop').length;
+  }, said);
+  assert(within >= 1 && within <= 6, `${within} proposals one frame after a description is typed`);
+  const proposals = await page.locator('.wz-prop').evaluateAll(list =>
+    list.map(one => ({
+      id: one.dataset.prop,
+      name: one.querySelector('b').textContent,
+      field: one.querySelector('.wz-of').textContent,
+      why: one.querySelector('em').textContent,
+    })),
+  );
+  /* each says the field it is of and the typed words that made it fit, and none is there for the marker */
+  for (const one of proposals) {
+    const words = [...one.why.matchAll(/"([^"]+)"/g)].map(match => match[1]);
+    assert(
+      one.field && words.length >= 1 && words.every(word => said.toLowerCase().split(/\W+/).includes(word)),
+      `${one.name} is proposed for ${one.why || 'nothing'}, of ${one.field || 'no field'}`,
+    );
+  }
+  assert(
+    proposals[0].why.includes('"score"') && proposals[0].why.includes('"sheet"'),
+    `the first proposal for a score as sheet music is ${proposals[0].name}, which ${proposals[0].why}`,
+  );
+  assert(
+    (await page.locator('.wz-ex').count()) === 0 &&
+      (await page.locator('.wz-field.on').count()) === 0 &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    'the proposals are shown beside the examples, choose a field unasked, or have to be scrolled',
+  );
+  /* kept with one press: its tool and the field of that tool, and nothing else */
+  await page.locator('.wz-prop').first().click();
+  const fields = await page.locator('.wz-field.on b').allInnerTexts();
+  assert(
+    fields.join() === proposals[0].field &&
+      (await page.locator('.wz-prop.on').count()) === 1 &&
+      (await page.locator('.wz-prop').first().getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-tool.on').allInnerTexts()).map(text => text.trim()).join() === proposals[0].name &&
+      (await page.locator('.wz-now [data-now="made"]').innerText()).includes('1 item'),
+    `keeping ${proposals[0].name} chose ${fields.join() || 'no field'} or brought more than its tool`,
+  );
+  /* put back and kept again */
+  await page.locator('.wz-prop').first().click();
+  assert((await page.locator('.wz-tool.on').count()) === 0, 'a proposal that is put back stays kept');
+  await page.locator('.wz-prop').first().click();
+  /* a choice of the detailed way is proposed by its name, and kept it chooses software with that choice made */
+  await page.locator('#wz-described').fill(`a ${MARKER} tool in python`);
+  const choice = page.locator('.wz-prop[data-prop="python"]');
+  await choice.click();
+  assert(
+    (await page.locator('[data-field="software"]').getAttribute('aria-checked')) === 'true' &&
+      (await choice.getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-size').count()) === 6,
+    'a kept choice of the detailed way does not choose software, or software does not ask its kind',
+  );
+  await page.locator('[data-size="console"]').click();
+  await next(page);
+  assert(
+    (await page.locator('.wz [data-opt="python"]').getAttribute('aria-checked')) === 'true',
+    'the choice that was kept is not made on its step',
+  );
+  /* left: what the wizard keeps holds the answers and no word of the description (FR-016) */
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  const left = Object.values(await wizardKept(page)).join();
+  assert(left.includes('python') && !left.includes(MARKER), `what is kept of a wizard that was left: ${left}`);
+  assert(!(await keptWith(page, MARKER)).length, `the description is kept in ${(await keptWith(page, MARKER)).join()}`);
+  /* gone on with: nothing is typed there */
+  await wizard(page);
+  await page.locator('[data-go-on]').click();
+  await page.locator('.wz [data-step="0"]').click();
+  assert(
+    (await page.locator('#wz-described').inputValue()) === '' && (await page.locator('.wz-prop').count()) === 0,
+    'a wizard that is gone on with shows a description again',
+  );
+  /* made: the marker is in nothing the browser keeps, the files of the project among it, and in no request */
+  await page.locator('#wz-described').fill(`${MARKER} score`);
+  await page.locator('#wz-name').fill('Quartet');
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert((await lines(page, '#tree .row'))[0] === '0 Quartet', 'the project is not made');
+  const kept = await keptWith(page, MARKER);
+  assert(!kept.length && !page.url().includes(MARKER), `the description is kept in ${kept.join()}, or in the address`);
+  assert((await keptWith(page, 'Quartet')).length > 0, 'the look through what the browser keeps finds nothing at all');
+  assert(!sent.length, `the description was sent to ${sent.join()}`);
+});
+
 await test('wizard: the next project starts from where the last one went, takes its choices as last time in one act, and forgets all of it in another (etalii.adp spec 125)', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.setViewportSize({ width: 1280, height: 800 });

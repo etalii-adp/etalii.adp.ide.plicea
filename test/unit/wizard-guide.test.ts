@@ -28,7 +28,7 @@ const MADE: GuideTool[] = [
 ];
 const CHOICES: GuideChoice[] = [
   { id: 'python', label: 'Python', about: 'Scripts, services and data.' },
-  { id: 'csharp', label: 'C#', about: 'Applications on .NET.' },
+  { id: 'csharp', label: 'C# on .NET', about: 'Applications and services.' },
 ];
 const ids = (description: string, tools = MADE, choices = CHOICES): string[] =>
   proposalsOf(description, tools, choices).map(one => one.tool ?? `choice:${one.choice}`);
@@ -74,6 +74,8 @@ test('a choice of the detailed way is proposed by its name, and nothing is propo
   assert.deepEqual(ids('a script in python'), ['choice:python']);
   assert.deepEqual(ids('a service in C# for the office'), ['choice:csharp']);
   assert.deepEqual(proposalsOf('a script in Python', MADE, CHOICES)[0].reasons, ['python']);
+  /* a word of a name that says nothing proposes no choice */
+  assert.deepEqual(ids('music on a map'), ['map', 'score', 'tab']);
   assert.deepEqual(ids(''), []);
   assert.deepEqual(ids('   '), []);
   assert.deepEqual(ids('xyzzy plugh'), []);

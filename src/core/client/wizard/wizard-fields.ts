@@ -3,7 +3,7 @@
    what the catalogue hands out, made of what the tools say of themselves: nothing here names one. Nothing here draws or
    keeps anything. */
 import { SOFTWARE } from '../../platform/kind';
-import type { Answers } from './wizard-answers';
+import { switchOption, type Answers } from './wizard-answers';
 
 /* what the wizard reads of a tool a project can start with */
 export interface FieldTool {
@@ -34,6 +34,8 @@ export function chooseField(
   field: string,
   tools: readonly FieldTool[],
   asked: ReadonlySet<string> = new Set(),
+  /* false where the field comes with one tool a person kept, and brings no other */
+  usual = true,
 ): void {
   if (answers.exampleId || answers.empty) {
     answers.exampleId = '';
@@ -67,7 +69,7 @@ export function chooseField(
   }
   answers.fields.push(field);
   for (const tool of mine) {
-    if (tool.usual && tool.here && !answers.touched.has(tool.option)) {
+    if (usual && tool.usual && tool.here && !answers.touched.has(tool.option)) {
       answers.options.add(tool.option);
     }
   }
@@ -86,6 +88,26 @@ export function keepTool(answers: Answers, tool: FieldTool, tools: readonly Fiel
     answers.options.add(tool.option);
   }
   answers.touched.add(tool.option);
+}
+
+/* A proposal is kept, or put back (etalii.adp spec 127, contracts/proposals.md): its tool and the field of that tool,
+   and nothing else, so the field brings none of its usual tools; a choice of the detailed way, or a tool of the field of
+   software, chooses software with that choice made. A tool that does not run here is not kept. */
+export function keepProposed(
+  answers: Answers,
+  proposal: { readonly tool?: string; readonly choice?: string },
+  tools: readonly FieldTool[],
+): void {
+  const tool = tools.find(one => one.id === proposal.tool);
+  const option = tool?.option ?? proposal.choice;
+  if (!option || tool?.here === false) {
+    return;
+  }
+  const field = tool?.field ?? SOFTWARE;
+  if (!answers.fields.includes(field)) {
+    chooseField(answers, field, tools, new Set(), false);
+  }
+  switchOption(answers, option);
 }
 
 /* the questions that are asked for the fields that are chosen: one that names no field is asked for every field */
