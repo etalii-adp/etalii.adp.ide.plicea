@@ -4,7 +4,7 @@
 # On pull requests, the terminology job checks the ADP vocabulary against etalii.adp's glossary (spec 002).
 # The plicea jobs check the types and the formatting, build the pages and the program, as the publishing
 # workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
-# eight parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
+# eight parts at once. Three unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
 # The plicea-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
 # program (etalii.adp spec 096, SC-013).
 # Every change is tested in full once, in the merge queue, on what it makes of develop (Peter's choice of 2026-12-20,
@@ -131,7 +131,7 @@ jobs:
             echo "E2E_SKIP_WALKS=|walk: the same" >> "$GITHUB_ENV"
             echo "Nothing the walks on the other backends go through changed; they run on develop."
           fi
-      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp
+      # the documents three unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp
       - uses: actions/checkout@v7
         if: env.RUNS == 'true'
         with:
@@ -140,7 +140,8 @@ jobs:
           ref: develop
           path: etalii.adp
           sparse-checkout: |
-            definitions/designers
+            definitions
+            specifications
             specs/102-hosted-scribbles-collaborate
       - uses: actions/setup-node@v7
         if: env.RUNS == 'true'
@@ -224,7 +225,7 @@ jobs:
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
-      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the plicea job has them
+      # the documents three unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the plicea job has them
       - uses: actions/checkout@v7
         if: steps.changed.outputs.run == 'true'
         with:
@@ -233,7 +234,8 @@ jobs:
           ref: develop
           path: etalii.adp
           sparse-checkout: |
-            definitions/designers
+            definitions
+            specifications
             specs/102-hosted-scribbles-collaborate
       - uses: actions/setup-node@v7
         if: steps.changed.outputs.run == 'true'
