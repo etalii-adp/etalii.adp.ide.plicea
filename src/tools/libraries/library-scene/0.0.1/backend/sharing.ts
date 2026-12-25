@@ -97,7 +97,7 @@ function markOf(bin: Uint8Array): string {
   for (let index = 0; index < bin.length; index += Math.max(1, Math.floor(bin.length / 65536))) {
     hash = Math.imul(hash ^ (bin[index] ?? 0), 0x01000193) >>> 0;
   }
-  return `${bin.length.toString(36)}-${hash.toString(36)}`;
+  return `${bin.length.toString(16)}-${hash.toString(16)}`;
 }
 /** What is sent of a .glb file: the file where it is small enough, else its JSON alone, marked. */
 export function sentGlb(text: string): string {
