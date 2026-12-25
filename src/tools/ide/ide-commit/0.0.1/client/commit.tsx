@@ -208,8 +208,11 @@ export const Commit = (props: {
           <div class="hint">{unavailable}</div>
         ) : (
           <>
+            {/* each row keeps its own element by its key: a file that gets its first change adds rows over others, whose
+                elements would otherwise become those of other rows, with their arrows turning */}
             {lines.map(line => (
               <div
+                key={line.key}
                 class={rowClass(line) + (line.key === selected ? ' sel' : '')}
                 role="treeitem"
                 tabIndex={-1}
