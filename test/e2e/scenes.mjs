@@ -1,10 +1,12 @@
-/* The scene tools (src/tools/libraries/library-scene, src/tools/external/scene-usd, scene-gltf and scene-glb):
+/* The scene tools (src/tools/libraries/library-scene, src/tools/external/scene-usd, scene-usd-binary, scene-gltf and
+   scene-glb):
    node test/e2e/scenes.mjs
 
    The substation of the Atlas Platform, a USD scene that refers to GLB and glTF models, shows its prims in the outline;
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
-   what moves is played. A material of a glTF model and a node of a GLB model are changed the same way. Nothing here
+   what moves is played. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
@@ -88,6 +90,7 @@ const type = async (page, label, value) => {
 await test('a USD scene shows its prims, and a prim is placed by its numbers, which Undo takes back', async page => {
   await open(page, 'Riverside substation');
   await part(page, '/Substation/Breaker_Q2').waitFor();
+  await page.locator('#doc .scene-room[data-ready]').waitFor();
   assert((await page.locator('#doc .scene-says').count()) === 0, 'something of the scene is not shown');
   await part(page, '/Substation/Transformer_T1').click();
   await valued(page, 'Position X', '-4', 'the Properties do not say where the transformer is');
@@ -166,6 +169,36 @@ await test('a node of a GLB model is placed, in the file itself, and Undo takes 
   await conservator.focus();
   await page.keyboard.press(`${KEYS.mod}+z`);
   await valued(page, 'Position Y', '2.45', 'Undo does not put the conservator back');
+});
+
+await test('a binary USD scene is looked at: its prims, the files of a package and what a prim holds, and nothing changes it', async page => {
+  await open(page, 'Control building');
+  await part(page, '/ControlBuilding/Windows/Window_2').waitFor();
+  await page.locator('#doc .scene-room[data-ready]').waitFor();
+  assert((await page.locator('#doc .scene-says').count()) === 0, 'something of the building is not shown');
+  assert(
+    (await page.locator('#toolbox').getByText('Move', { exact: true }).count()) === 0,
+    'the Toolbox offers to move',
+  );
+  await part(page, '/ControlBuilding/Roof').click();
+  await until(
+    page,
+    async () => (await page.locator('[data-panel="properties"]').innerText()).includes('/ControlBuilding/Roof'),
+    'the Properties do not say which prim is selected',
+  );
+  const before = await parts(page).count();
+  await part(page, '/ControlBuilding/Roof').focus();
+  await page.keyboard.press('Delete');
+  await quiet(page);
+  assert((await parts(page).count()) === before, 'Delete took a prim of a file that is only looked at');
+  await expand(page, 'Equipment models');
+  await open(page, 'Switchgear cabinet');
+  await part(page, '/SwitchgearCabinet/Lamps/Open').waitFor();
+  await tab(page, 'Materials');
+  assert((await parts(page).count()) === 5, 'the cabinet does not list its five materials');
+  await tab(page, 'Files');
+  await part(page, 'file:nameplate.png').waitFor();
+  assert((await parts(page).count()) === 2, 'the package does not list its two files');
 });
 
 await browser.close();

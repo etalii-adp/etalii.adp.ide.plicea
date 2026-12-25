@@ -35,6 +35,8 @@ export const WAYS: readonly ToolboxGroup[] = [
     ],
   },
 ];
+/* the one way of a format that is only looked at */
+const LOOKS: readonly ToolboxGroup[] = [{ title: 'Work', entries: (WAYS[0]?.entries ?? []).slice(0, 1) }];
 const MODES: ReadonlySet<string> = new Set<HandleMode>(['select', 'move', 'turn', 'scale']);
 
 export type SceneShown = Shown<Box>;
@@ -406,7 +408,7 @@ export const viewWith =
         text: true,
         View: given => SceneView({ ...given, adapter }),
         empty: () => ({ text: adapter.empty() }),
-        ways: WAYS,
+        ways: adapter.viewOnly ? LOOKS : WAYS,
         offers: adapter.offers,
         search: `Search what a ${adapter.word} is made of`,
         add: (box, adding) => {

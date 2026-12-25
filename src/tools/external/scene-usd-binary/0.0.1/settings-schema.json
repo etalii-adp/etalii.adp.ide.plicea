@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/scene-usd-binary/settings-schema.json",
+  "title": "USD Scene (binary)",
+  "description": "The settings of a binary USD Scene, as the .adp file of its level keeps them: its file, *.usdz, *.usdc or *.usd, holds only the scene, so it has no folder of its own, and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/scene-usd-binary@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .usdz, .usdc or .usd.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.(usdz|usdc|usd)$"
+    }
+  },
+  "unevaluatedProperties": false
+}
