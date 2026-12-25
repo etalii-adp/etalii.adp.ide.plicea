@@ -218,16 +218,16 @@ test('the agent is answered what was found and how the service is, in words', as
     state.agent?.said(await state.run({}, host), {}),
     'The Words language service runs (version 1.0.0). It answers: describe, complete, definition, uses, rename.',
   );
-  /* every call the agent may make says what it does, and rename alone changes anything */
+  /* every call the agent may make says what it does, and rename and fix alone change anything */
   for (const [name, one] of Object.entries(calls)) {
     if (one.agent) {
       assert.ok(one.agent.meta.title, name);
-      assert.equal(one.agent.meta.effect.does, name === 'rename' ? 'changes' : 'reads', name);
+      assert.equal(one.agent.meta.effect.does, name === 'rename' || name === 'fix' ? 'changes' : 'reads', name);
     }
   }
   assert.deepEqual(
     Object.entries(calls).flatMap(([name, one]) => (one.agent ? [name] : [])),
-    ['state', 'describe', 'definition', 'uses', 'rename', 'findings'],
+    ['state', 'describe', 'definition', 'uses', 'rename', 'fixes', 'fix', 'findings'],
   );
   assert.equal(
     calls.rename.agent?.said({ files: [{ file: 'a.tl', changes: 2 }], applied: true }, {}),
