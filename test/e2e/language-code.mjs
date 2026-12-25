@@ -219,7 +219,13 @@ await test('the settings of the TypeScript, Rust and C# languages name what Plic
 }) => {
   const without = (process.env.PATH ?? '')
     .split(delimiter)
-    .filter(folder => !['tsc', 'rust-analyzer', 'roslyn-language-server'].some(name => existsSync(join(folder, name))))
+    .filter(
+      folder =>
+        /* on Windows a program has an ending */
+        !['tsc', 'rust-analyzer', 'roslyn-language-server'].some(name =>
+          ['', '.exe', '.cmd'].some(ending => existsSync(join(folder, name + ending))),
+        ),
+    )
     .join(delimiter);
   const program = await startProgram({ env: { PATH: without } });
   try {

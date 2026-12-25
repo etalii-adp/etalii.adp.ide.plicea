@@ -128,7 +128,8 @@ before(async () => {
 });
 after(async () => {
   languageDisposed(said);
-  await rm(root, { recursive: true, force: true });
+  /* on Windows a language service that is still ending holds its folder for a moment */
+  await rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 const call = <R>(name: string, args: Record<string, unknown>, host: ToolServiceHost): Promise<R> =>
   Promise.resolve((service.calls[name] as ToolCall<Record<string, unknown>, R>).run(args, host));
