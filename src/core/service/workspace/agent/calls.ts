@@ -100,9 +100,10 @@ export function callTools(
               );
             }
             const { item: _, ...rest } = args;
-            const answer: unknown = await one.run(rest, await hostOf(node, tool));
+            const host = await hostOf(node, tool);
+            const answer: unknown = await one.run(rest, host);
             return {
-              said: agent.said(answer, rest),
+              said: agent.saidWith ? await agent.saidWith(answer, rest, host) : agent.said(answer, rest),
               step: `${agent.meta.title}: ${typeof asked === 'string' && serves ? asked : node.found.name}`,
             };
           },

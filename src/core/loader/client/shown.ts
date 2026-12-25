@@ -83,6 +83,11 @@ export class ShownTools {
     });
     return [...own, ...[...this.placedAdders].filter(([folder]) => !toolsOff.has(folder)).map(([, tool]) => tool)];
   }
+  /* The tools without a kind a project runs none of, as far as they came: those that are switched off, and those that do
+     not run where Plicea does. */
+  addingOff(): ToolClient[] {
+    return this.adding.filter(tool => toolsOff.has(this.adderOf.get(tool) ?? ''));
+  }
   /* Shows the versions of tools without a kind a project runs in place of those Plicea comes with, by their folders. */
   placeAdders(versions: ReadonlyMap<string, ToolClient>): void {
     this.placedAdders = new Map(versions);

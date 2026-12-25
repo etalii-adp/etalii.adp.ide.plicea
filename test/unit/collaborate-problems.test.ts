@@ -45,7 +45,7 @@ test('what is found is told of a shared item alone, with a file of its own folde
         toolCode: 'TS2322',
         action: { label: 'Open', path: 'work/map/src/a.ts' },
       }),
-      problem(AREA, 'It is elsewhere', { severity: 'warning', paths: ['work/mapped/c.ts'] }),
+      problem(AREA, 'It is elsewhere', { severity: 'warning', paths: ['work/mapped/c.ts'], foundBy: 'HTML' }),
       problem(OTHER, 'Nobody is to know'),
     ],
     [AREA, OTHER],
@@ -61,7 +61,8 @@ test('what is found is told of a shared item alone, with a file of its own folde
         column: 5,
         code: 'TS2322',
       },
-      { item: AREA, severity: 'warning', message: 'It is elsewhere' },
+      /* who found it, where a language service did (etalii.adp spec 126, FR-044) */
+      { item: AREA, severity: 'warning', message: 'It is elsewhere', by: 'HTML' },
     ],
     checks: [{ item: AREA, ...checked }],
   });

@@ -33,6 +33,10 @@ Open **Settings > Tools** and the row **ADP languages**.
 
 - **Check ADP specifications and definitions**: switched off, these files are not checked.
 
+## The language service
+
+The language service is Plicea's own: it holds a file to the JSON Schema ADP publishes for its language, under the Apache License 2.0, with vscode-json-languageservice beneath it, which Microsoft publishes under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project and sends nothing anywhere. It checks the form of a file, and not what only a tool that reads it can tell.
+
 ## Where it runs
 
 Everywhere Plicea runs: in the online version and as a program on a computer.

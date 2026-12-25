@@ -722,6 +722,9 @@ export interface PageReach {
   redrawDocument: () => void;
   /* the tools that serve files by their endings, as the page was given them, and the Settings at the tools */
   serving: () => readonly ServingTool[];
+  /* those of them that are off because they do not run where this Plicea does, as a language whose language service
+     is a program in the online version: their files are served on a person's own computer */
+  servingElsewhere: () => readonly ServingTool[];
   openToolSettings: () => void;
   /* tells of every change of the settings that hold for the open project, at any level; answers how to stop */
   onSettings: (run: () => void) => () => void;
@@ -1104,7 +1107,7 @@ export interface ToolViews {
      settings, as far as they came; a page whose tools have none says nothing */
   namedTools?: () => readonly NamedSettings[];
   /* the tools without a kind that serve files by their endings, as the language tools, as far as they came */
-  servingTools?: () => readonly ServingTool[];
+  servingTools?: (off?: boolean) => readonly ServingTool[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */

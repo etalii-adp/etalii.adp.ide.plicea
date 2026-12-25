@@ -15,7 +15,8 @@ import { chmod, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { expand, restOn, row, viewAs } from './page.mjs';
+import { errorsTo, expand, restOn, row, viewAs } from './page.mjs';
+import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -306,6 +307,44 @@ if (process.platform !== 'win32') {
       await program.stop();
     }
   });
+}
+
+/* In the online version a language whose language service is a program is not served: a Python file opens as it did,
+   and the status bar says in one line what its language needs (story 1, scenario 5). Nothing is offered or asked. */
+const site = await serve(resolve('dist/pages'));
+try {
+  await test('in the online version a Python file says that its language needs Plicea on your own computer', async ({
+    another,
+    errors,
+  }) => {
+    const page = await (await another()).newPage();
+    await page.setViewportSize({ width: 1500, height: 1000 });
+    page.setDefaultTimeout(20000);
+    errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+    await page.goto(`${site.url}ide/index.html?backend=browser`);
+    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await row(page, 'Applications').waitFor();
+    await expand(page, 'Applications');
+    await viewAs(page, 'Reading collector', 'File System');
+    await expand(page, 'reading_collector');
+    await row(page, 'settings.py').dblclick();
+    await page.locator('#doc .code').waitFor();
+    const entry = page.locator('#st-language');
+    await entry.waitFor();
+    equal(await entry.textContent(), 'Python language: needs Plicea on your own computer', 'the status bar');
+    await entry.click();
+    const lines = page.locator('body > .menu > .mi');
+    equal(await lines.count(), 1, 'the lines of its menu');
+    equal(
+      await lines.first().textContent(),
+      'Its language service is a program, which needs Plicea on your own computer.',
+      'what the menu says',
+    );
+    await page.keyboard.press('Escape');
+    equal(await page.locator('[data-panel="problems"] .prb', { hasText: 'Python' }).count(), 0, 'findings of it');
+  });
+} finally {
+  await site.close();
 }
 
 process.exit(done('tests of the Python language'));

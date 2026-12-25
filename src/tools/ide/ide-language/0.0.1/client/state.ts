@@ -208,6 +208,16 @@ const WORDS: Readonly<Record<LanguageStateOf['state'], string>> = {
 };
 const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
 
+/** What the status bar says of a language that is not served where this Plicea runs. */
+export function elsewhereSaid(by: ServingTool): { text: string; title: string; menu: () => MenuEntry[] } {
+  const how = 'Its language service is a program, which needs Plicea on your own computer.';
+  return {
+    text: `${by.label}: needs Plicea on your own computer`,
+    title: `${by.label}. ${how}`,
+    menu: () => [{ label: how, disabled: true }],
+  };
+}
+
 /** What the status bar says of a language, and the lines of its menu. */
 export function statusOf(
   by: ServingTool,
@@ -296,6 +306,11 @@ export const language: PageLanguage = {
     read();
     const reach = page();
     const by = serverOf(address);
+    if (reach && !by) {
+      /* a language that is served on a person's own computer alone says so, and offers nothing (US1, scenario 5) */
+      const elsewhere = servedBy(reach.servingElsewhere(), address);
+      return elsewhere && elsewhereSaid(elsewhere);
+    }
     if (!reach || !by) {
       return undefined;
     }

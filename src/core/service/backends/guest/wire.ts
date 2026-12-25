@@ -281,13 +281,14 @@ export abstract class GuestWire implements Backend {
   private status(): MessageInitShape<typeof StatusSnapshotSchema> {
     return {
       revision: this.statusRevision,
-      problems: this.found.findings.map(({ item, severity, message, file, line, column, code }) => ({
+      problems: this.found.findings.map(({ item, severity, message, file, line, column, code, by }) => ({
         itemId: item,
         severity: SEVERITIES[severity],
         message,
         paths: file ? [file] : [],
         ...(line ? { line, column: column ?? 1 } : {}),
         ...(code ? { toolCode: code } : {}),
+        ...(by ? { foundBy: by } : {}),
       })),
       checks: this.found.checks.map(({ item, state, ...counted }) => ({
         itemId: item,

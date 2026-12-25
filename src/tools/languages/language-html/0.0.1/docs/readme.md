@@ -20,6 +20,10 @@ Open **Settings > Tools** and the row **HTML language**.
 
 - **Help with HTML files**: switched off, HTML files get no help and are not checked.
 
+## The language service
+
+The language service is vscode-html-languageservice, the one Visual Studio Code uses for HTML, with a check of the tags that is Plicea's own. Microsoft publishes it under the MIT licence. It is part of Plicea and needs nothing beside it. It runs no code of the project, sends nothing anywhere, and does not check the styles and scripts inside a page.
+
 ## Where it runs
 
 Everywhere Plicea does, the online version included: its language service is part of Plicea, and nothing is installed for it. It is loaded when the first HTML file is shown as text.
