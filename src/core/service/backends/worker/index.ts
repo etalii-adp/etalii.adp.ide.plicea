@@ -46,7 +46,7 @@ export type CloneState =
   | { state: 'preparing' }
   | { state: 'ready'; outcome: string; record: { differs?: boolean } }
   | { state: 'kept'; reason: string; record: { differs?: boolean } }
-  | { state: 'failed'; reason: string };
+  | { state: 'failed'; reason: string; asks?: boolean };
 
 /** The version the page was published from, and the relay: a test names them in the address. */
 export function published(): { commit: string; relay: string } {
@@ -158,10 +158,10 @@ export class CloneWire extends Wire {
     const answer = await super.call(method, request, options).catch((error: unknown) => {
       /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
       if (error instanceof Unreachable && this.said.state === 'failed') {
-        throw new Unreachable(this.said.reason);
+        throw new Unreachable(this.said.reason, this.back());
       }
       if (error instanceof Refused && error.code === CLONE_FAILED) {
-        throw new Unreachable(error.message);
+        throw new Unreachable(error.message, this.back());
       }
       throw error;
     });
@@ -186,6 +186,21 @@ export class CloneWire extends Wire {
       const told = fromBinary(ProjectsSnapshotSchema, event.changes);
       withOthers(told as unknown as { projects: Array<{ id: string; name: string }> });
       listener({ ...event, changes: toBinary(ProjectsSnapshotSchema, told) });
+    });
+  }
+  /* once the clone is there after all, where the worker goes on asking for it */
+  private back(): Promise<void> | undefined {
+    const { said } = this;
+    if (said.state !== 'failed' || !said.asks) {
+      return undefined;
+    }
+    return new Promise(done => {
+      const stop = this.onClone(state => {
+        if (state.state === 'ready') {
+          stop();
+          done();
+        }
+      });
     });
   }
   /** what the worker last said of the clone */

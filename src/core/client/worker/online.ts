@@ -39,6 +39,7 @@ import {
   type Outcome,
   type Published,
 } from './published';
+import { BEHIND, passing } from './patient';
 import { adminFolders, administration } from './administration';
 import { examplesStart } from './examples-start';
 import type { Lender, LendSaid } from '../../service/backends/worker/lent';
@@ -50,8 +51,9 @@ export type CloneState =
   | { state: 'ready'; outcome: Outcome | 'examples' | 'nothing'; record: Partial<CloneRecord> }
   /* the network failed, and the page works from what this browser keeps (FR-026) */
   | { state: 'kept'; reason: string; record: CloneRecord }
-  /* the network failed and nothing is kept: the page says why and offers to try again (FR-025) */
-  | { state: 'failed'; reason: string };
+  /* the network failed and nothing is kept: the page says why and offers to try again (FR-025); `asks` where the worker
+     goes on asking by itself */
+  | { state: 'failed'; reason: string; asks?: boolean };
 
 /** What a page sends over its control port. */
 export type ControlWord =
@@ -102,6 +104,9 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
   examples?: readonly string[];
   /** what borrows the workers of the tools from the pages, where there is one (lent.ts) */
   lender?: Lender;
+  /** how long to wait before each time a clone that failed is asked for again behind the page's notice, where a test
+      says so (patient.ts) */
+  behind?: readonly number[];
   /** scrypt's cost for a password that is kept, where a test says so */
   passwordCost?: number;
 }
@@ -203,7 +208,32 @@ export function online(settings: OnlineSettings): Online {
     return account ? workspace.accounts.signIn(account, false) : '';
   };
 
-  const prepare = () =>
+  /* the clone is asked for again behind the notice of a page that was told it failed (FR-025), as long as a page is there */
+  const behind = settings.behind ?? BEHIND;
+  let asked = 0;
+  let next: ReturnType<typeof setTimeout> | undefined;
+  /* whoever asks for the clone itself starts the waits anew */
+  const anew = () => {
+    clearTimeout(next);
+    next = undefined;
+    asked = 0;
+  };
+  const askBehind = (error: unknown): boolean => {
+    const status = (error as { data?: { statusCode?: number } } | undefined)?.data?.statusCode;
+    if (asked >= behind.length || !controls.size || (status !== undefined && !passing(status))) {
+      return false;
+    }
+    clearTimeout(next);
+    next = setTimeout(() => {
+      next = undefined;
+      if (controls.size) {
+        void prepare();
+      }
+    }, behind[asked++]);
+    return true;
+  };
+
+  const prepare = (): Promise<Workspace | undefined> =>
     (preparing ??= (async () => {
       tell({ state: 'preparing' });
       const workspace = await accounts();
@@ -236,6 +266,11 @@ export function online(settings: OnlineSettings): Online {
         }
         const { outcome, record } = await bringUp(published, settings.commit);
         await opens();
+        /* a page that said the clone failed loads again once it hears this: what was cloned is kept first */
+        if (asked) {
+          await settings.kept?.();
+        }
+        anew();
         tell({ state: 'ready', outcome, record });
         return workspace;
       } catch (error) {
@@ -252,7 +287,7 @@ export function online(settings: OnlineSettings): Online {
           tell({ state: 'kept', reason: reasonOf(error), record: kept });
           return workspace;
         }
-        tell({ state: 'failed', reason: reasonOf(error) });
+        tell({ state: 'failed', reason: reasonOf(error), asks: askBehind(error) });
         preparing = undefined;
         return undefined;
       }
@@ -309,10 +344,12 @@ export function online(settings: OnlineSettings): Online {
   };
 
   const again = async () => {
+    anew();
     preparing = undefined;
     await prepare();
   };
   const fresh = async () => {
+    anew();
     (await program?.catch(ignored('client/worker/online')))?.opened.close();
     windowed.clear();
     (await admin?.catch(ignored('client/worker/online')))?.portal.close();
@@ -445,6 +482,7 @@ export function online(settings: OnlineSettings): Online {
     },
     ready: prepare,
     async close() {
+      anew();
       (await program?.catch(ignored('client/worker/online')))?.opened.close();
       (await admin?.catch(ignored('client/worker/online')))?.portal.close();
     },

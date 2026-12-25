@@ -19,7 +19,11 @@ export class Refused extends Error {
 }
 /* the backend did not answer: it is not reachable, or took too long */
 export class Unreachable extends Error {
-  constructor(message = 'The storage does not answer.') {
+  /* `back` is done once the storage answers after all, where whoever failed goes on asking for it by itself */
+  constructor(
+    message = 'The storage does not answer.',
+    readonly back?: Promise<void>,
+  ) {
     super(message);
     this.name = 'Unreachable';
   }
