@@ -188,7 +188,8 @@ jobs:
     name: tools (${{ matrix.shard }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # a part that takes every tool away takes 15 to 29 minutes, and the limit of 30 cut one off on a slow runner
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
