@@ -1,0 +1,440 @@
+/* What the page of a scene tool does (the template that draws it is opened.tsx): it reads the document with the adapter
+   of its format (adapter.ts), builds what it draws in a viewport of three.js (viewport.ts) whenever the text changes,
+   keeps what is selected, the way to work and the moment that shows, and makes every change through the adapter, as a
+   change of the text of the file. Nothing of it knows USD or glTF. */
+import type { VNode } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import {
+  clamp,
+  follow,
+  idsOf,
+  pickedOf,
+  toggled,
+  toolBy,
+  type KeyScope,
+  type MenuEntry,
+  type Presence,
+  type Shown,
+  type Tool,
+  type ToolboxGroup,
+} from '../../../../../core/client/common/tool/kit';
+import { why, type Adapter, type Box, type Built, type Row, type Section, type Working } from './adapter';
+import type { Files } from './gltf-stage';
+import { threeKit } from './three';
+import { dispose, Viewport, type HandleMode } from './viewport';
+
+/* the ways to work, as the Toolbox offers them: what the handles of the viewport do to what is selected */
+export const WAYS: readonly ToolboxGroup[] = [
+  {
+    title: 'Work',
+    entries: [
+      { id: 'select', label: 'Select', icon: 'cursor', key: 'V' },
+      { id: 'move', label: 'Move', icon: 'move', key: 'G' },
+      { id: 'turn', label: 'Turn', icon: 'turn-right', key: 'R' },
+      { id: 'scale', label: 'Scale', icon: 'full-screen', key: 'S' },
+    ],
+  },
+];
+const MODES: ReadonlySet<string> = new Set<HandleMode>(['select', 'move', 'turn', 'scale']);
+
+export type SceneShown = Shown<Box>;
+export interface Timed {
+  readonly clip: string;
+  readonly seconds: number;
+  readonly playing: boolean;
+}
+/* what the template draws */
+export interface SceneLooks {
+  readonly word: string;
+  /* why nothing is drawn, where that is so */
+  readonly unreadable: string | undefined;
+  readonly sections: readonly Section[];
+  readonly section: Section | undefined;
+  readonly choose: (id: string) => void;
+  readonly ids: readonly string[];
+  readonly rowPressed: (row: Row, event: MouseEvent) => void;
+  readonly rowMenu: (row: Row, event: MouseEvent) => void;
+  readonly room: (element: HTMLDivElement | null) => void;
+  readonly keys: KeyScope;
+  /* what the viewport says over itself: that it is loading, or what could not be shown */
+  readonly note: string;
+  readonly summary: string;
+  readonly frame: () => void;
+  readonly cameras: ReadonlyArray<{ id: string; label: string }>;
+  readonly through: string;
+  readonly lookThrough: (camera: string) => void;
+  readonly clips: ReadonlyArray<{ id: string; label: string; seconds: number }>;
+  readonly timed: Timed;
+  readonly said: string;
+  readonly play: () => void;
+  readonly seek: (seconds: number) => void;
+  readonly clip: (id: string) => void;
+  readonly shared: Presence | null;
+  readonly follow: (id: string | null) => void;
+  /* who else has a row selected, by the key of the row */
+  readonly others: ReadonlyMap<string, ReadonlyArray<{ name: string; colour: string }>>;
+  readonly wide: number;
+  readonly resize: (event: PointerEvent) => void;
+}
+
+const lookName = (id: string, what: string): string => `scene-${what}:${id}`;
+
+/** What the page of a scene tool holds and does: the document as its adapter reads it, the view, and what is selected. */
+export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks {
+  const { host, item, doc, locked } = props;
+  const text = doc?.text ?? '';
+  const parsed = useMemo(() => adapter.read(text), [adapter, text]);
+  const sections = useMemo(() => adapter.sections(parsed), [adapter, parsed]);
+  const unreadable = adapter.unreadable(parsed);
+  const ids = useMemo(() => idsOf(props.picked), [props.picked]);
+  const [, tick] = useState(0);
+  const [chosen, setChosen] = useState(() => String(host.shell.looked(lookName(item.id, 'tab')) ?? ''));
+  const [wide, setWide] = useState(() => Number(host.shell.looked(lookName(item.id, 'wide'))) || 260);
+  const [note, setNote] = useState('');
+  const [through, setThrough] = useState('');
+  const [timed, setTimed] = useState<Timed>({ clip: '', seconds: 0, playing: false });
+  const element = useRef<HTMLDivElement | null>(null);
+  const viewport = useRef<Viewport | null>(null);
+  const built = useRef<Built | null>(null);
+  const framed = useRef(false);
+  /* what the callbacks of the viewport read, as it is at the latest draw */
+  const now = useRef({ props, parsed, ids, timed });
+  now.current = { props, parsed, ids, timed };
+
+  const files: Files = useMemo(() => ({ bytes: path => host.hierarchy.bytes(item, path) }), [host, item]);
+  const change = (by: (was: string) => string, pick?: string | (() => string)): void => {
+    void now.current.props
+      .change(box => {
+        box.text = by(box.text);
+      }, pick)
+      .catch((error: unknown) => {
+        host.problems.failed(item, why(error));
+      });
+  };
+  const working = (): Working => ({
+    host,
+    item,
+    change: now.current.props.change,
+    pick: keys => {
+      now.current.props.pick(pickedOf(keys));
+    },
+    locked: now.current.props.locked,
+    frame: keys => {
+      viewport.current?.frame(keys);
+    },
+    through: lookThrough,
+  });
+  const menuOf = (keys: readonly string[]): MenuEntry[] => {
+    const offer = host.collaboration.offer(item);
+    return [
+      ...adapter.menu(text, now.current.parsed, keys, working()),
+      ...(offer ? (['-', offer] satisfies MenuEntry[]) : []),
+    ];
+  };
+  const openMenu = (key: string, x: number, y: number): void => {
+    const keys = key && !now.current.ids.includes(key) ? [key] : now.current.ids;
+    if (key && !now.current.ids.includes(key)) {
+      now.current.props.pick(key);
+    }
+    host.shell.menu(menuOf(keys), x, y);
+  };
+  function lookThrough(camera: string): void {
+    setThrough(camera);
+    viewport.current?.lookThrough(camera ? (built.current?.cameras.get(camera) ?? null) : null);
+  }
+
+  /* the viewport is made once the room is there, and taken down with the page */
+  useEffect(
+    () => () => {
+      const view = viewport.current;
+      if (view) {
+        host.shell.look(lookName(item.id, 'view'), view.looked());
+        view.dispose();
+      }
+      viewport.current = null;
+      built.current = null;
+    },
+    [host, item.id],
+  );
+
+  /* what is drawn is built again whenever the text is another */
+  useEffect(() => {
+    let stale = false;
+    if (unreadable !== undefined || !element.current) {
+      return undefined;
+    }
+    const room = element.current;
+    setNote(built.current ? '' : `Opening the ${adapter.word}`);
+    void (async () => {
+      try {
+        const kit = await threeKit();
+        if (stale) {
+          return;
+        }
+        const view =
+          viewport.current ??
+          (viewport.current = new Viewport(room, kit, {
+            pick: (key, adds) => {
+              const { ids: had, props: latest } = now.current;
+              latest.pick(key ? (adds ? pickedOf(toggled(had, key)) : key) : adds ? pickedOf(had) : '');
+            },
+            placed: (key, at) => {
+              change(was => adapter.placed(was, key, at));
+            },
+            menu: openMenu,
+            places: key => !now.current.props.locked && adapter.places(now.current.parsed, key),
+          }));
+        const made = await adapter.build(kit, parsed, files, () => {
+          view.changed();
+        });
+        if (stale) {
+          dispose(made.root);
+          return;
+        }
+        built.current = made;
+        view.show(made.root, { zUp: made.zUp, scale: made.scale });
+        const said = (): void => {
+          const missed = made.missed();
+          setNote(
+            missed.length
+              ? `${missed.length === 1 ? 'One thing is' : `${missed.length} things are`} not shown: ${missed.slice(0, 3).join('; ')}`
+              : '',
+          );
+        };
+        const clips = made.playing?.clips ?? [];
+        const at = now.current.timed;
+        const clip = clips.find(one => one.id === at.clip) ?? clips[0];
+        if (clip) {
+          made.playing?.at(clip.id, Math.min(at.seconds, clip.seconds));
+        }
+        if (!clip || clip.id !== at.clip) {
+          setTimed({ clip: clip?.id ?? '', seconds: 0, playing: false });
+        }
+        if (!framed.current) {
+          framed.current = true;
+          const kept = host.shell.looked(lookName(item.id, 'view')) as ReturnType<Viewport['looked']> | undefined;
+          if (kept && Array.isArray(kept.target)) {
+            view.look(kept);
+          } else {
+            view.frame();
+          }
+        }
+        view.select(now.current.ids);
+        said();
+        tick(count => count + 1);
+        void made.loaded.then(() => {
+          if (!stale) {
+            if (!host.shell.looked(lookName(item.id, 'view'))) {
+              view.frame();
+            }
+            view.changed();
+            said();
+          }
+        });
+      } catch (error) {
+        if (!stale) {
+          setNote(`The ${adapter.word} cannot be drawn: ${why(error)}`);
+        }
+      }
+    })();
+    return () => {
+      stale = true;
+    };
+  }, [parsed, unreadable]);
+
+  /* what is selected and the way to work, as the viewport marks them; what is selected is told to the others */
+  useEffect(() => {
+    viewport.current?.select(ids);
+    host.collaboration.report(item, { selection: ids });
+  }, [host, item, ids]);
+  const way = props.way && MODES.has(props.way) ? (props.way as HandleMode) : 'select';
+  useEffect(() => {
+    viewport.current?.work(locked ? 'select' : way);
+  }, [way, locked]);
+  /* what the others do, drawn as it changes */
+  useEffect(
+    () =>
+      host.collaboration.watch(item, () => {
+        tick(count => count + 1);
+      }),
+    [host, item],
+  );
+
+  /* playing: the viewport calls before each frame it draws */
+  useEffect(() => {
+    const view = viewport.current;
+    const playing = built.current?.playing;
+    if (!view || !playing || !timed.playing) {
+      return undefined;
+    }
+    const clip = playing.clips.find(one => one.id === timed.clip);
+    if (!clip || clip.seconds <= 0) {
+      return undefined;
+    }
+    let at = timed.seconds >= clip.seconds ? 0 : timed.seconds;
+    let told = 0;
+    view.play(passed => {
+      at = (at + passed) % clip.seconds;
+      playing.at(clip.id, at);
+      told += passed;
+      if (told > 0.1) {
+        told = 0;
+        setTimed(was => (was.playing ? { ...was, seconds: at } : was));
+      }
+    });
+    return () => {
+      view.play(null);
+    };
+  }, [timed.playing, timed.clip]);
+
+  const shared = host.collaboration.presence(item);
+  const others = new Map<string, Array<{ name: string; colour: string }>>();
+  for (const who of shared?.others ?? []) {
+    for (const key of who.selection) {
+      others.set(key, [...(others.get(key) ?? []), { name: who.name, colour: who.colour }]);
+    }
+  }
+  const section = sections.find(one => one.id === chosen) ?? sections[0];
+  const clips = built.current?.playing?.clips ?? [];
+  const seek = (seconds: number): void => {
+    const clip = clips.find(one => one.id === timed.clip);
+    if (clip) {
+      const at = Math.max(0, Math.min(clip.seconds, seconds));
+      built.current?.playing?.at(clip.id, at);
+      viewport.current?.draw();
+      setTimed({ clip: clip.id, seconds: at, playing: false });
+    }
+  };
+  return {
+    word: adapter.word,
+    unreadable,
+    sections,
+    section,
+    choose: id => {
+      setChosen(id);
+      host.shell.look(lookName(item.id, 'tab'), id);
+    },
+    ids,
+    rowPressed: (row, event) => {
+      props.pick(event.ctrlKey || event.metaKey || event.shiftKey ? pickedOf(toggled(ids, row.key)) : row.key);
+    },
+    rowMenu: (row, event) => {
+      event.preventDefault();
+      openMenu(row.key, event.clientX, event.clientY);
+    },
+    room: room => {
+      element.current = room;
+    },
+    keys: {
+      commands: () => menuOf(ids),
+      keys: event => {
+        if (event.key === 'Escape' && ids.length) {
+          props.pick('');
+          return true;
+        }
+        if (event.key === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          viewport.current?.frame(ids);
+          return true;
+        }
+        const chosenWay = WAYS[0]?.entries.find(one => one.key?.toLowerCase() === event.key.toLowerCase());
+        if (chosenWay && !locked && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          props.choose?.(chosenWay.id);
+          return true;
+        }
+        if (event.key === ' ' && clips.length) {
+          setTimed(was => ({ ...was, playing: !was.playing }));
+          return true;
+        }
+        return false;
+      },
+    },
+    note,
+    summary: adapter.summary(parsed),
+    frame: () => {
+      lookThrough('');
+      viewport.current?.frame(ids);
+    },
+    cameras: [...(built.current?.cameras.keys() ?? [])].map(id => ({
+      id,
+      label: id.slice(id.lastIndexOf('/') + 1) || id,
+    })),
+    through,
+    lookThrough,
+    clips,
+    timed,
+    said:
+      built.current?.playing?.said?.(timed.clip, timed.seconds) ??
+      `${(Math.round(timed.seconds * 100) / 100).toFixed(2)} s`,
+    play: () => {
+      setTimed(was => ({ ...was, playing: !was.playing }));
+    },
+    seek,
+    clip: id => {
+      built.current?.playing?.at(id, 0);
+      viewport.current?.draw();
+      setTimed({ clip: id, seconds: 0, playing: false });
+    },
+    shared,
+    follow: id => {
+      host.collaboration.follow(item, id);
+    },
+    others,
+    wide,
+    resize: event => {
+      const from = wide;
+      let next = from;
+      follow(event, event.currentTarget as HTMLElement, {
+        move: dx => {
+          next = clamp(Math.round(from + dx), 160, 520);
+          setWide(next);
+        },
+        up: () => {
+          host.shell.look(lookName(item.id, 'wide'), next);
+          viewport.current?.draw();
+        },
+      });
+    },
+  };
+}
+
+/** The tool of a format, drawn with the component of the template (opened.tsx), which hands it in. */
+export const viewWith =
+  ({ SceneView }: { SceneView: <P>(props: SceneShown & { adapter: Adapter<P> }) => VNode }) =>
+  <P>(adapter: Adapter<P>): Tool =>
+    toolBy(host =>
+      host.shell.editor<Box>({
+        text: true,
+        View: given => SceneView({ ...given, adapter }),
+        empty: () => ({ text: adapter.empty() }),
+        ways: WAYS,
+        offers: adapter.offers,
+        search: `Search what a ${adapter.word} is made of`,
+        add: (box, adding) => {
+          try {
+            const added = adapter.add(box.text, adding.entry, idsOf(adding.picked));
+            box.text = added.text;
+            return added.keys[0] ?? '';
+          } catch (error) {
+            host.problems.failed(adding.item, why(error));
+            return adding.picked;
+          }
+        },
+        selection: {
+          all: box => adapter.all(adapter.read(box.text)),
+          remove: (box, elements) => {
+            try {
+              box.text = adapter.remove(box.text, elements);
+            } catch (error) {
+              host.problems.failed(host.shell.document(), why(error));
+            }
+          },
+        },
+        sheet: (box, key, sheets) => {
+          try {
+            return adapter.sheet(box.text, adapter.read(box.text), key, sheets);
+          } catch {
+            return null;
+          }
+        },
+      }),
+    );

@@ -1,0 +1,131 @@
+/* The page of the scene tools: the outline at the left, the viewport beside it and the bar of time under the viewport.
+   Every colour is one of Plicea's own (tokens.css), in both themes. */
+.scene {
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}
+.scene-outline {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 160px;
+  min-height: 0;
+  background: var(--editor);
+}
+.scene-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0;
+}
+.scene-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+}
+.scene-row:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.scene-row.on {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.scene-row.dim .scene-name {
+  color: var(--muted);
+}
+.scene-row svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.scene-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene-note {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.scene-who {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.scene-none {
+  padding: 12px;
+}
+.scene-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.scene-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+.scene-says {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--editor);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+.scene-time {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--editor);
+}
+.scene-slider {
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--accent);
+}
+.scene-clip,
+.scene-moment {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scene-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

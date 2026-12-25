@@ -1021,3 +1021,15 @@ A GitHub Actions workflow (`adp/github-actions`) is one `.yml` or `.yaml` file, 
 - A job is known by its key under `jobs`. One that is linked with an item of another document shares its id with it, which is kept in one comment line, `# links: <job>=<id>`, that GitHub passes over.
 
 A file that is no YAML, or that GitHub would refuse, is an error in the Problems at its line: no event that starts it, a job without a runner or steps, a job that waits for one that is not there or for itself, a step with neither an action nor commands or with both, a time that is no schedule, or a call of a workflow of the same repository that is missing or cannot be called.
+
+## 23. A 3D scene and its models: USD and glTF files as they are
+
+A USD scene (`adp/scene-usd`) is one `.usda` file, a layer of [Universal Scene Description](https://openusd.org) in its text form, an element of its level. The models it places are glTF files of the project: a glTF model (`adp/scene-gltf`) is a `.gltf` file, with the `.bin` and picture files it names beside it, and a GLB model (`adp/scene-glb`) is a `.glb` file that holds them all. Plicea adds nothing of its own to the formats:
+
+- A prim of a scene is known by its path (`/Substation/Transformer_T1`), and a part of a model by its list and its place in it (`nodes/3`, `materials/0`), as the files themselves refer to them.
+- A scene places a model by a reference to its file (`prepend references = @./models/transformer.glb@`), a path from the folder of the scene. A model names its buffers and pictures the same way (`uri`).
+- A change to a scene is written over just the prim, the property or the metadata it concerns. The rest of the file, with its comments, its empty lines and what another program keeps in it, stays to the character.
+- A change to a model is written into its JSON, with the indentation the file had. Of a `.glb` file the binary buffer stays byte for byte.
+- Where a prim stands is written as the three operations `xformOp:translate`, `xformOp:rotateXYZ` and `xformOp:scale`, in that order, and where a node stands as its `translation`, `rotation` and `scale`. A prim placed by other operations, by a matrix or over time is shown where it is and is not moved by hand.
+
+A scene whose text cannot be read is an error in the Problems on the line it goes wrong, and so are a property written twice, a value that is not one its attribute takes, a material binding that leads to no material, a mesh whose points and faces do not fit and a file it names that is not there; a path that leads to no prim, an operation its order does not name, a layer without a default prim and a file that is not shown here are warnings. Of a model the errors are what glTF 2.0 refuses: an index that leads to nothing, an accessor that reaches past its buffer, a buffer shorter than it says, a list that is empty, a file it names that is not there; an extension that is not decoded or not known, a rotation that is no turn and a file outside the project are warnings. A USD file in the binary form is said to be so and is not read.

@@ -1,0 +1,177 @@
+#usda 1.0
+(
+    defaultPrim = "Substation"
+    doc = "Riverside substation of the Atlas grid: two transformers, their breakers and the cooling of bay 1."
+    endTimeCode = 96
+    metersPerUnit = 1
+    startTimeCode = 0
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+def Xform "Substation" (
+    kind = "assembly"
+)
+{
+    def Mesh "Yard"
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        normal3f[] normals = [(0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0)] (
+            interpolation = "vertex"
+        )
+        point3f[] points = [(-9, 0, 6), (9, 0, 6), (9, 0, -6), (-9, 0, -6)]
+        texCoord2f[] primvars:st = [(0, 0), (6, 0), (6, 4), (0, 4)] (
+            interpolation = "vertex"
+        )
+        rel material:binding = </Substation/Looks/Gravel>
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Xform "Transformer_T1" (
+        kind = "component"
+        prepend references = @./models/transformer.glb@
+    )
+    {
+        double3 xformOp:translate = (-4, 0, 0)
+        float3 xformOp:rotateXYZ = (0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+    }
+
+    def Xform "Transformer_T2" (
+        kind = "component"
+        prepend references = @./models/transformer.glb@
+    )
+    {
+        double3 xformOp:translate = (4, 0, 0)
+        float3 xformOp:rotateXYZ = (0, 180, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+    }
+
+    def Xform "Breaker_Q1" (
+        kind = "component"
+        prepend references = @./models/circuit-breaker.glb@
+    )
+    {
+        double3 xformOp:translate = (-4, 0, -3.5)
+        float3 xformOp:rotateXYZ = (0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+    }
+
+    def Xform "Breaker_Q2" (
+        kind = "component"
+        prepend references = @./models/circuit-breaker.glb@
+    )
+    {
+        double3 xformOp:translate = (4, 0, -3.5)
+        float3 xformOp:rotateXYZ = (0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+    }
+
+    def Xform "CoolingFan_T1" (
+        kind = "subcomponent"
+        prepend references = @./models/cooling-fan.gltf@
+    )
+    {
+        double3 xformOp:translate = (-4, 1.1, 1.4)
+        float3 xformOp:rotateXYZ = (0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+    }
+
+    def Xform "Busbar"
+    {
+        double3 xformOp:translate = (0, 3.4, -3.5)
+        float3 xformOp:rotateXYZ = (0, 0, 0)
+        float3 xformOp:scale = (1, 1, 1)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+        def Cylinder "Conductor"
+        {
+            uniform token axis = "X"
+            double height = 12
+            double radius = 0.05
+            color3f[] primvars:displayColor = [(0.85, 0.5, 0.25)]
+        }
+    }
+
+    def Xform "InspectionDrone" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 1.4
+        double3 xformOp:translate.timeSamples = {
+            0: (-8, 4, 4),
+            24: (-4, 4.5, 3),
+            48: (0, 5, 3.5),
+            72: (4, 4.5, 3),
+            96: (8, 4, 4),
+        }
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        def Cube "Body" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        )
+        {
+            double size = 1
+            color3f[] primvars:displayColor = [(0.95, 0.35, 0.1)]
+            float3 xformOp:scale = (0.5, 0.12, 0.5)
+            uniform token[] xformOpOrder = ["xformOp:scale"]
+        }
+    }
+
+    def Scope "Looks"
+    {
+        def Material "Gravel"
+        {
+            token outputs:surface.connect = </Substation/Looks/Gravel/Surface.outputs:surface>
+
+            def Shader "Surface"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </Substation/Looks/Gravel/Picture.outputs:rgb>
+                float inputs:metallic = 0
+                float inputs:roughness = 0.9
+                token outputs:surface
+            }
+
+            def Shader "Picture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @./textures/gravel.png@
+                token inputs:wrapS = "repeat"
+                token inputs:wrapT = "repeat"
+                float3 outputs:rgb
+            }
+        }
+    }
+
+    def Scope "Physics"
+    {
+        def PhysicsScene "Scene"
+        {
+            vector3f physics:gravityDirection = (0, -1, 0)
+            float physics:gravityMagnitude = 9.81
+        }
+    }
+
+    def DistantLight "Sun"
+    {
+        color3f inputs:color = (1, 0.96, 0.9)
+        float inputs:intensity = 3
+        float3 xformOp:rotateXYZ = (-50, 35, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Camera "GateCamera"
+    {
+        float focalLength = 28
+        double3 xformOp:translate = (0, 3, 14)
+        float3 xformOp:rotateXYZ = (-8, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+    }
+}
