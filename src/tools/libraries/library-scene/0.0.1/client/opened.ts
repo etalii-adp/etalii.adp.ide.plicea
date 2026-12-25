@@ -18,7 +18,18 @@ import {
   type Tool,
   type ToolboxGroup,
 } from '../../../../../core/client/common/tool/kit';
-import { why, type Adapter, type Box, type Built, type Row, type Section, type Working } from './adapter';
+import {
+  keepMoment,
+  momentOf,
+  why,
+  type Adapter,
+  type Box,
+  type Built,
+  type Clip,
+  type Row,
+  type Section,
+  type Working,
+} from './adapter';
 import type { Files } from './gltf-stage';
 import { threeKit } from './three';
 import { dispose, Viewport, type HandleMode } from './viewport';
@@ -65,8 +76,17 @@ export interface SceneLooks {
   readonly cameras: ReadonlyArray<{ id: string; label: string }>;
   readonly through: string;
   readonly lookThrough: (camera: string) => void;
-  readonly clips: ReadonlyArray<{ id: string; label: string; seconds: number }>;
+  readonly clips: readonly Clip[];
   readonly timed: Timed;
+  /* the keys of what is selected, as moments in seconds; whether one is at the moment that shows; setting one there,
+     taking it away, and going to the one before or after. Nothing where the format keeps no keys */
+  readonly keyed: {
+    readonly at: readonly number[];
+    readonly here: boolean;
+    readonly takes: boolean;
+    readonly toggle: () => void;
+    readonly go: (by: -1 | 1) => void;
+  } | null;
   readonly said: string;
   readonly play: () => void;
   readonly seek: (seconds: number) => void;
@@ -125,6 +145,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
       viewport.current?.frame(keys);
     },
     through: lookThrough,
+    moment: { clip: now.current.timed.clip, seconds: now.current.timed.seconds },
   });
   const menuOf = (keys: readonly string[]): MenuEntry[] => {
     const offer = host.collaboration.offer(item);
@@ -155,6 +176,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
       }
       viewport.current = null;
       built.current = null;
+      keepMoment(item.id, null);
     },
     [host, item.id],
   );
@@ -181,7 +203,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
               latest.pick(key ? (adds ? pickedOf(toggled(had, key)) : key) : adds ? pickedOf(had) : '');
             },
             placed: (key, at) => {
-              change(was => adapter.placed(was, key, at));
+              const { timed: shows } = now.current;
+              change(was => adapter.placed(was, key, at, { clip: shows.clip, seconds: shows.seconds }));
             },
             menu: openMenu,
             places: key => !now.current.props.locked && adapter.places(now.current.parsed, key),
@@ -298,13 +321,65 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   }
   const section = sections.find(one => one.id === chosen) ?? sections[0];
   const clips = built.current?.playing?.clips ?? [];
+  /* a moment a clip can be stopped at: within it, and on a step where the format counts time in steps */
+  const stopAt = (clip: Clip, seconds: number): number => {
+    const stepped = clip.step ? Math.round(seconds / clip.step) * clip.step : seconds;
+    return Math.max(0, Math.min(clip.seconds, Math.round(stepped * 1e6) / 1e6));
+  };
   const seek = (seconds: number): void => {
     const clip = clips.find(one => one.id === timed.clip);
     if (clip) {
-      const at = Math.max(0, Math.min(clip.seconds, seconds));
+      const at = stopAt(clip, seconds);
       built.current?.playing?.at(clip.id, at);
-      viewport.current?.draw();
+      /* what is selected is marked where it is now */
+      viewport.current?.changed();
       setTimed({ clip: clip.id, seconds: at, playing: false });
+    }
+  };
+  /* the Properties read the moment that shows: it is kept for them, and they are drawn again once it stands still */
+  keepMoment(item.id, { clip: timed.clip, seconds: timed.seconds });
+  useEffect(() => {
+    if (!timed.playing && ids.length) {
+      host.shell.redraw({ view: false, sheet: true });
+    }
+  }, [timed.seconds, timed.playing, timed.clip]);
+  const moment = { clip: timed.clip, seconds: timed.seconds };
+  const keysAt = adapter.keys && ids.length ? adapter.keys.at(parsed, ids, moment) : [];
+  const near = (one: number, other: number): boolean => Math.abs(one - other) < 1e-4;
+  const keyed: SceneLooks['keyed'] = adapter.keys
+    ? {
+        at: keysAt,
+        here: keysAt.some(at => near(at, timed.seconds)),
+        takes: !locked && ids.length > 0 && adapter.keys.takes(parsed, ids),
+        toggle: () => {
+          const keys = adapter.keys;
+          if (keys) {
+            const has = keysAt.some(at => near(at, timed.seconds));
+            change(was => (has ? keys.remove(was, ids, moment) : keys.set(was, ids, moment)), pickedOf(ids));
+          }
+        },
+        go: by => {
+          const next =
+            by > 0
+              ? keysAt.find(at => at > timed.seconds + 1e-4)
+              : [...keysAt].reverse().find(at => at < timed.seconds - 1e-4);
+          if (next !== undefined) {
+            seek(next);
+          }
+        },
+      }
+    : null;
+  const play = (): void => {
+    const clip = clips.find(one => one.id === timed.clip);
+    if (timed.playing && clip) {
+      /* it stops at a moment it can be stopped at */
+      const at = stopAt(clip, now.current.timed.seconds);
+      built.current?.playing?.at(clip.id, at);
+      /* what is selected is marked where it is now */
+      viewport.current?.changed();
+      setTimed({ clip: clip.id, seconds: at, playing: false });
+    } else {
+      setTimed(was => ({ ...was, playing: !was.playing }));
     }
   };
   return {
@@ -344,7 +419,11 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           return true;
         }
         if (event.key === ' ' && clips.length) {
-          setTimed(was => ({ ...was, playing: !was.playing }));
+          play();
+          return true;
+        }
+        if (event.key === 'k' && keyed?.takes && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          keyed.toggle();
           return true;
         }
         return false;
@@ -367,9 +446,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     said:
       built.current?.playing?.said?.(timed.clip, timed.seconds) ??
       `${(Math.round(timed.seconds * 100) / 100).toFixed(2)} s`,
-    play: () => {
-      setTimed(was => ({ ...was, playing: !was.playing }));
-    },
+    keyed,
+    play,
     seek,
     clip: id => {
       built.current?.playing?.at(id, 0);
@@ -433,7 +511,7 @@ export const viewWith =
         },
         sheet: (box, key, sheets) => {
           try {
-            return adapter.sheet(box.text, adapter.read(box.text), key, sheets);
+            return adapter.sheet(box.text, adapter.read(box.text), key, sheets, momentOf(sheets.item.id));
           } catch {
             return null;
           }

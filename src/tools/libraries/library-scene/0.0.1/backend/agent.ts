@@ -22,8 +22,11 @@ import {
   removeAnimation,
   removeNodes,
   rename,
+  PICTURES,
   setImageFile,
   setLook,
+  setPicture,
+  type Picture,
 } from '../gltf/edit';
 import { assetFindings } from '../gltf/findings';
 import {
@@ -45,6 +48,7 @@ import {
   addPrim,
   duplicatePrim,
   freeName,
+  keyPlace,
   movePrim,
   numberSaid,
   placePrim,
@@ -52,16 +56,19 @@ import {
   removePrims,
   renamePrim,
   setLayerMeta,
+  setMaterialPicture,
   setPrimMeta,
   setProperty,
+  stillPlace,
   textSaid,
   tupleSaid,
+  unkeyPlace,
   type Edited,
 } from '../usd/edit';
 import { filesNamed, layerFindings } from '../usd/findings';
 import { assetsOf, metaOf, numbersOf, propertyOf, readUsd, textsOf, type UsdPrim } from '../usd/read';
 import { labelOf, PRIM_TYPES, UP_AXES } from '../usd/schema';
-import { transformOf } from '../usd/xform';
+import { timingOf, transformOf, type Simple } from '../usd/xform';
 import { gltfMeta, usdMeta } from './meta';
 
 type Args = Readonly<Record<string, unknown>>;
@@ -148,7 +155,9 @@ function primLine(prim: UsdPrim, depth: number): string {
     }
   }
   if (transform.times.length) {
-    said.push(`moves over ${transform.times.length} time samples`);
+    said.push(
+      `moves over time, with keys at ${transform.times.slice(0, 12).map(numberSaid).join(', ')}${transform.times.length > 12 ? ' and more' : ''}`,
+    );
   }
   const files = ['references', 'payload'].flatMap(name => assetsOf(metaOf(prim.metadata, name)?.value));
   if (files.length) {
@@ -214,18 +223,37 @@ const STARTS: Readonly<Record<string, readonly string[]>> = {
   SphereLight: ['float inputs:intensity = 30', 'float inputs:radius = 0.1'],
   DomeLight: ['float inputs:intensity = 1'],
 };
-function placedIn(text: string, path: string, args: Args): Edited {
+/* where the arguments say a prim is, how it is turned and how large it is: only what is given */
+function placeArgs(args: Args): Partial<Simple> {
   const position = threeArg(args, 'position');
   const rotation = threeArg(args, 'rotation');
   const scale = threeArg(args, 'scale');
-  return position || rotation || scale
-    ? placePrim(text, path, {
-        ...(position ? { translate: position } : {}),
-        ...(rotation ? { rotate: rotation } : {}),
-        ...(scale ? { scale } : {}),
-      })
-    : { text, paths: [path] };
+  return {
+    ...(position ? { translate: position } : {}),
+    ...(rotation ? { rotate: rotation } : {}),
+    ...(scale ? { scale } : {}),
+  };
 }
+function timeArg(args: Args, required: boolean): number | undefined {
+  const time = args['time'];
+  if (typeof time === 'number' && Number.isFinite(time)) {
+    return time;
+  }
+  if (required || time !== undefined) {
+    throw new Error('time is a time code of the scene, a number.');
+  }
+  return undefined;
+}
+function placedIn(text: string, path: string, args: Args): Edited {
+  const to = placeArgs(args);
+  return Object.keys(to).length ? placePrim(text, path, to, timeArg(args, false)) : { text, paths: [path] };
+}
+const TIME = {
+  type: 'number',
+  minimum: -1e9,
+  maximum: 1e9,
+  description: 'The time code: the stage counts them from its start, 24 a second unless it says another number.',
+} as const;
 const PLACE = {
   position: three('Where it is, from its parent: x, y and z in the units of the scene.'),
   rotation: three('How it is turned about X, Y and Z, in degrees.'),
@@ -337,10 +365,37 @@ const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
   ),
   fn(
     'place_prim',
-    'Moves, turns or scales a prim; what is not given stays as it is.',
-    { prim: PRIM, ...PLACE },
+    'Moves, turns or scales a prim; what is not given stays as it is. A prim that moves over time is placed at a time code, which sets a key there.',
+    { prim: PRIM, ...PLACE, time: TIME },
     ['prim'],
     (doc, args) => usdDone(placedIn(doc, textArg(args, 'prim'), args), 'Placed', 'Place a prim'),
+  ),
+  fn(
+    'set_key',
+    'Sets a key of a prim at a time code: where it is, how it is turned and how large it is there, as given or else as it is at that time. Between its keys the prim moves evenly, so two keys make it move.',
+    { prim: PRIM, time: TIME, ...PLACE },
+    ['prim', 'time'],
+    (doc, args) =>
+      usdDone(
+        keyPlace(doc, textArg(args, 'prim'), timeArg(args, true) ?? 0, placeArgs(args)),
+        'Set a key of',
+        'Set a key',
+      ),
+  ),
+  fn(
+    'remove_key',
+    'Takes the key of a prim at a time code away. Without time, the prim stands still from then on, as it is at the start of the stage.',
+    { prim: PRIM, time: TIME },
+    ['prim'],
+    (doc, args) => {
+      const time = timeArg(args, false);
+      const path = textArg(args, 'prim');
+      return usdDone(
+        time === undefined ? stillPlace(doc, path, timingOf(readUsd(doc)).start) : unkeyPlace(doc, path, time),
+        time === undefined ? 'Made still' : 'Took a key of',
+        'Remove a key',
+      );
+    },
   ),
   fn(
     'set_attribute',
@@ -371,6 +426,26 @@ const usdFunctions: ReadonlyArray<AgentFunction<string>> = [
         ),
         'Set on',
         'Set an attribute',
+      ),
+  ),
+  fn(
+    'set_material_picture',
+    'Has the colour of a material read from a picture file of the project, or makes it a colour alone again. A mesh shows the picture where it has texture coordinates (primvars:st).',
+    {
+      material: { type: 'string', maxLength: 500, description: 'The Material prim, by its path.' },
+      file: {
+        type: 'string',
+        maxLength: 500,
+        description:
+          'The picture, by its path from the folder of the scene, as ./textures/gravel.png. Left out, the picture is taken away.',
+      },
+    },
+    ['material'],
+    (doc, args) =>
+      usdDone(
+        setMaterialPicture(doc, textArg(args, 'material'), textArg(args, 'file', true) || null),
+        'Set the picture of',
+        'Set the picture of a material',
       ),
   ),
   fn(
@@ -853,6 +928,40 @@ function gltfFunctions(glb: boolean): ReadonlyArray<AgentFunction<Model>> {
           setImageFile(model.json, textArg(args, 'image'), textArg(args, 'file')),
           'Set the file of',
           'Set a picture file',
+        );
+      },
+    ),
+    fn(
+      'set_picture',
+      'Gives a material a picture read from a PNG or JPEG file beside the model, or takes that picture away. A mesh shows it where it has texture coordinates.',
+      {
+        material: { type: 'string', description: 'The material, by its key as materials/0.' },
+        picture: {
+          type: 'string',
+          enum: [...PICTURES],
+          description:
+            'What the picture is for: colour (base colour), roughness (metallic and roughness), bumps (a normal map), shadows (occlusion) or glow (emissive).',
+        },
+        file: {
+          type: 'string',
+          maxLength: 500,
+          description:
+            'The file, by its path from the folder of the model, as textures/steel.png. Left out, the picture is taken away.',
+        },
+      },
+      ['material', 'picture'],
+      (doc, args) => {
+        const model = copy(doc);
+        const file = textArg(args, 'file', true);
+        const picture = textArg(args, 'picture');
+        if (!(PICTURES as readonly string[]).includes(picture)) {
+          throw new Error(`picture is one of ${PICTURES.join(', ')}.`);
+        }
+        return done(
+          model,
+          setPicture(model.json, textArg(args, 'material'), picture as Picture, file || null),
+          file ? 'Gave a picture to' : 'Took a picture of',
+          'Set a picture of a material',
         );
       },
     ),

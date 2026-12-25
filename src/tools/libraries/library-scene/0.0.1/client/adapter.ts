@@ -43,8 +43,20 @@ export interface ShownFinding {
   readonly key?: string;
 }
 /* what plays: the animations there are, how long each is in seconds, and putting everything where it is at a moment */
+export interface Clip {
+  readonly id: string;
+  readonly label: string;
+  readonly seconds: number;
+  /* the seconds between two moments that can be stopped at, where the format counts time in steps */
+  readonly step?: number;
+}
+/* the moment that shows: so many seconds into an animation */
+export interface Moment {
+  readonly clip: string;
+  readonly seconds: number;
+}
 export interface Playing {
-  readonly clips: ReadonlyArray<{ readonly id: string; readonly label: string; readonly seconds: number }>;
+  readonly clips: readonly Clip[];
   readonly at: (clip: string, seconds: number) => void;
   /* what a moment is called, as a time code of USD; seconds where it is not given */
   readonly said?: (clip: string, seconds: number) => string;
@@ -69,6 +81,18 @@ export interface Working {
   /* looks at what some keys name, and through a camera of the scene, or from the viewport's own point for '' */
   readonly frame: (keys: readonly string[]) => void;
   readonly through: (camera: string) => void;
+  /* the moment that shows */
+  readonly moment: Moment;
+}
+/* the keys of a format that keeps what moves as values at times a person sets */
+export interface Keys<P> {
+  /* the moments, in seconds into the animation that shows, at which what some keys name has a key */
+  readonly at: (parsed: P, keys: readonly string[], moment: Moment) => readonly number[];
+  /* whether a key can be set of what some keys name */
+  readonly takes: (parsed: P, keys: readonly string[]) => boolean;
+  /* sets a key of what some keys name at the moment, as it is there; and takes the key at the moment away */
+  readonly set: (text: string, keys: readonly string[], moment: Moment) => string;
+  readonly remove: (text: string, keys: readonly string[], moment: Moment) => string;
 }
 export interface Adapter<P> {
   /* what the tool calls what it shows: the scene, the model */
@@ -85,10 +109,11 @@ export interface Adapter<P> {
   readonly build: (kit: ThreeKit, parsed: P, files: Files, redraw: () => void) => Promise<Built>;
   /* whether the handles of the viewport place what a key names, and the text once they did */
   readonly places: (parsed: P, key: string) => boolean;
-  readonly placed: (text: string, key: string, at: PlacedObject) => string;
+  readonly placed: (text: string, key: string, at: PlacedObject, moment: Moment) => string;
+  readonly keys?: Keys<P>;
   readonly all: (parsed: P) => string[];
   readonly remove: (text: string, keys: readonly string[]) => string;
-  readonly sheet: (text: string, parsed: P, key: string, sheets: Sheets<Box>) => PropSheet | null;
+  readonly sheet: (text: string, parsed: P, key: string, sheets: Sheets<Box>, moment: Moment) => PropSheet | null;
   readonly offers: readonly ToolboxGroup[];
   /* adds an entry of the Toolbox; answers the text and the keys of what it made */
   readonly add: (text: string, entry: string, picked: readonly string[]) => { text: string; keys: readonly string[] };
@@ -130,3 +155,17 @@ export function typedNumber(value: string): number | undefined {
 }
 /** Why something could not be done, as the Problems say it. */
 export const why = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/* ---- the moment that shows of each open document, which its Properties read ---- */
+
+const moments = new Map<string, Moment>();
+/** The moment that shows of a document, by the id of its item: the start where it was never moved. */
+export const momentOf = (item: string): Moment => moments.get(item) ?? { clip: '', seconds: 0 };
+/** Keeps the moment that shows of a document, or forgets it once its page is taken down. */
+export function keepMoment(item: string, moment: Moment | null): void {
+  if (moment) {
+    moments.set(item, moment);
+  } else {
+    moments.delete(item);
+  }
+}

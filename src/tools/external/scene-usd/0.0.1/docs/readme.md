@@ -2,7 +2,7 @@
 
 A 3D view of a Universal Scene Description file (`.usda`), the root of a scene made of many files: the glTF and GLB models, the other USD layers and the pictures it refers to are all drawn in one viewport, and the scene is changed there.
 
-![A USD scene of a pumping station: the outline of its prims at the left, and the 3D viewport with a pump selected](scene-usd.png)
+![A USD scene of a substation: the outline of its prims at the left, the 3D viewport with a drone selected, and the timeline with the keys of its flight](scene-usd.png)
 
 ## What you can do
 
@@ -11,7 +11,9 @@ A 3D view of a Universal Scene Description file (`.usda`), the root of a scene m
 - Add groups, shapes, cameras, lights and materials from the Toolbox, and place a model file of your project in the scene.
 - Move, turn and scale what is selected with handles in the viewport (Move, Turn and Scale in the Toolbox), or type its numbers in the Properties.
 - Set colours, bind materials, make something a rigid body or a collider and set its mass in the Properties.
+- Have a material read its colour from a picture file of your project: name the file in the Properties of the material.
 - Look through the cameras of the scene, and play what moves over time.
+- Make something move: set a key of where it is at a moment with the key button of the time bar (K), go to another moment and place it there. The time bar marks the keys of what is selected, and its arrows go from one key to the next.
 - Open the file as text at any time: a change made in the viewport changes only the lines it is about, so comments and layout stay as you wrote them.
 - Ask the agent to read the scene and change it, and work on it with others at the same time.
 
@@ -19,8 +21,9 @@ Whatever is wrong in the file, a mistake in its text, a path that leads to no pr
 
 ## What it does not do yet
 
-- A binary USD file (`.usd`, `.usdc`, `.usdz`) is not read: save it as text (`.usda`) to open it here.
-- A prim written inside a variant, or one that moves over time, is shown and played, and changed in the text of the file.
+- A binary USD file (`.usd`, `.usdc`, `.usdz`) is not changed here: the USD Scene (binary) tool shows it, and saved as text (`.usda`) it opens here.
+- A prim written inside a variant is shown, and changed in the text of the file.
+- Keys are of where a prim is, how it is turned and how large it is; what else changes over time, as a colour, is played, and changed in the text of the file.
 - Subdivision surfaces, curves and points are not drawn.
 
 ---

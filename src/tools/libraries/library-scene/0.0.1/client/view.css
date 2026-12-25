@@ -112,10 +112,46 @@
   border-top: 1px solid var(--line);
   background: var(--editor);
 }
-.scene-slider {
+.scene-track {
+  position: relative;
+  display: flex;
   flex: 1;
   min-width: 60px;
+  align-items: center;
+}
+.scene-slider {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   accent-color: var(--accent);
+}
+/* a key of what is selected, as a small mark over the bar of time at its moment */
+.scene-mark {
+  position: absolute;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--amber);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.scene-keying {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.scene-diamond {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 4px;
+  border: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.scene-key.on .scene-diamond {
+  border-color: var(--amber);
+  background: var(--amber);
 }
 .scene-clip,
 .scene-moment {

@@ -5,7 +5,8 @@
    The substation of the Atlas Platform, a USD scene that refers to GLB and glTF models, shows its prims in the outline;
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
-   what moves is played. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   what moves is played, and a prim is given keys of where it is over time; a material of
+   a scene and of a model is given a picture. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
    USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
@@ -139,6 +140,59 @@ await test('the tabs list what moves and the files a scene names, and what moves
   await page.locator('#doc .scene-time button').first().click();
 });
 
+await test('a prim that moves is placed at a moment, which sets a key there; keys are gone to, set and taken away', async page => {
+  await open(page, 'Riverside substation');
+  const moment = page.locator('#doc .scene-moment');
+  const marks = page.locator('#doc .scene-mark');
+  const key = page.locator('#doc .scene-key');
+  const marked = (count, what) => until(page, async () => (await marks.count()) === count, what);
+  const says = (text, what) => until(page, async () => (await moment.textContent()) === text, what);
+  await part(page, '/Substation/InspectionDrone').click();
+  await marked(5, 'the bar of time does not mark the five keys of the drone');
+  await valued(page, 'Position X', '-8', 'the Properties do not say where the drone is at the start');
+  await page.getByTitle('The key after').click();
+  await says('Time code 24', 'the key after the start is not gone to');
+  await valued(page, 'Position X', '-4', 'the Properties do not say where the drone is at its second key');
+  /* between two keys the drone is on the line between them, and a change there sets a key */
+  await page.locator('#doc .scene-slider').fill('1.5');
+  await says('Time code 36', 'the bar of time does not stop at a time code');
+  await valued(page, 'Position X', '-2', 'the Properties do not say where the drone is between two keys');
+  assert((await key.getAttribute('aria-pressed')) === 'false', 'a key is said to be where none is');
+  await type(page, 'Position Y', '7');
+  await marked(6, 'a change between two keys sets no key');
+  await until(page, async () => (await key.getAttribute('aria-pressed')) === 'true', 'the new key is not shown');
+  await valued(page, 'Position Y', '7', 'the drone is not where it was put');
+  await key.click();
+  await marked(5, 'the key is not taken away');
+  await valued(page, 'Position Y', '4.75', 'the drone is not back on the line between its keys');
+  /* a prim that stands still gets its first key, and moves from then on */
+  await part(page, '/Substation/Transformer_T1').click();
+  await marked(0, 'a prim that stands still is said to have keys');
+  await part(page, '/Substation/Transformer_T1').click({ button: 'right' });
+  await menuItem(page, 'Set a Key Here').click();
+  await marked(1, 'the menu sets no key');
+  await tab(page, 'Animations');
+  await until(page, async () => (await parts(page).count()) === 2, 'the transformer is not said to move');
+  await part(page, '/Substation/Transformer_T1').click({ button: 'right' });
+  await menuItem(page, 'Make It Stand Still').click();
+  await until(page, async () => (await parts(page).count()) === 1, 'the transformer still moves');
+});
+
+await test('a material of a scene reads its colour from a picture, or is a colour alone', async page => {
+  await open(page, 'Riverside substation');
+  const picture = part(page, '/Substation/Looks/Gravel/Picture');
+  await picture.waitFor();
+  await part(page, '/Substation/Looks/Gravel').click();
+  await valued(page, 'Colour picture', './textures/gravel.png', 'the Properties do not name the picture of the gravel');
+  await type(page, 'Colour picture', '');
+  await until(page, async () => (await picture.count()) === 0, 'the picture is not taken away');
+  await part(page, '/Substation/Looks/Gravel').click();
+  await valued(page, 'Colour picture', '', 'the material is still said to have a picture');
+  await type(page, 'Colour picture', './textures/gravel.png');
+  await picture.waitFor();
+  await part(page, '/Substation/Looks/Gravel/Coordinates').waitFor();
+});
+
 await test('a material of a glTF model is changed, and its animation is played', async page => {
   await expand(page, 'Equipment models');
   await open(page, 'Cooling fan');
@@ -150,6 +204,18 @@ await test('a material of a glTF model is changed, and its animation is played',
   await part(page, 'materials/0').click();
   await part(page, 'materials/1').click();
   await valued(page, 'Roughness', '0.2', 'the material is not as it was set');
+  /* a picture for its colour is an image of the model from then on */
+  await tab(page, 'Textures');
+  const pictures = await parts(page).count();
+  await tab(page, 'Materials');
+  await part(page, 'materials/1').click();
+  await valued(page, 'Colour picture', '', 'the material is said to have a picture');
+  await type(page, 'Colour picture', 'brushed-steel.png');
+  await part(page, 'materials/0').click();
+  await part(page, 'materials/1').click();
+  await valued(page, 'Colour picture', 'brushed-steel.png', 'the material does not keep its picture');
+  await tab(page, 'Textures');
+  await until(page, async () => (await parts(page).count()) === pictures + 1, 'the picture is no image of the model');
   const moment = page.locator('#doc .scene-moment');
   await page.locator('#doc .scene-time button').first().click();
   await until(page, async () => (await moment.textContent()) !== '0.00 s', 'the animation does not play');

@@ -16,16 +16,21 @@ import {
   addPrim,
   duplicatePrim,
   freeName,
+  keyPlace,
+  materialPicture,
   numberSaid,
   placePrim,
   referTo,
   removePrims,
   renamePrim,
   setLayerMeta,
+  setMaterialPicture,
   setPrimMeta,
   setProperty,
+  stillPlace,
   textSaid,
   tupleSaid,
+  unkeyPlace,
   type Edited,
 } from '../usd/edit';
 import { filesNamed, layerFindings, lineFinder } from '../usd/findings';
@@ -42,8 +47,19 @@ import {
   type UsdPrim,
 } from '../usd/read';
 import { groupOf, KINDS, labelOf, PRIM_TYPES, UP_AXES, type PrimGroup } from '../usd/schema';
-import { transformOf, type Simple } from '../usd/xform';
-import { hexOf, sharesOf, shown, typedNumber, why, type Adapter, type Box, type Row, type Working } from './adapter';
+import { codeAfter, timingOf, transformOf, type Simple } from '../usd/xform';
+import {
+  hexOf,
+  sharesOf,
+  shown,
+  typedNumber,
+  why,
+  type Adapter,
+  type Box,
+  type Moment,
+  type Row,
+  type Working,
+} from './adapter';
 import { stageOf } from './usd-stage';
 
 export const STAGE = '/';
@@ -232,28 +248,30 @@ const three = (
     ),
   ]);
 
-function placing(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): PropGroup {
-  const transform = transformOf(prim);
-  const simple = transform.simple;
-  if (!simple || transform.times.length) {
-    return [
-      'Place',
-      [
-        [
-          '',
-          transform.times.length
-            ? `It moves over time, at ${transform.times.length} moments: its time samples are changed in the text of the file.`
-            : 'Its place is written in a way of its own: it is changed in the text of the file.',
-        ],
-      ],
-    ];
+/* the time code of the moment that shows */
+const codeOf = (layer: UsdLayer, moment: Moment): number => codeAfter(timingOf(layer), moment.seconds);
+const sameCode = (one: number, other: number): boolean => Math.abs(one - other) < 5e-5;
+
+function placing(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean, code: number): PropGroup {
+  const { times } = transformOf(prim);
+  const simple = transformOf(prim, times.length ? code : undefined).simple;
+  if (!simple) {
+    return ['Place', [['', 'Its place is written in a way of its own: it is changed in the text of the file.']]];
   }
   const to = (part: keyof Simple) => (values: [number, number, number]) => {
-    edit(sheets, text => placePrim(text, prim.path, { [part]: values }));
+    edit(sheets, text => placePrim(text, prim.path, { [part]: values }, times.length ? code : undefined));
   };
   return [
-    'Place',
+    times.length ? `Place at time code ${numberSaid(code)}` : 'Place',
     [
+      ...(times.length
+        ? [
+            [
+              'Keys',
+              `${times.length === 1 ? 'One key' : `${times.length} keys`}, at ${times.slice(0, 8).map(numberSaid).join(', ')}${times.length > 8 ? ' and more' : ''}${times.some(at => sameCode(at, code)) ? '' : '; a change sets one here'}`,
+            ] satisfies PropRow,
+          ]
+        : []),
       ...three('Position', simple.translate, to('translate'), locked),
       ...three('Turned', simple.rotate, to('rotate'), locked, '°'),
       ...three('Scale', simple.scale, to('scale'), locked),
@@ -360,6 +378,26 @@ function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locked: bool
               edit(sheets, text =>
                 setProperty(text, prim.path, { type: 'rel', name: 'material:binding' }, value ? `<${value}>` : null),
               );
+            },
+            locked,
+          ),
+        ],
+      ],
+    ];
+  }
+  if (prim.type === 'Material') {
+    const file = materialPicture(layer, prim.path);
+    return [
+      'Look',
+      [
+        [
+          'Colour picture',
+          typed(
+            file,
+            value => {
+              if (value.trim() !== file) {
+                edit(sheets, text => setMaterialPicture(text, prim.path, value.trim() || null));
+              }
             },
             locked,
           ),
@@ -562,7 +600,7 @@ function stageSheet(layer: UsdLayer, sheets: Sheets<Box>): PropSheet {
   };
 }
 
-function sheet(_text: string, layer: UsdLayer, key: string, sheets: Sheets<Box>): PropSheet | null {
+function sheet(_text: string, layer: UsdLayer, key: string, sheets: Sheets<Box>, moment: Moment): PropSheet | null {
   if (key === STAGE) {
     return stageSheet(layer, sheets);
   }
@@ -660,13 +698,66 @@ function sheet(_text: string, layer: UsdLayer, key: string, sheets: Sheets<Box>)
             : []),
         ],
       ],
-      ...(PRIM_TYPES[prim.type]?.attributes['xformOpOrder'] || !prim.type ? [placing(prim, sheets, locked)] : []),
+      ...(PRIM_TYPES[prim.type]?.attributes['xformOpOrder'] || !prim.type
+        ? [placing(prim, sheets, locked, codeOf(layer, moment))]
+        : []),
       shape(prim, sheets, locked),
       looks(layer, prim, sheets, locked),
       physics(prim, sheets, locked),
       prim.inVariant && ['Variant', [['', 'It is written inside a variant: it is changed in the text of the file.']]],
     ].filter((one): one is PropGroup => !!one),
   };
+}
+
+/* whether a key can be set of a prim: one that is placed the simple way, outside a variant */
+const keyable = (prim: UsdPrim): boolean =>
+  !prim.inVariant && (!!PRIM_TYPES[prim.type]?.attributes['xformOpOrder'] || !prim.type) && !!transformOf(prim).simple;
+/* each prim of some paths with one change after another made to the text */
+function eachEdited(text: string, paths: readonly string[], by: (text: string, path: string) => Edited): Edited {
+  let now = text;
+  for (const path of paths) {
+    now = by(now, path).text;
+  }
+  return { text: now, paths };
+}
+/* what the menu offers of the keys of some prims at the moment that shows */
+function keyEntries(layer: UsdLayer, prims: readonly UsdPrim[], working: Working): MenuEntry[] {
+  const able = prims.filter(keyable);
+  if (!able.length) {
+    return [];
+  }
+  const code = codeOf(layer, working.moment);
+  const paths = able.map(prim => prim.path);
+  const here = able.filter(prim => transformOf(prim).times.some(at => sameCode(at, code))).map(prim => prim.path);
+  const moving = able.filter(prim => transformOf(prim).times.length).map(prim => prim.path);
+  return [
+    '-',
+    {
+      label: 'Set a Key Here',
+      icon: 'motion',
+      disabled: working.locked,
+      action: () => {
+        edit(working, now => eachEdited(now, paths, (text, path) => keyPlace(text, path, code)));
+      },
+    },
+    {
+      label: 'Remove the Key Here',
+      icon: 'minus',
+      disabled: working.locked || !here.length,
+      action: () => {
+        edit(working, now => eachEdited(now, here, (text, path) => unkeyPlace(text, path, code)));
+      },
+    },
+    {
+      label: 'Make It Stand Still',
+      icon: 'stop',
+      disabled: working.locked || !moving.length,
+      action: () => {
+        edit(working, now => eachEdited(now, moving, (text, path) => stillPlace(text, path, code)));
+      },
+    },
+    '-',
+  ];
 }
 
 function menu(_text: string, layer: UsdLayer, keys: readonly string[], working: Working): MenuEntry[] {
@@ -745,6 +836,7 @@ function menu(_text: string, layer: UsdLayer, keys: readonly string[], working: 
           );
         },
       },
+      ...keyEntries(layer, prims, working),
       {
         label: 'Duplicate',
         icon: 'copy',
@@ -832,6 +924,7 @@ export const usdAdapter: Adapter<UsdLayer> = {
   build: (kit, layer, files, redraw) => {
     const stage = stageOf(kit, layer, files, redraw);
     const seconds = stage.moves ? (stage.end - stage.start) / (stage.perSecond || 24) : 0;
+    const step = 1 / (stage.perSecond || 24);
     return Promise.resolve({
       root: stage.root,
       zUp: stage.zUp,
@@ -840,7 +933,7 @@ export const usdAdapter: Adapter<UsdLayer> = {
       ...(stage.moves
         ? {
             playing: {
-              clips: [{ id: 'stage', label: 'Stage time', seconds }],
+              clips: [{ id: 'stage', label: 'Stage time', seconds, step }],
               at: (_clip: string, at: number) => {
                 stage.at(stage.start + at * (stage.perSecond || 24));
               },
@@ -858,11 +951,56 @@ export const usdAdapter: Adapter<UsdLayer> = {
     if (!prim || prim.inVariant || layer.findings.some(one => one.severity === 'error')) {
       return false;
     }
-    const transform = transformOf(prim);
-    return !!transform.simple && transform.times.length === 0;
+    return !!transformOf(prim).simple;
   },
-  placed: (text, key, at) =>
-    placePrim(text, key, { translate: at.position, rotate: at.rotation, scale: at.scale }).text,
+  placed: (text, key, at, moment) => {
+    const layer = readUsd(text);
+    const prim = layer.byPath.get(key);
+    const moves = !!prim && transformOf(prim).times.length > 0;
+    return placePrim(
+      text,
+      key,
+      { translate: at.position, rotate: at.rotation, scale: at.scale },
+      moves ? codeOf(layer, moment) : undefined,
+    ).text;
+  },
+  keys: {
+    at: (layer, keys, moment) => {
+      const { start, perSecond } = timingOf(layer);
+      const times = new Set<number>();
+      for (const key of keys) {
+        const prim = layer.byPath.get(key);
+        for (const time of prim ? transformOf(prim).times : []) {
+          times.add(Math.round(((time - start) / perSecond) * 1e6) / 1e6);
+        }
+      }
+      return moment.clip === 'stage' || !moment.clip ? [...times].filter(at => at >= 0).sort((a, b) => a - b) : [];
+    },
+    takes: (layer, keys) =>
+      !layer.findings.some(one => one.severity === 'error') &&
+      keys.some(key => {
+        const prim = layer.byPath.get(key);
+        return !!prim && keyable(prim);
+      }),
+    set: (text, keys, moment) => {
+      const layer = readUsd(text);
+      const code = codeOf(layer, moment);
+      const paths = keys.filter(key => {
+        const prim = layer.byPath.get(key);
+        return !!prim && keyable(prim);
+      });
+      return eachEdited(text, paths, (now, path) => keyPlace(now, path, code)).text;
+    },
+    remove: (text, keys, moment) => {
+      const layer = readUsd(text);
+      const code = codeOf(layer, moment);
+      const paths = keys.filter(key => {
+        const prim = layer.byPath.get(key);
+        return !!prim && transformOf(prim).times.some(at => sameCode(at, code));
+      });
+      return eachEdited(text, paths, (now, path) => unkeyPlace(now, path, code)).text;
+    },
+  },
   all: layer => eachPrim(layer).map(prim => prim.path),
   remove: (text, keys) => {
     const paths = keys.filter(key => key.startsWith('/') && key !== STAGE);
