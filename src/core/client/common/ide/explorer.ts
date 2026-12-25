@@ -848,7 +848,9 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
    such kind whose ending its name has, or whose one name it is (Directory.Packages.props): the file stays as it is, and
    its level gets an entry for it. A file with such an
    ending is an element by itself where its level takes the kind, so these are the files of a level that does not take
-   it; the entry makes it one all the same. Only a file right under a level can be. */
+   it; the entry makes it one all the same. Only a file right under a level can be. Such a file may be an element
+   already by a shorter ending, as a plans.speckit.yaml is a YAML file of a level that takes YAML files and no Spec
+   Kit: it is offered the kinds whose ending is longer than that of the kind it is. */
 function adoptEntries(file: Item): MenuEntry[] {
   if (file.entries || tabOf(file)) {
     return [];
@@ -857,14 +859,26 @@ function adoptEntries(file: Item): MenuEntry[] {
   if (!level) {
     return [];
   }
+  const name = diskName(file);
+  const endingIn = (kind: { stored?: unknown; also?: readonly string[] }): number =>
+    typeof kind.stored === 'string'
+      ? Math.max(
+          0,
+          ...[kind.stored, ...(kind.also ?? [])]
+            .filter(ending => name.endsWith(ending) && name !== ending)
+            .map(ending => ending.length),
+        )
+      : 0;
+  const own = file.pseudo ? 0 : endingIn(pageStorage().catalogue.kinds[file.kind] ?? {});
+  if (!file.pseudo && !own) {
+    return [];
+  }
   const kinds = Object.values(pageStorage().catalogue.kinds).filter(
     kind =>
       kind.adopts &&
       typeof kind.stored === 'string' &&
       kind.stored !== '@' &&
-      (isWholeName(kind.stored)
-        ? file.name === kind.stored
-        : [kind.stored, ...(kind.also ?? [])].some(ending => file.name.endsWith(ending) && file.name !== ending)),
+      (isWholeName(kind.stored) ? file.pseudo && name === kind.stored : endingIn(kind) > own),
   );
   if (!kinds.length) {
     return [];
@@ -885,7 +899,7 @@ function adoptEntries(file: Item): MenuEntry[] {
 }
 /* makes a plain file of a level into an element of a kind, and opens that */
 async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
-  const made = await act(openedProject().solution.add(level, kind, '', file.name));
+  const made = await act(openedProject().solution.add(level, kind, '', diskName(file)));
   if (!made) {
     return;
   }
@@ -1029,6 +1043,7 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     ...rightSplitEntry(item),
     ...(asFiles ? openInOf(item) : []),
+    ...adoptEntries(item),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
        level */
     {
