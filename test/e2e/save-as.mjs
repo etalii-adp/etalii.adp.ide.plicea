@@ -75,7 +75,9 @@ const toasted = (page, text) =>
   page
     .locator('.toast, [data-panel="problems"] .prb > button', { hasText: text })
     .first()
-    .waitFor({ state: 'attached' });
+    /* longer than a step of the page may take: on a busy runner of the merge queue it ended after 8 s, and with this
+       a click that stalls fails as the click */
+    .waitFor({ state: 'attached', timeout: 30_000 });
 
 /* the entries of a ZIP archive as its central directory names them, with their bytes */
 function entriesOf(zip) {
