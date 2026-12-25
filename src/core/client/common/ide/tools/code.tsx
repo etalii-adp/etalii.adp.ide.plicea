@@ -3,6 +3,7 @@ import type { VNode } from 'preact';
 import { SkeletonLines } from '../skeleton.tsx';
 import { ChangedWords } from './changed-words.tsx';
 import type { Blame, OnDisk } from './code-shared';
+import type { Underline } from './code-marks';
 import { REGION } from '../../tool/kit';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are
@@ -41,6 +42,7 @@ export const CodeEditor = ({
   lines,
   onDisk,
   blame,
+  marks,
   menu,
   type,
   press,
@@ -51,6 +53,8 @@ export const CodeEditor = ({
   onDisk: OnDisk | null;
   /* the annotations beside the lines, where they are asked for, and what a right click beside the text asks */
   blame: Blame | null;
+  /* what the language service of the file found in it, as the pieces of lines that are underlined */
+  marks: readonly Underline[];
   menu: (event: MouseEvent) => void;
   type: (text: string) => void;
   press: (event: KeyboardEvent) => void;
@@ -87,6 +91,16 @@ export const CodeEditor = ({
         {blame ? <BlameColumn blame={blame} /> : null}
         <section class="typing">
           <section class="lines" aria-hidden="true" dangerouslySetInnerHTML={{ __html: lines }} />
+          {marks.length ? (
+            <section class="marks" aria-hidden="true">
+              {marks.map(mark => (
+                <i
+                  class={mark.severity}
+                  style={`top:${mark.line - 1}lh;left:calc(58px + ${mark.from}ch);width:${mark.length}ch`}
+                />
+              ))}
+            </section>
+          ) : null}
           <textarea
             class="typed"
             aria-label="Text"

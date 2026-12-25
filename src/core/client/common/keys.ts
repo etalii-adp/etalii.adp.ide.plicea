@@ -82,6 +82,13 @@ export const DEFAULT_KEYS = {
   splitCell: 'Ctrl+Shift+-, Ctrl+Shift+_',
   editCell: 'Enter',
   leaveCell: 'Escape',
+  /* the help of a language in the text editor (etalii.adp spec 126, contracts/page-language.md), as a JetBrains IDE
+     has it: what can be written at the cursor, what stands there, where it is defined and used, and the way back */
+  complete: 'Ctrl+Space',
+  describe: 'Ctrl+Q',
+  definition: 'Ctrl+B',
+  usages: 'Alt+F7',
+  navigateBack: 'Ctrl+Alt+Left',
 } as const;
 export type Command = keyof typeof DEFAULT_KEYS;
 /* the keys as they are now: the defaults, with what the Keymap sets in their place */
@@ -163,6 +170,11 @@ export const COMMAND_NAMES: Record<Command, string> = {
   splitCell: 'Split Cell',
   editCell: 'Edit Cell',
   leaveCell: 'Leave Cell',
+  complete: 'Complete Code',
+  describe: 'Show Description',
+  definition: 'Go to Definition',
+  usages: 'Find Usages',
+  navigateBack: 'Back',
 };
 /* A key press as the Keymap writes it, as Ctrl+Shift+K: the keys held down first, then the key. A press of a key that
    is held down alone, as Shift, is no key of a command. */

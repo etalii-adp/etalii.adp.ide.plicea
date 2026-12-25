@@ -35,6 +35,7 @@ import { problemsPart } from './given-parts';
 import { own, state } from './state';
 import { act, openedProject, refused, pageStorage, turnsWaiting } from './storage';
 import { goingEntries } from './tools/merge';
+import { canNavigate, canNavigateBack, navigate, navigateBack } from './tools/code-help';
 import { editorTabsEntries, oneGroup } from './splits';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
@@ -257,6 +258,25 @@ const menus = (): Record<string, MenuEntry[]> => ({
         }
       },
     },
+    '-',
+    /* of the name at the cursor of the text that is typed in, where its language service offers it (tools/code-help.ts) */
+    {
+      label: 'Go to Definition',
+      shortcut: KEYS.definition,
+      disabled: !canNavigate('definition'),
+      action: () => {
+        navigate('definition');
+      },
+    },
+    {
+      label: 'Find Usages',
+      shortcut: KEYS.usages,
+      disabled: !canNavigate('uses'),
+      action: () => {
+        navigate('uses');
+      },
+    },
+    { label: 'Back', shortcut: KEYS.navigateBack, disabled: !canNavigateBack(), action: navigateBack },
   ],
   Tools: [
     {

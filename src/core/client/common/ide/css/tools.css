@@ -184,6 +184,76 @@
   background: var(--sel-text);
   color: transparent;
 }
+/* what the language service of a file found in it (etalii.adp spec 126): a line under each piece, in the colour of how
+   bad it is, over the letters and under the pointer, which reaches the field through it */
+.code.editing .marks {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+.code.editing .marks i {
+  position: absolute;
+  height: 1lh;
+  border-bottom: 2px solid var(--muted);
+}
+.code.editing .marks i.error {
+  border-bottom-color: var(--red);
+}
+.code.editing .marks i.warning {
+  border-bottom-color: var(--yellow);
+}
+/* the help of a language beside a place of a text: what stands there, what can be written and where a name is used */
+.menu.code-help {
+  max-width: min(640px, calc(100vw - 24px));
+  max-height: min(320px, calc(100vh - 24px));
+  overflow: auto;
+  font-size: 12.5px;
+}
+.code-help p {
+  margin: 0;
+  padding: 2px 8px;
+}
+.code-help pre {
+  margin: 0;
+  padding: 2px 8px;
+  font: 12.5px/18px var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-help .found.error {
+  color: var(--red);
+}
+.code-help .found.warning {
+  color: var(--yellow);
+}
+.code-help .title,
+.code-help .more {
+  color: var(--muted);
+}
+.code-help [role='option'] {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  white-space: nowrap;
+  cursor: default;
+}
+.code-help [role='option'] b {
+  font-weight: 500;
+}
+.code-help [role='option'] span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.code-help [role='option'].on,
+.code-help [role='option']:hover {
+  background: var(--sel);
+}
 /* the annotations of a text: a column before its lines that stays where it is while the text is scrolled sideways, a
    line of it as high as a line of the text */
 .code.annotated {

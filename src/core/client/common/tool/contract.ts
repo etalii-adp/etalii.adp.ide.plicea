@@ -928,6 +928,34 @@ export interface PageLanguage {
   /* what the status bar says of the language of a file, where it is served: a few words, what they mean, and the menu
      its button opens (its state, version and memory, Restart, and the way to its settings) */
   status: (address: string) => { readonly text: string; readonly title: string; menu: () => MenuEntry[] } | undefined;
+  /* What the language service says of a place in a file as it shows now, lines and columns from 1: each is asked only
+     where `serves` lists it among the offers, is told the text that shows first, and answers nothing where the text is
+     another by the time the answer is there, or the language service says nothing. */
+  /* what stands at a place, as plain text */
+  describe: (address: string, line: number, column: number) => Promise<{ readonly text: string } | undefined>;
+  /* what can be written at a place: each with the text that takes the place of what is from `from` to `to` */
+  complete: (address: string, line: number, column: number) => Promise<PageCompleted | undefined>;
+  /* where the name at a place is defined, and where it is used, each with the text of its line where that was read */
+  definition: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
+  uses: (address: string, line: number, column: number) => Promise<readonly PagePlace[]>;
+}
+/* a place in a file of the project, as a language service names it */
+export interface PagePlace {
+  readonly file: string;
+  readonly line: number;
+  readonly column: number;
+  readonly text?: string;
+}
+/* what a language service offers to write at a place */
+export interface PageCompleted {
+  readonly items: ReadonlyArray<{
+    readonly label: string;
+    readonly detail?: string;
+    readonly insert: string;
+    readonly from: { readonly line: number; readonly column: number };
+    readonly to: { readonly line: number; readonly column: number };
+  }>;
+  readonly more: boolean;
 }
 /* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
 export interface PagePart {
