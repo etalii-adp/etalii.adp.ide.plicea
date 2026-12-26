@@ -178,7 +178,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
   const recorded = device && doc.recorded?.find(one => one.device === device.id);
   const isKept = !live.known.values.size && !!recorded;
   const values: Values = isKept
-    ? new Map((recorded?.values ?? []).map((one): [string, Held] => [one.oid, one]))
+    ? new Map(recorded.values.map((one): [string, Held] => [one.oid, one]))
     : live.known.values;
   const ports = portsOf(values);
   const failed = (error: unknown): void => {
@@ -376,7 +376,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
       kept({ every: seconds });
     },
     values,
-    keptAt: isKept ? recorded?.when : undefined,
+    keptAt: isKept ? recorded.when : undefined,
     keepValues: () => {
       if (device && live.known.when) {
         const { when } = live.known;

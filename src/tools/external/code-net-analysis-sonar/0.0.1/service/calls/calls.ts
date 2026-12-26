@@ -346,7 +346,7 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
           }),
           scanning,
         );
-        if (runner.isStopped) {
+        if (runner.isStopped()) {
           return { report: null, stopped: true };
         }
         if (begun.code) {
@@ -358,7 +358,7 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
         /* the item, and the projects of tests that are no part of it */
         for (const target of new Set([file, ...targets])) {
           const built = await runner.run(sdk.command, buildWords(target, configuration), within);
-          if (runner.isStopped) {
+          if (runner.isStopped()) {
             return { report: null, stopped: true };
           }
           if (built.code) {
@@ -378,7 +378,7 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
           let isBare = false;
           for (const target of targets) {
             const ran = await runner.run(sdk.command, testWords(target, configuration, results, covered), within);
-            if (runner.isStopped) {
+            if (runner.isStopped()) {
               return { report: null, stopped: true };
             }
             isBare ||= ran.lines.some(line => line.includes("'XPlat Code Coverage'"));
@@ -396,7 +396,7 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
 
         enter('end');
         const sent = await runner.run(scanner.command, ['end'], scanning);
-        if (runner.isStopped) {
+        if (runner.isStopped()) {
           return { report: null, stopped: true };
         }
         if (sent.code) {
@@ -404,8 +404,8 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
         }
 
         enter('wait');
-        const warned = await taken(server, await taskOf(io, folder), () => runner.isStopped);
-        if (runner.isStopped) {
+        const warned = await taken(server, await taskOf(io, folder), () => runner.isStopped());
+        if (runner.isStopped()) {
           return { report: null, stopped: true };
         }
         enter('read');

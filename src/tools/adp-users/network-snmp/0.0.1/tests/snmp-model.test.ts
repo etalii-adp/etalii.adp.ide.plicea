@@ -118,8 +118,8 @@ test('a MIB file adds its objects by their names, and says which name it starts 
   const mib = mibOf(doc);
   const state = mib.named('fanState');
   assert.equal(state?.oid, '1.3.6.1.4.1.99999.1.1.2');
-  assert.equal(state?.access, 'write');
-  assert.equal(state?.values, 'off=1, slow=2, fast=3');
+  assert.equal(state.access, 'write');
+  assert.equal(state.values, 'off=1, slow=2, fast=3');
   assert.equal(mib.named('fanTable')?.is, 'table');
   /* a setting of it is typed by its name */
   assert.equal(setSetting(doc, 'd', 'fanState.3', 'fast').value, '3');

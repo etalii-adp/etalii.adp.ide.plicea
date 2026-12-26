@@ -3,8 +3,8 @@
    answers now is never in it, and neither is a password: each person sets their own, which their Plicea keeps.
    Everything has an id, so that the changes of several people are told apart while the document is shared (spec 102). */
 export interface SnmpDocument {
-  /** the version of the form, 1 */
-  snmp: number;
+  /** the version of the form, 1; a file written by hand may leave it out */
+  snmp?: number;
   devices: Device[];
   watches?: Watch[];
   /** what the devices should be set to: changed here with undo and redo, and made so on the devices by Apply */

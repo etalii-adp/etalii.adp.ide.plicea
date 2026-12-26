@@ -703,7 +703,7 @@ export function useMindMap({
       return;
     }
     const now = markKept(marked.current, doc, picked, {
-      idAt: (of, path) => (of.root ? (nodeAt(of, path)?.id ?? noteMarked(path) ?? undefined) : undefined),
+      idAt: (of, path) => nodeAt(of, path)?.id ?? noteMarked(path) ?? undefined,
       placeOf: pathOf,
     });
     marked.current = now.marked;
