@@ -202,7 +202,9 @@ test('a connection that fails for a moment is tried once more, and one that keep
 });
 
 test('what nuget.org did not answer is a problem until it answers, and none once the page is closed', async () => {
-  const item = { id: 'packages-file' } as Item;
+  /* all that is read of it here is its id */
+  const known: unknown = { id: 'packages-file' };
+  const item = known as Item;
   let isDown = true;
   let problems: readonly string[] = [];
   const host = {
