@@ -111,7 +111,7 @@ const viewAt = (table: Table, args: Args): TableView => {
   return present(table.views[at], 'the view that is named');
 };
 /* what something goes after: undefined where it goes first */
-const afterOf = <T extends { id: string }>(args: Args, find: (named: string) => T): string | undefined => {
+const afterOf = (args: Args, find: (named: string) => { id: string }): string | undefined => {
   const named = textArg(args, 'after', true);
   return named ? find(named).id : undefined;
 };
