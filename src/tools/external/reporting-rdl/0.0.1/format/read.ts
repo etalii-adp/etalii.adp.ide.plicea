@@ -30,7 +30,7 @@ import {
   type Sheet,
   type Slot,
   type TableSaid,
-  type ValueType,
+  type ValueKind,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { elementsOf, readXml, textOf, type XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
 import { kindOfType } from './charts';
@@ -138,7 +138,7 @@ export function splitOf(expression: string): { field: string; measure: string } 
 
 /* ---- the data ------------------------------------------------------------------------------------------------------- */
 
-const TYPES: Readonly<Record<string, ValueType>> = {
+const TYPES: Readonly<Record<string, ValueKind>> = {
   string: 'text',
   char: 'text',
   guid: 'text',
@@ -147,7 +147,7 @@ const TYPES: Readonly<Record<string, ValueType>> = {
   date: 'date',
   boolean: 'boolean',
 };
-const typeNamed = (name: string | undefined): ValueType | undefined =>
+const typeNamed = (name: string | undefined): ValueKind | undefined =>
   name ? (TYPES[name.replace(/^System\./, '').toLowerCase()] ?? 'number') : undefined;
 export const PROVIDERS = ['XML', 'ENTERDATA'];
 

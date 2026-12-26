@@ -1,10 +1,10 @@
 /* The data of a report: fields and rows, read from CSV, JSON or XML, and written as CSV. */
 import { elementsOf, readXml, textOf, type XmlElement } from '../../../library-xml/0.0.1/public';
-import { typeOf, valueOf, type Value, type ValueType } from './values';
+import { typeOf, valueOf, type Value, type ValueKind } from './values';
 
 export interface Field {
   readonly name: string;
-  readonly type: ValueType;
+  readonly type: ValueKind;
 }
 /* the rows as they are written, a text for each field */
 export interface Sheet {

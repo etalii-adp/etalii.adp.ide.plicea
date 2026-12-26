@@ -20,7 +20,7 @@ import {
   type Row,
   type Sheet,
   type Value,
-  type ValueType,
+  type ValueKind,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { textOf, type XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
 import { comesTo, NOWHERE, type Where } from './evaluate';
@@ -53,7 +53,7 @@ export function propertyOf(held: XmlElement | undefined, name: string): string |
 const parameterIn = (held: XmlElement, name: string): XmlElement | undefined =>
   childrenOf(held, 'parameter').find(one => attributeOf(one, 'name') === name);
 
-const CLASSES: Readonly<Record<string, ValueType>> = {
+const CLASSES: Readonly<Record<string, ValueKind>> = {
   String: 'text',
   Character: 'text',
   Object: 'text',
@@ -75,7 +75,7 @@ const CLASSES: Readonly<Record<string, ValueType>> = {
   Number: 'number',
 };
 /** The type of the values of a class of Java. */
-export const typeOfClass = (name: string | undefined): ValueType =>
+export const typeOfClass = (name: string | undefined): ValueKind =>
   CLASSES[(name ?? 'java.lang.String').split('.').at(-1) ?? ''] ?? 'text';
 const fieldsIn = (held: XmlElement): Array<Field & { readonly from: string }> =>
   childrenOf(held, 'field').map(one => {

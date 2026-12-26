@@ -6,13 +6,13 @@ import type { MenuEntry, Shown } from '../../../../../core/client/common/tool/ki
 import { readJson, readSheet, readXmlRows, csvOf, sheetOf, type Field, type Sheet } from '../model/data';
 import { EXAMPLE } from '../model/compose';
 import type { Files, ReportFormat } from '../model/format';
-import type { DataSet } from '../model/report';
-import type { ValueType } from '../model/values';
+import type { DataSet, Report } from '../model/report';
+import type { ValueKind } from '../model/values';
 import { chooseFile } from './files';
 import { changeBy, type ReportBox } from './properties';
 import { readOf } from './scene';
 
-export const TYPES: ReadonlyArray<readonly [ValueType, string]> = [
+export const TYPES: ReadonlyArray<readonly [ValueKind, string]> = [
   ['text', 'Text'],
   ['number', 'Number'],
   ['date', 'Date'],
@@ -49,8 +49,34 @@ const EMPTY: Sheet = {
   rows: [['', '']],
 };
 
+/* what the table is drawn with (useData) */
+export interface DrawnData {
+  report: Report;
+  data: DataSet | undefined;
+  sheet: Sheet;
+  why: string;
+  fixed: boolean;
+  locked: boolean;
+  rows: Sheet['rows'];
+  left: number;
+  more: () => void;
+  choose: (name: string) => void;
+  set: (row: number, column: number, value: string) => void;
+  paste: (row: number, column: number, text: string) => boolean;
+  rename: (field: Field, name: string) => void;
+  retype: (index: number, type: string) => void;
+  addField: () => void;
+  addRow: () => void;
+  fieldMenu: (event: MouseEvent, index: number) => void;
+  rowMenu: (event: MouseEvent, index: number) => void;
+  addMenu: (event: MouseEvent) => void;
+  load: () => void;
+  copy: () => void;
+  remove: () => void;
+}
+
 /** What the grid shows and what its events do, worked out before it is drawn. */
-export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Files) {
+export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Files): DrawnData {
   const { host, item, doc, locked, change } = shown;
   const [chosen, choose] = useState('');
   const [most, showTo] = useState(STEP);
@@ -147,11 +173,11 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
     more: () => {
       showTo(most + STEP * 5);
     },
-    choose: (name: string) => {
+    choose: name => {
       choose(name);
       showTo(STEP);
     },
-    set: (row: number, column: number, value: string) => {
+    set: (row, column, value) => {
       edit(was => ({
         ...was,
         rows: cells(was.rows, was.fields.length).map((one, r) =>
@@ -159,7 +185,7 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
         ),
       }));
     },
-    paste: (row: number, column: number, text: string): boolean => {
+    paste: (row, column, text) => {
       if (fixed || !/[\t\n]/.test(text.trimEnd())) {
         return false;
       }
@@ -181,23 +207,23 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
       });
       return true;
     },
-    rename: (field: Field, name: string) => {
+    rename: (field, name) => {
       const next = plain(name);
       if (data && next !== field.name) {
         void run(text => format.write.renameField(text, data.name, field.name, next));
       }
     },
-    retype: (index: number, type: string) => {
+    retype: (index, type) => {
       edit(was => ({
         ...was,
-        fields: was.fields.map((one, at) => (at === index ? { ...one, type: type as ValueType } : one)),
+        fields: was.fields.map((one, at) => (at === index ? { ...one, type: type as ValueKind } : one)),
       }));
     },
     addField,
     addRow: () => {
       insertRow(sheet.rows.length);
     },
-    fieldMenu: (event: MouseEvent, index: number) => {
+    fieldMenu: (event, index) => {
       event.preventDefault();
       const entries: MenuEntry[] = [
         { label: 'Add Column', icon: 'plus', disabled: no, action: addField },
@@ -212,7 +238,7 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
       ];
       host.shell.menu(entries, event.clientX, event.clientY);
     },
-    rowMenu: (event: MouseEvent, index: number) => {
+    rowMenu: (event, index) => {
       event.preventDefault();
       host.shell.menu(
         [
@@ -246,7 +272,7 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
         event.clientY,
       );
     },
-    addMenu: (event: MouseEvent) => {
+    addMenu: event => {
       host.shell.menu(
         [
           {

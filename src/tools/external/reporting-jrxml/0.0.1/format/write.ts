@@ -27,7 +27,7 @@ import {
   type ReportFormat,
   type Sheet,
   type TableSaid,
-  type ValueType,
+  type ValueKind,
   titled as titledName,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { applied, elementsOf, readXml, textOf, type XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
@@ -1181,7 +1181,7 @@ function setProperty(report: Markup, held: Find, name: string, value: string | n
     report.insert(held, tag('property', { name, value }));
   }
 }
-const CLASSES: Readonly<Record<ValueType, string>> = {
+const CLASSES: Readonly<Record<ValueKind, string>> = {
   text: 'java.lang.String',
   number: 'java.lang.Double',
   date: 'java.util.Date',
@@ -1363,7 +1363,7 @@ function renameField(text: string, data: string, from: string, to: string): stri
   });
 }
 /* the value a parameter starts with, as Java of its type */
-function defaultOf(value: string, type: ValueType): string {
+function defaultOf(value: string, type: ValueKind): string {
   if (isExpression(value)) {
     return javaIn(value);
   }

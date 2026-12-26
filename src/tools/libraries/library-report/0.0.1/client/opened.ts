@@ -13,7 +13,7 @@
    Every change is made in the text of the file by the splices of its format, as one step of Undo, so everything it is
    not about stays as another program wrote it, and people who share a report change it together as text (spec 102).
    What is wrong in the file, and what of it cannot be worked out, is listed in the Problems. */
-import { h, type VNode } from 'preact';
+import { h, type RefObject, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   addsToSelection,
@@ -291,8 +291,61 @@ function usePictures(
   return source => (source?.startsWith('data:') ? source : source === undefined ? undefined : found[source]);
 }
 
-/** What the report shows and what its events do, worked out before it is drawn. */
-export function useReport(shown: ReportShown) {
+/* what a report that shows is drawn with (useReport), in pixels of the page at its own size */
+export interface DrawnReport {
+  stop: 2;
+  fault?: undefined;
+  mode: Mode;
+  looks: (to: Mode) => void;
+  scene: Scene;
+  marks: Scene['marks'];
+  pictureFor: (source: string | undefined) => string | undefined;
+  plane: RefObject<HTMLDivElement | null>;
+  width: number;
+  height: number;
+  shift: Point | undefined;
+  isMoving: (key: string) => boolean;
+  guides: Guide[];
+  boxes: Array<{ id: string; key: string; box: Box }>;
+  frames: Box[];
+  box: Box | undefined;
+  handles: Array<Point & { handle: Handle }>;
+  drawing: Box | undefined;
+  edge: { readonly key: string; readonly by: number } | undefined;
+  pressEdge: (sheet: Sheet) => (event: PointerEvent) => void;
+  pickSection: (section: string) => void;
+  pickedSection: string | undefined;
+  pageSetup: () => void;
+  typing: { key: string; text: string; box: Box; size: number } | null;
+  typed: (value: string) => void;
+  stopTyping: () => void;
+  tip: { text: string; x: number; y: number } | null;
+  empty: boolean;
+  dragging: boolean;
+  cursor: string | undefined;
+  canBand: boolean;
+  band: (elements: readonly string[], adds: boolean) => void;
+  unpick: () => void;
+  selecting: ReturnType<typeof selectingOf>;
+  shared: Presence | null;
+  others: Presence['others'];
+  boxFor: (key: string) => Box | undefined;
+  held: ReturnType<typeof useHeldSelect>;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  press: (event: PointerEvent) => void;
+  pressHandle: (handle: Handle) => (event: PointerEvent) => void;
+  doubled: (event: MouseEvent) => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  looked: () => void;
+  unfollow: (event: PointerEvent) => void;
+  follow: (id: string | null) => void;
+}
+
+/** What the report shows and what its events do, worked out before it is drawn: nothing while the document is on its
+    way, and only what is wrong where the file cannot be read. */
+export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: string } | DrawnReport {
   const { host, item, doc, picked, pick, locked, change, way, choose, together, groups, format } = shown;
   const [, again] = useState(0);
   useEffect(
@@ -387,11 +440,11 @@ export function useReport(shown: ReportShown) {
 
   if (!doc) {
     host.shell.edits.takes(() => ({}));
-    return { stop: 0 as const };
+    return { stop: 0 };
   }
   if (!scene) {
     host.shell.edits.takes(() => ({}));
-    return { stop: 1 as const, fault: report.fault?.message ?? failure ?? '' };
+    return { stop: 1, fault: report.fault?.message ?? failure ?? '' };
   }
   const { spots, sheets } = scene;
   const no = locked ? 'The report cannot be changed.' : null;
@@ -1079,7 +1132,7 @@ export function useReport(shown: ReportShown) {
         : selectedBox;
   const canResize = only && !only.fixed && only.kind !== 'other' && !locked && going === SELECT && !typing && box;
   return {
-    stop: 2 as const,
+    stop: 2,
     mode,
     looks,
     scene,
@@ -1113,7 +1166,7 @@ export function useReport(shown: ReportShown) {
     drawing: live?.does === 'draws' ? larger(live.box) : undefined,
     edge: live?.does === 'section' ? live : undefined,
     pressEdge,
-    pickSection: (section: string) => {
+    pickSection: section => {
       pick(SECTION + section);
     },
     pickedSection: picked.startsWith(SECTION) ? picked.slice(SECTION.length) : undefined,
@@ -1130,7 +1183,7 @@ export function useReport(shown: ReportShown) {
     dragging: live !== null,
     cursor: going === SELECT ? undefined : 'crosshair',
     canBand: !locked && going === SELECT,
-    band: (elements: readonly string[], adds: boolean) => {
+    band: (elements, adds) => {
       held.ended();
       const found = [...new Set(elements)];
       pick(pickedOf(adds ? joined(ids, found) : found));
@@ -1141,7 +1194,7 @@ export function useReport(shown: ReportShown) {
     selecting,
     shared,
     others: shared?.others ?? [],
-    boxFor: (key: string) => frame(key)[0],
+    boxFor: key => frame(key)[0],
     held,
     keys,
     menu,
@@ -1167,12 +1220,14 @@ export function useReport(shown: ReportShown) {
       }
     },
     /* a page that moves its surface itself follows no one */
-    unfollow: (event: PointerEvent) => {
+    unfollow: event => {
       if (shared?.following && !(event.target as Element).closest('.co-row')) {
         together?.follow(null);
       }
     },
-    follow: (id: string | null) => together?.follow(id),
+    follow: id => {
+      together?.follow(id);
+    },
   };
 }
 /* where things go on a sheet: within its margins, which what is moved snaps to */

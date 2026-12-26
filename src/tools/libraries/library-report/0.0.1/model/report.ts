@@ -5,7 +5,7 @@
 import type { ChartKind, Slot } from '../chart/kinds';
 import type { ChartData, ChartRange, LegendPlace } from '../chart/data';
 import type { Field, Sheet } from './data';
-import type { ValueType } from './values';
+import type { ValueKind } from './values';
 
 export interface Box {
   readonly x: number;
@@ -156,7 +156,7 @@ export interface DataSet {
 }
 export interface Parameter {
   readonly name: string;
-  readonly type: ValueType;
+  readonly type: ValueKind;
   readonly prompt: string;
   /* its value where nobody gave another, as an expression */
   readonly value: string;

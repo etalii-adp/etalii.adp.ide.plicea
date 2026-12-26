@@ -29,7 +29,7 @@ export async function pictureOf(file: File): Promise<string> {
   return new Promise((done, refused) => {
     const reader = new FileReader();
     reader.addEventListener('load', () => {
-      done(String(reader.result));
+      done(typeof reader.result === 'string' ? reader.result : '');
     });
     reader.addEventListener('error', () => {
       refused(new Error(`${file.name} could not be read.`));

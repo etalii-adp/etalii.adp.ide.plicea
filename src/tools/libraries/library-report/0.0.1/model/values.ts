@@ -1,7 +1,7 @@
 /* The values a report works with, and how they are read from a text and written in a format. A date is held without a
    time zone: what a file says is what the report shows, wherever it is looked at. */
 export type Value = string | number | boolean | Date | null;
-export type ValueType = 'text' | 'number' | 'date' | 'boolean';
+export type ValueKind = 'text' | 'number' | 'date' | 'boolean';
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?Z?)?$/;
 /** The date a text writes as 2026-12-26, with a time or without; undefined where it is none. */
@@ -20,7 +20,7 @@ export const readNumber = (text: string): number | undefined =>
   NUMBER.test(text.trim()) ? Number(text.trim()) : undefined;
 
 /** A text of the data as the type of its field reads it; null where the text says nothing or cannot be read so. */
-export function valueOf(text: string | undefined, type: ValueType): Value {
+export function valueOf(text: string | undefined, type: ValueKind): Value {
   if (text === undefined || (type !== 'text' && !text.trim())) {
     return null;
   }
@@ -36,7 +36,7 @@ export function valueOf(text: string | undefined, type: ValueType): Value {
   }
 }
 /** The type that all of some texts can be read as; text where none narrower fits. */
-export function typeOf(texts: readonly string[]): ValueType {
+export function typeOf(texts: readonly string[]): ValueKind {
   const said = texts.filter(one => one.trim());
   if (!said.length) {
     return 'text';

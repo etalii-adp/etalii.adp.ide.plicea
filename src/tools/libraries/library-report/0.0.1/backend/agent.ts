@@ -58,12 +58,12 @@ import {
   type TableSaid,
 } from '../model/report';
 import { colourOf } from '../layout/dress';
-import type { ValueType } from '../model/values';
+import type { ValueKind } from '../model/values';
 import { meta } from './meta';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
-const TYPES = ['text', 'number', 'date', 'boolean'] as const satisfies readonly ValueType[];
+const TYPES = ['text', 'number', 'date', 'boolean'] as const satisfies readonly ValueKind[];
 const LEGENDS = ['none', 'top', 'right', 'bottom', 'left'] as const;
 const SIDES = ['left', 'center', 'right'] as const;
 const text = (description: string, maxLength = 2000): AgentParameter => ({ type: 'string', maxLength, description });
@@ -516,7 +516,7 @@ export function reportAgent(format: ReportFormat, name: string, about: string): 
       kind: undefined,
       data: undefined,
       subtitle: undefined,
-    } as never);
+    });
   };
   const COLUMNS: AgentParameter = {
     type: 'array',
