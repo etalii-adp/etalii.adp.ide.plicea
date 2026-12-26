@@ -513,11 +513,16 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
     if (tool) {
-      /* it may add ways to show the items a person adds it to, which its calls are then answered for */
+      /* it may add ways to show the items a person adds it to, which its calls are then answered for; a tool that serves
+         files by their endings says how they look in the text editor */
       assert.deepEqual(
         Object.keys(tool).sort(),
-        [...(tool.adds ? ['adds'] : []), ...(tool.settings ? ['named', 'settings'] : [])],
-        `${folder} shows nothing but its settings and what it adds`,
+        [
+          ...(tool.adds ? ['adds'] : []),
+          ...(tool.look ? ['look'] : []),
+          ...(tool.settings ? ['named', 'settings'] : []),
+        ],
+        `${folder} shows nothing but its settings, the look of its files and what it adds`,
       );
       for (const added of tool.adds ?? []) {
         assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);

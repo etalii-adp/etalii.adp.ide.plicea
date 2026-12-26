@@ -20,6 +20,7 @@ export const named = {
 export const needs = [
   { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-language-data', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* the schema a file names at an address of the internet, fetched only where a person switched that on (FR-037) */

@@ -54,7 +54,7 @@ test('it serves HTML files everywhere, with a language service that is part of P
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.deepEqual(
     needs.map(need => need.tool),
-    ['ide-language'],
+    ['ide-language', 'library-color-schemes'],
   );
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-html');

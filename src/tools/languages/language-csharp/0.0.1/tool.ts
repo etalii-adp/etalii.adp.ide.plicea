@@ -17,7 +17,10 @@ export const named = {
 } as const satisfies ToolNamed;
 
 /* the IDE's part for languages, which keeps its sessions, starts its program and tells Problems what it finds */
-export const needs = [{ tool: 'ide-language', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+export const needs = [
+  { tool: 'ide-language', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-color-schemes', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): the Roslyn language server, which it starts, dotnet, which it
    asks for its runtimes, and the hosts their publisher's files are downloaded from where a person asks for that
