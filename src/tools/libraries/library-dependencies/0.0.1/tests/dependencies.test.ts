@@ -7,7 +7,7 @@ import { dependenciesChecks } from '../checks';
 import { cardsOf, composed, compositionsOf, examined, problemSaid } from '../composition';
 import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
-import { laidOut } from '../layout';
+import { along, laidOut } from '../layout';
 import { analysisSaid } from '../said';
 
 const language: DependenciesLanguage = {
@@ -143,6 +143,53 @@ test('every level lays the program out from left to right, with nothing over any
     }
     assert.ok(laid.lines.length > 0, level);
   }
+});
+
+test('with only what a choice uses, the rest leaves no gap, no frame and no or behind', () => {
+  const labels = (pick: Record<string, string>): string[] =>
+    [...laidOut(PROGRAM, 'both', [], pick).cards.values()].map(one => one.card.label).sort();
+  assert.deepEqual(labels({ live: 'No' }), ['App', 'Over', 'Program', 'SampleSource', 'Under']);
+  const whole = laidOut(PROGRAM, 'both');
+  const sample = laidOut(PROGRAM, 'both', [], { live: 'No' });
+  assert.deepEqual(
+    [whole.frames.map(one => one.all).sort(), sample.frames.map(one => one.all)],
+    [[false, true], [true]],
+  );
+  assert.ok(sample.height < whole.height && sample.width <= whole.width);
+  /* a card that is moved in the one picture stays where it was in the other */
+  const app = [...cards.keys()].find(id => labelOf(id) === 'App') ?? '';
+  const places = [{ level: 'both' as const, card: app, x: 700, y: 900, used: { live: 'No' } }];
+  assert.equal(laidOut(PROGRAM, 'both', places, { live: 'No' }).cards.get(app)?.y, 900);
+  assert.deepEqual(laidOut(PROGRAM, 'both', places).cards.get(app), whole.cards.get(app));
+  assert.deepEqual(readDependencies(writeDependencies({ ...PROGRAM, places })).document.places, places);
+});
+
+test('the lines of a card that is moved keep the style of the others, wherever it is put', () => {
+  const app = [...cards.keys()].find(id => labelOf(id) === 'App') ?? '';
+  for (const [x, y] of [
+    [300, 400],
+    [1500, 20],
+    [0, 700],
+  ]) {
+    const laid = laidOut(PROGRAM, 'both', [{ level: 'both', card: app, x, y }]);
+    assert.ok(laid.lines.some(line => line.from === app));
+    for (const line of laid.lines) {
+      assert.doesNotMatch(line.d, /C/, 'a line that curves');
+    }
+  }
+  /* what leads back goes around, and arrives from the left as any other */
+  const back = along({ x: 500, y: 10 }, { x: 100, y: 300 }, [], 150);
+  assert.deepEqual(
+    back.map(one => [one.x, one.y]),
+    [
+      [500, 10],
+      [520, 10],
+      [520, 150],
+      [80, 150],
+      [80, 300],
+      [100, 300],
+    ],
+  );
 });
 
 test('the file has an entry to a line, is read back as it was, and says what of it cannot be read', () => {

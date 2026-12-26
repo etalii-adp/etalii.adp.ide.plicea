@@ -7,9 +7,9 @@ What Plicea's tools for dependency injection share: the diagram of which type an
 ## What you can do
 
 - Show a program by its services, its types, or both, with the levels at the right of the bar above the diagram and Refresh as the last button there.
-- Choose between the compositions of a program with its switches, and see dimmed what is not used together.
+- Choose between the compositions of a program with its switches, and see dimmed what is not used together. Without Show what is not used, only what is used is left, laid out closer together.
 - Open the legend with the small icon in the corner of the canvas.
-- Move the cards: where they stand is kept for each level.
+- Move the cards: where they stand is kept for each level, and apart for the picture with only what is used.
 - Read what is wrong in the Problems window: what is missing, what lives longer than what it holds, and what needs itself.
 
 ## The file

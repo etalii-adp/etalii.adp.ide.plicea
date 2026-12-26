@@ -13,12 +13,14 @@ export const KEEPS = '.dependencies.adp';
 export const LEVELS = ['interfaces', 'both', 'classes'] as const;
 export type Level = (typeof LEVELS)[number];
 
-/* where a person moved a card to, on a level: its top left corner */
+/* where a person moved a card to, on a level: its top left corner. With used it is so where only what that choice of the
+   switches uses shows, which is a picture of its own (layout.ts, placedIn). */
 export interface Placed {
   readonly level: Level;
   readonly card: string;
   readonly x: number;
   readonly y: number;
+  readonly used?: Readonly<Record<string, string>>;
 }
 export interface DependenciesDocument extends Analysis {
   readonly language: string;
@@ -100,7 +102,10 @@ const SAYS: Readonly<Record<string, Says>> = {
     ((LEVELS as readonly unknown[]).includes(one.level)
       ? undefined
       : `has a level that is none of ${LEVELS.join(', ')}`) ??
-    (isNumber(one.x) && isNumber(one.y) ? undefined : 'has no x and y'),
+    (isNumber(one.x) && isNumber(one.y) ? undefined : 'has no x and y') ??
+    (one.used === undefined || (isObject(one.used) && Object.values(one.used).every(isText))
+      ? undefined
+      : 'says what is used in another form than a value for each switch'),
 };
 
 /* A switch and its values as the file says them. What they are called there is the source's own, and no id of Plicea,
@@ -200,7 +205,13 @@ export function readAgain(
     read: was.read,
     ...(files === undefined ? {} : { files }),
     ...lists,
-    places: was.places.filter(one => there.has(one.card)),
+    places: was.places.filter(
+      one =>
+        there.has(one.card) &&
+        Object.entries(one.used ?? {}).every(([id, value]) =>
+          analysis.switches.some(each => each.id === id && each.values.some(it => it.id === value)),
+        ),
+    ),
   };
   /* a source that reads as it did changes nothing of the file, not its day either */
   return writeDependencies(now) === writeDependencies(was) && was.read ? was : { ...now, read: day };

@@ -1,7 +1,8 @@
 /* Where everything of the diagram is: the cards in columns from where the program begins to what everything rests on,
    those that answer for one service together in a frame, and the lines between them along the gaps, each in a track of
-   its own. A card a person moved stays where they put it, and its lines curve to it. Nothing here draws. */
-import { cardsOf, composed, compositionsOf, rowOf, type Cap, type Card, type Link } from './composition';
+   its own. A card a person moved stays where they put it, and its lines turn their corners to it as all others do.
+   Nothing here draws. */
+import { cardsOf, composed, compositionsOf, rowOf, type Cap, type Card, type Link, type Pick } from './composition';
 import { bare, type Analysis } from './analysis';
 import type { Level, Placed } from './kept';
 
@@ -89,17 +90,21 @@ interface Unit {
   moved?: Spot;
 }
 
-/* what is linked in the whole of a program: every link of any of its compositions, with what is never used */
+/* what is linked in the whole of a program: every link of any of its compositions, with what is never used; or, by a
+   choice of its switches, every link of the compositions that leaves open, with only what those use */
 interface Whole {
+  readonly cards: ReadonlyMap<string, Card>;
   readonly links: readonly Link[];
   /* the services of which several are used at the same time */
   readonly together: ReadonlySet<string>;
 }
-function wholeOf(analysis: Analysis, cards: ReadonlyMap<string, Card>): Whole {
+function wholeOf(analysis: Analysis, all: ReadonlyMap<string, Card>, only?: Pick): Whole {
   const links = new Map<string, Link>();
   const together = new Set<string>();
-  for (const pick of compositionsOf(analysis.switches)) {
-    const { links: theirs } = composed(analysis, cards, pick, true);
+  const used = new Set<string>();
+  for (const pick of compositionsOf(analysis.switches, only)) {
+    const { links: theirs, used: here } = composed(analysis, all, pick, !only);
+    here.forEach(id => used.add(id));
     const counts = new Map<string, number>();
     for (const one of theirs) {
       links.set(`${rowOf(one.from, one.row)}>${one.to}`, one);
@@ -111,7 +116,8 @@ function wholeOf(analysis: Analysis, cards: ReadonlyMap<string, Card>): Whole {
       }
     }
   }
-  return { links: [...links.values()], together };
+  const cards = only ? new Map([...all].filter(([id]) => used.has(id))) : all;
+  return { cards, links: [...links.values()], together };
 }
 const serviceOf = (one: { readonly service: string; readonly key?: string }): string =>
   `${one.service}|${one.key ?? ''}`;
@@ -303,10 +309,33 @@ export function rounded(points: readonly Spot[], radius = 7): string {
   const last = way[way.length - 1];
   return `${d}L${last.x} ${last.y}`;
 }
-/* a line to or from a card a person moved */
-function curved(from: Spot, to: Spot): string {
-  const pull = Math.max(36, Math.abs(to.x - from.x) / 2);
-  return `M${from.x} ${from.y}C${from.x + pull} ${from.y} ${to.x - pull} ${to.y} ${to.x} ${to.y}`;
+/* where a line turns: at x, to go on at y */
+interface Turn {
+  readonly x: number;
+  readonly y: number;
+}
+/** The points of a line that turns at tracks on its way. Of a line to or from a card a person moved, the tracks that are
+    no longer between its two ends are left out; one that leads back goes around, at the height back. */
+export function along(from: Spot, to: Spot, turns: readonly Turn[], back: number): Spot[] {
+  const between = turns.filter(one => one.x >= from.x + TRACK && one.x <= to.x - TRACK);
+  if (!between.length && to.x >= from.x + 2 * TRACK) {
+    between.push({ x: Math.round((from.x + to.x) / 2), y: to.y });
+  }
+  if (!between.length) {
+    between.push({ x: from.x + CLEAR, y: back }, { x: to.x - CLEAR, y: to.y });
+  }
+  const points = [from];
+  between.forEach((turn, at) => {
+    const y = at === between.length - 1 ? to.y : turn.y;
+    points.push({ x: turn.x, y: points[points.length - 1].y }, { x: turn.x, y });
+  });
+  return [...points, to];
+}
+/* the height at which a line back passes: between what it links where there is room, else under both */
+function backOf(from: Unit, to: Unit): number {
+  const [high, low] = from.y <= to.y ? [from, to] : [to, from];
+  const under = high.y + high.height;
+  return Math.round(low.y - under >= TRACK ? (under + low.y) / 2 : Math.max(under, low.y + low.height) + SIZES.gap / 2);
 }
 
 /* ---- the whole --------------------------------------------------------------------------------------------------- */
@@ -319,13 +348,26 @@ const heightOf = (level: Level, card: Card, caps: number): number =>
   (bodyAt(level, card) ? SIZES.head : 0) +
   (level === 'interfaces' || !card.takes.length ? 0 : card.takes.length * SIZES.row + SIZES.pad);
 
+/** Whether a person moved a card in the picture that is meant: the one with everything on a level, or the one with only
+    what a choice uses. */
+export const placedIn = (one: Placed, level: Level, only?: Pick): boolean =>
+  one.level === level && pickKey(one.used) === pickKey(only);
+const pickKey = (pick: Pick | undefined): string =>
+  pick
+    ? JSON.stringify(
+        Object.keys(pick)
+          .sort((a, b) => (a < b ? -1 : 1))
+          .map(id => [id, pick[id]]),
+      )
+    : '';
+
 /** The diagram of a program on a level, with every composition of it in one picture: what shows of it by the choices of a
-    person is up to the view, so that nothing moves when they choose. */
-export function laidOut(analysis: Analysis, level: Level, places: readonly Placed[] = []): Laid {
-  const cards = cardsOf(analysis);
-  const { links, together } = wholeOf(analysis, cards);
+    person is up to the view, so that nothing moves when they choose. With only, a choice of its switches, the picture has
+    nothing but what that choice uses, as close together as if there were nothing else. */
+export function laidOut(analysis: Analysis, level: Level, places: readonly Placed[] = [], only?: Pick): Laid {
+  const { cards, links, together } = wholeOf(analysis, cardsOf(analysis), only);
   const groups = level === 'classes' ? new Map([...cards.keys()].map(id => [id, [id]])) : groupsOf(cards, links);
-  const moved = new Map(places.filter(one => one.level === level).map(one => [one.card, one]));
+  const moved = new Map(places.filter(one => placedIn(one, level, only)).map(one => [one.card, one]));
 
   /* the units, those the program begins with first */
   const unitOf = new Map<string, Unit>();
@@ -476,20 +518,13 @@ export function laidOut(analysis: Analysis, level: Level, places: readonly Place
       y: Math.round(line.to.y + inOf(line, within)),
     };
     const way = routes.get(line);
-    let d: string;
-    if (line.from.moved || line.to.moved || !way) {
-      d = curved(start, end);
-    } else {
-      const ys = [start.y, ...way.map(slot => Math.round(slot.y)), end.y];
-      const points: Spot[] = [start];
-      ys.slice(1).forEach((y, at) => {
-        const gap = line.from.rank + at;
-        const track = Math.round(gapAt[gap] + (trackAt[gap].get(line.id) ?? 0) * TRACK);
-        points.push({ x: track, y: ys[at] }, { x: track, y });
-      });
-      points.push(end);
-      d = rounded(points);
-    }
+    const turns = way
+      ? [...way.map(slot => Math.round(slot.y)), end.y].map((y, at): Turn => {
+          const gap = line.from.rank + at;
+          return { x: Math.round(gapAt[gap] + (trackAt[gap].get(line.id) ?? 0) * TRACK), y };
+        })
+      : [];
+    const d = rounded(along(start, end, turns, backOf(line.from, line.to)));
     return {
       id: `${rowOf(line.card, line.row)}>${line.id}`,
       from: line.card,
