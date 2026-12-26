@@ -257,7 +257,7 @@ export function useData(shown: Shown<ReportBox>, format: ReportFormat, files: Fi
             },
           },
           {
-            label: 'Example Data',
+            label: 'Starter Rows',
             icon: 'chart',
             action: () => {
               add(free('Example'), EXAMPLE);
