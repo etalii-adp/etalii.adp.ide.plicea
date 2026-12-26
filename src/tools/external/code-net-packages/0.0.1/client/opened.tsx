@@ -1,16 +1,14 @@
-/* What the .NET Package Management looks like, after Rider's NuGet window: the tabs Packages and Log, the bar of its
+/* What the .NET Package Management looks like, after Rider's NuGet window: the bar of its
    commands down the left, the list (its search, its scope and Prerelease, Installed and Discover, and the sections of
    the installed packages, each folded by its head) and the details of the package that is chosen beside or below it.
    Everything this draws is worked out in opened.ts (useNetPackages). */
 import type { ComponentChildren, VNode } from 'preact';
 import { InfinitySpark, Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { OutputPane } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { frameworkSaid, rangeSaid, severityOf } from '../model/nuget';
 import {
   countSaid,
   LISTS,
-  PAGES,
   useNetPackages,
   usePicture,
   viewWith,
@@ -554,23 +552,8 @@ export const NetPackages = (props: NetPackagesShown): VNode => {
   }
   return (
     <div class="tool net np">
-      <TabStrip label="NuGet">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={p.page === page}
-            choose={() => {
-              p.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
       {p.unreadable ? (
         <p class="net-none np-pad">{p.unreadable} Open it as text to put it right.</p>
-      ) : p.page === 'Log' ? (
-        <OutputPane lines={p.runs.output} clear={p.runs.clear} title="Log" none="Nothing was restored yet." />
       ) : (
         <PackagesPage p={p} />
       )}

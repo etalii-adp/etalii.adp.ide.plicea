@@ -45,6 +45,7 @@ import {
   look,
   startAnalysis,
   stopAnalysis,
+  showWritten,
   takesIn,
   useAnalysisOf,
   type AnalysisState,
@@ -89,7 +90,6 @@ interface Look {
   readonly test?: string;
   readonly outcome?: string;
   readonly byTime: boolean;
-  readonly output: boolean;
   readonly many: number;
 }
 const FIRST_MANY = 200;
@@ -100,7 +100,6 @@ const NOTHING: Look = {
   metric: 'findings',
   folder: '',
   byTime: false,
-  output: false,
   many: FIRST_MANY,
 };
 const looks = new Map<string, Look>();
@@ -373,6 +372,9 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }) {
         : (report?.address ?? '').replace('/dashboard?', '/project/issues?') + `&open=${one.key}`,
     /* whether the analysis is only looked at, by a guest of a collaboration */
     onlyLooks: host.service.forGuest,
+    showWritten: () => {
+      showWritten(item);
+    },
     with: takesIn(host, item),
     setTests: (on: boolean) => {
       choose(host, item, on ? { tests: true } : { tests: false, coverage: false });

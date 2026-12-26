@@ -5,13 +5,12 @@
    package.json without a shell of npm, and the package manager itself is run as the script of Node.js it is (manager.ts),
    so that nothing needs a shell on any system. Which node and which package manager is the person's to set (settings.ts). What a build by tsc finds wrong comes back as its diagnostics, which the pages list in the
    Problems; what the tests came to comes back from the JUnit XML the test runner of Node.js writes; what a running script
-   says is told to the pages line by line (push), with how it ended. Whatever needs the dependencies installs them first
+   says shows in the Console tool window line by line (ide-console), with how it ended. Whatever needs the dependencies installs them first
    where no node_modules folder is there yet, as a person would.
 
    The online version runs no programs, and a program without Node.js cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
-import { newShortGuid } from '../../../../core/platform/ids';
 import type {
   ToolCall,
   ToolCallIo,
@@ -24,7 +23,7 @@ import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from
 import { isTestFile, namePatternOf, testsInSource, type SourceTest } from './tests-source';
 import { NodeInspector, chatterOf } from './inspector';
 import { NODE_DEBUGS } from './debugs';
-import { OUTPUT, followed, running, type Following, type RunOutput } from './following';
+import { OUTPUTS, followed, scriptOutput, type Following } from './following';
 import { installOf, managerUsed } from './manager';
 import { nodeOf, type Manager, type Node } from './settings';
 import {
@@ -40,6 +39,13 @@ import {
   type DebugTelling,
   type RanFor,
 } from '../../../ide/ide-debug/0.0.1/public';
+import {
+  consoleCalls,
+  consoled,
+  consoledOn,
+  stopConsoled,
+  type ConsoleShown,
+} from '../../../ide/ide-console/0.0.1/public';
 
 /** What an install or a build came to. */
 export interface Built {
@@ -51,8 +57,6 @@ export interface Built {
   readonly unlisted?: readonly BuildDiagnostic[];
   /* the last lines it wrote, for what no diagnostic says */
   readonly tail: string;
-  /* whether the pages were told what it wrote as it came, so that they do not show the tail as well */
-  readonly told?: boolean;
   /* whether a person stopped it before it was done */
   readonly stopped?: boolean;
   /* the version of the TypeScript compiler that is installed for the package, which its build runs */
@@ -147,13 +151,11 @@ async function ranNode(
   root: string,
   cwd: string,
   words: readonly string[],
-  following?: Following,
+  following: Pick<Following, 'io'>,
+  how?: ConsoleShown,
 ) {
   try {
-    const where = { root, cwd, timeoutMs: LONG_MS, ...within };
-    const ran = following
-      ? await following.run(io, command, words, where, `node ${words.join(' ')}`)
-      : await io.run(command, words, where);
+    const ran = await following.io(io, how).run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
     if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) {
       throw new Error(NO_NODE);
     }
@@ -182,7 +184,7 @@ async function install(
   node: Node,
   root: string,
   folder: string,
-  following?: Following,
+  following: Following,
 ): Promise<Built & { readonly manager: Manager }> {
   const manager = node.manager ?? (await managerUsed(node.io, root, folder));
   const { command, words } = await installOf(node, root, manager);
@@ -194,21 +196,19 @@ async function install(
     /* the Corepack that brings pnpm or yarn asks nobody whether it may */
     env: { COREPACK_ENABLE_DOWNLOAD_PROMPT: '0', ...node.within.env },
   };
-  const ran = following
-    ? await following.run(node.io, command, words, within, `${manager} install`)
-    : await node.io.run(command, words, within);
+  const ran = await following.io(node.io, { called: `${manager} install` }).run(command, words, within);
   const output = `${ran.out}\n${ran.err}`;
   return {
-    ok: ran.code === 0 && !following?.stopped(),
+    ok: ran.code === 0 && !following.stopped(),
     code: ran.code,
     diagnostics: [],
     tail: tailOf(output),
-    ...(following ? { told: true, stopped: following.stopped() } : {}),
+    stopped: following.stopped(),
     manager,
   };
 }
 /* installs first where nothing is installed yet: what it wrote, and refused where it failed */
-async function installedFirst(node: Node, root: string, folder: string, following?: Following): Promise<string> {
+async function installedFirst(node: Node, root: string, folder: string, following: Following): Promise<string> {
   if (await installed(node.io, root, folder)) {
     return '';
   }
@@ -219,6 +219,13 @@ async function installedFirst(node: Node, root: string, folder: string, followin
     );
   }
   return `${done.manager} install\n${done.tail}\n`;
+}
+
+/* the same before a script starts, which has an output of its own: what the installation writes is in another */
+async function installedToRun(host: ToolServiceHost, node: Node, root: string, folder: string): Promise<void> {
+  if (!(await installed(node.io, root, folder))) {
+    await consoled(host, OUTPUTS.install, output => installedFirst(node, root, folder, output));
+  }
 }
 
 /* how long the check of an item's files is waited for once a build found something wrong */
@@ -351,7 +358,7 @@ async function inspected(
     throw new Error(`${packageNameOf(read, target)} has no script called ${given.script}.`);
   }
   const node = await nodeOf(host, tool);
-  await installedFirst(node, root, folder);
+  await installedToRun(host, node, root, folder);
   const inspector = new NodeInspector((address, told) => io.connect(address, told), telling.told);
   let first!: () => void;
   const attached = new Promise<void>(done => (first = done));
@@ -486,7 +493,7 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
       const built = await followed(host, 'build', async (one): Promise<Built> => {
         const before = await installedFirst(node, root, folder, one);
         if (one.stopped()) {
-          return { ok: false, code: 1, diagnostics: [], tail: tailOf(before), told: true, stopped: true };
+          return { ok: false, code: 1, diagnostics: [], tail: tailOf(before), stopped: true };
         }
         const ran = await ranNode(node, root, folder, ['--run', 'build'], one);
         const output = `${ran.out}\n${ran.err}`;
@@ -498,7 +505,6 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
           diagnostics,
           unlisted: await unlistedOf(host, diagnostics),
           tail: tailOf(before + output),
-          told: true,
           ...(one.stopped() ? { stopped: true } : {}),
           ...(compiler ? { compiler } : {}),
         };
@@ -537,7 +543,6 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
         return { ok: true, code: 0, diagnostics: [], tail: 'It holds no files of tests.', run: runOf([]) };
       }
       const node = await nodeOf(host, tool);
-      const before = await installedFirst(node, root, folder);
       /* the JUnit XML goes to what it writes out, read back below, and what a person reads to what it writes as errors */
       const words = [
         '--test',
@@ -548,7 +553,13 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
         ...tests.map(name => `--test-name-pattern=${namePatternOf(name)}`),
         ...files,
       ];
-      const ran = await ranNode(node, root, folder, words);
+      const { before, ran } = await consoled(host, OUTPUTS.test, async output => ({
+        before: await installedFirst(node, root, folder, output),
+        ran: await ranNode(node, root, folder, words, output, {
+          called: `node --test ${tests.length ? `(${tests.length} named tests)` : `(${files.length} files)`}`,
+          shown: (line, err) => (err ? { text: line, err: /^\s*[✖✗]/.test(line) } : undefined),
+        }),
+      }));
       const xml = /<\?xml[\s\S]*<\/testsuites>|<testsuites[\s\S]*<\/testsuites>/.exec(ran.out)?.[0] ?? '';
       const output = `${ran.out.replace(xml, '')}\n${ran.err}`;
       return {
@@ -593,30 +604,27 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
         throw new Error(`${packageNameOf(read, target)} has no script called ${script}.`);
       }
       const node = await nodeOf(host, tool);
-      await installedFirst(node, root, folder);
-      const id = newShortGuid();
+      await installedToRun(host, node, root, folder);
       const words = ['--run', script];
-      let started: { stop: () => void };
-      try {
-        started = await io.start(
-          node.command,
-          words,
-          { root, cwd: folder, ...node.within },
-          {
-            out: (line, err) => {
-              host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
+      return consoledOn(host, scriptOutput(script, of), async (output, ended) => {
+        try {
+          await output.io(io).start(
+            node.command,
+            words,
+            { root, cwd: folder, ...node.within },
+            {
+              out: () => undefined,
+              exit: code => {
+                ended(code);
+                host.push(EXITED, { run: output.id, code } satisfies RunExited);
+              },
             },
-            exit: code => {
-              running.delete(id);
-              host.push(EXITED, { run: id, code } satisfies RunExited);
-            },
-          },
-        );
-      } catch (error) {
-        throw missing(error);
-      }
-      running.set(id, started);
-      return { run: id, command: `${node.command} ${words.join(' ')} (${packageNameOf(read, target)})` };
+          );
+        } catch (error) {
+          throw missing(error);
+        }
+        return { run: output.id, command: `${node.command} ${words.join(' ')} (${packageNameOf(read, target)})` };
+      });
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
@@ -632,12 +640,7 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
       },
       ['run'],
     ),
-    run({ run }) {
-      const one = running.get(run);
-      one?.stop();
-      running.delete(run);
-      return { stopped: !!one };
-    },
+    run: ({ run }, host) => ({ stopped: stopConsoled(host, run) }),
   };
   const run_program: ToolCall<{ script: string; package?: string; seconds?: number }, RanFor> = {
     title: options.solution
@@ -671,12 +674,15 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
         throw new Error(`${packageNameOf(read, target)} has no script called ${script}.`);
       }
       const node = await nodeOf(host, tool);
-      await installedFirst(node, root, folder);
-      try {
-        return await ranFor(io, node.command, ['--run', script], { root, cwd: folder, ...node.within }, seconds);
-      } catch (error) {
-        throw missing(error);
-      }
+      await installedToRun(host, node, root, folder);
+      return consoled(host, scriptOutput(script, of), async output => {
+        try {
+          const within = { root, cwd: folder, ...node.within };
+          return await ranFor(output.io(io), node.command, ['--run', script], within, seconds);
+        } catch (error) {
+          throw missing(error);
+        }
+      });
     },
     agent: {
       description: `Runs a script of ${what} with node --run until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A server runs until its time is up.`,
@@ -718,6 +724,7 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
     stop,
     discover,
     run_program,
+    ...consoleCalls(what, options.family),
     ...debugCalls(tool, nodeLauncher(tool, options)),
   };
 }

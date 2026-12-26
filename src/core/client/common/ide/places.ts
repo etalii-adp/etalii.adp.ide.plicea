@@ -34,6 +34,7 @@ const DOCKS: Docked = {
   properties: 'right-bottom',
   git: 'bottom-left',
   debug: 'bottom-right',
+  console: 'bottom-left',
 };
 const ACTIVE: Shown = {
   'left-top': 'explorer',

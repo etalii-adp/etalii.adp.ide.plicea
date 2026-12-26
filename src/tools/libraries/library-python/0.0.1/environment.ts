@@ -12,6 +12,7 @@ import type {
   ToolRunIn,
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
+import type { ConsoleOutput } from '../../../ide/ide-console/0.0.1/public';
 import { folderOf, joined, slashed, textAt } from './paths';
 import { isGlob, readPyproject, workspaceHolds, type Pyproject } from './pyproject';
 import { HAS } from './scripts';
@@ -150,16 +151,21 @@ async function installerOf({ io, installer }: Settled): Promise<string | undefin
   }
   return uv;
 }
-/* runs one command of an install after another, until one fails */
+/* runs one command of an install after another, until one fails; what they write goes to an output of the console too */
 async function each(
   { io, within }: Pick<Settled, 'io' | 'within'>,
   root: string,
   cwd: string,
   commands: ReadonlyArray<readonly [command: string, words: readonly string[]]>,
+  written?: ConsoleOutput,
 ): Promise<Installed> {
+  /* uv and pip write as errors how far they are */
+  const through = written
+    ? written.io(io, { shown: (line, err) => ({ text: line, err: err && /^\s*error\b/i.test(line) }) })
+    : io;
   let output = '';
   for (const [command, words] of commands) {
-    const ran = await io.run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
+    const ran = await through.run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
     output +=
       [`$ ${[command, ...words].join(' ')}`, ran.out.trim(), ran.err.trim(), ''].filter(Boolean).join('\n') + '\n';
     if (ran.code !== 0) {
@@ -179,7 +185,12 @@ const pipWords = ({ folder, read }: Held): string[] => [
 
 /** Installs a project, or every project of the workspace it is in, with what they depend on into the .venv there, which
     is made where there is none. */
-export async function installed(settled: Settled, root: string, folder: string): Promise<Installed> {
+export async function installed(
+  settled: Settled,
+  root: string,
+  folder: string,
+  written?: ConsoleOutput,
+): Promise<Installed> {
   const { io, command, named } = settled;
   const top = await topOf(io, root, folder);
   const held = await projectIn(io, top);
@@ -189,27 +200,24 @@ export async function installed(settled: Settled, root: string, folder: string):
   const uv = await installerOf(settled);
   if (uv) {
     /* what is installed beside what the project names, as debugpy, stays (--inexact) */
-    return each(settled, root, top, [
-      [
-        uv,
-        [
-          'sync',
-          '--inexact',
-          ...(held.read.workspace ? ['--all-packages'] : []),
-          ...(named && command ? ['--python', command] : []),
-        ],
-      ],
-    ]);
+    const words = [
+      'sync',
+      '--inexact',
+      ...(held.read.workspace ? ['--all-packages'] : []),
+      ...(named && command ? ['--python', command] : []),
+    ];
+    return each(settled, root, top, [[uv, words]], written);
   }
   if (!command) {
     throw new Error(NO_PYTHON);
   }
   const words = (await projectsOf(io, held)).flatMap(pipWords);
   const python = pythonOf(top);
-  return each(settled, root, top, [
+  const commands = [
     ...((await there(io, python)) ? [] : [[command, ['-m', 'venv', '.venv']] as const]),
     ...(words.length ? [[python, ['-m', 'pip', 'install', '--disable-pip-version-check', ...words]] as const] : []),
-  ]);
+  ];
+  return each(settled, root, top, commands, written);
 }
 
 /* the last lines an install that failed wrote, as one sentence */
@@ -222,6 +230,7 @@ export async function pythonFor(
   tool: ToolDeclaring,
   root: string,
   folder: string,
+  written?: ConsoleOutput,
 ): Promise<Python> {
   const settled = await settledFor(host, tool);
   const { io, command, within } = settled;
@@ -234,7 +243,7 @@ export async function pythonFor(
   let venv = await venvAt(io, root, folder);
   let said = '';
   if (venv === undefined) {
-    const done = await installed(settled, root, folder);
+    const done = await installed(settled, root, folder, written);
     if (!done.ok) {
       throw new Error(`The project could not be installed (exit code ${done.code}): ${refusalIn(done.output)}`);
     }
@@ -260,6 +269,7 @@ export async function having(
   python: Python,
   root: string,
   module: string,
+  written?: ConsoleOutput,
 ): Promise<Python> {
   const { io, command, within, venv } = python;
   const has = async (): Promise<boolean> =>
@@ -281,6 +291,7 @@ export async function having(
     uv
       ? [[uv, ['pip', 'install', '--python', command, module]]]
       : [[command, ['-m', 'pip', 'install', '--disable-pip-version-check', module]]],
+    written,
   );
   if (!done.ok) {
     throw new Error(

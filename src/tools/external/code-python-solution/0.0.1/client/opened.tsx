@@ -1,10 +1,10 @@
 /* What a Python solution's designer looks like: the bar of actions at the top, the tabs of its pages under it (Members,
-   Dependencies, Output), and the page that is chosen as tables and forms. Everything this draws is worked out in
+   Dependencies), and the page that is chosen as tables and forms. Everything this draws is worked out in
    opened.ts (usePythonSolution); the bar, the dependencies and the output are library-python's, which the Python Project
    shows too. */
 import type { VNode } from 'preact';
 import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
-import { DependenciesPage, OutputPane, RunBar } from '../../../../libraries/library-python/0.0.1/client/public';
+import { DependenciesPage, RunBar } from '../../../../libraries/library-python/0.0.1/client/public';
 import {
   PAGES,
   usePythonSolution,
@@ -150,21 +150,17 @@ export const PythonSolution = (props: PythonSolutionShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {d.page === 'Output' ? (
-        <OutputPane lines={d.runs.output} clear={d.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {m.unreadable ? (
-              <p class="python-none">{m.unreadable} Open it as text to put it right.</p>
-            ) : d.page === 'Members' ? (
-              <Members s={s} />
-            ) : (
-              <DependenciesPage m={m} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {m.unreadable ? (
+            <p class="python-none">{m.unreadable} Open it as text to put it right.</p>
+          ) : d.page === 'Members' ? (
+            <Members s={s} />
+          ) : (
+            <DependenciesPage m={m} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

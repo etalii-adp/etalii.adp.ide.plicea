@@ -1,5 +1,6 @@
 /* The parts of the page follow the tools that are on (Peter, 2026-12-23): the Git and Commit tool windows while the
-   tool that serves git is on, and the Debug tool window while a tool that debugs a program is. */
+   tool that serves git is on, the Debug tool window while a tool that debugs a program is, and the Console
+   while one that builds, tests or runs something is. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
@@ -8,6 +9,7 @@ import { says, type Portal } from '../../src/core/client/common/ide/portal';
 import { switchToolsOff } from '../../src/core/loader/client/shown';
 import type { PagePart } from '../../src/core/client/common/tool/kit';
 import type { KindInfo } from '../../src/core/client/common/ide/types';
+import { part as console } from '../../src/tools/ide/ide-console/0.0.1/client/part';
 import { part as debug } from '../../src/tools/ide/ide-debug/0.0.1/client/part';
 
 const kind = (name: string, debugs?: readonly string[]): KindInfo =>
@@ -44,6 +46,15 @@ test('the Debug tool window is there only while the tool of a kind that debugs i
   assert.deepEqual(windows(), [], 'where none debugs');
   kinds = [kind('mindmap'), kind('netproj', ['.cs'])];
   assert.deepEqual(windows(), ['debug']);
+});
+
+test('the Console tool window is there only while a tool whose output it shows is on', () => {
+  says({ parts: [console] } as unknown as Portal);
+  let kinds = [kind('mindmap')];
+  kindsAre(() => kinds);
+  assert.deepEqual(windows(), [], 'where none writes');
+  kinds = [kind('mindmap'), { ...kind('netproj'), outputs: true }];
+  assert.deepEqual(windows(), ['console']);
 });
 
 test('looking a part up for an item goes through the kinds only where the part is for some', () => {

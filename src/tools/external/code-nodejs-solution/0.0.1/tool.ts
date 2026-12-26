@@ -26,6 +26,7 @@ export const kind = {
   /* the TypeScript and JavaScript files of a package take breakpoints: its scripts are debugged under the inspector of
      Node.js (library-nodejs, inspector.ts) */
   debugs: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
+  outputs: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the .NET tools, before the Node.js Project it

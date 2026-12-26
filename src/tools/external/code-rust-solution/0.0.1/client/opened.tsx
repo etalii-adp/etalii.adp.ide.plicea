@@ -1,17 +1,12 @@
 /* What a Rust solution's designer looks like: the bar of actions at the top, the tabs of its pages under it (Members,
-   Shared, Dependencies, Output), and the page that is chosen as tables and forms, the way RustRover shows a Cargo.toml
+   Shared, Dependencies), and the page that is chosen as tables and forms, the way RustRover shows a Cargo.toml
    and its workspace. A field is set when it is left or its choice changes. Everything this draws is worked out in
    opened.ts (useRustSolution); the bar, the fields, the dependencies and the output are library-rust's, which the Rust
    Project shows too. */
 import type { VNode } from 'preact';
 import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import { RESOLVERS } from '../../../../libraries/library-rust/0.0.1/public';
-import {
-  DependenciesPage,
-  FieldsPage,
-  OutputPane,
-  RunBar,
-} from '../../../../libraries/library-rust/0.0.1/client/public';
+import { DependenciesPage, FieldsPage, RunBar } from '../../../../libraries/library-rust/0.0.1/client/public';
 import { PAGES, useRustSolution, useTyped, viewWith, type RustSolutionShown, type RustSolutionView } from './opened';
 
 const Members = ({ s }: { s: RustSolutionView }): VNode => {
@@ -178,23 +173,19 @@ export const RustSolution = (props: RustSolutionShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {d.page === 'Output' ? (
-        <OutputPane lines={d.runs.output} clear={d.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {m.unreadable ? (
-              <p class="rust-none">{m.unreadable} Open it as text to put it right.</p>
-            ) : d.page === 'Members' ? (
-              <Members s={s} />
-            ) : d.page === 'Shared' ? (
-              <Shared s={s} />
-            ) : (
-              <DependenciesPage m={m} owner="workspace" dependencies={m.read.workspace?.dependencies ?? []} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {m.unreadable ? (
+            <p class="rust-none">{m.unreadable} Open it as text to put it right.</p>
+          ) : d.page === 'Members' ? (
+            <Members s={s} />
+          ) : d.page === 'Shared' ? (
+            <Shared s={s} />
+          ) : (
+            <DependenciesPage m={m} owner="workspace" dependencies={m.read.workspace?.dependencies ?? []} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
