@@ -15,9 +15,10 @@ import {
   type Change,
 } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { LINES } from '../service/collaborate/collaborate';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>
-  ({
+  standIn<ScribblesObject>({
     id,
     type: 'shape',
     order: 1,
@@ -27,9 +28,9 @@ const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject
     height: 20,
     primitive: 'basic/rectangle',
     ...more,
-  }) as ScribblesObject;
+  });
 const stroke = (id: string): ScribblesObject =>
-  ({ id, type: 'stroke', order: 2, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10] }) as ScribblesObject;
+  standIn<ScribblesObject>({ id, type: 'stroke', order: 2, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10] });
 const drawing = (...objects: ScribblesObject[]): ScribblesDocument => ({ objects });
 const lines = (document: ScribblesDocument): string[] => document.objects.map(lineOfObject).sort();
 const names: Record<string, string> = { h: 'Peter', a: 'Ana', b: 'Bo' };
@@ -68,13 +69,13 @@ test('a line of a change that a file could not hold, or an object twice, is refu
 });
 
 test('an end of a line that names a shape the change does not hold stays attached', () => {
-  const line = {
+  const line = standIn<ScribblesObject>({
     id: 'llllllllll',
     type: 'line',
     order: 3,
     from: { object: 'aaaaaaaaaa', anchor: 'right', x: 40, y: 10 },
     to: { x: 100, y: 10 },
-  } as ScribblesObject;
+  });
   const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line', LINES), LINES) as Change;
   assert.equal((back.set[0] as unknown as { from: { object?: string } }).from.object, 'aaaaaaaaaa');
 });

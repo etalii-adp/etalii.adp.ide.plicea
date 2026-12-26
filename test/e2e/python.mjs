@@ -112,7 +112,7 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     await row(page, 'forecast-cli').dblclick();
     await bar.waitFor();
     const own = await bar.locator('.python-config option').allTextContents();
-    await bar.locator('.python-config').selectOption({ index: own.findIndex(one => /^atlas-forecast/.test(one)) });
+    await bar.locator('.python-config').selectOption({ index: own.findIndex(one => one.startsWith('atlas-forecast')) });
     await bar.locator('.python-parameters').fill('forecast meadow-park --hours 24 --model last-week');
     await bar.locator('.python-parameters').blur();
     await bar.locator('.python-debug').click();

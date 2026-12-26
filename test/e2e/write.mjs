@@ -465,7 +465,9 @@ await test('a text that is typed in while the program is stopped is kept, and is
   another,
   errors,
 }) => {
-  let { program, clone, page } = await atlas(another, errors, { keep: true });
+  const begun = await atlas(another, errors, { keep: true });
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');
@@ -583,11 +585,11 @@ await test('a README.md and an .html dropped into a level show as a Markdown doc
     await row(page, 'Getting started').waitFor();
     const level = await onDisk(clone, `${DOCS}/.adp`, file => file.includes('name: "Getting started"'));
     assert(
-      /file: README\.md, name: "README", kind: adp\/document-markdown/.test(level),
+      level.includes('file: README.md, name: "README", kind: adp/document-markdown'),
       `The level's .adp has no entry for the README: ${level}`,
     );
     assert(
-      /file: notice\.html, name: "notice", kind: adp\/document-html/.test(level),
+      level.includes('file: notice.html, name: "notice", kind: adp/document-html'),
       `The level's .adp has no entry for the HTML file: ${level}`,
     );
   } finally {

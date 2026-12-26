@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { focused } from './events';
 import type { ReactNode } from './events';
 import { createPortal } from 'preact';
@@ -23,7 +24,7 @@ import {
  * It is drawn at the document's top, above every pane, and placed under the box's icons, in the window: inside the page
  * it was cut off by the page's own edges, behind the panes beside it.
  */
-export function NoteList(props: NoteListProps) {
+export function NoteList(props: NoteListProps): VNode {
   const { notes, number, definition, canEdit, onGesture } = props;
   const { kinds, operations, words, changing, setChanging, adding, setAdding, ref, spot, place, onKeyDown, add, save } =
     useNoteList(props);

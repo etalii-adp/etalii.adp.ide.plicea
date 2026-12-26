@@ -8,6 +8,7 @@
 
    Lines count from 1 here and from 0 in the inspector; files are paths of the computer, as the inspector's file
    addresses (file:///) name them. Nothing here starts a process or opens a socket itself: connect is handed in. */
+import { asText } from '../../../../core/platform/as-text';
 
 /** What the inspector of a process answers and tells, as far as this reads it. */
 interface Cdp {
@@ -110,7 +111,7 @@ export function valueOf(one: RemoteObject): string {
     case 'number':
     case 'boolean':
     case 'bigint':
-      return String(one.value ?? one.description);
+      return asText(one.value ?? one.description);
     case 'function':
       return (one.description ?? 'function').split('\n')[0] ?? 'function';
     default:
@@ -234,7 +235,7 @@ export class NodeInspector {
       case 'variables':
         return { variables: await this.variablesOf(Number(args.variablesReference ?? 0)) };
       case 'evaluate':
-        return this.evaluated(String(args.expression ?? ''), args.frameId as number | undefined);
+        return this.evaluated(asText(args.expression), args.frameId as number | undefined);
       case 'continue':
         await this.stepped(Number(args.threadId ?? 0), 'Debugger.resume');
         return { allThreadsContinued: false };
@@ -439,11 +440,11 @@ export class NodeInspector {
     const params = message.params ?? {};
     switch (message.method) {
       case 'Debugger.scriptParsed':
-        target.scripts.set(String(params.scriptId), String(params.url ?? ''));
+        target.scripts.set(String(params.scriptId), asText(params.url));
         return;
       case 'Debugger.paused': {
         target.paused = { frames: (params.callFrames ?? []) as CallFrame[] };
-        const reason = reasonOf(String(params.reason ?? ''), (params.hitBreakpoints ?? []) as string[], target.asked);
+        const reason = reasonOf(asText(params.reason), (params.hitBreakpoints ?? []) as string[], target.asked);
         target.asked = undefined;
         const data = params.data as RemoteObject | undefined;
         this.told('stopped', {

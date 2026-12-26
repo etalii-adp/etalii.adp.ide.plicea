@@ -1,9 +1,9 @@
-/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs. It
+/* What the tool says of itself to the pages (src/core/client/contract/statement.ts, ToolClient): gathered by tools.mjs. It
    is a tool a person adds to a .NET solution or a .NET project (Add Tool in its context menu, kept in its .adp under
    tools), and only there it adds Analysis to the ways the item shows in, Run Analysis to its context menu and Analysis of
    it to the run widget of the title bar. Its settings panel says which SonarQube it asks (tool-settings.ts). */
 import type { MenuEntry, RunConfiguration } from '../../../../../core/client/common/tool/kit';
-import type { AddedWay, ToolClient } from '../../../../../core/platform/client/statement';
+import type { AddedWay, ToolClient } from '../../../../../core/client/contract/statement';
 import { kind as solution } from '../../../code-net-solution/0.0.1/public';
 import { kind as project } from '../../../code-net-project/0.0.1/public';
 import { named } from '../tool';

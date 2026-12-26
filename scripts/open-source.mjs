@@ -88,7 +88,7 @@ export const repositoryPage = repository => {
   /* a package in a folder of a larger repository says so */
   const folder = typeof repository === 'object' && repository.directory ? repository.directory : '';
   const shown = secure(page);
-  return shown && folder && /github\.com/.test(shown) ? `${shown}/tree/HEAD/${folder}` : shown;
+  return shown && folder && shown.includes('github.com') ? `${shown}/tree/HEAD/${folder}` : shown;
 };
 
 /* the page of a package: its homepage, else its repository, else its page on the npm registry, each at https */

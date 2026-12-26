@@ -1,6 +1,7 @@
 /* What a description becomes in the New Project wizard (etalii.adp spec 127, contracts/proposals.md): the tools that fit
    it, each with the typed words that made it fit, in an order that is always the same. The rules are held with tools
    made up here; the twenty descriptions that were written beforehand are held against the tools of the build. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -182,7 +183,10 @@ test("the questions for a person who is unsure are made of the fields' and the t
   ]);
   for (const question of two.slice(1)) {
     for (const answer of question.answers) {
-      const tool = MADE.find(one => one.id === answer.id)!;
+      const tool = present(
+        MADE.find(one => one.id === answer.id),
+        'MADE.find(one => one.id === answer.id)',
+      );
       assert.ok(!answer.text.includes(tool.label), `${answer.text} names ${tool.label}`);
     }
   }

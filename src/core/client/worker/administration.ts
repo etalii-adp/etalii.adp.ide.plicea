@@ -30,7 +30,14 @@ export const EXAMPLE_DATA = 'examples/administration';
 const BRANCH = 'main';
 
 /** What the online version keeps of its administration portal, from its settings folder: all of it goes with Start Over. */
-export const adminFolders = (settings: string) => ({
+export const adminFolders = (
+  settings: string,
+): {
+  data: string;
+  program: { data: string; settings: string };
+  users: { data: string; settings: string };
+  session: string;
+} => ({
   data: `${settings}/admin-data`,
   program: { data: `${settings}/admin`, settings: `${settings}/admin-config` },
   /* the accounts of the users the data folder names: a user portal of their own, which no page of the online version is
@@ -101,8 +108,8 @@ export async function administration(
 async function signedIn(setUp: SetUp, file: string): Promise<string> {
   const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(() => ({}) as { session?: string });
-  if (kept.session && setUp.accounts.who(kept.session)) {
+    .catch(() => undefined);
+  if (kept?.session && setUp.accounts.who(kept.session)) {
     return kept.session;
   }
   const session = await setUp.accounts.signIn(present(setUp.accounts.all[0], 'setUp.accounts.all[0]'), true);

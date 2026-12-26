@@ -9,7 +9,8 @@ A designer for tables of what is known: rows with typed properties, views that f
 - Add properties of a type: text, number, selection, multiple selection, checkbox, date, relation and rollup.
 - Add rows, import them, and filter, sort and group them in views of their own.
 - Relate rows to rows of other tables, and roll up what they hold.
-- Let the agent fill the table, and work on it together with others through Collaborate.
+- Let the agent fill the table and show it as you ask: it filters, sorts, groups and nests rows, and hides, orders, wraps and freezes columns.
+- Work on it together with others through Collaborate.
 
 ## How it is kept
 

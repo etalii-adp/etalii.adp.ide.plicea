@@ -7,7 +7,15 @@
    its context menu, kept in its .adp under tools), and only there it adds the view History. It has no kind of its own.
    What it shows is read from the repository by its service (service/calls/calls.ts); nothing of it is kept in the
    project, and the repository is never changed. */
-import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import {
+  REPOSITORY,
+  type ToolAddedTo,
+  type ToolDiscovery,
+  type ToolNamed,
+  type ToolNeed,
+  type ToolPlace,
+  type ToolShared,
+} from '../../../../core/platform/kind';
 
 /* what its functions of the agent begin with, and what Settings > Tools call it */
 export const named = { name: 'githistory', label: 'Git History' } as const satisfies ToolNamed;
@@ -32,4 +40,10 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace): the history is read from the clone, also from that of a browser */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, runsOn, discovery } satisfies ToolShared;
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: 'Git History',
+  kinds: [REPOSITORY],
+} as const satisfies ToolAddedTo;
+
+export const tool = { named, needs, runsOn, discovery, addedTo } satisfies ToolShared;

@@ -817,7 +817,7 @@ if (union) {
     kept.drawing.objects = kept.drawing.objects.map(changes[who]);
     writeDrawing(clones[who], kept);
     const changed = must(clones[who], 'diff', '--numstat').trim();
-    if (!/^1\t1\t/.test(changed)) {
+    if (!changed.startsWith('1\t1\t')) {
       said.push(`the change of ${who} is not one line of the file: ${changed}`);
     }
     must(clones[who], 'add', '--all');

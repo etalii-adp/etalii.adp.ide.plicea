@@ -187,11 +187,10 @@ const LARGE: ReadonlyArray<readonly [string, string, string, 'underover' | 'subs
   ['iiint', '∭', 'triple integral', 'subsup'],
   ['oint', '∮', 'contour integral', 'subsup'],
 ];
-const large = (text: string, shape: 'underover' | 'subsup'): Item =>
-  ({
-    ...emptyBox(shape),
-    slots: [[token('mo', text, shape === 'underover' ? { movablelimits: 'false' } : {})], [], []],
-  }) as Item;
+const large = (text: string, shape: 'underover' | 'subsup'): Item => ({
+  ...emptyBox(shape),
+  slots: [[token('mo', text, shape === 'underover' ? { movablelimits: 'false' } : {})], [], []],
+});
 
 /** The names of functions, written upright with the application after them. */
 export const FUNCTIONS = [
@@ -234,7 +233,7 @@ const accent = (name: string, mark: string, title: string): Command =>
   structure(
     name,
     title,
-    () => ({ ...emptyBox('over', { attributes: { accent: 'true' } }), slots: [[], [token('mo', mark)]] }) as Item,
+    () => ({ ...emptyBox('over', { attributes: { accent: 'true' } }), slots: [[], [token('mo', mark)]] }),
     0,
     mark,
   );
@@ -254,7 +253,7 @@ export const COMMANDS: readonly Command[] = [
   structure('subsup', 'subscript and superscript', () => emptyBox('subsup'), 0, 'xₙᵐ'),
   structure('underset', 'under', () => emptyBox('under'), 0),
   structure('overset', 'over', () => emptyBox('over'), 0),
-  structure('lim', 'limit', () => ({ ...emptyBox('under'), slots: [[token('mi', 'lim')], []] }) as Item, 1, 'lim'),
+  structure('lim', 'limit', () => ({ ...emptyBox('under'), slots: [[token('mi', 'lim')], []] }), 1, 'lim'),
   structure(
     'binom',
     'binomial',
@@ -310,19 +309,22 @@ export const COMMANDS: readonly Command[] = [
   accent('dot', '˙', 'dot'),
   accent('ddot', '¨', 'two dots'),
   accent('tilde', '~', 'tilde'),
-  structure(
-    'underline',
-    'line under',
-    () => ({ ...emptyBox('under', { attributes: { accentunder: 'true' } }), slots: [[], [token('mo', '_')]] }) as Item,
-  ),
+  structure('underline', 'line under', () => ({
+    ...emptyBox('under', { attributes: { accentunder: 'true' } }),
+    slots: [[], [token('mo', '_')]],
+  })),
   { name: 'text', made: { kind: 'text' }, title: 'text', group: 'Structures', shows: 'abc' },
   ...LARGE.map(([name, text, title, shape]) => structure(name, title, () => large(text, shape), 1, text)).map(one => ({
     ...one,
     group: 'Large operators',
   })),
-  ...FUNCTIONS.map(
-    name => ({ name, made: { kind: 'function', text: name }, title: name, group: 'Functions', shows: name }) as Command,
-  ),
+  ...FUNCTIONS.map((name): Command => ({
+    name,
+    made: { kind: 'function', text: name },
+    title: name,
+    group: 'Functions',
+    shows: name,
+  })),
   ...GREEK.map(([name, text]) => sign(name, text, name, 'Greek', 'mi')),
   ...RELATIONS.map(([name, text, title]) => sign(name, text, title, 'Relations')),
   ...OPERATORS.map(([name, text, title]) =>

@@ -14,7 +14,8 @@
 #   tests and the merge of two clones in the unit part, and the taking away of tools; where only the folders of some
 #   tools changed, only their unit tests and those of the tools that need them run beside those of test/unit/, and only
 #   they are taken away (.github/select-tests.mjs); the other parts report at once that they leave it to the queue;
-# - the merge queue runs every test;
+# - the merge queue runs every test, and its jobs first cancel the runs of groups that are no longer in the queue, which
+#   would keep the runners from those that are (.github/leftover-runs.mjs);
 # - a change to develop runs no test: it is the commit the merge queue tested, since nothing reaches develop otherwise.
 name: Build
 
@@ -44,10 +45,19 @@ jobs:
   terminology:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to cancel the runs of queue groups that are gone
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # a group that is no longer in the queue gives its runners back (.github/leftover-runs.mjs)
+      - name: Cancel the runs of queue groups that are gone
+        if: github.event_name == 'merge_group'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/leftover-runs.mjs
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -69,6 +79,9 @@ jobs:
     name: plicea (${{ matrix.part }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to cancel the runs of queue groups that are gone
     # the longest part, unit, takes 24 to 27 minutes and a slow runner adds three more, which the limit of 30 cut off
     # while every test passed; a test that hangs ends the part rather than holding a runner for hours
     timeout-minutes: 45
@@ -113,6 +126,12 @@ jobs:
         with:
           persist-credentials: false
           path: plicea
+      # a group that is no longer in the queue gives its runners back (.github/leftover-runs.mjs)
+      - name: Cancel the runs of queue groups that are gone
+        if: github.event_name == 'merge_group'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/leftover-runs.mjs
       - name: Leave the tests of this part to the merge queue
         if: env.RUNS != 'true'
         run: echo "On a pull request the ${{ matrix.part }} part runs nothing; the merge queue runs it before the merge."
@@ -192,6 +211,9 @@ jobs:
     name: tools (${{ matrix.shard }})
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to cancel the runs of queue groups that are gone
     # a part that takes every tool away takes 15 to 29 minutes, and the limit of 30 cut one off on a slow runner
     timeout-minutes: 45
     strategy:
@@ -206,6 +228,12 @@ jobs:
         with:
           persist-credentials: false
           path: plicea
+      # a group that is no longer in the queue gives its runners back (.github/leftover-runs.mjs)
+      - name: Cancel the runs of queue groups that are gone
+        if: github.event_name == 'merge_group'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/leftover-runs.mjs
       - name: Choose the tools of the light run
         id: select
         if: github.event_name == 'pull_request'
@@ -269,11 +297,20 @@ jobs:
   plicea-large:
     if: github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # to cancel the runs of queue groups that are gone
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
+      # a group that is no longer in the queue gives its runners back (.github/leftover-runs.mjs)
+      - name: Cancel the runs of queue groups that are gone
+        if: github.event_name == 'merge_group'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/leftover-runs.mjs
       - name: See whether what it measures changed
         id: changed
         env:

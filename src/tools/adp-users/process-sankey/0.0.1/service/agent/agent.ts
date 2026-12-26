@@ -40,6 +40,7 @@ import {
 } from '../../client/operations';
 import { laidOut } from '../../client/layout';
 import { present } from '../../../../../../core/platform/present';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = SankeyDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -122,7 +123,7 @@ function setTexts(one: SankeyNode | SankeyFlow, args: Args, keys: readonly strin
     if (value.trim()) {
       set[key] = value.trim();
     } else {
-      delete set[key];
+      drop(set, key);
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }

@@ -10,6 +10,7 @@ import { isSourcePath } from '../../../../libraries/library-project-structure/0.
 import { language } from '../model/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const reads = userTools().reads.nodestructure;
 const SOURCE = 'export class Store { find() {} }\n';
@@ -41,13 +42,13 @@ test('a type the agent adds is read from its file, kept as YAML, and missed once
   assert.ok(doc && one?.is === 'type');
   assert.deepEqual([one.type, one.form, one.file], ['Store', 'class', 'src/outage.ts']);
   const text = form.write(
-    { header: [], id: 'x', name: 'Structure', kind: language.fileKind } as Parameters<typeof form.write>[0],
+    standIn<Parameters<typeof form.write>[0]>({ header: [], id: 'x', name: 'Structure', kind: language.fileKind }),
     doc,
   );
   assert.match(text, /^id: x\nname: "Structure"\nkind: adp\//);
   assert.deepEqual(agent.read(text), doc);
   const checked = (source: string) =>
-    checks({ text, document: doc, beside: () => Promise.resolve(source) } as Parameters<typeof checks>[0]);
+    checks(standIn<Parameters<typeof checks>[0]>({ text, document: doc, beside: () => Promise.resolve(source) }));
   assert.deepEqual(await checked(SOURCE), []);
   assert.equal((await checked('')).length, 1);
 });

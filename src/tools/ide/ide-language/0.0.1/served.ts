@@ -41,7 +41,7 @@ export interface LanguageProgram {
     readonly root: string;
     list: (folder: string) => Promise<readonly ToolListed[]>;
     uri: (file: string) => string;
-  }) => LanguageReady | void | Promise<LanguageReady | void>;
+  }) => LanguageReady | undefined | Promise<LanguageReady | undefined>;
   /** how the ways it offers to put a finding right are read, where it says them in a way of its own */
   readonly fixes?: LanguageFixing;
   /** true where it can run code of the project it opens, as build scripts: it starts only in a project a person trusts */

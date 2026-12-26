@@ -8,7 +8,7 @@ import {
   closed,
   lineAt,
   parted,
-  type SourceType,
+  type SourceDeclaration,
   type TypeForm,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { blanked } from '../../../../libraries/library-dotnet/0.0.1/public';
@@ -163,11 +163,11 @@ function typeNamed(rest: string): Named | undefined {
 }
 
 /** The types of a C# file, in the order they are written. */
-export function typesInSource(text: string): SourceType[] {
+export function typesInSource(text: string): SourceDeclaration[] {
   const code = blanked(text).replace(/^[ \t]*#.*$/gm, line => ' '.repeat(line.length));
   /* the namespaces and types whose bodies the reading is in, by where each ends */
   const scopes: Array<{ readonly name: string; readonly type: boolean; readonly end: number }> = [];
-  const found: SourceType[] = [];
+  const found: SourceDeclaration[] = [];
   const declared = new RegExp(
     `\\bnamespace\\s+([\\w.]+)\\s*([;{])` +
       `|(?<![\\w.@])((?:(?:${MODIFIERS})\\s+)*)(record\\s+struct|record\\s+class|class|record|struct|interface|enum|delegate)\\s+(?=[\\w@])`,
@@ -259,7 +259,7 @@ export function typesInSource(text: string): SourceType[] {
 
 /** The types of several files, by their names, with the parts of a partial type as one: it derives from what any part
     says and has the members of all, and is where its first part is. */
-export function joinedTypes<T extends SourceType>(types: readonly T[]): T[] {
+export function joinedTypes<T extends SourceDeclaration>(types: readonly T[]): T[] {
   const by = new Map<string, T>();
   for (const type of types) {
     const was = by.get(type.fullName);

@@ -6,6 +6,7 @@ import type { LentImports, ToolVersionThere } from '../../loader/loaded';
 import type { ToolNeed } from '../../platform/kind';
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
+import { drop } from '../../platform/drop';
 
 /* the levels that are kept by a project's storage */
 export type StoredLayer = 'host' | 'workspace' | 'project';
@@ -103,7 +104,7 @@ export class LayersStore {
   set(layer: StoredLayer, key: string, value: unknown): Promise<Done> {
     const values = { ...this[layer].values };
     if (value === undefined) {
-      delete values[key];
+      drop(values, key);
     } else {
       values[key] = JSON.stringify(value);
     }

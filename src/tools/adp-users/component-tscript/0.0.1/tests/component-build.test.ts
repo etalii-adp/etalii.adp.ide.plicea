@@ -25,11 +25,11 @@ function hostOf(folder: string | undefined, settings: Record<string, string> = {
   return {
     item: 'badge',
     project: folder ?? 'none',
-    settingOf: async (name: string, key: string) => (name === 'nodejs' ? settings[key] : undefined),
+    settingOf: (name: string, key: string) => Promise.resolve(name === 'nodejs' ? settings[key] : undefined),
     ...(folder ? { where: { root: folder, file: folder } } : {}),
     offered: { ownComputer: processes, online: !processes, processes, network: processes },
     push: () => undefined,
-    checked: async () => undefined,
+    checked: () => Promise.resolve(undefined),
     io: () => io,
   } as unknown as ToolServiceHost;
 }

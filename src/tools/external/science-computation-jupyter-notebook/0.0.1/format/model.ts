@@ -4,8 +4,8 @@
    it goes; the checks say what is wrong with it. Nothing here reads a disk. */
 import { fieldOf, parseJson, plainOf, type Fault, type JArray, type JObject, type JValue, type Parsed } from './json';
 
-export type CellType = 'code' | 'markdown' | 'raw';
-export const CELL_TYPES: readonly CellType[] = ['code', 'markdown', 'raw'];
+export type CellKind = 'code' | 'markdown' | 'raw';
+export const CELL_TYPES: readonly CellKind[] = ['code', 'markdown', 'raw'];
 
 /** A MIME bundle: a kind of content by its MIME type, as text (lines joined) or, for JSON kinds, as the value. */
 export type Bundle = Readonly<Record<string, unknown>>;
@@ -32,7 +32,7 @@ export interface Cell {
   readonly index: number;
   readonly id: string | undefined;
   /* a type nbformat does not know is read as raw, and said by `unknown` */
-  readonly type: CellType;
+  readonly type: CellKind;
   readonly unknown?: string;
   readonly source: string;
   readonly metadata: Readonly<Record<string, unknown>>;
@@ -152,7 +152,7 @@ function cellOf(node: JValue, index: number): Cell {
   return {
     index,
     id: id?.kind === 'string' ? id.value : undefined,
-    type: known ? (named as CellType) : 'raw',
+    type: known ? (named as CellKind) : 'raw',
     ...(known ? {} : { unknown: named }),
     source: textOf(fieldOf(node, 'source')),
     metadata,

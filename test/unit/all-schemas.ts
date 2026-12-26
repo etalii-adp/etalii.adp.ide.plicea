@@ -1,6 +1,7 @@
 /* The one schema that holds the settings schema of every tool of src/tools/adp-users and the sets gathered with it, made
    from the separate files: an .adp file is checked with the schema of the kind it names. No committed file names
    every tool (etalii.adp spec 110), so the tests that want them all make it here. */
+import { present } from '../../src/core/platform/present';
 import { readFileSync, readdirSync } from 'node:fs';
 import { versionOf } from '../../scripts/tool-needs.mjs';
 import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
@@ -18,7 +19,8 @@ const SETS = [
 ];
 
 type Kind = (typeof KINDS)[number];
-const folderOf = (kind: Kind): string => kind.type!.slice('adp/'.length, kind.type!.indexOf('@'));
+const folderOf = (kind: Kind): string =>
+  present(kind.type, 'kind.type').slice('adp/'.length, present(kind.type, 'kind.type').indexOf('@'));
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? SETS[0];
 const read = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, 'utf8'));
 

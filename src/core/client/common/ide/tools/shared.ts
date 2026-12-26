@@ -29,7 +29,7 @@ import {
   type Shown,
   type Tool,
 } from '../../tool/parts';
-import type { ToolHost } from '../../tool/contract';
+import type { ToolHost } from '../../../contract/contract';
 import { present } from '../../../../platform/present';
 
 /* the parts that hold nothing of the window are in src/core/client/common/tool/parts.ts, and the page has them from here too */
@@ -263,7 +263,9 @@ export function editor<T>(tool: {
     const said = typeof text === 'string' ? text : '';
     let kept = boxed.get(item.id);
     if (kept?.text !== said) {
-      boxed.set(item.id, (kept = { text: said, box: { text: said } as T }));
+      const box: object = { text: said };
+      kept = { text: said, box: box as T };
+      boxed.set(item.id, kept);
     }
     return kept.box as DeepReadonly<T>;
   };

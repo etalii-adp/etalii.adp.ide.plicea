@@ -1,5 +1,5 @@
 /* The documents a collaboration shares, as the host's page holds them and writes them (session.ts), whichever way the
-   form of their kind says they are kept (src/core/storage/collaborate/forms.ts): the document as its tool reads it, the text
+   form of their kind says they are kept (src/core/platform/service/sharing.ts): the document as its tool reads it, the text
    of its file read as a document (`ofText`), or the document with files of its level (`files`). Nothing here draws or
    knows a network. */
 import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';

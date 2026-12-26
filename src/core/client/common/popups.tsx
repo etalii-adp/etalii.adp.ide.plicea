@@ -3,8 +3,8 @@ import type { ComponentChild, VNode } from 'preact';
 import { hit } from './dom';
 import { shownKeys } from './keys';
 import { ico } from './symbols';
-import type { MenuEntry, MenuItem } from './menus';
-import { leadOf, type KeptSize, useMenuLine, useMenu, useDialog } from './popups-shared';
+import type { KeptSize, MenuEntry, MenuItem } from '../contract/popups';
+import { leadOf, useMenuLine, useMenu, useDialog } from './popups-shared';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
 export const MenuLine = (props: {

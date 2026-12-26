@@ -1,3 +1,6 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { TableColumn, TableGesture } from './table-types';
 import type { KeyboardEvent } from './events';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SurfaceNode, SurfaceOption } from '../../format/model';
@@ -26,8 +29,24 @@ export interface TagFieldProps {
   onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
 }
 
+/* what TagField is drawn with (useTagField) */
+export interface DrawnTagField {
+  words: { list: string; add: string; remove: string };
+  values: readonly string[];
+  listAt: { x: number; y: number } | null;
+  setListAt: Dispatch<StateUpdater<{ x: number; y: number } | null>>;
+  ref: RefObject<HTMLDivElement | null>;
+  optionOf: (value: string) => SurfaceOption | undefined;
+  carries: (option: SurfaceOption) => boolean;
+  add: (name: string) => unknown;
+  remove: (name: string) => unknown;
+  column: TableColumn;
+  raise: (gesture: TableGesture) => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+}
+
 /* what TagField shows and does, for its template */
-export function useTagField(props: TagFieldProps) {
+export function useTagField(props: TagFieldProps): DrawnTagField {
   const { label, edit, node, options, nodes, open, onClose, onGesture } = props;
   const { operations, params, words } = edit;
   const values = valuesOf(node, label);

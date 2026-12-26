@@ -156,7 +156,7 @@ jobs:
         shell: bash
     steps:
       # the app each system starts, and the files kept of it; latest.yml, latest-linux.yml and the blockmap are what the
-      # installed app updates itself from (src/desktop/updates.cjs)
+      # installed app updates itself from (src/desktop/updates.mjs)
       - name: Name the app and its files on ${{ matrix.os }}
         id: files
         run: |

@@ -33,6 +33,7 @@ import {
   needsGiven,
   PACKAGE_FILE,
   packageRefused,
+  addedToWith,
   discoveriesWith,
   discoveryOf,
   placesOf,
@@ -451,6 +452,10 @@ export class ProjectTools implements ToolsRun {
             this.came.discoveries,
             this.added.map(one => one.loaded),
           ),
+          addedTo: addedToWith(
+            this.came.addedTo,
+            this.added.map(one => one.loaded),
+          ),
         }
       : this.came;
     this.given = { ...this.given, tools: withAdded };
@@ -830,6 +835,7 @@ export class ProjectTools implements ToolsRun {
       ...tools,
       user: setWithout(setWithLoaded(tools.user, statements, loaded), statements, off),
       discoveries: discoveriesWith(tools.discoveries, loaded),
+      addedTo: addedToWith(tools.addedTo, loaded),
     };
   }
 

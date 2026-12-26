@@ -83,7 +83,7 @@ export function usePane({
   blocks: readonly MergeBlock[];
   at: number;
   on: MergeActions;
-}) {
+}): { side: MergeSide; title: string; blocks: readonly MergeBlock[]; at: number; on: MergeActions; left: boolean } {
   const left = side === 'yours';
   return { side, title, blocks, at, on, left };
 }

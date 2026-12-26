@@ -4,7 +4,7 @@
    with the few functions it adds (src/core/service/workspace/store-host.ts). Each member is what the store tools use,
    and no more. */
 import type { DescMessage, DescMethodUnary, MessageInitShape, MessageShape } from '@bufbuild/protobuf';
-import type { GitRoot } from '../../git/port';
+import type { GitRoot } from '../git-state';
 import type { ItemsForm } from './items';
 
 /* one change to a project's files, as a command carries them out (the program's write.ts has the same) */

@@ -93,9 +93,9 @@ test('the checks say what is wrong, where, and a reference to a project that is 
     run(newEmptyFile(), 'add_project_reference', { project: '../Gone/Gone.csproj' }).document,
     "run(newEmptyFile(), 'add_project_reference', { project: '...",
   );
-  const missing = await checks({ text: referencing, beside: async () => undefined });
+  const missing = await checks({ text: referencing, beside: () => Promise.resolve(undefined) });
   assert.ok(missing.some(one => one.message.includes('Gone.csproj, which is not there')));
-  const there = await checks({ text: referencing, beside: async () => '<Project />' });
+  const there = await checks({ text: referencing, beside: () => Promise.resolve('<Project />') });
   assert.ok(!there.some(one => one.message.includes('not there')));
 });
 
@@ -111,7 +111,7 @@ test('a project below a Directory.Packages.props is held to the versions it says
   const props =
     '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup><ItemGroup><PackageVersion Include="Serilog" Version="4.3.0" /></ItemGroup></Project>';
   /* two folders up, as at the top of a solution */
-  const beside = async (path: string) => (path === '../../Directory.Packages.props' ? props : undefined);
+  const beside = (path: string) => Promise.resolve(path === '../../Directory.Packages.props' ? props : undefined);
   const central = present(
     run(newEmptyFile(), 'add_package', { package: 'Serilog' }).document,
     "run(newEmptyFile(), 'add_package', { package: 'Serilog' })",

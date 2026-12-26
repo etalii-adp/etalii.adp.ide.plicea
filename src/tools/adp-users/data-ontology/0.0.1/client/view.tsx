@@ -87,7 +87,7 @@ export const Ontology = (props: {
 };
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
-export const Thumb = () => (
+export const Thumb = (): VNode => (
   <>
     <rect x="8" y="2" width="46" height="14" rx="3" />
     <rect x="134" y="2" width="46" height="14" rx="3" />

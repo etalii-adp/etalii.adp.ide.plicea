@@ -11,16 +11,9 @@ import {
 } from '../storage/rules';
 import { duplicateIds, join, kindError, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
 import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
-import {
-  readSettings,
-  readUserSettings,
-  writeSettings,
-  writeUserSettings,
-  type Entry,
-  type Settings,
-  type UserSettings,
-} from './settings';
-import { readDocument, stampDocument } from './document';
+import { readSettings, readUserSettings, writeSettings, writeUserSettings } from './settings';
+import type { Entry, Settings, UserSettings } from '../platform/adp-file';
+import { readDocument, stampDocument } from '../loader/documents';
 import { toolOf as typeOf } from '../platform/kind';
 
 /* the text of every file of a project, by its path from the project's root with / between its parts */

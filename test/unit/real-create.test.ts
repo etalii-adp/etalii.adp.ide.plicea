@@ -2,6 +2,7 @@
    as the folders and files of a project into an empty folder, with the .gitignore and .gitattributes of its root and
    a repository of its own where the folder is in none. Nothing is written where it is refused. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/core/service/common/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
-import { readDocument } from '../../src/core/disk/document';
+import { readDocument } from '../../src/core/loader/documents';
 import { fits, isAdpDocument } from '../../src/core/storage/rules';
 import { Levels, ViewMode } from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
@@ -73,7 +74,13 @@ test('a new project is written into a folder that is not there yet, in a reposit
     recipeIds: ['docs', 'service-csharp'],
   });
   assert.deepEqual(
-    [project!.name, project!.path, project!.repository, project!.root, project!.branch],
+    [
+      present(project, 'project').name,
+      present(project, 'project').path,
+      present(project, 'project').repository,
+      present(project, 'project').root,
+      present(project, 'project').branch,
+    ],
     ['Web Shop', folder, folder, '', 'trunk'],
   );
   assert.deepEqual(says, []);
@@ -82,7 +89,7 @@ test('a new project is written into a folder that is not there yet, in a reposit
   const root = await readFile(join(folder, '.adp'), 'utf8');
   assert.match(
     root,
-    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/data-query-sql, adp\/data-query-graphql, adp\/data-query-sparql, adp\/data-query-cypher, adp\/data-query-kql, adp\/data-query-promql, adp\/ai-prompt-queue, adp\/ai-anthropic-project, adp\/document-markdown, adp\/document-svg, adp\/content-bookmark-website, adp\/document-pdf, adp\/document-image, adp\/code-net-solution, adp\/code-net-project, adp\/code-net-packages, adp\/code-nodejs-solution, adp\/code-net-project-structure, adp\/code-nodejs-project, adp\/code-nodejs-project-structure, adp\/code-rust-solution, adp\/code-rust-project, adp\/code-rust-project-structure, adp\/code-python-solution, adp\/code-python-project, adp\/source-json, adp\/source-yaml, adp\/source-css, adp\/network-client-rest, adp\/network-client-websockets, adp\/network-client-grpc, adp\/network-client-tcp, adp\/network-client-udp, adp\/scene-usd, adp\/scene-gltf, adp\/scene-glb, adp\/scene-usd-binary, adp\/github-spec-kit\]\nchildren:\n/,
+    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/data-query-sql, adp\/data-query-graphql, adp\/data-query-sparql, adp\/data-query-cypher, adp\/data-query-kql, adp\/data-query-promql, adp\/ai-prompt-queue, adp\/ai-anthropic-project, adp\/document-markdown, adp\/document-svg, adp\/content-bookmark-website, adp\/document-pdf, adp\/document-image, adp\/code-net-solution, adp\/code-net-project, adp\/code-net-packages, adp\/code-nodejs-solution, adp\/code-net-project-structure, adp\/code-nodejs-project, adp\/code-nodejs-project-structure, adp\/code-rust-solution, adp\/code-rust-project, adp\/code-rust-project-structure, adp\/code-python-solution, adp\/code-python-project, adp\/source-json, adp\/source-yaml, adp\/source-css, adp\/network-client-rest, adp\/network-client-websockets, adp\/network-client-grpc, adp\/network-client-tcp, adp\/network-client-udp, adp\/network-snmp, adp\/scene-usd, adp\/scene-gltf, adp\/scene-glb, adp\/scene-usd-binary, adp\/github-spec-kit\]\nchildren:\n/,
   );
   assert.equal(await readFile(join(folder, '.gitignore'), 'utf8'), '.user.adp\npreview.cache\n');
   assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');
@@ -109,17 +116,27 @@ test('a new project is written into a folder that is not there yet, in a reposit
 
   /* it is the first of the list, and opens as what was planned: every element, and nothing wrong with any file */
   const list = await page.wire.call(Projects.method.read, {});
-  assert.deepEqual([list.projects.map(one => one.name), list.lastOpenedId], [['Web Shop'], project!.id]);
-  const opened = await page.wire.call(Projects.method.open, { projectId: project!.id });
-  assert.equal(opened.project!.errors, 0);
-  const items = (await hierarchy(page.wire, project!.id)).items;
+  assert.deepEqual(
+    [list.projects.map(one => one.name), list.lastOpenedId],
+    [['Web Shop'], present(project, 'project').id],
+  );
+  const opened = await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
+  assert.equal(present(opened.project, 'opened.project').errors, 0);
+  const items = (await hierarchy(page.wire, present(project, 'project').id)).items;
   assert.equal(items[0].name, 'Web Shop');
   const top = items.filter(item => item.parentId === items[0].id).map(item => item.name);
   assert.deepEqual(top.at(-1), 'Project brief');
   assert.ok(top.length > 1, top.join(', '));
-  assert.deepEqual((await page.wire.call(Status.method.read, { projectId: project!.id })).problems, []);
+  assert.deepEqual(
+    (await page.wire.call(Status.method.read, { projectId: present(project, 'project').id })).problems,
+    [],
+  );
   /* and what a person sets for themselves there is not offered to git */
-  await page.wire.call(Levels.method.setView, { projectId: project!.id, itemId: items[0].id, view: ViewMode.FILES });
+  await page.wire.call(Levels.method.setView, {
+    projectId: present(project, 'project').id,
+    itemId: items[0].id,
+    view: ViewMode.FILES,
+  });
   assert.ok(await there(join(folder, '.user.adp')));
   assert.doesNotMatch(git('status', '--porcelain', '--untracked-files=all'), /\.user\.adp/);
 });
@@ -135,9 +152,9 @@ test('every kind of solution with every recipe it is offered is written whole: e
       path: folder,
       ...asked,
     });
-    await page.wire.call(Projects.method.open, { projectId: project!.id });
-    const items = (await hierarchy(page.wire, project!.id)).items;
-    const problems = (await page.wire.call(Status.method.read, { projectId: project!.id })).problems;
+    await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
+    const items = (await hierarchy(page.wire, present(project, 'project').id)).items;
+    const problems = (await page.wire.call(Status.method.read, { projectId: present(project, 'project').id })).problems;
     assert.deepEqual(
       problems.filter(problem => problem.severity === Severity.ERROR).map(problem => problem.message),
       [],
@@ -156,8 +173,10 @@ test('every kind of solution with every recipe it is offered is written whole: e
     }
     const byId = new Map(items.map(item => [item.id, item]));
     const pathOf = (id: string): string => {
-      const item = byId.get(id)!;
-      return item.parentId && byId.get(item.parentId)!.parentId ? `${pathOf(item.parentId)}/${item.name}` : item.name;
+      const item = present(byId.get(id), 'byId.get(id)');
+      return item.parentId && present(byId.get(item.parentId), 'byId.get(item.parentId)').parentId
+        ? `${pathOf(item.parentId)}/${item.name}`
+        : item.name;
     };
     const made = new Set(items.slice(1).map(item => pathOf(item.id)));
     const missing = [...planned].filter(path => !made.has(path));
@@ -165,7 +184,9 @@ test('every kind of solution with every recipe it is offered is written whole: e
     assert.ok(asked.recipeIds.length > 3 && items.length > 10, size.id);
     /* a document that is an .adp of its own is one file that says what it is, and its level names it by its id and
        its file alone */
-    const own = (await filesIn(folder)).filter(path => isAdpDocument(path.split('/').pop()!));
+    const own = (await filesIn(folder)).filter(path =>
+      isAdpDocument(present(path.split('/').pop(), "path.split('/').pop()")),
+    );
     assert.ok(own.length > 0, `${size.id} has no document that is an .adp of its own`);
     for (const path of own) {
       const read = readDocument(await readFile(join(folder, path), 'utf8'));
@@ -194,7 +215,11 @@ test('a new project in a folder of a repository is of that repository, and one i
     sizeId: 'console',
   });
   assert.deepEqual(
-    [inside.project!.repository, inside.project!.root, inside.project!.branch],
+    [
+      present(inside.project, 'inside.project').repository,
+      present(inside.project, 'inside.project').root,
+      present(inside.project, 'inside.project').branch,
+    ],
     [repository, 'apps/empty', 'develop'],
   );
   assert.equal(await there(join(repository, 'apps', 'empty', '.git')), false);
@@ -205,7 +230,14 @@ test('a new project in a folder of a repository is of that repository, and one i
   await mkdir(clone);
   gitIn(clone)('init', '--quiet', '--initial-branch=main');
   const fresh = await page.wire.call(Projects.method.create, { name: 'Fresh', path: clone, sizeId: 'console' });
-  assert.deepEqual([fresh.project!.repository, fresh.project!.root, fresh.project!.branch], [clone, '', 'main']);
+  assert.deepEqual(
+    [
+      present(fresh.project, 'fresh.project').repository,
+      present(fresh.project, 'fresh.project').root,
+      present(fresh.project, 'fresh.project').branch,
+    ],
+    [clone, '', 'main'],
+  );
 });
 
 test('the examples are offered in a real workspace, and a copy of each is its files under the name it was given, with what its links lead to beside it, and opens without an error', async () => {
@@ -223,15 +255,15 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
       branch: example.branch,
       exampleId: example.id,
     });
-    assert.equal(project!.name, name);
-    assert.equal(project!.repository, folder);
-    assert.equal(project!.branch, example.branch);
+    assert.equal(present(project, 'project').name, name);
+    assert.equal(present(project, 'project').repository, folder);
+    assert.equal(present(project, 'project').branch, example.branch);
     assert.equal(gitIn(folder)('symbolic-ref', '--short', 'HEAD').trim(), example.branch);
-    const root = join(folder, ...project!.root.split('/').filter(Boolean));
+    const root = join(folder, ...present(project, 'project').root.split('/').filter(Boolean));
     assert.match(await readFile(join(root, '.adp'), 'utf8'), new RegExp(`\nname: "${name}"\n`));
-    const opened = await page.wire.call(Projects.method.open, { projectId: project!.id });
-    assert.equal(opened.project!.errors, 0, example.name);
-    const items = (await hierarchy(page.wire, project!.id)).items;
+    const opened = await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
+    assert.equal(present(opened.project, 'opened.project').errors, 0, example.name);
+    const items = (await hierarchy(page.wire, present(project, 'project').id)).items;
     assert.equal(items[0].name, name);
     /* a link into its own repository leads to what was written beside it, read as it is checked out */
     const links = items.filter(item => item.link);
@@ -243,26 +275,32 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
     }
     /* the applications of the Atlas example are each a repository of their own beside the project, with everything in
        it committed and no remote; the project holds none of their files, and its links lead there */
-    const beside = links.filter(link => link.link!.repository.startsWith('../'));
+    const beside = links.filter(link => present(link.link, 'link.link').repository.startsWith('../'));
     assert.equal(beside.length, example.id === 'atlas' ? 6 : 0, example.name);
     for (const link of beside) {
-      const own = gitIn(join(folder, link.link!.repository));
-      assert.equal(link.link!.repository, `../${basename(link.link!.repository)}`);
-      assert.equal(own('rev-parse', '--show-toplevel').trim(), join(base, basename(link.link!.repository)));
+      const own = gitIn(join(folder, present(link.link, 'link.link').repository));
+      assert.equal(
+        present(link.link, 'link.link').repository,
+        `../${basename(present(link.link, 'link.link').repository)}`,
+      );
+      assert.equal(
+        own('rev-parse', '--show-toplevel').trim(),
+        join(base, basename(present(link.link, 'link.link').repository)),
+      );
       assert.equal(own('symbolic-ref', '--short', 'HEAD').trim(), example.branch);
       assert.equal(own('status', '--porcelain', '--ignored'), '');
       assert.equal(own('rev-list', '--count', 'HEAD').trim(), '1');
       assert.equal(own('remote'), '');
-      assert.deepEqual([link.link!.ref, link.link!.root], ['', '']);
-      assert.ok(!existsSync(join(folder, basename(link.link!.repository))));
+      assert.deepEqual([present(link.link, 'link.link').ref, present(link.link, 'link.link').root], ['', '']);
+      assert.ok(!existsSync(join(folder, basename(present(link.link, 'link.link').repository))));
     }
     if (links.length) {
       linking = example.id;
     }
     if (links.length) {
-      assert.notEqual(project!.root, '', `${example.name} has links and is the folder itself`);
+      assert.notEqual(present(project, 'project').root, '', `${example.name} has links and is the folder itself`);
     } else {
-      assert.equal(project!.root, '', `${example.name} has no links and is not the folder itself`);
+      assert.equal(present(project, 'project').root, '', `${example.name} has no links and is not the folder itself`);
     }
   }
   assert.deepEqual(says, []);
@@ -273,7 +311,7 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
     exampleId: 'atlas',
   });
   assert.deepEqual(
-    (await hierarchy(page.wire, again.project!.id)).items
+    (await hierarchy(page.wire, present(again.project, 'again.project').id)).items
       .flatMap(item => (item.link?.repository.startsWith('../') ? [item.link.repository] : []))
       .sort(),
     [
@@ -296,11 +334,17 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
     path: join(repository, 'design', 'copy'),
     exampleId: linking,
   });
-  assert.equal(inside.project!.repository, repository);
-  assert.equal((await page.wire.call(Projects.method.open, { projectId: inside.project!.id })).project!.errors, 0);
-  const inner = (await hierarchy(page.wire, inside.project!.id)).items;
+  assert.equal(present(inside.project, 'inside.project').repository, repository);
+  assert.equal(
+    present(
+      (await page.wire.call(Projects.method.open, { projectId: present(inside.project, 'inside.project').id })).project,
+      'its project',
+    ).errors,
+    0,
+  );
+  const inner = (await hierarchy(page.wire, present(inside.project, 'inside.project').id)).items;
   for (const link of inner.filter(item => item.link)) {
-    assert.match(link.link!.root, /^design\/copy\//);
+    assert.match(present(link.link, 'link.link').root, /^design\/copy\//);
     assert.ok(
       inner.some(item => item.parentId === link.id),
       `the link ${link.name} shows nothing`,
@@ -315,14 +359,14 @@ test('a location that is not given is made of the name in the person’s own fol
   try {
     const { page } = await workspaceOf();
     const made = await page.wire.call(Projects.method.create, { name: 'Web Shop', sizeId: 'console' });
-    assert.equal(made.project!.path, join(home, 'git', 'web-shop'));
-    assert.equal(made.project!.branch, 'main');
+    assert.equal(present(made.project, 'made.project').path, join(home, 'git', 'web-shop'));
+    assert.equal(present(made.project, 'made.project').branch, 'main');
     const named = await page.wire.call(Projects.method.create, {
       name: 'Other',
       path: '~/work/other',
       sizeId: 'console',
     });
-    assert.equal(named.project!.path, join(home, 'work', 'other'));
+    assert.equal(present(named.project, 'named.project').path, join(home, 'work', 'other'));
     assert.ok(await there(join(home, 'work', 'other', '.adp')));
   } finally {
     process.env.HOME = before.HOME;
@@ -447,7 +491,7 @@ test('what a recipe names is written as its kind is kept: a folder with the file
     'data/start-here/notes.txt',
     'project-brief.md',
   ]);
-  const data = files.get('data/.adp')!;
+  const data = present(files.get('data/.adp'), "files.get('data/.adp')");
   assert.match(
     data,
     /\naccepts: \[adp\/structure-group, adp\/document-markdown, adp\/data-pipeline, adp\/[a-z-]+, adp\/test-folder-note\]\n/,
@@ -461,24 +505,28 @@ test('what a recipe names is written as its kind is kept: a folder with the file
       '  - { folder: flow }',
       '  - { file: a-b.md, name: "A b", kind: adp/document-markdown }',
       '  - { file: a-b-2.md, name: "a-b", kind: adp/document-markdown }',
-      `  - { file: Program.cs, name: "Main", kind: ${realCatalogue()
-        .kinds.find(kind => kind.name === 'srcfile')!
-        .type.replace(/@.*/, '')} }`,
+      `  - { file: Program.cs, name: "Main", kind: ${present(
+        realCatalogue().kinds.find(kind => kind.name === 'srcfile'),
+        'the one asked of realCatalogue',
+      ).type.replace(/@.*/, '')} }`,
       '  - { folder: shared }',
       '  - { folder: start-here }',
     ],
   );
   /* a new item starts with what its tool starts one with, as its file keeps it */
   assert.match(
-    files.get('data/shared/inner.mm')!,
+    present(files.get('data/shared/inner.mm'), "files.get('data/shared/inner.mm')"),
     /^\{\n {2}"root": \{\n {4}"id": "[0-9a-z]{25}",\n {4}"text": "Inner",[^]*\n\}\n$/,
   );
-  assert.match(files.get('data/flow/.adp')!, /\nname: "Flow"\nkind: adp\/data-pipeline@/);
+  assert.match(
+    present(files.get('data/flow/.adp'), "files.get('data/flow/.adp')"),
+    /\nname: "Flow"\nkind: adp\/data-pipeline@/,
+  );
   /* a document that is the files of a folder starts as its tool starts one: its files, and an .adp that says what it
      is */
   assert.equal(files.get('data/start-here/notes.txt'), newFolderNote().notes.join('\n') + '\n');
   assert.match(
-    files.get('data/start-here/.adp')!,
+    present(files.get('data/start-here/.adp'), "files.get('data/start-here/.adp')"),
     /\nid: [0-9a-z]{25}\nname: "Start here"\nkind: adp\/test-folder-note@[\d.]+\n$/,
   );
 });

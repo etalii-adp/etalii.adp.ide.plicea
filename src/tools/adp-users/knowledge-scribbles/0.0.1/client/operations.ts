@@ -53,6 +53,7 @@ import { primitiveOf } from './primitives';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
@@ -408,7 +409,7 @@ export function setLook(
     const next: Record<string, unknown> = { ...object };
     for (const key of has) {
       if (to[key] === defaultOf(key, object)) {
-        delete next[key];
+        drop(next, key);
       } else {
         next[key] = to[key];
       }

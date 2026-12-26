@@ -38,6 +38,7 @@ export const kind = {
     'netgrpc',
     'nettcp',
     'netudp',
+    'snmp',
     'mindmap',
     'timeline',
     'depgraph',

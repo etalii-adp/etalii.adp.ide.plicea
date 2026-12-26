@@ -1,6 +1,7 @@
 /* The groups of tabs the document area is split into, as plain data (common/ide/split-layout.ts): a group splits in
    two, goes again with the other part of its split in its place, finds the group at its right as Open in Right Split
    does, and the layout is kept and read back with the active group's tabs from the window's state. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -22,7 +23,7 @@ import type { Item } from '../../src/core/client/common/ide/types';
 
 const item = (id: string): Item => ({ id, name: id }) as unknown as Item;
 const [a, b, c] = [item('a'), item('b'), item('c')];
-const group = (id: string, ...tabs: Item[]): Group => ({ group: id, tabs, document: tabs[0]! });
+const group = (id: string, ...tabs: Item[]): Group => ({ group: id, tabs, document: present(tabs[0], 'tabs[0]') });
 const names = (layout: Layout): string[] => groupsOf(layout).map(one => one.group);
 
 test('a group splits at its right, below it, or before it, and goes again', () => {
@@ -71,9 +72,13 @@ test('the layout is kept with the active group from the window, and read back as
   const items = new Map([a, b].map(one => [one.id, one]));
   const read = layoutOf(kept, id => items.get(id), { tabs: [a], document: a });
   const [first, second] = groupsOf(read);
-  assert.deepEqual(first!.tabs, [a, b], 'what is gone (c) is left out');
-  assert.deepEqual([second!.tabs, second!.document], [[a], a], 'the active group holds what the window holds');
-  assert.equal(activeGroupId(), second!.group, 'and is the active one');
+  assert.deepEqual(present(first, 'first').tabs, [a, b], 'what is gone (c) is left out');
+  assert.deepEqual(
+    [present(second, 'second').tabs, present(second, 'second').document],
+    [[a], a],
+    'the active group holds what the window holds',
+  );
+  assert.equal(activeGroupId(), present(second, 'second').group, 'and is the active one');
   const single = layoutOf(undefined, id => items.get(id), { tabs: [b], document: b });
   assert.deepEqual(
     groupsOf(single).map(one => one.tabs),
@@ -92,6 +97,6 @@ test('a group of which nothing is left goes, and the others give way to what is 
     tab => tab !== b,
     () => a,
   );
-  const after = groupsOf(settled)[1]!;
+  const after = present(groupsOf(settled)[1], 'groupsOf(settled)[1]');
   assert.deepEqual([after.tabs, after.document], [[c, a], a], 'b is gone: its group shows the nearest item');
 });

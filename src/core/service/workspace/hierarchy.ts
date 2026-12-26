@@ -22,18 +22,9 @@ import { newFolderOf, starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { endingOf, PLAIN_FILE } from '../../disk/level';
 import { newDiskName, refusedIn, wholeName } from '../../disk/names';
-import {
-  isFlow,
-  isPlace,
-  readSettings,
-  readUserSettings,
-  SHARED_HEADER,
-  writeSettings,
-  writeUserSettings,
-  type Entry,
-  type Settings,
-} from '../../disk/settings';
-import { readDocument, stampDocument } from '../../disk/document';
+import { readSettings, readUserSettings, SHARED_HEADER, writeSettings, writeUserSettings } from '../../disk/settings';
+import { isFlow, isPlace, type Entry, type Settings } from '../../platform/adp-file';
+import { readDocument, stampDocument } from '../../loader/documents';
 import { newShortGuid } from '../../storage/ids';
 import {
   inSentence,
@@ -59,6 +50,7 @@ import { toolOf as typeOf, type NewFolderItem } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 import { present } from '../../platform/present';
 import { userTools } from '../../loader/set';
+import { drop } from '../../platform/drop';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -1098,7 +1090,7 @@ export async function setEntryKey(
   if (value) {
     keys[key] = value;
   } else {
-    delete keys[key];
+    drop(keys, key);
   }
   if (Object.keys(keys).length) {
     entry.keys = keys;

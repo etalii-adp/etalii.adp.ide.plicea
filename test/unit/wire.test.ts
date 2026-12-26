@@ -1,5 +1,6 @@
 /* The wire: calls as envelopes over a connection, and what happens when the connection loses a message, drops, or
    cannot be made at all. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { create, fromBinary, toBinary } from '@bufbuild/protobuf';
@@ -29,7 +30,8 @@ after(async () => {
   }
 });
 /* what answers the calls of a service, to put another answer in the place of one */
-const answersOf = async (server: Server): Promise<Answers> => (await server.shown.ready())!.server;
+const answersOf = async (server: Server): Promise<Answers> =>
+  present(await server.shown.ready(), '(await server.shown.ready())').server;
 
 /* short times, so a test waits milliseconds where a page would wait seconds */
 const quick: Partial<WireOptions> = { limitMs: 1500, retryMs: [5, 5, 5], pingMs: 0 };
@@ -61,7 +63,10 @@ async function opened(
   return {
     wire,
     projectId: projects.lastOpenedId,
-    pipelines: solution.items.find(x => x.name === 'Pipelines')!.id,
+    pipelines: present(
+      solution.items.find(x => x.name === 'Pipelines'),
+      'the one asked of solution.items',
+    ).id,
     events,
     states,
   };
@@ -205,9 +210,9 @@ test('a command that is sent again while it is still carried out, after a connec
   assert.equal(clone.started(), 1);
   /* a command the storage failed at has no answer, and is carried out anew when it is asked again */
   let tried = 0;
-  (await answersOf(world)).on(Projects.method.add, async () => {
+  (await answersOf(world)).on(Projects.method.add, () => {
     if (!tried++) {
-      throw new Error('The storage broke.');
+      return Promise.reject(new Error('The storage broke.'));
     }
     return {};
   });
@@ -302,7 +307,11 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   }
   const project = await whole(mine, mine.projects.lastOpenedId);
   const other = await whole(theirs, theirs.projects.lastOpenedId);
-  const find = (name: string, from = other) => [...from.solution.all()].find(x => x.name === name)!;
+  const find = (name: string, from = other) =>
+    present(
+      [...from.solution.all()].find(x => x.name === name),
+      'the value',
+    );
 
   /* a connection that is cut hears nothing until it is back */
   faults.cut();
@@ -313,7 +322,11 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   /* the page may be back before the rename is made, as on a busy computer: it read the item as it was added then, and
      the rename is told to it afterwards */
   await until(() => project.solution.byId(added.item.id)?.name === 'While you were away');
-  await until(() => project.solution.byId(added.item.id)!.parent?.name === 'Pipelines');
-  await until(() => project.solution.byId(added.item.id)!.vcs === 'U');
+  await until(
+    () =>
+      present(project.solution.byId(added.item.id), 'project.solution.byId(added.item.id)').parent?.name ===
+      'Pipelines',
+  );
+  await until(() => present(project.solution.byId(added.item.id), 'project.solution.byId(added.item.id)').vcs === 'U');
   assert.ok(told >= 1);
 });

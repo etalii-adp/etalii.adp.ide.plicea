@@ -35,6 +35,7 @@ import { untouched, type Mark } from '../document';
 import { earlierImage } from '../format/earlier';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const PHOTO = 'examples/atlas-platform/documentation/substation-inspection.jpg';
 const found = async (start: Uint8Array): Promise<readonly Finding[]> =>
@@ -264,20 +265,24 @@ function page(file = 'png:') {
     problems: { failed: (_item: Item, message: string) => failed.push(message) },
   } as unknown as ToolHost;
   const making: Making = {
-    read: async text =>
-      ({
-        bytes: new Uint8Array(),
-        info: {
-          format: text.startsWith('gif') ? 'gif' : 'png',
-          width: 400,
-          height: 300,
-          moves: text.includes('moves'),
-        },
-        picture: { of: text },
-        reduced: false,
-      }) as never,
-    write: async ({ from, doc, format }) =>
-      `${format === from.info.format ? '' : `${format} of `}${(from.picture as unknown as { of: string }).of} ${doc.turn} ${doc.adjust.brightness} ${doc.marks.length}`,
+    read: text =>
+      Promise.resolve(
+        standIn({
+          bytes: new Uint8Array(),
+          info: {
+            format: text.startsWith('gif') ? 'gif' : 'png',
+            width: 400,
+            height: 300,
+            moves: text.includes('moves'),
+          },
+          picture: { of: text },
+          reduced: false,
+        }),
+      ),
+    write: ({ from, doc, format }) =>
+      Promise.resolve(
+        `${format === from.info.format ? '' : `${format} of `}${(from.picture as unknown as { of: string }).of} ${doc.turn} ${doc.adjust.brightness} ${doc.marks.length}`,
+      ),
   };
   const session: Session = sessionOf(host, item, making);
   const see = async (): Promise<void> => {

@@ -14,8 +14,8 @@ import type { InsideForm } from '../../platform/service/inside';
 import type { ToolService } from '../../platform/service/statement';
 import type { Language } from '../../platform/client/language';
 import { ShownTools } from './shown';
-import type { ToolClient } from '../../platform/client/statement';
-import type { PagePart } from '../../client/common/tool/kit';
+import type { ToolClient } from '../../client/contract/statement';
+import type { PagePart } from '../../client/contract/contract';
 
 /* how a tool's documents are shared (spec 102) */
 type Sharing = Exclude<NonNullable<ToolService['collaborate']>, readonly unknown[]>;

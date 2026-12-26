@@ -1,7 +1,8 @@
+import type { VNode } from 'preact';
 import { type ConfirmDialogProps, useConfirmDialog } from './confirm-dialog';
 
 /* a yes or no question over the page, as the standalone IDE's dialog asks it: cancel is the default */
-export function ConfirmDialog(props: ConfirmDialogProps) {
+export function ConfirmDialog(props: ConfirmDialogProps): VNode | null {
   const {
     open,
     icon = 'mdi-help-circle-outline',

@@ -42,10 +42,11 @@ import { LOCATION_COLUMNS, LOCATION_KEYS, TOOL_LOCATIONS } from './tool-location
 import { pagePortal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { openedProject, pageStorage } from './storage';
-import type { EntryColumn, ToolSetting } from '../tool/types';
+import type { EntryColumn, ToolSetting } from '../../contract/types';
 import type { Tag } from '../settings/dialog';
 import type { FoundBy } from '../settings/tool-words';
 import { present } from '../../../platform/present';
+import { drop } from '../../../platform/drop';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
 /* the levels, from the least specific to the most */
@@ -128,7 +129,7 @@ export const PAGE_ABOUT: Partial<Record<string, string>> = {
 export const TOOLS_VIEW = 'features.toolsView';
 export const STRUCTURED = 'structured';
 /* how often the desktop app looks for a newer version, in minutes, 0 for only at its start and when asked (src/desktop/
-   updates.cjs); the page is the app's alone */
+   updates.mjs); the page is the app's alone */
 export const UPDATE_EVERY = 'updates.every';
 /* the keys of the author of the commits a visitor of the online version makes (etalii.adp spec 105, FR-012); the worker
    that answers for the online version reads them of the person's own level */
@@ -820,11 +821,11 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
   }
   if (level === 'user') {
     if (setting.own) {
-      personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value } as Personal);
+      personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value });
     } else {
       const values = { ...personal.get().values };
       if (value === undefined) {
-        delete values[setting.key];
+        drop(values, setting.key);
       } else {
         values[setting.key] = JSON.stringify(value);
       }

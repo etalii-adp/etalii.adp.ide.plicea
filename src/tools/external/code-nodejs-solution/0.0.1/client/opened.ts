@@ -11,6 +11,7 @@
    (library-nodejs's RunBar). Every change is written into the JSON as npm writes it, one step of Undo, so the file stays
    what npm and Node.js read; what is wrong with it is listed in the Problems by the tool's checks. Which script runs is
    this browser's, as WebStorm keeps a run configuration beside the project rather than in it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -146,7 +147,12 @@ export function useNodeSolution(shown: NodeSolutionShown): NodeSolutionView {
 }
 
 /** What is typed in the designer before it is added: a package chosen, or a folder by its path. */
-export function useTyped() {
+export function useTyped(): {
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+  path: string;
+  setPath: Dispatch<StateUpdater<string>>;
+} {
   const [chosen, choose] = useState('');
   const [path, setPath] = useState('');
   return { chosen, choose, path, setPath };

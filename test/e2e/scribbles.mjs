@@ -439,7 +439,9 @@ await test('draw: a stroke with each pen type, each stroke type, three sizes, a 
   errors,
 }) => {
   /* the person stays signed in, so that a window that is opened after the restart is theirs */
-  let { program, clone, page } = await charging(another, errors, clone => put(clone, EMPTY, BLANK), { keep: true });
+  const begun = await charging(another, errors, clone => put(clone, EMPTY, BLANK), { keep: true });
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await openTool(page, 'Load curve');
     await draws(page, { read: () => text(clone, EMPTY) });
@@ -495,7 +497,7 @@ await test("select: one object and several are selected, moved, scaled, turned, 
   errors,
 }) => {
   /* the person stays signed in, so that the window is theirs after the restart */
-  let { program, clone, page } = await charging(
+  const begun = await charging(
     another,
     errors,
     async clone => {
@@ -504,6 +506,8 @@ await test("select: one object and several are selected, moved, scaled, turned, 
     },
     { keep: true },
   );
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await openTool(page, 'Load curve');
     const level = await text(clone, `${LEVEL}/.adp`);
@@ -942,12 +946,12 @@ await test('large: on a drawing of five thousand strokes a stroke follows the po
     }
     const drawing = await longest();
     /* let go: the file holds the stroke as one added line, and nothing else of the clone changed */
-    const let_ = Date.now();
+    const letGo = Date.now();
     await page.mouse.up();
     const now = await onDisk(clone, LARGE, now => now.length > large.length, WRITTEN + 1000);
-    const writing = Date.now() - let_;
+    const writing = Date.now() - letGo;
     await page.locator(`#sc[data-objects="${STROKES + 1}"][data-waiting="0"]`).waitFor({ timeout: 10000 });
-    const shown = Date.now() - let_;
+    const shown = Date.now() - letGo;
     const settling = await longest();
     console.log(
       `      a drawing of ${Math.round(large.length / 1024)} kB: opened in ${opening} ms; a place of the pointer shows within ${slowest} ms, and the longest frame while drawing is ${Math.round(drawing)} ms; the stroke is in the file ${writing} ms after it was let go and in the document after ${shown} ms (longest frame ${Math.round(settling)} ms)`,
@@ -1040,12 +1044,12 @@ await test('large selection: on a drawing of five thousand strokes a hundred obj
       'how many objects are on the layer of what is moved',
     );
     /* let go: the move is one command, and the lines of the selected objects are the lines of the file that changed */
-    const let_ = Date.now();
+    const letGo = Date.now();
     await page.mouse.up();
     const now = await onDisk(clone, LARGE, now => now !== large, WRITTEN + 2000);
-    const writing = Date.now() - let_;
+    const writing = Date.now() - letGo;
     await page.locator('#sc:not([data-lifted])').waitFor({ timeout: 10000 });
-    const shown = Date.now() - let_;
+    const shown = Date.now() - letGo;
     const settling = await longest();
     console.log(
       `      ${selected.length} of ${STROKES} objects: selected by a frame in ${framed} ms; the selection shows where the pointer came to within ${slowest} ms, and the longest frame while it moves is ${Math.round(moving)} ms; the move is in the file ${writing} ms after it was let go and in the document after ${shown} ms (longest frame ${Math.round(settling)} ms)`,

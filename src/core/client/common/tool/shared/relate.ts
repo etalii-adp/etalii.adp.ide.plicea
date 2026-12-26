@@ -1,6 +1,6 @@
 /* What the template relate.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { Point } from '../types';
+import type { Point } from '../../../contract/types';
 import { follow, still } from '../../drag';
 
 /* what a drag of an arrow is told and asks: where the thing under a point of the page is (none where there is none),

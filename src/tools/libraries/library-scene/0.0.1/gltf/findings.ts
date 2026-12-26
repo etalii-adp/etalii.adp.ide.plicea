@@ -4,6 +4,7 @@
    is by its place in the JSON (/nodes/3/mesh), and, of a .gltf file, by the line that place is written on. What only
    the bytes of a buffer say, as whether its indices are in range, is not read here. Nothing here knows a page. */
 import { bytesOfComponent, componentsOf, glbParts, isObject, type GltfJson, type Json } from './read';
+import { asText } from '../../../../../core/platform/as-text';
 
 export interface GltfFinding {
   readonly severity: 'error' | 'warning';
@@ -285,7 +286,7 @@ export function assetFindings(json: GltfJson, glb: boolean, binLength?: number):
         } else if (parent.has(child as number)) {
           say(
             'error',
-            `Node ${String(child)} is the child of two nodes: a node has one parent`,
+            `Node ${asText(child)} is the child of two nodes: a node has one parent`,
             `${pointer}/children/${index}`,
             key,
           );
@@ -346,7 +347,7 @@ export function assetFindings(json: GltfJson, glb: boolean, binLength?: number):
       if (parent.has(root as number)) {
         say(
           'error',
-          `Node ${String(root)} is a root of the scene and the child of a node`,
+          `Node ${asText(root)} is a root of the scene and the child of a node`,
           `/scenes/${at}/nodes`,
           `scenes/${at}`,
         );
@@ -574,7 +575,7 @@ export function assetFindings(json: GltfJson, glb: boolean, binLength?: number):
       if (!isIndex(channel.sampler) || channel.sampler >= samplers.length) {
         say(
           'error',
-          `The channel names sampler ${String(channel.sampler)}, and the animation has ${samplers.length}`,
+          `The channel names sampler ${asText(channel.sampler)}, and the animation has ${samplers.length}`,
           `${here}/sampler`,
           key,
         );
@@ -592,7 +593,7 @@ export function assetFindings(json: GltfJson, glb: boolean, binLength?: number):
           key,
         );
       }
-      const what = `${String(target.node)}|${String(target.path)}`;
+      const what = `${asText(target.node)}|${asText(target.path)}`;
       if (target.path !== 'pointer' && targets.has(what)) {
         say('error', 'Two channels of an animation move the same thing of the same node', here, key);
       }

@@ -14,7 +14,7 @@
                                              stands, what it depends on. Every tool has it. What a new one starts with,
                                              what it brings to the New Project wizard and its form on disk are in its
                                              disk/ folder (scripts/tool-needs.mjs, DISK_PARTS).
-   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/core/platform/client/statement.ts, ToolClient)
+   src/tools/<set>/<tool>/client/client.ts   what the pages read (src/core/client/contract/statement.ts, ToolClient)
    src/tools/<set>/<tool>/service/service.ts what the service reads (src/core/platform/service/statement.ts, ToolService)
 
    Three files are taken by their being there: client/reads.ts, what keeps it from reading a document, disk/html.ts, the
@@ -84,7 +84,7 @@ const capabilitiesOf = text => ({
   holds: /\binside\b/.test(/export const tool = \{([^}]*)\}/.exec(text)?.[1] ?? ''),
   insideFile: /import \{ form as inside \} from '\.\/inside\/inside';/.test(text),
 });
-/* the members of a tool's client (src/core/platform/client/statement.ts) that every page reads of every tool at once */
+/* the members of a tool's client (src/core/client/contract/statement.ts) that every page reads of every tool at once */
 /* what a tool's client says that every page needs before it asks for any kind, each from a file of its own beside its
    client.ts, so that a page that loads the tool's views when first needed takes in that file alone (etalii.adp spec 116,
    part I): the language its files are highlighted as, and what a link says of itself */

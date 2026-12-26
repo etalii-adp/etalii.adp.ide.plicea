@@ -3,10 +3,11 @@
    (src/core/loader/packaged.ts), or, for the unit tests, of the tools' folders while they are bundled (scripts/tools.mjs); an
    entry point gives the sets it is made with (provideTools), in a module of its own that it imports first (its
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
-import type { Sharing } from '../storage/collaborate/forms';
+import type { Sharing } from '../platform/service/sharing';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
 import type {
   Starter,
+  ToolAddedTo,
   ToolDiscovery,
   ToolIo,
   ToolKind,
@@ -119,6 +120,8 @@ export interface GivenTools {
   readonly tags?: Readonly<Record<string, string>>;
   /* what a person finds each tool by that says it, by its folder (ToolShared.discovery) */
   readonly discoveries?: Readonly<Record<string, ToolDiscovery>>;
+  /* what each tool that is added to items is added to, by its folder (ToolShared.addedTo) */
+  readonly addedTo?: Readonly<Record<string, ToolAddedTo>>;
 }
 
 /* what a page gives: of each set only what the pages read */
@@ -202,6 +205,8 @@ export const toolPlaces = (): Readonly<Record<string, readonly ToolPlace[]>> => 
 export const toolTags = (): Readonly<Record<string, string>> => sets().tags ?? {};
 /* what a person finds each tool by that says it, by its folder */
 export const toolDiscoveries = (): Readonly<Record<string, ToolDiscovery>> => sets().discoveries ?? {};
+/* what each tool that is added to items is added to, by its folder */
+export const toolsAddedTo = (): Readonly<Record<string, ToolAddedTo>> => sets().addedTo ?? {};
 export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> => sets().readers ?? {};
 
 /* one set of several, as one catalogue: a kind in two of them is a mistake */

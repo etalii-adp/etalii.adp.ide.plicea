@@ -38,6 +38,7 @@ import {
   type ClientPage,
   type ClientShown,
 } from './page';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* a button that shows its icon alone, and says what it does */
 const Act = ({ icon, says, off, act }: { icon: string; says: string; off?: boolean; act: () => void }): VNode => (
@@ -216,7 +217,7 @@ const Pairs = ({
   };
   return (
     <div class="nc-grid nc-pairs" role="group" aria-label={label}>
-      {[...value, ...(locked ? [] : [{ name: '', value: '' } as Pair])].map((one, at) => (
+      {[...value, ...(locked ? [] : [{ name: '', value: '' }])].map((one, at) => (
         <div key={at} class="nc-grid-row">
           <input
             type="checkbox"
@@ -421,7 +422,7 @@ const Fields = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
           <div key={field.key} class={'nc-wide' + (field.form === 'text' ? ' nc-fill' : '')}>
             {field.label === p.tab ? null : <div class="nc-label">{field.label}</div>}
             <Edit p={p} field={field} request={request} />
-            {field.form === 'text' && /^\s*[[{]/.test(String(valueOf(field, request) ?? '')) ? (
+            {field.form === 'text' && /^\s*[[{]/.test(asText(valueOf(field, request))) ? (
               <button
                 type="button"
                 class="btn nc-lay"

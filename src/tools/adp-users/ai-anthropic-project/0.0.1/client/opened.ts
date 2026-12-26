@@ -1,3 +1,6 @@
+import type { Thread, Message } from '../format/read';
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { type VNode, h } from 'preact';
 import { draw, type Tool, type ToolHost, type Item, follow } from '../../../../../core/client/common/tool/kit';
 import { chosenOf, type ClaudeProjectDocument, type ChosenProject } from '../document';
@@ -75,7 +78,15 @@ export const usageText = (usage: Usage | NoUsage | undefined): string =>
           .join(' · ');
 
 /* what Conversation shows and what its events do, worked out before it is drawn */
-export function useConversation({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+export function useConversation({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }): {
+  thread: Thread | undefined;
+  said: { items: readonly Message[]; cursor: string } | undefined;
+  end: RefObject<HTMLDivElement | null>;
+  followLink: (address: string) => void;
+  host: ToolHost;
+  item: Item;
+  reading: Reading;
+} {
   const thread = reading.threads.find(one => one.id === reading.chosen);
   const said = reading.chosen ? reading.messages.get(reading.chosen) : undefined;
   const end = useRef<HTMLDivElement>(null);
@@ -97,7 +108,15 @@ export function useShown({
   item: Item;
   chosen: ChosenProject;
   source: string;
-}) {
+}): {
+  reading: Reading;
+  width: number;
+  grab: (event: PointerEvent) => void;
+  host: ToolHost;
+  item: Item;
+  chosen: ChosenProject;
+  source: string;
+} {
   const reading = readingOf(host, item, chosen.id);
   useEffect(
     () => () => {
@@ -126,7 +145,14 @@ export function useShown({
 }
 
 /* what Prompt shows and what its events do, worked out before it is drawn */
-export function usePrompt({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+export function usePrompt({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }): {
+  host: ToolHost;
+  reading: Reading;
+  text: string;
+  setText: Dispatch<StateUpdater<string>>;
+  go: () => Promise<void>;
+  usage: string;
+} {
   const [text, setText] = useState('');
   const go = async (): Promise<void> => {
     if (await send(host, item, reading, text)) {

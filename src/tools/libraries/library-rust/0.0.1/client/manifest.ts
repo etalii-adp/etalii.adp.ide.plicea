@@ -1,6 +1,7 @@
 /* What the designer of a Rust workspace and that of a crate share of their Cargo.toml: the file read, and a change of
    it, written into the text in place (../cargo-toml.ts) as one step of Undo. What is wrong with the file is listed in
    the Problems by the tools' checks; a change that is refused goes there too, as a failure of the item. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import { readCargoToml, type CargoBox, type CargoToml } from '../cargo-toml';
@@ -39,7 +40,16 @@ export function useManifest(shown: Shown<CargoBox>): ManifestView {
 /** Where a new dependency comes from, as the page Dependencies offers it. */
 export type Source = 'version' | 'path' | 'git' | 'workspace';
 /** What is typed on the page Dependencies before it is added. */
-export function useTypedDependency() {
+export function useTypedDependency(): {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  source: Source;
+  setSource: Dispatch<StateUpdater<Source>>;
+  value: string;
+  setValue: Dispatch<StateUpdater<string>>;
+  use: string;
+  setUse: Dispatch<StateUpdater<string>>;
+} {
   const [name, setName] = useState('');
   const [source, setSource] = useState<Source>('version');
   const [value, setValue] = useState('');
@@ -47,7 +57,12 @@ export function useTypedDependency() {
   return { name, setName, source, setSource, value, setValue, use, setUse };
 }
 /** What is typed on the page Features before it is added. */
-export function useTypedFeature() {
+export function useTypedFeature(): {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  enables: string;
+  setEnables: Dispatch<StateUpdater<string>>;
+} {
   const [name, setName] = useState('');
   const [enables, setEnables] = useState('');
   return { name, setName, enables, setEnables };

@@ -1,5 +1,6 @@
 /* The example agent on the program's service (etalii.adp spec 109, T027, T036): the conversations that are over,
    asking, the answer that arrives later, and what a conversation is kept apart from. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
@@ -105,7 +106,7 @@ test('the agent answers from the project as it is', async () => {
   const { project } = await page();
   const ask = async (text: string, about?: Item, conversation = ''): Promise<string> => {
     const id = await project.agent.ask(text, conversation, about);
-    return (await said(project, id, 2)).at(-1)!.text;
+    return present((await said(project, id, 2)).at(-1), '(await said(project, id, 2)).at(-1)').text;
   };
   const pipeline = named(project, 'Meter readings to Bronze');
   const ingestion = named(project, 'Ingestion');
@@ -133,7 +134,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 532 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 533 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
@@ -145,7 +146,7 @@ test('the agent answers from the project as it is', async () => {
     (await said(project, id, 4)).map(m => m.mine),
     [true, false, true, false],
   );
-  assert.equal(project.agent.conversation(id)!.messages, 4);
+  assert.equal(present(project.agent.conversation(id), 'project.agent.conversation(id)').messages, 4);
 });
 
 test('an empty question is refused', async () => {
@@ -160,9 +161,15 @@ test('a conversation is renamed and deleted, and is told to the other window', a
   const first = project.agent.conversations[0];
   const count = project.agent.conversations.length;
   await project.agent.rename(first.id, '  The pipeline and the model  ');
-  assert.equal(project.agent.conversation(first.id)!.title, 'The pipeline and the model');
+  assert.equal(
+    present(project.agent.conversation(first.id), 'project.agent.conversation(first.id)').title,
+    'The pipeline and the model',
+  );
   await later();
-  assert.equal(other.project.agent.conversation(first.id)!.title, 'The pipeline and the model');
+  assert.equal(
+    present(other.project.agent.conversation(first.id), 'what conversation answers').title,
+    'The pipeline and the model',
+  );
   assert.equal((await refused(project.agent.rename(first.id, ' '))).code, 'empty');
   await said(other.project, first.id);
   const done = await project.agent.remove(first.id);

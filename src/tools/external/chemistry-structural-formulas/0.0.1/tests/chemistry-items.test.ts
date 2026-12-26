@@ -48,16 +48,16 @@ test('molecules and their atoms are listed, and a new id is written in its place
 });
 
 test('the service says what is wrong on the line it is written in', async () => {
-  assert.deepEqual(await checks({ text: newEmptyFile(), beside: async () => undefined }), []);
+  assert.deepEqual(await checks({ text: newEmptyFile(), beside: () => Promise.resolve(undefined) }), []);
   const found = await checks({
     text: '<cml>\n<molecule id="m1">\n<atomArray>\n<atom id="a1" elementType="Qq" x2="0" y2="0"/>\n</atomArray>\n</molecule>\n</cml>\n',
-    beside: async () => undefined,
+    beside: () => Promise.resolve(undefined),
   });
   assert.equal(found.length, 1);
   assert.deepEqual(
     found.map(one => (typeof one === 'string' ? one : [one.severity, one.line])),
     [['error', 4]],
   );
-  const broken = await checks({ text: '<cml><molecule>', beside: async () => undefined });
+  const broken = await checks({ text: '<cml><molecule>', beside: () => Promise.resolve(undefined) });
   assert.ok(broken.some(one => typeof one !== 'string' && one.severity === 'error'));
 });

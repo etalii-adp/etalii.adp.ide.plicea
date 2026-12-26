@@ -249,6 +249,26 @@ const sortCompare = {
   }),
 };
 
+/* A type is named for what it is, not for how it is declared: no `IShape`, `ShapeInterface` or `ShapeType`
+   (ADP-NAMING-006). */
+const typeNames = {
+  create(context) {
+    const look = ({ id }) => {
+      if (/^I[A-Z][a-z]|.(?:Interface|Type)$/.test(id.name)) {
+        context.report({
+          node: id,
+          message: `Name ${id.name} for what it is, without an I before or a Type after it.`,
+        });
+      }
+    };
+    return {
+      TSInterfaceDeclaration: look,
+      TSTypeAliasDeclaration: look,
+      ClassDeclaration: node => node.id && look(node),
+    };
+  },
+};
+
 /* What a module exports that others call or build on, a function, a class, an interface or a type, says above itself
    what it is for, in a comment of its own (ADP-DOC-001). A second signature of an overloaded function shares the
    comment of the first, and a declaration file (.d.ts) leans on the comments of its module. */
@@ -323,5 +343,6 @@ export default {
     'replaced-groups': replacedGroups,
     'sort-compare': sortCompare,
     'state-from-callback': stateFromCallback,
+    'type-names': typeNames,
   },
 };

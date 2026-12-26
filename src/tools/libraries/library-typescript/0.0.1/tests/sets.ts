@@ -34,7 +34,10 @@ export async function setOf(name: string): Promise<TestSet> {
   return parse(await readFile(join(SETS, `${name}.yaml`), 'utf8')) as TestSet;
 }
 /** Writes files and links into a new folder, and answers it. */
-export async function placed(files: Readonly<Record<string, string>>, links: Readonly<Record<string, string>> = {}) {
+export async function placed(
+  files: Readonly<Record<string, string>>,
+  links: Readonly<Record<string, string>> = {},
+): Promise<string> {
   const root = await realpath(await tempFolder('typescript'));
   for (const [path, text] of Object.entries(files)) {
     await mkdir(dirname(join(root, path)), { recursive: true });
@@ -94,7 +97,7 @@ export async function record(name: string, faults: readonly string[]): Promise<v
 }
 
 /** A folder on the disk as a check is handed it, with what it was asked to read. */
-export function checkedAt(folder: string, item = folder) {
+export function checkedAt(folder: string, item = folder): { checked: CheckedFolder; read: string[]; asked: unknown[] } {
   const read: string[] = [];
   const asked: unknown[] = [];
   const run: ToolWork['run'] = request => {

@@ -51,10 +51,10 @@ const host = {
     on: () => () => {
       /* not needed here */
     },
-    call: async (of: Item, name: string, args: unknown) => {
+    call: (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
       if (name === 'discover') {
-        return {
+        return Promise.resolve({
           packages:
             of.id === 'outages'
               ? [
@@ -65,7 +65,7 @@ const host = {
                   },
                 ]
               : [],
-        } satisfies Discovered;
+        } satisfies Discovered);
       }
       const wanted = (args as { tests: string[] }).tests;
       const all = [
@@ -73,13 +73,13 @@ const host = {
         { name: 'summarize > lists the worst first', outcome: 'failed' as const, ms: 3, message: 'Expected 3' },
       ];
       const results = of.id !== 'outages' ? [] : wanted.length ? all.filter(one => wanted.includes(one.name)) : all;
-      return {
+      return Promise.resolve({
         ok: false,
         code: 1,
         diagnostics: [],
         tail: '',
         run: { results, passed: 0, failed: 0, skipped: 0 },
-      } satisfies Tested;
+      } satisfies Tested);
     },
   },
 } as unknown as ToolHost;

@@ -1,8 +1,9 @@
 /* A host who shares a part of an example and a guest who opens its link, for the tests of what a collaboration shares
    (spec 102): the host is a page of the program on a clone of the example, the guest the backend of the shared view. */
+import type { AnyHosting } from '../client/session';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import type { SharedPage } from '../../../../../core/client/common/tool/contract';
+import type { SharedPage } from '../../../../../core/client/contract/contract';
 import { ScopeGuestBackend } from '../../../../../core/service/backends/guest/scope';
 import { Storage, type Item, type ProjectStorage } from '../../../../../core/storage';
 import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
@@ -52,8 +53,10 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
       solution.release(holder);
     },
     canvas: () => ({ places: [], flows: [], notes: [] }),
-    writeCanvas: async (level, _before, now) =>
-      void drawn.push(`${level.kind} ${now.notes.map(note => note.text).join()}`),
+    writeCanvas: (level, _before, now) => {
+      drawn.push(`${level.kind} ${now.notes.map(note => note.text).join()}`);
+      return Promise.resolve();
+    },
     file: (owner, path) => {
       const read = content.file(owner, path, true);
       return (
@@ -74,8 +77,23 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
   };
 }
 
+/* what shared gives */
+export type SharedMade = Promise<{
+  real: Real;
+  hosting: AnyHosting;
+  hostings: Hostings;
+  project: ProjectStorage;
+  guest: ScopeGuestBackend;
+  item: (name: string) => Promise<Item>;
+  text: (of: Item, is: (now: string) => boolean) => Promise<string>;
+  onDisk: (file: string, is: (now: string) => boolean) => Promise<void>;
+  refused: string[];
+  ana: GuestCollaboration;
+  drawn: string[];
+}>;
+
 /** A host who shares an item of an example, and Ana, who opens its link. */
-export async function shared(example: string, path: string, before?: (real: Real) => Promise<void>) {
+export async function shared(example: string, path: string, before?: (real: Real) => Promise<void>): SharedMade {
   const real = await realOpened(example);
   await before?.(real);
   const root = path ? await real.item(path) : real.project.solution.root;

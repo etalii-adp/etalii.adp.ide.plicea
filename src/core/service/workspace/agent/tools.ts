@@ -25,6 +25,7 @@ import { keptNameRefused } from '../../../platform/service/tool-service';
 import { readKept } from '../system';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
+import { ITEMS_ABOUT, itemTools } from './items';
 import { LINKS_ABOUT, linkTools } from './links';
 import { TEXTS_ABOUT, textTools } from './texts';
 import { namedFunctionTools } from '../tool-functions';
@@ -34,6 +35,7 @@ import { toolOf } from '../../../platform/kind';
 import { callTools } from './calls';
 import type { AgentTool, AgentToolAnswer } from './function';
 import { documentFunctionFaults, schemaFaults } from './schemas';
+import { asText } from '../../../platform/as-text';
 
 export type { AgentTool, AgentToolAnswer };
 
@@ -318,7 +320,7 @@ export async function agentTools(
       'Reads a document: what it holds, and what is wrong with it. A document whose tool gives you no functions is read as its text, which replace_text and write_text change.',
     parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
     run: async args => {
-      const itemId = String(args.item ?? '');
+      const itemId = asText(args.item);
       const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
       if (!node) {
         throw new Refused('gone', `No document has the id "${itemId}". list_items gives the ids.`);
@@ -365,7 +367,7 @@ export async function agentTools(
           required: ['item', ...(one.parameters.required ?? [])],
         },
         run: async args => {
-          const { node, form: its } = await documentOf(String(args.item ?? ''));
+          const { node, form: its } = await documentOf(asText(args.item));
           if (its !== form) {
             throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
           }
@@ -377,25 +379,29 @@ export async function agentTools(
                 worker: workersFor(kindOf(opened, node).replace(/^adp\//, ''), opened.disk.id),
               })
             : undefined;
-          return changeForAgent(workspace, opened, nextCall(), node.id, text => {
+          const change = (text: string, file: string, beside?: string) => {
             const kind = opened.disk.kind(node)?.name;
             const done = one.run(form.read(text), args, {
               keys: node.found.keys,
               settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+              file,
+              ...(beside === undefined ? {} : { beside }),
               ...(kept ? { kept } : {}),
               ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
               text: done.document === undefined ? undefined : form.write(done.document, text),
+              beside: done.beside,
               label: done.label && `Agent: ${done.label}`,
               answer: {
                 said: done.said,
                 ...(done.file ? { file: done.file } : {}),
-                changed: done.document === undefined ? [] : [node.id],
+                changed: done.document === undefined && done.beside === undefined ? [] : [node.id],
                 step: done.label ? `${done.label} in ${node.found.name}` : undefined,
               } satisfies AgentToolAnswer,
             };
-          });
+          };
+          return changeForAgent(workspace, opened, nextCall(), node.id, change, form.beside);
         },
       })),
   );
@@ -407,18 +413,25 @@ export async function agentTools(
     (description, meta) => toldOf(description, meta, true),
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
+  const items = itemTools(workspace, opened, nextCall);
   const texts = textTools(workspace, opened, nextCall, node => formOf(opened, node));
   const links = linkTools(workspace, opened.disk.id, nextCall);
   /* the functions of the tools without a kind, on no document, as an Overpass query (../tool-functions.ts) */
   const named = await namedFunctionTools(workspace, accountOf(workspace, call), opened);
   /* Plicea's own say what calling them does in their description, as a tool's functions do (toldOf) */
   const tools = [
-    ...[...hierarchy, ...texts, ...links, listDocuments, readDocument, ...(webFetch ? [downloadCheckTool()] : [])].map(
-      (one): AgentTool => ({
-        ...one,
-        description: toldOf(one.description, { effect: one.effect }),
-      }),
-    ),
+    ...[
+      ...hierarchy,
+      ...items,
+      ...texts,
+      ...links,
+      listDocuments,
+      readDocument,
+      ...(webFetch ? [downloadCheckTool()] : []),
+    ].map((one): AgentTool => ({
+      ...one,
+      description: toldOf(one.description, { effect: one.effect }),
+    })),
     ...own,
     ...called,
     ...named.map(({ meta, ...one }): AgentTool => ({ ...one, description: toldOf(one.description, meta) })),
@@ -429,6 +442,7 @@ export async function agentTools(
   const context = [
     'You can read and change documents of the project with the functions you are given. Each change is one step the person can undo. Every function that reads or changes a document takes "item", the id of that document, as list_items gives it: give it in every call. When you are asked to change a document, change it with the functions rather than describing what you would do, then say what you changed. A large change can take many calls: make them in turns of a few calls each, until it is done.',
     HIERARCHY_ABOUT,
+    ITEMS_ABOUT,
     TEXTS_ABOUT,
     LINKS_ABOUT,
     webFetch ? DOWNLOAD_CHECK_SAID : '',

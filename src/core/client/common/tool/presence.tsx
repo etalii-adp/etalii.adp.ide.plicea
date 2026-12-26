@@ -4,7 +4,7 @@
    a drawing, a mind map or a causal loop diagram, and it lies over the document area: a tween between documents never
    moves or fades it (Peter, 2026-12-07). A colour of an avatar is a token of both themes (tokens.css), by its name. */
 import type { VNode } from 'preact';
-import type { Collaborator, Presence } from './contract';
+import type { Collaborator, Presence } from '../../contract/contract';
 import { FIGURE_ICONS } from './figures';
 import { Steady } from './shared/shared.tsx';
 import { avatarColour, useSelectionFrame, usePresenceRow } from './presence';

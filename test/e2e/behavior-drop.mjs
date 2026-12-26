@@ -52,8 +52,8 @@ const across = labels =>
 /* starts reading where every node is, by its label, at every frame */
 const watch = () =>
   page.evaluate(() => {
-    const frames = (window.__frames = []);
-    window.__watching = true;
+    const frames = (window.framesSeen = []);
+    window.isWatching = true;
     const read = () => {
       const plane = document.querySelector('#doc .abm-diagram')?.getBoundingClientRect();
       const frame = {};
@@ -63,7 +63,7 @@ const watch = () =>
         frame[element.querySelector('.abm-label')?.textContent ?? ''] = [box.x - plane.x, box.y - plane.y];
       }
       frames.push(frame);
-      if (window.__watching) {
+      if (window.isWatching) {
         requestAnimationFrame(read);
       }
     };
@@ -71,8 +71,8 @@ const watch = () =>
   });
 const watched = () =>
   page.evaluate(() => {
-    window.__watching = false;
-    return window.__frames;
+    window.isWatching = false;
+    return window.framesSeen;
   });
 
 /* drags a node by so much, lets it go, and gives every frame from just before the release until the files are saved */

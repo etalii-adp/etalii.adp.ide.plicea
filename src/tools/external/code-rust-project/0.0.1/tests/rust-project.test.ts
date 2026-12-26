@@ -75,7 +75,7 @@ test('the agent reads the crate and changes its fields, dependencies and feature
 test('the checks say what is wrong, where', async () => {
   assert.deepEqual(await checks({ text: newExampleFile('grid') }), []);
   const text = `${newExampleFile('grid')}readings = { path = "../readings" }\n`;
-  const missing = await checks({ text, beside: async () => undefined });
+  const missing = await checks({ text, beside: () => Promise.resolve(undefined) });
   assert.deepEqual(missing, [
     {
       severity: 'error',
@@ -85,7 +85,7 @@ test('the checks say what is wrong, where', async () => {
     },
   ]);
   assert.deepEqual(
-    await checks({ text, beside: async path => (path === '../readings/Cargo.toml' ? '' : undefined) }),
+    await checks({ text, beside: path => Promise.resolve(path === '../readings/Cargo.toml' ? '' : undefined) }),
     [],
   );
 });

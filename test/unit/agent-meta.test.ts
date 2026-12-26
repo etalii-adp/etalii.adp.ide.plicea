@@ -2,6 +2,7 @@
    (src/core/platform/service/agent.ts, AgentFunctionMeta; an experiment): a title, what calling it does, and examples that are
    arguments it takes; and how that reaches a model (its description) and a coding agent (MCP's title and tool
    annotations). None of it changes what a function does; the bounds a parameter tells are held, with the rest of it, by wrongArgs. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AgentParameters } from '../../src/core/platform/service/agent';
@@ -140,10 +141,16 @@ test('a function added without what it tells the agent, or told of without being
       }),
     /there is no other/,
   );
-  assert.deepEqual(withMeta([one], { add_thing: { title: 'Add a thing', effect: { does: 'adds' } } })[0]!.meta, {
-    title: 'Add a thing',
-    effect: { does: 'adds' },
-  });
+  assert.deepEqual(
+    present(
+      withMeta([one], { add_thing: { title: 'Add a thing', effect: { does: 'adds' } } })[0],
+      'the one asked of withMeta',
+    ).meta,
+    {
+      title: 'Add a thing',
+      effect: { does: 'adds' },
+    },
+  );
 });
 
 test('a model is told what calling a function does, when to use it and examples in its description', () => {

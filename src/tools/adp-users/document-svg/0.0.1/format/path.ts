@@ -378,11 +378,11 @@ export function withPoint(
   }
   const now = [...segments];
   if (part !== 'to') {
-    now[segment] = { ...one, [part]: to } as Segment;
+    now[segment] = { ...one, [part]: to };
     return now;
   }
   const by = { x: to.x - one.to.x, y: to.y - one.to.y };
-  now[segment] = one.type === 'C' ? { ...one, c2: plus(one.c2, by), to } : ({ ...one, to } as Segment);
+  now[segment] = one.type === 'C' ? { ...one, c2: plus(one.c2, by), to } : { ...one, to };
   const next = now[segment + 1];
   if (next?.type === 'C') {
     now[segment + 1] = { ...next, c1: plus(next.c1, by) };

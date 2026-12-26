@@ -5,15 +5,16 @@ import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { HypeGraphDocument } from '../document';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const DOC = {
+const DOC = standIn<HypeGraphDocument>({
   trends: [
     { id: 'ai', name: 'AI agents', start: '2024-01', stop: '2027-01', row: 0, phases: 2 },
     { name: 'Quantum', start: '2025-01', stop: '2030-01', row: 1, phases: 1 },
   ],
   triggers: [{ name: 'Launch', at: '2024-06', row: 2 }],
   influences: [{ trigger: 0, to: 1 }],
-} as HypeGraphDocument;
+});
 
 test('a hype cycle graph lists its trends and triggers by id or by place', () => {
   assert.deepEqual(

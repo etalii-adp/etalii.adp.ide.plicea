@@ -36,7 +36,14 @@ export function useSteps({
      and those on technology and delivery for a project that is no software */
   skipped: readonly number[];
   go: (step: number) => void;
-}) {
+}): {
+  asksNothing: (i: number) => boolean;
+  labels: readonly string[];
+  step: number;
+  reached: number;
+  sized: boolean;
+  go: (step: number) => void;
+} {
   const asksNothing = (i: number): boolean => skipped.includes(i);
   return { asksNothing, labels, step, reached, sized, go };
 }

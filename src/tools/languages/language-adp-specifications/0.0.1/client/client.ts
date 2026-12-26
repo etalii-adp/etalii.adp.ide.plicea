@@ -1,7 +1,7 @@
-/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs.
+/* What the tool says of itself to the pages (src/core/client/contract/statement.ts, ToolClient): gathered by tools.mjs.
    The ADP languages show nothing themselves: the pages read what the tool is called, the files it serves and its
    settings panel, and the IDE's part for languages does the rest. */
-import type { ToolClient } from '../../../../../core/platform/client/statement';
+import type { ToolClient } from '../../../../../core/client/contract/statement';
 import { named } from '../tool';
 import { settings } from './tool-settings';
 

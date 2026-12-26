@@ -270,7 +270,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     equal(remotesOf(other).split('\n')[0], 'origin\tgit@example.org:boat.git (fetch)', 'the remote of another address');
 
     /* not now: no remote, and the warning */
-    const none = await make('Closed Door', async () => undefined);
+    const none = await make('Closed Door', () => undefined);
     equal(remotesOf(none), '', 'the remotes of a project made with Not now');
     await warns(page, WARNING, 'the warning of a project made with Not now', 15000);
 

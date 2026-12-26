@@ -1,5 +1,5 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
-import '../common/symbols-given';
+import '../given/symbols';
 import '../common/tools-given';
 import { givePageTools } from '../common/page-tools-given';
 import { loadTools } from '../common/tools-loaded';

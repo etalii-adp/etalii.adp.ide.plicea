@@ -4,7 +4,7 @@
    code of such a version what it has of its own (plicea:lent/client, page-tools-given.ts). */
 import { provideTools } from '../../loader/set';
 import { addedBy, PAGE_TOOLS } from '../../loader/client/page-tools';
-import type { ToolClient } from '../../platform/client/statement';
+import type { ToolClient } from '../contract/statement';
 import {
   faceOwner,
   importsRefused,
@@ -43,8 +43,11 @@ const statementsOf = () => ({
    dispose, then its style sheet (src/core/loader/registry.ts) */
 const registry = new LoadedRegistry();
 /* the versions that are loaded on this page now, with what each registered */
-export const loadedOnPage = () =>
-  [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
+export const loadedOnPage = (): Array<{
+  tool: string;
+  version: string;
+  holds: Readonly<Record<string, readonly string[]>>;
+}> => [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
 /* what ran of each tool last, by tool: its version and the hash of its package */
