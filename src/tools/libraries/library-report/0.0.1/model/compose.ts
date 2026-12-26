@@ -50,6 +50,8 @@ const PLAIN: ChartSaid = {
   palette: [],
   ranges: [],
 };
+/* the prices of a share are those of a day */
+const ofDays = (kind: ChartKind): boolean => kind === 'stock' || kind === 'candlestick';
 const IDS = /(?:^id|id)$/i;
 /** A new chart of a kind, of the fields of a data set it can show. */
 export function newChart(format: ReportFormat, data: DataSet | undefined, kind: ChartKind): ChartSaid {
@@ -58,7 +60,10 @@ export function newChart(format: ReportFormat, data: DataSet | undefined, kind: 
   const takes = format.takes(kind);
   const numbers = fields.filter(one => one.type === 'number' && !IDS.test(one.name));
   const dates = fields.filter(one => one.type === 'date');
-  const across = fields.find(one => one.type === 'text') ?? dates[0] ?? fields[0];
+  /* where a format does not gather rows, a field that says something else on each row comes before one that repeats */
+  const named = fields.filter(one => one.type === 'text');
+  const names = ofDays(kind) ? [...dates, ...named] : [...named, ...dates];
+  const across = (format.gathers ? undefined : names.find(one => isOnce(data, one))) ?? names[0] ?? fields[0];
   const plane = form === 'plane';
   const [first] = plane && kind === 'time' ? dates : numbers;
   const measured = (field: Field | undefined, measure: string): string =>
@@ -99,6 +104,12 @@ export function newChart(format: ReportFormat, data: DataSet | undefined, kind: 
     ...(form === 'dial' ? { min: '0', max: String(roundUp(data, value)) } : {}),
   };
 }
+/* whether every row there is of a field says something else */
+function isOnce(data: DataSet | undefined, field: Field): boolean {
+  const at = data?.fields.findIndex(one => one.name === field.name) ?? -1;
+  const said = (data?.sheet?.rows ?? []).map(row => row[at]);
+  return new Set(said).size === said.length;
+}
 /* a round number above all there is of a field, for the end of a dial */
 function roundUp(data: DataSet | undefined, field: Field | undefined): number {
   const at = data?.fields.findIndex(one => one.name === field?.name) ?? -1;
@@ -112,27 +123,62 @@ function roundUp(data: DataSet | undefined, field: Field | undefined): number {
 /** What changes of a chart that becomes another kind: each series keeps the values it had, and gets those it lacks. */
 export function asKind(format: ReportFormat, report: Report, chart: ChartSaid, kind: ChartKind): Partial<ChartSaid> {
   const fresh = newChart(format, dataOf(report, chart.data), kind);
-  const { slots } = kindSaid(kind);
+  const { slots, form } = kindSaid(kind);
   const takes = format.takes(kind);
   const own = chart.series.length ? chart.series : fresh.series;
+  const fields = dataOf(report, chart.data)?.fields ?? [];
+  const typeOf = (said: string): string | undefined => {
+    const split = format.expressions.split(said);
+    return split && fields.find(one => one.name === split.field)?.type;
+  };
+  /* a value of a chart before as one of this kind: none where its field is of another type than the slot takes, and over
+     all rows on a dial only, where the format does not gather them itself */
+  const kept = (slot: Slot, said: string | undefined): string | undefined => {
+    const isMoment = slot === 'start' || slot === 'end' || (slot === 'x' && kind === 'time');
+    const type = typeOf(said ?? '');
+    if (!said || (type && (type === 'date') !== isMoment)) {
+      return undefined;
+    }
+    const split = format.gathers ? undefined : format.expressions.split(said);
+    return !split || Boolean(split.measure) === (form === 'dial')
+      ? said
+      : form === 'dial'
+        ? format.expressions.measured(split.field, 'Sum')
+        : format.expressions.field(split.field);
+  };
   const series = (takes.several ? own : own.slice(0, 1)).map(({ kind: _, ...one }): SeriesSaid => ({
     ...one,
     values: Object.fromEntries(
       slots.map(slot => [
         slot,
-        one.values[slot] ||
-          (slot === 'value' ? Object.values(one.values).find(Boolean) : undefined) ||
+        kept(slot, one.values[slot]) ||
+          (slot === 'value'
+            ? Object.values(one.values)
+                .map(said => kept(slot, said))
+                .find(Boolean)
+            : undefined) ||
           fresh.series[0]?.values[slot] ||
           '',
       ]),
     ),
   }));
+  /* prices are by date, and a task has a name */
+  const isDate = typeOf(chart.category) === 'date';
+  const isKept =
+    Boolean(chart.category) && (ofDays(kind) ? isDate || !typeOf(chart.category) : !(kind === 'gantt' && isDate));
   return {
     kind,
     series,
-    ...(takes.category ? (chart.category ? {} : { category: fresh.category }) : { category: '' }),
+    ...(takes.category ? (isKept ? {} : { category: fresh.category }) : { category: '' }),
     ...(takes.group ? {} : { group: '' }),
-    ...(kindSaid(kind).form === 'dial' && !chart.max ? { min: chart.min || '0', max: fresh.max } : {}),
+    ...(form === 'dial'
+      ? chart.max
+        ? {}
+        : { min: chart.min || '0', max: fresh.max }
+      : /* the ends of a dial are those of a total, and the scale of a plan is of dates */
+        (kindSaid(chart.kind).form === 'dial' || kind === 'gantt') && (chart.min || chart.max)
+        ? { min: '', max: '' }
+        : {}),
   };
 }
 /** A new table of the fields of a data set, as wide as it is given. */

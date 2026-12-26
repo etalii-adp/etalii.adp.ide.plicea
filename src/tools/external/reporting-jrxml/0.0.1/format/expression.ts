@@ -175,7 +175,7 @@ const ONLY_NUMBER = /^\s*-?\d+(?:\.\d+)?[dDfFlL]?\s*$/;
 /** What a value of the report is, as a person reads and types it: a fixed text or number as it is, else an expression. */
 export function spoken(java: string | undefined): string {
   const source = java?.trim() ?? '';
-  if (!source) {
+  if (!source || source === 'null') {
     return '';
   }
   if (ONLY_TEXT.test(source)) {
@@ -189,7 +189,13 @@ export function spoken(java: string | undefined): string {
 }
 /** What is said as the expression of Java the report keeps: words in quotes, or, where a number is asked, as it is. */
 export const written = (said: string, number = false): string =>
-  isExpression(said) ? javaIn(said) : number && ONLY_NUMBER.test(said) ? said.trim() : quoted(said);
+  isExpression(said)
+    ? javaIn(said)
+    : number && ONLY_NUMBER.test(said)
+      ? said.trim()
+      : number && !said.trim()
+        ? 'null'
+        : quoted(said);
 
 /* what is measured over the rows of a data set: a variable of the report named after its field and how it is reckoned,
    which is declared where the report has none (write.ts) */

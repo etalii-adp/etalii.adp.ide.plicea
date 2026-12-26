@@ -85,7 +85,7 @@ export function kindOf(element: XmlElement): string | undefined {
     ? 'chart'
     : local === 'genericElement'
       ? 'generic'
-      : local !== 'chart' && local !== 'component' && KINDS[local]
+      : !['chart', 'component', 'table', 'spiderChart'].includes(local) && KINDS[local]
         ? local
         : undefined;
 }
@@ -229,7 +229,7 @@ const AXES: Readonly<Record<string, readonly [across: string, up: string]>> = {
   scatter: ['xAxis', 'yAxis'],
   bubble: ['xAxis', 'yAxis'],
 };
-const PLOTS: Readonly<Record<string, string>> = {
+export const PLOTS: Readonly<Record<string, string>> = {
   pie: 'piePlot',
   pie3D: 'pie3DPlot',
   bar: 'barPlot',
@@ -329,7 +329,18 @@ const DATA: Readonly<Record<string, DataForm>> = {
   thermometer: VALUE,
 };
 /** The form the data of a type of chart has. */
-export const dataForm = (type: string): DataForm => DATA[type] ?? CATEGORY;
+export function dataForm(type: string, form: Form = 6): DataForm {
+  const found = DATA[type] ?? CATEGORY;
+  return form === 6
+    ? found
+    : {
+        ...found,
+        values: Object.fromEntries(Object.entries(found.values).map(([slot, name]) => [slot, inSeven(name)])),
+      };
+}
+/* version 7 writes a name that starts with one small letter on as small: xvalueExpression, yaxisLabelExpression */
+const inSeven = (name: string): string =>
+  name.replace(/^([xyz])([AV])/, (_, axis: string, next: string) => axis + next.toLowerCase());
 /* where the parts of a chart stand, as paths from its item */
 export interface ChartPaths {
   readonly title: string;
@@ -372,10 +383,10 @@ export function chartPaths(element: XmlElement, type = chartTypeOf(element)): Ch
       plot,
       colours: plot,
       colourOrder: 'order',
-      acrossTitle: `${plot}/${across}LabelExpression`,
-      upTitle: `${plot}/${up}LabelExpression`,
-      acrossFormat: [plot, `${across}TickLabelMask`],
-      upFormat: [plot, `${up}TickLabelMask`],
+      acrossTitle: `${plot}/${inSeven(across)}LabelExpression`,
+      upTitle: `${plot}/${inSeven(up)}LabelExpression`,
+      acrossFormat: [plot, `${inSeven(across)}TickLabelMask`],
+      upFormat: [plot, `${inSeven(up)}TickLabelMask`],
       min: `${plot}/rangeAxisMinValueExpression`,
       max: `${plot}/rangeAxisMaxValueExpression`,
       labels: [plot, 'showLabels'],

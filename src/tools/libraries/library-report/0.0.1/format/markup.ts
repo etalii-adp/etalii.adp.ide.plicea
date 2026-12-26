@@ -33,13 +33,29 @@ export function saidAt(element: XmlElement | undefined, path: string): string | 
 /** Every element within another, itself first. */
 export const allOf = (element: XmlElement): XmlElement[] => [element, ...elementsOf(element).flatMap(allOf)];
 
-/** Markup without the line ends around it, each line as far in as given. */
+/* the parts of markup: a CDATA section, a tag or a comment, and the text between them */
+const PARTS = /<!\[CDATA\[[\s\S]*?\]\]>|<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g;
+/* the lines of markup, each with whether it begins within a text: such a line is what a person wrote and not moved */
+function linesOf(markup: string): Array<{ readonly line: string; readonly isText: boolean }> {
+  const within = new Set<number>();
+  let at = 0;
+  for (const [part] of markup.matchAll(PARTS)) {
+    const isText = part.startsWith('<![CDATA[') || (!part.startsWith('<') && Boolean(part.trim()));
+    for (const char of part) {
+      if (char === '\n') {
+        at++;
+        if (isText) {
+          within.add(at);
+        }
+      }
+    }
+  }
+  return markup.split('\n').map((line, number) => ({ line, isText: within.has(number) }));
+}
+/** Markup without the line ends around it, each line as far in as given but those within a text. */
 export function indented(markup: string, indent: string): string {
-  return markup
-    .trimEnd()
-    .replace(/^[^\S\n]*\n/, '')
-    .split('\n')
-    .map(line => (line.trim() ? indent + line : line))
+  return linesOf(markup.trimEnd().replace(/^[^\S\n]*\n/, ''))
+    .map(({ line, isText }) => (line.trim() && !isText ? indent + line : line))
     .join('\n');
 }
 /** An element as markup, with its attributes and what is in it: texts and elements, each element on a line of its own. */
@@ -211,10 +227,8 @@ export const cdataOf = (text: string): string => `<![CDATA[${text.replace(/\]\]>
 /** The markup of an element as it is written, its further lines as far out as its first. */
 export function markupOf(text: string, element: XmlElement): string {
   const indent = indentOf(text, element.span.start);
-  return text
-    .slice(element.span.start, element.span.end)
-    .split(/\r?\n/)
-    .map((line, at) => (at && line.startsWith(indent) ? line.slice(indent.length) : line))
+  return linesOf(text.slice(element.span.start, element.span.end).replace(/\r\n/g, '\n'))
+    .map(({ line, isText }, at) => (at && !isText && line.startsWith(indent) ? line.slice(indent.length) : line))
     .join('\n');
 }
 export { attributeOf };

@@ -46,6 +46,29 @@ export type ItemChange = Readonly<Partial<Record<LookName, string | null>>> & {
 export type Ordering = 'front' | 'forward' | 'backward' | 'back';
 export const ORDERINGS = ['front', 'forward', 'backward', 'back'] as const satisfies readonly Ordering[];
 
+/** Some keys from back to front with those that move brought to an end, or one step on. */
+export function moved(all: readonly string[], moving: ReadonlySet<string>, to: Ordering): string[] {
+  const own = all.filter(one => moving.has(one));
+  const rest = all.filter(one => !moving.has(one));
+  if (to === 'front') {
+    return [...rest, ...own];
+  }
+  if (to === 'back') {
+    return [...own, ...rest];
+  }
+  const next = [...all];
+  const step = to === 'forward' ? 1 : -1;
+  const places = [...next.keys()].filter(at => moving.has(next[at] ?? ''));
+  for (const at of step > 0 ? places.reverse() : places) {
+    const other = next[at + step];
+    if (other !== undefined && !moving.has(other)) {
+      next[at + step] = next[at] ?? '';
+      next[at] = other;
+    }
+  }
+  return next;
+}
+
 /* what is measured of a field of several rows */
 export interface Measure {
   readonly id: string;
@@ -145,6 +168,7 @@ export const columnFor = (
   value: format.expressions.field(field.name),
   width,
   ...(field.type === 'number' ? { align: 'right' as const } : {}),
+  ...(field.type === 'date' ? { format: 'd MMM yyyy' } : {}),
 });
 /** The name of a field as a title: BatchDate as Batch date, peak_load as Peak load. */
 export function titled(name: string): string {

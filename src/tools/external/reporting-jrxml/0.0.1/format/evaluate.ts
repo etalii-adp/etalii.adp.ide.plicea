@@ -322,14 +322,24 @@ export function scopeOf(where: Where): Scope {
         throw new ExpressionError(`The method ${name} is not worked out here.`);
       }
       if (of === null && name !== 'equals') {
-        throw new ExpressionError(`There is no value to ask ${name} of: it is null.`);
+        throw new NoValue(name);
       }
       return does(of, ...args.map(value));
     },
   };
 }
+/* something asked of a value that is not there: JasperReports then has no value for the expression, and goes on */
+class NoValue extends Error {}
 /** What an expression of Java comes to; nothing where there is none. */
-export const comesTo = (java: string | undefined, where: Where): Value =>
-  java?.trim() ? worked(readJava(java), scopeOf(where)) : null;
+export function comesTo(java: string | undefined, where: Where): Value {
+  try {
+    return java?.trim() ? worked(readJava(java), scopeOf(where)) : null;
+  } catch (error) {
+    if (error instanceof NoValue) {
+      return null;
+    }
+    throw error;
+  }
+}
 /** What something said comes to: words as they are, an expression worked out (expression.ts, spoken). */
 export const saidIn = (said: string, where: Where): Value => (isExpression(said) ? comesTo(javaIn(said), where) : said);

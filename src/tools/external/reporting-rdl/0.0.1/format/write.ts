@@ -8,6 +8,7 @@ import {
   escapedName,
   Markup,
   markupOf,
+  moved,
   said,
   saidAt,
   tag,
@@ -731,28 +732,6 @@ function order(text: string, keys: readonly string[], to: Ordering): string {
     }
   });
   return report.text;
-}
-/** Some keys from back to front with those that move brought to an end, or one step on. */
-export function moved(all: readonly string[], moving: ReadonlySet<string>, to: Ordering): string[] {
-  const own = all.filter(one => moving.has(one));
-  const rest = all.filter(one => !moving.has(one));
-  if (to === 'front') {
-    return [...rest, ...own];
-  }
-  if (to === 'back') {
-    return [...own, ...rest];
-  }
-  const next = [...all];
-  const step = to === 'forward' ? 1 : -1;
-  const places = [...next.keys()].filter(at => moving.has(next[at] ?? ''));
-  for (const at of step > 0 ? places.reverse() : places) {
-    const other = next[at + step];
-    if (other !== undefined && !moving.has(other)) {
-      next[at + step] = next[at] ?? '';
-      next[at] = other;
-    }
-  }
-  return next;
 }
 const copied = (text: string, keys: readonly string[]): string[] => {
   const { items } = readRdl(text);
