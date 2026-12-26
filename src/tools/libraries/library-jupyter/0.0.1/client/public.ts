@@ -178,11 +178,9 @@ export function pageKernel(notebook: { readonly folder: string; readonly files: 
 /** The ways this page offers of running a notebook: Python in the page. */
 export const pageWays: Ways = {
   offered: () => ['page'],
-  specs: async way => (way === 'page' ? [PAGE_PYTHON] : []),
-  start: async (spec: KernelSpec, notebook) => {
-    if (spec.way !== 'page') {
-      throw new Error(`${spec.display} runs in a way this page does not offer`);
-    }
-    return pageKernel(notebook);
-  },
+  specs: way => Promise.resolve(way === 'page' ? [PAGE_PYTHON] : []),
+  start: (spec: KernelSpec, notebook) =>
+    spec.way === 'page'
+      ? new Promise<Kernel>(started => started(pageKernel(notebook)))
+      : Promise.reject(new Error(`${spec.display} runs in a way this page does not offer`)),
 };

@@ -66,7 +66,7 @@ class Kernel {
 
 const textOf = (output: CellOutput | undefined, key = 'text'): string => {
   const value = output?.[key];
-  return Array.isArray(value) ? value.join('') : String(value ?? '');
+  return Array.isArray(value) ? value.join('') : typeof value === 'string' ? value : '';
 };
 const plainOf = (output: CellOutput | undefined): string =>
   textOf({ output_type: 'x', text: (output?.['data'] as Record<string, unknown> | undefined)?.['text/plain'] });
