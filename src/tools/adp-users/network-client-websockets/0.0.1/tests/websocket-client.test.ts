@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import { WebSocketServer } from 'ws';
+import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { closeTalks, type Talk } from '../../../../libraries/library-network-client/0.0.1/public';
 import { findingsOf } from '../../../../libraries/library-network-client/0.0.1/model/findings';
 import { textIn } from '../../../../libraries/library-network-client/0.0.1/model/rules';
@@ -67,6 +68,39 @@ test('a person talks over a connection that stays open', async () => {
   );
   assert.equal((await made<Talk>(calls, 'hang_up', { request: 'r' }, host)).open, false);
   await assert.rejects(async () => made(calls, 'say', { request: 'r', message: 'x' }, host), /closed/);
+});
+/* what the agent is told of a call it makes */
+async function told(name: string, args: Record<string, unknown>, host: ToolServiceHost): Promise<string> {
+  const call = calls[name] as ToolCall<Record<string, unknown>>;
+  const answer = await call.run(args, host);
+  return (await call.agent?.saidWith?.(answer, args, host)) ?? '';
+}
+test('the agent talks over a connection, by the name of the request, and is told no secret', async () => {
+  const doc = one(
+    { url: `${url}/greets`, headers: [{ name: 'X-Who', value: '{{key}}' }] },
+    { variables: [{ id: 'k', name: 'key', value: '', secret: true }] },
+  );
+  const host = clientHost(() => doc);
+  await made(calls, 'set_secret', { variable: 'k', value: 'open sesame' }, host);
+  const request = 'A request';
+  const greeted = await told('open', { request }, host);
+  assert.match(greeted, /open\.\n\[1\] received after .*: hello •••\nRead on from line 2\./);
+  const answered = await told('say', { request, message: 'hi' }, host);
+  assert.match(answered, /\[3\] received after .*: hi\nRead on from line 4\./);
+  assert.match(await told('heard', { request, from: 4 }, host), /Nothing new/);
+  assert.match(await told('heard', { request }, host), /\[0\] note .*Connected/);
+  await told('hang_up', { request }, host);
+  assert.match(await told('heard', { request, from: 4, wait: 5 }, host), /closed\.\n\[4\] note .*Disconnected/);
+  await assert.rejects(async () => told('say', { request, message: 'x' }, host), /Connect again/);
+});
+test('the agent reads the last answers, and is told where a request was not sent or is not there', async () => {
+  const host = { ...clientHost(() => one({ url, messages: [{ value: 'one' }] })), item: 'another' };
+  assert.match(await told('lasts', {}, host), /No request was sent/);
+  assert.match(await told('last', { request: 'A request' }, host), /"A request" was not sent/);
+  await assert.rejects(async () => told('last', { request: 'No such' }, host), /The requests are: "A request"/);
+  await made(calls, 'send', { request: 'r' }, host);
+  assert.match(await told('last', { request: 'A request' }, host), /^Valid\.[^]*Received:\none$/);
+  assert.equal(await told('lasts', {}, host), '- A request (id r): valid, answered');
 });
 test('a new one can be sent as it is', () => {
   assert.deepEqual(findingsOf(protocol, newExampleFile()), []);

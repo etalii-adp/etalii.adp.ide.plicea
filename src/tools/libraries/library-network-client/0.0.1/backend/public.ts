@@ -5,7 +5,9 @@ import { isNetDocument } from '../document';
 import { findingsOf } from '../model/findings';
 import type { Protocol } from '../model/protocol';
 
-export { clientCalls, closeTalks, answerSaid, type ClientService, type Exchange } from './calls';
+export { clientCalls, type ClientService, type Exchange } from './calls';
+export { answerSaid } from './said';
+export { closeTalks } from './talks';
 export type { Suggestion } from '../model/protocol';
 export { clientAgent } from './agent';
 export { bodyOf, noteOf, talked, MOST_HEARD, type Until } from './sockets';

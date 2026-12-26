@@ -264,7 +264,7 @@ export function clientAgent(protocol: Protocol, form: TextForm<Doc>): AgentForm<
   ];
   return {
     name: protocol.agent,
-    about: `${protocol.about} What several requests share is a variable, named as {{name}}; a key or a password is a secret variable, whose value each person sets and nobody else reads. Read the requests before you change them, and send one with ${protocol.agent}_send to see what it answers.`,
+    about: `${protocol.about} What several requests share is a variable, named as {{name}}; a key or a password is a secret variable, whose value each person sets and nobody else reads. Read the requests before you change them, and send one with ${protocol.agent}_send to see what it answers.${protocol.talks ? ` To talk with a service in turns, connect with ${protocol.agent}_open, then use ${protocol.agent}_say and ${protocol.agent}_heard, and disconnect with ${protocol.agent}_hang_up.` : ''}`,
     read: source => {
       const doc = source.trim() ? form.read(source) : emptyDocument();
       if (!isNetDocument(doc)) {

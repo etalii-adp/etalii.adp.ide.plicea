@@ -12,7 +12,8 @@ A WebSocket Client keeps the messages you send to a service over a WebSocket, se
 - Say when an answer is valid: hold its text, a value in its JSON, its bytes, how many messages came or how long they took to what you expect.
 - Give a service's address or a key a name under Variables, and write it as `{{name}}` in any request. A secret variable keeps its value in your own Plicea, never in the file.
 - Order, copy and take away requests in the list, which shows how each one last came out.
-- Let the agent write requests and checks, send them and read what came back.
+- Let the agent write requests and checks, send them, and read the last answers.
+- Let the agent stay connected too: it sends messages, waits for what comes back, and disconnects.
 - Work on the requests together with others through Collaborate.
 
 ## Where it reaches

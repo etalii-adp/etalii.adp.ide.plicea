@@ -10,6 +10,7 @@ A designer that shows the threads of a Claude Code project, so that a team reads
 - See its threads, newest first, filter them by state and search them.
 - Read the conversation of a thread, with its tool calls folded and unfolded.
 - Send a message into a thread with a chosen model, and see the plan usage.
+- Let the agent list and read the threads, send a message into one, and tell the plan usage.
 
 ## How it is kept
 

@@ -231,18 +231,31 @@ function useTalk(host: ToolHost, item: Item, protocol: Protocol, picked: string)
     reading.current.set(request, done);
     return done;
   };
-  useEffect(
-    () =>
-      protocol.talks
-        ? host.service.on(protocol.type, 'said', body => {
-            const told = body as { item: string; request: string };
-            if (told.item === item.id) {
-              void read(told.request);
-            }
-          })
-        : undefined,
-    [item.id],
-  );
+  useEffect(() => {
+    if (!protocol.talks) {
+      return undefined;
+    }
+    const on = (topic: string, run: (request: string) => void) =>
+      host.service.on(protocol.type, topic, body => {
+        const told = body as { item: string; request: string };
+        if (told.item === item.id) {
+          run(told.request);
+        }
+      });
+    /* the agent connects too: what was said over the connection before is let go, after what is being read */
+    const connected = on('connected', request => {
+      const before = reading.current.get(request) ?? Promise.resolve();
+      reading.current.set(
+        request,
+        before.then(() => void lines.current.set(request, [])),
+      );
+    });
+    const said = on('said', request => void read(request));
+    return () => {
+      connected();
+      said();
+    };
+  }, [item.id]);
   useEffect(() => {
     if (isRequest) {
       void read(picked);
