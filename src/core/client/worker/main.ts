@@ -30,6 +30,8 @@ import { offerToolWorkers } from '../../service/workspace/tool-workers';
 import { lender } from '../../service/backends/worker/lent';
 import { present } from '../../platform/present';
 import { webIo } from './web-io';
+import { log } from '../../log';
+import { NOT_STARTED, type CloneState } from '../../service/backends/worker/port-socket';
 
 /* The online version's service runs in the browser: its tools' calls run no command, reach no network of their own accord
    and read no secret. A tool whose person enters the address it calls reaches it as a page does (web-io.ts). */
@@ -181,6 +183,15 @@ if ('onconnect' in self) {
     }
   };
 }
+/* Without its tools this worker serves nobody: it says so to every page, which would wait for it for good, and ends, so
+   that the page that loads again starts another one. */
+toolsGiven.catch((error: unknown) => {
+  log.error('worker', 'The tools could not be loaded', error);
+  for (const control of pages) {
+    control.postMessage({ state: 'failed', reason: NOT_STARTED, gone: true } satisfies CloneState);
+  }
+  self.close();
+});
 /* A worker of another published version, which a page of it started while a page of this one is still open, waits
    for the lock and says so: the one that holds it hands over, tells its pages to load again (which brings them the
    newest version), and ends. Without this a page of a newer version waited for good, and said the storage does not

@@ -29,6 +29,7 @@ import {
   onlineBack,
   onlineBlocked,
   onlineNewer,
+  onlineRefused,
   onlineAccounts,
   onlineWorkspaces,
   onlineClone,
@@ -10317,6 +10318,14 @@ await test('online clone: GitHub out of reach with nothing kept is said, with Tr
 });
 await test('online clone: a page that could not reach GitHub opens by itself once GitHub answers', async (context, errors) => {
   await onlineBack(context, site.url, one => newPage(one, []), await standing());
+  errors.length = 0;
+});
+await test('online clone: a file of Plicea that is refused is asked for again, and is said where it stays refused', async (_, errors) => {
+  await onlineRefused(
+    () => browser.newContext(),
+    one => newPage(one, []),
+    await standing(),
+  );
   errors.length = 0;
 });
 /* the whole walk on the clone (etalii.adp spec 105, T030): every step works but those the clone refuses, each with its
