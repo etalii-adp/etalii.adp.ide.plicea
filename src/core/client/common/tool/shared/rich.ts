@@ -185,6 +185,8 @@ export interface BlockProps {
   type: string;
   picture?: (address: string) => Promise<string | undefined>;
   extra?: ComponentChild;
+  /* counts up where the block is to be drawn again although its source did not change; 0 where it is not */
+  again?: number;
 }
 
 /* The pictures of a block that are files of the project, shown in the place of their words once they are read; one
@@ -281,8 +283,22 @@ export const MARK_COMMAND: Partial<Record<Mark, string>> = { bold: 'bold', itali
 export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   /* what this view wrote itself is shown at once, before the page draws it again: a paragraph split by Enter is two
      blocks for the next key, and a block a person emptied is gone */
-  const [own, setOwn] = useState<{ text: string; given: string } | null>(null);
-  const text = own && own.given === props.text ? own.text : props.text;
+  const [own, setOwn] = useState<{ text: string; given: string; passed: readonly string[] } | null>(null);
+  /* it holds until the page shows it, or shows a text this view did not write on the way to it: after Undo the page
+     shows the text it was made from again, and that is then the text and not what was written */
+  const mine = own && (own.given === props.text || own.passed.includes(props.text)) ? own : null;
+  const text = mine ? mine.text : props.text;
+  useEffect(() => {
+    if (own && (!mine || props.text === own.text)) {
+      setOwn(null);
+    }
+  }, [own, props.text]);
+  /* a block drawn again from its text although that text did not change: what its element holds is no longer what
+     the text says, as after a change of it that made a block of its own, or that Undo took back before it was shown */
+  const [redrawn, setRedrawn] = useState({ index: -1, times: 0 });
+  const drawAgain = (index: number): void => {
+    setRedrawn(was => ({ index, times: was.times + 1 }));
+  };
   const { format, together } = props;
   /* the others, where the document is shared: drawn again whenever they do something */
   const [, again] = useState(0);
@@ -334,28 +350,83 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   now.current = { ...props, text, given: props.text };
   /* where the caret goes once the view is drawn from what it wrote: the start of the block a paragraph split by Enter
      made, before the next key */
-  const caretAfter = useRef<{ index: number; count: number; at: number } | null>(null);
+  const caretAfter = useRef<{ index: number; count: number; at: number; spills?: boolean } | null>(null);
   useLayoutEffect(() => {
     const after = caretAfter.current;
     if (!after || blocks.length <= after.count) {
       return;
     }
     caretAfter.current = null;
-    const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${after.index}"]`);
+    const blockAt = (index: number): HTMLElement | null =>
+      root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${index}"]`) ?? null;
+    let next = blockAt(after.index);
+    let at = after.at;
+    /* the caret was in words that are a block of their own now: it goes on there, as far in as it was */
+    const own = next?.textContent?.length ?? 0;
+    if (after.spills && at > own) {
+      next = blockAt(after.index + 1) ?? next;
+      at -= own;
+    }
     if (next) {
       next.focus();
-      putCaret(next, Math.min(after.at, next.textContent?.length ?? 0));
+      putCaret(next, Math.min(at, next.textContent?.length ?? 0));
     }
+  });
+  /* Undo or Redo by its key: the text it was asked on, and what each block showed then. Once the text is another, the
+     caret goes to the end of what changed, where a person goes on typing. */
+  const undone = useRef<{ text: string; shown: string[] } | null>(null);
+  useLayoutEffect(() => {
+    const was = undone.current;
+    if (!was || was.text === text) {
+      return;
+    }
+    undone.current = null;
+    const most = Math.min(was.text.length, text.length);
+    let head = 0;
+    while (head < most && was.text[head] === text[head]) {
+      head++;
+    }
+    let tail = 0;
+    while (tail < most - head && was.text[was.text.length - 1 - tail] === text[text.length - 1 - tail]) {
+      tail++;
+    }
+    const end = text.length - tail;
+    let index = blocks.findIndex(block => end <= block.end);
+    index = index < 0 ? blocks.length - 1 : index;
+    /* what changed ends before the block: a block was taken away there, and the caret goes to the end of the one
+       before it */
+    if (index > 0 && end <= blocks[index].start) {
+      index--;
+    }
+    const element = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${index}"]`);
+    if (!element?.isContentEditable) {
+      return;
+    }
+    const now = element.textContent ?? '';
+    const before = was.shown.length === blocks.length ? was.shown[index] : undefined;
+    let same = 0;
+    if (before !== undefined && before !== now) {
+      const least = Math.min(before.length, now.length);
+      while (same < least && before[before.length - 1 - same] === now[now.length - 1 - same]) {
+        same++;
+      }
+    }
+    element.focus();
+    putCaret(element, now.length - same);
   });
   /* the paragraph Enter opened at the end of a block, or before its first word: it has no words yet, and a paragraph
      of no words is no block, so it is written once something is typed in it; until then it is kept for as long as
      the caret is in it */
   const opened = useRef<{ element: HTMLElement; paragraph: HTMLElement; index: number; before: boolean } | null>(null);
+  /* the blocks a change made that was written as the caret left its block: the block it was in, how many more there
+     are, and how many there were */
+  const grew = useRef<{ from: number; by: number; count: number } | null>(null);
   /* where across the page the caret goes on while Up or Down passes one block after another */
   const goal = useRef<{ x: number | null }>({ x: null });
   const writeOwn = (next: string, label: string, from: string): void => {
     now.current.write(next, label, from);
-    setOwn({ text: next, given: now.current.given });
+    const given = now.current.given;
+    setOwn(was => ({ text: next, given, passed: was?.given === given ? [...was.passed, was.text] : [] }));
   };
   const blocksNow = useRef(blocks);
   blocksNow.current = blocks;
@@ -369,7 +440,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   /* ends the change of the block typed in, and writes it; answers the text it wrote, or the text as it was. Where
      it ends because nothing was typed for a moment (quiet), a paragraph Enter opened that the caret is still in is
      kept for what is typed in it next. */
-  const settle = (label = 'Typing', quiet = false): string => {
+  const settle = (label = 'Typing', quiet = false, leaving = false): string => {
     const was = pending.current;
     const { text: current, format: shape, merged } = now.current;
     if (!was) {
@@ -397,7 +468,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
         open.paragraph.remove();
       } else {
         /* the caret stays where it is in the new paragraph, once it is a block of its own */
-        const at = caretIn(open.paragraph);
+        const at = leaving ? null : caretIn(open.paragraph);
         if (at) {
           caretAfter.current = {
             index: open.before ? open.index : open.index + 1,
@@ -427,6 +498,19 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       next = current.slice(0, start) + merged(base, there, mine) + current.slice(end);
     }
     if (next !== current) {
+      /* what was typed made more than the block it was typed in, as words after a table are a paragraph: the block is
+         drawn again as what it is now, without them, and they show once, as the block they became */
+      const placed = caretAfter.current?.count === blocksNow.current.length;
+      const more = shape.blocks(next).length - blocksNow.current.length;
+      /* the caret left for another block, which is further down once the blocks made here are drawn */
+      grew.current = leaving && more > 0 ? { from: found.index, by: more, count: blocksNow.current.length } : null;
+      if (!(open && !waits) && !placed && more > 0) {
+        const at = leaving ? null : caretIn(was.element);
+        if (at) {
+          caretAfter.current = { index: found.index, count: blocksNow.current.length, at: at.from, spills: true };
+        }
+        drawAgain(found.index);
+      }
       writeOwn(next, label, current);
     }
     return next;
@@ -442,6 +526,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   /* a block was changed: the change ends once nothing is typed for a moment */
   const touched = (element: HTMLElement): void => {
     goal.current.x = null;
+    undone.current = null;
     if (pending.current && pending.current.element !== element) {
       settle();
     }
@@ -555,7 +640,19 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (z || y) {
       event.preventDefault();
       event.stopPropagation();
-      settle();
+      /* what was typed just now is written first, so that it is the step taken back; the block it was typed in is
+         drawn again from the text, which may be the text it was drawn from before */
+      const typed = pending.current?.element;
+      const written = settle();
+      const index = typed ? Number(typed.dataset.b) : -1;
+      if (index >= 0) {
+        drawAgain(index);
+      }
+      setOwn(null);
+      undone.current = {
+        text: written,
+        shown: Array.from(root.current?.querySelectorAll('.rich-block') ?? [], block => block.textContent ?? ''),
+      };
       now.current.undo(y || event.shiftKey);
       return;
     }
@@ -574,8 +671,15 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     /* an arrow key at the edge of a block goes on in the block beside it */
     if (plain && !event.shiftKey && event.key.startsWith('Arrow')) {
       const place = caretBlock();
+      grew.current = null;
       if (place && crossed(place.element, event.key, goal.current)) {
         event.preventDefault();
+        /* leaving wrote what was typed, and that made a block: the block the caret went to is drawn further down */
+        const made = grew.current as { from: number; by: number; count: number } | null;
+        const went = made ? caretBlock() : null;
+        if (made && went && went.index > made.from) {
+          caretAfter.current = { index: went.index + made.by, count: made.count, at: went.at.from };
+        }
       }
       return;
     }
@@ -713,7 +817,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       return;
     }
     if (pending.current?.element === element) {
-      settle();
+      settle('Typing', false, true);
     } else {
       /* a paragraph Enter opened in it, in which nothing was typed, goes with the caret */
       if (opened.current?.element === element) {
@@ -772,6 +876,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     others,
     blocks,
     drawn,
+    again: redrawn,
     root,
     onInput,
     mark,
