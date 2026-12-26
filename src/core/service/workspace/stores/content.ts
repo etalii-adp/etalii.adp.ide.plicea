@@ -827,16 +827,35 @@ export async function documentForAgent(
   return { node, text: file.text, version: file.version, editable: file.editable && !file.readOnly };
 }
 
+/* the file a tool keeps beside a document, as it is; none where it is not there */
+async function besideNow(disk: DiskProject, path: string): Promise<{ text: string; version: string } | undefined> {
+  if (!(await stat(await disk.absolute(path)).catch(() => null))) {
+    return undefined;
+  }
+  const file = await fileAt(disk, path);
+  if (file.notText) {
+    throw new Refused('invalid', `${path} is not read. ${file.notText}`);
+  }
+  return file;
+}
+
 /** Changes the document of an item for the agent a person set, as its tool writes it: worked out from the file as it
     is when its turn comes, and written as one command of the person who asked, under a label of its own, so that
     Undo takes it back and every window that shows it follows. A change that leaves the text as it was writes
-    nothing. Answers what change answered. */
+    nothing. A tool that keeps a file beside the document names it by the name of the document's: change is given its
+    text, none where it is not there, and what it answers for it is written in the same command. Answers what change
+    answered. */
 export function changeForAgent<T>(
   workspace: Workspace,
   opened: Opened,
   call: Call,
   itemId: string,
-  change: (text: string) => { text?: string; label?: string; answer: T },
+  change: (
+    text: string,
+    file: string,
+    beside?: string,
+  ) => { text?: string; beside?: string; label?: string; answer: T },
+  besideOf?: (file: string) => string,
 ): Promise<T> {
   return inTurn(opened, async () => {
     const { node, text: was, version, editable } = await documentForAgent(opened, itemId);
@@ -844,16 +863,21 @@ export function changeForAgent<T>(
       throw new Refused(READ_ONLY, `${node.found.name} cannot be changed here.`);
     }
     const { path, binary } = writtenTo(opened.disk, node);
-    const changed = change(was);
-    if (changed.text === undefined || changed.text === was) {
-      return changed.answer;
+    const [folder, name] = [path.split('/').slice(0, -1).join('/'), path.slice(path.lastIndexOf('/') + 1)];
+    const other = besideOf && join(folder, besideOf(name));
+    const beside = other === undefined ? undefined : await besideNow(opened.disk, other);
+    const changed = change(was, name, beside?.text);
+    const steps: Step[] = [];
+    if (changed.text !== undefined && changed.text !== was) {
+      const { step } = await saving(opened, path, version, changed.text, true, false, binary);
+      steps.push(...(step ? [step, ...(binary ? [] : await followed(workspace, opened, path, changed.text))] : []));
     }
-    const { step } = await saving(opened, path, version, changed.text, true, false, binary);
-    if (step) {
-      await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [
-        step,
-        ...(binary ? [] : await followed(workspace, opened, path, changed.text)),
-      ]);
+    if (other !== undefined && changed.beside !== undefined && changed.beside !== beside?.text) {
+      const { step } = await saving(opened, other, beside?.version ?? '', changed.beside, false, true);
+      steps.push(...(step ? [step] : []));
+    }
+    if (steps.length) {
+      await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, steps);
     }
     return changed.answer;
   });

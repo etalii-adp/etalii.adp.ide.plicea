@@ -3,15 +3,18 @@
    functions that add, change, move and take away entries and assessments, as a person does them on the page. Each is
    an operation of the designer's definition, applied to the text of the file as the page applies it (format/
    operations.ts), so that what an agent writes is what the designer writes: numbers are given by the designer and
-   never used again, and the mark line follows. An entry is named by its number. The registration beside the file,
-   which holds how the document is shown, is not the agent's: a category or a state is taken as it is named. What a
+   never used again, and the mark line follows. An entry is named by its number, and a category or a state an entry is
+   given is taken as it is named. The lists of tags, categories and states and the stored filters are in the registration
+   beside the file, which the functions of changes.ts read and change. What a
    function is given is checked before anything changes, and a mistake is answered in words. Nothing here reads a
    disk. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction, textArg, textsArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
+import { changeFunctions } from './changes';
 import { meta } from './meta';
 import { ASSESSMENT_KINDS, childrenOf, readBody, sameName, type Body, type Entry } from '../../format/body';
 import { textNow } from '../../format/former';
+import { registrationPath } from '../../format/registration';
 import { apply, type Params } from '../../format/operations';
 import { present } from '../../../../../../core/platform/present';
 
@@ -330,12 +333,14 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       label: 'Remove assessment',
     }),
   ),
+  ...changeFunctions,
 ];
 
 export const agent: AgentForm<Doc> = {
   name: 'requirements',
   about:
     'A requirement document holds the requirements of one subject as a hierarchy: items (ITEM-0001), which are the parts of the subject and hold requirements and further items, and requirements (REQ-0001), each one statement of what is required, always in an item. An entry has a title and may have a description; it carries tags, and a requirement one category (as functional, non-functional, technical) and one state (as proposed, accepted, rejected, done). Assessments are questions, remarks, warnings and ideas about one entry. Numbers are given by the designer, never changed and never used again; name an entry by its number. Read a document before you change it.',
+  beside: registrationPath,
   read: source => textNow(source),
   write: text => text,
   describe,

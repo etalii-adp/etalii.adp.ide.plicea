@@ -22,7 +22,7 @@ const stepsOf = (doc: string) =>
   );
 
 test('every function says what it does and asks for typed values, never a text of JSON nor one named item', () => {
-  assert.equal(agent.functions.length, 16);
+  assert.equal(agent.functions.length, 18);
   for (const one of agent.functions) {
     assert.ok(one.meta?.title && one.meta.effect, one.name);
     for (const [name, parameter] of Object.entries(one.parameters.properties ?? {})) {
@@ -152,4 +152,32 @@ test('what is wrong in what was asked is refused with why', () => {
   assert.throws(() => run(doc, 'add_step', { after: 'nothing', popcorn: '1' }), /No card or step has the id "nothing"/);
   assert.throws(() => run(doc, 'replace_term', { step: 's1', term: '9.9', popcorn: '1' }), /no term at 9\.9/);
   assert.throws(() => run(doc, 'remove', { ids: ['zz'] }), /Nothing has the id zz/);
+});
+
+test('a card is labelled, numbered and marked, and a frame retitled, sized and collapsed', () => {
+  let doc = newEmptyFile();
+  const act = (name: string, args: Record<string, unknown>): string => {
+    const done = run(doc, name, args);
+    doc = present(done.document, name);
+    return done.said;
+  };
+  act('add_formula', { popcorn: '$x + 1', label: 'Old' });
+  const sheet = () => readSheet(doc, notations).sheet;
+  const card = sheet().cards[0].id;
+  act('set_card', { card, label: '(A)', numbered: true, definition: true });
+  assert.deepEqual(
+    [sheet().cards[0].label, sheet().cards[0].numbered, sheet().cards[0].definition],
+    ['(A)', true, true],
+  );
+  act('set_card', { card, label: '', definition: false });
+  assert.deepEqual([sheet().cards[0].label, sheet().cards[0].definition], [undefined, undefined]);
+  act('frame_cards', { cards: [card], title: 'Losses' });
+  const frame = sheet().frames[0].id;
+  act('set_frame', { frame, title: 'Proof', collapsed: true, width: 400 });
+  assert.deepEqual(
+    [sheet().frames[0].title, sheet().frames[0].collapsed, sheet().frames[0].width],
+    ['Proof', true, 400],
+  );
+  assert.throws(() => run(doc, 'set_card', { card }), /Say what to set/);
+  assert.throws(() => run(doc, 'set_frame', { frame: 'none', title: 'x' }), /No frame has the id/);
 });

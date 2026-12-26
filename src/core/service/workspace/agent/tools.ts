@@ -378,25 +378,29 @@ export async function agentTools(
                 worker: workersFor(kindOf(opened, node).replace(/^adp\//, ''), opened.disk.id),
               })
             : undefined;
-          return changeForAgent(workspace, opened, nextCall(), node.id, text => {
+          const change = (text: string, file: string, beside?: string) => {
             const kind = opened.disk.kind(node)?.name;
             const done = one.run(form.read(text), args, {
               keys: node.found.keys,
               settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+              file,
+              ...(beside === undefined ? {} : { beside }),
               ...(kept ? { kept } : {}),
               ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
               text: done.document === undefined ? undefined : form.write(done.document, text),
+              beside: done.beside,
               label: done.label && `Agent: ${done.label}`,
               answer: {
                 said: done.said,
                 ...(done.file ? { file: done.file } : {}),
-                changed: done.document === undefined ? [] : [node.id],
+                changed: done.document === undefined && done.beside === undefined ? [] : [node.id],
                 step: done.label ? `${done.label} in ${node.found.name}` : undefined,
               } satisfies AgentToolAnswer,
             };
-          });
+          };
+          return changeForAgent(workspace, opened, nextCall(), node.id, change, form.beside);
         },
       })),
   );

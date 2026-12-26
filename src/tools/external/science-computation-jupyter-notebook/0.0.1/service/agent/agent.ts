@@ -19,6 +19,7 @@ import {
   mergeCells,
   moveCells,
   removeCells,
+  setCellMetadata,
   setHidden,
   setNotebookMetadata,
   setSource,
@@ -37,6 +38,7 @@ import {
   type Notebook,
 } from '../../format/model';
 import { outputSaid } from '../../format/outputs';
+import { givenIds, upgraded } from '../../format/upgrade';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
 
@@ -48,6 +50,10 @@ const KERNELS: Readonly<Record<string, { display_name: string; language: string 
   ir: { display_name: 'R', language: 'R' },
   'julia-1.11': { display_name: 'Julia 1.11', language: 'julia' },
 };
+
+/* the metadata that change_cell and set_metadata set in their own way */
+const CELL_OWN: readonly string[] = ['tags', 'jupyter'];
+const NOTEBOOK_OWN: readonly string[] = ['title', 'authors', 'kernelspec'];
 
 /* the parameters several functions share */
 const CELL: AgentParameter = {
@@ -220,6 +226,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       ];
       if (cell.type === 'code') {
         lines.push('', cell.outputs.length ? 'Outputs:' : 'No outputs.', ...cell.outputs.map(outputSaid));
+      }
+      const metadata = Object.entries(cell.metadata).filter(([name]) => name !== 'tags');
+      if (metadata.length) {
+        lines.push('', 'Metadata:', ...metadata.map(([name, value]) => `- ${name}: ${JSON.stringify(value)}`));
       }
       if (Object.keys(cell.attachments).length) {
         lines.push('', `Attachments: ${Object.keys(cell.attachments).join(', ')}.`);
@@ -450,12 +460,87 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       });
     },
   ),
+  fn(
+    'set_metadata_field',
+    'Sets a field of the metadata of a cell, or of the notebook where no cell is named, as a tool reads it (scrolled, slideshow, vscode and so on), to one text, number, yes or no, or list of texts. With none of them the field is taken away. The tags of a cell and what of it is hidden are set with change_cell, and the title, the authors and the kernel of the notebook with set_metadata.',
+    {
+      cell: CELL,
+      field: {
+        type: 'array',
+        items: { type: 'string', minLength: 1, maxLength: 100 },
+        minItems: 1,
+        maxItems: 5,
+        description:
+          'The name of the field; for one inside another the names from the outside in, as slideshow and slide_type.',
+      },
+      text: { type: 'string', maxLength: 4000, description: 'Its value where that is a text.' },
+      number: { type: 'number', description: 'Its value where that is a number.' },
+      flag: { type: 'boolean', description: 'Its value where that is true or false.' },
+      texts: {
+        type: 'array',
+        items: { type: 'string', maxLength: 400 },
+        maxItems: 100,
+        description: 'Its value where that is a list of texts.',
+      },
+    },
+    ['field'],
+    (doc, args) => {
+      const field = textsArg(args, 'field');
+      const named = textArg(args, 'cell', true);
+      if ((named ? CELL_OWN : NOTEBOOK_OWN).includes(field[0] ?? '')) {
+        throw new Error(`${field[0]} is set with ${named ? 'change_cell' : 'set_metadata'}.`);
+      }
+      const given = [args.text, args.number, args.flag, args.texts].filter(one => one !== undefined && one !== null);
+      if (given.length > 1) {
+        throw new Error('Give one value: text, number, flag or texts.');
+      }
+      const [value] = given;
+      const name = field.join('.');
+      return changed(doc, 'Set metadata', notebook => {
+        const cell = named ? cellOf(notebook, named) : undefined;
+        const what = cell ? `cell ${cellName(cell)}` : 'the notebook';
+        return {
+          text: cell ? setCellMetadata(doc, cell.index, field, value) : setNotebookMetadata(doc, field, value),
+          said:
+            value === undefined
+              ? `The ${name} of ${what} is taken away.`
+              : `The ${name} of ${what} is ${JSON.stringify(value)}.`,
+        };
+      });
+    },
+  ),
+  fn(
+    'upgrade_notebook',
+    'Brings a notebook of an older nbformat (3, or 4.0 to 4.4) to 4.5, as Upgrade Notebook does: its cells are given ids, and what nbformat 3 writes in another way is written as 4 does.',
+    {},
+    [],
+    doc => {
+      const text = upgraded(doc);
+      if (text === doc) {
+        throw new Error('The notebook is of nbformat 4.5 already.');
+      }
+      return { document: text, said: `Upgraded. ${describe(text)}`, label: 'Upgrade notebook' };
+    },
+  ),
+  fn(
+    'give_cell_ids',
+    'Gives every cell without a valid id one, and every id that more cells have a new one after the first.',
+    {},
+    [],
+    doc => {
+      const text = givenIds(doc);
+      if (text === doc) {
+        throw new Error('Every cell has an id of its own already.');
+      }
+      return { document: text, said: `Every cell has an id of its own. ${describe(text)}`, label: 'Give cells ids' };
+    },
+  ),
 ];
 
 export const agent: AgentForm<Doc> = {
   name: 'notebook',
   about:
-    'A Jupyter notebook (.ipynb, nbformat 4.5) is a list of cells: code, Markdown (with math in LaTeX between $ signs) and raw text, each with an id; a code cell keeps the outputs its last run left. Read it with read_notebook first and a cell with read_cell. Change it with add_cell, change_cell, move_cells, split_cell, merge_cells, remove_cells, clear_outputs and set_metadata. Name a cell by its id or its number as #3. Cells are run by the person, not by the agent; write code they can run as it stands.',
+    'A Jupyter notebook (.ipynb, nbformat 4.5) is a list of cells: code, Markdown (with math in LaTeX between $ signs) and raw text, each with an id; a code cell keeps the outputs its last run left. Read it with read_notebook first and a cell with read_cell. Change it with add_cell, change_cell, move_cells, split_cell, merge_cells, remove_cells, clear_outputs, set_metadata and set_metadata_field; upgrade_notebook and give_cell_ids put an older file right. Name a cell by its id or its number as #3. Cells are run by the person, not by the agent; write code they can run as it stands.',
   read: source => source,
   write: doc => doc,
   describe,
