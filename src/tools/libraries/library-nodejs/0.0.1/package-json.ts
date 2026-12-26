@@ -4,6 +4,7 @@
    itself changes it (npm pkg set, npm install): the file is written again with its keys in the order they were, its
    indentation and its line endings, so that nothing but the change shows in a diff. */
 import { present } from '../../../../core/platform/present';
+import { drop } from '../../../../core/platform/drop';
 
 /** The document of a package.json as the Node.js tools read it: the text of the file. */
 export interface PackageBox {
@@ -435,9 +436,9 @@ const without = (data: Record<string, unknown>, key: string, name: string): void
   if (!isObject(group) || !(name in group)) {
     throw new Error(`There is no ${name} in its ${key}.`);
   }
-  delete group[name];
+  drop(group, name);
   if (!Object.keys(group).length) {
-    delete data[key];
+    drop(data, key);
   }
 };
 /* a text that is given, as the agent and the designer give it */

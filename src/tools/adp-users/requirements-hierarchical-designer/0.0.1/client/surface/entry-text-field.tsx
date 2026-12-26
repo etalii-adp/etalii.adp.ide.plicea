@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { ReferenceLookup } from './reference-lookup.tsx';
 import { type EntryTextFieldProps, useEntryTextField } from './entry-text-field';
 
@@ -13,7 +14,7 @@ import { type EntryTextFieldProps, useEntryTextField } from './entry-text-field'
  * for typing keeps the size of what it replaced. A title is one line however it wraps: a line break typed or pasted
  * into it is taken out.
  */
-export function EntryTextField(props: EntryTextFieldProps) {
+export function EntryTextField(props: EntryTextFieldProps): VNode {
   const { text, onChange, references } = props;
   const { lookupAt, setLookupAt, caret, leave, change, shared } = useEntryTextField(props);
   const lookup = lookupAt !== null && references !== undefined && (

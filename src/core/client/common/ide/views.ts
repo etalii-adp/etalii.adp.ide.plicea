@@ -11,6 +11,7 @@ import { isDiff } from './tools/diff';
 import { isMerge } from './tools/merge';
 import { edit, showsBy } from './tools/shared';
 import type { DocMode, Item } from './types';
+import { drop } from '../../../platform/drop';
 
 /* a way an item shows in: editor is none, it stands for the one an item opens in */
 export type View = Exclude<DocMode, 'editor'>;
@@ -116,7 +117,9 @@ export function choose(view: View): void {
     state.inspected = null;
   }
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
-    update('documentModes', all => void delete all[item.id]);
+    update('documentModes', all => {
+      drop(all, item.id);
+    });
     /* the document may keep it already, under another way this window had chosen */
     if (kept.of(openedProject().content.doc(item)) !== view) {
       void edit(item, kept.empty(), doc => {

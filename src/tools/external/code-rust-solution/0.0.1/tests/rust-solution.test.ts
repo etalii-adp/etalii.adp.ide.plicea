@@ -72,7 +72,7 @@ test('the checks say what is wrong, where, and a member without a Cargo.toml', a
   const crate = await checks({ text: '[package]\nname = "one"\nedition = "2024"\n' });
   assert.match(crate[0]?.message ?? '', /Cargo\.toml of one crate/);
   const named = run(newEmptyFile('meters'), 'add_member', { folder: 'crates/readings' });
-  const missing = await checks({ text: named, beside: async () => undefined });
+  const missing = await checks({ text: named, beside: () => Promise.resolve(undefined) });
   assert.deepEqual(
     missing.map(one => [one.severity, one.line, one.message]),
     [['error', 3, 'The member crates/readings has no Cargo.toml.']],
@@ -80,9 +80,9 @@ test('the checks say what is wrong, where, and a member without a Cargo.toml', a
   const asked: string[] = [];
   const there = await checks({
     text: named,
-    beside: async path => {
+    beside: path => {
       asked.push(path);
-      return '';
+      return Promise.resolve('');
     },
   });
   assert.deepEqual([there, asked], [[], ['crates/readings/Cargo.toml']]);

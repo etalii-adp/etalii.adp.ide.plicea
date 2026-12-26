@@ -12,6 +12,7 @@ import type { KnowledgeTableDocument, TableRow } from '../../document';
 import { isShortGuid } from '../../../../../../core/platform/ids';
 import { keyOfRow, linkedId, titleIn, titleOf } from '../../client/query';
 import { agent } from '../agent/agent';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = Parameters<typeof agent.write>[0];
 type Table = KnowledgeTableDocument;
@@ -59,7 +60,7 @@ function retitle(table: Table, row: TableRow, name: string): void {
   if (cell) {
     for (const key of Object.keys(cell)) {
       if (key !== 'property') {
-        delete (cell as unknown as Record<string, unknown>)[key];
+        drop(cell as unknown as Record<string, unknown>, key);
       }
     }
     cell.text = name;

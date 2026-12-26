@@ -134,7 +134,7 @@ export const Wardley = (props: Shown<WardleyDocument>): VNode => {
 };
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
-export const Thumb = () => (
+export const Thumb = (): VNode => (
   <>
     <path d="M6 2v37h182" opacity=".5" />
     <path d="M60 7l36 12 28 10 44 6M96 19l50-6" />

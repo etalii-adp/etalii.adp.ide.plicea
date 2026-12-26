@@ -20,7 +20,7 @@ export const saidOf = (
   id: () => 'testlanguage',
   program: {
     tool: { named: { label: name }, io: { commands: ['node'] } },
-    find: async () => ({ command: process.execPath, path: [] }),
+    find: () => Promise.resolve({ command: process.execPath, path: [] }),
     arguments: [SERVER, ...flags],
     ...more,
   },
@@ -42,12 +42,12 @@ export const hostOf = (root: string, to: Heard, project = 'project'): ToolServic
   item: 'item',
   project,
   account: 'account',
-  secret: async () => undefined,
-  setting: async key => to.settings[key],
-  settingOf: async () => undefined,
-  kept: async () => null,
-  keep: async () => undefined,
-  forget: async () => undefined,
+  secret: () => Promise.resolve(undefined),
+  setting: key => Promise.resolve(to.settings[key]),
+  settingOf: () => Promise.resolve(undefined),
+  kept: () => Promise.resolve(null),
+  keep: () => Promise.resolve(undefined),
+  forget: () => Promise.resolve(undefined),
   push: (_topic, body) => void to.pushed.push(body as LanguageTold),
   found: (source, of) => {
     const by = to.found.get(source) ?? new Map<string, readonly FoundInFile[]>();

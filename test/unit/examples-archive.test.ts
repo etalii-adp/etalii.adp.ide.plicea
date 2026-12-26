@@ -155,12 +155,31 @@ test('each rule of the history is held', () => {
     change(changed);
     assert.throws(() => historyMade(changed, files), why);
   };
-  const commit = (h: History, id: string): History['commits'][number] => h.commits.find(one => one.id === id)!;
-  refused(h => commit(h, 'asset-hierarchy').brings!.push('atlas-platform/nothing-here'), /is no file or folder/);
-  refused(h => commit(h, 'asset-hierarchy').brings!.push('atlas-platform/components/design-system'), /is brought by/);
+  const commit = (h: History, id: string): History['commits'][number] =>
+    present(
+      h.commits.find(one => one.id === id),
+      'h.commits.find(one => one.id === id)',
+    );
+  refused(
+    h =>
+      present(commit(h, 'asset-hierarchy').brings, "commit(h, 'asset-hierarchy').brings").push(
+        'atlas-platform/nothing-here',
+      ),
+    /is no file or folder/,
+  );
+  refused(
+    h =>
+      present(commit(h, 'asset-hierarchy').brings, "commit(h, 'asset-hierarchy').brings").push(
+        'atlas-platform/components/design-system',
+      ),
+    /is brought by/,
+  );
   refused(h => (commit(h, 'release-pipelines').brings = ['atlas-platform']), /no commit brings /);
   refused(
-    h => commit(h, 'asset-hierarchy').brings!.push('atlas-platform/portal/pages/outage-map'),
+    h =>
+      present(commit(h, 'asset-hierarchy').brings, "commit(h, 'asset-hierarchy').brings").push(
+        'atlas-platform/portal/pages/outage-map',
+      ),
     /nothing is committed/,
   );
   refused(h => (commit(h, 'asset-hierarchy').parents = ['dedupe-step']), /not a commit before it/);
@@ -173,11 +192,15 @@ test('each rule of the history is held', () => {
     /only on the remote and brings/,
   );
   refused(
-    h => (commit(h, 'outage-table').appends![0].path = 'atlas-platform/documentation/architecture-overview.md'),
+    h =>
+      (present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends")[0].path =
+        'atlas-platform/documentation/architecture-overview.md'),
     /appended to twice/,
   );
   refused(
-    h => (commit(h, 'outage-table').appends![0].path = 'atlas-platform/portal/pages/outage-map/page.html'),
+    h =>
+      (present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends")[0].path =
+        'atlas-platform/portal/pages/outage-map/page.html'),
     /which no commit before it brings/,
   );
   refused(h => delete commit(h, 'dedupe-step').branch, /no commit is on the branch develop/);
@@ -211,10 +234,10 @@ test('the New Project wizard’s examples are the working tree the archive holds
   const read = await examplesInArchive(first.bytes, `${REPOSITORY}/examples`)();
   assert.deepEqual([...read.keys()].sort(), [...files.keys()].sort());
   for (const [path, bytes] of files) {
-    assert.ok(Buffer.from(bytes).equals(Buffer.from(read.get(path)!)), path);
+    assert.ok(Buffer.from(bytes).equals(Buffer.from(present(read.get(path), 'read.get(path)'))), path);
   }
   useExamples(examplesInArchive(first.bytes, `${REPOSITORY}/examples`));
-  after(() => useExamples(async () => files));
+  after(() => useExamples(() => Promise.resolve(files)));
   const offers = await exampleOffers();
   assert.deepEqual(
     offers.map(offer => [offer.id, offer.name, offer.branch]),
@@ -258,7 +281,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
   }
   /* made by itself, it has each application as a repository beside it, whose folder the caller names, and links to it by
      the way there */
-  const alone = await exampleCopy('atlas', 'Our Platform', '', async folder => folder + '-2');
+  const alone = await exampleCopy('atlas', 'Our Platform', '', folder => Promise.resolve(folder + '-2'));
   assert.deepEqual(alone.beside.map(one => one.folder).sort(), [
     'grid-loss-explorer-2',
     'grid-operator-console-2',

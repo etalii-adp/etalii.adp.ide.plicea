@@ -1,6 +1,7 @@
 /* The avatars as they are drawn (spec 102, FR-037): every colour of an avatar is a token both themes give a value of
    their own, each stands out from the surface of a drawing as a line of it must, so that a pointer and a frame are
    seen in either theme, and every figure has a drawing. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -42,7 +43,10 @@ test('every colour of an avatar is a token of its own in both themes, and stands
       ['dark', dark],
       ['light', light],
     ] as const) {
-      const stands = apart(has.get(colour)!, has.get('editor')!);
+      const stands = apart(
+        present(has.get(colour), 'has.get(colour)'),
+        present(has.get('editor'), "has.get('editor')"),
+      );
       assert.ok(stands >= 3, `${colour} stands ${stands.toFixed(2)} from the ${theme} surface`);
     }
   }

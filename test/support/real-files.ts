@@ -2,6 +2,8 @@
    real files (spec 097): its items, their documents, what is on disk, a change typed in a terminal, what git says
    changed, and a second window on the same project. A page's connection can hold the answers to reading a document
    until a test lets them through. */
+import type { Workspace } from '../../src/core/service/workspace/stores/shared';
+import type { ProjectStorage } from '../../src/core/storage';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -63,8 +65,28 @@ export async function until(what: string, is: () => boolean | Promise<boolean>):
   }
 }
 
+/* what opened gives */
+export type OpenedMade = Promise<{
+  clone: { folder: string; git: (...args: string[]) => string };
+  workspace: Workspace;
+  backend: Held;
+  storage: Storage;
+  project: ProjectStorage;
+  item: (path: string) => Promise<Item>;
+  doc: <T>(of: Item) => Promise<Writable<T>>;
+  onDisk: (path: string) => Promise<string>;
+  typed: (path: string, text: string) => Promise<void>;
+  changed: (path: string) => string[];
+  second: () => Promise<{
+    backend: Held;
+    project: ProjectStorage;
+    item: (path: string) => Promise<Item>;
+    doc: <T>(of: Item) => Promise<Writable<T>>;
+  }>;
+}>;
+
 /* a page of somebody who is signed in on a program, with a clone of an example open */
-export async function opened(example: string) {
+export async function opened(example: string): OpenedMade {
   const clone = await cloneOfExample(example);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const backend = new Held(page(workspace).wire);

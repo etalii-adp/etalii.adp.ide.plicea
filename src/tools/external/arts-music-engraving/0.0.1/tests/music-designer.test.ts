@@ -10,6 +10,7 @@ import { bookName, engravedOf, includersOf, isPart, scoreOf, signOf } from '../c
 import { fromText } from '../client/engrave/signs';
 import { eventsOf } from '../model/place';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* a level with the files given, which arrive once arrive() is called; until then they are on their way */
 function levelOf(files: Record<string, string>) {
@@ -31,7 +32,8 @@ function levelOf(files: Record<string, string>) {
   } as unknown as ToolHost;
   const level = { id: 'level', name: 'Arts', kind: 'structure-group', parent: null } as unknown as Item;
   let count = 0;
-  const item = (): Item => ({ id: `score-${count++}`, name: 'score', kind: 'music-engraving', parent: level }) as Item;
+  const item = (): Item =>
+    standIn<Item>({ id: `score-${count++}`, name: 'score', kind: 'music-engraving', parent: level });
   return { host, item, asked, arrive: () => void (here = true), files };
 }
 

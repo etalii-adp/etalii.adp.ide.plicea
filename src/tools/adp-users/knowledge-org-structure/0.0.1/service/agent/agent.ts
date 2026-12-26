@@ -18,7 +18,7 @@ import {
 } from '../../../../../../core/platform/service/agent-kit';
 import { form } from '../../disk/disk';
 import { meta } from './meta';
-import type { LineType, OrgDocument, UnitType } from '../../document';
+import type { LineKind, OrgDocument, UnitKind } from '../../document';
 import {
   addLine,
   addUnit,
@@ -39,6 +39,7 @@ import {
   whyNotUnder,
 } from '../../client/operations';
 import { present } from '../../../../../../core/platform/present';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = OrgDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -59,23 +60,23 @@ const linesSaid = (doc: Doc): string =>
     : 'There are no lines yet.';
 
 /* a type of unit, where one is given; undefined where none is */
-function typeArg(args: Args, name = 'type'): UnitType | undefined {
+function typeArg(args: Args, name = 'type'): UnitKind | undefined {
   const value = args[name];
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value === 'string' && Object.hasOwn(TYPES, value)) {
-    return value as UnitType;
+    return value as UnitKind;
   }
   throw new Error(`${name} is one of ${UNIT_TYPES.join(', ')}.`);
 }
-function lineTypeArg(args: Args): LineType | undefined {
+function lineTypeArg(args: Args): LineKind | undefined {
   const value = args.type;
   if (value === undefined || value === null) {
     return undefined;
   }
   if (typeof value === 'string' && Object.hasOwn(LINE_TYPES, value)) {
-    return value as LineType;
+    return value as LineKind;
   }
   throw new Error(`type is one of ${LINE_TYPE_NAMES.join(', ')}.`);
 }
@@ -132,7 +133,7 @@ function setDetails(doc: Doc, at: number, args: Args): string[] {
     if (value.trim()) {
       unit[key] = value.trim();
     } else {
-      delete unit[key];
+      drop(unit, key);
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }

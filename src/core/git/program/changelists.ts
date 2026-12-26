@@ -9,6 +9,7 @@ import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../storage/changes
 import { newShortGuid } from '../../storage/ids';
 import { gitHost } from '../port';
 import { present } from '../../platform/present';
+import { drop } from '../../platform/drop';
 
 export interface Changelist {
   id: string;
@@ -108,7 +109,7 @@ function activate(lists: Lists, list: Changelist, changed: readonly string[]): v
   }
   for (const [path, id] of Object.entries(lists.files)) {
     if (id === list.id) {
-      delete lists.files[path];
+      drop(lists.files, path);
     }
   }
 }
@@ -136,7 +137,7 @@ export function remove(lists: Lists, id: string): void {
   lists.changelists = lists.changelists.filter(one => one !== list);
   for (const [path, of] of Object.entries(lists.files)) {
     if (of === list.id) {
-      delete lists.files[path];
+      drop(lists.files, path);
     }
   }
 }
@@ -149,7 +150,7 @@ export function move(lists: Lists, paths: readonly string[], id: string): void {
   const list = found(lists, id);
   for (const path of paths) {
     if (list.active) {
-      delete lists.files[path];
+      drop(lists.files, path);
     } else {
       lists.files[path] = list.id;
     }
@@ -160,7 +161,7 @@ export function prune(lists: Lists, changed: ReadonlySet<string>): boolean {
   let pruned = false;
   for (const path of Object.keys(lists.files)) {
     if (!changed.has(path)) {
-      delete lists.files[path];
+      drop(lists.files, path);
       pruned = true;
     }
   }

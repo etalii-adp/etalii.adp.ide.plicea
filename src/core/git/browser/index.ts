@@ -5,7 +5,7 @@
    repository but a visitor's own push. The git of a computer is the reference: where the two answer differently, this
    one is wrong (git-answers.test.ts asks both the same). */
 import { ignored as letGo } from '../../log';
-import type { Answers, Git } from '../port';
+import type { AnswerOf, Git } from '../port';
 import type { GitRow, RowValues } from '../program/run';
 import { refuse, OUTSIDE, repository, type BrowserGitSettings, type Answering } from './repository';
 import { reads } from './reads';
@@ -39,7 +39,7 @@ export function browserGit(settings: BrowserGitSettings): Git {
   /* every question but those that make a repository or ask where one is needs one around it */
   const asked = <N extends GitRow>(name: N): Git[N] =>
     (async (within: string, ...values: RowValues<N>) => {
-      const row = rows[name] as (dir: string, values: readonly unknown[]) => Promise<Answers[N]>;
+      const row = rows[name] as (dir: string, values: readonly unknown[]) => Promise<AnswerOf<N>>;
       if (
         !OUTSIDE.has(name) &&
         !(await git.findRoot({ fs: settings.fs, filepath: within }).catch(letGo('git/browser')))

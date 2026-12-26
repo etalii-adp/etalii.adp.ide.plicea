@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commitKey, graphOf, labelsOf, rowFinder, ROW_HEIGHT } from '../client/git-graph';
 import type { Commit, GitRef } from '../../../../../core/client/common/tool/kit';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const commit = (hash: string, lane: number, parents: string[], parentLanes: number[] = [], root = ''): Commit =>
-  ({
+  standIn<Commit>({
     hash,
     full: hash,
     root,
@@ -17,8 +18,8 @@ const commit = (hash: string, lane: number, parents: string[], parentLanes: numb
     committer: '',
     at: new Date(0),
     touched: [],
-  }) as Commit;
-const ref = (name: string, hash: string, kind: string): GitRef => ({ name, hash, kind }) as GitRef;
+  });
+const ref = (name: string, hash: string, kind: string): GitRef => standIn<GitRef>({ name, hash, kind });
 
 /* a merge of a side branch: m has the parents a (lane 0) and s (lane 1), which both come from b */
 const LOG = [commit('m', 0, ['a', 's']), commit('s', 1, ['b']), commit('a', 0, ['b']), commit('b', 0, [])];

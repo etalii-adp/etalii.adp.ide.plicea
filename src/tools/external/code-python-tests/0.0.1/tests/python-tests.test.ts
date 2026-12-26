@@ -42,10 +42,10 @@ const host = {
   shell: { toast: nothing },
   service: {
     on: () => nothing,
-    call: async (of: Item, name: string, args: unknown) => {
+    call: (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
       if (name === 'discover') {
-        return {
+        return Promise.resolve({
           projects:
             of.id === 'forecast'
               ? [
@@ -56,12 +56,12 @@ const host = {
                   },
                 ]
               : [],
-        } satisfies Discovered;
+        } satisfies Discovered);
       }
       const wanted = (args as { tests: string[] }).tests;
       const all = [...CASES.map(one => came(one, 'passed')), came(PEAKS, 'failed')];
       const results = of.id !== 'forecast' ? [] : wanted.length ? all.filter(one => wanted.includes(one.name)) : all;
-      return { ok: false, code: 1, diagnostics: [], tail: '', run: runOf(results) } satisfies Tested;
+      return Promise.resolve({ ok: false, code: 1, diagnostics: [], tail: '', run: runOf(results) } satisfies Tested);
     },
   },
 } as unknown as ToolHost;

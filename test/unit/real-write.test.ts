@@ -2,6 +2,7 @@
    on disk and only what was edited in it, is refused over a file that changed since it was read, with neither text
    lost, and is what Undo takes back. A file an error disables is not saved, unless the error is repaired in its own
    text. */
+import { present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { chmod, readFile, stat, symlink, writeFile } from 'node:fs/promises';
@@ -57,7 +58,7 @@ async function shop(files = FILES) {
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const open = async (name: string, email: string): Promise<{ page: Page; projectId: string }> => {
     const page = await account(workspace, name, email);
-    const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+    const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
     await page.wire.call(Projects.method.open, { projectId });
     await hierarchy(page.wire, projectId);
     return { page, projectId };
@@ -222,7 +223,10 @@ test('a file an error disables is not saved, unless the error is repaired in its
 
   /* a document whose id another element carries is disabled: it is read, said to be read-only, and not saved */
   await page.wire.call(Solution.method.expand, { projectId, itemId: 'twic0000' });
-  const one = (await hierarchy(page.wire, projectId)).items.find(item => item.name === 'One')!;
+  const one = present(
+    (await hierarchy(page.wire, projectId)).items.find(item => item.name === 'One'),
+    'the value',
+  );
   const disabled = await read(one.id);
   assert.deepEqual([disabled.readOnly, disabled.editable], [true, false]);
   const error = await refused(save(one.id, disabled.version, '# One, changed\n'));

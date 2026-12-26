@@ -2,12 +2,14 @@
    the items of every document that can be linked, by name where asked, and link_items makes the call the Link dialog
    makes, with the items, the name and the first item as the one whose id is used; unlink_items makes the call of the
    Unlink dialog. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { linkTools } from '../../src/core/service/workspace/agent/links';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import type { Call } from '../../src/core/service/common/core';
+import { standIn } from '../support/stand-in';
 
 const DOCUMENTS = [
   {
@@ -32,17 +34,21 @@ const DOCUMENTS = [
 const toolsWith = () => {
   const asked: { method: string; request: unknown }[] = [];
   const server = {
-    run: async (method: unknown, request: unknown) => {
+    run: (method: unknown, request: unknown) => {
       const called = method === Content.method.link ? 'link' : method === Content.method.unlink ? 'unlink' : 'read';
       asked.push({ method: called, request });
       if (called === 'unlink') {
-        return { id: 'k3m9x0a2b1', message: 'The item was unlinked.' };
+        return Promise.resolve({ id: 'k3m9x0a2b1', message: 'The item was unlinked.' });
       }
-      return called === 'link' ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS };
+      return Promise.resolve(called === 'link' ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS });
     },
   };
-  const tools = linkTools({ server } as unknown as Workspace, 'proj0001', () => ({}) as Call);
-  const named = (name: string) => tools.find(one => one.name === name)!;
+  const tools = linkTools({ server } as unknown as Workspace, 'proj0001', () => standIn<Call>());
+  const named = (name: string) =>
+    present(
+      tools.find(one => one.name === name),
+      'tools.find(one => one.name === name)',
+    );
   return { asked, named };
 };
 
@@ -67,7 +73,7 @@ test('link_items links the items it is given under one name, as the Link dialog 
     ],
     name: ' Load ',
   });
-  assert.deepEqual(asked.at(-1)!.request, {
+  assert.deepEqual(present(asked.at(-1), 'asked.at(-1)').request, {
     projectId: 'proj0001',
     items: [
       { itemId: 'map00001', key: 'n1' },

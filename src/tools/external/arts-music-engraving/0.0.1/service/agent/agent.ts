@@ -48,6 +48,7 @@ import { add, rational, text as rationalText, sub, type Rational } from '../../m
 import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
+import { asText } from '../../../../../../core/platform/as-text';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -813,7 +814,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         return done(
           doc,
           setDuration(texts, froms, logOf(args.duration), dots),
-          `Set its duration to ${String(args.duration)}${'.'.repeat(dots)}.`,
+          `Set its duration to ${asText(args.duration)}${'.'.repeat(dots)}.`,
           'Change Duration',
         );
       }

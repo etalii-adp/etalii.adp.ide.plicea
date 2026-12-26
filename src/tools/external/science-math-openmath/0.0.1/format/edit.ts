@@ -140,7 +140,7 @@ export function madeDefinition(
   }
   const taken = present(omAt(meaning.om, path), 'omAt(meaning.om, path)');
   const id = freshId(sheet, notations, name);
-  const definition = withId(oma(ASSIGN, omv(name), { ...taken, id: undefined } as Om), id);
+  const definition = withId(oma(ASSIGN, omv(name), { ...taken, id: undefined }), id);
   const withReference = withFormula(
     sheet,
     step,

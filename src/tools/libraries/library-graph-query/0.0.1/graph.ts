@@ -3,7 +3,7 @@
 export type GraphValue = string | number | boolean;
 /* how the nodes of a part of the graph are laid out where it is drawn */
 export type GraphLayout = 'layers' | 'rings' | 'web';
-export interface GraphType {
+export interface GraphNodeKind {
   name: string;
   colour: string;
   /* what a node of the type says of itself, beside its name */
@@ -11,7 +11,7 @@ export interface GraphType {
   /* the item that defines the type, such as an ontology model */
   link?: string;
 }
-export interface GraphRelationType {
+export interface GraphRelationKind {
   name: string;
   /* the types of node it leads from and to */
   from: string;
@@ -26,8 +26,8 @@ export interface GraphNode {
 /* a relation between two nodes, by their ids */
 export type GraphEdge = [from: string, relation: string, to: string];
 export interface KnowledgeGraphDocument {
-  types: GraphType[];
-  relations: GraphRelationType[];
+  types: GraphNodeKind[];
+  relations: GraphRelationKind[];
   nodes: GraphNode[];
   edges: GraphEdge[];
 }

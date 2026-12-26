@@ -21,9 +21,10 @@ export const clock = (): Clock & { waited: number[] } => {
     at: 1_000_000,
     waited: [] as number[],
     now: () => made.at,
-    wait: async (ms: number) => {
+    wait: (ms: number) => {
       made.waited.push(ms);
       made.at += ms;
+      return Promise.resolve();
     },
   };
   return made;

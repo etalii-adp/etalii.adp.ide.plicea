@@ -2,6 +2,7 @@
    R10): an add, a rename, a move, a delete and an icon change the files and the .adp of the folder together. A new
    entry is the last line and no other line is rewritten; an element keeps its id through a rename and a move, which
    git sees as one rename; an .adp is not written where nothing in it changed; and Undo takes each back. */
+import { present } from '../../src/core/platform/present';
 import './no-git';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ import { newExampleFile as newFolderNote } from '../support/tools/test-folder-no
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
-import { entryKeysFrom } from '../../src/core/disk/entry-keys';
+import { entryKeysFrom } from '../../src/core/loader/entry-keys';
 
 const MD = 'kind: adp/document-markdown@0.0.1';
 const HEADER = '# Shared settings of this folder. Committed with the project.\n';
@@ -76,7 +77,7 @@ async function shop(files: Record<string, string> = FILES) {
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const open = async (name: string, email: string): Promise<{ page: Page; projectId: string }> => {
     const page = await account(workspace, name, email);
-    const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+    const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
     await page.wire.call(Projects.method.open, { projectId });
     await hierarchy(page.wire, projectId);
     return { page, projectId };
@@ -370,7 +371,10 @@ test('a file nobody entered at the path of one that was entered and moved is ent
   assert.match(await onDisk('docs/.adp'), /file: fresh\.md/);
 
   /* and so is a third, after the second was moved as well */
-  const second = fresh.find(item => item.startsWith('docs/'))!.split(' | ')[2];
+  const second = present(
+    fresh.find(item => item.startsWith('docs/')),
+    'the one asked of fresh',
+  ).split(' | ')[2];
   await move(second, 'deep0000');
   await writeFile(join(folder, 'docs', 'fresh.md'), '# A third\n');
   await workspace.opened.changed(projectId, ['docs/fresh.md']);
@@ -1002,7 +1006,7 @@ test('two people who each add an item to the same level merge without a conflict
   gitIn(join(folder, '..'))('clone', '--quiet', folder, theirs);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Sam Ode', 'sam@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder: theirs })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder: theirs })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   await hierarchy(page.wire, projectId);
 

@@ -1,5 +1,6 @@
 /* What the template infinity-spark.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { RefObject } from 'preact';
 import { STEPS, TRAIL, sparkPath, freshSeed, SIDE } from './infinity-spark-path';
 import { useRef, useEffect } from 'preact/hooks';
 
@@ -153,7 +154,13 @@ export function useInfinitySpark({
   edge?: string;
   class?: string;
   style?: string;
-}) {
+}): {
+  canvas: RefObject<HTMLCanvasElement | null>;
+  size: number;
+  label: string | undefined;
+  className: string | undefined;
+  style: string | undefined;
+} {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const element = canvas.current;

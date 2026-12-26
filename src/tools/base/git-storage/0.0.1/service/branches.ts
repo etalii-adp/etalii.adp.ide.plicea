@@ -21,6 +21,7 @@ import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn, type Account, type Call, type Opened } from './host';
 import { textOrder } from '../../../../../core/platform/order';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* Has the server answer the calls of git about branches: check out, make, rename, delete and compare them. */
 export function serveBranches(context: GitContext): void {
@@ -83,7 +84,7 @@ export function serveBranches(context: GitContext): void {
       }
       await movedFrom(opened, call, before.head);
       if (refusal) {
-        throw refusal instanceof Error ? refusal : new Error(String(refusal));
+        throw refusal instanceof Error ? refusal : new Error(asText(refusal));
       }
       return { message: `Branch ${name} was created` };
     });

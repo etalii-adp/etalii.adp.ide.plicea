@@ -3,8 +3,8 @@
    move and take away nodes, as a person does them on the canvas. Each is an edit of the diagram's own (format/edit.ts),
    applied to the text of the Markdown file as the canvas applies it, so that what an agent writes is what the diagram
    writes and everything else in the file stays as it was. A node is named by its place in the tree (1, 1.2, 1.2.1),
-   which changes when nodes before it move: read the model again after a change. The registration beside the file,
-   which holds where nodes were dragged to, is not the agent's. What a function is given is checked before anything
+   which changes when nodes before it move: read the model again after a change. The registration beside the file
+   holds where nodes were dragged to: Arrange alone changes it, which forgets every such place. What a function is given is checked before anything
    changes, and a mistake is answered in words. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
@@ -28,6 +28,8 @@ import {
   setNotes,
   type Edited,
 } from '../../format/edit';
+import { arrange } from '../../format/arrange';
+import { registrationPath } from '../../format/registration';
 import { counted, isKind, KIND_IDS, KINDS, kindOf } from '../../format/kinds';
 import { present } from '../../../../../../core/platform/present';
 
@@ -332,12 +334,26 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       };
     },
   ),
+  agentFunction<Doc>(
+    'arrange_diagram',
+    'Lays the tree out again: every node a person dragged to a height of its own goes back to where the tree puts it. The behavior itself does not change.',
+    {},
+    [],
+    (before, _args, context) => {
+      const arranged = arrange(before, context?.beside);
+      if (arranged.refused !== undefined) {
+        throw new Error(arranged.refused);
+      }
+      return { beside: arranged.registration, said: 'The tree is laid out again.', label: 'Arrange diagram' };
+    },
+  ),
 ];
 
 export const agent: AgentForm<Doc> = {
   name: 'agent_behavior_model',
   about:
     'An agent behavior model is the instructions of an AI agent written as a behavior tree in Markdown: under the heading "Behavior", a bulleted list in which every item is a node, `- **<Keyword>:** <label>`, with its children indented beneath it and its notes as indented lines that are no bullets. Composites run their children (Do in order fails as soon as one fails, Try in order succeeds as soon as one succeeds, Do at the same time runs them together); decorators wrap exactly one child (Retry up to N times, Repeat until, Only if, Ask approval); leaves do the work (Check, Do, Ask, Delegate). Everything else in the file is the author’s and stays as it is. A node is named by its place in the tree, as 1 or 1.2.3. Read the model before you change it, and again after a change that moves nodes.',
+  beside: registrationPath,
   read: text => text,
   write: text => text,
   describe,

@@ -11,43 +11,46 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
   return {
     home: '/home/me',
     files: {
-      read: async path => new Uint8Array(readFileSync(path)),
-      readFrom: async (path, at, length) =>
-        new Uint8Array(readFileSync(path)).slice(at, length === undefined ? undefined : at + length),
-      list: async folder =>
-        readdirSync(folder).map(name => {
-          const told = statSync(`${folder}/${name}`);
-          return { name, folder: told.isDirectory(), size: told.size, changed: told.mtimeMs };
-        }),
+      read: path => Promise.resolve(new Uint8Array(readFileSync(path))),
+      readFrom: (path, at, length) =>
+        Promise.resolve(new Uint8Array(readFileSync(path)).slice(at, length === undefined ? undefined : at + length)),
+      list: folder =>
+        Promise.resolve(
+          readdirSync(folder).map(name => {
+            const told = statSync(`${folder}/${name}`);
+            return { name, folder: told.isDirectory(), size: told.size, changed: told.mtimeMs };
+          }),
+        ),
       watch: (folder, changed) => {
         const watcher = watch(folder, (_event, name) => name && changed([String(name)]));
         return () => watcher.close();
       },
     },
-    run: async () => ({ code: 0, out: '{}', err: '' }),
-    start: async () => ({
-      pid: 0,
-      stop: () => {
-        /* not needed here */
-      },
-    }),
-    locate: async () => undefined,
-    connect: async () => {
-      throw new Error('no program speaks here');
+    run: () => Promise.resolve({ code: 0, out: '{}', err: '' }),
+    start: () =>
+      Promise.resolve({
+        pid: 0,
+        stop: () => {
+          /* not needed here */
+        },
+      }),
+    locate: () => Promise.resolve(undefined),
+    connect: () => {
+      return Promise.reject(new Error('no program speaks here'));
     },
     call: () => Promise.reject(new Error('it calls no address of a person')),
     open: () => Promise.reject(new Error('it opens no connection')),
-    ask: async address => {
+    ask: address => {
       const url = new URL(address);
       if (url.pathname.endsWith('/events/stream')) {
-        return new Response(stream, { status: 200 });
+        return Promise.resolve(new Response(stream, { status: 200 }));
       }
       const pages = answers[url.pathname];
       const page = url.searchParams.get('page') ?? '';
       if (!pages || !(page in pages)) {
-        return new Response('{"error":{"message":"not recorded"}}', { status: 404 });
+        return Promise.resolve(new Response('{"error":{"message":"not recorded"}}', { status: 404 }));
       }
-      return new Response(JSON.stringify(pages[page]), { status: 200 });
+      return Promise.resolve(new Response(JSON.stringify(pages[page]), { status: 200 }));
     },
   };
 }

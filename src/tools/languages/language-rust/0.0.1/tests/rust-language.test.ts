@@ -93,7 +93,7 @@ test(
     const to = heard();
     to.settings[SETTING.program] = process.env.RUST_ANALYZER ?? '';
     let trusted: boolean | undefined;
-    const host: ToolServiceHost = { ...hostOf(root, to), trust: { answered: async () => trusted } };
+    const host: ToolServiceHost = { ...hostOf(root, to), trust: { answered: () => Promise.resolve(trusted) } };
     await call('opened', { file: 'src/main.rs', text: TEXT, version: 1 }, host);
     const waiting = await call<LanguageStateOf>('state', {}, host);
     assert.equal(waiting.state, 'untrusted');

@@ -2,6 +2,12 @@
    includes, and shown as the pages of sheet music its engraver lays out (opened.tsx). Which book shows, how its pages
    show, the zoom and the page in sight are kept as the page keeps the look of a document. A new score starts as the
    starter says (disk/starter.ts). */
+import type { Sheet } from './engrave/paper';
+import type { RefObject } from 'preact';
+import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { ScoreRead } from './shared';
+import type { Book } from '../model/types';
 import { h, type VNode } from 'preact';
 import {
   pickedOf,
@@ -330,6 +336,20 @@ export function markAs(within: Element, name: string, froms: Iterable<string>): 
   }
 }
 
+/* what Pages is drawn with (usePages) */
+export interface DrawnPages {
+  sheet: Sheet;
+  space: number;
+  shown: number[];
+  holder: RefObject<HTMLDivElement | null>;
+  frame: { x: number; y: number; width: number; height: number } | null;
+  hovered: (event: PointerEvent) => void;
+  pressed: (event: PointerEvent) => void;
+  width: number;
+  height: number;
+  look: Look;
+}
+
 /* what Pages shows and what its events do, worked out before it is drawn */
 export function usePages({
   engraved,
@@ -349,7 +369,7 @@ export function usePages({
   picked: string;
   pick: (element: string) => void;
   menu: (x: number, y: number, under: string | undefined) => void;
-}) {
+}): DrawnPages {
   const zoom = zoomOf(look, engraved, room);
   const { sheet } = engraved;
   /* a staff space in pixels, at this zoom */
@@ -563,6 +583,40 @@ export function usePages({
   return { sheet, space, shown, holder, frame, hovered, pressed, width, height, look };
 }
 
+/* what MusicPages is drawn with (useMusicPages) */
+export type DrawnMusicPages =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      failed: string;
+    }
+  | {
+      stop: 2;
+      host: ToolHost;
+      item: Item;
+      doc: { readonly text: string };
+      picked: string;
+      pick: (element: string) => void;
+      look: Look;
+      keep: (look: Look) => void;
+      engraver: Engraving | undefined;
+      sounding: boolean;
+      setSounding: Dispatch<StateUpdater<boolean>>;
+      room: RefObject<HTMLDivElement | null>;
+      roomSize: { width: number; height: number };
+      read: ScoreRead;
+      books: Book[];
+      bookIndex: number;
+      engraved: Engraved | undefined;
+      gaps: string[];
+      froms: string[];
+      follow: (heard: ReadonlySet<string>) => void;
+      menu: (x: number, y: number, under: string | undefined) => void;
+      keys: KeyScope;
+    };
+
 /* what MusicPages shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useMusicPages({
   host,
@@ -573,7 +627,7 @@ export function useMusicPages({
   locked,
   look,
   keep,
-}: Shown<{ text: string }> & { look: Look; keep: (look: Look) => void }) {
+}: Shown<{ text: string }> & { look: Look; keep: (look: Look) => void }): DrawnMusicPages {
   const [engraver, setEngraver] = useState<Engraving | undefined>(loaded);
   const [, arrived] = useState(0);
   const [failed, setFailed] = useState('');
@@ -864,7 +918,9 @@ export function usePageIndicator({
   look: Look;
   keep: (look: Look) => void;
   room: { current: HTMLDivElement | null };
-}) {
+}):
+  | { stop: 0; count?: undefined; page?: undefined; step?: undefined; go?: undefined }
+  | { stop: 1; count: number; page: number; step: number; go: (to: number) => void } {
   if (!engraved) {
     return { stop: 0 as const };
   }

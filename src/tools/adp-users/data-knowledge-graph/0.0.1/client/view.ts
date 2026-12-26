@@ -1,3 +1,5 @@
+import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import {
   type Shown,
   choice,
@@ -248,13 +250,50 @@ export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
 export const said = (node: DeepReadonly<GraphNode>, property: string): GraphValue | '' => node.values?.[property] ?? '';
 
 /* what Named shows and what its events do, worked out before it is drawn */
-export function useNamed({ doc, id }: { doc: Doc; id: string }) {
+export function useNamed({ doc, id }: { doc: Doc; id: string }): {
+  node: DeepReadonly<GraphNode> | undefined;
+  doc: Doc;
+  id: string;
+} {
   const node = doc.nodes.find(one => one.id === id);
   return { node, doc, id };
 }
 
+/* what Manage is drawn with (useManage) */
+export type DrawnManage =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      doc: Doc;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      tab: Shows;
+      show: Dispatch<StateUpdater<Shows>>;
+      onlyType: Dispatch<StateUpdater<string>>;
+      relation: string;
+      onlyRelation: Dispatch<StateUpdater<string>>;
+      search: string;
+      find: Dispatch<StateUpdater<string>>;
+      add: (type: string | undefined) => void;
+      typeOf:
+        | {
+            readonly name: string;
+            readonly colour: string;
+            readonly properties: readonly string[];
+            readonly link?: string;
+          }
+        | undefined;
+      nodes: Array<DeepReadonly<GraphNode>>;
+      edges: Array<{ edge: readonly [string, string, string]; i: number }>;
+      row: (element: string) => { class: string; 'data-el': string; onClick: () => void };
+    };
+
 /* what Manage shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useManage(shown: Shown<KnowledgeGraphDocument>) {
+export function useManage(shown: Shown<KnowledgeGraphDocument>): DrawnManage {
   const { host, doc, picked, pick, named, open, locked, change } = shown;
   const [tab, show] = useState<Shows>('nodes');
   const [type, onlyType] = useState('');

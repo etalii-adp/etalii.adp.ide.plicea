@@ -15,7 +15,7 @@ export function useReferenceText(props: {
   references: readonly SurfaceReference[];
   nodeOf: (id: string) => SurfaceNode | undefined;
   onReveal: (targetId: string) => void;
-}) {
+}): { parts: Array<string | { written: string; targetId: string; at: number }>; at: number } {
   const { text, references } = props;
   const parts: Array<string | { written: string; targetId: string; at: number }> = [];
   let at = 0;

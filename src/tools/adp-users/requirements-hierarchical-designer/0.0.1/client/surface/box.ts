@@ -1,3 +1,6 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { HierarchySurfaceLabelEdit } from './definition';
+import type { OpenField } from './entry-editing';
 import type { ReactNode } from './events';
 import { useState } from 'preact/hooks';
 import type { PointerPressWiring } from './pointer-gesture';
@@ -59,8 +62,41 @@ export function colourOf(optionLists: readonly SurfaceOptionList[], label: strin
   );
 }
 
+/* what HierarchySurfaceBox is drawn with (useHierarchySurfaceBox) */
+export interface DrawnHierarchySurfaceBox {
+  node: SurfaceNode;
+  definition: HierarchySurfaceDefinition;
+  optionLists: readonly SurfaceOptionList[];
+  collapsed: boolean;
+  selected: boolean;
+  notes: NoteMark | null;
+  notesOpen: boolean;
+  onToggleNotes: () => void;
+  noteList: ReactNode;
+  hiddenLevels: number;
+  onToggle: () => void;
+  onSelect: () => void;
+  onFocus: (() => void) | undefined;
+  onShowHidden: (() => void) | undefined;
+  onDelete: (() => void) | undefined;
+  editing: EntryEditing | undefined;
+  grip: PointerPressWiring | undefined;
+  dropHint: 'into' | 'before' | 'after' | undefined;
+  nodeOf: (id: string) => SurfaceNode | undefined;
+  onReveal: (id: string) => void;
+  nodes: readonly SurfaceNode[];
+  onLabelGesture:
+    ((operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown) | undefined;
+  fieldOpen: boolean;
+  setFieldOpen: Dispatch<StateUpdater<boolean>>;
+  field: HierarchySurfaceLabelDefinition | undefined;
+  fieldEdit: HierarchySurfaceLabelEdit | undefined;
+  labels: HierarchySurfaceLabelDefinition[];
+  text: OpenField | null;
+}
+
 /* what HierarchySurfaceBox shows and does, for its template */
-export function useHierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
+export function useHierarchySurfaceBox(props: HierarchySurfaceBoxProps): DrawnHierarchySurfaceBox {
   const {
     node,
     definition,

@@ -17,11 +17,18 @@ export function memoryTokens(): TokenStore & { readonly kept: Map<string, string
   const kept = new Map<string, string>();
   return {
     kept,
-    get: async address => kept.get(address),
-    set: async (address, token) => void kept.set(address, token),
-    delete: async address => void kept.delete(address),
-    clear: async () => {
+    get: address => Promise.resolve(kept.get(address)),
+    set: (address, token) => {
+      kept.set(address, token);
+      return Promise.resolve();
+    },
+    delete: address => {
+      kept.delete(address);
+      return Promise.resolve();
+    },
+    clear: () => {
       kept.clear();
+      return Promise.resolve();
     },
   };
 }

@@ -12,6 +12,8 @@
    Every change is made in the text of the file by splices (format/edit.ts), as one step of Undo, so everything it is not
    about stays as another program wrote it, and two people who share a drawing change it together as text (spec 102).
    What is wrong in the file, and what of it is not shown here, is listed in the Problems. */
+import type { RefObject } from 'preact';
+import type { Collaborator, HeldSelect } from '../../../../../core/client/common/tool/kit';
 import { h, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -274,7 +276,7 @@ async function pictureOf(file: File): Promise<{ address: string; width: number; 
   const address = await new Promise<string>((done, refused) => {
     const reader = new FileReader();
     reader.addEventListener('load', () => {
-      done(String(reader.result));
+      done(typeof reader.result === 'string' ? reader.result : '');
     });
     reader.addEventListener('error', () => {
       refused(new Error(`${file.name} could not be read.`));
@@ -291,8 +293,81 @@ async function pictureOf(file: File): Promise<{ address: string; width: number; 
   return { address, width: picture.naturalWidth || 300, height: picture.naturalHeight || 150 };
 }
 
+/* what SvgDrawing is drawn with (useSvgDrawing) */
+export type DrawnSvgDrawing =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      fault: string;
+    }
+  | {
+      stop: 2;
+      page: { width: number; height: number; k: number };
+      ground: Ground;
+      plane: RefObject<HTMLDivElement | null>;
+      paper: RefObject<HTMLDivElement | null>;
+      empty: boolean;
+      boxes: Array<{ key: string; box: Box; band: boolean }>;
+      corners: Point[] | undefined;
+      handles: Array<{ handle: Handle; at: Point }>;
+      turn: { from: Point; at: Point } | undefined;
+      path:
+        | {
+            d: string;
+            transform: string;
+            points: Array<{
+              place: Point;
+              from: Point | undefined;
+              marked: boolean;
+              segment: number;
+              part: 'to' | 'c1' | 'c2' | 'c';
+              at: Point;
+              of?: Point;
+            }>;
+          }
+        | undefined;
+      drawing: { d: string; transform: string } | undefined;
+      starts: Point | undefined;
+      typing: { text: string; place: Point; size: number } | null;
+      group: { name: string; box: Box | undefined } | undefined;
+      dragging: boolean;
+      cursor: string | undefined;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      band: (elements: readonly string[], adds: boolean) => void;
+      unpick: () => void;
+      canBand: boolean;
+      shared: Presence | null;
+      others: readonly Collaborator[];
+      held: HeldSelect;
+      keys: KeyScope;
+      menu: (event: MouseEvent) => void;
+      press: (event: PointerEvent) => void;
+      pressHandle: (handle: Handle) => (event: PointerEvent) => void;
+      pressTurn: (event: PointerEvent) => void;
+      pressPoint: (one: PathPoint) => (event: PointerEvent) => void;
+      takePoint: (segment: number) => void;
+      doubled: (event: MouseEvent) => void;
+      typed: (value: string) => void;
+      leave: () => void;
+      stopTyping: () => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      looked: () => void;
+      unfollow: (event: PointerEvent) => void;
+      follow: (id: string | null) => void;
+      pageBox: (key: string) => Box | undefined;
+    };
+
 /** What SvgDrawing shows and what its events do, worked out before it is drawn. */
-export function useSvgDrawing(shown: SvgShown) {
+export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   const { host, item, doc, picked, pick, locked, change, way, choose, together, groups } = shown;
   const [, again] = useState(0);
   useEffect(

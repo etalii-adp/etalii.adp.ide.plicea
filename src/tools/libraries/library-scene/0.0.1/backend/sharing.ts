@@ -67,7 +67,7 @@ interface ModelObject {
   readonly model: string;
 }
 const ID = 'm';
-const sharedAs = (model: string): Shared => ({ objects: [{ id: ID, model } as ModelObject] });
+const sharedAs = (model: string): Shared<ModelObject> => ({ objects: [{ id: ID, model }] });
 const modelIn = (shared: Shared): string =>
   (shared.objects.find(object => object.id === ID) as ModelObject | undefined)?.model ?? '';
 /* what a participant may put in the place of the model: a .glb file, or nothing yet */
@@ -79,7 +79,7 @@ const linesOf = (is: (text: string) => boolean): Lines => ({
     try {
       const { id, model, ...more } = JSON.parse(line) as Partial<ModelObject>;
       return id === ID && typeof model === 'string' && !Object.keys(more).length && is(model)
-        ? ({ id, model } as ModelObject)
+        ? { id, model }
         : undefined;
     } catch {
       return undefined;

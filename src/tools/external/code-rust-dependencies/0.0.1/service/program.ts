@@ -13,7 +13,7 @@ import {
   type TypeSeen,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { crateNameOf, readCargoToml } from '../../../../libraries/library-rust/0.0.1/public';
-import { readRust, type Impl, type RustModule, type RustType } from './parser';
+import { readRust, type Impl, type RustModule, type RustDeclaration } from './parser';
 
 /* the files that say what a program is, and those with source */
 export const LOOKED = {
@@ -114,7 +114,7 @@ function placed(crate: Crate, id: string, said: ReadonlyMap<string, RustModule>,
 /* ---- names ---------------------------------------------------------------------------------------------------------- */
 
 /* the whole name of a type, as another module says it */
-function absolute(from: Placed, { at, type }: { at: Placed; type: RustType }): string {
+function absolute(from: Placed, { at, type }: { at: Placed; type: RustDeclaration }): string {
   const root = at.root ?? at;
   const path = at.id.slice(root.id.length) + BETWEEN + type.name;
   return (root === (from.root ?? from) ? 'crate' : root.id) + path;
@@ -207,7 +207,7 @@ class Names {
     from: Placed,
     name: string,
     seen: ReadonlySet<Placed> = new Set(),
-  ): { at: Placed; type: RustType } | undefined {
+  ): { at: Placed; type: RustDeclaration } | undefined {
     const path = name.split(BETWEEN);
     const own = path.length === 1 ? from.said.types.find(one => one.name === name) : undefined;
     if (own) {
@@ -240,7 +240,7 @@ class Names {
 /* ---- types ----------------------------------------------------------------------------------------------------------- */
 
 /* what an object of a type is made by: new, or another function of it that answers one, or its fields as they are */
-function makerOf({ name, tuple, fields }: RustType, functions: readonly Fn[]): Fn | undefined {
+function makerOf({ name, tuple, fields }: RustDeclaration, functions: readonly Fn[]): Fn | undefined {
   const own = functions.filter(one => one.shared && one.gives?.name === name && !one.gives.many);
   const params = fields.map((one): Param => ({ ...one, kept: true }));
   return tuple
@@ -248,7 +248,7 @@ function makerOf({ name, tuple, fields }: RustType, functions: readonly Fn[]): F
     : (own.find(one => one.name === 'new') ?? own.at(0) ?? (params.length ? { name, params, body: [] } : undefined));
 }
 const DEFAULT = 'default';
-function defaultOf({ name, line }: RustType): Fn {
+function defaultOf({ name, line }: RustDeclaration): Fn {
   const of = { is: 'object', type: 'Self', entries: [], code: `${name}::default()`, line } as const;
   return { name: DEFAULT, params: [], shared: true, gives: { text: name, name }, body: [{ is: 'give', of }], line };
 }
@@ -277,8 +277,8 @@ export function programOf(files: readonly SourceFile[]): ProgramSeen {
   const names = new Names(libraries);
 
   /* the functions of a type are written beside it, or anywhere in its crate */
-  const functions = new Map<RustType, Fn[]>();
-  const traits = new Map<RustType, Set<string>>();
+  const functions = new Map<RustDeclaration, Fn[]>();
+  const traits = new Map<RustDeclaration, Set<string>>();
   const having = (one: Placed, { of, trait, functions: own }: Impl): void => {
     const to = names.typeOf(one, of);
     if (!to) {
@@ -299,7 +299,7 @@ export function programOf(files: readonly SourceFile[]): ProgramSeen {
   const settled = <T extends { readonly type?: TypeSaid }>(from: Placed, one: T): T =>
     one.type ? { ...one, type: names.settled(from, one.type) } : one;
   const functionOf = (from: Placed, one: Fn): Fn => ({ ...one, params: one.params.map(each => settled(from, each)) });
-  const typeOf = (from: Placed, said: RustType): TypeSeen => {
+  const typeOf = (from: Placed, said: RustDeclaration): TypeSeen => {
     const type = { ...said, fields: said.fields.map(one => settled(from, one)) };
     const written = (functions.get(said) ?? said.functions).map(one => functionOf(from, one));
     const own =

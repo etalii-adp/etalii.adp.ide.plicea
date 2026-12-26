@@ -395,7 +395,7 @@ export class Changes {
     if (first.base !== null) {
       await copyFile(join(earlier.journal, 'kept-0'), kept);
     }
-    journal.steps[0] = { ...journal.steps[0], base: first.base } as Kept;
+    journal.steps = journal.steps.map((step, at) => (at || step.do !== 'write' ? step : { ...step, base: first.base }));
     await this.keep(later.journal, journal);
     await rm(earlier.journal, { recursive: true, force: true });
     return { ...later, steps: [{ ...second, base: first.base }] };

@@ -1,6 +1,7 @@
 /* The Settings dialog (src/core/client/common/settings/): the field that searches finds every setting, those of Collaboration
    included, by the names of their fields; and every page that can open the dialog, the IDE page and the
    administration portal alike, loads its style, so that it looks the same on both. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -26,7 +27,7 @@ test('the fields of Collaboration are found by what they are called', () => {
   const labels = [
     ...drawn.matchAll(/<label htmlFor="[^"]+">([^<,]+)/g),
     ...drawn.matchAll(/aria-label="([^"]+)"/g),
-  ].map(([, label]) => label!.trim());
+  ].map(([, label]) => present(label, 'label').trim());
   assert.ok(labels.length >= 5, 'the labels of the section are not read');
   for (const label of labels) {
     assert.ok(

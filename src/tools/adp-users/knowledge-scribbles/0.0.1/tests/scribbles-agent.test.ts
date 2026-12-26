@@ -110,3 +110,70 @@ test('the agent draws two shapes, a line between them that follows, and a memo',
     /There is no primitive basic\/blob/,
   );
 });
+
+test('the agent draws with a pen, and resizes, turns, orders and copies what is there', () => {
+  let doc = agent.read(SOURCE);
+  const after = (name: string, args: Record<string, unknown>): string => {
+    const result = run(doc, name, args);
+    doc = present(result.document, name);
+    return result.said;
+  };
+  const find = (id: string) =>
+    present(
+      doc.drawing.objects.find(object => object.id === id),
+      id,
+    );
+  const a = idOf(after('add_shape', { primitive: 'basic/rectangle', x: 100, y: 100, width: 120, height: 60 }));
+  const b = idOf(after('add_shape', { primitive: 'basic/rectangle', x: 400, y: 100, width: 120, height: 60 }));
+  const line = idOf(after('add_line', { from: a, to: b }));
+  const stroke = idOf(
+    after('draw_stroke', {
+      places: [
+        { x: 10, y: 10 },
+        { x: 60, y: 20 },
+        { x: 110, y: 10 },
+      ],
+      pen: 'marker',
+      size: 4,
+    }),
+  );
+  const drawn = find(stroke);
+  assert.deepEqual(drawn.type === 'stroke' && [drawn.pen, drawn.size, drawn.x, drawn.y, drawn.width, drawn.height], [
+    'marker',
+    4,
+    10,
+    10,
+    100,
+    10,
+  ]);
+
+  const corner = find(a);
+  after('resize_objects', { objects: [a], width: 240 });
+  const wide = find(a);
+  assert.deepEqual(
+    [corner, wide].map(one => one.type === 'shape' && [one.x, one.y, one.width, one.height]),
+    [
+      [40, 70, 120, 60],
+      [40, 70, 240, 120],
+    ],
+  );
+  after('turn_objects', { objects: [a], degrees: 30 });
+  assert.match(agent.describe(doc), new RegExp(`${a} at x 40, y 70, 240 × 120, turned 30°`));
+
+  after('order_objects', { objects: [a], to: 'front' });
+  assert.ok(doc.drawing.objects.every(one => one.id === a || one.order < find(a).order));
+  const count = doc.drawing.objects.length;
+  after('duplicate_objects', { objects: [a, b, line] });
+  assert.equal(doc.drawing.objects.length, count + 3);
+
+  after('set_line_end', { line, which: 'to', x: 700, y: 300 });
+  const loose = find(line);
+  assert.deepEqual(loose.type === 'line' && loose.to, { x: 700, y: 300 });
+  after('set_line_end', { line, which: 'to', shape: b, anchor: 'top' });
+  const on = find(line);
+  assert.equal(on.type === 'line' && on.to.object === b && on.to.anchor, 'top');
+  assert.deepEqual(agent.read(agent.write(doc)), doc);
+
+  assert.throws(() => run(doc, 'resize_objects', { objects: [a] }), /Give a width, a height or both/);
+  assert.throws(() => run(doc, 'set_line_end', { line, which: 'to', shape: b, anchor: 'nose' }), /Its sides are: /);
+});

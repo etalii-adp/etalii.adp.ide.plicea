@@ -21,14 +21,14 @@ import {
   setTags,
   setType,
 } from '../format/edit';
-import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellType } from '../format/model';
+import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellKind } from '../format/model';
 import { idsOf } from '../../../../../core/client/common/tool/kit';
 import { indexOfKey, readOf, saidOf } from './shared';
 import { present } from '../../../../../core/platform/present';
 
 type Falsy = false | null | undefined | '' | 0;
 
-const TYPE_NAMES: Readonly<Record<CellType, string>> = { code: 'Code', markdown: 'Markdown', raw: 'Raw' };
+const TYPE_NAMES: Readonly<Record<CellKind, string>> = { code: 'Code', markdown: 'Markdown', raw: 'Raw' };
 const KNOWN_CELL_METADATA = new Set(['tags', 'jupyter', 'collapsed', 'scrolled']);
 const KNOWN_NOTEBOOK_METADATA = new Set(['kernelspec', 'language_info', 'title', 'authors']);
 
@@ -98,7 +98,7 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
             cell.type,
             CELL_TYPES.map(type => [type, TYPE_NAMES[type]] as const),
             value => {
-              at((text, index) => setType(text, index, value as CellType));
+              at((text, index) => setType(text, index, value as CellKind));
             },
             locked,
           ),

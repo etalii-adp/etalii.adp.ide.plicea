@@ -2,12 +2,14 @@
    the clone is asked for again, through the relay's own code, and only what goes on failing is told, in words that say
    who refused. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
+import type { GitHttpResponse } from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { reasonOf } from '../../src/core/client/worker/online';
 import { patient, repeated } from '../../src/core/client/worker/patient';
@@ -15,6 +17,7 @@ import { bringUp, type Published } from '../../src/core/client/worker/published'
 import { browserGit } from '../../src/core/git/browser';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
+import { standIn } from '../support/stand-in';
 
 const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 let source: string;
@@ -127,10 +130,11 @@ test('an answer that will not change is not asked for again', async () => {
 
 test('an answer that falls silent, before it starts or halfway, is given up and asked for again', async () => {
   const never = () => new Promise<never>(() => undefined);
-  const body = (parts: AsyncIterable<Uint8Array>) =>
-    ({ url: '', statusCode: 200, statusMessage: 'OK', headers: {}, body: parts }) as never;
+  const body = (parts: AsyncIterable<Uint8Array>): GitHttpResponse =>
+    standIn({ url: '', statusCode: 200, statusMessage: 'OK', headers: {}, body: parts });
   const whole = async function* () {
     yield new Uint8Array([1]);
+    await Promise.resolve();
     yield new Uint8Array([2]);
   };
   const halfway = async function* () {
@@ -143,14 +147,14 @@ test('an answer that falls silent, before it starts or halfway, is given up and 
     {
       request: asked => {
         signals.push((asked as { signal?: AbortSignal }).signal);
-        return answered.shift()!();
+        return present(answered.shift(), 'answered.shift()')();
       },
     },
     [1, 1],
     20,
   );
   const read: number[] = [];
-  for await (const part of (await asks.request({ url: 'http://localhost/' })).body!) {
+  for await (const part of present((await asks.request({ url: 'http://localhost/' })).body, 'its body')) {
     read.push(...part);
   }
   assert.deepEqual(read, [1, 2]);

@@ -2,6 +2,7 @@
    sends, and how many answers it waits for. The page, the checks, the agent functions and the sharing are made of it
    (library-network-client, model/protocol.ts). */
 import type { Protocol } from '../../../../libraries/library-network-client/0.0.1/public';
+import { asText } from '../../../../../core/platform/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-websockets',
@@ -65,7 +66,7 @@ export const protocol: Protocol = {
     },
   ],
   badge: () => 'WS',
-  address: request => String(request.url ?? ''),
+  address: request => asText(request.url),
   measures: ['text', 'json', 'schema', 'count', 'time', 'size', 'hex'],
   usually: 'as many messages came back as it waits for',
   talks: true,

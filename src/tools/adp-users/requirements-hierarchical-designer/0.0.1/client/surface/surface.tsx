@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { ConflictBar } from './conflict-bar.tsx';
 import { AddControl } from './add-control.tsx';
 import { ConfirmDelete } from './confirm-delete.tsx';
@@ -49,7 +50,7 @@ import { present } from '../../../../../../core/platform/present';
  * It knows no designer type: which type is a level, which an entry, which labels they carry, which icon a note shows
  * and which operation each gesture sends are the definition's.
  */
-export function HierarchySurface(props: HierarchySurfaceProps) {
+export function HierarchySurface(props: HierarchySurfaceProps): VNode {
   const { model, definition, onGesture, pendingEdits = 0 } = props;
   const {
     index,

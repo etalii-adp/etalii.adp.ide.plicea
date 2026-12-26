@@ -27,15 +27,15 @@ function github(more: Partial<Record<string, () => unknown>> = {}) {
     'compare/develop...sha-pr-3-old': () => ({ status: 'ahead' }),
     ...(more as Record<string, () => unknown>),
   };
-  const ask: Ask = async (method, path) => {
+  const ask: Ask = (method, path) => {
     asked.push(path);
     if (method === 'POST') {
       posted.push(path);
-      return undefined;
+      return Promise.resolve(undefined);
     }
     const answer = answers[path];
     assert.ok(answer, `${path} is asked for`);
-    return answer();
+    return Promise.resolve(answer());
   };
   return { ask, posted, asked };
 }

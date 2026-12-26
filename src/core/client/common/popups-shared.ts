@@ -1,22 +1,19 @@
 /* What popups.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { MenuItem, MenuEntry } from './menus';
+import type { VNode, RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { KeptSize, MenuItem, MenuEntry } from '../contract/popups';
 import { menuIcon, ico } from './symbols';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import type { ComponentChild } from 'preact';
 
 /* the icon before a line of a menu: its own, or the one its label calls for (menu-icons.ts); a choice has none */
-export const leadOf = (item: MenuItem) => {
+export const leadOf = (item: MenuItem): '' | VNode => {
   const icon = item.icon ?? menuIcon(item.label, item.checked !== undefined);
   return icon ? ico(icon) : '';
 };
 
 /* a dialog with a form around its body */
-/* where a resizable dialog keeps the size its person chose */
-export interface KeptSize {
-  get: () => { width: number; height: number } | null;
-  set: (size: { width: number; height: number }) => void;
-}
 
 /* what MenuLine shows and what its events do, worked out before it is drawn */
 export function useMenuLine({
@@ -29,7 +26,15 @@ export function useMenuLine({
   open: boolean;
   toggle: () => void;
   choose: (item: MenuItem) => void;
-}) {
+}): {
+  disabled: boolean;
+  why: string | null;
+  submenu: MenuEntry[] | null;
+  item: MenuItem;
+  open: boolean;
+  toggle: () => void;
+  choose: (item: MenuItem) => void;
+} {
   const disabled = !!item.disabled;
   const why = typeof item.disabled === 'string' ? item.disabled : null;
   /* the submenu that is read once the menu shows (MenuItem.later) */
@@ -56,9 +61,32 @@ export function useMenuLine({
 }
 
 /* what Menu shows and what its events do, worked out before it is drawn */
-export function useMenu({ items, choose }: { items: readonly MenuEntry[]; choose: (item: MenuItem) => void }) {
+export function useMenu({ items, choose }: { items: readonly MenuEntry[]; choose: (item: MenuItem) => void }): {
+  open: number;
+  setOpen: Dispatch<StateUpdater<number>>;
+  items: readonly MenuEntry[];
+  choose: (item: MenuItem) => void;
+} {
   const [open, setOpen] = useState(-1);
   return { open, setOpen, items, choose };
+}
+
+/* what Dialog is drawn with (useDialog) */
+export interface DrawnDialog {
+  open: boolean;
+  setOpen: Dispatch<StateUpdater<boolean>>;
+  form: RefObject<HTMLFormElement | null>;
+  title: string;
+  body: ComponentChild;
+  ok: string;
+  leave: string;
+  cancel: () => void;
+  confirm: () => void;
+  other: { label: string; act: () => void } | undefined;
+  more: ReadonlyArray<{ label: string; why?: string; act: () => void }> | undefined;
+  disabled: boolean | undefined;
+  wide: boolean | undefined;
+  sizeKept: KeptSize | undefined;
 }
 
 /* what Dialog shows and what its events do, worked out before it is drawn */
@@ -92,7 +120,7 @@ export function useDialog({
   wide?: boolean;
   /* the dialog can be resized, from its size as it opens as the least, and the size chosen is kept in this browser under this name */
   sizeKept?: KeptSize;
-}) {
+}): DrawnDialog {
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {

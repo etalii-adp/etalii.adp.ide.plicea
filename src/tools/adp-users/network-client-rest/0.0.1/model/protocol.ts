@@ -2,6 +2,7 @@
    body, with what holds for sending it. The page, the checks, the agent functions and the sharing are made of it
    (library-network-client, model/protocol.ts). */
 import type { Protocol } from '../../../../libraries/library-network-client/0.0.1/public';
+import { asText } from '../../../../../core/platform/as-text';
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 const BODY = { key: 'send', is: ['json', 'text', 'xml'] } as const;
@@ -167,8 +168,8 @@ export const protocol: Protocol = {
     },
   ],
   badge: request =>
-    ({ DELETE: 'DEL', OPTIONS: 'OPT', PATCH: 'PTCH' })[String(request.method)] ?? String(request.method ?? 'GET'),
-  address: request => String(request.url ?? ''),
+    ({ DELETE: 'DEL', OPTIONS: 'OPT', PATCH: 'PTCH' })[String(request.method)] ?? asText(request.method, 'GET'),
+  address: request => asText(request.url),
   measures: ['status', 'header', 'json', 'schema', 'text', 'time', 'size'],
   usually: 'its status is from 200 to 399',
 };

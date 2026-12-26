@@ -23,6 +23,7 @@ import type {
 } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 /* a new id of a variable, a loop or a scenario: a ShortGuid, as every id (src/core/platform/ids.ts) */
 export const newLoopsId = newShortGuid;
@@ -341,7 +342,7 @@ function setOrDrop<K extends 'values' | 'variables' | 'links' | 'loops'>(
   if (list.length) {
     scenario[key] = list;
   } else {
-    delete scenario[key];
+    drop(scenario, key);
   }
 }
 
@@ -510,7 +511,7 @@ export function revertDelta(doc: CausalLoopDocument, scenarioId: string, delta: 
     case 'impact': {
       const value = scenario.values?.find(one => one.variable === delta.variable);
       if (value) {
-        delete value[delta.kind];
+        drop(value, delta.kind);
       }
       break;
     }
@@ -518,7 +519,7 @@ export function revertDelta(doc: CausalLoopDocument, scenarioId: string, delta: 
     case 'delay': {
       const link = scenario.links?.find(one => same(one, delta.from, delta.to));
       if (link) {
-        delete link[delta.kind];
+        drop(link, delta.kind);
       }
       break;
     }

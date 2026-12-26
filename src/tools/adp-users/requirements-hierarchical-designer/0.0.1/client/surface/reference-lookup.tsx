@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { SearchList } from './search-list.tsx';
 import { REFERENCE_LOOKUP, type ReferenceLookupProps, useReferenceLookup } from './reference-lookup';
 
@@ -6,7 +7,7 @@ import { REFERENCE_LOOKUP, type ReferenceLookupProps, useReferenceLookup } from 
  * narrowed by either as the person types, on the Knowledge designer's searchable list. It takes the focus at once, so
  * typing goes on in it.
  */
-export function ReferenceLookup(props: ReferenceLookupProps) {
+export function ReferenceLookup(props: ReferenceLookupProps): VNode {
   const { onPick, onClose, onLeave } = props;
   const { ref, items } = useReferenceLookup(props);
   return (

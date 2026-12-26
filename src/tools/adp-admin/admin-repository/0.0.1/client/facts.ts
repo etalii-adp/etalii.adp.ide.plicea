@@ -25,7 +25,10 @@ export function readAgain(host: ToolHost, repository: Item): void {
 
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
-export function sizeOf(host: ToolHost, item: Item) {
+export function sizeOf(
+  host: ToolHost,
+  item: Item,
+): { state: 'done' | 'counting' | 'stopped' | 'gone'; bytes: number; files: number; at: string } | undefined {
   sizes ??= host.administration.loadSizes().then(() => {
     host.shell.redraw({ sheet: true });
   });

@@ -157,9 +157,9 @@ test('a caller over the limit is told to wait a minute, keyed by its address', a
   const keys: string[] = [];
   const { reached, ask } = relayTo(undefined, {
     caller: '203.0.113.7',
-    limit: async key => {
+    limit: key => {
       keys.push(key);
-      return false;
+      return Promise.resolve(false);
     },
   });
   const answer = await ask(REFS);

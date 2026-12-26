@@ -9,6 +9,10 @@
    Every change is made in the text of the file by splices (format/edit.ts), as one step of Undo, so the file stays as
    Jupyter writes it, and two people who share it change it together as text (spec 102). What is typed in a cell is
    written a moment after the typing stops, or when the cell is left. */
+import type { Read } from './shared';
+import type { Notebook } from '../format/model';
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -38,7 +42,7 @@ import {
   setType,
   splitCell,
 } from '../format/edit';
-import { readNotebook, type Cell, type CellType } from '../format/model';
+import { readNotebook, type Cell, type CellKind } from '../format/model';
 import { givenIds, upgraded } from '../format/upgrade';
 import { applied, insertedInto, layoutOf } from '../format/write';
 import { cellKey, indexOfKey, readOf, saidOf } from './shared';
@@ -138,8 +142,37 @@ interface Deleted {
   readonly cells: readonly string[];
 }
 
+/* what Notebook is drawn with (useNotebook) */
+export type DrawnNotebook =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      read: Read;
+      notebook: Notebook;
+      chosenKeys: string[];
+      editing: string | null;
+      keys: KeyScope;
+      column: RefObject<HTMLDivElement | null>;
+      landing: number | null;
+      land: Dispatch<StateUpdater<number | null>>;
+      menu: (event: MouseEvent, cell?: Cell) => void;
+      click: (event: MouseEvent, cell: Cell) => void;
+      enter: (key: string) => void;
+      leave: () => void;
+      type: (key: string, text: string) => void;
+      sourceOf: (cell: Cell) => string;
+      writeDraft: () => void;
+      moveTo: (keys: readonly string[], before: number) => void;
+      hide: (cell: Cell, what: 'source' | 'outputs', hidden: boolean) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      unpick: () => void;
+    };
+
 /** What Notebook shows and what its events do, worked out before it is drawn. */
-export function useNotebook({ host, item, doc, picked, pick, locked, change, up }: NotebookShown) {
+export function useNotebook({ host, item, doc, picked, pick, locked, change, up }: NotebookShown): DrawnNotebook {
   /* the cell typed in (edit mode), and what is typed in it that is not written yet */
   const [editing, edit] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ key: string; text: string } | null>(null);
@@ -301,7 +334,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
 
   /* the cells as they are about to change: chosen ones, else the one typed in */
   const targets = (): number[] => (chosen.length ? chosen : []);
-  const insert = (where: 'above' | 'below', cellType: CellType = 'code'): void => {
+  const insert = (where: 'above' | 'below', cellType: CellKind = 'code'): void => {
     const at =
       where === 'above'
         ? (chosen[0] ?? 0)
@@ -313,7 +346,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       return { text: done.text, pick: keyAt(done.text, at) };
     });
   };
-  const retype = (cellType: CellType): void => {
+  const retype = (cellType: CellKind): void => {
     run(text => {
       let now = text;
       for (const index of targets()) {

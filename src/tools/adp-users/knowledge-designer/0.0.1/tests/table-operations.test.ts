@@ -7,7 +7,7 @@ import {
   PROJECT,
   type KnowledgeTableDocument,
   type TableCell,
-  type TablePropertyType,
+  type TablePropertyKind,
   type TableView,
 } from '../document';
 import * as on from '../client/operations';
@@ -705,7 +705,7 @@ test('moveProperty: after another property, or first; the columns a view lists s
 /* ---- a change of type ---- */
 
 /* a table with one property of a type beside its title, and rows that each have one value for it */
-function typed(type: TablePropertyType, cells: Record<string, Omit<TableCell, 'property'>>): KnowledgeTableDocument {
+function typed(type: TablePropertyKind, cells: Record<string, Omit<TableCell, 'property'>>): KnowledgeTableDocument {
   return {
     properties: [
       { id: 'name', name: 'Name', type: 'text', title: true },
@@ -759,8 +759,8 @@ const NAMED: Named = {
 };
 /* A change of type of the one property, and what the rows have for it afterwards. */
 function changed(
-  from: TablePropertyType,
-  to: TablePropertyType,
+  from: TablePropertyKind,
+  to: TablePropertyKind,
   cells: Record<string, Omit<TableCell, 'property'>>,
   expected: Record<string, unknown>,
 ): KnowledgeTableDocument {
@@ -776,7 +776,7 @@ function changed(
   return doc;
 }
 /* a change the definition says keeps every value: each stays under its old key */
-function kept(from: TablePropertyType, to: TablePropertyType, cell: Omit<TableCell, 'property'>): void {
+function kept(from: TablePropertyKind, to: TablePropertyKind, cell: Omit<TableCell, 'property'>): void {
   changed(from, to, { a: cell }, { a: cell });
 }
 

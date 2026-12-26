@@ -16,8 +16,9 @@ import {
   secretNamesIn,
   secretsIn,
 } from '../../src/core/service/workspace/stores/secrets';
+import { standIn } from '../support/stand-in';
 
-const account = (id: string): Account => ({ id }) as Account;
+const account = (id: string): Account => standIn<Account>({ id });
 
 test('a secret is kept in a file only the user reads, and taken away again', async () => {
   const settings = await mkdtemp(join(tmpdir(), 'adp-secrets-'));

@@ -87,7 +87,7 @@ async function pageSaidOf(folder, said, kind) {
   };
   for (const [name, value] of Object.entries(page)) {
     if (value === false) {
-      delete page[name];
+      Reflect.deleteProperty(page, name);
     }
   }
   if (/\blanguage\b/.test(client)) {
@@ -145,7 +145,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
         .join('/'),
       ...(at !== undefined ? { at } : {}),
       /* a tool of the user portal that is no system tool can be taken out of an installed Plicea by removing its
-         package's folder (src/desktop/after-pack.cjs, takenFrom of src/core/loader/packaged.ts) */
+         package's folder (src/desktop/after-pack.mjs, takenFrom of src/core/loader/packaged.ts) */
       ...(!system && LOADABLE.some(set => resolve(folder).startsWith(resolve(root, set) + sep))
         ? { removable: true }
         : {}),

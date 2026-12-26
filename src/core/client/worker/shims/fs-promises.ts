@@ -22,7 +22,11 @@ export async function readFile(path: string, options?: Options): Promise<string 
   return Buffer.from((await current().promises.readFile(path)) as Uint8Array);
 }
 /* Writes a file of the online version's file system, as node:fs/promises does. */
-export async function writeFile(path: string, data: string | Uint8Array, options?: Options | { mode?: number }) {
+export async function writeFile(
+  path: string,
+  data: string | Uint8Array,
+  options?: Options | { mode?: number },
+): Promise<void> {
   const encoding = encodingOf(options as Options);
   const bytes =
     typeof data === 'string' && encoding && encoding !== 'utf8' && encoding !== 'utf-8'
@@ -122,7 +126,7 @@ export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
       return { bytesRead: part.length, buffer: into };
     },
     readFile: options => readFile(path, options),
-    close: async () => undefined,
+    close: () => Promise.resolve(),
   };
 }
 
@@ -130,10 +134,11 @@ export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
 export async function opendir(path: string): Promise<AsyncIterable<Entry> & { close: () => Promise<void> }> {
   const entries = await current().promises.readdir(path, { withFileTypes: true });
   return {
-    async *[Symbol.asyncIterator]() {
-      yield* entries;
+    [Symbol.asyncIterator]: () => {
+      const each = entries.values();
+      return { next: () => Promise.resolve(each.next()) };
     },
-    close: async () => undefined,
+    close: () => Promise.resolve(),
   };
 }
 

@@ -24,7 +24,7 @@ async function keyShown(page) {
   await page.evaluate(() => {
     const field = document.activeElement;
     const before = field.value;
-    window.__shown = new Promise(shown => {
+    window.whenShown = new Promise(shown => {
       let start = 0;
       addEventListener('keydown', e => (start = e.timeStamp), { once: true, capture: true });
       const look = () => (field.value !== before ? shown(performance.now() - start) : requestAnimationFrame(look));
@@ -33,7 +33,7 @@ async function keyShown(page) {
     });
   });
   await page.keyboard.type('x');
-  return page.evaluate(() => window.__shown);
+  return page.evaluate(() => window.whenShown);
 }
 
 await test('a queue of 1,000 entries opens in under two seconds, and a key typed in it shows in under 100 ms', async ({

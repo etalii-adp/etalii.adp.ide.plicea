@@ -52,16 +52,16 @@ async function menuAt(page, at, entries, where) {
   /* the listener is in place before the click, and what it heard is read after it: a click that came first is never
      waited for */
   await page.evaluate(() => {
-    window.__prevented = undefined;
-    addEventListener('contextmenu', event => setTimeout(() => (window.__prevented = event.defaultPrevented)), {
+    window.wasPrevented = undefined;
+    addEventListener('contextmenu', event => setTimeout(() => (window.wasPrevented = event.defaultPrevented)), {
       once: true,
     });
   });
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await page
-    .waitForFunction(() => window.__prevented !== undefined, null, { timeout: 2000 })
+    .waitForFunction(() => window.wasPrevented !== undefined, null, { timeout: 2000 })
     .catch(() => fail(`a right click ${where} reaches no context menu event`));
-  if (!(await page.evaluate(() => window.__prevented))) {
+  if (!(await page.evaluate(() => window.wasPrevented))) {
     fail(`the browser's own menu opens ${where}`);
   }
   const menu = page.locator('body > .menu');

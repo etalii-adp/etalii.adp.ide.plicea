@@ -148,18 +148,22 @@ await test(
     /* a folder of the computer as the browser hands it to a page, kept as what was written to where */
     window.written = {};
     const folder = at => ({
-      getDirectoryHandle: async name => folder(`${at}/${name}`),
-      getFileHandle: async name => ({
-        createWritable: async () => {
-          const parts = [];
-          return {
-            write: async data => void parts.push(data),
-            close: async () => void (window.written[`${at}/${name}`] = await new Blob(parts).text()),
-          };
-        },
-      }),
+      getDirectoryHandle: name => Promise.resolve(folder(`${at}/${name}`)),
+      getFileHandle: name =>
+        Promise.resolve({
+          createWritable: () => {
+            const parts = [];
+            return Promise.resolve({
+              write: data => {
+                parts.push(data);
+                return Promise.resolve();
+              },
+              close: async () => void (window.written[`${at}/${name}`] = await new Blob(parts).text()),
+            });
+          },
+        }),
     });
-    window.showDirectoryPicker = async () => folder('picked');
+    window.showDirectoryPicker = () => Promise.resolve(folder('picked'));
   },
 );
 
@@ -175,7 +179,7 @@ await test(
     window.pliceaApp = {
       run: () => {},
       platform: 'linux',
-      update: async () => undefined,
+      update: () => Promise.resolve(),
       onUpdate: () => {},
       updateEvery: () => {},
     };

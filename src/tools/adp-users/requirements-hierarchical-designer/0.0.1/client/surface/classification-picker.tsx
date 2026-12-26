@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { SearchList } from './search-list.tsx';
 import { OptionTag } from './option-tag.tsx';
 import { OptionsEditor } from './options-editor.tsx';
@@ -11,7 +12,7 @@ import { PICKER_LIST, type ClassificationPickerProps, useClassificationPicker } 
  * the value cleared, and from where the list is edited in the table's options editor, a new member added there too.
  * Every change is one gesture; what the file then says is the page's next model.
  */
-export function ClassificationPicker(props: ClassificationPickerProps) {
+export function ClassificationPicker(props: ClassificationPickerProps): VNode | null {
   const { label, pick, node, options, nodes, canEdit, onGesture } = props;
   const { operations, params, words, value, member, open, setOpen, editorAt, setEditorAt, ref } =
     useClassificationPicker(props);

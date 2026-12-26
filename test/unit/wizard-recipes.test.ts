@@ -1,5 +1,6 @@
 /* What the tools bring to the New Project wizard (etalii.adp spec 110, FR-005): the recipes are made from the
    disk/wizard.ts of the tools in the build, and what they make is whole. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -21,15 +22,18 @@ const { kinds: KINDS, wizard: WIZARD } = userTools();
 const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);
 /* what can be chosen: the options of the questions, and the option that keeps each tool (etalii.adp spec 127) */
 const options = new Set([
-  ...QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)),
-  ...toolsOf().map(tool => tool.option!),
+  ...QUESTIONS.flatMap(question => (question.options ?? []).map(option => present(option.id, 'option.id'))),
+  ...toolsOf().map(tool => present(tool.option, 'tool.option')),
 ]);
 
 test('every recipe names only kinds of the build and needs only options that are offered', () => {
   assert.ok(RECIPES.length > 60, 'fewer recipes than there are');
   const walk = (elements: Element[], of: string): void => {
     for (const element of elements) {
-      assert.ok(kinds.has(element.kind!), `${of} makes a ${element.kind}, which no tool here is of`);
+      assert.ok(
+        kinds.has(present(element.kind, 'element.kind')),
+        `${of} makes a ${element.kind}, which no tool here is of`,
+      );
       for (const kind of element.accepts ?? []) {
         assert.ok(kinds.has(kind), `${of} takes ${kind}`);
       }
@@ -59,7 +63,13 @@ test('the options and recipes of a technology are brought by the tools, each in 
   }
   const languages = WIZARD.flatMap(part => part.languages ?? []);
   assert.deepEqual(
-    QUESTIONS.find(question => question.id === 'language')!.options!.map(option => option.id),
+    present(
+      present(
+        QUESTIONS.find(question => question.id === 'language'),
+        'the one asked of QUESTIONS',
+      ).options,
+      'its options',
+    ).map(option => option.id),
     [...languages].sort((a, b) => a.at - b.at).map(language => language.id),
   );
   for (const language of languages) {

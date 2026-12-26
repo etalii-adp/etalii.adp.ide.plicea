@@ -112,7 +112,10 @@ function page(at: Tree) {
   const written: CanvasDocument[] = [];
   const ide: Page = {
     doc: item => at.docs.get(item.id),
-    write: async (item, next) => void at.docs.set(item.id, JSON.parse(JSON.stringify(next))),
+    write: (item, next) => {
+      at.docs.set(item.id, JSON.parse(JSON.stringify(next)));
+      return Promise.resolve();
+    },
     now: one => find(at.root, one.id),
     onArrive: () => () => undefined,
     redraw: () => undefined,
@@ -123,9 +126,10 @@ function page(at: Tree) {
       const doc = at.canvases.get(level.id) ?? { places: [], flows: [], notes: [] };
       return { ...doc, places: doc.places.filter(place => shown.has(place.item)) };
     },
-    writeCanvas: async (level, _before, after) => {
+    writeCanvas: (level, _before, after) => {
       written.push(after);
       at.canvases.set(level.id, JSON.parse(JSON.stringify(after)));
+      return Promise.resolve();
     },
     /* one thing is wrong with every item that is asked for */
     findings: items => ({

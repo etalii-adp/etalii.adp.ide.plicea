@@ -169,7 +169,7 @@ const Shown = (props: { host: ToolHost; item: Item; chosen: ChosenProject; sourc
   );
 };
 
-export const ProjectView = (props: ProjectProps) => {
+export const ProjectView = (props: ProjectProps): VNode => {
   if (!props.chosen) {
     return (
       <div class="cp cp-empty" data-empty="">

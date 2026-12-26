@@ -263,8 +263,8 @@ test('one that is switched off does not start, and says so', async () => {
 
 test('one whose program is not on the computer is not installed, in the words of its tool', async () => {
   const said = language('Sixth', [], {
-    find: async () => {
-      throw new Error('sixth-server was not found on this computer.');
+    find: () => {
+      return Promise.reject(new Error('sixth-server was not found on this computer.'));
     },
   });
   const host = hostOf(root, heard());
@@ -277,11 +277,11 @@ test('one whose program is not on the computer is not installed, in the words of
 test('asked how it is after its settings changed, it follows them: installed it starts, switched off it ends', async () => {
   let there = false;
   const said = language('Settled', [], {
-    find: async () => {
+    find: () => {
       if (!there) {
-        throw new Error('settled-server was not found on this computer.');
+        return Promise.reject(new Error('settled-server was not found on this computer.'));
       }
-      return { command: process.execPath, path: [] };
+      return Promise.resolve({ command: process.execPath, path: [] });
     },
   });
   const to = heard();

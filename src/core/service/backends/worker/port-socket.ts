@@ -6,6 +6,7 @@
 import { ignored } from '../../../log';
 import type { Socket } from '../common/wire/socket';
 import { present } from '../../../platform/present';
+import { asText } from '../../../platform/as-text';
 
 /** What the worker refuses a call with that needs the clone where it could not be brought up: the page says it as a
     storage it cannot reach, with Try Again (amendment 1, research R13). */
@@ -94,10 +95,10 @@ export function portSocket(
         early.push(data);
       }
     } else if (data && typeof data === 'object' && 'open' in data) {
-      (socket as { session: string }).session = String((data as { session?: unknown }).session ?? '');
+      (socket as { session: string }).session = asText((data as { session?: unknown }).session);
       setTimeout(() => socket.onopen?.());
     } else if (data && typeof data === 'object' && 'closed' in data) {
-      end(String((data as { closed?: unknown }).closed ?? ''));
+      end(asText((data as { closed?: unknown }).closed));
     }
   };
   port.start();

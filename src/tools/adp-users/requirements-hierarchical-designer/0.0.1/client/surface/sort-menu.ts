@@ -12,7 +12,7 @@ export interface SortMenuProps {
 }
 
 /* what SortMenu shows and does, for its template */
-export function useSortMenu(props: SortMenuProps) {
+export function useSortMenu(props: SortMenuProps): { known: boolean } {
   const { keys, value } = props;
   const known = value === '' || keys.some(key => key.key === value);
   return { known };

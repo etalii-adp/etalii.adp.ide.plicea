@@ -35,7 +35,8 @@ const here: StartWorker = async (source, heard) => {
   };
   return {
     post: ({ id, request }) => {
-      void (async () => work.run(structuredClone(request)))().then(
+      /* what refuses the request, a copy that cannot be made included, is an answer that failed */
+      void new Promise(done => done(work.run(structuredClone(request)))).then(
         answer => {
           told({ id, answer: structuredClone(answer) });
         },

@@ -1,6 +1,7 @@
 /* What git storage uses of the program, through the host it is handed (src/core/platform/service/store-host.ts): the same
    names the service's own modules have, so that what git storage does reads as it did when it was part of the
    service (etalii.adp spec 113, part D). */
+import type { StoreAccount } from '../../../../../core/platform/service/store-host';
 import { ignored } from '../../../../../core/log';
 import type { OpenedProject, StoreCall, StoreHost } from '../../../../../core/platform/service/store-host';
 
@@ -17,7 +18,7 @@ export type {
 } from '../../../../../core/platform/service/store-host';
 
 /* the account a call is made for */
-export const accountOf = (host: StoreHost, call: StoreCall) => host.accountOf(call);
+export const accountOf = (host: StoreHost, call: StoreCall): StoreAccount => host.accountOf(call);
 /* One command on a project's files at a time: each is worked out from the files as the one before it left them. */
 export function inTurn<T>(one: Opened, run: () => Promise<T>): Promise<T> {
   const opened = one.whole ?? one;
@@ -26,5 +27,6 @@ export function inTurn<T>(one: Opened, run: () => Promise<T>): Promise<T> {
   return next;
 }
 /* carries out a command on a project's files, as the service does */
-export const carryOut = (host: StoreHost, ...rest: Parameters<StoreHost['carryOut']>) => host.carryOut(...rest);
+export const carryOut = (host: StoreHost, ...rest: Parameters<StoreHost['carryOut']>): Promise<unknown> =>
+  host.carryOut(...rest);
 export { conflictedIn } from '../../../../ide/ide-git/0.0.1/service/public';

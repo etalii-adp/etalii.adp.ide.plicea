@@ -37,12 +37,18 @@ function hostOf(io: ToolCallIo, settings: Record<string, string | boolean>, secr
     item: 'item-1',
     project: 'p1',
     account: `account-${Math.random()}`,
-    secret: async key => secrets[key],
-    setting: async key => settings[key],
-    settingOf: async () => undefined,
-    kept: async name => kept.get(name) ?? null,
-    keep: async (name, text) => void kept.set(name, text),
-    forget: async name => void kept.delete(name),
+    secret: key => Promise.resolve(secrets[key]),
+    setting: key => Promise.resolve(settings[key]),
+    settingOf: () => Promise.resolve(undefined),
+    kept: name => Promise.resolve(kept.get(name) ?? null),
+    keep: (name, text) => {
+      kept.set(name, text);
+      return Promise.resolve();
+    },
+    forget: name => {
+      kept.delete(name);
+      return Promise.resolve();
+    },
     push: (topic, body) => pushed.push({ topic, body }),
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,

@@ -35,6 +35,7 @@ import { toolOf } from '../../../platform/kind';
 import { callTools } from './calls';
 import type { AgentTool, AgentToolAnswer } from './function';
 import { documentFunctionFaults, schemaFaults } from './schemas';
+import { asText } from '../../../platform/as-text';
 
 export type { AgentTool, AgentToolAnswer };
 
@@ -319,7 +320,7 @@ export async function agentTools(
       'Reads a document: what it holds, and what is wrong with it. A document whose tool gives you no functions is read as its text, which replace_text and write_text change.',
     parameters: { type: 'object', properties: { item: ITEM }, required: ['item'] },
     run: async args => {
-      const itemId = String(args.item ?? '');
+      const itemId = asText(args.item);
       const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
       if (!node) {
         throw new Refused('gone', `No document has the id "${itemId}". list_items gives the ids.`);
@@ -366,7 +367,7 @@ export async function agentTools(
           required: ['item', ...(one.parameters.required ?? [])],
         },
         run: async args => {
-          const { node, form: its } = await documentOf(String(args.item ?? ''));
+          const { node, form: its } = await documentOf(asText(args.item));
           if (its !== form) {
             throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
           }
@@ -378,25 +379,29 @@ export async function agentTools(
                 worker: workersFor(kindOf(opened, node).replace(/^adp\//, ''), opened.disk.id),
               })
             : undefined;
-          return changeForAgent(workspace, opened, nextCall(), node.id, text => {
+          const change = (text: string, file: string, beside?: string) => {
             const kind = opened.disk.kind(node)?.name;
             const done = one.run(form.read(text), args, {
               keys: node.found.keys,
               settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+              file,
+              ...(beside === undefined ? {} : { beside }),
               ...(kept ? { kept } : {}),
               ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
               text: done.document === undefined ? undefined : form.write(done.document, text),
+              beside: done.beside,
               label: done.label && `Agent: ${done.label}`,
               answer: {
                 said: done.said,
                 ...(done.file ? { file: done.file } : {}),
-                changed: done.document === undefined ? [] : [node.id],
+                changed: done.document === undefined && done.beside === undefined ? [] : [node.id],
                 step: done.label ? `${done.label} in ${node.found.name}` : undefined,
               } satisfies AgentToolAnswer,
             };
-          });
+          };
+          return changeForAgent(workspace, opened, nextCall(), node.id, change, form.beside);
         },
       })),
   );

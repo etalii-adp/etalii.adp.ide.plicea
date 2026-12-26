@@ -3,7 +3,7 @@
    (src/core/loader/packaged.ts), or, for the unit tests, of the tools' folders while they are bundled (scripts/tools.mjs); an
    entry point gives the sets it is made with (provideTools), in a module of its own that it imports first (its
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
-import type { Sharing } from '../storage/collaborate/forms';
+import type { Sharing } from '../platform/service/sharing';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
 import type {
   Starter,

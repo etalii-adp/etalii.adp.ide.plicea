@@ -27,7 +27,7 @@ export const SHAPES = [
   'content-item',
 ] as const;
 export const GROUPS = ['g', 'composite'] as const;
-export type NvgType = (typeof SHAPES)[number] | (typeof GROUPS)[number];
+export type NvgKind = (typeof SHAPES)[number] | (typeof GROUPS)[number];
 const TYPES: ReadonlySet<string> = new Set([...SHAPES, ...GROUPS]);
 
 /* the measures an element of NVG may have, in metres and degrees (nvg.data.2.0.xsd) */
@@ -65,7 +65,7 @@ export interface SymbolCode {
   readonly code: string;
 }
 export interface NvgElement {
-  readonly type: NvgType;
+  readonly type: NvgKind;
   /* its uri where it has one, else @ and its place among its siblings from 1, under its group's: @3, @3.1 */
   readonly key: string;
   readonly uri?: string;
@@ -171,7 +171,7 @@ export function symbolOf(said: string | undefined): SymbolCode | undefined {
 
 /* what is being read of an element until its end tag */
 interface Open {
-  type: NvgType;
+  type: NvgKind;
   key: string;
   attributes: Attribute[];
   tag: Span;
@@ -315,7 +315,7 @@ export function readNvg(text: string): NvgDocument {
     const count = (counts.at(-1) ?? 0) + 1;
     counts[counts.length - 1] = count;
     const open: Open = {
-      type: local as NvgType,
+      type: local as NvgKind,
       key: `${parent ? parent.key + '.' : '@'}${count}`,
       attributes: attributesOf(text, span),
       tag: span,

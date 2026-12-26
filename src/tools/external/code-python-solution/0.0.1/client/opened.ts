@@ -9,6 +9,7 @@
    Debug and Stop (library-python's RunBar). Every change is written into the TOML in place, one step of Undo, so the
    file stays what uv and a person wrote; what is wrong with it is listed in the Problems by the tool's checks. Which
    program runs is this browser's, as PyCharm keeps a run configuration beside the project rather than in it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -102,7 +103,12 @@ export function usePythonSolution(shown: PythonSolutionShown): PythonSolutionVie
 }
 
 /** What is typed in the designer before it is added: a project chosen, or a folder by its path. */
-export function useTyped() {
+export function useTyped(): {
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+  path: string;
+  setPath: Dispatch<StateUpdater<string>>;
+} {
   const [chosen, choose] = useState('');
   const [path, setPath] = useState('');
   return { chosen, choose, path, setPath };

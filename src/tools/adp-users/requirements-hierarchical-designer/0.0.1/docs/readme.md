@@ -14,7 +14,7 @@ A designer for the requirements of one subject: the parts of the subject as item
 - Narrow the page with a query such as `#legal category:functional` and sort the entries, each from its button at the right of the breadcrumbs, and store a query under a name. The status bar says how many requirements show.
 - See where the selected entry is in the row of the breadcrumbs, after the document's own, and select a step there to go to that item.
 - Collapse an item, make an item the left edge of the page, and drag the edge of a column of items to set its width.
-- Link an entry with items of other documents, work on a document with others at the same time, and let the agent read and change it.
+- Link an entry with items of other documents, work on a document with others at the same time, and let the agent read and change it, its lists and its stored filters among them.
 
 ## How it is kept
 

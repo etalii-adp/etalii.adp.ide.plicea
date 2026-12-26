@@ -1,6 +1,7 @@
 /* The boundary of the tools (etalii.adp spec 116): a tool that is not a system tool imports nothing of the core but the
    contract modules, uses no file, process or network of its own, and the list of crossings that are still there only
    shrinks. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error the checks are a script of the build, without types of their own
@@ -13,9 +14,15 @@ const TOOL = 'src/tools/adp-users/a-tool/service/service.ts';
 test('a tool that imports the core is refused, and told the face that offers it', () => {
   const refused = crossings({ [TOOL]: "import type { DocumentIdentity } from '../../../../core/disk/identity';\n" });
   assert.equal(refused.length, 1);
-  assert.match(refused[0]!, /imports src\/core\/disk\/identity of the core; it reaches it through ide-hierarchy/);
   assert.match(
-    crossings({ [TOOL]: "import type { Sharing } from '../../../../core/storage/collaborate/forms';\n" })[0]!,
+    present(refused[0], 'refused[0]'),
+    /imports src\/core\/disk\/identity of the core; it reaches it through ide-hierarchy/,
+  );
+  assert.match(
+    present(
+      crossings({ [TOOL]: "import type { Sharing } from '../../../../core/storage/collaborate/forms';\n" })[0],
+      'the one asked of crossings',
+    ),
     /through ide-collaboration/,
   );
 });
@@ -46,7 +53,7 @@ test('a tool that reaches files, processes or the network itself is refused, but
   }
   assert.deepEqual(
     crossings({ [TOOL]: "import { fetch } from '../../../../core/git/program/update';\nawait fetch(root);\n" }).filter(
-      found => /network/.test(found),
+      found => found.includes('network'),
     ),
     [],
   );
@@ -68,7 +75,10 @@ const CORE = 'src/core/client/common/explorer.ts';
 test('the core that imports a tool is refused, but the contracts of the tools are not a tool', () => {
   const refused = reaches({ [CORE]: "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n" });
   assert.equal(refused.length, 1);
-  assert.match(refused[0]!, /the core imports src\/tools\/ide\/ide-symbols\/client\/icon, of a tool/);
+  assert.match(
+    present(refused[0], 'refused[0]'),
+    /the core imports src\/tools\/ide\/ide-symbols\/client\/icon, of a tool/,
+  );
   assert.deepEqual(
     reaches({
       [CORE]: [
@@ -81,7 +91,7 @@ test('the core that imports a tool is refused, but the contracts of the tools ar
 });
 
 test('an entry point listed as a composition root may hand the core a tool, and one that no longer does must go', () => {
-  const root = 'src/core/client/common/symbols-given.ts';
+  const root = 'src/core/client/given/symbols.ts';
   const pair = `${root} -> src/tools/ide/ide-symbols/client/icon`;
   const text = "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n";
   assert.deepEqual(reaches({ [root]: text }, { 'composition-root': { imports: [pair] } }), []);

@@ -98,11 +98,11 @@ test('it opens the solution of a folder, or else the projects in it, and looks i
     bin: [file('Built.csproj')],
     '.git': [file('Kept.csproj')],
   };
-  const list = async (path: string) => tree[path] ?? [];
+  const list = (path: string) => Promise.resolve(tree[path] ?? []);
   assert.deepEqual(await opened(list), { projects: ['src/App/App.csproj', 'src/Lib/Lib.csproj'] });
   tree['']?.push(file('Grid.sln'), file('Grid.slnx'), file('Atlas.sln'));
   assert.deepEqual(await opened(list), { solution: 'Grid.slnx', projects: [] });
-  assert.deepEqual(await opened(async () => []), { projects: [] });
+  assert.deepEqual(await opened(() => Promise.resolve([])), { projects: [] });
 });
 
 test('it serves C# files, can run code of the project, reports no use and is a preview', () => {
@@ -141,7 +141,7 @@ test('once it was told what to open it says when it read it, and is asked what i
     said.program?.ready?.({
       tell: method => void told.push(method),
       root: '/project',
-      list: async folder => (folder ? [] : names.map(file)),
+      list: folder => Promise.resolve(folder ? [] : names.map(file)),
       uri: name => `file:///project/${name}`,
     });
   assert.deepEqual(await ready(['Grid.slnx']), { until: 'workspace/projectInitializationComplete' });
@@ -176,9 +176,9 @@ test('a group of ways and a way for every such finding are read as Roslyn says t
   );
   /* the change of a reach is asked in Roslyn's own request; that of any other way in the protocol's */
   const asked: Array<[string, unknown]> = [];
-  const ask = async (method: string, params: unknown) => {
+  const ask = (method: string, params: unknown) => {
     asked.push([method, params]);
-    return { edit: { changes: {} } };
+    return Promise.resolve({ edit: { changes: {} } });
   };
   assert.deepEqual(await change(reaches[1], ask), { changes: {} });
   assert.deepEqual(asked, [
@@ -203,7 +203,7 @@ test(
     const to = heard();
     to.settings[SETTING.program] = process.env.ROSLYN ?? '';
     let trusted: boolean | undefined;
-    const host: ToolServiceHost = { ...hostOf(root, to), trust: { answered: async () => trusted } };
+    const host: ToolServiceHost = { ...hostOf(root, to), trust: { answered: () => Promise.resolve(trusted) } };
     await call('opened', { file: 'Program.cs', text: TEXT, version: 1 }, host);
     const waiting = await call<LanguageStateOf>('state', {}, host);
     assert.equal(waiting.state, 'untrusted');
@@ -283,8 +283,9 @@ test(
     const written: Array<Record<string, string>> = [];
     const writing: ToolServiceHost = {
       ...host,
-      rewrite: async (_label, texts) => {
+      rewrite: (_label, texts) => {
         written.push({ ...texts });
+        return Promise.resolve();
       },
     };
     const did = await call<LanguageRenamed>(

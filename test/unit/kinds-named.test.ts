@@ -11,7 +11,7 @@ const TOOLS = ['src/tools/adp-users/', 'src/tools/libraries/', 'src/tools/langua
 /* a line that names a kind as data: the elements of a recipe */
 const DATA = /^\s*elements: \[/;
 /* the icon of the Rich text view, which is no kind */
-const ICON = /rich: \['Rich text', 'doc'\]/;
+const ICON = "rich: ['Rich text', 'doc']";
 
 const files = (folder: string): string[] =>
   readdirSync(folder, { recursive: true, encoding: 'utf8' })
@@ -28,7 +28,7 @@ test('no shared file names the kind of a text document', () => {
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((line, at) => {
-        if (named.test(line) && !DATA.test(line) && !ICON.test(line)) {
+        if (named.test(line) && !DATA.test(line) && !line.includes(ICON)) {
           found.push(`${file}:${at + 1}: ${line.trim()}`);
         }
       });

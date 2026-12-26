@@ -51,7 +51,7 @@ const HERO = '<section id="e8cprahihibawgc0u4ve50gny">';
 
 /* A program of its own, with the example open in a repository that holds the components and the applications beside it. change is what a
    test does to the files before they are committed. */
-async function atlas(another, errors, change = async () => undefined) {
+async function atlas(another, errors, change = () => undefined) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
   for (const name of ['atlas-platform', 'components', ...APPLICATIONS]) {
@@ -448,7 +448,7 @@ await test('a page that is opened while its page.html is being written where it 
       new MutationObserver(() => {
         for (const part of ['#doc', '[data-panel="problems"]']) {
           const says = document.querySelector(part)?.textContent ?? '';
-          if (/cannot be read/.test(says)) {
+          if (says.includes('cannot be read')) {
             window.unread.push(says.slice(0, 160));
           }
         }
@@ -609,20 +609,20 @@ await test('a page shows as text beside its designer, and the text is its page.h
   const { program, folder, git, page } = await atlas(another, errors);
   try {
     await openPage(page, PAGES[0]);
-    const row_ = () =>
+    const waysShown = () =>
       page
         .locator('#dm button')
         .evaluateAll(list =>
           list.map(button => button.dataset.dm + (button.classList.contains('on') ? '*' : '')).join(),
         );
-    equal(await row_(), 'text,designer*', 'the ways a web page shows in');
+    equal(await waysShown(), 'text,designer*', 'the ways a web page shows in');
     await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code.editing').waitFor();
     const was = await text(folder, `${HOME}/page.html`);
     equal((await shownText(page)).trimEnd(), was.trimEnd(), 'the text a web page shows as');
     equal((await page.locator('#tabs .on').innerText()).trim(), 'Home', 'the tab the text of a page is in');
     equal(await page.locator('#doc .bk').count(), 0, 'how many sections show beside the text of a page');
-    equal(await row_(), 'text*,designer', 'the way a web page shows in once Text is chosen');
+    equal(await waysShown(), 'text*,designer', 'the way a web page shows in once Text is chosen');
 
     /* a heading is typed over in the file, and the designer shows the page with it */
     const HEADING = 'Is the power on in your street?';

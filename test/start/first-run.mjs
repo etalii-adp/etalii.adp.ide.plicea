@@ -57,7 +57,7 @@ const env = { ...process.env, ...system.env };
 /* what npm tells a script it starts is not what a person's terminal has; how npm is set up on this computer is */
 for (const name of Object.keys(env)) {
   if (/^(npm_(execpath|node_execpath|command|lifecycle_.*|package_.*)|INIT_CWD)$/.test(name)) {
-    delete env[name];
+    Reflect.deleteProperty(env, name);
   }
 }
 
@@ -80,7 +80,7 @@ const start = (hosted, command) => {
   return new Promise((done, refused) => {
     const read = chunk => {
       said += chunk;
-      if (!/Stop with Ctrl\+C/.test(said)) {
+      if (!said.includes('Stop with Ctrl+C')) {
         return;
       }
       /* a program that was never set up says where it is set up, and nothing of the user portal yet */

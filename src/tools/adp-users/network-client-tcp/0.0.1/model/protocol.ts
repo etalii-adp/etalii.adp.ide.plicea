@@ -2,6 +2,7 @@
    answer ends, since TCP itself does not say. The page, the checks, the agent functions and the sharing are made of it
    (library-network-client, model/protocol.ts). */
 import type { Protocol } from '../../../../libraries/library-network-client/0.0.1/public';
+import { asText } from '../../../../../core/platform/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-tcp',
@@ -88,7 +89,7 @@ export const protocol: Protocol = {
     },
   ],
   badge: request => (request.tls ? 'TLS' : 'TCP'),
-  address: request => `${String(request.host ?? '')}:${String(request.port ?? '')}`,
+  address: request => `${asText(request.host)}:${asText(request.port)}`,
   measures: ['text', 'hex', 'json', 'schema', 'time', 'size'],
   usually: 'something was answered',
   talks: true,

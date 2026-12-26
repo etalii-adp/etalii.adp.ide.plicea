@@ -67,7 +67,7 @@ test('a fetch that is cancelled leaves nothing behind and is told to nobody; one
   await project.tools.cancelFetch(TOOL, 'program');
   assert.match(await running, /cancelled/);
   assert.equal(
-    project.status.problems.some(problem => /Download and install/.test(problem.message)),
+    project.status.problems.some(problem => problem.message.includes('Download and install')),
     false,
   );
   /* and it can be asked for again */
@@ -81,14 +81,16 @@ test('a fetch that fails is told to the Problems, and one whose files leave thei
   assert.match(await refused(project.tools.fetch(TOOL, 'program', { how: 'fail' })), /answered 404/);
   await until(
     () =>
-      project.status.problems.some(problem => /Download and install: files\.test answered 404/.test(problem.message)),
+      project.status.problems.some(problem =>
+        problem.message.includes('Download and install: files.test answered 404'),
+      ),
     'the Problems did not say why the fetch failed',
   );
   assert.match(await refused(project.tools.fetch(TOOL, 'program', { how: 'escape' })), /outside|leaves|folder/i);
   /* a fetch that succeeds takes what the Problems said of the one before away */
   const program = await project.tools.fetch(TOOL, 'program', {});
   await until(
-    () => !project.status.problems.some(problem => /Download and install/.test(problem.message)),
+    () => !project.status.problems.some(problem => problem.message.includes('Download and install')),
     'the Problems kept what an earlier fetch failed on',
   );
   assert.deepEqual(readdirSync(dirname(dirname(dirname(program)))), ['sample-1.0']);
