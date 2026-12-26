@@ -5118,12 +5118,12 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     'the item that was added to a contents list is not its marked row and the selected item',
   );
   /* a tool nothing can be added to says so */
-  await expand(page, 'Data analysis');
-  await expand(page, 'Views');
-  await row(page, 'Load forecast overview').click();
+  await expand(page, 'Quality');
+  await expand(page, 'Test suites');
+  await row(page, 'Pipeline regression').click();
   assert(
     (await page.locator('#toolbox .tx-e').count()) === 0 &&
-      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Load forecast overview here.',
+      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Pipeline regression here.',
     'a tool nothing can be added to does not say so',
   );
   /* what comes from a linked repository is read-only: it shows what it would take, and takes nothing */
@@ -8163,7 +8163,7 @@ await test('views: one row at the top right of the document area says how an ite
     ['Grid map', 'text,table,map*'],
     ['Meter reading', 'text,form*'],
     ['Triage golden set', 'text,table*'],
-    ['Load forecast overview', 'table*'],
+    ['Load forecast overview', 'text,table,designer*'],
     ['Home', 'text,designer*'],
     ['Architecture overview', 'text,rich*'],
     ['Asset types', 'text*'],
