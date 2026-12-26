@@ -450,6 +450,26 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
   }
 });
 
+test('a tool a person adds to items says to the service what its pages say', async () => {
+  for (const folder of foldersOfAll()) {
+    const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
+    const { tool } = existsSync(`${client(folder)}/client.ts`)
+      ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
+      : { tool: undefined };
+    const ways = (tool?.adds ?? []).filter(way => way.added);
+    assert.deepEqual(
+      [...(shared.addedTo?.kinds ?? [])].sort(),
+      ways
+        .map(({ kind }) => (kind === REPOSITORY ? kind : (byName.get(kind)?.type ?? kind).replace(/@.*$/, '')))
+        .sort(),
+      `${folder}: addedTo of its tool.ts and adds of its client/client.ts`,
+    );
+    for (const { added } of ways) {
+      assert.equal(added, shared.addedTo?.label, folder);
+    }
+  }
+});
+
 test('a tool without a kind that is called by a name of its own has settings, agent functions, or ways it adds, and no document', async () => {
   const folders = foldersOfAll().filter(naming);
   assert.ok(folders.includes('data-gis-osm-overpass'), String(folders));

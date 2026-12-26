@@ -334,6 +334,17 @@ export function servesFile(serves: readonly string[] | undefined, address: unkno
   return serves.some(ending => name.endsWith(ending.toLowerCase()));
 }
 
+/* The repository a person can add a tool to, in place of a kind: the project, or a link to another repository. */
+export const REPOSITORY = 'git:repository';
+
+/* What a tool without a kind is added to with Add Tool, where the ways it adds show only where a person added it
+   (Item.tools): what it is called there, and the kinds it is added to, each by its type, as adp/structure-group, or
+   REPOSITORY. The pages have the same of the ways themselves (AddedWay.added); this is what the service knows. */
+export interface ToolAddedTo {
+  readonly label: string;
+  readonly kinds: readonly string[];
+}
+
 /* What a new item of a kind starts with (a tool's disk/starter.ts): newExampleFile where a person adds it, a small
    document that shows what the tool is for, and newEmptyFile where the agent adds it, to fill it itself: the structure
    of the document and no items in it. */
@@ -413,6 +424,8 @@ export interface ToolShared {
   readonly io?: ToolIo;
   /* what a tool without a kind is called, where it has settings or agent functions of its own (ToolNamed) */
   readonly named?: ToolNamed;
+  /* what a person adds it to with Add Tool, where the ways it adds show only there (ToolAddedTo) */
+  readonly addedTo?: ToolAddedTo;
   /* what Settings > Tools call a tool without a kind that is called by no name of its own, as the xUnit tests or a
      library: its row there switches it on and off and chooses its version, as the row of a tool of a kind does */
   readonly label?: string;
