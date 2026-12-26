@@ -14,9 +14,9 @@ function shown(document: string) {
   const ran: string[][] = [];
   const io: ToolCallIo = {
     ...fixtureIo(),
-    run: async (command, args) => {
+    run: (command, args) => {
       ran.push([command, ...args]);
-      return { code: 0, out: '{}', err: '' };
+      return Promise.resolve({ code: 0, out: '{}', err: '' });
     },
   };
   const settings: Record<string, string> = { source: 'local', claudeFolder: `${FIXTURES}/claude` };
@@ -25,16 +25,22 @@ function shown(document: string) {
     item: 'item-1',
     project: 'p1',
     account: `account-${Math.random()}`,
-    secret: async () => undefined,
-    setting: async key => settings[key],
-    settingOf: async () => undefined,
-    kept: async name => kept.get(name) ?? null,
-    keep: async (name, text) => void kept.set(name, text),
-    forget: async name => void kept.delete(name),
+    secret: () => Promise.resolve(undefined),
+    setting: key => Promise.resolve(settings[key]),
+    settingOf: () => Promise.resolve(undefined),
+    kept: name => Promise.resolve(kept.get(name) ?? null),
+    keep: (name, text) => {
+      kept.set(name, text);
+      return Promise.resolve();
+    },
+    forget: name => {
+      kept.delete(name);
+      return Promise.resolve();
+    },
     push: () => undefined,
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
-    document: async () => document,
+    document: () => Promise.resolve(document),
   };
   const told = async (name: string, args: Record<string, unknown> = {}): Promise<string> => {
     const call = calls[name] as ToolCall<Record<string, unknown>>;

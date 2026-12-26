@@ -74,9 +74,9 @@ test(
     const debugs = { kind: { called: 'code-net-solution' }, io: { commands: ['dotnet', 'netcoredbg'] } };
     const host = {
       item: 'solution',
-      setting: async () => undefined,
-      settingOf: async (of: string, key: string) =>
-        ['dotnet program', 'netproj debugger'].includes(`${of} ${key}`) ? root : undefined,
+      setting: () => Promise.resolve(undefined),
+      settingOf: (of: string, key: string) =>
+        Promise.resolve(['dotnet program', 'netproj debugger'].includes(`${of} ${key}`) ? root : undefined),
       where: { root, file: join(root, 'All.slnx') },
       offered: { ownComputer: true, online: false, processes: true, network: true },
       io: () => ({ home: tmpdir(), files, ...processesOf(debugs) }),

@@ -230,14 +230,15 @@ test('the agent says where the cards stand, moves them, arranges them again and 
     keeps: 'app/.dependencies.adp',
     where: { root: '/', file: '/app' },
     offered: { processes: true },
-    text: async (address: string) => files[address],
-    rewrite: async (label: string, texts: Record<string, string>) => {
+    text: (address: string) => Promise.resolve(files[address]),
+    rewrite: (label: string, texts: Record<string, string>) => {
       labels.push(label);
       Object.assign(files, texts);
+      return Promise.resolve();
     },
   } as unknown as ToolServiceHost;
   const { language: _, read: _read, places: _places, ...source } = program;
-  const calls = dependenciesCalls(language, async () => source);
+  const calls = dependenciesCalls(language, () => Promise.resolve(source));
   const run = async (name: string, args: Record<string, unknown> = {}, on = host): Promise<string> =>
     calls[name].agent?.said(await calls[name].run(args, on), args) ?? '';
   const kept = (): DependenciesDocument => readDependencies(files['app/.dependencies.adp']).document;

@@ -501,7 +501,10 @@ export function dotnetCalls(
   /* the agent's debugging builds the project in Debug first, as the page does */
   const targetIn = (host: ToolServiceHost, project: unknown): { root: string; file: string } => {
     const { root, file } = placeOf(host);
-    return { root, file: options.solution ? joined(folderOf(file), ...partsBelow(String(project ?? ''))) : file };
+    return {
+      root,
+      file: options.solution ? joined(folderOf(file), ...partsBelow(typeof project === 'string' ? project : '')) : file,
+    };
   };
   const builtInDebug = async (host: ToolServiceHost, project: unknown): Promise<string | undefined> => {
     const { root, file } = targetIn(host, project);
