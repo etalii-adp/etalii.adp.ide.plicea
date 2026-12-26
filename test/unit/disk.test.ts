@@ -57,10 +57,10 @@ const full: Settings = {
   colour: 'orange',
   view: 'files',
   showAllFiles: true,
-  accepts: ['adp/data-pipeline', 'adp/analysis-query'],
+  accepts: ['adp/data-pipeline', 'adp/data-query-sql'],
   children: [
     { id: A, folder: 'meter-readings' },
-    { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1' },
+    { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/data-query-sql@0.0.1' },
     { id: N, file: 'Read me.md', name: 'Read "me"', kind: 'adp/document-markdown@0.0.1', icon: 'book', colour: 'red' },
   ],
   canvas: [{ place: A, x: 0, y: 0 }, { place: B, x: 300, y: 12.5 }, { from: A, to: B }, NOTE_ONE, NOTE_TWO],
@@ -90,10 +90,10 @@ test('an .adp is written with its keys in their order, and everything it lists o
       'colour: orange',
       'view: files',
       'showAllFiles: true',
-      'accepts: [adp/data-pipeline, adp/analysis-query]',
+      'accepts: [adp/data-pipeline, adp/data-query-sql]',
       'children:',
       `  - { id: ${A}, folder: meter-readings }`,
-      `  - { id: ${B}, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }`,
+      `  - { id: ${B}, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }`,
       `  - { id: ${N}, file: "Read me.md", name: "Read \\"me\\"", kind: adp/document-markdown@0.0.1, icon: book, colour: red }`,
       'canvas:',
       `  - { place: ${A}, x: 0, y: 0 }`,
@@ -145,10 +145,10 @@ test('a key is written only when it says something', () => {
 
 test('adding a child changes one line of an .adp and no other', () => {
   const before = writeSettings(full).split('\n');
-  const added = { id: C, file: 'new.sql', name: 'New', kind: 'adp/analysis-query@0.0.1' };
+  const added = { id: C, file: 'new.sql', name: 'New', kind: 'adp/data-query-sql@0.0.1' };
   const after = writeSettings({ ...full, children: [...full.children, added] }).split('\n');
   const fresh = after.filter(line => !before.includes(line));
-  assert.deepEqual(fresh, [`  - { id: ${C}, file: new.sql, name: "New", kind: adp/analysis-query@0.0.1 }`]);
+  assert.deepEqual(fresh, [`  - { id: ${C}, file: new.sql, name: "New", kind: adp/data-query-sql@0.0.1 }`]);
   assert.deepEqual(
     after.filter(line => line !== fresh[0]),
     before,
@@ -228,10 +228,10 @@ test('what a merge that keeps both sides leaves is read as the form says', () =>
      this is what git leaves when two people each added an element and put it on the canvas */
   const merged = [
     ...lines.slice(0, lines.indexOf('canvas:')),
-    `  - { id: ${C}, file: theirs.sql, name: "Theirs", kind: adp/analysis-query@0.0.1 }`,
+    `  - { id: ${C}, file: theirs.sql, name: "Theirs", kind: adp/data-query-sql@0.0.1 }`,
     ...lines.slice(lines.indexOf('canvas:')),
     `  - { place: ${C}, x: 600, y: 0 }`,
-    `  - { id: ${D}, file: ours.sql, name: "Ours", kind: adp/analysis-query@0.0.1 }`,
+    `  - { id: ${D}, file: ours.sql, name: "Ours", kind: adp/data-query-sql@0.0.1 }`,
     ...lines.slice(lines.indexOf('canvas:')),
     `  - { place: ${D}, x: 900, y: 0 }`,
     '',
@@ -246,7 +246,7 @@ test('what a merge that keeps both sides leaves is read as the form says', () =>
   const clean = writeSettings(read).split('\n');
   assert.equal(clean.filter(line => line === 'canvas:' || line === 'children:').length, 2);
   assert.ok(
-    clean.indexOf(`  - { id: ${D}, file: ours.sql, name: "Ours", kind: adp/analysis-query@0.0.1 }`) <
+    clean.indexOf(`  - { id: ${D}, file: ours.sql, name: "Ours", kind: adp/data-query-sql@0.0.1 }`) <
       clean.indexOf('canvas:'),
   );
   assert.deepEqual(settingsOf(clean.join('\n')), read);
@@ -296,12 +296,12 @@ test('an .adp written in another style of YAML is read, and written in the one s
     'name: Group',
     "kind: 'adp/structure-group@0.0.1'",
     'accepts:',
-    '  - adp/analysis-query',
+    '  - adp/data-query-sql',
     'children:',
     `  - id: ${B}`,
     '    file: a.sql',
     '    name: A',
-    '    kind: adp/analysis-query@0.0.1',
+    '    kind: adp/data-query-sql@0.0.1',
     'canvas:',
     `- {place: ${B}, x: 1.0, y: 2}`,
     '',
@@ -313,9 +313,9 @@ test('an .adp written in another style of YAML is read, and written in the one s
       `id: ${A}`,
       'name: "Group"',
       'kind: adp/structure-group@0.0.1',
-      'accepts: [adp/analysis-query]',
+      'accepts: [adp/data-query-sql]',
       'children:',
-      `  - { id: ${B}, file: a.sql, name: "A", kind: adp/analysis-query@0.0.1 }`,
+      `  - { id: ${B}, file: a.sql, name: "A", kind: adp/data-query-sql@0.0.1 }`,
       'canvas:',
       `  - { place: ${B}, x: 1, y: 2 }`,
       '',
@@ -620,7 +620,7 @@ const level = group(C, 'Data', [
     id: B,
     file: 'outage-report.sql',
     name: 'Outage report',
-    kind: 'adp/analysis-query@0.0.1',
+    kind: 'adp/data-query-sql@0.0.1',
     icon: 'chart',
     colour: 'red',
   },
@@ -644,7 +644,7 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
     read.items.map(item => [item.name, item.kind, item.disk, item.folder, item.entered, item.icon, item.colour]),
     [
       ['Meter readings', 'adp/structure-group@0.0.1', 'meter-readings', true, true, undefined, 'teal'],
-      ['Outage report', 'adp/analysis-query@0.0.1', 'outage-report.sql', false, true, 'chart', 'red'],
+      ['Outage report', 'adp/data-query-sql@0.0.1', 'outage-report.sql', false, true, 'chart', 'red'],
       ['Zeta', 'adp/structure-group@0.0.1', 'zeta', true, true, undefined, undefined],
       /* the longest ending decides: a prompt, not a document */
       ['ask', kindNamed('prompt').type, 'ask.prompt.md', false, false, undefined, undefined],
@@ -669,7 +669,7 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
 });
 
 test('a file nobody entered is of a kind only when one kind the level takes has its ending', () => {
-  const takes = ['adp/ai-prompt', 'adp/analysis-query'];
+  const takes = ['adp/ai-prompt', 'adp/data-query-sql'];
   const read = readLevel('', level, listing, CATALOGUE, takes);
   assert.deepEqual(
     read.items.filter(item => !item.entered).map(item => item.disk),
@@ -739,11 +739,11 @@ test('an item inside the file of another is named by that file and its own name'
 test('what is wrong between an .adp and its folder is an error with the files it disables', () => {
   const wrong = group(C, 'Data', [
     { id: A, folder: 'meter-readings' },
-    { id: B, file: 'gone.sql', name: 'Gone', kind: 'adp/analysis-query@0.0.1' },
+    { id: B, file: 'gone.sql', name: 'Gone', kind: 'adp/data-query-sql@0.0.1' },
     { id: N, folder: 'broken' },
     { id: D, folder: 'bare' },
     { id: '0f6a7b8c9d0e1f2a3b4c5d6e7', file: 'new.thing', name: 'New', kind: 'adp/not-a-kind@0.0.1' },
-    { id: '0g6a7b8c9d0e1f2a3b4c5d6e7', file: 'later.sql', name: 'Later', kind: 'adp/analysis-query@9.0.0' },
+    { id: '0g6a7b8c9d0e1f2a3b4c5d6e7', file: 'later.sql', name: 'Later', kind: 'adp/data-query-sql@9.0.0' },
   ]);
   const read = readLevel(
     'data',
@@ -821,7 +821,7 @@ test('a document that is an .adp of its own is entered by its id and its file, a
       /* nobody entered it, and it reads as a table: an element after the entered ones, by the id it holds */
       tableFile('milestones.adp', tableText(D, 'Milestones')),
       /* an .adp of a kind that is not kept that way is a file beside the elements */
-      tableFile('query.adp', tableText(N, 'Query', 'adp/analysis-query@0.0.1')),
+      tableFile('query.adp', tableText(N, 'Query', 'adp/data-query-sql@0.0.1')),
     ],
     CATALOGUE,
   );
@@ -859,7 +859,7 @@ test('a document that is an .adp of its own is entered by its id and its file, a
     group(C, 'Knowledge'),
     [tableFile('milestones.adp', tableText(D, 'M'))],
     CATALOGUE,
-    ['adp/analysis-query'],
+    ['adp/data-query-sql'],
   );
   assert.deepEqual([without.items, without.files, without.errors], [[], ['milestones.adp'], []]);
 });
@@ -877,7 +877,7 @@ test('an entered .adp of its own that is gone, cannot be read or carries another
     [
       { name: 'broken.adp', folder: false, document: readTestNote('id: [') },
       tableFile('other.adp', tableText(A, 'Other')),
-      tableFile('query.adp', tableText(D, 'Query', 'adp/analysis-query@0.0.1')),
+      tableFile('query.adp', tableText(D, 'Query', 'adp/data-query-sql@0.0.1')),
       /* one nobody entered that cannot be read is an error and a file beside the elements */
       { name: 'loose.adp', folder: false, document: readTestNote('') },
     ],
@@ -903,7 +903,7 @@ test('an entered .adp of its own that is gone, cannot be read or carries another
         'unreadable-settings',
         ['knowledge/query.adp'],
         D,
-        'knowledge/query.adp cannot be read. It names the kind adp/analysis-query@0.0.1, which is not kept as an .adp of its own.',
+        'knowledge/query.adp cannot be read. It names the kind adp/data-query-sql@0.0.1, which is not kept as an .adp of its own.',
       ],
       ['unreadable-settings', ['knowledge/loose.adp'], undefined, 'knowledge/loose.adp cannot be read. It is empty.'],
     ],
@@ -1105,7 +1105,7 @@ const settingsFor = (id: string, name: string, kind: string, children: Settings[
   canvas: [],
 });
 /* what any folder takes here when neither its .adp nor its kind says */
-const TAKEN = ['adp/structure-group', 'adp/data-pipeline', 'adp/analysis-query', 'adp/document-markdown'];
+const TAKEN = ['adp/structure-group', 'adp/data-pipeline', 'adp/data-query-sql', 'adp/document-markdown'];
 /* a small project: a group with a query, a file entered as a plain file, a document nobody entered, files that are
    of no kind, a folder that is no element, and a pipeline, which is kept as the files of its folder */
 const projectFiles = (): Map<string, string> =>
@@ -1117,7 +1117,7 @@ const projectFiles = (): Map<string, string> =>
       'data/.adp',
       writeSettings({
         ...group(A, 'Data', [
-          { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/analysis-query@0.0.1', icon: 'chart' },
+          { id: B, file: 'outage-report.sql', name: 'Outage report', kind: 'adp/data-query-sql@0.0.1', icon: 'chart' },
           { id: D, file: 'setup.sql', name: 'setup.sql', kind: 'adp/structure-file@0.0.1' },
           { id: FLOW, folder: 'flow' },
         ]),
@@ -1167,7 +1167,7 @@ test('a whole project is read from the text of its files: its folders, its files
       !!part.folder,
     ]),
     [
-      ['Outage report', 'adp/analysis-query@0.0.1', 'outage-report.sql', true, 'chart', 'select 1\n', false],
+      ['Outage report', 'adp/data-query-sql@0.0.1', 'outage-report.sql', true, 'chart', 'select 1\n', false],
       /* a file with the ending of a kind the level takes that is entered as a plain file is no query */
       ['setup.sql', 'adp/structure-file@0.0.1', 'setup.sql', true, undefined, '-- before anything\n', false],
       ['Flow', 'adp/data-pipeline@0.0.1', 'flow', true, undefined, undefined, true],
@@ -1246,8 +1246,8 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
 });
 
 test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
-  const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/analysis-query@0.0.1'] };
-  assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/analysis-query']);
+  const said = { ...group(A, 'Data'), accepts: ['adp/data-pipeline', 'adp/data-query-sql@0.0.1'] };
+  assert.deepEqual(takenBy(said, CATALOGUE, TAKEN), ['adp/data-pipeline', 'adp/data-query-sql']);
   assert.deepEqual(takenBy(settingsFor(A, 'Map', kindNamed('tscomponent').type), CATALOGUE, TAKEN), [
     'adp/structure-group',
     'adp/source-tscript',
@@ -1274,7 +1274,7 @@ test('a kind kept as the files of a folder has those files for itself, and of th
   const inFlow = files('.adp', 'pipeline.did', 'mapping.yaml', 'transform.sql', 'other.sql');
   assert.deepEqual(unentered(pipeline, inFlow), []);
   /* its own files stay its own whatever the level is said to take */
-  assert.deepEqual(unentered(pipeline, inFlow, ['adp/analysis-query']), ['other.sql']);
+  assert.deepEqual(unentered(pipeline, inFlow, ['adp/data-query-sql']), ['other.sql']);
   const graph = settingsFor(A, 'Graph', kindNamed('kgraph').type);
   const inGraph = files('.adp', 'graph.adp', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
   assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('graphview').storedSuffix}`]);

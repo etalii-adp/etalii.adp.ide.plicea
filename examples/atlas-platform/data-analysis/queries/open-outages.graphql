@@ -1,0 +1,14 @@
+# The open outages of a region, with the feeder that failed
+query OpenOutages($region: String) {
+  outages(region: $region, state: OPEN) {
+    id
+    startedAt
+    expectedRestoreAt
+    customersAffected
+    feeder {
+      code
+      substation
+      loadKw
+    }
+  }
+}

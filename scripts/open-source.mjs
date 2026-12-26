@@ -108,13 +108,16 @@ export const packageIn = async named => {
   const folder = resolve(named);
   const manifest = JSON.parse(await readText(join(folder, 'package.json')));
   const file = await licenseFileOf(folder);
+  const text = file ? await readText(file) : '';
+  const stated = licenseOf(manifest);
   return {
     name: manifest.name,
     version: manifest.version,
     description: (manifest.description ?? '').trim(),
     website: websiteOf(manifest),
-    license: licenseOf(manifest),
-    text: file ? await readText(file) : '',
+    /* a package that only points to its license text is under the one that text begins with */
+    license: /^SEE LICEN[CS]E/i.test(stated) && /^\s*MIT License\b/.test(text) ? 'MIT' : stated,
+    text,
   };
 };
 

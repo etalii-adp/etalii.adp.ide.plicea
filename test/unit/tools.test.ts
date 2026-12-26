@@ -995,14 +995,14 @@ test('what is written for a folder on disk is what the schema of its kind allows
     colour: 'teal',
     view: 'files',
     showAllFiles: true,
-    accepts: ['adp/analysis-query', 'adp/structure-link'],
+    accepts: ['adp/data-query-sql', 'adp/structure-link'],
     children: [
       { id: ids[1], folder: 'meter-readings' },
       {
         id: ids[2],
         file: 'outage-report.sql',
         name: 'Outage report',
-        kind: 'adp/analysis-query@0.0.1',
+        kind: 'adp/data-query-sql@0.0.1',
         icon: 'chart',
         colour: 'red',
       },
