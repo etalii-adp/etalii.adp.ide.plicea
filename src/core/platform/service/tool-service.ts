@@ -75,6 +75,9 @@ export interface FoundInFile {
 export interface ToolServiceHost {
   /** the item the call is made for, and the project it is in, by their ids */
   readonly item: string;
+  /** the address of the item's file from the project's root, as text and names read it (its folder for an item that
+      is one), wherever Plicea runs; only a test that makes a host by hand leaves it out */
+  readonly address?: string;
   readonly project: string;
   /** the account that asks, by its id */
   readonly account: string;

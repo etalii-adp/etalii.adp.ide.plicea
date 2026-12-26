@@ -159,6 +159,111 @@ await test('a cell dragged from the Toolbox or by its handle lands where the lin
   assert((await page.locator('#doc .jn-land, #doc .jn-land-after').count()) === 0, 'the line stays after the drop');
 });
 
+/* the prompts of the code cells, as [n]: */
+const prompts = page => page.$$eval('#doc .jn-cell.jn-code .jn-prompt', all => all.map(one => one.textContent.trim()));
+/* runs every cell and waits until the last one ran; answers how long it took */
+const ranAll = async (page, within) => {
+  const from = Date.now();
+  await page.locator('#doc .jn-run-button[aria-label="Run All Cells"]').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#doc .jn-status')?.dataset.status === 'idle' &&
+      !document.querySelector('#doc .jn-queued'),
+    undefined,
+    { timeout: within },
+  );
+  return Date.now() - from;
+};
+
+await test('notebook: run in the page', async page => {
+  await opened(page);
+  await counted(page, 6);
+  assert((await page.locator('#doc .jn-status').getAttribute('data-status')) === 'none', 'nothing runs on opening');
+  /* what the notebook saved its last run printed, which a run in the page prints again: its data are made with a seed */
+  const kinds = () =>
+    page.$$eval('#doc .jn-cell.jn-code', all =>
+      all.map(one => [...one.querySelectorAll('.jn-output-list > *')].map(output => output.className).join(' ')),
+    );
+  const savedKinds = await kinds();
+  const printed = () =>
+    page.$$eval('#doc .jn-cell.jn-code', all =>
+      [all[0], all[3]].map(one => one.querySelector('.jn-outputs')?.textContent),
+    );
+  const saved = await printed();
+  /* SC-006: the example runs to its end in under 30 s the first time, Python and its packages loaded */
+  const first = await ranAll(page, 30_000);
+  assert(
+    (await prompts(page)).join(' ') === '[1]: [2]: [3]: [4]:',
+    `the counts of the first run: ${await prompts(page)}`,
+  );
+  const again = await printed();
+  assert(again[1].includes('Mean error over all hours'), `the last cell's output: ${again[1]}`);
+  assert(
+    JSON.stringify(again) === JSON.stringify(saved),
+    `what was printed: ${again} where the notebook saved ${saved}`,
+  );
+  assert(
+    JSON.stringify(await kinds()) === JSON.stringify(savedKinds),
+    `the outputs of the cells: ${JSON.stringify(await kinds())} where the notebook saved ${JSON.stringify(savedKinds)}`,
+  );
+  assert((await page.locator('#doc .jn-cell.jn-code').nth(1).locator('.jn-outputs iframe').count()) === 1, 'the table');
+  assert((await page.locator('#doc .jn-cell.jn-code').nth(2).locator('.jn-outputs img').count()) === 1, 'the chart');
+  assert((await page.locator('#doc .jn-timed').count()) === 4, 'how long each cell took is shown');
+  /* and under 5 s the second time */
+  const second = await ranAll(page, 5_000);
+  assert(
+    (await prompts(page)).join(' ') === '[5]: [6]: [7]: [8]:',
+    `the counts of the second run: ${await prompts(page)}`,
+  );
+  console.log(`  first run ${first} ms, second ${second} ms`);
+  /* each cell's outputs are one step of Undo */
+  await page.locator('#doc .jn-column').focus();
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('#doc .jn-cell.jn-code .jn-prompt')]
+        .map(one => one.textContent.trim())
+        .join(' ') === '[5]: [6]: [7]: [4]:',
+  );
+});
+
+await test('a cell typed in runs with Shift+Enter, and an error stops Run All', async page => {
+  await opened(page);
+  await counted(page, 6);
+  await cells(page).nth(5).locator('.jn-prompt').click();
+  await page.keyboard.press('b');
+  await counted(page, 7);
+  await page.keyboard.press('Enter');
+  await page.locator('#doc textarea.jn-typed').waitFor();
+  await page.keyboard.type('print(6 * 7)');
+  await page.keyboard.press('Shift+Enter');
+  await page.waitForFunction(
+    () => document.querySelectorAll('#doc .jn-cell')[6]?.querySelector('.jn-outputs')?.textContent.includes('42'),
+    undefined,
+    { timeout: 30_000 },
+  );
+  await page.waitForFunction(
+    () => document.querySelectorAll('#doc .jn-cell')[6]?.querySelector('.jn-prompt')?.textContent.trim() === '[1]:',
+  );
+  /* Shift+Enter chose the cell below, a new one where there was none */
+  await counted(page, 8);
+
+  /* a cell that fails stops Run All: the cells after it are not run */
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('Enter');
+  await page.locator('#doc textarea.jn-typed').waitFor();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('raise ValueError("stop here")');
+  await page.keyboard.press('Escape');
+  await page.locator('#doc textarea.jn-typed').waitFor({ state: 'detached' });
+  await page.waitForFunction(() => document.querySelectorAll('#doc .jn-cell')[1]?.textContent.includes('stop here'));
+  await ranAll(page, 15_000);
+  const failedOutput = await cells(page).nth(1).locator('.jn-outputs').textContent();
+  assert(failedOutput.includes('ValueError') && failedOutput.includes('stop here'), `the error: ${failedOutput}`);
+  const after = (await prompts(page)).slice(1);
+  assert(after.join(' ') === '[2]: [3]: [4]: [1]: [ ]:', `the cells after the error kept their counts: ${after}`);
+});
+
 await browser.close();
 await site.close();
 if (failed) {

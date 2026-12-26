@@ -110,6 +110,7 @@ export async function toolServiceHost(
   return {
     ...(where ? { where, trust: toolTrust(workspace.folders.data, account.id, where.root, byPerson) } : {}),
     item: node.id,
+    address: document ?? node.path,
     document: async () => (await documentForAgent(project, node.id)).text,
     repository: () => repositoryOf(project, node),
     project: project.disk.id,
