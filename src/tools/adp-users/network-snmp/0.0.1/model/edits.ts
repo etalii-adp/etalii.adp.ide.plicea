@@ -164,8 +164,10 @@ export function addWatch(
   doc.watches = [...(doc.watches ?? []), watch];
   return watch;
 }
+/** What a watch is given; a member that is empty is taken out of it. */
+export type WatchChange = { readonly [K in keyof Omit<Watch, 'id' | 'device' | 'oid'>]?: Watch[K] | '' };
 /** Sets what is given of something that is watched; what is empty is left out of the file. */
-export function setWatch(watch: Watch, change: Omit<Partial<Watch>, 'id' | 'device' | 'oid'>): void {
+export function setWatch(watch: Watch, change: WatchChange): void {
   const all = watch as unknown as Record<string, unknown>;
   for (const [key, value] of Object.entries(change)) {
     if (value === undefined) {

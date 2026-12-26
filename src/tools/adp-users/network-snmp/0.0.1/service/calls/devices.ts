@@ -38,7 +38,13 @@ export function speakingOf(device: Device, secrets: Secrets, toChange: boolean):
   }
   const secret = (name: Secret): string | undefined => {
     const key = secretKey(device.id, name);
-    return Object.hasOwn(secrets, key) ? secrets[key] : undefined;
+    const kept = Object.hasOwn(secrets, key) ? secrets[key] : undefined;
+    if (kept && kept.address !== addressOf(device)) {
+      throw new Error(
+        `The address of "${device.name}" is ${addressOf(device)} now, and its passwords were set for ${kept.address}. Set them again under Connection if it is the right one.`,
+      );
+    }
+    return kept?.value;
   };
   const read = secret('community') ?? device.community ?? 'public';
   const host = device.host.trim();

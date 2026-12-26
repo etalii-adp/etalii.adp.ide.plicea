@@ -18,12 +18,12 @@ export const Chart = ({
   const laid = laidOut(series);
   const { pointed, move, leave } = usePointed(series, laid);
   return (
-    <figure class="sn-chart" aria-label={label}>
+    <figure class="snmp-chart" aria-label={label}>
       {series.length > 1 ? (
-        <figcaption class="sn-legend">
+        <figcaption class="snmp-legend">
           {series.map(one => (
-            <span key={one.name} class="sn-key">
-              <i class={'sn-swatch sn-swatch-' + one.tone}></i>
+            <span key={one.name} class="snmp-key">
+              <i class={'snmp-swatch snmp-swatch-' + one.tone}></i>
               {one.name} <b>{one.points.length ? said(one.points[one.points.length - 1].value) : '–'}</b>
             </span>
           ))}
@@ -31,23 +31,26 @@ export const Chart = ({
       ) : null}
       {laid ? (
         <>
-          <div class="sn-plot" onPointerMove={move} onPointerLeave={leave}>
+          <div class="snmp-plot" onPointerMove={move} onPointerLeave={leave}>
             <svg viewBox={`0 0 ${WIDE} ${HIGH}`} preserveAspectRatio="none" aria-hidden="true">
-              <path class="sn-grid" d={`M0 0H${WIDE}M0 ${HIGH / 2}H${WIDE}M0 ${HIGH}H${WIDE}`} />
+              <path class="snmp-grid" d={`M0 0H${WIDE}M0 ${HIGH / 2}H${WIDE}M0 ${HIGH}H${WIDE}`} />
               {laid.paths.map((path, at) => (
-                <path key={series[at].name} class={'sn-run sn-run-' + series[at].tone} d={path} />
+                <path key={series[at].name} class={'snmp-run snmp-run-' + series[at].tone} d={path} />
               ))}
             </svg>
-            <span class="sn-scale sn-scale-high">{said(laid.high)}</span>
-            <span class="sn-scale sn-scale-low">{said(laid.low)}</span>
+            <span class="snmp-scale snmp-scale-high">{said(laid.high)}</span>
+            <span class="snmp-scale snmp-scale-low">{said(laid.low)}</span>
             {pointed ? (
               <>
-                <i class="sn-cross" style={{ left: `${pointed.left}%` }}></i>
-                <div class={'sn-tip' + (pointed.left > 50 ? ' sn-tip-left' : '')} style={{ left: `${pointed.left}%` }}>
+                <i class="snmp-cross" style={{ left: `${pointed.left}%` }}></i>
+                <div
+                  class={'snmp-tip' + (pointed.left > 50 ? ' snmp-tip-left' : '')}
+                  style={{ left: `${pointed.left}%` }}
+                >
                   <span class="c-muted">{new Date(pointed.at).toLocaleTimeString()}</span>
                   {pointed.values.map(one => (
-                    <span key={one.name} class="sn-key">
-                      <i class={'sn-swatch sn-swatch-' + one.tone}></i>
+                    <span key={one.name} class="snmp-key">
+                      <i class={'snmp-swatch snmp-swatch-' + one.tone}></i>
                       {one.name} <b>{one.value === undefined ? '–' : said(one.value)}</b>
                     </span>
                   ))}
@@ -55,13 +58,13 @@ export const Chart = ({
               </>
             ) : null}
           </div>
-          <div class="sn-times">
+          <div class="snmp-times">
             <span>{agoSaid(laid)}</span>
             <span>now</span>
           </div>
         </>
       ) : (
-        <p class="sn-waits">{waits}</p>
+        <p class="snmp-waits">{waits}</p>
       )}
     </figure>
   );

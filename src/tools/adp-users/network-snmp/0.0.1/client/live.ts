@@ -8,7 +8,7 @@ import type { Device, Held, SnmpDocument } from '../document';
 import type { Change, Compared } from '../model/changes';
 import { isUnder } from '../model/oid';
 import { liveOids, PORT_TABLES, portsOf, type Sample } from '../model/ports';
-import type { Reading, State } from '../service/calls/calls';
+import type { Reading, State } from '../service/calls/reading';
 
 export const TYPE = 'adp/network-snmp';
 const MOST_SAMPLES = 180;

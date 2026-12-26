@@ -16,7 +16,7 @@ const DeviceRow = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   return (
     <button
       type="button"
-      class={'sn-row' + (device.id === p.device?.id ? ' on' : '')}
+      class={'snmp-row' + (device.id === p.device?.id ? ' on' : '')}
       aria-pressed={device.id === p.device?.id}
       title={status.title}
       onClick={() => {
@@ -26,13 +26,13 @@ const DeviceRow = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
         p.menu(event, device.id);
       }}
     >
-      <span class={'sn-dot sn-dot-' + status.is} role="img" aria-label={status.title}></span>
-      <span class="sn-named">
-        <span class="sn-name">{device.name}</span>
-        <span class="sn-place">{placeSaid(device)}</span>
+      <span class={'snmp-dot snmp-dot-' + status.is} role="img" aria-label={status.title}></span>
+      <span class="snmp-named">
+        <span class="snmp-name">{device.name}</span>
+        <span class="snmp-place">{placeSaid(device)}</span>
       </span>
       {device.writes ? null : (
-        <span class="sn-mark c-muted" title="Its settings may not be changed from here">
+        <span class="snmp-mark c-muted" title="Its settings may not be changed from here">
           {ico('lock')}
         </span>
       )}
@@ -40,17 +40,17 @@ const DeviceRow = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   );
 };
 const List = ({ p }: { p: SnmpPage }): VNode => (
-  <section class="sn-list" aria-label="Devices">
-    <div class="sn-tools">
+  <section class="snmp-list" aria-label="Devices">
+    <div class="snmp-tools">
       <Search value={p.find} find={p.setFind} label="Search the devices" />
       <Act icon="plus" says="Add Device" off={p.locked} act={p.add} />
     </div>
-    <div class="sn-rows">
+    <div class="snmp-rows">
       {p.devices.map(device => (
         <DeviceRow key={device.id} p={p} device={device} />
       ))}
       {p.devices.length ? null : (
-        <p class="sn-none">{p.find ? 'No device has that in its name or address.' : 'No devices yet.'}</p>
+        <p class="snmp-none">{p.find ? 'No device has that in its name or address.' : 'No devices yet.'}</p>
       )}
     </div>
   </section>
@@ -60,8 +60,8 @@ const everySaid = (seconds: number): string => (seconds ? `Every ${seconds} s` :
 const Title = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   const status = statusOf(p, device);
   return (
-    <header class="sn-title">
-      <div class="sn-title-name">
+    <header class="snmp-title">
+      <div class="snmp-title-name">
         <Line
           value={device.name}
           commit={name => {
@@ -71,13 +71,13 @@ const Title = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
           locked={p.locked}
         />
       </div>
-      <p class="sn-status" role="status">
+      <p class="snmp-status" role="status">
         {p.live.asking ? (
           <InfinitySpark size={16} />
         ) : (
-          <span class={'sn-dot sn-dot-' + status.is} aria-hidden="true"></span>
+          <span class={'snmp-dot snmp-dot-' + status.is} aria-hidden="true"></span>
         )}
-        <span class="sn-said">{status.said}</span>
+        <span class="snmp-said">{status.said}</span>
       </p>
       <select
         class="in"
@@ -122,7 +122,7 @@ const Shown = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {
   }
 };
 const DevicePane = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
-  <section class="sn-device" aria-label={device.name}>
+  <section class="snmp-device" aria-label={device.name}>
     <Title p={p} device={device} />
     <TabStrip label="What of the device shows">
       {TABS.map(tab => {
@@ -141,7 +141,7 @@ const DevicePane = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
         );
       })}
     </TabStrip>
-    <div class="sn-shown" key={device.id + p.tab}>
+    <div class="snmp-shown" key={device.id + p.tab}>
       <Shown p={p} device={device} />
     </div>
   </section>
@@ -152,9 +152,9 @@ const dialogs = { apply, allow, set, watch, mib };
 export const SnmpDevices = (shown: SnmpShown): VNode => {
   const p = useSnmp(shown, dialogs);
   return (
-    <div class="tool sn" style={p.sized}>
+    <div class="tool snmp" style={p.sized}>
       <List p={p} />
-      <Sash id="sn-sash-list" grab={p.resizeList} />
+      <Sash id="snmp-sash-list" grab={p.resizeList} />
       {p.device ? (
         <DevicePane p={p} device={p.device} />
       ) : (

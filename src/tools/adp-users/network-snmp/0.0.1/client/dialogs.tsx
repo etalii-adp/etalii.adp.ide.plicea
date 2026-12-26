@@ -15,8 +15,8 @@ import type { SnmpPage } from './page';
 const DOWN = '2';
 const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode => (
   <>
-    <div class="sn-table-room sn-dialog-room">
-      <table class="sn-table">
+    <div class="snmp-table-room snmp-dialog-room">
+      <table class="snmp-table">
         <thead>
           <tr>
             <th>Object</th>
@@ -28,8 +28,8 @@ const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode
           {rows.map(one => (
             <tr key={one.oid}>
               <td title={one.oid}>{one.called}</td>
-              <td class="sn-value">{one.now ? p.saidOf(one.oid, one.now) || 'empty' : 'not there'}</td>
-              <td class="sn-value">
+              <td class="snmp-value">{one.now ? p.saidOf(one.oid, one.now) || 'empty' : 'not there'}</td>
+              <td class="snmp-value">
                 <b>{p.saidOf(one.oid, one.wanted) || 'empty'}</b>
               </td>
             </tr>
@@ -38,7 +38,7 @@ const Applied = ({ p, rows }: { p: SnmpPage; rows: readonly Compared[] }): VNode
       </table>
     </div>
     {rows.some(one => isUnder(one.oid, PORT.admin) && one.wanted.value === DOWN) ? (
-      <p class="sn-note c-yellow">
+      <p class="snmp-note c-yellow">
         {ico('warning')} An interface is switched off. If the device is reached through it, it cannot be switched on
         again from here.
       </p>
@@ -80,11 +80,11 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
   const value = setting?.value ?? now?.value ?? '';
   return (
     <>
-      <label for="sn-set-object">Object</label>
+      <label for="snmp-set-object">Object</label>
       <input
         class="in"
-        id="sn-set-object"
-        list="sn-set-objects"
+        id="snmp-set-object"
+        list="snmp-set-objects"
         autocomplete="off"
         spellcheck={false}
         placeholder="sysContact, ifAlias.3 or 1.3.6.1.2.1.1.4.0"
@@ -94,7 +94,7 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
           setName(event.currentTarget.value);
         }}
       />
-      <datalist id="sn-set-objects">
+      <datalist id="snmp-set-objects">
         {p.settable.map(one => (
           <option key={one} value={one} />
         ))}
@@ -102,9 +102,9 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
       <span class={known.wrong && name ? 'dlg-no' : 'dlg-hint'}>
         {known.wrong && name ? known.wrong : (known.object?.about ?? 'Its name with its row, or its number.')}
       </span>
-      <label for="sn-set-value">Should be</label>
+      <label for="snmp-set-value">Should be</label>
       {names.size && settingType(known.object) === 'integer' ? (
-        <select class="in" id="sn-set-value" key={known.oid} defaultValue={value}>
+        <select class="in" id="snmp-set-value" key={known.oid} defaultValue={value}>
           {[...names].map(([number, called]) => (
             <option key={number} value={number} selected={number === value}>
               {called}
@@ -114,7 +114,7 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
       ) : (
         <input
           class="in"
-          id="sn-set-value"
+          id="snmp-set-value"
           key={known.oid}
           autocomplete="off"
           spellcheck={false}
@@ -122,8 +122,8 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
         />
       )}
       {now && now.type !== 'none' ? <span class="dlg-hint">Now {p.saidOf(now.oid, now) || 'empty'}</span> : null}
-      <label for="sn-set-note">Why</label>
-      <input class="in" id="sn-set-note" autocomplete="off" defaultValue={setting?.note ?? ''} />
+      <label for="snmp-set-note">Why</label>
+      <input class="in" id="snmp-set-note" autocomplete="off" defaultValue={setting?.note ?? ''} />
     </>
   );
 };
@@ -131,9 +131,9 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
 export const set = (p: SnmpPage, oid: string | undefined): void => {
   p.shown.host.shell.dialog(oid ? 'Set Value' : 'Add Setting', <SetForm p={p} oid={oid} />, 'Set', form => {
     const wrong = p.set(
-      oid ?? $<HTMLInputElement>('#sn-set-object', form).value,
-      $<HTMLInputElement | HTMLSelectElement>('#sn-set-value', form).value,
-      { note: $<HTMLInputElement>('#sn-set-note', form).value },
+      oid ?? $<HTMLInputElement>('#snmp-set-object', form).value,
+      $<HTMLInputElement | HTMLSelectElement>('#snmp-set-value', form).value,
+      { note: $<HTMLInputElement>('#snmp-set-note', form).value },
     );
     if (wrong) {
       p.failed(wrong);
@@ -151,12 +151,12 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
   const [as, setAs] = useState(one.as ?? 'value');
   return (
     <>
-      <label for="sn-watch-name">Name</label>
-      <input class="in" id="sn-watch-name" placeholder={p.called(one.oid)} defaultValue={one.name ?? ''} />
-      <label for="sn-watch-as">Shows</label>
+      <label for="snmp-watch-name">Name</label>
+      <input class="in" id="snmp-watch-name" placeholder={p.called(one.oid)} defaultValue={one.name ?? ''} />
+      <label for="snmp-watch-as">Shows</label>
       <select
         class="in"
-        id="sn-watch-as"
+        id="snmp-watch-as"
         value={as}
         onChange={event => {
           setAs(event.currentTarget.value as (typeof WATCH_FORMS)[number]);
@@ -170,29 +170,28 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
       </select>
       {as === 'gauge' ? (
         <>
-          <label for="sn-watch-least">From</label>
-          <input class="in" id="sn-watch-least" type="number" step="any" defaultValue={String(one.least ?? '')} />
-          <label for="sn-watch-most">To</label>
-          <input class="in" id="sn-watch-most" type="number" step="any" defaultValue={String(one.most ?? '')} />
+          <label for="snmp-watch-least">From</label>
+          <input class="in" id="snmp-watch-least" type="number" step="any" defaultValue={String(one.least ?? '')} />
+          <label for="snmp-watch-most">To</label>
+          <input class="in" id="snmp-watch-most" type="number" step="any" defaultValue={String(one.most ?? '')} />
         </>
       ) : null}
-      <label for="sn-watch-unit">Unit</label>
-      <input class="in" id="sn-watch-unit" defaultValue={one.unit ?? ''} />
+      <label for="snmp-watch-unit">Unit</label>
+      <input class="in" id="snmp-watch-unit" defaultValue={one.unit ?? ''} />
     </>
   );
 };
-const numberIn = (field: HTMLInputElement | undefined): number | undefined =>
-  field?.value.trim() ? Number(field.value) : undefined;
+const numberIn = (field: HTMLInputElement): number | '' => (field.value.trim() ? Number(field.value) : '');
 /** Asks how something that is watched shows. */
 export const watch = (p: SnmpPage, one: Watch): void => {
   p.shown.host.shell.dialog('Change How It Shows', <WatchForm p={p} watch={one} />, 'Save', form => {
-    const as = $<HTMLSelectElement>('#sn-watch-as', form).value as Watch['as'];
+    const as = $<HTMLSelectElement>('#snmp-watch-as', form).value as Watch['as'];
     p.setWatch(one.id, {
-      name: $<HTMLInputElement>('#sn-watch-name', form).value.trim() || undefined,
-      unit: $<HTMLInputElement>('#sn-watch-unit', form).value.trim() || undefined,
+      name: $<HTMLInputElement>('#snmp-watch-name', form).value.trim(),
+      unit: $<HTMLInputElement>('#snmp-watch-unit', form).value.trim(),
       as,
-      least: as === 'gauge' ? numberIn($<HTMLInputElement>('#sn-watch-least', form)) : undefined,
-      most: as === 'gauge' ? numberIn($<HTMLInputElement>('#sn-watch-most', form)) : undefined,
+      least: as === 'gauge' ? numberIn($<HTMLInputElement>('#snmp-watch-least', form)) : '',
+      most: as === 'gauge' ? numberIn($<HTMLInputElement>('#snmp-watch-most', form)) : '',
     });
   });
 };
@@ -216,10 +215,10 @@ const MibForm = ({ p }: { p: SnmpPage }): VNode => {
           }
         }}
       />
-      <label for="sn-mib">Or its text</label>
+      <label for="snmp-mib">Or its text</label>
       <textarea
-        class="in sn-mib"
-        id="sn-mib"
+        class="in snmp-mib"
+        id="snmp-mib"
         spellcheck={false}
         placeholder="EXAMPLE-MIB DEFINITIONS ::= BEGIN"
         value={text}
@@ -239,7 +238,7 @@ export const mib = (p: SnmpPage): void => {
     'Import',
     form => {
       try {
-        p.shown.host.shell.toast(p.importMib($<HTMLTextAreaElement>('#sn-mib', form).value));
+        p.shown.host.shell.toast(p.importMib($<HTMLTextAreaElement>('#snmp-mib', form).value));
       } catch (error) {
         p.failed(error);
       }

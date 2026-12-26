@@ -43,7 +43,7 @@ export const Line = ({
 }): VNode => {
   const { wrong, field } = useTyped(value, commit);
   const same = {
-    class: 'in sn-line' + (wrong ? ' sn-wrong' : ''),
+    class: 'in snmp-line' + (wrong ? ' snmp-wrong' : ''),
     'aria-label': label,
     'aria-invalid': !!wrong,
     placeholder: hint,
@@ -62,7 +62,7 @@ export const Line = ({
         <input type="text" {...same} />
       )}
       {wrong ? (
-        <span class="sn-why" role="alert">
+        <span class="snmp-why" role="alert">
           {wrong}
         </span>
       ) : null}
@@ -102,12 +102,23 @@ export const Choose = <T extends string>({
 
 /** A value of a device that can be set: what it is or, where the document wants another, what it should be, with what
     it is now beside it. What is typed is a setting of the document until it is applied. */
-export const Want = ({ p, oid, label }: { p: SnmpPage; oid: string; label: string }): VNode => {
+export const Want = ({
+  p,
+  oid,
+  label,
+  alone = true,
+}: {
+  p: SnmpPage;
+  oid: string;
+  label: string;
+  /* whether nothing beside it says what the device has now */
+  alone?: boolean;
+}): VNode => {
   const { object, setting, now, shown, differs } = wantOf(p, oid);
   const names = namesOf(object);
   const locked = p.locked || (!now && !setting);
   return (
-    <div class="sn-want">
+    <div class="snmp-want">
       {names.size && settingType(object) === 'integer' ? (
         <Choose
           value={shown}
@@ -124,8 +135,8 @@ export const Want = ({ p, oid, label }: { p: SnmpPage; oid: string; label: strin
       ) : (
         <Line value={shown} commit={value => p.set(oid, value)} label={label} locked={locked} />
       )}
-      {setting && differs ? (
-        <span class="sn-now c-yellow">
+      {setting && differs && alone ? (
+        <span class="snmp-now c-yellow">
           {ico('warning')} now {now ? p.saidOf(oid, now) || 'empty' : 'not known'}
         </span>
       ) : null}

@@ -44,6 +44,7 @@ import {
   setSetting,
   setWatch,
   type DeviceChange,
+  type WatchChange,
 } from '../model/edits';
 import { calledAs, mibOf, numbered, typeFor, type Mib } from '../model/mib';
 import { portsOf, type Port, type Values } from '../model/ports';
@@ -101,7 +102,7 @@ export interface SnmpPage {
   pickPort: (index: string) => void;
   readonly watches: readonly Watch[];
   watch: (oid: string) => void;
-  setWatch: (id: string, change: Partial<Watch>) => void;
+  setWatch: (id: string, change: WatchChange) => void;
   watchMenu: (event: MouseEvent, watch: Watch) => void;
   /* what it should be */
   readonly settings: readonly Setting[];
@@ -359,8 +360,9 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
     },
     setSecret: (secret, value) => {
       if (device) {
-        host.service
-          .call<string[]>(item, 'set_secret', { device: device.id, secret, value })
+        /* it is kept for the address the document has, so that is written first */
+        writing.current
+          .then(() => host.service.call<string[]>(item, 'set_secret', { device: device.id, secret, value }))
           .then(live.setSecrets, failed);
       }
     },
@@ -539,7 +541,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
       }
     },
     settable: [...values.keys()].filter(oid => mib.of(oid)?.access === 'write').map(oid => calledAs(mib, oid)),
-    sized: room.list ? { '--sn-list': `${room.list}px` } : {},
+    sized: room.list ? { '--snmp-list': `${room.list}px` } : {},
     resizeList: event => {
       const bar = event.currentTarget as HTMLElement;
       const list = bar.previousElementSibling as HTMLElement;
@@ -548,7 +550,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
       follow(event, bar, {
         move: dx => {
           size = clamp(from + dx, LEAST, MOST);
-          bar.parentElement?.style.setProperty('--sn-list', `${size}px`);
+          bar.parentElement?.style.setProperty('--snmp-list', `${size}px`);
         },
         up: () => {
           host.shell.look(ROOM, { list: size });
@@ -601,7 +603,7 @@ export function countOn(p: SnmpPage, tab: TabName): number {
   }
 }
 
-/** The tool, drawn with the page of its template (opened.tsx), which hands it in. */
+/** The tool, drawn with the page of its template (page.tsx), which hands it in. */
 export const viewWith = (Page: (props: SnmpShown) => VNode): Tool =>
   toolBy(host =>
     host.shell.editor<SnmpDocument>({

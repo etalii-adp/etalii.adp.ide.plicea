@@ -5,7 +5,7 @@ import type { Applied, Change, Compared } from '../../model/changes';
 import { calledAs, columnsOf, mibOf, tableOf, type Mib } from '../../model/mib';
 import { after, isUnder } from '../../model/oid';
 import { said, type Value } from '../../model/values';
-import type { Reading } from './calls';
+import type { Reading } from './reading';
 
 /** The names a document knows things by. */
 export interface Names {

@@ -17,7 +17,7 @@ const TreeRow = ({ p, node, toggle }: { p: SnmpPage; node: Node; toggle: (oid: s
     <button
       type="button"
       role="treeitem"
-      class={'sn-node' + (object.oid === p.object ? ' on' : '')}
+      class={'snmp-node' + (object.oid === p.object ? ' on' : '')}
       aria-selected={object.oid === p.object}
       aria-expanded={node.opens ? node.isOpen : undefined}
       aria-level={node.deep + 1}
@@ -30,9 +30,9 @@ const TreeRow = ({ p, node, toggle }: { p: SnmpPage; node: Node; toggle: (oid: s
         }
       }}
     >
-      <span class={'sn-chev' + (node.isOpen ? ' open' : '')}>{node.opens ? ico('chev') : null}</span>
+      <span class={'snmp-chev' + (node.isOpen ? ' open' : '')}>{node.opens ? ico('chev') : null}</span>
       {ico(iconOf(object))}
-      <span class="sn-name">{object.name}</span>
+      <span class="snmp-name">{object.name}</span>
     </button>
   );
 };
@@ -40,7 +40,7 @@ const Values = ({ p, oid }: { p: SnmpPage; oid: string }): VNode | null => {
   const { rows, more } = answeredOf(p, oid);
   return rows.length ? (
     <>
-      <table class="sn-table sn-values">
+      <table class="snmp-table snmp-values">
         <thead>
           <tr>
             <th>Object</th>
@@ -52,8 +52,8 @@ const Values = ({ p, oid }: { p: SnmpPage; oid: string }): VNode | null => {
           {rows.map(one => (
             <tr key={one.held.oid}>
               <td title={one.held.oid}>{one.called}</td>
-              <td class="sn-value">{one.said}</td>
-              <td class="sn-does">
+              <td class="snmp-value">{one.said}</td>
+              <td class="snmp-does">
                 {one.changes ? (
                   <Act
                     icon="edit"
@@ -77,7 +77,7 @@ const Values = ({ p, oid }: { p: SnmpPage; oid: string }): VNode | null => {
           ))}
         </tbody>
       </table>
-      {more ? <p class="sn-none">And {more} more: choose an object further down the tree to see them.</p> : null}
+      {more ? <p class="snmp-none">And {more} more: choose an object further down the tree to see them.</p> : null}
     </>
   ) : null;
 };
@@ -85,7 +85,7 @@ const Table = ({ p, table }: { p: SnmpPage; table: MibObject }): VNode | null =>
   const { columns, rows, more } = gridOf(p, table);
   return rows.length ? (
     <>
-      <table class="sn-table">
+      <table class="snmp-table">
         <thead>
           <tr>
             <th title={table.index}>Row</th>
@@ -105,7 +105,7 @@ const Table = ({ p, table }: { p: SnmpPage; table: MibObject }): VNode | null =>
                   {cell.changes && !p.locked ? (
                     <button
                       type="button"
-                      class="sn-cell"
+                      class="snmp-cell"
                       title="Set This Value"
                       onClick={() => {
                         p.dialogs.set(p, cell.oid);
@@ -122,7 +122,7 @@ const Table = ({ p, table }: { p: SnmpPage; table: MibObject }): VNode | null =>
           ))}
         </tbody>
       </table>
-      {more ? <p class="sn-none">And {more} more rows.</p> : null}
+      {more ? <p class="snmp-none">And {more} more rows.</p> : null}
     </>
   ) : null;
 };
@@ -133,12 +133,12 @@ export const Browse = ({ p }: { p: SnmpPage }): VNode => {
   const object = b.object;
   const answered = b.table ? gridOf(p, b.table).rows.length : answeredOf(p, b.root).rows.length;
   return (
-    <div class="sn-browse">
-      <section class="sn-tree" aria-label="Objects">
-        <div class="sn-tools">
+    <div class="snmp-browse">
+      <section class="snmp-tree" aria-label="Objects">
+        <div class="snmp-tools">
           <Search value={b.find} find={b.setFind} label="Search the objects by name or number" />
           <Act
-            icon="import"
+            icon="file"
             says="Import MIB File"
             off={p.locked}
             act={() => {
@@ -146,19 +146,19 @@ export const Browse = ({ p }: { p: SnmpPage }): VNode => {
             }}
           />
         </div>
-        <div class="sn-rows" role="tree" aria-label="Objects">
+        <div class="snmp-rows" role="tree" aria-label="Objects">
           {b.nodes.map(node => (
             <TreeRow key={node.object.oid} p={p} node={node} toggle={b.toggle} />
           ))}
           {b.nodes.length ? null : (
-            <p class="sn-none">
+            <p class="snmp-none">
               No object has that name. Import the MIB file of the device's maker to know its objects.
             </p>
           )}
         </div>
       </section>
-      <section class="sn-object" aria-label={object?.name ?? p.object}>
-        <header class="sn-object-title">
+      <section class="snmp-object" aria-label={object?.name ?? p.object}>
+        <header class="snmp-object-title">
           <h3>{object?.name ?? p.object}</h3>
           <code>{object?.oid}</code>
           <span class="sp"></span>
@@ -171,18 +171,18 @@ export const Browse = ({ p }: { p: SnmpPage }): VNode => {
             {b.isReading ? <InfinitySpark size={16} /> : ico('reload')} Read
           </button>
         </header>
-        {object?.about ? <p class="sn-about">{object.about}</p> : null}
-        <p class="sn-traits">
+        {object?.about ? <p class="snmp-about">{object.about}</p> : null}
+        <p class="snmp-traits">
           {object?.is ? <span>{object.is}</span> : null}
           {object?.access && hasValue(object) ? <span>{ACCESS[object.access]}</span> : null}
           {object?.unit ? <span>in {object.unit}</span> : null}
           {object?.values ? <span>{object.values}</span> : null}
           {object?.module ? <span>of {object.module}</span> : null}
         </p>
-        <div class="sn-table-room">
+        <div class="snmp-table-room">
           {b.table ? <Table p={p} table={b.table} /> : <Values p={p} oid={b.root} />}
           {answered ? null : (
-            <p class="sn-none">
+            <p class="snmp-none">
               {b.isReading
                 ? 'The device is being asked.'
                 : p.live.reaches
@@ -190,7 +190,7 @@ export const Browse = ({ p }: { p: SnmpPage }): VNode => {
                   : 'The document keeps no values here.'}
             </p>
           )}
-          {b.isCut ? <p class="sn-none">There is more on the device than was read.</p> : null}
+          {b.isCut ? <p class="snmp-none">There is more on the device than was read.</p> : null}
         </div>
       </section>
     </div>

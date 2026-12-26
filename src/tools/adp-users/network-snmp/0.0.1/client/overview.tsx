@@ -10,19 +10,19 @@ import type { SnmpPage } from './page';
 import { Want } from './parts.tsx';
 
 const Lamp = ({ port }: { port: Pick<Port, 'lamp'> }): VNode => (
-  <span class={'sn-lamp sn-lamp-' + port.lamp} aria-hidden="true"></span>
+  <span class={'snmp-lamp snmp-lamp-' + port.lamp} aria-hidden="true"></span>
 );
 /* the front of the device: a socket for each interface, which opens it */
 const Front = ({ p }: { p: SnmpPage }): VNode => {
   const { sockets, inTwo } = frontOf(p.ports);
   return (
-    <div class="sn-front">
-      <div class={'sn-sockets' + (inTwo ? ' sn-two' : '')}>
+    <div class="snmp-front">
+      <div class={'snmp-sockets' + (inTwo ? ' snmp-two' : '')}>
         {sockets.map(port => (
           <button
             key={port.index}
             type="button"
-            class={'sn-socket' + (p.tab === 'Interfaces' && port.index === p.port?.index ? ' on' : '')}
+            class={'snmp-socket' + (p.tab === 'Interfaces' && port.index === p.port?.index ? ' on' : '')}
             title={`${port.name}${port.alias ? `, ${port.alias}` : ''}: ${lampSaid(port.lamp).toLowerCase()}`}
             aria-label={`${port.name}: ${lampSaid(port.lamp).toLowerCase()}`}
             onClick={() => {
@@ -33,13 +33,13 @@ const Front = ({ p }: { p: SnmpPage }): VNode => {
             }}
           >
             <Lamp port={port} />
-            <span class="sn-socket-number">{port.index}</span>
+            <span class="snmp-socket-number">{port.index}</span>
           </button>
         ))}
       </div>
-      <p class="sn-lamps">
+      <p class="snmp-lamps">
         {lampsOf(p.ports).map(one => (
-          <span key={one.lamp} class="sn-key">
+          <span key={one.lamp} class="snmp-key">
             <Lamp port={one} /> {one.label} <b>{one.count}</b>
           </span>
         ))}
@@ -50,14 +50,14 @@ const Front = ({ p }: { p: SnmpPage }): VNode => {
 const waiting = 'A line is drawn from the second answer on.';
 const TileView = ({ p, tile }: { p: SnmpPage; tile: Tile }): VNode => (
   <article
-    class="sn-tile"
+    class="snmp-tile"
     aria-label={tile.name}
     onContextMenu={event => {
       p.watchMenu(event, tile.watch);
     }}
   >
     <header>
-      <span class="sn-tile-name" title={tile.name}>
+      <span class="snmp-tile-name" title={tile.name}>
         {tile.name}
       </span>
       <button
@@ -72,7 +72,7 @@ const TileView = ({ p, tile }: { p: SnmpPage; tile: Tile }): VNode => (
         {ico('more')}
       </button>
     </header>
-    <p class="sn-tile-value">{tile.said}</p>
+    <p class="snmp-tile-value">{tile.said}</p>
     {tile.points ? (
       <Chart
         series={[{ name: tile.name, tone: 'first', points: tile.points }]}
@@ -82,8 +82,8 @@ const TileView = ({ p, tile }: { p: SnmpPage; tile: Tile }): VNode => (
       />
     ) : null}
     {tile.full === undefined ? null : (
-      <div class="sn-bar-with">
-        <div class="sn-bar" role="img" aria-label={`${Math.round(tile.full * 100)} % of its range`}>
+      <div class="snmp-bar-with">
+        <div class="snmp-bar" role="img" aria-label={`${Math.round(tile.full * 100)} % of its range`}>
           <i style={{ width: `${tile.full * 100}%` }}></i>
         </div>
         <span>{tile.ends?.[0]}</span>
@@ -94,46 +94,46 @@ const TileView = ({ p, tile }: { p: SnmpPage; tile: Tile }): VNode => (
 );
 
 export const Overview = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
-  <div class="sn-page">
+  <div class="snmp-page">
     {device.host ? null : (
-      <p class="sn-note">
+      <p class="snmp-note">
         {ico('info')} Give this device its address under Connection, and it is asked for what it is.
       </p>
     )}
-    {device.description ? <p class="sn-about">{device.description}</p> : null}
-    <section class="sn-card" aria-label="The device">
+    {device.description ? <p class="snmp-about">{device.description}</p> : null}
+    <section class="snmp-card" aria-label="The device">
       <h3>The device</h3>
-      <div class="sn-facts">
+      <div class="snmp-facts">
         {FACTS.map(one => (
-          <div key={one.oid} class="sn-fact">
-            <span class="sn-label">{one.label}</span>
-            <span class="sn-value">{p.saidOf(one.oid, p.values.get(one.oid)) || '–'}</span>
+          <div key={one.oid} class="snmp-fact">
+            <span class="snmp-label">{one.label}</span>
+            <span class="snmp-value">{p.saidOf(one.oid, p.values.get(one.oid)) || '–'}</span>
           </div>
         ))}
         {NAMES.map(one => (
-          <div key={one.oid} class="sn-fact">
-            <span class="sn-label">{one.label}</span>
+          <div key={one.oid} class="snmp-fact">
+            <span class="snmp-label">{one.label}</span>
             <Want p={p} oid={one.oid} label={one.label} />
           </div>
         ))}
       </div>
     </section>
     {p.ports.length ? (
-      <section class="sn-card" aria-label="Its interfaces">
+      <section class="snmp-card" aria-label="Its interfaces">
         <h3>Its interfaces</h3>
         <Front p={p} />
       </section>
     ) : null}
-    <section class="sn-card" aria-label="What is watched">
+    <section class="snmp-card" aria-label="What is watched">
       <h3>What is watched</h3>
       {p.watches.length ? (
-        <div class="sn-tiles">
+        <div class="snmp-tiles">
           {p.watches.map(watch => (
             <TileView key={watch.id} p={p} tile={tileOf(p, watch)} />
           ))}
         </div>
       ) : (
-        <p class="sn-none">
+        <p class="snmp-none">
           Pick an object under Browse and choose Watch: its value shows here, or how it goes over time.
         </p>
       )}
@@ -152,33 +152,33 @@ const PortRow = ({ p, port }: { p: SnmpPage; port: Port }): VNode => {
       }}
     >
       <td>
-        <button type="button" class="sn-port-name" aria-expanded={isOn}>
+        <button type="button" class="snmp-port-name" aria-expanded={isOn}>
           <Lamp port={port} /> {port.name}
         </button>
       </td>
       <td>{port.alias ?? ''}</td>
       <td>{lampSaid(port.lamp)}</td>
       <td>{port.type ? p.saidOf(`${PORT.type}.${port.index}`, p.values.get(`${PORT.type}.${port.index}`)) : ''}</td>
-      <td class="sn-figure">{port.speed ? bits(port.speed) : '–'}</td>
-      <td class="sn-figure">{lastSaid(traffic.into)}</td>
-      <td class="sn-figure">{lastSaid(traffic.out)}</td>
-      <td class="sn-figure">{port.errors}</td>
+      <td class="snmp-figure">{port.speed ? bits(port.speed) : '–'}</td>
+      <td class="snmp-figure">{lastSaid(traffic.into)}</td>
+      <td class="snmp-figure">{lastSaid(traffic.out)}</td>
+      <td class="snmp-figure">{port.errors}</td>
     </tr>
   );
 };
 const PortPane = ({ p, port }: { p: SnmpPage; port: Port }): VNode => {
   const traffic = trafficIn(p, port);
   return (
-    <section class="sn-card" aria-label={port.name}>
+    <section class="snmp-card" aria-label={port.name}>
       <h3>{port.name}</h3>
-      <div class="sn-port">
-        <div class="sn-facts">
-          <div class="sn-fact">
-            <span class="sn-label">What it is for</span>
+      <div class="snmp-port">
+        <div class="snmp-facts">
+          <div class="snmp-fact">
+            <span class="snmp-label">What it is for</span>
             <Want p={p} oid={`${PORT.alias}.${port.index}`} label="What it is for" />
           </div>
-          <div class="sn-fact">
-            <span class="sn-label">Should be</span>
+          <div class="snmp-fact">
+            <span class="snmp-label">Should be</span>
             <Want p={p} oid={`${PORT.admin}.${port.index}`} label="Whether it should be up" />
           </div>
           {[
@@ -187,9 +187,9 @@ const PortPane = ({ p, port }: { p: SnmpPage; port: Port }): VNode => {
             ['Largest packet', port.mtu ? `${port.mtu} bytes` : '–'],
             ['Number', port.index],
           ].map(([label, value]) => (
-            <div key={label} class="sn-fact">
-              <span class="sn-label">{label}</span>
-              <span class="sn-value">{value}</span>
+            <div key={label} class="snmp-fact">
+              <span class="snmp-label">{label}</span>
+              <span class="snmp-value">{value}</span>
             </div>
           ))}
         </div>
@@ -208,23 +208,23 @@ const PortPane = ({ p, port }: { p: SnmpPage; port: Port }): VNode => {
 };
 export const Interfaces = ({ p }: { p: SnmpPage }): VNode =>
   p.ports.length ? (
-    <div class="sn-page">
-      <section class="sn-card" aria-label="The front">
+    <div class="snmp-page">
+      <section class="snmp-card" aria-label="The front">
         <Front p={p} />
       </section>
       {p.port ? <PortPane key={p.port.index} p={p} port={p.port} /> : null}
-      <div class="sn-table-room">
-        <table class="sn-table">
+      <div class="snmp-table-room">
+        <table class="snmp-table">
           <thead>
             <tr>
               <th>Interface</th>
               <th>What it is for</th>
               <th>State</th>
               <th>Type</th>
-              <th class="sn-figure">Speed</th>
-              <th class="sn-figure">Received</th>
-              <th class="sn-figure">Sent</th>
-              <th class="sn-figure">Errors</th>
+              <th class="snmp-figure">Speed</th>
+              <th class="snmp-figure">Received</th>
+              <th class="snmp-figure">Sent</th>
+              <th class="snmp-figure">Errors</th>
             </tr>
           </thead>
           <tbody>

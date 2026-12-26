@@ -6,7 +6,13 @@ import type { Change } from '../../model/changes';
 /** The secrets of a device a person can set. */
 export const SECRETS = ['community', 'writeCommunity', 'authPassword', 'privacyPassword'] as const;
 export type Secret = (typeof SECRETS)[number];
-export type Secrets = Readonly<Record<string, string>>;
+/** A secret with the address it was set for. The address of a device stands in the document, which others change too: a
+    secret goes to no other address than the one its person knew when they set it. */
+export interface KeptSecret {
+  readonly value: string;
+  readonly address: string;
+}
+export type Secrets = Readonly<Record<string, KeptSecret>>;
 export const secretKey = (device: string, secret: Secret): string => `${device}.${secret}`;
 const MOST_CHANGES = 500;
 
@@ -24,16 +30,19 @@ async function readKept<T>(
   }
 }
 const isSecrets = (value: unknown): value is Secrets =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every(one => typeof (one as KeptSecret | null)?.address === 'string');
 const isChanges = (value: unknown): value is Change[] => Array.isArray(value);
 const secretsFile = (host: ToolServiceHost): string => `${host.item}.json`;
 const changesFile = (host: ToolServiceHost): string => `${host.item}.changes.json`;
 
 export const secretsOf = (host: ToolServiceHost): Promise<Secrets> => readKept(host, secretsFile(host), {}, isSecrets);
 /** Sets a secret, or forgets it where the value is empty; answers which are set. */
-export async function setSecret(host: ToolServiceHost, key: string, value: string): Promise<string[]> {
+export async function setSecret(host: ToolServiceHost, key: string, secret: KeptSecret): Promise<string[]> {
   const { [key]: _, ...others } = await secretsOf(host);
-  const now = value ? { ...others, [key]: value } : others;
+  const now = secret.value ? { ...others, [key]: secret } : others;
   if (Object.keys(now).length) {
     await host.keep(secretsFile(host), JSON.stringify(now));
   } else {

@@ -26,7 +26,6 @@ export const newExampleFile = (): SnmpDocument => {
         oid: '1.3.6.1.2.1.2.2.1.10.2',
         name: 'Received by eth0',
         as: 'rate',
-        unit: 'octets/s',
       },
     ],
   };

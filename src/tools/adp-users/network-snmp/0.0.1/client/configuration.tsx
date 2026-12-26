@@ -30,13 +30,15 @@ const Standing = ({ standing, why }: { standing: Compared['standing'] | undefine
 const SettingRow = ({ p, row }: { p: SnmpPage; row: Row }): VNode => (
   <tr>
     <td title={row.oid}>{row.called}</td>
-    <td class="sn-value">{row.now ?? '–'}</td>
-    <td>{row.setting ? <Want p={p} oid={row.oid} label={`What ${row.called} should be`} /> : row.wanted}</td>
-    <td class="sn-standing">
+    <td class="snmp-value">{row.now ?? '–'}</td>
+    <td>
+      {row.setting ? <Want p={p} oid={row.oid} label={`What ${row.called} should be`} alone={false} /> : row.wanted}
+    </td>
+    <td class="snmp-standing">
       <Standing standing={row.standing} why={row.why} />
     </td>
-    <td class="sn-value">{row.setting?.note ?? ''}</td>
-    <td class="sn-does">
+    <td class="snmp-value">{row.setting?.note ?? ''}</td>
+    <td class="snmp-does">
       {row.left ? (
         <button
           type="button"
@@ -58,8 +60,8 @@ export const Configuration = ({ p }: { p: SnmpPage }): VNode => {
   const rows = rowsOf(p);
   const count = p.waiting.length;
   return (
-    <div class="sn-page">
-      <div class="sn-acts">
+    <div class="snmp-page">
+      <div class="snmp-acts">
         <button
           type="button"
           class="btn pri"
@@ -88,8 +90,8 @@ export const Configuration = ({ p }: { p: SnmpPage }): VNode => {
         </span>
       </div>
       {rows.length ? (
-        <div class="sn-table-room">
-          <table class="sn-table">
+        <div class="snmp-table-room">
+          <table class="snmp-table">
             <thead>
               <tr>
                 <th>Object</th>
@@ -108,7 +110,7 @@ export const Configuration = ({ p }: { p: SnmpPage }): VNode => {
           </table>
         </div>
       ) : (
-        <p class="sn-none">
+        <p class="snmp-none">
           What the device should be set to stands here. Change a name, an interface or any object that can be changed,
           or add a setting: Undo takes it back, and Apply makes the device so.
         </p>
@@ -121,10 +123,10 @@ const ChangeRow = ({ p, change }: { p: SnmpPage; change: Change }): VNode => (
   <tr>
     <td>{timeSaid(change.when)}</td>
     <td title={change.oid}>{p.called(change.oid)}</td>
-    <td class="sn-value">{p.saidOf(change.oid, change.before)}</td>
-    <td class="sn-value">{p.saidOf(change.oid, change.after)}</td>
+    <td class="snmp-value">{p.saidOf(change.oid, change.before)}</td>
+    <td class="snmp-value">{p.saidOf(change.oid, change.after)}</td>
     <td>{change.state === 'made' ? 'made' : <span class="c-muted">undone</span>}</td>
-    <td class="sn-does">
+    <td class="snmp-does">
       <button
         type="button"
         class="btn"
@@ -140,10 +142,10 @@ const ChangeRow = ({ p, change }: { p: SnmpPage; change: Change }): VNode => (
   </tr>
 );
 export const History = ({ p }: { p: SnmpPage }): VNode => (
-  <div class="sn-page">
+  <div class="snmp-page">
     {p.changes.length ? (
-      <div class="sn-table-room">
-        <table class="sn-table">
+      <div class="snmp-table-room">
+        <table class="snmp-table">
           <thead>
             <tr>
               <th>When</th>
@@ -155,14 +157,14 @@ export const History = ({ p }: { p: SnmpPage }): VNode => (
             </tr>
           </thead>
           <tbody>
-            {[...p.changes].reverse().map(change => (
+            {p.changes.map(change => (
               <ChangeRow key={change.id} p={p} change={change} />
             ))}
           </tbody>
         </table>
       </div>
     ) : (
-      <p class="sn-none">
+      <p class="snmp-none">
         What you change on this device is listed here with what was there before, and can be undone and redone on the
         device.
       </p>
@@ -171,17 +173,17 @@ export const History = ({ p }: { p: SnmpPage }): VNode => (
 );
 
 const Field = ({ label, children, about }: { label: string; children: VNode; about?: string }): VNode => (
-  <div class="sn-field">
-    <span class="sn-label">{label}</span>
-    <div class="sn-field-in">
+  <div class="snmp-field">
+    <span class="snmp-label">{label}</span>
+    <div class="snmp-field-in">
       {children}
-      {about ? <span class="sn-field-about">{about}</span> : null}
+      {about ? <span class="snmp-field-about">{about}</span> : null}
     </div>
   </div>
 );
 const SecretField = ({ p, secret, label, about }: { p: SnmpPage; secret: Secret; label: string; about?: string }) => (
   <Field label={label} about={about}>
-    <div class="sn-secret">
+    <div class="snmp-secret">
       <Line
         value=""
         commit={value => {
@@ -209,15 +211,15 @@ const NONE = { value: '', label: 'None' } as const;
 const MINE = 'Only yours: it stays with this Plicea and is never in the document.';
 
 export const Connection = ({ p, device }: { p: SnmpPage; device: Device }): VNode => (
-  <div class="sn-page sn-fields">
+  <div class="snmp-page snmp-fields">
     {p.live.reaches === false ? (
-      <p class="sn-note">
+      <p class="snmp-note">
         {ico('info')} This Plicea cannot ask a device itself. Open the project in Plicea on your own computer or server
         to read and change it; here you see the values the document keeps.
       </p>
     ) : null}
     {p.live.known.error ? (
-      <p class="sn-note c-red" role="alert">
+      <p class="snmp-note c-red" role="alert">
         {ico('error')} {p.live.known.error}
       </p>
     ) : null}
@@ -354,7 +356,7 @@ export const Connection = ({ p, device }: { p: SnmpPage; device: Device }): VNod
       />
     </Field>
     <Field label="Changes" about="Whether Apply and the agent may change this device.">
-      <label class="sn-check">
+      <label class="snmp-check">
         <input
           type="checkbox"
           checked={device.writes === true}

@@ -2,7 +2,7 @@
    itself is loaded the first time an item of it is opened. */
 import { later } from '../../../../../core/client/common/tool/kit';
 
-export const view = later(() => import('./opened.tsx'));
+export const view = later(() => import('./opened'));
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'designer'] as const;

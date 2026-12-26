@@ -10,7 +10,15 @@ import type {
   ToolServiceHost,
 } from '../../../../../../core/platform/service/tool-service';
 import { newShortGuid } from '../../../../../../core/platform/ids';
-import { emptyDocument, type Device, type Held, type MibObject, type SetType, type SnmpDocument } from '../../document';
+import {
+  addressOf,
+  emptyDocument,
+  type Device,
+  type Held,
+  type MibObject,
+  type SetType,
+  type SnmpDocument,
+} from '../../document';
 import { leftOf, type Applied, type Change, type Compared } from '../../model/changes';
 import { calledAs, mibOf, numbered, type Mib } from '../../model/mib';
 import { after, parentOf } from '../../model/oid';
@@ -18,23 +26,9 @@ import { fits, isSame, ROW_STATUS, said, setTypeOf, type Value } from '../../mod
 import type { Session } from '../protocol/session';
 import { deviceIn, documentOf, spoken } from './devices';
 import { appliedSaid, changesSaid, comparedSaid, namesIn, readingSaid, type Names } from './words';
+import type { Reading, State } from './reading';
 import { changesOf, inTurn, keepChanges, secretKey, SECRETS, secretsOf, setSecret, type Secret } from './kept';
 
-/** What a device answered: when, in how many milliseconds, and its values. */
-export interface Reading {
-  readonly device: string;
-  readonly when: string;
-  readonly took: number;
-  readonly values: readonly Held[];
-  /** whether there is more than was read */
-  readonly cut?: boolean;
-}
-export interface State {
-  /** whether this Plicea can reach a device at all */
-  readonly reaches: boolean;
-  /** the secrets this person set, by device and name */
-  readonly secrets: readonly string[];
-}
 const MOST_VALUES = 5000;
 const USUAL_VALUES = 1000;
 const WALK_MS = 40_000;
@@ -169,7 +163,11 @@ const setSecretCall: ToolCall<{ device: string; secret: Secret; value: string },
     },
     ['device', 'secret', 'value'],
   ),
-  run: ({ device, secret, value }, host) => setSecret(host, secretKey(device, secret), value),
+  async run({ device, secret, value }, host) {
+    /* one is forgotten too where its device is gone from the document */
+    const address = value ? addressOf(deviceIn(await documentOf(host), device)) : '';
+    return setSecret(host, secretKey(device, secret), { value, address });
+  },
 };
 
 /* how the settings of one device stand, and what is left on it */

@@ -61,7 +61,7 @@ const metaOf: Readonly<Record<string, AgentFunctionMeta>> = {
   add_watch: {
     title: 'Watch an object',
     effect: { does: 'adds' },
-    examples: [{ device: 'Core switch', object: 'ifHCInOctets.3', name: 'Uplink in', as: 'rate', unit: 'octets/s' }],
+    examples: [{ device: 'Core switch', object: 'ifHCInOctets.3', name: 'Uplink in', as: 'rate', unit: 'octets' }],
   },
   change_watch: { title: 'Change how an object is watched', effect: { does: 'changes' } },
   remove_watch: { title: 'Stop watching an object', effect: { does: 'removes' } },
@@ -92,7 +92,10 @@ const WATCHED = {
   },
   least: { type: 'number', description: 'Where a gauge begins.' },
   most: { type: 'number', description: 'Where a gauge ends.' },
-  unit: { type: 'string', description: 'The unit after the value, as octets/s; "" takes it away.' },
+  unit: {
+    type: 'string',
+    description: 'The unit after the value, as octets; a rate adds /s itself. "" takes it away.',
+  },
 } as const;
 const REACHED = {
   description: { type: 'string', description: 'What the device is, in a sentence; "" takes it away.' },
