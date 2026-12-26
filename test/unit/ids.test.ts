@@ -26,7 +26,7 @@ import {
 /* the 128 bits of a ShortGuid, as the 32 hex digits of a UUID */
 const hexOf = (id: string): string =>
   [...id]
-    .reduce((sum, digit) => sum * 36n + BigInt(parseInt(digit, 36)), 0n)
+    .reduce((sum, digit) => sum * 36n + BigInt(Number.parseInt(digit, 36)), 0n)
     .toString(16)
     .padStart(32, '0');
 
@@ -94,7 +94,7 @@ test('an id of before is read as a ShortGuid: a shorter one of 0-9 and a-z padde
   /* the 10 characters of a Link, the 12 of a node of a mind map: the same number, padded */
   assert.equal(asShortGuid('k3x9a0b1c2'), '000000000000000k3x9a0b1c2');
   assert.equal(asShortGuid('fs4m1a0r8kqe'), '0000000000000fs4m1a0r8kqe');
-  assert.equal(BigInt(parseInt('k3x9a0b1c2', 36)), BigInt('0x' + hexOf(asShortGuid('k3x9a0b1c2'))));
+  assert.equal(BigInt(Number.parseInt('k3x9a0b1c2', 36)), BigInt('0x' + hexOf(asShortGuid('k3x9a0b1c2'))));
   /* what is not of that alphabet is the ShortGuid of its text */
   assert.equal(asShortGuid('decision-to-go'), shortGuidOf('decision-to-go'));
   assert.equal(asShortGuid('T-1001'), shortGuidOf('T-1001'));

@@ -409,6 +409,7 @@ const FindingRow = ({ v, one }: V & { one: AnalysisFinding }): VNode => {
       ref={at}
       class={'sa-row' + (on ? ' on' : '')}
       role="option"
+      tabindex={-1}
       aria-selected={on}
       onClick={() => v.show({ finding: one.key })}
       onDblClick={() => {

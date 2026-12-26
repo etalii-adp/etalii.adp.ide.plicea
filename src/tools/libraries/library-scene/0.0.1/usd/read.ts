@@ -335,7 +335,7 @@ class Reader {
     if (said.endsWith('inf')) {
       return said.startsWith('-') ? -Infinity : Infinity;
     }
-    return said.endsWith('nan') ? NaN : Number(said);
+    return said.endsWith('nan') ? Number.NaN : Number(said);
   }
 
   value(): UsdValue {

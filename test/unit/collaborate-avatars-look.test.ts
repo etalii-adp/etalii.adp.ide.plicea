@@ -24,7 +24,7 @@ function lightness(given: string): number {
   assert.ok(hex, `${value} is not a colour of six digits`);
   const [r, g, b] = hex
     .slice(1)
-    .map(part => parseInt(part, 16) / 255)
+    .map(part => Number.parseInt(part, 16) / 255)
     .map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
