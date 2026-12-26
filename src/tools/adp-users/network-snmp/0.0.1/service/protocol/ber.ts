@@ -75,7 +75,7 @@ export function oid(value: string): Uint8Array {
 }
 export const nothing = (): Uint8Array => encoded(TAG.none);
 export const fromHex = (hex: string): Uint8Array =>
-  Uint8Array.from(hex ? hex.split(':').map(byte => parseInt(byte, 16)) : []);
+  Uint8Array.from(hex ? hex.split(':').map(byte => Number.parseInt(byte, 16)) : []);
 export const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(':');
 /** A value that is set, as its type says it. */

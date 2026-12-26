@@ -40,7 +40,7 @@ export function ticksSaid(ticks: number): string {
         .flatMap(([count, unit]) => (count ? [`${count} ${unit}`] : []))
         .join(' ');
 }
-const byteAt = (hex: string, at: number): number => parseInt(hex.slice(3 * at, 3 * at + 2), 16);
+const byteAt = (hex: string, at: number): number => Number.parseInt(hex.slice(3 * at, 3 * at + 2), 16);
 const two = (number: number): string => String(number).padStart(2, '0');
 /** The moment eight or eleven octets say, as DateAndTime of SNMPv2-TC writes it; undefined where they say none. */
 export function momentSaid(hex: string): string | undefined {

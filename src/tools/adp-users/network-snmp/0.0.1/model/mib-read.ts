@@ -68,7 +68,7 @@ const ROOTS: Readonly<Record<string, string>> = {
   iso: '1',
   org: '1.3',
   dod: '1.3.6',
-  internet: '1.3.6.1',
+  internet: '1.3.6.1', // NOSONAR -- the number of an object, and no address of a computer
   directory: '1.3.6.1.1',
   mgmt: '1.3.6.1.2',
   'mib-2': '1.3.6.1.2.1',
