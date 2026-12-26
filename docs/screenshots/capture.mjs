@@ -604,6 +604,19 @@ const IMAGES = [
     },
   },
   {
+    file: 'scene-story.png',
+    tools: ['scene-story'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Morning round'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#doc .scene-row', { hasText: 'Transformer T1' }).click({ button: 'right' });
+      await page.locator('body > .menu > .mi', { hasText: 'Go to This Shot' }).click();
+      await page.locator('#doc .scene-row', { hasText: 'Transformer T1' }).click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
     file: 'scene-usd-binary.png',
     tools: ['scene-usd-binary'],
     example: 'Atlas Platform',
