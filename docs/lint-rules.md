@@ -8,6 +8,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | (Plicea's own) | `plicea/linear-regex` | error |  |
 | (Plicea's own) | `plicea/reduce-initial-value` | error |  |
 | (Plicea's own) | `unicorn/no-object-as-default-parameter` | error |  |
+| (Plicea's own) | `plicea/callback-takes-its-own`, `plicea/no-fixed-address`, `plicea/replaced-groups`, `plicea/sort-compare`, `plicea/state-from-callback` | error |  |
+| (Plicea's own) | `jsx-a11y/interactive-supports-focus`, `unicorn/no-thenable`, `unicorn/prefer-number-properties` | error |  |
 | ADP-API-006 | `typescript/method-signature-style` | error |  |
 | ADP-ASYNC-002 | `typescript/no-floating-promises` | error |  |
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
@@ -117,7 +119,7 @@ Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says
 
 ## What SonarQube finds
 
-Five rules of SonarQube are kept out of the code this way (Peter, 2026-12-22 and 2026-12-23). The three of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. The four lint rules also hold for `scripts/` (`scripts/.oxlintrc.json`); `plicea/linear-regex` and `plicea/reduce-initial-value` do not hold for tests, whose texts are their own.
+These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23 and 2026-12-26). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. All but `jsx-a11y/interactive-supports-focus` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address` and `unicorn/no-thenable` do not hold for tests, whose texts are their own.
 
 | SonarQube | Held by |
 | --- | --- |
@@ -125,6 +127,14 @@ Five rules of SonarQube are kept out of the code this way (Peter, 2026-12-22 and
 | S5850 | `plicea/clear-anchors`: a `^` or `$` that holds for one alternative of a regular expression and reads as if it held for all |
 | S6959 | `plicea/reduce-initial-value`: `reduce()` without the value it starts with |
 | S7737 | `unicorn/no-object-as-default-parameter`: an object literal as the default of a parameter |
+| S1313 | `plicea/no-fixed-address`: an IP address written in the code. This computer (`127.0.0.1`, `::1`), `0.0.0.0` and the ranges kept for documentation are left |
+| S2871 | `typescript/require-array-sort-compare`, and `plicea/sort-compare` in `scripts/`: `sort()` that does not say its order |
+| S6328 | `plicea/replaced-groups`: `$1` or `$<name>` in `replace()` for a group the expression does not have |
+| S6756 | `plicea/state-from-callback`: `setState({ ... })` that reads `this.state`, instead of `setState(before => ...)` |
+| S6852 | `jsx-a11y/interactive-supports-focus`: an element with the role of a control that cannot have the focus |
+| S7727 | `plicea/callback-takes-its-own`: a function passed by its name to a method that hands it more than it is written for |
+| S7739 | `unicorn/no-thenable`: a field or property named `then`, which `await` takes for a promise |
+| S7773 | `unicorn/prefer-number-properties`: `parseInt`, `parseFloat`, `isNaN`, `isFinite` and `NaN` without `Number.` |
 | S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
 
 A regular expression is slow where two parts of it can take the same characters, or where a run of characters is looked for from every character of that run. It is written so that each character has one place to go:
@@ -143,6 +153,8 @@ A `^` or `$` belongs to the alternative it stands in, not to the whole expressio
 | --- | --- |
 | `/^a\|b\|c$/` | `/^(?:a\|b\|c)$/` where it holds for all of them |
 | `/dist\/\|\.d\.ts$/` | `/dist\/\|(?:\.d\.ts$)/` where it holds for the last one only |
+
+An address that is only an example, such as what a field holds until a user fills it in, stays, with the reason on its line: `host: '1.1.1.1', // NOSONAR -- what a new request holds in its Host field`. The comment quiets SonarQube and `plicea/no-fixed-address` alike.
 
 `/^a|b$/`, an anchor at each end of two alternatives, finds the start and the end of a text, and is left as it is.
 

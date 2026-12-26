@@ -1054,7 +1054,7 @@ const listed = page =>
       if (!one.matches('.mi[data-k]')) {
         return [];
       }
-      const in_ = '  '.repeat(1 + (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
+      const in_ = '  '.repeat(1 + (Number.parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
       const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
       if (one.matches('.br-folder')) {
         return [`${in_}${name}/`];
@@ -1653,7 +1653,7 @@ const graph = page =>
       lines: paths.length,
       open,
       through,
-      inside: right <= width && parseFloat(getComputedStyle(rows.querySelector('.g-row')).paddingLeft) >= width,
+      inside: right <= width && Number.parseFloat(getComputedStyle(rows.querySelector('.g-row')).paddingLeft) >= width,
     };
   });
 /* the commit whose details show: the first line of its message, the rest of it, what is said of it in a line, when it
@@ -3121,7 +3121,7 @@ async function inTheIde(page) {
         continue;
       }
       const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
-      folders.length = (parseInt(one.style.paddingLeft || '8', 10) - 8) / 16;
+      folders.length = (Number.parseInt(one.style.paddingLeft || '8', 10) - 8) / 16;
       if (one.matches('.br-folder')) {
         folders.push(name);
         continue;

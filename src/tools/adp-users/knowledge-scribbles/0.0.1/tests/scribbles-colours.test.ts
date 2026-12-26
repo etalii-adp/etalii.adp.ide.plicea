@@ -45,7 +45,7 @@ function parts(value: string): [number, number, number] {
       : value,
   );
   assert.ok(long, `${value} is not a colour of three or six digits`);
-  return [long[1], long[2], long[3]].map(part => parseInt(part, 16) / 255) as [number, number, number];
+  return [long[1], long[2], long[3]].map(part => Number.parseInt(part, 16) / 255) as [number, number, number];
 }
 /* how light a colour is, and how far two colours stand apart, as WCAG counts them */
 function lightness(value: string): number {
