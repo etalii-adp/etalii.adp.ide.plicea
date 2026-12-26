@@ -41,6 +41,20 @@ const REFUSED = [
   ['export const p = new RegExp("a|b|c$");', 'plicea(clear-anchors)'],
   ['export const e = (l: number[]) => l.reduce((x, y) => x + y);', 'plicea(reduce-initial-value)'],
   ['export const f = (at = { x: 0, y: 0 }) => at;', 'unicorn(no-object-as-default-parameter)'],
+  ['export const NET = "10.0.0.0/8";', 'plicea(no-fixed-address)'],
+  ['export const LINK = "fe80::1";', 'plicea(no-fixed-address)'],
+  ['export const v = (t: string) => t.replace(/^0(\\d)$/, "$10");', 'plicea(replaced-groups)'],
+  ['export const w = (t: string) => t.replace(/^0(?<rest>\\d)$/, "$<last>");', 'plicea(replaced-groups)'],
+  ['const both = (x: number, y: number) => x + y;', undefined],
+  ['export const x = (l: number[]) => l.reduce(both, 0);', 'plicea(callback-takes-its-own)'],
+  ['export const y = (l: number[]) => l.map(both);', 'plicea(callback-takes-its-own)'],
+  ['export const z = { then: 1 };', 'unicorn(no-thenable)'],
+  ['export const aa = Number(1) || NaN;', 'unicorn(prefer-number-properties)'],
+  ['export const ab = (t: string) => parseInt(t, 10);', 'unicorn(prefer-number-properties)'],
+  [
+    'export const ac = { setState: (_: object) => 0, state: 1, on() { this.setState({ at: this.state }); } };',
+    'plicea(state-from-callback)',
+  ],
 ] as const;
 const LEFT = [
   'export const g = (t: string) => t.trimEnd();',
@@ -54,12 +68,21 @@ const LEFT = [
   'export const k = (l: number[]) => l.reduce((x, y) => x + y, 0);',
   'const ORIGIN = { x: 0, y: 0 };',
   'export const m = (at = ORIGIN) => at;',
+  'export const HERE = ["127.0.0.1", "::1", "0.0.0.0", "1.2.3", "10.0.0.0/8 fe80::/10"];',
+  'export const SAMPLE = "1.1.1.1"; // NOSONAR -- an example in a field',
+  'export const ad = (t: string) => t.replace(/^(\\d)(\\d)$/, "$2$1$&$$9");',
+  'export const ae = (t: string) => t.replace(/^0(?<rest>\\d)$/, "$<rest>0");',
+  'const one = (x: number) => x + 1;',
+  'export const af = (l: number[]) => l.map(one).map(x => both(x, 1));',
 ];
 
 for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
   test(`${config} refuses what SonarQube finds, and leaves what is written instead`, () => {
     const lines = [...REFUSED.map(([line]) => line), ...LEFT];
-    assert.deepEqual(refusedBy(config, lines), [...REFUSED.map(([, rule]) => [rule]), ...LEFT.map(() => [])]);
+    assert.deepEqual(refusedBy(config, lines), [
+      ...REFUSED.map(([, rule]) => (rule ? [rule] : [])),
+      ...LEFT.map(() => []),
+    ]);
   });
 }
 

@@ -172,7 +172,7 @@ function momentOf(day: string | undefined, ends: boolean): number | undefined {
   if (day === undefined) {
     return undefined;
   }
-  const at = !DAY_WRITTEN.test(day) ? NaN : Date.parse(`${day}T${ends ? '23:59:59' : '00:00:00'}Z`);
+  const at = !DAY_WRITTEN.test(day) ? Number.NaN : Date.parse(`${day}T${ends ? '23:59:59' : '00:00:00'}Z`);
   if (Number.isNaN(at)) {
     throw new Error(`${day} is no day: write one as 2026-12-24.`);
   }
