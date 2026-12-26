@@ -74,4 +74,20 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { key: 'hq-1', modifier: 'W', value: '151200ZDEC2026' },
     ],
   },
+  move_element: {
+    title: 'Move an element of NATO Vector Graphics data',
+    effect: { does: 'changes' },
+    examples: [{ key: 'hq-1', to: { longitude: 5.2, latitude: 52.1 } }],
+  },
+  set_places: {
+    title: 'Reshape a line or an area of NATO Vector Graphics data',
+    effect: { does: 'changes' },
+    when: 'Use it to change the course of a boundary, a route or an area; move_element moves the whole of it.',
+    examples: [{ key: 'route-1', at: 2, places: [{ longitude: 5.2, latitude: 52.1 }] }],
+  },
+  set_measures: {
+    title: 'Resize a measured shape of NATO Vector Graphics data',
+    effect: { does: 'changes' },
+    examples: [{ key: 'fsa-1', r: 1200 }],
+  },
 };
