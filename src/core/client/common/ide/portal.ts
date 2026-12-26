@@ -4,18 +4,11 @@
    connect() reads it. */
 import type { Storage } from '../../../storage';
 import type { connect } from '../connect';
-import type {
-  HostAdministration,
-  HostCollaborate,
-  PageFollowing,
-  PagePart,
-  ToolProperties,
-  ToolReads,
-  ToolViews,
-} from '../../contract/contract';
+import type { HostAdministration, HostCollaborate } from '../../contract/contract';
+import type { PageFollowing, PagePart, ToolProperties, ToolReads, ToolViews } from '../../contract/page-parts';
 import type { Language } from '../../../platform/client/language';
 import type { MenuEntry } from '../popups';
-import type { SettingsSection } from '../settings/dialog';
+import type { SettingsSection } from '../settings/use-fetch';
 import type { Item, PanelId } from './types';
 import type { LentImports } from '../../../loader/loaded';
 
@@ -115,4 +108,6 @@ export interface OwnSettings {
 /* what the page said; a part asks it when it draws, which is after the page said it */
 let current: Portal;
 export const pagePortal = (): Portal => current;
+/* the same where the page may not have said itself yet */
+export const portalIfSaid = (): Portal | undefined => current;
 export const says = (said: Portal): void => void (current = said);

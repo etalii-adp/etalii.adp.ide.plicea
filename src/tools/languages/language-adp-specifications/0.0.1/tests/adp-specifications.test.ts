@@ -48,7 +48,7 @@ test('a file is held to the part of its language that its ending says, with what
   for (const [ending, { language, is }] of Object.entries(HELD)) {
     const held = heldTo(`a${ending}`, SCHEMAS);
     assert.equal(held?.schema, heldAs(language), ending);
-    const [first, own] = held?.all ?? [];
+    const [first, own] = held.all;
     assert.match((first as { $ref: string }).$ref, new RegExp(`/${language}\\.schema\\.json#/\\$defs/${is}$`), ending);
     assert.ok(is in (own as { $defs: object }).$defs, `${language} has ${is}`);
     /* the same answer again, so the one who checks knows the schema it already read */

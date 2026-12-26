@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 import type { Item } from '../../src/core/storage';
 import { writeProject, type Files } from '../../src/core/disk/project';
 import { rootWarnings } from '../../src/core/disk/root-files';
-import { readSettings } from '../../src/core/disk/settings';
+import { readSettings } from '../../src/core/disk/write-settings';
 import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/core/loader/system';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';

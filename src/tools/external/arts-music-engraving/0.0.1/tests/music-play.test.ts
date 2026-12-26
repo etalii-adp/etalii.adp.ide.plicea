@@ -2,10 +2,11 @@
    tied note one longer tone, a rest none, and the tempo its marks ask for, by number or by words. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { scoreOfTexts, fromKey } from '../format/edit';
-import { eventsOf } from '../model/place';
+import { scoreOfTexts, fromKey } from '../format/settled';
+import { eventsOf } from '../model/place-score';
 import { text } from '../model/rational';
-import { quartersOf, tonesOf } from '../client/play';
+import { quartersOf } from '../client/tone';
+import { tonesOf } from '../client/tones-of';
 import { present } from '../../../../../core/platform/present';
 
 test('the tones of a book: one a note, a chord its notes, a tie one longer tone, a rest none', () => {

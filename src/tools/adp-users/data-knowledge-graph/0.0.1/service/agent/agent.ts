@@ -2,128 +2,40 @@
    its nodes, a question asked of it in the language of graph queries, and the functions that add, change and take away
    node types, relation types, nodes and relations between nodes, as a person does them in its tables and in the
    Properties. A node is named by its id, or by its name where no other has it. Nothing here reads a disk. */
+import {
+  COLOUR,
+  type Doc,
+  LINK,
+  MOST_NODES,
+  NODE,
+  PROPERTIES,
+  TYPE,
+  VALUES,
+  edgeOf,
+  free,
+  nodeAt,
+  relationAt,
+  setValues,
+  typeAt,
+} from './arguments';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
+  MOST_IMPORTED,
   agentFunction as fn,
   copyOf,
   importEach,
-  MOST_IMPORTED,
-  namedIn,
   refusedSaid,
   textArg,
   textsArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { newShortGuidBeside } from '../../../../../../core/platform/ids';
-import { askedOf, foundSaid, loaded, QUERY_ABOUT } from '../../../../../libraries/library-graph-query/0.0.1/public';
+import { QUERY_ABOUT, askedOf, foundSaid, loaded } from '../../../../../libraries/library-graph-query/0.0.1/public';
 import { COLOURS, removeNode, removeType, renameRelation, renameType } from '../../client/operations';
+import type { GraphNode } from '../../document';
+import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { form } from '../../disk/disk';
-import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../document';
 import { meta } from './meta';
-import { drop } from '../../../../../../core/platform/drop';
 
-type Doc = KnowledgeGraphDocument;
-type Args = Readonly<Record<string, unknown>>;
-
-/* the most nodes a reading of the graph lists; a query finds the others */
-const MOST_NODES = 400;
-
-const NODE = { type: 'string', description: 'The node, by its id, or by its name where no other has it.' } as const;
-const TYPE = { type: 'string', description: 'The node type, by its name.' } as const;
-const COLOUR = {
-  type: 'string',
-  enum: [...COLOURS, 'muted'],
-  description: 'The colour its nodes are drawn in.',
-} as const;
-const PROPERTIES = {
-  type: 'array',
-  items: { type: 'string' },
-  description: 'What a node of the type says of itself beside its name, as voltageLevel.',
-} as const;
-const LINK = {
-  type: 'string',
-  description: 'The id of the item that defines the type, as list_items gives it; "" for none.',
-} as const;
-const VALUES = {
-  type: 'array',
-  items: {
-    type: 'object',
-    properties: {
-      property: { type: 'string', description: 'A property of its type.' },
-      value: { type: 'string', description: 'What it says; a number is kept as one, and "" takes it away.' },
-    },
-    required: ['property'],
-  },
-  description: 'What the node says for the properties of its type.',
-} as const;
-
-const typeAt = (doc: Doc, named: string): number =>
-  namedIn(
-    doc.types,
-    named,
-    'node type',
-    () => undefined,
-    one => one.name,
-  );
-const relationAt = (doc: Doc, named: string): number =>
-  namedIn(
-    doc.relations,
-    named,
-    'relation type',
-    () => undefined,
-    one => one.name,
-  );
-const nodeAt = (doc: Doc, named: string): number =>
-  namedIn(
-    doc.nodes,
-    named,
-    'node',
-    one => one.id,
-    one => one.name,
-  );
-/* refuses a name another of the list has */
-function free(list: ReadonlyArray<{ name: string }>, name: string, what: string): void {
-  if (list.some(one => one.name === name)) {
-    throw new Error(`A ${what} is called "${name}" already.`);
-  }
-}
-/* a value as the Properties keep it: a number where it reads as one */
-const valueOf = (text: string): GraphValue | undefined => {
-  const said = text.trim();
-  return said === '' ? undefined : Number.isFinite(Number(said)) ? Number(said) : said;
-};
-/* sets what a node says for the properties of its type; a property its type does not have is refused */
-function setValues(doc: Doc, node: GraphNode, given: unknown): void {
-  if (!Array.isArray(given)) {
-    return;
-  }
-  const type = doc.types.find(one => one.name === node.type);
-  for (const { property, value } of given as ReadonlyArray<{ property: string; value?: string }>) {
-    if (!type?.properties.includes(property)) {
-      throw new Error(
-        `"${node.type}" has no property "${property}". Its properties are: ${type?.properties.join(', ') || 'none'}; change_type gives it more.`,
-      );
-    }
-    const values = (node.values ??= {});
-    const now = valueOf(value ?? '');
-    if (now === undefined) {
-      drop(values, property);
-    } else {
-      values[property] = now;
-    }
-  }
-}
-/* a relation between two nodes as asked: of a relation type that leads from the type of the one to that of the other */
-function edgeOf(doc: Doc, args: Args): [string, string, string] {
-  const [from, to] = [doc.nodes[nodeAt(doc, textArg(args, 'from'))], doc.nodes[nodeAt(doc, textArg(args, 'to'))]];
-  const relation = doc.relations[relationAt(doc, textArg(args, 'relation'))];
-  if (from.type !== relation.from || to.type !== relation.to) {
-    throw new Error(
-      `"${relation.name}" leads from a ${relation.from} to a ${relation.to}, not from a ${from.type} to a ${to.type}.`,
-    );
-  }
-  return [from.id, relation.name, to.id];
-}
 const edgeAt = (doc: Doc, [from, relation, to]: readonly [string, string, string]): number =>
   doc.edges.findIndex(edge => edge[0] === from && edge[1] === relation && edge[2] === to);
 const many = (count: number, what: string): string => `${count} ${what}${count === 1 ? '' : 's'}`;

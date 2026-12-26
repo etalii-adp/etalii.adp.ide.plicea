@@ -49,7 +49,7 @@ export async function talked(
     done = resolve;
   });
   let quiet: ReturnType<typeof setTimeout> | undefined;
-  let cut = false;
+  let cut = false as boolean;
   const socket: SocketOpened = await io.open(asked, {
     heard: data => {
       if (size > MOST_HEARD) {

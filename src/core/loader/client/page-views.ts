@@ -2,11 +2,12 @@
    portal asks it (src/core/client/common/ide/portal.ts): the views of each kind and the ways it shows in, the groups of
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
-import type { KeptView, RunConfiguration } from '../../client/contract/contract';
+import type { KeptView } from '../../client/contract/contract';
+import type { RunConfiguration } from '../../client/contract/page-parts';
 import type { ToolSetting } from '../../client/contract/types';
 import type { MenuEntry } from '../../client/contract/popups';
 import type { VNode } from 'preact';
-import type { Tool, ToolHost } from '../../client/contract/contract';
+import type { Tool, ToolHost } from '../../client/contract/host-shell';
 import type { Item, PropGroup } from '../../client/contract/types';
 import type { PageTools } from './page-tools';
 import type { AddedWay, ToolClient } from '../../client/contract/statement';

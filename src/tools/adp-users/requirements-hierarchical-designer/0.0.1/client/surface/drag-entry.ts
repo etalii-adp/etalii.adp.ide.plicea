@@ -100,7 +100,7 @@ export function useDragEntry(
   const pointer = useRef({ x: 0, y: 0 });
 
   const target = (dragged: SurfaceNode): { over: SurfaceNode; drop: EntryDrop | null } | 'slot' | null => {
-    const under = document.elementFromPoint?.(pointer.current.x, pointer.current.y);
+    const under = document.elementFromPoint(pointer.current.x, pointer.current.y);
     // Over the place the drop is shown at, the drop stays: that place moved the boxes away from under the pointer.
     if (under?.closest(`.${DROP_SLOT}`) !== null && under?.closest(`.${DROP_SLOT}`) !== undefined) {
       return 'slot';

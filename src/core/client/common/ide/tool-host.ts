@@ -3,27 +3,19 @@
    (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { sharing } from './sharing';
 import { ico } from '../symbols';
-import type { HostAdministration, ToolHost } from '../../contract/contract';
+import type { HostAdministration } from '../../contract/contract';
+import type { ToolHost } from '../../contract/host-shell';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
 import { iconColour, KINDS } from './kinds';
-import {
-  addressOf,
-  byId,
-  byPath,
-  everyItem,
-  lockedWhy,
-  ofKind,
-  ofTool,
-  readOnlyBy,
-  repositoryOf,
-  unwritable,
-} from './model';
+import { addressOf, byPath } from './model/shown-items';
+import { byId, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
 import { inspect, openAsText, openDoc, pick, uninspect } from './open';
 import { pagePortal } from './portal';
-import { PAGES, toolSetting } from './layered';
-import { openSettings } from './settings';
+import { PAGES } from './layered/setting';
+import { toolSetting } from './layered/apply-layered';
+import { openSettings } from './settings/open-settings';
 import { onItsWay, undo } from './undo';
 import { debugPart, linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
@@ -31,20 +23,9 @@ import { state, toolChanged, update } from './state';
 import { toggleAnimated } from './animated';
 import { act, openedProject, refused, pageStorage } from './storage';
 import { toolboxPart } from './given-parts';
-import { codeTool } from './tools/code';
-import {
-  edit,
-  editor,
-  editSeveral,
-  higher,
-  leads,
-  openNow,
-  picture,
-  shownAs,
-  unread,
-  unreadable,
-  waiting,
-} from './tools/shared';
+import { codeTool } from './tools/code/code-tool';
+import { edit, editSeveral, higher, openNow, picture, shownAs, unread, unreadable, waiting } from './tools/shared';
+import { editor, leads } from './tools/shared/editor';
 
 /* a face the page does not offer says so where it is asked */
 const none = (what: string): never => {

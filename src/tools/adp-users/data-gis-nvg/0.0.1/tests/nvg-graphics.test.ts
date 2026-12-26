@@ -12,7 +12,7 @@ import {
   type CatalogueSymbol,
 } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
 import { graphicShape } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
-import { readNvg } from '../format/read';
+import { readNvg } from '../format/read-nvg';
 import { figureInputs, nvgSource } from '../client/layers';
 import { entryXml } from '../client/toolbox';
 import { toolboxGroups } from '../client/toolbox.tsx';

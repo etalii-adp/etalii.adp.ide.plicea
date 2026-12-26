@@ -62,10 +62,7 @@ test('the build script of the component runs in its folder, and the agent reads 
   assert.equal(calls.check.agent?.said(await calls.check.run({}, host), {}).includes('last build'), false);
   const built = await calls.build.run({}, host);
   assert.deepEqual([built.ok, existsSync(join(folder, 'built.txt'))], [true, true]);
-  assert.match(
-    calls.check.agent?.said(await calls.check.run({}, host), {}) ?? '',
-    /The last build: the component built\./i,
-  );
+  assert.match(calls.check.agent.said(await calls.check.run({}, host), {}), /The last build: the component built\./i);
   assert.deepEqual(
     [calls.build.agent?.family, calls.build.agent?.meta.effect],
     ['typescript_component', { does: 'changes' }],

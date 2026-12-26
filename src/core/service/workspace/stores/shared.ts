@@ -4,7 +4,7 @@ import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import type { Call, Server } from '../../common/core';
 import type { Account, Accounts, Clock, StartCode } from '../accounts';
-import type { Links } from '../links';
+import type { Links } from '../links/links-class';
 import type { ProjectForm } from '../nodes';
 import type { Folders } from '../system';
 import type { Opened } from './faces';

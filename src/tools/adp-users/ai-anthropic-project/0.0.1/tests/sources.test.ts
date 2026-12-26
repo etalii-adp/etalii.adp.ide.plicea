@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ToolCallIo, ToolListed, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { ComplianceSource } from '../service/calls/compliance';
-import { LocalSource, linesOf, messageOf } from '../service/calls/local';
+import { LocalSource } from '../service/calls/local-source';
+import { linesOf, messageOf } from '../service/calls/local';
 import { ManagedSource, managedMessageOf } from '../service/calls/managed';
 import { claudeFolderOf, sourceFor } from '../service/calls/source';
 import { eventsIn } from '../service/calls/sse';
@@ -310,10 +311,10 @@ test('Managed Agents: agents are projects, their sessions threads, events messag
   await source.send('agent_1', 'sesn_1', 'Go on');
   const sent = present(asked.at(-1), 'asked.at(-1)');
   assert.equal(sent.init?.method, 'POST');
-  assert.deepEqual(JSON.parse(sent.init?.body as string), {
+  assert.deepEqual(JSON.parse(sent.init.body as string), {
     events: [{ type: 'user.message', content: [{ type: 'text', text: 'Go on' }] }],
   });
-  assert.equal((sent.init?.headers as Record<string, string>)['anthropic-beta'], 'managed-agents-2026-04-01');
+  assert.equal((sent.init.headers as Record<string, string>)['anthropic-beta'], 'managed-agents-2026-04-01');
   assert.equal(managedMessageOf({ id: 'x', type: 'session.status_idle' }), null);
 });
 

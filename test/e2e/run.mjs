@@ -683,8 +683,15 @@ await test('slow storage: the page says that it waits, and shows the answer when
   await row(page, 'Customer sync').click();
   await page.keyboard.press('F2');
   await typed(page, 'Customer feed');
+  /* it stands there for less than half a second, which a busy computer may not look at: the page keeps that it did */
+  await page.evaluate(() => {
+    window.waited = false;
+    new MutationObserver(() => {
+      window.waited ||= document.querySelector('#status')?.textContent.includes('Waiting for the storage…') ?? false;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await page.keyboard.press('Enter');
-  await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor();
+  await page.waitForFunction(() => window.waited);
   await row(page, 'Customer feed').waitFor();
   await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor({ state: 'detached' });
 });

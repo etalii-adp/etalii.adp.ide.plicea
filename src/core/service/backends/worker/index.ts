@@ -15,7 +15,8 @@ import { Refused, Unreachable, type CallOptions } from '../../../storage/backend
 import { Identity } from '../../../storage/gen/adp/storage/v1/identity_pb';
 import type { Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { Projects, ProjectsSnapshotSchema } from '../../../storage/gen/adp/storage/v1/projects_pb';
-import { session, visit } from '../../../storage/local';
+import { session } from '../../../storage/local/session-kept';
+import { visit } from '../../../storage/local';
 import { listed } from '../../example/gen/projects';
 import { OTHERS } from '../../example/others';
 import { Wire, type WireOptions } from '../common/wire/client';

@@ -28,14 +28,15 @@ import type { Done, ProjectInfo } from './views';
 
 export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
-export { copied, lastLayout, looks, personal, updateLater, visit } from './local';
-export type { Copied } from './local';
+export { copied } from './local/session-kept';
+export { lastLayout, looks, personal, updateLater, visit } from './local';
+export type { Copied } from './local/session-kept';
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from './changes';
 export { pictureType } from './pictures';
 export { mergedText } from './merge-text';
 export type * from './views';
 export type { Icons } from './stores/catalogue';
-export type { Added, Query, Removed } from './stores/solution';
+export type { Added, Query, Removed } from './stores/search';
 export type { NoteAdded } from './stores/levels';
 export type { LayerValues, StoredLayer } from './stores/layers';
 export type { GitInfo, RepositoryInfo, SizeInfo, UserFacts } from './stores/admin';

@@ -8,7 +8,9 @@ import { readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesLine, ScribblesShape } from '../document';
 import { amongOf, endOn, routeOf, under } from '../client/geometry';
 import { shapeLook } from '../client/objects';
-import { addLine, addShape, move, scale, setLook, turn } from '../client/operations';
+import { addLine, setLook } from '../client/operations/looks-and-lines';
+import { addShape } from '../client/operations/shapes';
+import { move, scale, turn } from '../client/operations/move-and-erase';
 import {
   addPrimitive,
   anchorsAt,
@@ -469,7 +471,7 @@ test('a primitive that no file of the tool names, described here and handed to t
   });
   /* no file of the tool names it */
   const FOLDER = 'src/tools/adp-users/knowledge-scribbles/0.0.1/client';
-  for (const file of readdirSync(FOLDER)) {
+  for (const file of readdirSync(FOLDER, { recursive: true, encoding: 'utf8' }).filter(name => name.includes('.'))) {
     assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
   }
   /* and before it is handed to the tool there is none: not offered, not dropped, not read */

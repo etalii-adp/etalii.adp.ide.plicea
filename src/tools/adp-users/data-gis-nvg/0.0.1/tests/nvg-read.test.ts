@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { allOf, NVG_NAMESPACE, readNvg } from '../format/read';
+import { allOf, readNvg } from '../format/read-nvg';
+import { NVG_NAMESPACE } from '../format/read';
 import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');
@@ -97,7 +98,7 @@ test('a text that is not well-formed is a fault at its line and column, with wha
     '<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">\n  <point x="1" y="2"/>\n  <polyline points="1,2 3,4">\n</nvg>\n';
   const document = readNvg(broken);
   assert.equal(document.fault?.line, 4);
-  assert.match(document.fault?.message ?? '', /closing tag|close tag/i);
+  assert.match(document.fault.message, /closing tag|close tag/i);
   assert.deepEqual(
     document.elements.map(element => element.type),
     ['point'],

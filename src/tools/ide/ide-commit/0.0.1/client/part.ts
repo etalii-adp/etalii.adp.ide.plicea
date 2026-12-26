@@ -3,7 +3,8 @@
    for them. It commits as git storage serves git, so a page given no part that serves git shows none of it. It
    reaches the page through what the Git tool window was handed (ide-git's public face). */
 import type { PagePart } from '../../../../../core/client/common/tool/kit';
-import { askCommit, renderCommit, rollback, rollbackSelected } from './commit';
+import { askCommit, renderCommit, rollbackSelected } from './render-commit';
+import { rollback } from './commit';
 
 export const part: PagePart = {
   uses: 'git',

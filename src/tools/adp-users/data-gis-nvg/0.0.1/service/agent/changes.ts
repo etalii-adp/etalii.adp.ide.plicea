@@ -4,7 +4,8 @@ import type { AgentFunction } from '../../../../../../core/platform/service/agen
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { present } from '../../../../../../core/platform/present';
 import { degree, metres, readable, withAttribute, withMoved, withPlaceAt, withPlaces } from '../../format/edit';
-import { allOf, type Measure, type NvgElement, type NvgKind } from '../../format/read';
+import { allOf } from '../../format/read-nvg';
+import type { Measure, NvgElement, NvgKind } from '../../format/read';
 import { elementAt, KEY, PLACE, placeArg, type Doc } from './parts';
 
 /* the measures each shape has that is given by a centre or a line, in metres, the angles of ANGLES in degrees */

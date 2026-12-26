@@ -8,7 +8,7 @@ import { REMOTE_LIMIT_MS } from '../../src/core/storage/backend';
 import { Tools } from '../../src/core/storage/gen/adp/storage/v1/tools_pb';
 import type { Link } from '../../src/core/storage/link';
 import { ToolsStore } from '../../src/core/storage/stores/tools';
-import { keptNameRefused } from '../../src/core/platform/service/tool-service';
+import { keptNameRefused } from '../../src/core/platform/service/tool-call';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
 

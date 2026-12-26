@@ -73,7 +73,7 @@ test('a program is initialized, asked and answered, and tells what it finds', as
   });
   await waitFor(() => told.length > 0);
   assert.equal(told[0]?.method, 'textDocument/publishDiagnostics');
-  const { diagnostics } = told[0]?.params as {
+  const { diagnostics } = told[0].params as {
     diagnostics: Array<{ message: string; range: { start: { line: number } } }>;
   };
   assert.deepEqual(

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ComplianceSource } from '../service/calls/compliance';
-import { LocalSource } from '../service/calls/local';
+import { LocalSource } from '../service/calls/local-source';
 import { ManagedSource } from '../service/calls/managed';
 import { FIXTURES as HERE, fixtureIo, type Answers } from './fixture-io';
 import { present } from '../../../../../core/platform/present';

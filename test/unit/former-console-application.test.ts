@@ -2,7 +2,7 @@
    A project that has one opens it as a group, which holds the same, and loses nothing of it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readSettings, writeSettings } from '../../src/core/disk/settings';
+import { readSettings, writeSettings } from '../../src/core/disk/write-settings';
 import { kinds } from '../../src/core/service/common/catalogue/kinds';
 
 const OLD = [

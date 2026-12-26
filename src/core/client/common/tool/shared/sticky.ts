@@ -8,7 +8,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { DeepReadonly } from '../../../contract/types';
 import { onPlane, type Shown } from '../parts';
 import { still, take } from '../../drag';
-import { KEYS } from '../../keys';
+import { KEYS } from '../../keys/default-keys';
 import type { MenuEntry } from '../../../contract/popups';
 import { inFull, whenOf } from '../../../../storage/text';
 import { read, tick as ticked } from './markdown';

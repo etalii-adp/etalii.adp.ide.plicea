@@ -4,7 +4,8 @@
    program once (ProgramSaid) and hands on what is made of it here: how a session finds it, and what the setting comes
    to. */
 import { programNamed, type ProgramNamed } from '../../../../core/platform/programs';
-import type { ToolDeclaring, ToolFound } from '../../../../core/platform/service/tool-service';
+import type { ToolDeclaring } from '../../../../core/platform/service/tool-service';
+import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { installOffer, type Installable } from './install';
 import type { LanguageFinding } from './served';
 

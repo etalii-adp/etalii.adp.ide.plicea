@@ -5,108 +5,37 @@
    (gestures.ts).
    The map view draws its layers with it, and GeoJSON data its features. Where features can be changed, the ways of the
    Toolbox draw new ones on it, and move and reshape the one that is selected (tools-draw.ts). */
-import type { ComponentChildren, VNode } from 'preact';
-import type { FigurePart, Geometry, Position } from '../geojson';
-import { namedAt, nameOf, toPlace, ZOOM, type Tile } from '../geo';
 import {
+  CREDIT,
+  type DrawnLayer,
+  type Feature,
+  type MapAt,
+  type MapEdit,
+  type MapTogether,
+  REFERRER,
+  WHEEL_PACE,
+  WHEEL_STEP,
+  byKey,
+  nameStyle,
+} from './map';
+import type { BaseLayer } from '../bases';
+import type { ComponentChildren, VNode } from 'preact';
+import { useMapPlane } from './use-map-plane';
+import { type Tile, ZOOM, nameOf, namedAt, toPlace } from '../geo';
+import type { Geometry, Position } from '../geojson';
+import { AREA, type Corner, ERASE, POINT, betweenOf, ringsOf, withCorner, withNewCorner, withoutCorner } from '../draw';
+import {
+  PointerMark,
+  PresenceRow,
+  SURFACE,
+  SelectionFrame,
+  ZoomBar,
   besideEverything,
   drag,
   wheelTurn,
-  ZoomBar,
-  PointerMark,
-  PresenceRow,
-  SelectionFrame,
-  type DeepReadonly,
 } from '../../../../../core/client/common/tool/kit';
+import { figureOf } from './figure-of.tsx';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { BaseLayer } from '../bases';
-import { AREA, betweenOf, ERASE, POINT, ringsOf, withCorner, withNewCorner, withoutCorner, type Corner } from '../draw';
-import {
-  type Feature,
-  REFERRER,
-  WHEEL_STEP,
-  WHEEL_PACE,
-  byKey,
-  type MapAt,
-  type DrawnLayer,
-  type MapEdit,
-  type MapTogether,
-  CREDIT,
-  nameStyle,
-  useMapPlane,
-} from './map';
-import { SURFACE } from '../../../../../core/client/common/tool/kit';
-
-/* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colours, and its texts and
-   pictures at their places, as large at every zoom. None of it is clicked: the feature's own places are. */
-function figureOf(
-  parts: ReadonlyArray<DeepReadonly<FigurePart>>,
-  point: (place: Readonly<Position>) => { x: number; y: number },
-  path: (places: ReadonlyArray<Readonly<Position>>) => string,
-): VNode {
-  return (
-    <g class="gm-fig">
-      {parts.map((part, at) => {
-        if (part.kind === 'shape') {
-          const { geometry } = part;
-          const d =
-            geometry.type === 'Polygon'
-              ? geometry.coordinates.map(ring => path(ring) + 'Z').join('')
-              : path(geometry.coordinates);
-          return (
-            <path
-              key={at}
-              d={d}
-              style={[
-                part.stroke ? `stroke:${part.stroke}` : '',
-                part.fill ? `fill:${part.fill}` : '',
-                part.width ? `stroke-width:${part.width}` : '',
-                part.dash ? `stroke-dasharray:${part.dash}` : '',
-                part.opacity !== undefined && part.opacity < 1 ? `opacity:${part.opacity}` : '',
-              ]
-                .filter(Boolean)
-                .join(';')}
-            />
-          );
-        }
-        const { x, y } = point(part.at);
-        const [px, py] = [x + (part.dx ?? 0), y + (part.dy ?? 0)];
-        const turn = part.angle ? `rotate(${part.angle.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})` : undefined;
-        if (part.kind === 'text') {
-          return (
-            <text
-              key={at}
-              x={px.toFixed(1)}
-              y={py.toFixed(1)}
-              transform={turn}
-              style={[
-                part.colour ? `fill:${part.colour}` : '',
-                part.outline ? `stroke:${part.outline}` : '',
-                `font-size:${part.size ?? 13}px`,
-                `text-anchor:${part.align ?? 'middle'}`,
-              ]
-                .filter(Boolean)
-                .join(';')}
-            >
-              {part.text}
-            </text>
-          );
-        }
-        return (
-          <image
-            key={at}
-            href={part.href}
-            x={(px - part.width / 2).toFixed(1)}
-            y={(py - part.height / 2).toFixed(1)}
-            width={part.width}
-            height={part.height}
-            transform={turn}
-          />
-        );
-      })}
-    </g>
-  );
-}
 
 /* The map. layers are drawn the first over the others. where is where the map is, null for a map that shows
    everything it has; move is told where a person took it, and null when it should show everything again. picked is

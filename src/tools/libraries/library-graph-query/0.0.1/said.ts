@@ -1,7 +1,7 @@
 /* What the agent a person set is told of a knowledge graph by the tools made of it: what a query finds in it, in words
    and lines a model reads well, and what is wrong with a query, before it is written. */
 import type { KnowledgeGraphDocument } from './graph';
-import { ask, type Found } from './query';
+import { ask, type Found } from './find';
 
 /* the most rows and nodes one answer lists */
 const MOST_SAID = 200;

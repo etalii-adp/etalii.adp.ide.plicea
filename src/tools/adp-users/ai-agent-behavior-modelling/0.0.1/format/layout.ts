@@ -6,7 +6,7 @@
    always the computed one. Down, all children of one parent share one row, drawn at the first height the registration
    stores for any of its nodes, or hanging below its parent where none is, and never closer to the parent than the least
    gap; so everything beneath a row follows it. Top-left corners, as the registration stores them. Nothing here draws. */
-import type { AbmNode, Behavior } from './body';
+import type { AbmNode, Behavior } from './abm-shapes';
 import { present } from '../../../../../core/platform/present';
 
 /* every node is 200 by 60; neighbouring subtrees are 28 apart, a parent's bottom 56 above its children's top */

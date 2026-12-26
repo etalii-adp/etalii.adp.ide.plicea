@@ -12,17 +12,10 @@ import {
   type TableCalculation,
   PROJECT,
 } from '../document';
-import {
-  PLAIN,
-  NARROWEST,
-  type Outcome,
-  createRelation,
-  addProperty,
-  moveProperty,
-  moveColumn,
-  setColumn,
-  renameProperty,
-} from './operations';
+import { PLAIN, addProperty, moveProperty, renameProperty } from './operations/properties';
+import { NARROWEST, moveColumn, setColumn } from './operations/groups-and-columns';
+import type { Outcome } from './operations/views-and-filters';
+import { createRelation } from './operations/rows';
 import type { Of, TableShown } from './parts';
 import { useState, useEffect } from 'preact/hooks';
 import type { Linked } from './linked';
@@ -265,7 +258,7 @@ export interface DrawnRollupAsked {
 export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property }): DrawnRollupAsked {
   const doc = present(shown.doc, 'shown.doc');
   const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
-  const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
+  const [showing, setShowing] = useState(of?.via === via ? (of.shows ?? '') : '');
   const shows = rollupShows(doc, { via }, shown.reach);
   const calculations = rollupCalculations(
     doc,

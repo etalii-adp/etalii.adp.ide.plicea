@@ -27,7 +27,10 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { keywordOfNode } from '../format/body';
 import { NODE } from '../format/layout';
-import { colourOf, elementOf, spokenOf, useAbm, viewWith, type AbmShown } from './opened';
+import { colourOf, elementOf } from './opened';
+import { spokenOf } from './spoken-of';
+import { useAbm } from './use-abm';
+import { viewWith, type AbmShown } from './drawn-abm';
 import { shapeOf } from './geometry';
 
 /* the field the notes of a node are typed in, in the dialog Edit Notes opens */

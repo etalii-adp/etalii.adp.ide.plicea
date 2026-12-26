@@ -1,7 +1,7 @@
 /* Where an element of a tool leads: the one part of the kit that reads the page, for the icon of the item it names,
    which it asks the host it is handed for. */
 import type { VNode } from 'preact';
-import type { ToolHost } from '../../contract/contract';
+import type { ToolHost } from '../../contract/host-shell';
 import type { Item } from '../../contract/types';
 
 /* Where an element of a tool leads: a small button with the icon of the item it names, which opens that item. short

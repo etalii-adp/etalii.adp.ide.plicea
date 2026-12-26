@@ -9,10 +9,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { test } from 'node:test';
-import { fromKey, scoreOfTexts, setDuration } from '../format/edit';
-import { eventsOf } from '../model/place';
+import { fromKey, scoreOfTexts } from '../format/settled';
+import { setDuration } from '../format/pitches-and-durations';
+import { eventsOf } from '../model/place-score';
 import type { MusicEvent } from '../model/types';
-import { engrave } from '../client/engrave/engrave';
+import { engrave } from '../client/engrave/engrave-score';
 import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import { present } from '../../../../../core/platform/present';
 

@@ -1,16 +1,7 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import {
-  type Ontology,
-  type Entity,
-  shownName,
-  shortName,
-  type EntitySort,
-  PARENT_OF,
-  entitiesOf,
-  childrenOf,
-  rootsOf,
-} from '../model/owl';
+import type { Ontology, Entity, EntitySort } from '../model/owl';
+import { shownName, shortName, PARENT_OF, entitiesOf, childrenOf, rootsOf } from '../model/ontology-parts';
 import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
 
 /* what a search finds an entity by */

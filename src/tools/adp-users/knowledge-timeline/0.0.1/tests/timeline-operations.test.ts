@@ -9,9 +9,7 @@ import {
   addAfter,
   addBelow,
   addRelated,
-  arrange,
   elementAt,
-  findingsOf,
   giveIds,
   moveBy,
   needsIds,
@@ -20,6 +18,7 @@ import {
   resize,
   SELF,
 } from '../client/operations';
+import { arrange, findingsOf } from '../client/arrange-and-check';
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';

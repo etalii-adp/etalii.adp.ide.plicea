@@ -8,7 +8,7 @@ import type { Account } from './accounts';
 import type { AgentTool } from './agent/function';
 import type { AgentFunctionMeta } from '../../platform/service/agent';
 import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
-import { toolLevelsFor, toolSettingsFor } from './stores/layers';
+import { toolLevelsFor, toolSettingsFor } from './stores/layers/serve-layers';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
 import { settingIn } from './tool-host';

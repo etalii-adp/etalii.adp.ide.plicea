@@ -2,7 +2,8 @@
    holds only what is drawn. */
 import { h, type ComponentChild, type RefObject, type TargetedMouseEvent, type TargetedPointerEvent } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { KEYS as COMMANDS, pressed } from '../../keys';
+import { KEYS as COMMANDS } from '../../keys/default-keys';
+import { pressed } from '../../keys';
 import { clamp, drop, raise } from '../../dom';
 
 /* the tabs of the row a tab is in: those of its own row, not of a row inside one of them */
@@ -74,7 +75,7 @@ const nameOf = (tab: HTMLElement): string => {
   copy.querySelectorAll('svg, .x, .tab-count').forEach(part => {
     part.remove();
   });
-  return (copy.textContent ?? '').trim();
+  return copy.textContent.trim();
 };
 
 /* the list of the hidden tabs that is open, with the arrow it is under, and what takes it away; one is open at a time */

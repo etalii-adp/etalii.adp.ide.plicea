@@ -4,6 +4,7 @@
    its name), beside its geometry (`g`), so that Undo of one takes back that property and leaves one another changed
    since. The order of the features is the order of their objects, which every participant keeps alike: a new one comes
    last. Nothing here draws. */
+import { perhaps } from '../../../../../../core/platform/present';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
@@ -116,7 +117,7 @@ export function geoSharedOf(doc: GeoDocument): GeoShared {
       const id = isId(feature.id) && !taken.has(feature.id) ? feature.id : free();
       taken.add(id);
       const object: Record<string, unknown> = { id, t: 'f', g: feature.geometry };
-      for (const [name, value] of Object.entries(feature.properties ?? {})) {
+      for (const [name, value] of Object.entries(perhaps(feature.properties) ?? {})) {
         object[PROPERTY + name] = value;
       }
       return object as GeoObject;
@@ -139,5 +140,5 @@ export function geoNeedIds(doc: GeoDocument): boolean {
 export const isGeoDocument = (value: unknown): value is GeoDocument =>
   typeof value === 'object' &&
   value !== null &&
-  (value as GeoDocument).type === 'FeatureCollection' &&
+  perhaps<unknown>((value as GeoDocument).type) === 'FeatureCollection' &&
   Array.isArray((value as GeoDocument).features);

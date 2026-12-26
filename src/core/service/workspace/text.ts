@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { linesWere } from '../../git/diff/lines';
 import { base64Of } from '../../platform/base64';
-import { isAdpDocument } from '../../storage/rules';
+import { isAdpDocument } from '../../storage/rules/names-and-paths';
 
 /* the most that is opened as text */
 export const LARGEST = 2 * 1024 * 1024;

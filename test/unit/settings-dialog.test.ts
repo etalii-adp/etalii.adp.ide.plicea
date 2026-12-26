@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { found } from '../../src/core/client/common/settings/search';
-import { COLLABORATION_WORDS } from '../../src/core/client/common/ide/settings';
+import { COLLABORATION_WORDS } from '../../src/core/client/common/ide/settings/open-settings';
 
 test('a setting is found where every word that is typed is part of one of the words it goes by, whatever the case', () => {
   assert.equal(found('font', ['Font size', 'Appearance']), true);

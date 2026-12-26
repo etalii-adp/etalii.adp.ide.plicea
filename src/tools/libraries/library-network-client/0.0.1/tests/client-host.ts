@@ -1,12 +1,8 @@
 /* What the tests of the network clients hand a call in the place of the program: a document, what is kept, and ide-io's
    real ways to the network, which reach the servers the tests start on this computer. */
-import type {
-  ToolCall,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../../core/platform/service/tool-service';
-import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
+import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
+import type { ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callsOf } from '../../../../ide/ide-io/0.0.1/service/calls-of';
 import type { NetDocument } from '../document';
 import type { Answer } from '../model/answer';
 

@@ -2,6 +2,7 @@
    that add, change, move and take away requests, their checks and the variables, as a person does on the page. The
    parameters of a request are the fields of the protocol, each of its own type. That a request is sent is a call of
    the service (calls.ts). Nothing here reads a disk. */
+import { perhaps } from '../../../../../core/platform/present';
 import type { AgentForm, AgentFunction, AgentFunctionMeta } from '../../../../../core/platform/service/agent';
 import {
   agentFunction,
@@ -54,7 +55,7 @@ const requestAt = (doc: Doc, args: Args): number =>
 
 /* a value of a field in words, short enough to read */
 function valueSaid(value: unknown): string {
-  const text = typeof value === 'string' ? JSON.stringify(value) : (JSON.stringify(value) ?? '');
+  const text = typeof value === 'string' ? JSON.stringify(value) : (perhaps(JSON.stringify(value)) ?? '');
   return text.length > 2000 ? `${text.slice(0, 2000)} (and ${text.length - 2000} characters more)` : text;
 }
 /** The document in words. */

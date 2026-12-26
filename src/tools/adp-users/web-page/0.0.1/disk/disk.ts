@@ -128,6 +128,6 @@ export function writePageHtml(name: string, page: Sections): string {
    keys of its .adp. */
 export const folder: FolderForm<PageDocument> = {
   files: [PAGE_HTML, PAGE_CSS],
-  write: (name, page) => ({ [PAGE_HTML]: writePageHtml(name, page), [PAGE_CSS]: page.css ?? '' }),
-  settings: page => ({ from: page.from ?? '', components: page.components ?? [], sections: sectionLinesOf(page) }),
+  write: (name, page) => ({ [PAGE_HTML]: writePageHtml(name, page), [PAGE_CSS]: page.css }),
+  settings: page => ({ from: page.from, components: page.components, sections: sectionLinesOf(page) }),
 };

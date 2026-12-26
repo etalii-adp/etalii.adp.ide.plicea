@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { mergedText } from '../../../../../../core/storage/merge-text';
-import { readBody } from '../../format/body';
+import { readBody } from '../../format/read-body';
 import { apply } from '../../format/operations';
 import { WEB_SHOP } from '../requirements-example';
 import { present } from '../../../../../../core/platform/present';

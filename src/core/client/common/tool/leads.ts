@@ -1,6 +1,6 @@
 /* What the template leads.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { ToolHost } from '../../contract/contract';
+import type { ToolHost } from '../../contract/host-shell';
 import type { Item } from '../../contract/types';
 import type { VNode } from 'preact';
 

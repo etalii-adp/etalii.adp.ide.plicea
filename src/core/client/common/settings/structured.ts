@@ -4,7 +4,7 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useState } from 'preact/hooks';
 import { PURPOSES } from '../../../platform/kind';
-import type { SettingRow } from './dialog';
+import type { SettingRow } from './use-fetch';
 import { found, wordsOf } from './search';
 import { groupOf, OTHER, toolFound, wordsBy, type FoundBy } from './tool-words';
 

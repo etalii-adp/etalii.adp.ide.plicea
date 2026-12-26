@@ -2,7 +2,7 @@
    of it is known, from the folder down that says what the program is, as the topmost with a package.json. */
 import type { Analysis } from './analysis';
 import { analysisBy } from './choices';
-import type { Words } from './follow';
+import type { Words } from './follow/run';
 import type { ProgramSeen } from './program';
 
 /* what is needed of the files of a computer (ide-io's files) */

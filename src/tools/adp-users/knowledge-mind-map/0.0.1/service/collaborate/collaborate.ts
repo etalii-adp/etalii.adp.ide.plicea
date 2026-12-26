@@ -3,14 +3,15 @@
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { MIND_LINES, needsIds, nodesOf, treeOf, type MindShared, type MindTree } from './nodes';
-import { present } from '../../../../../../core/platform/present';
+import { MIND_LINES, treeOf, type MindShared, type MindTree } from './nodes';
+import { needsIds, nodesOf } from './nodes-of';
+import { perhaps, present } from '../../../../../../core/platform/present';
 
 const isTree = (value: unknown): value is MindTree =>
   typeof value === 'object' &&
   value !== null &&
   typeof (value as MindTree).root === 'object' &&
-  (value as MindTree).root !== null &&
+  perhaps<unknown>((value as MindTree).root) !== null &&
   typeof (value as MindTree).root.text === 'string';
 const EMPTY_TREE: MindTree = { root: { text: 'Central topic' } };
 

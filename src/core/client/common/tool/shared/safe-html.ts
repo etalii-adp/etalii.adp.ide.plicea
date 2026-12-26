@@ -9,6 +9,7 @@
    The style sheet of a page is read by the browser as well, and walked as rules: what loads something is taken out,
    and so is every rule that names the element a section's tree hangs on. What a page says of its root and its body is
    given to that element, as far as text inherits it. */
+import { perhaps } from '../../../../platform/present';
 import { h, type ComponentChild, type ComponentChildren } from 'preact';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -224,7 +225,7 @@ function safe(rules: Rules): void {
         continue;
       }
       cleaned(rule.style);
-      if (rule.cssRules?.length) {
+      if (perhaps(rule.cssRules)?.length) {
         safe(rule);
       }
       if (namesRoot(rule.selectorText)) {

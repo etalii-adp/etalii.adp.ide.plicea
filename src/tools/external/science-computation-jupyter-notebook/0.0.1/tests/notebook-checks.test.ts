@@ -40,7 +40,7 @@ test('a finding says where it is, in words and by line and column', () => {
   const [finding] = findingsOf(text);
   assert.ok(finding);
   assert.equal(finding.cell?.index, 1);
-  assert.equal(finding.cell?.id, 'load');
+  assert.equal(finding.cell.id, 'load');
   assert.match(finding.message, /^Cell 2, output 1 needs the field "name"\.$/);
   const line = present(text.split('\n')[finding.line - 1], "text.split('\\n')[finding.line - 1]");
   assert.equal(line.slice(finding.column - 1, finding.column), '{');

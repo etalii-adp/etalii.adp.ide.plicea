@@ -6,9 +6,7 @@ import type { VNode } from 'preact';
 import type { KnowledgeTableDocument, TablePropertyKind } from '../document';
 import {
   addItem,
-  calculate,
   moveRow,
-  removeCalculation,
   setChecked,
   setDate,
   setDateTime,
@@ -16,9 +14,10 @@ import {
   setOption,
   setText,
   setTime,
-  SORTED,
-  type Outcome,
-} from './operations';
+} from './operations/rows';
+import { calculate, removeCalculation } from './operations';
+import { SORTED } from './operations/property-types';
+import type { Outcome } from './operations/views-and-filters';
 import type { ColumnLook } from './columns';
 import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts';
 import { calculated, calculationsOf } from './query';

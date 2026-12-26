@@ -26,6 +26,6 @@ test('an element gets the id it is linked by, and the name it is given elsewhere
   assert.match(door, /<rect id="gate"><title>Gate<\/title><\/rect>/);
   assert.match(door, /href="#gate"/);
   assert.equal(items.update(TEXT, { key: 'nobody', name: 'x' }), undefined);
-  assert.equal(items.accepts?.('a1'), true);
-  assert.equal(items.accepts?.('1 a'), false);
+  assert.equal(items.accepts('a1'), true);
+  assert.equal(items.accepts('1 a'), false);
 });

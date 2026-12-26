@@ -5,17 +5,9 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
-import {
-  readPackageJson,
-  removeDependency,
-  removeScript,
-  setDependency,
-  setField,
-  setScript,
-  type PackageBox,
-  type PackageField,
-  type PackageJson,
-} from '../package-json';
+import { readPackageJson } from '../read-package-json';
+import { removeDependency, removeScript, setDependency, setField, setScript, type PackageField } from '../package-json';
+import type { PackageBox, PackageJson } from '../package-shapes';
 
 /** What the pages of a package draw, worked out of its file. */
 export interface PackageView {

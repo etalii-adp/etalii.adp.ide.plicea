@@ -10,13 +10,8 @@
    project's root, with forward slashes; the paths of the computer stay here and in the tool. */
 import { newShortGuid } from '../../../../core/platform/ids';
 import type { AgentParameters, AgentSchema } from '../../../../core/platform/service/agent';
-import type {
-  ToolCall,
-  ToolCallIo,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { DEBUG, DEBUG_ASKS, type DebugAsk, type DebugStarted, type DebugTold } from './told';
 import { asText } from '../../../../core/platform/as-text';
 
@@ -260,7 +255,7 @@ async function started(
   let session: Session | undefined;
   /* what the debugger tells before its session is made is told once it is */
   const early: Array<[string, unknown]> = [];
-  let over = false;
+  let over = false as boolean;
   const telling: DebugTelling = {
     told: (event, body) => (session ? heard(session, event, body) : void early.push([event, body])),
     ended: () => (session ? endOf(session) : void (over = true)),

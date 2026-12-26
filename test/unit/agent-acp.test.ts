@@ -6,7 +6,7 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { after, test } from 'node:test';
-import { AcpSessions } from '../../src/core/service/workspace/agent/acp';
+import { AcpSessions } from '../../src/core/service/workspace/agent/acp-sessions';
 
 const AGENT = resolve('test/support/acp-agent.mjs');
 const sessions = new AcpSessions();

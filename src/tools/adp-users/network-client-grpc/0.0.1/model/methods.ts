@@ -26,7 +26,8 @@ import {
   type DescriptorProto,
   type FileDescriptorProto,
 } from '@bufbuild/protobuf/wkt';
-import { jsonNameOf, readProto } from './proto';
+import { jsonNameOf } from './proto-words';
+import { readProto } from './proto';
 
 /** The files protobuf brings itself, by their paths. */
 export const OWN_FILES: ReadonlyMap<string, FileDescriptorProto> = new Map(

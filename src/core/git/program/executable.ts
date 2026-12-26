@@ -142,7 +142,7 @@ export async function knowVersionsIn(settingsFolder: string): Promise<void> {
   }
   try {
     const kept: unknown = parse(text);
-    for (const one of Array.isArray(kept) ? (kept as Array<Partial<KnownVersion> & { file?: unknown }>) : []) {
+    for (const one of Array.isArray(kept) ? (kept as Array<(Partial<KnownVersion> & { file?: unknown }) | null>) : []) {
       if (
         typeof one?.file === 'string' &&
         typeof one.version === 'string' &&

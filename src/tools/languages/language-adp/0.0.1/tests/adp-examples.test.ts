@@ -33,7 +33,7 @@ test('a file is held to the schema of the kind it names, with what that refers t
   const timeline = schemasOf('plan.adp', 'id: a\nname: Plan\nkind: adp/knowledge-timeline@0.0.1\n', all);
   assert.equal(timeline?.schema, 'https://plicea.net/tools/adp/knowledge-timeline/settings-schema.json');
   assert.deepEqual(
-    timeline?.all.map(one => (one as { $id: string }).$id),
+    timeline.all.map(one => (one as { $id: string }).$id),
     [
       'https://plicea.net/tools/adp/knowledge-timeline/settings-schema.json',
       'https://plicea.net/tools/adp/tools-settings-common-schema.json',

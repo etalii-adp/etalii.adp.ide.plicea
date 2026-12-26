@@ -182,7 +182,7 @@ function stepOf(om: Om, notations: Notations, fresh: (prefix: string) => string)
   const relation = attributionOf(om, SHEET_CD, 'relation');
   const why = textOfOm(attributionOf(om, SHEET_CD, 'why'));
   /* the step's own facts come off; any other attribution stays with its object */
-  const others = attributed.pairs.filter(pair => pair.key.kind !== 'OMS' || pair.key.cd !== SHEET_CD);
+  const others = attributed.pairs.filter(pair => pair.key.cd !== SHEET_CD);
   const object = others.length ? omattr(others, attributed.object) : attributed.object;
   const formula: Row = [
     ...(relation?.kind === 'OMS' ? [relationToken(relation, notations)] : []),

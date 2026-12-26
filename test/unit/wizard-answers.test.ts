@@ -23,25 +23,22 @@ import {
   type FieldTool,
 } from '../../src/core/client/wizard/wizard-fields';
 import { SOFTWARE } from '../../src/core/platform/kind';
+import { areasOf, entryOf, keepArea, keptRemote, linesOf, matches } from '../../src/core/client/wizard/wizard-answers';
 import {
-  areasOf,
   asLastTime,
-  entryOf,
-  existingSays,
-  locationRefusal,
-  refusalStep,
   isAsLastTime,
-  keepArea,
-  keptRemote,
   leftOf,
   remembered,
   rememberedNow,
   restored,
-  switchOption,
   type Offer,
+} from '../../src/core/client/wizard/restored';
+import {
+  existingSays,
+  locationRefusal,
+  refusalStep,
+  switchOption,
   keptOf,
-  linesOf,
-  matches,
   madeOf,
   noAnswers,
   offeredOf,
@@ -55,8 +52,8 @@ import {
   stopsOf,
   type AnswerRecipe,
   type AnswerSize,
-} from '../../src/core/client/wizard/wizard-answers';
-import { fits, projectNameOf, projectNameRefusal } from '../../src/core/storage/rules';
+} from '../../src/core/client/wizard/choices';
+import { fits, projectNameOf, projectNameRefusal } from '../../src/core/storage/rules/names-and-paths';
 
 const SIZES = sizesOf() as unknown as AnswerSize[];
 const RECIPES = recipesOf().map(recipe => ({

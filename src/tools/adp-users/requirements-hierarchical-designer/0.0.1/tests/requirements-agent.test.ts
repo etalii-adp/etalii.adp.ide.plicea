@@ -5,7 +5,7 @@
    the file, at its lines. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readBody } from '../format/body';
+import { readBody } from '../format/read-body';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';

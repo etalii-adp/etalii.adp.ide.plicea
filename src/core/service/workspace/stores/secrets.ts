@@ -7,7 +7,8 @@
 import { join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import { AGENT_SETTINGS, agentHolds, isSecretKey, type AgentLevel } from '../../../storage/rules';
+import { AGENT_SETTINGS, agentHolds, isSecretKey } from '../../../storage/rules';
+import type { AgentLevel } from '../../../storage/rules/names-and-paths';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 import { textOrder } from '../../../platform/order';

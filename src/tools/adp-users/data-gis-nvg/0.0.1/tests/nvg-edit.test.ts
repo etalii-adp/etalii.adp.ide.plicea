@@ -14,7 +14,7 @@ import {
   withPlaces,
   withRemoved,
 } from '../format/edit';
-import { allOf, readNvg } from '../format/read';
+import { allOf, readNvg } from '../format/read-nvg';
 import { drawnXml, reshaped } from '../client/operations';
 import { present } from '../../../../../core/platform/present';
 

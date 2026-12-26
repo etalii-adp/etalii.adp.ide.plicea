@@ -3,7 +3,7 @@
    is no such thing, changes nothing: the window remembers what it copied itself. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { copied } from '../../src/core/storage/local';
+import { copied } from '../../src/core/storage/local/session-kept';
 import { standIn } from '../support/stand-in';
 
 /* a local storage as a browser has one, and one that refuses */

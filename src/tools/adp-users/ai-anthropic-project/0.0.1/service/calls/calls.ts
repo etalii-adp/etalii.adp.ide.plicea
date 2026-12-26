@@ -2,8 +2,10 @@
    the chosen source, a project's threads, a thread's messages, the models and the plan usage, sending a message, and
    watching a project while a viewer shows it. What was read is kept in the program's data folder, never in the
    project (FR-019 to FR-021), so that a viewer that opens shows it at once and asks only for what is new. */
+import { perhaps } from '../../../../../../core/platform/present';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { sourceFor } from './source';
 import { keptName, type KeptProject, type Message, type Project, type SourceId, type Thread } from '../../format/read';
 import { usageFor } from './usage';
@@ -19,7 +21,12 @@ export async function keptOf(host: ToolServiceHost, source: SourceId, project: s
   if (text) {
     try {
       const kept = JSON.parse(text) as KeptProject;
-      if (kept.version === 1 && Array.isArray(kept.threads) && kept.messages && typeof kept.messages === 'object') {
+      if (
+        perhaps<unknown>(kept.version) === 1 &&
+        Array.isArray(kept.threads) &&
+        !!perhaps(kept.messages) &&
+        typeof kept.messages === 'object'
+      ) {
         return kept;
       }
     } catch {

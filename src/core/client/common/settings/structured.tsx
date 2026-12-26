@@ -4,7 +4,7 @@
    here all it can in the Standard view. What it works out is structured.ts. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
-import type { SettingRow } from './dialog';
+import type { SettingRow } from './use-fetch';
 import { chipsOf, KIND_FILTERS, namesOf, OTHER_FILTERS, useStructuredTools, type ToolGroup } from './structured';
 import type { FoundBy } from './tool-words';
 

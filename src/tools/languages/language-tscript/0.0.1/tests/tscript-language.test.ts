@@ -7,7 +7,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import {
   languageDisposed,
   type LanguageDescribed,
@@ -53,7 +54,7 @@ test('it serves TypeScript and JavaScript files, runs no code of the project, an
   assert.deepEqual([...named.serves], ['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
   assert.deepEqual(Object.keys(service.found), [SETTING.program]);
   assert.equal(said.program?.arguments.join(' '), '--lsp --stdio');
-  assert.equal(said.program?.runsCode, undefined);
+  assert.equal(said.program.runsCode, undefined);
   assert.equal(said.id('a.ts'), 'typescript');
   assert.equal(said.id('a.cts'), 'typescript');
   assert.equal(said.id('a.TSX'), 'typescriptreact');
@@ -94,8 +95,8 @@ test(
     const found = to.found.get('TypeScript')?.get('sums.ts') ?? [];
     assert.equal(found.length, 1);
     assert.equal(found[0]?.severity, 'error');
-    assert.equal(found[0]?.line, 5);
-    assert.match(found[0]?.message ?? '', /number.*string/);
+    assert.equal(found[0].line, 5);
+    assert.match(found[0].message, /number.*string/);
 
     const state = await call<LanguageStateOf>('state', {}, host);
     assert.equal(state.state, 'running');
@@ -115,7 +116,7 @@ test(
       host,
     );
     assert.equal(places[0]?.file, 'sums.ts');
-    assert.equal(places[0]?.line, 1);
+    assert.equal(places[0].line, 1);
 
     const fixed = TEXT.replace('total: string', 'total: number');
     await call('typed', { file: 'sums.ts', text: fixed, version: 2 }, host);

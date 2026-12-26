@@ -5,7 +5,7 @@
    its line, whoever changed the file: the designer, an agent, git or an editor outside Plicea. The registration beside
    the file is checked with it: one that cannot be read is said too. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
-import { readBody } from '../../format/body';
+import { readBody } from '../../format/read-body';
 import { fromFormer } from '../../format/former';
 import { readRegistration, registrationPath } from '../../format/registration';
 import { present } from '../../../../../../core/platform/present';

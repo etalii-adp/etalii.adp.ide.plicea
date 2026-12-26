@@ -1,6 +1,6 @@
 /* What the pages of the scene tools are made of: the page itself, and what it shows of each format. */
 import type { Tool } from '../../../../../core/client/common/tool/kit';
-import { gltfAdapter } from './gltf-adapter';
+import { gltfAdapter } from './gltf-editing';
 import { sceneTool } from './opened.tsx';
 import { packedAdapter } from './packed-adapter';
 import { usdAdapter } from './usd-adapter';

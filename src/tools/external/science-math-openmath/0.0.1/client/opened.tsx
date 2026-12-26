@@ -17,11 +17,12 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { omXml } from '../../../../libraries/library-math/0.0.1/public';
 import { SheetPlane } from '../../../../libraries/library-math/0.0.1/client/public';
-import { popcornOf } from '../format/popcorn';
+import { popcornOf } from '../format/popcorn-of';
 import { stepMeaning } from '../format/sheet';
 import { notationsNow } from './shared';
 import { toolboxGroups } from './toolbox.tsx';
-import { useOpenMathSheet, viewWith, type OpenMathShown } from './opened';
+import { useOpenMathSheet } from './use-open-math-sheet';
+import { viewWith, type OpenMathShown } from './opened';
 
 export const OpenMathSheet = (props: OpenMathShown): VNode => {
   const { item, locked, up } = props;

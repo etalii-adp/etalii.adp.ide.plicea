@@ -1,6 +1,6 @@
 /* The kinds of item a solution holds, as the catalogue gives them: label, icon, colour, stored form, tool. WORD says
    what each tool is called. */
-import { inSentence as sentence } from '../../../storage/rules';
+import { inSentence as sentence } from '../../../storage/rules/names-and-paths';
 import { pageStorage } from './storage';
 import type { Item, KindInfo, KindName, ToolName } from './types';
 

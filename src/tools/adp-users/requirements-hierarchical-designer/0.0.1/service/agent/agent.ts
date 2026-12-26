@@ -12,10 +12,13 @@ import type { AgentForm, AgentFunction } from '../../../../../../core/platform/s
 import { agentFunction, textArg, textsArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { changeFunctions } from './changes';
 import { meta } from './meta';
-import { ASSESSMENT_KINDS, childrenOf, readBody, sameName, type Body, type Entry } from '../../format/body';
+import { ASSESSMENT_KINDS, sameName, type Body, type Entry } from '../../format/body';
+import { childrenOf } from '../../format/with-link';
+import { readBody } from '../../format/read-body';
 import { textNow } from '../../format/former';
 import { registrationPath } from '../../format/registration';
-import { apply, type Params } from '../../format/operations';
+import { apply } from '../../format/operations';
+import type { Params } from '../../format/members-of';
 import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;

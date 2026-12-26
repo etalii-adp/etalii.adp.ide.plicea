@@ -67,6 +67,15 @@ export type { MenuEntry, MenuItem } from '../page-base';
 export type {
   Adding,
   Collaborator,
+  Doing,
+  HostAdministration,
+  HostCollaborate,
+  Presence,
+  ProjectStorage,
+  Storage,
+  UpdateMethod,
+} from '../../contract/contract';
+export type {
   DebugBreakpoint,
   DebugConnection,
   DebugEvent,
@@ -74,32 +83,23 @@ export type {
   DebugScope,
   DebugThread,
   DebugVariable,
-  Doing,
-  HostAdministration,
   HostDebug,
-  HostCollaborate,
   PageDebug,
+  ToolHost,
+} from '../../contract/host-shell';
+export type {
   PageCompleted,
   PageLanguage,
   PagePlace,
   PageFix,
   PageRenamed,
   PagePart,
-  ServingTool,
-  PageReach,
   PageFollowing,
   PageSharing,
-  PartOwn,
-  PartState,
-  Presence,
   RunConfiguration,
-  SharedPage,
-  ToolHost,
-  ProjectStorage,
-  Storage,
-  UpdateMethod,
   WindowDocument,
-} from '../../contract/contract';
+} from '../../contract/page-parts';
+export type { ServingTool, PageReach, PartOwn, PartState, SharedPage } from '../../contract/page-reach';
 
 /* zooming a plane around a point */
 export { ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
@@ -130,22 +130,8 @@ export {
   type Tool,
 } from './parts';
 /* the parts most tools draw */
-export {
-  Add,
-  Arrow,
-  LevelHead,
-  Steady,
-  Nothing,
-  Remove,
-  Required,
-  Search,
-  Side,
-  After,
-  StatusNote,
-  Surface,
-  Waiting,
-  ZoomBar,
-} from './shared/shared.tsx';
+export { Add, Arrow, Nothing, Remove, Required, Waiting } from './shared/shared/small-parts.tsx';
+export { LevelHead, Steady, Search, Side, After, StatusNote, Surface, ZoomBar } from './shared/shared.tsx';
 export { GRID, placeOver, middle, intoView, middleOf, REVEAL, showMiddle, useZoom } from './shared/shared';
 /* selecting on a canvas, and drawing arrows on one: the same on every canvas */
 export {
@@ -156,16 +142,14 @@ export {
   relationWays,
   RELATION,
   SELECT,
-  besideEverything,
-  canvasKeys,
   selectEntry,
   toggled,
   type HeldSelect,
   useHeldSelect,
   useLive,
-  selectingOf,
   wayOfKey,
-} from './shared/select';
+} from './shared/select/held-select';
+export { besideEverything, canvasKeys, selectingOf } from './shared/select';
 /* what stays marked on a shared document that another changed */
 export { markKept, type Marked } from './shared/marked';
 export { ArrowEnds } from './shared/relate.tsx';
@@ -210,4 +194,4 @@ export { free } from './shared/free';
 /* what an element that takes the focus and is no field or button is, and the keys that press it */
 export { pressKeys, REGION, SPLITTER, SURFACE } from './shared/focus';
 /* a name made into a key, as a file name is made of it: a helper of names, not of the storage it lives in */
-export { slug } from '../../../storage/rules';
+export { slug } from '../../../storage/rules/names-and-paths';

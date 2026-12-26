@@ -5,9 +5,11 @@
    Nothing here reads a disk. */
 import type { ItemsForm, LinkableItem } from '../../../../../../core/platform/service/items';
 import { formulaOf } from '../../format/chemistry';
-import { readCml, type Attribute } from '../../format/read';
+import { readCml } from '../../format/read-cml';
+import type { Attribute } from '../../format/read';
 import { structureOf } from '../../format/model';
-import { applied, escaped, written, type Splice } from '../../format/write';
+import { applied, escaped, type Splice } from '../../format/write';
+import { written } from '../../format/written';
 import { present } from '../../../../../../core/platform/present';
 
 const ID = /^[A-Za-z][\w-]{0,63}$/;

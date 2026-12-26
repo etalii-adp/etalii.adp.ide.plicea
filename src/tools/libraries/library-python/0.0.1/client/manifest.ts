@@ -4,7 +4,9 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
-import { readPyproject, type Pyproject, type PyprojectBox, type PythonSource } from '../pyproject';
+import { readPyproject } from '../pyproject';
+import type { Pyproject } from '../pyproject/reading';
+import type { PyprojectBox, PythonSource } from '../pyproject/python-fields';
 
 /** What the pages of a pyproject.toml draw, worked out of its file. */
 export interface ManifestView {

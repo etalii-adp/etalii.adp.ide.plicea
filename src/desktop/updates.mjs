@@ -217,5 +217,5 @@ export const state = () => known;
 export function start(onState, minutes = 15) {
   told = onState;
   every(minutes);
-  setTimeout(check, FIRST_CHECK_AFTER).unref?.();
+  setTimeout(check, FIRST_CHECK_AFTER).unref();
 }

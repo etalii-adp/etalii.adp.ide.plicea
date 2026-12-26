@@ -8,7 +8,7 @@ import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { openedProject } from './storage';
 import type { DocMode, GitLog, Item, PanelId, PropSheet, Severity, View } from './types';
 import { keptLayout, layoutOf, settledLayout, type Layout } from './split-layout';
-import { present } from '../../../platform/present';
+import { perhaps, present } from '../../../platform/present';
 
 export interface State {
   /* the selected item, and the item the document area shows */
@@ -222,7 +222,7 @@ export function bindState(): void {
     ) as Record<Severity, boolean>,
     docks: dock,
     active: act,
-    windowDocuments: (saved.documentWindows ?? []).filter((id): id is PanelId => id in dock),
+    windowDocuments: (perhaps(saved.documentWindows) ?? []).filter((id): id is PanelId => id in dock),
     git: {
       root: EVERY_ROOT,
       branch: saved.git.branch || null,

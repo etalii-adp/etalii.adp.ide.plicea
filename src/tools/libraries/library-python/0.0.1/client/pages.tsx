@@ -5,21 +5,22 @@
 import type { VNode } from 'preact';
 import {
   FIELDS,
+  type PythonDependency,
+  type PythonField,
+  type PythonFields,
+  type PythonSource,
+  type PythonUse,
+} from '../pyproject/python-fields';
+import {
   moveDependency,
   removeDependency,
   removeScript,
   setDependency,
   setField,
   setScript,
-  useOf,
-  useSaid,
   type DependencyChange,
-  type PythonDependency,
-  type PythonField,
-  type PythonFields,
-  type PythonSource,
-  type PythonUse,
 } from '../pyproject';
+import { useOf, useSaid } from '../pyproject/reading';
 import { useTypedDependency, useTypedScript, type ManifestView } from './manifest';
 
 const LABELS: Readonly<Record<PythonField, readonly [label: string, placeholder: string]>> = {

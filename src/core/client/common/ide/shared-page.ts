@@ -9,7 +9,7 @@ import { state, toolChanged } from './state';
 import { personal } from '../../../storage';
 import { act, openedProject, pageStorage } from './storage';
 import type { Item } from './types';
-import type { SharedPage } from '../../contract/contract';
+import type { SharedPage } from '../../contract/page-reach';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../../loader/client/page-tools';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { findingsOf } from '../../../storage/collaborate/findings';

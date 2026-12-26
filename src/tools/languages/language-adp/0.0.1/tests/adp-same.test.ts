@@ -9,7 +9,7 @@
    is not compared here; the language marks it where it is wrong all the same (adp-examples.test.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readSettings } from '../../../../../core/disk/settings';
+import { readSettings } from '../../../../../core/disk/write-settings';
 import { settingsFindings } from '../../../../../core/service/workspace/settings-checks';
 import { exampleFiles, findingsOf } from './support';
 

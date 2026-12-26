@@ -6,7 +6,9 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 import { StatusNote } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { SPEEDS } from '../model/history';
-import { BARS, COLOURED, useHistory, viewWith, type HistoryView, type Legend as LegendOf } from './opened';
+import { BARS, COLOURED, type HistoryView, type Legend as LegendOf } from './opened';
+import { useHistory } from './use-history';
+import { viewWith } from './view-with';
 import { MODES } from './stage';
 
 const Legend = ({ of, legend }: { of: HistoryView; legend: LegendOf }): VNode => (

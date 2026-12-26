@@ -122,7 +122,7 @@ export async function ranFor(
       ended();
     },
   });
-  let stopped = false;
+  let stopped = false as boolean;
   const timer = setTimeout(() => {
     stopped = true;
     started.stop();

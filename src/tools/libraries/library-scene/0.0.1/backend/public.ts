@@ -1,5 +1,6 @@
 /* What the services of the scene tools are made of: their agent statements, their checks and how they are shared. */
-export { gltfAgent, usdAgent } from './agent';
+export { gltfAgent } from './gltf-agent';
+export { usdAgent } from './agent';
 export { glbChecks, gltfChecks, usdChecks } from './checks';
 export {
   glbSharing,

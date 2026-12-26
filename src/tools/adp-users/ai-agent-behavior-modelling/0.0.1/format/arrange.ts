@@ -8,7 +8,7 @@
    tree's layout is computed from the tree, and a drag is only a height kept beside it. Nothing here knows a page, a disk
    or Plicea. */
 import { readBehavior } from './body';
-import { moveNode } from './edit';
+import { moveNode } from './move-node';
 import { arranged, dropOf, siblingsOf, type Corner } from './layout';
 import { readRegistration, writeRegistration } from './registration';
 import { present } from '../../../../../core/platform/present';

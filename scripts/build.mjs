@@ -350,7 +350,7 @@ for (const file of Object.keys(imports)) {
 
 /* the start page stays light: nothing of the storage but what is kept in this browser, and the few lines on a text
    that a page and the storage share */
-const light = ['src/core/storage/local.ts', 'src/core/storage/text.ts'];
+const light = ['src/core/storage/local.ts', 'src/core/storage/local/session-kept.ts', 'src/core/storage/text.ts'];
 const heavy = Object.keys(result.metafile.outputs[`${out}/splash/splash.js`].inputs)
   .concat(
     result.metafile.outputs[`${out}/splash/splash.js`].imports.flatMap(i =>

@@ -4,6 +4,7 @@
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
+import { perhaps } from '../../../platform/present';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type {
   AgentEffect,
@@ -17,14 +18,16 @@ import { agentFormOf, agentForms } from '../../../loader/service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
-import { bytesBeside, changeForAgent, documentForAgent, filesBeside } from '../stores/content';
+import { bytesBeside, filesBeside } from '../stores/content';
+import { changeForAgent, documentForAgent } from '../stores/content/change-for-agent';
 import type { Opened } from '../stores/opened';
 import { accountOf, type Workspace } from '../stores/shared';
 import { join } from 'node:path';
-import { keptNameRefused } from '../../../platform/service/tool-service';
+import { keptNameRefused } from '../../../platform/service/tool-call';
 import { readKept } from '../system';
 import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
-import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
+import { HIERARCHY_ABOUT } from './hierarchy';
+import { hierarchyTools } from './hierarchy/hierarchy-tools';
 import { ITEMS_ABOUT, itemTools } from './items';
 import { LINKS_ABOUT, linkTools } from './links';
 import { TEXTS_ABOUT, textTools } from './texts';
@@ -93,7 +96,7 @@ function ofType(schema: AgentSchema, value: unknown): boolean {
   }
 }
 const shown = (value: unknown): string => {
-  const said = JSON.stringify(value) ?? String(value);
+  const said = perhaps(JSON.stringify(value)) ?? String(value);
   return said.length > 80 ? `${said.slice(0, 77)}...` : said;
 };
 const quoted = (path: string): string => `"${path}"`;

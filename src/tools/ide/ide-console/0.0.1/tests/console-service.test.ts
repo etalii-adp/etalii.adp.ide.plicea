@@ -2,7 +2,8 @@
    item, stopped by a person, read by the agent, and never with a secret in it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolCall, ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { consoleCalls, consoled, consoledOn, outputSaid, stopConsoled, type ConsoleTold } from '../public';
 
 /* a computer whose commands write their words, line by line, and end with 0; `forever` runs until it is stopped */

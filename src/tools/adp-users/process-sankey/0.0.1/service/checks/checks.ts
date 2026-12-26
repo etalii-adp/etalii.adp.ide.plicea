@@ -3,7 +3,7 @@
    (client/operations.ts, findingsOf), which the diagram also lists while it shows. */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
 import { said } from '../../../../../../core/platform/service/checking';
-import { findingsOf } from '../../client/operations';
+import { findingsOf } from '../../client/thickness-and-findings';
 import type { SankeyDocument } from '../../document';
 
 export const checks: DocumentChecks = ({ document }) =>

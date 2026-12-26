@@ -17,8 +17,8 @@ import {
   type Leaf,
   type Commit,
   type Answering,
-  type Repository,
 } from './repository';
+import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
 import { asText } from '../../platform/as-text';

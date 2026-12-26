@@ -6,19 +6,8 @@
    here draws. */
 import type { Point } from '../../../../../core/client/common/tool/kit';
 import { iri, RDF_TYPE, tripleKey } from '../format/turtle';
-import {
-  assertionsOf,
-  DOMAIN,
-  entitiesOf,
-  namedOf,
-  objectsOf,
-  parentsOf,
-  RANGE,
-  shownName,
-  SUB_CLASS,
-  typesOf,
-  type Ontology,
-} from '../model/owl';
+import { assertionsOf, entitiesOf, namedOf, objectsOf, parentsOf, shownName, typesOf } from '../model/ontology-parts';
+import { DOMAIN, RANGE, SUB_CLASS, type Ontology } from '../model/owl';
 import { elementOf } from './shared';
 import { present } from '../../../../../core/platform/present';
 

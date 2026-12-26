@@ -9,12 +9,12 @@ import { create } from '@bufbuild/protobuf';
 import { parse } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { pictureType } from '../../storage';
-import { readSettings, writeSettings } from '../../disk/settings';
+import { readSettings, writeSettings } from '../../disk/write-settings';
 import { ProjectExampleSchema, type ProjectExample } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { SETTINGS_FILE, slug } from '../../storage/rules';
+import { SETTINGS_FILE, slug } from '../../storage/rules/names-and-paths';
 import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
-import { present } from '../../platform/present';
+import { perhaps, present } from '../../platform/present';
 import { read } from './text';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
@@ -100,13 +100,13 @@ async function listed(): Promise<{ files: Map<string, Uint8Array>; list: Listed 
     return { files, list: { inRepository: 'examples', examples: [] } };
   }
   const list = parse(textOf(text)) as Listed;
-  return { files, list: { inRepository: list.inRepository || 'examples', examples: list.examples ?? [] } };
+  return { files, list: { inRepository: list.inRepository || 'examples', examples: perhaps(list.examples) ?? [] } };
 }
 /* the name the project of a folder has */
 function nameOf(files: Map<string, Uint8Array>, folder: string): string {
   const settings = files.get(`${folder}/${SETTINGS_FILE}`);
   const found = settings ? readSettings(textOf(settings)) : undefined;
-  return found && !('error' in found) ? (found.settings.name ?? folder) : folder;
+  return found && !('error' in found) ? (perhaps(found.settings.name) ?? folder) : folder;
 }
 
 /* the examples as the wizard offers them; one whose folder is not there is not offered */

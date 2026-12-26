@@ -6,10 +6,10 @@ import { programNamed, variablesIn } from '../../../../core/platform/programs';
 import type {
   ToolCallIo,
   ToolDeclaring,
-  ToolFound,
   ToolRunIn,
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
+import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { named, tool as declared } from './tool';
 
 export const SETTING = { program: 'program', configuration: 'configuration', variables: 'variables' } as const;

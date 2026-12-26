@@ -38,18 +38,9 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import {
-  viewWith,
-  type Together,
-  connectionMiddle,
-  connectionPath,
-  outOf,
-  into,
-  titleOf,
-  useTimeGrid,
-  useTimeRuler,
-  useTimeline,
-} from './opened';
+import { viewWith, type Together, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
+import { useTimeRuler } from './drawn-timeline';
+import { useTimeline } from './use-timeline';
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
    for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
@@ -218,9 +209,6 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
           }}
           ruled
           stretch={(factor, across) => {
-            if (!doc) {
-              return undefined;
-            }
             const by = stretch(item.id, doc, factor);
             if (by === 1) {
               return undefined;

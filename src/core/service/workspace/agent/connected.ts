@@ -23,13 +23,14 @@ import {
   AGENT_WEB_SEARCH,
 } from '../../../storage/rules';
 import type { AgentHeld } from '../stores/secrets';
-import { agentSettingsOf } from '../stores/layers';
+import { agentSettingsOf } from '../stores/layers/serve-layers';
 import { accountOf, type Workspace } from '../stores/shared';
 import type { Opened } from '../stores/opened';
 import type { Call } from '../../common/core';
-import { AcpSessions } from './acp';
+import { AcpSessions } from './acp-sessions';
 import type { Answerer, Answering } from './conversations';
-import { askModel, type ModelApi, type ServerTool } from './model';
+import { askModel } from './model/ask-model';
+import type { ModelApi, ServerTool } from './model';
 import { agentTools, mentionedIn } from './tools';
 import { present } from '../../../platform/present';
 

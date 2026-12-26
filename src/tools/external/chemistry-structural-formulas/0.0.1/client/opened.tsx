@@ -18,7 +18,8 @@ import {
   Surface,
 } from '../../../../../core/client/common/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
-import { useStructuralFormula, viewWith, type FormulaShown } from './opened';
+import { useStructuralFormula } from './use-structural-formula';
+import { viewWith, type FormulaShown } from './opened';
 
 export const StructuralFormula = (props: FormulaShown): VNode => {
   const { item, locked, up, pick } = props;

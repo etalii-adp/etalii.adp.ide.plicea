@@ -152,7 +152,7 @@ export function readXml(text: string): XmlDocument {
     const span = { start: tagStart, end: offset(parser.position) };
     stack.push({
       name: tag.name,
-      local: tag.local ?? tag.name.replace(/^.*:/, ''),
+      local: tag.local,
       ...(tag.uri ? { namespace: tag.uri } : {}),
       tag: span,
       attributes: attributesOf(text, span),

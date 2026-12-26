@@ -2,7 +2,7 @@
    (project.scripts and project.gui-scripts), each package with a __main__.py, which `python -m` runs, and a main.py
    beside the pyproject.toml. Worked out from the pyproject.toml and the names of the files alone, so that a page does it
    as well as the service; how each is started is said here once, for running it and for debugging it. */
-import { calledBy, type Pyproject } from './pyproject';
+import { calledBy, type Pyproject } from './pyproject/reading';
 
 /** A program of a project: the name it is chosen by, and what starts it: a function (script), a package (module) or a
     file. */

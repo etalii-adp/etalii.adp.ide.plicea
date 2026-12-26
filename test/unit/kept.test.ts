@@ -8,7 +8,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { starterOf } from '../../src/core/service/common/starters';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
-import { isOwnAdp } from '../../src/core/storage/rules';
+import { isOwnAdp } from '../../src/core/storage/rules/names-and-paths';
 import { exampleServer, hierarchy } from './support';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });

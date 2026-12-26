@@ -3,7 +3,7 @@
    made is still what somebody else wrote: an entry whose path leaves the folder, and a link of any kind, is refused
    with the whole archive, so that nothing of it is written. */
 import pako from 'pako';
-import type { ToolFetchedFile } from '../../../../core/platform/service/tool-service';
+import type { ToolFetchedFile } from '../../../../core/platform/service/tool-call';
 
 export type Unpack = 'zip' | 'tar.gz' | 'tgz' | 'gz' | 'nupkg';
 

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { offerToolCalls, toolOffer } from '../../src/core/service/workspace/tool-io';
-import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/net';
+import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
 import { files, loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
 import { named, refused } from './support';
 import { NOTES, page, withNotes } from '../support/stores';

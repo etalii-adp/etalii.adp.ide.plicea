@@ -1,6 +1,6 @@
 /* What the template plane.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { ReadGraph } from '../query';
+import type { ReadGraph } from '../find';
 import type { GraphLayout } from '../graph';
 import { place } from '../layout';
 

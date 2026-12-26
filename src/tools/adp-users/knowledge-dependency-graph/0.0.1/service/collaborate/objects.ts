@@ -124,7 +124,7 @@ export function withIds(given: DependencyDocument): DependencyDocument {
   const taken = new Set<string>();
   const renamed = new Map<string, string>();
   for (const node of doc.elements) {
-    if (!ID.test(node.id ?? '') || taken.has(node.id)) {
+    if (!ID.test(node.id) || taken.has(node.id)) {
       const id = freeId(doc);
       if (node.id && !renamed.has(node.id) && !taken.has(node.id)) {
         renamed.set(node.id, id);
@@ -134,7 +134,7 @@ export function withIds(given: DependencyDocument): DependencyDocument {
     taken.add(node.id);
   }
   for (const relation of doc.relations) {
-    if (!ID.test(relation.id ?? '') || taken.has(relation.id)) {
+    if (!ID.test(relation.id) || taken.has(relation.id)) {
       relation.id = freeId(doc);
     }
     taken.add(relation.id);
@@ -190,7 +190,7 @@ export function dependenciesNeedIds(doc: DependencyDocument): boolean {
   }
   const seen = new Set<string>();
   return [...doc.elements, ...doc.relations].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+    if (!ID.test(one.id) || seen.has(one.id)) {
       return true;
     }
     seen.add(one.id);

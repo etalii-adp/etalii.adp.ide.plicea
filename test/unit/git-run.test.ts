@@ -10,20 +10,17 @@ import type { DescMessage } from '@bufbuild/protobuf';
 import { test } from 'node:test';
 import { Refused } from '../../src/core/storage/backend';
 import { Git } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
+import { address } from '../../src/core/git/program/run/table';
 import {
-  address,
   changing,
-  count,
   GitRefused,
-  hash,
   NO_GIT,
-  path,
-  ref,
   runGit,
   tooOld,
   withoutSecrets,
   type GitRow,
 } from '../../src/core/git/program/run';
+import { count, hash, path, ref } from '../../src/core/git/program/run/arguments';
 import { commit, tempFolder, write } from './on-disk';
 import { drop } from '../../src/core/platform/drop';
 

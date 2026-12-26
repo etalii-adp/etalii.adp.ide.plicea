@@ -1,11 +1,12 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { TableShown, View } from './parts';
-import type { Outcome } from './operations';
+import type { Outcome } from './operations/views-and-filters';
 import { KEYS, type DeepReadonly, type MenuEntry } from '../../../../../core/client/common/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableRow, TableCalculation } from '../document';
 import type { Of } from './parts';
-import { SORTED, moveRow } from './operations';
+import { SORTED } from './operations/property-types';
+import { moveRow } from './operations/rows';
 import { keyOfRow } from './query';
 import { CALCULATIONS } from './calculations';
 import type { ColumnLook } from './columns';

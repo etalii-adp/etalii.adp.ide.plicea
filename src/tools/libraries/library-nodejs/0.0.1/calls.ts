@@ -11,17 +11,15 @@
    The online version runs no programs, and a program without Node.js cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
-import type {
-  ToolCall,
-  ToolCallIo,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { diagnosticsOf, resultsOfJunit, runOf, type BuildDiagnostic, type TestRun } from './results';
-import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from './package-json';
+import { packageNameOf, readPackageJson } from './read-package-json';
+import { workspaceTakes } from './package-json';
+import type { PackageJson } from './package-shapes';
 import { isTestFile, namePatternOf, testsInSource, type SourceTest } from './tests-source';
-import { NodeInspector, chatterOf } from './inspector';
+import { NodeInspector } from './node-inspector';
+import { chatterOf } from './inspector';
 import { NODE_DEBUGS } from './debugs';
 import { OUTPUTS, followed, scriptOutput, type Following } from './following';
 import { installOf, managerUsed } from './manager';

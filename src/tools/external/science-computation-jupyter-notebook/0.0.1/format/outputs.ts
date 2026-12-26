@@ -2,6 +2,7 @@
    prefers them, a stream's text as a terminal leaves it (a carriage return writes over its line, a backspace takes the
    character before it), and an output said in words, without the colours of its ANSI codes, as the agent reads it.
    Nothing here draws. */
+import { perhaps } from '../../../../../core/platform/present';
 import { withoutAnsi } from './ansi';
 import type { Bundle, Output } from './model';
 
@@ -59,7 +60,7 @@ export function asTerminal(text: string): string {
           at += 1;
         }
       }
-      out = out.map(one => one ?? ' ');
+      out = Array.from(out, one => perhaps(one) ?? ' ');
       return out.join('');
     })
     .join('\n');

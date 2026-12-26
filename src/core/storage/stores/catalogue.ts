@@ -2,7 +2,7 @@
    from, and the icons. It is the same whatever project is open. */
 import { Catalogue, type RecipeElement } from '../gen/adp/storage/v1/catalogue_pb';
 import type { Link } from '../link';
-import { fits } from '../rules';
+import { fits } from '../rules/names-and-paths';
 import type {
   IconGroup,
   KindInfo,

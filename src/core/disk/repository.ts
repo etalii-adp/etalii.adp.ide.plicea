@@ -7,7 +7,9 @@
 import { parseDocument, type Node } from 'yaml';
 import { IDENTITY, identityLines, identityOf } from './identity';
 import type { DocumentIdentity } from '../platform/adp-file';
-import { fail, once, pairsOf, quoted, text, Unreadable, word } from './settings';
+import { fail, pairsOf, Unreadable } from './pairs-of';
+import { once, text } from './settings';
+import { quoted, word } from './write-settings';
 
 export interface RepositoryDocument {
   /* the name of the clone's folder, in the workspace's folder */

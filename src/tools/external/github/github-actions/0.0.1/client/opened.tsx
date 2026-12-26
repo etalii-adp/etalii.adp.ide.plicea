@@ -27,7 +27,9 @@ import { ItemLabel } from '../../../../../ide/ide-links/0.0.1/client/public';
 import { eventLabel } from '../format/events';
 import { jobElement, needElement, stepElement, triggerElement, WORKFLOW } from '../format/workflow';
 import { CARD, type Card } from './layout';
-import { iconOfStep, underJob, useWorkflow, viewWith, type WorkflowShown } from './opened';
+import { iconOfStep, underJob } from './added-from';
+import { useWorkflow } from './use-workflow';
+import { viewWith, type WorkflowShown } from './opened';
 import { iconOfEvent } from './ways';
 
 type Canvas = ReturnType<typeof useWorkflow>;

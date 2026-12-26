@@ -3,7 +3,8 @@
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf, type LoopsDocument, type LoopsShared } from './objects';
+import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf } from './loops-shared-of';
+import type { LoopsDocument, LoopsShared } from './objects';
 import { present } from '../../../../../../core/platform/present';
 import { form as disk } from '../../disk/disk';
 

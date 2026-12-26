@@ -10,7 +10,7 @@ import { reason } from '../common/reason';
 import { dialog, menu, menuAt, toast } from '../common/popups';
 import { visit, type WorkspaceInfo } from '../../storage';
 import { connect, servedInPage } from '../common/connect';
-import { cloneFolderName, folderIn } from '../../storage/rules';
+import { cloneFolderName, folderIn } from '../../storage/rules/names-and-paths';
 import { CloneRepository, OpenFolder, ProjectRows, SignedIn, WorkspaceGoes, WorkspaceName } from './projects.tsx';
 
 /* the id of the online version's workspace of the published examples (etalii.adp spec 105, amendment 2) */

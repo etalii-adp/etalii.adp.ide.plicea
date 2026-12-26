@@ -11,7 +11,9 @@ import type {
   Presence,
 } from '../../../../../core/client/common/tool/kit';
 import type { Item } from '../../../../../core/client/common/tool/kit';
-import { isShared, ScopeHosting, type Hostings } from './session';
+import { isShared } from './session';
+import { ScopeHosting } from './scope-hosting';
+import type { Hostings } from './hostings';
 
 /* how often what this page does is sent, at most: a pointer moves smoothly at that rate (FR-014, research R6) */
 const REPORT_MS = 33;

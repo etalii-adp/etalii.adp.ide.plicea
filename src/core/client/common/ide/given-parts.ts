@@ -1,16 +1,8 @@
 /* The parts the tools add to the page (portal.ts, parts; etalii.adp spec 113), as the shell's modules ask for them:
    page-parts.ts starts them. Where no part holds git's window, the page offers nothing of git. */
-import type {
-  PageCommit,
-  PageDebug,
-  PageLanguage,
-  PageGit,
-  PageLinks,
-  PagePart,
-  PageProblems,
-  PageToolbox,
-  HostDebug,
-} from '../../contract/contract';
+import type { PageCommit, PageLanguage, PageGit, PagePart, PageProblems } from '../../contract/page-parts';
+import type { PageDebug, PageLinks, HostDebug } from '../../contract/host-shell';
+import type { PageToolbox } from '../../contract/page-reach';
 import { toolSwitchedOff } from '../../../loader/client/shown';
 import { pagePortal } from './portal';
 import type { KindInfo } from './types';

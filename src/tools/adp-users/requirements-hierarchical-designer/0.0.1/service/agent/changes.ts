@@ -4,8 +4,10 @@
    step. They are the operations of the designer (format/operations.ts). */
 import type { AgentContext, AgentDone, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction, textArg } from '../../../../../../core/platform/service/agent-kit';
-import { readBody, sameName } from '../../format/body';
-import { apply, FILTER_ID, LISTS, membersOf, type Member, type Params } from '../../format/operations';
+import { readBody } from '../../format/read-body';
+import { sameName } from '../../format/body';
+import { apply, FILTER_ID } from '../../format/operations';
+import { LISTS, membersOf, type Member, type Params } from '../../format/members-of';
 import { blockOf, COLOURS, readRegistration, type Registration } from '../../format/registration';
 
 type Doc = string;

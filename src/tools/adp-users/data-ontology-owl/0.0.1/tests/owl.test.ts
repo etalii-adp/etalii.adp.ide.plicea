@@ -3,11 +3,14 @@
    (service/checks), what it offers the agent (service/agent) and Link (service/items); and the Properties (client/). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { iri, literal, readTurtle, RDF_TYPE } from '../format/turtle';
+import { iri, literal, RDF_TYPE } from '../format/turtle';
+import { readTurtle } from '../format/read-turtle';
 import { rewritten, turtleText } from '../format/write';
-import { ontologyOfText, entitiesOf, parentsOf, characteristicsOf, shownName, SUB_CLASS } from '../model/owl';
+import { ontologyOfText, SUB_CLASS } from '../model/owl';
+import { entitiesOf, parentsOf, characteristicsOf, shownName } from '../model/ontology-parts';
 import { said } from '../model/manchester';
-import { addEntity, addRestriction, edited, removeTriple, renameEntity, setItemId, setLinked } from '../model/edit';
+import { addEntity, edited, renameEntity } from '../model/entities';
+import { addRestriction, removeTriple, setItemId, setLinked } from '../model/edit';
 import { checks } from '../service/checks/checks';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';

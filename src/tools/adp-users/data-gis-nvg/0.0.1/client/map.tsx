@@ -11,7 +11,7 @@ import {
   type MapTogether,
 } from '../../../../libraries/library-geo/0.0.1/client/public';
 import type { BaseLayer } from '../../../../libraries/library-geo/0.0.1/public';
-import type { NvgDocument } from '../format/read';
+import type { NvgDocument } from '../format/read-nvg';
 import { says, useNvgMap } from './map';
 
 export const NvgMap = (props: {

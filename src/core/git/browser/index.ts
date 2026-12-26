@@ -7,7 +7,8 @@
 import { ignored as letGo } from '../../log';
 import type { AnswerOf, Git } from '../port';
 import type { GitRow, RowValues } from '../program/run';
-import { refuse, OUTSIDE, repository, type BrowserGitSettings, type Answering } from './repository';
+import { refuse, OUTSIDE, type BrowserGitSettings, type Answering } from './repository';
+import { repository } from './repository/repository-class';
 import { reads } from './reads';
 import { blame } from './blame';
 import { changes } from './changes';

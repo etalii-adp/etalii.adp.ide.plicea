@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { ownFiles } from '../../scripts/own-files.mjs';
 import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
 import { readProject, writeProject, type Folder, type Part } from '../../src/core/disk/project';
-import { readSettings } from '../../src/core/disk/settings';
+import { readSettings } from '../../src/core/disk/write-settings';
 import { ATTRIBUTES, IGNORED } from '../../src/core/service/workspace/admin/data-folder';
 
 const FOLDER = 'examples/administration/';

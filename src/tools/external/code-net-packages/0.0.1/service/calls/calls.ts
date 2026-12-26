@@ -4,7 +4,8 @@
    the versions came to is kept for the person, so that the agent's list_updates can say it (kept.ts). */
 import { consoleCalls } from '../../../../../ide/ide-console/0.0.1/public';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { partsBelow, restoreCall } from '../../../../../libraries/library-dotnet/0.0.1/public';
 import type { PackageDetails, PackagesFound, RestoredProject, SearchFound } from '../../model/nuget';
 import { tool as declared } from '../../tool';

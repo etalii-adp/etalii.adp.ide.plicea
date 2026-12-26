@@ -67,7 +67,8 @@ const reach = (start, next) => {
   const open = [start];
   while (open.length) {
     for (const one of next(open.pop()) ?? []) {
-      if (!seen.has(one) && seen.add(one)) {
+      if (!seen.has(one)) {
+        seen.add(one);
         open.push(one);
       }
     }

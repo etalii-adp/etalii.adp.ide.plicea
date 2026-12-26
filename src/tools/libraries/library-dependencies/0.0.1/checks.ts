@@ -3,7 +3,8 @@
    ToolNamed.keeps), so the Problems list it whether the diagram is open or not. What is worth knowing and no fault is
    said by the diagram while it shows. */
 import type { Finding, FindingChecks } from '../../../../core/platform/service/statement';
-import { cardsOf, examined, problemSaid } from './composition';
+import { cardsOf } from './composition';
+import { examined, problemSaid } from './composition/examined';
 import { readDependencies } from './kept';
 import type { DependenciesLanguage } from './language';
 

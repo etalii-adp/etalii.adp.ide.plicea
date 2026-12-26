@@ -12,7 +12,7 @@ import {
   type Size,
 } from '../gen/adp/storage/v1/admin_pb';
 import type { Link } from '../link';
-import { session } from '../local';
+import { session } from '../local/session-kept';
 
 /* how far a program is set up, as a page asks for it */
 export type SetUpState = 'set-up' | 'folder' | 'ready';

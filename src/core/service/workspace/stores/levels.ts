@@ -5,107 +5,33 @@
 
    A note that is added, changed or removed is a command: it is carried out as one change to the .adp and can be taken
    back. What a person set for themselves is written and is no command, as in any backend. */
-import { Refused } from '../../../storage/backend';
+import * as text from '../text';
+import { type Workspace, accountOf } from './shared';
 import type { Call } from '../../common/core';
-import { flowsAfter } from '../../common/flows';
-import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../common/notes';
-import { settingsPath, userSettingsPath } from '../../../disk/errors';
-import { readUserSettings, USER_HEADER, writeUserSettings } from '../../../disk/settings';
+import type { Opened } from './opened';
+import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import {
-  isFlow,
-  isNote,
-  isPlace,
   type CanvasLine,
   type NoteLine,
   type UserSettings,
   type View,
+  isFlow,
+  isNote,
+  isPlace,
 } from '../../../platform/adp-file';
-import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
-import { newShortGuid } from '../../../storage/ids';
-import { wrapsFolder } from '../../../storage/rules';
-import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';
+import { type Node, readOnly, readThrough } from '../nodes';
 import type { DiskProject } from '../project';
-import { leadsToOwn, readOnly, readThrough, type Node } from '../nodes';
-import * as text from '../text';
-import type { Step } from '../write';
 import { carryOut, inTurn } from './history';
-import type { Opened } from './opened';
-import { accountOf, type Workspace } from './shared';
+import { canvasOwn, ownOf, ownWritten, shownWithoutOwn, withSettings } from './levels/without-own';
 import { nodeOf } from './node-of';
+import { Refused } from '../../../storage/backend';
+import { type Sheet, bytesAt, sheetOf, untouched, written } from '../hierarchy/sheets';
+import type { Step } from '../write';
+import { settingsPath } from '../../../disk/errors';
 import { present } from '../../../platform/present';
-
-/* the .user.adp of a level as it is on disk, or as one that is not there yet starts */
-interface Own {
-  path: string;
-  bytes: Uint8Array | null;
-  settings: UserSettings;
-}
-async function ownOf(disk: DiskProject, node: Node): Promise<Own> {
-  const path = userSettingsPath(node.path);
-  untouched(disk, path);
-  const bytes = await bytesAt(disk, path);
-  if (!bytes) {
-    return { path, bytes, settings: { header: [USER_HEADER], canvas: [] } };
-  }
-  const read = readUserSettings(Buffer.from(bytes).toString('utf8'));
-  if ('error' in read) {
-    throw new Refused('disabled', `${path} cannot be read. ${read.error}`);
-  }
-  return { path, bytes, settings: read.settings };
-}
-/* the step that writes a .user.adp, where what it holds is another than it held; one that would hold nothing is not
-   made */
-function ownWritten(own: Own): Step[] {
-  const { settings } = own;
-  const now = writeUserSettings(settings);
-  if (!own.bytes) {
-    return settings.view || settings.showAllFiles !== undefined || settings.canvas.length
-      ? [{ do: 'write', path: own.path, bytes: text.fresh(now), base: null }]
-      : [];
-  }
-  const bytes = text.saved(own.bytes, now);
-  return Buffer.compare(bytes, own.bytes) === 0
-    ? []
-    : [{ do: 'write', path: own.path, bytes, base: text.versionOf(own.bytes) }];
-}
-/* a level that has settings of its own: the project, or a folder that is an element */
-function withSettings(node: Node): Node {
-  if (node.parent && !node.found.folder) {
-    throw new Refused('invalid', `${node.found.name} is a file, and has no settings of its own.`);
-  }
-  return node;
-}
-/* refused where the canvas of a level is in files that are only read: of a link that follows a branch or a tag, and of
-   what it brings */
-function canvasOwn(disk: DiskProject, node: Node): void {
-  const link = readThrough(node.via) ?? (disk.isLink(node) && !leadsToOwn(node) ? node : undefined);
-  if (link) {
-    throw readOnly(link);
-  }
-}
-/* An element that wraps the folder of its document (a .NET solution or project, a Node.js project) shows that folder's
-   files under it where nobody said how it shows, as the pages draw it (modeOf of the IDE's model). A linked repository,
-   and what is read through one, starts as Logical Structure all the same. */
-const showsFiles = (disk: DiskProject, node: Node): boolean =>
-  !!node.found.folder && !node.via && !disk.isLink(node) && wrapsFolder(disk.kind(node)?.storedFiles ?? []);
-/* How a level shows by what everybody gets, by what it wraps, and by what the levels above it show as. Without what it
-   wraps, a person who chose Logical Structure for a .NET project below a level that shows so kept nothing, and it
-   went on showing its files. */
-function shownWithoutOwn(shared: View | undefined, node: Node, disk: DiskProject): View {
-  if (shared) {
-    return shared;
-  }
-  if (showsFiles(disk, node)) {
-    return 'files';
-  }
-  for (let above = node.parent; above; above = above.parent) {
-    const view = above.held?.user?.view ?? above.held?.settings.view ?? (showsFiles(disk, above) ? 'files' : undefined);
-    if (view) {
-      return view;
-    }
-  }
-  return 'logical';
-}
+import { flowsAfter } from '../../common/flows';
+import { FIRST_COLOUR, boxOf, changeOf, colourOf, textOf } from '../../common/notes';
+import { newShortGuid } from '../../../storage/ids';
 
 /* Has the workspace's server answer the calls of Levels: the levels of a project and how each is shown. */
 export function serveLevels(workspace: Workspace): void {

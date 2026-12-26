@@ -2,6 +2,7 @@
    contracts/agent.md): which Claude project it shows, the functions that choose one and choose none, and the functions
    that read its threads and a thread's conversation as the program last kept them for the person. No function sends a
    message: that stays a person's act in the prompt (FR-028). Nothing here reads a disk: what was kept is handed in. */
+import { perhaps } from '../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import type { AgentContext } from '../../../../../../core/platform/service/agent';
@@ -36,7 +37,7 @@ function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
     }
     try {
       const kept = JSON.parse(text) as KeptProject;
-      if (kept.version === 1 && (!newest || kept.read > newest.read)) {
+      if (perhaps<unknown>(kept.version) === 1 && (!newest || kept.read > newest.read)) {
         newest = kept;
       }
     } catch {

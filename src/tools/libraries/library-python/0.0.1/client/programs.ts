@@ -7,7 +7,8 @@ import type { Item, RunConfiguration, ToolHost } from '../../../../../core/clien
 import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
 import { PYTHON_DEBUGS } from '../debugs';
 import type { GivenProgram } from '../programs';
-import { projectNameOf, projectPathOf, readPyproject, workspaceHolds, type Pyproject } from '../pyproject';
+import { projectNameOf, projectPathOf, readPyproject, workspaceHolds } from '../pyproject';
+import type { Pyproject } from '../pyproject/reading';
 import { programsOf, type PythonProgram } from '../targets';
 import { argumentsOf } from './looked';
 import { pythonOf, stateOf } from './runner';

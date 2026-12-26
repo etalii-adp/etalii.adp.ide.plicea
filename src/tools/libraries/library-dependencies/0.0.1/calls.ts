@@ -1,7 +1,8 @@
 /* The calls of the service of a tool that shows how a program is composed: reading the source, for its page, and what
    the agent may ask of it. The tool of a language brings the reader (read), which runs on the computer the program is
    on. */
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import type { Analysis } from './analysis';
 import { analysisOf } from './kept';
 import type { DependenciesLanguage } from './language';

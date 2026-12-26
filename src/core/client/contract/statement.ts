@@ -2,7 +2,9 @@
    shows, what the Properties say of it, and the language of its files. Typed, so that a mistake in its shape is a type
    error, and gathered by tools.mjs from the file alone. */
 import type { VNode } from 'preact';
-import type { KeptView, RunConfiguration, Tool, ToolHost } from './contract';
+import type { KeptView } from './contract';
+import type { RunConfiguration } from './page-parts';
+import type { Tool, ToolHost } from './host-shell';
 import type { MenuEntry } from './popups';
 import type { DocMode, Item, PropGroup, ToolSetting } from './types';
 import type { Language } from '../../platform/client/language';

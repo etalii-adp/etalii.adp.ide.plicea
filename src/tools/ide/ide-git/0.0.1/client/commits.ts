@@ -5,7 +5,7 @@ import { $ } from '../../../../../core/client/common/tool/kit';
 import { copy, dialog, menu } from './reach';
 import type { Commit, ResetWay } from '../../../../../core/client/common/tool/kit';
 import { askNewBranch, checkout, compare } from './branches';
-import { offerOnCommit } from './git';
+import { offerOnCommit } from './git/render-git';
 import { ResetModes } from './git.tsx';
 import { act, project } from './reach';
 
