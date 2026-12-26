@@ -991,7 +991,7 @@ export class DiskProject {
     try {
       looked = await filled<Looked>(
         async () => {
-          let gone = false;
+          let gone = false as boolean;
           const opened = await openToRead(file).catch((error: unknown) => {
             gone = (error as NodeJS.ErrnoException).code === 'ENOENT';
             return null;

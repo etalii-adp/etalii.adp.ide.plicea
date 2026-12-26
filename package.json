@@ -7,7 +7,7 @@
     "generate": "buf lint src/core/storage/contract && buf generate --template src/core/storage/contract/buf.gen.yaml && node scripts/tools.mjs && node src/tools/languages/language-atd/0.0.1/server/fetch.mjs --if-missing && node scripts/example.mjs",
     "build": "node scripts/build.mjs",
     "format": "prettier --write .",
-    "lint": "oxlint --type-aware --quiet src scripts test .github/select-tests.mjs docs/screenshots",
+    "lint": "oxlint --type-aware --quiet src scripts test .github/select-tests.mjs docs/screenshots && node scripts/conditions.mjs --quiet",
     "lint:warnings": "oxlint --type-aware src scripts test .github/select-tests.mjs docs/screenshots",
     "check": "npm run generate && npm run typecheck && npm run lint && prettier --check . && npm run build",
     "test:unit": "node test/unit/run.mjs",

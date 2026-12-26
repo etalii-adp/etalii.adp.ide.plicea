@@ -211,7 +211,7 @@ test('the tests run with pytest, all of them and those named', { skip: skipOnlin
   const failed = all.run.results.find(one => one.outcome === 'failed');
   assert.match(failed?.message ?? '', /assert 4 == 5/);
   assert.equal(failed?.place, 'packages/readings/tests/test_twice.py:13');
-  assert.match(failed?.output ?? '', /what it wrote/);
+  assert.match(failed.output ?? '', /what it wrote/);
   assert.equal(all.run.results[0]?.message, 'later');
   const some = await call<Tested>('test', { tests: ['packages/readings/tests/test_twice.py::test_twice'] });
   assert.deepEqual([some.ok, some.run.passed, some.run.results.length], [true, 2, 2], some.tail);

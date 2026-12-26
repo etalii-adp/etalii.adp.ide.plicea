@@ -126,7 +126,7 @@ test('each of the four tables of a clone of the Smart Charging Strategy example 
     assert.ok('table' in read, name);
     const shown = await doc(table);
     assert.deepEqual(shown, read.table, name);
-    assert.ok(shown.properties.length > 1 && shown.views.length > 0 && (shown.rows?.length ?? 0) > 1, name);
+    assert.ok(shown.properties.length > 1 && shown.views.length > 0 && shown.rows.length > 1, name);
   }
   /* the file of a table as it was kept before is no table: it is a file beside the elements, and text */
   const before = await level('knowledge');
@@ -193,7 +193,7 @@ test('what the table tool writes is the lines that changed in the file of the ta
   }
   assert.equal(git('status', '--porcelain'), '');
   assert.equal(await onDisk(PATH), RISKS);
-  await until('The table as it was', () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length === 2);
+  await until('The table as it was', () => project.content.doc<KnowledgeTableDocument>(risks)?.rows.length === 2);
 });
 
 test('a table of two thousand rows is read, a cell of it is changed and it is written, and one line of its file differs (SC-006)', async t => {
@@ -221,7 +221,7 @@ test('a table of two thousand rows is read, a cell of it is changed and it is wr
   const large = await item(PATH);
   const table = await doc(large);
   const read = Date.now() - started;
-  assert.equal(table.rows?.length, ROWS);
+  assert.equal(table.rows.length, ROWS);
   /* a cell of a row far down is changed: the file is written whole, and differs in the line of that row */
   present(
     present(present(table.rows, 'table.rows')[1499], "present(table.rows, 'table.rows')[1499]").cells,
@@ -247,7 +247,7 @@ test('a table that changed on disk shows the change, a write on the table as it 
   const PATH = 'knowledge/risks.adp';
   const risks = await item(PATH);
   const table = await doc(risks);
-  const rows = (): number | undefined => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length;
+  const rows = (): number | undefined => project.content.doc<KnowledgeTableDocument>(risks)?.rows.length;
   /* a line that somebody adds in a terminal shows in the table that is open */
   const three = RISKS + '  - { id: r3, cells: [{ property: name, text: "Three" }] }\n';
   await typed(PATH, three);
@@ -271,7 +271,7 @@ test('a table that changed on disk shows the change, a write on the table as it 
   const other = await second();
   const theirs = await other.item(PATH);
   const seen = await other.doc(theirs);
-  assert.equal(seen.rows?.length, 4);
+  assert.equal(seen.rows.length, 4);
   present(seen.rows, 'seen.rows').push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
   await other.project.content.write(theirs, structuredClone(seen));
   await until('The row of the second window', () => rows() === 5);
@@ -280,7 +280,7 @@ test('a table that changed on disk shows the change, a write on the table as it 
   await project.content.write(risks, structuredClone(mine));
   await until(
     'The row that the first window took out',
-    () => other.project.content.doc<KnowledgeTableDocument>(theirs)?.rows?.length === 4,
+    () => other.project.content.doc<KnowledgeTableDocument>(theirs)?.rows.length === 4,
   );
   assert.deepEqual(
     present((await other.doc(theirs)).rows, '(await other.doc(theirs)).rows').map(row => row.id),
@@ -293,7 +293,7 @@ test('two tables written as one are a line each in their own file and one comman
   const [RISK, MILE] = ['knowledge/risks.adp', 'knowledge/milestones.adp'];
   const [risks, milestones] = [await item(RISK), await item(MILE)];
   const rowsOf = (of: Item): string[] | undefined =>
-    project.content.doc<KnowledgeTableDocument>(of)?.rows?.map(row => row.id);
+    project.content.doc<KnowledgeTableDocument>(of)?.rows.map(row => row.id);
   /* a row is made in the one table and a cell of the other names it, as a row made from a relation cell is */
   const [risk, mile] = [await doc(risks), await doc(milestones)];
   present(mile.rows, 'mile.rows').push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
@@ -326,9 +326,8 @@ test('two tables written as one are a line each in their own file and one comman
   await until(
     'The two tables in the second window',
     () =>
-      other.project.content.doc<KnowledgeTableDocument>(theirs[1])?.rows?.length === 3 &&
-      other.project.content.doc<KnowledgeTableDocument>(theirs[0])?.rows?.[0]?.cells?.[0]?.text ===
-        'One, before Launch',
+      other.project.content.doc<KnowledgeTableDocument>(theirs[1])?.rows.length === 3 &&
+      other.project.content.doc<KnowledgeTableDocument>(theirs[0])?.rows[0]?.cells?.[0]?.text === 'One, before Launch',
   );
   /* it is one command in the words it was given, and one Undo leaves the clone as it was */
   assert.equal(project.history.undoLabel, 'Add Launch to Milestones');
@@ -338,7 +337,7 @@ test('two tables written as one are a line each in their own file and one comman
   await until('Both tables as they were', () => rowsOf(milestones)?.length === 2 && !!rowsOf(risks));
   await until(
     'The first table as it was',
-    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.[0]?.cells?.[0]?.text === 'One',
+    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows[0]?.cells?.[0]?.text === 'One',
   );
   /* Redo writes both again */
   await project.history.redo();
@@ -347,7 +346,7 @@ test('two tables written as one are a line each in their own file and one comman
   await until('Both tables as they were, once more', () => rowsOf(milestones)?.length === 2);
   await until(
     'The first table as it was, once more',
-    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.[0]?.cells?.[0]?.text === 'One',
+    () => project.content.doc<KnowledgeTableDocument>(risks)?.rows[0]?.cells?.[0]?.text === 'One',
   );
   /* a file that changed without the program hearing of it: the whole is refused with the reason, neither file is
      written, nothing is added to the history, and the table that changed is read again */
@@ -385,7 +384,7 @@ test('a table whose file is read-only on disk is read, and what its tool writes 
   await chmod(join(folder, PATH), 0o444);
   const milestones = await item(PATH);
   const table = await doc(milestones);
-  assert.equal(table.rows?.length, 2);
+  assert.equal(table.rows.length, 2);
   assert.equal(project.content.held(milestones)?.readOnly, true);
   assert.deepEqual(
     project.status.problems.filter(problem => problem.paths.includes(PATH)),
@@ -425,7 +424,7 @@ test('a table whose file is read-only on disk is read, and what its tool writes 
   const linked = await on(join(root, 'shop'), commit(root), root);
   const glossary = await linked.item('shared/glossary.adp');
   const brought = await linked.doc(glossary);
-  assert.equal(brought.rows?.length, 2);
+  assert.equal(brought.rows.length, 2);
   present(brought.rows, 'brought.rows').pop();
   /* the link follows no branch, so what it leads to is written where it is */
   await linked.project.content.write(glossary, structuredClone(brought));

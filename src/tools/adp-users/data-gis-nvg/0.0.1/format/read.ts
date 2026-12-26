@@ -290,7 +290,7 @@ export function readNvg(text: string): NvgDocument {
       const attributes = attributesOf(text, span);
       version = attributes.find(one => one.name === 'version')?.value;
       root = { tag: span, attributes };
-      if (local !== 'nvg' && !fault) {
+      if (local !== 'nvg') {
         const at = placeOf(text, span.start);
         fault = { message: `The root element is ${tag.name}, and an NVG file's is nvg.`, ...at };
       }

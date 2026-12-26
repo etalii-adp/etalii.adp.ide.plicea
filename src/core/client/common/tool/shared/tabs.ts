@@ -74,7 +74,7 @@ const nameOf = (tab: HTMLElement): string => {
   copy.querySelectorAll('svg, .x, .tab-count').forEach(part => {
     part.remove();
   });
-  return (copy.textContent ?? '').trim();
+  return copy.textContent.trim();
 };
 
 /* the list of the hidden tabs that is open, with the arrow it is under, and what takes it away; one is open at a time */

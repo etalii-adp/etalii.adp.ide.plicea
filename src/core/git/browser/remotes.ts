@@ -69,7 +69,7 @@ export function remotes(r: Repository): Answering {
         1,
       );
     }
-    let refusedAuth = false;
+    let refusedAuth = false as boolean;
     try {
       const pushed = await git.push({
         ...at(dir),
@@ -87,7 +87,7 @@ export function remotes(r: Repository): Answering {
         },
       });
       if (!pushed.ok) {
-        const why = Object.values(pushed.refs ?? {}).find(one => !one.ok)?.error ?? 'the remote refused the push';
+        const why = Object.values(pushed.refs).find(one => !one.ok)?.error ?? 'the remote refused the push';
         return refuse(
           `! [remote rejected] ${branch} -> ${as} (${why})\nerror: failed to push some refs to '${address}'`,
           1,

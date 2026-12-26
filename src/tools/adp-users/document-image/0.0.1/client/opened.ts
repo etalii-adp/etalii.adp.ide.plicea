@@ -510,7 +510,7 @@ export function useImage(props: ImageShown): DrawnImage {
       }
     },
     cropped: (box: Box) => {
-      let some = false;
+      let some = false as boolean;
       edit(to => {
         some = crop(to, whole, box);
       }, 'Crop image');

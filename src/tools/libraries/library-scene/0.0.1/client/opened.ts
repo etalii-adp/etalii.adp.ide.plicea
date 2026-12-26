@@ -185,7 +185,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
 
   /* what is drawn is built again whenever the text is another */
   useEffect(() => {
-    let stale = false;
+    let stale = false as boolean;
+    const isStale = (): boolean => stale;
     if (unreadable !== undefined || !element.current) {
       return undefined;
     }
@@ -214,7 +215,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
         const made = await adapter.build(kit, parsed, files, () => {
           view.changed();
         });
-        if (stale) {
+        if (isStale()) {
           dispose(made.root);
           return;
         }

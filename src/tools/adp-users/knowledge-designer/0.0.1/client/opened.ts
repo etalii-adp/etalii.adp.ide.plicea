@@ -329,7 +329,7 @@ const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
   row: (property, id) => {
     const { item: holder, doc: other } = relatedTo(host, item, doc, property);
     const row = other && rowNamed(other, id);
-    return row && other && holder ? rowShown(host, holder, other, property.shows, row) : undefined;
+    return row && holder ? rowShown(host, holder, other, property.shows, row) : undefined;
   },
   item: id => host.hierarchy.byId(id)?.name,
 });
@@ -1817,7 +1817,7 @@ export type DrawnTable =
       by: Property | undefined;
       nested: NestedRow[] | undefined;
       rows: Row[];
-      foldIn: Property;
+      foldIn: Property | undefined;
       beside: (at: number) => readonly Row[];
       look: (property: Property) => ColumnLook;
       pickedBy: Map<string, Collaborator>;
@@ -1875,7 +1875,7 @@ export function useTable(shown: TableShown): DrawnTable {
     }
     /* the row that is picked is brought in sight once, where it is not drawn: one that was added, or led to */
     if (scroller && part.current && shown.picked !== shows.current) {
-      const at = lineOf.current(shown.picked ?? '');
+      const at = lineOf.current(shown.picked);
       if (at >= 0) {
         const [from, to] = [sumOf(talls.current.slice(0, at)), sumOf(talls.current.slice(0, at + 1))];
         const under = sheet.current?.tFoot?.offsetHeight ?? 0;
@@ -1887,13 +1887,13 @@ export function useTable(shown: TableShown): DrawnTable {
         }
       }
     }
-    if (adding.current && shown.picked?.startsWith('r.') && shown.picked !== shows.current) {
+    if (adding.current && shown.picked.startsWith('r.') && shown.picked !== shows.current) {
       adding.current = false;
       if (foldIn) {
         wanted.current = { row: shown.picked.slice(2), column: foldIn.id, edit: true };
       }
     }
-    shows.current = shown.picked ?? '';
+    shows.current = shown.picked;
     const { row, column, edit } = wanted.current ?? {};
     const cell =
       row &&

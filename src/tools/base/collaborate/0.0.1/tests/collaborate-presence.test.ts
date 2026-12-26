@@ -190,7 +190,7 @@ test("the host's change is a step of the host's that the guests see, written for
     ['aaaaaaaaaa'],
   );
   assert.deepEqual(
-    ana.told.drawing?.objects.map(object => object.id),
+    ana.told.drawing.objects.map(object => object.id),
     ['aaaaaaaaaa'],
   );
   await hostings.stopAll();

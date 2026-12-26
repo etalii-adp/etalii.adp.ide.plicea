@@ -78,7 +78,7 @@ export const NvgData = (
       labels={labels}
       showLabels={on => {
         shownLabels(on);
-        host?.shell.look(LABELS_LOOK, on);
+        host.shell.look(LABELS_LOOK, on);
       }}
     />
   );

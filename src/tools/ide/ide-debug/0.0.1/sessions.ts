@@ -260,7 +260,7 @@ async function started(
   let session: Session | undefined;
   /* what the debugger tells before its session is made is told once it is */
   const early: Array<[string, unknown]> = [];
-  let over = false;
+  let over = false as boolean;
   const telling: DebugTelling = {
     told: (event, body) => (session ? heard(session, event, body) : void early.push([event, body])),
     ended: () => (session ? endOf(session) : void (over = true)),

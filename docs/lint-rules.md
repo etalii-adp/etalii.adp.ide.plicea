@@ -46,7 +46,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FLOW-002 | `curly` | error |  |
 | ADP-FLOW-003 | `typescript/switch-exhaustiveness-check` | error |  |
 | ADP-FLOW-004 | `no-fallthrough` | error |  |
-| ADP-FLOW-005 | `typescript/no-unnecessary-condition` | warn | 779 |
+| ADP-FLOW-005 | `typescript/no-unnecessary-condition`, by `scripts/conditions.mjs` | error |  |
 | ADP-FLOW-006 | `no-debugger` | error |  |
 | ADP-FLOW-006 | `no-labels` | error |  |
 | ADP-FLOW-006 | `no-sequences` | error |  |
@@ -115,6 +115,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 `npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). Both also have the rules of 26 December 2026: `typescript/require-await`, `typescript/consistent-type-assertions`, `typescript/no-base-to-string`, `typescript/no-dynamic-delete`, `typescript/no-invalid-void-type`, `typescript/prefer-includes`, `typescript/prefer-string-starts-ends-with`, `typescript/no-require-imports`, `import/no-commonjs`, `no-underscore-dangle`, `prefer-const` and `plicea/type-names`. In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
 
 `plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
+
+`typescript/no-unnecessary-condition` (ADP-FLOW-005) is run by a script of its own, `scripts/conditions.mjs`, as the last part of `npm run lint` (Peter, 2026-12-26). The compiler gives an entry of a list or a record the type of what it holds, also where there may be none, so the rule would refuse the guards such a read needs. The script runs it with `noUncheckedIndexedAccess` on a copy of the sources, where an entry may be missing, and with every file named: a `page.tsx` beside a `page.ts` is in no pattern of a `tsconfig.json`, and Oxlint reads it without its types. Where a type says that something is there and it may be missing after all, as the clipboard of a browser or what is read from a file, the code says so with `perhaps` (`src/core/platform/present.ts`); a switch that a callback turns is made with `false as boolean`, since the compiler holds it to be false otherwise; and a signal is asked again after an await with `isAborted` (`src/core/platform/aborted.ts`).
 
 Where one of these rules refuses what the code means, a helper says it once:
 

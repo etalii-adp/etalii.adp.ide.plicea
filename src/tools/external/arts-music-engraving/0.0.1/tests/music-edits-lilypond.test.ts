@@ -110,7 +110,7 @@ function engraves(texts: Texts, what: string): void {
       cwd: folder,
       encoding: 'utf8',
     });
-    const errors = (run.stderr ?? '').split('\n').filter(line => line.includes(' error: '));
+    const errors = run.stderr.split('\n').filter(line => line.includes(' error: '));
     assert.ok(run.status === 0 && !errors.length, `${what}: LilyPond says\n${run.stderr}\n${texts.get('')}`);
   } finally {
     rmSync(folder, { recursive: true, force: true });

@@ -9,7 +9,7 @@ import { numericOf } from '../legacy/convert';
 import { DIMENSIONS, SYMBOL_SET_NAMES, type Option } from '../codes';
 import { schemeOf } from '../symbols';
 import { knownCode, loaded, shapeOfRule, type GraphicShape, type Library } from './draw';
-import { present } from '../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../core/platform/present';
 
 /* how a symbol is placed: at one place, along a line of places or around an area */
 export type Geometry = 'point' | 'line' | 'area';
@@ -65,7 +65,7 @@ const pathOf = (
   lib: Library,
   id: string,
 ): { name: string; path: string; geometry: Geometry; min: number; max: number; shape?: GraphicShape } | undefined => {
-  const info = lib.MSLookup.getInstance().getMSLInfo(id);
+  const info = perhaps(lib.MSLookup.getInstance().getMSLInfo(id));
   if (!info) {
     return undefined;
   }
@@ -181,7 +181,7 @@ export async function modifierChoices(scheme: string, set: string, sector: 1 | 2
   const lib = await loaded();
   let list: string[][] = [];
   try {
-    list = lib.SectorModUtils.getInstance().getSectorModList(version, Number(set), sector) ?? [];
+    list = lib.SectorModUtils.getInstance().getSectorModList(version, Number(set), sector);
   } catch {
     list = [];
   }
@@ -202,7 +202,7 @@ export function countryChoices(): Promise<readonly Option[]> {
       const digits = String(n).padStart(3, '0');
       let letters = '';
       try {
-        letters = genc.get3CharCode(digits) ?? '';
+        letters = perhaps(genc.get3CharCode(digits)) ?? '';
       } catch {
         letters = '';
       }

@@ -239,7 +239,7 @@ function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item 
   if (place === 'into') {
     return into ? { place, to: row } : null;
   }
-  if (!beside || !level) {
+  if (!beside) {
     return null;
   }
   const others = placeable(level).filter(other => other !== item);

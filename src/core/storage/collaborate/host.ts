@@ -3,6 +3,7 @@
    done with it (FR-047); a guest that may only look has every change refused here, whatever its page shows (FR-031).
    The page hands it the drawing as it is, a way to write it for the collaboration, and the breadcrumb; it hands the
    page what the others are doing. Nothing here draws or knows a network: it speaks through a Wire. */
+import { perhaps } from '../../platform/present';
 import type { DocumentIdentity } from '../../platform/adp-file';
 import { Avatars } from './avatars';
 import type { From, Wire } from './wire';
@@ -457,7 +458,10 @@ export class HostCollaboration {
   }
 
   private refuse(peer: string, code: RefusedCode, message?: string): void {
-    this.send({ v: 1, t: 'refused', code, message: message ?? MESSAGES[code as keyof typeof MESSAGES] ?? '' }, peer);
+    this.send(
+      { v: 1, t: 'refused', code, message: message ?? perhaps(MESSAGES[code as keyof typeof MESSAGES]) ?? '' },
+      peer,
+    );
   }
 
   private async joining(message: Extract<GuestMessage, { t: 'join' }>, from: From): Promise<void> {

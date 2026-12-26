@@ -143,7 +143,7 @@ export function withIds(given: SankeyDocument): SankeyDocument {
   const taken = new Set<string>();
   const renamed = new Map<string, string>();
   for (const node of doc.nodes) {
-    if (!ID.test(node.id ?? '') || taken.has(node.id)) {
+    if (!ID.test(node.id) || taken.has(node.id)) {
       const id = freeId(doc);
       if (node.id && !renamed.has(node.id) && !taken.has(node.id)) {
         renamed.set(node.id, id);
@@ -153,7 +153,7 @@ export function withIds(given: SankeyDocument): SankeyDocument {
     taken.add(node.id);
   }
   for (const flow of doc.flows) {
-    if (!ID.test(flow.id ?? '') || taken.has(flow.id)) {
+    if (!ID.test(flow.id) || taken.has(flow.id)) {
       flow.id = freeId(doc);
     }
     taken.add(flow.id);
@@ -199,7 +199,7 @@ export function sankeySharedOf(
 export function sankeyNeedsIds(doc: SankeyDocument): boolean {
   const seen = new Set<string>();
   return [...doc.nodes, ...doc.flows].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+    if (!ID.test(one.id) || seen.has(one.id)) {
       return true;
     }
     seen.add(one.id);

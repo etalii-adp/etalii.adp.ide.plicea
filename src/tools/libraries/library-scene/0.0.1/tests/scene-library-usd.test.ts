@@ -108,7 +108,7 @@ test('a change that cannot be made is refused with why, and changes nothing', ()
 test('what is wrong in a layer is said on its line: a mistake in its text, a path to nothing, a file that is not there', async () => {
   const broken = readUsd(LAYER.replace('double size = 1', 'double size = '));
   assert.equal(broken.findings[0]?.severity, 'error');
-  assert.equal(broken.findings[0]?.line, 14);
+  assert.equal(broken.findings[0].line, 14);
   const dangling = layerFindings(readUsd(LAYER.replace('</World/Looks/Steel>', '</World/Looks/Brass>')));
   assert.equal(dangling.length, 1);
   assert.match(dangling[0]?.message ?? '', /Brass/);

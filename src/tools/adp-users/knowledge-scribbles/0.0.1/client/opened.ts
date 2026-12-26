@@ -161,6 +161,10 @@ import { useState, useEffect, useRef, useMemo, useLayoutEffect } from 'preact/ho
 import { liveLine } from './live';
 import { present } from '../../../../../core/platform/present';
 
+/* every place the browser has for a pointer since the last one it told, where the browser tells them */
+const coalescedOf = (event: PointerEvent): PointerEvent[] =>
+  'getCoalescedEvents' in event ? event.getCoalescedEvents() : [];
+
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
 const DRAWN = 'Draw stroke';
@@ -2055,7 +2059,9 @@ export function useScribbles({
   const take = (event: PointerEvent, where: { x: number; y: number }): boolean => {
     const [x, y] = onPlane(where.x, where.y);
     const began = { pointer: event.pointerId, x, y, at: where, far: false };
-    const handle = (event.target as Element | null)?.closest?.('[data-handle]')?.getAttribute('data-handle');
+    const handle = (event.target instanceof Element ? event.target : null)
+      ?.closest('[data-handle]')
+      ?.getAttribute('data-handle');
     if (lone && !locked && (handle === 'from' || handle === 'to' || handle === 'bend')) {
       acting.current =
         handle === 'bend'
@@ -2338,7 +2344,7 @@ export function useScribbles({
       return;
     }
     const alone = !gesture.current?.now.size && event.button === 0;
-    if (alone && erases && eraser) {
+    if (alone && erases) {
       const began: Rubbing = {
         pointer: event.pointerId,
         at: where,
@@ -2394,7 +2400,7 @@ export function useScribbles({
     const rubbing = rub.current;
     if (rubbing?.pointer === event.pointerId) {
       /* every place the browser has for the pointer since the last one it told, as a pen has them */
-      const between = event.getCoalescedEvents?.() ?? [];
+      const between = coalescedOf(event);
       let took = false;
       for (const one of between.length ? between : [event]) {
         took = rubTo(rubbing, { x: one.clientX - box.left, y: one.clientY - box.top }) || took;
@@ -2407,7 +2413,7 @@ export function useScribbles({
     const drawing = pen.current;
     if (drawing?.pointer === event.pointerId) {
       /* every place the browser has for the pointer since the last one it told, so a fast line is no polygon */
-      const between = event.getCoalescedEvents?.() ?? [];
+      const between = coalescedOf(event);
       for (const one of between.length ? between : [event]) {
         drawing.at = { x: one.clientX - box.left, y: one.clientY - box.top };
         drawing.points.push(...onPlane(drawing.at.x, drawing.at.y));

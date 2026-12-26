@@ -433,7 +433,7 @@ export const Scribbles = (
               stroke-width={wide}
               stroke-linecap={pens?.ends ?? 'round'}
               stroke-linejoin="round"
-              stroke-dasharray={look && pens ? dashesOf(look.dash, wide, pens.ends ?? 'round') : undefined}
+              stroke-dasharray={look && pens ? dashesOf(look.dash, wide, pens.ends) : undefined}
               opacity={pens?.opacity === undefined || pens.opacity === 1 ? undefined : pens.opacity}
             />
             <rect ref={band} id="sc-band" class="sc-band" />

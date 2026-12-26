@@ -215,9 +215,9 @@ test("a scenario's changes of the diagram are shared with it, and a value of a v
   }
   const back = loopsDocOf(shared);
   assert.deepEqual(back.scenarios?.[0].values, [{ variable: 'n', pressure: 0.2 }]);
-  assert.deepEqual(back.scenarios?.[0].variables, present(doc.scenarios, 'doc.scenarios')[0].variables);
-  assert.deepEqual(back.scenarios?.[0].links, present(doc.scenarios, 'doc.scenarios')[0].links);
-  assert.deepEqual(back.scenarios?.[0].loops, present(doc.scenarios, 'doc.scenarios')[0].loops);
+  assert.deepEqual(back.scenarios[0].variables, present(doc.scenarios, 'doc.scenarios')[0].variables);
+  assert.deepEqual(back.scenarios[0].links, present(doc.scenarios, 'doc.scenarios')[0].links);
+  assert.deepEqual(back.scenarios[0].loops, present(doc.scenarios, 'doc.scenarios')[0].loops);
   assert.equal(
     loopsOfLine('{"id":"s","t":"s","name":"S","links":[{"from":"a","to":"b","sign":"x"}]}'),
     undefined,

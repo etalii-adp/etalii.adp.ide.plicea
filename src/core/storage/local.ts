@@ -1,3 +1,4 @@
+import { perhaps } from '../platform/present';
 import { log } from '../log';
 /* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
    left, which backend the visit uses, which project is open, which projects were made in it), a person's own
@@ -49,7 +50,7 @@ const LEGACY_ANIM = 'adp-ide-anim';
 /* a storage of the browser by its name, or nothing where the browser keeps it from the page */
 const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
   try {
-    return globalThis[name] ?? null;
+    return perhaps(globalThis[name]) ?? null;
   } catch {
     return null;
   }

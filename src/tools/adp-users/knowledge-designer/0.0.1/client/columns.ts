@@ -265,7 +265,7 @@ export interface DrawnRollupAsked {
 export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property }): DrawnRollupAsked {
   const doc = present(shown.doc, 'shown.doc');
   const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
-  const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
+  const [showing, setShowing] = useState(of?.via === via ? (of.shows ?? '') : '');
   const shows = rollupShows(doc, { via }, shown.reach);
   const calculations = rollupCalculations(
     doc,

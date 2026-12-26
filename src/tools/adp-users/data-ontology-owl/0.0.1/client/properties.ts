@@ -59,10 +59,7 @@ function annotationOf(ontology: Ontology, subject: Term | undefined, property: s
     return '';
   }
   const values = objectsOf(ontology, subject, property).filter(one => one.t === 'literal');
-  const found =
-    values.find(one => one.t === 'literal' && one.lang === 'en') ??
-    values.find(one => one.t === 'literal' && !one.lang) ??
-    values[0];
+  const found = values.find(one => one.lang === 'en') ?? values.find(one => !one.lang) ?? values[0];
   return found?.t === 'literal' ? found.v : '';
 }
 

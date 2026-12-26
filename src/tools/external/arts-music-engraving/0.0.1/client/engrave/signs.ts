@@ -280,9 +280,9 @@ export function staffSign(
           const verses = sung.get(event);
           if (verses) {
             sign.lyrics = Array.from(verses, verse => ({
-              text: verse?.text ?? '',
-              hyphen: verse?.hyphen,
-              extender: verse?.extender,
+              text: verse.text,
+              hyphen: verse.hyphen,
+              extender: verse.extender,
             }));
           }
         }

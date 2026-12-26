@@ -73,7 +73,7 @@ export function useCarets({ index, others }: { index: number; others: readonly C
     at.textContent = '';
     const box = row.getBoundingClientRect();
     for (const { one, at: caret } of here) {
-      const length = block.textContent?.length ?? 0;
+      const length = block.textContent.length;
       const start = placeOf(block, Math.min(caret.from, length));
       const end = placeOf(block, Math.min(caret.to, length));
       const range = document.createRange();

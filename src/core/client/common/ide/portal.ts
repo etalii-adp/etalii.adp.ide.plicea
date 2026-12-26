@@ -115,4 +115,6 @@ export interface OwnSettings {
 /* what the page said; a part asks it when it draws, which is after the page said it */
 let current: Portal;
 export const pagePortal = (): Portal => current;
+/* the same where the page may not have said itself yet */
+export const portalIfSaid = (): Portal | undefined => current;
 export const says = (said: Portal): void => void (current = said);

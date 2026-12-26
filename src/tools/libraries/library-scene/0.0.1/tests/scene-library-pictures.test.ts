@@ -48,23 +48,23 @@ test('a glTF material is given a picture, and the image and the texture of a fil
   assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
   assert.deepEqual(setPicture(json, 'materials/0', 'colour', 'textures/steel.png'), ['materials/0']);
   assert.equal(json.images?.length, images + 1);
-  assert.equal(json.images?.[images]?.uri, 'textures/steel.png');
+  assert.equal(json.images[images]?.uri, 'textures/steel.png');
   assert.equal(pictureOf(json, 'materials/0', 'colour'), `images/${images}`);
   const texture = present(json.materials?.[0]?.pbrMetallicRoughness?.baseColorTexture?.index, 'texture');
   assert.equal(json.textures?.[texture]?.source, images);
   /* the same file for its glow: no second image, no second texture */
   setPicture(json, 'materials/0', 'glow', 'textures/steel.png');
-  assert.equal(json.images?.length, images + 1);
+  assert.equal(json.images.length, images + 1);
   assert.equal(json.materials?.[0]?.emissiveTexture?.index, texture);
   setPicture(json, 'materials/0', 'bumps', 'textures/steel bumps.jpg');
-  assert.equal(json.images?.[images + 1]?.uri, 'textures/steel%20bumps.jpg');
+  assert.equal(json.images[images + 1]?.uri, 'textures/steel%20bumps.jpg');
   assert.deepEqual(
     assetFindings(json, false).filter(one => one.severity === 'error' && !/not there|is not among/.test(one.message)),
     [],
   );
   setPicture(json, 'materials/0', 'colour', null);
   assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
-  assert.equal(json.materials?.[0]?.pbrMetallicRoughness?.baseColorTexture, undefined);
+  assert.equal(json.materials[0].pbrMetallicRoughness?.baseColorTexture, undefined);
   assert.throws(
     () => setPicture(json, 'materials/0', 'colour', '../steel.png'),
     /beside the model or under its folder/,

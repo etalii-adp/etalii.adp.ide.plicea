@@ -242,7 +242,7 @@ export function useDependencies({
   /* the choice whose cards alone show, where a person leaves out what is not used and there is any: they lie closer
      together then, so what is moved among them is kept apart from the picture with everything */
   const only = useMemo(() => {
-    if (look.idle || !analysis || !cards) {
+    if (look.idle || !analysis) {
       return undefined;
     }
     const used = new Set(
@@ -255,7 +255,7 @@ export function useDependencies({
     [document, look.level, only],
   );
   const showing = useMemo(
-    () => (analysis && cards && laid ? showingOf(analysis, cards, compositions, laid, pick) : undefined),
+    () => (analysis && laid ? showingOf(analysis, cards, compositions, laid, pick) : undefined),
     [analysis, laid, picked],
   );
 
@@ -328,7 +328,7 @@ export function useDependencies({
       soon(() => {
         host.problems.report(
           item,
-          analysis && compositions
+          analysis
             ? compositions.problems.flatMap(one => {
                 const { card } = one;
                 return one.severity === 'info'
@@ -372,7 +372,7 @@ export function useDependencies({
 
   /* the Properties: of the card that is selected, or else of the program */
   const sheetNow = (id: string | undefined): PropSheet | null => {
-    if (!analysis || !cards || !compositions || !showing) {
+    if (!analysis || !showing) {
       return null;
     }
     const card = id === undefined ? undefined : cards.get(id);
@@ -524,7 +524,7 @@ export function useDependencies({
           ? `Reading the ${language.name} source.`
           : refused,
     note: analysis
-      ? `${count} of ${cards?.size ?? 0} ${(cards?.size === 1 ? language.type.one : language.type.many).toLowerCase()} used, read on ${analysis === document ? document.read : ''}`
+      ? `${count} of ${cards.size} ${(cards.size === 1 ? language.type.one : language.type.many).toLowerCase()} used, read on ${analysis === document ? document.read : ''}`
       : '',
     selected,
     select,

@@ -78,7 +78,7 @@ test('what is wrong is said with where', () => {
   assert.match(present(readPopcorn('$x +').fault, "readPopcorn('$x +').fault").message, /ends before/);
   const wrong = readPopcorn('$x + + 1');
   assert.equal(wrong.fault?.line, 1);
-  assert.equal(wrong.fault?.column, 6);
+  assert.equal(wrong.fault.column, 6);
   assert.equal(popcornOf({ kind: 'OMB', text: 'AAAA' }), undefined);
 });
 

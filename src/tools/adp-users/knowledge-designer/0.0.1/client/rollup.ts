@@ -322,13 +322,14 @@ export function hierarchicalName(
   const name = (one: Row): string => (reach ? nameOf(doc, own, one, by, reach, busy ?? new Set()) : titleOf(doc, one));
   const names = [name(row)];
   const seen = new Set([row.id]);
-  for (let at: Row | undefined = row; parent && at;) {
+  for (let at: Row = row; parent;) {
     const above = valueOf(at, parent);
     const id = typeof above === 'object' ? above[0] : undefined;
-    at = id === undefined ? undefined : rowNamed(doc, id);
-    if (!at || seen.has(at.id)) {
+    const next = id === undefined ? undefined : rowNamed(doc, id);
+    if (!next || seen.has(next.id)) {
       break;
     }
+    at = next;
     seen.add(at.id);
     names.unshift(name(at));
   }

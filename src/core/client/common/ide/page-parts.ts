@@ -30,7 +30,7 @@ import { inspected, openAsText, openDoc, pickedPart } from './open';
 import { actionsOf, sheetOf } from './properties';
 import { pagePortal } from './portal';
 import { own, state, toolChanged, update } from './state';
-import { act, onAction, openedProject, refused, pageStorage } from './storage';
+import { act, onAction, openedProject, projectIfOpen, refused, pageStorage } from './storage';
 import { annotate } from './tools/code';
 import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
@@ -91,7 +91,7 @@ const reach: PageReach = {
   serving: () => pagePortal().views.servingTools?.() ?? [],
   servingElsewhere: () => {
     const notHere = new Set(
-      (openedProject()?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => `adp/${one.tool}`),
+      (projectIfOpen()?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => `adp/${one.tool}`),
     );
     return (pagePortal().views.servingTools?.(true) ?? []).filter(one => notHere.has(one.tool));
   },

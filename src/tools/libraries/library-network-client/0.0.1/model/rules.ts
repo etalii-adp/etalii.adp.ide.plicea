@@ -1,6 +1,7 @@
 /* Whether an answer is valid: every check of the request holds, and where a request has none, its protocol calls the
    answer good. Where several messages were received, a check of what they hold is met by any of them, and one of what
    they do not hold by all of them. */
+import { perhaps } from '../../../../../core/platform/present';
 import { asText, fromBase64, toHex } from './bytes';
 import { headerOf, type Body, type Exchanged, type Judged } from './answer';
 import type { Comparison, Measure, Rule } from '../document';
@@ -46,7 +47,7 @@ const bytesIn = (body: Body): Uint8Array =>
 /** The text of a body, where it is one. */
 export const textIn = (body: Body): string | undefined => body.text ?? asText(fromBase64(body.base64 ?? ''));
 
-const said = (value: unknown): string => (typeof value === 'string' ? value : (JSON.stringify(value) ?? ''));
+const said = (value: unknown): string => (typeof value === 'string' ? value : (perhaps(JSON.stringify(value)) ?? ''));
 const short = (text: string): string => (text.length > 120 ? `${text.slice(0, 120)}…` : text);
 
 /* everything of an answer a check looks at; nothing where it is not there */
@@ -130,7 +131,7 @@ function same(found: unknown, value: string): boolean {
 /** A check in words: Status is 200. */
 export const ruleSaid = (rule: Rule): string =>
   [
-    NAMES_OF_MEASURES[rule.of] ?? rule.of,
+    perhaps(NAMES_OF_MEASURES[rule.of]) ?? rule.of,
     AT[rule.of] ? rule.at : '',
     rule.of === 'schema' ? 'fits' : NAMES_OF_COMPARISONS[rule.is],
     ALONE.has(rule.is) || rule.of === 'schema' ? '' : short(rule.value ?? ''),

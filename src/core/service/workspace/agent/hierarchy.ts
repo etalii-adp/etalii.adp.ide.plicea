@@ -93,7 +93,7 @@ export function hierarchyTools(
     disk
       .takes(level)
       .flatMap(type => disk.kindOfType(type) ?? [])
-      .filter(kind => !toolsNotHere().includes(toolOf(kind.type ?? '').replace(/^adp\//, '')))
+      .filter(kind => !toolsNotHere().includes(toolOf(kind.type).replace(/^adp\//, '')))
       .filter((kind, at, all) => all.findIndex(other => other.name === kind.name) === at);
   const settingsOf = (level: Node) => disk.levels().find(one => one.itemId === level.id);
   const placesOf = (level: Node): Array<{ itemId: string; x: number; y: number }> => {
@@ -166,7 +166,7 @@ export function hierarchyTools(
       const start = typeof args.under === 'string' && args.under.trim() ? await nodeOf(args.under.trim()) : disk.root;
       const deepest = Math.min(DEEPEST, Math.max(1, whole(args.depth) ?? DEPTH));
       const lines: string[] = [];
-      let cut = false;
+      let cut = false as boolean;
       const walk = async (node: Node, depth: number): Promise<void> => {
         if (lines.length >= MOST_LINES) {
           cut = true;

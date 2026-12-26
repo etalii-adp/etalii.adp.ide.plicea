@@ -109,7 +109,7 @@ export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
       continue;
     }
     if (node.classList.contains('rich-alt')) {
-      shown.push({ tag: 'img', attrs: { ...attrs, alt: attrs.alt ?? node.textContent ?? '' }, children: [] });
+      shown.push({ tag: 'img', attrs: { ...attrs, alt: attrs.alt ?? node.textContent }, children: [] });
       continue;
     }
     if (tag === 'li') {
@@ -211,7 +211,7 @@ export function pictured(at: HTMLElement, picture: (address: string) => Promise<
         }
       }
       if (!img.hasAttribute('alt')) {
-        img.setAttribute('alt', alt.textContent ?? '');
+        img.setAttribute('alt', alt.textContent);
       }
       img.contentEditable = 'false';
       img.src = src;
@@ -387,14 +387,14 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     let next = blockAt(after.index);
     let at = after.at;
     /* the caret was in words that are a block of their own now: it goes on there, as far in as it was */
-    const own = next?.textContent?.length ?? 0;
+    const own = next?.textContent.length ?? 0;
     if (after.spills && at > own) {
       next = blockAt(after.index + 1) ?? next;
       at -= own;
     }
     if (next) {
       next.focus();
-      putCaret(next, Math.min(at, next.textContent?.length ?? 0));
+      putCaret(next, Math.min(at, next.textContent.length));
     }
   });
   /* Undo or Redo by its key: the text it was asked on, and what each block showed then. Once the text is another, the
@@ -427,7 +427,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     if (!element?.isContentEditable) {
       return;
     }
-    const now = element.textContent ?? '';
+    const now = element.textContent;
     const before = was.shown.length === blocks.length ? was.shown[index] : undefined;
     let same = 0;
     if (before !== undefined && before !== now) {
@@ -476,7 +476,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
     /* a block whose words were all taken out, with no picture or rule left in it, is taken away: an empty heading
        is not kept as a heading of no words */
-    const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
+    const emptied = !inner.textContent.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
     const open = opened.current?.element === was.element ? opened.current : null;
     const waits =
       !!open &&
@@ -676,7 +676,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
       setOwn(null);
       undone.current = {
         text: written,
-        shown: Array.from(root.current?.querySelectorAll('.rich-block') ?? [], block => block.textContent ?? ''),
+        shown: Array.from(root.current?.querySelectorAll('.rich-block') ?? [], block => block.textContent),
       };
       now.current.undo(y || event.shiftKey);
       return;

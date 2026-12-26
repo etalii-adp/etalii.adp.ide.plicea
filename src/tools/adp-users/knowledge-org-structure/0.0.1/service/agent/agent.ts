@@ -38,7 +38,7 @@ import {
   whyNotLine,
   whyNotUnder,
 } from '../../client/operations';
-import { present } from '../../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = OrgDocument;
@@ -54,9 +54,11 @@ const unitNamed = (doc: Doc, named: string): number =>
     unit => unit.name,
   );
 const nameOf = (doc: Doc, id: string): string => doc.units[unitOf(doc, id)]?.name ?? `${id} (no such unit)`;
+/* what a line of a type says between its units; a type someone wrote in the file and the tool does not know, as it is */
+const saysOf = (type: Doc['lines'][number]['type']): string => perhaps(LINE_TYPES[type])?.says ?? type;
 const linesSaid = (doc: Doc): string =>
   doc.lines.length
-    ? `The lines are: ${doc.lines.map(line => `${line.id} (${nameOf(doc, line.from)} ${LINE_TYPES[line.type]?.says ?? line.type} ${nameOf(doc, line.to)})`).join(', ')}.`
+    ? `The lines are: ${doc.lines.map(line => `${line.id} (${nameOf(doc, line.from)} ${saysOf(line.type)} ${nameOf(doc, line.to)})`).join(', ')}.`
     : 'There are no lines yet.';
 
 /* a type of unit, where one is given; undefined where none is */
@@ -171,7 +173,7 @@ export function describe(doc: Doc): string {
     lines.push('', 'Lines beside the hierarchy:');
     for (const line of doc.lines) {
       lines.push(
-        `- "${nameOf(doc, line.from)}" ${LINE_TYPES[line.type]?.says ?? line.type} "${nameOf(doc, line.to)}" (line ${line.id}, ${line.type}${line.label ? `, ${JSON.stringify(line.label)}` : ''})`,
+        `- "${nameOf(doc, line.from)}" ${saysOf(line.type)} "${nameOf(doc, line.to)}" (line ${line.id}, ${line.type}${line.label ? `, ${JSON.stringify(line.label)}` : ''})`,
       );
     }
   }

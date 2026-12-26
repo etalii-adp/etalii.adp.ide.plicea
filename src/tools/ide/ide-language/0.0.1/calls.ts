@@ -150,7 +150,8 @@ interface Range {
 }
 const placeOf = ({ line, character }: Position) => ({ line: line + 1, column: character + 1 });
 const isRange = (range: unknown): range is Range =>
-  typeof (range as Range | undefined)?.start?.line === 'number' && typeof (range as Range).end?.line === 'number';
+  typeof (range as Partial<Range> | undefined)?.start?.line === 'number' &&
+  typeof (range as Partial<Range>).end?.line === 'number';
 
 type Marked = string | { readonly kind?: string; readonly language?: string; readonly value?: string };
 const plain = (one: Marked): string => (typeof one === 'string' ? one : (one.value ?? ''));

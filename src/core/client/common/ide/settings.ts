@@ -58,7 +58,7 @@ import { CollaborationSettings } from './settings.tsx';
 import type { CollaborationShown } from './settings-shared';
 import { listOf, LOCATION_KEYS, placesOf, TOOL_LOCATIONS, type LocationKey } from './tool-locations';
 import { failed } from './failed';
-import { openedProject, pageStorage } from './storage';
+import { projectIfOpen, pageStorage } from './storage';
 import { present } from '../../../platform/present';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -505,11 +505,11 @@ const Body = ({
       },
       record: keyOf,
       found: ({ tool, key, settings: held }) =>
-        openedProject()?.tools.found(tool, key, held) ?? Promise.resolve(NOTHING),
+        projectIfOpen()?.tools.found(tool, key, held) ?? Promise.resolve(NOTHING),
       fetch: ({ tool, key, settings: held }, progress) =>
-        openedProject()?.tools.fetch(tool, key, held, progress) ?? Promise.resolve(''),
-      cancelFetch: ({ tool, key }) => openedProject()?.tools.cancelFetch(tool, key) ?? Promise.resolve(),
-      remove: ({ tool, key, settings: held }) => openedProject()?.tools.remove(tool, key, held) ?? Promise.resolve(),
+        projectIfOpen()?.tools.fetch(tool, key, held, progress) ?? Promise.resolve(''),
+      cancelFetch: ({ tool, key }) => projectIfOpen()?.tools.cancelFetch(tool, key) ?? Promise.resolve(),
+      remove: ({ tool, key, settings: held }) => projectIfOpen()?.tools.remove(tool, key, held) ?? Promise.resolve(),
       act: key =>
         actOn(key).then(
           () => {

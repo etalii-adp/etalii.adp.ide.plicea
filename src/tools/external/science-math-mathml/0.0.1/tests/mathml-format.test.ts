@@ -145,8 +145,8 @@ test('what is wrong is found on its line: markup, children, names defined twice 
 test('every agent function says what it does and asks for typed values, never a text of JSON nor an item', () => {
   for (const one of agent.functions) {
     assert.ok(one.meta?.title && one.meta.effect, one.name);
-    assert.ok(!('item' in (one.parameters.properties ?? {})), one.name);
-    for (const [name, parameter] of Object.entries(one.parameters.properties ?? {})) {
+    assert.ok(!('item' in one.parameters.properties), one.name);
+    for (const [name, parameter] of Object.entries(one.parameters.properties)) {
       assert.notEqual((parameter as { type?: string }).type, 'object', `${one.name}.${name}`);
     }
   }

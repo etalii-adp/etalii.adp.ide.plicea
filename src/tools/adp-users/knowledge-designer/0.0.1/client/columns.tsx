@@ -117,7 +117,7 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
         {properties
           .filter(one => !one.title)
           .map(one => (
-            <option value={one.id} selected={of?.shows === one.id && (of?.target ?? '') === target}>
+            <option value={one.id} selected={of?.shows === one.id && (of.target ?? '') === target}>
               {one.name}
             </option>
           ))}
@@ -182,7 +182,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           <label htmlFor="kp-named">Named by</label>
           <select class="in" id="kp-named">
             {rollupNames(doc, { via }, shown.reach).map(([id, name]) => (
-              <option value={id} selected={of?.via === via && (of?.nameFrom ?? '') === id}>
+              <option value={id} selected={of?.via === via && (of.nameFrom ?? '') === id}>
                 {name}
               </option>
             ))}

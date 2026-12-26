@@ -2,6 +2,7 @@
    files of an item of its kind as a whole, as a compiler does (FolderChecks, src/core/platform/service/statement.ts).
    They run beside everything else, one at a time in a project: once the project was read, and again a moment after a
    file changed that a check listed or read, or tried to read. What a check found stands until the next one ends. */
+import { isAborted } from '../../platform/aborted';
 import { ignored, log } from '../../log';
 import { userTools } from '../../loader/set';
 import type { FolderChecked, FolderChecks, FolderFinding } from '../../platform/service/statement';
@@ -302,11 +303,11 @@ export class ProjectChecks {
     one.timer = setTimeout(() => {
       this.queue = this.queue.then(() => this.run(one, running.signal)).catch(ignored('workspace/folder-checks'));
     }, SETTLE_MS);
-    one.timer.unref?.();
+    (one.timer as { unref?: () => void }).unref?.();
     this.say();
   }
   private async run(one: Checked, signal: AbortSignal): Promise<void> {
-    if (signal.aborted) {
+    if (isAborted(signal)) {
       return;
     }
     one.state = { ...one.state, state: 'checking' };
@@ -329,7 +330,7 @@ export class ProjectChecks {
         }),
       );
     } catch (error) {
-      if (signal.aborted) {
+      if (isAborted(signal)) {
         return;
       }
       failed = true;
@@ -337,7 +338,7 @@ export class ProjectChecks {
       const message = `It could not be checked: ${error instanceof Error ? error.message : String(error)}`;
       checked = { findings: [{ path: '', message, severity: 'warning' }], state: { errors: 0, warnings: 0 } };
     }
-    if (signal.aborted) {
+    if (isAborted(signal)) {
       return;
     }
     const { findings, state } = checked;

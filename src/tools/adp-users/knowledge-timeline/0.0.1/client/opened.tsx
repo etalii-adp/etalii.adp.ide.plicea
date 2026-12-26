@@ -218,9 +218,6 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
           }}
           ruled
           stretch={(factor, across) => {
-            if (!doc) {
-              return undefined;
-            }
             const by = stretch(item.id, doc, factor);
             if (by === 1) {
               return undefined;

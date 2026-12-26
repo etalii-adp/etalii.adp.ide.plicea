@@ -113,8 +113,8 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
 
 /** Why the relay or GitHub did not answer, in the words a visitor reads (FR-027). */
 export function reasonOf(error: unknown): string {
-  const status = (error as { data?: { statusCode?: number; response?: string } })?.data?.statusCode;
-  const said = (error as { data?: { response?: string } })?.data?.response;
+  const status = (error as { data?: { statusCode?: number; response?: string } } | undefined)?.data?.statusCode;
+  const said = (error as { data?: { response?: string } } | undefined)?.data?.response;
   /* the relay's own limit, by its words (src/collaboration-relay/handler.ts); any other 429 is GitHub's */
   if (status === 429 && said?.startsWith("Too many requests to Plicea's repository")) {
     return 'This address asked for the repository too often. Try again in a minute.';

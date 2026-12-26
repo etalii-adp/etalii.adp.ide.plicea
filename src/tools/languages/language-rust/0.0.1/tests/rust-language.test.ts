@@ -123,6 +123,6 @@ test(
       host,
     );
     assert.equal(places[0]?.file, 'src/main.rs');
-    assert.equal(places[0]?.line, 1);
+    assert.equal(places[0].line, 1);
   },
 );

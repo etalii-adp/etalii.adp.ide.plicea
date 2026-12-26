@@ -224,7 +224,7 @@ const RelatedRows = (props: { shown: TableShown; property: Property; related: Re
     <>
       {ids.map(id => {
         const other = doc && rowNamed(doc, id);
-        if (other && doc && item) {
+        if (other && item) {
           return (
             <span class="km-rel" data-rel={other.id}>
               <span>{shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)}</span>

@@ -817,7 +817,7 @@ class Reader {
     const inside = item.slots[0];
     const form = symbol ? this.notations.form(symbol) : undefined;
     /* a matrix or cases inside brackets */
-    if (inside.length === 1 && inside[0]?.kind === 'box' && inside[0]?.shape === 'table') {
+    if (inside.length === 1 && inside[0]?.kind === 'box' && inside[0].shape === 'table') {
       const table = inside[0];
       const tableSymbol =
         table.attributes[CD] !== undefined ? oms(table.attributes[CD], table.attributes[NAME] ?? '') : undefined;
@@ -863,10 +863,7 @@ class Reader {
         one => !(one.kind === 'token' && one.tag === 'mtext' && /^\s*if\s*$/.test(one.text)),
       );
       const isOtherwise =
-        cond.length === 1 &&
-        cond[0]?.kind === 'token' &&
-        cond[0]?.tag === 'mtext' &&
-        cond[0].text.includes('otherwise');
+        cond.length === 1 && cond[0]?.kind === 'token' && cond[0].tag === 'mtext' && cond[0].text.includes('otherwise');
       return isOtherwise ? oma(otherwise, this.row(value ?? [])) : oma(piece, this.row(value ?? []), this.row(cond));
     });
     return oma(symbol, ...pieces);

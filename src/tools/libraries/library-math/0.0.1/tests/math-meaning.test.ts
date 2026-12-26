@@ -67,7 +67,7 @@ test('every kind of object is read, with its span', () => {
   const plus = present(omAt(om, [2, 2]), 'omAt(om, [2, 2])');
   assert.equal(plus.kind, 'OMA');
   assert.deepEqual(
-    (plus.kind === 'OMA' ? plus.args : []).map(one => one.kind),
+    plus.args.map(one => one.kind),
     ['OMA', 'OMF', 'OMSTR', 'OMB', 'OMR', 'OME', 'OMFOREIGN'],
   );
   const text = present(omAt(om, [2, 2, 3]), 'omAt(om, [2, 2, 3])');

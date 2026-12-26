@@ -34,7 +34,7 @@ test('a large model is sent as its JSON alone, and is whole again at the host wi
   assert.equal(gltfOf(whole.json).nodes?.[1]?.name, 'Pennant');
   assert.equal(gltfOf(whole.json).extras, undefined);
   assert.equal(whole.bin?.length, bin.length);
-  assert.ok(whole.bin?.every((value, at) => value === bin[at]));
+  assert.ok(whole.bin.every((value, at) => value === bin[at]));
 });
 
 test('a guest may ask for the files a document names in its folder, and for no other', () => {

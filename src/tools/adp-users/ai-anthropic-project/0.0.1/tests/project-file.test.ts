@@ -82,7 +82,7 @@ test('the agent lists the threads and reads a thread as they were last kept, fro
   );
   const doc = withChosen(NEW, { id: 'proj_1', name: 'Planning' });
   assert.deepEqual(list.keeps?.(doc, {}), ['local/proj_1.json', 'compliance/proj_1.json', 'managed/proj_1.json']);
-  assert.deepEqual(list.keeps?.(NEW, {}), []);
+  assert.deepEqual(list.keeps(NEW, {}), []);
   const older = {
     version: 1,
     read: '2026-12-01',

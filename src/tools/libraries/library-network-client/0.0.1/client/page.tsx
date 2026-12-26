@@ -1,5 +1,6 @@
 /* What the page of a network client looks like (page.ts works out everything it draws): the list of requests at the left,
    the request that is chosen with its address and Send over its tabs, and its answer below or beside it. */
+import { perhaps } from '../../../../../core/platform/present';
 import type { ComponentChildren, VNode } from 'preact';
 import {
   InfinitySpark,
@@ -494,7 +495,10 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
               )}
               <Choose
                 value={rule.is}
-                among={(COMPARISONS[rule.of] ?? []).map(is => ({ value: is, label: NAMES_OF_COMPARISONS[is] }))}
+                among={(perhaps(COMPARISONS[rule.of]) ?? []).map(is => ({
+                  value: is,
+                  label: NAMES_OF_COMPARISONS[is],
+                }))}
                 label="What it is held to"
                 locked={p.locked}
                 choose={is => {

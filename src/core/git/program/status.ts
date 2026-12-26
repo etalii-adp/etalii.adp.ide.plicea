@@ -484,7 +484,8 @@ export class WatchedRoot implements GitRoot {
          command of the program did that read the state itself afterwards: git is asked where its files say more */
       void this.seen().catch(ignored('git/program/status'));
     }, SETTLE_MS);
-    this.settle.unref?.();
+    /* a timer in the browser, where this runs too, has no unref */
+    (this.settle as { unref?: () => void }).unref?.();
   }
   /* Watches where git keeps its own: the folder itself, where HEAD, the index and what an operation leaves are
      replaced, and the folders of the branches and tags under it. The objects are not watched: nothing of the state

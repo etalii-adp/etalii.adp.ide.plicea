@@ -14,7 +14,7 @@ import type {
   StaffSign,
   SystemSign,
 } from '../public';
-import { present } from '../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../core/platform/present';
 
 type VF = typeof VexFlowModule;
 type Note = VexFlowModule.StaveNote;
@@ -436,7 +436,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
           /* a sign VexFlow cannot draw is left out, and the rest of the system drawn */
         }
         context.closeGroup();
-        const box = note.getBoundingBox();
+        const box = perhaps(note.getBoundingBox());
         if (box) {
           boxes.set(sign.id, boxOf(box, top));
         }

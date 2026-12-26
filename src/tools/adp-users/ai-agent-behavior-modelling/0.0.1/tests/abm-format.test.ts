@@ -56,7 +56,7 @@ test('an edit changes only its own lines, and the rest of the file comes back by
 test('a node is added, moved, turned and taken away as the diagram does it, and refused where it cannot be', () => {
   const added = addNode(BUG_FIXER, '1.1', 1, 'action', 'Search earlier issues');
   assert.equal(added.refused, undefined);
-  assert.equal(added.refused === undefined && added.id, '1.1.2');
+  assert.equal(added.id, '1.1.2');
   assert.equal(
     present(readBehavior(text(added)).byId.get('1.1.3'), "readBehavior(text(added)).byId.get('1.1.3')").label,
     'How can the bug be reproduced?',
@@ -127,7 +127,7 @@ test('the registration keeps where dragged nodes are, and everything it does not
   /* Arrange forgets the stored places */
   const done = arrange(RESEARCH_ASSISTANT, RESEARCH_REGISTRATION);
   assert.equal(done.refused, undefined);
-  assert.equal(done.refused === undefined && done.registration, 'etalii/agent-behavior-modelling\n');
+  assert.equal(done.registration, 'etalii/agent-behavior-modelling\n');
 });
 
 test('a dragged node is stored at its new height, and moves among its siblings past their middles', () => {
@@ -137,7 +137,7 @@ test('a dragged node is stored at its new height, and moves among its siblings p
   const lower = dropNode(BUG_FIXER, undefined, '1.2', { x: second.x, y: second.y + 40 });
   assert.equal(lower.refused, undefined);
   /* the row it is in moves down with it, and everything beneath them, as the standalone diagram stores it */
-  const stored = readRegistration(lower.refused === undefined ? lower.registration : '').layout;
+  const stored = readRegistration(lower.registration).layout;
   assert.deepEqual(
     [stored.get('1.2'), stored.get('1.1'), stored.get('1.1.1')?.y],
     [
@@ -146,7 +146,7 @@ test('a dragged node is stored at its new height, and moves among its siblings p
       present(corners.get('1.1.1'), "corners.get('1.1.1')").y + 40,
     ],
   );
-  assert.equal(lower.refused === undefined && lower.body, undefined);
+  assert.equal(lower.body, undefined);
   const third = present(corners.get('1.3'), "corners.get('1.3')");
   const past = dropNode(BUG_FIXER, undefined, '1.2', { x: third.x + 120, y: second.y });
   assert.equal(past.refused === undefined && past.id, '1.3');
@@ -200,17 +200,16 @@ test('two nodes that say the same are told apart by where the drop says it put t
   ];
   const drop = dropNode(TWINS, undefined, '1.1', { x: second.x + 20, y: first.y });
   assert.equal(drop.refused, undefined);
-  const made = drop.refused === undefined ? drop : assert.fail();
   assert.deepEqual(
-    [...present(made.places, 'made.places')].filter(([from, to]) => from !== to),
+    [...present(drop.places, 'drop.places')].filter(([from, to]) => from !== to),
     [
       ['1.1', '1.2'],
       ['1.1.1', '1.2.1'],
       ['1.2', '1.1'],
     ],
   );
-  const after = readBehavior(present(made.body, 'made.body'));
-  const drawn = drawnAfter(before, names, after, () => `n${next++}`, made.places);
+  const after = readBehavior(present(drop.body, 'drop.body'));
+  const drawn = drawnAfter(before, names, after, () => `n${next++}`, drop.places);
   assert.deepEqual(
     [drawn.get('1.2'), drawn.get('1.2.1'), drawn.get('1.1'), drawn.get('1.3')],
     [names.get('1.1'), names.get('1.1.1'), names.get('1.2'), names.get('1.3')],
@@ -235,7 +234,7 @@ test('a node that is let go is drawn where its files draw it, whichever of the t
     const drop = dropNode(source, registration, row[0], { x: last.x + 20, y: first.y + 25 });
     const made = drop.refused === undefined ? drop : assert.fail(drop.refused);
     const landing = landingOf({ text: source, registration }, made);
-    const body = present(made.body, 'made.body');
+    const body = present(made.body, 'drop.body');
     const at = (laid: ReturnType<typeof laidOut>, places?: ReadonlyMap<string, string>): Map<string, string> =>
       new Map(
         laid.boxes.map(box => [places?.get(box.node.id) ?? box.node.id, `${box.x.toFixed(1)},${box.y.toFixed(1)}`]),

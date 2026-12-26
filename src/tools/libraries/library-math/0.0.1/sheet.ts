@@ -166,7 +166,7 @@ export function nameOf(item: Item): string | undefined {
   if (item.kind === 'box' && item.shape === 'sub') {
     const base = item.slots[0];
     const script = item.slots[1];
-    if (base.length === 1 && base[0]?.kind === 'token' && base[0]?.tag === 'mi') {
+    if (base.length === 1 && base[0]?.kind === 'token' && base[0].tag === 'mi') {
       return `${base[0].text}_${script.map(one => (one.kind === 'token' ? one.text : '…')).join('')}`;
     }
   }
@@ -294,9 +294,7 @@ export function addCard(
     x: Math.round(at.x),
     y: Math.round(at.y),
     steps: formulas.map((formula, n) => ({ id: steps[n], formula })),
-    ...Object.fromEntries(
-      Object.entries(more).filter(([, value]) => value !== undefined && value !== false && value !== ''),
-    ),
+    ...Object.fromEntries(Object.entries(more).filter(([, value]) => value !== false && value !== '')),
   };
   return { sheet: { ...sheet, cards: [...sheet.cards, made] }, card, steps };
 }

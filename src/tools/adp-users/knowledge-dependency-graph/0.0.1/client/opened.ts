@@ -137,7 +137,7 @@ export const viewWith = ({
         if (at) {
           return addNodeAt(doc, placeAt(doc, at));
         }
-        const marked = picked?.startsWith('n.') ? Number(picked.slice(2)) : undefined;
+        const marked = picked.startsWith('n.') ? Number(picked.slice(2)) : undefined;
         const place = placeForNew(doc, marked);
         return addNode(doc, place.x, place.row);
       },
@@ -211,7 +211,7 @@ export const viewWith = ({
         return {
           icon: 'depgraph',
           title: node.label,
-          subtitle: STATES[node.state ?? 'todo']?.label ?? 'Node',
+          subtitle: STATES[stateOf(node.state)].label,
           groups: [
             [
               'Node',

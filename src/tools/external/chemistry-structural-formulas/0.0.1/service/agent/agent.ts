@@ -611,7 +611,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
     ['drawn', 'molecule'],
     (doc, args) => {
-      const drawn = present(booleanArg(args, 'drawn'), "booleanArg(args, 'drawn')");
+      const drawn = booleanArg(args, 'drawn');
       if (drawn === undefined) {
         throw new Error('drawn is true or false.');
       }

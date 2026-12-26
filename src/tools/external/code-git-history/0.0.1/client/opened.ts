@@ -202,7 +202,7 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
     keep({ by });
   };
   const goTo = (place: number): void => {
-    if (course && now) {
+    if (course) {
       void now.goTo(course.first + (span * place) / PLACES);
     }
   };
@@ -215,8 +215,7 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
     }, RESTS);
   };
   /* a history of one moment is all behind it */
-  const place =
-    sliding ?? (course && now ? (now.at >= course.last ? PLACES : ((now.at - course.first) / span) * PLACES) : 0);
+  const place = sliding ?? (course ? (now.at >= course.last ? PLACES : ((now.at - course.first) / span) * PLACES) : 0);
   const step = (by: number): void => {
     slide(Math.min(PLACES, Math.max(0, place + by)));
   };
@@ -343,9 +342,7 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
         checked: legend,
         action: () => {
           setLegend(!legend);
-          if (now) {
-            now.beside = legend ? 0 : LEGEND;
-          }
+          now.beside = legend ? 0 : LEGEND;
           keep({ legend: !legend });
         },
       },
@@ -395,7 +392,7 @@ export function useHistory({ item, host }: { item: Item; host: ToolHost }): Hist
   const bars = useMemo(() => (course ? busyness(course, BARS) : []), [course]);
   const shownAt = course && sliding !== undefined ? course.first + (span * sliding) / PLACES : (now?.at ?? 0);
   const files = now?.scene.files.size ?? 0;
-  const atEnd = !!course && !!now && now.at >= course.last;
+  const atEnd = !!course && now.at >= course.last;
   /* where less than a day passes in a second, the time is what moves */
   const day = course?.total ? (now && now.speed < 1 ? minuteOf : dayOf)(shownAt) : '';
   return {

@@ -127,7 +127,7 @@ export function withIds(given: CascadingDocument): CascadingDocument {
   const taken = new Set<string>();
   const renamed = new Map<string, string>();
   for (const element of doc.elements) {
-    if (!ID.test(element.id ?? '') || taken.has(element.id)) {
+    if (!ID.test(element.id) || taken.has(element.id)) {
       const id = freeId(doc);
       if (element.id && !renamed.has(element.id) && !taken.has(element.id)) {
         renamed.set(element.id, id);
@@ -137,7 +137,7 @@ export function withIds(given: CascadingDocument): CascadingDocument {
     taken.add(element.id);
   }
   for (const one of doc.dependencies) {
-    if (!ID.test(one.id ?? '') || taken.has(one.id)) {
+    if (!ID.test(one.id) || taken.has(one.id)) {
       one.id = freeId(doc);
     }
     taken.add(one.id);
@@ -190,7 +190,7 @@ export function cascadingSharedOf(
 export function cascadingNeedsIds(doc: CascadingDocument): boolean {
   const seen = new Set<string>();
   return [...doc.elements, ...doc.dependencies].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+    if (!ID.test(one.id) || seen.has(one.id)) {
       return true;
     }
     seen.add(one.id);

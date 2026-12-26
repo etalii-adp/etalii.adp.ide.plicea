@@ -471,7 +471,7 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
       }
       if (linesOf(commands).length && pressed(event, KEYS.contextMenu)) {
         take();
-        const at = (lost ? element : (target ?? element)).getBoundingClientRect();
+        const at = (lost ? element : target).getBoundingClientRect();
         open(commands, Math.max(at.left, 0) + 16, Math.min(at.bottom, innerHeight - 8));
         return;
       }

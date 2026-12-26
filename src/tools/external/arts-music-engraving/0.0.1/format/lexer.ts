@@ -223,7 +223,7 @@ export function lexLily(text: string): Token[] {
   const groups: Group[] = [];
   let pending: Mode | undefined;
   /* \lyricsto takes the name of a context before its music, which keeps what the next group will be */
-  let lyricsTo = false;
+  let lyricsTo = false as boolean;
   const markups: Frame[][] = [];
   /* a \score inside a markup: its next group is music, and when that group closes, the argument is there */
   let scoreNext = false;

@@ -125,7 +125,7 @@ export function caretAt(element: HTMLElement, at?: { x: number; y: number }): vo
   }
   let range: Range | null = null;
   if (at) {
-    const page = document as Document & {
+    const page = document as Omit<Document, 'caretPositionFromPoint' | 'caretRangeFromPoint'> & {
       caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
       caretRangeFromPoint?: (x: number, y: number) => Range | null;
     };

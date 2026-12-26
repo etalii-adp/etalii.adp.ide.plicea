@@ -190,10 +190,10 @@ export class Hosting {
     }
     /* the project may run another version of the document's tool now */
     this.collaboration.toolsNow();
-    if (now && (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id)) {
+    if (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id) {
       this.item = now;
       this.collaboration.trailChanged();
-    } else if (now) {
+    } else {
       this.item = now;
     }
     const doc = this.docNow();

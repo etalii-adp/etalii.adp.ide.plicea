@@ -24,7 +24,7 @@ import type {
   StoreNode,
   StoreRename,
 } from '../../../../../core/platform/service/store-host';
-import { present } from '../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../core/platform/present';
 
 type Node = StoreNode;
 
@@ -119,7 +119,7 @@ export class ItemIndex {
         return;
       }
       for (const [id, one] of Object.entries(kept.documents)) {
-        if (typeof one?.path === 'string' && Array.isArray(one.items)) {
+        if (typeof perhaps(one)?.path === 'string' && Array.isArray(one.items)) {
           this.documents.set(id, one);
         }
       }
@@ -365,7 +365,7 @@ export class ItemIndex {
     let before: readonly LinkableItem[];
     let after: readonly LinkableItem[];
     try {
-      before = compared((await this.opened(node).then(one => form.items(one.document))) ?? []);
+      before = compared(await this.opened(node).then(one => form.items(one.document)));
       after = compared(form.items(form.read(written)));
     } catch {
       return [];

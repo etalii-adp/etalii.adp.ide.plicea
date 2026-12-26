@@ -95,7 +95,7 @@ export async function startShell(): Promise<boolean> {
     toolChanged();
     pageChanged();
   });
-  const first = [...state.tabs, state.document].flatMap(item => (item ? [item, ...(item.children ?? [])] : []));
+  const first = [...state.tabs, state.document].flatMap(item => [item, ...(item.children ?? [])]);
   await pagePortal().loadKinds?.(first.map(item => item.kind));
   /* from here to the end nothing waits, so the parts take the skeleton's place before the page is painted again */
   dropSkeleton();

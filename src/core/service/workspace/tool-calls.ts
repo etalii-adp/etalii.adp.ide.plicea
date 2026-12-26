@@ -109,7 +109,7 @@ export function serveToolCalls(workspace: Workspace): void {
         throw new Refused(
           'invalid',
           kind
-            ? `The ${kind.label ?? kind.name} answers no call named ${request.name}.`
+            ? `The ${kind.label} answers no call named ${request.name}.`
             : 'That item is of no kind a tool answers calls for.',
         );
       }

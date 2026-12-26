@@ -104,7 +104,7 @@ export function readPopcorn(text: string): PopcornRead {
   } catch (error) {
     const at = error as { line?: number; column?: number; token?: { type: string; value: string } };
     if (at.line === undefined) {
-      return { fault: { message: String((error as Error).message ?? error) } };
+      return { fault: { message: error instanceof Error ? error.message : String(error) } };
     }
     if (!at.token) {
       return { fault: { message: 'This is not a sign of Popcorn.', line: at.line, column: at.column } };

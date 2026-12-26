@@ -281,7 +281,7 @@ export function describe(doc: Doc): string {
     lines.push(`Files it includes (each changed on its own item): ${score.files.slice(1).join(', ')}`);
   }
   score.books.forEach((book, at) => {
-    lines.push('', `Book ${at + 1}: ${book.headers.title ?? book.title ?? ''}`.trim());
+    lines.push('', `Book ${at + 1}: ${book.headers.title ?? book.title}`.trim());
     for (const music of book.scores) {
       lines.push(`  ${music.bars.length} bars, length ${rationalText(music.length)} whole notes.`);
       stavesOf(music.music).forEach((staff, number) => {

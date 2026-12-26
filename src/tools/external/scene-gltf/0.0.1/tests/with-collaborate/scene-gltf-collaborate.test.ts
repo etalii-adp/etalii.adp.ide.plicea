@@ -16,5 +16,5 @@ test('a model is shared as its text, and a guest may ask for the files it names'
     buffers: [{ uri: 'crate.bin', byteLength: 4 }],
     images: [{ uri: '../logo.png' }],
   });
-  assert.deepEqual(form.bytes?.(beside), ['crate.bin']);
+  assert.deepEqual(form.bytes(beside), ['crate.bin']);
 });

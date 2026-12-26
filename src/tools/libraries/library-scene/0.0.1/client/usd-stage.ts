@@ -434,7 +434,7 @@ class Builder {
             points.numbers[index * 3 + 1] ?? 0,
             points.numbers[index * 3 + 2] ?? 0,
           );
-          texture.push(uvs?.[(corner + at) * 2] ?? 0, uvs?.[(corner + at) * 2 + 1] ?? 0);
+          texture.push(uvs[(corner + at) * 2] ?? 0, uvs[(corner + at) * 2 + 1] ?? 0);
           return positions.length / 3 - 1;
         };
         const first = of(0);

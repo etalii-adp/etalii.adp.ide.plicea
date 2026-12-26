@@ -166,7 +166,7 @@ function menuOf(
           under && adding(under[0], under[1]),
           entity.sort === 'class' && adding('individual', 'Add Individual'),
           '-',
-          known && entity && host.links.entry(item, keyOfEntity(known, entity.value), locked),
+          known && host.links.entry(item, keyOfEntity(known, entity.value), locked),
           '-',
           {
             label: 'Delete',

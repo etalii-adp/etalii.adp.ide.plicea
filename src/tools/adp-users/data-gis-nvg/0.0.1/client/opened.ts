@@ -31,7 +31,7 @@ import { newExampleFile } from '../disk/starter';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { toolboxGroups } from './toolbox.tsx';
 import { entryXml, GRAPHIC_PIXELS, entryShape, measuredXml, sizeShown } from './toolbox';
-import { symbolSetOf, drawingHintsOf, symbolSizeOf, DEFAULT_SYMBOL_SIZE } from './tool-settings';
+import { symbolSetOf, drawingHintsOf, symbolSizeOf } from './tool-settings';
 import { added, placesOf, drawnXml, rewrite, reshaped } from './operations';
 import { featuresOf } from './geo';
 import { documentOf } from './rows';
@@ -243,13 +243,13 @@ export function useNvgData({
   const mode = shows === 'map' ? 'map' : 'table';
   /* an entry of the Toolbox that was clicked is placed on the map with a click, or drawn place by place, a right click
      ending it (ToolboxEntry.draws); then Select is chosen again, as it is with Escape */
-  const armed = way && !isDrawing(way) && way !== SELECT && host ? entryShape(way, symbolSetOf(host, item)) : undefined;
+  const armed = way && !isDrawing(way) && way !== SELECT ? entryShape(way, symbolSetOf(host, item)) : undefined;
   /* what the standard says of the places of the graphic armed, in the order they are clicked, as mil-sym-ts documents
      it (Peter, 2026-12-15: placing the main attack was "tediously difficult") */
   const [guide, guided] = useState<{ symbol: string; text: string } | null>(null);
   const symbol = armed && armed.geometry !== 'point' && !armed.measured ? armed.symbol : undefined;
   /* the hint is said only where the settings of the tool ask for it (Drawing hints) */
-  const hints = !!host && drawingHintsOf(host);
+  const hints = drawingHintsOf(host);
   useEffect(() => {
     if (!symbol || !hints || guide?.symbol === symbol) {
       return;
@@ -290,7 +290,7 @@ export function useNvgData({
     };
   }, [!!armed]);
   /* whether the map says the labels of its elements, as this browser keeps it (the button beside the search) */
-  const [labels, shownLabels] = useState(() => host?.shell.looked(LABELS_LOOK) !== false);
+  const [labels, shownLabels] = useState(() => host.shell.looked(LABELS_LOOK) !== false);
   if (!doc) {
     return { stop: 0 as const };
   }
@@ -345,7 +345,7 @@ export function useNvgData({
             ),
         };
   /* the symbols are drawn as large as the settings of the tool say (Symbol size) */
-  const size = host ? symbolSizeOf(host) : DEFAULT_SYMBOL_SIZE;
+  const size = symbolSizeOf(host);
   sizeSymbols(size);
   labelSymbols(labels);
   return {

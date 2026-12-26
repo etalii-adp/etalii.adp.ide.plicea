@@ -96,7 +96,7 @@ import { extentOf, markKey, type Marks } from '../../../../libraries/library-mat
 import { changeBy, severalOf, sheetOf } from './properties';
 import { itemKey, partsOfKey, readOf, saidOf } from './shared';
 import { CARD_WAY, commandOfEntry, WAYS } from './toolbox';
-import { present } from '../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../core/platform/present';
 
 /* what a sheet asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -552,7 +552,7 @@ export function useMathSheet({
       const range = selectedRange(now.state);
       const row = caretRow(now.state);
       const items = range ? row.slice(range[0], range[1]) : now.state.row;
-      void navigator.clipboard?.writeText(linearOf(items));
+      void perhaps(navigator.clipboard)?.writeText(linearOf(items));
       if (event.key === 'x' && range) {
         const answer = pressed(now.state, { key: 'Backspace' });
         if (answer) {
@@ -562,21 +562,23 @@ export function useMathSheet({
       return true;
     }
     if (control && event.key === 'v') {
-      void navigator.clipboard?.readText().then(
-        text => {
-          try {
-            const current = typingNow.current;
-            if (current) {
-              update(inserted(current.state, formulaFrom(text)));
+      void perhaps(navigator.clipboard)
+        ?.readText()
+        .then(
+          text => {
+            try {
+              const current = typingNow.current;
+              if (current) {
+                update(inserted(current.state, formulaFrom(text)));
+              }
+            } catch (error) {
+              host.problems.failed(item, saidOf(error));
             }
-          } catch (error) {
-            host.problems.failed(item, saidOf(error));
-          }
-        },
-        () => {
-          host.problems.failed(item, 'The clipboard could not be read.');
-        },
-      );
+          },
+          () => {
+            host.problems.failed(item, 'The clipboard could not be read.');
+          },
+        );
       return true;
     }
     if (!control && !event.altKey && event.key.length === 1) {
@@ -847,14 +849,16 @@ export function useMathSheet({
     return entry ? ['-', entry] : [];
   };
   const copy = (text: string, said: string): void =>
-    void navigator.clipboard?.writeText(text).then(
-      () => {
-        host.shell.toast(`Copied ${said}`);
-      },
-      () => {
-        host.problems.failed(item, 'The formula could not be copied to the clipboard.');
-      },
-    );
+    void perhaps(navigator.clipboard)
+      ?.writeText(text)
+      .then(
+        () => {
+          host.shell.toast(`Copied ${said}`);
+        },
+        () => {
+          host.problems.failed(item, 'The formula could not be copied to the clipboard.');
+        },
+      );
   const viewOf = (card: string): 'notation' | 'linear' | 'tree' => views.get(card) ?? 'notation';
   const showAs = (card: string, as: 'notation' | 'linear' | 'tree'): void => {
     setViews(now => {

@@ -34,7 +34,7 @@ export function useColumnEdge(props: ColumnEdgeProps): DrawnColumnEdge {
     }
     event.preventDefault();
     event.stopPropagation();
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture(event.pointerId);
     start.current = { x: event.clientX, width };
   };
   const onPointerMove = (event: PointerEvent<HTMLSpanElement>) => {

@@ -26,7 +26,7 @@ import {
   type DrawWay,
 } from '../../../../../libraries/library-geo/0.0.1/public';
 import { meta } from './meta';
-import { present } from '../../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = GeoDocument;
@@ -342,7 +342,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 const isDocument = (value: unknown): value is Doc =>
   typeof value === 'object' &&
   value !== null &&
-  (value as Doc).type === 'FeatureCollection' &&
+  perhaps<unknown>((value as Doc).type) === 'FeatureCollection' &&
   Array.isArray((value as Doc).features);
 
 export const agent: AgentForm<Doc> = {

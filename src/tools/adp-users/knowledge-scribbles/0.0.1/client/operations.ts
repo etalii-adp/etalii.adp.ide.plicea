@@ -299,7 +299,7 @@ function changed(
     return doc;
   }
   const named = new Set(ids);
-  let any = false;
+  let any = false as boolean;
   const objects = doc.objects.map(object => {
     if (!named.has(object.id)) {
       return object;
@@ -691,7 +691,7 @@ export function eraseArea(
     return doc;
   }
   const added: ScribblesStroke[] = [];
-  let cut = false;
+  let cut = false as boolean;
   const objects = doc.objects.flatMap((object): ScribblesObject[] => {
     if (object.type !== 'stroke') {
       return [object];

@@ -114,7 +114,7 @@ class Session {
       : [];
     const opened = (await this.request('session/new', { cwd: folder, mcpServers }, START_MS)) as {
       sessionId?: string;
-    };
+    } | null;
     if (!opened?.sessionId) {
       throw new Error('The agent opened no session.');
     }
@@ -160,7 +160,7 @@ class Session {
         () => {
           this.notify('session/cancel', { sessionId: this.sessionId });
         },
-      )) as { stopReason?: string };
+      )) as { stopReason?: string } | null;
       const stopped =
         done?.stopReason && done.stopReason !== 'end_turn' ? `\n\n(The agent stopped: ${done.stopReason}.)` : '';
       return { text: turn.text.trim() + stopped, itemIds: [], steps: turn.steps };

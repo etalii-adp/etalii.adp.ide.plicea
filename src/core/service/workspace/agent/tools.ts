@@ -4,6 +4,7 @@
    document is one command of the person who asked, named "Agent: ..." in History, so that Undo takes it back and every
    canvas that shows it follows. The same functions go to a model through its API (model.ts) and to a coding agent
    through MCP (mcp.ts). */
+import { perhaps } from '../../../platform/present';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type {
   AgentEffect,
@@ -93,7 +94,7 @@ function ofType(schema: AgentSchema, value: unknown): boolean {
   }
 }
 const shown = (value: unknown): string => {
-  const said = JSON.stringify(value) ?? String(value);
+  const said = perhaps(JSON.stringify(value)) ?? String(value);
   return said.length > 80 ? `${said.slice(0, 77)}...` : said;
 };
 const quoted = (path: string): string => `"${path}"`;

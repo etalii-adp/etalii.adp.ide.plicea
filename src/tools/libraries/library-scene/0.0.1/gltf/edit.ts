@@ -67,7 +67,7 @@ export function rename(json: GltfJson, key: string, name: string): string[] {
 export function placeNode(json: GltfJson, key: string, to: Partial<Placed>): string[] {
   const { node } = nodeAt(json, key);
   const next = { ...placedOf(node), ...to };
-  for (const [name, value] of Object.entries(next)) {
+  for (const [name, value] of Object.entries<readonly number[]>(next)) {
     if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite)) {
       throw new Error(`${name} is three numbers.`);
     }

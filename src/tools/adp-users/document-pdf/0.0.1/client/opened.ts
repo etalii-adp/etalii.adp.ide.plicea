@@ -192,7 +192,8 @@ interface Reading {
 function useFile(host: ToolHost, item: Item, path: string, marked: readonly number[]): Reading {
   const [reading, setReading] = useState<Reading>({ path, pages: [], done: false });
   useEffect(() => {
-    let left = false;
+    let left = false as boolean;
+    const isLeft = (): boolean => left;
     let file: OpenPdf | undefined;
     setReading({ path, pages: [], done: false });
     if (!path) {
@@ -215,7 +216,7 @@ function useFile(host: ToolHost, item: Item, path: string, marked: readonly numb
       let said = performance.now();
       for (const [at, page] of order.entries()) {
         const text = await opened.text(page);
-        if (left) {
+        if (isLeft()) {
           return;
         }
         pages[page - 1] = text;
@@ -334,8 +335,7 @@ function selectedText(room: HTMLElement | null, pages: Reading['pages']): { page
   const own = spans.filter(span => sheet.contains(span));
   const [start, end] = [own[0], own[own.length - 1]];
   const from = Number(start.dataset.from) + (start.contains(range.startContainer) ? range.startOffset : 0);
-  const to =
-    Number(end.dataset.from) + (end.contains(range.endContainer) ? range.endOffset : (end.textContent ?? '').length);
+  const to = Number(end.dataset.from) + (end.contains(range.endContainer) ? range.endOffset : end.textContent.length);
   const found = trimmed(page.text, { from, to });
   return found.to > found.from ? { page, range: found } : null;
 }
@@ -956,7 +956,7 @@ export function useChooser(
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   useEffect(() => {
-    let left = false;
+    let left = false as boolean;
     host.hierarchy.filesEnding(item, '.pdf').then(
       found => {
         if (!left) {

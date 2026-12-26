@@ -6,12 +6,11 @@ import { sha1 } from '@noble/hashes/legacy.js';
 import { scrypt as scryptOf } from '@noble/hashes/scrypt.js';
 import { sha256, sha512 } from '@noble/hashes/sha2.js';
 
-type Algorithm = 'sha1' | 'sha256' | 'sha512';
-const HASHES = { sha1, sha256, sha512 };
+const HASHES: Partial<Record<string, typeof sha1 | typeof sha256 | typeof sha512>> = { sha1, sha256, sha512 };
 const encoder = new TextEncoder();
 const bytesOf = (data: string | Uint8Array): Uint8Array => (typeof data === 'string' ? encoder.encode(data) : data);
 const hashOf = (algorithm: string) => {
-  const hash = HASHES[algorithm.toLowerCase() as Algorithm];
+  const hash = HASHES[algorithm.toLowerCase()];
   if (!hash) {
     throw new Error(`The online version has no hash ${algorithm}.`);
   }

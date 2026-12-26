@@ -309,10 +309,10 @@ test('every change is written from the picture as it was read, and Undo leads ba
   /* Undo puts the bytes back that were there, which this page made */
   held.file = 'png: 0 0 1';
   await see();
-  assert.deepEqual([session.worked?.doc.turn, session.worked?.doc.marks.length], [0, 1]);
+  assert.deepEqual([session.worked.doc.turn, session.worked.doc.marks.length], [0, 1]);
   held.file = 'png:';
   await see();
-  assert.equal(session.worked?.doc.marks.length, 0);
+  assert.equal(session.worked.doc.marks.length, 0);
   /* a file another program wrote is a picture of its own */
   held.file = 'png:other';
   await see();
@@ -350,7 +350,7 @@ test('a change is not written over what another made of the file, and one that i
   held.refuses = true;
   session.change(doc => void addMark(doc, box()), 'Draw rectangle');
   await done();
-  assert.deepEqual([written, session.worked?.doc.marks.length], [[], 0]);
+  assert.deepEqual([written, session.worked.doc.marks.length], [[], 0]);
 });
 
 test('a picture that moves is not changed, and another may take its place', async () => {

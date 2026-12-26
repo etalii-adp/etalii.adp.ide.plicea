@@ -7,6 +7,7 @@
    a click selects, with Shift or Ctrl adding; the button that moves a canvas moves the view, and a right click that
    did not move opens the menu; the wheel zooms. A left drag turns the view around what it looks at, since a frame
    selects nothing in depth. */
+import { perhaps } from '../../../../../core/platform/present';
 import { addsToSelection, menuAfterPress, moveButton, wheelTurn } from '../../../../../core/client/common/tool/kit';
 import type { Three, ThreeKit } from './three';
 
@@ -92,7 +93,7 @@ export class Viewport {
     this.handles.setSize(0.8);
     this.handles.addEventListener('dragging-changed', event => {
       this.dragging = !!(event as { value?: unknown }).value;
-      const object = this.handles.object;
+      const object = perhaps(this.handles.object);
       const key = object?.userData.key as string | undefined;
       if (!this.dragging && object && key) {
         this.asks.placed(key, {
@@ -210,7 +211,7 @@ export class Viewport {
     if (!objects.length) {
       /* everything is its shapes: the marks of a camera and of a light stand far from what they look at and light */
       this.content.traverse(one => {
-        if ((one as Three.Mesh).isMesh) {
+        if ((one as Partial<Three.Mesh>).isMesh) {
           box.expandByObject(one);
         }
       });

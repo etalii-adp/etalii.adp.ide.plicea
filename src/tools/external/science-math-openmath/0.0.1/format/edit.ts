@@ -198,7 +198,7 @@ export function renamedVariable(sheet: Sheet, step: string, from: string, to: st
   if (!/^[A-Za-z_]\w*$/.test(to)) {
     throw new Error('A variable is named by a word of letters, digits and _.');
   }
-  let found = false;
+  let found = false as boolean;
   const rename = (om: Om): Om => {
     if (om.kind === 'OMV' && om.name === from) {
       found = true;

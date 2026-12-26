@@ -355,8 +355,7 @@ let relating = false;
    selects one alone, Shift or Ctrl adds one or takes it out, and a frame drawn on the empty plane selects the cards it
    touches. What is selected anywhere else is the one item that is selected. */
 let chosen: string[] = [];
-const chosenNow = (): string[] =>
-  state.selected && chosen.includes(state.selected.id) ? chosen : state.selected ? [state.selected.id] : [];
+const chosenNow = (): string[] => (chosen.includes(state.selected.id) ? chosen : [state.selected.id]);
 /* selects the cards of some items of the level that shows, the last of them as the selected item; none selects the
    level itself */
 function choose(ids: readonly string[]): void {

@@ -283,7 +283,7 @@ export function outlineOf(json: GltfJson, scene = json.scene ?? 0): Outline[] {
 export function parentsOf(json: GltfJson): Map<number, number> {
   const parents = new Map<number, number>();
   (json.nodes ?? []).forEach((node, index) => {
-    for (const child of Array.isArray(node?.children) ? node.children : []) {
+    for (const child of Array.isArray(node.children) ? node.children : []) {
       if (!parents.has(child)) {
         parents.set(child, index);
       }

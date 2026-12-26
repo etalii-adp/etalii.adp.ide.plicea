@@ -55,7 +55,7 @@ export function readTime(text: string | undefined): number | undefined {
       continue;
     }
     const [year, month, dayOfMonth] = date(parts.slice(1, 4));
-    const [hour, minute, second] = parts.slice(4, 7).map(part => (part === undefined ? 0 : Number(part)));
+    const [hour, minute, second] = parts.slice(4, 7).map(part => Number(part || 0));
     if (month === undefined) {
       return undefined;
     }

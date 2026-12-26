@@ -386,7 +386,7 @@ export function sproutAngle(molecule: Molecule, atom: Atom): number {
     around.length === 1
       ? (neighbours.get(present(around[0], 'around[0]').id) ?? [])
           .map(id => present(byId.get(id), 'byId.get(id)'))
-          .find(one => one && one.id !== atom.id)
+          .find(one => one.id !== atom.id)
       : undefined;
   return present(
     anglesFor(atom, around, 1, { linear: isLinear(molecule, atom.id), ...(before ? { before } : {}) })[0],

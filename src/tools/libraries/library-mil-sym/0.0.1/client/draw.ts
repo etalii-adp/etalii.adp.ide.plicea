@@ -2,6 +2,7 @@
    page asks for one: its 9 MB stay out of every page until a tool draws a symbol (etalii.adp spec 117, FR-025). What a
    symbol is comes from its lookup, an icon as SVG from its icon renderer, and a tactical graphic as GeoJSON from its web
    renderer, on the places the tool gives it. */
+import { perhaps } from '../../../../../core/platform/present';
 import type * as MilSym from '@armyc2.c5isr.renderer/mil-sym-ts-web';
 import { ANCHOR_POINTS } from '../anchor-points';
 import type { FigurePart, Position } from '../../../library-geo/0.0.1/public';
@@ -40,7 +41,7 @@ export function knownCode(lib: Library, code: string): string | undefined {
   const lookup = lib.MSLookup.getInstance();
   for (const kept of [6, 4, 2]) {
     const tried = code.slice(0, 10) + code.slice(10, 10 + kept).padEnd(6, '0') + code.slice(16);
-    if (lookup.getMSLInfo(tried)) {
+    if (perhaps(lookup.getMSLInfo(tried))) {
       return tried;
     }
   }
@@ -316,7 +317,7 @@ export async function symbolPicture(
   if (!made) {
     return undefined;
   }
-  const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
+  const bounds = made.getImageBounds();
   const symbol = made.getSymbolBounds();
   const picture: SymbolPicture = {
     svg: made.getSVG(),
@@ -546,7 +547,7 @@ export async function symbolList(scheme: string, search: string): Promise<readon
   const wanted = search.trim().toLowerCase();
   const found: SymbolInfo[] = [];
   for (const basic of lookup.getIDList(known.version)) {
-    const info = lookup.getMSLInfo(basic, known.version);
+    const info = perhaps(lookup.getMSLInfo(basic, known.version));
     if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) {
       continue;
     }

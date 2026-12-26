@@ -1,5 +1,7 @@
 /* A Spec Kit item, as its tool reads it: the text of its .speckit.yaml file, as it is (etalii.adp spec 112). What the
    designer shows is read from the files of the Spec Kit project that file names (client/project.ts). */
+import { perhaps } from '../../../../../core/platform/present';
+
 export type SpecKitDocument = string;
 
 /* A Spec Kit item as a collaboration shares it (spec 102, applied to etalii.adp spec 112): the text of its .speckit.yaml
@@ -38,7 +40,7 @@ export function isShared(value: unknown): value is SharedSpecKit {
     Array.isArray(unwritable) &&
     unwritable.every(one => typeof one === 'string') &&
     typeof files === 'object' &&
-    files !== null &&
+    perhaps<unknown>(files) !== null &&
     !Array.isArray(files) &&
     Object.values(files).every(one => one === null || typeof one === 'string')
   );

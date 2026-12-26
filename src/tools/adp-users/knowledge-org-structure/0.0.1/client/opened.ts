@@ -1,6 +1,7 @@
 /* What the organization structure's tool is made of beside what it draws (opened.tsx): the Toolbox, which offers each
    type of unit by its sort, the ways to work (Select, and Relation to draw a line between two units), what is added
    where, and the Properties of a unit and of a line. */
+import { perhaps } from '../../../../../core/platform/present';
 import type { Laid } from './layout';
 import type { Collaborator, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
@@ -139,7 +140,7 @@ export const viewWith = ({
           return {
             icon: 'relation',
             title: `${named(line.from)} → ${named(line.to)}`,
-            subtitle: LINE_TYPES[line.type]?.label ?? 'Line',
+            subtitle: perhaps(LINE_TYPES[line.type])?.label ?? 'Line',
             groups: [
               [
                 'Line',

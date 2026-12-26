@@ -86,11 +86,11 @@ export const FAMILIES: Readonly<Record<Family, { label: string; colour: string }
   decorator: { label: 'Wrappers', colour: 'yellow' },
   leaf: { label: 'Leaves', colour: 'blue' },
 };
+const FAMILY_COLOURS: Partial<Record<string, string>> = { composite: 'green', decorator: 'yellow' };
 /* the colour a node is filled with: composites green, wrappers yellow, a Check blue, a Do grey, an Ask the user and a
    Delegate teal */
 export const colourOf = (kind: string): string =>
-  ({ composite: 'green', decorator: 'yellow' })[familyOf(kind) as 'composite'] ??
-  (kind === 'check' ? 'blue' : kind === 'action' ? 'muted' : 'teal');
+  FAMILY_COLOURS[familyOf(kind)] ?? (kind === 'check' ? 'blue' : kind === 'action' ? 'muted' : 'teal');
 
 /* the element of a node, as the page names what is selected */
 export const elementOf = (id: string): string => `n.${id}`;

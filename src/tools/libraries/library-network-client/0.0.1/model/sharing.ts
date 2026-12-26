@@ -41,7 +41,7 @@ export function docOf(shared: NetShared): NetDocument {
 export function needsIds(doc: NetDocument): boolean {
   const seen = new Set<string>();
   return [...(doc.variables ?? []), ...doc.requests].some(one => {
-    const isBad = !ID.test(one.id ?? '') || seen.has(one.id);
+    const isBad = !ID.test(one.id) || seen.has(one.id);
     seen.add(one.id);
     return isBad;
   });
@@ -52,7 +52,7 @@ export function sharedOf(ordersOf: SharingKit['ordersOf'], doc: NetDocument, bef
   const taken = new Set<string>();
   const placed = (t: 'r' | 'v', list: ReadonlyArray<NetRequest | Variable>): NetObject[] => {
     const ids = list.map(one => {
-      const id = ID.test(one.id ?? '') && !taken.has(one.id) ? one.id : newShortGuid();
+      const id = ID.test(one.id) && !taken.has(one.id) ? one.id : newShortGuid();
       taken.add(id);
       return `${t}.${id}`;
     });
@@ -61,7 +61,7 @@ export function sharedOf(ordersOf: SharingKit['ordersOf'], doc: NetDocument, bef
   };
   return {
     objects: [
-      { id: DOCUMENT, t: 'd', order: 0, client: doc.client ?? 1 },
+      { id: DOCUMENT, t: 'd', order: 0, client: doc.client },
       ...placed('v', doc.variables ?? []),
       ...placed('r', doc.requests),
     ],

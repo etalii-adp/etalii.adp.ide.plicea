@@ -74,7 +74,7 @@ export async function modelOf(kit: ThreeKit, bytes: Uint8Array, files: Files, fo
     const cameras = new Map<string, Three.Camera>();
     const materials = new Map<string, Three.Material>();
     for (const [object, said] of gltf.parser.associations) {
-      if ((object as Three.Object3D).isObject3D && said.nodes !== undefined) {
+      if ((object as Partial<Three.Object3D>).isObject3D && said.nodes !== undefined) {
         const one = object as Three.Object3D;
         /* a node that carries a mesh of several parts is a group of them: the group is the node */
         if (

@@ -72,7 +72,7 @@ import { drawnFrom, keyedOn, usedOn, type Target } from './operations';
 import { edited, readOf, saidOf } from './shared';
 import { severalOf, sheetOf } from './properties';
 import { elementOfKey, ERASE, WAYS, wayOf, type WayOf } from './toolbox';
-import { present } from '../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../core/platform/present';
 
 /* what a structural formula asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -553,14 +553,16 @@ export function useStructuralFormula({
         return smilesOf(molecule, only.size === molecule.atoms.length ? undefined : only);
       })
       .join('.');
-    void navigator.clipboard?.writeText(text).then(
-      () => {
-        host.shell.toast(`Copied ${text}`);
-      },
-      () => {
-        host.problems.failed(item, 'The SMILES could not be copied to the clipboard.');
-      },
-    );
+    void perhaps(navigator.clipboard)
+      ?.writeText(text)
+      .then(
+        () => {
+          host.shell.toast(`Copied ${text}`);
+        },
+        () => {
+          host.problems.failed(item, 'The SMILES could not be copied to the clipboard.');
+        },
+      );
   };
   /* what can be done to what is selected, for its context menu */
   const actions = (keys: readonly string[]): MenuEntry[] => {

@@ -856,7 +856,7 @@ class Parser {
         body,
         line,
         ...(gives ? { gives } : {}),
-        ...(shared && this.self !== undefined ? { shared } : {}),
+        ...(this.self !== undefined ? { shared } : {}),
       };
     });
     if (!made) {

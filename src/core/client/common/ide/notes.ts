@@ -91,7 +91,7 @@ function sheetOf(note: Note, level: Item): PropSheet {
   const words = (item ? openedProject().content.text(item) : note.text) ?? '';
   const lines = read(words);
   const boxes = lines.filter(line => line.kind === 'check');
-  const done = boxes.filter(box => box.kind === 'check' && box.checked).length;
+  const done = boxes.filter(box => box.checked).length;
   const from = lockOf(level);
   return {
     icon: 'note',

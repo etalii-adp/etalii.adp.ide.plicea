@@ -478,7 +478,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   /* a font that arrives later moves the texts */
   useEffect(() => {
     let gone = false;
-    void globalThis.document.fonts?.ready.then(() => {
+    void globalThis.document.fonts.ready.then(() => {
       if (!gone) {
         measuredAgain(count => count + 1);
       }
@@ -1489,7 +1489,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     boxes,
     corners,
     handles: handles && resized ? pageHandles(single ?? { box: resized, matrix: IDENTITY }, toPage) : [],
-    turn: handles && corners ? turnHandle(corners, 26) : undefined,
+    turn: handles ? turnHandle(corners, 26) : undefined,
     path,
     drawing:
       drawing === undefined ? undefined : { d: drawing, transform: writeTransform(toPageMatrix(view, page.k), 8) },

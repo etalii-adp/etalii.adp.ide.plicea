@@ -34,7 +34,7 @@ import {
 } from '../../client/operations';
 import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
-import { present } from '../../../../../../core/platform/present';
+import { perhaps, present } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = MindMapDocument;
@@ -667,7 +667,7 @@ const isDocument = (value: unknown): value is Doc =>
   typeof value === 'object' &&
   value !== null &&
   typeof (value as Doc).root === 'object' &&
-  (value as Doc).root !== null &&
+  perhaps<unknown>((value as Doc).root) !== null &&
   typeof (value as Doc).root.text === 'string';
 
 export const agent: AgentForm<Doc> = {

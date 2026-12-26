@@ -266,7 +266,7 @@ test('the ways of a place are listed with their groups, and applied as one step 
   ]);
   /* as the agent reads them */
   assert.equal(
-    languageCalls(said).fixes.agent?.said?.(listed, {}),
+    languageCalls(said).fixes.agent?.said(listed, {}),
     '1 Make it even (fix)\n2 Make every such even:\n  2.1 In the file (fix)\n  2.2 In the project (fix)\n3 More:\n  3.1 Begin with a remark',
   );
   /* at a place with no finding the fixes of a finding are not offered */

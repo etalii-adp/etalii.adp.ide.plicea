@@ -64,7 +64,8 @@ const written = (path: string): boolean => isBeside(path.slice(path.lastIndexOf(
    file is under the name. Paths are from the root with / between their folders, and the root is ''. */
 export const byFolder: Watcher = (root, hint, failed) => {
   const watched = new Map<string, { watcher: FSWatcher; file: number }>();
-  let stopped = false;
+  let stopped = false as boolean;
+  const isStopped = (): boolean => stopped;
   const under = (path: string, name: string): string => (path ? `${path}/${name}` : name);
   /* lets a folder go, with the folders in it */
   const drop = (path: string): void => {
@@ -90,7 +91,7 @@ export const byFolder: Watcher = (root, hint, failed) => {
     } else if (was) {
       return;
     }
-    if (stopped || !about?.isDirectory()) {
+    if (isStopped() || !about?.isDirectory()) {
       return;
     }
     let watcher: FSWatcher;
@@ -113,7 +114,7 @@ export const byFolder: Watcher = (root, hint, failed) => {
       if (path && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         return;
       }
-      if (!stopped) {
+      if (!isStopped()) {
         failed(error);
       }
       return;
@@ -152,7 +153,7 @@ export function watch(
   let settle: ReturnType<typeof setTimeout> | undefined;
   let first = 0;
   let again: ReturnType<typeof setInterval> | undefined;
-  let stopped = false;
+  let stopped = false as boolean;
   const hand = (): void => {
     settle = undefined;
     const paths = [...hints];
@@ -187,7 +188,7 @@ export function watch(
     }
     /* hints that keep coming do not keep a change from being told */
     settle = setTimeout(hand, Math.max(0, Math.min(timing.settleMs, first + timing.longestMs - now)));
-    settle.unref?.();
+    (settle as { unref?: () => void }).unref?.();
   };
   let stop = (): void => undefined;
   const failed = (error: unknown): void => {
@@ -201,7 +202,7 @@ export function watch(
     again = setInterval(() => {
       hint(null, to.held);
     }, timing.againMs);
-    again.unref?.();
+    (again as { unref?: () => void }).unref?.();
   };
   stop = watcher(folder, hint, failed);
   return () => {

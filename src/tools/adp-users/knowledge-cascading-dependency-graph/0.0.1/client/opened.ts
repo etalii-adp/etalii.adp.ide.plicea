@@ -160,7 +160,7 @@ export const viewWith = ({
         if (at) {
           return addElementAt(doc, placeAt(doc, at));
         }
-        const marked = picked?.startsWith('e.') ? Number(picked.slice(2)) : undefined;
+        const marked = picked.startsWith('e.') ? Number(picked.slice(2)) : undefined;
         const place = placeForNew(doc, marked);
         return addElement(doc, place.x, place.y);
       },

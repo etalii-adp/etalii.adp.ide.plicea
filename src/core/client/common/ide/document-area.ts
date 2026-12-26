@@ -483,7 +483,7 @@ export function renderTabs(): void {
   const item = state.document;
   /* every group the document area is split into has its row of tabs: the active one's is the window's tabs, each other
      one's what it holds */
-  const others = state.editors && inactiveGroups();
+  const others = inactiveGroups();
   untracked(() => {
     counted = tabs.map(sharedBy).join();
     const row = (id: string, tabs: readonly Item[], open: Item, active: boolean): void => {

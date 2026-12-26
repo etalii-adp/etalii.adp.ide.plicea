@@ -129,7 +129,7 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
   const mines = (await graphicFigure('app6b', 'GHMPOFA--------', places, {}, scaleAt(14, 52))).find(
     part => part.kind === 'image',
   );
-  assert.ok(mines && mines.kind === 'image');
+  assert.ok(mines);
   const svg = atob(mines.href.slice(mines.href.indexOf(',') + 1));
   assert.ok(svg.includes('#FF8080') && !/#00FF00/i.test(svg), 'the mines of a hostile minefield are light red');
   /* an APP-6D friendly boundary as well */

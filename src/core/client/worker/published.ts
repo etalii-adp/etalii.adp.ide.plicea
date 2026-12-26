@@ -11,6 +11,7 @@
 
    git's work is done by the browser's git (cherry-pick, reset, patch and apply), so the replay is what the
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
+import { perhaps } from '../../platform/present';
 import { ignored } from '../../log';
 import git from 'isomorphic-git';
 import type { Git } from '../../git/port';
@@ -73,7 +74,7 @@ const text = (data: unknown): string =>
 export async function recordOf(p: Published): Promise<CloneRecord | undefined> {
   try {
     const kept = JSON.parse(text(await p.fs.promises.readFile(p.record, 'utf8'))) as CloneRecord;
-    return kept.format === 1 && typeof kept.published === 'string' ? kept : undefined;
+    return perhaps<unknown>(kept.format) === 1 && typeof kept.published === 'string' ? kept : undefined;
   } catch {
     return undefined;
   }

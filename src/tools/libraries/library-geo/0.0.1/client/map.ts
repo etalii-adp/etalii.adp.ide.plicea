@@ -433,7 +433,7 @@ export function useMapPlane({
   /* what is being drawn as it will be, the pointer's place its next: none until it has two places */
   const [previewed, preview] = useState<readonly FigurePart[]>([]);
   const ahead = pointer ? [...sketch, pointer] : sketch;
-  const previewKey = drawing && edit?.preview && ahead.length > 1 ? `${shown?.zoom}|${JSON.stringify(ahead)}` : '';
+  const previewKey = drawing && edit.preview && ahead.length > 1 ? `${shown?.zoom}|${JSON.stringify(ahead)}` : '';
   useEffect(() => {
     if (!previewKey || !edit?.preview || !shown) {
       return void preview([]);

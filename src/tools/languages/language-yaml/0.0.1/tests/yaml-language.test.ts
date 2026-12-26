@@ -78,8 +78,8 @@ test('it serves YAML files everywhere, with a language service that is part of P
 test('fetching a schema from the internet is a setting of the person alone, and switched off', () => {
   const fetching = settings.find(one => one.key === 'fetchSchemas');
   assert.equal(fetching?.own, true);
-  assert.equal(fetching?.fallback, false);
-  assert.equal(fetching?.kind, 'toggle');
+  assert.equal(fetching.fallback, false);
+  assert.equal(fetching.kind, 'toggle');
   /* and the network is asked through ide-io alone, which the tool declares */
   assert.deepEqual(io, { anyHost: true });
 });
@@ -137,7 +137,7 @@ test('a file whose schema is on the internet is checked for its form only, with 
   assert.equal(found.length, 1);
   assert.equal(found[0]?.severity, 'remark');
   assert.match(
-    found[0]?.message ?? '',
+    found[0].message,
     /Settings > Tools > YAML language, Fetch schemas from the internet\), so this file is checked for its form only\.$/,
   );
   await call('closed', { file: 'far.yaml' }, host);

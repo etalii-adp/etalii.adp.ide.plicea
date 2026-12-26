@@ -68,10 +68,10 @@ test('the row of the Properties offers what the Settings say, every base layer a
     row.options?.map(([id]) => id),
     ['', ...BASE_IDS],
   );
-  assert.match(row.options?.[0]?.[1] ?? '', /As the Settings say \(OpenStreetMap\)/);
-  row.set?.('topo');
+  assert.match(row.options[0]?.[1] ?? '', /As the Settings say \(OpenStreetMap\)/);
+  row.set('topo');
   assert.equal(chosen, 'topo');
-  row.set?.('');
+  row.set('');
   assert.equal(chosen, undefined, 'choosing what the Settings say forgets the choice');
   const odd = baseChoice(
     host,

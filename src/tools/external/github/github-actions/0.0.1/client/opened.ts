@@ -810,7 +810,7 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
         ...offered(),
       ];
     }
-    const at = part.what === 'step' ? part.at : 0;
+    const { at } = part;
     return [
       renames(element),
       '-',
@@ -986,7 +986,7 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
   /* where the line that shows where a dragged step lands is */
   const landing = ((): { x: number; y: number } | null => {
     const card = dragging?.to && laid.byId.get(dragging.to.job);
-    return card && dragging?.to ? { x: card.x, y: card.y + CARD.head + dragging.to.place * CARD.row } : null;
+    return card && dragging.to ? { x: card.x, y: card.y + CARD.head + dragging.to.place * CARD.row } : null;
   })();
   /* the box of what another marked, where it shows */
   const boxOf = (element: string): { x: number; y: number; width: number; height: number } | undefined => {

@@ -320,7 +320,7 @@ export function useHierarchySurface(props: HierarchySurfaceProps): DrawnHierarch
     const box = id === null ? null : pageRef.current?.querySelector(`.hs-box[data-node-id="${id}"]`);
     if (box !== null && box !== undefined) {
       revealing.current = null;
-      box.scrollIntoView?.({ block: 'nearest' });
+      box.scrollIntoView({ block: 'nearest' });
     }
   });
 

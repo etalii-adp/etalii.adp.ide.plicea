@@ -102,9 +102,7 @@ test('eighths are beamed by the beat of their time, and written beams are kept',
     present(present(pages[0], 'pages[0]').systems[0], "present(pages[0], 'pages[0]').systems[0]").sign.staves[0],
     "present(present(pages[0], 'pages[0]').systems[0], 'presen...",
   );
-  const beams = (staff.spans ?? [])
-    .filter(span => span.kind === 'beam')
-    .map(span => (span.kind === 'beam' ? span.notes.length : 0));
+  const beams = (staff.spans ?? []).filter(span => span.kind === 'beam').map(span => span.notes.length);
   assert.deepEqual(beams, [2, 3, 3, 4, 2]);
 });
 
