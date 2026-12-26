@@ -3,12 +3,30 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { present } from '../../../../../core/platform/present';
 import type { Item } from '../../../../../core/client/common/tool/kit';
-import { Storage } from '../../../../../core/storage';
+import { Storage, type ProjectStorage } from '../../../../../core/storage';
+import type { Opened } from '../../../../../core/service/workspace/stores/opened';
 import { until } from '../../../../../../test/support/real-files';
 import { CODE, page, PASSWORD, program, SILENT } from '../../../../../../test/unit/program';
 
+/** A project opened of a folder, with what a test reads and does of a component in it. */
+export interface OpenedComponent {
+  readonly folder: string;
+  readonly workspace: Awaited<ReturnType<typeof program>>['workspace'];
+  readonly storage: Storage;
+  readonly project: ProjectStorage;
+  readonly opened: Opened;
+  readonly text: (path: string) => Promise<string>;
+  readonly changed: (...paths: string[]) => Promise<void>;
+  /* what a person types in a file elsewhere */
+  readonly typed: (path: string, change: (text: string) => string) => Promise<void>;
+  readonly at: (path: string) => Promise<Item>;
+  readonly checked: (item: Item) => ReturnType<ProjectStorage['status']['checked']>;
+  /* what the check of an item found, as path(line,column): code message */
+  readonly found: (item: Item) => string[];
+  readonly ended: (item: Item) => Promise<void>;
+}
 /** Opens a folder as a project, with what a test reads and does of the component at a path of it. */
-export async function openedAt(folder: string) {
+export async function openedAt(folder: string): Promise<OpenedComponent> {
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const storage = new Storage(page(workspace).wire);
   await storage.identity.load();
@@ -17,7 +35,7 @@ export async function openedAt(folder: string) {
   const project = await storage.open((await storage.projects.add(folder)).id);
   const opened = present(await workspace.opened.known(project.info.id), 'the opened project');
   const text = (path: string): Promise<string> => readFile(join(folder, path), 'utf8');
-  const changed = (...paths: string[]) => workspace.opened.changed(project.info.id, paths);
+  const changed = (...paths: string[]): Promise<void> => workspace.opened.changed(project.info.id, paths);
   return {
     folder,
     workspace,

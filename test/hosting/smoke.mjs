@@ -36,7 +36,7 @@ const setUp = await new Promise((done, failed) => {
   program.stdout.on('data', chunk => {
     output += chunk;
     const found = /^\s+Set up\s+(\S+)/m.exec(output);
-    if (found && /Stop with Ctrl\+C/.test(output)) {
+    if (found && output.includes('Stop with Ctrl+C')) {
       clearTimeout(timer);
       done(found[1]);
     }

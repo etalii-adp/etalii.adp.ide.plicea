@@ -1,7 +1,8 @@
 /* The state of a folder's files, and the questions that stage, commit and take back changes. */
 import { ignored as letGo } from '../../log';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import type { Changed, StatusAnswer } from '../port';
+import type { StatusAnswer } from '../port';
+import type { Changed } from '../../platform/git-state';
 import { indexOf, type Entry } from './index-file';
 import {
   filesOf,

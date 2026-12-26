@@ -1,5 +1,6 @@
 /* The program that serves a real workspace: its arguments, what it writes, how it opens the browser, and what it
    answers and refuses before it reads anything (contracts/workspace-service.md). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
 import { request } from 'node:http';
@@ -249,11 +250,14 @@ test('with a secret it shares with its TURN server, each person is given a TURN 
   assert.ok(!('error' in read));
   assert.equal(read.collaborate.turn?.url, 'turn:turn.example.org:3478');
   const now = Date.UTC(2026, 11, 6, 12);
-  const made = turnFor(read.collaborate.turn, 'dana', now)!;
+  const made = present(turnFor(read.collaborate.turn, 'dana', now), 'what turnFor answers');
   /* the name is when it ends, in seconds, and whom it is for; the credential is its HMAC-SHA1 under the secret */
   assert.equal(made.username, `${now / 1000 + TURN_HOURS * 3600}:dana`);
   assert.equal(made.credential, createHmac('sha1', 'shared secret').update(made.username).digest('base64'));
-  assert.notEqual(turnFor(read.collaborate.turn, 'lee', now)!.credential, made.credential);
+  assert.notEqual(
+    present(turnFor(read.collaborate.turn, 'lee', now), 'what turnFor answers').credential,
+    made.credential,
+  );
   /* with a secret, the server is named by its address alone */
   const both = deploymentOf({ ADP_COLLABORATE_TURN: 'turn:t.example.org a b', ADP_COLLABORATE_TURN_SECRET: 's' });
   assert.ok('error' in both && both.error.startsWith('ADP_COLLABORATE_TURN '));

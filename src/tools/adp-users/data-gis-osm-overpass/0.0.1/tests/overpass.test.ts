@@ -27,8 +27,8 @@ function hostWith(
   const asked: Asked[] = [];
   return {
     asked,
-    setting: async key => settings[key],
-    secret: async key => secrets[key],
+    setting: key => Promise.resolve(settings[key]),
+    secret: key => Promise.resolve(secrets[key]),
     offered: { ownComputer: true, online: false, processes: true, network: true },
     ask: async (address, init = {}) => {
       asked.push({ address, init });
@@ -71,7 +71,7 @@ test('the query is posted as data, with the User-Agent of the settings, or the o
   await askOverpass({ query: QUERY }, host);
   const { init } = present(host.asked[0], 'host.asked[0]');
   assert.equal(init.method, 'POST');
-  assert.equal(new URLSearchParams(String(init.body)).get('data'), QUERY);
+  assert.equal(new URLSearchParams(init.body as string).get('data'), QUERY);
   assert.equal((init.headers as Record<string, string>)['User-Agent'], 'Atlas survey (ops@example.org)');
   const plain = hostWith({ 'overpass-api.de': () => json({ elements: [] }) });
   await askOverpass({ query: QUERY }, plain);

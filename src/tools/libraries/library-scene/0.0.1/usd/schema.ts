@@ -45,22 +45,22 @@ const LIGHT: Attributes = {
   'inputs:colorTemperature': real('Colour temperature', 6500),
 };
 
-export interface PrimType {
+export interface PrimSchema {
   readonly group: PrimGroup;
   readonly label: string;
   readonly attributes: Attributes;
 }
-const geometry = (label: string, attributes: Attributes = {}): PrimType => ({
+const geometry = (label: string, attributes: Attributes = {}): PrimSchema => ({
   group: 'geometry',
   label,
   attributes: { ...IMAGEABLE, ...GPRIM, ...attributes },
 });
-const light = (label: string, attributes: Attributes = {}): PrimType => ({
+const light = (label: string, attributes: Attributes = {}): PrimSchema => ({
   group: 'light',
   label,
   attributes: { ...IMAGEABLE, ...LIGHT, ...attributes },
 });
-const physics = (label: string, attributes: Attributes = {}): PrimType => ({ group: 'physics', label, attributes });
+const physics = (label: string, attributes: Attributes = {}): PrimSchema => ({ group: 'physics', label, attributes });
 const JOINT: Attributes = {
   'physics:localPos0': { types: ['point3f'] },
   'physics:localPos1': { types: ['point3f'] },
@@ -72,7 +72,7 @@ const JOINT: Attributes = {
   'physics:breakTorque': real('Break torque'),
 };
 
-export const PRIM_TYPES: Readonly<Record<string, PrimType>> = {
+export const PRIM_TYPES: Readonly<Record<string, PrimSchema>> = {
   Xform: { group: 'group', label: 'Group', attributes: IMAGEABLE },
   Scope: { group: 'group', label: 'Scope', attributes: IMAGEABLE },
   Mesh: geometry('Mesh', {

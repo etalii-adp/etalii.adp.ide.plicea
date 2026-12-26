@@ -1,3 +1,6 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Root } from 'mdast';
+import type { QueueTab } from './filter';
 import { type VNode, h, type RefObject } from 'preact';
 import {
   draw,
@@ -203,6 +206,25 @@ export const under = (page: QueuePage, button: HTMLElement, items: MenuEntry[]):
   page.menu(items, box.left, box.bottom + 3);
 };
 
+/* what Typed is drawn with (useTyped) */
+export interface DrawnTyped {
+  draft: string | null;
+  typeIn: Dispatch<StateUpdater<string | null>>;
+  done: (to: string) => void;
+  steps: { onKeyDown: (event: KeyboardEvent) => void; onBeforeInput: (event: InputEvent) => void };
+  value: string;
+  many: boolean | undefined;
+  field: RefObject<HTMLTextAreaElement | null> | undefined;
+  rest: {
+    class: string;
+    readOnly: boolean;
+    placeholder?: string;
+    'aria-label'?: string;
+    'data-field'?: string;
+    rows?: number;
+  };
+}
+
 /* what Typed shows and what its events do, worked out before it is drawn */
 export function useTyped({
   value,
@@ -224,7 +246,7 @@ export function useTyped({
   'aria-label'?: string;
   'data-field'?: string;
   rows?: number;
-}) {
+}): DrawnTyped {
   const [draft, typeIn] = useState<string | null>(null);
   const done = (to: string): void => {
     typeIn(null);
@@ -266,7 +288,16 @@ export function usePrompt({
   readOnly: boolean;
   commit: (to: string) => void;
   undo: (redo: boolean) => void;
-}) {
+}): {
+  value: string;
+  readOnly: boolean;
+  commit: (to: string) => void;
+  undo: (redo: boolean) => void;
+  typing: boolean;
+  type: Dispatch<StateUpdater<boolean>>;
+  field: RefObject<HTMLTextAreaElement | null>;
+  tree: Root | undefined;
+} {
   const [typing, type] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -280,8 +311,51 @@ export function usePrompt({
   return { value, readOnly, commit, undo, typing, type, field, tree };
 }
 
+/* what QueueView is drawn with (useQueueView) */
+export interface DrawnQueueView {
+  page: QueuePage;
+  unfolded: boolean;
+  unfold: Dispatch<StateUpdater<boolean>>;
+  queue: Queue;
+  locked: boolean;
+  filter: QueueFilter;
+  finding: boolean;
+  seek: Dispatch<StateUpdater<boolean>>;
+  typeWidth: number | null;
+  selected: readonly string[];
+  dragged: readonly number[] | null;
+  drag: Dispatch<StateUpdater<readonly number[] | null>>;
+  over: number | null;
+  overAt: Dispatch<StateUpdater<number | null>>;
+  list: RefObject<HTMLDivElement | null>;
+  together: Together | undefined;
+  shared: Presence | null;
+  pickedBy: Map<string, Collaborator>;
+  ordered: boolean;
+  shown: Entry[];
+  shownKeys: Set<string>;
+  ats: number[];
+  now: RefObject<string>;
+  write: (next: string, label: string) => void;
+  undo: (redo: boolean) => void;
+  writeInPlace: (next: string, label: string) => void;
+  setFilter: (next: QueueFilter) => void;
+  pickAt: (next: string, places: readonly number[], focus?: boolean) => void;
+  add: (before?: number, type?: string, prompt?: string) => void;
+  setState: (on: readonly number[], state: EntryState) => void;
+  click: (entry: Entry, event: MouseEvent) => void;
+  menuOfQueue: (event: MouseEvent) => void;
+  menuOf: (entry: Entry, event: MouseEvent) => void;
+  keys: KeyScope;
+  typingKeys: (event: KeyboardEvent) => void;
+  paste: (event: ClipboardEvent) => void;
+  resizeType: (event: PointerEvent) => void;
+  resetType: () => void;
+  counts: Record<QueueTab, number>;
+}
+
 /* what QueueView shows and what its events do, worked out before it is drawn */
-export function useQueueView(page: QueuePage) {
+export function useQueueView(page: QueuePage): DrawnQueueView {
   /* what this view wrote last, with the texts the page may still hand before it: the one it had then, and what this
      view wrote in between, which a storage that answers a moment later hands one after the other. It is shown until
      the page hands a text that is none of them */

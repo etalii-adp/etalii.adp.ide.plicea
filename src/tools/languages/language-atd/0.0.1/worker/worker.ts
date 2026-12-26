@@ -64,7 +64,7 @@ function foundIn(messages: readonly Message[], uri: string, before: unknown): un
   return found;
 }
 
-async function run(asked: AtdAsked): Promise<unknown> {
+function run(asked: AtdAsked): unknown {
   const to = started();
   beside = asked.beside;
   /* the server is told the text, and says what is wrong in it and in what it is made of */
@@ -120,11 +120,13 @@ export const work: ToolWork = {
     if (typeof asked?.do !== 'string' || typeof asked.uri !== 'string' || typeof asked.text !== 'string') {
       throw new Error('The ADP tool language was asked something it does not answer.');
     }
-    return run({ ...(asked as AtdAsked), beside: asked.beside ?? {} }).catch((error: unknown) => {
+    try {
+      return run({ ...(asked as AtdAsked), beside: asked.beside ?? {} });
+    } catch (error) {
       /* a server that failed is not asked again: the next ask starts a new one */
       server = undefined;
       open = undefined;
       throw error;
-    });
+    }
   },
 };

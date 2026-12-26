@@ -2,8 +2,8 @@
 export type {
   GraphValue,
   GraphLayout,
-  GraphType,
-  GraphRelationType,
+  GraphNodeKind,
+  GraphRelationKind,
   GraphNode,
   GraphEdge,
   KnowledgeGraphDocument,

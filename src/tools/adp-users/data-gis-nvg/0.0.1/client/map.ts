@@ -1,5 +1,6 @@
 /* What the template map.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { GeoFeature, BaseLayer } from '../../../../libraries/library-geo/0.0.1/public';
 import { type NvgDocument, allOf } from '../format/read';
 import type { MapEdit, MapTogether, MapAt } from '../../../../libraries/library-geo/0.0.1/client/public';
@@ -14,6 +15,29 @@ export const says = (feature: GeoFeature, looked: string): boolean =>
   !looked ||
   Object.values(feature.properties).some(value => String(value).toLowerCase().includes(looked)) ||
   feature.id.toLowerCase().includes(looked);
+
+/* what NvgMap is drawn with (useNvgMap) */
+export interface DrawnNvgMap {
+  where: MapAt | null;
+  move: Dispatch<StateUpdater<MapAt | null>>;
+  search: string;
+  find: Dispatch<StateUpdater<string>>;
+  zoomTo: Dispatch<StateUpdater<number | undefined>>;
+  features: GeoFeature[];
+  looked: string;
+  colour: string;
+  base: BaseLayer;
+  chooseBase: ((x: number, y: number) => void) | undefined;
+  picked: string;
+  pick: (element: string) => void;
+  menu: (x: number, y: number) => void;
+  up: (() => void) | undefined;
+  edit: MapEdit | undefined;
+  choose: ((way: string) => void) | undefined;
+  together: MapTogether | undefined;
+  labels: boolean;
+  showLabels: (on: boolean) => void;
+}
 
 /* what NvgMap shows and what its events do, worked out before it is drawn */
 export function useNvgMap({
@@ -53,7 +77,7 @@ export function useNvgMap({
   /* whether the labels of the elements show beside them, and turning them on or off (the button beside the search) */
   labels: boolean;
   showLabels: (on: boolean) => void;
-}) {
+}): DrawnNvgMap {
   const [where, move] = useState<MapAt | null>(null);
   const [search, find] = useState('');
   const [drawn, redraw] = useState(0);

@@ -34,7 +34,6 @@ export type {
   Vcs,
   Choice,
   DeepReadonly,
-  DocMode,
   Item,
   KindInfo,
   KindName,
@@ -64,7 +63,7 @@ export type {
   Ways,
   DrawnSetting,
   ToolSetting,
-} from './types';
+} from '../../contract/types';
 export type { MenuEntry, MenuItem } from '../page-base';
 export type {
   Adding,
@@ -101,7 +100,7 @@ export type {
   Storage,
   UpdateMethod,
   WindowDocument,
-} from './contract';
+} from '../../contract/contract';
 
 /* zooming a plane around a point */
 export { ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
@@ -162,6 +161,7 @@ export {
   canvasKeys,
   selectEntry,
   toggled,
+  type HeldSelect,
   useHeldSelect,
   useLive,
   selectingOf,

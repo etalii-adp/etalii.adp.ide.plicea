@@ -105,8 +105,8 @@ test('the checks say what is wrong, where, and a project that is not there', asy
     run(newEmptyFile(), 'add_project', { project: 'gone/Gone.csproj' }).document,
     "run(newEmptyFile(), 'add_project', { project: 'gone/Gone....",
   );
-  const missing = await checks({ text: named, beside: async () => undefined });
+  const missing = await checks({ text: named, beside: () => Promise.resolve(undefined) });
   assert.ok(missing.some(one => one.message.includes('gone/Gone.csproj, which is not there')));
-  const there = await checks({ text: named, beside: async () => '<Project />' });
+  const there = await checks({ text: named, beside: () => Promise.resolve('<Project />') });
   assert.ok(!there.some(one => one.message.includes('not there')));
 });

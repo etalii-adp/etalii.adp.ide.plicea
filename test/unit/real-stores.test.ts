@@ -2,6 +2,7 @@
    R19): the errors of a project's files with the files each disables, the settings of the levels as the files hold
    them, the window's state per account and project on this computer, and what is not connected, refused in words. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -36,14 +37,14 @@ async function opened(folder: string) {
   const { workspace, home } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
   const added = await page.wire.call(Projects.method.add, { folder });
-  const projectId = added.project!.id;
+  const projectId = present(added.project, 'added.project').id;
   const open = await page.wire.call(Projects.method.open, { projectId });
   return {
     workspace,
     home,
     page,
     projectId,
-    errors: open.project!.errors,
+    errors: present(open.project, 'open.project').errors,
     close: () => {
       page.wire.close();
       workspace.opened.close();
@@ -87,7 +88,10 @@ test('every error of a project’s files is a problem with the files it touches,
 
   /* what is disabled: every file an error touches, and no other */
   const touched = new Set(FAULTS.flatMap(fault => fault.touches));
-  const root = all.find(item => !item.parentId)!;
+  const root = present(
+    all.find(item => !item.parentId),
+    'all.find(item => !item.parentId)',
+  );
   /* the files that are there at that moment */
   const filesNow = async (): Promise<string[]> => [
     ...Object.keys(await moments(folder)).filter(path => /\.(md|adp)$/.test(path)),
@@ -118,7 +122,7 @@ test('every error of a project’s files is a problem with the files it touches,
   assert.deepEqual(await disabled(), [...touched].filter(isFile).sort());
   /* and through the item whose document it is */
   /* a text a person typed, as the page saves it */
-  const write_ = (itemId: string) =>
+  const writes = (itemId: string) =>
     page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n', typed: true });
   for (const item of all) {
     if (item.container || !item.path.endsWith('.md')) {
@@ -126,7 +130,7 @@ test('every error of a project’s files is a problem with the files it touches,
     }
     const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);
     assert.equal(document === NAMED || document.readOnly, touched.has(item.path), item.path);
-    const answer = await refused(write_(item.id));
+    const answer = await refused(writes(item.id));
     /* a conflict is resolved in the text of the file that holds it, so that file is written as text all the same;
        this writer names no version, and is refused for that */
     const locked =
@@ -175,7 +179,7 @@ test('every error of a project’s files is a problem with the files it touches,
     );
   }
   assert.deepEqual(await read(), []);
-  assert.equal((await page.wire.call(Projects.method.open, { projectId })).project!.errors, 0);
+  assert.equal(present((await page.wire.call(Projects.method.open, { projectId })).project, 'its project').errors, 0);
 
   /* what the root folder lacks for git is said, and disables nothing */
   const from = page.events.length;
@@ -242,7 +246,7 @@ test('what is wrong in a file of a large project is told when its files were loo
   await makeLarge(folder, 2100, 2099);
   const { workspace } = await program({});
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   /* a page reads the hierarchy, which is what it is told changes of, and what is wrong */
   await page.wire.call(Solution.method.read, { projectId });
@@ -260,7 +264,7 @@ test('what is wrong in a file of a large project is told when its files were loo
   /* of a project that is not large, the first answer waits for the files: nobody is told afterwards */
   const small = join(await tempFolder('small'), 'small');
   await makeLarge(small, 20, 19);
-  const smallId = (await page.wire.call(Projects.method.add, { folder: small })).project!.id;
+  const smallId = present((await page.wire.call(Projects.method.add, { folder: small })).project, 'its project').id;
   const first = (await page.wire.call(Status.method.read, { projectId: smallId })).problems;
   assert.deepEqual(
     first.filter(problem => problem.code === 'conflict').map(problem => problem.paths[0]),
@@ -277,7 +281,7 @@ test('the settings of the levels are read from .adp and a person’s own from .u
   const { page, projectId, close } = await opened(folder);
   const read = await page.wire.call(Levels.method.read, { projectId });
   const byItem = new Map(read.levels.map(level => [level.itemId, level]));
-  const root = byItem.get('root0000')!;
+  const root = present(byItem.get('root0000'), "byItem.get('root0000')");
   assert.deepEqual(
     root.layout.map(place => [place.itemId, place.x, place.y]),
     [['docs0000', 40, 60]],
@@ -287,7 +291,7 @@ test('the settings of the levels are read from .adp and a person’s own from .u
     [['n1', 'Ask Lee', 'yellow', 'Dana', '2026-12-01']],
   );
   /* a person's own view of a level goes before the one everybody gets */
-  const docs = byItem.get('docs0000')!;
+  const docs = present(byItem.get('docs0000'), "byItem.get('docs0000')");
   assert.deepEqual([docs.view, docs.showAll], [ViewMode.FILES, true]);
   assert.deepEqual(
     docs.ownLayout.map(place => [place.itemId, place.x, place.y]),
@@ -405,11 +409,13 @@ test('the Agent tool window talks with the agent the settings name (spec 115): a
     first.messages.map(message => message.text),
     ['Hello?', 'Answer 1'],
   );
-  assert.deepEqual(first.messages[1]!.steps, ['Asked local-1 through an OpenAI-compatible API']);
+  assert.deepEqual(present(first.messages[1], 'first.messages[1]').steps, [
+    'Asked local-1 through an OpenAI-compatible API',
+  ]);
   await call(Agent.method.ask, { projectId, conversationId, text: 'And more?' });
   await answered(conversationId, 4);
   /* the follow-up is sent with what was said before */
-  assert.match(bodies[1]!, /Hello\?.*Answer 1.*And more\?/s);
+  assert.match(present(bodies[1], 'bodies[1]'), /Hello\?.*Answer 1.*And more\?/s);
   server.close();
 
   /* a coding agent through ACP, in a new conversation */
@@ -419,7 +425,7 @@ test('the Agent tool window talks with the agent the settings name (spec 115): a
   const acp = await call(Agent.method.ask, { projectId, text: 'What is here?' });
   const said = await answered(acp.conversationId, 2);
   assert.match(
-    said.messages[1]!.text,
+    present(said.messages[1], 'said.messages[1]').text,
     /^You asked "What is here\?" \(prompt 1, .*Permission: cancelled\. File: refused\.$/,
   );
   await call(Agent.method.delete, { projectId, conversationId: acp.conversationId });
@@ -570,31 +576,56 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   });
   const said = await answered(conversationId, 2);
   server.close();
-  assert.equal(said.messages[1]!.text, 'I added **Profit**.');
-  assert.deepEqual(said.messages[1]!.steps, [
+  assert.equal(present(said.messages[1], 'said.messages[1]').text, 'I added **Profit**.');
+  assert.deepEqual(present(said.messages[1], 'said.messages[1]').steps, [
     'Asked local-1 through an OpenAI-compatible API',
     'Read Growth',
     'Add Profit in Growth',
   ]);
-  assert.deepEqual(said.messages[1]!.itemIds, ['loop0000']);
+  assert.deepEqual(present(said.messages[1], 'said.messages[1]').itemIds, ['loop0000']);
   /* the model was told which diagram is open, offered the functions, and read the diagram in words */
   assert.match(
-    bodies[0]!.messages[0]!.content!,
+    present(
+      present(present(bodies[0], 'bodies[0]').messages[0], 'bodies[0].messages[0]').content,
+      'bodies[0].messages[0].content',
+    ),
     /The person has "Growth" open, a Causal loop diagram with the id loop0000/,
   );
   /* and which part of it was picked in the diagram */
-  assert.match(bodies[0]!.messages[0]!.content!, /Within it, the person picked Variable "Revenue": "this" or "it"/);
-  assert.ok(bodies[0]!.tools!.some(tool => tool.function.name === 'causal_loop_set_arrow'));
+  assert.match(
+    present(
+      present(present(bodies[0], 'bodies[0]').messages[0], 'bodies[0].messages[0]').content,
+      'bodies[0].messages[0].content',
+    ),
+    /Within it, the person picked Variable "Revenue": "this" or "it"/,
+  );
+  assert.ok(
+    present(present(bodies[0], 'bodies[0]').tools, 'bodies[0].tools').some(
+      tool => tool.function.name === 'causal_loop_set_arrow',
+    ),
+  );
   /* every function it was offered says what calling it does, and the open diagram's are named (an experiment) */
-  for (const tool of bodies[0]!.tools!) {
+  for (const tool of present(present(bodies[0], 'bodies[0]').tools, 'bodies[0].tools')) {
     assert.match(
       tool.function.description,
       /It (only reads|adds|changes what is there|takes away)/,
       tool.function.name,
     );
   }
-  assert.match(bodies[0]!.messages[0]!.content!, /The functions that change it begin with causal_loop_\./);
-  assert.match(bodies[1]!.messages.at(-1)!.content!, /- "Demand" → "Revenue" \(\+\)/);
+  assert.match(
+    present(
+      present(present(bodies[0], 'bodies[0]').messages[0], 'bodies[0].messages[0]').content,
+      'bodies[0].messages[0].content',
+    ),
+    /The functions that change it begin with causal_loop_\./,
+  );
+  assert.match(
+    present(
+      present(present(bodies[1], 'bodies[1]').messages.at(-1), 'bodies[1].messages.at(-1)').content,
+      'bodies[1].messages.at(-1).content',
+    ),
+    /- "Demand" → "Revenue" \(\+\)/,
+  );
   assert.deepEqual(
     (await onDisk()).variables.map(variable => variable.name),
     ['Demand', 'Revenue', 'Profit'],
@@ -616,10 +647,10 @@ test('the agent reads and changes a causal loop diagram through its functions (a
   });
   const drawn = await answered(acp.conversationId, 2);
   assert.match(
-    drawn.messages[1]!.text,
+    present(drawn.messages[1], 'drawn.messages[1]').text,
     /^Told 1 before\. Functions: \d+\. Answered: Drew the arrow "Revenue" → "Demand" \(\+\)\.$/,
   );
-  assert.deepEqual(drawn.messages[1]!.itemIds, ['loop0000']);
+  assert.deepEqual(present(drawn.messages[1], 'drawn.messages[1]').itemIds, ['loop0000']);
   assert.deepEqual((await onDisk()).links.at(-1), { from: 1, to: 0, sign: '+' });
   assert.equal((await call(History.method.read, { projectId })).undoLabel, 'Agent: Draw arrow Revenue → Demand');
   /* what it was told of Plicea goes once, and a mistake is answered as a refusal */
@@ -630,7 +661,10 @@ test('the agent reads and changes a causal loop diagram through its functions (a
     aboutItemId: 'loop0000',
   });
   const again = await answered(acp.conversationId, 4);
-  assert.match(again.messages[3]!.text, /^Told 0 before\. Functions: \d+\. Refused: No variable is called "Profit"\./);
+  assert.match(
+    present(again.messages[3], 'again.messages[3]').text,
+    /^Told 0 before\. Functions: \d+\. Refused: No variable is called "Profit"\./,
+  );
   await call(Agent.method.delete, { projectId, conversationId: acp.conversationId });
   close();
 });
@@ -704,19 +738,35 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   });
   const said = await answered(conversationId, 2);
   server.close();
-  assert.equal(said.messages[1]!.text, 'Done.');
+  assert.equal(present(said.messages[1], 'said.messages[1]').text, 'Done.');
 
-  const result = (at: number): string => bodies[at]!.messages.at(-1)!.content!;
+  const result = (at: number): string =>
+    present(
+      present(present(bodies[at], 'bodies[at]').messages.at(-1), 'bodies[at].messages.at(-1)').content,
+      'bodies[at].messages.at(-1).content',
+    );
   /* the prompt of the settings, filled in, and what the functions let it do after it */
-  assert.match(bodies[0]!.messages[0]!.content!, /^You help .+ plan "Shop"\. Be brief\.\n\nYou can read and change/);
-  assert.match(bodies[0]!.messages[0]!.content!, /The person has "Shop" open, .* read_canvas reads it/);
+  assert.match(
+    present(
+      present(present(bodies[0], 'bodies[0]').messages[0], 'bodies[0].messages[0]').content,
+      'bodies[0].messages[0].content',
+    ),
+    /^You help .+ plan "Shop"\. Be brief\.\n\nYou can read and change/,
+  );
+  assert.match(
+    present(
+      present(present(bodies[0], 'bodies[0]').messages[0], 'bodies[0].messages[0]').content,
+      'bodies[0].messages[0].content',
+    ),
+    /The person has "Shop" open, .* read_canvas reads it/,
+  );
   /* the hierarchy, to the depth asked */
   assert.match(
     result(1),
     /^- "Shop", a .+, id root0000, holds 2\n {2}- "Docs", a Area, id docs0000, holds 1\n {4}- "Guide"/m,
   );
   assert.match(result(2), /^Added "Ideas", a Group, to "Shop": its id is (\S+)\.$/);
-  const ideas = /its id is (\S+)\./.exec(result(2))![1]!;
+  const ideas = present(present(/its id is (\S+)\./.exec(result(2)), 'the value')[1], 'the value');
   assert.equal(result(3), 'Drew the arrow "Docs" → "Ideas".');
   assert.match(result(4), /^Added note \S+ to "Shop" at x \d+, y 0\.$/);
   const canvas = result(5);
@@ -734,7 +784,10 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
   assert.match(result(7), /^"Notes" is a .+, which has no canvas\.$/);
   assert.equal(result(8), 'Moved "Notes" before "Docs" in "Shop".');
   assert.match(result(9), /^"Notes" cannot go before itself\.$/);
-  const root = (await call(Solution.method.read, { projectId })).items.find(item => item.id === 'root0000')!;
+  const root = present(
+    (await call(Solution.method.read, { projectId })).items.find(item => item.id === 'root0000'),
+    'the value',
+  );
   assert.deepEqual(root.children.slice(0, 2), ['note0000', 'docs0000']);
   /* a Markdown document shows as a note whose text is its file */
   assert.match(result(10), /^"Notes" shows as note \S+; its text is its own file\.$/);
@@ -746,7 +799,13 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
 
   /* every change is the person's command, which Undo takes back, newest first */
   const levels = await call(Levels.method.read, { projectId });
-  assert.equal(levels.levels.find(level => level.itemId === 'root0000')!.notes.length, 3);
+  assert.equal(
+    present(
+      levels.levels.find(level => level.itemId === 'root0000'),
+      'the one asked of levels.levels',
+    ).notes.length,
+    3,
+  );
   const history = await call(History.method.read, { projectId });
   assert.match(history.undoLabel, /note/i);
   close();
@@ -806,7 +865,7 @@ test('the agent’s settings (spec 114): a project sets no command, and a person
   assert.ok(!JSON.stringify(kept).includes('sk-own'));
   const files = await readdir(join(home, 'settings', 'secrets'));
   assert.equal(files.length, 1);
-  assert.match(await readFile(join(home, 'settings', 'secrets', files[0]!), 'utf8'), /sk-own/);
+  assert.match(await readFile(join(home, 'settings', 'secrets', present(files[0], 'files[0]')), 'utf8'), /sk-own/);
   const host = await refused(
     page.wire.call(Layers.method.setSecret, { projectId, layer: Layer.HOST, key: 'agent.model.key', value: 'x' }),
   );
@@ -853,7 +912,7 @@ test('the window’s state is a person’s own, kept per project in the data fol
   assert.deepEqual([kept.views.docs0000.x, kept.views.docs0000.y, kept.views.docs0000.k], [1, 2, 1.5]);
 
   /* it is in the data folder, by the account and the project, as a file somebody can read */
-  const dana = workspace.accounts.who(page.token)!;
+  const dana = present(workspace.accounts.who(page.token), 'workspace.accounts.who(page.token)');
   const file = join(home, 'data', 'accounts', dana.id, 'projects', projectId, 'window.yaml');
   assert.match(await readFile(file, 'utf8'), /^selectedId: guid0000$/m);
   /* somebody else with the same project has a window of their own */

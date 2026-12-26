@@ -34,7 +34,7 @@ export class ToolsStore {
       event => {
         this.apply(event);
       },
-      async () => undefined,
+      () => Promise.resolve(),
       true,
     );
   }

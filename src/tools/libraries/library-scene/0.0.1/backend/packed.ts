@@ -41,7 +41,7 @@ export const packedChecks: FindingChecks = file => {
   }
   const read = readPacked(start);
   return [
-    ...(read.unreadable ? [{ severity: 'error', message: read.unreadable } as Finding] : []),
+    ...(read.unreadable ? [{ severity: 'error' as const, message: read.unreadable }] : []),
     ...read.findings
       .filter(one => !read.unreadable || !read.unreadable.includes(one.message))
       .map(({ severity, message, line, column }): Finding => ({

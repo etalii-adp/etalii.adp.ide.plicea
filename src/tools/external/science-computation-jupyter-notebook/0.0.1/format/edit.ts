@@ -5,7 +5,7 @@
    Plicea's shape (a base36 UUID, 25 characters, which the schema's pattern takes). Nothing here reads a disk. */
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import { fieldOf, type JObject, type JValue } from './json';
-import { readNotebook, type Cell, type CellType, type Notebook } from './model';
+import { readNotebook, type Cell, type CellKind, type Notebook } from './model';
 import {
   applied,
   dumped,
@@ -39,7 +39,19 @@ export function editable(text: string): Notebook & { root: JObject } {
 export const newCellId = (notebook: Notebook): string => newShortGuidBeside(notebook.cells.map(cell => cell.id));
 
 /** The JSON of a new cell of a type with a source, as nbformat 4.5 writes one. */
-export function newCell(type: CellType, source: string, id: string | undefined, extra?: { tags?: readonly string[] }) {
+export function newCell(
+  type: CellKind,
+  source: string,
+  id: string | undefined,
+  extra?: { tags?: readonly string[] },
+): {
+  execution_count?: null;
+  outputs?: never[];
+  metadata: Record<string, unknown>;
+  source: string[];
+  id?: string;
+  cell_type: CellKind;
+} {
   const metadata: Record<string, unknown> = extra?.tags?.length ? { tags: [...extra.tags] } : {};
   return {
     cell_type: type,
@@ -72,7 +84,7 @@ const objectOf = (cell: Cell): JObject => {
 export function addCell(
   text: string,
   index: number,
-  type: CellType,
+  type: CellKind,
   source = '',
   extra?: { tags?: readonly string[] },
 ): { text: string; id: string } {
@@ -107,7 +119,7 @@ export function setSource(text: string, index: number, source: string): string {
 
 /** Changes a cell's type: a code cell gets outputs and a count, others lose them (and a raw or Markdown cell keeps its
     attachments, a code cell has none). */
-export function setType(text: string, index: number, type: CellType): string {
+export function setType(text: string, index: number, type: CellKind): string {
   const notebook = editable(text);
   const cell = cellAt(notebook, index);
   if (cell.type === type && !cell.unknown) {

@@ -1,5 +1,6 @@
 /* The build ships the user portal's tools as packages at the version Plicea comes with, with an index of what the
    catalogue shows of each before its code is loaded (etalii.adp spec 116, part I, T041). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -63,8 +64,8 @@ test('the program that takes the tools of every set from their packages has the 
     const names = (kinds: readonly { name: string }[]) => kinds.map(kind => kind.name);
     const keys = (record: object | undefined) => Object.keys(record ?? {}).sort();
     for (const which of ['user', 'admin', 'base'] as const) {
-      const packaged = tools[which]!;
-      const bundled = GIVEN[which]!;
+      const packaged = present(tools[which], 'tools[which]');
+      const bundled = present(GIVEN[which], 'GIVEN[which]');
       assert.deepEqual(names(packaged.kinds), names(bundled.kinds), which);
       assert.deepEqual(names(packaged.offered), names(bundled.offered), which);
       assert.equal(packaged.wizard.length, bundled.wizard.length, which);

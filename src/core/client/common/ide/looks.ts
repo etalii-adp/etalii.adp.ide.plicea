@@ -2,7 +2,7 @@
    what its name ends as, and the style sheet of every language, which follows what the settings of the tools hold. The
    text editor asks here, and the page adds nothing of any language itself. */
 import { lookClass, type Language } from '../../../platform/client/language';
-import type { ServedLook } from '../tool/contract';
+import type { ServedLook } from '../../contract/contract';
 import { onSettingsChanged, toolSettingsHeld, TOOL_SETTING_KEY } from './layered';
 import { pagePortal } from './portal';
 

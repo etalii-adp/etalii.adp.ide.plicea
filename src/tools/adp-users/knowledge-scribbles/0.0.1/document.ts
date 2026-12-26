@@ -5,7 +5,7 @@
    an anchor point of a shape or loose. A text is a label, which grows with what it says, or a memo, which wraps it in
    its box. A key that is not there has its default. */
 export const OBJECT_TYPES = ['stroke', 'shape', 'line', 'text'] as const;
-export type ScribblesType = (typeof OBJECT_TYPES)[number];
+export type ScribblesKind = (typeof OBJECT_TYPES)[number];
 export const PENS = ['pen', 'pencil', 'brush', 'marker', 'highlighter'] as const;
 export type ScribblesPen = (typeof PENS)[number];
 export const DASHES = ['solid', 'dashed', 'dotted', 'dash-dot'] as const;

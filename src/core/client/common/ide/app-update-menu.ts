@@ -1,4 +1,4 @@
-/* What is said of a newer version of the desktop app (src/desktop/updates.cjs): the label of the title bar's button, the
+/* What is said of a newer version of the desktop app (src/desktop/updates.mjs): the label of the title bar's button, the
    sentence of its tooltip, and its menu (app-updates.ts draws them). Nothing here touches the page. */
 import type { MenuEntry } from '../popups';
 import { app, type UpdateState } from './app';

@@ -3,6 +3,7 @@
    project is, in the files where they are; git is asked of each such folder as a root of its own, and what is changed
    there is committed, shelved, ignored and compared in the repository the folder is in, and in no other. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
@@ -66,7 +67,7 @@ async function house(more: Record<string, string> = {}) {
     watching: { watcher: SILENT, timing: { settleMs: 1, longestMs: 5, againMs: 50 } },
   });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const call = page.wire.call.bind(page.wire);
   const read = async (): Promise<Item[]> => (await hierarchy(page.wire, projectId)).items;
@@ -117,7 +118,13 @@ test('a link to a repository beside the project shows its files as they are ther
     'garage/tools.md | Tools',
     'garage/shelf | Shelf',
   ]);
-  const link = (await read()).find(one => one.id === 'lgar0000')!.link!;
+  const link = present(
+    present(
+      (await read()).find(one => one.id === 'lgar0000'),
+      'the value',
+    ).link,
+    'its link',
+  );
   assert.deepEqual([link.repository, link.ref, link.resolved, link.editable], ['../garage-of-ours', '', '', true]);
 
   /* a document, an element, a folder, a place on the canvas and a note are written where the link leads */

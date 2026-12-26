@@ -4,6 +4,7 @@
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
    and the shape of what it keeps beside them. These tests hold the folders to the catalogue and to the files the example writes. One schema
    holds every other, made from them (all-schemas.ts), as no committed file names every tool (etalii.adp spec 110). */
+import { present } from '../../src/core/platform/present';
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import assert from 'node:assert/strict';
@@ -19,15 +20,16 @@ import {
   words as wordsOf,
 } from '../../src/core/service/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
-import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
+import { readSettings, writeSettings } from '../../src/core/disk/settings';
+import type { Settings } from '../../src/core/platform/adp-file';
 import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
 import { userTools } from '../../src/core/loader/set';
 import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 import { languagesReady } from '../../src/core/loader/client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
-import type { ToolKind, ToolShared } from '../../src/core/platform/kind';
-import { REPOSITORY, type ToolClient } from '../../src/core/platform/client/statement';
+import { REPOSITORY, type ToolKind, type ToolShared } from '../../src/core/platform/kind';
+import type { ToolClient } from '../../src/core/client/contract/statement';
 import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
@@ -44,7 +46,7 @@ const SAID = userTools().kinds;
 const STARTERS = userTools().starters;
 /* what each tool of these sets says of itself, from its folder */
 const statementsOf = (...sets: readonly string[]): readonly ToolShared[] =>
-  FROM_FOLDERS.filter(one => sets.includes(one.set)).map(one => one.side.tool!);
+  FROM_FOLDERS.filter(one => sets.includes(one.set)).map(one => present(one.side.tool, 'one.side.tool'));
 const ADP_TOOLS = statementsOf('adp-users', 'libraries', 'languages', 'external/github', 'external');
 const ADMIN_TOOLS = statementsOf('adp-admin');
 const OPTIONS = optionsOf();
@@ -76,10 +78,11 @@ type Kind = (typeof KINDS)[number];
 
 const json = (path: string): Json => JSON.parse(readFileSync(`src/tools/${path}`, 'utf8'));
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
-const toolOf = (kind: Kind): string => kind.type!.slice(0, kind.type!.indexOf('@'));
+const toolOf = (kind: Kind): string =>
+  present(kind.type, 'kind.type').slice(0, present(kind.type, 'kind.type').indexOf('@'));
 const folderOf = (kind: Kind): string => toolOf(kind).slice('adp/'.length);
-const byName = new Map(KINDS.map(kind => [kind.name!, kind]));
-const toolNamed = (name: string): string => toolOf(byName.get(name)!);
+const byName = new Map(KINDS.map(kind => [present(kind.name, 'kind.name'), kind]));
+const toolNamed = (name: string): string => toolOf(present(byName.get(name), 'byName.get(name)'));
 /* the tool an .adp file is of is the one of the kind it names: a link shows as what it leads to, and its file is a
    link's */
 const toolSaid = (file: unknown, otherwise: string): string =>
@@ -126,7 +129,7 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
    tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/core/platform/client/statement.ts) */
+  /* what the tool says of itself to the pages (src/core/client/contract/statement.ts) */
   'client.ts',
   'view.ts',
   'view.tsx',
@@ -239,7 +242,7 @@ const OWN = [
   'export.ts',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
-  /* the pages of its own it serves, which a page frames (src/core/platform/client/statement.ts, ToolPages) */
+  /* the pages of its own it serves, which a page frames (src/core/client/contract/statement.ts, ToolPages) */
   'pages.ts',
   /* the notes of a diagram, drawn as a canvas draws its own, and how large an element is drawn (mind map) */
   'notes.tsx',
@@ -248,6 +251,18 @@ const OWN = [
   /* the picture a view plays, frame after frame, and how it is painted (Git History) */
   'stage.ts',
   'draw.ts',
+  /* the page of the devices, and what each of its tabs shows with the charts and the dialogs of them (SNMP Devices) */
+  'page.tsx',
+  'page.ts',
+  'overview.tsx',
+  'overview.ts',
+  'browse.tsx',
+  'browse.ts',
+  'configuration.tsx',
+  'configuration.ts',
+  'chart.tsx',
+  'chart.ts',
+  'dialogs.tsx',
 ];
 /* the folders of the tools of the sets */
 const foldersOfAll = (): string[] =>
@@ -302,8 +317,10 @@ const CAPABILITIES: Record<string, string[]> = {
   'public.ts': [],
   inside: ['inside.ts'],
   /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts), and what each of its
-     functions tells the agent beside its description (AgentFunctionMeta) */
-  agent: ['agent.ts', 'meta.ts'],
+     functions tells the agent beside its description (AgentFunctionMeta); parts.ts: what its
+     functions share, views.ts: those of how it shows, and changes.ts: those that move and change what is there, where
+     there are too many for one file */
+  agent: ['agent.ts', 'meta.ts', 'parts.ts', 'views.ts', 'changes.ts'],
   /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage; and what the answers
      were, kept for the agent (kept.ts, the package management's); and how a network client sends a request and hears the
@@ -322,7 +339,14 @@ const CAPABILITIES: Record<string, string[]> = {
     'exchange.ts',
     'call.ts',
     'reflection.ts',
+    /* how a device is reached, what it answered, and how an answer is said to the agent (SNMP Devices) */
+    'devices.ts',
+    'reading.ts',
+    'words.ts',
   ],
+  /* a protocol a tool speaks itself over what ide-io opens for it: how its messages are written and read, how they are
+     signed and encrypted, and a conversation of them (SNMP Devices) */
+  protocol: ['ber.ts', 'pdu.ts', 'usm.ts', 'session.ts'],
   /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
   checks: ['checks.ts', 'folder.ts'],
   /* the items of its documents that Link lists, joins under one id and keeps alike (src/core/platform/service/items.ts) */
@@ -641,7 +665,9 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   /* a starter is of the kind of its folder, and so is a language */
   const folderNamed = new Map(SAID.map(said => [said.name as string, said.called as string]));
   /* a kind that is a folder with files in it starts with those (newFolder), and has no document to start with */
-  const startsFolder = FROM_FOLDERS.flatMap(({ side }) => (side.tool?.newFolder ? [side.tool.kind!.called] : []));
+  const startsFolder = FROM_FOLDERS.flatMap(({ side }) =>
+    side.tool?.newFolder ? [present(side.tool.kind, 'side.tool.kind').called] : [],
+  );
   assert.deepEqual(
     [...Object.keys(STARTERS).map(name => folderNamed.get(name)), ...startsFolder].sort(),
     having('starter.ts'),
@@ -663,17 +689,20 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   }
   /* every starter.ts has both: the example a person starts with and the empty one the agent starts with */
   for (const one of FROM_FOLDERS.filter(each => each.side.tool?.kind)) {
-    const said = one.side.tool!;
+    const said = present(one.side.tool, 'one.side.tool');
     if (!said.newExampleFile && !said.newEmptyFile) {
       continue;
     }
-    assert.ok(said.newExampleFile && said.newEmptyFile, `${said.kind!.called}: newEmptyFile and newExampleFile`);
+    assert.ok(
+      said.newExampleFile && said.newEmptyFile,
+      `${present(said.kind, 'said.kind').called}: newEmptyFile and newExampleFile`,
+    );
   }
 });
 
 test('a settings schema is of the kind the catalogue names, and the common parts name what the catalogue has', () => {
   for (const kind of KINDS) {
-    const schema = settings.get(toolOf(kind))!;
+    const schema = present(settings.get(toolOf(kind)), 'settings.get(toolOf(kind))');
     assert.equal(schema.$id, `${BASE}${folderOf(kind)}/${SETTINGS}`);
     assert.equal(schema.title, kind.label);
     assert.equal(schema.properties.kind.const, kind.type);
@@ -698,7 +727,7 @@ test('a settings schema is of the kind the catalogue names, and the common parts
   assert.ok(!('enum' in common.$defs.tool));
   assert.deepEqual(common.$defs.noteColour.enum, OPTIONS['note-colours']);
   for (const kind of KINDS) {
-    assert.match(kind.type!, new RegExp(common.$defs.kind.pattern));
+    assert.match(present(kind.type, 'kind.type'), new RegExp(common.$defs.kind.pattern));
   }
 });
 
@@ -1056,7 +1085,7 @@ test("the system's rules allow what the catalogue, the example and the recipes o
   /* what a kind takes, and what an element says it takes */
   for (const kind of KINDS) {
     for (const taken of kind.takes ?? []) {
-      pair(kind.name!, taken, 'the catalogue');
+      pair(present(kind.name, 'kind.name'), taken, 'the catalogue');
     }
   }
   const server = await exampleServer();
@@ -1079,11 +1108,11 @@ test("the system's rules allow what the catalogue, the example and the recipes o
   type Element = { name?: string; kind?: string; accepts?: string[]; children?: Element[] };
   const walk = (parent: string, elements: Element[], from: string): void => {
     for (const element of elements) {
-      pair(parent, element.kind!, from);
+      pair(parent, present(element.kind, 'element.kind'), from);
       for (const taken of element.accepts ?? []) {
-        pair(element.kind!, taken, from);
+        pair(present(element.kind, 'element.kind'), taken, from);
       }
-      walk(element.kind!, element.children ?? [], from);
+      walk(present(element.kind, 'element.kind'), element.children ?? [], from);
     }
   };
   for (const recipe of RECIPES) {
@@ -1105,7 +1134,7 @@ test("the system's rules allow what the catalogue, the example and the recipes o
 test('what the settings of a level may say it accepts is any tool, by its type', () => {
   for (const kind of KINDS) {
     const tool = toolOf(kind);
-    const schema = settings.get(tool)!;
+    const schema = present(settings.get(tool), 'settings.get(tool)');
     if (!schema.properties.accepts) {
       continue;
     }

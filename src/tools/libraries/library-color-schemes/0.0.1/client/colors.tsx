@@ -7,7 +7,7 @@ import type { DrawnSetting } from '../../../../../core/client/common/tool/kit';
 import type { LanguageColors } from '../language';
 import { EFFECTS, type Effect } from '../scheme';
 import { colorIn } from '../icls';
-import { useColors } from './colors';
+import { useColors, type SchemeColors } from './colors';
 
 const EFFECT_LABELS: Readonly<Record<Effect, string>> = {
   boxed: 'Bordered',
@@ -85,7 +85,7 @@ const Tick = ({
 );
 
 /* how the element that is chosen looks */
-const ElementFields = ({ colors }: { colors: ReturnType<typeof useColors> }): VNode => {
+const ElementFields = ({ colors }: { colors: SchemeColors }): VNode => {
   const { editor, element, looks, inherits, change, textColors } = colors;
   const label = element?.label ?? '';
   if (editor) {
@@ -218,7 +218,7 @@ const ElementFields = ({ colors }: { colors: ReturnType<typeof useColors> }): VN
 };
 
 /* what is done to the scheme that is looked at */
-const SchemeActions = ({ colors }: { colors: ReturnType<typeof useColors> }): VNode => {
+const SchemeActions = ({ colors }: { colors: SchemeColors }): VNode => {
   const { locked, naming } = colors;
   if (naming !== undefined) {
     return (
@@ -321,7 +321,7 @@ const SchemeChoice = ({
 }: {
   label: string;
   value: string;
-  colors: ReturnType<typeof useColors>;
+  colors: SchemeColors;
   off: boolean;
   change: (name: string) => void;
 }): VNode => (

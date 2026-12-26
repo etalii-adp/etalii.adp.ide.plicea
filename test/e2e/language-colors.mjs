@@ -96,7 +96,7 @@ for (const theme of ['light', 'dark']) {
       equal(file.suggestedFilename(), `${shipped} changed.icls`, 'the name of the file');
       const text = await readFile(await file.path(), 'utf8');
       equal(text.includes(`<scheme name="${shipped} changed" version="142"`), true, 'what the file is');
-      equal(/<option name="FOREGROUND" value="c02040"/.test(text), true, 'what was changed is in it');
+      equal(text.includes('<option name="FOREGROUND" value="c02040"'), true, 'what was changed is in it');
       await settled(page);
       equal(await colorOf(page, 'kind'), 'rgb(192, 32, 64)', 'the open text at once');
 

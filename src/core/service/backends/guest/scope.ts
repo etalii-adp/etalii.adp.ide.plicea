@@ -14,9 +14,9 @@ import {
 } from '@bufbuild/protobuf';
 import { Refused, type CallOptions } from '../../../storage/backend';
 import { ignored } from '../../../log';
-import type { DocumentIdentity } from '../../../disk/identity';
-import type { SharedForm } from '../../../storage/collaborate/forms';
-import type { Shared } from '../../../storage/collaborate/patch';
+import type { DocumentIdentity } from '../../../platform/adp-file';
+import type { SharedForm } from '../../../platform/service/sharing';
+import type { Shared } from '../../../platform/service/sharing';
 import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, isLevel, type GuestServer } from './project';
@@ -129,7 +129,7 @@ export class ScopeGuestBackend extends GuestWire {
     }
     if (name === 'History.Undo' || name === 'History.Redo') {
       this.takeBack(name === 'History.Redo');
-      return create(method.output, {} as MessageInitShape<O>);
+      return create(method.output);
     }
     if (name === 'Workbench.Write') {
       const shows = asked.workbench?.documentId;

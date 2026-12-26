@@ -1,6 +1,7 @@
 /* The folders tools are found in are watched (src/core/service/workspace/tool-loading.ts, watchPlaces): a tool Plicea
    does not come with whose package is put in one while the program runs is added a moment later, to every project and
    to the catalogue, and is taken away again when its package is; nobody restarts the program or asks for it. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,7 +45,10 @@ test('a package put in a watched folder while the program runs adds its tool, an
     await tools.start();
     await tools.follow('project', project);
     const has = () => userTools().kinds.some(kind => kind.name === 'testnote');
-    const runs = () => tools!.versionsOf('project').some(one => one.tool === 'test-note' && one.loaded);
+    const runs = () =>
+      present(tools, 'tools')
+        .versionsOf('project')
+        .some(one => one.tool === 'test-note' && one.loaded);
     assert.equal(has(), false);
     assert.equal(runs(), false);
 

@@ -79,7 +79,7 @@ test('what a scheme holds is the same after it went through an .icls file', () =
   assert.match(text, /^<scheme name="Islands Dark copy" version="142" parent_scheme="Darcula">/);
   assert.match(text, /<option name="PY\.SELF_PARAMETER" baseAttributes="DEFAULT_PARAMETER" \/>/);
   const read = readIcls(text, () => true);
-  assert.ok(typeof read !== 'string', String(read));
+  assert.ok(typeof read !== 'string', JSON.stringify(read));
   const made = withImported(NONE, read);
   assert.equal(made.name, name);
   /* it is a dark one, so the dark theme has it */
@@ -119,7 +119,7 @@ test('a file as IntelliJ IDEA writes it is read, and of it what the language has
 });
 
 test('a file that is no color scheme says why', () => {
-  assert.match(String(readIcls('<scheme name="a">', () => true)), /^it is not well-formed at line 1/);
+  assert.match(JSON.stringify(readIcls('<scheme name="a">', () => true)), /^"it is not well-formed at line 1/);
   assert.equal(
     readIcls('<project />', () => true),
     'it holds no color scheme.',

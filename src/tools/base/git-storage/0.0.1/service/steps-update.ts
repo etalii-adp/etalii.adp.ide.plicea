@@ -31,8 +31,23 @@ import {
 import type { asideSteps } from './steps-aside';
 import type { Account, Call, Opened } from './host';
 
+/* what updateSteps gives */
+export interface UpdateStepsMade {
+  hasRemote: (state: RootRead) => boolean;
+  upToDate: (given: LinkedRoot) => string;
+  updateLinked: (
+    opened: Opened,
+    roots: readonly LinkedRoot[],
+    call: Call,
+  ) => Promise<{ words: string[]; files: CommitFileInit[]; commits: CommitInit[]; refused: Refused[] }>;
+  updateOwn: (opened: Opened, account: Account, how: Taking, call: Call) => Promise<UpdateInfo>;
+}
+
 /* The steps of git that update a project from its remote, which several calls share. */
-export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<typeof asideSteps>, 'changesAside'>) {
+export function updateSteps(
+  context: GitBase,
+  { changesAside }: Pick<ReturnType<typeof asideSteps>, 'changesAside'>,
+): UpdateStepsMade {
   const { workspace, tell, fileUnder, now, byGit } = context;
   const hasRemote = (state: RootRead): boolean => state.refs.some(ref => ref.kind === RefKind.REMOTE);
   const upToDate = ({ link, followed }: LinkedRoot): string => `${link.found.name} is up to date with ${followed.ref}`;

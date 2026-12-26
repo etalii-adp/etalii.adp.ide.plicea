@@ -2,7 +2,8 @@
    changed. */
 import { ignored as letGo } from '../../log';
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import type { ChangeRead, ChangesRead, CommitRead, FileRead, RefRead, RemoteRead } from '../port';
+import type { ChangeRead, ChangesRead, CommitRead, FileRead } from '../port';
+import type { RefRead, RemoteRead } from '../../platform/git-state';
 import { asBuffer } from './file-system';
 import { indexOf } from './index-file';
 import {
@@ -20,6 +21,7 @@ import {
 } from './repository';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
+import { asText } from '../../platform/as-text';
 
 /* what a link to another repository is in a tree, as the number of its mode: no file of this one */
 const SUBMODULE = 0o160000;
@@ -178,7 +180,7 @@ export function reads(r: Repository): Answering {
   };
 
   return {
-    version: async () => `git version 2.47.0 (isomorphic-git ${settings.version ?? git.version()})\n`,
+    version: () => Promise.resolve(`git version 2.47.0 (isomorphic-git ${settings.version ?? git.version()})\n`),
     remotes: async dir => (await git.listRemotes({ ...at(dir) })).map(remote => remote.remote),
     remoteAddress: async (dir, [name, push]) => {
       const url =
@@ -243,7 +245,7 @@ export function reads(r: Repository): Answering {
     },
     refs: async dir => refs(dir),
     log: async (dir, [limit, skip, from, within]) => {
-      const start = from ? await commitNamed(dir, String(from)) : await headOf(dir);
+      const start = from ? await commitNamed(dir, asText(from)) : await headOf(dir);
       if (!start) {
         return refuse('fatal: your current branch appears to be broken');
       }
@@ -354,7 +356,7 @@ export function reads(r: Repository): Answering {
       const shown = await logOf(dir, [ours], '', await reachable(dir, theirs));
       return shown.map(({ commit }) => commitRead(commit, commit.parents, settings.utc));
     },
-    checkName: async (_dir, [name]) => {
+    checkName: (_dir, [name]) => {
       const value = String(name);
       const wrong =
         value === 'HEAD' ||
@@ -364,6 +366,7 @@ export function reads(r: Repository): Answering {
       if (wrong) {
         refuse(`fatal: '${value}' is not a valid branch name`);
       }
+      return Promise.resolve();
     },
     conflictSide: async (dir, [side, file]) => {
       const stage = { base: 1, ours: 2, theirs: 3 }[side as 'base'];

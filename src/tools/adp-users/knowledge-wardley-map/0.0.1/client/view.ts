@@ -1,3 +1,4 @@
+import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
 import {
   type Shown,
   choice,
@@ -183,6 +184,51 @@ export const placeAt = (at: Point): { visibility: number; evolution: number } =>
   evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
 });
 
+/* what Wardley is drawn with (useWardley) */
+export type DrawnWardley =
+  | {
+      stop: 0;
+      up: (() => void) | undefined;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      doc: {
+        readonly components: ReadonlyArray<{
+          readonly id?: string;
+          readonly name: string;
+          readonly visibility: number;
+          readonly evolution: number;
+          readonly user?: boolean;
+          readonly evolving?: number;
+          readonly link?: string;
+        }>;
+        readonly needs: ReadonlyArray<readonly [number, number]>;
+      };
+      components: ReadonlyArray<{
+        readonly id?: string;
+        readonly name: string;
+        readonly visibility: number;
+        readonly evolution: number;
+        readonly user?: boolean;
+        readonly evolving?: number;
+        readonly link?: string;
+      }>;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+    };
+
 /* what Wardley shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useWardley({
   host,
@@ -195,7 +241,7 @@ export function useWardley({
   locked,
   change,
   up,
-}: Shown<WardleyDocument>) {
+}: Shown<WardleyDocument>): DrawnWardley {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<WardleyDocument>(kept);
   if (!doc?.components.length) {

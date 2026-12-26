@@ -1,6 +1,8 @@
 /* the small picture of a workflow on the card of an item on a canvas, drawn in the card's own strokes: what starts it,
    two jobs at the same time, and one that waits for both */
-export const Thumb = () => (
+import type { VNode } from 'preact';
+
+export const Thumb = (): VNode => (
   <>
     <rect x="10" y="18" width="40" height="20" rx="3" />
     <rect x="76" y="4" width="40" height="21" rx="3" />

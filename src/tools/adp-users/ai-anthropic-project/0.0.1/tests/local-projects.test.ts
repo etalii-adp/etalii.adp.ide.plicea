@@ -18,15 +18,17 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
   return {
     home: '/home/me',
     files: {
-      read: async path => {
+      read: path => {
         if (!(path in files)) {
-          throw new Error(`no ${path}`);
+          return Promise.reject(new Error(`no ${path}`));
         }
-        return encoder.encode(files[path].text);
+        return Promise.resolve(encoder.encode(files[path].text));
       },
-      readFrom: async (path, at, length) =>
-        encoder.encode(files[path]?.text ?? '').slice(at, length === undefined ? undefined : at + length),
-      list: async folder => {
+      readFrom: (path, at, length) =>
+        Promise.resolve(
+          encoder.encode(files[path]?.text ?? '').slice(at, length === undefined ? undefined : at + length),
+        ),
+      list: folder => {
         const names = new Map<string, ToolListed>();
         for (const [path, file] of Object.entries(files)) {
           if (!path.startsWith(folder + '/')) {
@@ -41,26 +43,27 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
           });
         }
         if (!names.size) {
-          throw new Error(`no ${folder}`);
+          return Promise.reject(new Error(`no ${folder}`));
         }
-        return [...names.values()];
+        return Promise.resolve([...names.values()]);
       },
       watch: () => () => undefined,
     },
-    run: async () => ({ code: 0, out: '', err: '' }),
-    start: async () => ({
-      pid: 0,
-      stop: () => {
-        /* not needed here */
-      },
-    }),
-    locate: async () => undefined,
-    connect: async () => {
-      throw new Error('no program speaks here');
+    run: () => Promise.resolve({ code: 0, out: '', err: '' }),
+    start: () =>
+      Promise.resolve({
+        pid: 0,
+        stop: () => {
+          /* not needed here */
+        },
+      }),
+    locate: () => Promise.resolve(undefined),
+    connect: () => {
+      return Promise.reject(new Error('no program speaks here'));
     },
     call: () => Promise.reject(new Error('it calls no address of a person')),
     open: () => Promise.reject(new Error('it opens no connection')),
-    ask: async () => new Response('', { status: 404 }),
+    ask: () => Promise.resolve(new Response('', { status: 404 })),
   };
 }
 

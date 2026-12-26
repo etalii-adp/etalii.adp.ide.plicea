@@ -3,7 +3,7 @@
    move two cards at once move two objects. A card is known by the id of its item, an arrow by the two it joins and a
    note by its own id. These are the types the storage and the page know a shared canvas by; how one is shared is
    collaborate's (src/tools/base/collaborate/0.0.1/canvas.ts). Nothing here reads a disk, draws, or knows a network. */
-import type { Shared } from './patch';
+import type { Shared } from '../../platform/service/sharing';
 
 /* a canvas as a page holds it: the place of each card that shows, the arrows, and the notes */
 export interface CanvasDocument {

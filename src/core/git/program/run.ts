@@ -21,6 +21,7 @@ import { Refused } from '../../storage/backend';
 import { gitCommand, NO_GIT } from './executable';
 import { addressRefusal, remoteNameRefusal } from '../../storage/remotes';
 import type { GitRow, GitRows } from '../port';
+import { drop } from '../../platform/drop';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
 
@@ -515,7 +516,7 @@ function execute(within: string, row: Row): Promise<Ran> {
     GIT_LITERAL_PATHSPECS: row.plainPaths ? '0' : '1',
   };
   for (const key of ELSEWHERE) {
-    delete env[key];
+    drop(env, key);
   }
   if (row.reads) {
     env.GIT_OPTIONAL_LOCKS = '0';

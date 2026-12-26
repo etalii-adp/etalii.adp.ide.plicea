@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { useRef } from 'preact/hooks';
 import { OptionTag } from './option-tag.tsx';
 import { ClassificationPicker } from './classification-picker.tsx';
@@ -30,7 +31,7 @@ import { present } from '../../../../../../core/platform/present';
  * selected box fills: selecting a box changes its size nothing. A description opened for typing stands where its text
  * stood and takes the height the box has left below the tags.
  */
-export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
+export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps): VNode {
   const {
     node,
     definition,

@@ -55,8 +55,9 @@ test('two guests and the host mark passages at once, and every page ends with al
   let doc = policy();
   const ide: Page = {
     doc: () => doc,
-    write: async (_item, next) => {
+    write: (_item, next) => {
       doc = plain(next) as PdfDocument;
+      return Promise.resolve();
     },
     now: item => item,
     onArrive: () => () => undefined,

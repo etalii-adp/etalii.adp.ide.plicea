@@ -1,6 +1,10 @@
 /* What the Sankey diagram's tool is made of beside what it draws (opened.tsx): the Toolbox, which offers a node, the
    ways to work (Select, and Relation to draw a flow from one node to another), what is added where, and the Properties
    of a node and of a flow, each with the keys of the whole diagram. */
+import type { Laid } from './layout';
+import type { Collaborator, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -79,6 +83,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { GEOMETRY, laidOut, type Bar } from './layout';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
@@ -393,7 +398,7 @@ export function setText<K extends string>(one: Partial<Record<K, string>>, key: 
   if (text.trim()) {
     one[key] = text.trim() as (typeof one)[K];
   } else {
-    delete one[key];
+    drop(one, key);
   }
 }
 /* the swatches of the palette, the first of which is none: what a node or a flow is drawn in where it states none */
@@ -529,8 +534,56 @@ export function slotOf(column: readonly Bar[], dragged: Bar, middle: number): nu
   return last ? last.y + last.height + GEOMETRY.gap / 2 : dragged.y;
 }
 
+/* what Sankey is drawn with (useSankey) */
+export interface DrawnSankey {
+  laid: Laid | null;
+  shared: Presence | null;
+  others: readonly Collaborator[];
+  renaming: string | null;
+  rename: Dispatch<StateUpdater<string | null>>;
+  typedIn: (element: string, text: string) => void;
+  stopTyping: () => void;
+  renamingNow: RefObject<string | null>;
+  plane: RefObject<HTMLDivElement | null>;
+  band: string | null;
+  dragging: Dragging | null;
+  refused: string | null;
+  clearRefused: () => void;
+  relating: boolean;
+  held: HeldSelect;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  findingOf: Map<string, Finding>;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  everything: () => MenuEntry[];
+  pressNode: (at: number) => (event: PointerEvent) => void;
+  boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+  looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
+  follow: (id: string | null) => void;
+}
+
 /* What the Sankey diagram shows and does: its nodes and flows, its layout, and the changes of each gesture. */
-export function useSankey({ host, item, doc, picked, pick, locked, change, way, choose, together }: SankeyShown) {
+export function useSankey({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  locked,
+  change,
+  way,
+  choose,
+  together,
+}: SankeyShown): DrawnSankey {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(
@@ -1208,7 +1261,17 @@ export function walked(doc: Read, at: number, key: string): number {
 }
 
 /* how a node is drawn: its colour, what its label says and on which side of its bar */
-export function lookOf(doc: Read, bar: Bar) {
+export function lookOf(
+  doc: Read,
+  bar: Bar,
+): {
+  readonly paint: string;
+  readonly name: string;
+  readonly value: string;
+  readonly note: string;
+  readonly side: 'left' | 'right';
+  readonly tooltip: `${string}: ${string}${string}`;
+} {
   const node = doc.nodes[bar.at];
   const note = node.note ?? '';
   return {
@@ -1221,7 +1284,7 @@ export function lookOf(doc: Read, bar: Bar) {
   } as const;
 }
 /* what a band says where the pointer rests on it, and its colour */
-export function bandLook(doc: Read, at: number) {
+export function bandLook(doc: Read, at: number): { paint: string; tooltip: string } {
   const flow = doc.flows[at];
   return {
     paint: flowPaint(doc, flow),

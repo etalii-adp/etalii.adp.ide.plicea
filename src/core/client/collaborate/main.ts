@@ -5,7 +5,7 @@
    shows the Explorer too, with the items the host shares and the ones above them, which do not open. Nothing of the
    host's computer is read: the documents and every change arrive over the connection, and Undo and Redo are carried
    out by the host. */
-import '../common/symbols-given';
+import '../given/symbols';
 import { READS, toolsGiven } from './tools-given';
 import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
 import { h, type ComponentChild } from 'preact';
@@ -43,7 +43,7 @@ const {
   namedTools,
   looks,
 } = viewsOf(PAGE_TOOLS, true);
-import type { GuestPresenceOf } from '../common/tool/contract';
+import type { GuestPresenceOf } from '../contract/contract';
 import { present } from '../../platform/present';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence

@@ -48,7 +48,7 @@ export class MemoryWire implements Wire {
     private readonly room: Room,
     readonly me: From,
   ) {}
-  self = async (): Promise<From> => this.me;
+  self = (): Promise<From> => Promise.resolve(this.me);
   send(message: unknown, to?: string): void {
     this.sent.push({ message, to });
     this.room.deliver(this.me, message, to);
@@ -66,8 +66,9 @@ export class MemoryWire implements Wire {
     this.leaves.push(handler);
   }
   onTrouble(): void {}
-  async close(): Promise<void> {
+  close(): Promise<void> {
     this.room.leave(this);
+    return Promise.resolve();
   }
   heard(message: unknown, from: From): void {
     for (const handler of this.messages) {

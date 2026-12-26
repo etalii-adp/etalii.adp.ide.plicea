@@ -1,5 +1,11 @@
 /* What the template graph.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { ToolHost, Item, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Ontology, Entity } from '../model/owl';
+import type { TurtleFault } from '../format/turtle';
+import type { Graph } from './layout';
 import {
   relationWays,
   type Shown,
@@ -63,6 +69,53 @@ export const SAYS: Readonly<Record<EdgeKind, string>> = {
   property: 'Object property, from its domain to its range',
 };
 
+/* what OwlGraph is drawn with (useOwlGraph) */
+export type DrawnOwlGraph =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      menu: ((element: string, x: number, y: number) => boolean) & {
+        entries?: (element: string) => readonly MenuEntry[];
+      };
+      plane: RefObject<HTMLDivElement | null>;
+      people: boolean;
+      showPeople: Dispatch<StateUpdater<boolean>>;
+      has: boolean;
+      showHas: Dispatch<StateUpdater<boolean>>;
+      animated: boolean;
+      animate: Dispatch<StateUpdater<boolean>>;
+      renaming: string | null;
+      rename: Dispatch<StateUpdater<string | null>>;
+      renamingNow: RefObject<string | null>;
+      band: string | null;
+      refused: string | null;
+      refuse: Dispatch<StateUpdater<string | null>>;
+      frozen: boolean;
+      held: HeldSelect;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      ontology: Ontology;
+      stale: TurtleFault | undefined;
+      graph: Graph;
+      nodeOf: Map<string, GraphNode>;
+      relating: boolean;
+      connect: (event: PointerEvent, node: GraphNode) => void;
+      typed: (node: GraphNode, text: string) => void;
+      keys: KeyScope;
+      press: (node: GraphNode) => (event: PointerEvent) => void;
+      linked: Entity[];
+    };
+
 /* what OwlGraph shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useOwlGraph({
   host,
@@ -77,7 +130,7 @@ export function useOwlGraph({
   menu,
 }: Shown<OwlBox> & {
   menu: ((element: string, x: number, y: number) => boolean) & { entries?: (element: string) => readonly MenuEntry[] };
-}) {
+}): DrawnOwlGraph {
   const plane = useRef<HTMLDivElement>(null);
   const [people, showPeople] = useState(() => host.shell.looked(PEOPLE) !== false);
   const [has, showHas] = useState(() => host.shell.looked(HAS) !== false);

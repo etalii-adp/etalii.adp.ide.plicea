@@ -96,7 +96,7 @@ const drawn = async page =>
   `${await countOf(page, '[data-el^="f.0."]')} loaded, ${await countOf(page, '[data-el^="f.1."]')} other, ${await countOf(page, '.gm-line')} feeders, ${await countOf(page, '[data-el^="f.3."]')} substations`;
 const draws = (page, what) =>
   page.waitForFunction(
-    async expected => {
+    expected => {
       const count = selector => document.querySelectorAll(`#doc ${selector}`).length;
       return (
         `${count('[data-el^="f.0."]')} loaded, ${count('[data-el^="f.1."]')} other, ${count('.gm-line')} feeders, ${count('[data-el^="f.3."]')} substations` ===
@@ -402,7 +402,9 @@ await test('a mind map of a clone opens as the mind map and a Wardley map as tex
   errors,
 }) => {
   /* a sign-in that is kept on this computer is there when the program is started again */
-  let { program, clone, page } = await opened(another, errors, 'smart-charging-strategy', { keep: true });
+  const begun = await opened(another, errors, 'smart-charging-strategy', { keep: true });
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await expand(page, 'Smart Charging Strategy');
     await expand(page, 'Explore');

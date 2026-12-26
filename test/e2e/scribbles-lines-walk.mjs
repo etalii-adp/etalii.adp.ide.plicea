@@ -345,7 +345,7 @@ export async function connects(page, { read } = {}) {
   if (!same(await anchorsShown(page).then(list => list.map(shown => shown.of)), [b])) {
     fail('the anchor points of the shape under the pointer do not show once a line is drawn');
   }
-  let line = await one(straight);
+  const line = await one(straight);
   if (
     line.route !== 'straight' ||
     line.begin !== 'none' ||

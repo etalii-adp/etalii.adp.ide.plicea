@@ -966,7 +966,8 @@ class Reader {
           piece.item.attributes[CD] === undefined &&
           om.kind === 'OMA'
         ) {
-          om = { ...om, grouped: true } as Om;
+          const inBrackets: Om & { grouped: true } = { ...om, grouped: true };
+          om = inBrackets;
         }
         /* an application of what is no symbol: f(x), D(f)(x) */
         for (

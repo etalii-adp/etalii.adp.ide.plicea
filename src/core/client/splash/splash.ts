@@ -3,7 +3,7 @@ import { h } from 'preact';
 import { $, $$, draw } from '../common/dom';
 import { pageReady } from '../common/nav';
 import { startPage } from '../common/page';
-import { pictureCloud } from './pictures';
+import { pictureCloud } from '../common/pictures/pictures';
 import { Ways } from './splash.tsx';
 
 startPage();

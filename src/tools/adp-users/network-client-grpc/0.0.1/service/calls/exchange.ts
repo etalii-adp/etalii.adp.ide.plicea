@@ -26,10 +26,11 @@ import {
 import { tool } from '../../tool';
 import { called, type Place } from './call';
 import { registryAt, servicesAt } from './reflection';
+import { asText } from '../../../../../../core/platform/as-text';
 
 /** Where a request goes, with what goes with every call. */
 export function placeOf(request: NetRequest): Place {
-  const said = String(request.address ?? '').trim();
+  const said = asText(request.address).trim();
   if (!said) {
     throw new Error(`"${request.name}" has no address yet.`);
   }
@@ -48,7 +49,7 @@ export function placeOf(request: NetRequest): Place {
       .map(one => [one.name.trim().toLowerCase(), one.value] as const),
   };
 }
-const textOf = (request: NetRequest): string => String(request.proto ?? '').trim();
+const textOf = (request: NetRequest): string => asText(request.proto).trim();
 const servicesOf = (request: NetRequest, io: ToolCallIo, service: string): Promise<FileRegistry> =>
   textOf(request) ? Promise.resolve(registryOfText(textOf(request))) : registryAt(io, placeOf(request), service);
 const online = (host: ToolServiceHost): void => {
@@ -62,7 +63,7 @@ export const exchange: Exchange = async (request, host) => {
   const io = host.io(tool);
   const place = placeOf(request);
   const started = performance.now();
-  const named = String(request.method ?? '');
+  const named = asText(request.method);
   const registry = await servicesOf(request, io, partsOf(named).service);
   const method = methodIn(registry, named);
   const texts = ((request.messages as Message[] | undefined) ?? []).map(one => one.value);

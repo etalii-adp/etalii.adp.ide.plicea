@@ -1,9 +1,9 @@
-/* The page's side of the contract with its tools (src/core/client/common/tool/contract.ts): the ToolHost each tool reaches the
+/* The page's side of the contract with its tools (src/core/client/contract/contract.ts): the ToolHost each tool reaches the
    page through, made of the parts of the page that answer it. The document area hands it to each tool it draws
    (etalii.adp spec 110, FR-032); a page whose tools act on accounts says how in its portal (portal.accounts). */
 import { sharing } from './sharing';
 import { ico } from '../symbols';
-import type { HostAdministration, ToolHost } from '../tool/contract';
+import type { HostAdministration, ToolHost } from '../../contract/contract';
 import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';

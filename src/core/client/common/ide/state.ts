@@ -49,7 +49,7 @@ export interface State {
   windowDocuments: PanelId[];
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
-  /* the log of the Git tool window (tool/types.ts, GitLog) */
+  /* the log of the Git tool window (client/contract/types.ts, GitLog) */
   git: GitLog;
   /* what the run button starts */
   runTarget: Item | null;
@@ -103,6 +103,7 @@ export const NOT_OPEN = "The window's state is read before the project is open."
 const cells = new Map<keyof State, Signal<unknown>>();
 let bound = false;
 /* the state: a read is a read of its member's signal, and a write sets it */
+/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member of MEMBERS is defined on it just below */
 export const state = {} as State;
 for (const member of MEMBERS) {
   const cell = signal<unknown>(undefined);
@@ -206,7 +207,7 @@ export function bindState(): void {
     tabs,
     editors: layoutOf(saved.editors, item, { tabs, document }),
     expanded: new Set(saved.expandedIds),
-    documentModes: { ...saved.documentModes } as Record<string, DocMode>,
+    documentModes: Object.fromEntries(Object.entries(saved.documentModes).map(([id, mode]) => [id, mode as DocMode])),
     search: '',
     inspected: null,
     renaming: null,

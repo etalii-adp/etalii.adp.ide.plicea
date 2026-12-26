@@ -50,7 +50,7 @@ async function keyShown(page) {
   await page.evaluate(() => {
     const at = document.activeElement?.closest('.rich-block') ?? document.querySelectorAll('#doc .rich-block')[2];
     const before = at.textContent;
-    window.__shown = new Promise(done => {
+    window.whenShown = new Promise(done => {
       let start = 0;
       addEventListener('keydown', e => (start = e.timeStamp), { once: true, capture: true });
       const watch = new MutationObserver(() => {
@@ -65,7 +65,7 @@ async function keyShown(page) {
     });
   });
   await page.keyboard.type('x');
-  return page.evaluate(() => window.__shown);
+  return page.evaluate(() => window.whenShown);
 }
 
 await test('a Markdown document and an HTML document of 1 MB each open in under two seconds, and a key typed in each shows in under 100 ms', async ({

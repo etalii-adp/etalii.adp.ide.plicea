@@ -12,6 +12,7 @@ import type { AgentToolAnswer } from './tools';
 import { DOWNLOAD_CHECK, downloadsOf, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
 import { base64Of } from '../../../platform/base64';
 import { present } from '../../../platform/present';
+import { asText } from '../../../platform/as-text';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
 /* the tools Anthropic runs on its own servers that a model may use where the API is Anthropic Messages */
@@ -659,7 +660,7 @@ class Gathered {
           const text = textOf('responses', { output: [item] });
           return text ? [{ role: 'assistant', content: text }] : [];
         }
-        const id = String(item.call_id ?? '');
+        const id = asText(item.call_id);
         if (item.type !== 'function_call' || !given.has(id)) {
           return [];
         }
@@ -770,15 +771,15 @@ class Gathered {
         continue;
       }
       if (one.type === SERVER_CALL) {
-        const name = String(raw.name ?? '');
-        names.set(String(raw.id ?? ''), name);
+        const name = asText(raw.name);
+        names.set(asText(raw.id), name);
         const input = serverInput(one);
         if (name === 'web_search') {
-          steps.push(`Searched the web for “${cut(String(input.query ?? ''), 120)}”`);
+          steps.push(`Searched the web for “${cut(asText(input.query), 120)}”`);
         } else if (name === 'web_fetch') {
-          steps.push(`Read ${cut(String(input.url ?? ''), 120)}`);
+          steps.push(`Read ${cut(asText(input.url), 120)}`);
         } else if (name.startsWith('tool_search')) {
-          steps.push(`Looked for functions: “${cut(String(input.query ?? input.pattern ?? ''), 120)}”`);
+          steps.push(`Looked for functions: “${cut(asText(input.query ?? input.pattern), 120)}”`);
         } else {
           steps.push('Ran code in Anthropic’s sandbox');
         }
@@ -789,7 +790,7 @@ class Gathered {
       const code =
         content && !Array.isArray(content) && typeof content.error_code === 'string' ? content.error_code : '';
       if (code) {
-        const name = names.get(String(raw.tool_use_id ?? '')) ?? one.type.replace(/_tool_result$/, '');
+        const name = names.get(asText(raw.tool_use_id)) ?? one.type.replace(/_tool_result$/, '');
         steps.push(`${name.replace(/_/g, ' ')} failed: ${code.replace(/_/g, ' ')}`);
       }
     }
@@ -808,13 +809,13 @@ class Gathered {
       }
       if (one.type === SERVER_CALL) {
         if (raw.name === 'web_fetch') {
-          asked.set(String(raw.id ?? ''), String(serverInput(one).url ?? ''));
+          asked.set(asText(raw.id), asText(serverInput(one).url));
         }
         continue;
       }
       const content = raw.content as { error_code?: unknown } | unknown[] | undefined;
       if (content && !Array.isArray(content) && typeof content.error_code === 'string') {
-        failed.add(String(raw.tool_use_id ?? ''));
+        failed.add(asText(raw.tool_use_id));
       }
     }
     return [...asked.entries()].filter(([id, url]) => url && !failed.has(id)).map(([, url]) => url);

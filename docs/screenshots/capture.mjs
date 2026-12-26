@@ -833,7 +833,7 @@ const IMAGES = [
     ready: '#doc .card',
   },
   /* taken on the program by test/e2e/net-packages.mjs, test/e2e/net-analysis.mjs, test/e2e/claude-project.mjs,
-     test/e2e/git-history.mjs and test/e2e/network-clients.mjs (readme.md), and only copied here */
+     test/e2e/git-history.mjs, test/e2e/network-clients.mjs and test/e2e/snmp.mjs (readme.md), and only copied here */
   { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
   {
     file: 'analysis-view.png',
@@ -945,6 +945,7 @@ const IMAGES = [
   { file: 'network-client-grpc.png', tools: ['network-client-grpc'], taken: false },
   { file: 'network-client-tcp.png', tools: ['network-client-tcp'], taken: false },
   { file: 'network-client-udp.png', tools: ['network-client-udp'], taken: false },
+  { file: 'network-snmp.png', tools: ['network-snmp'], taken: false },
 ];
 
 /* a stripe button of a tool window, which shows or hides it */

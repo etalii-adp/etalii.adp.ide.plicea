@@ -31,7 +31,8 @@ async function started(
     project: 'project',
     item: 'one',
     push: () => undefined,
-    settingOf: async (of: string, key: string) => (of === 'cargo' ? { program: root, ...settings }[key] : undefined),
+    settingOf: (of: string, key: string) =>
+      Promise.resolve(of === 'cargo' ? { program: root, ...settings }[key] : undefined),
     where: { root, file: join(root, 'Cargo.toml') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,

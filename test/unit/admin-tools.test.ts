@@ -1,6 +1,7 @@
 /* Every kind of the administration portal's catalogue (spec 101, T014) has a folder in src/tools/adp-admin/, which
    holds what the tool declares, as src/tools/adp-users/ has for the user portal: what the kind is, what it takes (tool.ts), and the schema of what its .adp keeps (settings-schema.json); the folder of each that the portal shows has a client/ folder
    too. The two catalogues share no kind. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
@@ -95,7 +96,7 @@ test('the two catalogues share no kind, and neither names a kind of the other', 
 test('what a kind takes is what can be placed in it, and the portal is placed in nothing', () => {
   const byName = new Map(KINDS.map(kind => [kind.name, kind]));
   for (const parent of KINDS) {
-    const accepted = parent.takes.map(name => toolOf(byName.get(name)!.type));
+    const accepted = parent.takes.map(name => toolOf(present(byName.get(name), 'byName.get(name)').type));
     for (const child of KINDS) {
       assert.equal(
         placedIn(parent.type, child.type, accepted),

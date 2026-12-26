@@ -107,7 +107,7 @@
     "tool": "ide/ide-git",
     "reason": "Names of the storage that the page side of the IDE's git says as they are kept, and the comparison of two hashes, which holds for every hash there is (Aikido, ts_node_timing_attack).",
     "exports": [
-      "src/core/client/common/tool/contract.ts#UpdateMethod",
+      "src/core/client/contract/contract.ts#UpdateMethod",
       "src/core/platform/same-text.ts#sameText",
       "src/core/storage/changes.ts#PUSH_ACTION",
       "src/core/storage/remotes.ts#PLICEA_REPOSITORY"
@@ -182,7 +182,7 @@
     "tool": "adp-users/knowledge-causal-loop-visualization",
     "reason": "The contract of what a tool declares of its own pages, which the build and the program read; one tool has such pages.",
     "exports": [
-      "src/core/platform/client/statement.ts#ToolPages"
+      "src/core/client/contract/statement.ts#ToolPages"
     ]
   },
   "ids": {

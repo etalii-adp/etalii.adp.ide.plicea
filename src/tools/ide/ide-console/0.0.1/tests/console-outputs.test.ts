@@ -31,7 +31,7 @@ beforeEach(() => {
     own: () => ({ read: () => undefined, changed: () => undefined }),
     model: { root: () => ({ id: 'root' }), byId: (id: string) => (id === item.id ? item : undefined) },
     windows: { offered: () => true, show: (id: string) => void windows.push(id) },
-    project: () => ({ tools: { call: async () => undefined } }),
+    project: () => ({ tools: { call: () => Promise.resolve(undefined) } }),
   } as unknown as PageReach);
 });
 const says = (id: string, key: string, lines: readonly string[], more: Partial<ConsoleTold['about']> = {}, at = 0) =>

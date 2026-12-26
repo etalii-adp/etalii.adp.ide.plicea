@@ -157,7 +157,8 @@ export function browserFs(
 ): BrowserFs {
   /* the browser's database, in the store lightning-fs names itself, with writes that can be gathered */
   const kept: Gathering | undefined = db ? undefined : gathering(idbBackend(name, `${name}_files`));
-  const lightning = new LightningFS(name, { db: db ?? kept } as LightningFS.Options).promises;
+  const backend = (db ?? kept) as LightningFS.Options['db'];
+  const lightning = new LightningFS(name, { db: backend }).promises;
   /* a start that fails is told by the first call */
   numberedOnce(lightning).catch(() => undefined);
   const told = (path: string, gone = false) => written?.(path, gone);

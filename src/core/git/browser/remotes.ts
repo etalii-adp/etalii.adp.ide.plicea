@@ -4,6 +4,7 @@ import { gitHost } from '../port';
 import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from './repository';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
+import { asText } from '../../platform/as-text';
 
 /* How the browser's git answers the rows about remotes: add and remove them, fetch, pull and push. */
 export function remotes(r: Repository): Answering {
@@ -231,13 +232,13 @@ export function remotes(r: Repository): Answering {
       await git.deleteRemote({ ...at(dir), remote });
     },
     /* a browser reaches no repository but the published one, and that through the relay */
-    remoteTags: async () => refuse(NOT_HERE, 1),
+    remoteTags: () => refuse(NOT_HERE, 1),
     fetch: async (dir, [from]) => {
       /* with no remote, git fetches nothing and says nothing */
       if (!from && !(await git.listRemotes({ ...at(dir) })).length) {
         return;
       }
-      const remote = String(from || 'origin');
+      const remote = asText(from || 'origin');
       const url = await git.getConfig({ ...at(dir), path: `remote.${remote}.url` });
       if (typeof url === 'string' && url.startsWith('/')) {
         if (!(await isRepository(url))) {
@@ -278,7 +279,7 @@ export function remotes(r: Repository): Answering {
         dir: String(into),
         http: settings.http,
         url: settings.through,
-        ...(ref ? { ref: String(ref) } : {}),
+        ...(ref ? { ref: asText(ref) } : {}),
         singleBranch: true,
         depth: 1,
         headers: settings.headers,

@@ -12,7 +12,7 @@ import type {
   ToolProperties,
   ToolReads,
   ToolViews,
-} from '../tool/contract';
+} from '../../contract/contract';
 import type { Language } from '../../../platform/client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/dialog';

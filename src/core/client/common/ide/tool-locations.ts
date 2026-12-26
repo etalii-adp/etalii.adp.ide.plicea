@@ -4,7 +4,7 @@
    did. The program looks in the folders before the repositories, each in its own order. */
 import { locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES, toolLocationsRefused } from '../../../storage/rules';
 import { entriesIn } from '../settings/entries';
-import type { EntryColumn } from '../tool/types';
+import type { EntryColumn } from '../../contract/types';
 
 /* the key of the list, which no level keeps, and the two settings it is kept as */
 export const TOOL_LOCATIONS = 'toolLocations';

@@ -88,7 +88,16 @@ export const MARK = { across: 84, up: 18, down: 36 } as const;
    document places left of or over where it starts moves the whole of it, so that nothing is cut off; nothing else
    does, so what is dragged away from an edge stays where it was let go. linked: the ids of the variables that are linked with items of other documents, whose names the link icon follows
    (ide-links). */
-export function laidOut(doc: DeepReadonly<CausalLoopDocument>, linked: ReadonlySet<string> = new Set()) {
+export function laidOut(
+  doc: DeepReadonly<CausalLoopDocument>,
+  linked: ReadonlySet<string> = new Set(),
+): {
+  boxes: Array<{ width: number; x: number; y: number; w: number; h: number }>;
+  arrows: Array<Drawn | null>;
+  moved: { x: number; y: number };
+  width: number;
+  height: number;
+} {
   const boxes = doc.variables.map(variable => {
     const width =
       widthOf(variable.name) + (variable.link ? 26 : 0) + (variable.id && linked.has(variable.id) ? LINKED_WIDTH : 0);

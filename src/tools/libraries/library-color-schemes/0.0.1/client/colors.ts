@@ -1,8 +1,9 @@
 /* What the template colors.tsx works out without markup: which scheme of a language is looked at and which element of
    it, what is changed of them, and the files they are read from and written to. */
+import type { RefObject } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import type { DrawnSetting } from '../../../../../core/client/common/tool/kit';
-import { piecesOf } from '../../../../base/library-designers/0.0.1/client/public';
+import { piecesOf, type Piece } from '../../../../base/library-designers/0.0.1/client/public';
 import { bundled, shownName, type Theme } from '../bundled';
 import { readIcls, writeIcls } from '../icls';
 import {
@@ -83,8 +84,51 @@ function download(text: string, name: string): void {
 /** The name of the file of a scheme: its own, without what a file's name cannot hold. */
 export const fileNameOf = (name: string): string => `${name.replace(/[\\/:*?"<>|]/g, '_')}.icls`;
 
-/* the scheme that is looked at, and what a person does to it */
-export function useColors(props: DrawnSetting, language: LanguageColors) {
+/** The scheme that is looked at, and what a person does to it. */
+export interface SchemeColors {
+  readonly kept: Kept;
+  readonly groups: readonly ElementGroup[];
+  readonly pieces: readonly Piece[];
+  readonly locked: boolean;
+  /* the schemes there are, each by its name and as it is called in a list */
+  readonly names: ReadonlyArray<{ readonly name: string; readonly label: string }>;
+  readonly name: string;
+  /* whether something of it is kept: it was changed, copied or imported */
+  readonly own: boolean;
+  /* whether it comes with IntelliJ IDEA, so that it has its name and cannot be taken away */
+  readonly ships: boolean;
+  readonly see: (name: string) => void;
+  readonly useFor: (theme: Theme, name: string) => void;
+  readonly copy: () => void;
+  /* the name that is typed for it, while it is renamed */
+  readonly naming: string | undefined;
+  readonly startNaming: () => void;
+  readonly typeName: (name: string) => void;
+  readonly stopNaming: () => void;
+  readonly rename: () => void;
+  readonly remove: () => void;
+  readonly file: RefObject<HTMLInputElement | null>;
+  readonly fault: string;
+  readonly read: (chosen: File | undefined) => Promise<void>;
+  readonly write: () => void;
+  /* the element that is chosen, and how it looks */
+  readonly key: string;
+  readonly choose: (key: string) => void;
+  readonly element: ListedElement | undefined;
+  readonly editor: { readonly key: EditorColor; readonly color: string } | undefined;
+  readonly recolor: (color: string) => void;
+  readonly looks: Look;
+  /* the color a field starts with where the element has none of its own */
+  readonly textColors: { readonly fg: string; readonly bg: string };
+  readonly inherits: { readonly on: boolean; readonly from: string } | undefined;
+  readonly inherit: (on: boolean) => void;
+  readonly change: (look: Look) => void;
+  /* what an element looks like in the list and in the sample */
+  readonly css: (key: string) => Record<string, string>;
+  readonly page: Record<string, string>;
+}
+/** Works out the scheme that is looked at from the value of the setting, and keeps what a person changes of it. */
+export function useColors(props: DrawnSetting, language: LanguageColors): SchemeColors {
   const { value, locked } = props;
   const kept = useMemo(() => keptIn(value), [value]);
   const fallbacks = useMemo(() => fallbacksOf(language), [language]);

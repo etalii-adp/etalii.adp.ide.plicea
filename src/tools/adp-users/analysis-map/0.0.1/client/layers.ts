@@ -69,15 +69,15 @@ const dataOf = (
 ): DeepReadonly<GeoDocument> | null | undefined => {
   const read = host.hierarchy.doc<unknown>(item);
   /* data its own tool cannot read is no data: the layer draws nothing, and the file is the error in the Problems */
-  const now =
+  const now: DeepReadonly<GeoDocument> | null | undefined =
     read === undefined
       ? undefined
       : read === null || host.shell.unread(item, read)
         ? null
-        : ({
+        : {
             type: 'FeatureCollection',
             features: source.features(read, zoom === undefined ? undefined : { zoom }),
-          } as DeepReadonly<GeoDocument>);
+          };
   if (now !== undefined) {
     had.set(item.id, now);
   }

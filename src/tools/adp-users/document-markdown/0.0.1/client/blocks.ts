@@ -21,7 +21,7 @@ import { present } from '../../../../../core/platform/present';
    header, data-h the address of a link or a picture, data-k what a part that is kept as it is was read as. */
 export type Shown = ShownNode;
 
-export type BlockType = 'heading' | 'paragraph' | 'list' | 'quote' | 'code' | 'table' | 'rule' | 'html' | 'other';
+export type BlockKind = 'heading' | 'paragraph' | 'list' | 'quote' | 'code' | 'table' | 'rule' | 'html' | 'other';
 
 export interface Block {
   /* where the block starts and ends in the text: the blocks cover the text without a gap */
@@ -30,13 +30,13 @@ export interface Block {
   /* the stretch its node takes, from the start of the line it starts on; what is after it up to `to` is blank lines */
   readonly start: number;
   readonly end: number;
-  readonly type: BlockType;
+  readonly type: BlockKind;
   /* whether the rich view lets a person type in it and writes it back */
   readonly editable: boolean;
   readonly node: RootContent;
 }
 
-const TYPES: Partial<Record<RootContent['type'], BlockType>> = {
+const TYPES: Partial<Record<RootContent['type'], BlockKind>> = {
   heading: 'heading',
   paragraph: 'paragraph',
   list: 'list',
@@ -46,7 +46,7 @@ const TYPES: Partial<Record<RootContent['type'], BlockType>> = {
   thematicBreak: 'rule',
   html: 'html',
 };
-const EDITABLE = new Set<BlockType>(['heading', 'paragraph', 'list', 'quote', 'code', 'table']);
+const EDITABLE = new Set<BlockKind>(['heading', 'paragraph', 'list', 'quote', 'code', 'table']);
 
 /* the tree of a text, with its places; a front matter of YAML at its top is a part of its own, kept as it is */
 export const treeOf = (text: string): Root =>

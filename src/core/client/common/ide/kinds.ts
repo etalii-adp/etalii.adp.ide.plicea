@@ -37,6 +37,7 @@ export const addable = (kinds: readonly KindName[]): readonly KindName[] => kind
 
 /* a kind by its name; a kind the catalogue does not know shows as a plain file, and one whose tool is switched off as
    a text */
+/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
 export const KINDS = new Proxy({} as Record<KindName, KindInfo>, {
   get: (_kinds, name) => {
     const kind = pageStorage().catalogue.kind(String(name));
@@ -53,6 +54,7 @@ export const toolKinds = (): readonly KindInfo[] =>
   Object.values(pageStorage().catalogue.kinds)
     .filter(kind => kind.tool && kind.tool !== 'code')
     .sort((one, other) => one.label.localeCompare(other.label));
+/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
 export const WORD = new Proxy({} as Record<ToolName, string>, {
   get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
 });
