@@ -6,7 +6,6 @@
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
   agentFunction as fn,
-  copyOf,
   importEach,
   MOST_IMPORTED,
   namedIn,
@@ -22,120 +21,51 @@ import {
   ITSELF,
   LINKED_ROWS,
   TYPES,
-  type KnowledgeTableDocument,
   type TableCalculation,
   type TableProperty,
-  type TableRow,
   PROJECT,
 } from '../../document';
-import { readTable, writeTable, type TableIdentity } from '../../disk/disk';
+import { readTable, writeTable } from '../../disk/disk';
 import {
   addOption,
   addProperty,
   addRow,
   addView,
   changePropertyType,
-  clearCell,
   deleteOption,
   deleteProperty,
   deleteRows,
   renameProperty,
   renameView,
-  setChecked,
-  setDate,
-  setDateTime,
-  setNewOption,
-  setNumber,
   setText,
-  setTime,
-  addItem,
   setRollup,
   createRelation,
   setRelationLimit,
   setRelationShows,
   setRelationTarget,
   removeItem,
-  type Outcome,
 } from '../../client/operations';
-import { holdsMany, listOf, saidOf, titleIn, titleOf, UNNAMED, valueOf } from '../../client/query';
+import { holdsMany, titleIn, titleOf, UNNAMED } from '../../client/query';
 import { meta } from './meta';
+import {
+  cellText,
+  change,
+  done,
+  optionOf,
+  PROPERTY,
+  propertyAt,
+  rowAt,
+  ROWS,
+  setCell,
+  type Args,
+  type Doc,
+  type Table,
+} from './parts';
+import { viewFunctions, viewText } from './views';
 import { present } from '../../../../../../core/platform/present';
-
-interface Doc {
-  identity: TableIdentity;
-  table: KnowledgeTableDocument;
-}
-type Table = KnowledgeTableDocument;
-type Args = Readonly<Record<string, unknown>>;
 
 /* the most rows the table in words lists */
 const MOST_ROWS = 500;
-
-const propertyAt = (table: Table, named: string): TableProperty =>
-  present(
-    table.properties[
-      namedIn(
-        table.properties,
-        named,
-        'property',
-        one => one.id,
-        one => one.name,
-        'properties',
-      )
-    ],
-    "table.properties[ namedIn( table.properties, named, 'prop...",
-  );
-const rowAt = (table: Table, named: string): TableRow =>
-  present(
-    table.rows[
-      namedIn(
-        table.rows,
-        named,
-        'row',
-        one => one.id,
-        one => titleOf(table, one),
-      )
-    ],
-    "table.rows[ namedIn( table.rows, named, 'row', one => one...",
-  );
-const optionOf = (property: TableProperty, named: string): string =>
-  present(
-    present(property.options, 'property.options')[
-      namedIn(
-        property.options ?? [],
-        named,
-        `option of ${property.name}`,
-        one => one.id,
-        one => one.name,
-      )
-    ],
-    "present(property.options, 'property.options')[ namedIn( p...",
-  ).id;
-/* an operation's outcome: its refusal thrown, in its own words */
-function done(outcome: Outcome): Outcome {
-  if (outcome.refused) {
-    throw new Error(outcome.refused);
-  }
-  return outcome;
-}
-
-/* a cell as it reads */
-function cellText(table: Table, row: TableRow, property: TableProperty): string | undefined {
-  const value = valueOf(row, property);
-  if (value === undefined) {
-    return undefined;
-  }
-  if (property.type === 'checkbox') {
-    return value ? 'yes' : undefined;
-  }
-  if (property.type === 'relation' && property.target) {
-    return listOf(value)
-      .map(id => `${property.target === PROJECT ? 'item' : 'row or item'} ${id}`)
-      .join(', ');
-  }
-  const said = saidOf(table, property, value, UNNAMED);
-  return said.join(', ');
-}
 
 /* the table in words */
 export function describe(doc: Doc): string {
@@ -157,7 +87,8 @@ export function describe(doc: Doc): string {
   }
   lines.push(
     '',
-    `Views (${table.views.length}): ${table.views.map(view => `"${view.name}" (id ${view.id})`).join(', ')}`,
+    `Views (${table.views.length}), each with how it shows the table:`,
+    ...table.views.map(view => `- ${viewText(table, view)}`),
   );
   lines.push('', `Rows (${table.rows.length}), each with what it holds:`);
   for (const row of table.rows.slice(0, MOST_ROWS)) {
@@ -173,64 +104,6 @@ export function describe(doc: Doc): string {
     lines.push(`… and ${table.rows.length - MOST_ROWS} rows more.`);
   }
   return lines.join('\n');
-}
-
-/* Puts a value in a cell of some rows, as the type of the property reads it: a text, a number, yes or no, a date, an
-   option by its name (made where the property has none of that name), several of them, rows by their titles or ids,
-   or an item by its id. An empty value empties the cell. */
-function setCell(table: Table, rows: string[], property: TableProperty, value: string, values: string[]): void {
-  const id = property.id;
-  if (!value && !values.length) {
-    done(clearCell(table, rows, id));
-    return;
-  }
-  switch (property.type) {
-    case 'rollup':
-      throw new Error(ROLLUP_FETCHED);
-    case 'text':
-      done(setText(table, rows, id, value));
-      return;
-    case 'number': {
-      const number = Number(value);
-      if (!value.trim() || !Number.isFinite(number)) {
-        throw new Error(`"${value}" is not a number.`);
-      }
-      done(setNumber(table, rows, id, number));
-      return;
-    }
-    case 'checkbox':
-      if (!/^(yes|no|true|false)$/i.test(value)) {
-        throw new Error('A checkbox is "yes" or "no".');
-      }
-      done(setChecked(table, rows, id, /^(yes|true)$/i.test(value)));
-      return;
-    case 'date':
-      done(setDate(table, rows, id, value));
-      return;
-    case 'dateTime':
-      done(setDateTime(table, rows, id, value));
-      return;
-    case 'time':
-      done(setTime(table, rows, id, value));
-      return;
-    case 'selection':
-      done(setNewOption(table, rows, id, value));
-      return;
-    case 'multipleSelection':
-      done(clearCell(table, rows, id));
-      for (const name of values.length ? values : [value]) {
-        done(setNewOption(table, rows, id, name));
-      }
-      return;
-    case 'relation':
-      done(clearCell(table, rows, id));
-      for (const named of values.length ? values : [value]) {
-        if (named) {
-          done(addItem(table, rows, id, property.target ? named : rowAt(table, named).id));
-        }
-      }
-      return;
-  }
 }
 
 /* what a relation names, how many a cell holds and what a row is shown by, in words */
@@ -265,7 +138,6 @@ function relationArgs(
   };
 }
 
-const ROLLUP_FETCHED = 'A rollup shows what it fetches; its cells are never set.';
 /* what a rollup fetches and shows, in words */
 function rollupText(table: Table, property: TableProperty): string {
   const via =
@@ -339,13 +211,6 @@ const CALCULATE = {
   enum: [...CALCULATIONS, ''],
   description: 'For a rollup: a calculation of what it shows, as under a column; empty shows each value.',
 } as const;
-const PROPERTY = { type: 'string', description: 'A property: its name, or its id.' } as const;
-const ROWS = {
-  type: 'array',
-  items: { type: 'string' },
-  minItems: 1,
-  description: 'The rows: their titles, or their ids.',
-} as const;
 const VALUE = {
   type: 'string',
   description:
@@ -356,14 +221,6 @@ const VALUES = {
   items: { type: 'string' },
   description: 'For a multiple selection or a relation: every option name, row or item it holds, in place of value.',
 } as const;
-
-const change =
-  (run: (table: Table, args: Args, doc: Doc) => { said: string; label: string }): AgentFunction<Doc>['run'] =>
-  (before, args) => {
-    const doc = copyOf(before);
-    const { said, label } = run(doc.table, args, doc);
-    return { document: doc, said, label };
-  };
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -765,12 +622,13 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       return { said: `Took "${value}" out of ${property.name}.`, label: `Change ${property.name}` };
     }),
   ),
+  ...viewFunctions,
 ];
 
 export const agent: AgentForm<Doc> = {
   name: 'knowledge_table',
   about:
-    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table, items of another document, or items of the project, each by its id) or rollup (what the rows a relation names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
+    'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table, items of another document, or items of the project, each by its id) or rollup (what the rows a relation names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways: which rows (set_view_filter), in which order (set_view_sorts), in which groups (set_view_grouping) and with which columns (set_view_columns, move_column). Read a table before you change it; add the properties first, then the rows, then fill their cells.',
   read: source => {
     const read = readTable(source);
     if ('error' in read) {
