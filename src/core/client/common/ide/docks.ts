@@ -11,7 +11,7 @@ import { Panel, Stripe } from './docks.tsx';
 import type { StripeButton, StripeGroup } from './docks-shared';
 import { pageParts } from './given-parts';
 import { pagePortal } from './portal';
-import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
+import { comesForward, defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 import { present } from '../../../platform/present';
@@ -26,12 +26,21 @@ export const PANELS: Record<PanelId, [title: string, icon: string]> = {
   agent: ['Agent', 'bot'],
   git: ['Git', 'branch'],
   debug: ['Debug', 'bug'],
+  console: ['Console', 'terminal'],
 };
 const everyPanel = Object.keys(PANELS) as PanelId[];
 /* the tool windows the page has (portal.ts); those a tool draws, only where the page was given that tool (page-parts.ts) */
 const drawnByTools = (): ReadonlySet<string> =>
   new Set(pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
-const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>(['git', 'commit', 'problems', 'properties', 'agent', 'debug']);
+const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>([
+  'git',
+  'commit',
+  'problems',
+  'properties',
+  'agent',
+  'debug',
+  'console',
+]);
 export const panelIds = (): PanelId[] =>
   everyPanel.filter(id => pagePortal().panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));
 const docks = Object.keys(PLACES_OF) as DockId[];
@@ -179,12 +188,14 @@ function grab(id: PanelId, event: PointerEvent): void {
 }
 
 /* A place that shows a tool window the page has no more shows the first other one docked there; where there is none it
-   stays the one that shows, so that it is in sight again once the page has it again. */
+   stays the one that shows, so that it is in sight again once the page has it again. The Console does not come in its
+   place: it shows once something is started. */
 export function leaveGone(): void {
   const have = panelIds();
   for (const place of PLACES) {
     const id = state.active[place];
-    const other = id && !have.includes(id) && have.find(one => state.docks[one] === place && !inDocument(one));
+    const other =
+      id && !have.includes(id) && have.find(one => comesForward(one) && state.docks[one] === place && !inDocument(one));
     if (other) {
       update('active', all => void (all[place] = other));
     }

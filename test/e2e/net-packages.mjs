@@ -305,8 +305,7 @@ if (process.platform !== 'win32') {
       await page
         .locator('[data-panel="problems"] .prb', { hasText: 'xunit.core 2.9.3, which xunit needs, has a known' })
         .waitFor();
-      await page.locator('#doc [role="tab"]', { hasText: 'Log' }).click();
-      await page.locator('#doc .net-output', { hasText: 'dotnet restore of the stand-in' }).waitFor();
+      await page.locator('[data-panel="console"] .con-lines', { hasText: 'dotnet restore of the stand-in' }).waitFor();
     } finally {
       await program.stop();
     }

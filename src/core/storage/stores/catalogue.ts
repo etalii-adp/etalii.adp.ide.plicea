@@ -91,6 +91,7 @@ export class CatalogueStore {
         ...(kind.binary ? { binary: true } : {}),
         ...(kind.runs ? { runs: true } : {}),
         ...(kind.debugs.length ? { debugs: kind.debugs } : {}),
+        ...(kind.outputs ? { outputs: true } : {}),
         ...(kind.inherits ? { inherits: true } : {}),
         ...(kind.adopts ? { adopts: true } : {}),
         ...(kind.alsoSuffixes.length ? { also: kind.alsoSuffixes } : {}),

@@ -1,6 +1,7 @@
 /* What is debugged now, through the connection a tool handed the IDE to its debugger (HostDebug.start): whether the
    program runs or stopped, the threads, the call stack of the thread that stopped, the variables of the frame that is
-   chosen, what the program wrote, and what the debugger made of each breakpoint. Nothing here knows which debugger
+   chosen, and what the debugger made of each breakpoint. What the program writes shows in the Console tool window
+   (ide-console). Nothing here knows which debugger
    runs or what it is asked in its own words: the connection says it in the IDE's (DebugConnection).
 
    When the program stops, the file of the frame it stopped in is opened at that line, as a JetBrains IDE does; the
@@ -16,15 +17,11 @@ import type {
   HostDebug,
   PageDebug,
 } from '../../../../../core/client/common/tool/kit';
+import { openOutput, showOutput, type Writing } from '../../../ide-console/0.0.1/client/public';
 import { Breakpoints, type Kept } from './breakpoints';
 import { changed, marked, page, read } from './reach';
 import { present } from '../../../../../core/platform/present';
 
-/** A line the program wrote, or the debugger said. */
-export interface Written {
-  readonly text: string;
-  readonly err: boolean;
-}
 /** A scope of the frame that is chosen, with its variables once they were read. */
 export interface ShownScope {
   readonly scope: DebugScope;
@@ -43,19 +40,21 @@ export interface Debugged {
   readonly scopes: readonly ShownScope[];
   /* the variables of the variables that were opened, by their reference */
   readonly opened: ReadonlyMap<number, readonly DebugVariable[]>;
-  readonly output: readonly Written[];
 }
 
 interface Session {
   readonly connection: DebugConnection;
+  /* what the program writes and the debugger says, in the Console tool window */
+  readonly output: Writing;
   shown: Debugged;
   /* what the debugger made of the breakpoints of each file, by address and line */
   readonly verified: Map<string, Map<number, boolean>>;
   /* stops hearing the debugger */
   off: () => void;
 }
-/* the lines of output kept, as a console keeps its last lines */
-const KEPT = 4000;
+
+/* what the console calls what a program that is debugged writes */
+const OUTPUT = { key: 'debug', label: 'Debug' };
 
 let session: Session | null = null;
 /* the breakpoints of the project that is open, by its root's id */
@@ -92,17 +91,6 @@ const show = (change: Partial<Debugged>): void => {
   } else {
     changed();
   }
-};
-const write = (text: string, err = false): void => {
-  if (!session) {
-    return;
-  }
-  const lines = text
-    .replace(/\r?\n$/, '')
-    .split(/\r?\n/)
-    .map(line => ({ text: line, err }));
-  const output = [...session.shown.output, ...lines];
-  show({ output: output.length > KEPT ? output.slice(-KEPT) : output });
 };
 
 /* the breakpoints of a file, set in the program that is debugged where it takes the file */
@@ -177,7 +165,7 @@ function heard(event: DebugEvent): void {
     case 'resumed':
       return show({ state: 'running', reason: undefined, frames: [], frame: undefined, scopes: [], opened: new Map() });
     case 'output':
-      return write(event.text, event.err);
+      return one.output.write(event.text, event.err);
     case 'breakpoint': {
       const lines = one.verified.get(event.address) ?? new Map<number, boolean>();
       lines.set(event.line, event.verified);
@@ -185,7 +173,7 @@ function heard(event: DebugEvent): void {
       return marked();
     }
     case 'ended':
-      write(`${one.shown.name} ended${event.code === undefined ? '' : ` with exit code ${event.code}`}.`, !!event.code);
+      one.output.ended(event.code);
       one.off();
       return show({ state: 'ended', frames: [], frame: undefined, scopes: [], opened: new Map(), threads: [] });
   }
@@ -200,6 +188,7 @@ export const debugging: HostDebug = {
     }
     const one: Session = {
       connection,
+      output: openOutput({ id: connection.item, name: connection.name }, { ...OUTPUT, stop }),
       verified: new Map(),
       off: () => undefined,
       shown: {
@@ -209,7 +198,6 @@ export const debugging: HostDebug = {
         frames: [],
         scopes: [],
         opened: new Map(),
-        output: [],
       },
     };
     session = one;
@@ -355,8 +343,12 @@ export async function toggleScope(reference: number): Promise<void> {
     failed(error);
   }
 }
-/** Takes what the program wrote away. */
-export const clearOutput = (): void => show({ output: [] });
+/** Shows what the program that is debugged writes. */
+export const showWritten = (): void => {
+  if (session) {
+    showOutput(session.connection.item, OUTPUT.key);
+  }
+};
 
 /** For the tests: forgets what was debugged and the breakpoints read. */
 export function forget(): void {

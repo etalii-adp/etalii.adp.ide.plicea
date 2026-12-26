@@ -3464,7 +3464,10 @@ await test('canvas: the plane moves with the right button and zooms around the p
   await page.mouse.wheel(0, -240);
   await page.waitForFunction(z => document.querySelector('#cv-z').textContent !== z, zoomed);
   const closer = await cardsAt(page);
-  assert(parseInt(await page.locator('#cv-z').innerText()) > parseInt(zoomed), 'the wheel does not zoom in');
+  assert(
+    Number.parseInt(await page.locator('#cv-z').innerText()) > Number.parseInt(zoomed),
+    'the wheel does not zoom in',
+  );
   assert(
     near(closer.Ontology, [ox, oy], 2.5),
     `the wheel does not zoom around the pointer: ${closer.Ontology} for ${[ox, oy]}`,
@@ -3474,9 +3477,9 @@ await test('canvas: the plane moves with the right button and zooms around the p
     'the cards are no further apart after zooming in',
   );
   /* a button zooms as well, and Fit shows every card as at first */
-  const wheeled = parseInt(await page.locator('#cv-z').innerText());
+  const wheeled = Number.parseInt(await page.locator('#cv-z').innerText());
   await page.locator('#cv-out').click();
-  assert(parseInt(await page.locator('#cv-z').innerText()) < wheeled, 'the button does not zoom out');
+  assert(Number.parseInt(await page.locator('#cv-z').innerText()) < wheeled, 'the button does not zoom out');
   await page.locator('#cv-fit').click();
   await page.waitForFunction(z => document.querySelector('#cv-z').textContent === z, zoomed);
   assert(allAt(was, await cardsAt(page)), 'Fit does not show the cards where they were at first');
@@ -4509,6 +4512,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [
       'agent: right-top, hidden',
       'commit: left-top, hidden',
+      'console: bottom-left, hidden',
       'debug: bottom-right, hidden',
       'explorer: left-top',
       'git: bottom-left',
@@ -4521,7 +4525,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of a new window',
@@ -4599,7 +4603,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: | bottom-right: debug',
     ],
     'the stripes once the Properties moved to the left',
@@ -4656,7 +4660,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems* console',
       'right-top: toolbox* agent | right-bottom: | bottom-right: git* debug',
     ],
     'the stripes once the Git and the Problems moved',
@@ -4690,7 +4694,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of the default layout',
@@ -8290,7 +8294,7 @@ await test('breadcrumbs: their row is as high as the row of the tabs, what a too
   const rowOf = () =>
     page.locator('.crumbs').evaluate(crumbs => {
       const row = crumbs.getBoundingClientRect();
-      const inside = row.bottom - parseFloat(getComputedStyle(crumbs).borderBottomWidth);
+      const inside = row.bottom - Number.parseFloat(getComputedStyle(crumbs).borderBottomWidth);
       return {
         height: row.height,
         tabs: document.querySelector('.tabbar').getBoundingClientRect().height,
@@ -9311,7 +9315,8 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   const wheeled = await zoomBar(page);
   const still = await middleOf(trend);
   assert(
-    parseInt(wheeled.says) > 100 && Math.abs(wheeled.plane.width / natural - parseInt(wheeled.says) / 100) < 0.01,
+    Number.parseInt(wheeled.says) > 100 &&
+      Math.abs(wheeled.plane.width / natural - Number.parseInt(wheeled.says) / 100) < 0.01,
     `the wheel with Ctrl does not zoom a diagram in: ${wheeled.says}, ${wheeled.plane.width} for ${natural}`,
   );
   assert(
@@ -9329,7 +9334,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await page.mouse.wheel(0, 60);
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
   assert(
-    parseInt((await zoomBar(page)).says) < parseInt(wheeled.says),
+    Number.parseInt((await zoomBar(page)).says) < Number.parseInt(wheeled.says),
     'the wheel without Ctrl does not zoom a diagram out',
   );
   /* Fit shows the whole diagram, in the middle of its room, and is no closer than 100% */
@@ -9337,7 +9342,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
   const fitted = await zoomBar(page);
   assert(
-    parseInt(fitted.says) <= 100 &&
+    Number.parseInt(fitted.says) <= 100 &&
       fitted.plane.left >= fitted.room.left &&
       fitted.plane.right <= fitted.room.right &&
       fitted.plane.top >= fitted.room.top &&
@@ -9352,7 +9357,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await zoomTo(page, 'in');
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, fitted.says);
   assert(
-    parseInt((await zoomBar(page)).says) > parseInt(fitted.says),
+    Number.parseInt((await zoomBar(page)).says) > Number.parseInt(fitted.says),
     'the button that zooms in does not zoom a diagram in',
   );
   for (let i = 0; i < 12 && !(await page.locator('#doc-over #dg-out').isDisabled()); i++) {
@@ -9395,7 +9400,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   const whole = (await zoomBar(page)).plane.width;
   await zoomTo(page, 'fit');
   await zoomTo(page, 'out');
-  await page.waitForFunction(() => parseInt(document.querySelector('#dg-z')?.textContent) < 100);
+  await page.waitForFunction(() => Number.parseInt(document.querySelector('#dg-z')?.textContent) < 100);
   const small = await zoomBar(page);
   const k = small.plane.width / whole;
   assert(k < 0.9, `a timeline is not zoomed out: ${k}`);
@@ -10585,10 +10590,10 @@ await test('music: a score of the examples opens as sheet music in the online ve
   assert(/^Page 1 of \d+$/.test((await pageIs.innerText()).trim()), 'the page before is not the first again');
   /* zoomed in, the page is larger than it was */
   const zoomed = page.locator('#me-zoom-z');
-  const before = parseInt(await zoomed.innerText(), 10);
+  const before = Number.parseInt(await zoomed.innerText(), 10);
   await page.locator('#me-zoom-in').click();
   await page.waitForFunction(
-    was => parseInt(document.querySelector('#me-zoom-z')?.textContent ?? '0', 10) > was,
+    was => Number.parseInt(document.querySelector('#me-zoom-z')?.textContent ?? '0', 10) > was,
     before,
   );
   /* a note's stem is drawn with the note, also where a beam joins it, so that it is marked with the note; and what a

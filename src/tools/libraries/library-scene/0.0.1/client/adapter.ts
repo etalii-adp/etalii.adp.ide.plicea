@@ -145,7 +145,7 @@ export function sharesOf(said: string): [number, number, number] | undefined {
   if (!/^[0-9a-fA-F]{6}$/.test(full)) {
     return undefined;
   }
-  const part = (at: number): number => Math.round((parseInt(full.slice(at, at + 2), 16) / 255) * 1000) / 1000;
+  const part = (at: number): number => Math.round((Number.parseInt(full.slice(at, at + 2), 16) / 255) * 1000) / 1000;
   return [part(0), part(2), part(4)];
 }
 /** A number as a field of the Properties shows it. */

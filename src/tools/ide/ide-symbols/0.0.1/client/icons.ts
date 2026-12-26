@@ -189,6 +189,13 @@ export const ICONS: Record<string, string> = {
   reload: '<path d="M13 8a5 5 0 11-1.500-3.600M13 2v3h-3"/>',
   /* a box with an arrow leaving it at its top right: open outside Plicea, the Website bookmark's Open in Browser */
   external: '<path d="M7 3H3v10h10V9M9.500 2.500h4v4M13.500 2.500L7.500 8.500"/>',
+  /* the Console tool window, and what it does with an output: keep its tab, break long lines, go to the last one, and
+     show it in a pane of its own at the right */
+  terminal: '<path d="M1.500 2.500h13v11h-13zM4 6l2.500 2L4 10M8 10.500h4"/>',
+  pin: '<path d="M5.500 2h5M6.500 2v4.500L4 9.500h8L9.500 6.500V2M8 9.500V14"/>',
+  wrap: '<path d="M2 3.500h12M2 8h9.500a2.250 2.250 0 010 4.500H8M9.700 10.500l-2 2 2 2M2 12.500h3"/>',
+  'scroll-end': '<path d="M8 2v8.500M4.500 7L8 10.500 11.500 7M2.500 13.500h11"/>',
+  split: '<path d="M1.500 3h13v10h-13zM8 3v10M10 8h3M11.500 6.500L13 8l-1.500 1.500"/>',
   toolbox: '<path d="M1.500 5.500h13v8h-13zM5.500 5.500v-3h5v3M1.500 9h13M8 8v2"/>',
   checkbox: '<path d="M2.500 2.500h11v11h-11zM5 8l2.200 2.200L11 5.800"/>',
   indent: '<path d="M2 3.500h12M7 6.500h7M7 9.500h7M2 12.500h12M2 6.300l2.500 1.700L2 9.700"/>',

@@ -65,6 +65,8 @@ export interface ToolKind {
   /* the endings of the files whose programs the tool debugs, as '.cs' (ide-debug): the code editor offers breakpoints
      beside the lines of a file with one of them */
   debugs?: readonly string[];
+  /* true where its tool builds, tests or runs something whose output the Console tool window shows (ide-console) */
+  outputs?: true;
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
   /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the
