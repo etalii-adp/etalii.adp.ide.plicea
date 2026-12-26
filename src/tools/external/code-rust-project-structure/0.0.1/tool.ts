@@ -5,7 +5,14 @@
    it was added to with Add Tool shows it with its button Canvas (client/client.ts). The canvas is that of
    library-project-structure; what is of the language is model/language.ts and the reader of its source, model/source.ts. Nothing
    here changes a source file. */
-import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type {
+  ToolAddedTo,
+  ToolDiscovery,
+  ToolKind,
+  ToolNeed,
+  ToolPlace,
+  ToolShared,
+} from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'ruststructure',
@@ -43,5 +50,11 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: 'Rust Project Structure',
+  kinds: ['adp/code-rust-project'],
+} as const satisfies ToolAddedTo;
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), what a new item starts with taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery, addedTo } satisfies ToolShared;
