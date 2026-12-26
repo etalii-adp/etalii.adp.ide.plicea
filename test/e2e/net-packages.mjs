@@ -102,6 +102,14 @@ await test('the packages are listed with what is newer, and one is given its new
     await page.locator('#doc .np-early input').check();
     await updates.locator('.np-newer', { hasText: '19.0.0-preview.1' }).waitFor();
     await page.locator('#doc .np-early input').uncheck();
+    /* Update has nothing to do, and shows so, until a package is ticked, and again once the tick is taken away */
+    const update = updates.locator('.np-update');
+    const faint = () => update.evaluate(button => [button.disabled, Number(getComputedStyle(button).opacity) < 1]);
+    equal(await faint(), [true, true], 'Update with no package ticked');
+    await updates.locator('input[aria-label="Update xunit.runner.visualstudio"]').check();
+    equal(await faint(), [false, false], 'Update with a package ticked');
+    await updates.locator('input[aria-label="Update xunit.runner.visualstudio"]').uncheck();
+    equal(await faint(), [true, true], 'Update with the tick taken away');
     /* the one that is ticked is updated, and nothing else of the file changes */
     await updates.locator('input[aria-label="Update xunit.runner.visualstudio"]').check();
     await updates.locator('.np-update').click();

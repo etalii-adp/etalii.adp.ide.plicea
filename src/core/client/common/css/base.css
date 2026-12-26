@@ -142,6 +142,16 @@ a {
 .btn.pri:hover {
   filter: brightness(1.08);
 }
+/* a button there is nothing to do with at the moment shows that, wherever it stands: fainter, and the same under the
+   pointer */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+}
+.btn:disabled:not(.pri):hover {
+  background: none;
+}
 .in {
   height: 28px;
   border: 1px solid var(--ctl);
