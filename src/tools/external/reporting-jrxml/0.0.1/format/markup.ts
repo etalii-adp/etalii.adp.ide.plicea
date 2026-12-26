@@ -14,7 +14,7 @@ import { typeFor } from './charts';
 import { MAIN } from './data';
 import { CHART_ELEMENTS, dataForm, PLOTS, type DataForm, type Form } from './dialect';
 import { isExpression, javaIn, written } from './expression';
-import { newUuid } from '../disk/ids';
+import { newUuid } from '../disk/values';
 
 export const COMPONENTS = 'http://jasperreports.sourceforge.net/jasperreports/components';
 /** An element that holds an expression of Java. */

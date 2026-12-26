@@ -50,7 +50,7 @@ test('the project the examples hold opens, and every item in it has a document i
   let read = 0;
   for (const item of items) {
     const tool = kinds.get(item.kind)?.tool ?? '';
-    if (!['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'doc'].includes(tool)) {
+    if (!['flow', 'onto', 'schema', 'page', 'form', 'check', 'doc'].includes(tool)) {
       continue;
     }
     const { text } = await wire.call(Content.method.read, { projectId, itemId: item.id });

@@ -394,7 +394,8 @@ function overCategories(data: ChartData, width: number, height: number): Shape[]
     if (kind === 'column' || kind === 'bar') {
       one.points.forEach((point, at) => {
         const value = point?.value;
-        if (value === undefined) {
+        /* nothing on a stack takes no room on it */
+        if (value === undefined || (stack && value === 0)) {
           return;
         }
         const [from, to] = stack?.[at] ?? [0, value];

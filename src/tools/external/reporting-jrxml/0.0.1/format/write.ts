@@ -53,7 +53,7 @@ import {
   type Slot,
 } from './dialect';
 import { isExpression, javaIn, MEASURED, quoted, splitOf, written } from './expression';
-import { newUuid, uuidOf } from '../disk/ids';
+import { newUuid, uuidOf } from '../disk/values';
 import {
   cellMarkup,
   cellsFor,

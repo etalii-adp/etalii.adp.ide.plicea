@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-reporting-jrxml",
   "version": "0.0.1",
-  "description": "Reports of your data with charts and tables, kept as JRXML files that JasperReports and Jaspersoft Studio read.",
+  "description": "A designer for reports made of your data: pages with charts, tables and figures, kept in the report files that JasperReports and Jaspersoft Studio read.",
   "keywords": [
     "plicea",
     "plicea-tool",

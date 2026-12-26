@@ -4,4 +4,4 @@
 
 ## Summary
 
-A notebook in the evaluation set of the load forecast replays each week of 2025 with the data of the week before, and writes the errors to an analysis view. The [quickstart](quickstart.md) says how it is run.
+A notebook in the evaluation set of the load forecast replays each week of 2025 with the data of the week before, and writes the errors to a report. The [quickstart](quickstart.md) says how it is run.

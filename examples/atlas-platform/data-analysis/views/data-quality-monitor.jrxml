@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Report" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="495" leftMargin="50" rightMargin="50" topMargin="50" bottomMargin="50" uuid="0155bf20-c23a-420b-8d30-19fe1427baba">
+  <property name="net.sf.jasperreports.csv.locale.code" value="en"/>
+  <subDataset name="Checks" uuid="a53061de-b751-49d4-bb89-410ac3daa5ec">
+    <property name="net.sf.jasperreports.csv.source" value="failed-checks.csv"/>
+    <property name="net.sf.jasperreports.csv.locale.code" value="en"/>
+    <parameter name="CSV_USE_FIRST_ROW_AS_HEADER" class="java.lang.Boolean" isForPrompting="false">
+      <defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+    </parameter>
+    <queryString language="csv"><![CDATA[]]></queryString>
+    <field name="Source" class="java.lang.String"/>
+    <field name="Completeness" class="java.lang.Double"/>
+    <field name="Validity" class="java.lang.Double"/>
+    <field name="Timeliness" class="java.lang.Double"/>
+  </subDataset>
+  <subDataset name="Rules" uuid="a938fcbc-8a71-4950-8925-affaa2a3267e">
+    <property name="net.sf.jasperreports.csv.locale.code" value="en"/>
+    <parameter name="CSV_READER" class="java.io.Reader" isForPrompting="false">
+      <defaultValueExpression><![CDATA[new java.io.StringReader(
+  "Rule,Source,Passing,Since\n" +
+  "Reading within the range of its meter,Smart meters,98.7,09:15\n" +
+  "Every meter has a grid connection,CRM,99.1,09:15\n" +
+  "No gap longer than an hour,SCADA,100,\n" +
+  "Forecast covers 48 hours,Weather,100,\n"
+)]]></defaultValueExpression>
+    </parameter>
+    <parameter name="CSV_USE_FIRST_ROW_AS_HEADER" class="java.lang.Boolean" isForPrompting="false">
+      <defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+    </parameter>
+    <queryString language="csv"><![CDATA[]]></queryString>
+    <field name="Rule" class="java.lang.String"/>
+    <field name="Source" class="java.lang.String"/>
+    <field name="Passing" class="java.lang.Double"/>
+    <field name="Since" class="java.lang.String"/>
+    <variable name="Passing_Average" class="java.lang.Double" calculation="Average">
+      <variableExpression><![CDATA[$F{Passing}]]></variableExpression>
+    </variable>
+  </subDataset>
+  <parameter name="CSV_READER" class="java.io.Reader" isForPrompting="false">
+    <defaultValueExpression><![CDATA[new java.io.StringReader(
+  "Hour,Records,Expected,Quarantined\n" +
+  "00,402,410,61\n" +
+  "01,388,395,55\n" +
+  "02,371,380,52\n" +
+  "03,366,372,49\n" +
+  "04,374,380,50\n" +
+  "05,401,405,58\n" +
+  "06,452,450,71\n" +
+  "07,498,500,84\n" +
+  "08,541,545,92\n" +
+  "09,566,570,96\n" +
+  "10,579,582,101\n" +
+  "11,588,590,104\n" +
+  "12,592,595,103\n" +
+  "13,590,593,99\n" +
+  "14,584,588,97\n" +
+  "15,577,580,93\n" +
+  "16,569,572,90\n" +
+  "17,574,576,92\n" +
+  "18,581,580,95\n" +
+  "19,560,560,88\n" +
+  "20,528,530,82\n" +
+  "21,497,500,77\n" +
+  "22,455,460,74\n" +
+  "23,421,430,69\n"
+)]]></defaultValueExpression>
+  </parameter>
+  <parameter name="CSV_USE_FIRST_ROW_AS_HEADER" class="java.lang.Boolean" isForPrompting="false">
+    <defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+  </parameter>
+  <queryString language="csv"><![CDATA[]]></queryString>
+  <field name="Hour" class="java.lang.String"/>
+  <field name="Records" class="java.lang.Double"/>
+  <field name="Expected" class="java.lang.Double"/>
+  <field name="Quarantined" class="java.lang.Double"/>
+  <variable name="Records_Sum" class="java.lang.Double" calculation="Sum">
+    <variableExpression><![CDATA[$F{Records}]]></variableExpression>
+  </variable>
+  <variable name="Quarantined_Sum" class="java.lang.Double" calculation="Sum">
+    <variableExpression><![CDATA[$F{Quarantined}]]></variableExpression>
+  </variable>
+  <variable name="Expected_Sum" class="java.lang.Double" calculation="Sum">
+    <variableExpression><![CDATA[$F{Expected}]]></variableExpression>
+  </variable>
+  <title>
+    <band height="565" splitType="Stretch">
+      <staticText>
+        <reportElement x="0" y="0" width="495" height="28" uuid="c247d9ce-9699-47a9-aa36-e108abc4979e" positionType="Float" forecolor="#1C2430"/>
+        <textElement verticalAlignment="Middle">
+          <font size="20" isBold="true"/>
+        </textElement>
+        <text><![CDATA[Data quality monitor]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="0" y="28" width="495" height="18" uuid="f0eca854-653b-46d5-82c5-1dda7ec8408b" positionType="Float" forecolor="#5B6472"/>
+        <textElement verticalAlignment="Middle">
+          <font size="9"/>
+        </textElement>
+        <text><![CDATA[What came in from every source, and which rules it broke]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="0" y="56" width="157" height="62" uuid="be6a0fa6-58cb-4602-b16a-233ba2b60de6" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="10" y="62" width="137" height="14" uuid="c7905059-3c5b-4382-bbb5-6a777b022ce7" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Records today]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report">
+        <reportElement x="10" y="76" width="137" height="24" uuid="77df2cfb-e13d-48a0-9ab0-e4ac2fb72e46" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0").format($V{Records_Sum}) + " thousand"]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="10" y="100" width="137" height="14" uuid="89d8f878-4ce8-476c-baa0-ef94284fcfea" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[over the last 24 hours]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="169" y="56" width="157" height="62" uuid="68ab6a9c-45a4-4f41-af28-e66bc2e61029" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="179" y="62" width="137" height="14" uuid="b50840cb-2459-43f6-b375-7737fb6e0b14" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Quarantined records]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report" pattern="#,##0">
+        <reportElement x="179" y="76" width="137" height="24" uuid="aaed1ce4-ce2a-4474-a01b-20e778c7deb2" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[$V{Quarantined_Sum}]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="179" y="100" width="137" height="14" uuid="2d79a776-0a08-4f3c-8bf1-dce4c1047a3a" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[over the last 24 hours]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="338" y="56" width="157" height="62" uuid="59307ea3-86c1-441e-8592-6328d1ea5531" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="348" y="62" width="137" height="14" uuid="e5708d4d-e78f-4321-8c7a-88633d2e5bbc" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Expected]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report">
+        <reportElement x="348" y="76" width="137" height="24" uuid="b1b9808b-f772-46f9-b8b8-defc5768b01d" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0").format($V{Expected_Sum}) + " thousand"]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="348" y="100" width="137" height="14" uuid="252c2f76-c291-4b1b-9cd1-6eccb61a54cc" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[as on a day before]]></text>
+      </staticText>
+      <lineChart>
+        <chart evaluationTime="Report" isShowLegend="true">
+          <reportElement x="0" y="130" width="495" height="180" uuid="9142b5ec-ddaa-4201-9c6c-cfa22914fee9" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["Records ingested per hour (thousand)"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend position="Bottom"/>
+        </chart>
+        <categoryDataset>
+          <categorySeries>
+            <seriesExpression><![CDATA["Records"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Hour}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Records}]]></valueExpression>
+          </categorySeries>
+          <categorySeries>
+            <seriesExpression><![CDATA["Expected"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Hour}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Expected}]]></valueExpression>
+          </categorySeries>
+        </categoryDataset>
+        <linePlot>
+          <plot>
+            <seriesColor seriesOrder="0" color="#257DE0"/>
+            <seriesColor seriesOrder="1" color="#F47230"/>
+            <seriesColor seriesOrder="2" color="#00B894"/>
+            <seriesColor seriesOrder="3" color="#F2A600"/>
+            <seriesColor seriesOrder="4" color="#EE7FAC"/>
+            <seriesColor seriesOrder="5" color="#008A17"/>
+            <seriesColor seriesOrder="6" color="#6A4CE2"/>
+            <seriesColor seriesOrder="7" color="#EC4647"/>
+          </plot>
+          <categoryAxisLabelExpression><![CDATA["Hour"]]></categoryAxisLabelExpression>
+          <valueAxisFormat>
+            <axisFormat tickLabelMask="#,##0"/>
+          </valueAxisFormat>
+          <rangeAxisMinValueExpression><![CDATA[300]]></rangeAxisMinValueExpression>
+        </linePlot>
+      </lineChart>
+      <stackedBarChart>
+        <chart isShowLegend="true">
+          <reportElement x="0" y="320" width="300" height="170" uuid="da5c5ead-77e0-4ef2-a463-d55d4baac0f4" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["Failed checks by source, last 7 days"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend position="Bottom"/>
+        </chart>
+        <categoryDataset>
+          <dataset>
+            <datasetRun subDataset="Checks" uuid="f7b593b0-531a-4055-a8bd-f8c9c6bc7c87"/>
+          </dataset>
+          <categorySeries>
+            <seriesExpression><![CDATA["Completeness"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Source}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Completeness}]]></valueExpression>
+          </categorySeries>
+          <categorySeries>
+            <seriesExpression><![CDATA["Validity"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Source}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Validity}]]></valueExpression>
+          </categorySeries>
+          <categorySeries>
+            <seriesExpression><![CDATA["Timeliness"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Source}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Timeliness}]]></valueExpression>
+          </categorySeries>
+        </categoryDataset>
+        <barPlot>
+          <plot orientation="Vertical">
+            <seriesColor seriesOrder="0" color="#257DE0"/>
+            <seriesColor seriesOrder="1" color="#F47230"/>
+            <seriesColor seriesOrder="2" color="#00B894"/>
+            <seriesColor seriesOrder="3" color="#F2A600"/>
+            <seriesColor seriesOrder="4" color="#EE7FAC"/>
+            <seriesColor seriesOrder="5" color="#008A17"/>
+            <seriesColor seriesOrder="6" color="#6A4CE2"/>
+            <seriesColor seriesOrder="7" color="#EC4647"/>
+          </plot>
+          <valueAxisFormat>
+            <axisFormat tickLabelMask="0"/>
+          </valueAxisFormat>
+        </barPlot>
+      </stackedBarChart>
+      <meterChart>
+        <chart isShowLegend="false">
+          <reportElement x="310" y="320" width="185" height="170" uuid="75143d66-e24e-4316-aa71-9a53bc737119" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["Rules passing (%)"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend/>
+        </chart>
+        <valueDataset>
+          <dataset>
+            <datasetRun subDataset="Rules" uuid="86a5d40c-e4e7-4e8d-81dd-fd85b07716de"/>
+          </dataset>
+          <valueExpression><![CDATA[$V{Passing_Average}]]></valueExpression>
+        </valueDataset>
+        <meterPlot shape="dial" angle="180" tickInterval="20.0" meterColor="#E6E9EE" needleColor="#1C2430" tickColor="#6B7280">
+          <plot/>
+          <valueDisplay color="#1C2430" mask="0.0"/>
+          <dataRange>
+            <lowExpression><![CDATA[90]]></lowExpression>
+            <highExpression><![CDATA[100]]></highExpression>
+          </dataRange>
+          <meterInterval label="Bad" color="#D92D20" alpha="1.0">
+            <dataRange>
+              <lowExpression><![CDATA[90]]></lowExpression>
+              <highExpression><![CDATA[95]]></highExpression>
+            </dataRange>
+          </meterInterval>
+          <meterInterval label="Fair" color="#F2A600" alpha="1.0">
+            <dataRange>
+              <lowExpression><![CDATA[95]]></lowExpression>
+              <highExpression><![CDATA[98]]></highExpression>
+            </dataRange>
+          </meterInterval>
+          <meterInterval label="Good" color="#008A17" alpha="1.0">
+            <dataRange>
+              <lowExpression><![CDATA[98]]></lowExpression>
+              <highExpression><![CDATA[100]]></highExpression>
+            </dataRange>
+          </meterInterval>
+        </meterPlot>
+      </meterChart>
+      <componentElement>
+        <reportElement x="0" y="505" width="495" height="40" uuid="9f8c0824-71b6-4b89-a362-397dc58b12a8" positionType="Float"/>
+        <jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" whenNoDataType="AllSectionsNoDetail">
+          <datasetRun subDataset="Rules" uuid="e2bd2d1f-f4cd-49ff-be7b-0755954a2699"/>
+          <jr:column width="225" uuid="2b330e30-6ef9-4823-90e7-37782066630a">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="217" height="20" uuid="749ce4b9-aebc-42b9-ae2a-e556ca0fb7ee"/>
+                <textElement verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Rule]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="217" height="20" uuid="81e4b26e-bbbd-4935-84b9-4242a9395d40"/>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Rule}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="100" uuid="f960f5f5-2e45-4ad1-90c0-fe4bb8bd7cd9">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="92" height="20" uuid="7ed53823-c06d-48a0-ad8f-8d20988ebeaa"/>
+                <textElement verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Source]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="92" height="20" uuid="14599d98-f996-4c06-bab5-026fbe0cf3a6"/>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Source}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="90" uuid="b8ea7d15-829d-447b-86a6-c00addae1bef">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="82" height="20" uuid="7ad46ccd-1ce9-4728-8eb9-e018da4685b6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Passing (%)]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="0.0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="82" height="20" uuid="eb9c8fc7-678a-4e01-8e79-ad38c23a258f"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Passing}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="80" uuid="d0ce0bc0-7158-4043-aead-75558e2bf13b">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="72" height="20" uuid="7f010ad9-91c2-4aa9-b4cf-ebb19579f545"/>
+                <textElement verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Failing since]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="72" height="20" uuid="c0829e2e-8b03-46d6-86ee-50463b284cc7"/>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Since}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+        </jr:table>
+      </componentElement>
+    </band>
+  </title>
+  <pageFooter>
+    <band height="30" splitType="Stretch">
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+        <reportElement x="395" y="4" width="100" height="16" uuid="93af5a65-cebb-457e-bb04-e792f13b36c9" positionType="Float" forecolor="#5B6472"/>
+        <textElement textAlignment="Right">
+          <font size="8"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+      </textField>
+    </band>
+  </pageFooter>
+</jasperReport>

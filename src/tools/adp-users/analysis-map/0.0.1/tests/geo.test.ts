@@ -405,7 +405,7 @@ test('the maps of the example are whole: every layer has its data, and every fil
       );
     }
   }
-  /* the outages that are open are the ones the analysis view counts */
+  /* the outages that are open are the ones the report of the outages counts */
   const open = keep("status = 'open'", sets.Outages.features, called);
   assert.ok('features' in open);
   assert.equal(open.features.length, 3);

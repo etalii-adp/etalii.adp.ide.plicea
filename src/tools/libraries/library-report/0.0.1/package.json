@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-report",
   "version": "0.0.1",
-  "description": "What Plicea's reporting tools share: the designer with its pages, its data and its Toolbox, 29 kinds of chart, and what the agent and the checks do with a report.",
+  "description": "What Plicea's report tools share: the designer a report is made in, the charts it draws, the table its data is kept in, and what the agent can do with it.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -34,5 +34,10 @@
     "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-links": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-ide-collaboration": {
+      "optional": true
+    }
   }
 }

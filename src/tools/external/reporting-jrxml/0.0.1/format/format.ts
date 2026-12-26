@@ -9,7 +9,7 @@ import { readXml } from '../../../../libraries/library-xml/0.0.1/public';
 import { WRITES } from './charts';
 import { filesOf, sheetIn } from './data';
 import { isExpression, javaIn, MEASURED, readJava, splitOf } from './expression';
-import { idOfUuid, isUuid, uuidOf } from '../disk/ids';
+import { idOfUuid, isUuid, uuidOf } from '../disk/values';
 import { chartShown, layJrxml } from './lay';
 import { readJrxml } from './read';
 import { write } from './write';

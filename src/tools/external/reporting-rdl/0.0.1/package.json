@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-reporting-rdl",
   "version": "0.0.1",
-  "description": "Reports of your data with charts and tables, kept as RDL files that SQL Server Reporting Services, Report Builder and Power BI read.",
+  "description": "A designer for reports made of your data: pages with charts, tables and figures, kept in the report files that SQL Server Reporting Services, Report Builder and Power BI read.",
   "keywords": [
     "plicea",
     "plicea-tool",

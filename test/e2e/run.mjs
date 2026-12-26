@@ -10004,7 +10004,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 20, `${await marks.count()} tools are tagged showcase, and not 20`);
+  assert((await marks.count()) === 19, `${await marks.count()} tools are tagged showcase, and not 19`);
   await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');

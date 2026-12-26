@@ -92,7 +92,6 @@ test('the example tools are tagged showcase, the C# language preview, and no oth
       'ai-model: showcase',
       'ai-prompt: showcase',
       'analysis-query: showcase',
-      'analysis-view: showcase',
       'component-web: showcase',
       'data-entity: showcase',
       'data-ontology: showcase',

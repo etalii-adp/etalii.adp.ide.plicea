@@ -45,7 +45,7 @@ import {
   textPath,
 } from './dialect';
 import { isExpression, javaIn, quoted, readJava, splitOf, spoken } from './expression';
-import { isUuid } from '../disk/ids';
+import { isUuid } from '../disk/values';
 import { lookOf } from './style';
 
 /** What a text of the report says, as a person reads and types it. */

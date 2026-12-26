@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Report" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="495" leftMargin="50" rightMargin="50" topMargin="50" bottomMargin="50" uuid="17d82d5a-d9df-43fe-9d35-9d1de3817d35">
+  <property name="net.sf.jasperreports.csv.locale.code" value="en"/>
+  <subDataset name="Regions" uuid="940f1b98-e91e-483b-a65d-7bcafe404ea0">
+    <property name="net.sf.jasperreports.csv.locale.code" value="en"/>
+    <parameter name="CSV_READER" class="java.io.Reader" isForPrompting="false">
+      <defaultValueExpression><![CDATA[new java.io.StringReader(
+  "Region,Peak,Forecast,Meters,Reporting\n" +
+  "North,212,205,298400,295115\n" +
+  "East,148,151,214900,212536\n" +
+  "South,231,219,337200,331805\n" +
+  "West,96,98,139700,137884\n" +
+  "Centre,155,150,231200,226978\n"
+)]]></defaultValueExpression>
+    </parameter>
+    <parameter name="CSV_USE_FIRST_ROW_AS_HEADER" class="java.lang.Boolean" isForPrompting="false">
+      <defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+    </parameter>
+    <queryString language="csv"><![CDATA[]]></queryString>
+    <field name="Region" class="java.lang.String"/>
+    <field name="Peak" class="java.lang.Double"/>
+    <field name="Forecast" class="java.lang.Double"/>
+    <field name="Meters" class="java.lang.Double"/>
+    <field name="Reporting" class="java.lang.Double"/>
+    <variable name="Peak_Sum" class="java.lang.Double" calculation="Sum">
+      <variableExpression><![CDATA[$F{Peak}]]></variableExpression>
+    </variable>
+    <variable name="Forecast_Sum" class="java.lang.Double" calculation="Sum">
+      <variableExpression><![CDATA[$F{Forecast}]]></variableExpression>
+    </variable>
+    <variable name="Meters_Sum" class="java.lang.Double" calculation="Sum">
+      <variableExpression><![CDATA[$F{Meters}]]></variableExpression>
+    </variable>
+    <variable name="Reporting_Sum" class="java.lang.Double" calculation="Sum">
+      <variableExpression><![CDATA[$F{Reporting}]]></variableExpression>
+    </variable>
+  </subDataset>
+  <parameter name="CSV_READER" class="java.io.Reader" isForPrompting="false">
+    <defaultValueExpression><![CDATA[new java.io.StringReader(
+  "Hour,Load,Forecast,Error\n" +
+  "00,498,489,1.8\n" +
+  "01,472,468,0.8\n" +
+  "02,455,450,1.1\n" +
+  "03,446,442,0.9\n" +
+  "04,449,452,0.7\n" +
+  "05,478,489,2.3\n" +
+  "06,547,560,2.4\n" +
+  "07,628,619,1.4\n" +
+  "08,671,655,2.4\n" +
+  "09,664,651,2\n" +
+  "10,652,640,1.8\n" +
+  "11,647,631,2.5\n" +
+  "12,643,628,2.3\n" +
+  "13,638,626,1.9\n" +
+  "14,634,629,0.8\n" +
+  "15,645,650,0.8\n" +
+  "16,684,676,1.2\n" +
+  "17,729,708,2.9\n" +
+  "18,742,720,3\n" +
+  "19,718,703,2.1\n" +
+  "20,676,664,1.8\n" +
+  "21,629,617,1.9\n" +
+  "22,578,569,1.6\n" +
+  "23,531,524,1.3\n"
+)]]></defaultValueExpression>
+  </parameter>
+  <parameter name="CSV_USE_FIRST_ROW_AS_HEADER" class="java.lang.Boolean" isForPrompting="false">
+    <defaultValueExpression><![CDATA[true]]></defaultValueExpression>
+  </parameter>
+  <queryString language="csv"><![CDATA[]]></queryString>
+  <field name="Hour" class="java.lang.String"/>
+  <field name="Load" class="java.lang.Double"/>
+  <field name="Forecast" class="java.lang.Double"/>
+  <field name="Error" class="java.lang.Double"/>
+  <variable name="Load_Highest" class="java.lang.Double" calculation="Highest">
+    <variableExpression><![CDATA[$F{Load}]]></variableExpression>
+  </variable>
+  <variable name="Error_Average" class="java.lang.Double" calculation="Average">
+    <variableExpression><![CDATA[$F{Error}]]></variableExpression>
+  </variable>
+  <variable name="Forecast_Highest" class="java.lang.Double" calculation="Highest">
+    <variableExpression><![CDATA[$F{Forecast}]]></variableExpression>
+  </variable>
+  <title>
+    <band height="575" splitType="Stretch">
+      <staticText>
+        <reportElement x="0" y="0" width="495" height="28" uuid="9bb8d220-e322-4d90-9705-9105afaa6e4c" positionType="Float" forecolor="#1C2430"/>
+        <textElement verticalAlignment="Middle">
+          <font size="20" isBold="true"/>
+        </textElement>
+        <text><![CDATA[Load forecast overview]]></text>
+      </staticText>
+      <staticText>
+        <reportElement x="0" y="28" width="495" height="18" uuid="6809585d-c2c0-460f-994c-58dccbdeab71" positionType="Float" forecolor="#5B6472"/>
+        <textElement verticalAlignment="Middle">
+          <font size="9"/>
+        </textElement>
+        <text><![CDATA[The load of the grid against the day-ahead forecast, over the last 24 hours]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="0" y="56" width="157" height="62" uuid="be7f6988-461b-448f-8a31-f10317925e4b" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="10" y="62" width="137" height="14" uuid="77d2cad4-0d80-48bd-a95c-a8a96a4925da" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Peak load today]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report">
+        <reportElement x="10" y="76" width="137" height="24" uuid="0f08ba32-7a44-4126-88ab-7c2afa441136" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0").format($V{Load_Highest}) + " MW"]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="10" y="100" width="137" height="14" uuid="cefe1aee-4e8a-4a35-8469-50e9994bb7a6" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[of the last 24 hours]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="169" y="56" width="157" height="62" uuid="7ae55214-e171-4645-a54a-56a60bb4d1dc" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="179" y="62" width="137" height="14" uuid="c6705e3a-8891-44a2-8d5e-629da504961e" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Forecast error (MAPE)]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report">
+        <reportElement x="179" y="76" width="137" height="24" uuid="50f183bb-e932-485a-9f2f-64085fe10e87" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[new java.text.DecimalFormat("0.0").format($V{Error_Average}) + " %"]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="179" y="100" width="137" height="14" uuid="99dab0fb-8628-47fe-95eb-44ec8612fc25" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[average of the hours]]></text>
+      </staticText>
+      <rectangle>
+        <reportElement x="338" y="56" width="157" height="62" uuid="01761aa3-bffe-4586-bd64-dc3b4cb130a7" positionType="Float" mode="Opaque" backcolor="#F3F6FA"/>
+        <graphicElement>
+          <pen lineWidth="0.5" lineColor="#D8DEE7"/>
+        </graphicElement>
+      </rectangle>
+      <staticText>
+        <reportElement x="348" y="62" width="137" height="14" uuid="774466e5-1be2-4cee-812c-201b56073125" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[Highest forecast]]></text>
+      </staticText>
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true" evaluationTime="Report">
+        <reportElement x="348" y="76" width="137" height="24" uuid="bed18cc6-8102-4bb8-ae7e-98b349b80a26" positionType="Float" forecolor="#1C2430"/>
+        <textElement textAlignment="Left">
+          <font size="16" isBold="true"/>
+        </textElement>
+        <textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0").format($V{Forecast_Highest}) + " MW"]]></textFieldExpression>
+      </textField>
+      <staticText>
+        <reportElement x="348" y="100" width="137" height="14" uuid="aa64a6e7-2bca-4800-bfe1-efe9d7cfc222" positionType="Float" forecolor="#5B6472"/>
+        <textElement>
+          <font size="8"/>
+        </textElement>
+        <text><![CDATA[made the day before]]></text>
+      </staticText>
+      <lineChart>
+        <chart evaluationTime="Report" isShowLegend="true">
+          <reportElement x="0" y="130" width="495" height="190" uuid="8f2ad6c1-b12d-4ece-a0a3-881cb13ccf68" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["System load, last 24 hours (MW)"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend position="Bottom"/>
+        </chart>
+        <categoryDataset>
+          <categorySeries>
+            <seriesExpression><![CDATA["Load"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Hour}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Load}]]></valueExpression>
+          </categorySeries>
+          <categorySeries>
+            <seriesExpression><![CDATA["Forecast"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Hour}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Forecast}]]></valueExpression>
+          </categorySeries>
+        </categoryDataset>
+        <linePlot>
+          <plot>
+            <seriesColor seriesOrder="0" color="#257DE0"/>
+            <seriesColor seriesOrder="1" color="#F47230"/>
+            <seriesColor seriesOrder="2" color="#00B894"/>
+            <seriesColor seriesOrder="3" color="#F2A600"/>
+            <seriesColor seriesOrder="4" color="#EE7FAC"/>
+            <seriesColor seriesOrder="5" color="#008A17"/>
+            <seriesColor seriesOrder="6" color="#6A4CE2"/>
+            <seriesColor seriesOrder="7" color="#EC4647"/>
+          </plot>
+          <categoryAxisLabelExpression><![CDATA["Hour"]]></categoryAxisLabelExpression>
+          <valueAxisFormat>
+            <axisFormat tickLabelMask="#,##0"/>
+          </valueAxisFormat>
+          <rangeAxisMinValueExpression><![CDATA[400]]></rangeAxisMinValueExpression>
+        </linePlot>
+      </lineChart>
+      <barChart>
+        <chart isShowLegend="true">
+          <reportElement x="0" y="330" width="300" height="170" uuid="a5361754-e64e-4ec3-adf7-221fae1642ed" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["Peak load by region (MW)"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend position="Bottom"/>
+        </chart>
+        <categoryDataset>
+          <dataset>
+            <datasetRun subDataset="Regions" uuid="64ee9ff9-acb7-4742-a22b-3f2a737dbb73"/>
+          </dataset>
+          <categorySeries>
+            <seriesExpression><![CDATA["Peak"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Region}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Peak}]]></valueExpression>
+          </categorySeries>
+          <categorySeries>
+            <seriesExpression><![CDATA["Forecast"]]></seriesExpression>
+            <categoryExpression><![CDATA[$F{Region}]]></categoryExpression>
+            <valueExpression><![CDATA[$F{Forecast}]]></valueExpression>
+          </categorySeries>
+        </categoryDataset>
+        <barPlot>
+          <plot orientation="Vertical">
+            <seriesColor seriesOrder="0" color="#257DE0"/>
+            <seriesColor seriesOrder="1" color="#F47230"/>
+            <seriesColor seriesOrder="2" color="#00B894"/>
+            <seriesColor seriesOrder="3" color="#F2A600"/>
+            <seriesColor seriesOrder="4" color="#EE7FAC"/>
+            <seriesColor seriesOrder="5" color="#008A17"/>
+            <seriesColor seriesOrder="6" color="#6A4CE2"/>
+            <seriesColor seriesOrder="7" color="#EC4647"/>
+          </plot>
+          <valueAxisFormat>
+            <axisFormat tickLabelMask="#,##0"/>
+          </valueAxisFormat>
+        </barPlot>
+      </barChart>
+      <pieChart>
+        <chart isShowLegend="true">
+          <reportElement x="310" y="330" width="185" height="170" uuid="85609ea8-64c7-4d23-9aa8-37ff834eaba3" positionType="Float"/>
+          <chartTitle>
+            <titleExpression><![CDATA["Share of the peak"]]></titleExpression>
+          </chartTitle>
+          <chartSubtitle/>
+          <chartLegend position="Right"/>
+        </chart>
+        <pieDataset>
+          <dataset>
+            <datasetRun subDataset="Regions" uuid="21f64758-f5a8-4c2c-9ac9-f05dfa88e562"/>
+          </dataset>
+          <pieSeries>
+            <keyExpression><![CDATA[$F{Region}]]></keyExpression>
+            <valueExpression><![CDATA[$F{Peak}]]></valueExpression>
+          </pieSeries>
+        </pieDataset>
+        <piePlot isShowLabels="false">
+          <plot>
+            <seriesColor seriesOrder="0" color="#257DE0"/>
+            <seriesColor seriesOrder="1" color="#F47230"/>
+            <seriesColor seriesOrder="2" color="#00B894"/>
+            <seriesColor seriesOrder="3" color="#F2A600"/>
+            <seriesColor seriesOrder="4" color="#EE7FAC"/>
+            <seriesColor seriesOrder="5" color="#008A17"/>
+            <seriesColor seriesOrder="6" color="#6A4CE2"/>
+            <seriesColor seriesOrder="7" color="#EC4647"/>
+          </plot>
+        </piePlot>
+      </pieChart>
+      <componentElement>
+        <reportElement x="0" y="515" width="495" height="60" uuid="97e77f7d-81d7-4c4d-b3ec-e7c54a54b52d" positionType="Float"/>
+        <jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" whenNoDataType="AllSectionsNoDetail">
+          <datasetRun subDataset="Regions" uuid="f118dedd-5f82-4b79-831a-e0e299af7506"/>
+          <jr:column width="120" uuid="3b6fa759-2f4f-4dfb-85ba-2428b72f213d">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="112" height="20" uuid="54d0ad66-62a8-4785-8507-d2aab748ac2f"/>
+                <textElement verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Region]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:columnFooter height="20" rowSpan="1">
+              <box>
+                <topPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="112" height="20" uuid="6f2e9d12-016a-4c26-9199-6f081231ae69"/>
+                <textElement verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[All regions]]></text>
+              </staticText>
+            </jr:columnFooter>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="112" height="20" uuid="d99cfb19-b1e8-4944-a583-4927aff285ad"/>
+                <textElement verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Region}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="90" uuid="d314e926-a1c9-46d6-9b20-4173d77ad816">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="82" height="20" uuid="b1eccf0a-e58a-4b45-ba1b-63aa50532570"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Peak (MW)]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:columnFooter height="20" rowSpan="1">
+              <box>
+                <topPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="82" height="20" uuid="cc07a6e8-30c5-44db-8a66-edb47d4885cc"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{Peak_Sum}]]></textFieldExpression>
+              </textField>
+            </jr:columnFooter>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="82" height="20" uuid="45542dd4-dc6a-4dfd-8b7c-095803fe0f28"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Peak}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="95" uuid="d55928d5-4fe9-4880-9860-853936dd0083">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="87" height="20" uuid="0ecba899-4c67-4a2e-b8e6-e1b24f061d10"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Forecast (MW)]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:columnFooter height="20" rowSpan="1">
+              <box>
+                <topPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="ba791b54-59b3-4a0b-957c-596e388ac6aa"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{Forecast_Sum}]]></textFieldExpression>
+              </textField>
+            </jr:columnFooter>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="cf5bf155-e1bc-4f6f-9e76-31a2016b7a7f"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Forecast}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="95" uuid="a29e1a01-df01-4286-b12b-107f3903207f">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="87" height="20" uuid="cfb3ed1a-1b09-470a-b98f-19171904a76c"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Meters]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:columnFooter height="20" rowSpan="1">
+              <box>
+                <topPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="c4e5044f-b253-4d6d-bb41-1ccb5211b5a6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{Meters_Sum}]]></textFieldExpression>
+              </textField>
+            </jr:columnFooter>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="2fbeef42-c9a3-4666-9780-d5d32aed12ad"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Meters}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+          <jr:column width="95" uuid="c8472144-c35b-43bb-bd2e-383a5f264c9c">
+            <jr:columnHeader height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <staticText>
+                <reportElement x="4" y="0" width="87" height="20" uuid="fbd81213-04d0-4670-9d00-31c766b8faf9"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <text><![CDATA[Reporting]]></text>
+              </staticText>
+            </jr:columnHeader>
+            <jr:columnFooter height="20" rowSpan="1">
+              <box>
+                <topPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="00004dd9-295a-4549-9a6f-a6c33a17b164"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle">
+                  <font isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{Reporting_Sum}]]></textFieldExpression>
+              </textField>
+            </jr:columnFooter>
+            <jr:detailCell height="20" rowSpan="1">
+              <box>
+                <bottomPen lineWidth="0.5" lineColor="#D5DAE1"/>
+              </box>
+              <textField textAdjust="StretchHeight" pattern="#,##0" isBlankWhenNull="true">
+                <reportElement x="4" y="0" width="87" height="20" uuid="df053870-c7d5-4d71-a776-0d3aa95f938e"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"/>
+                <textFieldExpression><![CDATA[$F{Reporting}]]></textFieldExpression>
+              </textField>
+            </jr:detailCell>
+          </jr:column>
+        </jr:table>
+      </componentElement>
+    </band>
+  </title>
+  <pageFooter>
+    <band height="30" splitType="Stretch">
+      <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+        <reportElement x="395" y="4" width="100" height="16" uuid="0deaacb4-007a-4d5a-a6e5-2eb3670c677b" positionType="Float" forecolor="#5B6472"/>
+        <textElement textAlignment="Right">
+          <font size="8"/>
+        </textElement>
+        <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+      </textField>
+    </band>
+  </pageFooter>
+</jasperReport>
