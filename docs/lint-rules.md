@@ -129,6 +129,8 @@ Where one of these rules refuses what the code means, a helper says it once:
 
 Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
+ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
+
 ## What SonarQube finds
 
 These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23 and 2026-12-26). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. All but `jsx-a11y/interactive-supports-focus` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address` and `unicorn/no-thenable` do not hold for tests, whose texts are their own.

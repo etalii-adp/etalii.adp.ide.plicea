@@ -14,6 +14,7 @@ import { exampleData, exampleNamed } from './example.mjs';
 import { versionless, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
 import { ofTypes, statementsIn } from './statements.mjs';
+import { longIn } from './checks-long.mjs';
 import { singleUsesIn } from './checks-single.mjs';
 
 const src = 'src/core';
@@ -1448,6 +1449,8 @@ export async function checkBoundary() {
   delete crossing.$comment;
   const single = JSON.parse(await readFile('scripts/checks.single.json', 'utf8'));
   delete single.$comment;
+  const long = JSON.parse(await readFile('scripts/checks.long.json', 'utf8'));
+  delete long.$comment;
   const plain = Object.fromEntries(Object.entries(texts).map(([file, text]) => [file, bare(text)]));
   return [
     ...found,
@@ -1464,6 +1467,7 @@ export async function checkBoundary() {
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
     ...singleUsesIn(plain, single),
+    ...longIn(texts, long),
     ...guideIn(texts),
   ].map(really);
 }
