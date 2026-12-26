@@ -59,6 +59,7 @@ export const HelpOffered = ({
     {items.map((item, at) => (
       <div
         role="option"
+        tabindex={-1}
         aria-selected={at === chosen}
         class={at === chosen ? 'on' : ''}
         data-at={at}
@@ -93,6 +94,7 @@ export const HelpPlaces = ({
     {places.map((place, at) => (
       <div
         role="option"
+        tabindex={-1}
         aria-selected={at === chosen}
         class={at === chosen ? 'on' : ''}
         data-at={at}

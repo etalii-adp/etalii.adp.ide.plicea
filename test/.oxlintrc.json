@@ -1,7 +1,8 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": [
-    "typescript"
+    "typescript",
+    "unicorn"
   ],
   "jsPlugins": [
     "../scripts/lint-rules.mjs"
@@ -14,6 +15,7 @@
     "temp/**"
   ],
   "rules": {
+    "unicorn/prefer-number-properties": "error",
     "curly": [
       "error",
       "all"

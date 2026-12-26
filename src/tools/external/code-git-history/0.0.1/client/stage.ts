@@ -101,7 +101,7 @@ export class Player {
   /* counts the moments gone to: what was read for an earlier one is let go of */
   private going = 0;
   private frame = 0;
-  private then = 0;
+  private turnedAt = 0;
   private wide = 0;
   private high = 0;
   private placed = false;
@@ -391,17 +391,17 @@ export class Player {
     }
     this.frame = requestAnimationFrame(this.turn);
     if (!this.canvas.isConnected || !this.measure()) {
-      this.then = time;
+      this.turnedAt = time;
       return;
     }
-    this.pace += (Math.min(200, time - this.then) - this.pace) * 0.1;
+    this.pace += (Math.min(200, time - this.turnedAt) - this.pace) * 0.1;
     if (!this.playing) {
       [this.pace, this.coarse] = [16, false];
     } else if (this.pace > SLOW) {
       this.coarse = true;
     }
-    const seconds = Math.min(0.1, Math.max(0, (time - this.then) / 1000));
-    this.then = time;
+    const seconds = Math.min(0.1, Math.max(0, (time - this.turnedAt) / 1000));
+    this.turnedAt = time;
     if (this.playing) {
       this.advance(seconds);
     } else if (time > this.awake && !this.scene.moving && time - this.coloursAt < 700) {
