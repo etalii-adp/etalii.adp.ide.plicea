@@ -6,12 +6,12 @@
    - Package: its name, version and description;
    - Scripts: its scripts, each changed, run or taken away, and added;
    - Dependencies: what it depends on, and what only its development needs;
-   - Output: what the last install, build, run of tests or script wrote.
 
    Above them stands the bar of actions: Install, Build, the script to run of it and of its packages, Run and Stop
    (library-nodejs's RunBar). Every change is written into the JSON as npm writes it, one step of Undo, so the file stays
    what npm and Node.js read; what is wrong with it is listed in the Problems by the tool's checks. Which script runs is
    this browser's, as WebStorm keeps a run configuration beside the project rather than in it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -42,7 +42,7 @@ export const TYPE = `adp/${kind.called}`;
 const PACKAGE_KIND = 'nodeproj';
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Workspaces', 'Package', 'Scripts', 'Dependencies', 'Output'] as const;
+export const PAGES = ['Workspaces', 'Package', 'Scripts', 'Dependencies'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** A workspace of the solution as its row shows it: its path, and the packages of the hierarchy it takes. */
@@ -147,7 +147,12 @@ export function useNodeSolution(shown: NodeSolutionShown): NodeSolutionView {
 }
 
 /** What is typed in the designer before it is added: a package chosen, or a folder by its path. */
-export function useTyped() {
+export function useTyped(): {
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+  path: string;
+  setPath: Dispatch<StateUpdater<string>>;
+} {
   const [chosen, choose] = useState('');
   const [path, setPath] = useState('');
   return { chosen, choose, path, setPath };

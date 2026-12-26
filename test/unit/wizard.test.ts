@@ -1,5 +1,6 @@
 /* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the
    project that is made of the answers. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -130,26 +131,26 @@ test('the sizes go from a console application up to a solution on a platform, an
 test('every option brings a recipe, and every recipe is made of what the catalogue knows and its level takes', async () => {
   const { storage } = await page();
   const { catalogue } = storage;
-  const asked = QUESTIONS.flatMap(q => q.options!.map(o => o.id!));
+  const asked = QUESTIONS.flatMap(q => present(q.options, 'q.options').map(o => present(o.id, 'o.id')));
   /* what can be chosen: the options of the questions, and the option of each tool (etalii.adp spec 127) */
-  const optionIds = [...new Set([...asked, ...TOOLS.map(tool => tool.option!)])];
+  const optionIds = [...new Set([...asked, ...TOOLS.map(tool => present(tool.option, 'tool.option'))])];
   const ids = new Set<string>();
   assert.equal(new Set(asked).size, asked.length, 'no option is there twice');
   for (const q of QUESTIONS) {
-    for (const o of q.options!) {
-      const sizes = q.sizes?.length ? q.sizes : SIZES.map(s => s.id!);
+    for (const o of present(q.options, 'q.options')) {
+      const sizes = q.sizes?.length ? q.sizes : SIZES.map(s => present(s.id, 's.id'));
       for (const size of sizes) {
         assert.ok(
-          RECIPES.some(r => (!r.sizes?.length || r.sizes.includes(size)) && r.needs?.includes(o.id!)),
+          RECIPES.some(r => (!r.sizes?.length || r.sizes.includes(size)) && r.needs?.includes(present(o.id, 'o.id'))),
           `${o.id} brings nothing for ${size}`,
         );
       }
     }
   }
   for (const r of RECIPES) {
-    assert.ok(!ids.has(r.id!), `${r.id} is there twice`);
-    ids.add(r.id!);
-    assert.ok(r.name && r.about && r.elements!.length, r.id);
+    assert.ok(!ids.has(present(r.id, 'r.id')), `${r.id} is there twice`);
+    ids.add(present(r.id, 'r.id'));
+    assert.ok(r.name && r.about && present(r.elements, 'r.elements').length, r.id);
     for (const need of r.needs ?? []) {
       assert.ok(optionIds.includes(need), `${r.id} needs ${need}, which nobody can choose`);
     }
@@ -160,24 +161,30 @@ test('every option brings a recipe, and every recipe is made of what the catalog
       );
       /* what it needs can be chosen for that size */
       for (const need of r.needs ?? []) {
-        const q = QUESTIONS.find(x => x.options!.some(o => o.id === need))!;
+        const q = present(
+          QUESTIONS.find(x => present(x.options, 'x.options').some(o => o.id === need)),
+          'the one asked of QUESTIONS',
+        );
         assert.ok(!q.sizes?.length || q.sizes.includes(size), `${r.id} needs ${need}, which ${size} is not asked`);
       }
     }
     const area = AREAS.find(a => a.name === r.area);
     assert.ok(area, `${r.id} goes in ${r.area}`);
-    for (const e of r.elements!) {
-      assert.ok(area.accepts!.includes(e.kind!), `${r.area} does not take the ${e.kind} of ${r.id}`);
+    for (const e of present(r.elements, 'r.elements')) {
+      assert.ok(
+        present(area.accepts, 'area.accepts').includes(present(e.kind, 'e.kind')),
+        `${r.area} does not take the ${e.kind} of ${r.id}`,
+      );
     }
   }
   for (const a of AREAS) {
-    assert.ok(drawn(storage, a.icon!) && RECIPES.some(r => r.area === a.name), a.name);
+    assert.ok(drawn(storage, present(a.icon, 'a.icon')) && RECIPES.some(r => r.area === a.name), a.name);
   }
   /* as a page reads them: every element is of a kind the catalogue knows, with an icon that is drawn, in a level that
      takes it */
-  const wizard = SIZES.flatMap(s => catalogue.recipesFor(s.id!, optionIds));
+  const wizard = SIZES.flatMap(s => catalogue.recipesFor(present(s.id, 's.id'), optionIds));
   assert.equal(new Set(wizard.map(r => r.id)).size, RECIPES.length, 'every recipe is offered for some size');
-  const raw = new Map(RECIPES.map(r => [r.id!, r]));
+  const raw = new Map(RECIPES.map(r => [present(r.id, 'r.id'), r]));
   const fits = (e: RecipeElementInfo, accepts: readonly string[] | undefined, of: string): void => {
     const kind = catalogue.kinds[e.kind];
     assert.ok(kind, `${of}: ${e.kind} is no kind`);
@@ -192,14 +199,14 @@ test('every option brings a recipe, and every recipe is made of what the catalog
     assert.equal(e.children.length, was.children?.length ?? 0);
     e.children.forEach((c, i) => {
       fits(c, takes, `${of} › ${e.name}`);
-      walk(c, was.children![i] as Raw, `${of} › ${e.name}`);
+      walk(c, present(was.children, 'was.children')[i] as Raw, `${of} › ${e.name}`);
     });
   };
   for (const r of wizard) {
     assert.equal(r.count, JSON.stringify(r.elements).split('"name"').length - 1, `${r.id} counts its elements`);
     r.elements.forEach((e, i) => {
       fits(e, undefined, r.id);
-      walk(e, raw.get(r.id)!.elements![i] as Raw, r.id);
+      walk(e, present(present(raw.get(r.id), 'raw.get(r.id)').elements, 'raw.get(r.id).elements')[i] as Raw, r.id);
     });
   }
 });
@@ -234,10 +241,17 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
     'Documentation',
     'Project brief',
   ]);
-  assert.ok(root.children!.slice(0, -1).every(a => a.kind === 'area' && a.children!.length > 0));
+  assert.ok(
+    present(root.children, 'root.children')
+      .slice(0, -1)
+      .every(a => a.kind === 'area' && present(a.children, 'a.children').length > 0),
+  );
   /* both recipes of tests put theirs in the one group */
   const tests = child(child(root, 'Quality'), 'Tests');
-  assert.equal(child(root, 'Quality').children!.filter(k => k.name === 'Tests').length, 1);
+  assert.equal(
+    present(child(root, 'Quality').children, "child(root, 'Quality').children").filter(k => k.name === 'Tests').length,
+    1,
+  );
   const wizardTests = storage.catalogue
     .recipesFor(web.sizeId, web.optionIds)
     .filter(r => r.id.startsWith('quality-'))
@@ -273,7 +287,7 @@ test('the recipes that are kept become the hierarchy, a group two recipes share 
 
   /* the brief says what the wizard was told */
   const brief = child(root, 'Project brief');
-  const text = (await read<string>(project, brief))!;
+  const text = present(await read<string>(project, brief), '(await read<string>(project, brief))');
   assert.match(text, /^# Harbour Logistics\n\nHarbour Logistics was started as a web application\./);
   assert.match(text, /^- \*\*Web front end\*\*: React$/m);
   assert.match(text, /^- \*\*Languages and runtimes\*\*: TypeScript on Node\.js$/m);
@@ -295,7 +309,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const project = await opened(storage, made.id);
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
-  const app = child(root, 'Applications').children![0];
+  const app = present(child(root, 'Applications').children, "child(root, 'Applications').children")[0];
   assert.equal(app.kind, 'netproj');
   /* the area takes more of what the recipe put there, and the root takes another area */
   const second = await project.solution.add(child(root, 'Applications'), 'netproj');
@@ -313,7 +327,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   /* the agent answers about it from what is there */
   const id = await project.agent.ask('What is in this project?');
   await until(
-    () => /Ledger/.test(project.agent.messages(id)?.at(-1)?.text ?? ''),
+    () => (project.agent.messages(id)?.at(-1)?.text ?? '').includes('Ledger'),
     'the agent did not answer about the project',
   );
 });
@@ -329,13 +343,16 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
-  assert.equal(child(project.solution.root, 'Applications').children![0].kind, 'pyproj');
+  assert.equal(present(child(project.solution.root, 'Applications').children, 'its children')[0].kind, 'pyproj');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   const none = await opened(storage, bare.id);
   assert.deepEqual(names(none.solution.root), ['Project brief']);
   assert.match(
-    (await read<string>(none, none.solution.root.children![0]))!,
+    present(
+      await read<string>(none, present(none.solution.root.children, 'none.solution.root.children')[0]),
+      'the value',
+    ),
     /No recipe was chosen, so the hierarchy starts empty\./,
   );
   const first = await none.solution.add(none.solution.root, 'area');
@@ -376,7 +393,7 @@ test('the wizard is handed every field and tool as the tools say them: none with
   assert.deepEqual(TOOLS.map(tool => tool.id).sort(), [...new Set(expected)].sort());
   assert.ok(TOOLS.length > 60, `${TOOLS.length} tools are few`);
   for (const tool of TOOLS) {
-    const discovery = said[tool.id!];
+    const discovery = said[present(tool.id, 'tool.id')];
     assert.notEqual(discovery.purpose, 'parts', `${tool.id} is a library`);
     assert.notEqual(discovery.purpose, 'together', `${tool.id} is no field's`);
     assert.equal(tool.field, fieldOf(discovery.purpose));
@@ -389,7 +406,7 @@ test('the wizard is handed every field and tool as the tools say them: none with
     assert.deepEqual(recipe.needs, [tool.option]);
     assert.deepEqual(recipe.sizes ?? [], []);
     assert.deepEqual(
-      recipe.elements!.map(element => element.kind),
+      present(recipe.elements, 'recipe.elements').map(element => element.kind),
       [tool.kind],
     );
     assert.ok(
@@ -398,10 +415,10 @@ test('the wizard is handed every field and tool as the tools say them: none with
     );
   }
   /* a tool to think with keeps the option and the recipe it had, and has no second */
-  const offered = TOOLS.filter(tool => tool.option!.startsWith('km-'));
+  const offered = TOOLS.filter(tool => present(tool.option, 'tool.option').startsWith('km-'));
   assert.equal(offered.length, userTools().offered.length);
   for (const tool of offered) {
-    assert.equal(tool.recipe, tool.option!.replace(/^km-/, 'knowledge-'));
+    assert.equal(tool.recipe, present(tool.option, 'tool.option').replace(/^km-/, 'knowledge-'));
     assert.ok(!RECIPES.some(recipe => recipe.id === `tool-${tool.id}`));
   }
   /* the fields are the purposes that are fields, in their order, each with its tools; software is one of them */
@@ -439,28 +456,42 @@ test('a project that is no software is made of the tools that were kept, each as
   const { storage } = await page();
   /* one tool of each of three fields that are no software, the last a field's own area's first */
   const others = FIELDS.filter(field => !field.software).slice(0, 3);
-  const kept = others.map(field => TOOLS.find(tool => tool.field === field.id && tool.option!.startsWith('tool-'))!);
+  const kept = others.map(field =>
+    present(
+      TOOLS.find(tool => tool.field === field.id && present(tool.option, 'tool.option').startsWith('tool-')),
+      'the one asked of TOOLS',
+    ),
+  );
   /* each in the area its tool says, or in one called as its field */
-  const areaOf = (tool: (typeof TOOLS)[number]): string => RECIPES.find(recipe => recipe.id === tool.recipe)!.area!;
-  const areasMade = AREAS.map(area => area.name!).filter(name => kept.some(tool => areaOf(tool) === name));
+  const areaOf = (tool: (typeof TOOLS)[number]): string =>
+    present(
+      present(
+        RECIPES.find(recipe => recipe.id === tool.recipe),
+        'the one asked of RECIPES',
+      ).area,
+      'its area',
+    );
+  const areasMade = AREAS.map(area => present(area.name, 'area.name')).filter(name =>
+    kept.some(tool => areaOf(tool) === name),
+  );
   const made = await storage.projects.create({
     name: 'Quartet',
     sizeId: '',
-    optionIds: kept.map(tool => tool.option!),
-    recipeIds: [...kept.map(tool => tool.recipe!), 'console-csharp'],
+    optionIds: kept.map(tool => present(tool.option, 'tool.option')),
+    recipeIds: [...kept.map(tool => present(tool.recipe, 'tool.recipe')), 'console-csharp'],
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), [...areasMade, 'Project brief']);
   assert.ok(areasMade.length >= 1);
   const area = child(project.solution.root, areaOf(kept[0]));
-  const first = area.children![0];
+  const first = present(area.children, 'area.children')[0];
   assert.equal(first.kind, kept[0].kind);
   /* it starts with what New starts an item of its kind with */
-  const fresh = await project.solution.add(area, kept[0].kind!);
+  const fresh = await project.solution.add(area, present(kept[0].kind, 'kept[0].kind'));
   assert.equal(typeof (await read<unknown>(project, first)), typeof (await read<unknown>(project, fresh.item)));
   assert.ok(
-    (await read<string>(project, child(project.solution.root, 'Project brief')))!.includes(
-      `Quartet was started as a project for ${others.map(field => field.label!.toLowerCase()).join(', ')}.`,
+    present(await read<string>(project, child(project.solution.root, 'Project brief')), 'the value').includes(
+      `Quartet was started as a project for ${others.map(field => present(field.label, 'field.label').toLowerCase()).join(', ')}.`,
     ),
   );
   const ask = (optionIds: string[]) =>

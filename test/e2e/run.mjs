@@ -382,7 +382,7 @@ await test('start page: comes up without loading the storage', async (context, e
   );
   /* how its code is cut into files is the bundler's; what matters is that none of it is the storage's: the source maps
      of what it loaded name no backend, no example and nothing of the program */
-  const scripts = loaded.filter(l => /\.js 200$/.test(l)).map(l => l.slice(0, -' 200'.length));
+  const scripts = loaded.filter(l => l.endsWith('.js 200')).map(l => l.slice(0, -' 200'.length));
   const sources = [];
   for (const script of scripts) {
     sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
@@ -446,7 +446,7 @@ await test("browser storage: what a browser kept under the names from before Pli
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   await row(page, 'Customer feed').waitFor();
-  const kept = await page.evaluate(async () => ({
+  const kept = await page.evaluate(() => ({
     prefs: localStorage.getItem('plicea-prefs'),
     former: Object.keys(localStorage).filter(key => key.startsWith('adp-hosted-')),
   }));
@@ -904,7 +904,7 @@ await test('agent: a question names where it is asked, down to a part of a tool,
   );
   /* the agent's settings show those of the connection that is chosen and the system prompt, and nothing of a connection
      while none is */
-  const shown = async () =>
+  const shown = () =>
     page.locator('.st-row[data-key^="agent."]').evaluateAll(rows => rows.map(one => one.dataset.key).join(' '));
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Agent"]').click();
@@ -1013,7 +1013,9 @@ await test('agent: conversations that are over open, a question is answered from
   await page.keyboard.press('Enter');
   await answered(page, 1);
   assert(
-    /^Validation finds 1 problem under Ingestion:/.test(await answers(page).first().locator('.ag-text').innerText()),
+    (await answers(page).first().locator('.ag-text').innerText()).startsWith(
+      'Validation finds 1 problem under Ingestion:',
+    ),
     'the agent does not answer from the project',
   );
   assert(
@@ -1026,7 +1028,9 @@ await test('agent: conversations that are over open, a question is answered from
   await page.keyboard.press('Enter');
   await answered(page, 2);
   assert(
-    /^6 items have changes that are not committed/.test(await answers(page).nth(1).locator('.ag-text').innerText()),
+    (await answers(page).nth(1).locator('.ag-text').innerText()).startsWith(
+      '6 items have changes that are not committed',
+    ),
     'a follow-up is not answered',
   );
   /* the conversation, and that the window shows it, are kept: the window's state is written a moment after its last
@@ -1079,7 +1083,7 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await page.locator('.ag-start').first().click();
   await answered(page, 1);
   assert(
-    /^Validation finds no problems in /.test(await answers(page).first().locator('.ag-text').innerText()),
+    (await answers(page).first().locator('.ag-text').innerText()).startsWith('Validation finds no problems in '),
     'the agent does not answer on an empty project',
   );
   const slow = await newPage(context, errors);
@@ -2396,9 +2400,9 @@ const keptWith = (page, word) =>
       );
     };
     const found = [];
-    for (const [called, store] of [
-      ['localStorage', localStorage],
-      ['sessionStorage', sessionStorage],
+    for (const { called, store } of [
+      { called: 'localStorage', store: localStorage },
+      { called: 'sessionStorage', store: sessionStorage },
     ]) {
       for (const name of Object.keys(store)) {
         if (has(name) || has(store.getItem(name))) {
@@ -3628,7 +3632,7 @@ async function playedBy(page, step, shows) {
     `on the way to ${shows} what showed does not fade over all of the time it moves: ${JSON.stringify(frame.frames)}`,
   );
   assert(
-    /^rgb\(/.test(frame.ground),
+    frame.ground.startsWith('rgb('),
     `on the way to ${shows} the picture of what showed does not cover what is under it: ${frame.ground}`,
   );
   return { copy, shown, frame };
@@ -4512,6 +4516,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [
       'agent: right-top, hidden',
       'commit: left-top, hidden',
+      'console: bottom-left, hidden',
       'debug: bottom-right, hidden',
       'explorer: left-top',
       'git: bottom-left',
@@ -4524,7 +4529,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of a new window',
@@ -4602,7 +4607,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: | bottom-right: debug',
     ],
     'the stripes once the Properties moved to the left',
@@ -4659,7 +4664,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems* console',
       'right-top: toolbox* agent | right-bottom: | bottom-right: git* debug',
     ],
     'the stripes once the Git and the Problems moved',
@@ -4693,7 +4698,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of the default layout',
@@ -10055,7 +10060,7 @@ await test('settings: the version of each tool is Latest unless a level says oth
   const version = page.locator('[id="st-toolVersions.mindmap"]');
   /* the version is chosen on the row of the switch of the mind map, beside it */
   const from = page.locator('.st-row[data-key="tools.mindmap"] .st-from');
-  const versionFrom = async () => from.getAttribute('data-from-beside');
+  const versionFrom = () => from.getAttribute('data-from-beside');
   await open();
   await page.locator('.st-row[data-key="tools.mindmap"] [id="st-toolVersions.mindmap"]').waitFor();
   equal(await version.inputValue(), 'latest', 'the version of the mind map where no level sets it');
@@ -10248,9 +10253,9 @@ await test('mind map: a right click on the background, beside the mind map as we
     `the plane covers the whole room: ${JSON.stringify([room, plane])}`,
   );
   const between = { x: plane.x + 5, y: plane.y + 5 };
-  for (const [where, at] of [
-    ['beside the mind map', beside],
-    ['between its nodes', between],
+  for (const { where, at } of [
+    { where: 'beside the mind map', at: beside },
+    { where: 'between its nodes', at: between },
   ]) {
     /* the page listens before the click, and a click that brings no contextmenu at all is said rather than waited for */
     await page.evaluate(
@@ -10580,10 +10585,14 @@ await test('music: a score of the examples opens as sheet music in the online ve
     /^Page 1 of \d+$/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''),
   );
   await page.locator('.me-pages button[title="The page after"]').click();
-  await page.waitForFunction(() => /^Page 2 of/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''));
+  await page.waitForFunction(() =>
+    (document.querySelector('.me-page-is')?.textContent?.trim() ?? '').startsWith('Page 2 of'),
+  );
   await page.locator('#doc [data-page="1"] [data-sign^="staff-"]').first().waitFor();
   await page.locator('.me-pages button[title="The page before"]').click();
-  await page.waitForFunction(() => /^Page 1 of/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''));
+  await page.waitForFunction(() =>
+    (document.querySelector('.me-page-is')?.textContent?.trim() ?? '').startsWith('Page 1 of'),
+  );
   /* the page turned to again is drawn again */
   await page.locator('#doc [data-page="0"] [data-sign^="staff-"]').first().waitFor();
   assert(/^Page 1 of \d+$/.test((await pageIs.innerText()).trim()), 'the page before is not the first again');

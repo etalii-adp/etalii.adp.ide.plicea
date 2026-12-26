@@ -14,7 +14,6 @@ import {
   type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { OutputPane } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { fileNameOf } from '../model/query';
 import {
   isReady,
@@ -94,12 +93,11 @@ const Steps = ({ v, progress }: V & { progress: Progress }): VNode => {
     </div>
   );
 };
-const OutputButton = ({ v }: V): VNode | null =>
-  v.state.lines.length ? (
-    <button type="button" class="lnk" aria-expanded={v.output} onClick={() => v.show({ output: !v.output })}>
-      {v.output ? 'Hide the output' : 'Show the output'}
-    </button>
-  ) : null;
+const OutputButton = ({ v }: V): VNode => (
+  <button type="button" class="lnk" onClick={v.showWritten}>
+    Show the output
+  </button>
+);
 
 const Failed = ({ v }: V): VNode | null => {
   const { failed } = v.state;
@@ -290,15 +288,6 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
             </p>
           ))
         : null}
-      {v.output && state.lines.length ? (
-        <div class="sa-output">
-          <OutputPane
-            title="Output of the analysis"
-            lines={state.lines.map(line => ({ line, err: false }))}
-            clear={() => v.show({ output: false })}
-          />
-        </div>
-      ) : null}
       {needs && !state.progress ? (
         <div class="scroll">
           <Needed v={v} setup={needs} />

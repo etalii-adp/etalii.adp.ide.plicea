@@ -231,7 +231,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
   another,
   errors,
 }) => {
-  /* the program's own folder, as the installed app has it in resources/tools (src/desktop/after-pack.cjs) */
+  /* the program's own folder, as the installed app has it in resources/tools (src/desktop/after-pack.mjs) */
   const home = await newHome();
   const own = join(home, 'tools');
   await cp(join('dist', 'pages', 'tools', 'packages'), own, { recursive: true });
@@ -398,6 +398,8 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
 
     await turn(DEBUGS.slice(-2), false);
     await button('debug').waitFor({ state: 'detached', timeout: 15000 });
+    /* the tools of Rust and the TypeScript component write still */
+    equal(await button('console').count(), 1, 'the Console buttons while a tool still builds');
     await page.locator('#dock-bottom').waitFor({ state: 'hidden' });
 
     /* and a page that is opened so has none of them from the start */
@@ -405,7 +407,7 @@ await test('the Git, Commit and Debug tool windows are there only while a tool t
     await page.locator('#doc .card').first().waitFor();
     equal(
       await page.locator('.stripe [data-tw]').evaluateAll(all => all.map(one => one.dataset.tw)),
-      ['explorer', 'toolbox', 'problems', 'agent', 'properties'],
+      ['explorer', 'console', 'toolbox', 'problems', 'agent', 'properties'],
       'the tool windows of a page without git and debugging',
     );
 

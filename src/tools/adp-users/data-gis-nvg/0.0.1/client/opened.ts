@@ -3,6 +3,8 @@
    draws points, lines and areas on the map and adds a point with a common symbol, the button under the table adds a
    point, and the Properties change and remove the element that is marked (sheet.ts). The base layer of the map is the
    one its entry in the .adp says (the key base, which the Properties change), else the one the Settings of maps say. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { NvgDocument } from '../format/read';
 import { type BaseLayer, boxOf, POINT, LINE, AREA, isDrawing } from '../../../../libraries/library-geo/0.0.1/public';
 import { h, type VNode } from 'preact';
 import {
@@ -171,6 +173,42 @@ export const WAY_OF = { point: POINT, line: LINE, area: AREA } as const;
 /* how long a click waits to be the first of a double click */
 export const DOUBLE_CLICK = 400;
 
+/* what NvgData is drawn with (useNvgData) */
+export type DrawnNvgData =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      doc: { readonly text: string };
+      picked: string;
+      pick: (element: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      menu: (element: string, x: number, y: number) => boolean;
+      add: () => void;
+    }
+  | {
+      stop: 2;
+      host: ToolHost;
+      picked: string;
+      pick: (element: string) => void;
+      choose: ((way: string) => void) | undefined;
+      up: (() => void) | undefined;
+      colour: string;
+      base: BaseLayer;
+      chooseBase: (x: number, y: number) => void;
+      together: MapTogether | undefined;
+      menu: (element: string, x: number, y: number) => boolean;
+      labels: boolean;
+      shownLabels: Dispatch<StateUpdater<boolean>>;
+      document: NvgDocument;
+      edit: MapEdit | undefined;
+      size: number;
+    };
+
 /* what NvgData shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useNvgData({
   host,
@@ -201,7 +239,7 @@ export function useNvgData({
   menu: (element: string, x: number, y: number) => boolean;
   add: () => void;
   showMap: () => void;
-}) {
+}): DrawnNvgData {
   const mode = shows === 'map' ? 'map' : 'table';
   /* an entry of the Toolbox that was clicked is placed on the map with a click, or drawn place by place, a right click
      ending it (ToolboxEntry.draws); then Select is chosen again, as it is with Escape */

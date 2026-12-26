@@ -1,6 +1,8 @@
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes: nodes on their
    rows, and what each depends on to its right */
-export const Thumb = () => (
+import type { VNode } from 'preact';
+
+export const Thumb = (): VNode => (
   <>
     <rect x="4" y="4" width="44" height="13" rx="6" />
     <rect x="4" y="25" width="44" height="13" rx="6" />

@@ -16,6 +16,7 @@ import {
   runKeyed,
   shownKeys,
 } from '../../src/core/client/common/keys';
+import { standIn } from '../support/stand-in';
 
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {
@@ -100,14 +101,14 @@ const press = (
   held: { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean } = {},
   code = '',
 ): KeyboardEvent =>
-  ({
+  standIn<KeyboardEvent>({
     key,
     code,
     ctrlKey: !!held.ctrl,
     shiftKey: !!held.shift,
     altKey: !!held.alt,
     metaKey: !!held.meta,
-  }) as KeyboardEvent;
+  });
 
 test("a press is a command's with exactly the keys it names held down", () => {
   assert.ok(pressed(press('ArrowUp', { alt: true, shift: true }), 'Alt+Shift+Up'));

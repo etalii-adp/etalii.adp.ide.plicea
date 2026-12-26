@@ -1,5 +1,8 @@
 /* What the template objects.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { RefObject } from 'preact';
+import type { PenLook } from './geometry';
+import type { ScribblesDash, ScribblesPen } from '../document';
 import {
   DEFAULTS,
   COLOUR_VALUE,
@@ -254,7 +257,7 @@ export function useTyping({
   written: Written;
   wraps: boolean;
   typed: Typed;
-}) {
+}): { field: RefObject<HTMLDivElement | null>; leave: (nowhere: boolean) => void; written: Written; wraps: boolean } {
   const field = useRef<HTMLDivElement>(null);
   const left = useRef(false);
   const leave = (nowhere: boolean): void => {
@@ -300,27 +303,41 @@ export function useWords({
   wraps: boolean;
   back?: string;
   typed?: Typed;
-}) {
+}): { written: Written; words: DeepReadonly<ScribblesWords>; wraps: boolean; typed: Typed | undefined } {
   const written = writtenAs(words, colour, align, back);
   return { written, words, wraps, typed };
 }
 
 /* what Text shows and what its events do, worked out before it is drawn */
-export function useText({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed }) {
+export function useText({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed }): {
+  memo: boolean;
+  width: number;
+  height: number;
+  text: DeepReadonly<ScribblesText>;
+  typed: Typed | undefined;
+} {
   const memo = (text.form ?? DEFAULTS.form) === 'memo';
   const [width, height] = [Math.max(1, text.width ?? 0), Math.max(1, text.height ?? 0)];
   return { memo, width, height, text, typed };
 }
 
 /* what Sketch shows and what its events do, worked out before it is drawn */
-export function useSketch({ primitive }: { primitive: Primitive }) {
+export function useSketch({ primitive }: { primitive: Primitive }): {
+  width: number;
+  height: number;
+  primitive: Primitive;
+} {
   const by = Math.min(SKETCH[0] / primitive.width, SKETCH[1] / primitive.height);
   const [width, height] = [primitive.width * by, primitive.height * by];
   return { width, height, primitive };
 }
 
 /* what Line shows and what its events do, worked out before it is drawn */
-export function useLine({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }) {
+export function useLine({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): {
+  look: LineLook;
+  line: DeepReadonly<ScribblesLine>;
+  typed: Typed | undefined;
+} {
   const look = lineLook(line, among);
   return { look, line, typed };
 }
@@ -334,13 +351,24 @@ export function useObjects({
   objects: ReadonlyArray<DeepReadonly<ScribblesObject>>;
   among?: Among;
   typed?: Typed;
-}) {
+}): { all: Among; objects: ReadonlyArray<DeepReadonly<ScribblesObject>>; typed: Typed | undefined } {
   const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
   return { all, objects, typed };
 }
 
+/* what Stroke is drawn with (useStroke) */
+export interface DrawnStroke {
+  stroke: DeepReadonly<ScribblesStroke>;
+  look: PenLook;
+  width: number;
+  dash: ScribblesDash;
+  dashes: string | undefined;
+  colour: string;
+  marks: { 'data-el': string; 'data-type': string; 'data-pen': ScribblesPen; 'data-dash': ScribblesDash };
+}
+
 /* what Stroke shows and what its events do, worked out before it is drawn */
-export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }) {
+export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }): DrawnStroke {
   const pen = stroke.pen ?? DEFAULTS.pen;
   const look = PEN_LOOKS[pen];
   const width = (stroke.size ?? DEFAULTS.size) * look.times;
@@ -352,7 +380,12 @@ export function useStroke({ stroke }: { stroke: DeepReadonly<ScribblesStroke> })
 }
 
 /* what Shape shows and what its events do, worked out before it is drawn */
-export function useShape({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }) {
+export function useShape({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): {
+  shape: DeepReadonly<ScribblesShape>;
+  typed: Typed | undefined;
+  look: ShapeLook | undefined;
+  primitive: Primitive | undefined;
+} {
   const look = shapeLook(shape);
   const primitive = primitiveOf(shape.primitive);
   return { shape, typed, look, primitive };

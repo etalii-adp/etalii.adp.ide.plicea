@@ -15,10 +15,12 @@
    version, whose service runs in the page, loads none of this. */
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { constants, watch as watchFolder } from 'node:fs';
+import type { Stats } from 'node:fs';
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { basename, delimiter, isAbsolute, join, sep } from 'node:path';
 import { mayUse, openToRead, readBytes } from '../../../../../core/files';
 import type { ToolIo } from '../../../../../core/platform/kind';
+import { drop } from '../../../../../core/platform/drop';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
 const given = (path: string): string => {
@@ -32,7 +34,7 @@ export const files = {
   /* what the path is, with every link followed */
   real: (path: string): Promise<string> => realpath(given(path)),
   /* whether it is there, and what it is */
-  about: (path: string) => stat(given(path)),
+  about: (path: string): Promise<Stats> => stat(given(path)),
   /* what it holds */
   read: (path: string): Promise<Buffer> => readBytes(given(path)),
   /* what it holds from a byte on, as a file that grows is read from where it was read last, or so many bytes of it as
@@ -194,7 +196,7 @@ export function environmentOf(
   const put = (name: string, value: string) => {
     for (const there of Object.keys(made)) {
       if (same(there, name)) {
-        delete made[there];
+        drop(made, there);
       }
     }
     made[name] = value;
@@ -234,8 +236,15 @@ function stopTree(child: ChildProcess): void {
   }
 }
 
+/* what processesOf gives */
+export interface ProcessesOfMade {
+  start: (command: string, args: readonly string[], within: StartIn, told: Told) => Promise<Started>;
+  locate: (command: string) => Promise<string | undefined>;
+  run: (command: string, args: readonly string[], within: RunIn) => Promise<Ran>;
+}
+
 /* the commands a tool may run: those it declares, in a folder inside the root it names */
-export function processesOf(tool: Declaring) {
+export function processesOf(tool: Declaring): ProcessesOfMade {
   /* the folder a command runs in, once it is held to be one the tool may run it in */
   async function allowed(command: string, args: readonly string[], within: Omit<RunIn, 'input'>): Promise<string> {
     if (!offer.processes) {
@@ -273,13 +282,16 @@ export function processesOf(tool: Declaring) {
         const rests: Array<() => void> = [];
         const lines = (err: boolean) => {
           let rest = '';
+          /* a character of more bytes may come in two parts */
+          const text = new TextDecoder();
           rests.push(() => {
+            rest += text.decode();
             if (rest) {
               told.out(rest, err);
             }
           });
           return (chunk: Buffer) => {
-            rest += chunk.toString();
+            rest += text.decode(chunk, { stream: true });
             const said = rest.split(/\r?\n/);
             rest = said.pop() ?? '';
             for (const line of said) {
@@ -375,7 +387,10 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
    loopback, as what it says goes over no network (a local SonarQube), and, where it declares configuredHosts, those of the
    addresses its own settings name that only a person or the host instance sets (configured), as the program reads
    them for the person it asks for. */
-export function networkOf(tool: Declaring, configured: readonly string[] = []) {
+export function networkOf(
+  tool: Declaring,
+  configured: readonly string[] = [],
+): { ask: (address: string, init?: RequestInit) => Promise<Response> } {
   const allowed = (host: string): boolean =>
     (tool.io?.hosts ?? []).includes(host) || (!!tool.io?.configuredHosts && configured.includes(host));
   return {
@@ -410,7 +425,12 @@ export function networkOf(tool: Declaring, configured: readonly string[] = []) {
 
 /* The programs on this computer a tool may speak with over a WebSocket: at the loopback alone, where it declares
    loopback, as the inspector of a program of Node.js it started listens there. */
-export function loopbackOf(tool: Declaring) {
+export function loopbackOf(tool: Declaring): {
+  connect: (
+    address: string,
+    told: { message: (text: string) => void; closed: () => void },
+  ) => Promise<{ send: (text: string) => void; close: () => void }>;
+} {
   return {
     connect(
       address: string,

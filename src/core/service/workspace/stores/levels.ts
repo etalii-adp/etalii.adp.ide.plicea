@@ -10,18 +10,16 @@ import type { Call } from '../../common/core';
 import { flowsAfter } from '../../common/flows';
 import { boxOf, changeOf, colourOf, FIRST_COLOUR, textOf } from '../../common/notes';
 import { settingsPath, userSettingsPath } from '../../../disk/errors';
+import { readUserSettings, USER_HEADER, writeUserSettings } from '../../../disk/settings';
 import {
   isFlow,
   isNote,
   isPlace,
-  readUserSettings,
-  USER_HEADER,
-  writeUserSettings,
   type CanvasLine,
   type NoteLine,
   type UserSettings,
   type View,
-} from '../../../disk/settings';
+} from '../../../platform/adp-file';
 import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { newShortGuid } from '../../../storage/ids';
 import { wrapsFolder } from '../../../storage/rules';

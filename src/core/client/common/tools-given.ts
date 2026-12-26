@@ -7,6 +7,7 @@
    wizard pages read nothing of a tool and import it not. */
 import { provideTools, type GivenToPages } from '../../loader/set';
 import { ADMIN_TOOLS, BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
+import { drop } from '../../platform/drop';
 
 /* what the user portal's tools are read with, filled as they come (page-tools.ts) */
 const FIRST_FORMS = PAGE_TOOLS.forms;
@@ -57,7 +58,7 @@ let placedReads = new Map<string, Reads | undefined>();
 export function placeReads(placed: ReadonlyMap<string, Reads | undefined>): void {
   placedReads = new Map(placed);
   for (const key of Object.keys(PAGE_READS)) {
-    delete PAGE_READS[key];
+    drop(PAGE_READS, key);
   }
   for (const [name, reads] of Object.entries(BUNDLED_READS)) {
     if (!placedReads.has(name)) {

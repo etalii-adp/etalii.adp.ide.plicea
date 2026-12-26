@@ -240,7 +240,9 @@ await test('what is changed in a terminal shows without a reload, also after the
   errors,
 }) => {
   /* a sign-in that is kept on this computer is there when the program is started again */
-  let { program, clone, page } = await atlas(another, errors, { keep: true });
+  const begun = await atlas(another, errors, { keep: true });
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await expand(page, 'Atlas Platform');
     await expand(page, 'Documentation');

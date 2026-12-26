@@ -11,7 +11,7 @@ import {
   still,
   type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
-import type { KnowledgeTableDocument, TableProperty, TableView, TablePropertyType } from '../document';
+import type { KnowledgeTableDocument, TableProperty, TableView, TablePropertyKind } from '../document';
 import type { Named } from './query';
 import type { Linked } from './linked';
 import type { Reach } from './rollup';
@@ -21,10 +21,10 @@ type Doc = DeepReadonly<KnowledgeTableDocument>;
 
 type Property = DeepReadonly<TableProperty>;
 
-type View = DeepReadonly<TableView>;
+export type View = DeepReadonly<TableView>;
 
 /* what each type of property is called, and its sign */
-export const TYPES: Record<TablePropertyType, { label: string; icon: string }> = {
+export const TYPES: Record<TablePropertyKind, { label: string; icon: string }> = {
   text: { label: 'Text', icon: 'text' },
   number: { label: 'Number', icon: 'hash' },
   selection: { label: 'Selection', icon: 'bookmark' },
@@ -44,7 +44,7 @@ export const signOf = (property: Property): { label: string; icon: string } =>
   property.title ? TITLE : TYPES[property.type];
 
 /* the types a property is added as and changed to */
-export const OFFERED: readonly TablePropertyType[] = [
+export const OFFERED: readonly TablePropertyKind[] = [
   'text',
   'number',
   'selection',

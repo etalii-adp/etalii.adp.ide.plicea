@@ -5,7 +5,15 @@
    The source is read with Roslyn, the compiler of the .NET SDK, on the computer the program is on (service/), and
    what was read is kept beside the item in a .dependencies.adp, which the online version shows. The diagram is that of
    library-dependencies, which the other languages share. Nothing here changes a C# file. */
-import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type {
+  ToolAddedTo,
+  ToolDiscovery,
+  ToolIo,
+  ToolNamed,
+  ToolNeed,
+  ToolPlace,
+  ToolShared,
+} from '../../../../core/platform/kind';
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
@@ -38,4 +46,16 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace): the online version shows what was read last */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, io, runsOn, discovery } satisfies ToolShared;
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: '.NET C# Dependencies',
+  kinds: [
+    'adp/code-net-solution',
+    'adp/code-net-project',
+    'adp/structure-group',
+    'adp/structure-area',
+    'adp/source-csharp',
+  ],
+} as const satisfies ToolAddedTo;
+
+export const tool = { named, needs, io, runsOn, discovery, addedTo } satisfies ToolShared;

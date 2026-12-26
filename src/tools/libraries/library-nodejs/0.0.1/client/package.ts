@@ -2,6 +2,7 @@
    changes the pages Package, Scripts and Dependencies make to it (pages.tsx draws them), each written into the text as
    npm writes it (../package-json.ts), one step of Undo. What is wrong with the file is listed in the Problems by the
    tools' checks; a change that is refused goes there too, as a failure of the item. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import {
@@ -75,8 +76,22 @@ export function usePackage(shown: Shown<PackageBox>): PackageView {
   };
 }
 
+/* what TypedPackage is drawn with (useTypedPackage) */
+export interface DrawnTypedPackage {
+  script: string;
+  setScriptName: Dispatch<StateUpdater<string>>;
+  command: string;
+  setCommand: Dispatch<StateUpdater<string>>;
+  dependency: string;
+  setDependencyName: Dispatch<StateUpdater<string>>;
+  range: string;
+  setRange: Dispatch<StateUpdater<string>>;
+  dev: boolean;
+  setDev: Dispatch<StateUpdater<boolean>>;
+}
+
 /** What is typed on the pages before it is added: a script and its command, a dependency, its versions and its use. */
-export function useTypedPackage() {
+export function useTypedPackage(): DrawnTypedPackage {
   const [script, setScriptName] = useState('');
   const [command, setCommand] = useState('');
   const [dependency, setDependencyName] = useState('');

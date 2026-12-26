@@ -1,22 +1,19 @@
 /* What a page keeps of building, testing and running a .NET solution or project (the calls of ../calls.ts): what is being
-   done, what the program that runs writes, and what the last run of tests came to, one record per item, shared by every
+   done, the program that runs, and what the last run of tests came to, one record per item, shared by every
    view of the item (its designer, its Tests view and the run configurations of the title bar), as Rider's Build, Run
    and Unit Tests windows show the same runs wherever they were started.
 
+   What they write shows in the Console tool window (ide-console), where each can be stopped and done again.
    What a build finds wrong goes to the Problems, as the item's problems (each opens its file where it names one); a call
    that is refused goes there too, as a failure of the item (host.problems.failed); a program that starts and ends is
    said in a toast. */
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
-import { EXITED, OUTPUT, type Built, type RunExited, type RunOutput, type StartedRun, type Tested } from '../calls';
+import { hearItem, startOutput, type Started } from '../../../../ide/ide-console/0.0.1/client/public';
+import { EXITED, runOutput, type Built, type RunExited, type StartedRun, type Tested } from '../calls';
 import { defaultBuildType } from './build-type';
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
-/** A line a build or a program wrote. */
-export interface Written {
-  readonly line: string;
-  readonly err: boolean;
-}
 /** What is done to an item now. */
 export type Doing = 'build' | 'test' | 'run' | 'restore' | null;
 
@@ -26,7 +23,6 @@ export interface DotnetState {
   /* the program that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;
-  readonly output: readonly Written[];
   readonly tested: TestRun | null;
   /* the tests that run now, by their full names; every test of the item where the list is empty */
   readonly testing: readonly string[] | null;
@@ -41,20 +37,16 @@ export interface DotnetRuns extends DotnetState {
      tool that asked to list, and null where it was refused, which was said */
   restore: (projects: readonly string[], force?: boolean) => Promise<readonly ToolProblem[] | null>;
   stop: () => void;
-  clear: () => void;
 }
 
 const EMPTY: DotnetState = {
   doing: null,
   running: null,
   command: null,
-  output: [],
   tested: null,
   testing: null,
   built: null,
 };
-/* the lines of output kept for an item, as a console keeps its last lines */
-const KEPT = 4000;
 
 interface Kept {
   state: DotnetState;
@@ -84,16 +76,6 @@ const set = (id: string, change: Partial<DotnetState>): void => {
     tell();
   }
 };
-const written = (id: string, lines: readonly Written[]): void => {
-  const output = [...keptOf(id).state.output, ...lines];
-  set(id, { output: output.length > KEPT ? output.slice(-KEPT) : output });
-};
-const linesOf = (text: string, err = false): Written[] =>
-  text
-    .split(/\r?\n/)
-    .filter(line => line.length)
-    .map(line => ({ line, err }));
-
 /** A diagnostic as the Problems say it: where it is, its code and its message. */
 export const saidOf = (one: BuildDiagnostic): string =>
   (one.file ? `${one.file}${one.line ? `(${one.line}${one.column ? `,${one.column}` : ''})` : ''}: ` : '') +
@@ -134,13 +116,6 @@ const hear = (host: ToolHost, type: string): void => {
     return;
   }
   heard.add(type);
-  host.service.on(type, OUTPUT, body => {
-    const told = body as RunOutput;
-    const id = runOf.get(told.run);
-    if (id) {
-      written(id, [{ line: told.line, err: told.err }]);
-    }
-  });
   host.service.on(type, EXITED, body => {
     const told = body as RunExited;
     const id = runOf.get(told.run);
@@ -148,7 +123,6 @@ const hear = (host: ToolHost, type: string): void => {
       return;
     }
     runOf.delete(told.run);
-    written(id, [{ line: `Process finished with exit code ${told.code}.`, err: told.code !== 0 }]);
     set(id, { doing: null, running: null });
     host.shell.toast(`${host.hierarchy.byId(id)?.name ?? 'The program'} ended with exit code ${told.code}.`);
   });
@@ -158,21 +132,33 @@ const hear = (host: ToolHost, type: string): void => {
 export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
   hear(host, type);
   const id = item.id;
-  const refused = (error: unknown): void => {
+  const failed = (error: unknown): string => {
     const message = error instanceof Error ? error.message : String(error);
-    written(id, [{ line: message, err: true }]);
     host.problems.failed(item, message);
+    return message;
+  };
+  /* shows the output of what is done now in the Console, which can do it again; what it was refused with goes there and to
+     the Problems */
+  const shown = (started: Started) => {
+    const output = startOutput(host, item, type, started);
+    return {
+      done: output.done,
+      refused: (error: unknown): void => {
+        output.refused(failed(error));
+      },
+    };
   };
   const build = async (configuration = defaultBuildType(host)): Promise<boolean> => {
-    set(id, { doing: 'build', output: [{ line: `Building ${item.name} (${configuration})`, err: false }] });
+    set(id, { doing: 'build' });
+    const output = shown({ key: 'build', label: 'Build', again: () => void build(configuration) });
     try {
       const built = await host.service.call<Built>(item, 'build', { configuration });
-      written(id, [...linesOf(built.tail), { line: built.ok ? 'Build succeeded.' : 'Build failed.', err: !built.ok }]);
+      output.done(built.tail);
       host.problems.report(item, problemsOf(host, item, built.diagnostics));
       set(id, { doing: null, built: built.ok });
       return built.ok;
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null, built: false });
       return false;
     }
@@ -184,11 +170,11 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     set(id, {
       doing: 'test',
       testing: tests,
-      output: [{ line: `Testing ${item.name} (${configuration})`, err: false }],
     });
+    const output = shown({ key: 'test', label: 'Tests', again: () => void test(configuration, tests) });
     try {
       const done = await host.service.call<Tested>(item, 'test', { configuration, tests });
-      written(id, linesOf(done.tail));
+      output.done(done.tail);
       /* a run of some tests keeps what the others came to last time */
       const before = keptOf(id).state.tested;
       const fresh = new Set(done.run.results.map(one => one.name));
@@ -207,7 +193,7 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
       set(id, { doing: null, testing: null, tested, built: done.ok || done.run.results.length > 0 });
       return tested;
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null, testing: null });
       return null;
     }
@@ -220,27 +206,28 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     if (now.running) {
       return;
     }
-    set(id, { doing: 'run', output: [] });
+    set(id, { doing: 'run' });
+    const output = shown({ ...runOutput(options.project), again: () => void run(configuration, options) });
     try {
       const started = await host.service.call<StartedRun>(item, 'run', { configuration, ...options });
       runOf.set(started.run, id);
-      written(id, [{ line: started.command, err: false }]);
       set(id, { running: started.run, command: started.command });
       host.shell.toast(`${item.name} started${options.debug ? ' to be debugged' : ''}.`);
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null });
     }
   };
   const restore = async (projects: readonly string[], force = false): Promise<readonly ToolProblem[] | null> => {
-    set(id, { doing: 'restore', output: [{ line: 'Restoring packages', err: false }] });
+    set(id, { doing: 'restore' });
+    const output = shown({ key: 'restore', label: 'Restore', again: () => void restore(projects, force) });
     try {
       const done = await host.service.call<Built>(item, 'restore', { projects, force });
-      written(id, [...linesOf(done.tail), { line: done.ok ? 'Restored.' : 'Restore failed.', err: !done.ok }]);
+      output.done(done.tail);
       set(id, { doing: null });
       return problemsOf(host, item, done.diagnostics);
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null });
       return null;
     }
@@ -250,12 +237,9 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     if (!running) {
       return;
     }
-    void host.service.call(item, 'stop', { run: running }).catch(refused);
+    void host.service.call(item, 'stop', { run: running }).catch(failed);
   };
-  const clear = (): void => {
-    set(id, { output: [] });
-  };
-  return { ...keptOf(id).state, build, test, run, restore, stop, clear };
+  return { ...keptOf(id).state, build, test, run, restore, stop };
 }
 
 /** What a view shows of the runs of its item, drawn again whenever it changes. */
@@ -267,6 +251,8 @@ export function useDotnet(host: ToolHost, item: Item, type: string): DotnetRuns 
       tick(n => n + 1);
     };
     one.told.add(tell);
+    /* what runs already, as what the agent started, shows in the Console */
+    hearItem(host, item, type);
     return () => void one.told.delete(tell);
   }, [item.id]);
   return dotnetOf(host, item, type);

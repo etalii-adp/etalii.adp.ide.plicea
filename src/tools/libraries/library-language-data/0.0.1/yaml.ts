@@ -114,7 +114,10 @@ function treeOf(
     if (typeof value === 'bigint') {
       return { ...base, type: 'number', value: Number(value), isInteger: true };
     }
-    return { ...base, type: 'string', value: value instanceof Date ? value.toISOString() : String(value) };
+    if (value instanceof Date) {
+      return { ...base, type: 'string', value: value.toISOString() };
+    }
+    return { ...base, type: 'string', value: typeof value === 'string' ? value : JSON.stringify(value) };
   }
   return undefined;
 }

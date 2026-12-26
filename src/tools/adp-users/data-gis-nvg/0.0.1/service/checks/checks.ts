@@ -14,6 +14,7 @@ import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../f
 import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 import { present } from '../../../../../../core/platform/present';
+import { asText } from '../../../../../../core/platform/as-text';
 
 /* what a symbol of an element is wrong in, where it cannot be drawn */
 function symbolWrong(element: NvgElement): string | undefined {
@@ -73,7 +74,7 @@ export async function checks(file: {
   /* the version the entry of the file in the .adp of its level reads it as (FR-017, FR-019), which overrides the one
      the tool's setting says where a level sets it */
   const entry = versionOf(file.keys?.nvg);
-  const setting = versionOf(String(file.settings?.[VERSION_SETTING] ?? ''));
+  const setting = versionOf(asText(file.settings?.[VERSION_SETTING]));
   const chosen = entry ?? setting;
   if (chosen && document.version !== undefined && document.version !== chosen.version) {
     found.push({

@@ -1,5 +1,6 @@
 /* The stores, as a page uses them: what they read, that a command shows in the views a page already holds, and that a
    second page hears of it. */
+import { present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { PUSH_ACTION, REJECTED } from '../../src/core/storage';
 import type { Backend } from '../../src/core/storage/backend';
-import type { Commit } from '../../src/core/storage/views';
+import type { Commit, Note } from '../../src/core/storage/views';
 import { named, opened, refused, soon } from './support';
 import { fresh, NOTES, page, until, withNotes } from '../support/stores';
 import type { TestNoteDocument } from '../support/tools/test-note/0.0.1/document';
@@ -16,7 +17,10 @@ test('a project opens with its hierarchy, and every store says something about i
   const { storage, project } = await page();
   const root = project.solution.root;
   assert.equal(root.parent, null);
-  assert.ok(root.children!.length > 5 && root.children!.every(k => k.parent === root));
+  assert.ok(
+    present(root.children, 'root.children').length > 5 &&
+      present(root.children, 'root.children').every(k => k.parent === root),
+  );
   assert.equal(storage.catalogue.kind(root.kind).label.length > 0, true);
   assert.equal(storage.catalogue.kind('no-such-kind').icon, 'file');
   assert.ok(storage.catalogue.options('attribute-types').includes('datetime'));
@@ -57,7 +61,7 @@ test('a project opens before git said anything, and what git says shows once it 
   /* neither opening it nor what a page waits for before it draws waits for git longer than a moment */
   const project = await storage.open(storage.projects.lastOpenedId, false);
   await project.settled();
-  assert.ok(project.solution.root.children!.length > 5);
+  assert.ok(present(project.solution.root.children, 'project.solution.root.children').length > 5);
   assert.equal(project.git.known, false);
   assert.match(project.git.unavailable, /^Reading what git says/);
   assert.deepEqual([project.git.branch, project.git.commits.length], ['', 0]);
@@ -113,15 +117,15 @@ test('a project opens where what git says cannot be read, and says why', async (
 test('an item that is deleted and brought back by Undo is the same object, where it was', async () => {
   const { project } = await page();
   const x = named(project, 'Weather enrichment');
-  const parent = x.parent!;
-  const at = parent.children!.indexOf(x);
+  const parent = present(x.parent, 'x.parent');
+  const at = present(parent.children, 'parent.children').indexOf(x);
   const done = await project.solution.remove(x);
   assert.equal(done.message, 'Deleted Weather enrichment');
-  assert.ok(!project.solution.has(x) && !parent.children!.includes(x));
+  assert.ok(!project.solution.has(x) && !present(parent.children, 'parent.children').includes(x));
   assert.equal(project.history.undoLabel, 'Delete Weather enrichment');
   await project.history.undo(done.undo);
   assert.ok(project.solution.has(x));
-  assert.equal(parent.children!.indexOf(x), at);
+  assert.equal(present(parent.children, 'parent.children').indexOf(x), at);
   assert.equal(project.solution.byId(x.id), x);
   assert.equal(project.history.redoLabel, 'Delete Weather enrichment');
   await project.history.redo();
@@ -131,10 +135,10 @@ test('an item that is deleted and brought back by Undo is the same object, where
 test('adding and renaming show in the views, and a name that is taken is refused', async () => {
   const { project } = await page();
   const pipelines = named(project, 'Pipelines');
-  const count = pipelines.children!.length;
+  const count = present(pipelines.children, 'pipelines.children').length;
   const made = await project.solution.add(pipelines, 'pipeline');
-  assert.equal(pipelines.children!.at(-1), made.item);
-  assert.equal(pipelines.children!.length, count + 1);
+  assert.equal(present(pipelines.children, 'pipelines.children').at(-1), made.item);
+  assert.equal(present(pipelines.children, 'pipelines.children').length, count + 1);
   await until(() => made.item.vcs === 'U', 'what was added does not show as new to git');
   assert.equal(
     (await refused(project.solution.rename(made.item, 'Customer sync'))).message,
@@ -154,12 +158,15 @@ test('a document arrives after it was asked for, and what is written of it is ta
   });
   assert.equal(project.content.doc<TestNoteDocument>(notes), undefined);
   await until(() => arrived === 1, 'the document did not arrive');
-  const read = project.content.doc<TestNoteDocument>(notes)!;
+  const read = present(project.content.doc<TestNoteDocument>(notes), 'the one asked of project');
   assert.ok(read.objects.length > 3);
   const doc = structuredClone(read) as TestNoteDocument;
   doc.objects[0] = { id: 'n0', text: 'meterNumber' };
   await project.content.write(notes, doc);
-  assert.equal(project.content.doc<TestNoteDocument>(notes)!.objects[0].text, 'meterNumber');
+  assert.equal(
+    present(project.content.doc<TestNoteDocument>(notes), 'the one asked of project').objects[0].text,
+    'meterNumber',
+  );
   await until(() => notes.vcs === 'M', 'the note does not show as changed');
   await project.history.undo();
   await until(
@@ -193,14 +200,19 @@ test('a document that changes while it is first read shows as it is after the ch
   assert.equal(two.project.content.doc(theirs), undefined);
   await until(() => reads === 1, 'the note was not asked for');
 
-  const doc = structuredClone(one.project.content.doc<TestNoteDocument>(notes)!) as TestNoteDocument;
+  const doc = structuredClone(
+    present(one.project.content.doc<TestNoteDocument>(notes), 'the one asked of one'),
+  ) as TestNoteDocument;
   doc.objects[0] = { id: 'n0', text: 'changed meanwhile' };
   const before = two.project.content.revision;
   await one.project.content.write(notes, doc);
   await until(() => two.project.content.revision > before, 'the second page was not told of the change');
   answer();
   await until(() => !!two.project.content.doc(theirs), 'the note was not read on the second page');
-  assert.equal(two.project.content.doc<TestNoteDocument>(theirs)!.objects[0].text, 'changed meanwhile');
+  assert.equal(
+    present(two.project.content.doc<TestNoteDocument>(theirs), 'the one asked of two').objects[0].text,
+    'changed meanwhile',
+  );
 });
 
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {
@@ -243,9 +255,9 @@ test('a second page hears of a change once, and a write on what is no longer the
 test('a level keeps how it shows and where its cards are, for this person', async () => {
   const { project, server } = await page();
   const level = named(project, 'Sources');
-  const card = level.children![0];
+  const card = present(level.children, 'level.children')[0];
   await project.levels.setLayout(level, new Map([[card.id, { x: 12, y: 34 }]]));
-  assert.deepEqual(level.own!.get(card.id), { x: 12, y: 34 });
+  assert.deepEqual(present(level.own, 'level.own').get(card.id), { x: 12, y: 34 });
   await project.levels.resetLayout(level);
   assert.equal(level.own, undefined);
   await project.levels.setView(level, 'files');
@@ -278,7 +290,7 @@ test('the notes of a level show on its item, for the page that changed them and 
   const two = await page(one.server);
   /* the notes the example starts with, with a moment for when each was added */
   const root = one.project.solution.root;
-  const [first] = root.notes!;
+  const [first] = present(root.notes, 'root.notes');
   assert.equal(first.author, 'Priya Nair');
   assert.ok(
     first.addedAt instanceof Date &&
@@ -303,14 +315,13 @@ test('the notes of a level show on its item, for the page that changed them and 
     box: { x: 1, y: 2, width: 300, height: 200 },
   });
   await until(() => level.notes?.[0].text === '**Hello**', 'the first page did not hear of the note');
-  assert.deepEqual(
-    [level.notes![0].text, level.notes![0].x, level.notes![0].width, level.notes![0].colour],
-    ['**Hello**', 1, 300, 'green'],
-  );
+  /* read each time anew, since what is on the level changes between */
+  const noteNow = (): Note => present(level.notes, 'the notes of the level')[0];
+  assert.deepEqual([noteNow().text, noteNow().x, noteNow().width, noteNow().colour], ['**Hello**', 1, 300, 'green']);
   await one.project.levels.removeNote(level, note.id);
   assert.equal(level.notes, undefined);
   await one.project.history.undo();
-  assert.equal(level.notes![0].text, '**Hello**');
+  assert.equal(noteNow().text, '**Hello**');
 });
 
 test('a commit takes the chosen files and clears their marks, and what a push would send is read, rejected, updated and sent', async () => {
@@ -319,7 +330,7 @@ test('a commit takes the chosen files and clears their marks, and what a push wo
   await project.solution.add(pipelines, 'pipeline');
   assert.notEqual(project.history.undoLabel, '');
   const files = project.git.changes.flatMap(c => c.files.map(f => ({ item: c.item, file: f.file })));
-  const keep = files.pop()!;
+  const keep = present(files.pop(), 'files.pop()');
   assert.equal((await refused(project.git.commit('', files, false))).message, 'Write a commit message first.');
   const before = project.git.commits.length;
   assert.equal((await project.git.commit('Work', files, false)).message, `Committed ${files.length} files to develop`);
@@ -342,10 +353,11 @@ test('a commit takes the chosen files and clears their marks, and what a push wo
   /* the remote has more: the push is rejected, which the page answers with "Push Rejected" */
   const push = await refused(project.git.push());
   assert.deepEqual([push.code, push.actionLabel], [REJECTED, 'Update Project']);
-  assert.equal(project.git.updateInfo, null);
+  const cameIn = (): typeof project.git.updateInfo => project.git.updateInfo;
+  assert.equal(cameIn(), null);
   assert.match((await project.git.update('merge')).message, /^\d+ files? updated in 3 commits/);
   assert.equal(project.git.behind, 0);
-  const info = project.git.updateInfo!;
+  const info = present(cameIn(), 'what the update brought in');
   assert.ok(info.commits.length >= 3);
   assert.ok(info.commits.every(commit => commit.message && commit.author && !Number.isNaN(commit.at.getTime())));
   assert.ok(info.files.length > 0 && info.files.every(file => file.path && file.vcs));
@@ -368,7 +380,11 @@ test('a branch is made, checked out, renamed, compared, merged, deleted and rest
   const of = (name: string) => git.refs.find(ref => ref.name === name);
   assert.deepEqual([git.branch, git.detached, git.recent], ['develop', false, []]);
   assert.deepEqual(
-    [of('develop')!.upstream, of('develop')!.ahead, of('develop')!.behind],
+    [
+      present(of('develop'), "of('develop')").upstream,
+      present(of('develop'), "of('develop')").ahead,
+      present(of('develop'), "of('develop')").behind,
+    ],
     ['origin/develop', git.ahead, git.behind],
   );
   /* nothing is in the way of a checkout once what changed is committed */
@@ -380,18 +396,21 @@ test('a branch is made, checked out, renamed, compared, merged, deleted and rest
   /* made where what is checked out is, and checked out where that is asked */
   assert.equal((await git.createBranch('features/spike', '', true)).message, 'Branch features/spike was created');
   assert.deepEqual([git.branch, git.recent, git.upstream], ['features/spike', ['develop'], '']);
-  assert.equal(of('features/spike')!.hash, of('develop')!.hash);
+  assert.equal(
+    present(of('features/spike'), "of('features/spike')").hash,
+    present(of('develop'), "of('develop')").hash,
+  );
   await until(() => two.project.git.branch === 'features/spike', 'the second page does not hear of the checkout');
   assert.deepEqual([two.project.git.branch, two.project.git.recent], ['features/spike', ['develop']]);
   /* made at another branch, and not checked out */
   assert.equal((await git.createBranch('trial', 'origin/develop')).message, 'Branch trial was created');
   assert.deepEqual(
-    [git.branch, of('trial')!.hash, of('trial')!.upstream],
-    ['features/spike', of('origin/develop')!.hash, ''],
+    [git.branch, present(of('trial'), "of('trial')").hash, present(of('trial'), "of('trial')").upstream],
+    ['features/spike', present(of('origin/develop'), "of('origin/develop')").hash, ''],
   );
   assert.match((await refused(git.createBranch('trial'))).message, /a branch named 'trial' already exists/);
   assert.equal((await git.renameBranch('trial', 'attempt')).message, 'Renamed trial to attempt');
-  assert.deepEqual([of('trial'), of('attempt')!.kind], [undefined, 'local']);
+  assert.deepEqual([of('trial'), present(of('attempt'), "of('attempt')").kind], [undefined, 'local']);
   /* a tag is checked out with no branch, and shows as itself */
   assert.equal((await git.checkout('v0.8.0')).message, 'Checked out v0.8.0');
   assert.deepEqual([git.branch, git.detached, git.recent], ['v0.8.0', true, ['features/spike', 'develop']]);
@@ -407,11 +426,11 @@ test('a branch is made, checked out, renamed, compared, merged, deleted and rest
   assert.equal((await git.merge(other)).message, 'Already up to date');
   assert.equal((await git.rebase(other)).message, `develop is up to date with ${other}`);
   /* deleted with the commit it was at, which is where it is restored */
-  const was = of('attempt')!.hash;
+  const was = present(of('attempt'), "of('attempt')").hash;
   const deleted = await git.deleteBranch('attempt');
   assert.deepEqual([deleted.hash.slice(0, was.length), of('attempt')], [was, undefined]);
   await git.createBranch('attempt', deleted.hash);
-  assert.equal(of('attempt')!.hash, was);
+  assert.equal(present(of('attempt'), "of('attempt')").hash, was);
   assert.equal((await refused(git.deleteBranch('develop'))).code, 'invalid');
 });
 
@@ -422,7 +441,8 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   const said = (): string[] => git.commits.map(commit => commit.hash);
   const whole = said();
   const by = new Map(git.commits.map(commit => [commit.hash, commit]));
-  const kept = (holds: (commit: Commit) => boolean, of = whole): string[] => of.filter(hash => holds(by.get(hash)!));
+  const kept = (holds: (commit: Commit) => boolean, of = whole): string[] =>
+    of.filter(hash => holds(present(by.get(hash), 'by.get(hash)')));
   /* the last commit of the examples is the build's, made of what the examples hold, so its hash changes with them */
   const head = whole[0];
   /* origin/develop: the merge of the outage map */
@@ -546,7 +566,11 @@ test('validation and runs answer in words, and the window keeps its state', asyn
   const one = await page();
   assert.match((await one.project.status.validate()).message, /^Read \d+ items again: 2 errors, 3 warnings$/);
   assert.match((await one.project.status.run(named(one.project, 'Pipeline regression'))).message, / queued on /);
-  assert.match((await one.project.status.run(one.project.status.defaultRun!, true)).message, / started$/);
+  assert.match(
+    (await one.project.status.run(present(one.project.status.defaultRun, 'one.project.status.defaultRun'), true))
+      .message,
+    / started$/,
+  );
   const state = {
     ...one.project.workbench.state,
     selectedId: named(one.project, 'Pipelines').id,
@@ -576,7 +600,7 @@ test('in a storage that holds nothing yet a project is made to work in', async (
   const root = project.solution.root;
   assert.equal(project.status.problems.length, 0);
   const made = await project.solution.add(root, 'group');
-  assert.equal(root.children!.at(-1), made.item);
+  assert.equal(present(root.children, 'root.children').at(-1), made.item);
   const doc = await project.solution.add(made.item, 'doc');
   project.content.doc(doc.item);
   await until(() => project.content.doc(doc.item) != null, 'the new document did not arrive');

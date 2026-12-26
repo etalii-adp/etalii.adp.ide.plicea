@@ -28,10 +28,11 @@ const storage = 'src/core/storage/';
 const tools = 'src/tools/';
 /* the tools' files that are behind the storage: of the service, and of the form of a project on disk */
 const BACKEND_TOOL =
-  /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
+  /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|(disk|git-state)(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
-/* the check that a value is there instead of `!` (ADP-SAFETY-006), which every part of the code may use */
-const PRESENT = 'src/core/platform/present';
+/* the check that a value is there instead of `!` (ADP-SAFETY-006), a value of no known type as a text, a record without
+   one of its keys, and the shapes of what an .adp file holds: every part of the code may use them */
+const PLAIN_HELPERS = ['present', 'as-text', 'drop', 'adp-file'].map(name => 'src/core/platform/' + name);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
   /^src\/core\/(platform\/(kind|formerly|starting|order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
@@ -147,7 +148,7 @@ const OPEN = new Set([
   'storage/collaborate/wire',
   'storage/collaborate/guest',
   /* the kinds it shares and how (a drawing, a mind map), and the shape of a shared document */
-  'storage/collaborate/forms',
+  'platform/service/sharing',
   'storage/collaborate/patch',
   /* the canvas of an area or a group as a shared document, which the page reads from its levels and writes to them */
   'storage/collaborate/canvas',
@@ -286,7 +287,7 @@ const FORM = /^(\.\/[\w-]+|\.\.\/(rules|ids)|yaml|@etalii\/lark)$/;
    (src/core/platform/kind.ts, formerly.ts, starting.ts and client/), the sets and the system tools (src/core/loader/set.ts, system.ts) and the shape of the tool's document (src/tools/<set>/<tool>/document.ts),
    which hold nothing of Node or of a page either */
 const CATALOGUE =
-  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|(?:external\/github\/)?[\w-]+\/[\w-]+\/document))$/;
+  /^(src\/core\/platform\/(kind|formerly|starting|client\/[\w-]+)|src\/core\/loader\/(system|set|documents|entry-keys|client\/[\w-]+)|src\/tools\/(base\/library-designers\/[\w-]+\/document|(?:external\/github\/)?[\w-]+\/[\w-]+\/document))$/;
 const HTML_READER = 'src/tools/adp-users/web-page/disk/html';
 /* and what hands it on to the program */
 const HTML_READERS = [HTML_READER, 'src/core/loader/readers'];
@@ -309,8 +310,7 @@ function formMay(file, named) {
     reached === storage + 'ids' ||
     /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
     reached === 'src/core/platform/ids' ||
-    /* the check that a value is there, which every part may use */
-    reached === PRESENT ||
+    PLAIN_HELPERS.includes(reached) ||
     /* the one order names are kept in where they are written */
     reached === 'src/core/platform/order' ||
     /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
@@ -381,9 +381,9 @@ export function copiesIn(texts) {
   return found;
 }
 
-/* The contract between the page and its tools (src/core/client/common/tool/contract.ts), held in both directions. A tool's folder
+/* The contract between the page and its tools (src/core/client/contract/contract.ts), held in both directions. A tool's folder
    is handed the host where the page calls it (what it asks of the page), and imports src/core/client/common/tool/kit (what it is
-   built from, holding nothing of the window) and src/core/client/common/tool/contract (the types of both), the contracts of the
+   built from, holding nothing of the window) and src/core/client/contract/ (the types of both), the contracts of the
    catalogue (src/core/platform/, src/core/loader/), the folders of tools, and packages: nothing else of the page. The
    page reaches a tool only through the tool sets as it makes them of the packages (src/core/loader/client/page-tools.ts),
    or, in the tests, of the tools' folders while they are bundled (plicea:page-tools). What kit and host import, to the end, holds nothing of the window (toolSideIn). */
@@ -423,7 +423,7 @@ const GATHERER = /^src\/core\/(platform|loader)\/|^src\/tools\/[\w-]+(\.ts)?$/;
    give an entry point its tools (their tools-given.ts, tools-packaged.ts, page-tools-given.ts), which hand them to the
    shared code (src/core/loader/set.ts). Every other module reads the sets as it is given them, so that a set it was not made
    with is no import of it. A type is no import of a module. */
-const MADE = /^plicea:/;
+const MADE = 'plicea:';
 const GIVES_TOOLS =
   /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* whether the statement an import is in takes types alone */
@@ -472,8 +472,8 @@ const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(r
    the page a tool draws with (etalii.adp spec 116, FR-020, part G) */
 const KIT = 'src/core/client/common/tool/kit.ts';
 const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\.tsx?)?$/;
-/* what a tool may import of src/core/client/common/tool/ */
-const TOOL_SIDE_OPEN = /^src\/core\/client\/common\/tool\/(kit|contract|types)(\.ts)?$/;
+/* what a tool may import of the page: the kit, and the contract */
+const TOOL_SIDE_OPEN = /^src\/core\/client\/(common\/tool\/kit|contract\/[\w-]+)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
    so no module of a tool, of a designer or of the tools' kit holds one to be imported, and the page's own, tool-host.ts,
    is imported by the page alone */
@@ -481,13 +481,13 @@ const TOOL_HOST = 'src/core/client/common/ide/tool-host';
 const HOLDS_HOST = /^export (?:const|let|var|function) (?:host|toolHost)\b/m;
 /* the contract and its vocabulary are defined here and implemented by the page, so they import nothing of the page,
    not even its types (the second architecture review, recommendation 4) */
-const CONTRACT = /^src\/core\/client\/common\/tool\/(contract|types)\.ts$/;
+const CONTRACT = /^src\/core\/client\/contract\/[\w-]+(\.ts)?$/;
 
 /* what is wrong with one file, by its path from here and its text; names are the names of the example data */
 export function findingsIn(file, source, names) {
   const found = [];
   const text = bare(source);
-  if ((isToolFolder(file) || file.startsWith('src/core/client/common/tool/')) && HOLDS_HOST.test(text)) {
+  if ((isToolFolder(file) || file.startsWith(TOOL_SIDE) || CONTRACT.test(file)) && HOLDS_HOST.test(text)) {
     found.push(
       `${file}:${lineOf(text, text.search(HOLDS_HOST))}: holds a host for others to import; the page hands its host to a tool where it calls one`,
     );
@@ -513,7 +513,7 @@ export function findingsIn(file, source, names) {
       !(file.startsWith(COLLABORATE_PAGE) && COLLABORATE_PROTOCOL.test(reached.replace(/\.tsx?$/, '')))
     ) {
       found.push(
-        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and contract`,
+        `${file}:${lineOf(text, m.index)}: a tool imports ${named}; a tool reaches the page through the host it is handed, and src/core/client/common/tool/kit and src/core/client/contract/`,
       );
     }
     if (file === KIT && PAGE_PRIMITIVE.test(reached)) {
@@ -526,7 +526,7 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: imports ${named}, the page's host; the page hands it to a tool where it calls one`,
       );
     }
-    if (MADE.test(named) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index)) {
+    if (named.startsWith(MADE) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/core/loader/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
       );
@@ -561,9 +561,9 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: imports ${named}, the form of a project on disk; the page reaches it through the storage, and a tool through its disk/ folder`,
       );
     }
-    if (CONTRACT.test(file) && reached.startsWith('src/core/client/common/ide/')) {
+    if (CONTRACT.test(file) && reached.startsWith('src/core/client/') && !CONTRACT.test(reached)) {
       found.push(
-        `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/core/client/common/tool/types.ts) and the page implements them`,
+        `${file}:${lineOf(text, m.index)}: the contract imports ${named}, of the page; its types are its own (src/core/client/contract/types.ts) and the page implements them`,
       );
     }
     if (
@@ -586,7 +586,7 @@ export function findingsIn(file, source, names) {
     }
     if (
       (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
-      reached !== PRESENT &&
+      !PLAIN_HELPERS.includes(reached) &&
       (reached.startsWith('src/core/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
     ) {
       found.push(
@@ -784,15 +784,15 @@ export function declarationsIn(texts) {
 
 /* What src/core/client/common/tool/ imports, to the end, leaving types aside: none of the modules the window's state is kept in
    or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
-   reached it past the host, would be a second way between a tool and the page. contract.ts imports no module at all
-   but types. */
+   reached it past the host, would be a second way between a tool and the page. The modules of the contract import
+   types alone. */
 const WINDOW =
   /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
 /* Where the tool kit (src/core/client/common/tool/) reaches, through its imports and leaving types aside, a module
    that keeps the window's state. */
 export function toolSideIn(texts) {
   const found = [];
-  for (const start of Object.keys(texts).filter(file => file.startsWith(TOOL_SIDE))) {
+  for (const start of Object.keys(texts).filter(file => file.startsWith(TOOL_SIDE) || CONTRACT.test(file))) {
     const seen = new Map([[start, [start]]]);
     const queue = [start];
     while (queue.length) {
@@ -803,7 +803,7 @@ export function toolSideIn(texts) {
             continue;
           }
           const named = one.module;
-          if (/^src\/core\/client\/common\/tool\/contract\.ts$/.test(start) && file === start) {
+          if (CONTRACT.test(start) && file === start) {
             found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
           }
           const to = resolvedIn(texts, file, named);
@@ -900,7 +900,7 @@ export function kindNamesIn(texts, named, allowed = {}) {
     /(?:\bkind(?:\.name)?\s*[!=]==\s*|\bkind:\s*|\b(?:kindNamed|kind)\(\s*)'([a-z-]+)'|\b(?:accepts|takes):\s*\[([^\]]*)\]/g;
   const asTool = /(?:\btool\s*[!=]==\s*|\btool:\s*|\b(?:ofTool|kindsOf)\(\s*)'([a-z-]+)'/g;
   for (const [file, raw] of Object.entries(texts)) {
-    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || /\/gen\//.test(file)) {
+    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || file.includes('/gen/')) {
       continue;
     }
     const text = bare(raw);
@@ -974,16 +974,18 @@ const LAYERS = [
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
-     (src/core/platform/present.ts), which every part may use, and the reading and writing of files by a path that
+     and a value of no known type as a text (src/core/platform/present.ts, as-text.ts, drop.ts), which every part may use, and the reading and writing of files by a path that
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
   /* what a tool describes its sharing with, which collaborate's helpers (src/tools/base/collaborate/) are built on */
   ['collaborate-kit', /^src\/core\/storage\/collaborate\/(?!channel\.)/, 3],
+  /* the shapes the page and its tools hand each other, which the kit, the page and the loader are built on */
+  ['tool-contract', /^src\/core\/client\/contract\//, 3],
   ['tool-kit', /^src\/core\/client\/common\/tool\//, 3],
   /* the symbols of the IDE (src/tools/ide/ide-symbols/): the icon set, how an icon is drawn, the icon of a command of a
      menu, the colours of an icon and the icons per domain. A system tool, and below the page's primitives and the tool
@@ -992,7 +994,7 @@ const LAYERS = [
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
   [
     'page-base',
-    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|menus|mark|pages|keys|symbols|page-base\/index)\./,
+    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|mark|pages|keys|symbols|page-base\/index)\./,
     3,
   ],
   ['disk', /^src\/core\/disk\//, 3],
@@ -1046,6 +1048,58 @@ export function layersIn(texts, allowed) {
   for (const pair of listed) {
     if (!seen.has(pair)) {
       found.push(`checks.layers.json: ${pair} no longer goes up; take it off the list`);
+    }
+  }
+  return found;
+}
+
+/* No two folders need each other (ADP-DEPEND-002; Peter, 2026-12-26): where the files of one folder import files of
+   another, none of the other imports one of the first, types included, so that a folder can be read, tested and moved
+   after what it builds on. A folder is a tool, one of the folders of the pages (src/core/client/<folder>/) or of the
+   service (src/core/service/<folder>/), or any other folder of the core. A shape two folders share goes in the one
+   below them, as src/core/platform/. */
+const folderOf = file => {
+  const tool = OWN_FOLDER.exec(file);
+  if (tool) {
+    return tool[0].slice(0, -1);
+  }
+  const parts = file.split('/');
+  if (parts[1] === 'core' && parts.length > 3) {
+    const deeper = (parts[2] === 'client' || parts[2] === 'service') && parts.length > 4;
+    return parts.slice(0, deeper ? 4 : 3).join('/');
+  }
+  return parts.slice(0, 2).join('/');
+};
+/* The imports between two folders that import each other, said of the direction with the fewer of them. */
+export function twoWayIn(texts) {
+  const between = new Map();
+  for (const [file, text] of Object.entries(texts)) {
+    if (!/\.tsx?$/.test(file) || file.includes('/gen/')) {
+      continue;
+    }
+    const from = folderOf(file);
+    for (const one of statementsIn(bare(text))) {
+      const to = one.module.startsWith('.') && resolvedIn(texts, file, one.module);
+      if (!to || to.includes('/gen/') || folderOf(to) === from) {
+        continue;
+      }
+      const pair = `${from} ${folderOf(to)}`;
+      const imports = between.get(pair) ?? [];
+      imports.push({ file, line: lineOf(text, one.index), to });
+      between.set(pair, imports);
+    }
+  }
+  const found = [];
+  for (const [pair, imports] of between) {
+    const [from, to] = pair.split(' ');
+    const back = between.get(`${to} ${from}`);
+    if (!back || imports.length > back.length || (imports.length === back.length && from > to)) {
+      continue;
+    }
+    for (const one of imports) {
+      found.push(
+        `${one.file}:${one.line}: ${from} imports ${one.to}, and ${to} imports ${from} (${back[0].file}); a shape both use goes in a folder below them (ADP-DEPEND-002)`,
+      );
     }
   }
   return found;
@@ -1142,11 +1196,12 @@ export function cyclesIn(texts) {
    reason, and an entry that no longer crosses goes from the list, so that the list only shrinks. Imports of types count:
    a type a tool needs is part of the face that owns it. And no tool reads or writes a file, starts a process or
    reaches the network by itself: that is ide-io's (spec 116, FR-005). */
-const SYSTEM_TOOLS = /^src\/tools\/ide\//;
+const SYSTEM_TOOLS = 'src/tools/ide/';
 const CONTRACT_MODULES = [
   /^src\/core\/log$/,
   /^src\/core\/storage\/gen\//,
   /^src\/core\/client\/common\/tool\/kit$/,
+  /^src\/core\/client\/contract\/statement$/,
   /^src\/core\/platform\//,
 ];
 /* the face that offers what a module of the core holds, for the message of a refusal */
@@ -1162,7 +1217,7 @@ const faceOf = module => FACES.find(([pattern]) => pattern.test(module))?.[1] ??
    network; fetch is the network's only where the file imports no fetch of its own (git's fetch is git-storage's) */
 const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|http2|dgram|tls)'/g;
 const RAW_WEB = /(?<![.\w])((?<!\ba )WebSocket(?! Client\b)|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
-const crosses = file => file.startsWith(tools) && !SYSTEM_TOOLS.test(file) && /\.tsx?$/.test(file);
+const crosses = file => file.startsWith(tools) && !file.startsWith(SYSTEM_TOOLS) && /\.tsx?$/.test(file);
 
 /* Where a tool imports the core other than through its public face, or uses files, processes or the network itself,
    apart from what checks.boundary.json lists. */
@@ -1405,6 +1460,7 @@ export async function checkBoundary() {
     ...named,
     ...layersIn(texts, upward),
     ...cyclesIn(texts),
+    ...twoWayIn(texts),
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
     ...singleUsesIn(plain, single),

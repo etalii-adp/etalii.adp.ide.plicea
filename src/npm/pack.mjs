@@ -84,7 +84,7 @@ const packages = [
     files: [
       ['src/npm/desktop/adp-plicea-desktop.mjs', 'bin/adp-plicea-desktop.mjs'],
       ...desktop.build.files.filter(file => file !== 'package.json').map(file => [`src/desktop/${file}`, file]),
-      /* the logo the app shows in the taskbar and the Dock when it runs from this package (main.cjs) */
+      /* the logo the app shows in the taskbar and the Dock when it runs from this package (main.mjs) */
       ['src/desktop/build/icon.png', 'build/icon.png'],
       [PROGRAM, 'program/adp-workspace.mjs'],
     ],

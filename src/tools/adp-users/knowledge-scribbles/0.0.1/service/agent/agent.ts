@@ -2,7 +2,7 @@
    shapes, texts, connection lines and strokes, each with its id, place and look, and the functions that add shapes,
    texts and lines, change what they say and how they look, move them and take them away. They are the operations
    the tool's own canvas carries out (client/operations.ts), so a drawing the agent makes is one a person could have
-   drawn. A stroke is drawn by a pen, not by the agent. Nothing here reads a disk. */
+   drawn. What draws with a pen, resizes, turns, copies and orders is in changes.ts. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
   agentFunction as fn,
@@ -11,16 +11,17 @@ import {
   textsArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import {
+  ALIGNS,
   DASHES,
+  FONTS,
   LINE_ENDS,
   NO_FILL,
   PALETTE,
   ROUTES,
-  type ScribblesDocument,
   type ScribblesObject,
   type ScribblesShape,
+  WEIGHTS,
 } from '../../document';
 import { readScribbles, writeScribbles } from '../../disk/disk';
 import {
@@ -35,25 +36,11 @@ import {
   type Look,
 } from '../../client/operations';
 import { primitiveOf, primitives, spelled } from '../../client/primitives';
+import { changeFunctions } from './changes';
 import { meta } from './meta';
+import { changed, objectOf, OBJECTS, round, type Args, type Doc } from './parts';
 import { present } from '../../../../../../core/platform/present';
 
-interface Doc {
-  identity: DocumentIdentity;
-  drawing: ScribblesDocument;
-}
-type Args = Readonly<Record<string, unknown>>;
-
-const round = (value: number): number => Math.round(value * 10) / 10;
-const objectOf = (drawing: ScribblesDocument, id: string): ScribblesObject => {
-  const found = drawing.objects.find(one => one.id === id);
-  if (!found) {
-    throw new Error(
-      `The drawing has no object ${id}. Its objects are: ${drawing.objects.map(one => one.id).join(', ') || 'none yet'}.`,
-    );
-  }
-  return found;
-};
 const what = (object: ScribblesObject): string =>
   object.type === 'shape'
     ? `${primitiveOf(object.primitive)?.name ?? object.primitive} shape`
@@ -95,7 +82,8 @@ export function describe(doc: Doc): string {
         ? `at x ${round(object.x)}, y ${round(object.y)}, ${round(object.width)} × ${round(object.height)}`
         : `at x ${round(object.x)}, y ${round(object.y)}`;
     const text = object.type === 'stroke' ? '' : said(object.text);
-    lines.push(`${head} ${box}${look ? ', ' + look : ''}${text}`);
+    const turned = object.rotation ? `, turned ${round(object.rotation)}°` : '';
+    lines.push(`${head} ${box}${turned}${look ? ', ' + look : ''}${text}`);
   }
   return lines.join('\n');
 }
@@ -147,6 +135,25 @@ function lookOf(args: Args): Look {
   if (textSize !== undefined) {
     look.textSize = textSize;
   }
+  const font = word('font');
+  if (font) {
+    look.font = font as Look['font'];
+  }
+  const weight = word('weight');
+  if (weight) {
+    look.weight = weight as Look['weight'];
+  }
+  const align = word('align');
+  if (align) {
+    look.align = align as Look['align'];
+  }
+  if (typeof args.italic === 'boolean') {
+    look.italic = args.italic;
+  }
+  const textColour = word('text_colour');
+  if (textColour) {
+    look.textColour = textColour;
+  }
   return look;
 }
 
@@ -175,25 +182,18 @@ const LOOK = {
     description: 'How large its letters are, 4 to 256; 16 where none is said.',
   },
 } as const;
+const LETTERS = {
+  font: { type: 'string', description: 'The font of its text.', enum: FONTS },
+  weight: { type: 'string', description: 'How heavy its letters are.', enum: WEIGHTS },
+  italic: { type: 'boolean', description: 'Whether its letters are italic.' },
+  align: { type: 'string', description: 'Where the lines of its text stand.', enum: ALIGNS },
+  text_colour: { type: 'string', description: 'The colour of the text of a shape or a line, as colour takes it.' },
+} as const;
 const LINE_LOOK = {
   route: { type: 'string', description: 'How a line goes from end to end.', enum: ROUTES },
   begin: { type: 'string', description: 'What a line begins with.', enum: LINE_ENDS },
   end: { type: 'string', description: 'What a line ends with; an arrow points at its "to".', enum: LINE_ENDS },
 } as const;
-const OBJECTS = {
-  type: 'array',
-  items: { type: 'string' },
-  minItems: 1,
-  description: 'The ids of the objects.',
-} as const;
-
-/* the drawing after a change, and the document it is part of */
-const changed = (before: Doc, drawing: ScribblesDocument, said: string, label: string) => ({
-  document: { identity: before.identity, drawing },
-  said,
-  label,
-});
-
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_shape',
@@ -340,7 +340,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'set_look',
     'Changes how objects look: only what is given changes, and each takes what of it it has.',
-    { objects: OBJECTS, ...LOOK, ...LINE_LOOK },
+    { objects: OBJECTS, ...LOOK, ...LETTERS, ...LINE_LOOK },
     ['objects'],
     (before, args) => {
       const ids = textsArg(args, 'objects').map(id => objectOf(before.drawing, id).id);
@@ -382,12 +382,13 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       return changed(before, remove(before.drawing, ids), `Took ${ids.join(', ')} away.`, 'Delete');
     },
   ),
+  ...changeFunctions,
 ];
 
 export const agent: AgentForm<Doc> = {
   name: 'scribbles',
   about:
-    'Scribbles is a free drawing: shapes of primitives (group/id, as basic/rectangle or flowchart/decision), labels and memos, connection lines between shapes, and strokes a pen drew. Places are in points, x to the right and y down; a shape of a basic primitive is about 120 × 80. Read a drawing before you change it, and keep 40 or more between shapes so lines between them read well.',
+    'Scribbles is a free drawing: shapes of primitives (group/id, as basic/rectangle or flowchart/decision), labels and memos, connection lines between shapes, and strokes a pen drew (draw_stroke). Places are in points, x to the right and y down; a shape of a basic primitive is about 120 × 80. Read a drawing before you change it, and keep 40 or more between shapes so lines between them read well.',
   read: source => {
     const read = readScribbles(source);
     if ('error' in read) {

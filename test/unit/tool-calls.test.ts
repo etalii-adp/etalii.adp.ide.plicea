@@ -58,9 +58,9 @@ test('a call that builds or tests for minutes is waited for, not given up after 
     listen: () => {},
     of:
       (_projectId: string, _reading = false, limitMs?: number) =>
-      async (method: { name: string }) => {
+      (method: { name: string }) => {
         limits.push({ method: method.name, limitMs });
-        return { answer: '{}' };
+        return Promise.resolve({ answer: '{}' });
       },
   } as unknown as Link;
   await new ToolsStore(link, 'project').call('item', 'build', {});

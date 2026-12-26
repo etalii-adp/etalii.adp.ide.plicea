@@ -17,7 +17,7 @@ const MADE = 'Charging hubs open';
    risks" when it starts. read gives the two tables as their files hold them, { risks, milestones }, where they are
    files. step is told when the row was made from a cell ('made') and when that was taken back ('unmade'). It answers
    how many steps of Undo the gestures were. */
-export async function relationsOfRisks(page, { read, step = async () => undefined }) {
+export async function relationsOfRisks(page, { read, step = () => undefined }) {
   let gestures = 0;
   const { tool, fail, shows, leaves, rows, columns, menuLines, choose, undo } = walker(page, {
     read,

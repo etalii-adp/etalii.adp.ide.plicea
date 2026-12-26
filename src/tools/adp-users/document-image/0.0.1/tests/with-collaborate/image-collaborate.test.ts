@@ -68,8 +68,9 @@ test('what a guest makes of the picture reaches the host, and Undo of the guest 
   let doc = first;
   const ide: Page = {
     doc: () => doc,
-    write: async (_item, next) => {
+    write: (_item, next) => {
       doc = String(next);
+      return Promise.resolve();
     },
     now: item => item,
     onArrive: () => () => undefined,

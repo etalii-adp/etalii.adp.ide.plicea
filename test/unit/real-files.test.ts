@@ -1,6 +1,7 @@
 /* What of a file is text, and what the program answers of a file (FR-010, FR-011; research R8, R9): text with its
    version, any other file with why it is not opened and nothing of it, and nothing on disk changed by any of it. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, symlink } from 'node:fs/promises';
@@ -131,7 +132,7 @@ test('a file is answered with its text and its version, or with why it is not op
 
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const read = (itemId: string) => page.wire.call(Content.method.read, { projectId, itemId });
   const file = (ownerId: string, path: string) => page.wire.call(Content.method.readFile, { projectId, ownerId, path });
@@ -191,9 +192,9 @@ test('a file is answered with its text and its version, or with why it is not op
 
   /* a writer that does not name the version it read is refused, and a file an error disables says so in the
      error's words */
-  const write_ = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
-  assert.equal((await refused(write_('note0000'))).code, 'conflict');
-  const disabled = await refused(write_('brok0000'));
+  const writes = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
+  assert.equal((await refused(writes('note0000'))).code, 'conflict');
+  const disabled = await refused(writes('brok0000'));
   assert.equal(disabled.code, 'disabled');
   assert.match(disabled.message, /broken\.md cannot be read/);
 
@@ -231,7 +232,7 @@ test('a picture a document shows is read where it is a picture of the project, a
   const before = await moments(folder);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const picture = (itemId: string, path: string) =>
     page.wire.call(Content.method.readPicture, { projectId, itemId, path });
@@ -274,7 +275,7 @@ test('Save As lists the files under a folder and reads each as its bytes, and no
   const before = await moments(folder);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const list = (ownerId: string, path: string) =>
     page.wire.call(Content.method.listFiles, { projectId, ownerId, path });
@@ -327,10 +328,13 @@ test('a kind that is kept as the files of a folder answers the first of them, an
   const { folder } = await cloneOfExample('atlas-platform');
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const all = (await hierarchy(page.wire, projectId)).items;
-  const sync = all.find(item => item.name === 'Customer sync')!;
+  const sync = present(
+    all.find(item => item.name === 'Customer sync'),
+    'the one asked of all',
+  );
   const at = join(folder, 'ingestion', 'pipelines', 'customer-sync');
   const document = await page.wire.call(Content.method.read, { projectId, itemId: sync.id });
   assert.equal(document.text, await readFile(join(at, 'pipeline.did'), 'utf8'));
@@ -343,7 +347,10 @@ test('a kind that is kept as the files of a folder answers the first of them, an
   }
   /* a release pipeline and a test suite are drawn by their tools from their first file, which their text changes */
   for (const name of ['Build and verify', 'Pipeline regression']) {
-    const item = all.find(one => one.name === name)!;
+    const item = present(
+      all.find(one => one.name === name),
+      'all.find(one => one.name === name)',
+    );
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
     assert.equal(read.notWritten, SHOWN_WORDS, name);
     assert.ok(parse(read.text), name);
@@ -473,6 +480,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'ruststructure in ruststructure',
       'sankey in sankey',
       'scribbles in scribbles',
+      'snmp in snmp',
       'speckit in speckit',
       'structural-formula in structural-formula',
       'svg in svg',
@@ -486,9 +494,18 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
   assert.ok(all.kinds.filter(kind => kind.tool === 'code').every(kind => kind.files));
   /* and a kind that says so keeps its tool whatever that is */
   const other = clone(CatalogueSnapshotSchema, all);
-  const flow = other.kinds.find(kind => kind.storedFiles.length && kind.tool)!;
+  const flow = present(
+    other.kinds.find(kind => kind.storedFiles.length && kind.tool),
+    'the one asked of other.kinds',
+  );
   flow.files = true;
-  assert.equal(realCatalogue(other).kinds.find(kind => kind.name === flow.name)!.tool, flow.tool);
+  assert.equal(
+    present(
+      realCatalogue(other).kinds.find(kind => kind.name === flow.name),
+      'the one asked of realCatalogue',
+    ).tool,
+    flow.tool,
+  );
   /* a tool nothing opens with has no words here */
   assert.deepEqual(
     Object.keys(real.words).filter(tool => !real.kinds.some(kind => kind.tool === tool)),
@@ -512,7 +529,7 @@ test('a document reads a file of the project it names, finds those with an endin
   commit(folder);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const read = async (itemId: string, path: string): Promise<string> =>
     Buffer.from((await page.wire.call(Content.method.readBeside, { projectId, itemId, path })).bytes).toString('utf8');
@@ -550,7 +567,7 @@ test('a picture of a level is added as an image, changed, and is byte for byte w
   commit(folder);
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const add = (file: string) =>
     page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document', file });

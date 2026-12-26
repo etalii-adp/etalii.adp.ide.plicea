@@ -10,6 +10,7 @@ import {
   FieldDescriptorProtoSchema,
   FieldDescriptorProto_Label as Label,
   FieldDescriptorProto_Type as Type,
+  FieldOptionsSchema,
   FileDescriptorProtoSchema,
   OneofDescriptorProtoSchema,
   ServiceDescriptorProtoSchema,
@@ -277,9 +278,8 @@ class Reader {
         field.jsonName = this.next().text;
       } else if (text === 'packed' && this.takes('=')) {
         const packed = this.next().text === 'true';
-        field.options = { ...(field.options ?? {}), $typeName: 'google.protobuf.FieldOptions', packed } as NonNullable<
-          FieldDescriptorProto['options']
-        >;
+        field.options ??= create(FieldOptionsSchema);
+        field.options.packed = packed;
       }
     }
   }

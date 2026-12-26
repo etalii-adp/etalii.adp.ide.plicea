@@ -3,4 +3,10 @@
    disk/ imports them here, of the IDE's settings, and never from the core, which keeps them in src/core/disk/settings.ts
    and src/core/disk/yaml-document.ts. */
 export * from '../../../../../core/disk/settings';
+export {
+  SECTION_TYPES,
+  type SectionKind,
+  type SectionLine,
+  type Settings,
+} from '../../../../../core/platform/adp-file';
 export * from '../../../../../core/disk/yaml-document';

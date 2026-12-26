@@ -154,8 +154,25 @@ const shortcutOf = (node: SurfaceNode | undefined, chord: HierarchySurfaceChord)
         ? 'addItemBelow'
         : 'addRequirementBelow';
 
+/* what Designer is drawn with (useDesigner) */
+export interface DrawnDesigner {
+  model: SurfaceModel;
+  onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
+  onShortcut: (nodeId: string, chord: HierarchySurfaceChord) => Promise<string>;
+  selected: string;
+  onSelectNode: (id: string) => void;
+  pending: number;
+  shared: Presence | null;
+  follow: (id: string | null) => void;
+  extras: SurfaceExtras;
+  onMenu: (event: MouseEvent) => void;
+}
+
 /* what the designer of an item shows and does, for its template */
-export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (from: HTMLElement) => void }) => VNode) {
+export function useDesigner(
+  page: RequirementsPage,
+  LinkMark: (props: { go: (from: HTMLElement) => void }) => VNode,
+): DrawnDesigner {
   const { host, item, locked, bodyName, save } = page;
   /* what a gesture made of the texts, shown until the page hands them back: the page draws at once, and a gesture made
      meanwhile is made on it */

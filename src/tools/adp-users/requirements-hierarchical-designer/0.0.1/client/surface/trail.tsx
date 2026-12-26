@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import type { HierarchySurfaceTrailProps } from './trail';
 
 /**
@@ -6,7 +7,7 @@ import type { HierarchySurfaceTrailProps } from './trail';
  * the page's left edge, except the one that already is; while a level is the left edge, a first step leads back to the
  * whole page. Focus is the page's own and is never sent.
  */
-export function HierarchySurfaceTrail({ path, focused, onFocus }: HierarchySurfaceTrailProps) {
+export function HierarchySurfaceTrail({ path, focused, onFocus }: HierarchySurfaceTrailProps): VNode {
   return (
     <>
       {focused !== '' && focused !== null && (

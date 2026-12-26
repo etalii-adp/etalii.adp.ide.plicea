@@ -1,5 +1,5 @@
 /* Starts the IDE page: says what this page is, and mounts the shell with it. */
-import '../common/symbols-given';
+import '../given/symbols';
 import '../common/tools-given';
 import { givePageTools } from '../common/page-tools-given';
 import { loadTools } from '../common/tools-loaded';
@@ -16,7 +16,7 @@ import { PAGE_READS as READS } from '../common/tools-given';
 
 /* what this page is: every tool window, a canvas for a level, the tools of ADP, and the project the visit remembers */
 says({
-  panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git', 'debug'],
+  panels: ['explorer', 'commit', 'properties', 'toolbox', 'problems', 'agent', 'git', 'debug', 'console'],
   canvas: true,
   views: viewsOf(PAGE_TOOLS),
   properties: propertiesOf(PAGE_TOOLS),

@@ -4,11 +4,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { copied } from '../../src/core/storage/local';
+import { standIn } from '../support/stand-in';
 
 /* a local storage as a browser has one, and one that refuses */
 const store = (): Storage & { kept: Map<string, string> } => {
   const kept = new Map<string, string>();
-  return {
+  return standIn<Storage & { kept: Map<string, string> }>({
     kept,
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
@@ -16,10 +17,10 @@ const store = (): Storage & { kept: Map<string, string> } => {
     clear: () => kept.clear(),
     key: () => null,
     length: 0,
-  } as Storage & { kept: Map<string, string> };
+  });
 };
 const refuses = (): Storage =>
-  new Proxy({} as Storage, {
+  new Proxy(standIn<Storage>(), {
     get: () => () => {
       throw new Error('the browser keeps nothing');
     },

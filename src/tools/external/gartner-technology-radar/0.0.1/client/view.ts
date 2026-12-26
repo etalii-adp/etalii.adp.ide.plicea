@@ -1,3 +1,4 @@
+import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
 import {
   type Shown,
   choice,
@@ -124,6 +125,41 @@ export const alongAt = (across: number): number =>
 
 export const CURVE = Array.from({ length: 201 }, (_, i) => `${x(i / 2).toFixed(1)},${y(i / 2).toFixed(1)}`).join(' ');
 
+/* what HypeCycle is drawn with (useHypeCycle) */
+export type DrawnHypeCycle =
+  | {
+      stop: 0;
+      up: (() => void) | undefined;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      doc: {
+        readonly trends: ReadonlyArray<{
+          readonly id?: string;
+          readonly name: string;
+          readonly at: number;
+          readonly plateau: Plateau;
+          readonly note?: string;
+          readonly link?: string;
+        }>;
+      };
+      flat: number[];
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+    };
+
 /* what HypeCycle shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useHypeCycle({
   host,
@@ -136,7 +172,7 @@ export function useHypeCycle({
   locked,
   change,
   up,
-}: Shown<HypeCycleDocument>) {
+}: Shown<HypeCycleDocument>): DrawnHypeCycle {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<HypeCycleDocument>(kept);
   if (!doc?.trends.length) {

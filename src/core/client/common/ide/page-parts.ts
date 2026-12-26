@@ -1,6 +1,6 @@
 /* What the tools add to the page itself (etalii.adp spec 113, contracts/page-part.md): the parts a page was given
    (given-parts.ts), started with what they reach of the page, so that a part imports nothing of the shell. */
-import type { PageReach, PartState } from '../tool/contract';
+import type { PageReach, PartState } from '../../contract/contract';
 import { givenParts } from './given-parts';
 import { closeNotice, closePopup, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';

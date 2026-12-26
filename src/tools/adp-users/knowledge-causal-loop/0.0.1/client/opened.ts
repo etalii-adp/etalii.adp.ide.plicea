@@ -1,3 +1,6 @@
+import type { ToolHost, Item, HeldSelect, KeyScope, Collaborator } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import {
   type Shown,
   choice,
@@ -31,6 +34,9 @@ import {
   relate,
   thingAt,
   addsToSelection,
+  markKept,
+  type Marked,
+  idsOf,
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { CausalLoopDocument, CausalScenario, Inspection } from '../document';
@@ -679,6 +685,89 @@ export const WAYS = relationWays(
    scenarios. It is no element of the document: nothing moves it, and it is marked of no collaboration. */
 export const CANVAS = 'canvas';
 
+/* what CausalLoops is drawn with (useCausalLoops) */
+export type DrawnCausalLoops =
+  | {
+      stop: 0;
+      host: ToolHost;
+      up: (() => void) | undefined;
+      doc: DeepReadonly<CausalLoopDocument> | null;
+      everything: (place: Point) => MenuEntry[];
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      together: Together | undefined;
+      doc: DeepReadonly<CausalLoopDocument>;
+      shared: Presence | null;
+      renaming: string | null;
+      rename: Dispatch<StateUpdater<string | null>>;
+      renamingNow: RefObject<string | null>;
+      plane: RefObject<HTMLDivElement | null>;
+      band: string | null;
+      relating: boolean;
+      pulling: number | null;
+      pull: Dispatch<StateUpdater<number | null>>;
+      held: HeldSelect;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      looked: () => void;
+      everything: (place: Point) => MenuEntry[];
+      boxes: Array<{ width: number; x: number; y: number; w: number; h: number }>;
+      arrows: Array<{
+        d: string;
+        start: Point;
+        end: Point;
+        sign: [number, number];
+        late: string;
+        reach: [number, number];
+        side: 1 | -1;
+      } | null>;
+      moved: { x: number; y: number };
+      width: number;
+      height: number;
+      placeOf: (event: MouseEvent) => Point;
+      findingOf: Map<string, Finding>;
+      pulledArrows: number[];
+      actions: (element: string) => MenuEntry[];
+      typed: (element: string, text: string) => void;
+      keys: KeyScope;
+      relateFrom: (event: PointerEvent, anchor: number, towards: boolean, was?: number) => void;
+      pressVariable: (at: number) => (event: PointerEvent) => void;
+      lone: number;
+      loneLink:
+        | {
+            readonly from: number;
+            readonly to: number;
+            readonly sign: '-' | '+';
+            readonly delay?: boolean;
+            readonly flipped?: boolean;
+          }
+        | undefined;
+      loneDrawn: {
+        d: string;
+        start: Point;
+        end: Point;
+        sign: [number, number];
+        late: string;
+        reach: [number, number];
+        side: 1 | -1;
+      } | null;
+      boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+      others: readonly Collaborator[];
+    };
+
 /* what CausalLoops shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useCausalLoops({
   host,
@@ -694,7 +783,7 @@ export function useCausalLoops({
   way,
   choose,
   together,
-}: Shown<CausalLoopDocument> & { together?: Together }) {
+}: Shown<CausalLoopDocument> & { together?: Together }): DrawnCausalLoops {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<CausalLoopDocument>(kept);
   /* drawn again whenever what the others are doing changed */
@@ -715,7 +804,7 @@ export function useCausalLoops({
   renamingNow.current = renaming;
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
   /* the arrow that is being drawn, from a variable to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
@@ -764,7 +853,6 @@ export function useCausalLoops({
     }
   });
   /* what this page marked, told to the others while the diagram is shared */
-  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
     if (shared) {
@@ -776,15 +864,13 @@ export function useCausalLoops({
     if (!shared || !doc) {
       return;
     }
-    const kept = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
-      return;
-    }
-    const element = elementOfId(doc, kept.id);
-    if (element && element !== picked) {
-      marked.current = { id: kept.id, doc };
-      pick(element);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
+      placeOf: elementOfId,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface */

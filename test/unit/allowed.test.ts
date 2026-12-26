@@ -1,5 +1,6 @@
 /* The differences between two walks that are meant (test/e2e/allowed.mjs, test/golden/allowed.json): what an entry
    explains is counted as meant, and whatever is left of a difference makes the comparison fail. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -205,26 +206,29 @@ test('the entries that are kept say what they are about, how, and why', () => {
     /* an entry about a step that is new names the step, one about an item that is new the item, and one about fields
        the fields */
     if (ways[0] !== 'added' && ways[0] !== 'item') {
-      assert.doesNotThrow(() => new RegExp(rule.field!), rule.why);
+      assert.doesNotThrow(() => new RegExp(present(rule.field, 'rule.field')), rule.why);
     }
     /* the pattern of an item that is new has the id of the item as its first group */
     if (ways[0] === 'item') {
-      assert.match(rule.item!, /\(ID\\d\+\)/, rule.why);
+      assert.match(present(rule.item, 'rule.item'), /\(ID\\d\+\)/, rule.why);
     }
-    assert.doesNotThrow(() => new RegExp(rule[ways[0]]!), rule.why);
+    assert.doesNotThrow(() => new RegExp(present(rule[ways[0]], 'rule[ways[0]]')), rule.why);
     /* one that says what a field was says what it is as well */
     if (ways[0] === 'from') {
-      assert.doesNotThrow(() => new RegExp(rule.to!), rule.why);
+      assert.doesNotThrow(() => new RegExp(present(rule.to, 'rule.to')), rule.why);
     }
     /* and one that is about some steps only names them */
     if (rule.step !== undefined) {
-      assert.doesNotThrow(() => new RegExp(rule.step!), rule.why);
+      assert.doesNotThrow(() => new RegExp(present(rule.step, 'rule.step')), rule.why);
     }
     assert.ok(rule.why.length > 30, `an entry does not say why: ${JSON.stringify(rule)}`);
     /* a number that may differ a little says by how much, and on which system the first walk was recorded: on that
        system the number is compared as it is */
     if (ways[0] === 'near') {
-      assert.ok(rule.by! > 0 && rule.by! < 25 && rule.recorded === 'linux', rule.why);
+      assert.ok(
+        present(rule.by, 'rule.by') > 0 && present(rule.by, 'rule.by') < 25 && rule.recorded === 'linux',
+        rule.why,
+      );
     }
     assert.deepEqual(
       Object.keys(rule)

@@ -1,10 +1,10 @@
 /* What a .NET project's designer looks like: the bar of actions at the top, the tabs of its pages under it (Application,
-   Build, Package, References, Output), and the page that is chosen as a form of labelled fields, the way Visual Studio's
+   Build, Package, References), and the page that is chosen as a form of labelled fields, the way Visual Studio's
    project property pages lay a project out. A field is set when it is left or its choice changes. Everything this
    draws is worked out in opened.ts (useNetProject). */
 import type { VNode } from 'preact';
 import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
-import { OutputPane, RunBar } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { RunBar } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import {
   IMPLICIT_USINGS,
   NULLABLES,
@@ -368,25 +368,21 @@ export const NetProject = (props: NetProjectShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {p.page === 'Output' ? (
-        <OutputPane lines={p.runs.output} clear={p.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {p.unreadable ? (
-              <p class="net-none">{p.unreadable} Open it as text to put it right.</p>
-            ) : p.page === 'Application' ? (
-              <Application p={p} />
-            ) : p.page === 'Build' ? (
-              <Build p={p} />
-            ) : p.page === 'Package' ? (
-              <Package p={p} />
-            ) : (
-              <References p={p} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {p.unreadable ? (
+            <p class="net-none">{p.unreadable} Open it as text to put it right.</p>
+          ) : p.page === 'Application' ? (
+            <Application p={p} />
+          ) : p.page === 'Build' ? (
+            <Build p={p} />
+          ) : p.page === 'Package' ? (
+            <Package p={p} />
+          ) : (
+            <References p={p} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

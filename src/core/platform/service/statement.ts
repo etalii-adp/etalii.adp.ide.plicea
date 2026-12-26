@@ -3,7 +3,7 @@
    shape is a type error, and gathered by tools.mjs from the file alone. The reader of its folder that reads with a
    parser for Node is its disk/html.ts, gathered by its being there, so that what a collaboration takes in holds
    no parser for Node. */
-import type { Sharing } from '../../storage/collaborate/forms';
+import type { Sharing } from './sharing';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';

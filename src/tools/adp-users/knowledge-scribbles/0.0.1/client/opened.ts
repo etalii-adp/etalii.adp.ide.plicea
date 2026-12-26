@@ -1,3 +1,7 @@
+import type { Route } from './routes';
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { HeldSelect } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import {
   ALIGNS,
@@ -1307,7 +1311,17 @@ export function useFramed({
   reach: number;
   zoom: number;
   handles: boolean;
-}) {
+}): {
+  box: { x: number; y: number; width: number; height: number };
+  midX: number;
+  midY: number;
+  side: number;
+  over: number;
+  frame: Frame;
+  ids: string;
+  zoom: number;
+  handles: boolean;
+} {
   const by = reach + 4 / zoom;
   const box = { x: frame.x - by, y: frame.y - by, width: frame.width + 2 * by, height: frame.height + 2 * by };
   const [midX, midY] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
@@ -1317,10 +1331,100 @@ export function useFramed({
 }
 
 /* what Ends shows and what its events do, worked out before it is drawn */
-export function useEnds({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: number }) {
+export function useEnds({ line, among, zoom }: { line: ScribblesLine; among: Among; zoom: number }): {
+  route: Route;
+  r: string;
+  line: ScribblesLine;
+} {
   const route = routeOf(line, among);
   const r = said((HANDLE * 0.6) / zoom);
   return { route, r, line };
+}
+
+/* what Scribbles is drawn with (useScribbles) */
+export interface DrawnScribbles {
+  host: ToolHost;
+  item: Item;
+  higher: (() => void) | undefined;
+  locked: boolean;
+  way:
+    | 'select'
+    | 'pen'
+    | 'label'
+    | 'marker'
+    | 'pencil'
+    | 'brush'
+    | 'highlighter'
+    | 'memo'
+    | 'line:straight'
+    | 'line:curve'
+    | 'line:angled'
+    | 'line:rounded'
+    | 'eraser'
+    | 'area-eraser';
+  look: PenLook | null;
+  eraser: Eraser | null;
+  selected: readonly string[];
+  asks: (x: number, y: number, on?: string) => void;
+  report: (what: {
+    pointer?: { x: number; y: number } | null;
+    selection?: readonly string[];
+    view?: { x: number; y: number; zoom: number };
+    live?: string | null;
+  }) => void;
+  followOne: (id: string | null) => void;
+  linked: ReadonlySet<string>;
+  together: Presence | null;
+  room: RefObject<SVGSVGElement | null>;
+  live: RefObject<SVGPathElement | null>;
+  lifted: RefObject<SVGGElement | null>;
+  band: RefObject<SVGRectElement | null>;
+  ring: RefObject<SVGCircleElement | null>;
+  objects: ScribblesObject[];
+  panning: boolean;
+  space: boolean;
+  hold: Dispatch<StateUpdater<boolean>>;
+  waiting: readonly ScribblesObject[];
+  at: RefObject<PlaneView>;
+  trail: readonly ScribblesObject[] | null;
+  hover: Dispatch<StateUpdater<string | undefined>>;
+  typing: { object: ScribblesObject; fresh?: TextLook; typed: Typed } | null;
+  shift: HeldSelect;
+  select: (ids: readonly string[]) => void;
+  spot: RefObject<{ x: number; y: number } | null>;
+  draws: boolean;
+  joins: boolean;
+  erases: boolean;
+  types: boolean;
+  whole: () => PlaneView;
+  leave: (to: PlaneView) => void;
+  zoom: (factor: number, x?: number, y?: number) => void;
+  now: PlaneView;
+  current: ScribblesObject[];
+  marked: ScribblesObject[];
+  ids: string[];
+  lone: ScribblesLine | null;
+  up: { ids: ReadonlySet<string>; anew?: ReadonlySet<string>; until?: ScribblesObject[] } | null;
+  all: Among;
+  frame: Frame | undefined;
+  tying: (Tied & { until?: ScribblesObject[] }) | null;
+  wiped: { objects: ScribblesObject[]; marks?: ReadonlySet<string>; until?: ScribblesObject[] } | null;
+  onPlane: (x: number, y: number) => [number, number];
+  ringAt: (where: { x: number; y: number } | null) => void;
+  typeInto: (object: ScribblesObject, at?: { x: number; y: number }, fresh?: TextLook) => void;
+  press: (event: PointerEvent) => void;
+  move: (event: PointerEvent) => void;
+  release: (event: PointerEvent) => void;
+  keys: KeyScope;
+  below: ScribblesObject[];
+  above: ScribblesObject[];
+  into: Typed | undefined;
+  offers: DeepReadonly<ScribblesObject> | undefined;
+  faint: string;
+  ringX: number;
+  ringY: number;
+  pens: { times: number; opacity: number; ends: 'round' | 'butt'; outline?: true } | null;
+  wide: number;
 }
 
 /* what Scribbles shows and what its events do, worked out before it is drawn */
@@ -1352,7 +1456,7 @@ export function useScribbles({
   watch,
   report,
   followOne,
-}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts & Together & { host: ToolHost }) {
+}: Shown<ScribblesDocument> & Left & Pens & Selects & Texts & Together & { host: ToolHost }): DrawnScribbles {
   /* the shapes and texts that are linked with items of other documents, which show the link icon at the end of their
      top edge (ide-links) */
   const linked = useLinkedKeys(host, item);

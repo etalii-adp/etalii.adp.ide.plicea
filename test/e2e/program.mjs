@@ -76,7 +76,7 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
   const said = new Promise((done, failed) => {
     const read = chunk => {
       output += chunk;
-      if (/Stop with Ctrl\+C/.test(output)) {
+      if (output.includes('Stop with Ctrl+C')) {
         done();
       }
     };

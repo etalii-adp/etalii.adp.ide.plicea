@@ -5,7 +5,15 @@
    own. The source is parsed by the Python of the computer the program is on and followed there (service/), and what was read is kept beside
    the item in a .dependencies.adp, which the online version shows. The diagram, and how a program is followed, is that of
    library-dependencies, which the other languages share. Nothing here runs or changes the source. */
-import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type {
+  ToolAddedTo,
+  ToolDiscovery,
+  ToolIo,
+  ToolNamed,
+  ToolNeed,
+  ToolPlace,
+  ToolShared,
+} from '../../../../core/platform/kind';
 
 /* what its functions of the agent begin with, what Settings > Tools call it, and the file it keeps of each item */
 export const named = {
@@ -48,4 +56,16 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace): the online version shows what was read last */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, io, runsOn, discovery } satisfies ToolShared;
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: 'Python Dependencies',
+  kinds: [
+    'adp/code-python-solution',
+    'adp/code-python-project',
+    'adp/structure-group',
+    'adp/structure-area',
+    'adp/source-python',
+  ],
+} as const satisfies ToolAddedTo;
+
+export const tool = { named, needs, io, runsOn, discovery, addedTo } satisfies ToolShared;

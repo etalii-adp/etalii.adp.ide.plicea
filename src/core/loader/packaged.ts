@@ -50,7 +50,7 @@ export interface PackageIndex {
 }
 
 /* Which tools an installed Plicea runs, where it takes the tools that can be taken out of it from a folder of its own
-   (Peter, 2026-12-21; src/desktop/after-pack.cjs, src/service/adp-workspace.ts): every tool that cannot be taken out,
+   (Peter, 2026-12-21; src/desktop/after-pack.mjs, src/service/adp-workspace.ts): every tool that cannot be taken out,
    and of those that can, each whose package's folder is there (`there`, by its folder below PACKAGES, as `tool@0.0.1/`).
    A tool that cannot run without a tool that was taken out is left out with it. Answers the tools that run, by their
    folders, and what was left out, in words. */
@@ -96,7 +96,7 @@ type Serve<Host = never> = (host: Host) => void;
 
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */
 const SET_OF: Readonly<
-  Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries'>>
+  Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>
 > = {
   'adp-users': 'user',
   libraries: 'user',
@@ -224,7 +224,7 @@ interface Placed<Host> {
   readonly settingsSchema?: object;
 }
 interface Composed<Host> {
-  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries'>>;
+  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>;
   statements: Statements;
   readers: Readonly<Record<string, FolderReader<unknown>>>;
   serves: ReadonlyArray<Serve<Host>>;

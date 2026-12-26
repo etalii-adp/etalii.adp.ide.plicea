@@ -141,10 +141,8 @@ await test('a build that fails says why, and the token is never shown', async ({
     await writeFile(join(programs, 'broken'), '');
     await analysed(page);
     await page.locator('.sa-failed', { hasText: 'The code does not compile: an error.' }).waitFor();
-    if (!(await count(page, '.sa-output'))) {
-      await page.locator('.sa-failed .lnk', { hasText: 'output' }).click();
-    }
-    const output = page.locator('.sa-output');
+    await page.locator('.sa-failed .lnk', { hasText: 'output' }).click();
+    const output = page.locator('[data-panel="console"] .con-lines');
     await output.locator('text=error CS1002').first().waitFor();
     equal((await output.innerText()).includes('***'), true, 'the token is taken out of what the scanner said');
     equal((await page.content()).includes(TOKEN), false, 'the token is on the page');

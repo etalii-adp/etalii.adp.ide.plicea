@@ -36,4 +36,19 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       { field: 'kernel', value: 'python3' },
     ],
   },
+  set_metadata_field: {
+    title: 'Set a field of the metadata',
+    effect: { does: 'changes' },
+    examples: [{ cell: '#2', field: ['slideshow', 'slide_type'], text: 'slide' }],
+  },
+  upgrade_notebook: {
+    title: 'Upgrade the notebook to nbformat 4.5',
+    effect: { does: 'changes' },
+    when: 'Use it where read_notebook says the file is of an older version.',
+  },
+  give_cell_ids: {
+    title: 'Give every cell its own id',
+    effect: { does: 'changes' },
+    when: 'Use it where the problems say that cells have no id, or the same one.',
+  },
 };

@@ -2,6 +2,7 @@
    were set, one session for a conversation, opened in the project's folder with no MCP server; a question and a
    follow-up get their answers in that session, the tool calls it reports are the steps, and what it asks of Plicea, a
    permission or a file, is refused. A program that ends says so. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { after, test } from 'node:test';
@@ -19,7 +20,7 @@ test('a question and a follow-up are answered in one session, and what the agent
   /* what the agent says is told as it comes: the step first, then each part of its words */
   assert.equal(told.at(-1), first.text);
   assert.ok(told.length >= 3, `told ${told.length} times`);
-  assert.ok(told[1]!.length < first.text.length);
+  assert.ok(present(told[1], 'told[1]').length < first.text.length);
   assert.equal(
     first.text,
     `You asked "What is here?" (prompt 1, session s-${folder.length}-0). Permission: cancelled. File: refused.`,

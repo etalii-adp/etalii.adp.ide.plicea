@@ -55,6 +55,7 @@ import { present } from '../../../../../core/platform/present';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
    so a handler that was drawn before another change still writes to what the state is. */
+/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
 const filters = new Proxy({} as State['git'], {
   get: (_, key) => state.git[key as keyof State['git']],
   set: (_, key, value) => {

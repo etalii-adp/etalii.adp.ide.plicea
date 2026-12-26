@@ -12,22 +12,23 @@ import { structureItems } from '../items';
 import { isSourcePath, type StructureLanguage } from '../language';
 import * as ops from '../operations';
 import { structureReads } from '../reads';
-import { FORMS, moduleNamed, parted, shortName, type SourceType } from '../source';
+import { FORMS, moduleNamed, parted, shortName, type SourceDeclaration } from '../source';
 import { emptyCanvas, exampleOf } from '../disk/public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* a language of the test: each line of a file is the form and the name of a type */
-const typesIn = (text: string): SourceType[] =>
+const typesIn = (text: string): SourceDeclaration[] =>
   text
     .split('\n')
     .filter(Boolean)
     .map((said, at) => {
       const [form, name] = said.split(' ');
-      assert.ok(FORMS.includes(form as SourceType['form']), form);
+      assert.ok(FORMS.includes(form as SourceDeclaration['form']), form);
       return {
         fullName: `Atlas.${name}`,
         namespace: 'Atlas',
         name,
-        form: form as SourceType['form'],
+        form: form as SourceDeclaration['form'],
         modifiers: [],
         bases: [],
         members: ['Length', 'Add()'],
@@ -51,7 +52,9 @@ const language: StructureLanguage = {
   },
 };
 const checks = structureChecks(language);
-const items = structureItems({ read: JSON.parse, write: doc => JSON.stringify(doc) } as TextForm<StructureDocument>);
+const items = structureItems(
+  standIn<TextForm<StructureDocument>>({ read: JSON.parse, write: (doc: StructureDocument) => JSON.stringify(doc) }),
+);
 const empty = emptyCanvas;
 const FEEDER = { file: 'Network/Feeder.plan', ...typesIn('class Feeder')[0] };
 const SWITCH = { file: 'ISwitch.plan', ...typesIn('interface ISwitch')[0] };
@@ -144,11 +147,13 @@ test('the check of a file names a type its file no longer declares, and a file t
   ops.addType(doc, { x: 0, y: 0 }, FEEDER);
   ops.addType(doc, { x: 300, y: 0 }, SWITCH);
   const SOURCES: Readonly<Record<string, string>> = { 'Network/Feeder.plan': 'class Cable' };
-  const found = await checks({
-    text: '',
-    document: doc,
-    beside: path => Promise.resolve(SOURCES[path]),
-  } as Parameters<typeof checks>[0]);
+  const found = await checks(
+    standIn<Parameters<typeof checks>[0]>({
+      text: '',
+      document: doc,
+      beside: (path: string) => Promise.resolve(SOURCES[path]),
+    }),
+  );
   assert.deepEqual(found, [
     ops.missingSaid('Atlas.Feeder', 'Network/Feeder.plan'),
     ops.missingSaid('Atlas.ISwitch', 'ISwitch.plan'),

@@ -2,6 +2,7 @@
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": [
     "typescript",
+    "import",
     "unicorn"
   ],
   "jsPlugins": [
@@ -16,6 +17,20 @@
   ],
   "rules": {
     "unicorn/prefer-number-properties": "error",
+    "plicea/type-names": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }],
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/prefer-includes": "error",
+    "typescript/prefer-string-starts-ends-with": "error",
+    "typescript/require-await": "error",
+    "typescript/no-require-imports": "error",
+    "import/no-commonjs": "error",
+    "no-underscore-dangle": ["error", { "allowAfterThis": false }],
+    "prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
     "curly": [
       "error",
       "all"

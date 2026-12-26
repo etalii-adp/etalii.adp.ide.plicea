@@ -1,6 +1,7 @@
 /* The example data (etalii.adp spec 109, T036): the examples under examples/ as the program's service reads them,
    and the words the example parts and the first window say around the project that opens. Every name those words use
    finds one item of the project, and every item's document is one its tool can read. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { parse } from 'yaml';
@@ -64,7 +65,10 @@ test('the project the examples hold opens, and every item in it has a document i
     }, `${item.name}: its document is not what its tool reads`);
   }
   assert.ok(read > 30, `fewer documents were read than there are: ${read}`);
-  const about = listed.projects.find(project => project.id === projectId)!;
+  const about = present(
+    listed.projects.find(project => project.id === projectId),
+    'the one asked of listed.projects',
+  );
   assert.equal(about.name, 'Atlas Platform');
 });
 

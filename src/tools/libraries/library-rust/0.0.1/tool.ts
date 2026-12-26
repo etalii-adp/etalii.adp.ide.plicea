@@ -20,6 +20,7 @@ export const needs = [
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (rust is the kind of a Rust file), and what Settings > Tools call it */

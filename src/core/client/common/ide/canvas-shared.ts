@@ -1,5 +1,6 @@
 /* What canvas.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Severity, KindInfo } from './types';
 import type { KeyScope } from '../keys';
 import type { Point, Item } from './types';
 import { worstSeverity } from './severity';
@@ -43,7 +44,14 @@ export interface Arrows {
 }
 
 /* what Card shows and what its events do, worked out before it is drawn */
-export function useCard({ item, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }) {
+export function useCard({ item, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }): {
+  severity: Severity | null;
+  kind: KindInfo;
+  item: Item;
+  place: number;
+  at: Point;
+  selected: boolean;
+} {
   const severity = worstSeverity(item);
   const kind = KINDS[item.kind];
   return { severity, kind, item, place, at, selected };

@@ -2,6 +2,7 @@
    the project, as far as its filter keeps them. The layers are managed here: the Toolbox adds one, the box on the map
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { newLayerId, type MapDocument, type MapLayer, LAYER_COLOURS } from '../document';
 import {
@@ -432,6 +433,40 @@ export interface MapShown extends Shown<MapDocument> {
   zoomed?: (zoom: number) => void;
 }
 
+/* what MapView is drawn with (useMapView) */
+export type DrawnMapView =
+  | {
+      stop: 0;
+      up: (() => void) | undefined;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      layers: readonly ReadLayer[];
+      picked: string;
+      pick: (element: string) => void;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      change: (by: (doc: MapDocument) => void, pick?: string | (() => string)) => Promise<void>;
+      up: (() => void) | undefined;
+      edit: MapEdit | undefined;
+      choose: ((way: string) => void) | undefined;
+      item: Item;
+      base: BaseLayer;
+      chooseBase: (x: number, y: number) => void;
+      together: MapTogether | undefined;
+      menu: ((x: number, y: number, element: string) => void) | undefined;
+      zoomed: ((zoom: number) => void) | undefined;
+      at: MapAt | null;
+      search: string;
+      find: Dispatch<StateUpdater<string>>;
+      move: (to: MapAt | null) => void;
+      of: ReadLayer;
+      mode: string;
+      looked: string;
+      properties: string[];
+    };
+
 /* what MapView shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useMapView({
   host,
@@ -455,7 +490,7 @@ export function useMapView({
   together,
   menu,
   zoomed,
-}: MapShown) {
+}: MapShown): DrawnMapView {
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
   /* a base layer the map cannot show is listed in the Problems while it shows, and picking it there shows the Properties of the map, where another is chosen */

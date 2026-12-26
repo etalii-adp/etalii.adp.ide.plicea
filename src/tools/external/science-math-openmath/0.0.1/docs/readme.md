@@ -12,7 +12,7 @@ A designer for mathematics by what it means: formulas typed as they are written 
 - Pick any symbol of the content dictionaries from the Toolbox, grouped by subject: arithmetic, relations, logic, sets, calculus, linear algebra and more. Select a part of a formula to see in the Properties what it means: its symbol, its dictionary, its role, its arguments and its description.
 - Show a card as notation, as Popcorn (the linear syntax of OpenMath) or as its OpenMath, and copy a formula as Popcorn, OpenMath, its JSON encoding, Content MathML or LaTeX.
 - See what is wrong in the file in the Problems panel: a symbol a dictionary does not have, an application with the wrong number of arguments, a reference to nothing, a variable bound twice, a place still empty.
-- Let the agent read the sheet, find symbols by a word, and write derivations step by step in Popcorn, and work on a sheet together with others through Collaborate.
+- Let the agent read the sheet, find symbols by a word, and write derivations step by step in Popcorn, and label, number and frame its cards, and work on a sheet together with others through Collaborate.
 
 ## Where it got its ideas
 

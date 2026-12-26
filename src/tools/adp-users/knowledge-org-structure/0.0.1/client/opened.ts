@@ -1,10 +1,15 @@
 /* What the organization structure's tool is made of beside what it draws (opened.tsx): the Toolbox, which offers each
    type of unit by its sort, the ways to work (Select, and Relation to draw a line between two units), what is added
    where, and the Properties of a unit and of a line. */
+import type { Laid } from './layout';
+import type { Collaborator, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { UnitSort } from '../document';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { LineType, OrgDocument, UnitType } from '../document';
+import type { LineKind, OrgDocument, UnitKind } from '../document';
 import {
   addBelow,
   addBeside,
@@ -71,8 +76,12 @@ import {
   useHeldSelect,
   KEYS,
   canvasKeys,
+  markKept,
+  type Marked,
+  idsOf,
 } from '../../../../../core/client/common/tool/kit';
 import { BOX, laidOut, toPoint } from './layout';
+import { drop } from '../../../../../core/platform/drop';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({
@@ -140,7 +149,7 @@ export const viewWith = ({
                     choice(
                       line.type,
                       LINE_TYPE_NAMES.map((type): Choice => [type, LINE_TYPES[type].label]),
-                      type => void change(doc => void (doc.lines[at].type = type as LineType)),
+                      type => void change(doc => void (doc.lines[at].type = type as LineKind)),
                       locked,
                     ),
                   ],
@@ -204,7 +213,7 @@ export const viewWith = ({
             .map((one): Choice => [doc.units[one.at].id, `${'  '.repeat(one.depth)}${doc.units[one.at].name}`]),
         ];
         /* the lines of a type from this unit, or to it, as a list of the units on their other ends */
-        const lineRow = (label: string, type: LineType, outward: boolean): PropRow => {
+        const lineRow = (label: string, type: LineKind, outward: boolean): PropRow => {
           const ends = doc.lines
             .filter(line => line.type === type && (outward ? line.from === unit.id : line.to === unit.id))
             .map(line => (outward ? line.to : line.from));
@@ -240,7 +249,7 @@ export const viewWith = ({
             if (value.trim()) {
               doc.units[at][key] = value.trim();
             } else {
-              delete doc.units[at][key];
+              drop(doc.units[at], key);
             }
           });
         return {
@@ -265,7 +274,7 @@ export const viewWith = ({
                   choice(
                     type,
                     UNIT_TYPES.map((one): Choice => [one, `${TYPES[one].label} (${SORTS[TYPES[one].sort].label})`]),
-                    to => void change(doc => void (doc.units[at].type = to as UnitType)),
+                    to => void change(doc => void (doc.units[at].type = to as UnitKind)),
                     locked,
                   ),
                 ],
@@ -428,8 +437,57 @@ export interface Dragging {
   onto: number;
 }
 
+/* what OrgChart is drawn with (useOrgChart) */
+export interface DrawnOrgChart {
+  laid: Laid | null;
+  shared: Presence | null;
+  others: readonly Collaborator[];
+  renaming: string | null;
+  rename: Dispatch<StateUpdater<string | null>>;
+  typedIn: (element: string, text: string) => void;
+  stopTyping: () => void;
+  renamingNow: RefObject<string | null>;
+  plane: RefObject<HTMLDivElement | null>;
+  band: string | null;
+  dragging: Dragging | null;
+  refused: string | null;
+  clearRefused: () => void;
+  relating: boolean;
+  held: HeldSelect;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  findingOf: Map<string, Finding>;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  everything: () => MenuEntry[];
+  pressUnit: (at: number) => (event: PointerEvent) => void;
+  boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+  looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
+  fold: (at: number) => void;
+  follow: (id: string | null) => void;
+}
+
 /* What the organization chart shows and does: its tree, its layout, and the changes of each gesture. */
-export function useOrgChart({ host, item, doc, picked, pick, locked, change, way, choose, together }: OrgShown) {
+export function useOrgChart({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  locked,
+  change,
+  way,
+  choose,
+  together,
+}: OrgShown): DrawnOrgChart {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(
@@ -448,7 +506,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   renamingNow.current = renaming;
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
   /* the line that is being drawn, from a unit to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   /* the unit that is dragged onto another */
@@ -473,7 +531,6 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     }
   });
   /* what this page marked, told to the others while the chart is shared */
-  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
     if (shared) {
@@ -485,15 +542,13 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     if (!shared || !doc) {
       return;
     }
-    const was = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) {
-      return;
-    }
-    const element = elementOfId(doc, was.id);
-    if (element && element !== picked) {
-      marked.current = { id: was.id, doc };
-      pick(element);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
+      placeOf: elementOfId,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface */
@@ -568,7 +623,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     return entry ? ['-', entry] : [];
   };
   /* a submenu of every type of unit, each adding one as made says */
-  const typesMenu = (made: (type: UnitType) => (doc: OrgDocument) => string): MenuEntry[] =>
+  const typesMenu = (made: (type: UnitKind) => (doc: OrgDocument) => string): MenuEntry[] =>
     (Object.keys(SORTS) as Array<keyof typeof SORTS>).flatMap((sort, i) => [
       ...(i ? ['-' as const] : []),
       ...UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({
@@ -1063,7 +1118,17 @@ export function walked(doc: DeepReadonly<OrgDocument>, at: number, key: string):
 }
 
 /* the colour, icon and words of a unit as it is drawn */
-export const lookOf = (unit: DeepReadonly<OrgDocument>['units'][number]) => {
+export const lookOf = (
+  unit: DeepReadonly<OrgDocument>['units'][number],
+): {
+  type: UnitKind;
+  sort: UnitSort;
+  icon: string;
+  colour: string;
+  symbol: { kind: string; icon: string; colour: string };
+  label: string;
+  subtitle: string;
+} => {
   const type = typeOf(unit.type);
   return {
     type,

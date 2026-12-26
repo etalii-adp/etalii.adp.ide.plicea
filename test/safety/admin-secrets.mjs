@@ -24,7 +24,7 @@ const planted = {
 const dana = { name: 'Dana Lee', email: 'dana@example.test' };
 const root = join(program.data, 'data');
 const carried = [];
-let read = { users: 0, repositories: 0, sizes: 0, refused: 0 };
+const read = { users: 0, repositories: 0, sizes: 0, refused: 0 };
 
 try {
   /* the administrator signs in, and what its window is sent from then on is kept */

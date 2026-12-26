@@ -1,5 +1,6 @@
 /* What remotes.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { RemoteSetup, type GitRemote, type HostingServiceInfo } from '../../../../../core/client/common/tool/kit';
 import { useState } from 'preact/hooks';
 
@@ -10,9 +11,36 @@ export type Part =
   | { is: 'remove'; remote: GitRemote };
 
 /* what DefineRemote shows and what its events do, worked out before it is drawn */
-export function useDefineRemote({ setup, name }: { setup: RemoteSetup; name: string }) {
+export function useDefineRemote({ setup, name }: { setup: RemoteSetup; name: string }): {
+  redraw: Dispatch<StateUpdater<number>>;
+  setup: RemoteSetup;
+  name: string;
+} {
   const [, redraw] = useState(0);
   return { redraw, setup, name };
+}
+
+/* what ManageRemotes is drawn with (useManageRemotes) */
+export interface DrawnManageRemotes {
+  repositories: ReadonlyArray<{ id: string; name: string; nowhere: boolean }>;
+  readOnly: boolean;
+  newSetup: () => RemoteSetup;
+  root: string;
+  setRoot: Dispatch<StateUpdater<string>>;
+  why: string;
+  fixed: boolean;
+  part: Part;
+  setPart: Dispatch<StateUpdater<Part>>;
+  redraw: Dispatch<StateUpdater<number>>;
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  address: string;
+  setTyped: Dispatch<StateUpdater<string>>;
+  busy: boolean;
+  list: readonly GitRemote[];
+  toList: () => void;
+  confirm: () => void;
+  keys: (event: KeyboardEvent) => void;
 }
 
 /* what ManageRemotes shows and what its events do, worked out before it is drawn */
@@ -48,7 +76,7 @@ export function useManageRemotes({
   rename: (from: string, to: string, root: string) => Promise<boolean>;
   setAddress: (name: string, address: string, root: string) => Promise<boolean>;
   remove: (name: string, root: string) => Promise<boolean>;
-}) {
+}): DrawnManageRemotes {
   const newSetup = (): RemoteSetup => new RemoteSetup(services, projectName, services[0]?.id ?? 'other');
   const [root, setRoot] = useState(first);
   const why = linkedWhy(root);

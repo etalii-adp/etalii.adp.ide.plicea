@@ -5,7 +5,7 @@
 import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
+import type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { form as noteForm } from '../../../../../../test/support/tools/test-note/0.0.1/service/collaborate/collaborate';
@@ -39,16 +39,20 @@ async function hosting(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
     {
       form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing }),
-      write: async next => {
+      write: next => {
         drawing = next as TestNoteDocument;
         writes.push(next as TestNoteDocument);
+        return Promise.resolve();
       },
       trail: () => [
         { name: 'Atlas Platform', kind: 'solution' },
         { name: 'Sketch', kind: 'testnote' },
       ],
       now: () => clock,
-      wait: async ms => void waited.push(ms),
+      wait: ms => {
+        waited.push(ms);
+        return Promise.resolve();
+      },
     },
     'Peter',
   );
@@ -351,7 +355,7 @@ async function hostingVersion(version: string) {
     {
       form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing: { objects: [shape('aaaaaaaaaa')] } }),
-      write: async () => undefined,
+      write: () => Promise.resolve(undefined),
       trail: () => [{ name: 'Sketch', kind: 'testnote' }],
       tools: () => [{ kind: 'testnote', version: running.version }],
     },

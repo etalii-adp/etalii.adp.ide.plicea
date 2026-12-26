@@ -27,6 +27,7 @@ import {
 } from '../../../../../libraries/library-geo/0.0.1/public';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = GeoDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -313,7 +314,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         if (text) {
           feature.properties[property] = valueOf(text, as === 'text' ? 'text' : as);
         } else {
-          delete feature.properties[property];
+          drop(feature.properties, property);
         }
       }
       const which = features.length === 1 ? present(features[0], 'features[0]').id : `${features.length} features`;

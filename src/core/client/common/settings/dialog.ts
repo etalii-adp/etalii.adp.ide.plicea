@@ -1,6 +1,6 @@
 /* What the template dialog.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { EntryColumn } from '../tool/types';
+import type { EntryColumn } from '../../contract/types';
 import type { ComponentChild } from 'preact';
 import { found } from './search';
 import { toolFound, type FoundBy } from './tool-words';
@@ -142,7 +142,7 @@ export interface FoundAnswer {
 
 /* What a setting comes to where the program runs: asked when its row is drawn and again whenever a setting of its tool
    changes. Nothing is said while the first answer is awaited, and an answer to what is no longer asked is left. */
-export function useFound({ asked, on }: { asked: FoundAsked; on: SettingsActions }) {
+export function useFound({ asked, on }: { asked: FoundAsked; on: SettingsActions }): FoundAnswer | null {
   const [answer, setAnswer] = useState<FoundAnswer | null>(null);
   const key = JSON.stringify(asked);
   useEffect(() => {
@@ -168,7 +168,10 @@ export function useFound({ asked, on }: { asked: FoundAsked; on: SettingsActions
 
 /* A button of an action, as Reload of the Tools page: while what it does runs, which may take a while (Reload builds
    the tools of a clone again), it says so with the infinity spark and the wait cursor, and cannot be pressed again. */
-export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActions }) {
+export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActions }): {
+  busy: boolean;
+  press: () => void;
+} {
   const [busy, setBusy] = useState(false);
   const press = (): void => {
     if (busy) {
@@ -185,7 +188,16 @@ export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActi
 /* The button of what a tool offers to do about a setting that does not work, as downloading and installing the program
    it names: while it is pressed the tool does it, the setting then takes the value the tool answers, at the level that
    is chosen, and what it comes to is asked again. Why it could not be done is said under the setting. */
-export function useFetch({ row, asked, on }: { row: SettingRow; asked: FoundAsked; on: SettingsActions }) {
+export function useFetch({ row, asked, on }: { row: SettingRow; asked: FoundAsked; on: SettingsActions }): {
+  busy: boolean;
+  failed: string;
+  percent: number | null;
+  press: () => void;
+  cancel: () => void;
+  remove: () => void;
+  cancels: boolean;
+  removes: boolean;
+} {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
   /* how far it is, in hundredths, once its tool said so */
@@ -287,13 +299,32 @@ export function useLevelPicker({
   levels: readonly LevelChoice[];
   level: string;
   choose: (level: string) => void;
-}) {
+}): {
+  chosen: LevelChoice | undefined;
+  levels: readonly LevelChoice[];
+  level: string;
+  choose: (level: string) => void;
+} {
   const chosen = levels.find(one => one.id === level);
   return { chosen, levels, level, choose };
 }
 
+/* what SettingsDialog is drawn with (useSettingsDialog) */
+export interface DrawnSettingsDialog {
+  level: LevelChoice | undefined;
+  seeking: boolean;
+  rows: Array<SettingRow & { page: string }>;
+  foldOf: (row: SettingRow) => Fold;
+  toggle: (key: string) => void;
+  sections: SettingsSection[];
+  own: boolean;
+  structured: boolean;
+  shown: SettingsShown;
+  on: SettingsActions;
+}
+
 /* what SettingsDialog shows and what its events do, worked out before it is drawn */
-export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: SettingsActions }) {
+export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: SettingsActions }): DrawnSettingsDialog {
   const level = shown.levels.find(one => one.id === shown.level);
   const seeking = !!shown.sought;
   /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
@@ -331,6 +362,26 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   return { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on };
 }
 
+/* what SettingRowShown is drawn with (useSettingRowShown) */
+export interface DrawnSettingRowShown {
+  row: SettingRow;
+  on: SettingsActions;
+  levelName: string;
+  order: readonly string[];
+  fold: Fold;
+  toggle: (() => void) | undefined;
+  off: boolean;
+  quiet: boolean;
+  beside: SettingRow | undefined;
+  all: SettingRow[];
+  from: string;
+  here: SettingRow[];
+  panel: readonly SettingRow[];
+  shownInPanel: readonly SettingRow[];
+  switchedOff: boolean;
+  panelLocked: string[];
+}
+
 /* what SettingRowShown shows and what its events do, worked out before it is drawn */
 export function useSettingRowShown({
   row,
@@ -357,7 +408,7 @@ export function useSettingRowShown({
   sought?: string;
   /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
   quiet?: boolean;
-}) {
+}): DrawnSettingRowShown {
   const beside = row.beside;
   /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
      differ, and its title says both */

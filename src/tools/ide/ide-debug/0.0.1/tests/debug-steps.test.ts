@@ -25,9 +25,9 @@ async function toldOfStep(stopsFirst: boolean): Promise<string[]> {
     problems: { failed: (_: Item, why: string) => assert.fail(why) },
     debug: {
       debugging: () => false,
-      start: async (one: DebugConnection) => {
+      start: (one: DebugConnection) => {
         connection = one;
-        return true;
+        return Promise.resolve(true);
       },
     },
     service: {
@@ -35,11 +35,11 @@ async function toldOfStep(stopsFirst: boolean): Promise<string[]> {
         push = run;
         return () => undefined;
       },
-      call: async (_: Item, name: string) => {
+      call: (_: Item, name: string) => {
         if (name === 'debugAsk' && stopsFirst) {
           stop();
         }
-        return { session: 's' };
+        return Promise.resolve({ session: 's' });
       },
     },
   } as unknown as ToolHost;

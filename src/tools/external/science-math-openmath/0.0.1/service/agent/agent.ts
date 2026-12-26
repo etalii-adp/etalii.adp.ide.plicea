@@ -31,7 +31,9 @@ import {
   readingOrder,
   removed,
   stepOf,
+  withCardMarks,
   withFormula,
+  withFrame,
   withWhy,
   type Notations,
   type OMS,
@@ -500,6 +502,67 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           throw new Error(`No card or frame has the id ${unknown.join(', ')}.`);
         }
         return { sheet: moved(sheet, ids, dx, dy), said: `Moved ${ids.join(', ')}.` };
+      });
+    },
+  ),
+  fn(
+    'set_card',
+    'Sets what a card is called and marked as: a label of its own, numbered in reading order, or a card of definitions.',
+    {
+      card: { type: 'string', minLength: 1, description: 'A card, by its id as read_sheet lists it.' },
+      label: { type: 'string', maxLength: 120, description: 'A label of its own, as (A); empty to take it away.' },
+      numbered: { type: 'boolean', description: 'Numbered in reading order where it has no label of its own.' },
+      definition: { type: 'boolean', description: 'A card of definitions.' },
+    },
+    ['card'],
+    (doc, args) => {
+      const id = textArg(args, 'card');
+      const { label, numbered, definition } = args;
+      const marks = {
+        ...(typeof label === 'string' ? { label: label.trim() || null } : {}),
+        ...(typeof numbered === 'boolean' ? { numbered } : {}),
+        ...(typeof definition === 'boolean' ? { definition } : {}),
+      };
+      if (!Object.keys(marks).length) {
+        throw new Error('Say what to set: label, numbered or definition.');
+      }
+      return changed(doc, 'Set card', sheet => {
+        if (!cardOf(sheet, id)) {
+          throw new Error(`No card has the id "${id}".`);
+        }
+        return { sheet: withCardMarks(sheet, id, marks), said: `Card ${id} is set.` };
+      });
+    },
+  ),
+  fn(
+    'set_frame',
+    'Changes a frame: its title, its size, or whether it is collapsed to its title.',
+    {
+      frame: { type: 'string', minLength: 1, description: 'A frame, by its id as read_sheet lists it.' },
+      title: { type: 'string', maxLength: 120, description: 'Its new title.' },
+      collapsed: { type: 'boolean', description: 'Collapsed to its title, its cards hidden.' },
+      width: { type: 'number', minimum: 80, description: 'How wide it is, in pixels.' },
+      height: { type: 'number', minimum: 48, description: 'How high it is, in pixels.' },
+    },
+    ['frame'],
+    (doc, args) => {
+      const id = textArg(args, 'frame');
+      const title = textArg(args, 'title', true);
+      const [width, height] = [numberArg(args, 'width'), numberArg(args, 'height')];
+      const change = {
+        ...(title ? { title } : {}),
+        ...(typeof args.collapsed === 'boolean' ? { collapsed: args.collapsed } : {}),
+        ...(width === undefined ? {} : { width }),
+        ...(height === undefined ? {} : { height }),
+      };
+      if (!Object.keys(change).length) {
+        throw new Error('Say what to change: title, collapsed, width or height.');
+      }
+      return changed(doc, 'Set frame', sheet => {
+        if (!sheet.frames.some(frame => frame.id === id)) {
+          throw new Error(`No frame has the id "${id}".`);
+        }
+        return { sheet: withFrame(sheet, id, change), said: `Frame ${id} is set.` };
       });
     },
   ),

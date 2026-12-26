@@ -341,14 +341,15 @@ export function exampleAgent(words: AgentWords): AgentPart {
       /* it only reads the project, so a question its part stopped answering is answered again */
       resumes: true,
       /* the example agent answers every question, a moment after it was asked, from the project as it is then */
-      prepare: async project => async (_conversation, asked, aboutId) => {
-        await new Promise(done => setTimeout(done, words.answerMs));
-        return compose(project, asked, aboutId).catch((error: unknown): Answer => ({
-          text: `I could not read the project: ${error instanceof Error ? error.message : String(error)}`,
-          itemIds: [],
-          steps: [],
-        }));
-      },
+      prepare: project =>
+        Promise.resolve(async (_conversation, asked, aboutId) => {
+          await new Promise(done => setTimeout(done, words.answerMs));
+          return compose(project, asked, aboutId).catch((error: unknown): Answer => ({
+            text: `I could not read the project: ${error instanceof Error ? error.message : String(error)}`,
+            itemIds: [],
+            steps: [],
+          }));
+        }),
     };
   };
 }

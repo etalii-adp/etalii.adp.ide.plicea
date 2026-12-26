@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../document';
-import { stampDocument as stampTable } from '../../../../../core/disk/document';
+import { stampDocument as stampTable } from '../../../../../core/loader/documents';
 import { readTable, writeTable, type TableIdentity } from '../disk/disk';
 import { present } from '../../../../../core/platform/present';
 

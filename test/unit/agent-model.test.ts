@@ -1,6 +1,7 @@
 /* Option A (etalii.adp spec 115, SC-001, SC-003): a question is sent to a model through each of the four APIs, with
    the whole conversation, to the address that was set and nowhere else, with the key as that API takes it; the answer
    is the model's words, and a failure is said in words that never hold the key. A small server stands in for each API. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -107,9 +108,9 @@ for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answ
     );
     assert.equal(answer.text, 'A map of bounded contexts.');
     assert.equal(seen.length, 1);
-    assert.equal(seen[0]!.path, expected.path);
-    assert.match(expected.key(seen[0]!) ?? '', new RegExp(KEY));
-    const sent = JSON.stringify(seen[0]!.body);
+    assert.equal(present(seen[0], 'seen[0]').path, expected.path);
+    assert.match(expected.key(present(seen[0], 'seen[0]')) ?? '', new RegExp(KEY));
+    const sent = JSON.stringify(present(seen[0], 'seen[0]').body);
     for (const said of ['Hello', 'Hi, what can I do?', 'What is a context map?', 'You are Plicea.']) {
       assert.ok(sent.includes(said), `${said} is not sent`);
     }
@@ -132,7 +133,7 @@ test('an address that already names the path of the API is taken as it is', asyn
     ['/v1/chat/completions', '/v1/chat/completions'],
   );
   /* an OpenAI-compatible server is asked without a key where none is set */
-  assert.equal(seen[0]!.headers.authorization, undefined);
+  assert.equal(present(seen[0], 'seen[0]').headers.authorization, undefined);
 });
 
 test('a refusal of the server is said in its words, without the key', async () => {
@@ -213,7 +214,7 @@ for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof stre
     const answer = await askModel({ api, endpoint: base, model: 'm-1', key: KEY }, 's', conversation, text =>
       told.push(text),
     );
-    assert.equal(seen[0]!.path, expected.path);
+    assert.equal(present(seen[0], 'seen[0]').path, expected.path);
     assert.deepEqual(told, ['A map ', 'A map of **contexts**.']);
     assert.equal(answer.text, 'A map of **contexts**.');
   });
@@ -250,9 +251,13 @@ const offered = {
     },
   ],
   ran: [] as { name: string; args: Readonly<Record<string, unknown>> }[],
-  async run(name: string, args: Readonly<Record<string, unknown>>) {
+  run(name: string, args: Readonly<Record<string, unknown>>) {
     this.ran.push({ name, args });
-    return { said: `Added "${String(args.name)}".`, changed: ['cld1'], step: `Add ${String(args.name)} in Loops` };
+    return Promise.resolve({
+      said: `Added "${String(args.name)}".`,
+      changed: ['cld1'],
+      step: `Add ${String(args.name)} in Loops`,
+    });
   },
 };
 /* each API, and an OpenAI-compatible server that streams its calls through chat completions */
@@ -285,7 +290,7 @@ const calling: Record<
       ],
     },
     second: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
-    result: body => (body.messages as { content: unknown }[]).at(-1)!.content,
+    result: body => present((body.messages as { content: unknown }[]).at(-1), 'the value').content,
   },
   openai: {
     /* OpenAI's Responses API: reasoning, then a call whose arguments come in parts */
@@ -437,9 +442,9 @@ for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calli
     );
     assert.equal(seen.length, 2);
     assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
-    assert.deepEqual(expected.result(seen[1]!.body), results[one]);
+    assert.deepEqual(expected.result(present(seen[1], 'seen[1]').body), results[one]);
     /* the function is offered in the API's own form, both times */
-    assert.match(JSON.stringify(seen[0]!.body), /causal_loop_add_variable/);
+    assert.match(JSON.stringify(present(seen[0], 'seen[0]').body), /causal_loop_add_variable/);
     assert.equal(answer.text, api === 'anthropic' ? 'Adding it.\n\nDone.' : 'Done.');
     assert.deepEqual(answer.itemIds, ['cld1']);
     assert.deepEqual(answer.steps, [
@@ -486,7 +491,7 @@ for (const [one, file] of Object.entries(files) as [Calling, unknown][]) {
           : { status: 200, body: {}, events: second };
       const settings = { api: apiOf(one), endpoint: base, model, key: KEY };
       await askModel(settings, 's', conversation, () => {}, undefined, showing);
-      return JSON.stringify(result(seen[1]!.body));
+      return JSON.stringify(result(present(seen[1], 'seen[1]').body));
     };
     const said = await sent('gemini-3-pro');
     if (file) {
@@ -503,7 +508,10 @@ for (const [one, file] of Object.entries(files) as [Calling, unknown][]) {
 
 test('a model that keeps calling functions is stopped', async () => {
   seen.length = 0;
-  reply = () => ({ status: 200, body: calling['openai-compatible'].first.body! });
+  reply = () => ({
+    status: 200,
+    body: present(calling['openai-compatible'].first.body, "calling['openai-compatible'].first.body"),
+  });
   const answer = await askModel(
     { api: 'openai-compatible', endpoint: base, model: 'm-1', key: '' },
     's',
@@ -557,11 +565,14 @@ test('anthropic: its thinking is given back unchanged with what the functions an
     offered,
   );
   assert.equal(answer.text, 'Done.');
-  assert.equal(seen[0]!.body.max_tokens, MAX_TOKENS);
-  assert.deepEqual((seen[1]!.body.messages as { content: unknown }[]).at(-2)!.content, [
-    { type: 'thinking', thinking: 'Add it.', signature: 'sig-1' },
-    { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
-  ]);
+  assert.equal(present(seen[0], 'seen[0]').body.max_tokens, MAX_TOKENS);
+  assert.deepEqual(
+    present((present(seen[1], 'seen[1]').body.messages as { content: unknown }[]).at(-2), 'the value').content,
+    [
+      { type: 'thinking', thinking: 'Add it.', signature: 'sig-1' },
+      { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
+    ],
+  );
 });
 
 /* The answer grows in the conversation while it comes (conversations.ts keeps it there as partial tells it): what the
@@ -608,7 +619,7 @@ test('anthropic: the answer growing in the conversation is not sent back, so its
     text => {
       if (!growing) {
         talk.messages.push(create(AgentMessageSchema, { author: Author.AGENT, text }));
-        growing = talk.messages.at(-1)!;
+        growing = present(talk.messages.at(-1), 'talk.messages.at(-1)');
       } else {
         growing.text = text;
       }
@@ -618,12 +629,12 @@ test('anthropic: the answer growing in the conversation is not sent back, so its
   );
   assert.equal(answer.text, 'Adding it.\n\nDone.');
   assert.equal(seen.length, 2);
-  const first = seen[0]!.body.messages as unknown[];
-  const second = seen[1]!.body.messages as { role: string; content: unknown }[];
+  const first = present(seen[0], 'seen[0]').body.messages as unknown[];
+  const second = present(seen[1], 'seen[1]').body.messages as { role: string; content: unknown }[];
   /* the second request is the first with what was said and answered after it, and nothing between */
   assert.deepEqual(second.slice(0, first.length), first);
   assert.equal(second.length, first.length + 2);
-  assert.deepEqual((second[first.length]!.content as unknown[])[0], {
+  assert.deepEqual((present(second[first.length], 'second[first.length]').content as unknown[])[0], {
     type: 'thinking',
     thinking: '',
     signature: 'sig-1',
@@ -673,10 +684,13 @@ test('anthropic: a call cut off at the length allowed is not run, and the model 
     offered,
   );
   assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
-  const results = (seen[1]!.body.messages as { content: { is_error?: boolean; content: string }[] }[]).at(-1)!.content;
+  const results = present(
+    (present(seen[1], 'seen[1]').body.messages as { content: { is_error?: boolean; content: string }[] }[]).at(-1),
+    'the value',
+  ).content;
   assert.equal(results.length, 2);
-  assert.equal(results[1]!.is_error, true);
-  assert.match(results[1]!.content, /cut off/);
+  assert.equal(present(results[1], 'results[1]').is_error, true);
+  assert.match(present(results[1], 'results[1]').content, /cut off/);
   assert.match(answer.steps.join('\n'), /causal_loop_add_variable was refused: This call was not run/);
 });
 
@@ -707,7 +721,12 @@ for (const api of ['anthropic', 'openai', 'openai-compatible'] as const) {
     );
     assert.equal(seen.length, 2);
     assert.equal(answer.text, 'Done.');
-    assert.match(JSON.stringify(((seen[1]!.body.messages ?? seen[1]!.body.input) as unknown[]).at(-1)), /Go on/);
+    assert.match(
+      JSON.stringify(
+        ((present(seen[1], 'seen[1]').body.messages ?? present(seen[1], 'seen[1]').body.input) as unknown[]).at(-1),
+      ),
+      /Go on/,
+    );
     assert.match(answer.steps.join('\n'), /stopped without a word/);
   });
 }
@@ -730,7 +749,7 @@ test('openai: functions go to the Responses API with the reasoning kept, and not
       type: 'function',
       name: 'causal_loop_add_variable',
       description: 'Adds a variable.',
-      parameters: offered.tools[0]!.parameters,
+      parameters: present(offered.tools[0], 'offered.tools[0]').parameters,
       strict: false,
     },
   ]);
@@ -792,17 +811,29 @@ test('openai: an error the Responses API streams is said, and what came before i
 });
 
 test('every argument a function is given is held to its parameters before it runs', () => {
-  const parameters = offered.tools[0]!.parameters;
+  const parameters = present(offered.tools[0], 'offered.tools[0]').parameters;
   assert.equal(wrongArgs(parameters, { item: 'cld1', name: 'Profit' }), undefined);
-  assert.match(wrongArgs(parameters, { name: 'Profit' })!, /"item" is missing/);
-  assert.match(wrongArgs(parameters, { item: '  ', name: 'Profit' })!, /"item" is missing/);
-  assert.match(wrongArgs(parameters, { item: 'cld1', name: 3 })!, /"name" must be a string, not 3/);
-  assert.match(wrongArgs(parameters, { item: 'cld1', name: 'P', x: 1 })!, /takes no "x"/);
+  assert.match(present(wrongArgs(parameters, { name: 'Profit' }), 'what wrongArgs answers'), /"item" is missing/);
   assert.match(
-    wrongArgs(
-      { type: 'object', properties: { sign: { type: 'string', description: 's', enum: ['+', '-'] } } },
-      { sign: '*' },
-    )!,
+    present(wrongArgs(parameters, { item: '  ', name: 'Profit' }), 'what wrongArgs answers'),
+    /"item" is missing/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { item: 'cld1', name: 3 }), 'what wrongArgs answers'),
+    /"name" must be a string, not 3/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { item: 'cld1', name: 'P', x: 1 }), 'what wrongArgs answers'),
+    /takes no "x"/,
+  );
+  assert.match(
+    present(
+      wrongArgs(
+        { type: 'object', properties: { sign: { type: 'string', description: 's', enum: ['+', '-'] } } },
+        { sign: '*' },
+      ),
+      'what wrongArgs answers',
+    ),
     /"sign" must be one of "\+", "-"/,
   );
 });
@@ -902,7 +933,10 @@ test('anthropic: a web search is told in the steps, and the pages the answer cit
     conversation,
   );
   assert.equal(seen.length, 1);
-  assert.deepEqual((seen[0]!.body.tools as unknown[]).at(-1), { type: 'web_search_20260318', name: 'web_search' });
+  assert.deepEqual((present(seen[0], 'seen[0]').body.tools as unknown[]).at(-1), {
+    type: 'web_search_20260318',
+    name: 'web_search',
+  });
   assert.equal(
     answer.text,
     'A map of bounded contexts.\n\n**Sources**\n\n- [Context \\[map\\] (DDD)](https://example.org/map)',
@@ -936,14 +970,14 @@ test('anthropic: an answer paused while its server tools work goes on, with what
     offered,
   );
   assert.equal(seen.length, 2);
-  const messages = seen[1]!.body.messages as { role: string; content: unknown }[];
+  const messages = present(seen[1], 'seen[1]').body.messages as { role: string; content: unknown }[];
   /* no word is added: the call of the server tool goes back whole, as the last part of the conversation */
   assert.deepEqual(messages.at(-1), {
     role: 'assistant',
     content: [{ type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: { query: 'context map' } }],
   });
   /* the sandbox it ran in goes with the next request */
-  assert.equal(seen[1]!.body.container, 'container_1');
+  assert.equal(present(seen[1], 'seen[1]').body.container, 'container_1');
   assert.match(answer.text, /^A map of bounded contexts\.\n\n\*\*Sources\*\*/);
 });
 
@@ -982,15 +1016,18 @@ test('anthropic: what a server tool answered goes back with what the functions a
     offered,
   );
   assert.equal(answer.text, 'Done.');
-  assert.deepEqual((seen[1]!.body.messages as { content: unknown }[]).at(-2)!.content, [
-    { type: 'server_tool_use', id: 'srvtoolu_2', name: 'web_fetch', input: { url: 'https://example.org/a' } },
-    {
-      type: 'web_fetch_tool_result',
-      tool_use_id: 'srvtoolu_2',
-      content: { type: 'web_fetch_tool_error', error_code: 'url_not_accessible' },
-    },
-    { type: 'tool_use', id: 'toolu_2', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
-  ]);
+  assert.deepEqual(
+    present((present(seen[1], 'seen[1]').body.messages as { content: unknown }[]).at(-2), 'the value').content,
+    [
+      { type: 'server_tool_use', id: 'srvtoolu_2', name: 'web_fetch', input: { url: 'https://example.org/a' } },
+      {
+        type: 'web_fetch_tool_result',
+        tool_use_id: 'srvtoolu_2',
+        content: { type: 'web_fetch_tool_error', error_code: 'url_not_accessible' },
+      },
+      { type: 'tool_use', id: 'toolu_2', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
+    ],
+  );
   assert.ok(answer.steps.includes('Read https://example.org/a'), answer.steps.join(' | '));
   assert.ok(answer.steps.includes('web fetch failed: url not accessible'), answer.steps.join(' | '));
 });

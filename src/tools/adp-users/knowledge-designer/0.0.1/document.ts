@@ -5,7 +5,7 @@
    id), or items of the project (PROJECT). Link is not a type of property: linking is what makes items of different
    documents one (ide-links). A file of before reads its link properties as relations (disk.ts, converted). It is what the file of a table holds beside what identifies it (project-format.md): a key that is not
    there has its default. */
-export type TablePropertyType =
+export type TablePropertyKind =
   | 'text'
   | 'number'
   | 'checkbox'
@@ -25,7 +25,7 @@ export interface TableOption {
 export interface TableProperty {
   id: string;
   name: string;
-  type: TablePropertyType;
+  type: TablePropertyKind;
   /* the one text property whose value names a row */
   title?: true;
   /* what a selection chooses from */
@@ -184,7 +184,7 @@ export interface KnowledgeTableDocument {
 /* The words of a knowledge table: the types of a property, the colours of an option, the operators of a condition, the
    calculations of a column and the keys a cell holds its value under, as the file of a table (disk/disk.ts) and a
    collaboration on one (service/collaborate/) both read them. */
-export const TYPES: readonly TablePropertyType[] = [
+export const TYPES: readonly TablePropertyKind[] = [
   'text',
   'number',
   'checkbox',

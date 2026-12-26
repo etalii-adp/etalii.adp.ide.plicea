@@ -2,6 +2,7 @@
 /* The git the program runs, and how it is installed where none can be run (git/executable.ts, git/install.ts): the
    places looked at besides the PATH, a path that was set and cannot be run, a git that is too old, the path kept in the
    settings folder, and the parts of installing that read what GitHub and the system say. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { chmod, copyFile, readFile, stat, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -147,10 +148,10 @@ test('the installer of Git for Windows is the one for the processor, checked aga
     windowsAsset([{ name: 'Git-2.48.0.windows.2-64-bit.exe', browser_download_url: 'w' }], 'x64')?.browser_download_url,
     'w',
   );
-  assert.equal(sha256Of(assets[1]!, ''), 'a'.repeat(64));
+  assert.equal(sha256Of(present(assets[1], 'assets[1]'), ''), 'a'.repeat(64));
   const notes = `Filename | SHA-256\n-- | --\nGit-2.47.1-arm64.exe | ${'b'.repeat(64)}`;
-  assert.equal(sha256Of(assets[3]!, notes), 'b'.repeat(64));
-  assert.equal(sha256Of(assets[0]!, notes), '');
+  assert.equal(sha256Of(present(assets[3], 'assets[3]'), notes), 'b'.repeat(64));
+  assert.equal(sha256Of(present(assets[0], 'assets[0]'), notes), '');
 });
 
 test('git is installed from here on Windows and macOS, and its command is said on Linux', () => {

@@ -3,7 +3,7 @@
    fill it itself, the structure of the document with no items in it (newEmptyFile). A kind without one starts with
    nothing, and its tool says so itself. */
 import { once, userTools } from '../../loader/set';
-import { writeDocument, type AdpDocument } from '../../disk/document';
+import { writeDocument, type AdpDocument } from '../../loader/documents';
 import { isOwnAdp } from '../../storage/rules';
 import { kinds } from './catalogue/kinds';
 import type { NewFolder } from '../../platform/kind';

@@ -9,7 +9,7 @@
    changes of several people are told apart while the chart is shared (spec 102). */
 
 /* what a unit is */
-export type UnitType =
+export type UnitKind =
   'organization' | 'division' | 'department' | 'team' | 'position' | 'person' | 'function' | 'committee' | 'project';
 /* the sort of unit a type is: of the structure, of the people, or logical */
 export type UnitSort = 'structure' | 'people' | 'logical';
@@ -18,7 +18,7 @@ export interface OrgUnit {
   id: string;
   /* what it is called: the name of a unit or a position, or of a person */
   name: string;
-  type: UnitType;
+  type: UnitKind;
   /* the unit it belongs to, by its id; none for a unit at the top */
   parent?: string;
   /* who leads it, or holds a position */
@@ -34,12 +34,12 @@ export interface OrgUnit {
 
 /* what else joins two units: a dotted line of reporting (from reports to to), a membership (from is a member of to), or
    working together */
-export type LineType = 'dotted' | 'member' | 'works-with';
+export type LineKind = 'dotted' | 'member' | 'works-with';
 export interface OrgLine {
   id: string;
   from: string;
   to: string;
-  type: LineType;
+  type: LineKind;
   label?: string;
 }
 

@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "homepage": "https://plicea.net/",
   "private": true,
-  "main": "main.cjs",
+  "main": "main.mjs",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --publish never"
@@ -26,11 +26,11 @@
       "buildResources": "build"
     },
     "files": [
-      "main.cjs",
+      "main.mjs",
       "preload.cjs",
-      "updates.cjs",
-      "releases.cjs",
-      "framing.cjs",
+      "updates.mjs",
+      "releases.mjs",
+      "framing.mjs",
       "package.json"
     ],
     "extraResources": [
@@ -96,7 +96,7 @@
       "syncDesktopName": true,
       "executableName": "plicea"
     },
-    "afterPack": "after-pack.cjs",
+    "afterPack": "after-pack.mjs",
     "detectUpdateChannel": false
   },
   "desktopName": "plicea.desktop",

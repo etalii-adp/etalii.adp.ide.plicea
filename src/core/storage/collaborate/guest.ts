@@ -2,21 +2,12 @@
    is in the link, and answers no other (research R3). It holds the drawing as the host last sent it, with what this
    page drew and the host has not answered yet laid over it, and tells the page what changed. Nothing here draws or
    knows a network: it speaks through a Wire. */
-import type { DocumentIdentity } from '../../disk/identity';
+import type { DocumentIdentity } from '../../platform/adp-file';
 import type { From, Wire } from './wire';
-import type { FormOf, SharedForm } from './forms';
+import type { FormOf, SharedForm } from '../../platform/service/sharing';
 import type { SharedFindings } from './findings';
-import {
-  applied,
-  changeFrom,
-  changeOf,
-  isEmpty,
-  mergedChange,
-  patchOf,
-  sentChange,
-  type Change,
-  type Shared,
-} from './patch';
+import { applied, changeFrom, changeOf, isEmpty, mergedChange, patchOf, sentChange, type Change } from './patch';
+import type { Shared } from '../../platform/service/sharing';
 import {
   hostMessage,
   MOST_PARTS,

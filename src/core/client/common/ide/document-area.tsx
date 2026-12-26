@@ -4,7 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { Tab, TabStrip } from '../tool/shared/tabs.tsx';
 import type { Item } from './types';
-import type { WindowButton } from '../tool/contract';
+import type { WindowButton } from '../../contract/contract';
 import { VIEWS, type View } from './views';
 import { tabIcon, tabColour } from './document-area-shared';
 

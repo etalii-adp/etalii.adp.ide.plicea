@@ -13,7 +13,7 @@ import {
   moduleNamed,
   parted,
   pastSpace,
-  type SourceType,
+  type SourceDeclaration,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 
 /* the place after a text or a template that starts at a place, whatever a template holds between ${ and } */
@@ -242,7 +242,7 @@ const DECLARED =
 interface Reading {
   readonly text: string;
   readonly code: string;
-  readonly types: SourceType[];
+  readonly types: SourceDeclaration[];
   readonly exported: string[];
 }
 function declaredIn(
@@ -264,7 +264,7 @@ function declaredIn(
     const [whole = '', isExported, isDefault, abstract, word = '', named = ''] = found ?? [];
     const sort = word.replace(/\s+/g, ' ');
     const past = at + whole.length;
-    const add = (one: Pick<SourceType, 'form'> & Partial<SourceType>, name = named): void => {
+    const add = (one: Pick<SourceDeclaration, 'form'> & Partial<SourceDeclaration>, name = named): void => {
       types.push({
         fullName: [...around, name].join('.'),
         namespace: around.join('.'),
@@ -363,7 +363,7 @@ function exportedBy(statement: string): string[] {
 }
 
 /** The module, types and exported functions of a file, in the order they are written. */
-export function typesInSource(text: string, file: string): SourceType[] {
+export function typesInSource(text: string, file: string): SourceDeclaration[] {
   const code = blanked(text);
   const reading: Reading = { text, code, types: [], exported: [] };
   declaredIn(reading, 0, code.length, []);

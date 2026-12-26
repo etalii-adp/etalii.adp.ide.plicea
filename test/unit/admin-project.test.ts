@@ -2,6 +2,7 @@
    stores of a project answer for it, with the kinds of the administration portal; a repository shows as its file and
    nothing below its folder is read or answered; a name is changed without its folder moving; and the user portal
    still opens no data folder as a project. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, realpath } from 'node:fs/promises';
@@ -86,7 +87,7 @@ async function portal() {
     optionIds: ['csharp'],
     recipeIds: ['docs'],
   });
-  const repository = made.project!.repository;
+  const repository = present(made.project, 'made.project').repository;
   await write(repository, { 'private.md': '# Nobody else reads this\n' });
   /* and a folder in the workspace that is no repository, with a file and an .adp of its own */
   const loose = join(root, 'users', 'dana-lee', 'default', 'scratch');
@@ -107,7 +108,7 @@ async function opened(wire: Wire) {
       items.set(item.id, item);
     }
   }
-  const all = found.itemIds.map(id => items.get(id)!);
+  const all = found.itemIds.map(id => present(items.get(id), 'items.get(id)'));
   const named = (name: string) => {
     const item = all.find(one => one.name === name);
     assert.ok(item, `no item is called ${name}: ${all.map(one => one.name).join(', ')}`);

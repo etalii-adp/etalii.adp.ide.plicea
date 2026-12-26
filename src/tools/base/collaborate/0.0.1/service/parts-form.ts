@@ -10,6 +10,7 @@ import { mergedText } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { shortGuidOf } from '../../../../../core/platform/ids';
 import { jsonForm } from './json-form';
 import { ordersOf } from './order';
+import { drop } from '../../../../../core/platform/drop';
 
 export interface PartObject extends DocumentPart {
   id: string;
@@ -77,7 +78,7 @@ export function mergedValue(was: unknown, held: unknown, incoming: unknown): unk
       continue;
     }
     if (incoming[member] === undefined) {
-      delete merged[member];
+      drop(merged, member);
     } else {
       merged[member] = incoming[member];
     }
