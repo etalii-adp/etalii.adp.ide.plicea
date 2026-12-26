@@ -123,8 +123,8 @@ await test('hierarchy: the guest sees the area, the shared items under it and th
     const names = [];
     for (let at = one.previousElementSibling; at; at = at.previousElementSibling) {
       if (
-        parseInt(getComputedStyle(at).getPropertyValue('--d') || '0') <
-        parseInt(getComputedStyle(one).getPropertyValue('--d') || '0')
+        Number.parseInt(getComputedStyle(at).getPropertyValue('--d') || '0') <
+        Number.parseInt(getComputedStyle(one).getPropertyValue('--d') || '0')
       ) {
         names.unshift(at.querySelector('.nm')?.textContent.trim());
       }
@@ -167,7 +167,7 @@ const placeOf = (page, name) =>
   page
     .locator('#doc .card', { has: page.locator(`.ch > b:text-is("${name}")`) })
     .first()
-    .evaluate(card => `${parseFloat(card.style.left)},${parseFloat(card.style.top)}`);
+    .evaluate(card => `${Number.parseFloat(card.style.left)},${Number.parseFloat(card.style.top)}`);
 
 /* the rows of the Explorer that are marked as shared */
 const markedOf = page =>

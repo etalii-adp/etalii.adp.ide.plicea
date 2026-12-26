@@ -170,7 +170,7 @@ function holds(of: Pattern, on: Expr): Expr | undefined {
           return item ? holds(part, item) : UNKNOWN;
         })
       : (of.parts ?? []).map(one => (holds(one.of, UNKNOWN) ? UNKNOWN : undefined));
-  return parts.reduce(both, both(some, same));
+  return parts.reduce((held, part) => both(held, part), both(some, same));
 }
 /* the names it gives to what it is matched with */
 function binds(of: Pattern, on: Expr): Step[] {
