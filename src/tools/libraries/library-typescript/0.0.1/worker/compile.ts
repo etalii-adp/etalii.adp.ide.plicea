@@ -5,6 +5,18 @@ import type { Compiler, TypeScript } from './compiler';
 import { Findings } from './findings';
 import { fromRoot, holdsRoot, LANGUAGE, PACKAGES, ROOT, whole } from './places';
 
+/* nothing is written, so what says where to or what of is of no use; and a word an older compiler knew is one */
+const WRITING = [
+  'incremental',
+  'composite',
+  'tsBuildInfoFile',
+  'outDir',
+  'outFile',
+  'declarationDir',
+  'emitDeclarationOnly',
+  'plugins',
+];
+
 /** The texts that come with the library: of the language, by the names of their files, and of packages, by package. */
 export interface Declarations {
   readonly language: Readonly<Record<string, string>>;
@@ -280,19 +292,11 @@ export class FolderCompiler {
       undefined,
       path,
     );
+    /* the options stay the object they are: the compiler keeps the file it read them from on it, out of sight of a copy,
+       to say at which line of that file a fault is */
     const { options } = read;
-    /* nothing is written, so what says where to or what of is of no use; and a word an older compiler knew is one */
-    for (const name of [
-      'incremental',
-      'composite',
-      'tsBuildInfoFile',
-      'outDir',
-      'outFile',
-      'declarationDir',
-      'emitDeclarationOnly',
-      'plugins',
-    ]) {
-      delete options[name];
+    for (const name of WRITING) {
+      options[name] = undefined;
     }
     options.noEmit = true;
     options.ignoreDeprecations = '6.0';

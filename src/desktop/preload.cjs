@@ -1,19 +1,20 @@
 /* What the desktop app adds to a page of the program: pliceaApp, by which the menus of the IDE and the administration
    portal know they run in the app and ask it for what it alone does (src/core/client/common/ide/app.ts), and, while the
-   window has no title bar (main.cjs, OVERLAY), a strip along the top that moves the window where the page has no
+   window has no title bar (main.mjs, OVERLAY), a strip along the top that moves the window where the page has no
    header of the IDE, and the colours of the header, which the window buttons over it take. It runs in a world of its
    own beside the page's scripts and reads nothing of the page but its header's colours. */
+/* oxlint-disable-next-line typescript/no-require-imports, import/no-commonjs -- Electron runs the preload script of a sandboxed window as CommonJS alone */
 const { contextBridge, ipcRenderer } = require('electron');
 
 const OVERLAY = process.argv.includes('--plicea-overlay');
 
-/* the commands of the app the page's menus may ask for; main.cjs does each and knows no other */
+/* the commands of the app the page's menus may ask for; main.mjs does each and knows no other */
 contextBridge.exposeInMainWorld('pliceaApp', {
   platform: process.platform,
-  /* a website bookmark shows websites that refuse to be framed elsewhere (framing.cjs) */
+  /* a website bookmark shows websites that refuse to be framed elsewhere (framing.mjs) */
   framesAnyWebsite: true,
   run: command => ipcRenderer.send('plicea:run', String(command)),
-  /* what is known of a newer version (updates.cjs): now, and each time it changes */
+  /* what is known of a newer version (updates.mjs): now, and each time it changes */
   update: () => ipcRenderer.invoke('plicea:update'),
   onUpdate: told => {
     ipcRenderer.removeAllListeners('plicea:update');

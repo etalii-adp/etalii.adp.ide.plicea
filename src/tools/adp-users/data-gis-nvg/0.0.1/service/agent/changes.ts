@@ -4,11 +4,11 @@ import type { AgentFunction } from '../../../../../../core/platform/service/agen
 import { agentFunction as fn, numberArg, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { present } from '../../../../../../core/platform/present';
 import { degree, metres, readable, withAttribute, withMoved, withPlaceAt, withPlaces } from '../../format/edit';
-import { allOf, type Measure, type NvgElement, type NvgType } from '../../format/read';
+import { allOf, type Measure, type NvgElement, type NvgKind } from '../../format/read';
 import { elementAt, KEY, PLACE, placeArg, type Doc } from './parts';
 
 /* the measures each shape has that is given by a centre or a line, in metres, the angles of ANGLES in degrees */
-const MEASURED: Readonly<Partial<Record<NvgType, readonly Measure[]>>> = {
+const MEASURED: Readonly<Partial<Record<NvgKind, readonly Measure[]>>> = {
   circle: ['r'],
   ellipse: ['rx', 'ry', 'rotation'],
   rect: ['rx', 'ry', 'rotation'],
@@ -17,7 +17,7 @@ const MEASURED: Readonly<Partial<Record<NvgType, readonly Measure[]>>> = {
 };
 const ANGLES: readonly Measure[] = ['rotation', 'startangle', 'endangle'];
 /* the fewest places the shapes that go through places have */
-const FEWEST: Readonly<Partial<Record<NvgType, number>>> = { polyline: 2, polygon: 3, multipoint: 1, corridor: 2 };
+const FEWEST: Readonly<Partial<Record<NvgKind, number>>> = { polyline: 2, polygon: 3, multipoint: 1, corridor: 2 };
 
 const shapesOf = (element: NvgElement): readonly NvgElement[] =>
   element.children?.length ? allOf(element.children).filter(one => one.places.length) : [element];

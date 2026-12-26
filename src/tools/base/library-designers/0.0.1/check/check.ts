@@ -12,7 +12,11 @@ export function useCheck({
   doc: DeepReadonly<CheckDocument> | null;
   column: string;
   run: () => void;
-}) {
+}): {
+  rows: ReadonlyArray<readonly [string, 'Passed' | 'Failed' | 'Not run', string]>;
+  column: string;
+  run: () => void;
+} {
   const rows = doc?.rows ?? [];
   return { rows, column, run };
 }

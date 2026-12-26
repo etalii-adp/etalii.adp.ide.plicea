@@ -18,6 +18,7 @@ import {
   languageTrust,
   languageWays,
 } from './sessions';
+import { asText } from '../../../../core/platform/as-text';
 
 const FILE = {
   type: 'string',
@@ -375,7 +376,7 @@ function listedWays(
       /* a way that is only a command of its own editor: nothing Plicea can do */
       continue;
     }
-    const kind = String(way.kind ?? '').startsWith('quickfix') ? 'fix' : 'change';
+    const kind = asText(way.kind).startsWith('quickfix') ? 'fix' : 'change';
     listed.push({
       fix: { id, title: title.slice(0, 500), kind, ...(nested ? { nested: within.map(inner => inner.fix) } : {}) },
       way,

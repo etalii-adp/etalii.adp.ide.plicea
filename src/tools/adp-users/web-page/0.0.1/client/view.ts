@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import { type VNode, h } from 'preact';
 import { known, sectionIdOf, type PageDocument } from '../document';
 import { kind } from '../tool';
@@ -275,7 +276,9 @@ export const textFile = kind.stored[0];
 export type ShownSection = DeepReadonly<PageDocument['sections'][number]>;
 
 /* what Shown shows and what its events do, worked out before it is drawn */
-export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }) {
+export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }): {
+  host: RefObject<HTMLDivElement | null>;
+} {
   const host = useRef<HTMLDivElement>(null);
   const built = useMemo(() => safeHtml(html), [html]);
   useLayoutEffect(() => {

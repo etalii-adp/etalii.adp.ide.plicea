@@ -25,7 +25,7 @@ async function ask<R>(
   position?: LanguagePosition,
 ): Promise<R | undefined> {
   const request = await said.builtIn?.asked(what, { address, text, uri: `file:///${address}` }, position, {
-    setting: async () => undefined,
+    setting: () => Promise.resolve(undefined),
     worker: { ask: async <A>(_tool: string, asked: unknown) => (await work.run(asked)) as A },
   });
   return request === undefined ? undefined : ((await data.run(request)) as R);

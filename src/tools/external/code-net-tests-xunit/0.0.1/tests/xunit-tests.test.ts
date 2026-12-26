@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { Discovered, Tested } from '../../../../libraries/library-dotnet/0.0.1/public';
 import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent }) as Item;
+const item = (id: string, kind: string, parent: Item | null): Item => standIn<Item>({ id, name: id, kind, parent });
 const folder = item('tests-folder', 'group', null);
 const grid = item('grid', 'netproj', folder);
 const app = item('app', 'netproj', folder);
@@ -51,10 +52,10 @@ const host = {
     on: () => () => {
       /* not needed here */
     },
-    call: async (of: Item, name: string, args: unknown) => {
+    call: (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
       if (name === 'discover') {
-        return {
+        return Promise.resolve({
           projects:
             of.id === 'grid'
               ? [
@@ -65,7 +66,7 @@ const host = {
                   },
                 ]
               : [],
-        } satisfies Discovered;
+        } satisfies Discovered);
       }
       const wanted = (args as { tests: string[] }).tests;
       const all = [
@@ -75,13 +76,13 @@ const host = {
       ];
       const results =
         of.id !== 'grid' ? [] : wanted.length ? all.filter(one => wanted.some(name => one.name.startsWith(name))) : all;
-      return {
+      return Promise.resolve({
         ok: false,
         code: 1,
         diagnostics: [],
         tail: '',
         run: { results, passed: 0, failed: 0, skipped: 0 },
-      } satisfies Tested;
+      } satisfies Tested);
     },
   },
 } as unknown as ToolHost;

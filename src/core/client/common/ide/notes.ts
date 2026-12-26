@@ -440,12 +440,12 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
   const resizes = !locked && !!hit(event, '[data-resize]');
   const from: NoteBox = { x: note.x, y: note.y, width: note.width, height: note.height };
   let moved = false;
-  const move = (byX: number, byY: number): void | false => {
+  const move = (byX: number, byY: number): boolean => {
     if (stage !== on) {
       return false;
     }
     if (locked || editing?.id === id || (!moved && still(byX, byY))) {
-      return;
+      return true;
     }
     const scale = on.view().k;
     const dx = byX / scale;
@@ -469,6 +469,7 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
         : { ...from, x: Math.round(from.x + dx), y: Math.round(from.y + dy) },
     };
     on.paint();
+    return true;
   };
   const up = (): void => {
     if (stage !== on) {

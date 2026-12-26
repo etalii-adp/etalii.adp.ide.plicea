@@ -1,5 +1,11 @@
 /* What the template cells.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Doc } from './columns';
+import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
+import type { KnowledgeTableDocument } from '../document';
+import type { Outcome } from './operations';
+import type { TableValue } from './query';
 import { KEYS, pressed, type DeepReadonly, type Item } from '../../../../../core/client/common/tool/kit';
 import type { TableProperty, TableRow } from '../document';
 import type { VNode } from 'preact';
@@ -183,6 +189,21 @@ export function sheetKeys(
 export const linkableFrom = (items: readonly Item[], table: Item): Item[] =>
   items.filter(other => other !== table && !!other.parent);
 
+/* what Picker is drawn with (usePicker) */
+export interface DrawnPicker {
+  query: string;
+  ask: Dispatch<StateUpdater<string>>;
+  mark: Dispatch<StateUpdater<number>>;
+  ticked: readonly string[];
+  offered: ReadonlyArray<{ kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' }>;
+  marked: number;
+  take: (one: { kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' } | undefined) => void;
+  many: boolean;
+  asks: string;
+  none: string | undefined;
+  done: () => void;
+}
+
 /* what Picker shows and what its events do, worked out before it is drawn */
 export function usePicker({
   lines,
@@ -206,7 +227,7 @@ export function usePicker({
   /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
   make?: (name: string) => Choice | undefined;
   done: () => void;
-}) {
+}): DrawnPicker {
   const [query, ask] = useState('');
   const [at, mark] = useState(0);
   const [ticked, tick] = useState(holds);
@@ -269,7 +290,14 @@ export function useRelatedRows({
   property: Property;
   related: Related;
   ids: readonly string[];
-}) {
+}): {
+  item: Item | undefined;
+  doc: Doc | null | undefined;
+  lost: string;
+  shown: TableShown;
+  property: Property;
+  ids: readonly string[];
+} {
   const { item, doc } = related;
   const lost = item ? `Not found in ${item.name}` : 'The table of this row is not found';
   return { item, doc, lost, shown, property, ids };
@@ -284,10 +312,35 @@ export function useElements({
   shown: TableShown;
   property: Property;
   keys: readonly string[];
-}) {
+}): {
+  document: LinkableDocument | undefined;
+  item: Item | undefined;
+  shown: TableShown;
+  property: Property;
+  keys: readonly string[];
+} {
   const document = shown.linked.find(one => one.itemId === property.target);
   const item = property.target ? shown.named(property.target) : undefined;
   return { document, item, shown, property, keys };
+}
+
+/* what Cell is drawn with (useCell) */
+export interface DrawnCell {
+  shown: TableShown;
+  property: Property;
+  row: Row;
+  wraps: boolean | undefined;
+  locked: boolean;
+  named: (link: string | undefined) => Item | undefined;
+  open: (item: Item, element?: string) => void;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => boolean;
+  value: TableValue | undefined;
+  on: string[];
+  mark: { 'data-c': string; 'aria-label': string; disabled: boolean };
+  typed: (
+    shows: string,
+    keep: (typed: string) => boolean,
+  ) => { value: string; onKeyDown: (event: KeyboardEvent) => void; onChange: (event: Event) => void };
 }
 
 /* what Cell shows and what its events do, worked out before it is drawn */
@@ -302,7 +355,7 @@ export function useCell({
   row: Row;
   /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
   wraps?: boolean;
-}) {
+}): DrawnCell {
   const { locked, named, open } = shown;
   /* an operation that is done, or refused with the reason */
   const act = shown.does;

@@ -20,6 +20,7 @@ import { COLOURS, removeNode, removeType, renameRelation, renameType } from '../
 import { form } from '../../disk/disk';
 import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../document';
 import { meta } from './meta';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = KnowledgeGraphDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -106,7 +107,7 @@ function setValues(doc: Doc, node: GraphNode, given: unknown): void {
     const values = (node.values ??= {});
     const now = valueOf(value ?? '');
     if (now === undefined) {
-      delete values[property];
+      drop(values, property);
     } else {
       values[property] = now;
     }

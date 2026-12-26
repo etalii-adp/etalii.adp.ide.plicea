@@ -65,7 +65,7 @@ async function told(name: string, args: Record<string, unknown> = {}): Promise<s
     project: 'project',
     item: 'one',
     push: () => undefined,
-    settingOf: async () => undefined,
+    settingOf: () => Promise.resolve(undefined),
     where: { root, file: join(root, 'Cargo.toml') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,

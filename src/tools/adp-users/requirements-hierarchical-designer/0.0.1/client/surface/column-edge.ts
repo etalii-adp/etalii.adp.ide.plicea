@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import type { KeyboardEvent, PointerEvent } from './events';
 import { useRef } from 'preact/hooks';
 import type { ColumnWidths } from './column-widths';
@@ -11,8 +12,18 @@ export interface ColumnEdgeProps {
   columns: ColumnWidths;
 }
 
+/* what ColumnEdge is drawn with (useColumnEdge) */
+export interface DrawnColumnEdge {
+  start: RefObject<{ x: number; width: number } | null>;
+  width: number;
+  onPointerDown: (event: PointerEvent<HTMLSpanElement>) => void;
+  onPointerMove: (event: PointerEvent<HTMLSpanElement>) => void;
+  onPointerUp: (event: PointerEvent<HTMLSpanElement>) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLSpanElement>) => void;
+}
+
 /* what ColumnEdge shows and does, for its template */
-export function useColumnEdge(props: ColumnEdgeProps) {
+export function useColumnEdge(props: ColumnEdgeProps): DrawnColumnEdge {
   const { level, columns } = props;
   const start = useRef<{ x: number; width: number } | null>(null);
   const width = columns.widthOf(level);

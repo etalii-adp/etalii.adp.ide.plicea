@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { ADD_NOTE_ICON } from './definition';
 import type { NoteIconProps } from './note-icon';
 
@@ -6,7 +7,7 @@ import type { NoteIconProps } from './note-icon';
  * with none, the way to add the first. It opens the box's list of notes; with nothing to show and nothing to add, it is
  * not there.
  */
-export function NoteIcon({ mark, number, addLabel, canAdd, open, onToggle }: NoteIconProps) {
+export function NoteIcon({ mark, number, addLabel, canAdd, open, onToggle }: NoteIconProps): VNode | null {
   if (mark === null && !canAdd) {
     return null;
   }

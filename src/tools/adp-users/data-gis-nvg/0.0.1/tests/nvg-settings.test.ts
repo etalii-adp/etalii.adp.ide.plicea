@@ -2,7 +2,9 @@
    size and Drawing hints. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { ToolHost } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 test('NATO Vector Graphics data has its NVG version and Symbol set in its settings panel: APP-6B unless a level says APP-6D', async () => {
   const { settings, symbolSetOf, symbolSizeOf, drawingHintsOf } = await import('../client/tool-settings');
@@ -19,7 +21,7 @@ test('NATO Vector Graphics data has its NVG version and Symbol set in its settin
     ['app6b', 'app6d'],
   );
   assert.equal(present(set, 'set').fallback, 'app6b');
-  const host = (said: unknown) => ({ settings: { setting: () => said } }) as never;
+  const host = (said: unknown) => standIn<ToolHost>({ settings: { setting: () => said } });
   assert.equal(symbolSetOf(host(undefined)), 'app6b');
   assert.equal(symbolSetOf(host('app6d')), 'app6d');
   assert.equal(symbolSetOf(host('2525z')), 'app6b');

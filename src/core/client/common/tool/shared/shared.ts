@@ -1,5 +1,7 @@
 /* What the template shared.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { PLANE, ZOOM_STEP } from './zoom';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useRef, useState, useLayoutEffect } from 'preact/hooks';
@@ -231,6 +233,25 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
   surface.addEventListener('pointercancel', up);
 }
 
+/* what Surface is drawn with (useSurface) */
+export interface DrawnSurface {
+  room: RefObject<HTMLDivElement | null>;
+  redraw: Dispatch<StateUpdater<number>>;
+  clear: { right: number; bottom: number } | null;
+  next: RefObject<{ x: number; y: number; onX: number; onY: number } | 'opens' | null>;
+  zoom: number;
+  to: (level: number, x?: number, y?: number) => void;
+  fit: () => void;
+  of: string;
+  ruled: boolean | undefined;
+  menu: ((event: MouseEvent) => void) | undefined;
+  band: ((elements: readonly string[], adds: boolean) => void) | undefined;
+  unpick: () => void;
+  stretch: ((factor: number, across: number) => number | undefined) | undefined;
+  bar: ComponentChildren;
+  children: ComponentChildren;
+}
+
 /* what Surface shows and what its events do, worked out before it is drawn */
 export function useSurface({
   of,
@@ -256,7 +277,7 @@ export function useSurface({
   /* selects nothing: a click beside everything (besideEverything), locked or not */
   unpick: () => void;
   children: ComponentChildren;
-}) {
+}): DrawnSurface {
   const room = useRef<HTMLDivElement>(null);
   const [, redraw] = useState(0);
   const [clear, keep] = useState<{ right: number; bottom: number } | null>(null);
@@ -343,7 +364,11 @@ export function useSurface({
 }
 
 /* what Steady shows and what its events do, worked out before it is drawn */
-export function useSteady({ children }: { children: ComponentChildren }) {
+export function useSteady({ children }: { children: ComponentChildren }): {
+  children: ComponentChildren;
+  at: RefObject<HTMLSpanElement | null>;
+  box: RefObject<HTMLDivElement | null>;
+} {
   const at = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {

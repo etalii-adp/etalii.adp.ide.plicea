@@ -148,7 +148,11 @@ export function connects(of: Online): { control: MessagePort; states: CloneState
 }
 
 /** A page of a worker: it is signed in with what the worker tells its connection, as a page of the examples is. */
-export function pageOf(of: Online, faults?: Faults, options: Partial<WireOptions> = {}) {
+export function pageOf(
+  of: Online,
+  faults?: Faults,
+  options: Partial<WireOptions> = {},
+): { wire: Wire; states: CloneState[]; control: MessagePort; signOut: () => Promise<void>; close: () => void } {
   const { control, states, connect } = connects(of);
   let socket: PortSocket | undefined;
   let signedOut = false;
@@ -177,8 +181,24 @@ export function pageOf(of: Online, faults?: Faults, options: Partial<WireOptions
   };
 }
 
+/* what exampleServer gives */
+export type ExampleServerMade = Promise<{
+  shown: Online;
+  folder: string;
+  repository: string;
+  page: (
+    faults?: Faults,
+    wire?: Partial<WireOptions>,
+  ) => { wire: Wire; states: CloneState[]; control: MessagePort; signOut: () => Promise<void>; close: () => void };
+  storage: (...also: Array<'icons' | 'wizard'>) => Promise<{ storage: Storage; told: () => number }>;
+  close: () => Promise<void>;
+}>;
+
 /** The program's service on the examples (or on nothing), in a folder of its own that goes when it is closed. */
-export async function exampleServer(start: 'examples' | 'nothing' = 'examples', options: WorkerOptions = {}) {
+export async function exampleServer(
+  start: 'examples' | 'nothing' = 'examples',
+  options: WorkerOptions = {},
+): ExampleServerMade {
   const folder = await mkdtemp(join(tmpdir(), 'example-server-'));
   const shown = workerOn(folder, start, options);
   const pages: ReturnType<typeof pageOf>[] = [];
@@ -219,16 +239,27 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
   };
 }
 
+/* what guestServer gives */
+export type GuestServerMade = Promise<{
+  folder: string;
+  server: {
+    files: (changes: ReadonlyArray<readonly [string, string | null]>) => Promise<string>;
+    read: (paths: readonly string[]) => Promise<Array<string | null>>;
+    backend: Wire;
+  };
+  close: () => Promise<void>;
+}>;
+
 /** The worker a guest's page has (src/core/service/backends/guest): one that started on nothing, in a folder of its own
     that goes when it is closed, with the files the page writes into it. */
-export async function guestServer() {
+export async function guestServer(): GuestServerMade {
   const folder = await mkdtemp(join(tmpdir(), 'guest-server-'));
   const shown = workerOn(folder, 'nothing', { guest: true });
   const page = pageOf(shown);
   return {
     folder,
     server: { backend: page.wire, ...filesOver(page.control) },
-    async close() {
+    async close(): Promise<void> {
       page.close();
       await shown.close();
       await rm(folder, GONE);

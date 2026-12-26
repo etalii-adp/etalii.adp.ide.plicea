@@ -13,6 +13,7 @@ import type { Opened } from '../stores/opened';
 import type { CalledTool } from '../tool-host';
 import type { AgentTool } from './function';
 import { documentFunctionFaults } from './schemas';
+import { asText } from '../../../platform/as-text';
 
 /* what the agent is told of the item a function works on */
 const ITEM = {
@@ -88,7 +89,7 @@ export function callTools(
                 required: ['item', ...(one.arguments.required ?? [])],
               },
           run: async args => {
-            const itemId = String(args.item ?? '');
+            const itemId = asText(args.item);
             const asked = [args.file, args.path].find(path => typeof path === 'string');
             const node = serves
               ? (await disk.levelsRead(), elementAt(disk, typeof asked === 'string' ? asked : ''))

@@ -18,6 +18,7 @@ import type {
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
 import { DEBUG, DEBUG_ASKS, type DebugAsk, type DebugStarted, type DebugTold } from './told';
+import { asText } from '../../../../core/platform/as-text';
 
 /** A debugger a tool started for a program: the requests of the protocol it answers, and how it is ended with it. */
 export interface Debugger {
@@ -119,7 +120,10 @@ export const pathOf = ({ root, at }: Home, address: string): string | undefined 
   return pathIn(root, at ? address.slice(at.length + 1) : address);
 };
 /* a source the debugger names, with its address from the project's root beside its path */
-export const withAddress = ({ root, at }: Home, source: { path?: string } | undefined) => {
+export const withAddress = (
+  { root, at }: Home,
+  source: { path?: string } | undefined,
+): { path?: string } | { address: string | undefined; path?: string } | undefined => {
   if (!source?.path) {
     return source;
   }
@@ -206,7 +210,7 @@ function heard(session: Session, event: string, body: unknown): void {
       session.state = 'stopped';
       session.stopped = {
         thread: Number(said.threadId ?? 0),
-        reason: String(said.reason ?? 'pause'),
+        reason: asText(said.reason, 'pause'),
         ...(typeof said.text === 'string' || typeof said.description === 'string'
           ? { text: String(said.text ?? said.description) }
           : {}),

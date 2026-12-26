@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { focused } from './events';
 import { ITEM_PREFIX } from './filter-query';
 import { type FilterBarProps, useFilterBar } from './filter-bar';
@@ -9,7 +10,7 @@ import { type FilterBarProps, useFilterBar } from './filter-bar';
  * rest writes nothing (FR-049). The word being typed is completed from a list under the field: the labels' members with
  * their prefixes, the prefixes, and the sort keys; Tab or Enter takes the one marked, a click any.
  */
-export function FilterBar(props: FilterBarProps) {
+export function FilterBar(props: FilterBarProps): VNode {
   const { text, onChange, stored, canEdit, onGesture, labels } = props;
   const {
     naming,

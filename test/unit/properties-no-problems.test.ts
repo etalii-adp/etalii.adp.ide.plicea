@@ -28,5 +28,5 @@ test('no sheet of the Properties has a group or a row of problems', () => {
 });
 
 test('the tool host gives no problem back for a sheet to show', () => {
-  assert.doesNotMatch(readFileSync('src/core/client/common/tool/contract.ts', 'utf8'), /\bproblemOf\s*\(/);
+  assert.doesNotMatch(readFileSync('src/core/client/contract/contract.ts', 'utf8'), /\bproblemOf\s*\(/);
 });

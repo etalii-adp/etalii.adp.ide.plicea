@@ -11,6 +11,7 @@ import { readAgain, readDependencies, writeDependencies, type DependenciesDocume
 import type { DependenciesLanguage } from '../language';
 import { along, laidOut } from '../layout';
 import { analysisSaid } from '../said';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const language: DependenciesLanguage = {
   id: 'test',
@@ -104,7 +105,7 @@ test('what is wrong is said with the choice it goes wrong under, and what is fin
     said.join('\n'),
   );
   /* the same as the Problems have it, of the text of the file */
-  const listed: unknown = dependenciesChecks(language)({ text: writeDependencies(PROGRAM) } as never);
+  const listed: unknown = dependenciesChecks(language)(standIn({ text: writeDependencies(PROGRAM) }));
   assert.deepEqual((listed as ReadonlyArray<{ severity: string }>).map(one => one.severity).sort(), [
     'error',
     'warning',

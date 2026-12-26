@@ -28,6 +28,7 @@ import {
   type Attribute,
 } from './schema';
 import { transformOf } from './xform';
+import { asText } from '../../../../../core/platform/as-text';
 
 export interface Beside {
   /* whether a file is there, by its path from the folder the layer is in */
@@ -73,7 +74,7 @@ export function layerFindings(layer: UsdLayer): UsdFinding[] {
   if (standing && !layer.prims.some(prim => prim.name === standing.value)) {
     say(
       'warning',
-      `defaultPrim names "${String(standing.value)}", and the layer has no such prim at its top`,
+      `defaultPrim names "${asText(standing.value)}", and the layer has no such prim at its top`,
       standing.valueSpan.start,
     );
   }

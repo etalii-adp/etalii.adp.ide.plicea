@@ -12,6 +12,7 @@ import { Changes, Stopped, type Step } from '../../src/core/service/workspace/wr
 import { tempFolder, write } from './on-disk';
 import { Refused } from '../../src/core/storage/backend';
 import { refused } from './support';
+import { standIn } from '../support/stand-in';
 
 const bytes = (text: string): Uint8Array => Buffer.from(text, 'utf8');
 const version = (text: string): string => versionOf(bytes(text));
@@ -114,7 +115,10 @@ test('a command is carried out as a whole, in a fixed order whatever order its s
 test('every step is checked before anything is changed, and a command that cannot be carried out changes nothing', async () => {
   const cases: [code: string, steps: Step[]][] = [
     /* a file that is another version than the one the step was worked out from */
-    ['conflict', [...COMMAND.slice(0, 3), { ...COMMAND[3], base: version('another\n') } as Step, ...COMMAND.slice(4)]],
+    [
+      'conflict',
+      [...COMMAND.slice(0, 3), standIn<Step>({ ...COMMAND[3], base: version('another\n') }), ...COMMAND.slice(4)],
+    ],
     ['conflict', [...COMMAND, { do: 'write', path: 'gone.md', bytes: bytes('x'), base: version('x') }]],
     /* a new file where one is, also under a name that only differs after a rename */
     ['taken', [...COMMAND, { do: 'write', path: 'keep.md', bytes: bytes('x'), base: null }]],
@@ -318,9 +322,9 @@ test('a file another program holds open for a moment, as on Windows, is renamed 
     );
 
     /* what the system goes on refusing is refused in its words, after the tries there are, and nothing is changed */
-    renaming.rename = async (from, to) => {
+    renaming.rename = (from, to) => {
       calls++;
-      throw busy(from, to);
+      return Promise.reject(busy(from, to));
     };
     await assert.rejects(
       changes().carryOut('Edit a.md', [
@@ -335,9 +339,9 @@ test('a file another program holds open for a moment, as on Windows, is renamed 
 
     /* what the system says for another reason is not tried again */
     calls = 0;
-    renaming.rename = async () => {
+    renaming.rename = () => {
       calls++;
-      throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' });
+      return Promise.reject(Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' }));
     };
     await assert.rejects(renameSoon(join(folder, 'none.md'), join(folder, 'b.md')), /ENOENT/);
     assert.equal(calls, 1);
@@ -345,9 +349,9 @@ test('a file another program holds open for a moment, as on Windows, is renamed 
     /* and a system that has no such moment means what it says the first time */
     calls = 0;
     renaming.again = false;
-    renaming.rename = async (from, to) => {
+    renaming.rename = (from, to) => {
       calls++;
-      throw busy(from, to);
+      return Promise.reject(busy(from, to));
     };
     await assert.rejects(renameSoon(join(folder, 'a.md'), join(folder, 'b.md')), /EPERM/);
     assert.equal(calls, 1);

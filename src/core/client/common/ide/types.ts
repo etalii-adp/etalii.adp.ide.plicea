@@ -1,8 +1,8 @@
-/* The shapes the IDE page works with: those of the contract with its tools (src/core/client/common/tool/types.ts), which the page
+/* The shapes the IDE page works with: those of the contract with its tools (src/core/client/contract/types.ts), which the page
    implements, and those of the page's own parts. */
 import type { Item, Severity } from '../../../storage';
 
-export * from '../tool/types';
+export * from '../../contract/types';
 
 export type PanelId =
   'explorer' | 'commit' | 'properties' | 'toolbox' | 'problems' | 'agent' | 'git' | 'debug' | 'console';

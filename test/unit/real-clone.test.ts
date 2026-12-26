@@ -3,6 +3,7 @@
    project in its root folder is entered in the person's list. Where git refuses nothing is left behind, and an
    address with a password in it is not taken. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -41,7 +42,14 @@ test('a repository is cloned into a folder the person names that is not there ye
   const folder = join(await tempFolder('clone-into'), 'made', 'the shop');
   const { project } = await page.wire.call(Projects.method.clone, { address: ` ${from.repository} `, folder });
   assert.deepEqual(
-    [project!.name, project!.path, project!.repository, project!.root, project!.ref, project!.branch],
+    [
+      present(project, 'project').name,
+      present(project, 'project').path,
+      present(project, 'project').repository,
+      present(project, 'project').root,
+      present(project, 'project').ref,
+      present(project, 'project').branch,
+    ],
     ['Shop', folder, folder, '', 'main', 'main'],
   );
   /* a clone as git in a terminal makes one: it follows where it came from, and nothing in it is changed */
@@ -53,12 +61,12 @@ test('a repository is cloned into a folder the person names that is not there ye
   assert.equal(git('rev-parse', 'origin/features/notes'), from.git('rev-parse', 'features/notes'));
 
   const list = await page.wire.call(Projects.method.read, {});
-  assert.deepEqual([list.projects.map(one => one.name), list.lastOpenedId], [['Shop'], project!.id]);
+  assert.deepEqual([list.projects.map(one => one.name), list.lastOpenedId], [['Shop'], present(project, 'project').id]);
   assert.equal(told(page.events, 'Projects').length, 1);
-  const opened = await page.wire.call(Projects.method.open, { projectId: project!.id });
-  assert.equal(opened.project!.errors, 0);
+  const opened = await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
+  assert.equal(present(opened.project, 'opened.project').errors, 0);
   assert.deepEqual(
-    (await hierarchy(page.wire, project!.id)).items.map(item => item.name),
+    (await hierarchy(page.wire, present(project, 'project').id)).items.map(item => item.name),
     ['Shop', 'Docs', 'Guide', 'Notes'],
   );
 
@@ -79,7 +87,10 @@ test('a clone has the branch that was asked checked out, following the one it is
     folder: join(base, 'branch'),
     ref: ' features/notes ',
   });
-  assert.deepEqual([branch.project!.ref, branch.project!.branch], ['features/notes', 'features/notes']);
+  assert.deepEqual(
+    [present(branch.project, 'branch.project').ref, present(branch.project, 'branch.project').branch],
+    ['features/notes', 'features/notes'],
+  );
   const onBranch = gitIn(join(base, 'branch'));
   assert.equal(onBranch('symbolic-ref', '--short', 'HEAD').trim(), 'features/notes');
   assert.equal(onBranch('rev-parse', 'HEAD'), from.git('rev-parse', 'features/notes'));
@@ -90,7 +101,7 @@ test('a clone has the branch that was asked checked out, following the one it is
     folder: join(base, 'tag'),
     ref: 'v1.0',
   });
-  assert.equal(tag.project!.ref, 'v1.0');
+  assert.equal(present(tag.project, 'tag.project').ref, 'v1.0');
   const onTag = gitIn(join(base, 'tag'));
   assert.equal(onTag('rev-parse', '--abbrev-ref', 'HEAD').trim(), 'HEAD');
   assert.equal(onTag('rev-parse', 'HEAD'), from.git('rev-parse', 'v1.0'));
@@ -116,13 +127,19 @@ test('a project that is a folder of a repository that holds other things is ente
     root: '\\apps\\shop/',
   });
   assert.deepEqual(
-    [project!.name, project!.path, project!.repository, project!.root, project!.ref],
+    [
+      present(project, 'project').name,
+      present(project, 'project').path,
+      present(project, 'project').repository,
+      present(project, 'project').root,
+      present(project, 'project').ref,
+    ],
     ['Shop', join(folder, 'apps', 'shop'), folder, 'apps/shop', 'main'],
   );
   /* the whole repository is cloned: what is beside the project is there as well */
   assert.ok(await there(join(folder, 'outside.txt')));
-  await page.wire.call(Projects.method.open, { projectId: project!.id });
-  assert.equal((await hierarchy(page.wire, project!.id)).items[0].name, 'Shop');
+  await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
+  assert.equal((await hierarchy(page.wire, present(project, 'project').id)).items[0].name, 'Shop');
 });
 
 test('a folder that is not named is made of the name of the repository in the person’s own folder, and ~ is that folder, in the address as well', async () => {
@@ -149,10 +166,10 @@ test('a folder that is not named is made of the name of the repository in the pe
     const from = await origin('clone-home-from');
     const page = await workspaceOf();
     const made = await page.wire.call(Projects.method.clone, { address: from.repository });
-    assert.equal(made.project!.path, join(home, 'git', 'clone'));
+    assert.equal(present(made.project, 'made.project').path, join(home, 'git', 'clone'));
     /* a repository of the person's own folder, cloned into another folder of it */
     const named = await page.wire.call(Projects.method.clone, { address: '~/git/clone', folder: '~/work/second' });
-    assert.equal(named.project!.path, join(home, 'work', 'second'));
+    assert.equal(present(named.project, 'named.project').path, join(home, 'work', 'second'));
     assert.equal(gitIn(join(home, 'work', 'second'))('remote', 'get-url', 'origin').trim(), join(home, 'git', 'clone'));
   } finally {
     process.env.HOME = before.HOME;
@@ -269,7 +286,7 @@ test('what git refuses is answered in git’s words and leaves no folder; a clon
   assert.deepEqual((await page.wire.call(Projects.method.read, {})).projects, []);
   /* which "Open" does */
   const added = await page.wire.call(Projects.method.add, { folder: into });
-  assert.equal(added.project!.name, 'Shop');
+  assert.equal(present(added.project, 'added.project').name, 'Shop');
 });
 
 test('a computer without git says so', async () => {

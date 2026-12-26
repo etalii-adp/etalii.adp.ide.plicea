@@ -1,6 +1,7 @@
 /* What the parts of the git store share: the changelists and the shelves of the accounts of a project, what git says
    of a project as one account is told it, telling every window of it, and the project, the linked repository and the
    files a call names. Each part (read.ts, commit.ts, branches.ts and the others beside this file) is handed it. */
+import type { StoreServer } from '../../../../../core/platform/service/store-host';
 import { ignored } from '../../../../../core/log';
 import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { join } from 'node:path';
@@ -236,9 +237,45 @@ export function pathOf(disk: DiskProject, file: FileRef): string {
   return owner.path ? `${owner.path}/${file.path}` : file.path;
 }
 
+/* what gitContext gives */
+export interface GitBase {
+  workspace: Workspace;
+  server: StoreServer;
+  lists: Map<string, KeptLists>;
+  listsOf: (projectId: string) => KeptLists;
+  shelves: Map<string, KeptShelf>;
+  shelfOf: (projectId: string) => KeptShelf;
+  built: (
+    opened: Opened,
+    account: Account,
+    kept: Lists,
+    states: ReadonlyMap<string, RootRead>,
+    linked?: LinkedRemotes,
+  ) => Snapshot;
+  statesOf: (opened: Opened) => Promise<Map<string, RootRead>>;
+  viewOf: (whole: Opened, id: string) => Opened | undefined;
+  known: (opened: Opened) => Promise<void>;
+  learnt: (opened: Opened) => Promise<void>;
+  snapshot: (opened: Opened, account: Account) => Promise<Snapshot>;
+  tell: (one: Opened, call?: Call) => Promise<void>;
+  project: (request: { projectId: string; root?: string }, call: Call) => Promise<Opened>;
+  linkedRoot: (opened: Opened, root: string) => Promise<LinkedRoot>;
+  linkedBy: (opened: Opened, root: string) => Promise<LinkedRoot | undefined>;
+  own: (opened: Opened, root: string) => Promise<void>;
+  fileUnder: (disk: DiskProject, link: Node, file: FileRead) => CommitFileInit;
+  inLinked: (linked: LinkedRoot, named: string) => string;
+  now: (opened: Opened) => Promise<RootRead>;
+  seen: (opened: Opened) => Promise<RootRead>;
+  named: (disk: DiskProject, state: RootRead, files: readonly FileRef[]) => Changed[];
+  byGit: <T>(run: () => Promise<T>) => Promise<T>;
+  namedBy: (disk: DiskProject, file: FileRef | undefined) => string;
+  fileOfLinked: (opened: Opened, linked: LinkedRoot, file: FileRef | undefined) => string;
+  tracked: (state: RootRead) => string[];
+}
+
 /* What every part of the git service shares: the changelists of each account, the project a call is for, and how
    what git says is told to every window. */
-export function gitContext(workspace: Workspace) {
+export function gitContext(workspace: Workspace): GitBase {
   const { server } = workspace;
   const lists = new Map<string, KeptLists>();
   /* the changelists of the accounts of a project, each kept in the account's own folder of the data folder */
@@ -632,5 +669,3 @@ export function gitContext(workspace: Workspace) {
     tracked,
   };
 }
-/* what the steps of the git store are handed (steps.ts) */
-export type GitBase = ReturnType<typeof gitContext>;

@@ -2,7 +2,7 @@
    hosting service with what its address needs, another address, or (in the wizard) not now; the address the choice
    makes, which can be typed over; and why it cannot be written, where it cannot. */
 import { addressRefusal, filled, hostOf, repositoryName } from '../../../../storage/remotes';
-import type { HostingServiceInfo } from '../types';
+import type { HostingServiceInfo } from '../../../contract/types';
 
 /* What a person sets up of a remote repository in a dialog: its hosting service, the fields of its address, and the
    address as typed. */
@@ -110,6 +110,23 @@ export const FIELDS: Record<string, string> = {
   name: 'Repository',
 };
 
+/* what Repository is drawn with (useRepository) */
+export interface DrawnRepository {
+  service: HostingServiceInfo | undefined;
+  choice: string;
+  fields: Record<string, string>;
+  address: string;
+  newPage: string;
+  nameToType: string;
+  refused: string;
+  choose: (id: string) => void;
+  field: (name: string, value: string) => void;
+  typedAddress: (value: string) => void;
+  choices: Array<
+    { id: string; label: string; about: string } | { id: string; label: string; about: string; warn: boolean }
+  >;
+}
+
 /* what Repository shows and what its events do, worked out before it is drawn */
 export function useRepository({
   setup,
@@ -121,7 +138,7 @@ export function useRepository({
   notNow: boolean;
   /* says that the set-up changed, so that it is drawn again; with the selector of what to keep the focus on */
   changed: (focus?: string) => void;
-}) {
+}): DrawnRepository {
   const service = setup.service();
   const choice = setup.host;
   const fields = setup.values();
@@ -158,7 +175,11 @@ export function useKeptRemotes({
 }: {
   folder: string;
   remotes: ReadonlyArray<{ name: string; address: string }>;
-}) {
+}): {
+  used: { name: string; address: string };
+  folder: string;
+  remotes: ReadonlyArray<{ name: string; address: string }>;
+} {
   const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
   return { used, folder, remotes };
 }

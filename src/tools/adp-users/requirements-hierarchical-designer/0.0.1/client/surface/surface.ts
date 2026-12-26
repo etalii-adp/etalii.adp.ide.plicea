@@ -1,3 +1,8 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { QueryWord } from './filter-query';
+import type { RefObject } from 'preact';
+import type { HierarchySurfaceFilters } from './definition';
+import type { NoteMark } from './note-mark';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { KEYS, pressed, type KeyScope } from '../../../../../../core/client/common/tool/kit';
 import type { SurfaceModel, SurfaceNode } from '../../format/model';
@@ -38,7 +43,7 @@ export interface HierarchySurfaceProps {
 }
 
 /** Whether a node's id is its number, which a gesture can name; `line/<n>` ids last only as long as one model. */
-export const isLineId = (id: string) => id.startsWith('line/');
+export const isLineId = (id: string): boolean => id.startsWith('line/');
 
 /** A panel that hangs under a button of the header: which one, and where from the top and the right of the window. */
 export interface HeaderPanel {
@@ -47,8 +52,55 @@ export interface HeaderPanel {
   right: number;
 }
 
+/* what HierarchySurface is drawn with (useHierarchySurface) */
+export interface DrawnHierarchySurface {
+  index: HierarchyIndex;
+  setFocus: (id: string) => void;
+  selected: string;
+  field: OpenField | null;
+  setField: Dispatch<StateUpdater<OpenField | null>>;
+  conflict: boolean;
+  setConflict: Dispatch<StateUpdater<boolean>>;
+  deleting: { nodeId: string; question: string } | null;
+  setDeleting: Dispatch<StateUpdater<{ nodeId: string; question: string } | null>>;
+  openNotes: string;
+  setOpenNotes: Dispatch<StateUpdater<string>>;
+  query: string;
+  setQuery: Dispatch<StateUpdater<string>>;
+  words: QueryWord[];
+  narrowing: Narrowing;
+  pageRef: RefObject<HTMLDivElement | null>;
+  candidates: SurfaceNode[];
+  focused: string;
+  rootLevel: number;
+  columns: ColumnWidths;
+  fit: number;
+  readOnly: boolean;
+  inside: boolean;
+  showHidden: (id: string) => void;
+  closeField: () => void;
+  commitField: () => void;
+  editingOf: (node: SurfaceNode) => EntryEditing | undefined;
+  isCollapsed: (node: SurfaceNode) => boolean;
+  toggle: (node: SurfaceNode) => void;
+  select: (id: string) => void;
+  reveal: (targetId: string) => void;
+  addTo: (levelId: string, what: HierarchySurfaceAdd) => void;
+  drag: DragEntry;
+  remove: (node: SurfaceNode, ask?: boolean) => void;
+  keys: KeyScope;
+  roots: SurfaceNode[];
+  entries: SurfaceNode[];
+  filters: HierarchySurfaceFilters | undefined;
+  sortKeys: Array<{ key: string; label: string }>;
+  trail: SurfaceNode[];
+  panel: HeaderPanel | null;
+  setPanel: Dispatch<StateUpdater<HeaderPanel | null>>;
+  togglePanel: (kind: 'sort' | 'filter', from: HTMLElement) => void;
+}
+
 /* what HierarchySurface shows and does, for its template */
-export function useHierarchySurface(props: HierarchySurfaceProps) {
+export function useHierarchySurface(props: HierarchySurfaceProps): DrawnHierarchySurface {
   const { model, definition, onGesture, onShortcut, selectedNode, onSelectNode, pendingEdits = 0 } = props;
   const index = useMemo(() => indexOf(model), [model]);
   // The page's left edge, and whether it shows what is inside that level rather than the level itself.
@@ -477,8 +529,42 @@ export interface NodeViewProps {
   narrowing: Narrowing;
 }
 
+/* what NodeView is drawn with (useNodeView) */
+export interface DrawnNodeView {
+  node: SurfaceNode;
+  depth: number;
+  rootLevel: number;
+  columns: ColumnWidths;
+  resizable: boolean;
+  index: HierarchyIndex;
+  model: SurfaceModel;
+  definition: HierarchySurfaceDefinition;
+  selected: string;
+  onToggle: (node: SurfaceNode) => void;
+  onSelect: (id: string) => void;
+  onFocus: (id: string) => void;
+  onShowHidden: (id: string) => void;
+  onDelete: ((node: SurfaceNode) => void) | undefined;
+  editingOf: (node: SurfaceNode) => EntryEditing | undefined;
+  onAdd: ((levelId: string, what: HierarchySurfaceAdd) => void) | undefined;
+  drag: DragEntry | undefined;
+  onToggleNotes: (id: string) => void;
+  onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
+  readOnly: boolean;
+  onReveal: (id: string) => void;
+  collapsed: boolean;
+  level: boolean;
+  about: Set<string>;
+  notes: NoteMark | null;
+  notesOpen: boolean;
+  entries: SurfaceNode[];
+  subLevels: SurfaceNode[];
+  showsSubLevels: boolean;
+  hiddenLevels: number;
+}
+
 /* what NodeView shows and does, for its template */
-export function useNodeView(props: NodeViewProps) {
+export function useNodeView(props: NodeViewProps): DrawnNodeView {
   const {
     node,
     depth,

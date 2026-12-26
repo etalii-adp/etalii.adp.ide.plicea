@@ -16,13 +16,13 @@ type Element = DefaultTreeAdapterTypes.Element;
 type ParentNode = DefaultTreeAdapterTypes.ParentNode;
 
 export type Shown = ShownNode;
-export type BlockType = 'heading' | 'paragraph' | 'list' | 'quote' | 'code' | 'rule' | 'other';
+export type BlockKind = 'heading' | 'paragraph' | 'list' | 'quote' | 'code' | 'rule' | 'other';
 
 export interface Block {
   /* the stretch of the text the block's element takes */
   readonly start: number;
   readonly end: number;
-  readonly type: BlockType;
+  readonly type: BlockKind;
   readonly editable: boolean;
   /* the element, or nothing for a block that is added after the last one */
   readonly node?: Element;
@@ -39,7 +39,7 @@ const placeOf = (node: Node): [number, number] | undefined => {
 const HOLDS = new Set(['div', 'main', 'section', 'article', 'header', 'footer', 'nav', 'aside', 'body']);
 /* what is not shown at all, and is no block */
 const UNSHOWN = new Set(['script', 'style', 'template', 'noscript', 'link', 'meta', 'base', 'title']);
-const TYPES: Record<string, BlockType> = {
+const TYPES: Record<string, BlockKind> = {
   p: 'paragraph',
   h1: 'heading',
   h2: 'heading',

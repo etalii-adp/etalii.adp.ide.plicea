@@ -12,6 +12,7 @@ import {
 } from '../../../../ide/ide-language/0.0.1/public';
 import { isDescription, MOST_BESIDE, MOST_BESIDE_TEXT, nameIn, namedIn, readWith, type AtdAsked } from '../asked';
 import { named } from '../tool';
+import { drop } from '../../../../../core/platform/drop';
 
 const OWN = 'language-atd';
 /* what the protocol calls each thing the editor asks of a place */
@@ -55,7 +56,7 @@ async function besideOf(
   for (const name of Object.keys(beside)) {
     if (!kept.has(name)) {
       size -= beside[name].length;
-      delete beside[name];
+      drop(beside, name);
     }
   }
   await read(namedIn([file.text, ...Object.values(beside)], [own, ...kept], all));

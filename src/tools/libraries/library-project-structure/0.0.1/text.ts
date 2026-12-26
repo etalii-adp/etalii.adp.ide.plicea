@@ -8,7 +8,9 @@ import { emptyCanvas } from './disk/public';
 /** What a text is refused for that holds no canvas. */
 export const NO_CANVAS = 'A project structure has elements and the relations between them.';
 
-export const textFormOf = (text: TextForm<StructureDocument>) => ({
+export const textFormOf = (
+  text: TextForm<StructureDocument>,
+): { read: (source: string) => StructureDocument; write: (document: StructureDocument, was?: string) => string } => ({
   read: (source: string): StructureDocument => {
     const doc: unknown = source.trim() ? text.read(source) : emptyCanvas();
     if (!isStructureDocument(doc)) {

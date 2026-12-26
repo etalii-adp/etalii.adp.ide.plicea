@@ -27,6 +27,7 @@ import { broughtSaid, detailsSaid, lookedUpSaid, searchedSaid } from '../service
 import { calls } from '../service/calls/calls';
 import { checks as checksOf } from '../service/checks/checks';
 import { KNOWN, knownIn, knownWith } from '../service/calls/kept';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const PROPS = `<Project>
   <!-- kept -->
@@ -47,7 +48,7 @@ const run = (doc: string, name: string, args: Record<string, unknown>, kept?: Re
   present(
     agent.functions.find(fn => fn.name === name),
     name,
-  ).run(doc, args, kept ? ({ kept } as never) : undefined);
+  ).run(doc, args, kept ? standIn({ kept }) : undefined);
 
 test('versions are in the order NuGet has them, and a newer one is a prerelease only where asked', () => {
   const order = ['1.0.0-alpha', '1.0.0-alpha.2', '1.0.0-alpha.10', '1.0.0-beta', '1.0.0', '1.0.0.1', '1.2', '1.10.0'];
@@ -287,7 +288,7 @@ test('the agent lists the updates the designer looked up, and says which were no
 
 test('the checks say what is wrong in the file, and that its versions hold for nothing where nobody turned it on', async () => {
   const said = async (text: string, build?: string): Promise<string[]> =>
-    (await checksOf({ text, beside: () => Promise.resolve(build) } as never)).map(one =>
+    (await checksOf(standIn({ text, beside: () => Promise.resolve(build) }))).map(one =>
       typeof one === 'string' ? one : (one as Finding).message,
     );
   assert.deepEqual(await said(PROPS), []);

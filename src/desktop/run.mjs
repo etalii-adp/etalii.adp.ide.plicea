@@ -1,7 +1,7 @@
 /* Starts Plicea as an application on a clone: npm run application -- [folder]. The pages and the program are built
    where they are behind (steps.mjs, as npm run service does), Electron is installed in this folder the first time,
    and the desktop app starts the program on the folder that was named, or on the one it was started on last, in a
-   window of its own (main.cjs). Closing the window stops the program. */
+   window of its own (main.mjs). Closing the window stops the program. */
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';

@@ -2,6 +2,7 @@
    handed on a moment after the last one; a change somebody makes in a terminal is told to the pages that hold its
    level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
    again every two seconds. */
+import { present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -200,7 +201,7 @@ test('every folder is watched by itself: a file that was replaced, a folder that
     error => failures.push(error),
   );
   /* what was hinted a moment after something was done */
-  const after = async (change: () => Promise<unknown> | void): Promise<(string | null)[]> => {
+  const after = async (change: () => unknown): Promise<(string | null)[]> => {
     await wait(150);
     hints.length = 0;
     await change();
@@ -282,7 +283,7 @@ async function shop(watching?: { watcher?: Watcher; timing?: Timing }, says?: (t
   const git = commit(folder);
   const { workspace } = await program({ watching, says });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   await page.wire.call(Solution.method.read, { projectId });
   await page.wire.call(Solution.method.expand, { projectId, itemId: 'docs0000' });
@@ -388,8 +389,9 @@ test('a change somebody makes in a terminal is told once and within two seconds,
   /* git itself changes many files at once: another branch is checked out */
   git('add', '.');
   git('commit', '--quiet', '-m', 'What was made');
-  const back = await told(async () => {
+  const back = await told(() => {
     git('checkout', '--quiet', 'HEAD~1');
+    return Promise.resolve();
   });
   assert.deepEqual(
     back.map(one => one.store),
@@ -477,8 +479,9 @@ test('where the system says that something changed and not what, every level tha
   /* and git changes many files at once */
   git('add', '.');
   git('commit', '--quiet', '-m', 'What was made');
-  const back = await told(async () => {
+  const back = await told(() => {
     git('checkout', '--quiet', 'HEAD~1');
+    return Promise.resolve();
   });
   assert.deepEqual(
     back.map(one => one.store),

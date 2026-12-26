@@ -13,7 +13,7 @@ import {
   moduleNamed,
   parted,
   pastSpace,
-  type SourceType,
+  type SourceDeclaration,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { blanked } from '../../../../libraries/library-rust/0.0.1/public';
 
@@ -28,7 +28,7 @@ const ITEM =
 const PUBLIC = /^pub\b(?:\s*\([^)]*\))?\s*/;
 
 /* a type as it is collected: what an impl block says of it is added after */
-interface Collected extends SourceType {
+interface Collected extends SourceDeclaration {
   readonly bases: string[];
   readonly members: string[];
 }
@@ -228,7 +228,7 @@ function usedBy(path: string): string[] {
 }
 
 /** The module, types and public functions of a file, in the order they are written. */
-export function typesInSource(text: string, file: string): SourceType[] {
+export function typesInSource(text: string, file: string): SourceDeclaration[] {
   const code = blanked(text);
   const reading: Reading = { text, code, types: [], reached: [], modules: [] };
   declaredIn(reading, 0, code.length, []);

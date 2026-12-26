@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { yamlForm } from '../../src/core/disk/yaml-document';
+import { standIn } from '../support/stand-in';
 
 interface Doc {
   version?: number;
@@ -30,7 +31,7 @@ test('a document is read back as it was, with each entry on a line of its own', 
   assert.equal(text.split('\n').filter(line => line.startsWith('  - ')).length, DOC.nodes.length);
   assert.equal(plain.text.write(plain.text.read(text) as Doc), text);
   assert.equal(plain.text.write({ nodes: [] }), 'nodes: []\n');
-  assert.deepEqual(plain.text.read(plain.text.write({} as Doc)), {});
+  assert.deepEqual(plain.text.read(plain.text.write(standIn<Doc>())), {});
 });
 
 test('an .adp says what the document is, and keeps it when the document is written', () => {

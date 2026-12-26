@@ -1,6 +1,7 @@
 /* What the template structured.tsx works out without markup: the tools of Settings > Tools in its Structured view (the
    feature "Tools view", Peter, 2026-12-22), grouped by what a person wants to do, and found by what they are for as well as
    by what they are called. The rows are those of the Standard view: only how they are found differs. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useState } from 'preact/hooks';
 import { PURPOSES } from '../../../platform/kind';
 import type { SettingRow } from './dialog';
@@ -99,8 +100,23 @@ export function chipsOf(by: FoundBy, sought: string): ReadonlyArray<{ word: stri
   }));
 }
 
+/* what StructuredTools is drawn with (useStructuredTools) */
+export interface DrawnStructuredTools {
+  sought: string;
+  seek: Dispatch<StateUpdater<string>>;
+  groups: ToolGroup[];
+  narrowed: boolean;
+  others: SettingRow[];
+  count: number;
+  chosen: (filter: string) => boolean;
+  filter: (filter: string) => void;
+  isOpen: (group: string) => boolean;
+  toggle: (group: string) => void;
+  clear: () => void;
+}
+
 /* what StructuredTools shows and what its events do, worked out before it is drawn */
-export function useStructuredTools({ rows }: { rows: readonly SettingRow[] }) {
+export function useStructuredTools({ rows }: { rows: readonly SettingRow[] }): DrawnStructuredTools {
   const [sought, seek] = useState('');
   const [filters, setFilters] = useState<ReadonlySet<string>>(new Set());
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());

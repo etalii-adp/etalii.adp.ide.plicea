@@ -1,6 +1,7 @@
 /* The examples as projects on disk (examples/): each is a project of the form (project-format.md) that reads without
    an error and is written again as the same files, every .adp in them is what the schema of its kind allows. Nothing
    is kept twice: the build reads the examples and writes nothing into them. */
+import { present } from '../../src/core/platform/present';
 import Ajv2020 from 'ajv/dist/2020.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -52,7 +53,7 @@ test('every example is a project that reads without an error, with the files a r
   for (const folder of ROOTS) {
     const files = under(folder);
     const root = read(folder);
-    assert.ok(root.folder!.parts.length > 0, `examples/${folder} holds nothing`);
+    assert.ok(present(root.folder, 'root.folder').parts.length > 0, `examples/${folder} holds nothing`);
     assert.deepEqual(rootWarnings(files.get('.gitignore'), files.get('.gitattributes')), [], `examples/${folder}`);
     for (const path of files.keys()) {
       assert.ok(!/(^|\/)(\.user\.adp|preview\.cache)$/.test(path), `examples/${folder}/${path} is what git ignores`);
@@ -133,17 +134,19 @@ test('a link of the example says where it leads and nothing of what is there, an
     .filter(path => path.startsWith(OPENS + '/') && path.endsWith('/.adp'))
     .map(path => readSettings(examples[path]))
     .filter(own => 'settings' in own && own.settings.link?.root)
-    .map(own => ('settings' in own ? own.settings : undefined)!);
+    .map(own => present('settings' in own ? own.settings : undefined, 'the value'));
   /* the components it shares follow a branch; its own applications, and the component it makes itself, are read as they
      are there, so they can be changed */
   const changed = [...APPLICATIONS, 'components/outage-map'];
-  const led = links.map(own => own.link!.root!.slice(SAID.inRepository.length + 1));
+  const led = links.map(own =>
+    present(present(own.link, 'own.link').root, 'own.link.root').slice(SAID.inRepository.length + 1),
+  );
   assert.deepEqual(led.filter(root => !root.startsWith('components/')).sort(), [...APPLICATIONS].sort());
   assert.equal(led.filter(root => root.startsWith('components/')).length, 4);
   for (const own of links) {
-    const link = own.link!;
+    const link = present(own.link, 'own.link');
     assert.equal(link.repository, '.');
-    const root = link.root!.slice(SAID.inRepository.length + 1);
+    const root = present(link.root, 'link.root').slice(SAID.inRepository.length + 1);
     assert.equal(link.ref, changed.includes(root) ? undefined : SAID.examples[0].branch, `${own.name}: its ref`);
     const target = read(root);
     assert.notEqual(own.id, target.id);
@@ -158,7 +161,9 @@ test('the files beside the elements show in the order they are entered, and the 
     const project = await opened(storage, storage.projects.lastOpenedId);
     const found = (under: Item, name: string): Item | undefined =>
       under.name === name ? under : (under.children ?? []).map(child => found(child, name)).find(Boolean);
-    const filesOf = (name: string): string[] => [...(found(project.solution.root, name)!.files ?? [])];
+    const filesOf = (name: string): string[] => [
+      ...(present(found(project.solution.root, name), 'found(project.solution.root, name)').files ?? []),
+    ];
     /* entered, in an order that is not the one of their names */
     assert.deepEqual(filesOf('Reading collector'), ['README.md', 'uv.lock', '.python-version', '.dependencies.adp']);
     /* and so are the files of what a link leads to */

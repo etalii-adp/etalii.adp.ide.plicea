@@ -67,12 +67,12 @@ async function component(name: string, script: string, held: Record<string, stri
   const host = {
     item: 'badge',
     project: name,
-    settingOf: async () => undefined,
+    settingOf: () => Promise.resolve(undefined),
     where: { root, file: folder },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     push: (topic: string, body: unknown) => void told.push({ topic, body, at: Date.now() }),
     checkAgain: () => void again++,
-    checked: async () => checked,
+    checked: () => Promise.resolve(checked),
     io: () => io,
   } as unknown as ToolServiceHost;
   const calls = nodeCalls(tool, { solution: false, folder: true });

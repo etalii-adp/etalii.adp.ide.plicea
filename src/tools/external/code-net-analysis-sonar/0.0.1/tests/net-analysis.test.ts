@@ -257,21 +257,23 @@ function played({ buildFails = false } = {}) {
   const io = {
     home: '/home',
     files: {
-      read: async (path: string) => {
+      read: (path: string) => {
         const text = files[path];
         if (text === undefined) {
-          throw new Error(`No file ${path}`);
+          return Promise.reject(new Error(`No file ${path}`));
         }
-        return new TextEncoder().encode(text);
+        return Promise.resolve(new TextEncoder().encode(text));
       },
-      list: async (folder: string) =>
-        folder.includes('TestResults')
-          ? [{ name: 'plicea.trx', folder: false }]
-          : [{ name: 'Atlas.Tests.csproj', folder: false }],
+      list: (folder: string) =>
+        Promise.resolve(
+          folder.includes('TestResults')
+            ? [{ name: 'plicea.trx', folder: false }]
+            : [{ name: 'Atlas.Tests.csproj', folder: false }],
+        ),
     },
-    locate: async (name: string) => `/bin/${name}`,
-    run: async () => ({ code: 0, out: '10.0.100', err: '' }),
-    start: async (
+    locate: (name: string) => Promise.resolve(`/bin/${name}`),
+    run: () => Promise.resolve({ code: 0, out: '10.0.100', err: '' }),
+    start: (
       command: string,
       words: readonly string[],
       within: { env?: Readonly<Record<string, string | undefined>> },
@@ -289,23 +291,28 @@ function played({ buildFails = false } = {}) {
         }
         heard.exit(buildFails && words[0] === 'build' ? 1 : 0);
       });
-      return { stop: () => undefined };
+      return Promise.resolve({ stop: () => undefined });
     },
-    ask: async (url: string) => {
+    ask: (url: string) => {
       const path = new URL(url).pathname.replace('/api/', '');
-      return new Response(JSON.stringify(answers[path] ?? {}), { status: path in answers ? 200 : 404 });
+      return Promise.resolve(
+        new Response(JSON.stringify(answers[path] ?? {}), { status: path in answers ? 200 : 404 }),
+      );
     },
   } as unknown as ToolCallIo;
   const host = {
     item: 'item',
     project: 'project',
     account: 'account',
-    secret: async () => TOKEN,
-    setting: async () => undefined,
-    settingOf: async () => undefined,
-    kept: async (name: string) => kept.get(name) ?? null,
-    keep: async (name: string, value: unknown) => void kept.set(name, value),
-    forget: async () => undefined,
+    secret: () => Promise.resolve(TOKEN),
+    setting: () => Promise.resolve(undefined),
+    settingOf: () => Promise.resolve(undefined),
+    kept: (name: string) => Promise.resolve(kept.get(name) ?? null),
+    keep: (name: string, value: unknown) => {
+      kept.set(name, value);
+      return Promise.resolve();
+    },
+    forget: () => Promise.resolve(undefined),
     push: (topic: string, body: unknown) => void pushed.push(`${topic} ${JSON.stringify(body)}`),
     offered: { ownComputer: true, online: false, processes: true, network: true },
     where: { root: '/p', file: '/p/Atlas.Tests.csproj' },

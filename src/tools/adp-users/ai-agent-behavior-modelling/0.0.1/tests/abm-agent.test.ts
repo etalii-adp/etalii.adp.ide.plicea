@@ -13,6 +13,7 @@ import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { BUG_FIXER, OUTAGE_TRIAGE } from './abm-example';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -160,12 +161,18 @@ test('Link lists every node by its place until it is linked, and a linked node k
 });
 
 test('what is wrong with the file is found at its lines, and a file beside it that is no registration is reported', async () => {
-  const beside = (text: string | undefined) => ({ text: BUG_FIXER, name: 'bug-fixer.md', beside: async () => text });
+  const beside = (text: string | undefined) => ({
+    text: BUG_FIXER,
+    name: 'bug-fixer.md',
+    beside: () => Promise.resolve(text),
+  });
   assert.deepEqual(await checks(beside('etalii/agent-behavior-modelling\n') as never), []);
-  const faulty = await checks({
-    ...beside(undefined),
-    text: BUG_FIXER.replace('**Check:** The issue', 'The issue'),
-  } as never);
+  const faulty = await checks(
+    standIn({
+      ...beside(undefined),
+      text: BUG_FIXER.replace('**Check:** The issue', 'The issue'),
+    }),
+  );
   assert.deepEqual(faulty, [
     {
       message:
@@ -180,7 +187,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
     (other[0] as { message: string }).message,
     /^bug-fixer\.adp is not the registration of this behavior model/,
   );
-  assert.deepEqual(await checks({ text: '# Agent\n', name: 'a.md' } as never), []);
+  assert.deepEqual(await checks(standIn({ text: '# Agent\n', name: 'a.md' })), []);
   assert.ok(userTools().checks?.abm);
 });
 

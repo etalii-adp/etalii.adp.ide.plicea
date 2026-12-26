@@ -1,6 +1,7 @@
 /* The example data folder (examples/administration): spec 101, FR-050, T052. The folder is a data folder as its
    contract has it (contracts/data-folder.md): it reads without an error with the kinds a data folder is made of, is
    written back as it is, and holds nothing that authenticates; and it names no address that exists. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ const KINDS = adminCatalogue().kinds;
 const read = (): Part => {
   const project = readProject(new Map(Object.entries(files)), KINDS, []);
   assert.deepEqual(project.errors, [], 'examples/administration');
-  return project.root!;
+  return present(project.root, 'project.root');
 };
 const held = (part: Part): Folder => {
   assert.ok(part.folder, `${part.name} is a folder`);
@@ -75,7 +76,7 @@ test('it holds five users, each with an account that is complete, an email of it
   }
   assert.equal(emails.size, 5, 'Every user has an email of its own.');
   assert.deepEqual(
-    all.map(user => held(user).settings.account!.state).sort(),
+    all.map(user => present(held(user).settings.account, 'held(user).settings.account').state).sort(),
     ['active', 'active', 'active', 'active', 'locked'],
     'One user of the example is locked out.',
   );

@@ -1,11 +1,11 @@
 /* What the desktop app adds to the menus of the title bar, where the page runs in it and nowhere else: what the app
    alone can do (open a folder, restart the program, the start code, quit), each where a menu of the shell has the
-   like of it. The app gives the page pliceaApp (src/desktop/preload.cjs) and does each command itself (src/desktop/main.cjs);
+   like of it. The app gives the page pliceaApp (src/desktop/preload.cjs) and does each command itself (src/desktop/main.mjs);
    in a browser there is none, and the menus are the shell's. */
 import type { MenuEntry } from '../popups';
 import { pagePortal } from './portal';
 
-/* the commands of the app, by the names src/desktop/main.cjs knows them by */
+/* the commands of the app, by the names src/desktop/main.mjs knows them by */
 type Command =
   | 'openFolder'
   | 'restart'
@@ -21,7 +21,7 @@ type Command =
   | 'installUpdate'
   | 'whatsNew';
 
-/* what the app knows of a newer version of Plicea (src/desktop/updates.cjs) */
+/* what the app knows of a newer version of Plicea (src/desktop/updates.mjs) */
 export interface UpdateState {
   state: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'failed';
   current: string;
@@ -40,7 +40,7 @@ interface PliceaApp {
   update: () => Promise<UpdateState | undefined>;
   onUpdate: (told: (state: UpdateState) => void) => void;
   updateEvery: (minutes: number) => void;
-  /* why a file or folder was not shown in the file manager or opened, or nothing (src/desktop/main.cjs) */
+  /* why a file or folder was not shown in the file manager or opened, or nothing (src/desktop/main.mjs) */
   reveal: (path: string) => Promise<string>;
   openPath: (path: string) => Promise<string>;
 }

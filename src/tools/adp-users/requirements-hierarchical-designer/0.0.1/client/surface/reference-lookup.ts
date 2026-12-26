@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import type { FocusEvent } from './events';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { SurfaceNode } from '../../format/model';
@@ -17,7 +18,10 @@ export interface ReferenceLookupProps {
 }
 
 /* what ReferenceLookup shows and does, for its template */
-export function useReferenceLookup(props: ReferenceLookupProps) {
+export function useReferenceLookup(props: ReferenceLookupProps): {
+  ref: RefObject<HTMLDivElement | null>;
+  items: Array<{ id: string; label: string }>;
+} {
   const { candidates } = props;
   const ref = useRef<HTMLDivElement>(null);
   const items = useMemo(

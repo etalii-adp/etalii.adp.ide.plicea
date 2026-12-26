@@ -1,7 +1,8 @@
 /* What the template carets.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { RefObject } from 'preact';
 import type { MenuEntry } from '../../popups';
-import type { Presence, Doing, Collaborator } from '../contract';
+import type { Presence, Doing, Collaborator } from '../../../contract/contract';
 import { useRef, useLayoutEffect } from 'preact/hooks';
 
 /* what a rich view asks of a collaboration, for the document it shows */
@@ -54,7 +55,10 @@ export function placeOf(root: Node, at: number): { node: Node; offset: number } 
 }
 
 /* what Carets shows and what its events do, worked out before it is drawn */
-export function useCarets({ index, others }: { index: number; others: readonly Collaborator[] }) {
+export function useCarets({ index, others }: { index: number; others: readonly Collaborator[] }): {
+  host: RefObject<HTMLDivElement | null>;
+  here: Array<{ one: Collaborator; at: CaretAt }>;
+} {
   const host = useRef<HTMLDivElement>(null);
   const here = others
     .map(one => ({ one, at: caretOf(one.live) }))

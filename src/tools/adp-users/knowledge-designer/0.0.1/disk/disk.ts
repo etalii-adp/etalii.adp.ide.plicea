@@ -12,7 +12,7 @@ import type {
   TableFilter,
   TableOption,
   TableProperty,
-  TablePropertyType,
+  TablePropertyKind,
   TableRow,
   TableSort,
   TableView,
@@ -38,6 +38,7 @@ import {
 } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import type { DiskForm } from '../../../../../core/platform/disk';
 import { CALCULATIONS, COLOURS, OPERATORS, PROJECT, TYPES, VALUES } from '../document';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* what identifies a table: what identifies every document that is an .adp of its own */
 export type TableIdentity = DocumentIdentity;
@@ -144,7 +145,7 @@ function propertyOf(keys: Keys, what: string): TableProperty {
     /* a link of before is read as a relation (convertLinks) */
     type:
       text(found.get('type'), `${what}, type`) === LINK_BEFORE
-        ? (LINK_BEFORE as TablePropertyType)
+        ? (LINK_BEFORE as TablePropertyKind)
         : oneOf(found.get('type'), `${what}, type`, TYPES),
   };
   if (found.has('title') && flag(found.get('title'), `${what}, title`)) {
@@ -446,7 +447,7 @@ function valueText(cell: Partial<TableCell>): string | false {
       continue;
     }
     if (key === 'number') {
-      return Number.isFinite(value) && `number: ${String(value)}`;
+      return Number.isFinite(value) && `number: ${asText(value)}`;
     }
     if (key === 'checked') {
       return !!value && 'checked: true';

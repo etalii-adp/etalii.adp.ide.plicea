@@ -49,6 +49,7 @@ import {
   turn,
 } from '../client/operations';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const EMPTY: ScribblesDocument = { objects: [] };
 const KIND = 'adp/knowledge-scribbles@0.0.1';
@@ -1404,7 +1405,7 @@ test('a memo is as high as what it says needs, measured by what the caller hands
   const less = texts(setText({ objects: [more] }, more.id, 'ab', MEASURE))[0];
   assert.deepEqual([less.x, less.y, less.width, less.height, less.text], [10, 10, 40, 76.8, 'ab']);
   /* a memo that is turned grows away from its upper side, which stays where it is drawn: turned a quarter, to its left */
-  const turned = { objects: [{ ...made('abcde', 20), rotation: 90 } as ScribblesText] };
+  const turned = { objects: [standIn<ScribblesText>({ ...made('abcde', 20), rotation: 90 })] };
   const grown = texts(setText(turned, turned.objects[0].id, 'abcdefghij', MEASURE))[0];
   assert.deepEqual([grown.x, grown.y, grown.width, grown.height, grown.rotation], [0.8, 0.8, 40, 38.4, 90]);
 });

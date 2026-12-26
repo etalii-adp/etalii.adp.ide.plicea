@@ -2,6 +2,9 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 
 /* what a field says where the things it is of do not have the same */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { Choice } from '../../../../../core/client/common/tool/kit';
 import type { PropField, PropSlider, PropStepper } from '../../../../../core/client/common/tool/kit';
 import { useState, useRef, useEffect } from 'preact/hooks';
 
@@ -41,8 +44,28 @@ export const popAt = (button: Element | null): string => {
   }`;
 };
 
+/* what Seek is drawn with (useSeek) */
+export interface DrawnSeek {
+  open: boolean;
+  setOpen: Dispatch<StateUpdater<boolean>>;
+  typed: string;
+  type: Dispatch<StateUpdater<string>>;
+  at: number;
+  go: Dispatch<StateUpdater<number>>;
+  where: string;
+  place: Dispatch<StateUpdater<string>>;
+  box: RefObject<HTMLSpanElement | null>;
+  options: readonly Choice[];
+  chosen: Choice | undefined;
+  found: readonly Choice[];
+  shown: Choice[];
+  choose: (value: string) => void;
+  control: PropField;
+  label: string;
+}
+
 /* what Seek shows and what its events do, worked out before it is drawn */
-export function useSeek({ control, label }: { control: PropField; label: string }) {
+export function useSeek({ control, label }: { control: PropField; label: string }): DrawnSeek {
   const [open, setOpen] = useState(false);
   const [typed, type] = useState('');
   const [at, go] = useState(0);
@@ -127,7 +150,13 @@ export function useSeek({ control, label }: { control: PropField; label: string 
 }
 
 /* what Slider shows and what its events do, worked out before it is drawn */
-export function useSlider({ control, label }: { control: PropSlider; label: string }) {
+export function useSlider({ control, label }: { control: PropSlider; label: string }): {
+  hold: Dispatch<StateUpdater<number | null>>;
+  shown: number;
+  said: string;
+  control: PropSlider;
+  label: string;
+} {
   const [held, hold] = useState<number | null>(null);
   const shown = held ?? control.slider.value;
   const said =
@@ -138,7 +167,12 @@ export function useSlider({ control, label }: { control: PropSlider; label: stri
 }
 
 /* what Stepper shows and what its events do, worked out before it is drawn */
-export function useStepper({ control, label }: { control: PropStepper; label: string }) {
+export function useStepper({ control, label }: { control: PropStepper; label: string }): {
+  at: number;
+  go: (by: number) => void;
+  control: PropStepper;
+  label: string;
+} {
   const at = control.among.indexOf(control.stepper);
   const go = (by: number): void => {
     const to =

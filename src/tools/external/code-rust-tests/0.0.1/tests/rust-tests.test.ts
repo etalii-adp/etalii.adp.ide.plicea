@@ -42,20 +42,26 @@ const host = {
   shell: { toast: nothing },
   service: {
     on: () => nothing,
-    call: async (of: Item, name: string, args: unknown) => {
+    call: (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
       if (name === 'discover') {
-        return {
+        return Promise.resolve({
           crates:
             of.id === 'meters'
               ? [{ path: PATH, name: 'readings', tests: [found('tests::sums', 3), found('tests::peaks', 9)] }]
               : [],
-        } satisfies Discovered;
+        } satisfies Discovered);
       }
       const wanted = (args as { tests: string[] }).tests;
       const all = [came(SUMS, 'passed'), came(PEAKS, 'failed'), came(DOCS, 'passed')];
       const results = of.id !== 'meters' ? [] : wanted.length ? all.filter(one => wanted.includes(one.name)) : all;
-      return { ok: false, code: 101, diagnostics: [], tail: '', run: runOf(results, 40) } satisfies Tested;
+      return Promise.resolve({
+        ok: false,
+        code: 101,
+        diagnostics: [],
+        tail: '',
+        run: runOf(results, 40),
+      } satisfies Tested);
     },
   },
 } as unknown as ToolHost;

@@ -179,16 +179,16 @@ export function itemTools(workspace: Workspace, opened: Opened, nextCall: () => 
       properties: { query: { type: 'string', description: 'What it shows, in English words, as "wind turbine".' } },
       required: ['query'],
     },
-    run: async args => {
+    run: args => {
       const query = words(args, 'query');
       const found = iconsFor(query);
       const more = found.length > MOST_ICONS ? `\n… and ${found.length - MOST_ICONS} more: ask with more words.` : '';
-      return {
+      return Promise.resolve({
         said: found.length
           ? found.slice(0, MOST_ICONS).join('\n') + more
           : `No icon shows "${query}". Try one other word.`,
         step: `Looked for icons of ${query}`,
-      };
+      });
     },
   };
 

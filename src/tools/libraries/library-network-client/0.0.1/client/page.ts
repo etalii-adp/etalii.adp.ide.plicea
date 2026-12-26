@@ -7,6 +7,7 @@
    from the document, after what a person typed last is written there; the page is handed the answer, and told where one
    came by another way, as when the agent sent it. What does not hold in the last answers is listed in the Problems.
    How a person looks at it, and how much room each part has, is this browser's. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -702,7 +703,14 @@ export function useClient(shown: ClientShown): ClientPage {
 
 /** What a person types in a field, which is theirs until they leave it: a page that is drawn again meanwhile, as when an
     answer arrives, leaves it as it is. */
-export function useTyped(value: string, commit: (value: string) => void) {
+export function useTyped(
+  value: string,
+  commit: (value: string) => void,
+): {
+  value: string;
+  onInput: (event: { currentTarget: { value: string } }) => void;
+  onChange: (event: { currentTarget: { value: string } }) => void;
+} {
   const [typed, setTyped] = useState<string | undefined>();
   /* what was typed is let go once the value is another; not as the field first shows, where a person can have typed
      before this runs */
@@ -726,7 +734,13 @@ export function useTyped(value: string, commit: (value: string) => void) {
   };
 }
 /** What a person writes to say over a connection, which is empty again once it was said. */
-export function useMessage(say: (message: string, as: MessageForm) => void) {
+export function useMessage(say: (message: string, as: MessageForm) => void): {
+  message: string;
+  setMessage: Dispatch<StateUpdater<string>>;
+  as: MessageForm;
+  setAs: Dispatch<StateUpdater<MessageForm>>;
+  send: () => void;
+} {
   const [message, setMessage] = useState('');
   const [as, setAs] = useState<MessageForm>('text');
   return {

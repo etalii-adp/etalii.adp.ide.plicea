@@ -1,3 +1,6 @@
+import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { HypeGraphTrend } from '../document';
 import {
   type Shown,
   choice,
@@ -23,8 +26,6 @@ import { isMonth, monthName, monthOf, monthText } from './months';
 import { textOrder } from '../../../../../core/platform/order';
 
 export type Trend = HypeGraphDocument['trends'][number];
-
-type Influence = HypeGraphDocument['influences'][number];
 
 /* where each of the first three phases of a trend ends */
 const ENDS = ['peakEnd', 'troughEnd', 'slopeEnd'] as const;
@@ -52,7 +53,13 @@ const influences = (
         {
           many: named(to),
           options: named(others.filter(other => !to.includes(other))),
-          add: other => void change(doc => void doc.influences.push({ [from]: at, to: Number(other) } as Influence)),
+          add: other =>
+            void change(
+              doc =>
+                void doc.influences.push(
+                  from === 'trend' ? { trend: at, to: Number(other) } : { trigger: at, to: Number(other) },
+                ),
+            ),
           remove: other =>
             void change(doc => {
               doc.influences = doc.influences.filter(
@@ -403,7 +410,12 @@ export function phasesOf(trend: DeepReadonly<Trend>): Phase[] {
 }
 
 /* A graph as it is laid out: the January it begins with, how many months it shows, and how wide each of them is. */
-export function laidOut(doc: DeepReadonly<HypeGraphDocument>) {
+export function laidOut(doc: DeepReadonly<HypeGraphDocument>): {
+  first: number;
+  count: number;
+  wide: 4 | 5;
+  rows: number;
+} {
   const times = [
     ...doc.trends.flatMap(trend => [monthOf(trend.start), monthOf(trend.stop)]),
     ...doc.triggers.map(trigger => monthOf(trigger.at)),
@@ -451,6 +463,45 @@ export function moveTrigger(trigger: Trigger, months: number, rows: number): voi
 export const bent = (x1: number, y1: number, x2: number, y2: number): string =>
   `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
 
+/* what HypeGraph is drawn with (useHypeGraph) */
+export type DrawnHypeGraph =
+  | {
+      stop: 0;
+      up: (() => void) | undefined;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      doc: DeepReadonly<HypeGraphDocument>;
+      choose: Dispatch<StateUpdater<readonly string[]>>;
+      all: boolean;
+      setAll: Dispatch<StateUpdater<boolean>>;
+      first: number;
+      count: number;
+      wide: 4 | 5;
+      x: (month: number) => number;
+      y: (row: number) => number;
+      width: number;
+      height: number;
+      tags: string[];
+      picks: string[];
+      shows: (trend: DeepReadonly<HypeGraphTrend>) => boolean;
+      phases: Phase[][];
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+    };
+
 /* what HypeGraph shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useHypeGraph({
   host,
@@ -463,7 +514,7 @@ export function useHypeGraph({
   locked,
   change,
   up,
-}: Shown<HypeGraphDocument>) {
+}: Shown<HypeGraphDocument>): DrawnHypeGraph {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<HypeGraphDocument>(kept);
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */

@@ -1,7 +1,7 @@
 /* What the core uses of the symbols of the IDE (the system tool ide-symbols, src/tools/ide/ide-symbols/0.0.1/) on the side of
    the service and of the form on disk: the colours an icon is drawn in, and the icon set the catalogue offers the icon
    picker. The core imports no tool (etalii.adp spec 116, FR-039, FR-040): an entry point hands them at start-up, through
-   the modules that give it the tools (tools-given.ts, icons-given.ts, symbols-given.ts), and the core reads what it was handed. */
+   the modules that give it the tools (tools-given.ts, icons-given.ts, client/given/symbols.ts), and the core reads what it was handed. */
 /* a group of the icon set: its category or domain, and the icons in it by their names, labels and search words (as
    storage/views.ts has it, which this module is below) */
 export type IconGroup = readonly [

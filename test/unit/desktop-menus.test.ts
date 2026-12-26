@@ -5,6 +5,7 @@ import { afterEach, test } from 'node:test';
 import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
 import { inApp, withApp } from '../../src/core/client/common/ide/app';
 import { says, type Portal } from '../../src/core/client/common/ide/portal';
+import { standIn } from '../support/stand-in';
 
 const shell = (): Record<string, MenuEntry[]> => ({
   File: [{ label: 'New Item' }, { label: 'Open Project' }, '-', { label: 'Close Project' }],
@@ -26,14 +27,14 @@ afterEach(() => {
 
 test('in a browser the menus are the shell’s alone', () => {
   holder.window = {};
-  says({} as Portal);
+  says(standIn<Portal>());
   assert.equal(inApp(), false);
   assert.deepEqual(withApp(shell()), shell());
 });
 
 test('in the app the IDE’s menus have the app’s commands, each where the shell has its like', () => {
   inTheApp();
-  says({} as Portal);
+  says(standIn<Portal>());
   const menus = withApp(shell());
   assert.deepEqual(labels(menus.File), [
     'New Item',
@@ -65,7 +66,7 @@ test('in the app the IDE’s menus have the app’s commands, each where the she
 
 test('the administration portal has its own Open User Portal, and no entry that opens itself', () => {
   inTheApp();
-  says({ administration: {} } as Portal);
+  says(standIn<Portal>({ administration: {} }));
   const file = labels(withApp(shell()).File);
   assert.ok(!file.includes('Open Administration Portal'));
   assert.ok(file.includes('Open Folder') && file.includes('Exit'));
