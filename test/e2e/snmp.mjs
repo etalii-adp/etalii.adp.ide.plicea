@@ -29,7 +29,7 @@ async function opened(another, errors, device, more = text => text) {
     file,
     more(
       text
-        .replace('host: demo.pysnmp.com', `host: 127.0.0.1, port: ${device.port}`)
+        .replace('host: demo.pysnmp.com', `host: 127.0.0.1, port: ${device.port}, writeCommunity: private`)
         .replace(/^settings:\n( {2}- .*\n)+/m, '')
         .replace(/^recorded:\n( {2}- .*\n)+/m, ''),
     ),

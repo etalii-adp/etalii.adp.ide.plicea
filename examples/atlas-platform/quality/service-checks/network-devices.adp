@@ -3,7 +3,7 @@ name: "Network devices"
 kind: adp/network-snmp@0.0.1
 snmp: 1
 devices:
-  - { id: 2umsq8d65bdu73efz48tfafhj, name: "Public test device", description: "A service of LeXtudio that answers SNMP for everybody to try (demo.pysnmp.com). Anybody may change it too, so its name and what it says vary.", host: demo.pysnmp.com, community: public, writeCommunity: private }
+  - { id: 2umsq8d65bdu73efz48tfafhj, name: "Public test device", description: "A service of LeXtudio that answers SNMP for everybody to try (demo.pysnmp.com). Anybody may change it too, so its name and what it says vary.", host: demo.pysnmp.com, community: public }
 watches:
   - { id: 8354q1ci4vedyytammj45fi4i, device: 2umsq8d65bdu73efz48tfafhj, oid: 1.3.6.1.2.1.1.3.0, name: "Running for" }
   - { id: dwh48ehcsf5jre1unol4jzr01, device: 2umsq8d65bdu73efz48tfafhj, oid: 1.3.6.1.2.1.2.2.1.10.2, name: "eth0 receives", as: rate }

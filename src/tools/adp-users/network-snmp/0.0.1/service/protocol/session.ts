@@ -13,6 +13,8 @@ export interface Speaking {
   readonly address: string;
   readonly version: Device['version'];
   readonly community: string;
+  /** what the community is called where it is not the one the device is read with */
+  readonly calledCommunity?: string;
   readonly user?: string;
   readonly auth?: Auth;
   readonly authPassword?: string;
@@ -370,7 +372,7 @@ export class Session {
       }
     }
     throw new NoAnswer(
-      `${address} did not answer. It is off, SNMP is off on it, or ${this.by.version === '3' ? 'something between keeps the datagrams' : 'it does not know the community'}.`,
+      `${address} did not answer. It is off, SNMP is off on it, or ${this.by.version === '3' ? 'something between keeps the datagrams' : `it does not know the ${this.by.calledCommunity ?? 'community'}`}.`,
     );
   }
 }
