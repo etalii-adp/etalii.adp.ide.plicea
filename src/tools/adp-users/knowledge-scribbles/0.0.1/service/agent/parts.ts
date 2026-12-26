@@ -27,7 +27,12 @@ export const OBJECTS = {
 } as const;
 
 /* the drawing after a change, and the document it is part of */
-export const changed = (before: Doc, drawing: ScribblesDocument, said: string, label: string) => ({
+export const changed = (
+  before: Doc,
+  drawing: ScribblesDocument,
+  said: string,
+  label: string,
+): { document: Doc; said: string; label: string } => ({
   document: { identity: before.identity, drawing },
   said,
   label,
