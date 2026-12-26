@@ -270,7 +270,7 @@ class Filler {
             this.#try(key, () => this.#words(element, at), '#Error'),
             box,
             at === where ? look : lookAt(at),
-            /StretchHeight/.test(slotIn(element, 'grows') ?? ''),
+            (slotIn(element, 'grows') ?? '').includes('StretchHeight'),
           ),
         );
         return one([placed], placed.box.height);

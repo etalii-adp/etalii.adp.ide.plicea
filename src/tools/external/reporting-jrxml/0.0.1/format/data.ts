@@ -319,7 +319,7 @@ export class Run {
   }
   #start(one: VariableOf): void {
     this.#reckoned.set(one.name, new Reckoned(one.how));
-    this.#values.set(one.name, comesTo(one.first, this.where) ?? (/Count$/.test(one.how) ? 0 : null));
+    this.#values.set(one.name, comesTo(one.first, this.where) ?? (one.how.endsWith('Count') ? 0 : null));
   }
   /* the row the report is at before anything is counted, for what stands above the rows */
   before(row: Row | undefined): void {

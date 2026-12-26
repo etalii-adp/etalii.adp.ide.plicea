@@ -677,7 +677,7 @@ function chart(text: string, key: string, change: Partial<ChartSaid>): string {
     report.insert(find, plotMarkup(form, own, next));
     titled(report, key, next, of =>
       of === 'labels'
-        ? next.labels && LABELLED.includes(own)
+        ? (next.labels || own === 'pie') && LABELLED.includes(own)
         : has(of) || !['title', 'subtitle', 'legend'].includes(of),
     );
   } else {
@@ -755,7 +755,9 @@ function redone(
   change: { text?: string; format?: string | null; align?: string | null; width?: number; anew?: boolean },
 ): string {
   /* what the file says of its prefixes stands around the cell, not on it */
-  const prefixes = [...new Set([...markup.matchAll(/<([\w.-]+):/g)].map(([, prefix]) => prefix))]
+  const said = markup.split('<').map(one => /^[\w.-]+(?=:)/.exec(one)?.[0]);
+  const prefixes = [...new Set(said)]
+    .filter(Boolean)
     .map(prefix => ` xmlns:${prefix}="${COMPONENTS}"`)
     .join('');
   const start =
@@ -764,8 +766,7 @@ function redone(
       : `<jasperReport xmlns="jasperreports"${prefixes}><title><band height="1">`;
   const end = form === 7 ? '</title></jasperReport>' : '</band></title></jasperReport>';
   /* its items are found in a frame that stands for the cell */
-  const [, name = '', rest = ''] = /^<([\w:.-]+)([\s\S]*)$/.exec(markup) ?? [];
-  const cell = open(`${start}<${name}${rest}${end}`);
+  const cell = open(`${start}${markup}${end}`);
   const inside = (root: XmlElement): XmlElement | undefined => elementsOf(bandOf(root, 'title') ?? root)[0];
   const item: Find = root => textOfCell(inside(root));
   if (!item(cell.root)) {
@@ -992,7 +993,7 @@ function add(text: string, section: string, what: NewItem, box: Box): Edited {
     timed(report, key, what.text);
     patterned(report, one => one === key);
   } else if (what.kind === 'chart' && what.chart.kind !== 'radar') {
-    titled(report, key, what.chart, of => (of === 'labels' ? what.chart.labels : true));
+    titled(report, key, what.chart, of => (of === 'labels' ? what.chart.labels || what.chart.kind === 'pie' : true));
   } else if (what.kind === 'table') {
     patterned(report, one => one === key);
     sized(report, key);

@@ -33,13 +33,39 @@ export function saidAt(element: XmlElement | undefined, path: string): string | 
 /** Every element within another, itself first. */
 export const allOf = (element: XmlElement): XmlElement[] => [element, ...elementsOf(element).flatMap(allOf)];
 
-/* the parts of markup: a CDATA section, a tag or a comment, and the text between them */
-const PARTS = /<!\[CDATA\[[\s\S]*?\]\]>|<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g;
+/* where the part of markup that begins somewhere ends: a CDATA section, a tag, or the text up to the next of them */
+function partEnd(markup: string, at: number): number {
+  const until = (found: number, long: number): number => (found < 0 ? markup.length : found + long);
+  if (markup.startsWith('<![CDATA[', at)) {
+    return until(markup.indexOf(']]>', at), 3);
+  }
+  if (markup.startsWith('<!--', at)) {
+    return until(markup.indexOf('-->', at), 3);
+  }
+  if (markup[at] !== '<') {
+    return until(markup.indexOf('<', at), 0);
+  }
+  let quote = '';
+  for (let to = at; to < markup.length; to++) {
+    const char = markup[to] ?? '';
+    if (quote) {
+      quote = char === quote ? '' : quote;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '>') {
+      return to + 1;
+    }
+  }
+  return markup.length;
+}
 /* the lines of markup, each with whether it begins within a text: such a line is what a person wrote and not moved */
 function linesOf(markup: string): Array<{ readonly line: string; readonly isText: boolean }> {
   const within = new Set<number>();
   let at = 0;
-  for (const [part] of markup.matchAll(PARTS)) {
+  for (let from = 0; from < markup.length;) {
+    const to = partEnd(markup, from);
+    const part = markup.slice(from, to);
+    from = to;
     const isText = part.startsWith('<![CDATA[') || (!part.startsWith('<') && Boolean(part.trim()));
     for (const char of part) {
       if (char === '\n') {

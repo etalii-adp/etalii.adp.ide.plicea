@@ -61,7 +61,7 @@ const added = (value: Value | undefined, months: number, days: number): Date => 
 function filled(pattern: string, values: readonly Value[]): string {
   let next = 0;
   return pattern.replace(
-    /%(?:(\d+)\$)?([-,0+ ]*)(\d*)(?:\.(\d+))?([sdfn%])/g,
+    /%(?:(\d{1,3})\$)?([-,0+ ]{0,5})(\d{0,4})(?:\.(\d{1,3}))?([sdfn%])/g,
     (_, place: string | undefined, flags: string, width: string, digits: string | undefined, kind: string) => {
       if (kind === '%' || kind === 'n') {
         return kind === '%' ? '%' : '\n';
@@ -189,7 +189,7 @@ const MADE: Readonly<Record<string, (...args: Value[]) => Value>> = {
 /* the functions JasperReports adds to Java, which are written without a class */
 const FUNCTIONS: Readonly<Record<string, (...args: Value[]) => Value>> = {
   msg: (pattern, ...values) =>
-    text(pattern).replace(/\{(\d+)[^{}]*\}/g, (_, at: string) => text(values[Number(at)] ?? null)),
+    text(pattern).replace(/\{(\d{1,3})[^{}]*\}/g, (_, at: string) => text(values[Number(at)] ?? null)),
   TEXT: (value, pattern) => formatted(value ?? null, text(pattern)),
   FIXED: (value, digits) => formatted(number(value), `0.${'0'.repeat(digits === undefined ? 2 : number(digits))}`),
   CONCATENATE: (...values) => values.map(text).join(''),

@@ -16,6 +16,7 @@ import {
   type ColumnSaid,
   type Finding,
   type Item,
+  type PageSize,
   type LegendPlace,
   type Parameter,
   type Report,
@@ -194,7 +195,8 @@ function chartIn(element: XmlElement): ChartSaid {
     min: said(element, dial ? `${paths.plot}/dataRange/lowExpression` : paths.min),
     max: said(element, dial ? `${paths.plot}/dataRange/highExpression` : paths.max),
     format: attributeAt(element, dial ? [`${paths.plot}/valueDisplay`, 'mask'] : paths.upFormat) ?? '',
-    labels: attributeAt(element, paths.labels) === 'true',
+    /* a pie has its names beside its slices unless it says otherwise */
+    labels: attributeAt(element, paths.labels) === 'true' || (kind === 'pie' && !attributeAt(element, paths.labels)),
     palette: childrenOf(under(element, paths.colours), 'seriesColor')
       .map(one => ({
         at: Number(attributeOf(one, paths.colourOrder)) || 0,
@@ -558,18 +560,20 @@ export function readJrxml(text: string): Report {
     );
   }
   expressionsChecked(root, items, says);
+  const page = {
+    width: whole(root, 'pageWidth', 595),
+    height: whole(root, 'pageHeight', 842),
+    left: whole(root, 'leftMargin', 20),
+    right: whole(root, 'rightMargin', 20),
+    top: whole(root, 'topMargin', 30),
+    bottom: whole(root, 'bottomMargin', 30),
+  };
+  roomChecked(root, page, sections, items, says);
   return {
     text,
     title: attributeOf(root, 'name') ?? '',
     about: propertyOf(root, ABOUT) ?? '',
-    page: {
-      width: whole(root, 'pageWidth', 595),
-      height: whole(root, 'pageHeight', 842),
-      left: whole(root, 'leftMargin', 20),
-      right: whole(root, 'rightMargin', 20),
-      top: whole(root, 'topMargin', 30),
-      bottom: whole(root, 'bottomMargin', 30),
-    },
+    page,
     sections,
     items,
     data,
@@ -646,6 +650,46 @@ export function scopesIn(root: XmlElement): Map<XmlElement, string> {
   };
   walk(root, MAIN);
   return scopes;
+}
+/* what reaches out of its section or off the page: JasperReports makes no report of it */
+function roomChecked(
+  root: XmlElement,
+  page: PageSize,
+  sections: readonly Section[],
+  items: ReadonlyMap<string, Item>,
+  says: (severity: Finding['severity'], message: string, at: XmlElement, item?: string) => void,
+): void {
+  const high = new Map(sections.filter(one => !one.offered).map(one => [one.key, one.height]));
+  for (const { key, element } of itemsOf(root)) {
+    const item = items.get(key);
+    const room = high.get(item?.section ?? '');
+    if (item && !item.within && room !== undefined && item.box.y + item.box.height > room) {
+      says(
+        'error',
+        `"${item.name}" reaches below its section, which JasperReports refuses. Make the section higher or move it up.`,
+        element,
+        key,
+      );
+    }
+  }
+  const of = (key: string): number => high.get(key) ?? 0;
+  const around = page.top + page.bottom;
+  const always = around + of('pageHeader') + of('columnHeader') + of('columnFooter') + of('pageFooter');
+  for (const { key, label, height } of sections.filter(one => !one.offered)) {
+    const isAlone =
+      ['background', 'summary', 'noData'].includes(key) ||
+      (key === 'title' &&
+        ['true'].includes(attributeOf(root, 'isTitleNewPage') ?? attributeOf(root, 'titleNewPage') ?? ''));
+    const isBody = isAlone || key === 'title' || /^(?:detail|group)/.test(key);
+    const needs = height + (isAlone ? around : always);
+    if (isBody && needs > page.height) {
+      says(
+        'error',
+        `The section "${label}" is ${needs - page.height} points too high for the page, which JasperReports refuses.`,
+        bandOf(root, key) ?? root,
+      );
+    }
+  }
 }
 function expressionsChecked(
   root: XmlElement,

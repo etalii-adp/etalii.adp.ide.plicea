@@ -119,6 +119,7 @@ export function pictureJava(source: string): string {
   }
   return `new java.io.ByteArrayInputStream(java.util.Base64.getDecoder().decode(${joined(parts)}))`;
 }
+/** A picture, kept in the report itself. */
 export function imageMarkup(form: Form, source: string, place: Attributes): string {
   const own = { scaleImage: 'RetainShape', onErrorType: 'Blank' };
   return form === 7
@@ -201,7 +202,7 @@ const NAMED: Readonly<Record<string, string>> = {
 export function hexOf(said: string): string {
   const text = said.trim();
   if (/^#[0-9a-f]{3}$/i.test(text)) {
-    return `#${[...text.slice(1)].map(one => one + one).join('')}`.toUpperCase();
+    return text.replace(/[0-9a-f]/gi, one => one + one).toUpperCase();
   }
   return /^#[0-9a-f]{6}/i.test(text) ? text.slice(0, 7).toUpperCase() : (NAMED[text.toLowerCase()] ?? text);
 }
@@ -394,6 +395,7 @@ export function cellsFor(
       : {}),
   };
 }
+/** A table as JasperReports has one: a component with a band of cells for its header, its groups, its rows and its totals. */
 export function tableMarkup(form: Form, table: TableSaid, place: Attributes, group: string): string {
   const has = {
     header: table.columns.some(one => one.header),
