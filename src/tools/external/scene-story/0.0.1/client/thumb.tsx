@@ -2,8 +2,8 @@
    storyline, the middle one with what plays */
 export const Thumb = () => (
   <>
-    <path d="M62 14h20v22H62zM86 10h20v30H86zM110 14h20v22h-20z" />
-    <path d="M92 19l9 6-9 6z" />
-    <path d="M62 46h68" />
+    <path d="M62 8h20v20H62zM86 4h20v28H86zM110 8h20v20h-20z" />
+    <path d="M92 12l9 6-9 6z" />
+    <path d="M62 39h68" />
   </>
 );

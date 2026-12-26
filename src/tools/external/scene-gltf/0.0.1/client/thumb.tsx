@@ -1,8 +1,8 @@
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes: a cube with a corner marked */
 export const Thumb = () => (
   <>
-    <path d="M96 6l22 10v22l-22 10-22-10V16z" />
-    <path d="M74 16l22 10 22-10M96 26v22" />
-    <circle cx="96" cy="26" r="3" />
+    <path d="M96 4l20 9v18l-20 9-20-9V13z" />
+    <path d="M76 13l20 9 20-9M96 22v18" />
+    <circle cx="96" cy="22" r="3" />
   </>
 );
