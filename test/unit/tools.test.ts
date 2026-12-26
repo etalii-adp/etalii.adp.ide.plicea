@@ -248,6 +248,18 @@ const OWN = [
   /* the picture a view plays, frame after frame, and how it is painted (Git History) */
   'stage.ts',
   'draw.ts',
+  /* the page of the devices, and what each of its tabs shows with the charts and the dialogs of them (SNMP Devices) */
+  'page.tsx',
+  'page.ts',
+  'overview.tsx',
+  'overview.ts',
+  'browse.tsx',
+  'browse.ts',
+  'configuration.tsx',
+  'configuration.ts',
+  'chart.tsx',
+  'chart.ts',
+  'dialogs.tsx',
 ];
 /* the folders of the tools of the sets */
 const foldersOfAll = (): string[] =>
@@ -322,7 +334,14 @@ const CAPABILITIES: Record<string, string[]> = {
     'exchange.ts',
     'call.ts',
     'reflection.ts',
+    /* how a device is reached, what it answered, and how an answer is said to the agent (SNMP Devices) */
+    'devices.ts',
+    'reading.ts',
+    'words.ts',
   ],
+  /* a protocol a tool speaks itself over what ide-io opens for it: how its messages are written and read, how they are
+     signed and encrypted, and a conversation of them (SNMP Devices) */
+  protocol: ['ber.ts', 'pdu.ts', 'usm.ts', 'session.ts'],
   /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
   checks: ['checks.ts', 'folder.ts'],
   /* the items of its documents that Link lists, joins under one id and keeps alike (src/core/platform/service/items.ts) */
