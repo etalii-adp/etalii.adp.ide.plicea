@@ -78,6 +78,7 @@ function moduleOf(code: string, path: string): unknown {
 /* the types of the files a package holds, where the program carries no copy of one to say it */
 const TYPES: Readonly<Record<string, string>> = {
   js: 'text/javascript; charset=utf-8',
+  mjs: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8',
   json: 'application/json; charset=utf-8',
   wasm: 'application/wasm',

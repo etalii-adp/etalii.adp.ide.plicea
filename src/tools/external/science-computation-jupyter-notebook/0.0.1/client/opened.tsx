@@ -4,11 +4,12 @@
    outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
    with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
 import type { ComponentChildren, VNode } from 'preact';
-import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/common/tool/kit';
+import { keyScope, LevelHead, SURFACE, type MenuEntry } from '../../../../../core/client/common/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
-import { kernelOf, languageOf, type Cell } from '../format/model';
+import { kernelOf, languageOf, outputsOf, type Cell } from '../format/model';
+import { STATUS_SAID, timeSaid } from './running';
 import { OutputShown, type Formula } from './outputs';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
@@ -111,6 +112,11 @@ export const Notebook = (props: NotebookShown): VNode => {
     const source = f.sourceOf(cell);
     const problem = problems.get(cell.index);
     const code = cell.type === 'code';
+    /* a cell that waits or runs shows [*], and while it runs the outputs that came so far */
+    const now = f.running.current?.key === key ? f.running.current : undefined;
+    const queued = Boolean(now) || f.running.waiting.includes(key);
+    const outputs = now ? outputsOf(now.running.outputs) : cell.outputs;
+    const timed = f.running.timed[key];
     return (
       <div
         key={key}
@@ -153,7 +159,12 @@ export const Notebook = (props: NotebookShown): VNode => {
           >
             {ico('grip')}
           </span>
-          <span class="jn-prompt">{code ? `[${cell.count ?? ' '}]:` : TYPES[cell.type]}</span>
+          <span
+            class={'jn-prompt' + (queued ? ' jn-queued' : '')}
+            title={queued ? (now ? 'Running' : 'Waiting to run') : undefined}
+          >
+            {code ? `[${queued ? '*' : (cell.count ?? ' ')}]:` : TYPES[cell.type]}
+          </span>
           <button
             type="button"
             class="jn-fold"
@@ -219,7 +230,7 @@ export const Notebook = (props: NotebookShown): VNode => {
               )}
             </div>
           )}
-          {code && cell.outputs.length ? (
+          {code && outputs.length ? (
             <div class="jn-outputs">
               <button
                 type="button"
@@ -235,15 +246,20 @@ export const Notebook = (props: NotebookShown): VNode => {
               </button>
               {outputsHidden ? (
                 <div class="jn-collapsed">
-                  {cell.outputs.length} output{cell.outputs.length === 1 ? '' : 's'} hidden
+                  {outputs.length} output{outputs.length === 1 ? '' : 's'} hidden
                 </div>
               ) : (
                 <div class={'jn-output-list' + (cell.metadata.scrolled === true ? ' jn-scrolled' : '')}>
-                  {cell.outputs.map((output, at) => (
+                  {outputs.map((output, at) => (
                     <OutputShown key={at} output={output} formula={formula} dark={dark} />
                   ))}
                 </div>
               )}
+            </div>
+          ) : null}
+          {code && timed && !queued ? (
+            <div class={'jn-timed' + (timed.status === 'ok' ? '' : ' jn-timed-failed')}>
+              {timed.status === 'aborted' ? 'Interrupted after' : 'Ran in'} {timeSaid(timed.ms)}
             </div>
           ) : null}
         </div>
@@ -263,8 +279,55 @@ export const Notebook = (props: NotebookShown): VNode => {
           <span class="jn-dim">
             nbformat {notebook.major ?? '?'}.{notebook.minor ?? '?'}
           </span>
-          <span class="jn-status" title="Outputs show as the notebook keeps them; nothing runs when it opens">
-            Not running
+          <span class="jn-run">
+            <button
+              type="button"
+              class="jn-run-button"
+              title="Run all cells"
+              aria-label="Run All Cells"
+              disabled={f.locked}
+              onClick={() => {
+                runEntry(f.runActions(), 'Run All Cells');
+              }}
+            >
+              {ico('play')}
+            </button>
+            <button
+              type="button"
+              class="jn-run-button"
+              title="Interrupt the kernel"
+              aria-label="Interrupt Kernel"
+              disabled={f.running.status !== 'busy' && !f.running.waiting.length}
+              onClick={() => {
+                runEntry(f.runActions(), 'Interrupt Kernel');
+              }}
+            >
+              {ico('stop')}
+            </button>
+            <button
+              type="button"
+              class="jn-run-button"
+              title="Restart the kernel"
+              aria-label="Restart Kernel"
+              disabled={f.running.status === 'none' || f.running.status === 'dead'}
+              onClick={() => {
+                runEntry(f.runActions(), 'Restart Kernel');
+              }}
+            >
+              {ico('reload')}
+            </button>
+            <span
+              class={'jn-status jn-status-' + f.running.status}
+              data-status={f.running.status}
+              title={
+                f.running.status === 'none'
+                  ? 'Outputs show as the notebook keeps them; nothing runs until you run a cell'
+                  : `${f.running.spec.display}: ${STATUS_SAID[f.running.status]}`
+              }
+            >
+              <span class="jn-status-dot" />
+              {f.running.spec.display} · {STATUS_SAID[f.running.status]}
+            </span>
           </span>
         </div>
         {read.notebook.fault ? (
@@ -320,6 +383,16 @@ export const Notebook = (props: NotebookShown): VNode => {
       </div>
     </div>
   );
+};
+
+/* runs the entry of a menu by its label, as the buttons of the line of the kernel do what its menu does */
+const runEntry = (entries: readonly MenuEntry[], label: string): void => {
+  for (const one of entries) {
+    if (one && typeof one === 'object' && 'label' in one && one.label === label && !one.disabled) {
+      one.action?.();
+      return;
+    }
+  }
 };
 
 /* a text coloured as nothing: its lines only */

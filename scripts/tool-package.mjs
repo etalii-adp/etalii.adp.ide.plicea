@@ -44,6 +44,8 @@ const EXPORTS = {
 };
 /* its work beside the service (src/core/platform/service/tool-work.ts), and what serves it in the worker */
 const WORK = 'worker/worker.ts';
+/* what writes what a tool carries beside its code (packageTool) */
+const ASSETS = 'assets.mjs';
 const WORK_SERVED = 'src/core/platform/service/tool-work-served';
 const NAMED = {
   tool: 'tool',
@@ -367,6 +369,12 @@ export async function packageTool(
   if (styles.length) {
     writeTextNow(join(into, 'style.css'), styles.join('\n'));
     files.style = 'style.css';
+  }
+  /* what the tool carries beside its code, which its assets.mjs writes into the package's assets/ folder, as the runtime
+     a library loads in a worker of the page (library-jupyter's Python in the page) */
+  if (existsSync(join(folder, ASSETS))) {
+    const { writeAssets } = await import(pathToFileURL(join(folder, ASSETS)).href);
+    await writeAssets(join(into, 'assets'), { root: ROOT });
   }
   /* the tools it depends on, as its tool.ts says, which Plicea holds to the versions it runs before it runs this one */
   const needs = needsIn(statementOf(folder));

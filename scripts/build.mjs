@@ -412,6 +412,9 @@ const program = `${buildRoot}/workspace`;
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'text/javascript; charset=utf-8',
+  /* Pyodide's modules and WebAssembly, which Python in the page loads (library-jupyter's assets) */
+  mjs: 'text/javascript; charset=utf-8',
+  wasm: 'application/wasm',
   css: 'text/css; charset=utf-8',
   json: 'application/json; charset=utf-8',
   svg: 'image/svg+xml',
