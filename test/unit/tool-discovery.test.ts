@@ -3,7 +3,9 @@
    (src/core/client/common/settings/structured.ts). */
 import './tools-given';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
 import { chipsOf, namesOf, toolGroups } from '../../src/core/client/common/settings/structured';
 import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
 import type { SettingRow } from '../../src/core/client/common/settings/dialog';
@@ -142,4 +144,18 @@ test('typing a tag finds the tools that have it, in both views', () => {
   assert.ok(foundBy);
   assert.ok(rowFound('showcase', standard));
   assert.ok(!rowFound('showcase', { ...standard, tag: undefined }));
+});
+
+test('a tool a person finds has a small picture beside each picture of its docs, for the New Project wizard to show (etalii.adp spec 127)', () => {
+  const pictures: string[] = toolPictures();
+  assert.ok(pictures.length > 70, `${pictures.length} pictures`);
+  for (const picture of pictures) {
+    const small: string = smallOf(picture);
+    assert.ok(existsSync(small), `${picture} has no small picture: run node docs/screenshots/small.mjs`);
+    /* WebP, in its extended form, which says its width in three bytes less one */
+    const bytes = readFileSync(small);
+    assert.equal(bytes.subarray(0, 4).toString('latin1') + bytes.subarray(8, 12).toString('latin1'), 'RIFFWEBP');
+    assert.ok(bytes.length < 60_000, `${small} is ${bytes.length} bytes`);
+  }
+  assert.equal(SMALL_WIDTH, 480);
 });

@@ -64,8 +64,10 @@ test('the images of a readme are in its docs folder, and every image there is sh
       assert.doesNotMatch(image, /[/\\]/, `${docs}/readme.md shows ${image}, which is not in its docs folder`);
       assert.ok(existsSync(join(docs, image)), `${docs}/readme.md shows ${image}, which is not there`);
     }
+    /* a small picture is of a picture of its name, for the New Project wizard (docs/screenshots/small.mjs) */
     for (const file of readdirSync(docs).filter(name => name !== 'readme.md')) {
-      assert.ok(shown.includes(file), `${docs}/${file} is shown by no readme`);
+      const of = file.replace(/\.small\.webp$/, '.png');
+      assert.ok(shown.includes(of), `${docs}/${file} is shown by no readme`);
     }
   }
 });

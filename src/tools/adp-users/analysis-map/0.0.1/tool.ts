@@ -36,6 +36,7 @@ export const discovery = {
   purpose: 'map',
   about: 'Show layers of data on a map, and filter them.',
   keywords: ['map', 'GIS', 'layers', 'geography', 'OpenStreetMap', 'locations', 'visualization'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

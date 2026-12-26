@@ -29,6 +29,7 @@ export const discovery = {
   purpose: 'ai',
   about: 'Set up an AI agent: its model, instructions, tools and limits.',
   keywords: ['agent', 'LLM', 'instructions', 'tools', 'guardrails', 'assistant'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

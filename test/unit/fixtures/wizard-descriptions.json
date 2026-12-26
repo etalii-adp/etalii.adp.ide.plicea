@@ -1,0 +1,25 @@
+{
+  "about": "Twenty descriptions of what a person wants to do, two from each of ten kinds of work, written before the wizard could read one (etalii.adp spec 127, SC-003 and research R5). Each names the tools, by their folders, that a person of that work would choose, or the choices of the detailed way that it names: one of them has to be among the first three proposals, for eighteen of the twenty. A description that misses is mended in the tool's own keywords, never here.",
+  "descriptions": [
+    { "work": "music", "text": "Write the score for a string quartet", "tools": ["arts-music-engraving"] },
+    { "work": "music", "text": "Engrave the sheet music for my choir's Christmas concert", "tools": ["arts-music-engraving"] },
+    { "work": "chemistry", "text": "Draw the structural formula of caffeine", "tools": ["chemistry-structural-formulas"] },
+    { "work": "chemistry", "text": "Sketch the molecules for my organic chemistry lecture", "tools": ["chemistry-structural-formulas"] },
+    { "work": "mathematics", "text": "Typeset the equations of my thesis", "tools": ["science-math-mathml", "science-math-openmath"] },
+    { "work": "mathematics", "text": "Write down formulas with fractions and integrals", "tools": ["science-math-mathml", "science-math-openmath"] },
+    { "work": "mapping", "text": "Plot our delivery routes on a map", "tools": ["analysis-map", "data-gis-geojson"] },
+    { "work": "mapping", "text": "Mark the hiking trails and huts of the region", "tools": ["analysis-map", "data-gis-geojson"] },
+    { "work": "strategy", "text": "Map our value chain to decide what to build and what to buy", "tools": ["knowledge-wardley-map"] },
+    { "work": "strategy", "text": "Understand the feedback loops behind our growing customer churn", "tools": ["knowledge-causal-loop"] },
+    { "work": "research", "text": "Collect the websites and papers I read for my literature review", "tools": ["content-bookmark-website", "document-pdf"] },
+    { "work": "research", "text": "Analyse my survey results in a notebook with charts", "tools": ["science-computation-jupyter-notebook"] },
+    { "work": "writing", "text": "Write a handbook for new colleagues", "tools": ["document-markdown"] },
+    { "work": "writing", "text": "Draft the chapters of my novel", "tools": ["document-markdown"] },
+    { "work": "planning", "text": "Plan the milestones of our office move", "tools": ["knowledge-timeline"] },
+    { "work": "planning", "text": "List what the new booking system must do and keep track of it", "tools": ["requirements-hierarchical-designer"] },
+    { "work": "data", "text": "Keep a table of our suppliers and their contracts", "tools": ["knowledge-designer"] },
+    { "work": "data", "text": "Describe how customers, orders and products relate to each other", "tools": ["data-ontology", "data-knowledge-graph", "data-ontology-owl"] },
+    { "work": "software", "text": "A web shop in TypeScript with React and PostgreSQL", "choices": ["typescript", "react", "postgres"] },
+    { "work": "software", "text": "A command line tool in Python that converts files", "choices": ["python"] }
+  ]
+}

@@ -32,10 +32,11 @@ export function useSteps({
   step: number;
   reached: number;
   sized: boolean;
-  skipped: boolean;
+  /* the steps that ask nothing of what is being made: those between the first and the name for a copy of an example,
+     and those on technology and delivery for a project that is no software */
+  skipped: readonly number[];
   go: (step: number) => void;
 }) {
-  /* a step a copy of an example asks nothing in */
-  const asksNothing = (i: number): boolean => skipped && i > 0 && i < labels.length - 2;
+  const asksNothing = (i: number): boolean => skipped.includes(i);
   return { asksNothing, labels, step, reached, sized, go };
 }

@@ -170,6 +170,16 @@ export const restOn = async (page, on, shows, { x = 8, y = 8 } = {}) => {
   }
 };
 
+/* The kinds of solution show once the field of software is chosen on the first step of the New Project wizard (etalii.adp
+   spec 127): chooses it where it is not, and gives the button of the kind. */
+export async function kindOf(page, size) {
+  const field = page.locator('[data-field="software"]');
+  if ((await field.getAttribute('aria-checked')) !== 'true') {
+    await field.click();
+  }
+  return page.locator(`[data-size="${size}"]`);
+}
+
 /* Notes whether the infinity spark stays within the edges of a button while it stands in the place of its icon. It may show
    for a moment only, so it is measured as soon as it is there; what this answers tells it, or undefined where none showed. */
 export const watchSpark = async (page, selector) => {

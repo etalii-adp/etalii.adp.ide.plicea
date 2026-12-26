@@ -85,6 +85,7 @@ interface Listed {
     folder: string;
     about: string;
     icon: string;
+    field?: string;
     parts: string[];
     summary: string;
     branch: string;
@@ -122,6 +123,7 @@ export async function exampleOffers(): Promise<ProjectExample[]> {
         parts: example.parts,
         branch: example.branch,
         summary: example.summary,
+        field: example.field ?? '',
       }),
     );
 }

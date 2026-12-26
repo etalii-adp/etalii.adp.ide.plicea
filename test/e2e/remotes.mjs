@@ -1,6 +1,7 @@
 /* The warning of a repository that goes nowhere (etalii.adp spec 106, T009; FR-010 to FR-012, SC-002): while the
    project's repository has no remote the status bar says so in every view; a remote added in a terminal takes the
    warning away within two seconds, removing the last one brings it back, and pressing it sets a remote up. */
+import { kindOf } from './page.mjs';
 import '../git-settings.mjs';
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
@@ -186,7 +187,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     const make = async (name, choose, starts = 'none') => {
       await open(page, program, 'wizard/');
       await ready(page);
-      await page.locator('[data-size="console"]').click();
+      await (await kindOf(page, 'console')).click();
       while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
         await page.locator('.wz [data-next]').click();
       }
@@ -279,7 +280,7 @@ await test('the wizard asks where the repository goes: a hosting service, anothe
     execFileSync('git', ['remote', 'add', 'origin', 'https://example.org/dana/harbour.git'], { cwd: outer });
     await open(page, program, 'wizard/');
     await ready(page);
-    await page.locator('[data-size="console"]').click();
+    await (await kindOf(page, 'console')).click();
     while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
     }

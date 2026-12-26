@@ -34,7 +34,8 @@ export const needs = [
 export const discovery = {
   purpose: 'map',
   about: 'Draw points, lines and areas on a map, kept as GeoJSON.',
-  keywords: ['map', 'GIS', 'GeoJSON', 'geography', 'locations', 'areas', 'routes'],
+  keywords: ['map', 'GIS', 'GeoJSON', 'geography', 'locations', 'areas', 'routes', 'trails'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

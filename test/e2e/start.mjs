@@ -9,7 +9,7 @@ import { mkdir, readFile, symlink, utimes, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { row } from './page.mjs';
+import { kindOf, row } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -248,7 +248,7 @@ await test('started on a repository that holds no project the projects are liste
     await page.locator('#pj-new').click();
     await page.waitForURL(/\/wizard\//);
     await ready(page);
-    await page.locator('[data-size="console"]').click();
+    await (await kindOf(page, 'console')).click();
     while ((await page.locator('.wz-step.on').evaluate(step => step.lastChild.textContent)) !== 'Name and location') {
       await page.locator('.wz [data-next]').click();
     }

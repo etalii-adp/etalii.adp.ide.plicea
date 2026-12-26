@@ -42,6 +42,7 @@ export const discovery = {
   purpose: 'think',
   about: 'Branch out from one topic to collect and order ideas.',
   keywords: ['brainstorm', 'ideas', 'notes', 'tree', 'outline', 'FreeMind', 'structure'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

@@ -1,21 +1,28 @@
 /* The New Project wizard: what it asks, that its sizes, questions and recipes fit each other and the catalogue, and the
    project that is made of the answers. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/core/storage';
 import {
   areas as areasOf,
+  fields as fieldsOf,
   questions as questionsOf,
   recipes as recipesOf,
   sizes as sizesOf,
+  tools as toolsOf,
 } from '../../src/core/service/common/catalogue/wizard';
 import { exampleServer, opened, refused, soon } from './support';
+import { fieldOf, PURPOSES, SOFTWARE, type Purpose } from '../../src/core/platform/kind';
+import { toolDiscoveries, userTools } from '../../src/core/loader/set';
 
 const AREAS = areasOf();
 const QUESTIONS = questionsOf();
 const RECIPES = recipesOf();
 const SIZES = sizesOf();
+const FIELDS = fieldsOf();
+const TOOLS = toolsOf();
 
 /* the program's service on the examples: one of its own for a test */
 type Server = Awaited<ReturnType<typeof exampleServer>>;
@@ -70,7 +77,7 @@ async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
 /* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded
    here */
 const builtIn = new Set(
-  [...readFileSync('src/tools/ide/ide-symbols/0.0.1/client/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(
+  [...readFileSync('src/tools/ide/ide-symbols/0.0.1/client/icons.ts', 'utf8').matchAll(/^\s*'?([\w-]+)'?:/gm)].map(
     m => m[1],
   ),
 );
@@ -123,9 +130,11 @@ test('the sizes go from a console application up to a solution on a platform, an
 test('every option brings a recipe, and every recipe is made of what the catalogue knows and its level takes', async () => {
   const { storage } = await page();
   const { catalogue } = storage;
-  const optionIds = QUESTIONS.flatMap(q => q.options!.map(o => o.id!));
+  const asked = QUESTIONS.flatMap(q => q.options!.map(o => o.id!));
+  /* what can be chosen: the options of the questions, and the option of each tool (etalii.adp spec 127) */
+  const optionIds = [...new Set([...asked, ...TOOLS.map(tool => tool.option!)])];
   const ids = new Set<string>();
-  assert.equal(new Set(optionIds).size, optionIds.length, 'no option is there twice');
+  assert.equal(new Set(asked).size, asked.length, 'no option is there twice');
   for (const q of QUESTIONS) {
     for (const o of q.options!) {
       const sizes = q.sizes?.length ? q.sizes : SIZES.map(s => s.id!);
@@ -357,6 +366,108 @@ test('a project without a name, with a name that is taken or cannot be a folder,
   assert.equal((await ask('fine')).code, 'taken', 'the name of a project that was made is taken as well');
 });
 
+test('the wizard is handed every field and tool as the tools say them: none without what it is found by, none of a library, each kept by an option that brings one item (etalii.adp spec 127)', async () => {
+  const said = toolDiscoveries();
+  const kinds = userTools().kinds;
+  /* every kind whose tool says what it is for, of a purpose that is a field, is a tool of the wizard, and no other */
+  const expected = kinds
+    .filter(kind => Object.hasOwn(said, kind.called) && fieldOf(said[kind.called].purpose) && kind.stored !== '@')
+    .map(kind => kind.called);
+  assert.deepEqual(TOOLS.map(tool => tool.id).sort(), [...new Set(expected)].sort());
+  assert.ok(TOOLS.length > 60, `${TOOLS.length} tools are few`);
+  for (const tool of TOOLS) {
+    const discovery = said[tool.id!];
+    assert.notEqual(discovery.purpose, 'parts', `${tool.id} is a library`);
+    assert.notEqual(discovery.purpose, 'together', `${tool.id} is no field's`);
+    assert.equal(tool.field, fieldOf(discovery.purpose));
+    assert.equal(tool.about, discovery.about);
+    assert.deepEqual(tool.keywords, [...discovery.keywords]);
+    assert.equal(tool.here, true, 'every tool runs where the tests do');
+    /* its option brings its recipe, which holds one item of its kind */
+    const recipe = RECIPES.find(one => one.id === tool.recipe);
+    assert.ok(recipe, `${tool.id} has no recipe ${tool.recipe}`);
+    assert.deepEqual(recipe.needs, [tool.option]);
+    assert.deepEqual(recipe.sizes ?? [], []);
+    assert.deepEqual(
+      recipe.elements!.map(element => element.kind),
+      [tool.kind],
+    );
+    assert.ok(
+      AREAS.some(area => area.name === recipe.area),
+      `${recipe.area} is no area`,
+    );
+  }
+  /* a tool to think with keeps the option and the recipe it had, and has no second */
+  const offered = TOOLS.filter(tool => tool.option!.startsWith('km-'));
+  assert.equal(offered.length, userTools().offered.length);
+  for (const tool of offered) {
+    assert.equal(tool.recipe, tool.option!.replace(/^km-/, 'knowledge-'));
+    assert.ok(!RECIPES.some(recipe => recipe.id === `tool-${tool.id}`));
+  }
+  /* the fields are the purposes that are fields, in their order, each with its tools; software is one of them */
+  const order = [...new Set(Object.keys(PURPOSES).flatMap(purpose => fieldOf(purpose as Purpose) ?? []))];
+  assert.deepEqual(
+    FIELDS.map(field => field.id),
+    order.filter(id => TOOLS.some(tool => tool.field === id)),
+  );
+  assert.deepEqual(
+    FIELDS.filter(field => field.software).map(field => field.id),
+    [SOFTWARE],
+  );
+  for (const field of FIELDS) {
+    assert.deepEqual(
+      field.tools,
+      TOOLS.filter(tool => tool.field === field.id).map(tool => tool.id),
+    );
+    const usual = TOOLS.filter(tool => tool.field === field.id && tool.usual);
+    if (!field.software) {
+      assert.ok(usual.length >= 1 && usual.length <= 4, `${field.id} has ${usual.length} usual tools`);
+    }
+  }
+  assert.ok(SIZES.every(size => size.field === SOFTWARE));
+  assert.ok(QUESTIONS.every(question => question.fields?.join() === SOFTWARE));
+  const { storage } = await page();
+  assert.deepEqual(
+    storage.catalogue.fields.map(field => field.id),
+    FIELDS.map(field => field.id),
+  );
+  assert.equal(storage.catalogue.tools.length, TOOLS.length);
+  assert.ok(storage.catalogue.examples.every(example => FIELDS.some(field => field.id === example.field)));
+});
+
+test('a project that is no software is made of the tools that were kept, each as New makes it, and one of nothing is refused (etalii.adp spec 127)', async () => {
+  const { storage } = await page();
+  /* one tool of each of three fields that are no software, the last a field's own area's first */
+  const others = FIELDS.filter(field => !field.software).slice(0, 3);
+  const kept = others.map(field => TOOLS.find(tool => tool.field === field.id && tool.option!.startsWith('tool-'))!);
+  /* each in the area its tool says, or in one called as its field */
+  const areaOf = (tool: (typeof TOOLS)[number]): string => RECIPES.find(recipe => recipe.id === tool.recipe)!.area!;
+  const areasMade = AREAS.map(area => area.name!).filter(name => kept.some(tool => areaOf(tool) === name));
+  const made = await storage.projects.create({
+    name: 'Quartet',
+    sizeId: '',
+    optionIds: kept.map(tool => tool.option!),
+    recipeIds: [...kept.map(tool => tool.recipe!), 'console-csharp'],
+  });
+  const project = await opened(storage, made.id);
+  assert.deepEqual(names(project.solution.root), [...areasMade, 'Project brief']);
+  assert.ok(areasMade.length >= 1);
+  const area = child(project.solution.root, areaOf(kept[0]));
+  const first = area.children![0];
+  assert.equal(first.kind, kept[0].kind);
+  /* it starts with what New starts an item of its kind with */
+  const fresh = await project.solution.add(area, kept[0].kind!);
+  assert.equal(typeof (await read<unknown>(project, first)), typeof (await read<unknown>(project, fresh.item)));
+  assert.ok(
+    (await read<string>(project, child(project.solution.root, 'Project brief')))!.includes(
+      `Quartet was started as a project for ${others.map(field => field.label!.toLowerCase()).join(', ')}.`,
+    ),
+  );
+  const ask = (optionIds: string[]) =>
+    refused(storage.projects.create({ name: 'Nothing', sizeId: '', optionIds, recipeIds: [] }));
+  assert.equal((await ask([])).message, 'Choose what the project is for.');
+});
+
 test('an empty project is the solution alone, takes a first area, and is refused beside a kind, a choice, a recipe or an example (etalii.adp spec 125)', async () => {
   const { storage } = await page();
   const none = { sizeId: '', optionIds: [], recipeIds: [] };
@@ -378,7 +489,7 @@ test('an empty project is the solution alone, takes a first area, and is refused
   /* without the flag, no kind is still no project */
   assert.equal(
     (await refused(storage.projects.create({ name: 'Nothing', ...none }))).message,
-    'Choose what kind of solution it is.',
+    'Choose what the project is for.',
   );
   const made = await storage.projects.create({ name: 'Nothing', ...none, empty: true });
   assert.equal(made.name, 'Nothing');
@@ -408,4 +519,29 @@ test('another window hears of the project in its list, and is not told to draw e
     [...theirs.solution.all()].map(x => x.id),
     [...ours.solution.all()].map(x => x.id),
   );
+});
+
+test('the wizard names no tool and no field of work but software: what it shows of them is what the catalogue hands it (etalii.adp spec 127, FR-020, SC-006)', () => {
+  const folder = 'src/core/client/wizard';
+  const files = readdirSync(folder).filter(file => /\.tsx?$/.test(file));
+  assert.ok(files.length >= 6, files.join());
+  /* the folders and the labels of the tools, and the fields but that of software, as words in quotes */
+  const names = [
+    ...toolsOf().flatMap(tool => [tool.id ?? '', tool.label ?? '']),
+    ...fieldsOf()
+      .filter(field => !field.software)
+      .flatMap(field => [field.id ?? '', field.label ?? '']),
+  ].filter(name => name.length > 1);
+  assert.ok(names.length > 150, `${names.length} names`);
+  const found: string[] = [];
+  for (const file of files) {
+    const text = readFileSync(join(folder, file), 'utf8');
+    for (const name of names) {
+      const quoted = new RegExp(`(['"\`])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`);
+      if (quoted.test(text)) {
+        found.push(`${file} names ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(found, []);
 });

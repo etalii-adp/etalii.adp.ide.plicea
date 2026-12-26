@@ -5,7 +5,8 @@
    Each image of this folder is copied as well into the docs/ folder of the tools it shows (src/tools/<set>/<tool>/<version>/docs/),
    whose readme.md shows it; the images of TOOL_IMAGES are taken for those folders alone, where the catalogue has no
    image of a tool: the IDE's system tools and the administration portal. The kinds the examples hold none of are made
-   in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. */
+   in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. Each picture of a tool a
+   person finds gets a small one beside it (small.mjs), which the New Project wizard shows. */
 import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { versionOf } from '../../scripts/tool-needs.mjs';
 import { dirname, join } from 'node:path';
@@ -13,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { expand, row, viewAs } from '../../test/e2e/page.mjs';
 import { serve } from '../../test/e2e/serve.mjs';
+import { writeSmall } from './small.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -1143,6 +1145,8 @@ const copy = asked => {
 /* --copy takes no image, and copies those of this folder into the tools' docs/ folders */
 if (process.argv.includes('--copy')) {
   copy([]);
+  /* and the small picture of each that changed, for the New Project wizard (small.mjs) */
+  await writeSmall();
   process.exit(0);
 }
 const asked = process.argv.slice(2);
@@ -1264,4 +1268,5 @@ for (const key of [...new Set(images.map(contextOf))]) {
 await browser.close();
 await site.close?.();
 copy(asked);
+await writeSmall();
 process.exit(failed ? 1 : 0);

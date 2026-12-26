@@ -571,7 +571,24 @@ export function discoveryOf(shared: Partial<Pick<ToolShared, 'discovery'>> | und
     purpose: said.purpose as Purpose,
     about: said.about,
     keywords: keywords.filter((word): word is string => typeof word === 'string'),
+    ...(said.usual === true ? { usual: true as const } : {}),
   };
+}
+
+/* What a person finds the tools by, with what versions that were loaded say: each by the folder of its tool, as its
+   kind is called, where it has one. A version that says nothing leaves what was said. */
+export function discoveriesWith(
+  given: Readonly<Record<string, ToolDiscovery>> | undefined,
+  loaded: ReadonlyArray<{ readonly shared: Partial<Pick<ToolShared, 'discovery' | 'kind'>> }>,
+): Readonly<Record<string, ToolDiscovery>> {
+  const all: Record<string, ToolDiscovery> = { ...given };
+  for (const { shared } of loaded) {
+    const said = discoveryOf(shared);
+    if (said && shared.kind?.called) {
+      all[shared.kind.called] = said;
+    }
+  }
+  return all;
 }
 
 /* The tools that do not run at a place, by their folders: those that say they do not, and those that cannot run

@@ -33,6 +33,7 @@ import {
   needsGiven,
   PACKAGE_FILE,
   packageRefused,
+  discoveriesWith,
   discoveryOf,
   placesOf,
   importsRefused,
@@ -444,6 +445,12 @@ export class ProjectTools implements ToolsRun {
             this.given.statements,
             this.added.map(one => one.loaded),
           ),
+          /* what a person finds each by, with that of the tools Plicea comes with: the New Project wizard offers
+             and proposes a tool by it alone (etalii.adp spec 127, FR-021) */
+          discoveries: discoveriesWith(
+            this.came.discoveries,
+            this.added.map(one => one.loaded),
+          ),
         }
       : this.came;
     this.given = { ...this.given, tools: withAdded };
@@ -819,7 +826,11 @@ export class ProjectTools implements ToolsRun {
   }
   private withLoaded(loaded: readonly LoadedTool[], off: ReadonlySet<string> = new Set()): GivenTools {
     const { tools, statements } = this.given;
-    return { ...tools, user: setWithout(setWithLoaded(tools.user, statements, loaded), statements, off) };
+    return {
+      ...tools,
+      user: setWithout(setWithLoaded(tools.user, statements, loaded), statements, off),
+      discoveries: discoveriesWith(tools.discoveries, loaded),
+    };
   }
 
   /* whether a version found is a package of the folder of Plicea's own tools of a tool Plicea runs as it comes with it,

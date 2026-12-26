@@ -8,7 +8,20 @@ import {
   questions as questionsOf,
   recipes as recipesOf,
   sizes as sizesOf,
+  fields as fieldsOf,
+  tools as toolsOf,
 } from '../../src/core/service/common/catalogue/wizard';
+import {
+  askedForFields,
+  cardOf,
+  chooseField,
+  keepProposed,
+  keepTool,
+  toolOptions,
+  toolsOfFields,
+  type FieldTool,
+} from '../../src/core/client/wizard/wizard-fields';
+import { SOFTWARE } from '../../src/core/platform/kind';
 import {
   areasOf,
   asLastTime,
@@ -33,6 +46,7 @@ import {
   offeredOf,
   requestOf,
   asksNoRecipes,
+  goesOn,
   startEmpty,
   startWithExample,
   startWithSize,
@@ -153,7 +167,7 @@ test('an empty project is of no kind and no example, asks for nothing, and gives
 test('what stops a project is said with its step: nothing chosen, a name that cannot be used, an address that is not whole', () => {
   const answers = noAnswers();
   assert.deepEqual(stopsOf(answers, [], ''), [
-    { step: 'size', why: 'Choose what you are building.' },
+    { step: 'size', why: 'Choose what the project is for.' },
     { step: 'size', why: 'A project needs a name.' },
   ]);
   startWithSize(answers, SIZES[0]);
@@ -374,6 +388,14 @@ const ASKED = (sizeId: string): Set<string> =>
       .filter(question => !question.sizes?.length || question.sizes.includes(sizeId))
       .flatMap(question => (question.options ?? []).map(option => option.id ?? '')),
   );
+/* the tools a project can start with, as the page reads them */
+const TOOLS: FieldTool[] = toolsOf().map(tool => ({
+  id: tool.id ?? '',
+  field: tool.field ?? '',
+  option: tool.option ?? '',
+  usual: !!tool.usual,
+  here: tool.here !== false,
+}));
 const OFFER: Offer = {
   sizes: SIZES,
   examples: [example],
@@ -381,7 +403,9 @@ const OFFER: Offer = {
   recipes: RECIPES,
   workspaces: ['w1', 'w2'],
   services: ['github', 'gitlab'],
-  steps: 6,
+  steps: 7,
+  fields: fieldsOf().map(field => field.id ?? ''),
+  toolsOf: fields => toolOptions(fields, TOOLS),
 };
 const size = (id: string): AnswerSize => SIZES.find(one => one.id === id) ?? SIZES[0];
 const sorted = (set: Iterable<string>): string[] => [...set].sort();
@@ -465,7 +489,7 @@ test('answers that were left are written without an address, and gone on with as
   const at = new Date('2026-12-24T12:50:00Z');
   const left = leftOf(answers, 3, keptRemote('github', { owner: 'etalii-adp' }), at);
   assert.ok(left);
-  const text = JSON.stringify({ version: 1, left });
+  const text = JSON.stringify({ version: 3, left });
   assert.ok(!/:\/\/|@|address|typed"\s*:\s*"http/.test(text), text);
   const entry = entryOf(text, new Date('2026-12-25T00:00:00Z'));
   assert.deepEqual(entry?.left, left);
@@ -514,7 +538,7 @@ test('what was kept and is no longer offered is left out and counted, and nothin
   assert.equal(again?.gone, 4);
   assert.deepEqual(
     [again?.answers.workspace, again?.remote, again?.step, again?.answers.options.has('cobol')],
-    ['w1', undefined, 5, false],
+    ['w1', undefined, 6, false],
   );
   assert.deepEqual([...(again?.answers.touched ?? [])], []);
   assert.deepEqual([...(again?.answers.aside ?? [])], []);
@@ -533,16 +557,38 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   startWithSize(answers, size('web'), ASKED('web'), RECIPES);
   const left = leftOf(answers, 1, keptRemote('github', { owner: 'etalii-adp' }), new Date('2026-12-20T12:00:00Z'));
   const last = remembered(undefined, answers, RECIPES, keptRemote('github', { owner: 'etalii-adp' }));
-  const good = { version: 1, left, last };
+  const good = { version: 3, left, last };
   assert.deepEqual(entryOf(JSON.stringify(good), now), good);
-  assert.deepEqual(entryOf('{"version":1}', now), { version: 1 });
+  assert.deepEqual(entryOf('{"version":3}', now), { version: 3 });
+  /* what was kept before the fields of work is still read (etalii.adp spec 127, FR-027): a kind of solution was of the
+     field of software */
+  const { fields: _leftFields, ...leftThen } = left!;
+  const { fields: _lastFields, ...lastThen } = last;
+  assert.deepEqual(entryOf(JSON.stringify({ version: 1, left: leftThen, last: lastThen }), now), {
+    version: 3,
+    left: { ...leftThen, fields: [SOFTWARE], step: leftThen.step + 1 },
+    last: { ...lastThen, fields: [] },
+  });
+  /* and what was kept before the step of the tools: a step after the first is one further, the first is the first */
+  assert.deepEqual(entryOf(JSON.stringify({ version: 2, left, last }), now), {
+    version: 3,
+    left: { ...left, step: left!.step + 1 },
+    last,
+  });
+  assert.equal(entryOf(JSON.stringify({ version: 2, left: { ...left, step: 0 } }), now)?.left?.step, 0);
+  assert.deepEqual(
+    restored(entryOf(JSON.stringify({ version: 1, left: leftThen }), now)!.left!, OFFER)?.answers.fields,
+    [SOFTWARE],
+  );
   for (const bad of [
     '',
     'not json',
     'null',
     '[]',
     '"text"',
-    JSON.stringify({ ...good, version: 2 }),
+    JSON.stringify({ ...good, version: 4 }),
+    JSON.stringify({ ...good, left: { ...left, fields: 'software' } }),
+    JSON.stringify({ ...good, last: { ...last, fields: [1] } }),
     JSON.stringify({ left, last }),
     JSON.stringify({ ...good, more: 1 }),
     JSON.stringify({ ...good, left: { ...left, step: 'three' } }),
@@ -565,7 +611,7 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   assert.ok(old('2026-11-24T12:00:00Z'));
   assert.equal(old('2026-11-23T12:00:00Z'), undefined);
   assert.deepEqual(entryOf(JSON.stringify({ ...good, left: { ...left, at: '2026-01-01T00:00:00Z' } }), now), {
-    version: 1,
+    version: 3,
     last,
   });
 });
@@ -593,11 +639,13 @@ test('a project that was made remembers its hosting service, workspace and branc
   assert.deepEqual([after.remote, after.workspace, Object.keys(after.kinds)], [undefined, 'w1', ['web']]);
   /* filled in for the next where it is still offered */
   assert.deepEqual(rememberedNow(last, OFFER), {
+    fields: [SOFTWARE],
     workspace: 'w2',
     branch: 'trunk',
     remote: { host: 'github', fields: { owner: 'etalii-adp' } },
   });
   assert.deepEqual(rememberedNow({ ...last, workspace: 'w9', remote: { host: 'sourcehut', fields: {} } }, OFFER), {
+    fields: [SOFTWARE],
     workspace: '',
     branch: 'trunk',
     remote: undefined,
@@ -662,4 +710,183 @@ test('a location that holds a project or a repository is said before the project
   /* with no remote asked for, nothing is about the repository; what says nothing of a step is said with the name */
   assert.equal(refusalStep('git', 'The address is not one git takes.', false), 'name');
   assert.equal(refusalStep('', 'The storage does not answer.', false), 'name');
+});
+
+/* etalii.adp spec 127: a project is for one or more fields of work, of which software is one */
+test('a field brings the tools that are usual for it, more than one field holds, and a field that goes takes its tools with it (FR-005, FR-023)', () => {
+  const others = fieldsOf().filter(field => !field.software);
+  const [first, second] = others.map(field => field.id ?? '');
+  const usual = (field: string): string[] =>
+    toolsOfFields([field], TOOLS)
+      .filter(tool => tool.usual)
+      .map(tool => tool.option);
+  const answers = noAnswers();
+  assert.equal(started(answers), false);
+  chooseField(answers, first, TOOLS);
+  assert.ok(started(answers));
+  assert.deepEqual(answers.fields, [first]);
+  assert.deepEqual(sorted(answers.options), sorted(usual(first)));
+  assert.ok(usual(first).length >= 1);
+  /* the project of the field alone: no size, the choices of its usual tools, and their recipes */
+  answers.name = 'Quartet';
+  assert.deepEqual(stopsOf(answers, [], ''), []);
+  const request = requestOf(answers, RECIPES, '');
+  assert.deepEqual([request.sizeId, sorted(request.optionIds), request.empty], ['', sorted(usual(first)), false]);
+  assert.deepEqual(
+    sorted(request.recipeIds),
+    sorted(
+      toolsOf()
+        .filter(tool => usual(first).includes(tool.option ?? ''))
+        .map(tool => tool.recipe ?? ''),
+    ),
+  );
+  /* a second field beside it */
+  chooseField(answers, second, TOOLS);
+  assert.deepEqual(answers.fields, [first, second]);
+  assert.deepEqual(sorted(answers.options), sorted([...usual(first), ...usual(second)]));
+  /* a tool a person keeps is theirs, and one they put back stays put back when the field is chosen again */
+  const other = toolsOfFields([second], TOOLS).find(tool => !tool.usual)!;
+  const put = toolsOfFields([second], TOOLS).find(tool => tool.usual)!;
+  keepTool(answers, other, TOOLS);
+  keepTool(answers, put, TOOLS);
+  assert.ok(answers.options.has(other.option) && !answers.options.has(put.option));
+  chooseField(answers, second, TOOLS);
+  assert.deepEqual(answers.fields, [first]);
+  assert.deepEqual(sorted(answers.options), sorted(usual(first)));
+  chooseField(answers, second, TOOLS);
+  assert.ok(!answers.options.has(put.option), 'a tool that was put back came back');
+  /* a field with no tool kept makes no project, and says so */
+  chooseField(answers, first, TOOLS);
+  for (const tool of toolsOfFields([second], TOOLS)) {
+    if (answers.options.has(tool.option)) {
+      keepTool(answers, tool, TOOLS);
+    }
+  }
+  assert.deepEqual(stopsOf(answers, [], ''), [{ step: 'size', why: 'Keep a tool to start with.' }]);
+  /* a tool that does not run here is not kept */
+  const away = { ...other, here: false };
+  keepTool(answers, away, [away]);
+  assert.ok(!answers.options.has(away.option));
+});
+
+test('software is one field: it asks its kind, a kind is of it, and the tools of the other fields stay through a change of kind (FR-006, FR-024)', () => {
+  const other = fieldsOf().find(field => !field.software)?.id ?? '';
+  const answers = noAnswers();
+  answers.name = 'Shop';
+  chooseField(answers, SOFTWARE, TOOLS);
+  assert.deepEqual([answers.fields, answers.sizeId, [...answers.options]], [[SOFTWARE], '', []]);
+  assert.deepEqual(stopsOf(answers, [], ''), [{ step: 'size', why: 'Choose what kind of software it is.' }]);
+  assert.deepEqual(offeredOf(answers, RECIPES), []);
+  assert.deepEqual([started(answers), goesOn(answers)], [true, false], 'software goes on before its kind is said');
+  /* the kind alone makes what it made before the fields: the same request */
+  startWithSize(answers, size('web'), ASKED('web'), RECIPES, toolOptions(answers.fields, TOOLS));
+  const alone = noAnswers();
+  alone.name = 'Shop';
+  startWithSize(alone, size('web'), ASKED('web'), RECIPES);
+  assert.deepEqual(alone.fields, [SOFTWARE], 'a kind of solution is of the field of software');
+  assert.deepEqual(requestOf(answers, RECIPES, ''), requestOf(alone, RECIPES, ''));
+  /* another field beside it: its tools are chosen with the kind's choices, and stay when the kind changes */
+  chooseField(answers, other, TOOLS, ASKED('web'));
+  const brought = [...toolOptions([other], TOOLS)].filter(option => answers.options.has(option));
+  assert.ok(brought.length >= 1);
+  startWithSize(answers, size('console'), ASKED('console'), RECIPES, toolOptions(answers.fields, TOOLS));
+  assert.ok(brought.every(option => answers.options.has(option)));
+  assert.ok(size('console').suggests.every(option => answers.options.has(option)));
+  /* software goes: its kind and its choices go, and the tools of the other field are the project */
+  chooseField(answers, SOFTWARE, TOOLS, ASKED('console'));
+  assert.deepEqual([answers.fields, answers.sizeId], [[other], '']);
+  assert.deepEqual(sorted(answers.options), sorted(brought));
+  /* a copy of an example is of no field, and a field after it starts from the field alone */
+  startWithExample(answers, example, name => name);
+  assert.deepEqual(answers.fields, []);
+  chooseField(answers, other, TOOLS);
+  assert.deepEqual([answers.exampleId, answers.fields, answers.name], ['', [other], 'Shop']);
+  /* the questions of today are asked for software alone */
+  const asked = questionsOf().map(question => ({ id: question.id, fields: question.fields ?? [] }));
+  assert.deepEqual(askedForFields(asked, [other]), []);
+  assert.equal(askedForFields(asked, [other, SOFTWARE]).length, asked.length);
+});
+
+test('the fields are kept with what is left and remembered with the last project (FR-027)', () => {
+  const other = fieldsOf().find(field => !field.software)?.id ?? '';
+  const answers = noAnswers('w1');
+  chooseField(answers, other, TOOLS);
+  answers.name = 'Quartet';
+  const left = leftOf(answers, 0, undefined, new Date('2026-12-25T12:00:00Z'));
+  assert.deepEqual([left?.start, left?.fields], [{ fields: true }, [other]]);
+  const entry = entryOf(JSON.stringify({ version: 3, left }), new Date('2026-12-26T00:00:00Z'));
+  const again = restored(entry!.left!, OFFER);
+  assert.deepEqual(
+    [again?.answers.fields, sorted(again!.answers.options), again?.gone],
+    [[other], sorted(answers.options), 0],
+  );
+  /* a field that is no longer offered is left out and counted, and nothing is gone on with when none is left */
+  assert.equal(restored({ ...left!, fields: ['alchemy'] }, OFFER), undefined);
+  const less = restored({ ...left!, fields: [other, 'alchemy'] }, OFFER);
+  assert.deepEqual([less?.answers.fields, less?.gone], [[other], 1]);
+  /* the last project remembers its fields; a copy of an example leaves them as they were */
+  const last = remembered(undefined, answers, RECIPES, undefined);
+  assert.deepEqual(last.fields, [other]);
+  const copy = noAnswers('w1');
+  startWithExample(copy, example, name => name);
+  assert.deepEqual(remembered(last, copy, RECIPES, undefined).fields, [other]);
+  assert.deepEqual(rememberedNow({ ...last, fields: [other, 'alchemy'] }, OFFER).fields, [other]);
+});
+
+test('a proposal that is kept brings its tool and the field of that tool alone, and a choice of the detailed way brings software with that choice made (FR-011, FR-013)', () => {
+  const tool = TOOLS.find(one => one.field !== SOFTWARE && !one.usual && one.here)!;
+  const answers = noAnswers('w1');
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], [tool.option]]);
+  /* put back: the field stays, as a person may be choosing in it */
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], []]);
+  /* in a field that is chosen already, the tools that are kept stay */
+  const usual = toolsOfFields([tool.field], TOOLS).find(one => one.usual && one.here)!;
+  keepProposed(answers, { tool: usual.id }, TOOLS);
+  keepProposed(answers, { tool: tool.id }, TOOLS);
+  assert.deepEqual(sorted(answers.options), sorted([tool.option, usual.option]));
+  /* a choice of the detailed way: software, which asks its kind, and the choice stays through the kind that asks it */
+  const choice = [...ASKED('console')][0];
+  keepProposed(answers, { choice }, TOOLS);
+  assert.deepEqual([answers.fields, answers.options.has(choice), answers.sizeId], [[tool.field, SOFTWARE], true, '']);
+  startWithSize(
+    answers,
+    SIZES.find(size => size.id === 'console')!,
+    ASKED('console'),
+    RECIPES,
+    toolOptions(answers.fields, TOOLS),
+  );
+  assert.ok(answers.options.has(choice) && answers.options.has(tool.option));
+  /* one that does not run here is not kept, and one nobody offers is nothing */
+  const fresh = noAnswers('w1');
+  keepProposed(fresh, { tool: 'away' }, [{ ...tool, id: 'away', here: false }]);
+  keepProposed(fresh, { tool: 'nobody' }, TOOLS);
+  keepProposed(fresh, {}, TOOLS);
+  assert.deepEqual([fresh.fields, fresh.options.size], [[], 0]);
+});
+
+test('the card of a tool says what it is and what a project starts with, under the tool where there is room and over it where there is none (FR-018)', () => {
+  const tool = {
+    label: 'Score',
+    about: 'Write sheet music.',
+    picture: 'tools/packages/pictures/score.webp',
+    here: true,
+  };
+  const card = cardOf(tool, 'Music', ['Score'], { left: 100, top: 200, bottom: 224 }, 1280, 800);
+  assert.deepEqual(card, {
+    label: 'Score',
+    about: 'Write sheet music.',
+    picture: '../tools/packages/pictures/score.webp',
+    starts: 'The project starts with "Score" in Music.',
+    here: true,
+    top: 230,
+    left: 100,
+  });
+  /* near the bottom it is over the tool, near the right side it stays in the window */
+  const low = cardOf(tool, '', ['A', 'B'], { left: 1200, top: 700, bottom: 724 }, 1280, 800);
+  assert.deepEqual([low.top, low.left, low.starts], [364, 974, 'The project starts with "A" and "B".']);
+  /* one that does not run here says so, and one with nothing to start with says nothing of it */
+  const away = cardOf({ ...tool, here: false, picture: '' }, 'Music', [], { left: 0, top: 0, bottom: 20 }, 1280, 800);
+  assert.deepEqual([away.here, away.picture, away.starts, away.left], [false, '', '', 6]);
 });

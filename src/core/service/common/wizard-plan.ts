@@ -88,13 +88,24 @@ export function planOf(
   }
   const size = wizard.sizes.find(size => size.id === request.sizeId);
   const chosen = new Set(request.optionIds);
-  if (!size) {
+  /* A project that is no software has no size (etalii.adp spec 127): it is made of the tools that were kept, each
+     by its option. One with neither a size nor a choice is of nothing, and a size that is not offered is none. */
+  if (!size && request.sizeId) {
     throw new Refused('invalid', 'Choose what kind of solution it is.');
+  }
+  if (!size && !chosen.size) {
+    throw new Refused('invalid', 'Choose what the project is for.');
   }
   /* only what is offered for the answers is made, in the order the wizard lists it */
   const recipes = wizard.recipes.filter(
-    recipe => fits(recipe, size.id, chosen) && request.recipeIds.includes(recipe.id),
+    recipe => fits(recipe, size?.id ?? '', chosen) && request.recipeIds.includes(recipe.id),
   );
+  /* the fields of the tools that were kept, as the wizard calls them, for what is said of the project */
+  const kept = wizard.tools.filter(tool => recipes.some(recipe => recipe.id === tool.recipe));
+  const fields = wizard.fields.filter(field => kept.some(tool => tool.field === field.id)).map(field => field.label);
+  const started = size
+    ? `${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${size.label.toLowerCase()}`
+    : `a project for ${fields.length ? fields.join(', ').toLowerCase() : 'what is yet to be chosen'}`;
 
   const all: Planned[] = [];
   const make = (
@@ -177,7 +188,7 @@ export function planOf(
   if (brief) {
     brief.document = [
       `# ${markdownText(name)}`,
-      `${markdownText(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${markdownText(size.label.toLowerCase())}. ${markdownText(size.about)}`,
+      `${markdownText(name)} was started as ${markdownText(started)}.${size ? ` ${markdownText(size.about)}` : ''}`,
       ...(answers.length
         ? [
             '## What it is built with',
@@ -208,6 +219,6 @@ export function planOf(
     root,
     all,
     brief,
-    about: `${size.label} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
+    about: `${size?.label ?? (fields.join(', ') || 'Project')} · ${made} ${made === 1 ? 'item' : 'items'} from ${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`,
   };
 }

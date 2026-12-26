@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { errorsTo, expand, KEYS, quiet, row, shownText, typed, viewAs } from './page.mjs';
+import { errorsTo, expand, KEYS, kindOf, quiet, row, shownText, typed, viewAs } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -587,7 +587,7 @@ async function madeOnEmpty(page) {
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
   await ready(page);
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   for (let step = 0; step < 4; step++) {
     await page.locator('.wz [data-next]').click();
   }
@@ -1217,11 +1217,21 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await wizard(page);
   /* nothing goes on before it is said what is being built */
   assert(
-    (await page.locator('.wz-size').count()) === 6 && (await page.locator('.wz-size.on').count()) === 0,
-    'the wizard does not offer its six kinds of solution, or chose one itself',
+    (await page.locator('.wz-field').count()) >= 2 &&
+      (await page.locator('.wz-field.on').count()) === 0 &&
+      (await page.locator('.wz-size').count()) === 0,
+    'the wizard does not offer the fields of work, or chose one itself',
+  );
+  /* software is one field of them, and opens to the six kinds of solution, none chosen */
+  await page.locator('[data-field="software"]').click();
+  assert(
+    (await page.locator('.wz-field[data-field="software"]').count()) === 1 &&
+      (await page.locator('.wz-size').count()) === 6 &&
+      (await page.locator('.wz-size.on').count()) === 0,
+    'the field of software does not offer its six kinds of solution, or chose one itself',
   );
   assert(
-    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz-step:disabled').count()) === 5,
+    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz-step:disabled').count()) === 6,
     'the wizard goes on without a kind of solution',
   );
   assert(
@@ -1229,7 +1239,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
       'Console application,Web application,Mobile app,Backend service,Distributed system,Platform solution',
     'the kinds of solution are not listed from small to large',
   );
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   assert(
     (await page.locator('[data-size="web"]').getAttribute('aria-checked')) === 'true' &&
       (await page.locator('[data-size="web"]').evaluate(e => e === document.activeElement)),
@@ -1447,7 +1457,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   await page.goto(site.url + 'projects/index.html');
   await ready(page);
   await wizard(page);
-  await page.locator('[data-size="console"]').dblclick();
+  await (await kindOf(page, 'console')).dblclick();
   assert(
     (await stepAt(page)) === 'Technology' &&
       (await page.locator('.wz-q legend b').allInnerTexts()).join() ===
@@ -1484,6 +1494,125 @@ await test('wizard: a web application is asked what it is built with, and the hi
   );
 });
 
+await test('wizard: a project is for a field of work, of which software is one; a field, a name and Create Project make it with the tools that are usual, and the next one starts from that field (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  /* in the browser, where what the wizard remembers is kept */
+  const home = site.url + 'projects/index.html?backend=browser';
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  const fields = await page.locator('.wz-field').evaluateAll(list => list.map(e => e.dataset.field));
+  /* of what a person is first offered, one choice is about software (SC-001), and it is no larger than another */
+  assert(
+    fields.length >= 3 &&
+      fields.filter(field => field === 'software').length === 1 &&
+      (await page.locator('.wz-size').count()) === 0 &&
+      (await page.locator('.wz-field.on').count()) === 0,
+    `the first step offers ${fields.join()}, with a kind of solution or a field chosen`,
+  );
+  const sizes = await page
+    .locator('.wz-field')
+    .evaluateAll(list => list.map(e => Math.round(e.getBoundingClientRect().width)));
+  assert(new Set(sizes).size === 1, `a field is larger than another: ${sizes.join()}`);
+  assert(
+    (await page.locator('.wz-ex .wz-of').count()) === (await page.locator('.wz-ex').count()),
+    'an example does not say the field it is of',
+  );
+  const others = fields.filter(field => field !== 'software');
+  let last = '';
+  for (const [i, field] of others.entries()) {
+    if (i) {
+      await page.goto(home);
+      await ready(page);
+      await wizard(page);
+      /* the field of the last project is chosen when the wizard opens, and says nothing is wrong yet */
+      const on = await page.locator('.wz-field.on').evaluateAll(list => list.map(e => e.dataset.field));
+      assert(
+        on.join() === last && (await page.locator('.wz-stop').count()) === 0,
+        `the wizard opens with ${on.join() || 'no field'} after a project of ${last}, or says what stops it`,
+      );
+      await page.locator(`[data-field="${last}"]`).click();
+      assert((await page.locator('.wz-tool').count()) === 0, 'a field that is no longer chosen leaves its tools');
+    }
+    /* one press: the field, which brings its usual tools */
+    await page.locator(`[data-field="${field}"]`).click();
+    const label = await page.locator(`[data-field="${field}"] b`).innerText();
+    const kept = (await page.locator('.wz-tool.on').allInnerTexts()).map(text => text.trim());
+    assert(kept.length >= 1 && kept.length <= 4, `${field} starts with ${kept.length} tools`);
+    assert(
+      (await page.locator('.wz-size').count()) === 0 &&
+        (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+      `${field} asks a kind of solution, or its step has to be scrolled`,
+    );
+    await page.locator('#wz-name').fill(`Field ${i + 1}`);
+    assert(
+      (await page.locator('.wz-now [data-now="made"]').innerText()).startsWith(label),
+      `the wizard does not say that the project is for ${label}`,
+    );
+    /* the second press: Create Project, on the first step */
+    await page.locator('.wz [data-create]').click();
+    await page.waitForURL(/ide/);
+    await ready(page);
+    /* every area it starts with, opened: a tool's item is in the area its tool says, or in one called as its field */
+    for (const area of (await lines(page, '#tree .row')).filter(line => line.startsWith('1 '))) {
+      if (area.slice(2) !== 'Project brief') {
+        await expand(page, area.slice(2));
+      }
+    }
+    const rows = await lines(page, '#tree .row');
+    /* one item for each tool that was kept, under the areas, and the brief beside them */
+    const items = rows.filter(line => line.startsWith('2 '));
+    assert(
+      rows[0] === `0 Field ${i + 1}` && items.length === kept.length,
+      `the project of ${field} opens with ${rows.join()}, not with an item for each of ${kept.join()}`,
+    );
+    last = field;
+  }
+  /* the next project of that field: its name and one press */
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  await page.locator('#wz-name').fill('Once more');
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  /* software: the field, the kind and Create Project (SC-005), with the steps of today behind Next */
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  await page.locator(`[data-field="${last}"]`).click();
+  await page.locator('[data-field="software"]').click();
+  assert(
+    (await page.locator('.wz [data-next]').isDisabled()) && (await page.locator('.wz [data-create]').isDisabled()),
+    'the field of software goes on before its kind is said',
+  );
+  await page.locator('#wz-name').fill('Three presses');
+  assert(
+    (await page.locator('.wz-stop').allInnerTexts()).join().includes('Choose what kind of software it is.'),
+    'the wizard does not ask the kind of software',
+  );
+  await page.locator('[data-size="console"]').click();
+  assert(
+    await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight),
+    'the first step has to be scrolled once software shows its kinds',
+  );
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  /* and where software is remembered, the kind and Create Project */
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-field.on').evaluateAll(list => list.map(e => e.dataset.field))).join() === 'software' &&
+      (await page.locator('.wz-size').count()) === 6,
+    'the wizard does not open with software and its kinds after a project of software',
+  );
+  await page.locator('#wz-name').fill('Two presses');
+  await page.locator('[data-size="web"]').click();
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+});
+
 await test('wizard: every kind of solution makes a project that opens, from a console application to a platform, on a narrow window as well', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'projects/index.html?backend=empty');
@@ -1495,7 +1624,7 @@ await test('wizard: every kind of solution makes a project that opens, from a co
       await page.setViewportSize({ width: 400, height: 780 });
     }
     await wizard(page);
-    await page.locator(`[data-size="${size}"]`).click();
+    await (await kindOf(page, size)).click();
     await next(page);
     await next(page);
     await next(page);
@@ -1579,12 +1708,12 @@ await test('wizard: a kind, a name and Create Project on the first step make the
       await page.locator('#wz-name').fill('Short console');
       assert(
         (await create.isDisabled()) &&
-          (await page.locator('.wz-stop').allInnerTexts()).join().includes('Choose what you are building.'),
+          (await page.locator('.wz-stop').allInnerTexts()).join().includes('Choose what the project is for.'),
         'a name alone makes a project, or what is missing is not said',
       );
       await page.locator('#wz-name').fill('');
     }
-    await page.locator(`[data-size="${size}"]`).click();
+    await (await kindOf(page, size)).click();
     assert(await create.isDisabled(), `a ${size} without a name can be made`);
     await page.locator('#wz-name').fill('Short ' + size);
     assert(await create.isEnabled(), `a ${size} with a name cannot be made on the first step`);
@@ -1609,7 +1738,7 @@ await test('wizard: a kind, a name and Create Project on the first step make the
 
     /* the detailed way, with nothing changed */
     await wizard(page);
-    await page.locator(`[data-size="${size}"]`).click();
+    await (await kindOf(page, size)).click();
     await next(page);
     assert(await create.isDisabled(), 'a later step makes a project that has no name');
     await next(page);
@@ -1668,7 +1797,7 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
       (await page.locator('.wz-now [data-now="made"]').innerText()).startsWith('A copy of '),
     'a copy of an example cannot be made on the first step',
   );
-  await page.locator('[data-size="service"]').click();
+  await (await kindOf(page, 'service')).click();
   assert((await page.locator('#wz-name').inputValue()) === '', 'the name of an example stays with another kind');
   for (const [name, why] of [
     [taken.toLowerCase(), `There is already a project called "${taken.toLowerCase()}".`],
@@ -1718,7 +1847,7 @@ await test('wizard: a name that cannot be used is said while it is typed, Create
   );
   await page.locator('[data-host="none"]').click();
   /* the keyboard alone: back to the first step, another name, and the project */
-  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
   await page.locator('#wz-name').focus();
   await page.keyboard.press('Control+A');
   await page.keyboard.type('Tide tables 2');
@@ -1749,7 +1878,7 @@ await test('wizard: an empty project is asked only its name and where it is kept
     'an empty project is chosen by itself, or the first step has to be scrolled to offer it',
   );
   /* it takes the place of a kind, and a kind takes its place again */
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   await empty.click();
   assert(
     (await empty.getAttribute('aria-checked')) === 'true' &&
@@ -1757,7 +1886,7 @@ await test('wizard: an empty project is asked only its name and where it is kept
       (await page.locator('.wz [data-create]').isDisabled()),
     'an empty project is chosen beside a kind, or is made without a name',
   );
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   assert((await empty.getAttribute('aria-checked')) === 'false', 'a kind is chosen beside an empty project');
   await empty.click();
   await page.locator('#wz-name').fill('Blank slate');
@@ -1769,14 +1898,14 @@ await test('wizard: an empty project is asked only its name and where it is kept
   await next(page);
   assert(
     (await stepAt(page)) === 'Name and location' &&
-      /* the three steps between, and the last, which was not reached yet */
-      (await page.locator('.wz-step:disabled').count()) === 4 &&
+      /* the four steps between, and the last, which was not reached yet */
+      (await page.locator('.wz-step:disabled').count()) === 5 &&
       (await page.locator('#wz-name').inputValue()) === 'Blank slate' &&
       (await page.locator('.wz-ans').count()) === 0,
     `an empty project is asked more than its name and place: at ${await stepAt(page)}`,
   );
   await page.locator('.wz [data-back]').click();
-  assert((await stepAt(page)) === 'Solution', 'Back from the name of an empty project does not go to the first step');
+  assert((await stepAt(page)) === 'Project', 'Back from the name of an empty project does not go to the first step');
   await page.locator('.wz [data-create]').click();
   await page.waitForURL(/ide/);
   await ready(page);
@@ -1839,7 +1968,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
     'an example does not say all of what it is and shows, or the first step has to be scrolled',
   );
   for (const size of ['console', 'web', 'mobile', 'service', 'distributed', 'platform']) {
-    await page.locator(`[data-size="${size}"]`).click();
+    await (await kindOf(page, size)).click();
     await next(page);
     const usual = await chosen(page);
     assert(
@@ -2069,7 +2198,7 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
     (await page.locator('.wz-left').count()) === 0 && (await page.locator('[data-forget]').count()) === 0,
     'a wizard that was never left offers to go on, or to forget',
   );
-  await page.locator('[data-size="service"]').click();
+  await (await kindOf(page, 'service')).click();
   await page.locator('#wz-name').fill('Meter hub');
   await next(page);
   await page.locator('#wz-seek').fill('python');
@@ -2128,7 +2257,7 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
   /* another kind of solution: what is usual for it, with what the person chose themselves */
   await page.locator('.wz-step').first().click();
   const before = await page.locator('.wz-now [data-now="made"]').innerText();
-  await page.locator('[data-size="distributed"]').click();
+  await (await kindOf(page, 'distributed')).click();
   await next(page);
   const now = await chosen(page);
   assert(
@@ -2140,7 +2269,7 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
   /* what was taken out stays out where the new kind has it as usual too */
   await page.locator('.wz [data-opt="kafka"]').click();
   await page.locator('.wz-step').first().click();
-  await page.locator('[data-size="platform"]').click();
+  await (await kindOf(page, 'platform')).click();
   await next(page);
   assert(
     !(await chosen(page)).includes('kafka') && (await chosen(page)).includes('python'),
@@ -2196,7 +2325,7 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
   /* what cannot be trusted is not offered and is removed: no JSON, another version, an address in it, too old */
   for (const [what, entry] of [
     ['is no JSON', 'not json'],
-    ['is of another version', JSON.stringify({ version: 2, left })],
+    ['is of another version', JSON.stringify({ version: 9, left })],
     ['holds an address', JSON.stringify({ version: 1, left: { ...left, address: 'https://user:token@host/x.git' } })],
     [
       'holds an address as a part of one',
@@ -2235,7 +2364,7 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
     (await page.locator('.wz-left').count()) === 0 && (await page.locator('[data-forget]').count()) === 0,
     'what another person left in this browser is offered',
   );
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   await page.locator('.wz [data-x]').click();
   await projectsAgain(page);
   const both = await wizardKept(page);
@@ -2246,6 +2375,469 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
   );
 });
 
+/* Everything the browser keeps for the site that holds a word: what is under each name of its two stores, and what is
+   in each database, with the bytes read as text. */
+const keptWith = (page, word) =>
+  page.evaluate(async word => {
+    const has = (value, seen = new Set()) => {
+      if (typeof value === 'string') {
+        return value.includes(word);
+      }
+      if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) {
+        const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer);
+        return new TextDecoder().decode(bytes).includes(word);
+      }
+      if (!value || typeof value !== 'object' || seen.has(value)) {
+        return false;
+      }
+      seen.add(value);
+      return (value instanceof Map ? [...value.entries()].flat() : Object.entries(value).flat()).some(one =>
+        has(one, seen),
+      );
+    };
+    const found = [];
+    for (const [called, store] of [
+      ['localStorage', localStorage],
+      ['sessionStorage', sessionStorage],
+    ]) {
+      for (const name of Object.keys(store)) {
+        if (has(name) || has(store.getItem(name))) {
+          found.push(`${called} ${name}`);
+        }
+      }
+    }
+    const asked = request =>
+      new Promise((done, failed) => {
+        request.onsuccess = () => done(request.result);
+        request.onerror = () => failed(request.error);
+      });
+    for (const { name } of await indexedDB.databases()) {
+      const database = await asked(indexedDB.open(name));
+      for (const store of database.objectStoreNames) {
+        const from = database.transaction(store).objectStore(store);
+        const [keys, values] = [await asked(from.getAllKeys()), await asked(from.getAll())];
+        keys.forEach((key, i) => {
+          if (has(key) || has(values[i])) {
+            found.push(`${name} ${store} ${String(key)}`);
+          }
+        });
+      }
+      database.close();
+    }
+    return found;
+  }, word);
+
+await test('wizard: what a person types of what they want to do proposes the tools that fit, each with the words that made it fit, within a frame; a proposal that is kept brings its tool and its field alone, and what was typed is kept nowhere and sent nowhere (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  /* a word no tool has, which is looked for afterwards wherever something could be kept */
+  const MARKER = 'Zyqxwvut';
+  const sent = [];
+  page.on('request', request => {
+    if (`${request.url()} ${request.postData() ?? ''}`.includes(MARKER)) {
+      sent.push(request.url());
+    }
+  });
+  const home = site.url + 'projects/index.html?backend=browser';
+  await page.goto(home);
+  await ready(page);
+  await wizard(page);
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 && (await page.locator('.wz-ex').count()) > 0,
+    'the wizard proposes something before anything is typed, or opens without its examples',
+  );
+  /* nothing fits words no tool has: that is said, and the fields are what there is */
+  await page.locator('#wz-described').fill(`${MARKER} plugh`);
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 &&
+      (await page.locator('.wz-proposals').innerText()).includes('Nothing fits') &&
+      (await page.locator('.wz-field').count()) >= 3,
+    'words no tool has propose something, or the wizard does not say that nothing fits beside the fields',
+  );
+  /* a proposal is there within one frame of what is typed (SC-008) */
+  const said = `Write the score of the ${MARKER} quartet as sheet music`;
+  const within = await page.evaluate(async text => {
+    const field = document.querySelector('#wz-described');
+    field.value = text;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(done => requestAnimationFrame(done));
+    return document.querySelectorAll('.wz-prop').length;
+  }, said);
+  assert(within >= 1 && within <= 6, `${within} proposals one frame after a description is typed`);
+  const proposals = await page.locator('.wz-prop').evaluateAll(list =>
+    list.map(one => ({
+      id: one.dataset.prop,
+      name: one.querySelector('b').textContent,
+      field: one.querySelector('.wz-of').textContent,
+      why: one.querySelector('em').textContent,
+    })),
+  );
+  /* each says the field it is of and the typed words that made it fit, and none is there for the marker */
+  for (const one of proposals) {
+    const words = [...one.why.matchAll(/"([^"]+)"/g)].map(match => match[1]);
+    assert(
+      one.field && words.length >= 1 && words.every(word => said.toLowerCase().split(/\W+/).includes(word)),
+      `${one.name} is proposed for ${one.why || 'nothing'}, of ${one.field || 'no field'}`,
+    );
+  }
+  assert(
+    proposals[0].why.includes('"score"') && proposals[0].why.includes('"sheet"'),
+    `the first proposal for a score as sheet music is ${proposals[0].name}, which ${proposals[0].why}`,
+  );
+  assert(
+    (await page.locator('.wz-ex').count()) === 0 &&
+      (await page.locator('.wz-field.on').count()) === 0 &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    'the proposals are shown beside the examples, choose a field unasked, or have to be scrolled',
+  );
+  /* kept with one press: its tool and the field of that tool, and nothing else */
+  await page.locator('.wz-prop').first().click();
+  const fields = await page.locator('.wz-field.on b').allInnerTexts();
+  assert(
+    fields.join() === proposals[0].field &&
+      (await page.locator('.wz-prop.on').count()) === 1 &&
+      (await page.locator('.wz-prop').first().getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-tool.on').allInnerTexts()).map(text => text.trim()).join() === proposals[0].name &&
+      (await page.locator('.wz-now [data-now="made"]').innerText()).includes('1 item'),
+    `keeping ${proposals[0].name} chose ${fields.join() || 'no field'} or brought more than its tool`,
+  );
+  /* put back and kept again */
+  await page.locator('.wz-prop').first().click();
+  assert((await page.locator('.wz-tool.on').count()) === 0, 'a proposal that is put back stays kept');
+  await page.locator('.wz-prop').first().click();
+  /* a choice of the detailed way is proposed by its name, and kept it chooses software with that choice made */
+  await page.locator('#wz-described').fill(`a ${MARKER} tool in python`);
+  const choice = page.locator('.wz-prop[data-prop="python"]');
+  await choice.click();
+  assert(
+    (await page.locator('[data-field="software"]').getAttribute('aria-checked')) === 'true' &&
+      (await choice.getAttribute('aria-checked')) === 'true' &&
+      (await page.locator('.wz-size').count()) === 6,
+    'a kept choice of the detailed way does not choose software, or software does not ask its kind',
+  );
+  await page.locator('[data-size="console"]').click();
+  /* past the tools of the field that was chosen before */
+  await next(page);
+  await next(page);
+  assert(
+    (await stepAt(page)) === 'Technology' &&
+      (await page.locator('.wz [data-opt="python"]').getAttribute('aria-checked')) === 'true',
+    'the choice that was kept is not made on its step',
+  );
+  /* left: what the wizard keeps holds the answers and no word of the description (FR-016) */
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  const left = Object.values(await wizardKept(page)).join();
+  assert(left.includes('python') && !left.includes(MARKER), `what is kept of a wizard that was left: ${left}`);
+  assert(!(await keptWith(page, MARKER)).length, `the description is kept in ${(await keptWith(page, MARKER)).join()}`);
+  /* gone on with: nothing is typed there */
+  await wizard(page);
+  await page.locator('[data-go-on]').click();
+  await page.locator('.wz [data-step="0"]').click();
+  assert(
+    (await page.locator('#wz-described').inputValue()) === '' && (await page.locator('.wz-prop').count()) === 0,
+    'a wizard that is gone on with shows a description again',
+  );
+  /* made: the marker is in nothing the browser keeps, the files of the project among it, and in no request */
+  await page.locator('#wz-described').fill(`${MARKER} score`);
+  await page.locator('#wz-name').fill('Quartet');
+  await page.locator('.wz [data-create]').click();
+  await page.waitForURL(/ide/);
+  await ready(page);
+  assert((await lines(page, '#tree .row'))[0] === '0 Quartet', 'the project is not made');
+  const kept = await keptWith(page, MARKER);
+  assert(!kept.length && !page.url().includes(MARKER), `the description is kept in ${kept.join()}, or in the address`);
+  assert((await keptWith(page, 'Quartet')).length > 0, 'the look through what the browser keeps finds nothing at all');
+  assert(!sent.length, `the description was sent to ${sent.join()}`);
+});
+
+await test('wizard: a tool that is pointed at or has the focus shows its card, with its picture, what it is and what the project starts with; no picture is asked for before, and a tool that does not run here says so and is not kept (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const pictures = [];
+  page.on('request', request => {
+    if (/\/pictures\/[^/]+\.webp$/.test(request.url())) {
+      pictures.push(request.url().split('/').pop());
+    }
+  });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await wizard(page);
+  const fields = await page.locator('.wz-field').evaluateAll(list => list.map(e => e.dataset.field));
+  await page.locator(`[data-field="${fields.find(field => field !== 'software')}"]`).click();
+  const card = page.locator('#wz-card');
+  assert(
+    (await card.isHidden()) && !pictures.length,
+    `a card shows or ${pictures.join()} is asked for before a tool is pointed at`,
+  );
+  /* pointed at: the card is of that tool, over the page, and moves nothing of the step */
+  const tool = page.locator('.wz-tool').first();
+  const [id, name] = [await tool.getAttribute('data-tool'), (await tool.innerText()).trim()];
+  const before = await page.locator('.wz-body').evaluate(e => e.scrollHeight);
+  await tool.hover();
+  await card.locator('img').evaluate(image => image.decode());
+  const said = (await card.innerText()).split('\n').filter(Boolean);
+  assert(
+    said[0] === name && said[1].length > 12 && said[2].startsWith('The project starts with "') && said.length === 3,
+    `the card of ${name} says ${said.join(' | ')}`,
+  );
+  assert(
+    pictures.join() === `${id}.webp` &&
+      (await card.locator('img').evaluate(image => image.naturalWidth)) === 480 &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight)) === before,
+    `the card of ${name} shows no small picture of its own (${pictures.join()}), or moves the step`,
+  );
+  const [box, view] = [await card.boundingBox(), page.viewportSize()];
+  assert(
+    box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height,
+    `the card is not within the window: ${JSON.stringify(box)}`,
+  );
+  await page.mouse.move(5, 5);
+  assert(await card.isHidden(), 'the card stays when its tool is no longer pointed at');
+  /* by the keyboard alone: the tool that has the focus is described by its card */
+  await page.locator('[data-help]').focus();
+  await page.keyboard.press('Tab');
+  assert(
+    (await page.evaluate(() => document.activeElement?.dataset.tool)) === id &&
+      (await tool.getAttribute('aria-describedby')) === 'wz-card' &&
+      (await card.getAttribute('role')) === 'tooltip' &&
+      (await card.locator('b').innerText()) === name,
+    'a tool that gets the focus is not described by its card',
+  );
+  await page.keyboard.press('Space');
+  const on = await tool.getAttribute('aria-checked');
+  await page.keyboard.press('Space');
+  assert(on !== (await tool.getAttribute('aria-checked')), 'a tool is not kept or put back with the keyboard');
+  /* a proposal has the card of its tool as well */
+  await page.locator('#wz-described').fill(name);
+  const proposal = page.locator(`.wz-prop[data-prop="${id}"]`);
+  await proposal.hover();
+  assert((await card.locator('b').innerText()) === name, 'a proposal shows no card of its tool');
+  /* a tool that does not run here says so on its card, and is not kept */
+  await page.mouse.move(5, 5);
+  await page.locator('#wz-described').fill('');
+  const away = page.locator('.wz-tool[aria-disabled="true"]');
+  if (!(await away.count())) {
+    for (const field of fields.filter(one => one !== 'software')) {
+      if ((await page.locator(`[data-field="${field}"]`).getAttribute('aria-checked')) !== 'true') {
+        await page.locator(`[data-field="${field}"]`).click();
+      }
+    }
+  }
+  assert((await away.count()) >= 1, 'every tool runs in the online version: none shows that it does not');
+  await away.first().hover();
+  assert((await card.innerText()).includes('cannot be kept here'), 'a tool that does not run here does not say so');
+  await away.first().click({ force: true });
+  assert((await away.first().getAttribute('aria-checked')) === 'false', 'a tool that does not run here is kept');
+});
+
+await test("wizard: Help me choose asks at most four questions made of the fields' and the tools' own sentences, each of which can be passed, and proposes the tools of the answers, which are kept as any proposal and remembered nowhere (etalii.adp spec 127)", async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await wizard(page);
+  const fields = await page
+    .locator('.wz-field')
+    .evaluateAll(list => list.map(e => [e.dataset.field, e.querySelector('small').textContent]));
+  await page.locator('[data-help]').click();
+  /* the first question: the sentence of every field, in the place of the fields, and nothing is chosen for it */
+  const first = await page.locator('.wz-say').evaluateAll(list => list.map(e => [e.dataset.ans, e.textContent]));
+  assert(
+    JSON.stringify(first) === JSON.stringify(fields) &&
+      (await page.locator('.wz-field').count()) === 0 &&
+      (await page.locator('.wz-ex').count()) === 0 &&
+      (await page.locator('[data-answered]').isDisabled()) &&
+      (await page.evaluate(() => document.activeElement?.classList.contains('wz-say'))),
+    `the first question does not ask the fields by their sentences: ${JSON.stringify(first)}`,
+  );
+  /* three fields are answered, of which the first two that are no software are asked about, with the keyboard */
+  const others = fields.map(([id]) => id).filter(id => id !== 'software');
+  await page.keyboard.press('Space');
+  for (const id of others.slice(0, 2)) {
+    if ((await page.locator(`[data-ans="${id}"]`).getAttribute('aria-checked')) !== 'true') {
+      await page.locator(`[data-ans="${id}"]`).click();
+    }
+  }
+  if (!others.slice(0, 2).includes(first[0][0])) {
+    await page.locator(`[data-ans="${first[0][0]}"]`).click();
+  }
+  await page.locator('[data-answered]').click();
+  /* a field's question: sentences of its tools, none of which is a tool's name */
+  const sentences = await page.locator('.wz-say').allInnerTexts();
+  assert(
+    (await page.locator('.wz-asked h4').innerText()).includes('what comes closest?') &&
+      sentences.length >= 1 &&
+      sentences.length <= 8 &&
+      sentences.every(text => /^[A-Z].+\.$/.test(text)) &&
+      (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
+    `the second question asks ${sentences.join(' | ')}, or has to be scrolled`,
+  );
+  /* the last of them, which is not what is usual for the field where it has more than one tool */
+  const answered = await page.locator('.wz-say').last().getAttribute('data-ans');
+  await page.locator('.wz-say').last().click();
+  await page.locator('[data-answered]').click();
+  /* the next field's question is passed: what is usual for it is proposed */
+  let asked = 2;
+  while (await page.locator('[data-pass]').count()) {
+    await page.locator('[data-pass]').click();
+    asked++;
+  }
+  assert(asked <= 4, `${asked} questions were asked`);
+  const proposals = await page
+    .locator('.wz-prop')
+    .evaluateAll(list => list.map(one => ({ id: one.dataset.prop, why: one.querySelector('em').textContent })));
+  assert(
+    proposals.length >= 2 &&
+      proposals.length <= 6 &&
+      proposals[0].id === answered &&
+      proposals.every(one => one.why.startsWith('For ')) &&
+      (await page.locator('.wz-field.on').count()) === 0,
+    `the answers propose ${JSON.stringify(proposals)}, or choose something unasked`,
+  );
+  /* kept as any proposal: its tool and its field, and its card shows */
+  await page.locator('.wz-prop').first().hover();
+  assert(!(await page.locator('#wz-card').isHidden()), 'a proposal of the answers shows no card');
+  await page.locator('.wz-prop').first().click();
+  await page.locator('[data-help]').click();
+  assert(
+    (await page.locator('.wz-field.on').count()) === 1 &&
+      (await page.locator('.wz-tool.on').evaluateAll(list => list.map(e => e.dataset.tool))).join() === answered,
+    'the proposal that was kept is not what the project starts with, back at the fields',
+  );
+  /* every question passed: nothing is proposed, and that is said */
+  await page.locator('[data-help]').click();
+  await page.locator('[data-pass]').click();
+  assert(
+    (await page.locator('.wz-prop').count()) === 0 &&
+      (await page.locator('.wz-proposals').innerText()).includes('Nothing was chosen'),
+    'questions that were all passed propose something, or say nothing',
+  );
+  /* typing ends the questions; and the answers are in nothing the wizard keeps */
+  await page.locator('#wz-described').fill('map');
+  assert(
+    (await page.locator('.wz-asked').count()) === 0 && (await page.locator('.wz-field').count()) === fields.length,
+    'a description does not end the questions',
+  );
+  await page.locator('#wz-name').fill('Asked');
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  const left = Object.values(await wizardKept(page)).join();
+  assert(left.includes('Asked') && !/said|helping|closest/.test(left), `the answers are kept: ${left}`);
+});
+
+await test('wizard: the detailed way of a project that is no software goes by Tools, Recipes, Name and location and Repository and asks nothing about technology or delivery; with software its steps are there as well; the search, the summary and what is kept work for it (etalii.adp spec 127)', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(site.url + 'projects/index.html?backend=browser');
+  await ready(page);
+  await wizard(page);
+  const fields = await page.locator('.wz-field').evaluateAll(list => list.map(e => e.dataset.field));
+  const first = fields.find(field => field !== 'software');
+  await page.locator(`[data-field="${first}"]`).click();
+  await page.locator('#wz-name').fill('Detailed');
+  const usual = await page.locator('.wz-tool.on').evaluateAll(list => list.map(e => e.dataset.tool));
+  /* the detailed way, step by step with Next: no step on technology or delivery is stopped at */
+  const went = [await stepAt(page)];
+  await next(page);
+  went.push(await stepAt(page));
+  /* the step of the tools: those of the field, the usual ones kept, each with its sentence */
+  const picks = await page.locator('.wz-pick').evaluateAll(list =>
+    list.map(e => ({
+      id: e.dataset.tool,
+      on: e.getAttribute('aria-checked') === 'true',
+      about: e.querySelector('small').textContent,
+    })),
+  );
+  assert(
+    picks.length >= usual.length &&
+      picks
+        .filter(one => one.on)
+        .map(one => one.id)
+        .join() === usual.join() &&
+      picks.every(one => one.about.length > 12) &&
+      (await page.locator('.wz-opt, .wz-q').count()) === 0,
+    `the step of the tools shows ${JSON.stringify(picks)}, or asks a question of software`,
+  );
+  /* the search finds a tool by a word of its sentence, and says where nothing is found */
+  const other = picks.find(one => !one.on) ?? picks[0];
+  const word = other.about.split(/\W+/).find(one => one.length > 5);
+  await page.locator('#wz-seek').fill(word);
+  const sought = await page.locator('.wz-pick').evaluateAll(list => list.map(e => e.dataset.tool));
+  assert(sought.includes(other.id) && sought.length <= picks.length, `a search for ${word} finds ${sought.join()}`);
+  await page.locator('#wz-seek').fill('zzyzx');
+  assert(
+    (await page.locator('.wz-pick').count()) === 0 &&
+      (await page.locator('.wz-none').innerText()).includes('No tool matches'),
+    'a search that finds no tool does not say so',
+  );
+  await page.locator('.wz-none [data-clear]').click();
+  /* a tool is kept there, and the summary counts it; its card shows with the keyboard */
+  const before = await page.locator('.wz-now [data-now="made"]').innerText();
+  const pick = page.locator(`.wz-pick[data-tool="${other.id}"]`);
+  await pick.click();
+  const after = await page.locator('.wz-now [data-now="made"]').innerText();
+  assert(
+    (await pick.getAttribute('aria-checked')) === String(!other.on) && before !== after,
+    `keeping a tool on its step changes nothing: ${before}`,
+  );
+  await pick.hover();
+  assert(!(await page.locator('#wz-card').isHidden()), 'a tool on its step shows no card');
+  await page.mouse.move(5, 5);
+  for (;;) {
+    await next(page);
+    went.push(await stepAt(page));
+    if (went.at(-1) === 'Repository' || went.length > 8) {
+      break;
+    }
+  }
+  assert(
+    went.join() === 'Project,Tools,Recipes,Name and location,Repository',
+    `the detailed way of a project that is no software goes by ${went.join()}`,
+  );
+  /* the steps of software are in the list, and are not gone to */
+  assert(
+    (await page.locator('.wz-step', { hasText: 'Technology' }).isDisabled()) &&
+      (await page.locator('.wz-step', { hasText: 'Delivery and quality' }).isDisabled()),
+    'a step of software can be gone to for a project that is none',
+  );
+  /* left, and gone on with at the step it was left at, with the field and its tools as they were */
+  await page.locator('.wz-step', { hasText: 'Tools' }).click();
+  const kept = await page.locator('.wz-pick.on').evaluateAll(list => list.map(e => e.dataset.tool));
+  await page.keyboard.press('Escape');
+  await projectsAgain(page);
+  await wizard(page);
+  assert((await page.locator('.wz-left').innerText()).includes('left at Tools'), 'the wizard was not left at Tools');
+  await page.locator('[data-go-on]').click();
+  assert(
+    (await stepAt(page)) === 'Tools' &&
+      (await page.locator('.wz-pick.on').evaluateAll(list => list.map(e => e.dataset.tool))).join() === kept.join(),
+    'what was left at the step of the tools is not gone on with as it was',
+  );
+  /* with software as well, its kind brings its steps, between the tools and the recipes */
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
+  await (await kindOf(page, 'console')).click();
+  const both = ['Project'];
+  while (both.at(-1) !== 'Repository' && both.length < 9) {
+    await next(page);
+    both.push(await stepAt(page));
+  }
+  assert(
+    both.join() === 'Project,Tools,Technology,Delivery and quality,Recipes,Name and location,Repository',
+    `with software the detailed way goes by ${both.join()}`,
+  );
+  /* software alone has no step of tools: its questions are its tools */
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
+  await page.locator(`[data-field="${first}"]`).click();
+  await next(page);
+  assert((await stepAt(page)) === 'Technology', `software alone goes on to ${await stepAt(page)}`);
+  /* an empty project of any field goes from the first step to its name */
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
+  await page.locator('[data-empty]').click();
+  await next(page);
+  assert((await stepAt(page)) === 'Name and location', `an empty project goes on to ${await stepAt(page)}`);
+});
+
 await test('wizard: the next project starts from where the last one went, takes its choices as last time in one act, and forgets all of it in another (etalii.adp spec 125)', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -2253,13 +2845,13 @@ await test('wizard: the next project starts from where the last one went, takes 
   await ready(page);
   await page.locator('.pj-row').first().waitFor();
   await wizard(page);
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   await page.locator('#wz-name').fill('First portal');
   assert((await page.locator('[data-last]').count()) === 0, 'a first project is offered the choices of a last one');
   await next(page);
   await page.locator('#wz-seek').fill('vue');
   await page.locator('.wz [data-opt="vue"]').click();
-  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
   for (let at = 0; at < 4; at++) {
     await next(page);
   }
@@ -2281,9 +2873,9 @@ await test('wizard: the next project starts from where the last one went, takes 
   await page.locator('.pj-row').first().waitFor();
   await wizard(page);
   assert((await page.locator('.wz-left').count()) === 0, 'a project that was made is offered to go on with');
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   assert((await page.locator('[data-last]').count()) === 0, 'a kind no project was made of offers a last time');
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   await page.locator('#wz-name').fill('Second portal');
   assert(
     (await page.locator('.wz-now [data-now="repository"]').innerText()) === 'GitHub' &&
@@ -2305,7 +2897,7 @@ await test('wizard: the next project starts from where the last one went, takes 
     !(await chosen(page)).includes('vue') && (await page.locator('[data-last]').innerText()) === 'As last time',
     'The usual choices does not bring them back',
   );
-  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
   for (let at = 0; at < 4; at++) {
     await next(page);
   }
@@ -2327,7 +2919,7 @@ await test('wizard: the next project starts from where the last one went, takes 
     'Not now does not take the remembered repository out',
   );
   /* forgetting is one act on the first step */
-  await page.locator('.wz-step', { hasText: 'Solution' }).click();
+  await page.locator('.wz-step', { hasText: 'Project' }).click();
   await page.locator('[data-forget]').click();
   assert(
     (await page.locator('[data-forget]').count()) === 0 &&
@@ -2345,7 +2937,7 @@ await test('wizard: a location that holds a project already is said before the p
   await page.locator('.pj-row').first().waitFor();
   /* a first project, to have one whose folder is known */
   await wizard(page);
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   await page.locator('#wz-name').fill('Tide Tables');
   const where = await page.locator('.wz-now [data-now="place"]').getAttribute('title');
   await page.locator('.wz [data-create]').click();
@@ -2355,7 +2947,7 @@ await test('wizard: a location that holds a project already is said before the p
   await ready(page);
   await page.locator('.pj-row').first().waitFor();
   await wizard(page);
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   await page.locator('#wz-name').fill('Tide Charts');
   assert(!(await page.locator('.wz [data-create]').isDisabled()), 'a project of another name cannot be made');
   for (let at = 0; at < 4; at++) {
@@ -2399,7 +2991,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   }
   const before = await two.locator('.pj-row').count();
   await wizard(one);
-  await one.locator('[data-size="service"]').click();
+  await (await kindOf(one, 'service')).click();
   await next(one);
   await next(one);
   await next(one);
@@ -2450,7 +3042,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
     'a page that comes later does not list the project',
   );
   await wizard(later);
-  await later.locator('[data-size="console"]').click();
+  await (await kindOf(later, 'console')).click();
   await next(later);
   await next(later);
   await next(later);
@@ -2467,8 +3059,8 @@ await test('wizard: a slow storage shows that the project is being made, and one
   await ready(slow);
   /* the page of the wizard shows once the storage said what it asks */
   await wizard(slow);
-  assert((await slow.locator('.wz-size').count()) === 6, 'the wizard shows before it knows what to ask');
-  await slow.locator('[data-size="console"]').click();
+  assert((await slow.locator('.wz-field').count()) >= 2, 'the wizard shows before it knows what to ask');
+  await (await kindOf(slow, 'console')).click();
   await next(slow);
   await next(slow);
   await next(slow);
@@ -2494,7 +3086,7 @@ await test('wizard: a slow storage shows that the project is being made, and one
   await closed.locator('.pj-row').first().waitFor();
   const before = await closed.locator('.pj-row').count();
   await wizard(closed);
-  await closed.locator('[data-size="web"]').click();
+  await (await kindOf(closed, 'web')).click();
   await next(closed);
   await next(closed);
   await next(closed);
@@ -5794,7 +6386,7 @@ await test('knowledge management: the wizard brings its eleven tools, each opens
   await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
   await wizard(page);
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   await next(page);
   const question = page.locator('.wz-q', { has: page.locator('legend b:text-is("Knowledge management")') });
   await everyChoice(page);
@@ -5886,7 +6478,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     'the first step of the wizard has to be scrolled',
   );
   /* an example is chosen in place of a kind of solution, and goes on to the last step */
-  await page.locator('[data-size="web"]').click();
+  await (await kindOf(page, 'web')).click();
   await page.locator('[data-example="knowledge"]').click();
   assert(
     (await page.locator('.wz-size.on').count()) === 0 && (await page.locator('.wz-ex.on').count()) === 1,
@@ -5896,7 +6488,7 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   assert((await stepAt(page)) === 'Name and location', 'an example does not go on to the name');
   /* the three it is not asked, and where its repository goes, which is not reached yet */
   assert(
-    (await page.locator('.wz-step:disabled').count()) === 4 && (await page.locator('.wz-step.done').count()) === 1,
+    (await page.locator('.wz-step:disabled').count()) === 5 && (await page.locator('.wz-step.done').count()) === 1,
     'the steps an example is not asked can be gone to, or count as done',
   );
   assert(
@@ -5909,10 +6501,10 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   /* back is the first step again, with the example still chosen; a kind of solution takes its place */
   await page.locator('.wz [data-back]').click();
   assert(
-    (await stepAt(page)) === 'Solution' && (await page.locator('.wz-ex.on').count()) === 1,
+    (await stepAt(page)) === 'Project' && (await page.locator('.wz-ex.on').count()) === 1,
     'Back does not lead to the first step with the example chosen',
   );
-  await page.locator('[data-size="console"]').click();
+  await (await kindOf(page, 'console')).click();
   assert((await page.locator('.wz-ex.on').count()) === 0, 'the example stays chosen beside a kind of solution');
   await next(page);
   assert(
@@ -8906,7 +9498,7 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     /* the panel is as large as that of the projects it came from */
     const panel = await page.locator('.wz').boundingBox();
     assert(Math.abs(panel.width - 960) < 1, `the panel of the wizard is ${panel.width} wide`);
-    await page.locator('[data-size="web"]').click();
+    await (await kindOf(page, 'web')).click();
     /* going on: what the step asked goes out to the left as what the next one asks comes in from the right */
     const turned = async (step, to) => {
       await page.evaluate(() => {
@@ -8960,12 +9552,12 @@ await test('wizard: it is a page of its own between the projects and the IDE, an
     };
     turn(await turned(() => next(page), 'Technology'), 36);
     /* and going back, the other way */
-    turn(await turned(() => page.locator('.wz [data-back]').click(), 'Solution'), -36);
+    turn(await turned(() => page.locator('.wz [data-back]').click(), 'Project'), -36);
     /* a choice within a step turns nothing */
     await page.evaluate(() => {
       window.played.length = 0;
     });
-    await page.locator('[data-size="console"]').click();
+    await (await kindOf(page, 'console')).click();
     await page.waitForTimeout(100);
     assert((await page.evaluate(() => window.played.length)) === 0, 'a choice within a step turns the step');
     /* Cancel leads back to the projects, and a project that is made opens in the IDE */
@@ -9393,7 +9985,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page takes no key until it is drawn */
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await ready(page);
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
   assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
@@ -9451,7 +10043,7 @@ await test('settings: the version of each tool is Latest unless a level says oth
     assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page shows itself after a while even when it is not drawn yet, and takes no key until it is */
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await ready(page);
   const open = async () => {
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
