@@ -50,9 +50,16 @@ async function test(name, body) {
     failed++;
     /* what the page held when it failed: how often each part of a scene's view is on it, and what the page said went
        wrong, since a view that is there twice is what an error while it was drawn leaves */
+    /* the Problems list a part that failed to draw only once they are open */
+    await page
+      .locator('[data-tw="problems"]')
+      .first()
+      .click({ timeout: 2000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(300).catch(() => undefined);
     const held = await page
       .evaluate(() =>
-        ['scene-outline', 'scene-main', 'scene-room', 'scene-time', 'scene-slider', 'scene-moment']
+        ['tool', 'scene-outline', 'scene-main', 'scene-room', 'scene-time', 'scene-slider', 'scene-moment']
           .map(part => `${part} ${document.querySelectorAll(`#doc .${part}`).length}`)
           .concat(
             /* where each copy of the view is, from the document area down, and what the Problems and a toast say */
@@ -65,7 +72,7 @@ async function test(name, body) {
             }),
             `documents ${document.querySelectorAll('#editors .doc').length}`,
             `draw failures: ${
-              [...document.querySelectorAll('body > .toast, [data-panel="problems"] .prb > button')]
+              [...document.querySelectorAll('body > .toast, [data-panel="problems"] .prb')]
                 .map(one => one.textContent ?? '')
                 .filter(text => text.includes('failed to draw'))
                 .join(' / ') || 'no part failed to draw'
