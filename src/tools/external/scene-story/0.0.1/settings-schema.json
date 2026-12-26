@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/scene-story/settings-schema.json",
+  "title": "Scene Story",
+  "description": "What the .adp file of a Scene Story says of the element: its id, name, kind, icon and the colour of its icon. A Scene Story is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/scene-story@0.0.1"
+    },
+    "story": {
+      "description": "The version of the form, 1.",
+      "type": "integer"
+    },
+    "scene": {
+      "description": "The USD scene the story is about: the path of its file, from the folder the story is in.",
+      "type": "string"
+    },
+    "shots": {
+      "description": "The storyline: the shots in their order, each with its id, name, seconds, and where given its camera, the time codes it runs from and to, and its caption.",
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "interactions": {
+      "description": "What a click on a prim of the scene does: each with its id, name, the prim (on), what it does (go or say), and the shot it goes to or the text it says.",
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "effects": {
+      "description": "What is drawn on the scene: each with its id, name, kind (smoke, sparks, glow or pulse), the prim it is drawn at (on), and where given its color, size and the shots it is drawn in.",
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

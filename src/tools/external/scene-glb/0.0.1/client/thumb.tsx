@@ -3,7 +3,7 @@ import type { VNode } from 'preact';
 
 export const Thumb = (): VNode => (
   <>
-    <path d="M96 6l22 10v22l-22 10-22-10V16z" />
-    <path d="M74 16l22 10 22-10M96 26v22M85 11l22 10" />
+    <path d="M96 4l20 9v18l-20 9-20-9V13z" />
+    <path d="M76 13l20 9 20-9M96 22v18M86 8.5l20 9" />
   </>
 );
