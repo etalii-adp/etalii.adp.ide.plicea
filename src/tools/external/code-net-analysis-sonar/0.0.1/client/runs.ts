@@ -1,20 +1,25 @@
-/* What a page keeps of the analyses of its items: the last report, the analysis that runs and what it writes, what an
-   analysis lacks here, and why the last one failed; one record per item, shared by its Analysis view, its context menu
+/* What a page keeps of the analyses of its items: the last report, the analysis that runs, what an analysis lacks here, and why the last one failed; one record per item, shared by its Analysis view, its context menu
    and the run widget. What an analysis found goes to the Problems beside what the item's own tool found (from), and so
-   do the errors of a build that failed and the tests that did. */
+   do the errors of a build that failed and the tests that did. What an analysis writes shows in the Console tool window
+   (ide-console). */
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import {
+  hearItem,
+  openOutput,
+  showOutput,
+  startOutput,
+  type Writing,
+} from '../../../../ide/ide-console/0.0.1/client/public';
 import type { Analysed, State } from '../service/calls/calls';
 import { ordered } from '../model/query';
 import {
   DONE,
   isReady,
-  LINES,
   PROGRESS,
   SEVERITY_SAID,
   type AnalysisReport,
   type DoneTold,
-  type LinesTold,
   type Progress,
   type ProgressTold,
   type Setup,
@@ -30,7 +35,6 @@ export interface AnalysisState {
   readonly loaded: boolean;
   readonly report: AnalysisReport | null;
   readonly progress: Progress | null;
-  readonly lines: readonly string[];
   readonly setup: Setup | null;
   readonly checking: boolean;
   readonly installing: boolean;
@@ -43,7 +47,6 @@ const EMPTY: AnalysisState = {
   loaded: false,
   report: null,
   progress: null,
-  lines: [],
   setup: null,
   checking: false,
   installing: false,
@@ -51,8 +54,6 @@ const EMPTY: AnalysisState = {
   tests: true,
   coverage: true,
 };
-/* the lines of output kept for an item */
-const KEPT = 4000;
 /* the most findings the Problems list of an item: the view lists them all */
 const MOST_PROBLEMS = 200;
 
@@ -91,10 +92,6 @@ function hear(host: ToolHost): void {
   host.service.on(TYPE, PROGRESS, body => {
     const { item, progress } = body as ProgressTold;
     set(item, { progress });
-  });
-  host.service.on(TYPE, LINES, body => {
-    const { item, lines } = body as LinesTold;
-    set(item, { lines: [...keptOf(item).state.lines, ...lines].slice(-KEPT) });
   });
   host.service.on(TYPE, DONE, body => {
     const { item: id } = body as DoneTold;
@@ -181,12 +178,50 @@ export function tellProblems(host: ToolHost, item: Item): void {
   host.problems.report(item, problems, TYPE);
 }
 
+/* what the console calls the output of an analysis */
+const OUTPUT = { key: 'analysis', label: 'Analysis' };
+/** Shows what the last analysis of an item wrote. */
+export const showWritten = (item: Item): void => void showOutput(item, OUTPUT.key);
+
+/* what a guest's console was written of the analysis that runs at the host, by item */
+const written = new Map<string, { readonly startedAt: number; readonly output: Writing; lines: number }>();
+/* writes what is new of it to the guest's console, whose service tells it nothing */
+function writeForGuest(item: Item, there: State): void {
+  const { progress } = there;
+  let one = written.get(item.id);
+  if (one && one.startedAt !== progress?.startedAt) {
+    one.output.ended();
+    written.delete(item.id);
+    one = undefined;
+  }
+  if (!progress) {
+    return;
+  }
+  if (!one) {
+    one = { startedAt: progress.startedAt, output: openOutput(item, { ...OUTPUT, quiet: true }), lines: 0 };
+    written.set(item.id, one);
+  }
+  const fresh = there.written - one.lines;
+  for (const line of fresh > 0 ? there.lines.slice(-fresh) : []) {
+    one.output.write(line);
+  }
+  one.lines = there.written;
+}
+/* what is kept of what the service said there is */
+function keep(host: ToolHost, item: Item, there: State, report = there.report): void {
+  const { progress, tests, coverage } = there;
+  set(item.id, { report, progress, tests, coverage, loaded: true });
+  if (host.service.forGuest) {
+    writeForGuest(item, there);
+  }
+}
+
 /** Asks what there is of an item: its last report, and the analysis that runs. */
 export async function load(host: ToolHost, item: Item): Promise<void> {
   hear(host);
   try {
     const there = await ask<State>(host, item, 'state');
-    set(item.id, { ...there, loaded: true });
+    keep(host, item, there);
     if (!there.report && !there.progress && !host.service.forGuest) {
       await look(host, item);
     }
@@ -200,7 +235,7 @@ export async function load(host: ToolHost, item: Item): Promise<void> {
 /** Asks again what there is of an item, for a guest of a collaboration, whom nothing is told of an analysis: only what is
     new is drawn. The host may be away for a moment, so an answer that does not come is asked for the next time. */
 export async function loadAgain(host: ToolHost, item: Item): Promise<void> {
-  const { report: had, progress, lines } = keptOf(item.id).state;
+  const { report: had, progress } = keptOf(item.id).state;
   let there: State;
   try {
     there = await ask<State>(host, item, 'state', had ? { has: had.at } : {});
@@ -211,13 +246,12 @@ export async function loadAgain(host: ToolHost, item: Item): Promise<void> {
   if (
     report?.at === had?.at &&
     there.progress?.step === progress?.step &&
-    there.progress?.startedAt === progress?.startedAt &&
-    there.lines.length === lines.length &&
-    there.lines.at(-1) === lines.at(-1)
+    there.progress?.startedAt === progress?.startedAt
   ) {
+    writeForGuest(item, there);
     return;
   }
-  set(item.id, { ...there, report, loaded: true });
+  keep(host, item, there, report);
   if (report?.at !== had?.at) {
     tellProblems(host, item);
   }
@@ -256,13 +290,13 @@ export async function startAnalysis(host: ToolHost, item: Item): Promise<void> {
     return;
   }
   started.add(item.id);
+  const output = startOutput(host, item, TYPE, { ...OUTPUT, again: () => void startAnalysis(host, item) });
   try {
     if (!keptOf(item.id).state.loaded) {
-      set(item.id, { ...(await ask<State>(host, item, 'state')), loaded: true });
+      keep(host, item, await ask<State>(host, item, 'state'));
     }
     set(item.id, {
       progress: { step: 'begin', steps: ['begin'], startedAt: Date.now() },
-      lines: [],
       failed: null,
     });
     const answer = await ask<Analysed>(host, item, 'run', takesIn(host, item));
@@ -275,6 +309,7 @@ export async function startAnalysis(host: ToolHost, item: Item): Promise<void> {
       await look(host, item);
     }
   } catch (error) {
+    output.refused(said(error));
     /* refused before it began, as without a server or a token: what is missing is shown to be put right */
     set(item.id, { progress: null });
     await look(host, item);
@@ -304,6 +339,8 @@ export function useAnalysisOf(host: ToolHost, item: Item): AnalysisState {
     const one = keptOf(item.id);
     const tell = (): void => redraw(count => count + 1);
     one.told.add(tell);
+    /* what runs already, as what the agent started, shows in the Console */
+    hearItem(host, item, TYPE);
     /* read again each time the view is opened, as another window may have run one */
     if (!started.has(item.id)) {
       void load(host, item);

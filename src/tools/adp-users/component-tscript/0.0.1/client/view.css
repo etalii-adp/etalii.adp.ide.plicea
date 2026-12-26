@@ -1,12 +1,5 @@
-/* The buttons over the canvas of a TypeScript component that cannot be used here, and the popup with what the last
-   installation or build wrote. */
+/* The buttons over the canvas of a TypeScript component that cannot be used here. */
 .component-download.off,
 .component-hammer.off {
   opacity: 0.4;
-}
-.menu.component-output {
-  display: flex;
-  width: min(640px, 90vw);
-  max-width: none;
-  height: min(320px, 50vh);
 }

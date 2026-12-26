@@ -2,6 +2,7 @@
    of the packages it lists (packages), of one version of one (details) and of what a person searches (search), what the
    last restore brought along (brought), and a restore itself, with the dotnet CLI (library-dotnet's restoreCall). What
    the versions came to is kept for the person, so that the agent's list_updates can say it (kept.ts). */
+import { consoleCalls } from '../../../../../ide/ide-console/0.0.1/public';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
 import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { partsBelow, restoreCall } from '../../../../../libraries/library-dotnet/0.0.1/public';
@@ -100,4 +101,11 @@ const brought: ToolCall<{ projects: string[] }, readonly RestoredProject[]> = {
   },
 };
 
-export const calls: ToolCalls = { packages, details, search, brought, restore: restoreCall(declared) };
+export const calls: ToolCalls = {
+  packages,
+  details,
+  search,
+  brought,
+  restore: restoreCall(declared),
+  ...consoleCalls('the packages'),
+};

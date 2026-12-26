@@ -3,14 +3,13 @@
    computer the program runs on, through ide-io (the tool declares cargo in its io.commands), as RustRover and
    rust-analyzer start the same commands. What the compiler finds wrong comes back as its diagnostics, which the pages list
    in the Problems; what the tests came to comes back from what the test harness of Rust writes, target by target, so
-   that each result is known to be of its crate; what a running program says is told to the pages line by line (push),
-   with how it ended. The agent a person set builds, checks and tests with the same calls, and runs a program until it
+   that each result is known to be of its crate; what a running program says shows in the Console tool window line by
+   line (ide-console), with how it ended. The agent a person set builds, checks and tests with the same calls, and runs a program until it
    ends or its time is up (run_program).
 
    The online version runs no programs, and a program without Rust cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
-import { newShortGuid } from '../../../../core/platform/ids';
 import type {
   ToolCall,
   ToolCallIo,
@@ -27,6 +26,14 @@ import {
   testedSaid,
   type RanFor,
 } from '../../../ide/ide-debug/0.0.1/public';
+import {
+  consoleCalls,
+  consoled,
+  consoledOn,
+  stopConsoled,
+  type ConsoleOutput,
+  type ConsoleShown,
+} from '../../../ide/ide-console/0.0.1/public';
 import { crateNameOf, isGlob, readCargoToml, workspaceHolds, type CargoToml } from './cargo-toml';
 import {
   blocksOf,
@@ -81,17 +88,11 @@ export interface StartedRun {
   readonly run: string;
   readonly command: string;
 }
-/** What the pages are told while a program runs, under the topics OUTPUT and EXITED. */
-export interface RunOutput {
-  readonly run: string;
-  readonly line: string;
-  readonly err: boolean;
-}
+/** What the pages are told once a program ended, under the topic EXITED; what it writes the Console shows. */
 export interface RunExited {
   readonly run: string;
   readonly code: number;
 }
-export const OUTPUT = 'output';
 export const EXITED = 'exited';
 
 /* how long a build or a run of tests may take before it is stopped */
@@ -169,6 +170,24 @@ async function ranCargo({ io, command, within }: Cargo, root: string, cwd: strin
     throw missing(error);
   }
 }
+/* cargo, whose commands write to an output of the console as well: of what it writes for a program to read what the
+   compiler says in it for a person, and what it writes as errors while it builds as none */
+const heard = (cargo: Cargo, output: ConsoleOutput): Cargo => ({
+  ...cargo,
+  io: output.io(cargo.io, {
+    shown: (line, err) => {
+      if (err) {
+        return { text: line, err: /^\s*error\b/.test(line) };
+      }
+      return line.startsWith('{"reason":') ? buildSaid(line).rendered.trimEnd() || undefined : line;
+    },
+  }),
+});
+/** What the console calls the output of a program, of the item or of a crate of it by the path of its Cargo.toml. */
+export const programOutput = (program: string, crate?: string): { readonly key: string; readonly label: string } => {
+  const folder = crate?.replace(/[\\/]?Cargo\.toml$/, '');
+  return { key: `run ${folder ? `${folder} ` : ''}${program}`, label: `Run ${program}` };
+};
 /* the folder of the item as cargo names it, with every link followed, and the one the compiler names files from: that of
    the workspace the item is in, which may be above it */
 async function seenBy(cargo: Cargo, root: string, folder: string): Promise<{ folder: string; from: string }> {
@@ -289,9 +308,6 @@ export function testsOfCrate(
   });
 }
 
-/* the programs that run, by their ids, to stop one */
-const running = new Map<string, { stop: () => void }>();
-
 /* the words that choose one target, and those that run only the tests named */
 const targetOf = (one: { kind: CargoTarget['kind']; name: string }): string[] =>
   one.kind === 'lib' ? ['--lib'] : [`--${one.kind}`, one.name];
@@ -350,7 +366,10 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
       const cargo = await cargoOf(host, tool);
       const release = profiled(await profileFor(host, profile));
       const { folder, from } = await seenBy(cargo, root, folderOf(file));
-      const ran = await ranCargo(cargo, root, folder, [word, ...every, ...release, '--message-format=json']);
+      const words = [word, ...every, ...release, '--message-format=json'];
+      const ran = await consoled(host, { key: word, label: title }, output =>
+        ranCargo(heard(cargo, output), root, folder, words),
+      );
       const said = buildSaid(ran.out);
       return {
         ok: ran.code === 0,
@@ -378,6 +397,115 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
           : builtSaid(built, What),
     },
   });
+  /* runs the tests, whose commands write to one output of the console */
+  const tested = async (
+    { tests, profile }: { readonly tests: readonly string[]; readonly profile?: Profile },
+    host: ToolServiceHost,
+    output: ConsoleOutput,
+  ): Promise<Tested> => {
+    const { root, file } = placeOf(host);
+    const cargo = await cargoOf(host, tool);
+    const { io } = cargo;
+    const release = profiled(await profileFor(host, profile));
+    const { folder, from } = await seenBy(cargo, root, folderOf(file));
+    /* built first, so that what does not compile is told as a build's, and the targets with tests are known */
+    const built = await ranCargo(heard(cargo, output), root, folder, [
+      'test',
+      '--no-run',
+      ...every,
+      ...release,
+      '--message-format=json',
+    ]);
+    const said = buildSaid(built.out);
+    const diagnostics = diagnosticsIn(folder, from, said, built);
+    const wrote = [said.rendered, built.err];
+    if (built.code !== 0) {
+      return { ok: false, code: built.code, diagnostics, tail: tailOf(wrote.join('\n')), run: runOf([]) };
+    }
+    const asked = new Map<string, string[]>();
+    for (const name of tests) {
+      const { binary, test: one } = partsOfName(name);
+      asked.set(binary, [...(asked.get(binary) ?? []), one]);
+    }
+    const results: TestResult[] = [];
+    let ms = 0;
+    let code = 0;
+    const came = (wrote: string, of: { binary: string; path: string; crate: string }): void => {
+      const run = resultsIn(wrote, of);
+      results.push(...run.results.map(result => placed(result, folder, from)));
+      ms += run.ms;
+    };
+    /* a program of tests that ended before it told its results says why in what it wrote as errors */
+    const ended = (binary: string): void => {
+      diagnostics.push({
+        severity: 'error',
+        code: '',
+        message: `The tests of ${binary} ended before they were done; the output says why.`,
+      });
+    };
+    const ran = async (words: readonly string[], cwd = folder) => {
+      if (output.stopped()) {
+        return { code: 1, out: '', err: '' };
+      }
+      const one = await ranCargo(heard(cargo, output), root, cwd, ['test', ...words]);
+      code ||= one.code;
+      wrote.push(one.out.trim(), ...(one.code === 0 ? [] : [one.err.trim()]));
+      return one;
+    };
+    /* the crate of each Cargo.toml, by its path from the item's folder and its name */
+    const crates = new Map<string, { path: string; crate: string }>();
+    for (const manifest of new Set([...said.tests.map(one => one.manifest), ...said.documented])) {
+      const cwd = folderOf(manifest);
+      const crate = crateNameOf((await crateIn(io, cwd))?.read ?? {}, cwd);
+      crates.set(manifest, { path: fromFolder(folder, joined(cwd, 'Cargo.toml')), crate });
+    }
+    const ofManifest = (manifest: string) => crates.get(manifest) ?? { path: manifest, crate: '' };
+    const targets = said.tests.map(one => {
+      const of = ofManifest(one.manifest);
+      return { ...one, ...of, binary: binaryOf(of.crate, one) };
+    });
+    const chosen = targets.filter(one => !tests.length || asked.has(one.binary));
+    if (chosen.length) {
+      /* all of them at once, so that each is built with the features the workspace has together; those of the name of
+           one that is asked for in another crate run too, and are left out */
+      const names = [...new Set(chosen.flatMap(one => asked.get(one.binary) ?? []))];
+      const all = await ran([...every, '--tests', ...release, '--no-fail-fast', ...exactly(names)]);
+      const blocks = blocksOf(all.out, all.err);
+      for (const one of chosen) {
+        const block = blocks
+          ? blocks.find(other => other.program === one.program)?.output
+          : (await ran([...targetOf(one), ...release, ...exactly(asked.get(one.binary) ?? [])], folderOf(one.manifest)))
+              .out;
+        came(block ?? '', one);
+        if (block !== undefined && !cameToEnd(block) && /^running \d+ test/m.test(block)) {
+          ended(one.binary);
+        }
+      }
+    }
+    /* the tests of the documentation, whose names hold the file they are in from the root of the workspace; cargo hands
+         a name with spaces on as several, so all of them run where one is asked for */
+    const documented = said.documented.map(manifest => ({ manifest, ...ofManifest(manifest) }));
+    if (documented.some(one => !tests.length || asked.has(docsOf(one.crate)))) {
+      const { out } = await ran([...every, '--doc', ...release, '--no-fail-fast']);
+      const { results: found, ms: took } = resultsIn(out, { binary: '', path: '', crate: '' });
+      ms += took;
+      for (const result of found) {
+        const { test: name } = partsOfName(result.name);
+        const file = joined(from, name.replace(/ - .*$/, ''));
+        const of = documented
+          .filter(one => slashed(file).startsWith(`${slashed(folderOf(one.manifest))}/`))
+          .sort((a, b) => b.manifest.length - a.manifest.length)
+          .at(0);
+        if (of) {
+          const { path, crate } = of;
+          results.push(placed({ ...result, name: fullNameOf(docsOf(crate), name), path, crate }, folder, from));
+        }
+      }
+    }
+    const wanted = new Set(tests);
+    const kept = tests.length ? results.filter(one => wanted.has(one.name) || isDocs(one)) : results;
+    return { ok: code === 0, code, diagnostics, tail: tailOf(wrote.join('\n')), run: runOf(kept, ms) };
+  };
   const test: ToolCall<{ tests?: string[]; profile?: Profile }, Tested> = {
     title: `Run the tests of ${what}`,
     arguments: args({
@@ -390,115 +518,12 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
       },
       profile: PROFILE,
     }),
-    async run({ tests = [], profile }, host) {
-      const { root, file } = placeOf(host);
-      const cargo = await cargoOf(host, tool);
-      const { io } = cargo;
-      const release = profiled(await profileFor(host, profile));
-      const { folder, from } = await seenBy(cargo, root, folderOf(file));
-      /* built first, so that what does not compile is told as a build's, and the targets with tests are known */
-      const built = await ranCargo(cargo, root, folder, [
-        'test',
-        '--no-run',
-        ...every,
-        ...release,
-        '--message-format=json',
-      ]);
-      const said = buildSaid(built.out);
-      const diagnostics = diagnosticsIn(folder, from, said, built);
-      const wrote = [said.rendered, built.err];
-      if (built.code !== 0) {
-        return { ok: false, code: built.code, diagnostics, tail: tailOf(wrote.join('\n')), run: runOf([]) };
-      }
-      const asked = new Map<string, string[]>();
-      for (const name of tests) {
-        const { binary, test: one } = partsOfName(name);
-        asked.set(binary, [...(asked.get(binary) ?? []), one]);
-      }
-      const results: TestResult[] = [];
-      let ms = 0;
-      let code = 0;
-      const came = (output: string, of: { binary: string; path: string; crate: string }): void => {
-        const run = resultsIn(output, of);
-        results.push(...run.results.map(result => placed(result, folder, from)));
-        ms += run.ms;
-      };
-      /* a program of tests that ended before it told its results says why in what it wrote as errors */
-      const ended = (binary: string): void => {
-        diagnostics.push({
-          severity: 'error',
-          code: '',
-          message: `The tests of ${binary} ended before they were done; the output says why.`,
-        });
-      };
-      const ran = async (words: readonly string[], cwd = folder) => {
-        const one = await ranCargo(cargo, root, cwd, ['test', ...words]);
-        code ||= one.code;
-        wrote.push(one.out.trim(), ...(one.code === 0 ? [] : [one.err.trim()]));
-        return one;
-      };
-      /* the crate of each Cargo.toml, by its path from the item's folder and its name */
-      const crates = new Map<string, { path: string; crate: string }>();
-      for (const manifest of new Set([...said.tests.map(one => one.manifest), ...said.documented])) {
-        const cwd = folderOf(manifest);
-        const crate = crateNameOf((await crateIn(io, cwd))?.read ?? {}, cwd);
-        crates.set(manifest, { path: fromFolder(folder, joined(cwd, 'Cargo.toml')), crate });
-      }
-      const ofManifest = (manifest: string) => crates.get(manifest) ?? { path: manifest, crate: '' };
-      const targets = said.tests.map(one => {
-        const of = ofManifest(one.manifest);
-        return { ...one, ...of, binary: binaryOf(of.crate, one) };
-      });
-      const chosen = targets.filter(one => !tests.length || asked.has(one.binary));
-      if (chosen.length) {
-        /* all of them at once, so that each is built with the features the workspace has together; those of the name of
-           one that is asked for in another crate run too, and are left out */
-        const names = [...new Set(chosen.flatMap(one => asked.get(one.binary) ?? []))];
-        const all = await ran([...every, '--tests', ...release, '--no-fail-fast', ...exactly(names)]);
-        const blocks = blocksOf(all.out, all.err);
-        for (const one of chosen) {
-          const block = blocks
-            ? blocks.find(other => other.program === one.program)?.output
-            : (
-                await ran(
-                  [...targetOf(one), ...release, ...exactly(asked.get(one.binary) ?? [])],
-                  folderOf(one.manifest),
-                )
-              ).out;
-          came(block ?? '', one);
-          if (block !== undefined && !cameToEnd(block) && /^running \d+ test/m.test(block)) {
-            ended(one.binary);
-          }
-        }
-      }
-      /* the tests of the documentation, whose names hold the file they are in from the root of the workspace; cargo hands
-         a name with spaces on as several, so all of them run where one is asked for */
-      const documented = said.documented.map(manifest => ({ manifest, ...ofManifest(manifest) }));
-      if (documented.some(one => !tests.length || asked.has(docsOf(one.crate)))) {
-        const { out } = await ran([...every, '--doc', ...release, '--no-fail-fast']);
-        const { results: found, ms: took } = resultsIn(out, { binary: '', path: '', crate: '' });
-        ms += took;
-        for (const result of found) {
-          const { test: name } = partsOfName(result.name);
-          const file = joined(from, name.replace(/ - .*$/, ''));
-          const of = documented
-            .filter(one => slashed(file).startsWith(`${slashed(folderOf(one.manifest))}/`))
-            .sort((a, b) => b.manifest.length - a.manifest.length)
-            .at(0);
-          if (of) {
-            const { path, crate } = of;
-            results.push(placed({ ...result, name: fullNameOf(docsOf(crate), name), path, crate }, folder, from));
-          }
-        }
-      }
-      const wanted = new Set(tests);
-      const kept = tests.length ? results.filter(one => wanted.has(one.name) || isDocs(one)) : results;
-      return { ok: code === 0, code, diagnostics, tail: tailOf(wrote.join('\n')), run: runOf(kept, ms) };
-    },
+    run: ({ tests = [], profile }, host) =>
+      consoled(host, { key: 'test', label: 'Tests' }, output => tested({ tests, profile }, host, output)),
     agent: {
       description: `Runs the tests of ${what} with cargo test, all of them or those named, and says how many passed and why each that failed failed.`,
       meta: { title: `Run the tests of ${what}`, effect: { does: 'changes' } },
-      said: tested => saidOf(tested, what),
+      said: done => saidOf(done, what),
     },
   };
   /* a program ready to start: the cargo that builds and runs it, in the folder of its crate */
@@ -532,23 +557,20 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     arguments: args(PROGRAM, ['program']),
     async run(given, host) {
       const { io, cargo, words, within, command } = await ready(given, host);
-      const id = newShortGuid();
-      let started: { stop: () => void };
-      try {
-        started = await io.start(cargo.command, words, within, {
-          out: (line, err) => {
-            host.push(OUTPUT, { run: id, line, err: err && !isProgress(line) } satisfies RunOutput);
-          },
-          exit: code => {
-            running.delete(id);
-            host.push(EXITED, { run: id, code } satisfies RunExited);
-          },
-        });
-      } catch (error) {
-        throw missing(error);
-      }
-      running.set(id, started);
-      return { run: id, command };
+      return consoledOn(host, programOutput(given.program, given.crate), async (output, ended) => {
+        try {
+          await output.io(io, PROGRESS).start(cargo.command, words, within, {
+            out: () => undefined,
+            exit: code => {
+              ended(code);
+              host.push(EXITED, { run: output.id, code } satisfies RunExited);
+            },
+          });
+        } catch (error) {
+          throw missing(error);
+        }
+        return { run: output.id, command };
+      });
     },
   };
   const run_program: ToolCall<GivenProgram & { readonly seconds?: number }, RanFor> = {
@@ -573,11 +595,13 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     ),
     async run({ seconds = RUN_S, ...given }, host) {
       const { io, cargo, words, within } = await ready(given, host);
-      try {
-        return await ranFor(io, cargo.command, words, within, seconds);
-      } catch (error) {
-        throw missing(error);
-      }
+      return consoled(host, programOutput(given.program, given.crate), async output => {
+        try {
+          return await ranFor(output.io(io, PROGRESS), cargo.command, words, within, seconds);
+        } catch (error) {
+          throw missing(error);
+        }
+      });
     },
     agent: {
       description: `Builds a program of ${what} and runs it until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A server runs until its time is up.`,
@@ -596,12 +620,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
       { run: { type: 'string', description: 'The id the program was started under.', minLength: 1, maxLength: 80 } },
       ['run'],
     ),
-    run({ run }) {
-      const one = running.get(run);
-      one?.stop();
-      running.delete(run);
-      return { stopped: !!one };
-    },
+    run: ({ run }, host) => ({ stopped: stopConsoled(host, run) }),
   };
   const discover: ToolCall<Record<string, never>, Discovered> = {
     title: `Find the tests of ${what}`,
@@ -635,12 +654,14 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     stop,
     discover,
     run_program,
+    ...consoleCalls(what),
   };
 }
 
 /* what cargo writes as errors while it builds what it will run, which is none */
 const isProgress = (line: string): boolean =>
   /^\s*(?:[A-Z][a-z]+ing|Finished|Compiled|Downloaded|Locked|Fresh)\s/.test(line);
+const PROGRESS: ConsoleShown = { shown: (line, err) => ({ text: line, err: err && !isProgress(line) }) };
 /* a result with the place it panicked at from the item's folder */
 function placed(result: TestResult, folder: string, from: string): TestResult {
   const place = result.place;

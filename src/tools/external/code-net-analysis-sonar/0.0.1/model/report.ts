@@ -173,15 +173,10 @@ export interface RuleBlock {
 
 /* what the service tells the page while an analysis runs */
 export const PROGRESS = 'progress';
-export const LINES = 'lines';
 export const DONE = 'done';
 export interface ProgressTold {
   readonly item: string;
   readonly progress: Progress;
-}
-export interface LinesTold {
-  readonly item: string;
-  readonly lines: readonly string[];
 }
 export interface DoneTold {
   readonly item: string;

@@ -4,7 +4,6 @@
    - Package: its name, version and description;
    - Scripts: its scripts, each changed, run or taken away, and added;
    - Dependencies: what it depends on, and what only its development needs;
-   - Output: what the last install, build, run of tests or script wrote.
 
    Above them stands the bar of actions: Install, Build, the script to run, Run and Stop (library-nodejs's RunBar).
    Every change is written into the JSON as npm writes it, one step of Undo, so the file stays what npm and Node.js read;
@@ -28,7 +27,7 @@ import { newEmptyFile } from '../disk/starter';
 export const TYPE = `adp/${kind.called}`;
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Package', 'Scripts', 'Dependencies', 'Output'] as const;
+export const PAGES = ['Package', 'Scripts', 'Dependencies'] as const;
 export type Page = (typeof PAGES)[number];
 
 export type NodeProjectShown = Shown<PackageBox>;

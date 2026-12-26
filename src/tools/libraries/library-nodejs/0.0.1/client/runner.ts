@@ -1,22 +1,19 @@
 /* What a page keeps of installing, building, testing and running a Node.js solution or package (the calls of
-   ../calls.ts): what is being done, what the script that runs writes, and what the last run of tests came to, one record
+   ../calls.ts): what is being done, the script that runs, and what the last run of tests came to, one record
    per item, shared by every view of the item (its designer, its Tests view and the run configurations of the title
    bar), as WebStorm's Run and Test windows show the same runs wherever they were started.
 
+   What they write shows in the Console tool window (ide-console), where each can be stopped and done again.
    What a build finds wrong goes to the Problems, as the item's problems (each opens its file where it names one); a call
    that is refused goes there too, as a failure of the item (host.problems.failed); a script that starts and ends is
    said in a toast. */
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
+import { hearItem, startOutput, type Started } from '../../../../ide/ide-console/0.0.1/client/public';
 import { EXITED, type Built, type RunExited, type StartedRun, type Tested } from '../calls';
-import { ENDED, OUTPUT, STARTED, type RunOutput, type WorkEnded, type WorkStarted } from '../following';
+import { ENDED, OUTPUTS, STARTED, scriptOutput, type WorkEnded, type WorkStarted } from '../following';
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
-/** A line a build or a program wrote. */
-export interface Written {
-  readonly line: string;
-  readonly err: boolean;
-}
 /** What is done to an item now. */
 export type Doing = 'install' | 'build' | 'test' | 'run' | null;
 
@@ -26,7 +23,6 @@ export interface NodeState {
   /* the script that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;
-  readonly output: readonly Written[];
   readonly tested: TestRun | null;
   /* the tests that run now, by their full names; every test of the item where the list is empty */
   readonly testing: readonly string[] | null;
@@ -47,14 +43,12 @@ export interface NodeRuns extends NodeState {
   /* a script of the item, or of one of its packages by the path of its package.json from the item's folder */
   run: (script: string, options?: { readonly package?: string }) => Promise<void>;
   stop: () => void;
-  clear: () => void;
 }
 
 const EMPTY: NodeState = {
   doing: null,
   running: null,
   command: null,
-  output: [],
   tested: null,
   testing: null,
   built: null,
@@ -63,8 +57,6 @@ const EMPTY: NodeState = {
   stopped: false,
   compiler: null,
 };
-/* the lines of output kept for an item, as a console keeps its last lines */
-const KEPT = 4000;
 
 interface Kept {
   state: NodeState;
@@ -96,16 +88,6 @@ const set = (id: string, change: Partial<NodeState>): void => {
     tell();
   }
 };
-const written = (id: string, lines: readonly Written[]): void => {
-  const output = [...keptOf(id).state.output, ...lines];
-  set(id, { output: output.length > KEPT ? output.slice(-KEPT) : output });
-};
-const linesOf = (text: string, err = false): Written[] =>
-  text
-    .split(/\r?\n/)
-    .filter(line => line.length)
-    .map(line => ({ line, err }));
-
 /** A diagnostic as the Problems say it: where it is, its code and its message. */
 export const saidOf = (one: BuildDiagnostic): string =>
   (one.file ? `${one.file}${one.line ? `(${one.line}${one.column ? `,${one.column}` : ''})` : ''}: ` : '') +
@@ -139,17 +121,8 @@ const failuresOf = (host: ToolHost, item: Item, results: readonly TestResult[]):
       },
     }));
 
-/* what an installation or a build starts with in the output of an item */
-const starting = (id: string, name: string, doing: WorkStarted['doing']): void => {
-  const said = doing === 'install' ? 'Installing the dependencies of' : 'Building';
-  set(id, { doing, output: [{ line: `${said} ${name}`, err: false }] });
-};
-/* what an installation or a build came to: how it ended in the output, what it wrote where that was not told as it
-   came, and what is wrong in the Problems */
+/* what an installation or a build came to, and what is wrong in the Problems */
 const finished = (host: ToolHost, item: Item, doing: WorkStarted['doing'], built: Built): void => {
-  const word = doing === 'install' ? 'Install' : 'Build';
-  const end = built.stopped ? 'was stopped' : built.ok ? 'succeeded' : 'failed';
-  written(item.id, [...(built.told ? [] : linesOf(built.tail)), { line: `${word} ${end}.`, err: !built.ok }]);
   if (!built.stopped) {
     host.problems.report(item, problemsOf(host, item, built.unlisted ?? built.diagnostics));
   }
@@ -169,21 +142,11 @@ const hear = (host: ToolHost, type: string): void => {
     return;
   }
   heard.add(type);
-  host.service.on(type, OUTPUT, body => {
-    const told = body as RunOutput;
-    const id = runOf.get(told.run);
-    if (id) {
-      written(id, [{ line: told.line, err: told.err }]);
-    }
-  });
   /* an installation or a build, which another window or the agent may have started */
   host.service.on(type, STARTED, body => {
     const { run, item: id, doing } = body as WorkStarted;
     runOf.set(run, id);
-    if (!asked.has(id)) {
-      starting(id, host.hierarchy.byId(id)?.name ?? '', doing);
-    }
-    set(id, { working: run });
+    set(id, { doing, working: run });
   });
   host.service.on(type, ENDED, body => {
     const { run, item: id, doing, built } = body as WorkEnded<Built>;
@@ -205,7 +168,6 @@ const hear = (host: ToolHost, type: string): void => {
       return;
     }
     runOf.delete(told.run);
-    written(id, [{ line: `Process finished with exit code ${told.code}.`, err: told.code !== 0 }]);
     set(id, { doing: null, running: null });
     host.shell.toast(`${host.hierarchy.byId(id)?.name ?? 'The script'} ended with exit code ${told.code}.`);
   });
@@ -215,24 +177,37 @@ const hear = (host: ToolHost, type: string): void => {
 export function nodeOf(host: ToolHost, item: Item, type: string): NodeRuns {
   hear(host, type);
   const id = item.id;
-  const refused = (error: unknown): void => {
+  const failed = (error: unknown): string => {
     const message = error instanceof Error ? error.message : String(error);
-    written(id, [{ line: message, err: true }]);
     host.problems.failed(item, message);
+    return message;
   };
-  /* an install or a build, which say what they did in the output and what is wrong in the Problems */
+  /* shows the output of what is done now in the Console, which can do it again; what it was refused with goes there and to
+     the Problems */
+  const shown = (started: Started) => {
+    const output = startOutput(host, item, type, started);
+    return {
+      done: output.done,
+      refused: (error: unknown): void => {
+        output.refused(failed(error));
+      },
+    };
+  };
+  /* an install or a build, whose output the Console shows and what is wrong the Problems */
   const made = async (doing: 'install' | 'build'): Promise<boolean> => {
     if (keptOf(id).state.doing) {
       return false;
     }
     asked.add(id);
-    starting(id, item.name, doing);
+    set(id, { doing });
+    const output = shown({ ...OUTPUTS[doing], again: () => void made(doing) });
     try {
       const built = await host.service.call<Built>(item, doing, {});
+      output.done(built.tail);
       finished(host, item, doing, built);
       return built.ok;
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null, working: null, last: doing, built: false, stopped: false });
       return false;
     } finally {
@@ -242,10 +217,11 @@ export function nodeOf(host: ToolHost, item: Item, type: string): NodeRuns {
   const install = (): Promise<boolean> => made('install');
   const build = (): Promise<boolean> => made('build');
   const test = async (tests: readonly string[] = []): Promise<TestRun | null> => {
-    set(id, { doing: 'test', testing: tests, output: [{ line: `Testing ${item.name}`, err: false }] });
+    set(id, { doing: 'test', testing: tests });
+    const output = shown({ ...OUTPUTS.test, again: () => void test(tests) });
     try {
       const done = await host.service.call<Tested>(item, 'test', { tests });
-      written(id, linesOf(done.tail));
+      output.done(done.tail);
       /* a run of some tests keeps what the others came to last time */
       const before = keptOf(id).state.tested;
       const fresh = new Set(done.run.results.map(one => one.name));
@@ -264,7 +240,7 @@ export function nodeOf(host: ToolHost, item: Item, type: string): NodeRuns {
       set(id, { doing: null, stopped: false, testing: null, tested, built: done.ok || done.run.results.length > 0 });
       return tested;
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null, testing: null });
       return null;
     }
@@ -274,15 +250,15 @@ export function nodeOf(host: ToolHost, item: Item, type: string): NodeRuns {
     if (now.running) {
       return;
     }
-    set(id, { doing: 'run', output: [] });
+    set(id, { doing: 'run' });
+    const output = shown({ ...scriptOutput(script, options.package), again: () => void run(script, options) });
     try {
       const started = await host.service.call<StartedRun>(item, 'run', { script, ...options });
       runOf.set(started.run, id);
-      written(id, [{ line: started.command, err: false }]);
       set(id, { running: started.run, command: started.command });
       host.shell.toast(`${script} of ${item.name} started.`);
     } catch (error) {
-      refused(error);
+      output.refused(error);
       set(id, { doing: null });
     }
   };
@@ -292,12 +268,9 @@ export function nodeOf(host: ToolHost, item: Item, type: string): NodeRuns {
     if (!run) {
       return;
     }
-    void host.service.call(item, 'stop', { run }).catch(refused);
+    void host.service.call(item, 'stop', { run }).catch(failed);
   };
-  const clear = (): void => {
-    set(id, { output: [] });
-  };
-  return { ...keptOf(id).state, install, build, test, run, stop, clear };
+  return { ...keptOf(id).state, install, build, test, run, stop };
 }
 
 /** What a view shows of the runs of its item, drawn again whenever it changes. */
@@ -309,6 +282,8 @@ export function useNode(host: ToolHost, item: Item, type: string): NodeRuns {
       tick(n => n + 1);
     };
     one.told.add(tell);
+    /* what runs already, as what the agent started, shows in the Console */
+    hearItem(host, item, type);
     return () => void one.told.delete(tell);
   }, [item.id]);
   return nodeOf(host, item, type);

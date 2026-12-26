@@ -5,7 +5,6 @@
    - Dependencies: the crates it depends on, where each comes from, its features, and whether it is needed to run it, to
      test it or to build it;
    - Features: the features it has, each with what it turns on;
-   - Output: what the last build, check, run of tests or program wrote.
 
    Above them stands the bar of actions: the profile, Build, Check, the program to run, Run and Stop (library-rust's
    RunBar). Every change is written into the TOML in place, one step of Undo, so the file stays what cargo and a person
@@ -30,7 +29,7 @@ import { newEmptyFile } from '../disk/starter';
 export const TYPE = `adp/${kind.called}`;
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Package', 'Dependencies', 'Features', 'Output'] as const;
+export const PAGES = ['Package', 'Dependencies', 'Features'] as const;
 export type Page = (typeof PAGES)[number];
 
 export type RustProjectShown = Shown<CargoBox>;

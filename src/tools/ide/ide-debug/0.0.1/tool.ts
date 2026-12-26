@@ -7,7 +7,10 @@
 import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed) */
-export const needs = [{ tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+export const needs = [
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];

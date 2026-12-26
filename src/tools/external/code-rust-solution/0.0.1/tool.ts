@@ -23,6 +23,7 @@ export const kind = {
   everywhere: true,
   /* its items are built, checked and run from the run widget of the title bar (client/runs.ts) */
   run: 'started',
+  outputs: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the Node.js tools, before the Rust Project it

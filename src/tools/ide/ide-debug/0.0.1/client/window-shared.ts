@@ -4,7 +4,7 @@
 /** A step of the bar. */
 export type Step = 'resume' | 'pause' | 'stepOver' | 'stepInto' | 'stepOut';
 /** The tab of the window that shows. */
-export type Shown = 'debugger' | 'console' | 'breakpoints';
+export type Shown = 'debugger' | 'breakpoints';
 
 /* when a step can be taken: while the program is stopped, while it runs, or either */
 export const STEPS: ReadonlyArray<readonly [step: Step, label: string, icon: string, when: 'stopped' | 'running']> = [

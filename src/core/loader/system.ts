@@ -63,6 +63,7 @@ export const IDE_IO = 'ide-io';
 export const IDE_ADMINISTRATION = 'ide-administration';
 export const IDE_LINKS = 'ide-links';
 export const IDE_DEBUG = 'ide-debug';
+export const IDE_CONSOLE = 'ide-console';
 export const IDE_LANGUAGE = 'ide-language';
 export const IDE_TOOLS: readonly string[] = [
   IDE_SHELL,
@@ -80,6 +81,7 @@ export const IDE_TOOLS: readonly string[] = [
   IDE_ADMINISTRATION,
   IDE_LINKS,
   IDE_DEBUG,
+  IDE_CONSOLE,
   IDE_LANGUAGE,
 ];
 /* the system tool of the IDE each member of ToolHost is a face of, by the member */

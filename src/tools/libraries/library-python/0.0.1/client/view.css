@@ -1,5 +1,5 @@
-/* What the Python tools draw: the bar of actions above a Python solution, a Python project or the Tests view, the output
-   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+/* What the Python tools draw: the bar of actions above a Python solution, a Python project or the Tests view,
+   and, beside the forms of tools.css, their tables and the rows that add to
    them. */
 .python-bar {
   display: flex;
@@ -21,33 +21,6 @@
 .python-doing {
   margin-left: auto;
   color: var(--muted);
-}
-.python-output {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-.python-output-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3px 12px;
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.python-lines {
-  margin: 0;
-  padding: 4px 12px 10px;
-  flex: 1;
-  overflow: auto;
-  font: 12px var(--mono);
-  white-space: pre-wrap;
-}
-.python-lines .python-err {
-  color: var(--red);
 }
 
 .tool.python {
