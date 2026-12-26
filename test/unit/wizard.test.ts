@@ -313,7 +313,7 @@ test('a made project is composed further as any other, and Undo leaves it what i
   /* the agent answers about it from what is there */
   const id = await project.agent.ask('What is in this project?');
   await until(
-    () => /Ledger/.test(project.agent.messages(id)?.at(-1)?.text ?? ''),
+    () => (project.agent.messages(id)?.at(-1)?.text ?? '').includes('Ledger'),
     'the agent did not answer about the project',
   );
 });

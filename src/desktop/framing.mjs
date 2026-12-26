@@ -12,7 +12,7 @@
    nothing of Plicea's page, and Plicea's own pages keep their headers (src/service/http.ts). */
 
 /* a page of the program itself, whichever of its two portals */
-function isOwn(url) {
+export function isOwn(url) {
   try {
     const { hostname, protocol } = new URL(url);
     return protocol === 'http:' && (hostname === '127.0.0.1' || hostname === 'localhost');
@@ -22,7 +22,7 @@ function isOwn(url) {
 }
 
 /** A policy without its frame-ancestors directive; '' where nothing else is left of it. */
-function withoutFrameAncestors(policy) {
+export function withoutFrameAncestors(policy) {
   return policy
     .split(';')
     .map(directive => directive.trim())
@@ -32,7 +32,7 @@ function withoutFrameAncestors(policy) {
 
 /** The headers of an answer without X-Frame-Options and without frame-ancestors in its Content-Security-Policy, or
     undefined where it has neither, so that it is passed on untouched. */
-function unframed(headers) {
+export function unframed(headers) {
   let changed = false;
   const kept = {};
   for (const [name, values] of Object.entries(headers ?? {})) {
@@ -60,7 +60,7 @@ function unframed(headers) {
 
 /** Whether a response is the first load of a website bookmark's frame in the window: a frame of that window, at https,
     whose parent is a page of the program. */
-function isBookmarkFrame(details, window) {
+export function isBookmarkFrame(details, window) {
   if (details.resourceType !== 'subFrame' || !window || details.webContentsId !== window.webContents.id) {
     return false;
   }
@@ -72,7 +72,7 @@ function isBookmarkFrame(details, window) {
 }
 
 /** Lets the window's website bookmarks show what refuses to be framed (see above). */
-function letBookmarksFrame(session, windowOf) {
+export function letBookmarksFrame(session, windowOf) {
   session.webRequest.onHeadersReceived({ urls: ['https://*/*'] }, (details, done) => {
     let parentOk = false;
     try {
@@ -84,5 +84,3 @@ function letBookmarksFrame(session, windowOf) {
     done(headers ? { responseHeaders: headers } : {});
   });
 }
-
-module.exports = { letBookmarksFrame, unframed, withoutFrameAncestors, isBookmarkFrame, isOwn };

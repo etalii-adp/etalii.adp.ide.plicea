@@ -24,8 +24,6 @@ import { textOrder } from '../../../../../core/platform/order';
 
 export type Trend = HypeGraphDocument['trends'][number];
 
-type Influence = HypeGraphDocument['influences'][number];
-
 /* where each of the first three phases of a trend ends */
 const ENDS = ['peakEnd', 'troughEnd', 'slopeEnd'] as const;
 
@@ -52,7 +50,13 @@ const influences = (
         {
           many: named(to),
           options: named(others.filter(other => !to.includes(other))),
-          add: other => void change(doc => void doc.influences.push({ [from]: at, to: Number(other) } as Influence)),
+          add: other =>
+            void change(
+              doc =>
+                void doc.influences.push(
+                  from === 'trend' ? { trend: at, to: Number(other) } : { trigger: at, to: Number(other) },
+                ),
+            ),
           remove: other =>
             void change(doc => {
               doc.influences = doc.influences.filter(

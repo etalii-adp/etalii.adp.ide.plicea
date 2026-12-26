@@ -349,7 +349,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
       }),
     );
     /* code that would say so were it run */
-    await writeFile(join(scribbles, 'service.js'), 'globalThis.__scribblesRan = true;\nexport const tool = {};\n');
+    await writeFile(join(scribbles, 'service.js'), 'globalThis.scribblesRan = true;\nexport const tool = {};\n');
     await writeFile(
       join(other, 'adp-settings.yaml'),
       'toolVersions.mindmap: "0.0.1"\ntoolVersions.scribbles: "0.5.0"\n',
@@ -363,7 +363,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
     const notLent = taking.problemsOf('other').find(one => one.message.includes('knowledge-scribbles 0.5.0'));
     assert.ok(notLent?.error, JSON.stringify(taking.problemsOf('other')));
     assert.match(notLent.message, /notLentAnywhere.*does not lend/);
-    assert.equal((globalThis as Record<string, unknown>).__scribblesRan, undefined);
+    assert.equal((globalThis as Record<string, unknown>).scribblesRan, undefined);
     /* and Settings › Tools says it under the tool's row: the version is there, chosen, and says why it is not run */
     assert.match(
       taking.versionsOf('other').find(one => one.tool === 'knowledge-scribbles' && one.version === '0.5.0')?.refused ??

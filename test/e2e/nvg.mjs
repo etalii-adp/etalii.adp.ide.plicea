@@ -258,7 +258,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await course.scrollIntoViewIfNeeded();
     const scrolled = await grid.evaluate(one => {
       one.scrollTop = Math.min(one.scrollHeight - one.clientHeight, one.scrollTop + 40);
-      window.__grid = one;
+      window.firstGrid = one;
       return one.scrollTop;
     });
     assert(scrolled > 0, 'the Properties scroll');
@@ -276,7 +276,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
       async () => (await course.locator('output').textContent())?.trim() === '90°',
     );
     equal(
-      await grid.evaluate(one => [one === window.__grid, Math.abs(one.scrollTop - window.__grid.scrollTop) < 1]),
+      await grid.evaluate(one => [one === window.firstGrid, Math.abs(one.scrollTop - window.firstGrid.scrollTop) < 1]),
       [true, true],
       'the Properties stay as they were',
     );

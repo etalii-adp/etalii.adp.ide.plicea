@@ -5,7 +5,7 @@ import {
   type KnowledgeTableDocument,
   type TableProperty,
   type TableView,
-  type TablePropertyType,
+  type TablePropertyKind,
   type TableCalculation,
   PROJECT,
 } from '../document';
@@ -33,7 +33,7 @@ export type Property = DeepReadonly<TableProperty>;
 type View = DeepReadonly<TableView>;
 
 /* the types a property is of: the nine of the Knowledge designer, and the rollup */
-export const EVERY_TYPE: readonly TablePropertyType[] = [
+export const EVERY_TYPE: readonly TablePropertyKind[] = [
   'text',
   'number',
   'checkbox',
@@ -134,7 +134,7 @@ export function insert(
   table: KnowledgeTableDocument,
   view: string,
   name: string,
-  type: TablePropertyType,
+  type: TablePropertyKind,
   after: string | null | undefined,
   relation?: { target: string | undefined; limit: 'one' | undefined; shows: string | undefined },
   own?: string,
@@ -252,7 +252,7 @@ export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property
 
 /* what NewProperty shows and what its events do, worked out before it is drawn */
 export function useNewProperty({ shown }: { shown: TableShown }) {
-  const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
+  const [type, setType] = useState<TablePropertyKind>(EVERY_TYPE[0]);
   return { type, setType, shown };
 }
 

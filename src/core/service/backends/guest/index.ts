@@ -116,7 +116,7 @@ export class GuestBackend extends GuestWire {
     if (name === 'History.Undo' || name === 'History.Redo') {
       /* carried out at the host, of this guest's own steps; what changed arrives from there */
       this.port.undo(name === 'History.Redo');
-      return create(method.output, {} as MessageInitShape<O>);
+      return create(method.output);
     }
     if (name === 'Content.Write' || name === 'Content.WriteSeveral') {
       const several = name === 'Content.WriteSeveral';

@@ -33,7 +33,7 @@ afterEach(() => {
 const ROOT = { id: 'root', path: '', found: { name: 'Project' } } as unknown as Node;
 const disk = {
   node: () => undefined,
-  levelsRead: async () => undefined,
+  levelsRead: () => Promise.resolve(undefined),
   kind: () => ({ type: '' }),
   at: (path: string) => (path === '' ? ROOT : undefined),
   root: ROOT,
@@ -57,7 +57,7 @@ async function agentOf(project: string, with_: Partial<ToolServiceHost> = {}, to
     },
     ...with_,
   };
-  const tools = callTools(disk, async () => host).filter(tool => tool.name.startsWith('testlanguage_'));
+  const tools = callTools(disk, () => Promise.resolve(host)).filter(tool => tool.name.startsWith('testlanguage_'));
   const ask = async (name: string, args: Record<string, unknown> = {}): Promise<string> => {
     const tool = tools.find(one => one.name === `testlanguage_${name}`);
     assert.ok(tool, `the agent is offered no ${name}`);
@@ -157,7 +157,13 @@ test('where the project is not trusted, the agent is told so by every function, 
   });
   let answers = 0;
   const agent = await agentOf('untrusted', {
-    trust: { answered: async () => false, answer: async () => void answers++ },
+    trust: {
+      answered: () => Promise.resolve(false),
+      answer: () => {
+        answers++;
+        return Promise.resolve();
+      },
+    },
   });
   await saysOnly(agent, /^The Test language language service waits for the project to be trusted\./);
   assert.equal(answers, 0, 'a function of the agent answered the question of trust');

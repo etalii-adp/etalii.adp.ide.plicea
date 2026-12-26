@@ -179,9 +179,9 @@ await test('collaborate: two guests join within five seconds and see the drawing
     async () => (await host.locator('#co-row').getAttribute('data-count')) === '3',
     'the host does not show three people',
   );
-  for (const [page, who] of [
-    [ana, 'Ana'],
-    [ben, 'Ben'],
+  for (const { page, who } of [
+    { page: ana, who: 'Ana' },
+    { page: ben, who: 'Ben' },
   ]) {
     await until(
       async () => (await page.locator('#co-row').getAttribute('data-count')) === '3',

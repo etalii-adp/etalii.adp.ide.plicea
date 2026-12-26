@@ -427,7 +427,7 @@ export async function shapes(page, { read } = {}) {
   await looks('a fill', rectangle, 'fills', ['var(--yellow)']);
   await shows('the fill the Properties show after a fill', () => picked('Fill'), ['yellow']);
   await selected('a fill', [rectangle]);
-  await filed('a fill', rectangle, line => / primitive: basic\/rectangle, fill: yellow \}$/.test(line), before);
+  await filed('a fill', rectangle, line => line.endsWith(' primitive: basic/rectangle, fill: yellow }'), before);
   await undo('Change shape');
   await looks('Undo of a fill', rectangle, 'fills', ['none']);
   await redo('Change shape');
@@ -442,7 +442,7 @@ export async function shapes(page, { read } = {}) {
   await value.press('Enter');
   await looks('a fill by its value', rectangle, 'fills', ['#12ab34']);
   await shows('the fill the Properties show after a value', () => picked('Fill'), []);
-  await filed('a fill by its value', rectangle, line => / fill: "#12ab34" \}$/.test(line));
+  await filed('a fill by its value', rectangle, line => line.endsWith(' fill: "#12ab34" }'));
   /* what is no colour is said, and changes nothing */
   await field(page, 'Fill value').fill('green-ish');
   await field(page, 'Fill value').press('Enter');
@@ -453,7 +453,7 @@ export async function shapes(page, { read } = {}) {
   await looks('a fill that is no colour', rectangle, 'fills', ['#12ab34']);
   await field(page, 'Fill').locator('[data-sw="none"]').click();
   await looks('no fill', rectangle, 'fills', ['none']);
-  await filed('no fill', rectangle, line => / primitive: basic\/rectangle \}$/.test(line), before);
+  await filed('no fill', rectangle, line => line.endsWith(' primitive: basic/rectangle }'), before);
   await undo('Change shape');
   await looks('Undo of no fill', rectangle, 'fills', ['#12ab34']);
   await field(page, 'Fill').locator('[data-sw="yellow"]').click();
@@ -474,7 +474,7 @@ export async function shapes(page, { read } = {}) {
   await filed(
     'a line colour, a size and a stroke type',
     rectangle,
-    line => / primitive: basic\/rectangle, fill: yellow, size: 6, dash: dashed, colour: red \}$/.test(line),
+    line => line.endsWith(' primitive: basic/rectangle, fill: yellow, size: 6, dash: dashed, colour: red }'),
     before,
   );
   await undo('Change shape');

@@ -4,7 +4,7 @@
    (service/checks/checks.ts). A website that refuses to be framed by another page, as many do with X-Frame-Options or
    frame-ancestors, cannot be told apart from an empty one by the page that frames it, so in a browser the row says,
    beside the buttons, that such a website cannot be shown and Open in Browser shows it. The desktop app shows such a
-   website all the same (src/desktop/framing.cjs), and says so (pliceaApp.framesAnyWebsite), so there the row says
+   website all the same (src/desktop/framing.mjs), and says so (pliceaApp.framesAnyWebsite), so there the row says
    nothing of it. The frame is sandboxed: the website runs its own scripts at its own origin, and may open windows,
    which open in the person's browser, but never leads Plicea's page away. */
 import type { VNode } from 'preact';

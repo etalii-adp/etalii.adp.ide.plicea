@@ -1128,7 +1128,7 @@ export function useOpenMathSheet({
             action: () => {
               addCardAt(at);
             },
-          } as MenuEntry,
+          },
         ]
       : []),
     {

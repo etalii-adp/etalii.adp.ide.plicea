@@ -492,7 +492,7 @@ test('a commit is read with its whole message, the files it changed and the bran
   assert.deepEqual([first.files.length, first.files.every(file => file.state === ChangeState.ADDED)], [7, true]);
   /* what is no commit: git's own words for a hash it does not have, and no git for what is no hash */
   const none = await refused(read('0123456789abcdef0123456789abcdef01234567'));
-  assert.deepEqual([none.code, /^fatal: bad object/.test(none.message)], ['git', true]);
+  assert.deepEqual([none.code, none.message.startsWith('fatal: bad object')], ['git', true]);
   assert.equal((await refused(read('--all'))).code, 'invalid');
   close();
 
@@ -572,7 +572,7 @@ test('a commit is cherry-picked and reverted with the changes set aside, stops a
   /* git refuses a merge commit, in its own words, and everything is as it was */
   const top = head();
   const no = await refused(call(Git.method.cherryPick, { projectId, hash: merged }));
-  assert.deepEqual([no.code, /is a merge but no -m option was given/.test(no.message)], ['git', true]);
+  assert.deepEqual([no.code, no.message.includes('is a merge but no -m option was given')], ['git', true]);
   assert.deepEqual([head(), await file('docs/plain/loose.txt'), (await changes()).length], [top, 'mine\n', 1]);
   assert.equal((await read()).roots[0].operation, Operation.UNSPECIFIED);
   assert.equal((await refused(call(Git.method.revert, { projectId, hash: 'HEAD' }))).code, 'invalid');
@@ -727,7 +727,7 @@ test('a file is compared between commits and with what is on disk, has the commi
   assert.deepEqual(await diff({ path: 'docs/picture.bin' }), [null, '', 'This file is not text.']);
   /* a commit that is not there in git's words, and what is no commit, no file of the project, or above it, refused */
   const none = await refused(diff({ path: 'notes.md' }, '0123456789abcdef0123456789abcdef01234567'));
-  assert.deepEqual([none.code, /^fatal: /.test(none.message)], ['git', true]);
+  assert.deepEqual([none.code, none.message.startsWith('fatal: ')], ['git', true]);
   assert.equal((await refused(diff({ path: 'notes.md' }, '--all'))).code, 'invalid');
   assert.equal((await refused(diff({ path: '../outside.txt' }))).code, 'invalid');
   assert.equal((await refused(diff({ path: '.git/config' }))).code, 'invalid');

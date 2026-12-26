@@ -4,7 +4,7 @@
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { LineType, OrgDocument, UnitType } from '../document';
+import type { LineKind, OrgDocument, UnitKind } from '../document';
 import {
   addBelow,
   addBeside,
@@ -73,6 +73,7 @@ import {
   canvasKeys,
 } from '../../../../../core/client/common/tool/kit';
 import { BOX, laidOut, toPoint } from './layout';
+import { drop } from '../../../../../core/platform/drop';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({
@@ -140,7 +141,7 @@ export const viewWith = ({
                     choice(
                       line.type,
                       LINE_TYPE_NAMES.map((type): Choice => [type, LINE_TYPES[type].label]),
-                      type => void change(doc => void (doc.lines[at].type = type as LineType)),
+                      type => void change(doc => void (doc.lines[at].type = type as LineKind)),
                       locked,
                     ),
                   ],
@@ -204,7 +205,7 @@ export const viewWith = ({
             .map((one): Choice => [doc.units[one.at].id, `${'  '.repeat(one.depth)}${doc.units[one.at].name}`]),
         ];
         /* the lines of a type from this unit, or to it, as a list of the units on their other ends */
-        const lineRow = (label: string, type: LineType, outward: boolean): PropRow => {
+        const lineRow = (label: string, type: LineKind, outward: boolean): PropRow => {
           const ends = doc.lines
             .filter(line => line.type === type && (outward ? line.from === unit.id : line.to === unit.id))
             .map(line => (outward ? line.to : line.from));
@@ -240,7 +241,7 @@ export const viewWith = ({
             if (value.trim()) {
               doc.units[at][key] = value.trim();
             } else {
-              delete doc.units[at][key];
+              drop(doc.units[at], key);
             }
           });
         return {
@@ -265,7 +266,7 @@ export const viewWith = ({
                   choice(
                     type,
                     UNIT_TYPES.map((one): Choice => [one, `${TYPES[one].label} (${SORTS[TYPES[one].sort].label})`]),
-                    to => void change(doc => void (doc.units[at].type = to as UnitType)),
+                    to => void change(doc => void (doc.units[at].type = to as UnitKind)),
                     locked,
                   ),
                 ],
@@ -568,7 +569,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     return entry ? ['-', entry] : [];
   };
   /* a submenu of every type of unit, each adding one as made says */
-  const typesMenu = (made: (type: UnitType) => (doc: OrgDocument) => string): MenuEntry[] =>
+  const typesMenu = (made: (type: UnitKind) => (doc: OrgDocument) => string): MenuEntry[] =>
     (Object.keys(SORTS) as Array<keyof typeof SORTS>).flatMap((sort, i) => [
       ...(i ? ['-' as const] : []),
       ...UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({

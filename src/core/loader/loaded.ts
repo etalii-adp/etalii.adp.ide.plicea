@@ -21,6 +21,7 @@ import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
 import type { WorkerSource } from '../platform/service/tool-work';
 import { present } from '../platform/present';
+import { drop } from '../platform/drop';
 
 /* what a package's tool.json says of it */
 export interface ToolPackage {
@@ -381,7 +382,7 @@ const typeOf = (kind: ToolKind): string => `adp/${kind.called}`;
 const sharings = (service: ToolService | undefined) => (service?.collaborate ? [service.collaborate].flat() : []);
 const without = <V>(record: Readonly<Record<string, V>>, key: string): Record<string, V> => {
   const rest = { ...record };
-  delete rest[key];
+  drop(rest, key);
   return rest;
 };
 const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V | undefined): Record<string, V> =>

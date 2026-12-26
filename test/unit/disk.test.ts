@@ -26,6 +26,7 @@ import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/core/d
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/core/disk/project';
 import { readTestNote, writeTestNote } from '../support/tools/test-note/0.0.1/disk/disk';
 import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules';
+import { standIn } from '../support/stand-in';
 
 const KINDS = kindsOf();
 
@@ -729,7 +730,7 @@ test('an item inside the file of another is named by that file and its own name'
   assert.equal(
     pathOf(entity, {
       ...form,
-      parentOf: (item: T) => item.parent ?? (item === model ? ({ name: '' } as T) : undefined),
+      parentOf: (item: T) => item.parent ?? (item === model ? standIn<T>({ name: '' }) : undefined),
     }).replace(/^\//, ''),
     'grid-model/model.did#Feeder',
   );

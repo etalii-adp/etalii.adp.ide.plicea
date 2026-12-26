@@ -1,6 +1,6 @@
 /* Whether a newer Plicea is out, from the releases of its repository on GitHub: at the start of the app and every so
    many minutes after (the Updates page of the Settings, 15 by default, 0 for only at the start and when asked), and
-   when the person asks (Help, Check for Updates). A preview of the app is told of previews too (releases.cjs).
+   when the person asks (Help, Check for Updates). A preview of the app is told of previews too (releases.mjs).
 
    Where the app can put a new version in its own place, the Windows installer's app and the AppImage, it fetches the
    new version when the person asks for it ("Download Update" of the title bar's Update Plicea button; electron-updater,
@@ -8,12 +8,12 @@
    restarted for it. Elsewhere (macOS, whose app is not
    signed, the tar.gz, an app started from a clone) it says where the new version is to be downloaded.
 
-   What it knows is a state, which main.cjs sends to the page: idle, checking, none, available, downloading, ready or
+   What it knows is a state, which main.mjs sends to the page: idle, checking, none, available, downloading, ready or
    failed, with the version found and where its release is. */
-const { appendFileSync } = require('node:fs');
-const { join } = require('node:path');
-const { app, net, shell } = require('electron');
-const { isPreview, newest } = require('./releases.cjs');
+import { appendFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { app, net, shell } from 'electron';
+import { isPreview, newest } from './releases.mjs';
 
 const REPOSITORY = 'etalii-adp/etalii.adp.ide.plicea';
 const RELEASES = `https://api.github.com/repos/${REPOSITORY}/releases?per_page=50`;
@@ -21,7 +21,7 @@ const FIRST_CHECK_AFTER = 10_000;
 /* where the files of one release are downloaded from */
 const RELEASE_FILES = version => `https://github.com/${REPOSITORY}/releases/download/v${version}`;
 
-let state = { state: 'idle', current: app.getVersion() };
+let known = { state: 'idle', current: app.getVersion() };
 let told = () => {
   /* nothing to do */
 };
@@ -29,8 +29,8 @@ let timer;
 let checking;
 
 const set = next => {
-  state = { current: app.getVersion(), ...next };
-  told(state);
+  known = { current: app.getVersion(), ...next };
+  told(known);
 };
 
 /* the Windows installer's app and the AppImage put a new version in their own place; nothing else can */
@@ -38,12 +38,13 @@ const installs = () =>
   app.isPackaged && (process.platform === 'win32' || (process.platform === 'linux' && !!process.env.APPIMAGE));
 
 let updater;
-function installer() {
+async function installer() {
   if (updater !== undefined) {
     return updater;
   }
   try {
-    updater = require('electron-updater').autoUpdater;
+    /* a CommonJS module, whose getter of the updater only the whole of it has */
+    updater = (await import('electron-updater')).default.autoUpdater;
   } catch {
     updater = null;
     return updater;
@@ -56,22 +57,22 @@ function installer() {
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
   updater.on('download-progress', progress => {
-    set({ ...state, state: 'downloading', percent: Math.round(progress.percent ?? 0) });
+    set({ ...known, state: 'downloading', percent: Math.round(progress.percent ?? 0) });
   });
   /* a release without the files for this app (older than the updater) is downloaded by hand */
   updater.on('update-not-available', () => {
-    set({ ...state, state: 'available', installs: false });
+    set({ ...known, state: 'available', installs: false });
   });
   updater.on('update-available', info => {
     log('info', `electron-updater found ${info?.version}`);
   });
   updater.on('update-downloaded', info => {
-    set({ ...state, state: 'ready', version: info.version ?? state.version });
+    set({ ...known, state: 'ready', version: info.version ?? known.version });
   });
   updater.on('error', error => {
     log('error', error);
     set({
-      ...state,
+      ...known,
       state: 'available',
       installs: false,
       failed: `It could not be installed here: ${error?.message ?? error}`,
@@ -104,7 +105,7 @@ const logger = () => ({
   },
 });
 
-/* The updater is pointed at the files of the release releases.cjs chose, rather than left to find one on GitHub
+/* The updater is pointed at the files of the release releases.mjs chose, rather than left to find one on GitHub
    itself: its GitHub provider takes a prerelease only where the tag's label is the updater's channel ("latest"), so
    it found no preview ("No published versions on GitHub"). Every release carries latest.yml and latest-linux.yml. */
 function feedOf(own, version) {
@@ -120,13 +121,13 @@ async function releases() {
 }
 
 /* looks once; a look that is under way is the one a second ask waits for */
-function check() {
+export function check() {
   checking ??= (async () => {
     /* a new version that is fetched or in place stays what is said, and is said again to whoever asked */
-    if (state.state === 'downloading' || state.state === 'ready') {
-      return void told(state);
+    if (known.state === 'downloading' || known.state === 'ready') {
+      return void told(known);
     }
-    const before = state;
+    const before = known;
     set({ state: 'checking' });
     try {
       const found = newest(await releases(), app.getVersion());
@@ -135,7 +136,7 @@ function check() {
         return;
       }
       const { version, url, preview } = found;
-      const own = installs() && installer();
+      const own = installs() && (await installer());
       set({ state: 'available', version, url, preview, installs: !!own, checked: Date.now() });
       if (!own) {
         return;
@@ -147,7 +148,7 @@ function check() {
       } catch (error) {
         /* the new version is still there to be downloaded by hand: the dot stays, and the menu offers its release */
         log('error', error);
-        set({ ...state, state: 'available', installs: false, failed: String(error?.message ?? error) });
+        set({ ...known, state: 'available', installs: false, failed: String(error?.message ?? error) });
       }
     } catch (error) {
       log('error', error);
@@ -165,7 +166,7 @@ function check() {
 }
 
 /* how often to look, in minutes; 0 looks only at the start and when asked */
-function every(minutes) {
+export function every(minutes) {
   clearInterval(timer);
   const each = Number(minutes);
   if (Number.isFinite(each) && each > 0) {
@@ -175,44 +176,46 @@ function every(minutes) {
 
 /* fetches the new version where the app can put it in place; the state says how far it is, and ready when it is */
 async function download() {
-  if (state.state !== 'available' || !state.installs || !updater) {
+  if (known.state !== 'available' || !known.installs || !updater) {
     return;
   }
-  set({ ...state, state: 'downloading', percent: 0 });
+  set({ ...known, state: 'downloading', percent: 0 });
   try {
     await updater.downloadUpdate();
   } catch (error) {
     log('error', error);
-    set({ ...state, state: 'available', installs: false, failed: String(error?.message ?? error) });
+    set({ ...known, state: 'available', installs: false, failed: String(error?.message ?? error) });
   }
 }
 
 /* the release of the new version, with what is new in it, in the browser */
-function whatsNew() {
-  if (state.url) {
-    void shell.openExternal(state.url);
+export function whatsNew() {
+  if (known.url) {
+    void shell.openExternal(known.url);
   }
 }
 
 /* the new version in place where it was fetched, fetched where it can be, else its release in the browser */
-function install() {
-  if (state.state === 'available' && state.installs && updater) {
+export function install() {
+  if (known.state === 'available' && known.installs && updater) {
     return void download();
   }
-  if (state.state === 'ready' && updater) {
-    log('info', `installing ${state.version}`);
+  if (known.state === 'ready' && updater) {
+    log('info', `installing ${known.version}`);
     app.isQuitting = true;
     /* silent, and the new version started after it */
     updater.quitAndInstall(true, true);
-  } else if (state.url) {
-    shell.openExternal(state.url);
+  } else if (known.url) {
+    shell.openExternal(known.url);
   }
 }
 
-function start(onState, minutes = 15) {
+/* what is known of a newer version now */
+export const state = () => known;
+
+/** Looks a moment after the app started and every so many minutes after, and tells every change of what is known. */
+export function start(onState, minutes = 15) {
   told = onState;
   every(minutes);
   setTimeout(check, FIRST_CHECK_AFTER).unref?.();
 }
-
-module.exports = { check, every, install, start, whatsNew, state: () => state };

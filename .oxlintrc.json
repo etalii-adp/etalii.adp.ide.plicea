@@ -60,8 +60,9 @@
         "ts-nocheck": true
       }
     ],
+    "plicea/type-names": "error",
     "typescript/consistent-type-assertions": [
-      "warn",
+      "error",
       {
         "assertionStyle": "as",
         "objectLiteralTypeAssertions": "never"
@@ -92,7 +93,7 @@
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/unified-signatures": "error",
     "typescript/adjacent-overload-signatures": "error",
-    "typescript/no-invalid-void-type": "warn",
+    "typescript/no-invalid-void-type": "error",
     "typescript/no-confusing-void-expression": "warn",
     "typescript/no-this-alias": "error",
     "no-empty-function": "error",
@@ -134,13 +135,13 @@
     "guard-for-in": "error",
     "typescript/no-for-in-array": "error",
     "typescript/prefer-for-of": "error",
-    "typescript/no-dynamic-delete": "warn",
+    "typescript/no-dynamic-delete": "error",
     "typescript/no-array-delete": "error",
     "typescript/no-misused-spread": "error",
     "typescript/prefer-includes": "error",
     "typescript/prefer-string-starts-ends-with": "error",
     "typescript/prefer-reduce-type-parameter": "error",
-    "typescript/require-await": "warn",
+    "typescript/require-await": "error",
     "typescript/return-await": [
       "error",
       "in-try-catch"
@@ -154,7 +155,7 @@
     "no-implied-eval": "error",
     "typescript/no-implied-eval": "error",
     "no-new-func": "error",
-    "typescript/no-base-to-string": "warn",
+    "typescript/no-base-to-string": "error",
     "typescript/restrict-template-expressions": "error",
     "no-var": "error",
     "prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
@@ -173,9 +174,9 @@
         "boolean": false
       }
     ],
-    "typescript/no-require-imports": "warn",
+    "typescript/no-require-imports": "error",
     "typescript/triple-slash-reference": "error",
-    "import/no-commonjs": "warn",
+    "import/no-commonjs": "error",
     "import/no-default-export": "warn",
     "typescript/consistent-type-imports": "error",
     "typescript/no-import-type-side-effects": "error",

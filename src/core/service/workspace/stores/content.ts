@@ -35,6 +35,7 @@ import { shownFromText, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
 import { bytesOf, isBase64 } from '../../../platform/base64';
 import { present } from '../../../platform/present';
+import { drop } from '../../../platform/drop';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
 interface Answered {
@@ -488,7 +489,7 @@ async function saveFolder(
   const kept: Settings = { ...settings.settings };
   for (const [key, value] of Object.entries(form.settings(document)) as Array<[keyof Settings, never]>) {
     if (value === undefined) {
-      delete kept[key];
+      drop(kept, key);
     } else {
       kept[key] = value;
     }

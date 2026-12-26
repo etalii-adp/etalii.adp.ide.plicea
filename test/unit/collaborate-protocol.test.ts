@@ -20,7 +20,7 @@ const CONTRACT = fromEtaliiAdp('specs/102-hosted-scribbles-collaborate/contracts
 function table(heading: string): Map<string, string[]> {
   const part = CONTRACT.split(`## ${heading}`)[1].split('\n## ')[0];
   const rows = new Map<string, string[]>();
-  for (const line of part.split('\n').filter(l => /^\| `/.test(l) && !l.startsWith('| `t` |'))) {
+  for (const line of part.split('\n').filter(l => l.startsWith('| `') && !l.startsWith('| `t` |'))) {
     const [, types, fields] = line.split('|').map(cell => cell.trim());
     const names = (text: string): string[] =>
       [...text.replace(/\([^)]*\)/g, '').matchAll(/`([a-z]+)`/g)].map(m => m[1]);

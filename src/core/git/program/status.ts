@@ -21,6 +21,7 @@ import { withMoves } from './moves';
 import type { Changed, GitRoot, RefRead, RemoteRead, RootRead } from '../port';
 import { textOrder } from '../../platform/order';
 import { inProject, rootIn, type Under, type Within } from './within';
+import { drop } from '../../platform/drop';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -141,7 +142,7 @@ export interface Kept {
 }
 const forget = (kept: Kept): void => {
   for (const name of Object.keys(kept) as Array<keyof Kept>) {
-    delete kept[name];
+    drop(kept, name);
   }
 };
 

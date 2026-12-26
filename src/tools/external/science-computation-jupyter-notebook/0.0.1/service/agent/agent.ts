@@ -33,7 +33,7 @@ import {
   languageOf,
   readNotebook,
   type Cell,
-  type CellType,
+  type CellKind,
   type Notebook,
 } from '../../format/model';
 import { outputSaid } from '../../format/outputs';
@@ -90,13 +90,13 @@ function cellsOf(notebook: Notebook, args: Args, name: string): Cell[] {
   const named = textsArg(args, name);
   return named.map(one => cellOf(notebook, one));
 }
-function typeArg(args: Args, name: string, optional = false): CellType | undefined {
+function typeArg(args: Args, name: string, optional = false): CellKind | undefined {
   const value = args[name];
   if ((value === undefined || value === null) && optional) {
     return undefined;
   }
   if (typeof value === 'string' && (CELL_TYPES as readonly string[]).includes(value)) {
-    return value as CellType;
+    return value as CellKind;
   }
   throw new Error(`${name} is one of ${CELL_TYPES.join(', ')}.`);
 }

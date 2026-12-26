@@ -205,9 +205,9 @@ test('a command that is sent again while it is still carried out, after a connec
   assert.equal(clone.started(), 1);
   /* a command the storage failed at has no answer, and is carried out anew when it is asked again */
   let tried = 0;
-  (await answersOf(world)).on(Projects.method.add, async () => {
+  (await answersOf(world)).on(Projects.method.add, () => {
     if (!tried++) {
-      throw new Error('The storage broke.');
+      return Promise.reject(new Error('The storage broke.'));
     }
     return {};
   });

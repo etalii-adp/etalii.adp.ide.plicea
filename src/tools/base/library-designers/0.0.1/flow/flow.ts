@@ -1,11 +1,11 @@
 /* What the template flow.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { StepType, FlowDocument } from './document';
+import type { StepKind, FlowDocument } from './document';
 import type { ToolHost, Item, DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 
 /* the colour of each type of step */
-export const TYPE_COLOURS: Record<StepType, string> = {
+export const TYPE_COLOURS: Record<StepKind, string> = {
   Source: 'teal',
   Validate: 'yellow',
   Transform: 'blue',

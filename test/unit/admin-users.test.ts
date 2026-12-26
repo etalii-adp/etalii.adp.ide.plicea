@@ -19,6 +19,7 @@ import { Users } from '../../src/core/service/workspace/admin/users';
 import type { Folders } from '../../src/core/service/workspace/system';
 import { tempFolder } from './on-disk';
 import { clock, PASSWORD } from './program';
+import { standIn } from '../support/stand-in';
 
 const NOW = '2026-12-05T10:00:00.000Z';
 interface Made {
@@ -45,9 +46,11 @@ async function made(name: string, withData = true): Promise<Made> {
   if (withData) {
     await make();
   }
-  return { folders, root, accounts, data: data!, users, ...(withData ? {} : { make }) } as Made & {
-    make?: () => Promise<DataFolder>;
-  };
+  return standIn<
+    Made & {
+      make?: () => Promise<DataFolder>;
+    }
+  >({ folders, root, accounts, data: data!, users, ...(withData ? {} : { make }) });
 }
 const edit = async (file: string, change: (text: string) => string): Promise<void> =>
   writeFile(file, change(await readFile(file, 'utf8')));

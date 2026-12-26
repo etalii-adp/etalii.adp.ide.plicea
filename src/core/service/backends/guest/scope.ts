@@ -129,7 +129,7 @@ export class ScopeGuestBackend extends GuestWire {
     }
     if (name === 'History.Undo' || name === 'History.Redo') {
       this.takeBack(name === 'History.Redo');
-      return create(method.output, {} as MessageInitShape<O>);
+      return create(method.output);
     }
     if (name === 'Workbench.Write') {
       const shows = asked.workbench?.documentId;

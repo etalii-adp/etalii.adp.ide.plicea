@@ -14,7 +14,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ASYNC-002 | `typescript/no-floating-promises` | error |  |
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
 | ADP-ASYNC-004 | `typescript/await-thenable` | error |  |
-| ADP-ASYNC-004 | `typescript/require-await` | warn | 79 |
+| ADP-ASYNC-004 | `typescript/require-await` | error |  |
 | ADP-ASYNC-005 | `typescript/return-await` | error |  |
 | ADP-CLASS-002 | `typescript/prefer-readonly` | error |  |
 | ADP-CLASS-003 | `typescript/explicit-member-accessibility` | error |  |
@@ -25,7 +25,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-001 | `typescript/no-for-in-array` | error |  |
 | ADP-COLLECTION-003 | `typescript/prefer-for-of` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-array-delete` | error |  |
-| ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | warn | 42 |
+| ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | error |  |
 | ADP-COLLECTION-006 | `typescript/no-misused-spread` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
@@ -56,13 +56,13 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FUNC-003 | `typescript/no-this-alias` | error |  |
 | ADP-FUNC-008 | `typescript/unified-signatures` | error |  |
 | ADP-FUNC-009 | `typescript/adjacent-overload-signatures` | error |  |
-| ADP-FUNC-014 | `typescript/no-invalid-void-type` | warn | 44 |
+| ADP-FUNC-014 | `typescript/no-invalid-void-type` | error |  |
 | ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
 | ADP-FUNC-016 | `no-empty-function` | error |  |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
 | ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | error |  |
-| ADP-MODULE-001 | `import/no-commonjs` | warn | 20 |
-| ADP-MODULE-001 | `typescript/no-require-imports` | warn | 14 |
+| ADP-MODULE-001 | `import/no-commonjs` | error |  |
+| ADP-MODULE-001 | `typescript/no-require-imports` | error |  |
 | ADP-MODULE-001 | `typescript/triple-slash-reference` | error |  |
 | ADP-MODULE-002 | `import/no-default-export` | warn | 10 |
 | ADP-MODULE-003 | `typescript/consistent-type-imports` | error |  |
@@ -72,6 +72,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-MODULE-007 | `no-extend-native` | error |  |
 | ADP-MODULE-007 | `no-implicit-globals` | error |  |
 | ADP-MODULE-009 | `import/no-cycle` | error |  |
+| ADP-NAMING-006 | `plicea/type-names` | error |  |
 | ADP-NAMING-007 | `no-underscore-dangle` | error |  |
 | ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | warn | 185 |
 | ADP-NULL-008 | `typescript/prefer-optional-chain` | warn | 53 |
@@ -90,10 +91,10 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SECURITY-003 | `no-implied-eval` | error |  |
 | ADP-SECURITY-003 | `no-new-func` | error |  |
 | ADP-SECURITY-003 | `typescript/no-implied-eval` | error |  |
-| ADP-SECURITY-006 | `typescript/no-base-to-string` | warn | 28 |
+| ADP-SECURITY-006 | `typescript/no-base-to-string` | error |  |
 | ADP-TYPE-001 | `typescript/no-inferrable-types` | error |  |
 | ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | warn | 274 |
-| ADP-TYPE-003 | `typescript/consistent-type-assertions` | warn | 69 |
+| ADP-TYPE-003 | `typescript/consistent-type-assertions` | error |  |
 | ADP-TYPE-005 | `typescript/consistent-type-definitions` | error |  |
 | ADP-TYPE-006 | `typescript/array-type` | error |  |
 | ADP-TYPE-007 | `typescript/consistent-indexed-object-style` | error |  |
@@ -111,9 +112,18 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-007 | `radix` | error |  |
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
-`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
+`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). Both also have the rules of 26 December 2026: `typescript/require-await`, `typescript/consistent-type-assertions`, `typescript/no-base-to-string`, `typescript/no-dynamic-delete`, `typescript/no-invalid-void-type`, `typescript/prefer-includes`, `typescript/prefer-string-starts-ends-with`, `typescript/no-require-imports`, `import/no-commonjs`, `no-underscore-dangle`, `prefer-const` and `plicea/type-names`. In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
 
 `plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
+
+Where one of these rules refuses what the code means, a helper says it once:
+
+| Instead of | Write |
+| --- | --- |
+| `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
+| `delete table[key]` with a key that is worked out | `drop(table, key)` of `src/core/platform/drop.ts`, or a `Map` where the table is never written to a file |
+| `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
+| `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
 

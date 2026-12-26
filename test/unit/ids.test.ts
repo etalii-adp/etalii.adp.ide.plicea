@@ -148,7 +148,7 @@ const MADE = /\.toString\(36\)|0123456789abcdefghijklmnopqrstuvwxyz|\brandomUUID
 
 test('the sources make no id but through src/core/platform/ids.ts', () => {
   const found: string[] = [];
-  for (const file of files('src', path => /\.(ts|tsx|mjs)$/.test(path) && !/\/tests\//.test(path))) {
+  for (const file of files('src', path => /\.(ts|tsx|mjs)$/.test(path) && !path.includes('/tests/'))) {
     if (ELSEWHERE.has(file)) {
       continue;
     }

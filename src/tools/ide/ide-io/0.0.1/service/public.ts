@@ -19,6 +19,7 @@ import { readdir, realpath, stat } from 'node:fs/promises';
 import { basename, delimiter, isAbsolute, join, sep } from 'node:path';
 import { mayUse, openToRead, readBytes } from '../../../../../core/files';
 import type { ToolIo } from '../../../../../core/platform/kind';
+import { drop } from '../../../../../core/platform/drop';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
 const given = (path: string): string => {
@@ -194,7 +195,7 @@ export function environmentOf(
   const put = (name: string, value: string) => {
     for (const there of Object.keys(made)) {
       if (same(there, name)) {
-        delete made[there];
+        drop(made, there);
       }
     }
     made[name] = value;

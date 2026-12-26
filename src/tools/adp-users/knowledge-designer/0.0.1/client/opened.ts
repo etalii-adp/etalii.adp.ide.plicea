@@ -67,7 +67,7 @@ import {
   type KnowledgeTableDocument,
   type TableCalculation,
   type TableProperty,
-  type TablePropertyType,
+  type TablePropertyKind,
   type TableRow,
   type TableView,
   HIERARCHICAL_NAME,
@@ -818,7 +818,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           addView(doc);
           return `v.${doc.views.length - 1}`;
         }
-        const type = entry as TablePropertyType;
+        const type = entry as TablePropertyKind;
         const id = freshId(doc.properties.map(property => property.id));
         doc.properties.push({
           id,
@@ -940,7 +940,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
                           type => {
                             act(table =>
-                              changePropertyType(table, id, type as TablePropertyType, namesOf(host, item, doc)),
+                              changePropertyType(table, id, type as TablePropertyKind, namesOf(host, item, doc)),
                             );
                           },
                           locked,

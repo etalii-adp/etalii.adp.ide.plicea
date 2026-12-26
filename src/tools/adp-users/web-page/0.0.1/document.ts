@@ -1,6 +1,6 @@
 import { newShortGuidBeside } from '../../../../core/platform/ids';
 
-export type SectionType = 'nav' | 'hero' | 'cards' | 'map' | 'chart' | 'form' | 'table' | 'footer' | 'title' | 'drop';
+export type SectionKind = 'nav' | 'hero' | 'cards' | 'map' | 'chart' | 'form' | 'table' | 'footer' | 'title' | 'drop';
 export interface PageSection {
   /* the id of the section's element in page.html, where it has one: what its line in the page's .adp names it by */
   id?: string;
@@ -9,7 +9,7 @@ export interface PageSection {
   /* what the section is called: what its line says, or else its id, or else its element */
   name: string;
   /* the kind of section, where its line says one */
-  type?: SectionType;
+  type?: SectionKind;
   /* the item of the project the section is, by its id, where the component is one of the project's own */
   component?: string;
   /* what its data comes from, and how often; unbound marks a section that needs a binding and has none */

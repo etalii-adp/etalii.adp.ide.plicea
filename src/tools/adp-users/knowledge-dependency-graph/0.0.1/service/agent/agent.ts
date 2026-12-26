@@ -35,6 +35,7 @@ import {
   turn,
   whyNotDependency,
 } from '../../client/operations';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = DependencyDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -160,7 +161,7 @@ function setDetails(doc: Doc, at: number, args: Args): string[] {
     if (value.trim()) {
       node[key] = value.trim();
     } else {
-      delete node[key];
+      drop(node, key);
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }

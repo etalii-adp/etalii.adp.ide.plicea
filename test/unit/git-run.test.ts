@@ -24,6 +24,7 @@ import {
   type GitRow,
 } from '../../src/core/git/program/run';
 import { commit, tempFolder, write } from './on-disk';
+import { drop } from '../../src/core/platform/drop';
 
 const FILES = { 'a.txt': 'a\n', 'docs/b.txt': 'b\n', 'docs/c.txt': 'c\n' };
 async function repository(name: string): Promise<{ folder: string; git: (...args: string[]) => string }> {
@@ -343,7 +344,7 @@ test('where the program was started does not say which repository a row is run i
   } finally {
     for (const [name, value] of kept) {
       if (value === undefined) {
-        delete process.env[name];
+        drop(process.env, name);
       } else {
         process.env[name] = value;
       }
@@ -434,16 +435,17 @@ test('what changes a repository is carried out one at a time, and another reposi
     await gate;
     order.push('first ends');
   });
-  const failing = changing('/one', async () => {
+  const failing = changing('/one', () => {
     order.push('second starts');
-    throw new Error('refused');
+    return Promise.reject(new Error('refused'));
   });
-  const third = changing('/one', async () => {
+  const third = changing('/one', () => {
     order.push('third starts');
-    return 3;
+    return Promise.resolve(3);
   });
-  const elsewhere = changing('/two', async () => {
+  const elsewhere = changing('/two', () => {
     order.push('elsewhere');
+    return Promise.resolve();
   });
   await elsewhere;
   assert.deepEqual(order, ['first starts', 'elsewhere']);

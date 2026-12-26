@@ -1,4 +1,4 @@
-/* What the page shows of a newer version of Plicea, where it runs in the desktop app (src/desktop/updates.cjs), as a
+/* What the page shows of a newer version of Plicea, where it runs in the desktop app (src/desktop/updates.mjs), as a
    JetBrains IDE shows its own: a solid green button beside the settings button ("Update Plicea", and
    how far a download is, or "Restart to Update" once it is in), whose menu fetches it, opens what is new in it, looks
    again or opens the Updates page of the Settings, and puts it off for a day. After Help, Check for Updates, what was

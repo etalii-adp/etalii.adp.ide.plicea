@@ -80,7 +80,7 @@ test('every page that draws tools loads the tabs', () => {
   const missing: string[] = [];
   for (const page of files(join('src', 'core', 'client'), /^index\.html$/)) {
     const styles = /^styles:(.*)$/m.exec(readFileSync(page, 'utf8'))?.[1] ?? '';
-    if (/document\.css/.test(styles) && !/common\/css\/tabs\.css/.test(styles)) {
+    if (styles.includes('document.css') && !styles.includes('common/css/tabs.css')) {
       missing.push(page);
     }
   }

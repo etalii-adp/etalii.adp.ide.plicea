@@ -39,16 +39,20 @@ async function hosting(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
     {
       form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing }),
-      write: async next => {
+      write: next => {
         drawing = next as TestNoteDocument;
         writes.push(next as TestNoteDocument);
+        return Promise.resolve();
       },
       trail: () => [
         { name: 'Atlas Platform', kind: 'solution' },
         { name: 'Sketch', kind: 'testnote' },
       ],
       now: () => clock,
-      wait: async ms => void waited.push(ms),
+      wait: ms => {
+        waited.push(ms);
+        return Promise.resolve();
+      },
     },
     'Peter',
   );
@@ -351,7 +355,7 @@ async function hostingVersion(version: string) {
     {
       form: noteForm,
       drawing: () => ({ identity: IDENTITY, drawing: { objects: [shape('aaaaaaaaaa')] } }),
-      write: async () => undefined,
+      write: () => Promise.resolve(undefined),
       trail: () => [{ name: 'Sketch', kind: 'testnote' }],
       tools: () => [{ kind: 'testnote', version: running.version }],
     },

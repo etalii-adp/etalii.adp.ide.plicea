@@ -89,7 +89,7 @@ test('the index for the pages says of each tool what its folder says: its kind, 
   }
 });
 
-test('a page says the tools of the packages, and loads the code of one the first time a part of it is needed', async () => {
+test('a page says the tools of the packages, and loads the code of one the first time a part of it is needed', () => {
   const index: PagePackageIndex = {
     tools: [
       {

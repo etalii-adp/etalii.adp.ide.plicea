@@ -15,6 +15,7 @@ import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places'
 import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 import { present } from '../../../platform/present';
+import { drop } from '../../../platform/drop';
 
 /* the tool windows: title and icon */
 export const PANELS: Record<PanelId, [title: string, icon: string]> = {
@@ -323,7 +324,7 @@ export function resetLayout(): void {
   for (const side of docks) {
     $('#dock-' + side).style.width = '';
     $('#dock-' + side).style.height = '';
-    delete first[side];
+    drop(first, side);
   }
   layout();
 }

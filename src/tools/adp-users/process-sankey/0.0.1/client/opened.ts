@@ -76,6 +76,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { GEOMETRY, laidOut, type Bar } from './layout';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
@@ -390,7 +391,7 @@ export function setText<K extends string>(one: Partial<Record<K, string>>, key: 
   if (text.trim()) {
     one[key] = text.trim() as (typeof one)[K];
   } else {
-    delete one[key];
+    drop(one, key);
   }
 }
 /* the swatches of the palette, the first of which is none: what a node or a flow is drawn in where it states none */

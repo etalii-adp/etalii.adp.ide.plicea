@@ -1256,9 +1256,12 @@ class Reader {
         t: 'sim',
         voices: true,
         /* what is between two \\ is music at once, in one voice */
-        items: parts.map(
-          part => ({ t: 'sim', voices: false, items: this.sequence(new Cursor(part, file)), from }) as Music,
-        ),
+        items: parts.map((part): Music => ({
+          t: 'sim',
+          voices: false,
+          items: this.sequence(new Cursor(part, file)),
+          from,
+        })),
         from,
       };
     }
@@ -1831,13 +1834,11 @@ class Reader {
         const main = take();
         const grace = this.music(cursor);
         const after = fraction ? rational(fraction[0], fraction[1]) : this.afterGraceFraction;
-        return (
-          main && {
-            t: 'seq',
-            items: [main, ...(grace ? [{ t: 'grace', music: grace, after, from } as Music] : [])],
-            from,
-          }
-        );
+        const items: Music[] = main ? [main] : [];
+        if (grace) {
+          items.push({ t: 'grace', music: grace, after, from });
+        }
+        return main && { t: 'seq', items, from };
       }
       case 'repeat': {
         cursor.next();

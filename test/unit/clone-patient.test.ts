@@ -8,6 +8,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
+import type { GitHttpResponse } from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { reasonOf } from '../../src/core/client/worker/online';
 import { patient } from '../../src/core/client/worker/patient';
@@ -15,6 +16,7 @@ import { bringUp, type Published } from '../../src/core/client/worker/published'
 import { browserGit } from '../../src/core/git/browser';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
+import { standIn } from '../support/stand-in';
 
 const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 let source: string;
@@ -127,10 +129,11 @@ test('an answer that will not change is not asked for again', async () => {
 
 test('an answer that falls silent, before it starts or halfway, is given up and asked for again', async () => {
   const never = () => new Promise<never>(() => undefined);
-  const body = (parts: AsyncIterable<Uint8Array>) =>
-    ({ url: '', statusCode: 200, statusMessage: 'OK', headers: {}, body: parts }) as never;
+  const body = (parts: AsyncIterable<Uint8Array>): GitHttpResponse =>
+    standIn({ url: '', statusCode: 200, statusMessage: 'OK', headers: {}, body: parts });
   const whole = async function* () {
     yield new Uint8Array([1]);
+    await Promise.resolve();
     yield new Uint8Array([2]);
   };
   const halfway = async function* () {

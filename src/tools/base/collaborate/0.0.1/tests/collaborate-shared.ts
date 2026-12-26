@@ -52,8 +52,10 @@ export function pageOn(project: ProjectStorage, room: Room, drawn: string[] = []
       solution.release(holder);
     },
     canvas: () => ({ places: [], flows: [], notes: [] }),
-    writeCanvas: async (level, _before, now) =>
-      void drawn.push(`${level.kind} ${now.notes.map(note => note.text).join()}`),
+    writeCanvas: (level, _before, now) => {
+      drawn.push(`${level.kind} ${now.notes.map(note => note.text).join()}`);
+      return Promise.resolve();
+    },
     file: (owner, path) => {
       const read = content.file(owner, path, true);
       return (

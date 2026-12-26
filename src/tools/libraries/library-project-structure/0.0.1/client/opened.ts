@@ -81,7 +81,7 @@ import {
 } from '../operations';
 import type { StructureLanguage } from '../language';
 import { shortName } from '../source';
-import { typesOf, watchTypes, type FoundType } from './types';
+import { typesOf, watchTypes, type FoundDeclaration } from './types';
 
 type Doc = StructureDocument;
 
@@ -128,7 +128,7 @@ const documentsOf = (host: ToolHost, canvas: Item): Item[] =>
     return false;
   });
 /* the entry of a type: its name and its file, as two files may each declare one of a name */
-const entryOf = (type: FoundType): string => `${TYPE}${type.fullName}|${type.file}`;
+const entryOf = (type: FoundDeclaration): string => `${TYPE}${type.fullName}|${type.file}`;
 
 /* The Toolbox of a canvas: the types of its source as they are known now, and the figures */
 const offersOf =
@@ -219,7 +219,7 @@ const documentOf = (host: ToolHost, of: string | undefined): Item | undefined =>
   of ? host.hierarchy.byId(of) : undefined;
 
 /* what a type is in: as its source says it, or, where that has it no more, what its name says */
-const namespaceOf = (one: DeepReadonly<TypeElement>, type: FoundType | undefined): string =>
+const namespaceOf = (one: DeepReadonly<TypeElement>, type: FoundDeclaration | undefined): string =>
   type?.namespace ?? one.type.replace(/(?:^|\.|::)[^.:/]+$/, '').replace(/^\.$/, '');
 /* what the Properties show of a type: what the source says of it, and what it is shown as */
 function typeGroups(
@@ -227,7 +227,7 @@ function typeGroups(
   host: ToolHost,
   sheets: Sheets<Doc>,
   one: DeepReadonly<TypeElement>,
-  type: FoundType | undefined,
+  type: FoundDeclaration | undefined,
 ): PropGroup[] {
   const own = figureOf(figureOfForm(one.form))?.name ?? 'Class';
   const file = fileOf(host, sheets.item, one);

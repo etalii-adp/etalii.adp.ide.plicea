@@ -45,7 +45,12 @@ const pageOn = (...given: Parameters<typeof pageOf>): ReturnType<typeof pageOf> 
   return kept;
 };
 const worker = (folder: string, start: 'examples' | 'nothing'): Online => {
-  const shown = workerOn(folder, start, { archive: async () => (fetches++, archive) });
+  const shown = workerOn(folder, start, {
+    archive: () => {
+      fetches++;
+      return Promise.resolve(archive);
+    },
+  });
   made.push(shown);
   return shown;
 };

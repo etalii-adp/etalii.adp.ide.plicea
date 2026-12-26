@@ -21,7 +21,7 @@ const NONE: PageSharing = {
   summary: () => '',
   undo: () => undefined,
   labels: () => undefined,
-  changed: async () => false,
+  changed: () => Promise.resolve(false),
 };
 /* the sharing of this page */
 export const sharing = (): PageSharing => partWith(one => one.sharing)?.sharing ?? NONE;

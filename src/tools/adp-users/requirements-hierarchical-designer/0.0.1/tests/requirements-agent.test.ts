@@ -12,6 +12,7 @@ import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { WEB_SHOP, WEB_SHOP_REGISTRATION } from './requirements-example';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -128,13 +129,19 @@ test('Link lists the numbered entries with the items above each, and a linked en
 });
 
 test('what is wrong with the file is found at its lines, and a file beside it that is no registration is reported', async () => {
-  const beside = (text: string | undefined) => ({ text: WEB_SHOP, name: 'web-shop.md', beside: async () => text });
+  const beside = (text: string | undefined) => ({
+    text: WEB_SHOP,
+    name: 'web-shop.md',
+    beside: () => Promise.resolve(text),
+  });
   /* the requirement the web shop holds without a number is no fault: the designer numbers it */
   assert.deepEqual(await checks(beside(WEB_SHOP_REGISTRATION) as never), []);
-  const faulty = await checks({
-    ...beside(WEB_SHOP_REGISTRATION),
-    text: WEB_SHOP.replace('- ITEM-0001 ', '- REQ-0099 '),
-  } as never);
+  const faulty = await checks(
+    standIn({
+      ...beside(WEB_SHOP_REGISTRATION),
+      text: WEB_SHOP.replace('- ITEM-0001 ', '- REQ-0099 '),
+    }),
+  );
   assert.ok(faulty.some(finding => (finding as { message: string }).message.includes('stands in no item')));
   const other = await checks(beside('nonsense\n\tx') as never);
   assert.equal(other.length, 1);

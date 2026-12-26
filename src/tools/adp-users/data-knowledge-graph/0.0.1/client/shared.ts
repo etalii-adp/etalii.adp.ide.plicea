@@ -20,6 +20,7 @@ import { kind } from '../tool';
 import { removeNode } from './operations';
 import { ask, loaded, ready, type Found } from '../../../../libraries/library-graph-query/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;
@@ -90,7 +91,7 @@ export function nodeSheet(
                 const values = (mine(doc).values ??= {});
                 const value = valueOf(text);
                 if (value === undefined) {
-                  delete values[property];
+                  drop(values, property);
                 } else {
                   values[property] = value;
                 }

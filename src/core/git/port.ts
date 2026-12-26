@@ -134,16 +134,12 @@ export interface PreviewRead {
   conflicts: string[];
 }
 
-/** What each question answers. */
-export interface Answers {
+/** What a question answers, of those that answer anything; the others only do what they say. */
+interface Told {
   version: string;
   remotes: string[];
   remoteAddress: string;
   remotesWithAddresses: RemoteRead[];
-  remoteAdd: void;
-  remoteRename: void;
-  remoteSetUrl: void;
-  remoteRemove: void;
   /* the names of the tags a repository has at an address, without refs/tags/ */
   remoteTags: string[];
   /* empty where no branch is checked out, or no tag names the commit */
@@ -176,40 +172,10 @@ export interface Answers {
   blame: LineRead[];
   outgoing: CommitRead[];
   mergePreview: PreviewRead;
-  checkName: void;
-  add: void;
-  commit: void;
-  commitAs: void;
-  restore: void;
-  clean: void;
-  forget: void;
-  fetch: void;
-  merge: void;
-  rebase: void;
-  mergeGoing: void;
-  rebaseGoing: void;
-  push: void;
-  pushNew: void;
-  branch: void;
-  switch: void;
-  switchDetached: void;
-  branchRename: void;
-  branchDelete: void;
-  cherryPick: void;
-  revert: void;
-  reset: void;
-  cherryPickGoing: void;
-  revertGoing: void;
   /* a patch of the changes, as the document that is kept of them */
   patch: Buffer;
-  apply: void;
   /* null where that side of the conflict has no such file */
   conflictSide: Buffer | null;
-  resolveWith: void;
-  cloneBare: void;
-  worktree: void;
-  init: void;
-  clone: void;
 }
 
 /** What git is asked, by the row of git's table (program/run.ts, whose TABLE satisfies this) and the values each row
@@ -281,9 +247,11 @@ export interface GitRows {
 }
 export type GitRow = keyof GitRows;
 export type RowValues<N extends GitRow> = GitRows[N];
+/** What a row answers, and nothing where it only does something. */
+export type AnswerOf<N extends GitRow> = (Told & Record<Exclude<GitRow, keyof Told>, void>)[N];
 
 /** git, as it is asked: every question in a folder, the repository's or the one a repository is made in. */
-export type Git = { [N in GitRow]: (within: string, ...values: RowValues<N>) => Promise<Answers[N]> };
+export type Git = { [N in GitRow]: (within: string, ...values: RowValues<N>) => Promise<AnswerOf<N>> };
 
 let given: Git | undefined;
 let reference: Git | undefined;

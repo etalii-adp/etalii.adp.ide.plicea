@@ -38,7 +38,7 @@ import {
   setType,
   splitCell,
 } from '../format/edit';
-import { readNotebook, type Cell, type CellType } from '../format/model';
+import { readNotebook, type Cell, type CellKind } from '../format/model';
 import { givenIds, upgraded } from '../format/upgrade';
 import { applied, insertedInto, layoutOf } from '../format/write';
 import { cellKey, indexOfKey, readOf, saidOf } from './shared';
@@ -301,7 +301,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
 
   /* the cells as they are about to change: chosen ones, else the one typed in */
   const targets = (): number[] => (chosen.length ? chosen : []);
-  const insert = (where: 'above' | 'below', cellType: CellType = 'code'): void => {
+  const insert = (where: 'above' | 'below', cellType: CellKind = 'code'): void => {
     const at =
       where === 'above'
         ? (chosen[0] ?? 0)
@@ -313,7 +313,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       return { text: done.text, pick: keyAt(done.text, at) };
     });
   };
-  const retype = (cellType: CellType): void => {
+  const retype = (cellType: CellKind): void => {
     run(text => {
       let now = text;
       for (const index of targets()) {

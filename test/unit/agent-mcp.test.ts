@@ -15,7 +15,7 @@ const tools: AgentTools = {
       name: 'list_documents',
       description: 'Lists them.',
       parameters: { type: 'object', properties: {} },
-      run: async () => ({ said: 'none' }),
+      run: () => Promise.resolve({ said: 'none' }),
     },
     {
       name: 'remove_thing',
@@ -23,13 +23,15 @@ const tools: AgentTools = {
       effect: { does: 'removes' },
       description: 'Takes a thing away.',
       parameters: { type: 'object', properties: {} },
-      run: async () => ({ said: 'gone' }),
+      run: () => Promise.resolve({ said: 'gone' }),
     },
   ],
-  run: async (name, args) =>
-    name === 'list_documents'
-      ? { said: `none, asked with ${JSON.stringify(args)}` }
-      : { said: `No ${name}.`, failed: true },
+  run: (name, args) =>
+    Promise.resolve(
+      name === 'list_documents'
+        ? { said: `none, asked with ${JSON.stringify(args)}` }
+        : { said: `No ${name}.`, failed: true },
+    ),
 };
 const post = (url: string, body: unknown, headers: Record<string, string> = {}) =>
   fetch(url, {

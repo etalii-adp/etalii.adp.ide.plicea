@@ -101,8 +101,8 @@ export async function administration(
 async function signedIn(setUp: SetUp, file: string): Promise<string> {
   const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(() => ({}) as { session?: string });
-  if (kept.session && setUp.accounts.who(kept.session)) {
+    .catch(() => undefined);
+  if (kept?.session && setUp.accounts.who(kept.session)) {
     return kept.session;
   }
   const session = await setUp.accounts.signIn(present(setUp.accounts.all[0], 'setUp.accounts.all[0]'), true);

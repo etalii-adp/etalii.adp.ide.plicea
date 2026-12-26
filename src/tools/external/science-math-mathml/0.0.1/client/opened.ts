@@ -1043,7 +1043,7 @@ export function useMathSheet({
             action: () => {
               addCardAt(at);
             },
-          } as MenuEntry,
+          },
         ]
       : []),
     {

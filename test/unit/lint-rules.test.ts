@@ -55,8 +55,17 @@ const REFUSED = [
     'export const ac = { setState: (_: object) => 0, state: 1, on() { this.setState({ at: this.state }); } };',
     'plicea(state-from-callback)',
   ],
+  ['export interface IShape { x: number }', 'plicea(type-names)'],
+  ['export type SideType = "left" | "right";', 'plicea(type-names)'],
+  ['export const aj = { x: 1 } as { x: number; y: number };', 'typescript(consistent-type-assertions)'],
+  ['export const ag = (o: Record<string, number>, k: string) => delete o[k];', 'typescript(no-dynamic-delete)'],
+  ['export type Told = string | void;', 'typescript(no-invalid-void-type)'],
 ] as const;
 const LEFT = [
+  'export interface Id { type: string }',
+  'export type IOKind = "in" | "out";',
+  'export const ah = { x: 1 } as const;',
+  'export const ai: { x: number } = { x: 1 };',
   'export const g = (t: string) => t.trimEnd();',
   'export const h = /(?<!\\n)\\n+$/;',
   'export const i = /^\\s*(\\d+)\\s*(?:(px)\\s*)?$/;',

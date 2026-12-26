@@ -237,7 +237,7 @@ test('two accounts of one browser each sign in and out, see Atlas, and have proj
   assert.ok(!(await listOf(two)).includes('Cas Notes'), 'a project of one account is not in another’s list');
   for (const page of [one, two]) {
     assert.ok(
-      (await listOf(page)).some(name => /Atlas/.test(name)),
+      (await listOf(page)).some(name => name.includes('Atlas')),
       'Atlas is in both lists',
     );
   }
@@ -317,7 +317,7 @@ test('every account has Examples and Default, and adds, renames and deletes work
   );
   const inExamples = first.projects.filter(project => project.workspaceId === 'examples').map(project => project.name);
   assert.ok(
-    inExamples.some(name => /Atlas/.test(name)),
+    inExamples.some(name => name.includes('Atlas')),
     'Atlas is in Examples: ' + inExamples.join(', '),
   );
   assert.ok(inExamples.includes('Smart Charging Strategy'), 'Smart Charging Strategy is in Examples');
@@ -408,7 +408,7 @@ test('a later visit opens the project that was open last, not the one the worker
   const read = await later.wire.call(Projects.method.read, {});
   assert.equal(read.lastOpenedId, other.id, 'the project that was open last opens again');
   assert.ok(
-    read.projects.some(project => /Atlas/.test(project.name)),
+    read.projects.some(project => project.name.includes('Atlas')),
     'Atlas stays in the list',
   );
   later.close();

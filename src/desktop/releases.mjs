@@ -3,7 +3,7 @@
    of releases (Peter, 2026-12-07). It knows nothing of Electron, so a unit test reads it. */
 
 /* a version as its numbers and the parts of its suffix: 0.1.3-preview.2 is [0, 1, 3] and ['preview', 2] */
-function parse(version) {
+export function parse(version) {
   const found = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(String(version).trim());
   if (!found) {
     return undefined;
@@ -14,7 +14,7 @@ function parse(version) {
 
 /* as semantic versioning orders them: by the numbers, then a version without a suffix after one with, then the parts
    of the suffix, a number before a word */
-function compare(a, b) {
+export function compare(a, b) {
   const one = parse(a);
   const other = parse(b);
   if (!one || !other) {
@@ -54,11 +54,12 @@ function compare(a, b) {
   return 0;
 }
 
-const isPreview = version => (parse(version)?.suffix.length ?? 0) > 0;
+/* whether a version is a preview: one with a suffix */
+export const isPreview = version => (parse(version)?.suffix.length ?? 0) > 0;
 
 /* the newest release that is newer than current and that the app is told of, as { version, url, preview }, or
    undefined; releases are as GitHub's API lists them (tag_name, prerelease, draft, html_url) */
-function newest(releases, current) {
+export function newest(releases, current) {
   const previews = isPreview(current);
   let best;
   for (const release of releases ?? []) {
@@ -82,5 +83,3 @@ function newest(releases, current) {
   }
   return best;
 }
-
-module.exports = { compare, isPreview, newest, parse };

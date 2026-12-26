@@ -20,7 +20,7 @@ export type TypeForm = (typeof FORMS)[number];
 export const isTypeForm = (value: unknown): value is TypeForm => FORMS.includes(value as TypeForm);
 
 /** One type, module or function as the source says it. */
-export interface SourceType {
+export interface SourceDeclaration {
   /* what it is known by in the file that declares it, with what it is in: Namespace.Outer.Name */
   readonly fullName: string;
   /* the namespace or module it is in, in words; empty where it is in none */
@@ -106,7 +106,7 @@ export const folderOf = (file: string): string => file.split('/').at(-2) ?? '';
 const MODULE = './';
 /** A file as the module it is, by what it is called: what it takes from others, and what it offers them. Nothing where it
     offers nothing. */
-export const moduleNamed = (name: string, bases: readonly string[], members: readonly string[]): SourceType[] =>
+export const moduleNamed = (name: string, bases: readonly string[], members: readonly string[]): SourceDeclaration[] =>
   members.length
     ? [
         {

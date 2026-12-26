@@ -7,8 +7,10 @@ import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools, switchToolsOff } from '../../src/core/loader/client/shown';
 import { REPOSITORY, type ToolClient } from '../../src/core/platform/client/statement';
+import type { Item } from '../../src/core/client/common/ide/types';
 import { PAGE_TOOLS, PageTools } from '../../src/core/loader/client/page-tools';
 import { loadKindsOf } from '../../src/core/loader/client/page-views';
+import { standIn } from '../support/stand-in';
 
 const TOOLS_SHOWN = PAGE_TOOLS.shown;
 const SHOWN = TOOLS_SHOWN.shown;
@@ -94,9 +96,9 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
     () => Promise.resolve([tests]),
   );
   await shown.want(['netproj']);
-  const views = viewsOf({ shown } as never);
+  const views = viewsOf(standIn({ shown }));
   const item = (kind: string, tools?: string[]) =>
-    ({ id: `${kind}-${tools ? 'on' : 'off'}`, name: kind, kind, tools }) as never;
+    standIn<Item>({ id: `${kind}-${tools ? 'on' : 'off'}`, name: kind, kind, tools });
   const on = item('netproj', ['adp/code-net-tests-xunit']);
   const off = item('netproj');
   assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
@@ -106,13 +108,13 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
   assert.deepEqual(views.addableTo(off), [{ tool: 'adp/code-net-tests-xunit', label: '.NET XUnit Tests' }]);
   assert.deepEqual(
     views
-      .menuOf('netproj')(on, {} as never)
+      .menuOf('netproj')(on, standIn())
       .map(entry => (entry as { label: string }).label),
     ['Run Tests'],
   );
-  assert.deepEqual(views.menuOf('netproj')(off, {} as never), []);
+  assert.deepEqual(views.menuOf('netproj')(off, standIn()), []);
   assert.deepEqual(
-    views.runsOf('netproj')!([on, off], {} as never).map(one => one.label),
+    views.runsOf('netproj')!([on, off], standIn()).map(one => one.label),
     ['Tests in netproj'],
   );
   /* a group has no tool of its own: the page draws it, and what is added to it shows all the same */
@@ -142,8 +144,8 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
   );
   shown.adderOf.set(tests, 'code-net-tests-xunit');
   await shown.want(['netproj']);
-  const views = viewsOf({ shown } as never);
-  const on = { id: 'on', name: 'on', kind: 'netproj', tools: ['adp/code-net-tests-xunit'] } as never;
+  const views = viewsOf(standIn({ shown }));
+  const on = standIn<Item>({ id: 'on', name: 'on', kind: 'netproj', tools: ['adp/code-net-tests-xunit'] });
   assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
   assert.equal(views.addedByOf('netproj', 'tests', on), 'code-net-tests-xunit');
   try {
@@ -171,8 +173,8 @@ test('a version of a tool without a kind that a project runs shows in place of t
   );
   shown.adderOf.set(bundled, 'code-net-tests-xunit');
   await shown.want(['netproj']);
-  const views = viewsOf({ shown } as never);
-  const item = { id: 'off', name: 'off', kind: 'netproj' } as never;
+  const views = viewsOf(standIn({ shown }));
+  const item = standIn<Item>({ id: 'off', name: 'off', kind: 'netproj' });
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests' }]);
   shown.placeAdders(new Map([['code-net-tests-xunit', adds('Tests, changed')]]));
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests, changed' }]);
@@ -213,9 +215,9 @@ test('a way a tool adds to every Git repository shows on the project and on a li
   const shown = new ShownTools([], new Map(), () => Promise.resolve([history]));
   /* the tools without a kind come for a project that holds nothing but its root as well */
   assert.equal(await shown.want(['solution']), true);
-  const views = viewsOf({ shown } as never);
+  const views = viewsOf(standIn({ shown }));
   const root = { id: 'root', name: 'root', kind: 'solution', parent: null };
-  const on = (item: object) => ({ ...item, tools: ['adp/code-git-history'] }) as never;
+  const on = (item: object) => standIn<Item>({ ...item, tools: ['adp/code-git-history'] });
   const link = { id: 'link', name: 'link', kind: 'link', parent: root, link: { project: 'other' } };
   const group = { id: 'group', name: 'group', kind: 'group', parent: root };
   const offered = [{ tool: 'adp/code-git-history', label: 'Git History' }];

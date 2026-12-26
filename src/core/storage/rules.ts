@@ -3,6 +3,7 @@
    reads inside a sentence, and what the New Project wizard offers and was told. Each side has its own form of an item,
    so a rule is handed how to read one. Nothing here keeps anything or knows a backend. */
 import { present } from '../platform/present';
+import { asText } from '../platform/as-text';
 
 /* the files a folder has beside its elements: its settings, what a person set for themselves, and what a tool keeps to
    show it faster */
@@ -480,7 +481,7 @@ export function agentHolds(
       continue;
     }
     /* a switch holds as "true" or "false" */
-    return { value: String(value), from: level };
+    return { value: asText(value), from: level };
   }
   return undefined;
 }

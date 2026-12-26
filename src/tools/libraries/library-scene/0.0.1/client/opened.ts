@@ -33,6 +33,7 @@ import {
 import type { Files } from './gltf-stage';
 import { threeKit } from './three';
 import { dispose, Viewport, type HandleMode } from './viewport';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* the ways to work, as the Toolbox offers them: what the handles of the viewport do to what is selected */
 export const WAYS: readonly ToolboxGroup[] = [
@@ -110,7 +111,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   const unreadable = adapter.unreadable(parsed);
   const ids = useMemo(() => idsOf(props.picked), [props.picked]);
   const [, tick] = useState(0);
-  const [chosen, setChosen] = useState(() => String(host.shell.looked(lookName(item.id, 'tab')) ?? ''));
+  const [chosen, setChosen] = useState(() => asText(host.shell.looked(lookName(item.id, 'tab'))));
   const [wide, setWide] = useState(() => Number(host.shell.looked(lookName(item.id, 'wide'))) || 260);
   const [note, setNote] = useState('');
   const [through, setThrough] = useState('');

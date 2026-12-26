@@ -18,6 +18,7 @@ import type {
   ToolServiceHost,
 } from '../../../../core/platform/service/tool-service';
 import { DEBUG, DEBUG_ASKS, type DebugAsk, type DebugStarted, type DebugTold } from './told';
+import { asText } from '../../../../core/platform/as-text';
 
 /** A debugger a tool started for a program: the requests of the protocol it answers, and how it is ended with it. */
 export interface Debugger {
@@ -203,7 +204,7 @@ function heard(session: Session, event: string, body: unknown): void {
       session.state = 'stopped';
       session.stopped = {
         thread: Number(said.threadId ?? 0),
-        reason: String(said.reason ?? 'pause'),
+        reason: asText(said.reason, 'pause'),
         ...(typeof said.text === 'string' || typeof said.description === 'string'
           ? { text: String(said.text ?? said.description) }
           : {}),

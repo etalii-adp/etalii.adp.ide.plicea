@@ -448,8 +448,8 @@ test('changelists are a person’s own, of one project, and kept: another accoun
   const kept: string[][] = [];
   for (const accountId of await readdir(join(home, 'data', 'accounts'))) {
     const file = join(home, 'data', 'accounts', accountId, 'projects', projectId, 'changelists.yaml');
-    const lists_ = listsOf(await readFile(file, 'utf8').catch(() => null));
-    kept.push([...lists_.changelists.map(list => list.name), ...Object.keys(lists_.files)]);
+    const read = listsOf(await readFile(file, 'utf8').catch(() => null));
+    kept.push([...read.changelists.map(list => list.name), ...Object.keys(read.files)]);
   }
   assert.deepEqual(kept.sort(), [
     ['Changes'],
@@ -1076,7 +1076,7 @@ test('what is read while the program changes the repository takes no file out of
      this moment either, though nothing is going on by the time it is there; one that is read after it is */
   const root = new WatchedRoot(repository, '', () => undefined, undefined, SILENT);
   const across = root.refresh(false);
-  await changing(repository, async () => undefined);
+  await changing(repository, () => Promise.resolve(undefined));
   assert.equal(root.isNow(await across), false);
   assert.equal(root.isNow(await root.refresh(false)), true);
   root.stop();
@@ -1084,7 +1084,7 @@ test('what is read while the program changes the repository takes no file out of
 
 /* A remote the clone pushes its branch to and follows, and a clone of that remote somebody else works in: `theirs`
    is git in a terminal there, and `pushed` commits a file there and pushes it. */
-async function withRemote(repository: string, git: Terminal) {
+function withRemote(repository: string, git: Terminal) {
   const remote = join(repository, '..', 'remote.git');
   git('init', '--quiet', '--bare', '--initial-branch=main', remote);
   git('remote', 'add', 'origin', remote);
@@ -1098,7 +1098,7 @@ async function withRemote(repository: string, git: Terminal) {
     theirs('commit', '--quiet', '-m', message);
     theirs('push', '--quiet');
   };
-  return { remote, other, theirs, pushed };
+  return Promise.resolve({ remote, other, theirs, pushed });
 }
 
 test('an update fetches and then merges or rebases, with local changes set aside on the shelf and put back, and says what came in', async () => {

@@ -5,6 +5,18 @@ import type { Compiler, TypeScript } from './compiler';
 import { Findings } from './findings';
 import { fromRoot, holdsRoot, LANGUAGE, PACKAGES, ROOT, whole } from './places';
 
+/* nothing is written, so what says where to or what of is of no use; and a word an older compiler knew is one */
+const WRITING = new Set([
+  'incremental',
+  'composite',
+  'tsBuildInfoFile',
+  'outDir',
+  'outFile',
+  'declarationDir',
+  'emitDeclarationOnly',
+  'plugins',
+]);
+
 /** The texts that come with the library: of the language, by the names of their files, and of packages, by package. */
 export interface Declarations {
   readonly language: Readonly<Record<string, string>>;
@@ -280,22 +292,11 @@ export class FolderCompiler {
       undefined,
       path,
     );
-    const { options } = read;
-    /* nothing is written, so what says where to or what of is of no use; and a word an older compiler knew is one */
-    for (const name of [
-      'incremental',
-      'composite',
-      'tsBuildInfoFile',
-      'outDir',
-      'outFile',
-      'declarationDir',
-      'emitDeclarationOnly',
-      'plugins',
-    ]) {
-      delete options[name];
-    }
-    options.noEmit = true;
-    options.ignoreDeprecations = '6.0';
+    const options: typeof read.options = {
+      ...Object.fromEntries(Object.entries(read.options).filter(([name]) => !WRITING.has(name))),
+      noEmit: true,
+      ignoreDeprecations: '6.0',
+    };
     const refers = (read.projectReferences ?? []).map(one => ts.resolveProjectReferencePath(one));
     return {
       set: {

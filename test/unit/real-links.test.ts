@@ -345,7 +345,9 @@ test("every write under a link that follows a branch is refused as read-only, an
      is renamed, given an icon, moved and deleted as any other. */
   await call(Levels.method.setLayout, { projectId, itemId: 'lwid0000', places: [{ itemId: 'wnot0000', x: 5, y: 6 }] });
   assert.equal(
-    await readFile(join(folder, 'widget', '.user.adp'), 'utf8').then(text => /place: wnot0000, x: 5, y: 6/.test(text)),
+    await readFile(join(folder, 'widget', '.user.adp'), 'utf8').then(text =>
+      text.includes('place: wnot0000, x: 5, y: 6'),
+    ),
     true,
   );
   const level = (await call(Levels.method.read, { projectId })).levels.find(one => one.itemId === 'lwid0000')!;

@@ -191,9 +191,9 @@ test('a file is answered with its text and its version, or with why it is not op
 
   /* a writer that does not name the version it read is refused, and a file an error disables says so in the
      error's words */
-  const write_ = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
-  assert.equal((await refused(write_('note0000'))).code, 'conflict');
-  const disabled = await refused(write_('brok0000'));
+  const writes = (itemId: string) => page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n' });
+  assert.equal((await refused(writes('note0000'))).code, 'conflict');
+  const disabled = await refused(writes('brok0000'));
   assert.equal(disabled.code, 'disabled');
   assert.match(disabled.message, /broken\.md cannot be read/);
 

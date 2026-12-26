@@ -3,7 +3,7 @@
    contracts/git-questions.md). */
 import { ignored as letGo } from '../../log';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
-import type { Answers, CommitRead } from '../port';
+import type { AnswerOf, CommitRead } from '../port';
 import { GitRefused, type GitRow } from '../program/run';
 import type { Credentials } from './credentials';
 import { encoder, type RunnerFs, type Bytes } from './file-system';
@@ -141,7 +141,7 @@ export const byPath = <T extends { path: string }>(a: T, b: T): number =>
   a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
 
 /* what answers a question: handed the folder and what the question takes, as the table checked it */
-export type Answering = { [N in GitRow]?: (dir: string, values: readonly unknown[]) => Promise<Answers[N]> };
+export type Answering = { [N in GitRow]?: (dir: string, values: readonly unknown[]) => Promise<AnswerOf<N>> };
 
 /* ---- what every question reads of a repository ---------------------------------------------------------- */
 

@@ -231,7 +231,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
   another,
   errors,
 }) => {
-  /* the program's own folder, as the installed app has it in resources/tools (src/desktop/after-pack.cjs) */
+  /* the program's own folder, as the installed app has it in resources/tools (src/desktop/after-pack.mjs) */
   const home = await newHome();
   const own = join(home, 'tools');
   await cp(join('dist', 'pages', 'tools', 'packages'), own, { recursive: true });

@@ -214,7 +214,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
     assert.ok(Buffer.from(bytes).equals(Buffer.from(read.get(path)!)), path);
   }
   useExamples(examplesInArchive(first.bytes, `${REPOSITORY}/examples`));
-  after(() => useExamples(async () => files));
+  after(() => useExamples(() => Promise.resolve(files)));
   const offers = await exampleOffers();
   assert.deepEqual(
     offers.map(offer => [offer.id, offer.name, offer.branch]),
@@ -258,7 +258,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
   }
   /* made by itself, it has each application as a repository beside it, whose folder the caller names, and links to it by
      the way there */
-  const alone = await exampleCopy('atlas', 'Our Platform', '', async folder => folder + '-2');
+  const alone = await exampleCopy('atlas', 'Our Platform', '', folder => Promise.resolve(folder + '-2'));
   assert.deepEqual(alone.beside.map(one => one.folder).sort(), [
     'grid-loss-explorer-2',
     'grid-operator-console-2',

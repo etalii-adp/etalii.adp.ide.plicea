@@ -3,6 +3,7 @@
    knowledge management example a project is made of as a copy. That a copy is its example's files under a name of
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
 import assert from 'node:assert/strict';
+import { asText } from '../../src/core/platform/as-text';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
 import { exampleServer, opened, refused, soon, type LooseJson } from './support';
@@ -285,7 +286,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);
   /* the document that says how to read the project (a copy is a repository of its own, without the example's history) */
   const text = await read(project, root.children![4]);
-  assert.match(String(text), /Smart charging/i);
+  assert.match(asText(text), /Smart charging/i);
 });
 
 test('an example that is not there is refused in words, and a copy needs a name no project has', async () => {

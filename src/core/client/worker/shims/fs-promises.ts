@@ -122,7 +122,7 @@ export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
       return { bytesRead: part.length, buffer: into };
     },
     readFile: options => readFile(path, options),
-    close: async () => undefined,
+    close: () => Promise.resolve(),
   };
 }
 
@@ -130,10 +130,11 @@ export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
 export async function opendir(path: string): Promise<AsyncIterable<Entry> & { close: () => Promise<void> }> {
   const entries = await current().promises.readdir(path, { withFileTypes: true });
   return {
-    async *[Symbol.asyncIterator]() {
-      yield* entries;
+    [Symbol.asyncIterator]: () => {
+      const each = entries.values();
+      return { next: () => Promise.resolve(each.next()) };
     },
-    close: async () => undefined,
+    close: () => Promise.resolve(),
   };
 }
 

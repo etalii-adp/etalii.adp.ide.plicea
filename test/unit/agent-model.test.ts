@@ -250,9 +250,13 @@ const offered = {
     },
   ],
   ran: [] as { name: string; args: Readonly<Record<string, unknown>> }[],
-  async run(name: string, args: Readonly<Record<string, unknown>>) {
+  run(name: string, args: Readonly<Record<string, unknown>>) {
     this.ran.push({ name, args });
-    return { said: `Added "${String(args.name)}".`, changed: ['cld1'], step: `Add ${String(args.name)} in Loops` };
+    return Promise.resolve({
+      said: `Added "${String(args.name)}".`,
+      changed: ['cld1'],
+      step: `Add ${String(args.name)} in Loops`,
+    });
   },
 };
 /* each API, and an OpenAI-compatible server that streams its calls through chat completions */

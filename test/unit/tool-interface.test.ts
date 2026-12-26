@@ -362,7 +362,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   const byFolder = new Map<string, string[]>();
   for (const file of await toolSources()) {
     /* a folder of tools in a set's folder (src/tools/external/github/) is read as a set of its own */
-    const nested = /^src\/tools\/external\/github\//.test(file);
+    const nested = file.startsWith('src/tools/external/github/');
     const [, , set, tool] = nested ? ['', '', 'external/github', file.split('/')[4]] : file.split('/');
     if (
       file.split('/').length < 5 ||

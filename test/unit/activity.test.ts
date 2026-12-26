@@ -9,7 +9,10 @@ function clockOf(): { now: () => number; wait: (ms: number) => Promise<void>; at
   const clock = {
     at: 1_000_000,
     now: () => clock.at,
-    wait: async (ms: number) => void (clock.at += ms),
+    wait: (ms: number) => {
+      clock.at += ms;
+      return Promise.resolve();
+    },
   };
   activityFor(clock);
   return clock;

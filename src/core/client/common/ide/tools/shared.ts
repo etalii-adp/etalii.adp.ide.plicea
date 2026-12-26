@@ -263,7 +263,9 @@ export function editor<T>(tool: {
     const said = typeof text === 'string' ? text : '';
     let kept = boxed.get(item.id);
     if (kept?.text !== said) {
-      boxed.set(item.id, (kept = { text: said, box: { text: said } as T }));
+      const box: object = { text: said };
+      kept = { text: said, box: box as T };
+      boxed.set(item.id, kept);
     }
     return kept.box as DeepReadonly<T>;
   };

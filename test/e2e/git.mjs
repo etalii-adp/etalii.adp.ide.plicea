@@ -26,7 +26,7 @@ const NOTE = 'documentation/release-notes.md';
 
 /* a program of its own with a clone of the example open in the IDE and the Commit part showing; the clone says who
    commits, as the git of a person does. before is what was done in the clone before the IDE opened it. */
-async function atlas(another, errors, before = async () => undefined) {
+async function atlas(another, errors, before = () => undefined) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
   clone.git('config', 'user.name', 'Dana Lee');
@@ -1054,14 +1054,14 @@ const listed = page =>
       if (!one.matches('.mi[data-k]')) {
         return [];
       }
-      const in_ = '  '.repeat(1 + (Number.parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
+      const indent = '  '.repeat(1 + (Number.parseInt(one.style.paddingLeft || '8', 10) - 8) / 16);
       const name = one.querySelector(':scope > span:not(.lead):not(.mi-hint)').textContent;
       if (one.matches('.br-folder')) {
-        return [`${in_}${name}/`];
+        return [`${indent}${name}/`];
       }
       const hint = one.querySelector(':scope > .mi-hint')?.textContent;
       const ticked = one.querySelector(':scope > .lead path')?.getAttribute('d')?.startsWith('M2.500 8.500L6 12');
-      return [`${in_}${ticked ? '*' : ''}${name}${hint ? ' ' + hint : ''}`];
+      return [`${indent}${ticked ? '*' : ''}${name}${hint ? ' ' + hint : ''}`];
     }),
   );
 const lists = async (page, expected, what) => {

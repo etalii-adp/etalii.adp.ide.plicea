@@ -13,7 +13,7 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
-import type { FlowDocument, StepType } from './document';
+import type { FlowDocument, StepKind } from './document';
 import { Flow } from './flow.tsx';
 import { GRID, TYPE_COLOURS, type NameLabel } from './flow';
 
@@ -102,7 +102,7 @@ function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void
 /* Adds a step of a type and selects it. Dropped at a point of the page, it goes to the place of the diagram's grid
    under that point, or the next free one below it; without a point it goes behind the last step, with a line from that
    step to it. */
-function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?: Point): Promise<void> {
+function add(area: HTMLElement, item: Item, host: ToolHost, type: StepKind, at?: Point): Promise<void> {
   let made = -1;
   return host.shell
     .edit<FlowDocument>(item, { nodes: [], edges: [] }, doc => {
@@ -134,7 +134,7 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?:
 
 /* the diagram of steps, as a tool's view whose steps are of these types */
 export const flow =
-  ({ types, label }: { types: readonly StepType[]; label?: NameLabel }): Tool =>
+  ({ types, label }: { types: readonly StepKind[]; label?: NameLabel }): Tool =>
   (area, item, host) => {
     const view = views(area);
     /* the names of the steps, with the link icon after those that are linked where the tool gives a label (ide-links) */
@@ -152,7 +152,7 @@ export const flow =
           entries: types.map(type => ({ id: type, label: type, colour: TYPE_COLOURS[type], square: true })),
         },
       ],
-      (entry, at) => add(area, item, host, entry as StepType, at),
+      (entry, at) => add(area, item, host, entry as StepKind, at),
     );
     paint(area, item, host);
   };

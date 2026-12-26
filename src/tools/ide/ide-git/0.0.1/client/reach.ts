@@ -21,6 +21,7 @@ const page = (): PageReach => {
 };
 /* an object of the page as it is when it is read, as the page's own modules read it */
 const live = <T extends object>(of: () => T): T =>
+  /* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
   new Proxy({} as T, {
     get: (_target, key) => Reflect.get(of(), key),
     set: (_target, key, value) => Reflect.set(of(), key, value),

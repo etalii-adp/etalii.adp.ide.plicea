@@ -5,6 +5,7 @@
    document is held as objects (forms.ts). The steps of each participant are kept at the host, and Undo of one takes
    back what that step changed and nothing another participant changed since. */
 import type { Patch } from './protocol';
+import { drop } from '../../platform/drop';
 
 /* an object of a shared document: anything with an id */
 export interface SharedObject {
@@ -172,7 +173,7 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
       continue;
     }
     if (will === undefined) {
-      delete next[key];
+      drop(next, key);
     } else {
       next[key] = will;
     }

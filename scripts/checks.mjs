@@ -31,7 +31,8 @@ const BACKEND_TOOL =
   /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the check that a value is there instead of `!` (ADP-SAFETY-006), which every part of the code may use */
-const PRESENT = 'src/core/platform/present';
+/* the check that a value is there, and a value of no known type as a text: every part may use them */
+const PLAIN_HELPERS = ['src/core/platform/present', 'src/core/platform/as-text', 'src/core/platform/drop'];
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
   /^src\/core\/(platform\/(kind|formerly|starting|order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
@@ -309,8 +310,7 @@ function formMay(file, named) {
     reached === storage + 'ids' ||
     /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
     reached === 'src/core/platform/ids' ||
-    /* the check that a value is there, which every part may use */
-    reached === PRESENT ||
+    PLAIN_HELPERS.includes(reached) ||
     /* the one order names are kept in where they are written */
     reached === 'src/core/platform/order' ||
     /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
@@ -423,7 +423,7 @@ const GATHERER = /^src\/core\/(platform|loader)\/|^src\/tools\/[\w-]+(\.ts)?$/;
    give an entry point its tools (their tools-given.ts, tools-packaged.ts, page-tools-given.ts), which hand them to the
    shared code (src/core/loader/set.ts). Every other module reads the sets as it is given them, so that a set it was not made
    with is no import of it. A type is no import of a module. */
-const MADE = /^plicea:/;
+const MADE = 'plicea:';
 const GIVES_TOOLS =
   /^src\/core\/(service\/workspace|client\/worker|client\/common|client\/collaborate)\/tools-given\.ts$|^src\/core\/service\/workspace\/tools-packaged\.ts$|^src\/core\/client\/common\/(tools-loaded|page-tools-given)\.ts$|^src\/core\/client\/(ide|admin|collaborate)\/main\.ts$/;
 /* whether the statement an import is in takes types alone */
@@ -526,7 +526,7 @@ export function findingsIn(file, source, names) {
         `${file}:${lineOf(text, m.index)}: imports ${named}, the page's host; the page hands it to a tool where it calls one`,
       );
     }
-    if (MADE.test(named) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index)) {
+    if (named.startsWith(MADE) && inCode(file) && !GIVES_TOOLS.test(file) && !typesOnly(text, m.index)) {
       found.push(
         `${file}:${lineOf(text, m.index)}: imports ${named}, which is made of the tools' folders; the shared code reads the sets it is given (src/core/loader/set.ts), and only a module that gives an entry point its tools imports it (its tools-given.ts)`,
       );
@@ -586,7 +586,7 @@ export function findingsIn(file, source, names) {
     }
     if (
       (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
-      reached !== PRESENT &&
+      !PLAIN_HELPERS.includes(reached) &&
       (reached.startsWith('src/core/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
     ) {
       found.push(
@@ -900,7 +900,7 @@ export function kindNamesIn(texts, named, allowed = {}) {
     /(?:\bkind(?:\.name)?\s*[!=]==\s*|\bkind:\s*|\b(?:kindNamed|kind)\(\s*)'([a-z-]+)'|\b(?:accepts|takes):\s*\[([^\]]*)\]/g;
   const asTool = /(?:\btool\s*[!=]==\s*|\btool:\s*|\b(?:ofTool|kindsOf)\(\s*)'([a-z-]+)'/g;
   for (const [file, raw] of Object.entries(texts)) {
-    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || /\/gen\//.test(file)) {
+    if (!/\.tsx?$/.test(file) || !inCode(file) || OWN_FOLDER.test(file) || file.includes('/gen/')) {
       continue;
     }
     const text = bare(raw);
@@ -974,11 +974,11 @@ const LAYERS = [
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
-     (src/core/platform/present.ts), which every part may use, and the reading and writing of files by a path that
+     and a value of no known type as a text (src/core/platform/present.ts, as-text.ts, drop.ts), which every part may use, and the reading and writing of files by a path that
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present|as-text|drop)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
@@ -1142,7 +1142,7 @@ export function cyclesIn(texts) {
    reason, and an entry that no longer crosses goes from the list, so that the list only shrinks. Imports of types count:
    a type a tool needs is part of the face that owns it. And no tool reads or writes a file, starts a process or
    reaches the network by itself: that is ide-io's (spec 116, FR-005). */
-const SYSTEM_TOOLS = /^src\/tools\/ide\//;
+const SYSTEM_TOOLS = 'src/tools/ide/';
 const CONTRACT_MODULES = [
   /^src\/core\/log$/,
   /^src\/core\/storage\/gen\//,
@@ -1162,7 +1162,7 @@ const faceOf = module => FACES.find(([pattern]) => pattern.test(module))?.[1] ??
    network; fetch is the network's only where the file imports no fetch of its own (git's fetch is git-storage's) */
 const RAW_IO = /\bfrom\s+'node:(fs|fs\/promises|child_process|net|http|https|http2|dgram|tls)'/g;
 const RAW_WEB = /(?<![.\w])((?<!\ba )WebSocket(?! Client\b)|XMLHttpRequest|EventSource)\b|(?<![.\w])fetch\(/g;
-const crosses = file => file.startsWith(tools) && !SYSTEM_TOOLS.test(file) && /\.tsx?$/.test(file);
+const crosses = file => file.startsWith(tools) && !file.startsWith(SYSTEM_TOOLS) && /\.tsx?$/.test(file);
 
 /* Where a tool imports the core other than through its public face, or uses files, processes or the network itself,
    apart from what checks.boundary.json lists. */

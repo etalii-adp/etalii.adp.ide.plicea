@@ -11,7 +11,13 @@ import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { lender, type LendAsked } from '../../src/core/service/backends/worker/lent';
-import { packageRefused, setWithLoaded, setWithout, type ToolPackage } from '../../src/core/loader/loaded';
+import {
+  packageRefused,
+  setWithLoaded,
+  setWithout,
+  type Statements,
+  type ToolPackage,
+} from '../../src/core/loader/loaded';
 import { provideTools, userTools, type ToolWorking } from '../../src/core/loader/set';
 import type { StartWorker, WorkAnswered, WorkAsked, WorkerHeard } from '../../src/core/platform/service/tool-work';
 import { GIVEN } from '../../src/core/service/workspace/tools-given';
@@ -25,6 +31,7 @@ import {
 import { threads } from '../../src/service/tool-threads';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
+import { standIn } from '../support/stand-in';
 
 /* a set that says a tool that needs another, whose worker is one of the program's */
 installLocks();
@@ -219,7 +226,7 @@ test('a loaded version brings its own worker, and a tool that is switched off ha
   const said = { tool: 'test-note', version: '0.2.0', plicea: 'dev' };
   const loaded = {
     package: said,
-    shared: { kind: TESTS.kinds.find(kind => kind.called === 'test-note') } as never,
+    shared: standIn<Statements['shared'][number]>({ kind: TESTS.kinds.find(kind => kind.called === 'test-note') }),
     worker: { tool: 'test-note', key: 'test-note@0.2.0@here#1', file: '/tools/worker.js' },
   };
   const statements = { shared: [loaded.shared], served: [] };

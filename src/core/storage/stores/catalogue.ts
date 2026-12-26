@@ -20,6 +20,7 @@ import type {
   WizardQuestionInfo,
   WizardToolInfo,
 } from '../views';
+import { drop } from '../../platform/drop';
 
 /* the wizard as it was read: its questions and recipes still say which answers they are for */
 interface Wizard {
@@ -69,12 +70,12 @@ export class CatalogueStore {
     const there = new Set(snapshot.kinds.map(kind => kind.name));
     for (const name of Object.keys(this.kinds)) {
       if (!there.has(name)) {
-        delete this.kinds[name];
+        drop(this.kinds, name);
       }
     }
     for (const name of Object.keys(this.takes)) {
       if (!there.has(name)) {
-        delete this.takes[name];
+        drop(this.takes, name);
       }
     }
     for (const kind of snapshot.kinds) {

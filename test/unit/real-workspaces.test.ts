@@ -15,6 +15,7 @@ import { gitIn } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { shop } from './real-shop';
 import { refused } from './support';
+import { standIn } from '../support/stand-in';
 
 const WEB = { sizeId: 'web', optionIds: ['csharp'], recipeIds: ['docs'] };
 async function portal(): Promise<{ dana: Page; lee: Page; root: string }> {
@@ -201,7 +202,7 @@ test('a link of a project reads no folder of another user of the data folder', (
   const root = resolve('/data');
   const at = (...parts: string[]): string => join(root, ...parts);
   const elsewhere = (name: string): string => resolve('/elsewhere', name);
-  const data = { root } as DataFolder;
+  const data = standIn<DataFolder>({ root });
   const dana = at('users', 'dana', 'default', 'shop');
   assert.equal(confinedLink(data, at('users', 'dana', 'default', 'other'), dana), undefined);
   assert.equal(confinedLink(data, elsewhere('repository'), dana), undefined, 'a folder outside the data folder');

@@ -9,6 +9,7 @@ import { packageTool, takenIn } from '../../scripts/tool-package.mjs';
 import { importsMissing, importsRefused, packageRefused, type ToolPackage } from '../../src/core/loader/loaded';
 import { PACKAGE_INDEX, packagedSet, type PackageIndex } from '../../src/core/loader/packaged';
 import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
+import { drop } from '../../src/core/platform/drop';
 
 test('what bundled code takes of lent modules is read by name, a module taken whole as *', () => {
   const code = [
@@ -57,7 +58,7 @@ test('a package of a tool says what each side takes, and the service of this Pli
     assert.deepEqual(importsMissing(said.imports?.service, SERVICE_MODULES), []);
     /* a Plicea that lends less refuses it before its code runs */
     const fewer = { ...SERVICE_MODULES };
-    delete (fewer as Record<string, object>)[Object.keys(said.imports!.service!)[0]!];
+    drop(fewer as Record<string, object>, Object.keys(said.imports!.service!)[0]!);
     assert.notEqual(importsRefused(said.imports?.service, fewer), '');
   } finally {
     await rm(out, { recursive: true, force: true });

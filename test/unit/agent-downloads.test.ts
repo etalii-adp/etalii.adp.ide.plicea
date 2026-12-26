@@ -187,7 +187,7 @@ test('what stays unchecked after the reminder is written down as a warning and n
   const answer = await askModel(settings, 's', conversation, () => {}, undefined, tools);
   assert.equal(bodies.length, 2);
   assert.ok(answer.steps.includes('Not checked: https://example.org/a'), answer.steps.join(' | '));
-  assert.ok(records.some(one => one.level === 'warn' && /without checking/.test(one.words)));
+  assert.ok(records.some(one => one.level === 'warn' && one.words.includes('without checking')));
 });
 
 test('without the check offered, a page read is not followed up', async () => {

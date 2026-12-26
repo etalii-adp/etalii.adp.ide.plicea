@@ -69,6 +69,6 @@ test('an empty file is a document nothing was written of yet, and its check find
   await typed(SCHEMA, '{ "fields": "none" }\n');
   await until('The warning of the schema', () => said().length > 0);
   await typed(SCHEMA, '');
-  await until('The schema to be read again', () => !said().some(one => /fields/.test(one)));
+  await until('The schema to be read again', () => !said().some(one => one.includes('fields')));
   assert.deepEqual(said(), []);
 });

@@ -61,8 +61,8 @@ for (const theme of ['dark', 'light']) {
     await drag(60, 40);
     const larger = await size();
     assert(larger.width > opened.width && larger.height > opened.height, 'the dialog did not get larger');
-    const page_ = await page.locator('#settings').boundingBox();
-    assert(page_.height > 520, 'the pages did not grow with the dialog');
+    const settingsBox = await page.locator('#settings').boundingBox();
+    assert(settingsBox.height > 520, 'the pages did not grow with the dialog');
     await page.keyboard.press('Escape');
     await page.locator('#settings').waitFor({ state: 'detached' });
     await open();

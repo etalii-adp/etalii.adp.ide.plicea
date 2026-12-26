@@ -64,7 +64,7 @@ test('the checks say what is wrong, where, and a member without a pyproject.toml
   const project = await checks({ text: '[project]\nname = "one"\nversion = "1.0"\n' });
   assert.deepEqual([project[0]?.severity, project[0]?.message.includes('of one project')], ['warning', true]);
   const named = run(newEmptyFile('forecast'), 'add_member', { folder: 'packages/readings' });
-  const missing = await checks({ text: named, beside: async () => undefined });
+  const missing = await checks({ text: named, beside: () => Promise.resolve(undefined) });
   assert.deepEqual(
     missing.map(one => [one.severity, one.line, one.message]),
     [['error', 2, 'The member packages/readings has no pyproject.toml.']],
@@ -72,9 +72,9 @@ test('the checks say what is wrong, where, and a member without a pyproject.toml
   const asked: string[] = [];
   const there = await checks({
     text: named,
-    beside: async path => {
+    beside: path => {
       asked.push(path);
-      return '';
+      return Promise.resolve('');
     },
   });
   assert.deepEqual([there, asked], [[], ['packages/readings/pyproject.toml']]);

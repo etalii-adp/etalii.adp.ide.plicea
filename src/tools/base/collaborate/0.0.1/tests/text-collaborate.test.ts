@@ -152,7 +152,10 @@ test("a guest's page that writes on a text from before the host's typing reached
     {
       form,
       drawing: () => ({ identity, drawing }),
-      write: async next => void (drawing = next),
+      write: next => {
+        drawing = next;
+        return Promise.resolve();
+      },
       trail: () => [{ name: 'Release notes', kind: 'page' }],
       wait: async () => {
         /* not needed here */

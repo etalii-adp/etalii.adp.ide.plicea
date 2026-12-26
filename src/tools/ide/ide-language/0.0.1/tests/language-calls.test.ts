@@ -128,7 +128,10 @@ test('rename lists the files it changes, hands their whole new texts over as one
   const written: Array<{ label: string; texts: Readonly<Record<string, string>> }> = [];
   const host: ToolServiceHost = {
     ...hostOf(root, heard()),
-    rewrite: async (label, texts) => void written.push({ label, texts }),
+    rewrite: (label, texts) => {
+      written.push({ label, texts });
+      return Promise.resolve();
+    },
   };
   await call(said, 'opened', { file: 'a.tl', text: TEXT, version: 1 }, host);
   await call(said, 'opened', { file: 'lib/b.tl', text: 'use alpha here\n', version: 1 }, host);

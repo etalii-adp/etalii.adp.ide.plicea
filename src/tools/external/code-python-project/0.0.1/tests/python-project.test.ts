@@ -72,17 +72,17 @@ test('the checks say what is wrong, where', async () => {
     source: 'path',
     from: '../readings',
   });
-  const missing = await checks({ text, beside: async () => undefined });
+  const missing = await checks({ text, beside: () => Promise.resolve(undefined) });
   assert.deepEqual(
     missing.map(one => (typeof one === 'string' ? one : one.message)),
     ['readings is looked for in ../readings, which has no pyproject.toml.'],
   );
-  const there = async (path: string): Promise<string | undefined> =>
-    path === '../readings/pyproject.toml' ? '' : undefined;
+  const there = (path: string): Promise<string | undefined> =>
+    Promise.resolve(path === '../readings/pyproject.toml' ? '' : undefined);
   assert.deepEqual(await checks({ text, beside: there }), []);
   const readme = run(newExampleFile('grid'), 'set_project_field', { field: 'readme', value: 'README.md' });
   assert.deepEqual(
-    (await checks({ text: readme, beside: async () => undefined })).map(one =>
+    (await checks({ text: readme, beside: () => Promise.resolve(undefined) })).map(one =>
       typeof one === 'string' ? one : one.message,
     ),
     ['Its readme README.md is not there.'],

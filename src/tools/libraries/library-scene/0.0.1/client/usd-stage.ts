@@ -23,6 +23,7 @@ import { animated, transformOf, valueAt, type XformOp } from '../usd/xform';
 import { groupOf } from '../usd/schema';
 import { loadGltf, type Files } from './gltf-stage';
 import type { Three, ThreeKit } from './three';
+import { asText } from '../../../../../core/platform/as-text';
 
 export interface Stage {
   readonly root: Three.Group;
@@ -256,8 +257,7 @@ class Builder {
             const layer = readUsd(new TextDecoder().decode(bytes));
             const next = [...seen, path];
             if (named || takes === ALL) {
-              const want =
-                named ?? `/${String(metaOf(layer.metadata, 'defaultPrim')?.value ?? layer.prims[0]?.name ?? '')}`;
+              const want = named ?? `/${asText(metaOf(layer.metadata, 'defaultPrim')?.value ?? layer.prims[0]?.name)}`;
               const prim = layer.byPath.get(want);
               if (!prim) {
                 this.miss(`"${asset}" has no prim <${want}>`);

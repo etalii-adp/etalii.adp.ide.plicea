@@ -103,6 +103,7 @@ export const NOT_OPEN = "The window's state is read before the project is open."
 const cells = new Map<keyof State, Signal<unknown>>();
 let bound = false;
 /* the state: a read is a read of its member's signal, and a write sets it */
+/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member of MEMBERS is defined on it just below */
 export const state = {} as State;
 for (const member of MEMBERS) {
   const cell = signal<unknown>(undefined);
@@ -206,7 +207,7 @@ export function bindState(): void {
     tabs,
     editors: layoutOf(saved.editors, item, { tabs, document }),
     expanded: new Set(saved.expandedIds),
-    documentModes: { ...saved.documentModes } as Record<string, DocMode>,
+    documentModes: Object.fromEntries(Object.entries(saved.documentModes).map(([id, mode]) => [id, mode as DocMode])),
     search: '',
     inspected: null,
     renaming: null,

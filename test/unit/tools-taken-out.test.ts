@@ -1,5 +1,5 @@
 /* An installed Plicea takes the tools that can be taken out of it from a folder of its own, a package's folder each
-   (src/desktop/after-pack.cjs, src/service/adp-workspace.ts --tools; Peter, 2026-12-21): a tool whose folder was
+   (src/desktop/after-pack.mjs, src/service/adp-workspace.ts --tools; Peter, 2026-12-21): a tool whose folder was
    removed does not run, nor does a tool that cannot run without it, and the folder is listed among the folders tools
    are found in (Settings > Tools). */
 import assert from 'node:assert/strict';

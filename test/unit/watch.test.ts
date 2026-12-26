@@ -200,7 +200,7 @@ test('every folder is watched by itself: a file that was replaced, a folder that
     error => failures.push(error),
   );
   /* what was hinted a moment after something was done */
-  const after = async (change: () => Promise<unknown> | void): Promise<(string | null)[]> => {
+  const after = async (change: () => unknown): Promise<(string | null)[]> => {
     await wait(150);
     hints.length = 0;
     await change();
@@ -388,8 +388,9 @@ test('a change somebody makes in a terminal is told once and within two seconds,
   /* git itself changes many files at once: another branch is checked out */
   git('add', '.');
   git('commit', '--quiet', '-m', 'What was made');
-  const back = await told(async () => {
+  const back = await told(() => {
     git('checkout', '--quiet', 'HEAD~1');
+    return Promise.resolve();
   });
   assert.deepEqual(
     back.map(one => one.store),
@@ -477,8 +478,9 @@ test('where the system says that something changed and not what, every level tha
   /* and git changes many files at once */
   git('add', '.');
   git('commit', '--quiet', '-m', 'What was made');
-  const back = await told(async () => {
+  const back = await told(() => {
     git('checkout', '--quiet', 'HEAD~1');
+    return Promise.resolve();
   });
   assert.deepEqual(
     back.map(one => one.store),

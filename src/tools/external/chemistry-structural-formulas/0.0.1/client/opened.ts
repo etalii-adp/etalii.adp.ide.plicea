@@ -308,11 +308,11 @@ export function useStructuralFormula({
   const no = locked ? 'The structural formula cannot be changed.' : null;
 
   /* changes the formula by an operation on its structure, as one step of Undo; what it answers is selected */
-  const run = (operation: (structure: Structure) => string | null | void, keep?: string): void => {
+  const run = (operation: (structure: Structure) => unknown, keep?: string): void => {
     if (locked) {
       return;
     }
-    let made: string | null | void = null;
+    let made: unknown;
     void change(
       box => {
         const done = edited(box.text, operation);
@@ -531,7 +531,7 @@ export function useStructuralFormula({
               action: () => {
                 pick(moleculeKey(single.molecule));
               },
-            } as MenuEntry,
+            },
           ]
         : []),
       ...(linkKey ? [host.links.entry(item, single?.what === 'molecule' ? linkKey : first, no)] : []),

@@ -118,7 +118,7 @@ test('every error of a project’s files is a problem with the files it touches,
   assert.deepEqual(await disabled(), [...touched].filter(isFile).sort());
   /* and through the item whose document it is */
   /* a text a person typed, as the page saves it */
-  const write_ = (itemId: string) =>
+  const writes = (itemId: string) =>
     page.wire.call(Content.method.write, { projectId, itemId, text: 'another\n', typed: true });
   for (const item of all) {
     if (item.container || !item.path.endsWith('.md')) {
@@ -126,7 +126,7 @@ test('every error of a project’s files is a problem with the files it touches,
     }
     const document = await page.wire.call(Content.method.read, { projectId, itemId: item.id }).catch(named);
     assert.equal(document === NAMED || document.readOnly, touched.has(item.path), item.path);
-    const answer = await refused(write_(item.id));
+    const answer = await refused(writes(item.id));
     /* a conflict is resolved in the text of the file that holds it, so that file is written as text all the same;
        this writer names no version, and is refused for that */
     const locked =

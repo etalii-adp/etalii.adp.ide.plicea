@@ -69,7 +69,7 @@ export const isNote = (line: CanvasLine): line is NoteLine => 'note' in line;
 export interface SectionLine {
   id: string;
   name: string;
-  type?: SectionType;
+  type?: SectionKind;
   /* the id of the item of the project the section is, where its component is one of the project's own */
   component?: string;
   binding?: string;
@@ -89,7 +89,7 @@ export const SECTION_TYPES = [
   'title',
   'drop',
 ] as const;
-export type SectionType = (typeof SECTION_TYPES)[number];
+export type SectionKind = (typeof SECTION_TYPES)[number];
 
 /* where a link leads: a repository ("." for the one the project is in), a branch or tag, and a root folder in it */
 export interface KeptLink {
@@ -370,7 +370,7 @@ function sectionOf(keys: Array<[string, Node | null]>, what: string): SectionLin
     if (!(SECTION_TYPES as readonly string[]).includes(type)) {
       fail(`${what}, type is none of ${SECTION_TYPES.slice(0, -1).join(', ')} and ${SECTION_TYPES.at(-1)}.`);
     }
-    section.type = type as SectionType;
+    section.type = type as SectionKind;
   }
   Object.assign(section, textsOf(found, what, ['component', 'binding', 'refresh']));
   if (found.has('unbound') && flag(found.get('unbound'), `${what}, unbound`)) {

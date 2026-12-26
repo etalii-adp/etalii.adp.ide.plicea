@@ -176,9 +176,9 @@ await test('signing out ends the sign-in in every window at once, and the progra
   const other = await arrive(await another(), errors, program);
   await signIn(other, dana);
   await onPage(other, 'projects');
-  const else_ = await arrive(await another(), errors, program);
-  await createAccount(else_, { ...lee, code: program.startCode });
-  await onPage(else_, 'projects');
+  const stranger = await arrive(await another(), errors, program);
+  await createAccount(stranger, { ...lee, code: program.startCode });
+  await onPage(stranger, 'projects');
 
   const { browser: token } = await tokenOf(first);
   await first.click('#pj-me');
@@ -192,9 +192,9 @@ await test('signing out ends the sign-in in every window at once, and the progra
   await open(second, program, 'projects/');
   await onPage(second, 'login');
   /* and another person stays signed in */
-  await else_.reload();
-  await onPage(else_, 'projects');
-  assert((await else_.textContent('#pj-me')).includes(lee.name), 'Signing out signed somebody else out.');
+  await stranger.reload();
+  await onPage(stranger, 'projects');
+  assert((await stranger.textContent('#pj-me')).includes(lee.name), 'Signing out signed somebody else out.');
 });
 
 await test('a sign-in that is kept is there after the program was stopped and started, and one that is not is gone', async ({
@@ -229,9 +229,9 @@ await test('a forgotten password is set anew with the start code, which ends eve
   const signedIn = await arrive(await another(), errors, program);
   await signIn(signedIn, { ...dana, keep: true });
   await onPage(signedIn, 'projects');
-  const else_ = await arrive(await another(), errors, program);
-  await signIn(else_, lee);
-  await onPage(else_, 'projects');
+  const stranger = await arrive(await another(), errors, program);
+  await signIn(stranger, lee);
+  await onPage(stranger, 'projects');
 
   const page = await arrive(await another(), errors, program);
   await page.click('[data-step=resetForm]');
@@ -258,8 +258,8 @@ await test('a forgotten password is set anew with the start code, which ends eve
   equal(await page.inputValue('#rs-pw'), '', 'the new password in its field afterwards');
   /* whoever was signed in with the old one no longer is, and nobody else is touched */
   await onPage(signedIn, 'login');
-  await else_.reload();
-  await onPage(else_, 'projects');
+  await stranger.reload();
+  await onPage(stranger, 'projects');
   /* the old password is a wrong one now, and the new one signs in */
   await signIn(page, dana);
   await page.waitForSelector('#lg-err.bad:not([hidden])');

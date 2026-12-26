@@ -274,7 +274,7 @@ async function pictureOf(file: File): Promise<{ address: string; width: number; 
   const address = await new Promise<string>((done, refused) => {
     const reader = new FileReader();
     reader.addEventListener('load', () => {
-      done(String(reader.result));
+      done(typeof reader.result === 'string' ? reader.result : '');
     });
     reader.addEventListener('error', () => {
       refused(new Error(`${file.name} could not be read.`));

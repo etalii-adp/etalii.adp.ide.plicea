@@ -309,8 +309,8 @@ test('a window opens with the items it kept the ids of and the levels it had ope
   /* the window lets go of what it had open: the levels are let go of at the storage, the highest of each branch */
   project.solution.release(project.workbench);
   await soon();
-  const let_ = backend.calls.filter(call => call.startsWith('Solution.Collapse '));
-  assert.ok(let_.length > 0 && let_.length <= rows.length);
+  const collapses = backend.calls.filter(call => call.startsWith('Solution.Collapse '));
+  assert.ok(collapses.length > 0 && collapses.length <= rows.length);
   assert.ok(rows.every(row => !project.solution.held(row, project.workbench)));
 });
 

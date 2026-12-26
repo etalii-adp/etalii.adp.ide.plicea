@@ -2,33 +2,33 @@
    Node.js on a folder of the person's computer, and its pages in a window of their own in place of the browser. The
    program is the one `npm run service` starts, unchanged: it keeps its data where it always does, asks for its start
    code where it always does, and the app only reads what it says on its output to know where to open the window. */
-const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell, clipboard } = require('electron');
-const { spawn } = require('node:child_process');
-const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
-const { isAbsolute, join, resolve } = require('node:path');
-const updates = require('./updates.cjs');
-const { letBookmarksFrame } = require('./framing.cjs');
+import { app, BrowserWindow, dialog, ipcMain, Menu, session, shell, clipboard } from 'electron';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, resolve } from 'node:path';
+import * as updates from './updates.mjs';
+import { letBookmarksFrame } from './framing.mjs';
 
 /* where the program is: beside the app once it is installed, in the folder program/ beside this file in the npm package
    @etalii/adp-plicea-desktop (src/npm/), in the build of the folder above while it is developed */
 const PROGRAM = app.isPackaged
   ? join(process.resourcesPath, 'program', 'adp-workspace.mjs')
-  : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
-    ? join(__dirname, 'program', 'adp-workspace.mjs')
-    : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
+  : existsSync(join(import.meta.dirname, 'program', 'adp-workspace.mjs'))
+    ? join(import.meta.dirname, 'program', 'adp-workspace.mjs')
+    : join(import.meta.dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
 /* The tools that can be taken out of Plicea, a folder each, which the program takes from there (--tools), so that a
    tool whose folder was removed does not run once it starts again (Peter, 2026-12-21): beside the program once the app
-   is installed (after-pack.cjs), and, started from a clone (npm run application), the packages the build made of the
+   is installed (after-pack.mjs), and, started from a clone (npm run application), the packages the build made of the
    clone's src/tools, which run.mjs builds again where src/tools changed. The npm package has them inside the program. */
-const BUILT_TOOLS = join(__dirname, '../..', 'dist', 'pages', 'tools', 'packages');
+const BUILT_TOOLS = join(import.meta.dirname, '../..', 'dist', 'pages', 'tools', 'packages');
 const TOOLS = app.isPackaged
   ? join(process.resourcesPath, 'tools')
-  : PROGRAM === join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs')
+  : PROGRAM === join(import.meta.dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs')
     ? BUILT_TOOLS
     : null;
 /* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
    application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
-const ICON = join(__dirname, 'build', 'icon.png');
+const ICON = join(import.meta.dirname, 'build', 'icon.png');
 const OWN_ICON = !app.isPackaged && existsSync(ICON);
 /* what the app remembers between starts: the folder it was last started on */
 const REMEMBERED = () => join(app.getPath('userData'), 'desktop.json');
@@ -100,7 +100,7 @@ function startProgram(folder) {
     const tools = TOOLS && existsSync(TOOLS) ? ['--tools', TOOLS] : [];
     /* started from a clone, Reload of Settings > Tools builds them again from its src/tools first */
     if (tools.length && TOOLS === BUILT_TOOLS) {
-      tools.push('--tools-from', join(__dirname, '../..'));
+      tools.push('--tools-from', join(import.meta.dirname, '../..'));
     }
     const child = spawn(process.execPath, [PROGRAM, folder, '--no-open', ...tools], {
       cwd: folder,
@@ -204,7 +204,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      preload: join(__dirname, 'preload.cjs'),
+      preload: join(import.meta.dirname, 'preload.cjs'),
       additionalArguments: OVERLAY ? ['--plicea-overlay'] : [],
     },
   });
@@ -265,7 +265,7 @@ const COMMANDS = {
     updates.whatsNew();
   },
 };
-/* what is known of a newer version, for the page's settings button and menus (updates.cjs) */
+/* what is known of a newer version, for the page's settings button and menus (updates.mjs) */
 const sayUpdate = state => window?.webContents.send('plicea:update', state);
 ipcMain.handle('plicea:update', event => (event.sender === window?.webContents ? updates.state() : undefined));
 /* how often to look for a newer version, from the Updates page of the Settings; the app keeps it for its next start */
@@ -476,7 +476,7 @@ if (!app.requestSingleInstanceLock()) {
       app.dock?.setIcon(ICON);
     }
     buildMenu();
-    /* a website bookmark shows a website that refuses to be framed elsewhere (framing.cjs) */
+    /* a website bookmark shows a website that refuses to be framed elsewhere (framing.mjs) */
     letBookmarksFrame(session.defaultSession, () => window);
     if (!existsSync(PROGRAM)) {
       await dialog.showMessageBox({

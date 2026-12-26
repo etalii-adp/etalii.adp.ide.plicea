@@ -46,7 +46,7 @@ test('a tool that reaches files, processes or the network itself is refused, but
   }
   assert.deepEqual(
     crossings({ [TOOL]: "import { fetch } from '../../../../core/git/program/update';\nawait fetch(root);\n" }).filter(
-      found => /network/.test(found),
+      found => found.includes('network'),
     ),
     [],
   );
