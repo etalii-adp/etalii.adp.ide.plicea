@@ -124,11 +124,14 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
         </div>
         {clip ? (
           <div class="scene-time">
-            <button class="ib" title={timed.playing ? 'Pause (Space)' : 'Play (Space)'} onClick={shown.play}>
+            {/* Each part of the bar has a key: the parts between the first and the last come and go with what plays,
+                so that a part is never matched to another by its place alone. */}
+            <button key="play" class="ib" title={timed.playing ? 'Pause (Space)' : 'Play (Space)'} onClick={shown.play}>
               {ico(timed.playing ? 'pause' : 'play')}
             </button>
             {shown.clips.length > 1 ? (
               <select
+                key="clips"
                 class="in"
                 aria-label="Animation"
                 value={timed.clip}
@@ -143,10 +146,12 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
                 ))}
               </select>
             ) : (
-              <span class="scene-clip">{clip.label}</span>
+              <span key="clip" class="scene-clip">
+                {clip.label}
+              </span>
             )}
             {shown.keyed ? (
-              <span class="scene-keying">
+              <span key="keying" class="scene-keying">
                 <button
                   class="ib"
                   title="The key before"
@@ -180,7 +185,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
             ) : (
               ''
             )}
-            <span class="scene-track">
+            <span key="track" class="scene-track">
               {(shown.keyed?.at ?? []).map(at => (
                 <i key={at} class="scene-mark" style={`left:${clip.seconds ? (at / clip.seconds) * 100 : 0}%`} />
               ))}
@@ -197,7 +202,9 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
                 }}
               />
             </span>
-            <span class="scene-moment">{shown.said}</span>
+            <span key="moment" class="scene-moment">
+              {shown.said}
+            </span>
           </div>
         ) : (
           ''
