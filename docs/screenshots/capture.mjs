@@ -35,6 +35,12 @@ const docsOf = tool => {
 /* the row of a name under another of the same name, as a project under the solution that is named after it */
 const innerRow = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).last();
 /* closes every document that is open */
+/* a chart of a report, selected with a click on its title */
+const pressed = async (page, title) => {
+  const { x, y, width, height } = await page.locator('#doc .rp-chart text', { hasText: title }).first().boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.locator('#doc .rp-handle').first().waitFor();
+};
 const closeAll = async page => {
   for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
     await page.locator('#tabs .tab .x').first().click();
@@ -836,10 +842,20 @@ const IMAGES = [
      test/e2e/git-history.mjs, test/e2e/network-clients.mjs and test/e2e/snmp.mjs (readme.md), and only copied here */
   { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
   {
-    file: 'analysis-view.png',
-    tools: ['analysis-view'],
+    file: 'reporting-rdl.png',
+    tools: ['reporting-rdl'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Views', 'Outage heatmap'],
+    ready: '#doc .rp-chart',
+    wait: page => pressed(page, 'Outages by region and cause'),
+  },
+  {
+    file: 'reporting-jrxml.png',
+    tools: ['reporting-jrxml', 'library-report'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Views', 'Load forecast overview'],
+    ready: '#doc .rp-chart',
+    wait: page => pressed(page, 'System load, last 24 hours'),
   },
   {
     file: 'component.png',

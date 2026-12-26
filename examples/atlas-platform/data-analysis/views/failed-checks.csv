@@ -1,0 +1,5 @@
+Source,Completeness,Validity,Timeliness
+Smart meters,5,4,3
+SCADA,1,1,1
+Weather,0,0,1
+CRM,3,2,0

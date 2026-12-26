@@ -78,7 +78,7 @@ linkedRepository:
   items:
     - { name: Email template, kind: component }
     - { name: Delivery pipeline, kind: pipeline }
-    - { name: Delivery monitor, kind: dashboard }
+    - { name: Delivery monitor, kind: rdl-report }
 sinceFetch: 4 minutes ago
 environment: Staging
 # What the New Project wizard says of the project that opens, which it offers as an example to make a copy of.

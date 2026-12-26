@@ -6,4 +6,4 @@ icon: clipboard
 children:
   - { id: b7dcqv94wv8q8a2vwg93cqqch, file: audit-event.schema.json, name: "Audit event", kind: adp/data-schema@0.0.1 }
   - { id: f1yfizfemv6wwg03crr593jg0, folder: audit-trail-pipeline }
-  - { id: 8ysv6sk3xojdl2dfv7mz50pxt, folder: audit-viewer }
+  - { id: 8ysv6sk3xojdl2dfv7mz50pxt, file: audit-viewer.rdl, name: "Audit viewer", kind: adp/reporting-rdl@0.0.1 }

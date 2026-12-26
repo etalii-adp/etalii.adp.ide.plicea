@@ -97,7 +97,18 @@ test('every document of the example is kept and read back as what its tool read'
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
     assert.equal(readOf(kind, file), read, `${item.name}: its document is not what was kept`);
   }
-  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code']) {
+  for (const tool of [
+    'flow',
+    'onto',
+    'schema',
+    'page',
+    'rdl-report',
+    'jrxml-report',
+    'form',
+    'check',
+    'markdown',
+    'code',
+  ]) {
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
   }
 });
