@@ -4,7 +4,8 @@
    file is read by the parser three.js brings (MIT, crate-parser.d.ts); a layer that is text is read by this library's
    own reader (read.ts). */
 import { USDCParser, type CrateSpec } from 'three/addons/loaders/usd/USDCParser.js';
-import { isAsset, isNumbers, isPath, isTuple, metaOf, readUsd, textsOf, type UsdPrim, type UsdValue } from './read';
+import { isAsset, isNumbers, isPath, isTuple, metaOf, textsOf, type UsdPrim, type UsdValue } from './read';
+import { readUsd } from './read-usd';
 
 export type PackedForm = 'crate' | 'text' | 'package';
 /* a file of a package: where its bytes are in the archive */

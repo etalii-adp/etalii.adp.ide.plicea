@@ -2,7 +2,8 @@
 import { h } from 'preact';
 import { $$, draw, elementOf, hit } from './dom';
 import { Mark, MarkAsPageIcon } from './mark.tsx';
-import { personal, session } from '../../storage/local';
+import { personal } from '../../storage/local';
+import { session } from '../../storage/local/session-kept';
 import { go, wireNav } from './nav';
 import { here, type PageName } from './pages';
 import { toast, wirePopups } from './popups';

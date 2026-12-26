@@ -2,7 +2,8 @@
    holds only what is drawn. */
 import { h, type ComponentChild, type RefObject, type TargetedMouseEvent, type TargetedPointerEvent } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { KEYS as COMMANDS, pressed } from '../../keys';
+import { KEYS as COMMANDS } from '../../keys/default-keys';
+import { pressed } from '../../keys';
 import { clamp, drop, raise } from '../../dom';
 
 /* the tabs of the row a tab is in: those of its own row, not of a row inside one of them */

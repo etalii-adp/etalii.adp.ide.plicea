@@ -7,25 +7,19 @@
    from the document, after what a person typed last is written there; the page is handed the answer, and told where one
    came by another way, as when the agent sent it. What does not hold in the last answers is listed in the Problems.
    How a person looks at it, and how much room each part has, is this browser's. */
-import type { Dispatch, StateUpdater } from 'preact/hooks';
-import { h, type VNode } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
-  clamp,
-  follow,
-  toolBy,
   type DeepReadonly,
   type Item,
-  type MenuEntry,
   type Shown,
-  type Tool,
   type ToolHost,
+  clamp,
+  follow,
 } from '../../../../../core/client/common/tool/kit';
-import { newShortGuid } from '../../../../../core/platform/ids';
+import type { MessageForm, NetDocument, NetRequest, Rule } from '../document';
+import type { Field, Protocol, Suggestion } from '../model/protocol';
 import type { Answer, AnswerBrief, Said, Talk } from '../model/answer';
-import { emptyDocument, type MessageForm, type NetDocument, type NetRequest, type Rule } from '../document';
-import { addRequest, copyRequest, moveRequest, setField } from '../model/edits';
-import { COMPARISONS, tabsOf, valueOf, type Field, type Protocol, type Suggestion } from '../model/protocol';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { newShortGuid } from '../../../../../core/platform/ids';
 
 export type ClientShown = Shown<NetDocument> & { readonly protocol: Protocol };
 /** What is chosen at the left where it is no request: the variables. */
@@ -102,28 +96,28 @@ export interface ClientPage {
 }
 
 /* how a person looks at one document */
-interface Look {
+export interface Look {
   readonly picked?: string;
   readonly tab?: string;
   readonly answerTab?: AnswerTab;
   readonly raw?: boolean;
 }
-const lookOf = (item: Item): string => `netclient:${item.id}`;
+export const lookOf = (item: Item): string => `netclient:${item.id}`;
 /* how much room the parts have, for every network client alike */
-interface Room {
+export interface Room {
   readonly list?: number;
   readonly wide?: number;
   readonly high?: number;
   readonly below?: boolean;
 }
-const ROOM = 'netclient-room';
+export const ROOM = 'netclient-room';
 const LEAST = 140;
 
-const plain = <T>(value: DeepReadonly<T>): T => value as T;
-const worded = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+export const plain = <T>(value: DeepReadonly<T>): T => value as T;
+export const worded = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /* follows a sash until it is let go: the part before it for the list, the one after it for the answer */
-function resized(event: PointerEvent, part: 'list' | 'answer', keep: (room: Room) => void): void {
+export function resized(event: PointerEvent, part: 'list' | 'answer', keep: (room: Room) => void): void {
   const bar = event.currentTarget as HTMLElement;
   const box = bar.parentElement;
   const sized = part === 'list' ? bar.previousElementSibling : bar.nextElementSibling;
@@ -148,7 +142,17 @@ function resized(event: PointerEvent, part: 'list' | 'answer', keep: (room: Room
 }
 
 /* the last answers of the requests of a document, and what is on its way */
-function useAnswers(host: ToolHost, item: Item, protocol: Protocol, picked: string) {
+export function useAnswers(
+  host: ToolHost,
+  item: Item,
+  protocol: Protocol,
+  picked: string,
+): {
+  answers: Readonly<Record<string, Answer>>;
+  briefs: readonly AnswerBrief[];
+  sending: ReadonlySet<string>;
+  send: (request: string) => Promise<void>;
+} {
   const [answers, setAnswers] = useState<Readonly<Record<string, Answer>>>({});
   const [briefs, setBriefs] = useState<readonly AnswerBrief[]>([]);
   const [sending, setSending] = useState<ReadonlySet<string>>(new Set());
@@ -213,7 +217,18 @@ function useAnswers(host: ToolHost, item: Item, protocol: Protocol, picked: stri
 }
 
 /* the connection the request that is chosen talks over */
-function useTalk(host: ToolHost, item: Item, protocol: Protocol, picked: string) {
+export function useTalk(
+  host: ToolHost,
+  item: Item,
+  protocol: Protocol,
+  picked: string,
+): {
+  talk: Talk | undefined;
+  connecting: boolean;
+  connect: () => Promise<void>;
+  say: (message: string, as: MessageForm) => Promise<void>;
+  hangUp: () => Promise<void>;
+} {
   const [talks, setTalks] = useState<Readonly<Record<string, Talk>>>({});
   const [connecting, setConnecting] = useState(false);
   const lines = useRef(new Map<string, Said[]>());
@@ -273,7 +288,12 @@ function useTalk(host: ToolHost, item: Item, protocol: Protocol, picked: string)
 }
 
 /* what the field that suggests may hold for the request that is chosen, asked again where what it is asked by changed */
-function useSuggestions(host: ToolHost, item: Item, request: NetRequest | undefined, asks: string) {
+export function useSuggestions(
+  host: ToolHost,
+  item: Item,
+  request: NetRequest | undefined,
+  asks: string,
+): { suggestions: readonly Suggestion[]; suggest: () => Promise<void> } {
   const [found, setFound] = useState<{ of: string; suggestions: readonly Suggestion[] }>({ of: '', suggestions: [] });
   const isAsked = useRef('');
   return {
@@ -295,7 +315,10 @@ function useSuggestions(host: ToolHost, item: Item, request: NetRequest | undefi
 }
 
 /* the secrets this person set, by the ids of their variables */
-function useSecrets(host: ToolHost, item: Item) {
+export function useSecrets(
+  host: ToolHost,
+  item: Item,
+): { isSet: (id: string) => boolean; setSecret: (variable: string, value: string) => void } {
   const [set, setSet] = useState<readonly string[]>([]);
   useEffect(() => {
     host.service.call<string[]>(item, 'secrets').then(setSet, () => {
@@ -313,7 +336,7 @@ function useSecrets(host: ToolHost, item: Item) {
 }
 
 /* checks made of what an answer is: its status, and what kind of thing it holds */
-function rulesOf(protocol: Protocol, answer: Answer): Rule[] {
+export function rulesOf(protocol: Protocol, answer: Answer): Rule[] {
   const type = answer.headers?.find(([name]) => name.toLowerCase() === 'content-type')?.[1].split(';')[0];
   const [first] = answer.received;
   return [
@@ -335,468 +358,3 @@ function rulesOf(protocol: Protocol, answer: Answer): Rule[] {
       : []),
   ];
 }
-
-/** Works out what the page draws of a document of a network client. */
-export function useClient(shown: ClientShown): ClientPage {
-  const { host, item, locked, protocol } = shown;
-  const doc = plain<NetDocument>(shown.doc ?? emptyDocument());
-  const [find, setFind] = useState('');
-  const look = (host.shell.looked(lookOf(item)) as Look | undefined) ?? {};
-  const room = (host.shell.looked(ROOM) as Room | undefined) ?? {};
-  const kept = (more: Look): void => {
-    host.shell.look(lookOf(item), { ...((host.shell.looked(lookOf(item)) as Look | undefined) ?? {}), ...more });
-    host.shell.redraw({ view: true });
-  };
-  const keepRoom = (more: Room): void => {
-    host.shell.look(ROOM, { ...((host.shell.looked(ROOM) as Room | undefined) ?? {}), ...more });
-    host.shell.redraw({ view: true });
-  };
-  const picked =
-    look.picked === VARIABLES || doc.requests.some(one => one.id === look.picked)
-      ? (look.picked ?? '')
-      : (doc.requests[0]?.id ?? '');
-  const request = doc.requests.find(one => one.id === picked);
-  const { answers, briefs, sending, send } = useAnswers(host, item, protocol, picked);
-  const talking = useTalk(host, item, protocol, picked);
-  const secrets = useSecrets(host, item);
-  const suggesting = protocol.fields.find(field => field.suggests);
-  const { suggestions, suggest } = useSuggestions(
-    host,
-    item,
-    request,
-    JSON.stringify([
-      picked,
-      ...protocol.fields.flatMap(field =>
-        field.suggests || field.form === 'messages' ? [] : [request?.[field.key] ?? null],
-      ),
-    ]),
-  );
-
-  /* a request is sent as the document has it, so what is being written is waited for */
-  const writing = useRef<Promise<unknown>>(Promise.resolve());
-  const change = (by: (doc: NetDocument) => void): void => {
-    if (!locked) {
-      writing.current = shown.change(by).catch((error: unknown) => {
-        host.problems.failed(item, worded(error));
-      });
-    }
-  };
-  const changeRequest = (by: (request: NetRequest) => void, id = picked): void => {
-    change(now => {
-      const found = now.requests.find(one => one.id === id);
-      if (found) {
-        by(found);
-      }
-    });
-  };
-
-  /* what does not hold in the last answers is a problem of the document, until it is answered otherwise */
-  const wrong = useMemo(
-    () =>
-      briefs.flatMap(brief => {
-        const found = doc.requests.find(one => one.id === brief.request);
-        return found && !brief.valid
-          ? [{ id: found.id, message: `"${found.name}" was not answered validly. ${brief.wrong.join('; ')}` }]
-          : [];
-      }),
-    [briefs, shown.doc],
-  );
-  const wrongSaid = JSON.stringify(wrong);
-  useEffect(() => {
-    host.problems.report(
-      item,
-      wrong.map(one => ({
-        severity: 'warning' as const,
-        message: one.message,
-        select: () => {
-          host.shell.openDoc(item, 'designer');
-          kept({ picked: one.id, answerTab: 'Checks' });
-        },
-      })),
-    );
-  }, [item.id, wrongSaid]);
-
-  const add = (): void => {
-    const id = newShortGuid();
-    change(now => {
-      addRequest(now, `Request ${now.requests.length + 1}`, picked).id = id;
-    });
-    kept({ picked: id, tab: undefined });
-  };
-  const copy = (id: string): void => {
-    let made = '';
-    change(now => {
-      made = copyRequest(now, id)?.id ?? '';
-    });
-    void writing.current.then(() => {
-      kept({ picked: made });
-    });
-  };
-  const remove = (id: string): void => {
-    const at = doc.requests.findIndex(one => one.id === id);
-    change(now => {
-      now.requests = now.requests.filter(one => one.id !== id);
-    });
-    if (id === picked) {
-      kept({ picked: (doc.requests[at + 1] ?? doc.requests[at - 1])?.id });
-    }
-  };
-  const answer = request ? answers[request.id] : undefined;
-  const answerTabs = ANSWER_TABS.filter(tab =>
-    tab === 'Conversation'
-      ? protocol.talks
-      : tab === 'Cookies'
-        ? protocol.fields.some(field => field.key === 'cookies')
-        : tab === 'Headers'
-          ? protocol.measures.includes('header')
-          : true,
-  );
-  const tabs = [...tabsOf(protocol), CHECKS, NOTES];
-  const rules = request?.checks ?? [];
-  const setRules = (by: (now: readonly Rule[]) => readonly Rule[]): void => {
-    changeRequest(one => {
-      const next = by(one.checks ?? []);
-      if (next.length) {
-        one.checks = [...next];
-      } else {
-        delete one.checks;
-      }
-    });
-  };
-  const changeVariables = (
-    by: (list: NonNullable<NetDocument['variables']>) => NonNullable<NetDocument['variables']>,
-  ) => {
-    change(now => {
-      const list = by(now.variables ?? []);
-      if (list.length) {
-        now.variables = list;
-      } else {
-        delete now.variables;
-      }
-    });
-  };
-
-  return {
-    doc,
-    protocol,
-    locked,
-    find,
-    setFind,
-    requests: doc.requests.filter(one =>
-      `${one.name} ${protocol.address(one)}`.toLowerCase().includes(find.trim().toLowerCase()),
-    ),
-    picked,
-    request,
-    pick: id => {
-      kept({ picked: id });
-    },
-    briefOf: id => briefs.find(one => one.request === id),
-    add,
-    copy,
-    remove,
-    menu: (event, id) => {
-      event.preventDefault();
-      const at = doc.requests.findIndex(one => one.id === id);
-      const entries: MenuEntry[] = [
-        { label: 'Send', icon: 'play', action: () => void writing.current.then(() => send(id)) },
-        '-',
-        {
-          label: 'Duplicate',
-          icon: 'copy',
-          disabled: locked,
-          action: () => {
-            copy(id);
-          },
-        },
-        {
-          label: 'Move Up',
-          icon: 'up',
-          disabled: locked || at === 0,
-          action: () => {
-            change(now => {
-              moveRequest(now, id, at - 1);
-            });
-          },
-        },
-        {
-          label: 'Move Down',
-          icon: 'down',
-          disabled: locked || at === doc.requests.length - 1,
-          action: () => {
-            change(now => {
-              moveRequest(now, id, at + 1);
-            });
-          },
-        },
-        '-',
-        {
-          label: 'Delete',
-          icon: 'trash',
-          disabled: locked,
-          action: () => {
-            remove(id);
-          },
-        },
-      ];
-      host.shell.menu(entries, event.clientX, event.clientY);
-    },
-    tabs,
-    tab: tabs.includes(look.tab ?? '') ? (look.tab ?? '') : tabs[0],
-    chooseTab: tab => {
-      kept({ tab });
-    },
-    setList: (field, by) => {
-      changeRequest(one => {
-        setField(one, field, by((one[field.key] as never[] | undefined) ?? []));
-      });
-    },
-    set: (field, value) => {
-      changeRequest(one => {
-        setField(one, field, value);
-        const sets = field === suggesting ? suggestions.find(each => each.value === value)?.sets : undefined;
-        for (const other of protocol.fields) {
-          const isEmpty = !(one[other.key] as unknown[] | undefined)?.length;
-          if (sets?.[other.key] !== undefined && isEmpty) {
-            setField(one, other, sets[other.key]);
-          }
-        }
-      });
-    },
-    rename: name => {
-      if (name.trim()) {
-        changeRequest(one => {
-          one.name = name.trim();
-        });
-      }
-    },
-    describe: words => {
-      changeRequest(one => {
-        if (words.trim()) {
-          one.description = words;
-        } else {
-          delete one.description;
-        }
-      });
-    },
-    setRules,
-    addRule: () => {
-      const of = protocol.measures[0];
-      setRules(now => [...now, { id: newShortGuid(), of, is: COMPARISONS[of][0], value: '' }]);
-    },
-    checkThis:
-      answer && answer.error === undefined && !rules.length && !locked
-        ? () => {
-            setRules(() => rulesOf(protocol, answer));
-          }
-        : undefined,
-    sending: !!request && sending.has(request.id),
-    isSending: id => sending.has(id),
-    send: () => {
-      if (request) {
-        if (look.answerTab === 'Conversation') {
-          kept({ answerTab: 'Answer' });
-        }
-        void writing.current.then(() => send(request.id));
-      }
-    },
-    sendAll: () =>
-      void writing.current.then(async () => {
-        /* one after the other, since one may make what the next one reads */
-        for (const one of doc.requests) {
-          await send(one.id);
-        }
-      }),
-    answer,
-    answerTab: look.answerTab && answerTabs.includes(look.answerTab) ? look.answerTab : 'Answer',
-    answerTabs,
-    chooseAnswerTab: answerTab => {
-      kept({ answerTab });
-    },
-    raw: look.raw ?? false,
-    toggleRaw: () => {
-      kept({ raw: !look.raw });
-    },
-    copyText: text => {
-      navigator.clipboard.writeText(text).catch((error: unknown) => {
-        host.problems.failed(item, worded(error));
-      });
-    },
-    talk: talking.talk,
-    connecting: talking.connecting,
-    connect: () => {
-      kept({ answerTab: 'Conversation' });
-      void writing.current.then(talking.connect);
-    },
-    say: (message, as) => void talking.say(message, as),
-    hangUp: () => void talking.hangUp(),
-    addVariable: () => {
-      changeVariables(list => {
-        const names = new Set(list.map(one => one.name));
-        let at = list.length + 1;
-        while (names.has(`variable${at}`)) {
-          at++;
-        }
-        return [...list, { id: newShortGuid(), name: `variable${at}`, value: '' }];
-      });
-    },
-    setVariable: (id, { name, value, secret }) => {
-      changeVariables(list =>
-        list.map(one => {
-          if (one.id !== id) {
-            return one;
-          }
-          const isSecret = secret ?? one.secret ?? false;
-          return {
-            id,
-            name: name?.trim() || one.name,
-            ...(isSecret ? { secret: true } : { value: value ?? one.value ?? '' }),
-          };
-        }),
-      );
-    },
-    removeVariable: id => {
-      changeVariables(list => list.filter(one => one.id !== id));
-      if (secrets.isSet(id)) {
-        secrets.setSecret(id, '');
-      }
-    },
-    setSecret: secrets.setSecret,
-    isSet: secrets.isSet,
-    suggestions,
-    suggest: () => {
-      /* nothing is asked before there is an address to ask */
-      const isReady = protocol.fields.every(field => !field.needed || field.suggests || !!request?.[field.key]);
-      if (isReady) {
-        void writing.current.then(suggest);
-      }
-    },
-    below: room.below ?? true,
-    togglePlace: () => {
-      keepRoom({ below: !(room.below ?? true) });
-    },
-    sized: {
-      ...(room.list ? { '--nc-list': `${room.list}px` } : {}),
-      ...(room.wide ? { '--nc-wide': `${room.wide}px` } : {}),
-      ...(room.high ? { '--nc-high': `${room.high}px` } : {}),
-    },
-    resizeList: event => {
-      resized(event, 'list', keepRoom);
-    },
-    resizeAnswer: event => {
-      resized(event, 'answer', keepRoom);
-    },
-  };
-}
-
-/** What a person types in a field, which is theirs until they leave it: a page that is drawn again meanwhile, as when an
-    answer arrives, leaves it as it is. */
-export function useTyped(
-  value: string,
-  commit: (value: string) => void,
-): {
-  value: string;
-  onInput: (event: { currentTarget: { value: string } }) => void;
-  onChange: (event: { currentTarget: { value: string } }) => void;
-} {
-  const [typed, setTyped] = useState<string | undefined>();
-  /* what was typed is let go once the value is another; not as the field first shows, where a person can have typed
-     before this runs */
-  const shown = useRef(value);
-  useEffect(() => {
-    if (shown.current !== value) {
-      shown.current = value;
-      setTyped(undefined);
-    }
-  }, [value]);
-  return {
-    value: typed ?? value,
-    onInput: (event: { currentTarget: { value: string } }) => {
-      setTyped(event.currentTarget.value);
-    },
-    onChange: (event: { currentTarget: { value: string } }) => {
-      if (event.currentTarget.value !== value) {
-        commit(event.currentTarget.value);
-      }
-    },
-  };
-}
-/** What a person writes to say over a connection, which is empty again once it was said. */
-export function useMessage(say: (message: string, as: MessageForm) => void): {
-  message: string;
-  setMessage: Dispatch<StateUpdater<string>>;
-  as: MessageForm;
-  setAs: Dispatch<StateUpdater<MessageForm>>;
-  send: () => void;
-} {
-  const [message, setMessage] = useState('');
-  const [as, setAs] = useState<MessageForm>('text');
-  return {
-    message,
-    setMessage,
-    as,
-    setAs,
-    send: () => {
-      if (message) {
-        say(message, as);
-        setMessage('');
-      }
-    },
-  };
-}
-
-/** The fields of a request that are neither empty nor what holds anyway, on a tab: what its tab counts. */
-export const countOn = (protocol: Protocol, request: NetRequest, tab: string): number =>
-  tab === CHECKS
-    ? (request.checks?.length ?? 0)
-    : protocol.fields
-        .filter(field => field.tab === tab && (field.form === 'pairs' || field.form === 'messages'))
-        .reduce((sum, field) => sum + ((valueOf(field, request) as unknown[] | undefined)?.length ?? 0), 0);
-
-/** A JSON text laid out; the text itself where it is none. */
-export function laidOut(text: string): string {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    return text;
-  }
-}
-/* the pieces of a JSON text, each with what it is; a long text is shown in one colour, so that it shows at once */
-const PIECE = /("(?:[^"\\]|\\.)*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-const MOST_COLOURED = 200_000;
-/** The pieces a text is coloured in, where it is JSON. */
-export function pieces(text: string): Array<{ readonly text: string; readonly is?: 'key' | 'str' | 'num' | 'kw' }> {
-  if (text.length > MOST_COLOURED || !/^\s*[[{]/.test(text)) {
-    return [{ text }];
-  }
-  const found: Array<{ text: string; is?: 'key' | 'str' | 'num' | 'kw' }> = [];
-  let at = 0;
-  for (const piece of text.matchAll(PIECE)) {
-    if (piece.index > at) {
-      found.push({ text: text.slice(at, piece.index) });
-    }
-    if (piece[1]) {
-      found.push({ text: piece[1], is: piece[2] ? 'key' : 'str' });
-      if (piece[2]) {
-        found.push({ text: piece[2] });
-      }
-    } else {
-      found.push({ text: piece[0], is: /^[tfn]/.test(piece[0]) ? 'kw' : 'num' });
-    }
-    at = piece.index + piece[0].length;
-  }
-  found.push({ text: text.slice(at) });
-  return found;
-}
-
-/** The tool of a protocol, drawn with the page of its template (page.tsx), which hands it in. */
-export const viewWith =
-  (Page: (props: ClientShown) => VNode) =>
-  (protocol: Protocol): Tool =>
-    toolBy(host =>
-      host.shell.editor<NetDocument>({
-        View: given => h(Page, { ...given, protocol }) as VNode,
-        sheet: () => null,
-        empty: emptyDocument,
-        onto: 'the requests',
-      }),
-    );

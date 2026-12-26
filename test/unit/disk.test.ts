@@ -13,12 +13,12 @@ import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
 import { endingOf, kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
 import { newDiskName, refusedIn, refusedName, wholeName } from '../../src/core/disk/names';
-import { readSettings, readUserSettings, writeSettings, writeUserSettings } from '../../src/core/disk/settings';
+import { readSettings, readUserSettings, writeSettings, writeUserSettings } from '../../src/core/disk/write-settings';
 import { isNote, type NoteLine, type Settings, type UserSettings } from '../../src/core/platform/adp-file';
 import { newAttributesFile, newIgnoreFile, rootWarnings } from '../../src/core/disk/root-files';
 import { plainFiles, readProject, takenBy, writeProject } from '../../src/core/disk/project';
 import { readTestNote, writeTestNote } from '../support/tools/test-note/0.0.1/disk/disk';
-import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules';
+import { OWN_REPOSITORY, pathOf, wayTo } from '../../src/core/storage/rules/names-and-paths';
 import { standIn } from '../support/stand-in';
 
 const KINDS = kindsOf();

@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../document';
 import { stampDocument as stampTable } from '../../../../../core/loader/documents';
-import { readTable, writeTable, type TableIdentity } from '../disk/disk';
+import { readTable, writeTable } from '../disk/disk';
+import type { TableIdentity } from '../disk/table-parts';
 import { present } from '../../../../../core/platform/present';
 
 const ID = 'cj8pkwig2c0z648oyjl1ljawa';

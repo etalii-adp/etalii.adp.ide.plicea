@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
-import { gltfAgent, usdAgent } from '../backend/agent';
+import { gltfAgent } from '../backend/gltf-agent';
+import { usdAgent } from '../backend/agent';
 import { pictureOf, setPicture } from '../gltf/edit';
-import { assetFindings } from '../gltf/findings';
+import { assetFindings } from '../gltf/asset-findings';
 import { gltfOf } from '../gltf/read';
-import { materialPicture, setMaterialPicture } from '../usd/edit';
+import { materialPicture, setMaterialPicture } from '../usd/materials';
 import { layerFindings } from '../usd/findings';
-import { readUsd } from '../usd/read';
+import { readUsd } from '../usd/read-usd';
 import { triangleGltf } from './samples';
 
 const SCENE = [

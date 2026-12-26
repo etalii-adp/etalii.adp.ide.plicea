@@ -5,12 +5,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findingsOf, readBehavior } from '../format/body';
-import { addNode, moveAmong, moveNode, removeNode, setKind, setLabel, setNotes, withLinks } from '../format/edit';
+import { addNode, setKind, setLabel, setNotes, withLinks } from '../format/edit';
+import { moveAmong, moveNode, removeNode } from '../format/move-node';
 import { readRegistration, writeRegistration } from '../format/registration';
 import { arranged, computed, drawnAfter } from '../format/layout';
 import { arrange, dropNode } from '../format/arrange';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
-import { laidLanding, laidOut, landingIn, landingOf, offsetsOf } from '../client/opened';
+import { laidLanding, landingIn, landingOf, offsetsOf } from '../client/drawn-abm';
+import { laidOut } from '../client/opened';
 import { BUG_FIXER, RESEARCH_ASSISTANT, RESEARCH_REGISTRATION } from './abm-example';
 import { present } from '../../../../../core/platform/present';
 

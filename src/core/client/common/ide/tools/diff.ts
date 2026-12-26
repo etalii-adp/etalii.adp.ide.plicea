@@ -3,7 +3,7 @@
 import { h } from 'preact';
 import { $maybe, draw } from '../../dom';
 import { Refused, type Between, type FileDifference, type FileNamed, type Item } from '../../../../storage';
-import { tabItem } from '../model';
+import { tabItem } from '../model/shown-items';
 import { openDoc } from '../open';
 import { state } from '../state';
 import { openedProject } from '../storage';

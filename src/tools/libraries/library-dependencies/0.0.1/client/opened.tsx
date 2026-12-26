@@ -20,7 +20,9 @@ import { rowOf, type Cap } from '../composition';
 import type { Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
 import { shown, SIZES, type Frame, type PlacedCard } from '../layout';
-import { isUsed, levelsOf, lineLook, toolWith, useDependencies, withChoice, type DependenciesView } from './opened';
+import { isUsed, lineLook, toolWith, withChoice } from './opened';
+import { levelsOf, type DependenciesView } from './program-sheet';
+import { useDependencies } from './use-dependencies';
 
 /* the pictures of the levels: a socket, a socket on a box, and a box */
 const PICTURES: Readonly<Record<Level, string>> = {

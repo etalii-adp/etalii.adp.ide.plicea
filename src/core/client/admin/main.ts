@@ -19,7 +19,7 @@ import { connect } from '../common/connect';
 import type { MenuEntry } from '../common/popups';
 import { ownTheBrowser } from '../common/ide/browser';
 import { inApp } from '../common/ide/app';
-import { PAGES } from '../common/ide/layered';
+import { PAGES } from '../common/ide/layered/setting';
 import { toolHost } from '../common/ide/tool-host';
 import { says } from '../common/ide/portal';
 import { pageChanged } from '../common/ide/state';

@@ -22,8 +22,9 @@ import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb'
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { newShortGuid } from '../../src/core/storage/ids';
-import { readSettings } from '../../src/core/disk/settings';
-import { attachAdmin, makeAdmin } from '../../src/core/service/workspace/admin/service';
+import { readSettings } from '../../src/core/disk/write-settings';
+import { attachAdmin } from '../../src/core/service/workspace/admin/attach-admin';
+import { makeAdmin } from '../../src/core/service/workspace/admin/make-admin';
 import { SetUp } from '../../src/core/service/workspace/admin/setup';
 import { makeWorkspace } from '../../src/core/service/workspace/service';
 import { adp, gitIn, write } from './on-disk';

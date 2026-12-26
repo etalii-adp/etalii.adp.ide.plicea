@@ -5,12 +5,8 @@
    dialog (ToolFetchable): the file is read from the address, held to the size and the SHA-256, unpacked here
    (unpack.ts), and its files are written into a folder of Plicea's own data, whole or not at all. Nothing is installed
    for the whole computer, and nothing is changed on the PATH. */
-import {
-  ToolFetchable,
-  type ToolCallIo,
-  type ToolFetching,
-  type ToolFoundHost,
-} from '../../../../core/platform/service/tool-service';
+import { ToolFetchable, type ToolFetching, type ToolFoundHost } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
 import { unpacked, type Unpack } from './unpack';
 
 /** A system a program is published for, as Node.js names the system and its processor. */

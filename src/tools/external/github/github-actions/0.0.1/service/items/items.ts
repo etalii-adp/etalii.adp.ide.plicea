@@ -8,8 +8,8 @@ import {
   type ItemsForm,
   type LinkableItem,
 } from '../../../../../../../core/platform/service/items';
-import { setJob, withLinks } from '../../format/edit';
-import { readWorkflow } from '../../format/workflow';
+import { setJob, withLinks } from '../../format/jobs-and-steps';
+import { readWorkflow } from '../../format/read-workflow';
 
 /* what an id of a linked job may be: what the line of links holds */
 const ID = /^[0-9a-z]{1,40}$/;

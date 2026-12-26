@@ -15,7 +15,9 @@ import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb'
 import { Layer, Layers } from '../../src/core/storage/gen/adp/storage/v1/layers_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { newShortGuid } from '../../src/core/storage/ids';
-import { attachAdmin, makeAdmin, type AdminPortal } from '../../src/core/service/workspace/admin/service';
+import { attachAdmin } from '../../src/core/service/workspace/admin/attach-admin';
+import { makeAdmin } from '../../src/core/service/workspace/admin/make-admin';
+import type { AdminPortal } from '../../src/core/service/workspace/admin/service';
 import { SetUp } from '../../src/core/service/workspace/admin/setup';
 import { makeWorkspace } from '../../src/core/service/workspace/service';
 import { account, clock, CODE, page, PASSWORD, PATIENT } from './program';

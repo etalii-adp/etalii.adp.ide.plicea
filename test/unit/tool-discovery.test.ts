@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
 import { chipsOf, namesOf, toolGroups } from '../../src/core/client/common/settings/structured';
 import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
-import type { SettingRow } from '../../src/core/client/common/settings/dialog';
+import type { SettingRow } from '../../src/core/client/common/settings/use-fetch';
 import { rowFound } from '../../src/core/client/common/settings/dialog';
 import { discoveryOf, givenHere } from '../../src/core/loader/loaded';
 import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';

@@ -19,7 +19,8 @@ import { linearOf } from '../../../../libraries/library-math/0.0.1/public';
 import { SheetPlane } from '../../../../libraries/library-math/0.0.1/client/public';
 import { treeOf } from '../format/edit';
 import { toolboxGroups } from './toolbox.tsx';
-import { useMathSheet, viewWith, type MathShown } from './opened';
+import { useMathSheet } from './use-math-sheet';
+import { viewWith, type MathShown } from './opened';
 
 export const MathSheet = (props: MathShown): VNode => {
   const { item, locked, up } = props;

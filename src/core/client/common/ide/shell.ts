@@ -1,10 +1,11 @@
 /* Mounts the shell both portals are drawn by (spec 101, FR-039): opens the storage and the project the page said
    (portal.ts), and registers every part, which draws it once and again whenever what it read changed. */
-import { followLayers } from './layered';
+import { followLayers } from './layered/apply-layered';
 import { addIcons } from '../symbols';
 import { layout, leaveGone, mountDocks } from './docks';
-import { markSelected, mountDocumentArea, renderDisabledLine, renderEditor, renderTabs } from './document-area';
-import { mountExplorer, renderExplorer } from './explorer';
+import { markSelected, mountDocumentArea, renderDisabledLine, renderTabs } from './document-area';
+import { renderEditor } from './document-area/decide';
+import { mountExplorer, renderExplorer } from './explorer/render-explorer';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, rootItem } from './model';
 import { PLACES_OF } from './places';
@@ -13,11 +14,13 @@ import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, openedProject, refused, pageStorage } from './storage';
 import { pagePortal } from './portal';
-import type { PagePart } from '../../contract/contract';
+import type { PagePart } from '../../contract/page-parts';
 import { kindsAre, pageParts } from './given-parts';
 import { kindsOn } from './kinds';
 import { startParts } from './page-parts';
-import { mountTitlebar, renderStatus, renderTitle, showOfTools } from './titlebar';
+import { mountTitlebar, showOfTools } from './titlebar';
+import { renderStatus } from './titlebar/render-status';
+import { renderTitle } from './titlebar/titlebar-menus';
 import { saveTyped } from './tools/code';
 import { conflictsFollow } from './tools/merge';
 import { dropSkeleton, showSkeleton } from './skeleton';

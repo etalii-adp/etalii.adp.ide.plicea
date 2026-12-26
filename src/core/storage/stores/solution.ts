@@ -6,47 +6,22 @@
    backend tells what changes among them; when nobody holds a level any more the backend is told, and tells no more of
    it. An item another store or a document names is revealed: the levels down to it are read, and none of them is held
    open. The items of a kind, wherever they are, are found the same way. */
-import { ignored, log } from '../../log';
-import { fromBinary } from '@bufbuild/protobuf';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
+import type { Done, Item } from '../views';
+import { type Added, type Live, type Query, type Removed, type Search, depth, keyOf, within } from './search';
 import {
-  Solution,
-  SolutionChangesSchema,
   type Children,
   type Flow,
   type Item as Kept,
+  Solution,
+  SolutionChangesSchema,
 } from '../gen/adp/storage/v1/solution_pb';
-import { newCallId } from '../ids';
-import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
-import type { Done, Item, Writable } from '../views';
+import type { Link, ProjectCall } from '../link';
+import { ignored, log } from '../../log';
+import { newCallId } from '../ids';
+import type { Event } from '../gen/adp/storage/v1/envelope_pb';
+import { fromBinary } from '@bufbuild/protobuf';
 import { present } from '../../platform/present';
-
-type Live = Writable<Item>;
-export interface Added extends Done {
-  readonly item: Item;
-}
-/* what a delete answers: with its words, the name History takes it back by */
-export interface Removed extends Done {
-  readonly undo: string;
-}
-/* which items to find: of these kinds, or of every kind where none is named, and only the links where that is asked */
-export interface Query {
-  readonly kinds?: readonly string[];
-  readonly links?: boolean;
-}
-
-/* what is held of a query: the items it found, whether it was asked since the hierarchy last changed, and whether
-   somebody read it since it was last asked */
-interface Search {
-  query: Query;
-  items: Item[];
-  fresh: boolean;
-  used: boolean;
-  /* the reading of the hierarchy it was last asked in, and its answer while that is on its way */
-  asked: number;
-  flight: Promise<void> | null;
-}
 
 /* The items of the open project, from its root, and the calls that change them. */
 export class SolutionStore {
@@ -691,15 +666,3 @@ export class SolutionStore {
     }
   }
 }
-
-const depth = (item: Item): number => (item.parent ? depth(item.parent) + 1 : 0);
-const keyOf = (query: Query): string => JSON.stringify([query.kinds ?? [], !!query.links]);
-/* true for a level and for everything under it */
-const within = (item: Item, level: Item): boolean => {
-  for (let one: Item | null = item; one; one = one.parent) {
-    if (one === level) {
-      return true;
-    }
-  }
-  return false;
-};

@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Item, Sheets, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
-import { signSheet } from '../client/properties';
+import { signSheet } from '../client/sign-sheet';
 import { bookName, engravedOf, includersOf, isPart, scoreOf, signOf } from '../client/shared';
 import { fromText } from '../client/engrave/signs';
-import { eventsOf } from '../model/place';
+import { eventsOf } from '../model/place-score';
 import { present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

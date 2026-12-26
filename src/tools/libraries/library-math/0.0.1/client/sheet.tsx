@@ -9,10 +9,12 @@
    formula, the caret the press puts. */
 import { h, type VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { relationAt, type Row } from '../formula';
+import { relationAt } from '../formula';
+import type { Row } from '../items-of';
 import { selectedRange, type Caret, type Editing } from '../keys';
-import { whyParts, type Card, type Frame, type Sheet, type Step } from '../sheet';
-import { completionsOf, COMMANDS, type Command } from '../symbols';
+import { whyParts, type Card, type Frame, type Sheet, type Step } from '../uses-of';
+import { completionsOf, COMMANDS } from '../symbols';
+import type { Command } from '../signs';
 import { caretAt, caretBox, selectionBoxes, type Box } from './caret';
 import { el, Formula, type Marks } from './formula.tsx';
 

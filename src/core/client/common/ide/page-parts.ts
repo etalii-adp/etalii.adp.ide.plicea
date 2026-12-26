@@ -1,6 +1,6 @@
 /* What the tools add to the page itself (etalii.adp spec 113, contracts/page-part.md): the parts a page was given
    (given-parts.ts), started with what they reach of the page, so that a part imports nothing of the shell. */
-import type { PageReach, PartState } from '../../contract/contract';
+import type { PageReach, PartState } from '../../contract/page-reach';
 import { givenParts } from './given-parts';
 import { closeNotice, closePopup, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';
@@ -11,10 +11,7 @@ import { iconColour, KINDS, WORD } from './kinds';
 import {
   alive,
   AS_CHECKED_OUT,
-  asText,
   byId,
-  crumbsOf,
-  fileUnder,
   fromLink,
   linkedRepos,
   linkOf,
@@ -26,6 +23,7 @@ import {
   shownOnly,
   storedAsFiles,
 } from './model';
+import { asText, crumbsOf, fileUnder } from './model/shown-items';
 import { inspected, openAsText, openDoc, pickedPart } from './open';
 import { actionsOf, sheetOf } from './properties';
 import { pagePortal } from './portal';
@@ -36,8 +34,9 @@ import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
 import { sharedPage } from './shared-page';
 import { failed } from './failed';
-import { onSettingsChanged, PAGES } from './layered';
-import { openSettings } from './settings';
+import { onSettingsChanged } from './layered/apply-layered';
+import { PAGES } from './layered/setting';
+import { openSettings } from './settings/open-settings';
 
 const reach: PageReach = {
   state: state satisfies PartState,

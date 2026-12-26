@@ -3,19 +3,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
-import {
-  addPrim,
-  duplicatePrim,
-  movePrim,
-  placePrim,
-  referTo,
-  removePrims,
-  renamePrim,
-  setLayerMeta,
-  setProperty,
-} from '../usd/edit';
+import { addPrim, duplicatePrim, removePrims, renamePrim, setLayerMeta } from '../usd/prims';
+import { movePrim, setProperty } from '../usd/materials';
+import { placePrim, referTo } from '../usd/edit';
 import { filesNamed, layerFindings, usdFindings } from '../usd/findings';
-import { assetsOf, eachPrim, metaOf, propertyOf, readUsd, textsOf } from '../usd/read';
+import { assetsOf, metaOf, propertyOf, textsOf } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
 import { transformOf } from '../usd/xform';
 import { LAYER } from './samples';
 

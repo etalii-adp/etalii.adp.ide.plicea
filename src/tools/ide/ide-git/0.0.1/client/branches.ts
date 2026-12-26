@@ -9,7 +9,8 @@ import { Refused } from '../../../../../core/storage/backend';
 import { IN_THE_WAY } from '../../../../../core/storage/changes';
 import { Branches, InTheWay, NewBranchForm, RenameBranchForm, RevisionForm } from './branches.tsx';
 import type { BranchGroup, BranchLine } from './branches-shared';
-import { askPush, offerOnBranch, showCompared, showLogOf, updateLinked, updateProject } from './git';
+import { askPush, updateLinked, updateProject } from './git';
+import { offerOnBranch, showCompared, showLogOf } from './git/render-git';
 import { inFolders, sync } from './refs';
 import { act, project, refused } from './reach';
 

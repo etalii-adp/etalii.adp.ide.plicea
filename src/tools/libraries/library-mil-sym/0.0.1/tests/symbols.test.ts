@@ -139,7 +139,8 @@ test('a tactical graphic is drawn in the colour of its affiliation, an obstacle 
 /* the course of what flies, sails or dives is drawn as mil-sym-ts draws the arrow of a land unit, behind the symbol;
    that of a land unit stays the arrow mil-sym-ts draws itself (Peter, 2026-12-16) */
 test('a course is drawn as the arrow of a land unit, for an aircraft and a ship too', async () => {
-  const { loaded, courseOf, courseArrow } = await import('../client/draw');
+  const { loaded, courseOf } = await import('../client/draw');
+  const { courseArrow } = await import('../client/graphic-figure');
   const lib = await loaded();
   const AIR = '10030100221102000302';
   const SHIP = '10033000001201000000';
@@ -179,7 +180,7 @@ test('a course is drawn as the arrow of a land unit, for an aircraft and a ship 
 
 /* the arrow lies behind the symbol: it is drawn first, and the picture grows to hold it, its place moving with it */
 test('the arrow of a course is drawn behind the symbol, in a picture that holds both', async () => {
-  const { behindArrow } = await import('../client/draw');
+  const { behindArrow } = await import('../client/graphic-figure');
   const picture = {
     svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30"><rect width="40" height="30"/></svg>',
     width: 40,

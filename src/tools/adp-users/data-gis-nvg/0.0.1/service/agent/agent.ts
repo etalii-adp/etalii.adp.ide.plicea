@@ -2,81 +2,21 @@
    contracts/agent.md): its elements as a list, each by its key, and functions that change one element each as a splice
    of the file's text (nvg/write.ts), so that the rest of the file, its comments and what NVG does not know of, stays
    as it was. Nothing here reads a disk. */
-import type { AgentContext, AgentFunction, AgentForm } from '../../../../../../core/platform/service/agent';
+import { type Doc, KEY, PLACE, elementAt, placeArg } from './parts';
+import { allOf, readNvg } from '../../format/read-nvg';
+import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
-import { newShortGuid } from '../../../../../../core/platform/ids';
-import { allOf, readNvg } from '../../format/read';
-import { readable } from '../../format/edit';
-import { applied, attributeSet, escaped, inserted, removed } from '../../format/write';
 import {
   MODIFIER_FIELDS,
   modifierField,
   modifierRefused,
   namedSymbols,
 } from '../../../../../libraries/library-mil-sym/0.0.1/public';
-import { symbolRefused, symbolSetFor } from '../../format/symbol-set';
+import { NAMED, added, namedAttributes, number, symbolArg } from './arguments';
+import { readable } from '../../format/edit';
+import { applied, attributeSet, removed } from '../../format/write';
 import { changeFunctions } from './changes';
 import { meta } from './meta';
-import { elementAt, KEY, PLACE, placeArg, type Args, type Doc } from './parts';
-import { present } from '../../../../../../core/platform/present';
-
-/* a symbol as the agent gives it, refused where it is no scheme and code, or not of the document's symbol set (its
-   entry's, else the tool's setting, else APP-6B: format/symbol-set.ts) */
-function symbolArg(value: string, context: AgentContext | undefined): string {
-  const set = symbolSetFor(context?.keys, context?.settings);
-  const found = /^([a-zA-Z0-9]+):(.+)$/.exec(value);
-  if (!found) {
-    throw new Error(`symbol is a scheme and a code of the document's symbol set, as ${EXAMPLE[set] ?? EXAMPLE.app6b}.`);
-  }
-  const wrong = symbolRefused(set, present(found[1], 'found[1]'), present(found[2], 'found[2]'));
-  if (wrong) {
-    throw new Error(`${wrong} find_symbols gives the code of a symbol in both sets.`);
-  }
-  return value;
-}
-const EXAMPLE: Readonly<Record<string, string>> = {
-  app6b: 'app6b:SFGPUCI----D---',
-  app6d: 'app6d:10031000001211000000',
-};
-/* the attributes every element may have that the agent gives: its uri, label and symbol; NVG needs a uri of every
-   element it draws, so one is made where none is given */
-function namedAttributes(args: Args, context: AgentContext | undefined): string {
-  const said: string[] = [];
-  for (const name of ['uri', 'label', 'symbol'] as const) {
-    const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${newShortGuid()}` : '');
-    if (!value) {
-      continue;
-    }
-    said.push(` ${name}="${escaped(name === 'symbol' ? symbolArg(value, context) : value)}"`);
-  }
-  return said.join('');
-}
-const number = (value: number): string => String(Math.round(value * 1e7) / 1e7);
-
-const NAMED = {
-  uri: { type: 'string', description: 'Its uri, which keys it; one is made where none is given.' },
-  label: { type: 'string', description: 'Its label, shown beside it.' },
-  symbol: {
-    type: 'string',
-    description:
-      "Its symbol, as a scheme and a code, in the document's symbol set only: APP-6B where nothing else is said, app6b and a letter-based code of 15 characters (app6b:SFGPUCI----D---); or APP-6D where the document's entry (Symbol set) or the person's Settings of NATO Vector Graphics data say so, app6d and a numeric code of 20 digits (app6d:10031000001211000000). A symbol of the other set is refused. find_symbols gives the code of a symbol in both.",
-  },
-  into: { type: 'string', description: 'The key of the group (g or composite) it is added to; the root where none.' },
-} as const;
-
-/* adds an element of this XML into a group or the root, and says what it did */
-function added(before: Doc, xml: string, args: Args, what: string): { document: Doc; said: string; label: string } {
-  const document = readable(before);
-  const into = textArg(args, 'into', true);
-  if (into) {
-    elementAt(document, into);
-  }
-  return {
-    document: applied(before, inserted(document, xml, into || undefined)),
-    said: `Added ${what}.`,
-    label: 'Add element',
-  };
-}
 
 /* What the agent is told of the document: every element of the NVG drawing, with its type, label and place. */
 export function describe(text: Doc): string {

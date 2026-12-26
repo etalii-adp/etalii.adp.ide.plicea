@@ -9,7 +9,8 @@ import {
   type ItemsForm,
   type LinkableItem,
 } from '../../../../../../core/platform/service/items';
-import { readBehavior, type AbmNode, type Behavior } from '../../format/body';
+import { readBehavior } from '../../format/body';
+import type { AbmNode, Behavior } from '../../format/abm-shapes';
 import { setLabel, withLinks } from '../../format/edit';
 import { kindOf } from '../../format/kinds';
 

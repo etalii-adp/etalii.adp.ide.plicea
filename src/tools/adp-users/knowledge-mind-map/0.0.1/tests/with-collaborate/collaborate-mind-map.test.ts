@@ -12,15 +12,14 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import {
   MIND_LINES,
-  needsIds,
   nodeOfLine,
-  nodesOf,
   treeOf,
   type MindObject,
   type MindShared,
   type MindTree,
   type MindTreeNode,
 } from '../../service/collaborate/nodes';
+import { needsIds, nodesOf } from '../../service/collaborate/nodes-of';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';

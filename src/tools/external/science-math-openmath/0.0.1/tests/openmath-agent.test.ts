@@ -7,7 +7,7 @@ import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { notationsOf } from '../format/notations';
 import { readSheet, stepMeaning } from '../format/sheet';
-import { popcornOf } from '../format/popcorn';
+import { popcornOf } from '../format/popcorn-of';
 import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {

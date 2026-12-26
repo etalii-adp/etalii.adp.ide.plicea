@@ -12,7 +12,7 @@ import { userTools } from '../../loader/set';
 import { servesFile } from '../../platform/kind';
 import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
-import type { ToolCall, ToolFetching } from '../../platform/service/tool-service';
+import type { ToolCall, ToolFetching } from '../../platform/service/tool-call';
 import { toolsAdded, type Node } from './nodes';
 import { programsOf, settingIn, tellPages, toolServiceHost, type CalledTool } from './tool-host';
 import { programOf, putProgram, removeProgram } from './tool-programs';

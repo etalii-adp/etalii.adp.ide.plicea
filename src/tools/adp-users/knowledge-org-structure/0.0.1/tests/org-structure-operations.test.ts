@@ -7,22 +7,18 @@ import type { OrgDocument } from '../document';
 import {
   addBelow,
   addBeside,
-  addLine,
   childrenOf,
-  findingsOf,
-  foldAll,
   moveAmong,
   moveUnder,
   removeElements,
   removeUnit,
-  toggleFold,
   topsOf,
   treeOf,
   under,
   unitOf,
-  whyNotLine,
   whyNotUnder,
 } from '../client/operations';
+import { addLine, findingsOf, foldAll, toggleFold, whyNotLine } from '../client/folds-lines-and-findings';
 import { BOX, laidOut } from '../client/layout';
 import { newExampleFile } from '../disk/starter';
 import { walked } from '../client/opened';

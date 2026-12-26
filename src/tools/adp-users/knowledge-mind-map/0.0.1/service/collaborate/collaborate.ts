@@ -3,7 +3,8 @@
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { MIND_LINES, needsIds, nodesOf, treeOf, type MindShared, type MindTree } from './nodes';
+import { MIND_LINES, treeOf, type MindShared, type MindTree } from './nodes';
+import { needsIds, nodesOf } from './nodes-of';
 import { perhaps, present } from '../../../../../../core/platform/present';
 
 const isTree = (value: unknown): value is MindTree =>

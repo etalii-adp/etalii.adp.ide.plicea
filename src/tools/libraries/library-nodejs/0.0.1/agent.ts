@@ -13,15 +13,15 @@ import type {
 import { agentFunction as fn, textArg } from '../../../../core/platform/service/agent-kit';
 import {
   FIELDS,
-  readPackageJson,
   removeDependency,
   removeScript,
   setDependency,
   setField,
   setScript,
   type PackageField,
-  type PackageJson,
 } from './package-json';
+import { readPackageJson } from './read-package-json';
+import type { PackageJson } from './package-shapes';
 
 type Doc = string;
 

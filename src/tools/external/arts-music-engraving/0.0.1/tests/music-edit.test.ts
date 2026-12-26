@@ -5,37 +5,28 @@
    there. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { addAfter, addDot, alterBy, beside, typedAfter, makeChord, splitVoices, startOfEmpty } from '../format/edit';
+import { addStaff, removeStaff } from '../format/staves';
 import {
-  addAfter,
-  addStaff,
-  removeStaff,
-  addDot,
-  alterBy,
-  beside,
-  typedAfter,
   addMark,
   addSlur,
-  makeChord,
+  removeMarks,
+  setDuration,
+  setPitches,
+  toRests,
+  transpose,
+} from '../format/pitches-and-durations';
+import {
   setClef,
   setDirection,
   setKey,
   setStaffName,
   setTime,
-  splitVoices,
-  startOfEmpty,
-  fromKey,
-  removeMarks,
-  scoreOfTexts,
-  setDuration,
   setLyrics,
   staffOfEvent,
-  setPitches,
-  toRests,
-  transpose,
-  type Edited,
-  type Texts,
-} from '../format/edit';
-import { eventsOf } from '../model/place';
+} from '../format/staves-and-signs';
+import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/settled';
+import { eventsOf } from '../model/place-score';
 import type { MusicEvent, Staff } from '../model/types';
 import { marksOf, nameOf } from '../format/pitch';
 import { newExampleFile } from '../disk/starter';

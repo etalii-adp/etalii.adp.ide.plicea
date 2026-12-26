@@ -32,7 +32,8 @@ import {
 } from './adapter';
 import type { Files } from './gltf-stage';
 import { threeKit } from './three';
-import { dispose, Viewport, type HandleMode } from './viewport';
+import { dispose, type HandleMode } from './viewport';
+import { Viewport } from './viewport-class';
 import { asText } from '../../../../../core/platform/as-text';
 
 /* the ways to work, as the Toolbox offers them: what the handles of the viewport do to what is selected */

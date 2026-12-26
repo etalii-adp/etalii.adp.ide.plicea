@@ -4,7 +4,7 @@
    point, and the Properties change and remove the element that is marked (sheet.ts). The base layer of the map is the
    one its entry in the .adp says (the key base, which the Properties change), else the one the Settings of maps say. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
-import type { NvgDocument } from '../format/read';
+import type { NvgDocument } from '../format/read-nvg';
 import { type BaseLayer, boxOf, POINT, LINE, AREA, isDrawing } from '../../../../libraries/library-geo/0.0.1/public';
 import { h, type VNode } from 'preact';
 import {
@@ -26,7 +26,7 @@ import {
   type MapEdit,
 } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { pointXml, withRemoved, type Place } from '../format/edit';
-import { allOf, readNvg } from '../format/read';
+import { allOf, readNvg } from '../format/read-nvg';
 import { newExampleFile } from '../disk/starter';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { toolboxGroups } from './toolbox.tsx';

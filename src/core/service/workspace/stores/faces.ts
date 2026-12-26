@@ -3,16 +3,17 @@
    these shapes, and the stores that implement them (opened.ts, history.ts, ../tool-loading.ts, ../agent/) and those
    that use them name them from here, so that no two files of the workspace need each other, not even for a type. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
-import type { WatchedRoot } from '../../../git/program/status';
+import type { WatchedRoot } from '../../../git/program/status/watched-root';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { ToolVersionThere } from '../../../loader/loaded';
 import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
-import type { ProjectChecks } from '../folder-checks';
+import type { ProjectChecks } from '../folder-checks/project-checks';
 import type { ProjectTold } from '../told-findings';
-import type { Changes, Done } from '../write';
+import type { Changes } from '../write/changes';
+import type { Done } from '../write';
 
 /* A project that is open in the program, as the stores keep it while it is (opened.ts) */
 export interface Opened {

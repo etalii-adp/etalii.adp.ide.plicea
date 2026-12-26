@@ -6,7 +6,8 @@ import type { PagePart } from '../../../../../core/client/common/tool/kit';
 import { reachOf } from './reach';
 import { askNewBranch, mountBranches, openBranches } from './branches';
 import { mountCommits } from './commits';
-import { askPush, askUpdate, offerPush, renderGit, showCommit, showHistory, updateProject } from './git';
+import { askPush, askUpdate, offerPush, updateProject } from './git';
+import { renderGit, showCommit, showHistory } from './git/render-git';
 import { noticeGit } from './git-missing';
 import { askManageRemotes, noRemoteWarning } from './remotes';
 

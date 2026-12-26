@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { userTools } from '../../src/core/loader/set';
-import { SETTINGS_FILE } from '../../src/core/storage/rules';
+import { SETTINGS_FILE } from '../../src/core/storage/rules/names-and-paths';
 import { textFormOf, type AdpDocument } from '../../src/core/loader/documents';
 import type { ToolKind } from '../../src/core/platform/kind';
 import type { LooseJson } from './support';

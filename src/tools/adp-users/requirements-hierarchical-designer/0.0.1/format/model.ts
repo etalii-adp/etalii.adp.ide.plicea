@@ -1,8 +1,10 @@
 /* What one page of nested boxes shows of a requirement document: the read model of DESL's hierarchy surface (section
    7.7), made whole from the texts of the Markdown file and its registration. A level is an item, an entry a
    requirement, a label a tag, a category or a state, and a note an assessment. Nothing here knows a page or a disk. */
-import { type Body, type Entry, readBody, REFERENCE } from './body';
-import { FILTER_ID, membersOf, WIDTH_ID } from './operations';
+import { type Body, type Entry, REFERENCE } from './body';
+import { readBody } from './read-body';
+import { FILTER_ID, WIDTH_ID } from './operations';
+import { membersOf } from './members-of';
 import { blockOf, entryOf, readRegistration, type Registration } from './registration';
 
 export type SurfaceRole = 'level' | 'entry';

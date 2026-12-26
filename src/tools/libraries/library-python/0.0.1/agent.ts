@@ -10,8 +10,8 @@ import type {
   AgentParameter,
 } from '../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, textsArg } from '../../../../core/platform/service/agent-kit';
+import { FIELDS, SOURCES, type PythonDependency, type PythonSource, type PythonUse } from './pyproject/python-fields';
 import {
-  FIELDS,
   moveDependency,
   readPyproject,
   removeDependency,
@@ -19,13 +19,8 @@ import {
   setDependency,
   setField,
   setScript,
-  SOURCES,
-  useOf,
-  type Pyproject,
-  type PythonDependency,
-  type PythonSource,
-  type PythonUse,
 } from './pyproject';
+import { useOf, type Pyproject } from './pyproject/reading';
 import { sameName } from './requirement';
 
 type Doc = string;

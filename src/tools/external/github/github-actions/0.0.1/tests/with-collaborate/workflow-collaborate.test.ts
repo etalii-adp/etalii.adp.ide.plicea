@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { sharedFormOf } from '../../../../../../base/collaborate/0.0.1/service/public';
 import { mergedText } from '../../../../../../../core/storage/merge-text';
-import { setJob, setStep, type Edited } from '../../format/edit';
-import { readWorkflow } from '../../format/workflow';
+import { setJob, setStep } from '../../format/jobs-and-steps';
+import type { Edited } from '../../format/edit';
+import { readWorkflow } from '../../format/read-workflow';
 
 const RELEASE = readFileSync('examples/atlas-platform/.github/workflows/release.yml', 'utf8');
 

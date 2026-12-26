@@ -3,28 +3,9 @@
    in its own attributes, a turned one in its transform, groups made and taken away with what they looked like. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  added,
-  addedShape,
-  aligned,
-  copied,
-  distributed,
-  duplicated,
-  fitted,
-  grouped,
-  markupsOf,
-  ordered,
-  pasted,
-  setId,
-  setPath,
-  setStyle,
-  setText,
-  setTitle,
-  setView,
-  toPath,
-  ungrouped,
-  without,
-} from '../format/edit';
+import { added, copied, setId, setStyle, setText, setTitle, without } from '../format/elements';
+import { addedShape, distributed, fitted, markupsOf, setPath, setView, toPath } from '../format/edit';
+import { aligned, duplicated, grouped, ordered, pasted, ungrouped } from '../format/arrange';
 import { boxOfNode } from '../format/geometry';
 import {
   boxOnto,

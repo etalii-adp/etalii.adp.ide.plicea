@@ -3,7 +3,9 @@
    the same for every kind that is kept that way, and is read and written here once. Nothing here reads a disk. */
 import type { Node } from 'yaml';
 import type { DocumentIdentity } from '../platform/adp-file';
-import { headerOf, iconColour, quoted, text, word } from './settings';
+import { headerOf } from './pairs-of';
+import { iconColour, text } from './settings';
+import { quoted, word } from './write-settings';
 
 /* the keys that identify a document, in the order they are written */
 export const IDENTITY = ['id', 'name', 'kind', 'icon', 'colour'] as const;

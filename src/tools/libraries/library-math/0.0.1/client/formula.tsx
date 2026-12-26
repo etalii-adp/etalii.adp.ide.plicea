@@ -5,7 +5,8 @@
    name. What the edit tree keeps as written (Raw) is drawn from its markup, read and rebuilt element by element, with
    only the elements and attributes of MathML: nothing in a file runs or loads anything. */
 import { h, type ComponentChildren, type VNode } from 'preact';
-import { APPLY, PLACEHOLDER, pathKey, tableRows, type Item, type Path, type Row } from '../formula';
+import { APPLY, PLACEHOLDER, tableRows, type Item, type Row } from '../items-of';
+import { pathKey, type Path } from '../formula';
 import { FOLD } from '../sheet';
 import { readXml, type XmlNode } from '../xml';
 

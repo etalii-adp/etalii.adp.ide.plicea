@@ -3,7 +3,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FoundInFile, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { callsOf } from '../../../ide-io/0.0.1/service/net';
+import { callsOf } from '../../../ide-io/0.0.1/service/calls-of';
 import { files, loopbackOf, networkOf, processesOf } from '../../../ide-io/0.0.1/service/public';
 import type { LanguageSaid, LanguageTold } from '../public';
 

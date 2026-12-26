@@ -3,7 +3,8 @@
    and the scanner are the person's or the host instance's alone (toolOwn), so that a project's files never say what runs
    on the computer that opens it, or where its code is sent. */
 import { programNamed } from '../../../../core/platform/programs';
-import type { ToolCallIo, ToolFound } from '../../../../core/platform/service/tool-service';
+import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
+import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { tool as declared } from './tool';
 
 export const SETTING = {

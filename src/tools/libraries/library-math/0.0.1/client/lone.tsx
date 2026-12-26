@@ -2,8 +2,8 @@
    shows $…$ and $$…$$: from its LaTeX, read as far as the math tools read linear text (linear.ts), or from
    its MathML. Nothing in it can be edited. What cannot be read is shown as it was written, in red. */
 import { h, type VNode } from 'preact';
-import { rowOfNodes, type Row } from '../formula';
-import { formulaOfLinear } from '../linear';
+import { rowOfNodes, type Row } from '../items-of';
+import { formulaOfLinear } from '../formula-of-linear';
 import { readXml } from '../xml';
 import { el, Formula } from './formula.tsx';
 

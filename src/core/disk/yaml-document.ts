@@ -12,7 +12,8 @@ import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import type { DiskForm, TextForm } from '../platform/disk';
 import { IDENTITY, identityLines, identityOf } from './identity';
 import type { DocumentIdentity } from '../platform/adp-file';
-import { quoted, Unreadable, word } from './settings';
+import { quoted, word } from './write-settings';
+import { Unreadable } from './pairs-of';
 import type { Node } from 'yaml';
 
 type Values = Record<string, unknown>;

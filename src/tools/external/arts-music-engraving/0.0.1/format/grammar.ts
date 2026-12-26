@@ -6,7 +6,8 @@
 
    The parser is made the first time a text is read, and once. */
 import { Lark, Tree, type Node } from '@etalii/lark';
-import { lexLily, TOKENS } from './lexer';
+import { lexLily } from './lex-lily';
+import { TOKENS } from './lexer';
 import { present } from '../../../../../core/platform/present';
 
 export const GRAMMAR = String.raw`

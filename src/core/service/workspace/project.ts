@@ -10,111 +10,86 @@
    what is read as it is checked out, in the project's own repository or in one beside it, is the person's own, and is
    changed as the project is. A path under a link is a path from the project's root all the same, and is read from the
    folder the link leads to. */
-import { settingsFindings } from './settings-checks';
-import { ignored } from '../../log';
-import type { Stats } from 'node:fs';
-import { readdir, realpath, stat } from 'node:fs/promises';
-import { basename, join as onDisk, sep } from 'node:path';
-import { openToRead, readBytes, readText } from '../../files';
-import { Refused } from '../../storage/backend';
-import { folderOf } from '../common/project';
-import { quiet, type GivingWay } from '../common/activity';
+import * as text from './text';
+import { type Entry, Roots } from './paths';
 import {
+  type Differences,
+  type Held,
+  type ItemInit,
+  LINK,
+  type LevelInit,
+  type Node,
+  type ProjectForm,
+  SOLUTION,
+  leadsToOwn,
+  readOnly,
+  readThrough,
+  toolsAdded,
+} from './nodes';
+import { type Found, type KindOnDisk, type Listed, isPlainFile, readLevel } from '../../disk/level';
+import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
+import {
+  type Carried,
+  type DiskError,
   conflictError,
   duplicateIds,
   hasConflictMarkers,
   join,
   settingsPath,
   userSettingsPath,
-  type Carried,
-  type DiskError,
 } from '../../disk/errors';
-import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from '../../disk/level';
-import { folderReaderOf } from '../../loader/readers';
-import { takenBy } from '../../disk/project';
-import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
-import { readDocument, textFormOf, type DocumentRead } from '../../loader/documents';
-import { readSettings, readUserSettings, type Read } from '../../disk/settings';
-import { isFlow, isNote, isPlace, type KeptLink, type Settings, type UserSettings } from '../../platform/adp-file';
-import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
-import { shortGuidOf } from '../../storage/ids';
+import { type GivingWay, quiet } from '../common/activity';
 import {
+  type CheckFound,
+  LOOKED_AT,
+  LOOKED_AT_ONCE,
+  type Looked,
+  MOST_FOUND,
+  OWN,
+  SHORT,
+  SIDE_BY_SIDE,
+  UNSEARCHED,
+  VIEW,
+  keptEndings,
+  keptOf,
+} from './project/looked';
+import { type Settles, type Whole, filled, readFilled } from './filled';
+import { type Where, textOf, whereOf } from './where';
+import type { Links } from './links/links-class';
+import { toolOf as typeOf } from '../../platform/kind';
+import { Refused } from '../../storage/backend';
+import {
+  SETTINGS_FILE,
+  USER_SETTINGS_FILE,
   diskOf,
   inSentence,
   isAdpDocument,
   isRegistration,
   keptNames,
-  PREVIEW_FILE,
-  SETTINGS_FILE,
-  USER_SETTINGS_FILE,
   wrapsFolder,
-} from '../../storage/rules';
-import { userTools } from '../../loader/set';
-import { filled, readFilled, type Settles, type Whole } from './filled';
-import { NotFollowed, type Followed, type Links, type Place } from './links';
-import { Roots, type Entry } from './paths';
-import * as text from './text';
-import { textOf, whereOf, type Where } from './where';
-import {
-  leadsToOwn,
-  LINK,
-  readOnly,
-  readThrough,
-  SOLUTION,
-  type Differences,
-  type Held,
-  type ItemInit,
-  type LevelInit,
-  type Node,
-  type ProjectForm,
-  toolsAdded,
-} from './nodes';
-import { keptFileOf } from '../../platform/kept-file';
-import { toolOf as typeOf } from '../../platform/kind';
-import type { Finding } from '../../platform/service/statement';
-/* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
-import '../common/catalogue/entry-keys';
-import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
+} from '../../storage/rules/names-and-paths';
+import { ignored } from '../../log';
+import { type Followed, NotFollowed, type Place } from './links';
+import { type KeptLink, type Settings, type UserSettings, isFlow, isNote, isPlace } from '../../platform/adp-file';
+import { basename, join as onDisk, sep } from 'node:path';
+import { readSettings, readUserSettings } from '../../disk/write-settings';
+import { readdir, realpath, stat } from 'node:fs/promises';
 import { textOrder } from '../../platform/order';
+import type { Read } from '../../disk/pairs-of';
+import { settingsFindings } from './settings-checks';
+import { type DocumentRead, readDocument, textFormOf } from '../../loader/documents';
 import { present } from '../../platform/present';
-
-/* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
-type CheckFound = string | Finding;
-/* how many characters of its hash a commit is named by */
-const SHORT = 7;
-/* how many files of a level are looked at at the same time when the whole project is read */
-const SIDE_BY_SIDE = 32;
-/* a project of more elements than this is shown before all of its files were looked at */
-const LOOKED_AT_ONCE = 2000;
-
-/* the endings of the files the tools without a kind keep of the items they were added to (ToolNamed.keeps) */
-const keptEndings = (): string[] => [
-  ...new Set(Object.values(userTools().added ?? {}).flatMap(one => (one.keeps ? [one.keeps] : []))),
-];
-/** The path of the file a tool keeps of an element: in the folder of one that is a folder, and beside any other. */
-export const keptOf = (node: Pick<Node, 'path' | 'found'>, ending: string): string =>
-  node.found.folder
-    ? join(node.path, keptFileOf(undefined, ending))
-    : join(node.path.split('/').slice(0, -1).join('/'), keptFileOf(node.path.split('/').pop(), ending));
-
-const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
-/* the files a folder has for itself, which are never listed beside its elements */
-const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
-
-/* what a look at an element's own file gave: what the system says of it, and what it holds where that is asked */
-interface Looked {
-  seen: string;
-  read?: ReturnType<typeof text.read>;
-  /* the start of a file that is no text by its kind (ToolKind.binary) */
-  start?: Uint8Array;
-}
-/* how much of such a file is looked at: a picture says what it is and how large well within it */
-const LOOKED_AT = 1024 * 1024;
-
-/* the folders filesEnding does not look in, and the most files it answers */
-const UNSEARCHED = new Set(['.git', 'node_modules']);
-const MOST_FOUND = 1000;
+import { userTools } from '../../loader/set';
+import { takenBy } from '../../disk/project';
+import { shortGuidOf } from '../../storage/ids';
+import type { Stats } from 'node:fs';
+import { openToRead, readBytes, readText } from '../../files';
+import { folderOf } from '../common/project';
+import { folderReaderOf } from '../../loader/readers';
+import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
+import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
+import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
+import '../common/catalogue/entry-keys';
 
 /* A project as it is on disk: its folders, the links it follows, and the items its files hold for each kind. */
 export class DiskProject {

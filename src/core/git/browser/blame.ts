@@ -5,7 +5,8 @@
 import type { LineRead } from '../port';
 import { linesOf } from '../diff/three-way';
 import { linesWere } from '../diff/lines';
-import { refuse, short, type Answering, type Commit, type Repository } from './repository';
+import { refuse, short, type Answering, type Commit } from './repository';
+import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 import { present } from '../../platform/present';
 

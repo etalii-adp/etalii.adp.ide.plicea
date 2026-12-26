@@ -12,7 +12,8 @@ import {
   Surface,
 } from '../../../../../core/client/common/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
-import { useSvgDrawing, viewWith, type SvgShown } from './opened';
+import { useSvgDrawing } from './use-svg-drawing';
+import { viewWith, type SvgShown } from './opened';
 
 const TextField = ({
   text,

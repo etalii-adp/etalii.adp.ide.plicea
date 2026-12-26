@@ -20,7 +20,8 @@ import { startShell } from '../common/ide/shell';
 import { personal, Storage } from '../../storage';
 import { guestServer, GuestBackend, ScopeGuestBackend, type Welcomed } from './shared-view';
 import { connectingOf, DEFAULT_CONNECTING } from '../../storage/collaborate/wire';
-import { ENDED_WORDS, GuestCollaboration } from '../../storage/collaborate/guest';
+import { ENDED_WORDS } from '../../storage/collaborate/guest';
+import { GuestCollaboration } from '../../storage/collaborate/guest/guest-collaboration';
 import { linkOf } from '../../storage/collaborate/link';
 import { nameOk, type Crumb } from '../../storage/collaborate/protocol';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
@@ -42,7 +43,7 @@ const {
   settingsOf,
   namedTools,
 } = viewsOf(PAGE_TOOLS, true);
-import type { GuestPresenceOf } from '../contract/contract';
+import type { GuestPresenceOf } from '../contract/page-parts';
 import { present } from '../../platform/present';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence

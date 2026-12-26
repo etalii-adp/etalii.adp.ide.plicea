@@ -15,7 +15,7 @@ import {
   withPlaces,
   type Said,
 } from '../format/edit';
-import { allOf } from '../format/read';
+import { allOf } from '../format/read-nvg';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { featuresOf } from './geo';
 

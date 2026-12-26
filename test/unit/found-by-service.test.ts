@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';
 import { offerToolCalls, toolOffer } from '../../src/core/service/workspace/tool-io';
-import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/net';
+import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
 import { files, loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
 import { ProjectTold } from '../../src/core/service/workspace/told-findings';
 import { named } from './support';

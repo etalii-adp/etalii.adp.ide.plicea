@@ -9,7 +9,7 @@ import { userTools } from '../../../../../../core/loader/set';
 import { present } from '../../../../../../core/platform/present';
 import { columnsOf, laidOut } from '../client/layout';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
-import { readWorkflow } from '../format/workflow';
+import { readWorkflow } from '../format/read-workflow';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';

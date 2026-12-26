@@ -5,9 +5,11 @@ import { test } from 'node:test';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { present } from '../../../../../core/platform/present';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
-import { gltfAgent, usdAgent } from '../backend/agent';
+import { gltfAgent } from '../backend/gltf-agent';
+import { usdAgent } from '../backend/agent';
 import { glbParts, gltfOf } from '../gltf/read';
-import { eachPrim, metaOf, readUsd, textsOf } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
+import { metaOf, textsOf } from '../usd/read';
 import { transformOf } from '../usd/xform';
 import { LAYER, triangleBuffer, triangleGlb, triangleGltf } from './samples';
 

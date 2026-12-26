@@ -22,32 +22,24 @@ import {
   DOMAIN,
   INVERSE_OF,
   LABEL,
-  PARENT_OF,
   RANGE,
   SORT_NAMES,
+  SUB_CLASS,
+  type EntitySort,
+  type Ontology,
+} from '../model/owl';
+import {
+  PARENT_OF,
   characteristicsOf,
   entitiesOf,
   namedOf,
   objectsOf,
   shortName,
   shownName,
-  SUB_CLASS,
   typesOf,
-  type EntitySort,
-  type Ontology,
-} from '../model/owl';
-import {
-  headerSubject,
-  localOf,
-  removeEntity,
-  removeTriple,
-  renameEntity,
-  setAnnotation,
-  setCharacteristic,
-  setHeader,
-  setLinked,
-  type Editing,
-} from '../model/edit';
+} from '../model/ontology-parts';
+import { headerSubject, removeTriple, setCharacteristic, setHeader, setLinked } from '../model/edit';
+import { localOf, removeEntity, renameEntity, setAnnotation, type Editing } from '../model/entities';
 import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
 import { partsOfEdge, tripleOfEdge } from './layout';

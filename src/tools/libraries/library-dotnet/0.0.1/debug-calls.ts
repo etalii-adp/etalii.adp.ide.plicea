@@ -6,7 +6,8 @@
 
    Which debugger runs is the person's: the setting debugger of the .NET Project names its program or the folder it is
    in, netcoredbg on the PATH where it names none. The online version runs no programs. */
-import type { ToolCalls, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import type { ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { programNamed } from '../../../../core/platform/programs';
 import { DEBUGGER_RELEASES } from './debug-install';
 import { sdkOf, type Sdk } from './settings';

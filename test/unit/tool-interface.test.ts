@@ -84,6 +84,16 @@ const taken = (text: string): string[] =>
       )
       .filter(Boolean),
   );
+/* the contract as one text: contract.ts and the parts of it beside it */
+const contractText = async (): Promise<string> =>
+  (
+    await Promise.all(
+      ['contract', 'host-shell', 'page-reach', 'page-parts'].map(part =>
+        readFile(`src/core/client/contract/${part}.ts`, 'utf8'),
+      ),
+    )
+  ).join('\n');
+
 /* the groups of an interface of contract.ts that is made of groups, by name and the interface of each */
 function groupsOf(contract: string, of: 'ToolHost'): [group: string, type: string][] {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -133,7 +143,7 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   const text = (
     await Promise.all([...tools, 'src/core/client/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
   ).join('\n');
-  const offers = offered(await readFile('src/core/client/contract/contract.ts', 'utf8'));
+  const offers = offered(await contractText());
   assert.ok(offers.length > 40, String(offers.length));
   /* by the face and its member */
   const asked = new Set([...text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
@@ -153,7 +163,7 @@ test('everything the host offers is something a tool asks for, and a tool asks t
    accounts are the administration's (ide-administration, etalii.adp spec 116, FR-001), which only the portal's own
    tools reach; a tool that starts to reach it changes this list with it. */
 test('what a tool reaches of the page is a face of a system tool, and only the tools of the portal reach the administration', async () => {
-  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
+  const contract = await contractText();
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   assert.deepEqual(core, [
     'shell',
@@ -213,7 +223,7 @@ const USED_BY_ONE: Record<string, string> = {
   'debug.debugging': 'whether a program is debugged now, for any tool that starts programs to be debugged',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
-  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
+  const contract = await contractText();
   const core = new Set(
     groupsOf(contract, 'ToolHost')
       .map(([group]) => group)
@@ -281,7 +291,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
    gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
   const { IDE_FACES, IDE_TOOLS } = await import('../../src/core/loader/system');
-  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
+  const contract = await contractText();
   assert.deepEqual(
     groupsOf(contract, 'ToolHost')
       .map(([group]) => group)

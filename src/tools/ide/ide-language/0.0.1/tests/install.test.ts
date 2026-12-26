@@ -13,12 +13,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import pako from 'pako';
-import {
-  ToolFetchable,
-  type ToolCallIo,
-  type ToolFetching,
-  type ToolFoundHost,
-} from '../../../../../core/platform/service/tool-service';
+import { ToolFetchable, type ToolFetching, type ToolFoundHost } from '../../../../../core/platform/service/tool-call';
+import type { ToolCallIo } from '../../../../../core/platform/service/tool-service';
 import { programOf, putProgram, removeProgram } from '../../../../../core/service/workspace/tool-programs';
 import { installed, installOffer, unpacked, type Installable, type InstallFile, type Unpack } from '../public';
 

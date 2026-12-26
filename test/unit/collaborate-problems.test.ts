@@ -12,8 +12,8 @@ import {
   MOST_FINDINGS,
   type SharedFindings,
 } from '../../src/core/storage/collaborate/findings';
-import { GuestCollaboration } from '../../src/core/storage/collaborate/guest';
-import { HostCollaboration } from '../../src/core/storage/collaborate/host';
+import { GuestCollaboration } from '../../src/core/storage/collaborate/guest/guest-collaboration';
+import { HostCollaboration } from '../../src/core/storage/collaborate/host/host-collaboration';
 import { hostMessage, type SharedItem } from '../../src/core/storage/collaborate/protocol';
 import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
 import { Room, settle } from './collaborate-wires';

@@ -4,12 +4,8 @@
    in its folder. Nothing here starts by itself: a person presses Install or Build, or the agent builds. */
 import { nodeCalls, nodeOf, readPackageJson, type Built } from '../../../../../libraries/library-nodejs/0.0.1/public';
 import { tool as declared } from '../../tool';
-import type {
-  ToolCall,
-  ToolCalls,
-  ToolChecked,
-  ToolServiceHost,
-} from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolChecked, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { builtSaid } from '../../../../../ide/ide-debug/0.0.1/public';
 
 /* how long a check that is under way is waited for */

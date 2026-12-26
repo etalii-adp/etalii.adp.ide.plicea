@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { notSettableWhy, settableAt, toolOwnSettingOf } from '../../src/core/storage/rules';
-import { toolSettingsFor } from '../../src/core/service/workspace/stores/layers';
+import { toolSettingsFor } from '../../src/core/service/workspace/stores/layers/serve-layers';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import type { Account } from '../../src/core/service/workspace/accounts';
 import type { Opened } from '../../src/core/service/workspace/stores/opened';

@@ -3,7 +3,9 @@
    of the packages of its workspaces, each named with its package. A script is chosen by a value that holds the path of
    its package.json from the item's folder (empty for the item's own) and its name. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from '../package-json';
+import { packageNameOf, readPackageJson } from '../read-package-json';
+import { workspaceTakes } from '../package-json';
+import type { PackageJson } from '../package-shapes';
 import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
 import { NODE_DEBUGS } from '../debugs';
 import { nodeOf, stateOf } from './runner';

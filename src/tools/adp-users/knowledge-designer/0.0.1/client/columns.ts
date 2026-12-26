@@ -12,17 +12,10 @@ import {
   type TableCalculation,
   PROJECT,
 } from '../document';
-import {
-  PLAIN,
-  NARROWEST,
-  type Outcome,
-  createRelation,
-  addProperty,
-  moveProperty,
-  moveColumn,
-  setColumn,
-  renameProperty,
-} from './operations';
+import { PLAIN, addProperty, moveProperty, renameProperty } from './operations/properties';
+import { NARROWEST, moveColumn, setColumn } from './operations/groups-and-columns';
+import type { Outcome } from './operations/views-and-filters';
+import { createRelation } from './operations/rows';
 import type { Of, TableShown } from './parts';
 import { useState, useEffect } from 'preact/hooks';
 import type { Linked } from './linked';

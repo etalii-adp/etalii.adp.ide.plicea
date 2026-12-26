@@ -3,9 +3,9 @@
    accidentals follow the key and the bar, beams follow the time signature, and pages fill from the title down. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readScore } from '../format/read';
-import { placeScore } from '../model/place';
-import { engrave } from '../client/engrave/engrave';
+import { readScore } from '../format/read-score';
+import { placeScore } from '../model/place-score';
+import { engrave } from '../client/engrave/engrave-score';
 import { sheetOf } from '../client/engrave/paper';
 import { engraving, type NoteSign } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 import { present } from '../../../../../core/platform/present';

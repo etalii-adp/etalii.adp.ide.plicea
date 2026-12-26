@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { allOf, NVG_NAMESPACE, readNvg } from '../format/read';
+import { allOf, readNvg } from '../format/read-nvg';
+import { NVG_NAMESPACE } from '../format/read';
 import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');

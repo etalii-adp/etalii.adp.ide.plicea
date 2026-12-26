@@ -2,8 +2,8 @@
    where one of them has values over time. A prim whose order is translate, rotateXYZ and scale, each at most once and in
    that order, is `simple`: it is the one the Properties and the handles of the viewport write. Angles are in degrees,
    as USD keeps them. Nothing here knows a page. */
+import { eachPrim } from './read-usd';
 import {
-  eachPrim,
   metaOf,
   numbersOf,
   propertyOf,

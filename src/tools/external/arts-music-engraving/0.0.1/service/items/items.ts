@@ -8,7 +8,7 @@ import {
   type ItemsForm,
   type LinkableItem,
 } from '../../../../../../core/platform/service/items';
-import { scoreOfTexts } from '../../format/edit';
+import { scoreOfTexts } from '../../format/settled';
 import { readLily } from '../../format/syntax';
 import type { Score, Staff, StaffGroup } from '../../model/types';
 import { present } from '../../../../../../core/platform/present';

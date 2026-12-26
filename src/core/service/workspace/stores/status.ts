@@ -58,8 +58,8 @@ const problemOf = (disk: DiskProject, error: DiskError): ProblemInit => ({
     : {}),
 });
 /* the files git says are in conflict (git/program/status.ts, beside what git reads) */
-export { conflictedIn } from '../../../git/program/status';
-import { conflictedIn } from '../../../git/program/status';
+export { conflictedIn } from '../../../git/program/status/watched-root';
+import { conflictedIn } from '../../../git/program/status/watched-root';
 /* A file git has in conflict is an error until git has it as resolved (FR-026). One that holds git's markers is said
    as that already; one that holds none, as a file one side deleted or one that is no text, is said here. */
 const inConflict = (disk: DiskProject, path: string): ProblemInit => ({

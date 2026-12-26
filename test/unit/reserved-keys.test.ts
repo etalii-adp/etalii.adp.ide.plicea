@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { entryKeysFrom, kindsKnownFrom } from '../../src/core/loader/entry-keys';
-import { readSettings } from '../../src/core/disk/settings';
+import { readSettings } from '../../src/core/disk/write-settings';
 import { sameText } from '../../src/core/platform/same-text';
 
 const RESERVED = ['__proto__', 'constructor', 'prototype'];

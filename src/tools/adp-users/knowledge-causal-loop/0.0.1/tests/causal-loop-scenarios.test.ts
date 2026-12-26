@@ -4,17 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CausalLoopDocument } from '../document';
-import {
-  changeInScenario,
-  deltasOf,
-  deltaText,
-  effectiveOf,
-  everythingOf,
-  revertDelta,
-  setPressure,
-  setScenarioLink,
-  setImpact,
-} from '../client/scenarios';
+import { changeInScenario, deltasOf, deltaText, revertDelta } from '../client/scenario-deltas';
+import { effectiveOf } from '../client/scenarios';
+import { everythingOf, setPressure, setScenarioLink, setImpact } from '../client/scenario-edits';
 import { removeVariable } from '../client/operations';
 import { present } from '../../../../../core/platform/present';
 

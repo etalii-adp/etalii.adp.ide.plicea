@@ -26,7 +26,9 @@ import {
   type Setup,
 } from '../model/report';
 import { agoSaid, useAnalysis, useSeconds, viewWith, type AnalysisView } from './opened';
-import { Coverage, Files, Findings, Overview, Tests } from './parts.tsx';
+import { Coverage, Files, Tests } from './parts.tsx';
+import { Findings } from './findings.tsx';
+import { Overview } from './overview.tsx';
 
 interface V {
   v: AnalysisView;

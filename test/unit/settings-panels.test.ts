@@ -3,8 +3,8 @@
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog';
-import { needsTip } from '../../src/core/client/common/ide/layered.ts';
+import { withPanels, type SettingRow } from '../../src/core/client/common/settings/use-fetch';
+import { needsTip } from '../../src/core/client/common/ide/layered/tool-rows';
 
 const row = (key: string, under?: string): SettingRow => ({
   key,

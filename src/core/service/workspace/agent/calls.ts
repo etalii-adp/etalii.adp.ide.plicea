@@ -6,7 +6,8 @@
 import { agentFormOf } from '../../../loader/service/agents';
 import { userTools } from '../../../loader/set';
 import { toolOf } from '../../../platform/kind';
-import type { ToolCalls, ToolServiceHost } from '../../../platform/service/tool-service';
+import type { ToolCalls } from '../../../platform/service/tool-call';
+import type { ToolServiceHost } from '../../../platform/service/tool-service';
 import { Refused } from '../../../storage/backend';
 import { toolsAdded, type Node } from '../nodes';
 import type { Opened } from '../stores/opened';

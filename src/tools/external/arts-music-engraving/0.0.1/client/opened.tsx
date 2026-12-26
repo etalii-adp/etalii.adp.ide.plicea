@@ -11,22 +11,9 @@ import { UNIT, type Engraving } from '../../../../libraries/library-vexflow/0.0.
 import type { Engraved } from './engrave/engrave';
 import { play, stop } from './play';
 import { bookName, includersOf, isPart } from './shared';
-import {
-  viewWith,
-  MODES,
-  type Look,
-  GAP,
-  LEAST,
-  MOST,
-  STEP,
-  across,
-  zoomOf,
-  zoomed,
-  markAs,
-  usePages,
-  useMusicPages,
-  usePageIndicator,
-} from './opened';
+import { viewWith, MODES, type Look, GAP, LEAST, MOST, STEP, markAs } from './opened';
+import { across, zoomOf, zoomed, useMusicPages } from './opened/use-music-pages';
+import { usePages, usePageIndicator } from './opened/use-pages';
 
 export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: (look: Look) => void }): VNode => {
   const presented = useMusicPages(props);

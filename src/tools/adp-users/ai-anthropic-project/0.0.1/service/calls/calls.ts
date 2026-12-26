@@ -4,7 +4,8 @@
    project (FR-019 to FR-021), so that a viewer that opens shows it at once and asks only for what is new. */
 import { perhaps } from '../../../../../../core/platform/present';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { sourceFor } from './source';
 import { keptName, type KeptProject, type Message, type Project, type SourceId, type Thread } from '../../format/read';
 import { usageFor } from './usage';

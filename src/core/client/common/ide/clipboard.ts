@@ -3,7 +3,7 @@
    keeps the browser's own keys and context menu away (browser.ts), so the IDE gives them back here: Ctrl+C, or Command
    with C on a Mac, copies what is selected, and a right click shows a menu of its own with Cut, Copy, Paste and Select
    All. A document is left to its tool, which has its own commands for what is selected in it (edits.ts). */
-import { KEYS } from '../keys';
+import { KEYS } from '../keys/default-keys';
 import { menu, type MenuEntry } from '../popups';
 import { perhaps, present } from '../../../platform/present';
 

@@ -15,7 +15,8 @@ import {
   ZoomBar,
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { useImage, viewWith, type ImageShown } from './opened';
+import { useImage } from './use-image';
+import { viewWith, type ImageShown } from './opened';
 import type { NoPicture } from './sessions';
 import { CROP, LEAST, MOST } from './stage';
 

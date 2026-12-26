@@ -18,7 +18,8 @@ import {
 import { useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ORIGIN } from '../format/body';
 import { surfaceOfTexts, type SurfaceModel, type SurfaceNode } from '../format/model';
-import { apply, type Applied } from '../format/operations';
+import { apply } from '../format/operations';
+import type { Applied } from '../format/members-of';
 import { registrationPath } from '../format/registration';
 import { kind } from '../tool';
 import type { RequirementsDocument } from '../document';

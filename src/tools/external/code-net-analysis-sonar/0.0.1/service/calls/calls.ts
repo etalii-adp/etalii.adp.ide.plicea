@@ -2,7 +2,8 @@
    stopping it, the last report, a rule explained, and the lines a finding or a gap in the coverage is at. One analysis
    runs at a time, as two builds of the same code get in each other's way. */
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import {
   configurationOf,

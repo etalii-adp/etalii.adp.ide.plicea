@@ -3,20 +3,19 @@
    asks for: the newest part whenever a branch moved or it is kept to something else, and the next one when that is
    asked for. The shelf is read with the state, and again after whatever changes it here. */
 import {
-  ChangeState,
-  Git,
-  GitSnapshotSchema,
-  Operation,
-  RefKind,
-  ResetMode,
-  UpdateHow,
-  type CommitFile,
-  type GitCommit,
-  type GitSnapshot,
-} from '../gen/adp/storage/v1/git_pb';
-import { REMOTE_LIMIT_MS } from '../backend';
-import { FILES_AT_ONCE } from '../changes';
-import type { Link, ProjectCall } from '../link';
+  HOW,
+  MODES,
+  OPERATIONS,
+  OWN_NAME,
+  READING,
+  changed,
+  fileRef,
+  kinds,
+  named,
+  remoteOf,
+  sent,
+  vcs,
+} from './git-names';
 import type {
   Between,
   Change,
@@ -41,48 +40,15 @@ import type {
   Shelved,
   UpdateInfo,
   UpdateWay,
-  Vcs,
   Writable,
 } from '../views';
+import { ChangeState, Git, type GitCommit, type GitSnapshot, GitSnapshotSchema } from '../gen/adp/storage/v1/git_pb';
+import type { Link, ProjectCall } from '../link';
 import type { SolutionStore } from './solution';
+import { REMOTE_LIMIT_MS } from '../backend';
+import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules/names-and-paths';
+import { FILES_AT_ONCE } from '../changes';
 import { present } from '../../platform/present';
-import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
-
-const VCS: Partial<Record<ChangeState, Vcs>> = {
-  [ChangeState.MODIFIED]: 'M',
-  [ChangeState.ADDED]: 'A',
-  [ChangeState.DELETED]: 'D',
-  [ChangeState.RENAMED]: 'R',
-  [ChangeState.UNVERSIONED]: 'U',
-  [ChangeState.CONFLICTED]: 'C',
-};
-const vcs = (state: ChangeState): Vcs | undefined => VCS[state];
-const kinds: Record<number, GitRef['kind']> = {
-  [RefKind.LOCAL]: 'local',
-  [RefKind.REMOTE]: 'remote',
-  [RefKind.TAG]: 'tag',
-};
-const HOW: Record<UpdateWay, UpdateHow> = {
-  merge: UpdateHow.MERGE,
-  rebase: UpdateHow.REBASE,
-  reset: UpdateHow.RESET,
-};
-const MODES: Record<ResetWay, ResetMode> = {
-  soft: ResetMode.SOFT,
-  mixed: ResetMode.MIXED,
-  hard: ResetMode.HARD,
-};
-const OPERATIONS: Partial<Record<Operation, string>> = {
-  [Operation.MERGE]: 'Merging',
-  [Operation.REBASE]: 'Rebasing',
-  [Operation.CHERRY_PICK]: 'Cherry-picking',
-  [Operation.REVERT]: 'Reverting',
-};
-
-/* what the project's own repository is called beside those of its links */
-const OWN_NAME = 'This repository';
-/* what shows in place of what git says until it said it */
-const READING = 'Reading what git says of the project';
 
 /* What git says of a project: the branch, the changes and the changelists, the remotes, the log, and whether git is
    there. */
@@ -750,22 +716,3 @@ export class GitStore {
     };
   }
 }
-const remoteOf = ({ name, address, pushAddress, followedBy }: GitSnapshot['roots'][number]['remotes'][number]) => ({
-  name,
-  address,
-  pushAddress,
-  followedBy,
-});
-/* a file as the storage is asked for it: of an item, or by its path from the project's root folder */
-const fileRef = (file: FileNamed): { itemId: string; path: string } =>
-  'item' in file ? named(file) : { itemId: '', path: file.path };
-const named = (file: FileOf): { itemId: string; path: string } => ({ itemId: file.item.id, path: file.file });
-const changed = (file: CommitFile): { path: string; vcs: Vcs } => ({ path: file.path, vcs: vcs(file.state) ?? 'M' });
-/* a commit with the files of the project it changed, as a list of what goes out or of what a branch has shows it */
-const sent = (commit: GitCommit): Outgoing['commits'][number] => ({
-  hash: commit.hash,
-  message: commit.message,
-  author: commit.author,
-  at: new Date(commit.at),
-  files: commit.files.map(changed),
-});

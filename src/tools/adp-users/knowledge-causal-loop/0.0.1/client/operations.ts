@@ -8,7 +8,42 @@ import { newLoopsId } from './scenarios';
 
 /* what a person says of what is better for a variable, its external pressure and the scenarios of the diagram, which
    the agent does too, are in scenarios.ts, which imports nothing of a page */
-export * from './scenarios';
+export {
+  newLoopsId,
+  INSPECTS,
+  INSPECT_LABELS,
+  IMPACTS,
+  impactText,
+  pressureWithin,
+  originating,
+  selectedScenario,
+  effectiveOf,
+  shownOf,
+} from './scenarios';
+export {
+  changeInScenario,
+  tidyScenarios,
+  type ScenarioDelta,
+  deltaText,
+  deltasOf,
+  revertDelta,
+} from './scenario-deltas';
+export {
+  setScenarioPressure,
+  setScenarioImpact,
+  setScenarioLink,
+  inspectionOf,
+  pressureOf,
+  impactOf,
+  setInspection,
+  setPressure,
+  setImpact,
+  addScenario,
+  renameScenario,
+  removeScenario,
+  selectScenario,
+  everythingOf,
+} from './scenario-edits';
 
 /* a new variable at a place */
 export function addVariable(doc: CausalLoopDocument, place: Point, name = 'New variable'): string {

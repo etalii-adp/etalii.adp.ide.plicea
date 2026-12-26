@@ -9,7 +9,7 @@ import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
-import { cloneFolderName } from '../../src/core/storage/rules';
+import { cloneFolderName } from '../../src/core/storage/rules/names-and-paths';
 import { NO_GIT } from '../../src/core/git/program/run';
 import { gitIn, tempFolder } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';

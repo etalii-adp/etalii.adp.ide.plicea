@@ -6,10 +6,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ENVELOPE, newEmptyFile, newExampleFile } from '../disk/starter';
-import { readBody } from '../format/body';
+import { readBody } from '../format/read-body';
 import { fromFormer, textNow } from '../format/former';
 import { surfaceOfTexts } from '../format/model';
-import { apply, DRIFTED } from '../format/operations';
+import { apply } from '../format/operations';
+import { DRIFTED } from '../format/members-of';
 import { isRegistration, readRegistration, registrationPath } from '../format/registration';
 import { WEB_SHOP, WEB_SHOP_REGISTRATION } from './requirements-example';
 import { present } from '../../../../../core/platform/present';

@@ -3,14 +3,6 @@
    texts and lines, change what they say and how they look, move them and take them away. They are the operations
    the tool's own canvas carries out (client/operations.ts), so a drawing the agent makes is one a person could have
    drawn. What draws with a pen, resizes, turns, copies and orders is in changes.ts. Nothing here reads a disk. */
-import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
-import {
-  agentFunction as fn,
-  numberArg,
-  textArg,
-  textsArg,
-  withMeta,
-} from '../../../../../../core/platform/service/agent-kit';
 import {
   ALIGNS,
   DASHES,
@@ -23,70 +15,24 @@ import {
   type ScribblesShape,
   WEIGHTS,
 } from '../../document';
-import { readScribbles, writeScribbles } from '../../disk/disk';
+import { type Args, type Doc, OBJECTS, changed, objectOf, round } from './parts';
+import { type Look, addShape } from '../../client/operations/shapes';
 import {
-  addLabel,
-  addLine,
-  addMemo,
-  addShape,
-  move,
-  remove,
-  setLook,
-  setText,
-  type Look,
-} from '../../client/operations';
+  agentFunction as fn,
+  numberArg,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../../../core/platform/service/agent-kit';
+import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { primitiveOf, primitives, spelled } from '../../client/primitives';
-import { changeFunctions } from './changes';
-import { meta } from './meta';
-import { changed, objectOf, OBJECTS, round, type Args, type Doc } from './parts';
 import { present } from '../../../../../../core/platform/present';
-
-const what = (object: ScribblesObject): string =>
-  object.type === 'shape'
-    ? `${primitiveOf(object.primitive)?.name ?? object.primitive} shape`
-    : object.type === 'text'
-      ? (object.form ?? 'label')
-      : object.type === 'line'
-        ? 'line'
-        : 'stroke';
-const said = (text: string | undefined): string => (text ? `, says ${JSON.stringify(text)}` : '');
-
-/* the drawing in words, the lowest first */
-export function describe(doc: Doc): string {
-  const objects = [...doc.drawing.objects].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-  const lines = [`Objects (${objects.length}), from the lowest to the highest; a box is its top left corner and size:`];
-  for (const object of objects) {
-    const look = [
-      'colour' in object && object.colour ? `colour ${object.colour}` : '',
-      'fill' in object && object.fill && object.fill !== NO_FILL ? `fill ${object.fill}` : '',
-    ]
-      .filter(Boolean)
-      .join(', ');
-    const head = `- ${what(object)} ${object.id}`;
-    if (object.type === 'line') {
-      const end = (one: typeof object.from): string =>
-        one.object ? `${one.object} (${one.anchor})` : `x ${round(one.x)}, y ${round(one.y)}`;
-      const arrows = [
-        object.begin && object.begin !== 'none' ? `begins with ${object.begin}` : '',
-        object.end && object.end !== 'none' ? `ends with ${object.end}` : '',
-      ]
-        .filter(Boolean)
-        .join(', ');
-      lines.push(
-        `${head}: from ${end(object.from)} to ${end(object.to)}${arrows ? ', ' + arrows : ''}${look ? ', ' + look : ''}${said(object.text)}`,
-      );
-      continue;
-    }
-    const box =
-      object.width !== undefined && object.height !== undefined
-        ? `at x ${round(object.x)}, y ${round(object.y)}, ${round(object.width)} × ${round(object.height)}`
-        : `at x ${round(object.x)}, y ${round(object.y)}`;
-    const text = object.type === 'stroke' ? '' : said(object.text);
-    const turned = object.rotation ? `, turned ${round(object.rotation)}°` : '';
-    lines.push(`${head} ${box}${turned}${look ? ', ' + look : ''}${text}`);
-  }
-  return lines.join('\n');
-}
+import { addLine, setLook } from '../../client/operations/looks-and-lines';
+import { addLabel, addMemo, move, remove, setText } from '../../client/operations/move-and-erase';
+import { changeFunctions } from './changes';
+import { readScribbles, writeScribbles } from '../../disk/disk';
+import { describe } from './describe';
+import { meta } from './meta';
 
 /* The anchor of a shape a line to another place leaves from: the side that faces it. */
 function facing(shape: ScribblesShape, toward: { x: number; y: number }): string {

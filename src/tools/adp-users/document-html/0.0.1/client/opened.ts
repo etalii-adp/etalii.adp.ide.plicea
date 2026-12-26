@@ -5,7 +5,8 @@
    document's element, and a rule of its root or its body is one of that element. */
 import { h } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
-import { blocksOf, formOf, lastBlock, shownOfBlock, stylesOf, writeBlock, type Block } from './blocks';
+import { blocksOf, shownOfBlock, type Block } from './shown-of';
+import { formOf, lastBlock, stylesOf, writeBlock } from './blocks';
 import type { HtmlDocument } from '../document';
 import {
   draw,

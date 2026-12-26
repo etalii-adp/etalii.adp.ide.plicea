@@ -2,30 +2,12 @@
    leads to them, the look of a material is set, and what is wrong is said with where it is. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  addMaterial,
-  addNode,
-  assignMaterial,
-  duplicateNode,
-  moveNode,
-  placeNode,
-  removeNodes,
-  rename,
-  setLook,
-} from '../gltf/edit';
-import { assetFindings, glbFindings, gltfFindings } from '../gltf/findings';
-import {
-  countsOf,
-  degreesOf,
-  glbOf,
-  glbParts,
-  gltfOf,
-  gltfText,
-  isGlb,
-  outlineOf,
-  placedOf,
-  quaternionOf,
-} from '../gltf/read';
+import { addMaterial, addNode, duplicateNode, moveNode, placeNode, removeNodes, rename, setLook } from '../gltf/nodes';
+import { assignMaterial } from '../gltf/edit';
+import { assetFindings } from '../gltf/asset-findings';
+import { glbFindings, gltfFindings } from '../gltf/findings';
+import { countsOf, degreesOf, placedOf, quaternionOf } from '../gltf/placed-of';
+import { glbOf, glbParts, gltfOf, gltfText, isGlb, outlineOf } from '../gltf/read';
 import { triangle, triangleBuffer, triangleGlb, triangleGltf } from './samples';
 
 test('a .glb file is its JSON and its binary buffer, and is put together again byte for byte', () => {

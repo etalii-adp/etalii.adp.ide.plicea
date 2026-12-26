@@ -4,12 +4,10 @@
    there, and the text of a USD layer; where nothing can look, they are not checked. Nothing here knows a page. */
 import {
   assetsOf,
-  eachPrim,
   isNumbers,
   metaOf,
   numbersOf,
   propertyOf,
-  readUsd,
   textsOf,
   type UsdFinding,
   type UsdLayer,
@@ -17,6 +15,7 @@ import {
   type UsdPrim,
   type UsdProperty,
 } from './read';
+import { eachPrim, readUsd } from './read-usd';
 import {
   API_SCHEMAS,
   BINARY_ENDINGS,

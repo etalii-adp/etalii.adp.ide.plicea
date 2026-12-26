@@ -1,7 +1,7 @@
 /* A call of the test note's page (src/core/platform/service/tool-service.ts): says back what it is given, keeps it, and tells
    the pages that it did, so that a test sees every face a call is handed. */
 import { present } from '../../../../../../src/core/platform/present';
-import type { ToolCalls } from '../../../../../../src/core/platform/service/tool-service';
+import type { ToolCalls } from '../../../../../../src/core/platform/service/tool-call';
 
 export const calls: ToolCalls = {
   echo: {

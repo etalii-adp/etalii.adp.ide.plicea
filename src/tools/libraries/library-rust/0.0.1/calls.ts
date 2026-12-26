@@ -10,13 +10,8 @@
    The online version runs no programs, and a program without Rust cannot: both are said in words that tell a person
    what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
-import type {
-  ToolCall,
-  ToolCallIo,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import {
   MOST_RUN_S,
   RUN_S,
@@ -34,7 +29,8 @@ import {
   type ConsoleOutput,
   type ConsoleShown,
 } from '../../../ide/ide-console/0.0.1/public';
-import { crateNameOf, isGlob, readCargoToml, workspaceHolds, type CargoToml } from './cargo-toml';
+import { crateNameOf, isGlob, workspaceHolds } from './cargo-toml';
+import { readCargoToml, type CargoToml } from './read-cargo-toml';
 import {
   blocksOf,
   buildSaid,

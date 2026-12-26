@@ -156,6 +156,9 @@ const OPEN = new Set([
   /* what the checks found, as the page of a host names it for its guests */
   'storage/collaborate/findings',
 ]);
+/* A part of an open module in the folder of its name (storage/rules/names-and-paths) is as open as the module. */
+const opens = named =>
+  OPEN.has(named) || (/^storage\/.+\//.test(named) && OPEN.has(named.slice(0, named.lastIndexOf('/'))));
 
 /* The composition roots of the pages, the one place each that reaches behind the storage (modularity analysis F1):
    client/common/connect.ts picks the backend a visit uses, from the names of the backends, and loads it when the
@@ -308,6 +311,7 @@ function formMay(file, named) {
     reached === DISK_CONTRACT ||
     CATALOGUE.test(reached) ||
     reached === storage + 'rules' ||
+    reached.startsWith(storage + 'rules/') ||
     reached === storage + 'ids' ||
     /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
     reached === 'src/core/platform/ids' ||
@@ -458,7 +462,7 @@ const PUBLIC_FACE = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((client|
    the tools, and collaborate's page side drives through it (etalii.adp spec 116, part C), but its connection
    (channel.ts), which the page loads and hands it (etalii.adp spec 113) */
 const COLLABORATE_PAGE = 'src/tools/ide/ide-collaboration/';
-const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w-]+$/;
+const COLLABORATE_PROTOCOL = /^src\/core\/storage\/collaborate\/(?!channel$)[\w/-]+$/;
 /* The symbols of the IDE (src/tools/ide/ide-symbols/): a system tool, which the page, the kit, the generic designers
    draw with as the tools do, since a menu, the title bar and the Explorer draw icons before any tool
    is gathered. It is the one tool the page imports directly; a designer imports only its public face; and of the page it reads the arithmetic of a text (an icon's circles) besides the kit. */
@@ -472,7 +476,7 @@ const symbolsFace = reached => reached.startsWith(SYMBOLS) && PUBLIC_FACE.test(r
 /* The tool kit takes the page's primitives (elements, dragging, keys, popups) from page-base alone, the one module of
    the page a tool draws with (etalii.adp spec 116, FR-020, part G) */
 const KIT = 'src/core/client/common/tool/kit.ts';
-const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\.tsx?)?$/;
+const PAGE_PRIMITIVE = /^src\/core\/client\/common\/(dom|drag|keys|popups)(\/[\w-]+)?(\.tsx?)?$/;
 /* what a tool may import of the page: the kit, and the contract */
 const TOOL_SIDE_OPEN = /^src\/core\/client\/(common\/tool\/kit|contract\/[\w-]+)(\.ts)?$/;
 /* The host (etalii.adp spec 110, FR-032, contracts/checks.md "Host"): the page hands it to a tool where it calls one,
@@ -627,7 +631,7 @@ export function findingsIn(file, source, names) {
       }
       const named = reached.startsWith(src + '/') ? reached.slice(src.length + 1) : reached;
       if (
-        !OPEN.has(named) &&
+        !opens(named) &&
         !COMPOSES.get(file)?.has(named) &&
         !(/^src\/tools\/ide\/ide-(git|commit)\/client\//.test(file) && GIT_READS.has(named)) &&
         !(isTool(file) && isBackendTool(reached)) &&
@@ -788,7 +792,7 @@ export function declarationsIn(texts) {
    reached it past the host, would be a second way between a tool and the page. The modules of the contract import
    types alone. */
 const WINDOW =
-  /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
+  /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\/[\w-]+)?(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
 /* Where the tool kit (src/core/client/common/tool/) reaches, through its imports and leaving types aside, a module
    that keeps the window's state. */
 export function toolSideIn(texts) {
@@ -979,7 +983,7 @@ const LAYERS = [
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/(rules[./]|(text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
@@ -995,7 +999,7 @@ const LAYERS = [
   /* the page's own primitives, which the tool kit is built from: elements, dragging, popups, the ADP mark and addresses */
   [
     'page-base',
-    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|mark|pages|keys|symbols|page-base\/index)\./,
+    /^src\/core\/client\/common\/(dom|drag|popups|popups-shared|mark|pages|keys|symbols|page-base\/index)[./]/,
     3,
   ],
   ['disk', /^src\/core\/disk\//, 3],
