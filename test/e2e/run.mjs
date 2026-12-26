@@ -9985,7 +9985,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page takes no key until it is drawn */
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await ready(page);
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
   assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
@@ -10043,7 +10043,7 @@ await test('settings: the version of each tool is Latest unless a level says oth
     assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page shows itself after a while even when it is not drawn yet, and takes no key until it is */
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await ready(page);
   const open = async () => {
     await page.keyboard.press('Control+Alt+s');
     await page.locator('.st-page[data-page="Tools"]').click();
