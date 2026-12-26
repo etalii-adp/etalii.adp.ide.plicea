@@ -3,6 +3,7 @@
    Commit and Rollback of the files that are named and of no other, the shelf, fetching and updating from a remote,
    and pushing to one. Each test makes a repository, and git in a terminal says what happened to it. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -139,7 +140,13 @@ test('the state of a root is what git says in a terminal: the branch, its upstre
     'REMOTE origin/main',
     'TAG v1.0',
   ]);
-  assert.equal(root.refs.find(ref => ref.name === 'main')!.hash, git('rev-parse', '--short', 'HEAD').trim());
+  assert.equal(
+    present(
+      root.refs.find(ref => ref.name === 'main'),
+      'the one asked of root.refs',
+    ).hash,
+    git('rev-parse', '--short', 'HEAD').trim(),
+  );
   assert.deepEqual(await changes(), []);
   const git0 = await read();
   assert.deepEqual(
@@ -296,12 +303,13 @@ test('what git did in a terminal shows by itself: git’s own folder is watched'
   git('commit', '--quiet', '-am', 'A line');
   await until(
     'the window was told of the commit',
-    () => told().length > before && told().at(-1)!.roots[0].changes.length === 0,
+    () => told().length > before && present(told().at(-1), 'told().at(-1)').roots[0].changes.length === 0,
   );
   assert.equal(
-    told()
-      .at(-1)!
-      .roots[0].refs.find(ref => ref.name === 'features/one')!.hash,
+    present(
+      present(told().at(-1), 'told() .at(-1)').roots[0].refs.find(ref => ref.name === 'features/one'),
+      'the one asked of told',
+    ).hash,
     git('rev-parse', '--short', 'HEAD').trim(),
   );
   /* a tag, a file that is staged, and a merge that stops in a conflict */
@@ -350,15 +358,16 @@ test('changelists are a person’s own, of one project, and kept: another accoun
   const lists = async (): Promise<string[]> =>
     (await read()).changelists.map(list => list.name + (list.active ? '*' : ''));
   const listId = async (listName: string): Promise<string> =>
-    (await read()).changelists.find(list => list.name === listName)!.id;
+    present(
+      (await read()).changelists.find(list => list.name === listName),
+      'the value',
+    ).id;
   const before = git('diff', '--cached', '--name-only') + git('stash', 'list') + git('branch', '--list');
 
   await call(Git.method.addChangelist, { projectId, name: ' Guide work ', active: false });
   assert.deepEqual(await lists(), ['Changes*', 'Guide work']);
   assert.deepEqual(
-    told()
-      .at(-1)!
-      .changelists.map(list => list.name),
+    present(told().at(-1), 'told() .at(-1)').changelists.map(list => list.name),
     ['Changes', 'Guide work'],
   );
   assert.equal(
@@ -578,10 +587,19 @@ test('a commit takes the files that are named and no other, with the message as 
     events.map(event => event.cause),
     ['commit-1'],
   );
-  assert.deepEqual([told().at(-1)!.roots[0].changes.length, told().at(-1)!.recentMessages], [2, [message]]);
-  assert.equal(told().at(-1)!.roots[0].refs[0].hash, git('rev-parse', '--short', 'HEAD').trim());
+  assert.deepEqual(
+    [
+      present(told().at(-1), 'told().at(-1)').roots[0].changes.length,
+      present(told().at(-1), 'told().at(-1)').recentMessages,
+    ],
+    [2, [message]],
+  );
+  assert.equal(
+    present(told().at(-1), 'told().at(-1)').roots[0].refs[0].hash,
+    git('rev-parse', '--short', 'HEAD').trim(),
+  );
   /* the message of the last commit is told whole: an amended commit starts from it */
-  assert.equal(told().at(-1)!.roots[0].lastMessage, message);
+  assert.equal(present(told().at(-1), 'told().at(-1)').roots[0].lastMessage, message);
 
   /* amend: the last commit is another one, with what it had and what is named now */
   const amended = await call(Git.method.commit, {
@@ -866,7 +884,13 @@ test('a file a terminal made or deleted is told under the item it is of at once:
   /* a file that is gone is of the folder it was in, and the item it was is gone before git says so */
   from = page.events.length;
   await rm(join(folder, 'notes.md'));
-  assert.equal(ownerOf(await read(), 'notes.md'), items.find(item => !item.parentId)!.id);
+  assert.equal(
+    ownerOf(await read(), 'notes.md'),
+    present(
+      items.find(item => !item.parentId),
+      'items.find(item => !item.parentId)',
+    ).id,
+  );
   await until('the window is told of the file that is gone', () => told(from).length > 0);
   assert.deepEqual(
     told(from).map(snapshot => ownerOf(snapshot, 'notes.md') === id('Notes')),
@@ -975,7 +999,10 @@ test('the shelf sets changes aside and brings them back, whole or file by file, 
   /* one file comes back, into a changelist, and is taken off the shelf */
   const [one] = (await call(Git.method.readShelf, { projectId })).shelved;
   await call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
-  const later = (await read()).changelists.find(list => list.name === 'Later')!.id;
+  const later = present(
+    (await read()).changelists.find(list => list.name === 'Later'),
+    'the value',
+  ).id;
   const back = await call(Git.method.unshelve, {
     projectId,
     id: one.id,
@@ -1046,7 +1073,10 @@ test('what is read while the program changes the repository takes no file out of
   const { call, projectId, id, read, changes, close } = await opened(folder);
   await write(repository, { 'docs/plain/loose.txt': 'loose, changed\n' });
   await call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
-  const later = (await read()).changelists.find(list => list.name === 'Later')!.id;
+  const later = present(
+    (await read()).changelists.find(list => list.name === 'Later'),
+    'the value',
+  ).id;
   await call(Git.method.moveToChangelist, {
     projectId,
     files: [{ itemId: id('Docs'), path: 'plain/loose.txt' }],
@@ -1125,7 +1155,10 @@ test('an update fetches and then merges or rebases, with local changes set aside
   git('commit', '--quiet', '-m', 'Mine', '--', 'projects/shop/notes.md');
   await write(repository, { 'projects/shop/docs/plain/loose.txt': 'loose, changed\n' });
   await call(Git.method.addChangelist, { projectId, name: 'Later', active: false });
-  const later = (await read()).changelists.find(list => list.name === 'Later')!.id;
+  const later = present(
+    (await read()).changelists.find(list => list.name === 'Later'),
+    'the value',
+  ).id;
   await call(Git.method.moveToChangelist, {
     projectId,
     files: [{ itemId: id('Docs'), path: 'plain/loose.txt' }],
@@ -1149,7 +1182,13 @@ test('an update fetches and then merges or rebases, with local changes set aside
     'docs/guide.md MODIFIED',
     'docs/theirs.md ADDED',
   ]);
-  assert.equal(merged.files.find(file => file.path === 'docs/guide.md')!.itemId, id('Guide'));
+  assert.equal(
+    present(
+      merged.files.find(file => file.path === 'docs/guide.md'),
+      'the one asked of merged.files',
+    ).itemId,
+    id('Guide'),
+  );
   assert.deepEqual(
     [await text('docs/guide.md'), await text('docs/theirs.md'), await text('notes.md')],
     ['# Guide\n\nTheirs.\n', '# Theirs\n', '# Notes\n\nMine.\n'],
@@ -1443,7 +1482,11 @@ test('a commit that is asked to push as well commits and then pushes, and a firs
     first.commits[0].files.map(file => `${file.path} ${ChangeState[file.state]}`),
     ['notes.md MODIFIED'],
   );
-  assert.ok(first.commits.at(-1)!.files.some(file => file.path === 'notes.md' && file.state === ChangeState.ADDED));
+  assert.ok(
+    present(first.commits.at(-1), 'first.commits.at(-1)').files.some(
+      file => file.path === 'notes.md' && file.state === ChangeState.ADDED,
+    ),
+  );
   assert.equal((await call(Git.method.push, { projectId })).message, 'Pushed main to new branch origin/main');
   assert.equal(gitIn(remote)('rev-parse', 'main'), git('rev-parse', 'main'));
   assert.equal((await read()).roots[0].upstream, 'origin/main');
@@ -1542,7 +1585,10 @@ test('a branch is made, checked out, renamed, deleted and restored, and a tag or
   git('switch', '--quiet', 'main');
   await write(repository, { 'notes.md': '# Notes\n\nMain.\n' });
   git('commit', '--quiet', '-am', 'Main');
-  const main = (await root()).refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === 'main')!;
+  const main = present(
+    (await root()).refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === 'main'),
+    'the value',
+  );
   assert.deepEqual([main.upstream, main.ahead, main.behind], ['origin/main', 1, 0]);
   /* a branch of the remote is checked out as the branch of its name here, which follows it */
   gitIn(remote)('branch', 'theirs', 'main');

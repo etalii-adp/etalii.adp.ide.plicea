@@ -6,6 +6,7 @@
    clone the program keeps is a root of its own (FR-041): with its branch, its log, its commits and their differences,
    and Update, and with nothing else. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
@@ -106,7 +107,7 @@ async function shop(files: Record<string, string> = FILES, watcher: Watcher = SI
     watching: { watcher, timing: { settleMs: 1, longestMs: 5, againMs: 50 } },
   });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const call = page.wire.call.bind(page.wire);
   const read = async (): Promise<Item[]> => (await hierarchy(page.wire, projectId)).items;
@@ -195,7 +196,10 @@ test('a link shows as the element it leads to, with what that holds under it, an
 
   /* its canvas is that of the folder it leads to */
   const levels = (await call(Levels.method.read, { projectId })).levels;
-  const level = levels.find(one => one.itemId === 'lwid0000')!;
+  const level = present(
+    levels.find(one => one.itemId === 'lwid0000'),
+    'the one asked of levels',
+  );
   assert.deepEqual(
     [
       level.layout.map(place => [place.itemId, place.x, place.y]),
@@ -350,7 +354,10 @@ test("every write under a link that follows a branch is refused as read-only, an
     ),
     true,
   );
-  const level = (await call(Levels.method.read, { projectId })).levels.find(one => one.itemId === 'lwid0000')!;
+  const level = present(
+    (await call(Levels.method.read, { projectId })).levels.find(one => one.itemId === 'lwid0000'),
+    'the value',
+  );
   assert.deepEqual(
     level.ownLayout.map(place => [place.itemId, place.x, place.y]),
     [['wnot0000', 5, 6]],
@@ -707,7 +714,7 @@ test('what changes in a folder a link leads to as it is checked out shows under 
   await mkdir(join(part, 'inner', 'deeper'));
   await writeFile(join(part, 'inner', 'deeper', '.adp'), adp('wdpr0000', 'Deeper', 'structure-group'));
   for (const path of ['notes.md', 'fresh.md', join('inner', 'deeper'), join('inner', 'deeper', '.adp')]) {
-    watched.get(part)!(path);
+    present(watched.get(part), 'watched.get(part)')(path);
   }
   await until(
     async () => (await items()).some(one => one.startsWith('widget/fresh.md')),
@@ -929,7 +936,11 @@ test('a linked repository is a root of its own in what git says: its branch, its
     root: 'parts/widget',
   });
   await until(async () => (await roots()).length === 4, 'A link to another repository is no root.');
-  const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
+  const theirs = async () =>
+    present(
+      (await roots()).find(one => one.id === other.itemId),
+      'the value',
+    );
   assert.deepEqual(
     [(await theirs()).name, (await theirs()).at, (await theirs()).refs],
     ['Widget part', 'main', [`main ${third.slice(0, 7)}`, `tag v1 ${first.slice(0, 7)}`]],
@@ -1167,7 +1178,11 @@ test('a linked repository says where it is and where it goes: nowhere, until its
     root: 'parts/widget',
   });
   await until(async () => (await roots()).length === 4, 'A link to another repository is no root.');
-  const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
+  const theirs = async () =>
+    present(
+      (await roots()).find(one => one.id === other.itemId),
+      'the value',
+    );
   const real = await realpath(elsewhere);
   assert.deepEqual(await theirs(), { id: other.itemId, repository: real, remotes: [] });
 

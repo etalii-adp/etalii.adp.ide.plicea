@@ -2,6 +2,7 @@
    contracts/adp-entry.md): read where the kind's settings schema names them under $defs/entry, refused elsewhere as any
    other key is, checked against that schema, written after the common keys in the order the schema lists them, and
    changed on that entry's line alone. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { entryKeysFrom, entryKeysOf, kindsKnownFrom } from '../../src/core/loader/entry-keys';
@@ -92,15 +93,16 @@ test('a key the kind does not name, a key on an entry of another kind and a valu
 test('setting a key rewrites only the line of its entry, with the keys in the order of the schema', () => {
   const before = LEVEL('  - { id: bbbb0000, file: area.nvg, name: "Area", kind: adp/test-entry-keys@0.0.1 }');
   const settings = read(before);
-  settings.children[1]!.keys = { base: 'opentopomap' };
-  settings.children[1]!.keys.nvg = '2.0.2';
+  const keys: Record<string, string> = { base: 'opentopomap' };
+  present(settings.children[1], 'settings.children[1]').keys = keys;
+  keys.nvg = '2.0.2';
   const after = writeSettings(settings);
   const changed = after.split('\n').filter((line, at) => line !== before.split('\n')[at]);
   assert.deepEqual(changed, [
     '  - { id: bbbb0000, file: area.nvg, name: "Area", kind: adp/test-entry-keys@0.0.1, nvg: 2.0.2, base: opentopomap }',
   ]);
   /* taken out again, the line is as it was */
-  delete settings.children[1]!.keys;
+  delete present(settings.children[1], 'settings.children[1]').keys;
   assert.equal(writeSettings(settings), before);
 });
 

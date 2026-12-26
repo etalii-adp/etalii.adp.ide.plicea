@@ -3,6 +3,7 @@
    pages says (scripts/tool-index.mjs, page.js), and that is what the tools' folders say (scripts/tools.mjs, plicea:page-tools),
    so that a page that takes them from their packages has what one that took them from the bundle had. No tool is named
    here, so that any of them can be taken away (test/tools/removable.mjs). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -117,10 +118,17 @@ test('a page says the tools of the packages, and loads the code of one the first
     ['one-tool', 'adds-ways'],
   );
   const [one, adds] = tools;
-  assert.ok(one!.client && one!.form && one!.collaborate && !one!.reads && !one!.inside && !one!.linked);
-  assert.ok(one!.language!.comment.test('x # Note'));
-  assert.equal(one!.language!.comment.flags, 'i');
-  assert.ok(adds!.client && !adds!.kind);
+  assert.ok(
+    present(one, 'one').client &&
+      present(one, 'one').form &&
+      present(one, 'one').collaborate &&
+      !present(one, 'one').reads &&
+      !present(one, 'one').inside &&
+      !present(one, 'one').linked,
+  );
+  assert.ok(present(present(one, 'one').language, 'one.language').comment.test('x # Note'));
+  assert.equal(present(present(one, 'one').language, 'one.language').comment.flags, 'i');
+  assert.ok(present(adds, 'adds').client && !present(adds, 'adds').kind);
 
   const page = new PageTools();
   page.say(tools);

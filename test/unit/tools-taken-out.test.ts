@@ -2,6 +2,7 @@
    (src/desktop/after-pack.mjs, src/service/adp-workspace.ts --tools; Peter, 2026-12-21): a tool whose folder was
    removed does not run, nor does a tool that cannot run without it, and the folder is listed among the folders tools
    are found in (Settings > Tools). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -45,7 +46,7 @@ test('a tool whose folder was removed does not run, nor do the tools that cannot
   const { runs, left } = takenFrom(INDEX, folder => folder !== 'library-geo@0.0.1/');
   assert.deepEqual([...runs].sort(), ['knowledge-timeline', 'structure-group']);
   assert.equal(left.length, 3);
-  assert.match(left[0]!, /^library-geo was taken out/);
+  assert.match(present(left[0], 'left[0]'), /^library-geo was taken out/);
   assert.ok(left.some(words => words.startsWith('analysis-map does not run without data-gis-geojson')));
 });
 
@@ -65,7 +66,7 @@ test('the folder is listed first among the folders tools are found in, once', as
     await listFolderIn(file, TOOL_FOLDERS, own);
     await listFolderIn(file, TOOL_FOLDERS, own);
     const level = await levelIn(file);
-    assert.equal(JSON.parse(level[TOOL_FOLDERS]!), `${own}\n${join(home, 'mine')}`);
+    assert.equal(JSON.parse(present(level[TOOL_FOLDERS], 'level[TOOL_FOLDERS]')), `${own}\n${join(home, 'mine')}`);
     assert.equal(level['appearance.grid'], 'false');
   } finally {
     await rm(home, { recursive: true, force: true });
@@ -99,7 +100,10 @@ test('the program lists its own folder, finds no second version there of a tool 
     await mkdir(project);
     tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS, own });
     await tools.start();
-    assert.equal(JSON.parse((await levelIn(join(folders.settings, 'host-settings.yaml')))[TOOL_FOLDERS]!), own);
+    assert.equal(
+      JSON.parse(present((await levelIn(join(folders.settings, 'host-settings.yaml')))[TOOL_FOLDERS], 'the value')),
+      own,
+    );
     await tools.follow('project', project);
     const versions = tools.versionsOf('project');
     assert.deepEqual(

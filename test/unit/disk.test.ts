@@ -1,5 +1,6 @@
 /* The form of a project on disk (project-format.md): the settings files of a folder read and written, the names a
    folder can hold, a folder's listing as a level, and a whole project as its files. */
+import { present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -115,7 +116,10 @@ test('an element shown as a note is a note line with of and no text, read and wr
   const shown = `  - { note: ${C}, of: ${N}, by: "A person", at: "2026-12-16T14:00:00Z", colour: blue, box: { x: 40, y: 220, width: 320, height: 240 } }`;
   const text = writeSettings(full).replace(NOTE_TWO_LINE, NOTE_TWO_LINE + '\n' + shown);
   const read = settingsOf(text);
-  const note = read.canvas.filter(isNote).find(one => one.note === C)!;
+  const note = present(
+    read.canvas.filter(isNote).find(one => one.note === C),
+    'the one asked of read.canvas',
+  );
   assert.deepEqual([note.of, note.text], [N, '']);
   assert.equal(writeSettings(read), text);
   /* its text is its element's file, never the line's */
@@ -517,7 +521,7 @@ test('what a merge that keeps both sides leaves of the sections of a web page is
   assert.deepEqual(settingsOf(text + 'sections:\n' + usage + '\n'), page);
   assert.deepEqual(settingsOf(text.replace(usage, usage + '\n' + usage)), page);
   assert.deepEqual(settingsOf(text + 'sections:\n  - { id: footer, name: "Footer", type: footer }\n').sections, [
-    ...page.sections!,
+    ...present(page.sections, 'page.sections'),
     { id: 'footer', name: 'Footer', type: 'footer' },
   ]);
   /* two different lines with one id: nothing can tell which one is meant, and both are named by where they are */
@@ -595,7 +599,11 @@ test('a new element gets a name made from its name, and another when that one is
 
 /* ---- a folder's listing as a level ------------------------------------------------------------------------------ */
 
-const kindNamed = (name: string): KindOnDisk => CATALOGUE.find(kind => kind.name === name)!;
+const kindNamed = (name: string): KindOnDisk =>
+  present(
+    CATALOGUE.find(kind => kind.name === name),
+    'the one asked of CATALOGUE',
+  );
 const group = (id: string, name: string, children: Settings['children'] = []): Settings => ({
   header: [],
   id,
@@ -970,7 +978,12 @@ test('two readings of a level differ by what was created, renamed, entered, dele
     made.upserted.map(item => item.disk),
     ['more.sql'],
   );
-  assert.deepEqual(made.removed, [before.items.find(item => item.disk === 'plan.md')!.id]);
+  assert.deepEqual(made.removed, [
+    present(
+      before.items.find(item => item.disk === 'plan.md'),
+      'the one asked of before.items',
+    ).id,
+  ]);
   assert.ok(made.order);
   /* renamed in the IDE: the same id under another name */
   const renamed = group(C, 'Data', [level.children[0], { ...level.children[1], file: 'outages.sql', name: 'Outages' }]);
@@ -999,7 +1012,12 @@ test('two readings of a level differ by what was created, renamed, entered, dele
     given.upserted.map(item => [item.id, item.entered]),
     [[N, true]],
   );
-  assert.deepEqual(given.removed, [before.items.find(item => item.disk === 'plan.md')!.id]);
+  assert.deepEqual(given.removed, [
+    present(
+      before.items.find(item => item.disk === 'plan.md'),
+      'the one asked of before.items',
+    ).id,
+  ]);
   /* another order, and another file beside the elements */
   const turned = changesOf(
     before,
@@ -1124,22 +1142,22 @@ const sorted = (files: ReadonlyMap<string, string>): [string, string][] =>
 test('a whole project is read from the text of its files: its folders, its files, what is beside them, and what one person set', () => {
   const read = readProject(projectFiles(), CATALOGUE, TAKEN);
   assert.deepEqual(read.errors, []);
-  const root = read.root!;
+  const root = present(read.root, 'read.root');
   assert.deepEqual(
     [root.id, root.name, root.kind, root.disk, root.entered],
     [C, 'Project', 'adp/structure-solution@0.0.1', '', true],
   );
   assert.deepEqual(
-    [...root.folder!.beside],
+    [...present(root.folder, 'root.folder').beside],
     [
       ['.gitattributes', newAttributesFile()],
       ['.gitignore', newIgnoreFile()],
     ],
   );
-  const data = root.folder!.parts[0];
-  assert.deepEqual(root.folder!.parts.length, 1);
+  const data = present(root.folder, 'root.folder').parts[0];
+  assert.deepEqual(present(root.folder, 'root.folder').parts.length, 1);
   assert.deepEqual(
-    data.folder!.parts.map(part => [
+    present(data.folder, 'data.folder').parts.map(part => [
       part.name,
       part.kind,
       part.disk,
@@ -1159,17 +1177,21 @@ test('a whole project is read from the text of its files: its folders, its files
   );
   /* a file of no kind is beside the elements, and so is every file of a folder that is no element, by its path */
   assert.deepEqual(
-    [...data.folder!.beside],
+    [...present(data.folder, 'data.folder').beside],
     [
       ['picture.png', 'png'],
       ['assets/logo.svg', '<svg/>\n'],
       ['assets/print/logo.pdf', 'pdf'],
     ],
   );
-  assert.deepEqual(data.folder!.user, { header: [], view: 'files', canvas: [{ place: B, x: 1, y: 2 }] });
-  assert.equal(data.folder!.settings.canvas.length, 3);
+  assert.deepEqual(present(data.folder, 'data.folder').user, {
+    header: [],
+    view: 'files',
+    canvas: [{ place: B, x: 1, y: 2 }],
+  });
+  assert.equal(present(data.folder, 'data.folder').settings.canvas.length, 3);
   /* a kind that is kept as the files of a folder has them for itself, and takes no file it does not name */
-  const flow = data.folder!.parts[2].folder!;
+  const flow = present(present(data.folder, 'data.folder').parts[2].folder, 'data.folder.parts[2].folder');
   assert.deepEqual(flow.parts, []);
   assert.deepEqual([...flow.beside.keys()], ['extra.sql', 'pipeline.did', 'transform.sql']);
 });
@@ -1177,16 +1199,18 @@ test('a whole project is read from the text of its files: its folders, its files
 test('a project that was read is written as the same files, byte for byte', () => {
   const files = projectFiles();
   const read = readProject(files, CATALOGUE, TAKEN);
-  assert.deepEqual(sorted(writeProject(read.root!)), sorted(files));
+  assert.deepEqual(sorted(writeProject(present(read.root, 'read.root'))), sorted(files));
   /* the children an .adp lists are written from the parts: a part that is taken out is no longer entered, and a file
      nobody entered is written and stays unentered */
-  const data = read.root!.folder!.parts[0];
-  data.folder!.parts = data.folder!.parts.filter(part => part.disk !== 'setup.sql');
-  const written = writeProject(read.root!);
+  const data = present(present(read.root, 'read.root').folder, 'read.root.folder').parts[0];
+  present(data.folder, 'data.folder').parts = present(data.folder, 'data.folder').parts.filter(
+    part => part.disk !== 'setup.sql',
+  );
+  const written = writeProject(present(read.root, 'read.root'));
   assert.ok(!written.has('data/setup.sql'));
-  assert.doesNotMatch(written.get('data/.adp')!, /setup\.sql/);
+  assert.doesNotMatch(present(written.get('data/.adp'), "written.get('data/.adp')"), /setup\.sql/);
   assert.equal(written.get('data/plan.md'), '# Plan\n');
-  assert.doesNotMatch(written.get('data/.adp')!, /plan\.md/);
+  assert.doesNotMatch(present(written.get('data/.adp'), "written.get('data/.adp')"), /plan\.md/);
 });
 
 test('a project whose files are wrong is read as far as it goes, with what is wrong as errors', () => {
@@ -1206,10 +1230,19 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
   files.set('other/.adp', writeSettings(group(B, 'Other')));
   const read = readProject(files, CATALOGUE, TAKEN);
   assert.ok(read.root, 'a project with errors is still read');
-  assert.equal(read.root.folder!.parts[0].folder!.user, undefined);
+  assert.equal(
+    present(present(read.root.folder, 'read.root.folder').parts[0].folder, 'read.root.folder.parts[0].folder').user,
+    undefined,
+  );
   const codes = read.errors.map(error => error.code);
   assert.ok(codes.includes('unreadable-settings') && codes.includes('duplicate-id'), codes.join(' '));
-  assert.deepEqual(read.errors.find(error => error.code === 'unreadable-settings')!.paths, ['data/.user.adp']);
+  assert.deepEqual(
+    present(
+      read.errors.find(error => error.code === 'unreadable-settings'),
+      'the one asked of read.errors',
+    ).paths,
+    ['data/.user.adp'],
+  );
 });
 
 test('a level takes what its .adp says, or what its kind names, or what any folder takes', () => {
@@ -1312,7 +1345,10 @@ test("a user's .adp keeps the account and the settings one line each, after the 
   assert.deepEqual(read.plain.settings, read.settings.settings);
   assert.equal(writeSettings(read.settings), USER_FILE);
   /* a state that changes is the one line of the account, and no other */
-  const locked = writeSettings({ ...read.settings, account: { ...read.settings.account!, state: 'locked' } });
+  const locked = writeSettings({
+    ...read.settings,
+    account: { ...present(read.settings.account, 'read.settings.account'), state: 'locked' },
+  });
   const [was, is] = [USER_FILE.split('\n'), locked.split('\n')];
   assert.deepEqual(
     is.filter((line, at) => line !== was[at]),

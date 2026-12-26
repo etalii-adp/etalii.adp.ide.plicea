@@ -1,5 +1,6 @@
 /* A version of a tool says what its code takes of what Plicea lends (tool.json "imports"), and a version whose code
    takes what this Plicea does not lend is refused before its code runs (etalii.adp spec 116, part H, T036-T040). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -58,7 +59,13 @@ test('a package of a tool says what each side takes, and the service of this Pli
     assert.deepEqual(importsMissing(said.imports?.service, SERVICE_MODULES), []);
     /* a Plicea that lends less refuses it before its code runs */
     const fewer = { ...SERVICE_MODULES };
-    drop(fewer as Record<string, object>, Object.keys(said.imports!.service!)[0]!);
+    drop(
+      fewer as Record<string, object>,
+      present(
+        Object.keys(present(present(said.imports, 'said.imports').service, 'said.imports.service'))[0],
+        'Object.keys(said.imports.service)[0]',
+      ),
+    );
     assert.notEqual(importsRefused(said.imports?.service, fewer), '');
   } finally {
     await rm(out, { recursive: true, force: true });

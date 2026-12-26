@@ -20,6 +20,7 @@
     "plicea/type-names": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }],
     "typescript/no-base-to-string": "error",
+    "typescript/no-non-null-assertion": "error",
     "typescript/no-dynamic-delete": "error",
     "typescript/no-invalid-void-type": "error",
     "typescript/prefer-includes": "error",

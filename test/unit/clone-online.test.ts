@@ -4,6 +4,7 @@
    repository's real history, a commit is kept in the clone, a second page hears it, and GitHub out of reach is said
    with its reason, while a browser that keeps a clone works from it. Node's file system stands in for the browser's here, as browser-git does. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
@@ -148,7 +149,10 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
   const two = pageOf(shown);
   await two.signIn('ada@example.org');
   await two.wire.call(Projects.method.open, { projectId: atlas.id });
-  const item = solution.items.find(found => !found.container && found.parentId)!;
+  const item = present(
+    solution.items.find(found => !found.container && found.parentId),
+    'the one asked of solution.items',
+  );
   await one.wire.call(Solution.method.rename, { projectId: atlas.id, itemId: item.id, name: `${item.name} renamed` });
   /* the name is its level's .adp's: that is what is committed */
   const level = { itemId: item.parentId, path: '.adp' };
@@ -332,7 +336,10 @@ test('every account has Examples and Default, and adds, renames and deletes work
   );
   /* a workspace of one's own: added, renamed, a project made in it */
   let mine = await one.wire.call(Projects.method.createWorkspace, { name: 'Research' });
-  const research = mine.workspaces.find(workspace => workspace.name === 'Research')!;
+  const research = present(
+    mine.workspaces.find(workspace => workspace.name === 'Research'),
+    'the one asked of mine.workspaces',
+  );
   await assert.rejects(one.wire.call(Projects.method.createWorkspace, { name: 'research' }), /already/);
   mine = await one.wire.call(Projects.method.renameWorkspace, { workspaceId: research.id, name: 'Lab' });
   assert.ok(mine.workspaces.some(workspace => workspace.name === 'Lab'));
@@ -366,7 +373,10 @@ test('every account has Examples and Default, and adds, renames and deletes work
   );
   assert.ok(!after.projects.some(project => project.name === 'Lab Notes'));
   /* Default stays while it is the only one of one's own */
-  const defaultId = after.workspaces.find(workspace => workspace.name === 'Default')!.id;
+  const defaultId = present(
+    after.workspaces.find(workspace => workspace.name === 'Default'),
+    'the one asked of after.workspaces',
+  ).id;
   await assert.rejects(
     one.wire.call(Projects.method.deleteWorkspace, {
       workspaceId: defaultId,

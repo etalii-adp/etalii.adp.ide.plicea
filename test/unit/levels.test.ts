@@ -1,5 +1,6 @@
 /* The hierarchy a level at a time: what the storage answers and tells of the levels a connection holds open, and what a
    page that holds some levels open shows of a change. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import {
@@ -167,8 +168,8 @@ test('an item is revealed under the levels down to it, and a change in a level t
   const read = await backend.call(Solution.method.read, { projectId });
   const revealed = await backend.call(Solution.method.reveal, { projectId, itemIds: [id('Customer sync')] });
   assert.equal(revealed.levels[0].itemId, id('Atlas Platform'));
-  assert.equal(revealed.levels.at(-1)!.itemId, id('Pipelines'));
-  assert.ok(sentNames(revealed.levels.at(-1)!).includes('Customer sync'));
+  assert.equal(present(revealed.levels.at(-1), 'revealed.levels.at(-1)').itemId, id('Pipelines'));
+  assert.ok(sentNames(present(revealed.levels.at(-1), 'revealed.levels.at(-1)')).includes('Customer sync'));
   /* revealing holds no level open, and the revision has no gap */
   await backend.call(Solution.method.rename, {
     projectId,
@@ -196,7 +197,11 @@ test('Move takes an item to another level, tells both levels, and says in words 
 
   assert.equal((await move('Customer sync', 'Ingestion', 'Pipelines')).message, 'Moved Customer sync to Ingestion');
   const [change] = told();
-  const sent = (name: string): Sent => change.upserted.find(item => item.id === id(name))!;
+  const sent = (name: string): Sent =>
+    present(
+      change.upserted.find(item => item.id === id(name)),
+      'the one asked of change.upserted',
+    );
   assert.equal(sent('Customer sync').parentId, id('Ingestion'));
   assert.equal(sent('Customer sync').path.split('/').length, 2);
   assert.deepEqual(sent('Ingestion').children, [
@@ -286,9 +291,15 @@ test('a window opens with the items it kept the ids of and the levels it had ope
     assert.ok(!id || project.solution.byId(id), 'an item the window kept the id of was not read');
   }
   /* the root is open for everybody, whoever holds it */
-  const rows = kept.expandedIds.map(id => project.solution.byId(id)!).filter(row => row.children && row.parent);
+  const rows = kept.expandedIds
+    .map(id => present(project.solution.byId(id), 'project.solution.byId(id)'))
+    .filter(row => row.children && row.parent);
   assert.ok(
-    rows.every(row => project.solution.held(row, project.workbench) && row.children!.length === row.childCount),
+    rows.every(
+      row =>
+        project.solution.held(row, project.workbench) &&
+        present(row.children, 'row.children').length === row.childCount,
+    ),
   );
   assert.ok(rows.some(row => depth(row) > 1));
   /* the whole hierarchy was not read for it */
@@ -317,7 +328,11 @@ test('a window opens with the items it kept the ids of and the levels it had ope
 test('who holds a level open is counted, and the storage is told when nobody holds it or a level below it', async () => {
   const { backend, project, projectId } = await page();
   /* a level nobody opened says how many items it holds, and has none of them */
-  assert.ok(project.solution.root.children!.some(level => level.childCount && !level.children!.length));
+  assert.ok(
+    present(project.solution.root.children, 'project.solution.root.children').some(
+      level => level.childCount && !present(level.children, 'level.children').length,
+    ),
+  );
   const ingestion = child(project.solution.root, 'Ingestion');
   assert.equal(await project.solution.expand(ingestion, ROWS), true);
   const pipelines = child(ingestion, 'Pipelines');
@@ -354,8 +369,14 @@ test('an item somebody names and what a search finds are asked for once, and a p
   const everything = (await hierarchy(server.page().wire, projectId)).items;
   /* two items of a level the window never read */
   const unread = everything.filter(item => !project.solution.byId(item.id));
-  const first = unread.find(item => unread.some(other => other !== item && other.parentId === item.parentId))!;
-  const second = unread.find(other => other !== first && other.parentId === first.parentId)!;
+  const first = present(
+    unread.find(item => unread.some(other => other !== item && other.parentId === item.parentId)),
+    'the one asked of unread',
+  );
+  const second = present(
+    unread.find(other => other !== first && other.parentId === first.parentId),
+    'the one asked of unread',
+  );
   assert.equal(project.solution.seek(first.id, true), undefined);
   assert.equal(project.solution.seek(first.id, true), undefined);
   assert.equal(project.solution.seek(second.id), undefined);
@@ -366,7 +387,13 @@ test('an item somebody names and what a search finds are asked for once, and a p
   await soon();
   assert.deepEqual(backend.since('Solution.Reveal'), [first.id + ',' + second.id]);
   assert.equal(project.solution.seek(first.id, true)?.name, first.name);
-  assert.equal(project.solution.byId(first.id)!.parent!.id, first.parentId);
+  assert.equal(
+    present(
+      present(project.solution.byId(first.id), 'project.solution.byId(first.id)').parent,
+      'project.solution.byId(first.id).parent',
+    ).id,
+    first.parentId,
+  );
   assert.equal(asked(), 1);
   /* an item the storage does not have is asked for once, until the hierarchy changes */
   assert.equal(project.solution.seek('nosuchitem', true), undefined);
@@ -391,14 +418,23 @@ test('an item somebody names and what a search finds are asked for once, and a p
   assert.deepEqual(searched(), [first.kind]);
   assert.equal(asked(), 2);
   /* it is asked again when the hierarchy changed, for as long as somebody reads it */
-  const added = await project.solution.add(project.solution.byId(first.id)!.parent!, first.kind);
+  const added = await project.solution.add(
+    present(
+      present(project.solution.byId(first.id), 'project.solution.byId(first.id)').parent,
+      'project.solution.byId(first.id).parent',
+    ),
+    first.kind,
+  );
   await soon();
   assert.deepEqual(searched(), [first.kind]);
   assert.ok(project.solution.found(query).includes(added.item));
   await project.solution.remove(added.item);
   await soon();
   assert.deepEqual(searched(), [first.kind]);
-  await project.solution.rename(project.solution.byId(first.id)!, 'Another name');
+  await project.solution.rename(
+    present(project.solution.byId(first.id), 'project.solution.byId(first.id)'),
+    'Another name',
+  );
   await soon();
   assert.deepEqual(searched(), [], 'a search nobody read since is asked again');
   assert.equal((await project.solution.find(query)).length, ofKind().length);

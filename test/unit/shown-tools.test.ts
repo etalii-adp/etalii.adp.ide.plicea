@@ -1,6 +1,7 @@
 /* The tools a page shows of a set whose tools are loaded when first needed (etalii.adp spec 116, part I, FR-036,
    src/core/loader/client/shown.ts): a kind's view comes the first time it is asked for, the page is told so that it draws
    again, and a version a project runs stays in place of the one Plicea comes with. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
@@ -114,7 +115,7 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
   );
   assert.deepEqual(views.menuOf('netproj')(off, standIn()), []);
   assert.deepEqual(
-    views.runsOf('netproj')!([on, off], standIn()).map(one => one.label),
+    present(views.runsOf('netproj'), "views.runsOf('netproj')")([on, off], standIn()).map(one => one.label),
     ['Tests in netproj'],
   );
   /* a group has no tool of its own: the page draws it, and what is added to it shows all the same */

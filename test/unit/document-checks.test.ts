@@ -2,6 +2,7 @@
    src/core/platform/service/statement.ts, DocumentChecks): warnings of the item whose file it is, with Open as Text, which
    neither keep its tool from opening it nor refuse a change. The files of the examples have nothing wrong. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Problem, Writable } from '../../src/core/storage';
@@ -38,22 +39,30 @@ test('what is wrong in a file that its tool still reads is a warning of its item
   const was = await onDisk(TIMELINE);
   const timeline = await doc<TimelineDocument>(of);
   const wrong: Writable<TimelineDocument> = structuredClone(timeline);
-  wrong.connections = [...(wrong.connections ?? []), { from: wrong.elements[0]!.id!, to: 'nowhere' }];
+  wrong.connections = [
+    ...(wrong.connections ?? []),
+    { from: present(present(wrong.elements[0], 'wrong.elements[0]').id, 'wrong.elements[0].id'), to: 'nowhere' },
+  ];
   const mine = () => found(project.status.problems).filter(problem => problem.paths[0] === TIMELINE);
   /* changed in a terminal: the warning is there, on the timeline, and it opens as text */
   await typed(TIMELINE, JSON.stringify(wrong, null, 2) + '\n');
   await until('The warning of the timeline', () => mine().length === 1);
   const [warning] = mine();
-  assert.match(warning!.message, /nowhere/);
-  assert.equal(warning!.item.id, of.id);
-  assert.deepEqual([warning!.disables, warning!.action], [false, { label: 'Open as Text', path: TIMELINE }]);
+  assert.match(present(warning, 'warning').message, /nowhere/);
+  assert.equal(present(warning, 'warning').item.id, of.id);
+  assert.deepEqual(
+    [present(warning, 'warning').disables, present(warning, 'warning').action],
+    [false, { label: 'Open as Text', path: TIMELINE }],
+  );
   /* the timeline still opens and is still written */
   await until(
     'The document of the timeline',
     () => (project.content.doc<TimelineDocument>(of)?.connections?.length ?? 0) > (timeline.connections?.length ?? 0),
   );
-  const renamed = structuredClone(project.content.doc<TimelineDocument>(of)!) as Writable<TimelineDocument>;
-  renamed.elements[0]!.label = 'Decided';
+  const renamed = structuredClone(
+    present(project.content.doc<TimelineDocument>(of), 'the one asked of project'),
+  ) as Writable<TimelineDocument>;
+  present(renamed.elements[0], 'renamed.elements[0]').label = 'Decided';
   await project.content.write(of, renamed);
   assert.match(await onDisk(TIMELINE), /label: Decided,/);
   /* and once the file is right again, the warning is gone */

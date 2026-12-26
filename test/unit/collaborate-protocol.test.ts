@@ -1,5 +1,6 @@
 /* The messages of a collaboration (spec 102, contracts/protocol.md): the checks refuse what is not a message of the
    protocol, and their fields are the contract's tables, field for field (FR-036, FR-047). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
@@ -50,7 +51,9 @@ test('every message of the contract is checked, with the fields its row names an
     }
     assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
     for (const [type, fields] of rows) {
-      const own = FIELDS.get(checks[type as keyof typeof checks])!.filter(f => f !== 'v' && f !== 't');
+      const own = present(FIELDS.get(checks[type as keyof typeof checks]), 'the one asked of FIELDS').filter(
+        f => f !== 'v' && f !== 't',
+      );
       assert.deepEqual(own.sort(), fields.sort(), `${heading}: ${type}`);
     }
   }

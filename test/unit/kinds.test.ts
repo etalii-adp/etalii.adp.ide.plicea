@@ -1,5 +1,6 @@
 /* docs/kinds.md lists the kinds of the catalogue, and says of each what the catalogue says. It is written from the
    catalogue, never by hand: WRITE_KINDS=1 node test/unit/run.mjs kinds writes it again. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -42,13 +43,13 @@ const keptAs = (kind: (typeof KINDS)[number]): string =>
             : 'A folder';
 const opensIn = (kind: (typeof KINDS)[number]): string =>
   kind.tool ? WORDS[kind.tool] : isFile(kind) ? WORDS.code : 'Canvas';
-const labelOf = new Map(KINDS.map(kind => [kind.name!, kind.label!]));
+const labelOf = new Map(KINDS.map(kind => [present(kind.name, 'kind.name'), present(kind.label, 'kind.label')]));
 /* the kinds whose tool, which is not the text editor, reads the files of a project on a person's computer */
 const readsRealFiles = (): string[] =>
-  KINDS.filter(kind => kind.files && kind.tool && kind.tool !== 'code').map(kind => kind.label!);
+  KINDS.filter(kind => kind.files && kind.tool && kind.tool !== 'code').map(kind => present(kind.label, 'kind.label'));
 
 function written(): string {
-  const families = [...new Set(KINDS.map(kind => familyOf(kind.type!)))];
+  const families = [...new Set(KINDS.map(kind => familyOf(present(kind.type, 'kind.type'))))];
   const lines = [
     '# Element kinds',
     '',
@@ -72,9 +73,9 @@ function written(): string {
       '| Kind | Type | Kept as | Opens in | Takes |',
       '| --- | --- | --- | --- | --- |',
     );
-    for (const kind of KINDS.filter(one => familyOf(one.type!) === family)) {
+    for (const kind of KINDS.filter(one => familyOf(present(one.type, 'one.type')) === family)) {
       lines.push(
-        `| ${kind.label} | ${code(kind.type!)} | ${keptAs(kind)} | ${opensIn(kind)} | ${(kind.takes ?? []).map(name => labelOf.get(name)).join(', ')} |`,
+        `| ${kind.label} | ${code(present(kind.type, 'kind.type'))} | ${keptAs(kind)} | ${opensIn(kind)} | ${(kind.takes ?? []).map(name => labelOf.get(name)).join(', ')} |`,
       );
     }
   }

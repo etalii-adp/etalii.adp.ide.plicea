@@ -2,6 +2,7 @@
    without what authenticates, a size counted on request, and what is deleted for good: a repository, a workspace and
    a user that was deleted with its data kept, each gone from the disk with its file and its line, and no command of
    the history. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -28,10 +29,13 @@ async function withData() {
     optionIds: ['csharp'],
     recipeIds: ['docs'],
   });
-  const clone = created.project!.repository;
+  const clone = present(created.project, 'created.project').repository;
   await dana.wire.call(Projects.method.createWorkspace, { name: 'Lab' });
-  const data = setUp.data!;
-  const user = (await data.read()).users.find(one => one.id === userId)!;
+  const data = present(setUp.data, 'setUp.data');
+  const user = present(
+    (await data.read()).users.find(one => one.id === userId),
+    'the value',
+  );
   const [first, lab] = await data.workspaces(user);
   const [repository] = await data.repositories(user, first);
   const elsewhere = join(home, 'elsewhere');
@@ -79,7 +83,11 @@ test('a size is counted when it is asked for, told as it goes, kept in no file, 
   await admin.sizes.ended(first.id);
   /* the answer of the call that follows has every event before it */
   const read = await wire.call(Admin.method.readSizes, {});
-  const of = (id: string) => read.sizes.find(size => size.id === id)!;
+  const of = (id: string) =>
+    present(
+      read.sizes.find(size => size.id === id),
+      'read.sizes.find(size => size.id === id)',
+    );
   assert.equal(of(repository.id).state, SizeState.DONE);
   assert.ok(of(repository.id).bytes > 0n && of(repository.id).files > 0n && of(repository.id).at);
   /* a workspace is one walk of its folder: the clone and the files beside it */

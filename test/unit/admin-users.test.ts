@@ -2,6 +2,7 @@
    that is made gets its folder; what a user's .adp says of the name, the email and the state is the account's at once;
    a locked account is refused in words and its sign-ins end; what does not fit is said; and what the computer had
    before the set-up is taken in. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -50,7 +51,7 @@ async function made(name: string, withData = true): Promise<Made> {
     Made & {
       make?: () => Promise<DataFolder>;
     }
-  >({ folders, root, accounts, data: data!, users, ...(withData ? {} : { make }) });
+  >({ folders, root, accounts, data: present(data, 'data'), users, ...(withData ? {} : { make }) });
 }
 const edit = async (file: string, change: (text: string) => string): Promise<void> =>
   writeFile(file, change(await readFile(file, 'utf8')));

@@ -1,6 +1,7 @@
 /* Workspaces at the user portal (spec 101, user story 3; T024): the workspaces of who is signed in are folders of
    that person's own in the data folder; a clone and a new project go into one, each with its repository file; one is
    made, renamed and deleted; and no call answers a folder of another user. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -43,7 +44,12 @@ test('who signs in has the workspace Default, and a new project and a clone with
 
   const { project } = await dana.wire.call(Projects.method.create, { name: 'Web Shop', ...WEB });
   assert.deepEqual(
-    [project!.path, project!.repository, project!.workspaceId, project!.branch],
+    [
+      present(project, 'project').path,
+      present(project, 'project').repository,
+      present(project, 'project').workspaceId,
+      present(project, 'project').branch,
+    ],
     [join(home, 'web-shop'), join(home, 'web-shop'), first.id, 'main'],
   );
   /* a repository of its own, although the data folder around it is one: git of the data folder does not see it */
@@ -60,7 +66,10 @@ test('who signs in has the workspace Default, and a new project and a clone with
 
   const from = await shop('workspace-clone-from');
   const cloned = await dana.wire.call(Projects.method.clone, { address: from.repository });
-  assert.deepEqual([cloned.project!.repository, cloned.project!.workspaceId], [join(home, 'clone'), first.id]);
+  assert.deepEqual(
+    [present(cloned.project, 'cloned.project').repository, present(cloned.project, 'cloned.project').workspaceId],
+    [join(home, 'clone'), first.id],
+  );
   assert.deepEqual(await childrenOf(home), ['web-shop.adp', 'clone.adp']);
   const after = await read(dana);
   assert.deepEqual(
@@ -77,7 +86,10 @@ test('who signs in has the workspace Default, and a new project and a clone with
   /* a folder that is named is taken as before, and is in no workspace */
   const outside = join(root, '..', 'elsewhere', 'made');
   const other = await dana.wire.call(Projects.method.create, { name: 'Elsewhere', path: outside, ...WEB });
-  assert.deepEqual([other.project!.repository, other.project!.workspaceId], [outside, '']);
+  assert.deepEqual(
+    [present(other.project, 'other.project').repository, present(other.project, 'other.project').workspaceId],
+    [outside, ''],
+  );
   assert.equal((await read(dana)).workspaces[0].repositories, 2);
 });
 
@@ -98,10 +110,13 @@ test('a workspace is made, renamed and deleted, and a clone or a new project goe
   assert.equal((await refused(dana.wire.call(Projects.method.createWorkspace, { name: '  ' }))).code, 'incomplete');
 
   const { project } = await dana.wire.call(Projects.method.create, { name: 'Portal', workspaceId: client.id, ...WEB });
-  assert.deepEqual([project!.repository, project!.workspaceId], [join(user, 'client-work', 'portal'), client.id]);
+  assert.deepEqual(
+    [present(project, 'project').repository, present(project, 'project').workspaceId],
+    [join(user, 'client-work', 'portal'), client.id],
+  );
   const from = await shop('workspace-chosen-from');
   const cloned = await dana.wire.call(Projects.method.clone, { address: from.repository, workspaceId: client.id });
-  assert.equal(cloned.project!.repository, join(user, 'client-work', 'clone'));
+  assert.equal(present(cloned.project, 'cloned.project').repository, join(user, 'client-work', 'clone'));
 
   /* another name: the folder keeps its name, and so every clone in it its place */
   const renamed = await dana.wire.call(Projects.method.renameWorkspace, { workspaceId: client.id, name: 'Clients' });
@@ -166,7 +181,7 @@ test('no call answers or changes a workspace of another user', async () => {
 test('nobody opens, makes a project in, clones into or clones from a folder of another user by its path (FR-018)', async () => {
   const { dana, lee, root } = await portal();
   const { project } = await dana.wire.call(Projects.method.create, { name: 'Web Shop', ...WEB });
-  const hers = project!.repository;
+  const hers = present(project, 'project').repository;
   const theirs = join(root, 'users', 'lee-park', 'default');
   for (const [call, what] of [
     [() => lee.wire.call(Projects.method.add, { folder: hers }), 'opened'],
@@ -191,10 +206,10 @@ test('nobody opens, makes a project in, clones into or clones from a folder of a
   gitIn(hers)('add', '.');
   gitIn(hers)('commit', '--quiet', '-m', 'First');
   const cloned = await dana.wire.call(Projects.method.clone, { address: hers, folder: join(hers, '..', 'copy') });
-  assert.equal(cloned.project!.repository, join(hers, '..', 'copy'));
+  assert.equal(present(cloned.project, 'cloned.project').repository, join(hers, '..', 'copy'));
   const from = await shop('workspace-outside');
   const outside = await lee.wire.call(Projects.method.clone, { address: from.repository });
-  assert.equal(outside.project!.repository, join(theirs, 'clone'));
+  assert.equal(present(outside.project, 'outside.project').repository, join(theirs, 'clone'));
 });
 
 test('a link of a project reads no folder of another user of the data folder', () => {
@@ -213,7 +228,11 @@ test('a link of a project reads no folder of another user of the data folder', (
     [root, dana],
     [at('users', 'dana', 'default', 'shop'), elsewhere('started')],
   ]) {
-    assert.match(confinedLink(data, folder!, project!) ?? '', /is a folder of another account/, folder);
+    assert.match(
+      confinedLink(data, present(folder, 'folder'), present(project, 'project')) ?? '',
+      /is a folder of another account/,
+      folder,
+    );
   }
 });
 

@@ -2,6 +2,7 @@
    tab that is chosen, drawn by Tab and TabStrip of src/core/client/common/tool/shared/tabs.tsx (in the tool kit) and
    styled by src/core/client/common/css/tabs.css alone. These tests refuse a tab drawn or styled any other way, so that
    a new row of tabs uses the shared one rather than a look of its own. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -66,7 +67,7 @@ test('no style sheet but tabs.css styles a tab', () => {
     }
     const text = readFileSync(sheet, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, selectors] of text.matchAll(/([^{}]+)\{/g)) {
-      for (const selector of subjectOf(selectors!).split(',')) {
+      for (const selector of subjectOf(present(selectors, 'selectors')).split(',')) {
         if (!/^\s*@/.test(selector) && TAB_CLASS.test(selector)) {
           found.push(`${sheet}: ${selector.trim()}`);
         }

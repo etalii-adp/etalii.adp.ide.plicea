@@ -2,6 +2,7 @@
    compared and chosen, what a package and a place may be, and a project that runs a version of a folder and one of a
    git repository, with its own set while another project keeps the one Plicea comes with. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -187,19 +188,18 @@ test('what the tools lack of the tools they cannot run without is said, an optio
 
 test('every tool Plicea comes with needs what it is given', async () => {
   const { needsGiven } = await import('../../src/core/loader/loaded');
-  const named = USER_STATEMENTS.named!;
+  const named = present(USER_STATEMENTS.named, 'USER_STATEMENTS.named');
   const bundled = Object.fromEntries(Object.entries(named).map(([tool, said]) => [tool, needsGiven(said.needs)]));
   assert.ok(Object.keys(bundled).length > 60);
   const settled = settleNeeds(bundled, new Map());
   assert.deepEqual([...settled.refused, ...settled.errors, ...settled.warnings], []);
   /* and what each says is what its package says */
-  assert.deepEqual(bundled['knowledge-causal-loop-visualization']!.map(one => one.tool).sort(), [
-    'ide-hierarchy',
-    'ide-problems',
-    'ide-shell',
-    'ide-symbols',
-    'knowledge-causal-loop',
-  ]);
+  assert.deepEqual(
+    present(bundled['knowledge-causal-loop-visualization'], 'the one asked of bundled')
+      .map(one => one.tool)
+      .sort(),
+    ['ide-hierarchy', 'ide-problems', 'ide-shell', 'ide-symbols', 'knowledge-causal-loop'],
+  );
 });
 
 test('the places tools are found in are never set by a project, and the versions never by a person alone', () => {
@@ -345,7 +345,7 @@ test('a project runs the versions it chose of a folder and of a repository, and 
       join(scribbles, 'tool.json'),
       JSON.stringify({
         ...scribblesSaid,
-        imports: { service: { ...scribblesSaid.imports.service, [module!]: ['notLentAnywhere'] } },
+        imports: { service: { ...scribblesSaid.imports.service, [present(module, 'module')]: ['notLentAnywhere'] } },
       }),
     );
     /* code that would say so were it run */

@@ -2,6 +2,7 @@
    the clone is asked for again, through the relay's own code, and only what goes on failing is told, in words that say
    who refused. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -146,14 +147,14 @@ test('an answer that falls silent, before it starts or halfway, is given up and 
     {
       request: asked => {
         signals.push((asked as { signal?: AbortSignal }).signal);
-        return answered.shift()!();
+        return present(answered.shift(), 'answered.shift()')();
       },
     },
     [1, 1],
     20,
   );
   const read: number[] = [];
-  for await (const part of (await asks.request({ url: 'http://localhost/' })).body!) {
+  for await (const part of present((await asks.request({ url: 'http://localhost/' })).body, 'its body')) {
     read.push(...part);
   }
   assert.deepEqual(read, [1, 2]);

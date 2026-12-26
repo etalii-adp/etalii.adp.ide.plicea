@@ -2,6 +2,7 @@
    a time with its graph, a commit by itself, cherry-pick, revert and reset, and a file's difference, history and
    the commit of each of its lines. Each test makes a repository, and git in a terminal says what happened to it. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -297,7 +298,11 @@ test('the log is read a part at a time with its graph, and is kept to a branch, 
     terminal('--all'),
   );
   assert.deepEqual([whole.commits.length, whole.next], [8, '']);
-  const of = (message: string) => whole.commits.find(commit => commit.message === message)!;
+  const of = (message: string) =>
+    present(
+      whole.commits.find(commit => commit.message === message),
+      'the one asked of whole.commits',
+    );
   /* the real authors and moments, the first line of a message, and who committed where that is somebody else */
   assert.deepEqual(
     [of('Of the side').author, of('Of the side').authorEmail, of('Of the side').committer],
@@ -433,7 +438,10 @@ test('the log of a repository has a merge that changed nothing more, which the l
     log.commits.map(commit => [commit.lane, ...commit.parentLanes]),
   );
   const merge = await call(Git.method.readCommit, { projectId, hash: log.commits[3].hash });
-  assert.deepEqual([merge.commit!.parents.length, merge.files.map(file => file.path)], [2, ['docs/guide.md']]);
+  assert.deepEqual(
+    [present(merge.commit, 'merge.commit').parents.length, merge.files.map(file => file.path)],
+    [2, ['docs/guide.md']],
+  );
   assert.deepEqual(
     (await call(Git.method.log, { projectId, file: { itemId: id('Notes') } })).commits.map(commit => commit.message),
     ['Early', 'Late', 'As it was written'],
@@ -471,7 +479,12 @@ test('a commit is read with its whole message, the files it changed and the bran
 
   const found = await read(three);
   assert.deepEqual(
-    [found.commit!.message, found.fullMessage, found.commit!.fullHash, found.commit!.author],
+    [
+      present(found.commit, 'found.commit').message,
+      found.fullMessage,
+      present(found.commit, 'found.commit').fullHash,
+      present(found.commit, 'found.commit').author,
+    ],
     ['Three things', 'Three things\n\nA body.\n\nOf two paragraphs.', three, 'A test'],
   );
   assert.deepEqual(files(found), [
@@ -479,7 +492,13 @@ test('a commit is read with its whole message, the files it changed and the bran
     'docs/new.md ADDED',
     'docs/plain/free.txt RENAMED was docs/plain/loose.txt',
   ]);
-  assert.equal(found.files.find(file => file.path === 'docs/guide.md')!.itemId, id('Guide'));
+  assert.equal(
+    present(
+      found.files.find(file => file.path === 'docs/guide.md'),
+      'the one asked of found.files',
+    ).itemId,
+    id('Guide'),
+  );
   assert.deepEqual([...found.branches].sort(), ['main', 'side']);
   /* by the hash as git abbreviates it, and a commit only one branch has */
   assert.deepEqual(
@@ -828,7 +847,10 @@ test('a page reads the next part of a log that is longer than a part when it is 
   await until('the log is read', () => log.commits.length > 0);
   assert.deepEqual([said().length, log.more], [100, true]);
   await Promise.all([log.moreLog(), log.moreLog()]);
-  assert.deepEqual([said().length, log.more, log.commits.at(-1)!.message], [106, false, 'As it was written']);
+  assert.deepEqual(
+    [said().length, log.more, present(log.commits.at(-1), 'log.commits.at(-1)').message],
+    [106, false, 'As it was written'],
+  );
   assert.equal(new Set(said()).size, 106);
   await log.moreLog();
   assert.equal(log.commits.length, 106);

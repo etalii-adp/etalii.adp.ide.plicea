@@ -2,6 +2,7 @@
    on disk, on a clone and on the examples. A backend is handed in as a subject: a connection with the
    Atlas example open, and a way for somebody else to give an item another name. What the two cannot have in common is
    in the tests of each. */
+import { present } from '../../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import type { Backend } from '../../../src/core/storage/backend';
 import {
@@ -64,7 +65,10 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
         assert.ok(children.every(item => item.parentId === root.id && item.entered));
         assert.equal(root.childCount, children.length);
         assert.equal(root.path, '');
-        const ingestion = children.find(item => item.name === 'Ingestion')!;
+        const ingestion = present(
+          children.find(item => item.name === 'Ingestion'),
+          'the one asked of children',
+        );
         assert.deepEqual(
           [ingestion.container, ingestion.children, ingestion.childCount, ingestion.path],
           [true, [], 3, 'ingestion'],
@@ -155,7 +159,10 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
           [],
         );
 
-        const place = revealed.levels[2].items.find(item => item.name === 'Telemetry stream')!.path;
+        const place = present(
+          revealed.levels[2].items.find(item => item.name === 'Telemetry stream'),
+          'the one asked of revealed',
+        ).path;
         assert.match(place, /^ingestion\/pipelines\/telemetry-stream/);
         const byPlace = await call(Solution.method.reveal, { projectId, path: place });
         assert.equal(byPlace.itemId, id('Telemetry stream'));
@@ -174,7 +181,10 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
       'Find answers the items of some kinds, or the links, in the order they were made, with the levels down to them',
       async () => {
         const { call, projectId, all, close } = await subject();
-        const kind = all.find(item => item.name === 'Customer sync')!.kind;
+        const kind = present(
+          all.find(item => item.name === 'Customer sync'),
+          'the one asked of all',
+        ).kind;
         const found = await call(Solution.method.find, { projectId, kinds: [kind] });
         assert.deepEqual(
           found.itemIds,

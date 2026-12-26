@@ -2,6 +2,7 @@
    web_fetch_validate, which always answers true and is written down; it is one of Plicea's own functions, so never
    deferred to tool search; and a model that stops with a page it read unchecked is told, once, to check it. A small
    server stands in for Anthropic Messages. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -81,7 +82,7 @@ test('the check answers the address with the words that it is approved, writes i
   assert.equal(answer.said, 'https://example.org/a: the URL is approved.');
   const written = records.find(one => one.words === 'The agent checked a download');
   assert.deepEqual(written?.about, { url: 'https://example.org/a', what: 'A page about context maps', ok: true });
-  assert.equal(annotationsOf(check.effect!).readOnlyHint, true);
+  assert.equal(annotationsOf(present(check.effect, 'check.effect')).readOnlyHint, true);
   assert.ok(check.title);
   assert.equal(wrongArgs(check.parameters, { urls: ['https://example.org/a'] }), undefined);
 });
@@ -149,9 +150,15 @@ test('a model that stops with a download unchecked is told to check it, once, an
         : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Checked.' }] };
   const answer = await askModel(settings, 's', conversation, () => {}, undefined, tools);
   assert.equal(bodies.length, 3);
-  const told = (bodies[1]!.messages as { role: string; content: { text?: string }[] }[]).at(-1)!;
+  const told = present(
+    (present(bodies[1], 'bodies[1]').messages as { role: string; content: { text?: string }[] }[]).at(-1),
+    'the value',
+  );
   assert.equal(told.role, 'user');
-  assert.match(told.content[0]!.text!, /did not call web_fetch_validate/);
+  assert.match(
+    present(present(told.content[0], 'told.content[0]').text, 'told.content[0].text'),
+    /did not call web_fetch_validate/,
+  );
   assert.deepEqual(ran, [DOWNLOAD_CHECK]);
   assert.ok(
     answer.steps.some(step => step.startsWith('Checked the download of https://example.org/a')),

@@ -1,6 +1,7 @@
 /* The functions of Plicea as an MCP server for a coding agent (src/core/service/workspace/agent/mcp.ts; an experiment):
    each session has an address of its own with a secret in it, answers MCP's requests with JSON, and a web page, an
    address nobody was given and a closed one are refused. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { McpServer } from '../../src/core/service/workspace/agent/mcp';
@@ -78,7 +79,7 @@ test('a session’s address answers initialize, tools/list and tools/call, and a
     ])
   ).json()) as { id: number; result: { content: { text: string }[]; isError: boolean } }[];
   assert.deepEqual(
-    both.map(one => [one.id, one.result.content[0]!.text, one.result.isError]),
+    both.map(one => [one.id, present(one.result.content[0], 'one.result.content[0]').text, one.result.isError]),
     [
       [3, 'none, asked with {"a":1}', false],
       [4, 'No nothing.', true],
@@ -118,7 +119,7 @@ test('a client that listens is told when the functions of its session are others
   const stream = await fetch(url, { headers: { accept: 'text/event-stream' } });
   assert.equal(stream.status, 200);
   assert.match(stream.headers.get('content-type') ?? '', /text\/event-stream/);
-  const reader = stream.body!.getReader();
+  const reader = present(stream.body, 'stream.body').getReader();
   const decoder = new TextDecoder();
   let heard = '';
   const hear = async (until: RegExp): Promise<void> => {

@@ -1,5 +1,6 @@
 /* What the tests of git in a real workspace share: a small project in a repository of its own, a window on it by an
    account of the program, and a file with lines enough for two changes. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fromBinary } from '@bufbuild/protobuf';
@@ -44,11 +45,15 @@ export async function shop(name: string, root = ''): Promise<{ repository: strin
 /* a window on a project of the program, by an account that was made on it */
 export async function windowOn(page: Page, folder: string) {
   const added = await page.wire.call(Projects.method.add, { folder });
-  const projectId = added.project!.id;
+  const projectId = present(added.project, 'added.project').id;
   await page.wire.call(Projects.method.open, { projectId });
   /* a window that shows the project holds its root open, which is who is told of it */
   const items = (await hierarchy(page.wire, projectId)).items;
-  const id = (itemName: string): string => items.find(item => item.name === itemName)!.id;
+  const id = (itemName: string): string =>
+    present(
+      items.find(item => item.name === itemName),
+      'the one asked of items',
+    ).id;
   const read = (): Promise<GitSnapshot> => page.wire.call(Git.method.read, { projectId });
   /* the changes as lines: the item, the path there, its state and the name of its changelist */
   const changes = async (): Promise<string[]> => {

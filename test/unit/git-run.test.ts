@@ -2,6 +2,7 @@
    what a page sends never read as an option, no prompt, nothing run and no lock taken by a row that reads, and git's
    own words without what is secret in them. The repositories are made here, and git in a terminal says what happened
    to them. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { chmod, mkdir, readdir, readFile, utimes, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
@@ -484,22 +485,37 @@ test('the program starts another program where it runs git, asks git its version
     'src/service/run.mjs',
     'src/service/service-exe.mjs',
   ]);
-  const run = sources.find(([at]) => at === 'src/core/git/program/run.ts')![1];
+  const run = present(
+    sources.find(([at]) => at === 'src/core/git/program/run.ts'),
+    'the one asked of sources',
+  )[1];
   assert.equal(run.match(/execFile\(/g)?.length, 1, 'git is started in one place');
   /* where git is looked for it is asked its version and nothing else (git4idea's GitExecutableManager), and an
      installation starts the installer of Git for Windows it checked, or Apple's xcode-select, in one place */
-  const executable = sources.find(([at]) => at === 'src/core/git/program/executable.ts')![1];
+  const executable = present(
+    sources.find(([at]) => at === 'src/core/git/program/executable.ts'),
+    'the one asked of sources',
+  )[1];
   assert.equal(executable.match(/execFile\(/g)?.length, 1, 'git is asked its version in one place');
   assert.match(executable, /execFile\(\s*command,\s*\['--version'\]/);
-  const install = sources.find(([at]) => at === 'src/core/git/program/install.ts')![1];
+  const install = present(
+    sources.find(([at]) => at === 'src/core/git/program/install.ts'),
+    'the one asked of sources',
+  )[1];
   assert.equal(install.match(/execFile\(/g)?.length, 1, 'an installer is started in one place');
   assert.deepEqual([...install.matchAll(/\brun\(\s*([\w'-]+)/g)].map(m => m[1]).sort(), ["'xcode-select'", 'file']);
   /* a coding agent a person set (etalii.adp spec 115) is started in one place, with its command and arguments as set */
-  const acp = sources.find(([at]) => at === 'src/core/service/workspace/agent/acp.ts')![1];
+  const acp = present(
+    sources.find(([at]) => at === 'src/core/service/workspace/agent/acp.ts'),
+    'the one asked of sources',
+  )[1];
   assert.equal(acp.match(/\bspawn\(/g)?.length, 1, 'a coding agent is started in one place');
   /* the tools of the clone npm run application started it on are built again in one place, by the build's own script
      with Node (Reload of Settings > Tools, rebuildOwn) */
-  const loading = sources.find(([at]) => at === 'src/core/service/workspace/tool-loading.ts')![1];
+  const loading = present(
+    sources.find(([at]) => at === 'src/core/service/workspace/tool-loading.ts'),
+    'the one asked of sources',
+  )[1];
   assert.equal(loading.match(/\bspawn\(/g)?.length, 1, 'the tools of a clone are built in one place');
   assert.match(loading, /spawn\(\s*process\.execPath,\s*\[\s*join\(from, 'scripts', 'tool-index\.mjs'\)/);
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */

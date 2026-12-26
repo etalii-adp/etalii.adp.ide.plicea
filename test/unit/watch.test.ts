@@ -2,6 +2,7 @@
    handed on a moment after the last one; a change somebody makes in a terminal is told to the pages that hold its
    level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
    again every two seconds. */
+import { present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -282,7 +283,7 @@ async function shop(watching?: { watcher?: Watcher; timing?: Timing }, says?: (t
   const git = commit(folder);
   const { workspace } = await program({ watching, says });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   await page.wire.call(Solution.method.read, { projectId });
   await page.wire.call(Solution.method.expand, { projectId, itemId: 'docs0000' });

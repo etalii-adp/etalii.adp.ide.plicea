@@ -2,6 +2,7 @@
    service on the examples: the option that brings the nine tools of knowledge management with a document each, and the
    knowledge management example a project is made of as a copy. That a copy is its example's files under a name of
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { asText } from '../../src/core/platform/as-text';
 import { after, test } from 'node:test';
@@ -89,15 +90,20 @@ test('the wizard asks about knowledge management for every kind of solution, and
   const recipeIds = storage.catalogue.recipesFor('console', optionIds).map(recipe => recipe.id);
   const made = await storage.projects.create({ name: 'Thinking', sizeId: 'console', optionIds, recipeIds });
   const project = await opened(storage, made.id);
-  const area = project.solution.root.children!.find(child => child.name === 'Knowledge management');
+  const area = present(project.solution.root.children, 'project.solution.root.children').find(
+    child => child.name === 'Knowledge management',
+  );
   assert.ok(area, 'the project has no area for knowledge management');
   assert.equal(area.kind, 'area');
   assert.deepEqual(
-    area.children!.map(child => [child.name, child.kind]),
+    present(area.children, 'area.children').map(child => [child.name, child.kind]),
     TOOLS.map(([, name, kind]) => [name, kind]),
   );
   for (const [, name, kind, holds] of TOOLS) {
-    const item = area.children!.find(child => child.name === name)!;
+    const item = present(
+      present(area.children, 'area.children').find(child => child.name === name),
+      'the one asked of area.children',
+    );
     assert.ok(storage.catalogue.kinds[kind].tool, `${kind} has no tool`);
     const doc = await read(project, item);
     /* a document that is a text holds a heading, and every other one a list */
@@ -106,49 +112,55 @@ test('the wizard asks about knowledge management for every kind of solution, and
     assert.deepEqual(links(doc), [], `${name} starts with a link to an item that is not there`);
   }
   /* a starter is about the item it is in */
-  const mind = await read(project, area.children![0]);
-  assert.equal(mind!.root.text, 'Mind map');
-  assert.ok(mind!.root.children.length >= 3);
+  const mind = await read(project, present(area.children, 'area.children')[0]);
+  assert.equal(present(mind, 'mind').root.text, 'Mind map');
+  assert.ok(present(mind, 'mind').root.children.length >= 3);
   /* the arrows and the edges of a starter are between elements that are there */
   const started = (kind: string): Promise<Json | null> =>
     read(
       project,
-      area.children!.find(child => child.kind === kind)!,
+      present(
+        present(area.children, 'area.children').find(child => child.kind === kind),
+        'the one asked of area.children',
+      ),
     );
   const loops = await started('causalloop');
-  for (const link of loops!.links) {
-    assert.ok(loops!.variables[link.from] && loops!.variables[link.to]);
+  for (const link of present(loops, 'loops').links) {
+    assert.ok(present(loops, 'loops').variables[link.from] && present(loops, 'loops').variables[link.to]);
   }
   const graph = await started('depgraph');
-  const nodes = new Set(graph!.elements.map((node: Json) => node.id));
-  for (const relation of graph!.relations) {
+  const nodes = new Set(present(graph, 'graph').elements.map((node: Json) => node.id));
+  for (const relation of present(graph, 'graph').relations) {
     assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
   }
   const map = await started('wardley');
-  for (const [component, needs] of map!.needs) {
-    assert.ok(map!.components[component] && map!.components[needs]);
+  for (const [component, needs] of present(map, 'map').needs) {
+    assert.ok(present(map, 'map').components[component] && present(map, 'map').components[needs]);
   }
   const timeline = await started('timeline');
   assert.ok(
-    timeline!.elements.some((element: Json) => !element.end),
+    present(timeline, 'timeline').elements.some((element: Json) => !element.end),
     'the timeline starts without a moment',
   );
-  const elementIds = new Set(timeline!.elements.map((element: Json) => element.id));
-  for (const connection of timeline!.connections) {
+  const elementIds = new Set(present(timeline, 'timeline').elements.map((element: Json) => element.id));
+  for (const connection of present(timeline, 'timeline').connections) {
     assert.ok(elementIds.has(connection.from) && elementIds.has(connection.to));
   }
   const hype = await started('hypegraph');
-  for (const influence of hype!.influences) {
-    assert.ok(hype!.trends[influence.to] && (hype!.trends[influence.trend] || hype!.triggers[influence.trigger]));
+  for (const influence of present(hype, 'hype').influences) {
+    assert.ok(
+      present(hype, 'hype').trends[influence.to] &&
+        (present(hype, 'hype').trends[influence.trend] || present(hype, 'hype').triggers[influence.trigger]),
+    );
   }
   /* a table starts with a title, a row for each id, views, and relations to rows that are there */
   const table = await started('knowledgetable');
-  assert.equal(table!.properties[0].title, true);
-  assert.ok(table!.views.length >= 2);
-  const rows = new Set(table!.rows.map((row: Json) => row.id));
-  assert.equal(rows.size, table!.rows.length);
-  const relation = table!.properties.find((property: Json) => property.type === 'relation');
-  const related = table!.rows.flatMap((row: Json) =>
+  assert.equal(present(table, 'table').properties[0].title, true);
+  assert.ok(present(table, 'table').views.length >= 2);
+  const rows = new Set(present(table, 'table').rows.map((row: Json) => row.id));
+  assert.equal(rows.size, present(table, 'table').rows.length);
+  const relation = present(table, 'table').properties.find((property: Json) => property.type === 'relation');
+  const related = present(table, 'table').rows.flatMap((row: Json) =>
     (row.cells ?? []).flatMap((cell: Json) => (cell.property === relation.id ? (cell.rows ?? []) : [])),
   );
   assert.ok(related.length);
@@ -159,7 +171,10 @@ test('the wizard asks about knowledge management for every kind of solution, and
 
 test('the wizard offers the project that opens, the knowledge management example, the field service app and the orchestral scores to make a copy of', async () => {
   const storage = await page();
-  const opens = storage.projects.list.find(project => project.name === 'Atlas Platform')!;
+  const opens = present(
+    storage.projects.list.find(project => project.name === 'Atlas Platform'),
+    'the one asked of storage.projects.list',
+  );
   assert.deepEqual(
     storage.catalogue.examples.map(one => [one.id, one.name]),
     [
@@ -190,7 +205,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   const root = project.solution.root;
   assert.equal(root.name, 'Charging Copy');
   assert.deepEqual(
-    root.children!.map(child => [child.name, child.kind]),
+    present(root.children, 'root.children').map(child => [child.name, child.kind]),
     [
       ['Knowledge', 'area'],
       ['Explore', 'area'],
@@ -200,30 +215,40 @@ test('a copy of the knowledge management example has its nine tools in four area
     ],
   );
   /* a drawing holds no link and nothing leads to it: it is an item of "Explore" beside the tools that are tied */
-  const drawings = root.children!.flatMap(area => area.children ?? []).filter(item => item.kind === 'scribbles');
+  const drawings = present(root.children, 'root.children')
+    .flatMap(area => area.children ?? [])
+    .filter(item => item.kind === 'scribbles');
   assert.deepEqual(
     drawings.map(drawing => [drawing.name, drawing.parent?.name]),
     [['Charging day', 'Explore']],
   );
-  const tools = root.children!.flatMap(area => area.children ?? []).filter(item => item.kind !== 'scribbles');
+  const tools = present(root.children, 'root.children')
+    .flatMap(area => area.children ?? [])
+    .filter(item => item.kind !== 'scribbles');
   assert.deepEqual([...new Set(tools.map(tool => tool.kind))].sort(), EXAMPLE_TOOLS.map(tool => tool[2]).sort());
   /* what is known is in the tables of the first area, and every other tool is there once */
   assert.deepEqual(
-    root.children![0].children!.map(table => [table.name, table.kind]),
+    present(present(root.children, 'root.children')[0].children, 'root.children[0].children').map(table => [
+      table.name,
+      table.kind,
+    ]),
     ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledgetable']),
   );
   assert.equal(tools.length, EXAMPLE_TOOLS.length + 4);
   /* the areas show their items along the arrows between them */
-  for (const area of root.children!.slice(0, 4)) {
-    assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
+  for (const area of present(root.children, 'root.children').slice(0, 4)) {
+    assert.ok(present(area.flows, 'area.flows').length >= 1, `${area.name} has no arrow`);
   }
-  assert.equal(root.flows!.length, 3);
-  assert.equal(root.notes!.length, 1);
+  assert.equal(present(root.flows, 'root.flows').length, 3);
+  assert.equal(present(root.notes, 'root.notes').length, 1);
 
   const ids = new Map(items(project).map(item => [item.id, item]));
   const leads = new Map<string, Set<string>>();
   for (const tool of tools) {
-    const holds = TOOLS.find(one => one[2] === tool.kind)![3];
+    const holds = present(
+      TOOLS.find(one => one[2] === tool.kind),
+      'TOOLS.find(one => one[2] === tool.kind)',
+    )[3];
     const doc = await read(project, tool);
     /* the requirements are a text, the file of ADP's designer, which names no item of the project: the others lead
        to it */
@@ -253,7 +278,7 @@ test('a copy of the knowledge management example has its nine tools in four area
     grew = false;
     for (const [from, to] of leads) {
       for (const id of to) {
-        if (ids.get(id)!.kind !== 'doc' && reached.has(from) !== reached.has(id)) {
+        if (present(ids.get(id), 'ids.get(id)').kind !== 'doc' && reached.has(from) !== reached.has(id)) {
           reached.add(from).add(id);
           grew = true;
         }
@@ -264,19 +289,26 @@ test('a copy of the knowledge management example has its nine tools in four area
   /* a relation of a table names rows that are there, of the table it says: its own, or that of another item; one to
      the items of the project names what the links above reach */
   let related = 0;
-  for (const tool of root.children![0].children!) {
-    const table = (await read(project, tool))!;
+  for (const tool of present(present(root.children, 'root.children')[0].children, 'root.children[0].children')) {
+    const table = present(await read(project, tool), '(await read(project, tool))');
     assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
     for (const property of table.properties.filter(
       (one: Json) => one.type === 'relation' && one.target !== 'project',
     )) {
       const target = property.target ? ids.get(property.target as string) : tool;
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
-      const there = new Set((await read(project, target!))!.rows.map((row: Json) => row.id));
+      const there = new Set(
+        present(await read(project, present(target, 'target')), '(await read(project, target))').rows.map(
+          (row: Json) => row.id,
+        ),
+      );
       for (const row of table.rows) {
         for (const cell of row.cells ?? []) {
           for (const one of cell.property === property.id ? (cell.rows ?? []) : []) {
-            assert.ok(there.has(one.row), `${tool.name} relates to ${one.row}, which is no row of ${target!.name}`);
+            assert.ok(
+              there.has(one.row),
+              `${tool.name} relates to ${one.row}, which is no row of ${present(target, 'target').name}`,
+            );
             related++;
           }
         }
@@ -285,7 +317,7 @@ test('a copy of the knowledge management example has its nine tools in four area
   }
   assert.ok(related >= 20, `the tables relate to ${related} rows only`);
   /* the document that says how to read the project (a copy is a repository of its own, without the example's history) */
-  const text = await read(project, root.children![4]);
+  const text = await read(project, present(root.children, 'root.children')[4]);
   assert.match(asText(text), /Smart charging/i);
 });
 
