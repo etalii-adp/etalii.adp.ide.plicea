@@ -3,6 +3,7 @@
    offer them). What a build or a run writes shows in the Console tool window (ide-console). What it shows is worked out
    in runner.ts. */
 import type { VNode } from 'preact';
+import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { DotnetRuns } from './runner';
 
@@ -28,9 +29,24 @@ export const RunBar = ({
 }): VNode => {
   const busy = runs.doing !== null;
   return (
-    <div class="net-bar" role="toolbar" aria-label="Build and run">
+    <ActionBar
+      label="Build and run"
+      doing={
+        runs.doing === 'build'
+          ? 'Building'
+          : runs.doing === 'test'
+            ? 'Testing'
+            : runs.running
+              ? 'Running'
+              : runs.built === false
+                ? 'Build failed'
+                : runs.built
+                  ? 'Built'
+                  : ''
+      }
+    >
       <select
-        class="in net-config"
+        class="in cd-config"
         title="Build type"
         aria-label="Build type"
         value={configuration}
@@ -66,19 +82,6 @@ export const RunBar = ({
           Stop
         </button>
       ) : null}
-      <span class="net-doing" aria-live="polite">
-        {runs.doing === 'build'
-          ? 'Building'
-          : runs.doing === 'test'
-            ? 'Testing'
-            : runs.running
-              ? 'Running'
-              : runs.built === false
-                ? 'Build failed'
-                : runs.built
-                  ? 'Built'
-                  : ''}
-      </span>
-    </div>
+    </ActionBar>
   );
 };

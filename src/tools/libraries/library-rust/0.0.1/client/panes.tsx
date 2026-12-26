@@ -2,6 +2,7 @@
    profile, Build, Check, the program to run, Run and Stop, as RustRover's toolbar offers them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in look.ts and runner.ts. */
 import type { VNode } from 'preact';
+import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { PROFILES } from '../calls';
 import type { RustActions } from './look';
@@ -12,9 +13,9 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
   const { runs } = d;
   const busy = runs.doing !== null;
   return (
-    <div class="rust-bar" role="toolbar" aria-label="Build and run">
+    <ActionBar label="Build and run" doing={doingOf(runs)}>
       <select
-        class="in rust-config"
+        class="in cd-config"
         title="Profile"
         aria-label="Profile"
         value={d.profile}
@@ -45,7 +46,7 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
       {d.programs.length ? (
         <>
           <select
-            class="in rust-config"
+            class="in cd-config"
             title="Program to run"
             aria-label="Program to run"
             value={d.program}
@@ -71,9 +72,6 @@ export const RunBar = ({ d }: { d: RustActions }): VNode => {
           Stop
         </button>
       ) : null}
-      <span class="rust-doing" aria-live="polite">
-        {doingOf(runs)}
-      </span>
-    </div>
+    </ActionBar>
   );
 };
