@@ -129,6 +129,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     'pdf',
     'ruststructure',
     'sankey',
+    'scene-story',
     'scribbles',
     'snmp',
   ]);
