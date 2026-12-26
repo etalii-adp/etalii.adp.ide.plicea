@@ -3,7 +3,8 @@
   "plugins": [
     "typescript",
     "import",
-    "unicorn"
+    "unicorn",
+    "jsx-a11y"
   ],
   "jsPlugins": [
     "./scripts/lint-rules.mjs"
@@ -17,6 +18,13 @@
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error",
+    "plicea/callback-takes-its-own": "error",
+    "plicea/no-fixed-address": "error",
+    "plicea/replaced-groups": "error",
+    "plicea/state-from-callback": "error",
+    "unicorn/no-thenable": "error",
+    "unicorn/prefer-number-properties": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
@@ -223,7 +231,10 @@
         "typescript/no-unsafe-return": "off",
         "typescript/require-array-sort-compare": "off",
         "plicea/linear-regex": "off",
-        "plicea/reduce-initial-value": "off"
+        "plicea/reduce-initial-value": "off",
+        "plicea/callback-takes-its-own": "off",
+        "plicea/no-fixed-address": "off",
+        "unicorn/no-thenable": "off"
       }
     },
     {

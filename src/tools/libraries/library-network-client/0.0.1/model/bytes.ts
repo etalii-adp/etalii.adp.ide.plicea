@@ -9,7 +9,9 @@ export function fromHex(text: string): Uint8Array {
   if (!HEX.test(digits) || digits.length % 2) {
     throw new Error('The message is not in hex: two digits, 0 to 9 and a to f, to a byte.');
   }
-  return Uint8Array.from({ length: digits.length / 2 }, (_, at) => parseInt(digits.slice(2 * at, 2 * at + 2), 16));
+  return Uint8Array.from({ length: digits.length / 2 }, (_, at) =>
+    Number.parseInt(digits.slice(2 * at, 2 * at + 2), 16),
+  );
 }
 export const toHex = (bytes: Uint8Array, between = ' '): string =>
   Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(between);

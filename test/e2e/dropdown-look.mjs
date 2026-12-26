@@ -158,7 +158,7 @@ try {
                   style.backgroundImage.includes('svg') &&
                   style.backgroundSize === '16px 16px' &&
                   style.backgroundPositionY === '50%',
-                room: parseFloat(style.paddingRight) >= 26,
+                room: Number.parseFloat(style.paddingRight) >= 26,
               };
             })(),
             options: [...place.querySelectorAll('option')].map(option => {

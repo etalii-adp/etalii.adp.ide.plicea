@@ -745,7 +745,7 @@ test('a shape is added at the size its primitive is dropped at divided by the zo
   /* a size is kept in tenths */
   assert.deepEqual(sized(3).slice(2), [40, 26.7]);
   /* a zoom that is none is as 100% */
-  for (const zoom of [0, -1, NaN, Infinity]) {
+  for (const zoom of [0, -1, Number.NaN, Infinity]) {
     assert.deepEqual(sized(zoom), [240, 160, 120, 80]);
   }
 });
@@ -754,7 +754,7 @@ test('a shape of a primitive the tool has not, and one at a place that is none, 
   assert.deepEqual(addShape(MIXED, 'basic/blob', [0, 0]), { doc: MIXED, ids: [] });
   assert.equal(addShape(MIXED, 'basic/blob', [0, 0]).doc, MIXED);
   assert.equal(addShape(MIXED, 'rectangle', [0, 0]).doc, MIXED);
-  assert.equal(addShape(MIXED, 'basic/star', [NaN, 0]).doc, MIXED);
+  assert.equal(addShape(MIXED, 'basic/star', [Number.NaN, 0]).doc, MIXED);
   assert.equal(addShape(MIXED, 'basic/star', [0, Infinity]).doc, MIXED);
 });
 
