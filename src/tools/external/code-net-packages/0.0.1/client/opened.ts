@@ -15,7 +15,8 @@
 
    Every change is made in the text of the file, and of the projects where they change with it, by a splice of
    library-dotnet, one step of Undo (operations.ts). What nuget.org says is asked through the tool's service (live.ts); a
-   known vulnerability, and what a restore finds wrong, are listed in the Problems. How a person looks at the list is
+   known vulnerability, what a restore finds wrong, and why nuget.org cannot be reached for as long as it cannot, are
+   listed in the Problems. How a person looks at the list is
    this browser's. */
 import { h, type VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';

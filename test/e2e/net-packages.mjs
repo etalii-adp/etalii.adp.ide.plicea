@@ -2,7 +2,8 @@
    Grid Loss Explorer it lists the packages of Directory.Packages.props with what is newer, gives one another version, adds a
    package a search found to a project and takes it out again, each one step of Undo over every file it changed, moves
    the versions a project says itself to the file, and restores, after which the packages the others bring along are
-   listed and a vulnerable one is in the Problems. A plain Directory.Packages.props is made one from the File System
+   listed and a vulnerable one is in the Problems. Where nuget.org is out of reach, the Problems say why until Refresh
+   reaches it. A plain Directory.Packages.props is made one from the File System
    view. The sash between the list and the details gives the details the room it is dragged to, beside the list and
    below it. nuget.org is answered by the test (test/support/nuget-answers.mjs), and dotnet by a script of it, so the walk
    needs neither. It needs dist/ (npm run build). With SCREENSHOT=<image.png> it also takes the tool's image for the
