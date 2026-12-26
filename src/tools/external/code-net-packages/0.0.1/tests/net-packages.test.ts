@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { newCsproj } from '../../../code-net-project/0.0.1/disk/starter';
 import { centralOf, packageOf, readCsproj, readPackagesProps } from '../../../../libraries/library-dotnet/0.0.1/public';
+import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import type { Finding } from '../../../../../core/platform/service/statement';
+import { askAgain, enter, leave, lookIn, lookUp } from '../client/live';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
 import { newEmptyFile } from '../disk/starter';
 import {
@@ -177,6 +179,77 @@ test('a search asks the second address where the first does not answer, and says
     searched(answering({ [first]: new Error('down'), [second]: new Error('down') }), '', false, 0),
     /nuget\.org cannot be reached: down\. Check the connection/,
   );
+});
+
+test('a connection that fails for a moment is tried once more, and one that keeps failing says the reason behind it', async () => {
+  let times = 0;
+  const { packages } = await briefsOf(
+    address => {
+      times++;
+      return times === 1 ? Promise.reject(new TypeError('fetch failed')) : answering(NEWTONSOFT)(address);
+    },
+    ['Newtonsoft.Json'],
+  );
+  assert.equal(packages.length, 1);
+  const refused = (cause: Error): Ask => answering({ 'https://': new TypeError('fetch failed', { cause }) });
+  const reason = new Error('getaddrinfo ENOTFOUND api.nuget.org');
+  await assert.rejects(
+    briefsOf(refused(reason), ['Polly']),
+    /cannot be reached: getaddrinfo ENOTFOUND api\.nuget\.org\./,
+  );
+  const each = new AggregateError([new Error('connect ETIMEDOUT 192.0.2.1:443')]);
+  await assert.rejects(briefsOf(refused(each), ['Polly']), /cannot be reached: connect ETIMEDOUT 192\.0\.2\.1:443\./);
+});
+
+test('what nuget.org did not answer is a problem until it answers, and none once the page is closed', async () => {
+  const item = { id: 'packages-file' } as Item;
+  let isDown = true;
+  let problems: readonly string[] = [];
+  const host = {
+    service: {
+      call: (_item: Item, name: string, { ids = [] }: { ids?: readonly string[] }) =>
+        isDown
+          ? Promise.reject(new Error('down'))
+          : Promise.resolve(
+              name === 'packages' ? { packages: ids.map(id => ({ id, versions: [] })), unknown: [] } : null,
+            ),
+    },
+    problems: {
+      report: (_item: Item, found: ReadonlyArray<{ message: string }>) => {
+        problems = found.map(one => one.message);
+      },
+    },
+  } as unknown as ToolHost;
+  enter(item);
+  await lookUp(host, item, ['One', 'Two']);
+  await lookIn(host, item, 'One', '1.0.0');
+  assert.deepEqual(problems, ['down'], 'the same reason is said once');
+  isDown = false;
+  /* another package that is answered does not answer for those */
+  await lookUp(host, item, ['Three']);
+  await lookIn(host, item, 'One', '1.0.0');
+  assert.deepEqual(problems, ['down']);
+  await askAgain(host, item);
+  assert.deepEqual(problems, [], 'they are answered');
+  /* as Refresh asks */
+  isDown = true;
+  await lookUp(host, item, ['One', 'Two'], true);
+  assert.deepEqual(problems, ['down']);
+  isDown = false;
+  await askAgain(host, item);
+  assert.deepEqual(problems, [], 'what was known already and failed when it was asked afresh is answered');
+  isDown = true;
+  await lookUp(host, item, ['Gone']);
+  assert.deepEqual(problems, ['down']);
+  isDown = false;
+  await lookUp(host, item, ['One', 'Two'], true);
+  assert.deepEqual(problems, [], 'Refresh takes it away');
+  isDown = true;
+  await lookUp(host, item, ['One'], true);
+  leave(host, item);
+  assert.deepEqual(problems, [], 'the page is closed');
+  await lookUp(host, item, ['Four']);
+  assert.deepEqual(problems, [], 'an answer after that says nothing');
 });
 
 test('a restore says which packages others brought along, and who needs them', () => {
