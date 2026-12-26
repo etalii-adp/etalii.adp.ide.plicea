@@ -12,7 +12,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import type { GitHttpResponse } from 'isomorphic-git';
 import http from 'isomorphic-git/http/node';
 import { reasonOf } from '../../src/core/client/worker/online';
-import { patient } from '../../src/core/client/worker/patient';
+import { patient, repeated } from '../../src/core/client/worker/patient';
 import { bringUp, type Published } from '../../src/core/client/worker/published';
 import { browserGit } from '../../src/core/git/browser';
 import { gitIn } from './on-disk';
@@ -163,4 +163,17 @@ test('an answer that falls silent, before it starts or halfway, is given up and 
     [true, true, false],
     'the ones given up are ended',
   );
+});
+
+test('a file that does not load is asked for again, and what went wrong last is said once the waits are over', async () => {
+  let asked = 0;
+  const failing = (times: number) => () => {
+    asked++;
+    return asked <= times ? Promise.reject(new Error(`refused ${asked}`)) : Promise.resolve('loaded');
+  };
+  assert.equal(await repeated(failing(2), [1, 1]), 'loaded');
+  assert.equal(asked, 3);
+  asked = 0;
+  await assert.rejects(repeated(failing(9), [1, 1]), /refused 3/);
+  assert.equal(asked, 3);
 });

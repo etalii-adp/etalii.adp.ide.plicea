@@ -12,6 +12,17 @@ import { asText } from '../../../platform/as-text';
     storage it cannot reach, with Try Again (amendment 1, research R13). */
 export const CLONE_FAILED = 'clone-failed';
 
+/** Where the clone stands, as the worker says it (src/core/client/worker/online.ts); `gone` where there is no worker that
+    serves, since it or something it runs with could not be loaded. */
+export type CloneState =
+  | { state: 'preparing' }
+  | { state: 'ready'; outcome: string; record: { differs?: boolean } }
+  | { state: 'kept'; reason: string; record: { differs?: boolean } }
+  | { state: 'failed'; reason: string; asks?: boolean; gone?: boolean };
+
+/** What a page says where the worker could not be loaded, or could not load what it runs with. */
+export const NOT_STARTED = 'A part of Plicea could not be loaded from the website.';
+
 /** What crosses a port besides the envelopes. */
 export type PortWord = { open: true; session: string } | { closed: string };
 

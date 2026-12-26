@@ -13,12 +13,20 @@ const types = {
   '.json': 'application/json',
 };
 
-/* answers with { url, close } once it listens; port 0 takes a free one */
+/* answers with { url, close, refuse } once it listens; port 0 takes a free one. `refuse(path, times)` answers the next
+   `times` requests for a path that ends in `path` with 503, as a site may while a new version is published, and
+   answers with how many it still refuses: also those of a worker, which a test cannot see from the page */
 export function serve(root, port = 0) {
+  const refused = { path: '', times: 0 };
   const server = createServer(async (request, response) => {
     let path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     if (path.endsWith('/')) {
       path += 'index.html';
+    }
+    if (refused.times > 0 && path.endsWith(refused.path)) {
+      refused.times--;
+      response.writeHead(503).end();
+      return;
     }
     const file = join(root, normalize(path));
     if (!file.startsWith(root)) {
@@ -41,6 +49,10 @@ export function serve(root, port = 0) {
     server.listen(port, '127.0.0.1', () =>
       resolve({
         url: `http://localhost:${server.address().port}/`,
+        refuse: (path, times) => {
+          Object.assign(refused, { path, times });
+          return () => refused.times;
+        },
         close: () => new Promise(done => server.close(done)),
       }),
     ),
