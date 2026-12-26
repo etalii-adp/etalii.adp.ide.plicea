@@ -113,6 +113,19 @@ const written = (kind, name, text) => async page => {
   await page.locator('#doc .code .marks i').first().waitFor();
   await page.waitForTimeout(5000);
 };
+/* What the language of a query offers behind the first place where this is written, as Ctrl+Space shows it; the query
+   stays as it is. */
+const offeredAfter = text => async page => {
+  const field = page.locator('#doc .code textarea');
+  await field.waitFor();
+  await field.focus();
+  await field.evaluate((area, written) => {
+    const at = area.value.indexOf(written) + written.length;
+    area.setSelectionRange(at, at);
+  }, text);
+  await page.keyboard.press('Control+Space');
+  await page.locator('body > .code-help.offered [role="option"]').first().waitFor();
+};
 const JSON_TEXT = `{
   "meter": "E-0042-7781",
   "phase": "L1",
@@ -451,9 +464,51 @@ const IMAGES = [
   },
   {
     file: 'query.png',
-    tools: ['analysis-query'],
+    tools: ['data-query-sql', 'language-sql', 'library-language-query'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Queries', 'Peak load by feeder'],
+    act: offeredAfter('where r.'),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'graphql-query.png',
+    tools: ['data-query-graphql', 'language-graphql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Open outages by region'],
+    act: offeredAfter('feeder {\n      '),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'sparql-query.png',
+    tools: ['data-query-sparql', 'language-sparql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Overloaded transformers'],
+    act: offeredAfter('FILTER ('),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'cypher-query.png',
+    tools: ['data-query-cypher', 'language-cypher'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Customers behind a substation'],
+    act: offeredAfter('RETURN f.'),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'kql-query.png',
+    tools: ['data-query-kql', 'language-kql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Late pipelines'],
+    act: offeredAfter('| where '),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'promql-query.png',
+    tools: ['data-query-promql', 'language-promql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Gateway error rate'],
+    act: offeredAfter('sum by (route) ('),
+    undo: page => page.keyboard.press('Escape'),
   },
   {
     file: 'csharp-file.png',

@@ -1,0 +1,6 @@
+// The pipelines whose readings arrived late in the last day, an hour at a time
+IngestionLog
+| where Timestamp > ago(1d)
+| summarize Late = countif(DelaySeconds > 300), Longest = max(DelaySeconds) by Pipeline, bin(Timestamp, 1h)
+| where Late > 0
+| order by Longest desc
