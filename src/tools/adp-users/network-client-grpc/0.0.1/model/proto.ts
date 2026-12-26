@@ -116,7 +116,7 @@ class Reader {
   }
   private number(): number {
     const { text } = this.next();
-    const value = Number(text.replace(/^([+-]?)0([0-7]+)$/, '$10o$2'));
+    const value = Number(text.replace(/^(?<sign>[+-]?)0(?<digits>[0-7]+)$/, '$<sign>0o$<digits>'));
     if (!Number.isInteger(value)) {
       this.at--;
       this.fail(`a number is expected where "${text}" stands`);

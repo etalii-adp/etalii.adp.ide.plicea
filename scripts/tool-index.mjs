@@ -11,6 +11,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { readText, readTextNow, writeText } from './files.mjs';
+import { textOrder } from './order.mjs';
 import { packageTool } from './tool-package.mjs';
 import { LOADABLE, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
@@ -128,7 +129,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const small = existsSync(docs)
       ? readdirSync(docs)
           .filter(name => name.endsWith('.small.webp'))
-          .sort()[0]
+          .sort(textOrder)[0]
       : undefined;
     if (small) {
       await mkdir(pictures, { recursive: true });

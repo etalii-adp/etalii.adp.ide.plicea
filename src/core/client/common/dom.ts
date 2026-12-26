@@ -71,7 +71,8 @@ class Guarded extends Component<{ children?: ComponentChildren }, { round: numbe
   override componentDidCatch(error: unknown): void {
     const now = Date.now();
     this.failures = [...this.failures.filter(at => now - at < 1000), now];
-    this.setState({ round: this.state.round + 1, failing: this.failures.length > TRIES });
+    const failing = this.failures.length > TRIES;
+    this.setState(({ round }) => ({ round: round + 1, failing }));
     queueMicrotask(() => {
       toldOf(error);
     });
