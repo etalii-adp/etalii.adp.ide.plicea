@@ -51,7 +51,7 @@ import { sheetOf } from './properties';
 import { typeOfEntry } from './toolbox';
 import { present } from '../../../../../core/platform/present';
 import type { CellOutput, FilesOfFolder } from '../../../../libraries/library-jupyter/0.0.1/public';
-import { sessionOf, type Asked, type RunHost } from './running';
+import { sessionOf, type Asked, type RunHost, type RunState } from './running';
 import { writesFiles } from './tool-settings';
 
 /* the props the template is drawn with */
@@ -161,6 +161,8 @@ export type DrawnNotebook =
       column: RefObject<HTMLDivElement | null>;
       landing: number | null;
       land: Dispatch<StateUpdater<number | null>>;
+      running: RunState;
+      runActions: () => MenuEntry[];
       menu: (event: MouseEvent, cell?: Cell) => void;
       click: (event: MouseEvent, cell: Cell) => void;
       enter: (key: string) => void;
