@@ -167,6 +167,10 @@ function primLine(prim: UsdPrim, depth: number): string {
   if (apis.length) {
     said.push(`has ${apis.join(', ')}`);
   }
+  const mass = propertyOf(prim, 'physics:mass')?.value;
+  if (typeof mass === 'number') {
+    said.push(`mass ${mass} kg`);
+  }
   const bound = propertyOf(prim, 'material:binding')?.targets?.[0];
   if (bound) {
     said.push(`material ${bound}`);

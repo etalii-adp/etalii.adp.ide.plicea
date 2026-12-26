@@ -11,6 +11,7 @@ A 3D view of a Universal Scene Description file (`.usda`), the root of a scene m
 - Add groups, shapes, cameras, lights and materials from the Toolbox, and place a model file of your project in the scene.
 - Move, turn and scale what is selected with handles in the viewport (Move, Turn and Scale in the Toolbox), or type its numbers in the Properties.
 - Set colours, bind materials, make something a rigid body or a collider and set its mass in the Properties.
+- Try out the physics: choose "Physics, tried out" on the time bar and play, and the rigid bodies fall with the gravity of the physics scene and come to rest on what collides. Nothing of it is written to the file.
 - Have a material read its colour from a picture file of your project: name the file in the Properties of the material.
 - Look through the cameras of the scene, and play what moves over time.
 - Make something move: set a key of where it is at a moment with the key button of the time bar (K), go to another moment and place it there. The time bar marks the keys of what is selected, and its arrows go from one key to the next.
@@ -25,6 +26,7 @@ Whatever is wrong in the file, a mistake in its text, a path that leads to no pr
 - A prim written inside a variant is shown, and changed in the text of the file.
 - Keys are of where a prim is, how it is turned and how large it is; what else changes over time, as a colour, is played, and changed in the text of the file.
 - Subdivision surfaces, curves and points are not drawn.
+- Where physics is tried out a body collides as the boxes around its shapes, a sphere as a ball; joints are not tried out.
 
 ---
 
