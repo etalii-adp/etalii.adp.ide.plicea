@@ -20,6 +20,8 @@ import {
   onPlane,
   KEYS,
   type KeyScope,
+  markKept,
+  type Marked,
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { MindMapDocument, MindNode, TextMode, MindNote } from '../document';
@@ -649,7 +651,7 @@ export function useMindMap({
   );
   const shared = together?.presence() ?? null;
   /* the node that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<DeepReadonly<MindMapDocument>>>({});
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
      it goes under where it is let go now, by its path as the dragged map is drawn */
   const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
@@ -700,15 +702,13 @@ export function useMindMap({
     if (!shared || !doc?.root) {
       return;
     }
-    const kept = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
-      return;
-    }
-    const path = pathOf(doc, kept.id);
-    if (path && path !== picked) {
-      marked.current = { id: kept.id, doc };
-      pick(path);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, path) => (of.root ? (nodeAt(of, path)?.id ?? noteMarked(path) ?? undefined) : undefined),
+      placeOf: pathOf,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface (FR-027) */

@@ -96,7 +96,7 @@ type Serve<Host = never> = (host: Host) => void;
 
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */
 const SET_OF: Readonly<
-  Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries'>>
+  Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>
 > = {
   'adp-users': 'user',
   libraries: 'user',
@@ -224,7 +224,7 @@ interface Placed<Host> {
   readonly settingsSchema?: object;
 }
 interface Composed<Host> {
-  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries'>>;
+  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places' | 'tags' | 'discoveries' | 'addedTo'>>;
   statements: Statements;
   readers: Readonly<Record<string, FolderReader<unknown>>>;
   serves: ReadonlyArray<Serve<Host>>;

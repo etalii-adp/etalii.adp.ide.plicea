@@ -77,6 +77,9 @@ import {
   useHeldSelect,
   KEYS,
   canvasKeys,
+  markKept,
+  type Marked,
+  idsOf,
 } from '../../../../../core/client/common/tool/kit';
 import { GEOMETRY, laidOut, type Bar } from './layout';
 import { present } from '../../../../../core/platform/present';
@@ -599,7 +602,7 @@ export function useSankey({
   renamingNow.current = renaming;
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
   /* the flow that is being drawn, from a node to the pointer */
   const [band, drawBand] = useState<string | null>(null);
   /* the node that is dragged up or down its column */
@@ -624,7 +627,6 @@ export function useSankey({
     }
   });
   /* what this page marked, told to the others while the diagram is shared */
-  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
     if (shared) {
@@ -636,15 +638,13 @@ export function useSankey({
     if (!shared || !doc) {
       return;
     }
-    const was = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) {
-      return;
-    }
-    const element = elementOfId(doc, was.id);
-    if (element && element !== picked) {
-      marked.current = { id: was.id, doc };
-      pick(element);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
+      placeOf: elementOfId,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface */

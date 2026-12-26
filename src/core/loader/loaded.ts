@@ -10,6 +10,7 @@ import {
   starterIn,
   EVERY_PLACE,
   type Purpose,
+  type ToolAddedTo,
   type ToolDiscovery,
   type ToolKind,
   type ToolNeed,
@@ -592,6 +593,19 @@ export function discoveriesWith(
   return all;
 }
 
+/* What the tools are added to, with what versions that were loaded say: each by the folder its package names. A version
+   that says nothing leaves what was said. */
+export function addedToWith(
+  given: Readonly<Record<string, ToolAddedTo>> | undefined,
+  loaded: ReadonlyArray<{
+    readonly package: Pick<ToolPackage, 'tool'>;
+    readonly shared: Partial<Pick<ToolShared, 'addedTo'>>;
+  }>,
+): Readonly<Record<string, ToolAddedTo>> {
+  const said = loaded.flatMap(({ package: { tool }, shared: { addedTo } }) => (addedTo ? [[tool, addedTo]] : []));
+  return { ...given, ...Object.fromEntries(said) };
+}
+
 /* The tools that do not run at a place, by their folders: those that say they do not, and those that cannot run
    without one of them. A system tool runs on each place (test/unit/tool-places.test.ts). */
 export function notRunningOn(
@@ -643,6 +657,9 @@ export function givenHere(tools: GivenTools, statements: Statements, place: Tool
     tags: Object.fromEntries(Object.entries(named).flatMap(([tool, said]) => (said.tag ? [[tool, said.tag]] : []))),
     discoveries: Object.fromEntries(
       Object.entries(named).flatMap(([tool, said]) => (said.discovery ? [[tool, said.discovery]] : [])),
+    ),
+    addedTo: Object.fromEntries(
+      Object.entries(named).flatMap(([tool, said]) => (said.addedTo ? [[tool, said.addedTo]] : [])),
     ),
   };
 }

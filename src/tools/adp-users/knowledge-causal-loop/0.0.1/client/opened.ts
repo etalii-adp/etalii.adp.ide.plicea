@@ -34,6 +34,9 @@ import {
   relate,
   thingAt,
   addsToSelection,
+  markKept,
+  type Marked,
+  idsOf,
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { CausalLoopDocument, CausalScenario, Inspection } from '../document';
@@ -801,7 +804,7 @@ export function useCausalLoops({
   renamingNow.current = renaming;
   const plane = useRef<HTMLDivElement>(null);
   /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
   /* the arrow that is being drawn, from a variable to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
@@ -850,7 +853,6 @@ export function useCausalLoops({
     }
   });
   /* what this page marked, told to the others while the diagram is shared */
-  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
     if (shared) {
@@ -862,15 +864,13 @@ export function useCausalLoops({
     if (!shared || !doc) {
       return;
     }
-    const kept = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
-      return;
-    }
-    const element = elementOfId(doc, kept.id);
-    if (element && element !== picked) {
-      marked.current = { id: kept.id, doc };
-      pick(element);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
+      placeOf: elementOfId,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface */

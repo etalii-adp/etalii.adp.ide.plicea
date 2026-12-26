@@ -166,6 +166,8 @@ export {
   selectingOf,
   wayOfKey,
 } from './shared/select';
+/* what stays marked on a shared document that another changed */
+export { markKept, type Marked } from './shared/marked';
 export { ArrowEnds } from './shared/relate.tsx';
 export { relate, thingAt } from './shared/relate';
 export { Leads } from './leads.tsx';

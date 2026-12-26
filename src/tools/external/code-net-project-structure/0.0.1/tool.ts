@@ -5,7 +5,14 @@
    (client/client.ts). The canvas is that of library-project-structure, which the structures of Node.js and Rust projects are
    made of too (Peter, 2026-12-23); what is of C# is model/language.ts and the reader of its source, model/source.ts. Nothing here
    changes a C# file. */
-import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type {
+  ToolAddedTo,
+  ToolDiscovery,
+  ToolKind,
+  ToolNeed,
+  ToolPlace,
+  ToolShared,
+} from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'netstructure',
@@ -44,5 +51,11 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: '.NET C# Project Structure',
+  kinds: ['adp/code-net-project'],
+} as const satisfies ToolAddedTo;
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), what a new item starts with taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery, addedTo } satisfies ToolShared;
