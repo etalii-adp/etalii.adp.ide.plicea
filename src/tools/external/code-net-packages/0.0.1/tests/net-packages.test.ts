@@ -306,7 +306,7 @@ test('the agent is told what nuget.org and a restore say, in words', () => {
     Object.entries(calls)
       .filter(([, one]) => one.agent)
       .map(([name]) => name),
-    ['packages', 'details', 'search', 'brought', 'restore'],
+    ['packages', 'details', 'search', 'brought', 'restore', 'output'],
   );
   assert.equal(
     lookedUpSaid({
