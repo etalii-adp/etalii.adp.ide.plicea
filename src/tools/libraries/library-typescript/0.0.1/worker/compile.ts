@@ -6,7 +6,7 @@ import { Findings } from './findings';
 import { fromRoot, holdsRoot, LANGUAGE, PACKAGES, ROOT, whole } from './places';
 
 /* nothing is written, so what says where to or what of is of no use; and a word an older compiler knew is one */
-const WRITING = new Set([
+const WRITING = [
   'incremental',
   'composite',
   'tsBuildInfoFile',
@@ -15,7 +15,7 @@ const WRITING = new Set([
   'declarationDir',
   'emitDeclarationOnly',
   'plugins',
-]);
+];
 
 /** The texts that come with the library: of the language, by the names of their files, and of packages, by package. */
 export interface Declarations {
@@ -292,11 +292,14 @@ export class FolderCompiler {
       undefined,
       path,
     );
-    const options: typeof read.options = {
-      ...Object.fromEntries(Object.entries(read.options).filter(([name]) => !WRITING.has(name))),
-      noEmit: true,
-      ignoreDeprecations: '6.0',
-    };
+    /* the options stay the object they are: the compiler keeps the file it read them from on it, out of sight of a copy,
+       to say at which line of that file a fault is */
+    const { options } = read;
+    for (const name of WRITING) {
+      options[name] = undefined;
+    }
+    options.noEmit = true;
+    options.ignoreDeprecations = '6.0';
     const refers = (read.projectReferences ?? []).map(one => ts.resolveProjectReferencePath(one));
     return {
       set: {
