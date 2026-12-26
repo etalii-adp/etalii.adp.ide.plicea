@@ -44,8 +44,9 @@ export const needs = [
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
-/* what it reaches beyond the project's files: the dotnet CLI, which builds, tests and runs the solution */
-export const io = { commands: ['dotnet'] } as const satisfies ToolIo;
+/* what it reaches beyond the project's files: the dotnet CLI, which builds, tests and runs the solution, and
+   netcoredbg, the debugger a project of it is debugged with */
+export const io = { commands: ['dotnet', 'netcoredbg'] } as const satisfies ToolIo;
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {

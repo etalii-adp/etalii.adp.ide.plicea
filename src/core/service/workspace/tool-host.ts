@@ -3,7 +3,7 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
-import { allTools } from '../../loader/set';
+import { allTools, userTools } from '../../loader/set';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
 import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
@@ -16,6 +16,7 @@ import { documentForAgent, documentOf, saving } from './stores/content';
 import { carryOut, inTurn } from './stores/history';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
+import { keptOf } from './project';
 import { repositoryOf } from './tool-repository';
 import { bytesAt } from './hierarchy';
 import { readKept, writeKept } from './system';
@@ -80,6 +81,7 @@ export async function toolServiceHost(
   call?: Call,
 ): Promise<ToolServiceHost> {
   const type = `adp/${kind.called}`;
+  const keeps = userTools().added?.[type]?.keeps;
   const levels = await toolLevelsFor(workspace, account, project, kind.name);
   if (!levels.on) {
     throw new Refused('invalid', `${kind.called} is switched off on Settings > Tools.`);
@@ -110,6 +112,8 @@ export async function toolServiceHost(
   return {
     ...(where ? { where, trust: toolTrust(workspace.folders.data, account.id, where.root, byPerson) } : {}),
     item: node.id,
+    address: node.path,
+    ...(keeps ? { keeps: keptOf(node, keeps) } : {}),
     document: async () => (await documentForAgent(project, node.id)).text,
     repository: () => repositoryOf(project, node),
     project: project.disk.id,
@@ -192,6 +196,18 @@ export async function toolServiceHost(
               if (steps.length) {
                 await carryOut(workspace, project, call, label, steps);
               }
+            }),
+          create: (label: string, texts: Readonly<Record<string, string>>) =>
+            inTurn(project, async () => {
+              const steps: Step[] = [];
+              for (const [address, written] of Object.entries(texts)) {
+                if (await bytesAt(project.disk, address)) {
+                  throw new Refused('taken', `${address} is there already. Nothing was written.`);
+                }
+                const { step } = await saving(project, address, '', written, true, true);
+                steps.push(...(step ? [step] : []));
+              }
+              await carryOut(workspace, project, call, label, steps);
             }),
         }
       : {}),

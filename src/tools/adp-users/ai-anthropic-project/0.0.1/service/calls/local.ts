@@ -565,7 +565,8 @@ export class LocalSource implements Source {
       ...(model && model !== 'default' ? ['--model', model] : []),
       '--output-format',
       'json',
-      text,
+      /* a message that starts with a dash is still a message, never an option of the command */
+      text.startsWith('-') ? ` ${text}` : text,
     ];
     const ran = await this.io.run(this.command, args, { root: cwd, timeoutMs: SEND_MS });
     if (ran.code !== 0) {

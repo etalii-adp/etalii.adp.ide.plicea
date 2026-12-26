@@ -23,6 +23,8 @@ import {
 import { agent } from '../service/agent/agent';
 import { briefsOf, detailsOf, forgetKept, searched, type Ask } from '../service/calls/source';
 import { broughtIn } from '../service/calls/local';
+import { broughtSaid, detailsSaid, lookedUpSaid, searchedSaid } from '../service/calls/said';
+import { calls } from '../service/calls/calls';
 import { checks as checksOf } from '../service/checks/checks';
 import { KNOWN, knownIn, knownWith } from '../service/calls/kept';
 import { standIn } from '../../../../../../test/support/stand-in';
@@ -298,4 +300,48 @@ test('the checks say what is wrong in the file, and that its versions hold for n
   assert.match((await said(off))[0] ?? '', /hold for no project/);
   const build = '<Project><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></Project>';
   assert.deepEqual(await said(off, build), []);
+});
+
+test('the agent is told what nuget.org and a restore say, in words', () => {
+  assert.deepEqual(
+    Object.entries(calls)
+      .filter(([, one]) => one.agent)
+      .map(([name]) => name),
+    ['packages', 'details', 'search', 'brought', 'restore', 'output'],
+  );
+  assert.equal(
+    lookedUpSaid({
+      packages: [
+        {
+          id: 'Serilog',
+          versions: [{ version: '5.0.0-dev.1' }, { version: '4.2.0' }, { version: '1.0.0', vulnerable: 2 }],
+        },
+      ],
+      unknown: ['Nothing.Here'],
+    }),
+    '- Serilog: 4.2.0; prerelease 5.0.0-dev.1; known vulnerabilities in 1.0.0 (high)\nnuget.org has no package called Nothing.Here.',
+  );
+  assert.match(lookedUpSaid({ packages: [], unknown: [], offline: 'Only at home.' }), /^Only at home\.$/);
+  assert.match(detailsSaid(null), /no such version/);
+  assert.match(
+    detailsSaid({
+      id: 'Serilog',
+      version: '4.2.0',
+      authors: 'Serilog Contributors',
+      description: 'Logging.',
+      license: 'Apache-2.0',
+      tags: [],
+      frameworks: [{ framework: 'net8.0', dependencies: [{ id: 'Other', range: '>= 1.0' }] }],
+      vulnerabilities: [],
+    }),
+    /^Serilog 4\.2\.0, by Serilog Contributors\. Licence: Apache-2\.0\.\nLogging\.\nFor net8\.0: Other >= 1\.0\.$/,
+  );
+  assert.equal(searchedSaid({ total: 0, packages: [] }), 'Nothing was found.');
+  assert.match(
+    broughtSaid([
+      { path: 'a.csproj', restored: false, brought: [] },
+      { path: 'b.csproj', restored: true, brought: [{ id: 'X', version: '1.0.0', requiredBy: ['Y', 'Z'] }] },
+    ]),
+    /^a\.csproj was not restored yet\.\nb\.csproj:\n- X 1\.0\.0, needed by Y, Z$/,
+  );
 });

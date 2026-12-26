@@ -1,7 +1,7 @@
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. It has no kind of
    its own: it adds the way Visualize to the causal loop diagram (client/client.ts), which it is made of, and it goes
-   with it. */
-import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+   with it. The agent saves the same page beside a diagram (service/). */
+import type { ToolDiscovery, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
   { tool: 'knowledge-causal-loop', range: '>=0.0.1 <1.0.0' },
@@ -11,8 +11,13 @@ export const needs = [
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-/* what Settings > Tools call it */
+/* what Settings > Tools call it, what its function of the agent begins with, and the kind it works on */
 export const label = 'Causal loop visualization';
+export const named = {
+  name: 'causalloopvisualization',
+  label,
+  answers: ['adp/knowledge-causal-loop'],
+} as const satisfies ToolNamed;
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {
@@ -24,4 +29,4 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { needs, label, runsOn, discovery } satisfies ToolShared;
+export const tool = { needs, label, named, runsOn, discovery } satisfies ToolShared;

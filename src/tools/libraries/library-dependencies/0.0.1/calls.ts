@@ -3,6 +3,7 @@
    on. */
 import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import type { Analysis } from './analysis';
+import { arrangingCalls, choicesAsked } from './arranging';
 import { analysisOf } from './kept';
 import type { DependenciesLanguage } from './language';
 import { analysisSaid } from './said';
@@ -37,20 +38,9 @@ export function dependenciesCalls(language: DependenciesLanguage, read: SourceRe
     arguments: {
       type: 'object',
       properties: {
-        choices: {
-          type: 'array',
-          maxItems: 20,
-          description:
-            'The values of the switches of the program to look at; every value of a switch that is left out.',
-          items: {
-            type: 'object',
-            properties: {
-              switch: { type: 'string', description: 'The name of the switch, as an answer without choices lists it.' },
-              value: { type: 'string', description: 'One of its values.' },
-            },
-            required: ['switch', 'value'],
-          },
-        },
+        choices: choicesAsked(
+          'The values of the switches of the program to look at; every value of a switch that is left out.',
+        ),
         about: { type: 'string', description: 'Only what has this in its name, or in that of what it answers for.' },
       },
     },
@@ -61,5 +51,5 @@ export function dependenciesCalls(language: DependenciesLanguage, read: SourceRe
       said: ({ analysis, choices, about }) => analysisSaid(analysis, language, choices, about),
     },
   };
-  return { analyse, composition };
+  return { analyse, composition, ...arrangingCalls(language, analysed) };
 }

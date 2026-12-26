@@ -15,7 +15,7 @@ A designer for .NET projects: the SDK-style project files (`.csproj`) that Visua
 - Debug its program: set breakpoints beside the line numbers of its C# files, choose Debug, and step through the program in the Debug window, with its call stack and variables. Debugging uses [netcoredbg](https://github.com/Samsung/netcoredbg/releases), the open debugger of .NET. Where your computer has none, Settings > Tools > .NET Project > Debugger says so and offers Download and install, which gets the latest netcoredbg for Plicea alone and fills in where it is. You can also put netcoredbg on the PATH, or name its program or the folder it is in there. Where a program cannot be debugged, the Problems window opens and says why.
 - See what the project file says wrong, and what a build finds wrong, in the Problems panel; a build error opens its file.
 - Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio and Rider read.
-- Let the agent read the project and change its properties, packages and references, build it, run its tests and its program, and debug its program with breakpoints as you do, and work on a project together with others through Collaborate.
+- Let the agent read the project and change its properties, packages and references, build it, list and run its tests, run its program, and debug its program with breakpoints as you do, and work on a project together with others through Collaborate.
 
 ![The run configurations of the title bar, with the project run and debugged from its line](code-net-run-configurations.png)
 

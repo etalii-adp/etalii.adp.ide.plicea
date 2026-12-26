@@ -25,6 +25,9 @@ import {
   ranSaid,
   testedSaid,
   type RanFor,
+  testsSaid,
+  TESTS_ASKED,
+  type TestsAsked,
 } from '../../../ide/ide-debug/0.0.1/public';
 import {
   consoleCalls,
@@ -622,9 +625,9 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     ),
     run: ({ run }, host) => ({ stopped: stopConsoled(host, run) }),
   };
-  const discover: ToolCall<Record<string, never>, Discovered> = {
+  const discover: ToolCall<TestsAsked, Discovered> = {
     title: `Find the tests of ${what}`,
-    arguments: args({}),
+    arguments: args(TESTS_ASKED),
     async run(_, host) {
       const { file } = placeOf(host, false);
       const io = host.io(tool);
@@ -644,6 +647,15 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         }
       }
       return { crates };
+    },
+    agent: {
+      description: `Lists the tests of ${what} without running them, as the source says them, each by the name test takes, with its file and line and whether it is skipped.`,
+      meta: {
+        title: `List the tests of ${what}`,
+        effect: { does: 'reads' },
+        when: 'Use it to find the names of the tests to run, or whether something has a test at all.',
+      },
+      said: ({ crates }, asked) => testsSaid(crates, what, asked),
     },
   };
   return {

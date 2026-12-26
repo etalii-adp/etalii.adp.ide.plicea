@@ -13,7 +13,7 @@ A gRPC Client keeps calls of the methods of gRPC services, with their messages w
 - Say when an answer is valid: hold its status, a value in its JSON, the number of messages or the time it took to what you expect. Without a check, a call is valid when its status is `OK`.
 - Give a service's address or a key a name under Variables, and write it as `{{name}}` in any request. A secret variable keeps its value in your own Plicea, never in the file.
 - Order, copy and take away requests in the list, which shows how each one last came out.
-- Let the agent write requests and checks, send them and read what came back.
+- Let the agent write requests and checks, send them, and read the last answers.
 - Work on the requests together with others through Collaborate.
 
 ## Where it reaches

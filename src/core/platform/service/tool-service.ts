@@ -145,12 +145,20 @@ export interface ToolServiceHost {
       project's root ('' for the root itself): none where it is no folder of the project. Wherever Plicea runs, the
       online version included, as the files a document is made of beside it are found (the parts of a description) */
   readonly names?: (folder: string) => Promise<readonly string[]>;
+  /** the address of the item from the project's root folder: of its file, or of its folder where it is one */
+  readonly address?: string;
+  /** the address, from the project's root folder, of the file the tool keeps of the item (ToolNamed.keeps), whether or
+      not there is one yet; undefined where the tool keeps none */
+  readonly keeps?: string;
   /** Writes the whole texts of files of the project, each by its address from the project's root, as one command of
       the person who asks, under a label the history lists it by: all of them are written or none, and one Undo takes
       all of it back (etalii.adp spec 126, FR-017). Refused, with nothing written, where one of them is not there, is
       no text or cannot be changed, as a file a link brings at a fixed version or one that is read-only on disk. A
       text that is the file as it is writes nothing. There wherever a page or the agent makes the call */
   readonly rewrite?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
+  /** Makes files of the project with these texts, each at its address from the project's root, as rewrite writes those
+      that are there. Refused, with nothing written, where one of them is there already or its folder is not */
+  readonly create?: (label: string, texts: Readonly<Record<string, string>>) => Promise<void>;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;

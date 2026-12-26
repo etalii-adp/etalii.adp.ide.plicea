@@ -13,7 +13,7 @@ A designer for Python projects: the `pyproject.toml` of one project, a library, 
 - Stop a program at a breakpoint beside a line of a Python file, look at its call stack and its variables, and go on step by step in the Debug window.
 - See what the pyproject.toml says wrong, a dependency whose folder holds no project, and a readme that is not there, in the Problems panel.
 - Edit the file as text whenever you like: the designer changes only what you change and keeps the comments, the order and the line endings of the rest.
-- Let the agent read the project and change its fields, dependencies and programs, install, compile, test, run and debug it, and work on it together with others through Collaborate.
+- Let the agent read the project and change its fields, dependencies and programs, install, compile, list and run its tests, run and debug it, and work on it together with others through Collaborate.
 
 ## Where it got its ideas
 
