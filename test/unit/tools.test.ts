@@ -165,6 +165,8 @@ const OWN = [
   /* what a notebook's cells left when they ran, drawn, with the colours of a terminal in them */
   'outputs.tsx',
   'ansi.ts',
+  /* the cells of a notebook that wait or run, and the kernel they run in */
+  'running.ts',
   'blocks.ts',
   'links.ts',
   'operations.ts',
