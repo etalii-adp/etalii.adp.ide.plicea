@@ -5,7 +5,7 @@ import type { ToolLook } from '../../../../../core/platform/client/language';
 import { COLORS, lookFor, type LanguageColors } from '../language';
 import { colorsOf } from './colors.tsx';
 
-export type { ColorElement, LanguageColors } from '../language';
+export type { ColorElement, LanguageColors } from '../public';
 
 /* what is made of what a tool says of its language, which it is given back with */
 export interface LanguageLook {
@@ -31,4 +31,4 @@ export function colorsFor(language: LanguageColors): LanguageLook {
     },
   };
 }
-export { blockComment, jsonColors, lineComment, number, signs, yamlColors } from '../rules';
+export { blockComment, jsonColors, lineComment, number, signs, yamlColors } from '../public';
