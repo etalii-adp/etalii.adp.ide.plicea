@@ -7,11 +7,16 @@
 export const LIVES = ['singleton', 'scoped', 'transient', 'unknown'] as const;
 export type Life = (typeof LIVES)[number];
 
-/* the values of switches something holds under: all of the switches, and of each any of the values */
-export interface Condition {
+/* the values of switches something holds under: all of the switches, and of each any of the values; or any of several
+   ways, where it is one switch or another */
+export interface Chosen {
   readonly switch: string;
   readonly values: readonly string[];
 }
+export interface AnyOf {
+  readonly any: ReadonlyArray<readonly Condition[]>;
+}
+export type Condition = Chosen | AnyOf;
 type When = readonly Condition[];
 
 /* one thing a type takes, and how it gets in */
