@@ -19,7 +19,8 @@ import {
   words as wordsOf,
 } from '../../src/core/service/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
-import { readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
+import { readSettings, writeSettings } from '../../src/core/disk/settings';
+import type { Settings } from '../../src/core/platform/adp-file';
 import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
 import { userTools } from '../../src/core/loader/set';
 import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
@@ -27,7 +28,7 @@ import { languagesReady } from '../../src/core/loader/client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
 import type { ToolKind, ToolShared } from '../../src/core/platform/kind';
-import { REPOSITORY, type ToolClient } from '../../src/core/platform/client/statement';
+import { REPOSITORY, type ToolClient } from '../../src/core/client/contract/statement';
 import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
@@ -126,7 +127,7 @@ const said = (check: ValidateFunction): string =>
    what it finds there, the list of what it works on and how Markdown is shown (project, tasks,
    tools-markdown); and where its document holds scenarios of itself, what they overwrite (scenarios) */
 const OWN = [
-  /* what the tool says of itself to the pages (src/core/platform/client/statement.ts) */
+  /* what the tool says of itself to the pages (src/core/client/contract/statement.ts) */
   'client.ts',
   'view.ts',
   'view.tsx',
@@ -239,7 +240,7 @@ const OWN = [
   'export.ts',
   /* what of it another tool's page may use (etalii.adp spec 110, FR-027) */
   'public.ts',
-  /* the pages of its own it serves, which a page frames (src/core/platform/client/statement.ts, ToolPages) */
+  /* the pages of its own it serves, which a page frames (src/core/client/contract/statement.ts, ToolPages) */
   'pages.ts',
   /* the notes of a diagram, drawn as a canvas draws its own, and how large an element is drawn (mind map) */
   'notes.tsx',

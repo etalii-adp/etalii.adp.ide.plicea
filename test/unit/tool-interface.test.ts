@@ -1,4 +1,4 @@
-/* The contract between the page and its tools (src/core/client/common/tool/): every name of the kit and everything the host
+/* The contract between the page and its tools (src/core/client/contract/, src/core/client/common/tool/kit.ts): every name of the kit and everything the host
    offers is something a tool uses, so that it says what the tools need of the page and no more. */
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -129,7 +129,7 @@ test('everything the host offers is something a tool asks for, and a tool asks t
   const text = (
     await Promise.all([...tools, 'src/core/client/common/tool/leads.tsx'].map(file => readFile(file, 'utf8')))
   ).join('\n');
-  const offers = offered(await readFile('src/core/client/common/tool/contract.ts', 'utf8'));
+  const offers = offered(await readFile('src/core/client/contract/contract.ts', 'utf8'));
   assert.ok(offers.length > 40, String(offers.length));
   /* by the face and its member */
   const asked = new Set([...text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g)].map(m => `${m[1]}.${m[2]}`));
@@ -149,7 +149,7 @@ test('everything the host offers is something a tool asks for, and a tool asks t
    accounts are the administration's (ide-administration, etalii.adp spec 116, FR-001), which only the portal's own
    tools reach; a tool that starts to reach it changes this list with it. */
 test('what a tool reaches of the page is a face of a system tool, and only the tools of the portal reach the administration', async () => {
-  const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
+  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
   const core = groupsOf(contract, 'ToolHost').map(([group]) => group);
   assert.deepEqual(core, [
     'shell',
@@ -176,11 +176,11 @@ test('what a tool reaches of the page is a face of a system tool, and only the t
   ]);
 });
 
-/* The contract's vocabulary is its own: contract.ts and types.ts import nothing of src/core/client/common/ide/, which implements
+/* The contract's vocabulary is its own: contract.ts and types.ts import nothing of the page, which implements
    them (checks.mjs refuses it too). */
 test('the contract imports nothing of the page', async () => {
-  for (const file of ['src/core/client/common/tool/contract.ts', 'src/core/client/common/tool/types.ts']) {
-    assert.doesNotMatch(await readFile(file, 'utf8'), /from '\.\.\/ide\//, file);
+  for (const file of ['contract', 'types', 'popups', 'statement'].map(name => `src/core/client/contract/${name}.ts`)) {
+    assert.doesNotMatch(await readFile(file, 'utf8'), /from '\.\.\/(?!\.\.\/)/, file);
   }
 });
 
@@ -209,7 +209,7 @@ const USED_BY_ONE: Record<string, string> = {
   'debug.debugging': 'whether a program is debugged now, for any tool that starts programs to be debugged',
 };
 test('no member of the core of the contract is meaningful for one tool alone (FR-026)', async () => {
-  const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
+  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
   const core = new Set(
     groupsOf(contract, 'ToolHost')
       .map(([group]) => group)
@@ -274,7 +274,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
    gives the agent functions (its service's agent) is reached by ide-agent. */
 test('a tool names in its needs the IDE tools it reaches, and no other', async () => {
   const { IDE_FACES, IDE_TOOLS } = await import('../../src/core/loader/system');
-  const contract = await readFile('src/core/client/common/tool/contract.ts', 'utf8');
+  const contract = await readFile('src/core/client/contract/contract.ts', 'utf8');
   assert.deepEqual(
     groupsOf(contract, 'ToolHost')
       .map(([group]) => group)

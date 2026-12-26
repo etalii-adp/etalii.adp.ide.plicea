@@ -1,7 +1,7 @@
 /* Where several documents are shared together, as an area with what is under it (spec 102): the Explorer shows beside
    an item who looks at it now, a page that follows another opens the document that one moves to, and the others see
    which document this page shows. A page that shares nothing, or shares one document, has none of it. */
-import type { Collaborator } from '../tool/contract';
+import type { Collaborator } from '../../contract/contract';
 import { byId } from './model';
 import { pagePortal } from './portal';
 import { sharing, sharingShown } from './sharing';

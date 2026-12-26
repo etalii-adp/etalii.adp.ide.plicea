@@ -5,32 +5,9 @@
    document is held as objects (forms.ts). The steps of each participant are kept at the host, and Undo of one takes
    back what that step changed and nothing another participant changed since. */
 import type { Patch } from './protocol';
+import type { Lines, Shared, SharedObject } from '../../platform/service/sharing';
 import { drop } from '../../platform/drop';
 
-/* an object of a shared document: anything with an id */
-export interface SharedObject {
-  readonly id: string;
-}
-/* a shared document, as its objects */
-export interface Shared<O extends SharedObject = SharedObject> {
-  objects: O[];
-}
-/* oxlint-disable typescript/method-signature-style -- methods, so that the lines of a tool's own objects are taken where those of any shared object are */
-/* How the objects of a kind are written as lines and read back: an object is the same where its line is. settled
-   puts right what changes of several participants can leave, as a branch whose node is gone, the same way at the host
-   and at every guest. */
-export interface Lines<O extends SharedObject = SharedObject> {
-  lineOf(object: O): string;
-  objectOf(line: string): O | undefined;
-  settled?(document: Shared<O>): Shared<O>;
-  /* An object as a change sends it, with what it was before where the kind keeps that, and the object the host holds
-     once such a change of it arrives, where the host no longer holds what it was changed from (spec 102 data-model,
-     amended for spec 107, FR-036): a block of a text carries the text it was changed from, and the host merges both
-     changes. A kind that says neither has an object replaced whole. */
-  sent?(object: O, before: O | undefined): O;
-  merged?(held: O, incoming: O): O;
-}
-/* oxlint-enable typescript/method-signature-style */
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
   remove: string[];

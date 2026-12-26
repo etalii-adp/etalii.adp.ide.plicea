@@ -42,7 +42,7 @@ import { LOCATION_COLUMNS, LOCATION_KEYS, TOOL_LOCATIONS } from './tool-location
 import { pagePortal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { openedProject, pageStorage } from './storage';
-import type { EntryColumn, ToolSetting } from '../tool/types';
+import type { EntryColumn, ToolSetting } from '../../contract/types';
 import type { Tag } from '../settings/dialog';
 import type { FoundBy } from '../settings/tool-words';
 import { present } from '../../../platform/present';

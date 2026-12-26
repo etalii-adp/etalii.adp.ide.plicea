@@ -38,7 +38,7 @@ import { step, visited } from './trail';
 import type { Item } from './types';
 import { choose, viewOf, viewsOf, type View } from './views';
 import { buttonsOf, drawWindow, takeWindowsFrom, windowOf } from './window-documents';
-import type { WindowDocument } from '../tool/contract';
+import type { WindowDocument } from '../../contract/contract';
 import type { PanelId } from './types';
 import { settledLayout } from './split-layout';
 import { closeDocumentsWith, type Uses } from './documents-closing';

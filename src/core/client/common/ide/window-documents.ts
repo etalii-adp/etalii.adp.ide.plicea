@@ -4,7 +4,7 @@
    active, and is drawn where a document is, without its header; it keeps its place among the docks, and a place of
    that menu takes it back there. */
 import { draw } from '../dom';
-import type { WindowDocument } from '../tool/contract';
+import type { WindowDocument } from '../../contract/contract';
 import { effect, untracked } from '@preact/signals-core';
 import { documentsAre, drawStripes, layout, PANELS, panelElements, panelIds } from './docks';
 import { pageParts } from './given-parts';

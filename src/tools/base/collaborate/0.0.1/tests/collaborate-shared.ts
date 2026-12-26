@@ -2,7 +2,7 @@
    (spec 102): the host is a page of the program on a clone of the example, the guest the backend of the shared view. */
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import type { SharedPage } from '../../../../../core/client/common/tool/contract';
+import type { SharedPage } from '../../../../../core/client/contract/contract';
 import { ScopeGuestBackend } from '../../../../../core/service/backends/guest/scope';
 import { Storage, type Item, type ProjectStorage } from '../../../../../core/storage';
 import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';

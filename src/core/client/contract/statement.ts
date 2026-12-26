@@ -2,19 +2,11 @@
    shows, what the Properties say of it, and the language of its files. Typed, so that a mistake in its shape is a type
    error, and gathered by tools.mjs from the file alone. */
 import type { VNode } from 'preact';
-import type {
-  DocMode,
-  Item,
-  KeptView,
-  MenuEntry,
-  PropGroup,
-  RunConfiguration,
-  Tool,
-  ToolHost,
-  ToolSetting,
-} from '../../client/common/tool/kit';
-import type { Language } from './language';
-import type { ToolNamed } from '../kind';
+import type { KeptView, RunConfiguration, Tool, ToolHost } from './contract';
+import type { MenuEntry } from './popups';
+import type { DocMode, Item, PropGroup, ToolSetting } from './types';
+import type { Language } from '../../platform/client/language';
+import type { ToolNamed } from '../../platform/kind';
 
 /* What an added way names in the place of a kind where it shows every item that is a Git repository, whatever its kind
    (Peter, 2026-12-23): the project itself, and a link to another repository. */

@@ -2,7 +2,7 @@
    hosting service with what its address needs, another address, or (in the wizard) not now; the address the choice
    makes, which can be typed over; and why it cannot be written, where it cannot. */
 import { addressRefusal, filled, hostOf, repositoryName } from '../../../../storage/remotes';
-import type { HostingServiceInfo } from '../types';
+import type { HostingServiceInfo } from '../../../contract/types';
 
 /* What a person sets up of a remote repository in a dialog: its hosting service, the fields of its address, and the
    address as typed. */

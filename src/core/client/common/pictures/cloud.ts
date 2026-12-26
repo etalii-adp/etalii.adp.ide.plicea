@@ -2,7 +2,7 @@
    its place from left to right is the first picture, and its depth is the next one. Turning the cloud a quarter brings
    the next picture to the front, so nothing is redrawn: the same points are only looked at from somewhere else. */
 import type { Stroke } from './shapes';
-import { present } from '../../platform/present';
+import { present } from '../../../platform/present';
 
 export type Rgb = number[];
 /* one colour per picture, and the accent one point in nine takes */

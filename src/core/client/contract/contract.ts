@@ -14,7 +14,7 @@
    check and code designers, src/tools/base/library-designers/0.0.1/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
-import type { Copied, personal, UpdateMethod } from '../../../storage/local';
+import type { Copied, personal, UpdateMethod } from '../../storage/local';
 import type {
   Added,
   Done,
@@ -29,14 +29,14 @@ import type {
   SizeInfo,
   Storage,
   UserFacts,
-} from '../../../storage';
-import type { Language } from '../../../platform/client/language';
-import type { Connecting, Wire } from '../../../storage/collaborate/wire';
-import type { CanvasDocument } from '../../../storage/collaborate/canvas';
-import type { SharedFindings } from '../../../storage/collaborate/findings';
-import type { GuestCollaboration } from '../../../storage/collaborate/guest';
-import type { FormOf } from '../../../storage/collaborate/forms';
-import type { Doing as Reported, Participant } from '../../../storage/collaborate/protocol';
+} from '../../storage';
+import type { Language } from '../../platform/client/language';
+import type { Connecting, Wire } from '../../storage/collaborate/wire';
+import type { CanvasDocument } from '../../storage/collaborate/canvas';
+import type { SharedFindings } from '../../storage/collaborate/findings';
+import type { GuestCollaboration } from '../../storage/collaborate/guest';
+import type { FormOf } from '../../platform/service/sharing';
+import type { Doing as Reported, Participant } from '../../storage/collaborate/protocol';
 import type {
   DeepReadonly,
   DocMode,
@@ -65,21 +65,7 @@ import type {
   ViewMode,
   Ways,
 } from './types';
-import type {
-  closeNotice,
-  copy,
-  dialog,
-  DialogExtras,
-  menu,
-  menuAt,
-  MenuEntry,
-  MenuItem,
-  notice,
-  popupAt,
-  closePopup,
-  toast,
-} from '../popups';
-import type { MenuLine } from '../popups.tsx';
+import type { DialogExtras, MenuEntry, MenuItem, Popups } from './popups';
 
 /* The shapes a tool and the page hand each other, which the parts of the tool kit (parts.ts) are built on. */
 
@@ -761,18 +747,7 @@ export interface PageReach {
     diffWithLocal: (file: FileNamed, name: string, at: string, called?: string) => void;
     askConflicts: () => void;
   };
-  readonly popups: {
-    menu: typeof menu;
-    menuAt: typeof menuAt;
-    popupAt: typeof popupAt;
-    closePopup: typeof closePopup;
-    dialog: typeof dialog;
-    notice: typeof notice;
-    closeNotice: typeof closeNotice;
-    toast: typeof toast;
-    copy: typeof copy;
-    MenuLine: typeof MenuLine;
-  };
+  readonly popups: Popups;
   /* what the page says where the computer of the program has no git it can run; without it, the part's own words */
   readonly gitMissing?: (why: string) => void;
   /* what a collaboration needs of the page that hosts it */

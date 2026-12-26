@@ -3,7 +3,7 @@
    elsewhere makes none. An arrow that is selected has its two ends as handles, and a drag of one to another thing
    leads the arrow there, or starts it there, instead. A press that hardly moves is a click on the thing. */
 import type { VNode } from 'preact';
-import type { Point } from '../types';
+import type { Point } from '../../../contract/types';
 
 /* the ends of the arrow that is selected, over what it joins, to drag to another thing; data-end says which */
 export const ArrowEnds = ({ ends }: { ends: readonly [Point, Point] }): VNode => (

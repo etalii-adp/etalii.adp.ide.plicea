@@ -2,7 +2,7 @@
    holds only what is drawn. */
 
 /* the colour of an avatar, as CSS takes it */
-import type { Collaborator, Presence } from './contract';
+import type { Collaborator, Presence } from '../../contract/contract';
 
 export const avatarColour = (colour: string): string => `var(--${colour})`;
 

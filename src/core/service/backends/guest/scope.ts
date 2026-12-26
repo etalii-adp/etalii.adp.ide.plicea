@@ -14,9 +14,9 @@ import {
 } from '@bufbuild/protobuf';
 import { Refused, type CallOptions } from '../../../storage/backend';
 import { ignored } from '../../../log';
-import type { DocumentIdentity } from '../../../disk/identity';
-import type { SharedForm } from '../../../storage/collaborate/forms';
-import type { Shared } from '../../../storage/collaborate/patch';
+import type { DocumentIdentity } from '../../../platform/adp-file';
+import type { SharedForm } from '../../../platform/service/sharing';
+import type { Shared } from '../../../platform/service/sharing';
 import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, isLevel, type GuestServer } from './project';

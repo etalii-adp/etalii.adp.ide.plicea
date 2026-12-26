@@ -12,6 +12,7 @@ import {
   kindNamesIn,
   layersIn,
   cyclesIn,
+  twoWayIn,
   toolSideIn,
   sharedFoldersIn,
   outsideToolsIn,
@@ -195,7 +196,7 @@ test('only a module that gives an entry point its tools imports what is made of 
   /* the program's project, the page's storage, a backend, the shell and a tool import none of it, as what it is */
   for (const [file, named] of [
     ['src/core/service/workspace/project.ts', 'plicea:tools'],
-    ['src/core/storage/collaborate/forms.ts', 'plicea:tools'],
+    ['src/core/platform/service/sharing.ts', 'plicea:tools'],
     ['src/core/service/backends/common/server/files.ts', 'plicea:lent/service'],
     ['src/core/client/common/ide/shell.ts', 'plicea:page-tools'],
     ['src/tools/adp-users/knowledge-mind-map/client/client.ts', 'plicea:lent/client'],
@@ -408,7 +409,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   const view = 'src/tools/adp-users/data-entity/client/view.ts';
   for (const open of [
     '../../../../core/client/common/tool/kit',
-    '../../../../core/client/common/tool/contract',
+    '../../../../core/client/contract/contract',
     '../../../../core/platform/kind',
     './view.tsx',
     '../../data-ontology/public',
@@ -428,7 +429,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   ]) {
     assert.match(
       find(view, `import { a } from '${shut}';`)[0] ?? '',
-      /a tool imports .*; a tool reaches the page through the host it is handed, and src\/core\/client\/common\/tool\/kit and contract/,
+      /a tool imports .*; a tool reaches the page through the host it is handed, and src\/core\/client\/common\/tool\/kit and src\/core\/client\/contract\//,
       shut,
     );
   }
@@ -475,7 +476,7 @@ test('the page reaches a tool through the sets it is given and the tools it load
 
 test('what the tool side of the contract imports, to the end, holds nothing of the window', () => {
   const texts: Record<string, string> = {
-    'src/core/client/common/tool/contract.ts': "import type {\n  Item,\n} from '../ide/types';\n",
+    'src/core/client/contract/contract.ts': "import type {\n  Item,\n} from '../common/ide/types';\n",
     'src/core/client/common/tool/kit.ts': "export { a } from './parts';\nexport type { B } from '../ide/state';\n",
     'src/core/client/common/tool/parts.ts': "import { $ } from '../dom';\n",
     'src/core/client/common/dom.ts': '',
@@ -491,10 +492,10 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
     /src\/core\/client\/common\/tool\/kit\.ts > src\/core\/client\/common\/tool\/parts\.ts > src\/core\/client\/common\/dom\.ts > src\/core\/client\/common\/ide\/state\.ts/,
   );
   texts['src/core/client/common/dom.ts'] = '';
-  texts['src/core/client/common/tool/contract.ts'] = "import { byId } from '../ide/model';\n";
+  texts['src/core/client/contract/contract.ts'] = "import { byId } from '../common/ide/model';\n";
   assert.match(
     toolSideIn(texts)[0] as string,
-    /^src\/core\/client\/common\/tool\/contract\.ts: imports \.\.\/ide\/model; it imports types alone/,
+    /^src\/core\/client\/contract\/contract\.ts: imports \.\.\/common\/ide\/model; it imports types alone/,
   );
 });
 
@@ -880,7 +881,7 @@ test('the form of a project on disk is read by the storage, the program and the 
     ).some(f => f.includes(page)),
   );
   for (const [file, named] of [
-    ['src/core/storage/stores/content.ts', '../../disk/document'],
+    ['src/core/storage/stores/content.ts', '../../disk/names'],
     ['src/core/service/workspace/project.ts', '../../disk/level'],
     ['src/tools/adp-users/knowledge-designer/disk/disk.ts', '../../../../core/disk/names'],
     ['src/core/client/worker/main.ts', '../../disk/level'],
@@ -923,13 +924,13 @@ test('the page hands its host to a tool where it calls one, and no module holds 
 });
 
 test('an import that goes up a layer is refused, unless checks.layers.json lists it, and the list only shrinks', () => {
-  const up = "import type { Tool } from '../client/common/tool/contract';\n";
+  const up = "import type { Tool } from '../client/contract/contract';\n";
   const down = "import { log } from '../log';\n";
-  const pair = 'src/core/storage/text.ts -> src/core/client/common/tool/contract';
-  const contract = { 'src/core/client/common/tool/contract.ts': '' };
+  const pair = 'src/core/storage/text.ts -> src/core/client/contract/contract';
+  const contract = { 'src/core/client/contract/contract.ts': '' };
   const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {}) as string[];
   assert.equal(refused.length, 1);
-  assert.match(refused[0], /shared imports src\/core\/client\/common\/tool\/contract, of tool-kit, a layer above it/);
+  assert.match(refused[0], /shared imports src\/core\/client\/contract\/contract, of tool-contract, a layer above it/);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up, ...contract }, { one: { imports: [pair] } }), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, {}), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, { one: { imports: [pair] } }), [
@@ -1028,6 +1029,33 @@ test('files that import each other, through a type as well, are refused, and the
     }),
     [],
   );
+});
+
+test('two folders that import each other are refused, in the direction with the fewer imports (ADP-DEPEND-002)', () => {
+  const texts = {
+    'src/core/disk/a.ts': "import type { B } from '../loader/b';\nexport const a = 1;\n",
+    'src/core/loader/b.ts': "import { a } from '../disk/a';\nexport const b = a;\n",
+    'src/core/loader/c.ts': "import { a } from '../disk/a';\nexport const c = a;\n",
+    /* the files of one folder, and an import one way, are no such pair */
+    'src/core/loader/d.ts': "import { b } from './b';\nimport { log } from '../log';\nexport const d = [b, log];\n",
+    'src/core/log.ts': 'export const log = 1;\n',
+  };
+  const refused = twoWayIn(texts) as string[];
+  assert.equal(refused.length, 1);
+  assert.match(refused[0], /^src\/core\/disk\/a\.ts:1: src\/core\/disk imports src\/core\/loader\/b\.ts, and /);
+  assert.deepEqual(twoWayIn({ ...texts, 'src/core/disk/a.ts': 'export const a = 1;\n' }), []);
+  /* two tools are two folders, and so are two folders of the pages */
+  for (const [one, other, back] of [
+    ['src/tools/base/one/public.ts', 'src/tools/base/other/public.ts', '../one/public'],
+    ['src/core/client/ide/one.ts', 'src/core/client/common/other.ts', '../ide/one'],
+  ]) {
+    const to = one.includes('/tools/') ? '../other/public' : '../common/other';
+    assert.equal(
+      (twoWayIn({ [one]: `export * from '${to}';\n`, [other]: `import '${back}';\n` }) as string[]).length,
+      1,
+      one,
+    );
+  }
 });
 
 test('the kit hands the tools the page primitives through page-base alone (etalii.adp spec 116, part G)', () => {

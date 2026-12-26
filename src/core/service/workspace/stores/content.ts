@@ -14,7 +14,8 @@ import { conflictError, disables, hasConflictMarkers, join, type DiskError } fro
 import type { FolderForm } from '../../../platform/disk';
 import { folderReaderOf } from '../../../loader/readers';
 import { insideFormOf } from '../../../loader/service/insides';
-import { readSettings, writeSettings, type Settings } from '../../../disk/settings';
+import { readSettings, writeSettings } from '../../../disk/settings';
+import type { Settings } from '../../../platform/adp-file';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { inSentence, keptName, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';

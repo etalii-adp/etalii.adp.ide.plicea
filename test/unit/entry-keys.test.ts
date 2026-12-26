@@ -4,8 +4,9 @@
    changed on that entry's line alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { entryKeysFrom, entryKeysOf, kindsKnownFrom } from '../../src/core/disk/entry-keys';
-import { plainOf, readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
+import { entryKeysFrom, entryKeysOf, kindsKnownFrom } from '../../src/core/loader/entry-keys';
+import { plainOf, readSettings, writeSettings } from '../../src/core/disk/settings';
+import type { Settings } from '../../src/core/platform/adp-file';
 
 const SCHEMAS = [
   {

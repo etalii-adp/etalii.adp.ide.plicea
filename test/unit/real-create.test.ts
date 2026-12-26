@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/core/service/common/catalogue';
 import { Catalogue, ProjectWizardSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
-import { readDocument } from '../../src/core/disk/document';
+import { readDocument } from '../../src/core/loader/documents';
 import { fits, isAdpDocument } from '../../src/core/storage/rules';
 import { Levels, ViewMode } from '../../src/core/storage/gen/adp/storage/v1/levels_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';

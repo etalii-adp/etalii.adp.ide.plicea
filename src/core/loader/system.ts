@@ -46,7 +46,7 @@ export const SYSTEM: Readonly<Record<string, string>> = {
 export const SYSTEM_TYPES: ReadonlySet<string> = new Set(Object.values(SYSTEM));
 
 /* The system tools of the IDE: what a tool reaches of the IDE, each a face of the ToolHost the page hands it
-   (src/core/client/common/tool/contract.ts), or a tool window of the IDE. They have no kind, so none is placed in the
+   (src/core/client/contract/contract.ts), or a tool window of the IDE. They have no kind, so none is placed in the
    hierarchy, and none can be taken away. A tool names in its needs each that it reaches (test/unit/tool-interface.test.ts). */
 export const IDE_SHELL = 'ide-shell';
 export const IDE_HIERARCHY = 'ide-hierarchy';

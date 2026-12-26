@@ -2,7 +2,7 @@
    with it: a file of the project opens, any other address is offered to be copied, and nothing is followed. The page's
    dialog, menu and items are handed in by the tool, from its host. */
 import { h, type ComponentChild } from 'preact';
-import type { Item } from '../types';
+import type { Item } from '../../../contract/types';
 
 export interface LinkHost {
   dialog: (title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void) => void;

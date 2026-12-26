@@ -1,6 +1,6 @@
 /* What the template dialog.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { EntryColumn } from '../tool/types';
+import type { EntryColumn } from '../../contract/types';
 import type { ComponentChild } from 'preact';
 import { found } from './search';
 import { toolFound, type FoundBy } from './tool-words';

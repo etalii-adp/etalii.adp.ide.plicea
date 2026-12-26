@@ -29,7 +29,7 @@ import {
   type Shown,
   type Tool,
 } from '../../tool/parts';
-import type { ToolHost } from '../../tool/contract';
+import type { ToolHost } from '../../../contract/contract';
 import { present } from '../../../../platform/present';
 
 /* the parts that hold nothing of the window are in src/core/client/common/tool/parts.ts, and the page has them from here too */

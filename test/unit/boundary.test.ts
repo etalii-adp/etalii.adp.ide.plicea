@@ -81,7 +81,7 @@ test('the core that imports a tool is refused, but the contracts of the tools ar
 });
 
 test('an entry point listed as a composition root may hand the core a tool, and one that no longer does must go', () => {
-  const root = 'src/core/client/common/symbols-given.ts';
+  const root = 'src/core/client/given/symbols.ts';
   const pair = `${root} -> src/tools/ide/ide-symbols/client/icon`;
   const text = "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n";
   assert.deepEqual(reaches({ [root]: text }, { 'composition-root': { imports: [pair] } }), []);

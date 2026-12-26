@@ -5,7 +5,7 @@
 import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
+import type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { form as noteForm } from '../../../../../../test/support/tools/test-note/0.0.1/service/collaborate/collaborate';

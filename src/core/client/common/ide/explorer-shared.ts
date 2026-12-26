@@ -2,7 +2,7 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { KeyScope } from '../keys';
 import type { Item } from './types';
-import type { Collaborator } from '../tool/contract';
+import type { Collaborator } from '../../contract/contract';
 import { asFile, storedAsFiles, disabledBy } from './model';
 import { KINDS } from './kinds';
 import { worstSeverity } from './severity';

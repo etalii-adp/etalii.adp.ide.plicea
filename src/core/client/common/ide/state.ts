@@ -49,7 +49,7 @@ export interface State {
   windowDocuments: PanelId[];
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
-  /* the log of the Git tool window (tool/types.ts, GitLog) */
+  /* the log of the Git tool window (client/contract/types.ts, GitLog) */
   git: GitLog;
   /* what the run button starts */
   runTarget: Item | null;

@@ -2,7 +2,8 @@
    changed. */
 import { ignored as letGo } from '../../log';
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
-import type { ChangeRead, ChangesRead, CommitRead, FileRead, RefRead, RemoteRead } from '../port';
+import type { ChangeRead, ChangesRead, CommitRead, FileRead } from '../port';
+import type { RefRead, RemoteRead } from '../../platform/git-state';
 import { asBuffer } from './file-system';
 import { indexOf } from './index-file';
 import {

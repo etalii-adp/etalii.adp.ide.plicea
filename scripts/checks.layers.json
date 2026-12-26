@@ -3,9 +3,9 @@
   "tool-contract": {
     "reason": "The tool contract borrows the shapes of what the page shows (items, views, problems and the like) from the storage: to go when the contract spells them out and the storage implements them (F7).",
     "imports": [
-      "src/core/client/common/tool/contract.ts -> src/core/storage/index",
-      "src/core/client/common/tool/contract.ts -> src/core/storage/local",
-      "src/core/client/common/tool/types.ts -> src/core/storage/index"
+      "src/core/client/contract/contract.ts -> src/core/storage/index",
+      "src/core/client/contract/contract.ts -> src/core/storage/local",
+      "src/core/client/contract/types.ts -> src/core/storage/index"
     ]
   }
 }

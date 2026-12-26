@@ -125,7 +125,7 @@ Where one of these rules refuses what the code means, a helper says it once:
 | `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
-Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
+Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
 ## What SonarQube finds
 

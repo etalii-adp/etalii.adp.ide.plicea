@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../support/page-tools';
 import { PAGE_READS } from '../../src/core/client/common/tools-given';
-import { formsReady, readDocument, writeDocument } from '../../src/core/disk/document';
+import { formsReady, readDocument, writeDocument } from '../../src/core/loader/documents';
 import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 
 const FIRST_FORMS = PAGE_TOOLS.forms;

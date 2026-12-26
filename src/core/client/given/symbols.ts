@@ -6,7 +6,7 @@ import { addIcons } from '../../../tools/ide/ide-symbols/0.0.1/client/icons';
 import { menuIcon } from '../../../tools/ide/ide-symbols/0.0.1/client/menu-icons';
 import { IconPicker } from '../../../tools/ide/ide-symbols/0.0.1/client/picker.tsx';
 import { ICON_COLOURS } from '../../../tools/ide/ide-symbols/0.0.1/colours';
-import { provideIcons } from './symbols';
+import { provideIcons } from '../common/symbols';
 import { provideSymbols } from '../../symbols';
 
 provideIcons({ ico, addIcons, menuIcon, IconPicker, colours: ICON_COLOURS });

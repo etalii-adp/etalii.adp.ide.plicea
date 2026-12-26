@@ -3,7 +3,7 @@
 
 /* each picture shows for a few seconds here: the dialog is read, not watched */
 import { useRef, useEffect } from 'preact/hooks';
-import { pictureCloud } from '../../splash/pictures';
+import { pictureCloud } from '../pictures/pictures';
 import { present } from '../../../platform/present';
 
 export const HOLD = 3500;

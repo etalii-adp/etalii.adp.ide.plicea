@@ -4,13 +4,13 @@
    its tool provides (src/tools/<set>/<tool>/disk/). A file that names no kind of these is read in the form the
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
-import { allShared, once, toolsReady } from '../loader/set';
+import { allShared, once, toolsReady } from './set';
 import type { DiskForm, FormRead, TextForm } from '../platform/disk';
-import type { DocumentIdentity } from './identity';
+import type { DocumentIdentity } from '../platform/adp-file';
 import { kindKnown } from './entry-keys';
 import { toolOf } from '../platform/kind';
 
-export type { DocumentIdentity } from './identity';
+export type { DocumentIdentity } from '../platform/adp-file';
 /* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
    reads (its document.ts) */
 export type AdpDocument = object;

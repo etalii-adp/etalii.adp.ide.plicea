@@ -15,7 +15,7 @@ import {
 } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { blocksIn, mergedText } from '../../../../../core/storage/merge-text';
 import { sharedOfText, TEXT_LINES, textForm, textOfShared, type TextBlock, type TextShared } from '../service/text';
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
+import type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { HostCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Shared } from '../../../../ide/ide-collaboration/0.0.1/public';

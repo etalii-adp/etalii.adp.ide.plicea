@@ -11,11 +11,10 @@ import {
   type Git,
   type LineRead,
   type MomentRead,
-  type RefRead,
-  type RemoteRead,
   type StatusRead,
   type TreeFileRead,
 } from '../port';
+import type { RefRead, RemoteRead } from '../../platform/git-state';
 import { CHANGES_START, GitRefused, ROWS, runGit, tracked, type GitRow, type Ran, type RowValues } from './run';
 
 export { git } from '../port';

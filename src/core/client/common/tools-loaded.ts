@@ -4,7 +4,7 @@
    code of such a version what it has of its own (plicea:lent/client, page-tools-given.ts). */
 import { provideTools } from '../../loader/set';
 import { addedBy, PAGE_TOOLS } from '../../loader/client/page-tools';
-import type { ToolClient } from '../../platform/client/statement';
+import type { ToolClient } from '../contract/statement';
 import {
   faceOwner,
   importsRefused,

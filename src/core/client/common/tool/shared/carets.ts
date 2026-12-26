@@ -1,7 +1,7 @@
 /* What the template carets.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { MenuEntry } from '../../popups';
-import type { Presence, Doing, Collaborator } from '../contract';
+import type { Presence, Doing, Collaborator } from '../../../contract/contract';
 import { useRef, useLayoutEffect } from 'preact/hooks';
 
 /* what a rich view asks of a collaboration, for the document it shows */

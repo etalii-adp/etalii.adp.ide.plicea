@@ -1,10 +1,10 @@
 /* What a tool provides to the form of a project on disk (project-format.md, section 11), in the disk/ folder of its
    folder: how a document that is an .adp of its own is read from its text and written back, and what a
    document nothing was written of yet holds. A page and the program both use it, so it knows
-   neither: nothing here reads a disk. src/core/disk/document.ts finds a tool's form in the tool sets it is
+   neither: nothing here reads a disk. src/core/loader/documents.ts finds a tool's form in the tool sets it is
    given (src/core/loader/set.ts), by the type of the kind a file names. */
-import type { DocumentIdentity } from '../disk/identity';
-import type { Settings } from '../disk/settings';
+import type { DocumentIdentity } from './adp-file';
+import type { Settings } from './adp-file';
 
 /* what a file read as: what identifies the document and the document; or why it cannot be read */
 export type FormRead<D> = { identity: DocumentIdentity; document: D } | { error: string };

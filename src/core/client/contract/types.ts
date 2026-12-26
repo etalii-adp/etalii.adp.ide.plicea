@@ -5,7 +5,7 @@
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
 import type { VNode } from 'preact';
-import type { Point, Problem, Severity, ViewMode } from '../../../storage';
+import type { Point, Problem, Severity, ViewMode } from '../../storage';
 
 export type {
   AgentMessage,
@@ -50,7 +50,7 @@ export type {
   ToolName,
   ViewMode,
   Vcs,
-} from '../../../storage';
+} from '../../storage';
 
 /* The log of the Git tool window, as the window's state keeps it: the repository whose commits show, which is every one
    ('*'), the project's own (nothing) or a linked one by the id of its link; what it is kept to; and the commit that is

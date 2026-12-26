@@ -1,6 +1,6 @@
 /* What popups.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { MenuItem, MenuEntry } from './menus';
+import type { KeptSize, MenuItem, MenuEntry } from '../contract/popups';
 import { menuIcon, ico } from './symbols';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import type { ComponentChild } from 'preact';
@@ -12,11 +12,6 @@ export const leadOf = (item: MenuItem) => {
 };
 
 /* a dialog with a form around its body */
-/* where a resizable dialog keeps the size its person chose */
-export interface KeptSize {
-  get: () => { width: number; height: number } | null;
-  set: (size: { width: number; height: number }) => void;
-}
 
 /* what MenuLine shows and what its events do, worked out before it is drawn */
 export function useMenuLine({

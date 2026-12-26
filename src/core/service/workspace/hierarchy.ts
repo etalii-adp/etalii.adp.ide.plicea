@@ -22,18 +22,9 @@ import { newFolderOf, starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { endingOf, PLAIN_FILE } from '../../disk/level';
 import { newDiskName, refusedIn, wholeName } from '../../disk/names';
-import {
-  isFlow,
-  isPlace,
-  readSettings,
-  readUserSettings,
-  SHARED_HEADER,
-  writeSettings,
-  writeUserSettings,
-  type Entry,
-  type Settings,
-} from '../../disk/settings';
-import { readDocument, stampDocument } from '../../disk/document';
+import { readSettings, readUserSettings, SHARED_HEADER, writeSettings, writeUserSettings } from '../../disk/settings';
+import { isFlow, isPlace, type Entry, type Settings } from '../../platform/adp-file';
+import { readDocument, stampDocument } from '../../loader/documents';
 import { newShortGuid } from '../../storage/ids';
 import {
   inSentence,

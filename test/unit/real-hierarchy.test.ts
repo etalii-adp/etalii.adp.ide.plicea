@@ -17,7 +17,7 @@ import { newExampleFile as newFolderNote } from '../support/tools/test-folder-no
 import { adp, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, told, type Page } from './program';
 import { hierarchy, refused } from './support';
-import { entryKeysFrom } from '../../src/core/disk/entry-keys';
+import { entryKeysFrom } from '../../src/core/loader/entry-keys';
 
 const MD = 'kind: adp/document-markdown@0.0.1';
 const HEADER = '# Shared settings of this folder. Committed with the project.\n';
