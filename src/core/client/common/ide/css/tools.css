@@ -174,7 +174,7 @@
   overflow: hidden;
   background: transparent;
   color: transparent;
-  caret-color: var(--fg);
+  caret-color: var(--caret, var(--fg));
   font: inherit;
   letter-spacing: normal;
   tab-size: 2;

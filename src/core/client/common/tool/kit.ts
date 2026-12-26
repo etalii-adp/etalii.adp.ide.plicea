@@ -61,6 +61,7 @@ export type {
   ToolProblem,
   ViewMode,
   Ways,
+  DrawnSetting,
   ToolSetting,
 } from '../../contract/types';
 export type { MenuEntry, MenuItem } from '../page-base';

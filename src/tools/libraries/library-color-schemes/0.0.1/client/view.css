@@ -1,0 +1,120 @@
+/* The color schemes of a language in its settings panel (colors.tsx). */
+.cs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.cs-themes,
+.cs-scheme,
+.cs-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.cs-line {
+  gap: 6px;
+}
+.cs-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.cs-choice .in {
+  width: 160px;
+}
+.cs-file {
+  display: none;
+}
+.cs-edit {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) 3fr;
+  gap: 12px;
+}
+.cs-list {
+  height: 210px;
+  overflow: auto;
+  padding: 4px 0;
+  border: 1px solid var(--popb);
+  border-radius: 4px;
+}
+.cs-list small {
+  display: block;
+  padding: 4px 8px 1px;
+  opacity: 0.65;
+}
+.cs-list button {
+  display: block;
+  width: 100%;
+  padding: 1px 8px 1px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 12.5px/20px var(--mono);
+  text-align: left;
+  cursor: pointer;
+}
+.cs-list button[aria-selected='true'] {
+  background: var(--sel-text);
+}
+.cs-list button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.cs-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cs-fields .cs-line {
+  min-height: 26px;
+}
+.cs-fields .cs-line .in {
+  width: auto;
+}
+.cs-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+}
+.cs-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cs-color input[type='color'] {
+  width: 34px;
+  height: 24px;
+  padding: 1px;
+  border: 1px solid var(--popb);
+  border-radius: 4px;
+  background: none;
+}
+.cs-fields .cs-color .in {
+  width: 84px;
+}
+.cs-sample {
+  max-height: 260px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--popb);
+  border-radius: 4px;
+  font: 12.5px/20px var(--mono);
+  tab-size: 2;
+}
+.cs-sample span {
+  cursor: pointer;
+}
+.cs-sample span.on {
+  outline: 1px solid var(--accent);
+}
+@media (max-width: 640px) {
+  .cs-edit {
+    grid-template-columns: 1fr;
+  }
+}

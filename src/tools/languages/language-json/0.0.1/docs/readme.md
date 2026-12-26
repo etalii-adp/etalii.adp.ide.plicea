@@ -27,6 +27,7 @@ Open **Settings > Tools** and the row **JSON language**.
 
 - **Check JSON files**: switched off, JSON files are not checked.
 - **Fetch schemas from the internet**: switched on, a schema a file names at an https address is fetched from there, kept for ten minutes, and the file is held to it. It is off until you switch it on, and only you or the host instance set it: a project that names a schema never makes your computer ask for it by itself.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## The language service
 

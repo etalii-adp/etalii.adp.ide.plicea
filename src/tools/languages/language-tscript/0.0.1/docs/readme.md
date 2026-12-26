@@ -23,6 +23,7 @@ Open **Settings > Tools** and the row **TypeScript language**.
 - **tsc program**: the tsc program of TypeScript 7 or later, by its whole path or that of the folder it is in. Left empty, tsc is looked for on the PATH. Under the field Plicea says which tsc it found, with its version. An older TypeScript is no language service and is not taken. Only you or the host instance set it, never a project or a workspace.
 - **Check TypeScript files**: switched off, the files are not checked and the language service is not started.
 - **Minutes kept when unused**: how long the language service is kept after the last of its files was closed. Left empty, it is 10 minutes.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## Installing TypeScript
 
