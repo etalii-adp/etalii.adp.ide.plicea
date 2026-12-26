@@ -80,6 +80,9 @@ export interface AgentDone<D> {
   readonly said: string;
   readonly file?: AgentFile;
   readonly document?: D;
+  /* the text the file beside the document has from now on (AgentForm.beside), made where it is not there; both files are
+     one step of Undo */
+  readonly beside?: string;
   readonly label?: string;
 }
 
@@ -92,6 +95,10 @@ export interface AgentContext {
   /* what the tool's service kept for the person the agent works for (src/core/platform/service/tool-service.ts), by the names
      the function's keeps asks for; null where nothing is kept under a name (etalii.adp spec 119) */
   readonly kept?: Readonly<Record<string, string | null>>;
+  /* the name of the file the document is kept in, and the text of the file beside it where the form keeps one
+     (AgentForm.beside); no text where that file is not there */
+  readonly file?: string;
+  readonly beside?: string;
   /* what the function's prepares made ready before it ran */
   readonly prepared?: unknown;
 }
@@ -134,6 +141,10 @@ export interface AgentForm<D> {
   readonly read: (text: string) => D;
   /* was: the text the file has, which a file that says itself what its item is keeps that of */
   readonly write: (document: D, was?: string) => string;
+  /* the name of a file the tool keeps in the folder of the document beside it, from the name of the document's file, as
+     the registration that holds where its nodes were dragged to: its functions are given its text and may change it
+     (AgentContext.beside, AgentDone.beside) */
+  readonly beside?: (file: string) => string;
   /* the document as the agent reads it: what it holds, in words and lists a model reads well */
   readonly describe: (document: D) => string;
   readonly functions: ReadonlyArray<AgentFunction<D>>;

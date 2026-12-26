@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBehavior } from '../format/body';
+import { readRegistration, writeRegistration } from '../format/registration';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
@@ -24,7 +25,7 @@ const node = (text: string, place: string) => readBehavior(text).byId.get(place)
 test('every function says what it does, and the agent reads a model as its tree with places', () => {
   assert.deepEqual(
     agent.functions.map(one => one.name),
-    ['add_node', 'import_nodes', 'change_node', 'move_node', 'remove_node'],
+    ['add_node', 'import_nodes', 'change_node', 'move_node', 'remove_node', 'arrange_diagram'],
   );
   assert.ok(agent.functions.every(one => one.meta?.title && one.meta.effect));
   assert.ok(Object.values(userTools().agents ?? {}).includes(agent as never));
@@ -188,4 +189,19 @@ test('what is wrong with the file is found at its lines, and a file beside it th
   );
   assert.deepEqual(await checks(standIn({ text: '# Agent\n', name: 'a.md' })), []);
   assert.ok(userTools().checks?.abm);
+});
+
+test('the agent arranges the diagram, which changes the registration beside the file alone', () => {
+  const one = present(
+    agent.functions.find(fn => fn.name === 'arrange_diagram'),
+    'arrange_diagram',
+  );
+  assert.equal(agent.beside?.('triage.behavior.md'), 'triage.behavior.adp');
+  const node = readBehavior(OUTAGE_TRIAGE).nodes[1];
+  const registration = writeRegistration(readRegistration(undefined), new Map([[node.id, { x: 10, y: 400 }]]));
+  const done = one.run(OUTAGE_TRIAGE, {}, { file: 'triage.behavior.md', beside: registration });
+  assert.equal(done.document, undefined);
+  assert.equal(readRegistration(done.beside).layout.size, 0);
+  assert.throws(() => one.run(OUTAGE_TRIAGE, {}, { beside: done.beside }), /already arranged/);
+  assert.throws(() => one.run(OUTAGE_TRIAGE, {}), /no registration/);
 });

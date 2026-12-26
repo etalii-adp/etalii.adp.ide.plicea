@@ -129,6 +129,7 @@ test('another project of the repository is linked, and only a link follows a bra
   const link = linked.changed?.[0] ?? '';
   assert.match(await read(link), new RegExp(`Links \\. at its own branch, folder ${root}`));
   await wrong('set_link_ref', { item: link, ref: 'no-such-branch' }, /no-such-branch/);
+  assert.match((await run('set_link_ref', { item: link })).said, /the branch of the repository itself/);
   await wrong('set_link_ref', { item: parent, ref: 'main' }, /not a linked repository/);
   await wrong('update_link', { item: parent }, /not a linked repository/);
   await wrong('link_repository', { parent, repository: '.', root: 'not/there' }, /not\/there/);
@@ -144,5 +145,7 @@ test('a setting of a file is one its kind keeps', async () => {
   assert.match(await read(item), new RegExp(`Setting ${key} .*: ${value.replaceAll('.', '\\.')};`));
   const path = join(folder, 'data-analysis/map-data/.adp');
   assert.match(await readFile(path, 'utf8'), new RegExp(value.replaceAll('.', '\\.')));
+  await run('set_file_setting', { item, key });
+  assert.match(await read(item), new RegExp(`Setting ${key} .*: not set`));
   await wrong('set_file_setting', { item, key: 'speed', value: '1' }, /keeps no speed/);
 });

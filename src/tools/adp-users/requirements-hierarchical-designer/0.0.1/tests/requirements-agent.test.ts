@@ -33,6 +33,13 @@ test('every function says what it does, and the agent reads a document as its hi
       'add_assessment',
       'resolve_assessment',
       'remove_assessment',
+      'read_lists',
+      'add_list_member',
+      'change_list_member',
+      'remove_list_member',
+      'store_filter',
+      'rename_filter',
+      'remove_filter',
     ],
   );
   for (const one of agent.functions) {
@@ -147,4 +154,45 @@ test('what is wrong with the file is found at its lines, and a file beside it th
   assert.equal(other.length, 1);
   assert.match((other[0] as { message: string }).message, /web-shop\.adp is not the registration of this document/);
   assert.ok(userTools().checks?.requirements);
+});
+
+test('the agent changes the lists and the stored filters, in the registration and in the entries that have them', () => {
+  let [document, beside]: [string, string | undefined] = [WEB_SHOP, WEB_SHOP_REGISTRATION];
+  const act = (name: string, args: Record<string, unknown>): string => {
+    const one = present(
+      agent.functions.find(fn => fn.name === name),
+      name,
+    );
+    const done = one.run(document, args, { file: 'web-shop.md', beside });
+    [document, beside] = [done.document ?? document, done.beside ?? beside];
+    return done.said;
+  };
+  const lists = () => act('read_lists', {});
+  assert.equal(agent.beside?.('web-shop.md'), 'web-shop.adp');
+
+  act('add_list_member', { list: 'state', name: 'deferred', colour: 'orange' });
+  assert.equal(document, WEB_SHOP, 'the document itself stays');
+  assert.match(lists(), /states: .*deferred \(orange\)/);
+  act('change_list_member', { list: 'state', name: 'deferred', first: true, colour: 'red' });
+  assert.match(lists(), /states: deferred \(red\)/);
+
+  assert.match(document, /#customer/);
+  act('change_list_member', { list: 'tag', name: '#customer', new_name: 'shopper' });
+  assert.doesNotMatch(document, /#customer/);
+  assert.match(document, /#shopper/);
+  act('remove_list_member', { list: 'tag', name: 'shopper' });
+  assert.doesNotMatch(document, /#shopper/);
+  assert.doesNotMatch(lists(), /shopper/);
+
+  act('store_filter', { name: 'Legal work', query: '#legal @proposed' });
+  act('rename_filter', { name: 'legal work', new_name: 'Compliance' });
+  assert.match(lists(), /- Compliance: #legal @proposed/);
+  act('remove_filter', { name: 'Compliance' });
+  assert.doesNotMatch(lists(), /Compliance/);
+
+  assert.throws(() => act('remove_filter', { name: 'Compliance' }), /No filter is stored as Compliance/);
+  assert.throws(() => act('change_list_member', { list: 'tag', name: 'nothing', colour: 'red' }), /No tag is called/);
+  assert.throws(() => act('change_list_member', { list: 'state', name: 'deferred' }), /Say what to change/);
+  beside = 'other/tool\n';
+  assert.throws(() => act('store_filter', { name: 'a', query: 'b' }), /is not read/);
 });

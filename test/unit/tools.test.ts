@@ -317,8 +317,10 @@ const CAPABILITIES: Record<string, string[]> = {
   'public.ts': [],
   inside: ['inside.ts'],
   /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts), and what each of its
-     functions tells the agent beside its description (AgentFunctionMeta) */
-  agent: ['agent.ts', 'meta.ts'],
+     functions tells the agent beside its description (AgentFunctionMeta); parts.ts: what its
+     functions share, views.ts: those of how it shows, and changes.ts: those that move and change what is there, where
+     there are too many for one file */
+  agent: ['agent.ts', 'meta.ts', 'parts.ts', 'views.ts', 'changes.ts'],
   /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage; and what the answers
      were, kept for the agent (kept.ts, the package management's); and how a network client sends a request and hears the
