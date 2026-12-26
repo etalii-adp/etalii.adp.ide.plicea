@@ -18,7 +18,7 @@
    known vulnerability, and what a restore finds wrong, are listed in the Problems. How a person looks at the list is
    this browser's. */
 import { h, type VNode } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   clamp,
   follow,
@@ -62,16 +62,21 @@ import {
 } from '../model/nuget';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned, type Texts } from './operations';
 import {
+  askAgain,
   briefOf,
   detailsOf,
+  enter,
   forgetDetails,
   isLooking,
+  isUnanswered,
   isUnknown,
+  leave,
   lookIn,
   lookUp,
   offlineWhy,
   readRestored,
   restoredOf,
+  said,
   watchLookups,
 } from './live';
 
@@ -250,6 +255,8 @@ const NO_PROPS = readPackagesProps('<Project />');
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 /* how long a person stops typing before their search is asked */
 const TYPED_MS = 300;
+/* how often what nuget.org did not answer is asked again */
+const AGAIN_MS = 30_000;
 
 /** The projects whose versions a file says: those at or below its folder, but for those a nearer file says them for. */
 export function projectsBelow(host: NetPackagesShown['host'], item: Item): ProjectRow[] {
@@ -303,6 +310,7 @@ function useSearch(shown: NetPackagesShown, on: boolean, find: string, prereleas
     try {
       const answer = await host.service.call<SearchFound>(item, 'search', { text: find.trim(), prerelease, skip });
       if (isStill()) {
+        said(host, item, 'search');
         setFound(was => ({
           of: question,
           total: answer.total,
@@ -311,8 +319,9 @@ function useSearch(shown: NetPackagesShown, on: boolean, find: string, prereleas
       }
     } catch (error) {
       if (isStill()) {
-        setFound({ of: question, total: 0, packages: [] });
-        host.problems.failed(item, error instanceof Error ? error.message : String(error));
+        /* what was found before stays where only the next ones could not be read */
+        setFound(was => (skip ? was : { of: question, total: 0, packages: [] }));
+        said(host, item, 'search', error instanceof Error ? error.message : String(error));
       }
     }
     if (isStill()) {
@@ -330,7 +339,17 @@ function useSearch(shown: NetPackagesShown, on: boolean, find: string, prereleas
       clearTimeout(timer);
     };
   }, [on, question]);
-  return { found, searching, more: () => void ask(found.packages.length, () => true) };
+  return {
+    found,
+    searching,
+    more: () => void ask(found.packages.length, () => true),
+    /* asks a search that is unanswered again, also while the installed packages are listed */
+    again: () => {
+      if (isUnanswered(item, 'search')) {
+        void ask(found.of === question ? found.packages.length : 0, () => true);
+      }
+    },
+  };
 }
 
 /** Works out what the template draws of the packages of a file. */
@@ -350,6 +369,19 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
       }),
     [],
   );
+  const again = useRef<() => void>(() => undefined);
+  /* what nuget.org did not answer is asked again now and then while the page is open, so that its problem goes by itself
+     once the connection is back */
+  useEffect(() => {
+    enter(item);
+    const timer = setInterval(() => {
+      again.current();
+    }, AGAIN_MS);
+    return () => {
+      clearInterval(timer);
+      leave(host, item);
+    };
+  }, [item.id]);
   const look = (host.shell.looked(lookOf(item)) as Look | undefined) ?? {};
   const kept = (more: Look): void => {
     host.shell.look(lookOf(item), { ...look, ...more });
@@ -495,6 +527,19 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
       void lookIn(host, item, picked, exact);
     }
   }, [picked, exact, !!brief]);
+  const lookAgain = (): void => {
+    search.again();
+    if (picked && exact !== undefined && brief) {
+      void lookIn(host, item, picked, exact);
+    } else {
+      /* no details are wanted, so none are missing */
+      said(host, item, 'details');
+    }
+  };
+  again.current = () => {
+    void askAgain(host, item);
+    lookAgain();
+  };
   const chosenOf = (): Chosen | undefined => {
     if (!picked || !(own ?? carried ?? found ?? brief)) {
       return undefined;
@@ -717,6 +762,7 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
     refresh: () => {
       forgetDetails();
       void lookUp(host, item, names, true);
+      lookAgain();
       void readRestored(host, item, addresses);
     },
   };

@@ -60,13 +60,37 @@ interface SearchAnswer {
   readonly data?: ReadonlyArray<Entry & { readonly totalDownloads?: number; readonly verified?: boolean }>;
 }
 
+/* how long until an address that could not be reached is asked once more */
+const AGAIN_MS = 500;
+/* why an address could not be reached: fetch itself says only that it failed, and keeps the reason behind it */
+function whyOf(error: unknown): string {
+  const { cause } = error as { readonly cause?: unknown };
+  const reason: unknown = cause instanceof AggregateError ? (cause.errors[0] ?? cause) : cause;
+  const said = reason instanceof Error && reason.message ? reason : error;
+  return (said instanceof Error ? said.message : String(said)).replace(/\.$/, '');
+}
+/* asks an address, and once more where the connection failed, as it does for a moment on a computer that wakes up; one
+   that took too long is not waited for twice */
+async function reached(ask: Ask, address: string): Promise<Response> {
+  const once = (): Promise<Response> => ask(address, { signal: AbortSignal.timeout(ANSWER_MS) });
+  try {
+    return await once();
+  } catch (error) {
+    if (!(error instanceof TypeError)) {
+      throw error;
+    }
+    await new Promise(waited => setTimeout(waited, AGAIN_MS));
+    return once();
+  }
+}
+
 const answerOf = async <T>(ask: Ask, address: string): Promise<T | undefined> => {
   let answer: Response;
   try {
-    answer = await ask(address, { signal: AbortSignal.timeout(ANSWER_MS) });
+    answer = await reached(ask, address);
   } catch (error) {
     throw new Error(
-      `nuget.org cannot be reached: ${error instanceof Error ? error.message : String(error)}. Check the connection of this computer, then press Refresh.`,
+      `nuget.org cannot be reached: ${whyOf(error)}. Check the connection of this computer, then press Refresh.`,
       { cause: error },
     );
   }
