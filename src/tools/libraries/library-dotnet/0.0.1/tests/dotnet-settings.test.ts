@@ -1,7 +1,7 @@
 /* What dotnet is started with by the settings of .NET (../settings.ts): the program they name, the build type where a call
    gives none, and the environment variables. The dotnet here writes down how it was started. */
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -57,4 +57,67 @@ test(
 test('the variables of the settings are in the environment of dotnet', { skip }, async () => {
   const variables = JSON.stringify([{ id: '1', name: 'GIVEN', value: 'mine' }]);
   assert.match(await started('build', {}, { variables }), /\| mine \|/);
+});
+
+test(
+  'the agent debugs the project of a solution it names: that one is built in Debug, and the debugger is that of the .NET Project',
+  { skip },
+  async () => {
+    await rm(join(root, 'started.txt'), { force: true });
+    /* msbuild says what the project builds, and the debugger writes down that it was started */
+    await writeFile(
+      join(root, 'dotnet'),
+      `#!/bin/sh\necho "$*" >> "${root}/started.txt"\nif [ "$1" = msbuild ]; then echo "${root}/src/One/One.dll"; fi\n`,
+    );
+    await writeFile(join(root, 'netcoredbg'), `#!/bin/sh\necho "netcoredbg $*" >> "${root}/started.txt"\n`);
+    await chmod(join(root, 'netcoredbg'), 0o755);
+    const debugs = { kind: { called: 'code-net-solution' }, io: { commands: ['dotnet', 'netcoredbg'] } };
+    const host = {
+      item: 'solution',
+      setting: async () => undefined,
+      settingOf: async (of: string, key: string) =>
+        ['dotnet program', 'netproj debugger'].includes(`${of} ${key}`) ? root : undefined,
+      where: { root, file: join(root, 'All.slnx') },
+      offered: { ownComputer: true, online: false, processes: true, network: true },
+      io: () => ({ home: tmpdir(), files, ...processesOf(debugs) }),
+      push: () => undefined,
+    } as unknown as ToolServiceHost;
+    await mkdir(join(root, 'src', 'One'), { recursive: true });
+    const call = dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start;
+    assert.deepEqual(call.arguments.required, ['project']);
+    /* a debugger that ends at once is no session */
+    await assert.rejects(Promise.resolve(call.run({ project: 'src/One/One.csproj' }, host)));
+    const starts = await readFile(join(root, 'started.txt'), 'utf8');
+    assert.match(starts, /^build \S+\/src\/One\/One\.csproj -c Debug/m);
+    assert.match(starts, /^msbuild \S+\/src\/One\/One\.csproj /m);
+    assert.match(starts, /^netcoredbg --interpreter=vscode/m);
+    await assert.rejects(Promise.resolve(call.run({ project: '../Other.csproj' }, host)), /no path below/);
+  },
+);
+
+test('the agent lists the tests of a project as its source says them', { skip }, async () => {
+  const folder = join(root, 'tests');
+  await mkdir(folder, { recursive: true });
+  await writeFile(
+    join(folder, 'Tests.csproj'),
+    '<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="xunit" Version="2.9.3" /></ItemGroup></Project>',
+  );
+  await writeFile(
+    join(folder, 'LoadTests.cs'),
+    'namespace Atlas;\npublic class LoadTests\n{\n    [Fact]\n    public void Sums() { }\n    [Fact(Skip = "slow")]\n    public void Peaks() { }\n}\n',
+  );
+  const host = {
+    where: { root, file: join(folder, 'Tests.csproj') },
+    offered: { ownComputer: true, online: false, processes: true, network: true },
+    io: () => io,
+  } as unknown as ToolServiceHost;
+  const { discover } = dotnetCalls(tool, { solution: false });
+  const said = async (args: Record<string, unknown>): Promise<string> =>
+    discover.agent?.said(await discover.run(args, host), args) ?? '';
+  assert.match(
+    await said({}),
+    /2 tests of the project.*\nTests \(Tests\.csproj\):\n- Atlas\.LoadTests\.Sums \[LoadTests\.cs:\d+\]\n- Atlas\.LoadTests\.Peaks \[LoadTests\.cs:\d+\], skipped: slow/,
+  );
+  assert.match(await said({ about: 'peaks' }), /^1 test with peaks/);
+  assert.match(await said({ about: 'volt' }), /No test of the project has volt/);
 });

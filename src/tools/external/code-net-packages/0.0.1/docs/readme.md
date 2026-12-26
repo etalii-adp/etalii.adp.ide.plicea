@@ -16,7 +16,7 @@ A designer for the NuGet packages of a folder of .NET projects. It opens `Direct
 - Start with projects that say their versions themselves: Move Versions Here says each of them in the file, the highest where projects differ, and takes them out of the projects.
 - Undo any of these as one step, also where it changed the file and several projects.
 - Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio, Rider and the dotnet CLI read.
-- Let the agent read the packages, list what can be updated and change versions, and work on them together with others through Collaborate.
+- Let the agent read the packages, search nuget.org, list what can be updated, change versions and restore, and work on them together with others through Collaborate.
 
 ## How to start
 

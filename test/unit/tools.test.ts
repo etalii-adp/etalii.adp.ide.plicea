@@ -308,7 +308,7 @@ const CAPABILITIES: Record<string, string[]> = {
   agent: ['agent.ts', 'meta.ts', 'parts.ts', 'views.ts', 'changes.ts'],
   /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage; and what the answers
-     were, kept for the agent (kept.ts, the package management's); and how a network client sends a request and hears the
+     were, kept for the agent (kept.ts, the package management's) and said to it in words (said.ts); and how a network client sends a request and hears the
      answer (exchange.ts), with the call and the reflection of gRPC */
   calls: [
     'calls.ts',
@@ -321,6 +321,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'sse.ts',
     'usage.ts',
     'kept.ts',
+    'said.ts',
     'exchange.ts',
     'call.ts',
     'reflection.ts',

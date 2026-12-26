@@ -94,6 +94,69 @@ export function testedSaid(tested: TestedFor, what: string): string {
     .join('\n');
 }
 
+/** Tests as the source says them, by the project, package or crate that holds them. */
+export interface TestsIn {
+  readonly path: string;
+  readonly name: string;
+  readonly tests: ReadonlyArray<{
+    readonly fullName: string;
+    readonly file: string;
+    readonly line: number;
+    readonly skip?: string;
+  }>;
+}
+/* the most tests that are listed at once */
+const MOST_TESTS = 200;
+/** What the agent may ask of the tests that are listed: only some of them, by a part of their name or file. */
+export interface TestsAsked {
+  readonly about?: string;
+}
+/** That question as a parameter of a call. */
+export const TESTS_ASKED = {
+  about: {
+    type: 'string',
+    description: 'Only the tests with this in their name or in that of their file; every test where left out.',
+    minLength: 1,
+    maxLength: 200,
+  },
+} as const;
+
+/** The tests of an item in words, each by the name a run of them takes, with its file and line. */
+export function testsSaid(all: readonly TestsIn[], what: string, { about }: TestsAsked): string {
+  const asked = about?.toLowerCase();
+  const found = all.map(one => ({
+    ...one,
+    tests: one.tests.filter(
+      each => !asked || each.fullName.toLowerCase().includes(asked) || each.file.toLowerCase().includes(asked),
+    ),
+  }));
+  const count = found.reduce((sum, one) => sum + one.tests.length, 0);
+  if (!count) {
+    return asked ? `No test of ${what} has ${about} in its name or file.` : `The source of ${what} has no tests.`;
+  }
+  let left = MOST_TESTS;
+  const listed = found.flatMap(({ name, path, tests }) => {
+    const shown = tests.slice(0, left);
+    left -= shown.length;
+    return shown.length
+      ? [
+          `${name} (${path}):`,
+          ...shown.map(
+            one =>
+              `- ${one.fullName} [${one.file}:${one.line}]${one.skip === undefined ? '' : `, skipped${one.skip ? `: ${one.skip}` : ''}`}`,
+          ),
+        ]
+      : [];
+  });
+  return [
+    `${count} ${count === 1 ? 'test' : 'tests'}${asked ? ` with ${about} in the name or file` : ''} of ${what}, as the source says them:`,
+    ...listed,
+    count > MOST_TESTS ? `... and ${count - MOST_TESTS} more: ask with about for some of them.` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 /** What a program the agent ran came to: how it ended, or that it was stopped when its time was up, and what it wrote. */
 export interface RanFor {
   readonly code?: number;

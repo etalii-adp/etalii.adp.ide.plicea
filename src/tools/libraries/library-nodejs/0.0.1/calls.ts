@@ -38,6 +38,9 @@ import {
   type Debugger,
   type DebugTelling,
   type RanFor,
+  testsSaid,
+  TESTS_ASKED,
+  type TestsAsked,
 } from '../../../ide/ide-debug/0.0.1/public';
 import {
   consoleCalls,
@@ -477,6 +480,13 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
       host.checkAgain?.();
       return done;
     },
+    agent: {
+      ...(options.family ? { family: options.family } : {}),
+      description: `Installs the packages ${what} depends on into node_modules, with the package manager its files say, and says what that wrote. Building, testing and running install them first where they are not there; use it after a change of the dependencies.`,
+      meta: { title: `Install the dependencies of ${what}`, effect: { does: 'changes', repeatable: true } },
+      said: done =>
+        `${done.ok ? 'Installed.' : done.stopped ? 'The install was stopped.' : 'The install failed.'}\n${done.tail}`,
+    },
   };
   const build: ToolCall<Record<string, never>, Built> = {
     title: `Build ${what}`,
@@ -694,9 +704,9 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
       said: (ran, given) => ranSaid(ran, `The script ${given.script}`, given.seconds ?? RUN_S),
     },
   };
-  const discover: ToolCall<Record<string, never>, Discovered> = {
+  const discover: ToolCall<TestsAsked, Discovered> = {
     title: `Find the tests of ${what}`,
-    arguments: args({}),
+    arguments: args(TESTS_ASKED),
     async run(_, host) {
       const { file } = placeOf(host, false);
       const io = host.io(tool);
@@ -714,6 +724,15 @@ export function nodeCalls(tool: ToolDeclaring, options: NodeCallsOf): ToolCalls 
         }
       }
       return { packages };
+    },
+    agent: {
+      description: `Lists the tests of ${what} without running them, as the source says them, each by the name test takes, with its file and line and whether it is skipped.`,
+      meta: {
+        title: `List the tests of ${what}`,
+        effect: { does: 'reads' },
+        when: 'Use it to find the names of the tests to run, or whether something has a test at all.',
+      },
+      said: ({ packages }, asked) => testsSaid(packages, what, asked),
     },
   };
   return {

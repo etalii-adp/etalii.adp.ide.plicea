@@ -14,7 +14,7 @@ A designer for Python solutions: the root `pyproject.toml` of a uv workspace, wh
 - Run any program of the projects with its parameters, or debug it, from the bar or from the run configurations in the title bar, stop what runs, and read what it wrote in the Console window. A breakpoint set beside a line of a Python file stops the program there, with its call stack and its variables in the Debug window.
 - See what the pyproject.toml says wrong, a member without a pyproject.toml, and what compiling finds wrong, in the Problems panel; an error of the code opens its file.
 - Edit the file as text whenever you like: the designer changes only what you change and keeps the comments, the order and the line endings of the rest.
-- Let the agent read the solution and change its members and its packages, install, compile, test, run and debug it, and work on a solution together with others through Collaborate.
+- Let the agent read the solution and change its members and its packages, install, compile, list and run its tests, run and debug it, and work on a solution together with others through Collaborate.
 
 ## Where it got its ideas
 

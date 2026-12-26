@@ -6,12 +6,24 @@
 
    Which debugger runs is the person's: the setting debugger of the .NET Project names its program or the folder it is
    in, netcoredbg on the PATH where it names none. The online version runs no programs. */
+import type { AgentSchema } from '../../../../core/platform/service/agent';
 import type { ToolCalls, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { programNamed } from '../../../../core/platform/programs';
 import { DEBUGGER_RELEASES } from './debug-install';
 import { sdkOf, type Sdk } from './settings';
 import { DapClient } from '../../../ide/ide-debug/0.0.1/public';
 import { debugCalls, type DebugLauncher, type DebugTelling } from '../../../ide/ide-debug/0.0.1/public';
+
+/** What is debugged of an item: the item's own project, or, where project says how it is asked, one of a solution. */
+export interface DebuggedOf {
+  /** the project file, and the folder everything runs in, for what was asked */
+  readonly target: (host: ToolServiceHost, project: unknown) => { readonly root: string; readonly file: string };
+  /** builds it in Debug for the agent, answering what failed; the page builds it itself */
+  readonly build: (host: ToolServiceHost, project: unknown) => Promise<string | undefined>;
+  readonly project?: AgentSchema & { readonly description: string };
+  /** the tool whose setting debugger names netcoredbg, where it is not the one that asks */
+  readonly debuggerOf?: string;
+}
 
 /* the events of the debugger the session is told; the modules it loads are not */
 const TOLD = new Set(['stopped', 'continued', 'output', 'exited', 'terminated', 'breakpoint', 'thread']);
@@ -56,17 +68,19 @@ async function netcoredbg(
   tool: ToolDeclaring,
   host: ToolServiceHost,
   telling: DebugTelling,
+  { target, debuggerOf }: DebuggedOf,
+  project: unknown,
 ): Promise<{ debugger: { ask: DapClient['ask']; stop: () => void }; program: string }> {
-  const where = host.where;
-  if (!where) {
+  if (!host.where) {
     throw new Error('Debugging needs Plicea on your own computer with the .NET SDK.');
   }
-  const { root, file } = where;
+  const { root, file } = target(host, project);
   const io = host.io(tool);
   const sdk = await sdkOf(host, tool);
   const program = await targetOf(sdk, root, file);
+  const setting = await (debuggerOf ? host.settingOf(debuggerOf, 'debugger') : host.setting('debugger'));
   /* the program the setting names, or the folder it is in, as the settings of dotnet itself name theirs */
-  const { command, path } = await programNamed(io, await host.setting('debugger'), 'netcoredbg');
+  const { command, path } = await programNamed(io, setting, 'netcoredbg');
   let ready!: () => void;
   const initialized = new Promise<void>(done => (ready = done));
   let write: ((data: Uint8Array) => void) | undefined;
@@ -138,22 +152,23 @@ async function netcoredbg(
   return { debugger: { ask: (command, args) => dap.ask(command, args), stop }, program };
 }
 
-/** How the program of a .NET project is debugged: built in Debug, and started under netcoredbg. build is what builds the
-    project in Debug for the agent, answering what failed; the page builds it itself. */
-export function netcoredbgLauncher(
-  tool: ToolDeclaring,
-  build: (host: ToolServiceHost) => Promise<string | undefined>,
-): DebugLauncher {
+/** How the program of a .NET project is debugged: built in Debug, and started under netcoredbg. */
+export function netcoredbgLauncher(tool: ToolDeclaring, of: DebuggedOf): DebugLauncher {
   return {
-    what: 'the program of the .NET project',
+    what: of.project ? 'the program of a project of the .NET solution' : 'the program of the .NET project',
+    ...(of.project
+      ? {
+          arguments: { project: of.project },
+          required: ['project'],
+          example: { project: 'src/Atlas.Grid.Desktop/Atlas.Grid.Desktop.csproj' },
+        }
+      : {}),
     takes: ['.cs'],
-    prepare: (_, host) => build(host),
-    start: (_, host, telling) => netcoredbg(tool, host, telling),
+    prepare: ({ project }, host) => of.build(host, project),
+    start: ({ project }, host, telling) => netcoredbg(tool, host, telling, of, project),
   };
 }
 
 /** The calls that debug the program of a project, the page's and the agent's (ide-debug). */
-export const dotnetDebugCalls = (
-  tool: ToolDeclaring,
-  build: (host: ToolServiceHost) => Promise<string | undefined>,
-): ToolCalls => debugCalls(tool, netcoredbgLauncher(tool, build));
+export const dotnetDebugCalls = (tool: ToolDeclaring, of: DebuggedOf): ToolCalls =>
+  debugCalls(tool, netcoredbgLauncher(tool, of));
