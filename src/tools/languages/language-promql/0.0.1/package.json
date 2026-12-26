@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-promql",
   "version": "0.0.1",
-  "description": "Helps with PromQL queries (.promql) as you type.",
+  "description": "Checks PromQL files (.promql) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

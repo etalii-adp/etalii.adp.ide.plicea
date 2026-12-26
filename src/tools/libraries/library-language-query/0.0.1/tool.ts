@@ -15,7 +15,7 @@ export const label = 'Query languages library';
 export const discovery = {
   purpose: 'parts',
   about: 'What the languages of data queries share, as finding the schema a query is about.',
-  keywords: ['library', 'query', 'SQL', 'GraphQL', 'SPARQL', 'Cypher', 'KQL', 'PromQL', 'schema', 'language service'],
+  keywords: ['query', 'SQL', 'GraphQL', 'SPARQL', 'Cypher', 'KQL', 'PromQL', 'schema'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

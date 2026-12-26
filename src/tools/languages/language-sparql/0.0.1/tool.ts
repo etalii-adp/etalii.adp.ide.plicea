@@ -25,17 +25,7 @@ export const needs = [
 export const discovery = {
   purpose: 'data',
   about: 'Check SPARQL queries as you type, with keywords, variables and prefixes offered and variables renamed.',
-  keywords: [
-    'SPARQL',
-    'RDF',
-    'linked data',
-    'knowledge graph',
-    'ontology',
-    'query',
-    'language service',
-    'completion',
-    'rename',
-  ],
+  keywords: ['SPARQL', 'RDF', 'linked data', 'knowledge graph', 'ontology', 'query', 'language service', 'rename'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace): everywhere, since its language service is part of Plicea */

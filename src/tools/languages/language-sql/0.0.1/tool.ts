@@ -25,19 +25,7 @@ export const needs = [
 export const discovery = {
   purpose: 'data',
   about: 'Check SQL queries as you type, in eight dialects, with tables, columns, functions and keywords offered.',
-  keywords: [
-    'SQL',
-    'PostgreSQL',
-    'MySQL',
-    'Trino',
-    'Spark SQL',
-    'Flink SQL',
-    'Hive',
-    'Impala',
-    'query',
-    'language service',
-    'completion',
-  ],
+  keywords: ['SQL', 'PostgreSQL', 'MySQL', 'Trino', 'Spark SQL', 'Flink SQL', 'query', 'language service'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace): everywhere, since its language service is part of Plicea */

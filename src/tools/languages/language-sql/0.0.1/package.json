@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-sql",
   "version": "0.0.1",
-  "description": "Helps with SQL queries (.sql) as you type.",
+  "description": "Checks SQL files (.sql) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

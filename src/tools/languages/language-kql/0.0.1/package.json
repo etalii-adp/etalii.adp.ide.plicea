@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-kql",
   "version": "0.0.1",
-  "description": "Helps with KQL queries (.kql, .csl) as you type.",
+  "description": "Checks KQL files (.kql and .csl) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

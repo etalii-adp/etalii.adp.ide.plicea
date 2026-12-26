@@ -32,10 +32,8 @@ export const discovery = {
     'Azure Monitor',
     'Log Analytics',
     'Microsoft Sentinel',
-    'logs',
     'query',
     'language service',
-    'completion',
   ],
 } as const satisfies ToolDiscovery;
 

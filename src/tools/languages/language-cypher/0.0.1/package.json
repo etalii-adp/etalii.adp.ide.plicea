@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-cypher",
   "version": "0.0.1",
-  "description": "Helps with Cypher queries (.cypher, .cyp) as you type.",
+  "description": "Checks Cypher files (.cypher and .cyp) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

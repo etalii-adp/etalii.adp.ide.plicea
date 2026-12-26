@@ -25,17 +25,7 @@ export const needs = [
 export const discovery = {
   purpose: 'data',
   about: 'Check PromQL queries of metrics as you type, with functions, aggregations and labels offered.',
-  keywords: [
-    'PromQL',
-    'Prometheus',
-    'Grafana',
-    'metrics',
-    'monitoring',
-    'time series',
-    'query',
-    'language service',
-    'completion',
-  ],
+  keywords: ['PromQL', 'Prometheus', 'Grafana', 'metrics', 'monitoring', 'time series', 'query', 'language service'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace): everywhere, since its language service is part of Plicea */

@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-data-query-graphql",
   "version": "0.0.1",
-  "description": "An editor for a GraphQL query or schema of a solution, highlighted.",
+  "description": "An editor for a GraphQL query, mutation, subscription or schema of a solution, checked and completed as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-sparql",
   "version": "0.0.1",
-  "description": "Helps with SPARQL queries (.rq, .sparql) as you type.",
+  "description": "Checks SPARQL files (.rq and .sparql) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

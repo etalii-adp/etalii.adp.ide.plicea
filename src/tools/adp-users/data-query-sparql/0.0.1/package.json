@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-data-query-sparql",
   "version": "0.0.1",
-  "description": "An editor for one SPARQL query of a solution, highlighted.",
+  "description": "An editor for one SPARQL query or update of a solution, checked and completed as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

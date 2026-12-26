@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-language-graphql",
   "version": "0.0.1",
-  "description": "Helps with GraphQL queries (.graphql, .graphqls) as you type.",
+  "description": "Checks GraphQL files (.graphql and .graphqls) as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",

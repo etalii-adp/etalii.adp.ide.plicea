@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-data-query-kql",
   "version": "0.0.1",
-  "description": "An editor for Kusto (KQL) queries of a solution, highlighted.",
+  "description": "An editor for one or more Kusto queries, divided by empty lines of a solution, checked and completed as you type.",
   "keywords": [
     "plicea",
     "plicea-tool",
