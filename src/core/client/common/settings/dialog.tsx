@@ -177,6 +177,9 @@ const Found = (props: { row: SettingRow; asked: FoundAsked; on: SettingsActions;
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'entries' ? (
     <EntriesAdd row={row} on={on} off={off} />
+  ) : row.kind === 'drawn' ? (
+    /* what its tool draws of it is below its row, as wide as that */
+    <span />
   ) : row.kind === 'button' ? (
     <ActionButton row={row} on={on} off={off} />
   ) : row.kind === 'secret' ? (
@@ -403,6 +406,20 @@ export const SettingRowShown = (props: {
       )}
       {row.foundBy ? <ToolSaid by={row.foundBy} sought={props.sought ?? ''} seek={props.seek ?? on.seek} /> : ''}
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
+      {row.draws ? (
+        <div class="st-drawn">
+          <row.draws
+            value={String(row.value)}
+            label={row.label}
+            locked={off || !!row.locked}
+            change={value => {
+              on.change(row.key, value);
+            }}
+          />
+        </div>
+      ) : (
+        ''
+      )}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.found ? <Found row={row} asked={row.found} on={on} off={off} /> : ''}
@@ -431,7 +448,14 @@ export const SettingRowShown = (props: {
       >
         {fold === 'open'
           ? shownInPanel.map(one => (
-              <SettingRowShown row={one} on={on} levelName={levelName} order={order} off={off || switchedOff} quiet />
+              <SettingRowShown
+                row={one}
+                on={on}
+                levelName={levelName}
+                order={order}
+                off={off || (switchedOff && !one.whileOff)}
+                quiet
+              />
             ))
           : ''}
       </div>
