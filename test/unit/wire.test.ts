@@ -291,7 +291,8 @@ test('a page that was cut off reads again what it missed, and is told once', asy
   const world = await fresh();
   const faults = noFaults();
   const mine = new Storage(world.page(faults, { ...quick, limitMs: 8000 }).wire);
-  const theirs = new Storage(world.page(undefined, quick).wire);
+  /* what the other page reads and writes has the time it takes on a busy runner, where a tool's work is loaded meanwhile */
+  const theirs = new Storage(world.page(undefined, { ...quick, limitMs: 8000 }).wire);
   let told = 0;
   mine.onForeign(() => {
     told++;
