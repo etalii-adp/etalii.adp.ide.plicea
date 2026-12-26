@@ -406,6 +406,75 @@ await test('Enter in a quote is a paragraph of the quote, and in a paragraph or 
   assert(shown.split('After the quote').length === 2, 'the paragraph after the quote shows twice');
 });
 
+await test('Undo and Redo while typing show each step at once, and the caret goes on where the step ended', async page => {
+  await opened(page, 'Architecture overview', 'Documentation');
+  const paragraph = block(page, 1);
+  await paragraph.click();
+  await page.keyboard.press('Control+End');
+  const start = await paragraph.innerText();
+  for (const word of [' one', ' two', ' three']) {
+    await page.keyboard.type(word);
+    await settled(page);
+  }
+  const shows = async (keys, end, why) => {
+    await page.keyboard.press(keys);
+    await page
+      .waitForFunction(
+        ([index, text]) => document.querySelectorAll('#doc .rich-block')[index]?.innerText === text,
+        [1, start + end],
+      )
+      .catch(() => undefined);
+    const shown = await paragraph.innerText();
+    assert(shown === start + end, `${why}: the paragraph ends in ${JSON.stringify(shown.slice(start.length - 8))}`);
+    const at = await caretAt(page);
+    assert(at === `1 paragraph ${shown.length}`, `${why}: the caret is at ${at}, of ${shown.length}`);
+  };
+  await shows('Control+z', ' one two', 'the first Undo');
+  await shows('Control+z', ' one', 'the second Undo');
+  await shows('Control+y', ' one two', 'Redo');
+  /* what is typed after a Redo goes on at its end, and an Undo before the pause that ends a change takes it back */
+  await page.keyboard.type(' four');
+  await shows('Control+z', ' one two', 'Undo straight after typing');
+  await shows('Control+y', ' one two four', 'Redo of it');
+  await settled(page);
+  const line = (await textOf(page)).split('\n').find(text => text.endsWith(' one two four'));
+  assert(line, 'the text does not hold what the paragraph shows');
+});
+
+await test('words typed after a table show once, as the paragraph they are, and the keys after them go on from there', async page => {
+  await withKinds(page);
+  await block(page, 6).click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type(' After the table');
+  await page.keyboard.press('ArrowDown');
+  await settled(page);
+  let shown = await page.locator('#doc .rich-doc').innerText();
+  assert(
+    shown.split('After the table').length === 2,
+    `the words show ${shown.split('After the table').length - 1} times`,
+  );
+  assert((await block(page, 7).innerText()).trim() === 'After the table', 'the words are not a block of their own');
+  const text = await textOf(page);
+  assert(
+    text.includes('| 3 | 4 |\n\nAfter the table\n\n---'),
+    `the text: ${JSON.stringify(text.slice(text.indexOf('| 3')))}`,
+  );
+  /* a paragraph Enter opened, typed in and left by Down at once: what is typed next is where Down went */
+  await block(page, 0).click();
+  await press(page, 'End', 'Enter');
+  await page.keyboard.type('Opened');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.type('Next ');
+  await settled(page);
+  shown = await page.locator('#doc .rich-doc').innerText();
+  assert(shown.split('Opened').length === 2, 'the opened paragraph shows twice');
+  const lines = (await textOf(page)).split('\n');
+  assert(
+    lines[2] === 'Opened' && lines[4].startsWith('A first') && lines[4].includes('Next '),
+    `what was typed after Down is not in the paragraph below: ${JSON.stringify(lines.slice(0, 5).join('\n').slice(0, 70))}`,
+  );
+});
+
 await test('a click on a link follows nothing; Ctrl-click opens a file of the project, and offers to copy any other address', async page => {
   await opened(page, 'Architecture overview', 'Documentation');
   const inside = await linked(page, 1, 'Atlas Platform', 'onboarding-guide.md');
