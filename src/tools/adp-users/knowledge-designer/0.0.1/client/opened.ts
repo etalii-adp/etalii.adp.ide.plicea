@@ -1,7 +1,13 @@
 /* Designer: knowledge tables. A table has properties, each of a type, rows with a value for each property, and views
    that each show it in their own way. A relation names rows of a table, this one or another of the project, and a
    link names an item. */
-import { type Of, COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts';
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Together } from './parts';
+import type { Presence } from '../../../../../core/client/common/tool/kit';
+import type { NestedRow } from './query';
+import type { ColumnLook } from './columns';
+import { type Of, COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown, type View } from './parts';
 import {
   type TableGroup,
   holdsMany,
@@ -1252,8 +1258,6 @@ export type Property = DeepReadonly<TableProperty>;
 
 export type Row = DeepReadonly<TableRow>;
 
-export type View = DeepReadonly<TableView>;
-
 /* the condition that asks a property to have a value */
 export function conditionOf(property: Property, is: string): TableCondition {
   const by = property.id;
@@ -1438,7 +1442,10 @@ export const moveAmong = (
 };
 
 /* what EditorPopup shows and what its events do, worked out before it is drawn */
-export function useEditorPopup({ from, close, children }: { from: string; close: () => void; children: VNode }) {
+export function useEditorPopup({ from, close, children }: { from: string; close: () => void; children: VNode }): {
+  box: RefObject<HTMLDivElement | null>;
+  children: VNode;
+} {
   const box = useRef<HTMLDivElement>(null);
   const closing = useRef(close);
   closing.current = close;
@@ -1503,6 +1510,22 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
   return { box, children };
 }
 
+/* what Tabs is drawn with (useTabs) */
+export interface DrawnTabs {
+  picked: string;
+  pick: (element: string) => void;
+  locked: boolean;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  show: (view: string) => void;
+  add: (entry: 'view' | 'row') => void;
+  tabOf: (id: string) => (after: Doc) => string;
+  lines: (one: View, i: number) => MenuEntry[];
+  named: (id: string, field: HTMLInputElement, keep: boolean) => void;
+  shown: TableShown;
+  doc: Doc;
+  naming: string;
+}
+
 /* what Tabs shows and what its events do, worked out before it is drawn */
 export function useTabs({
   shown,
@@ -1514,7 +1537,7 @@ export function useTabs({
   doc: Doc;
   naming: string;
   name: (view: string) => void;
-}) {
+}): DrawnTabs {
   const { picked, pick, locked, act, show, add } = shown;
   /* the element a view is, wherever its tab is afterwards */
   const tabOf =
@@ -1580,10 +1603,41 @@ export function useTabs({
 }
 
 /* what Items shows and what its events do, worked out before it is drawn */
-export function useItems({ shown, doc, view, edit }: Of & { edit: (editor: Editing, from: string) => void }) {
+export function useItems({ shown, doc, view, edit }: Of & { edit: (editor: Editing, from: string) => void }): {
+  doc: Doc;
+  view: View;
+  edit: (editor: Editing, from: string) => void;
+  locked: boolean;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  names: Named;
+} {
   const { locked, act, names } = shown;
   return { doc, view, edit, locked, act, names };
 }
+
+/* what Condition is drawn with (useCondition) */
+export type DrawnCondition =
+  | {
+      stop: 0;
+      key: string;
+      remove: () => void;
+    }
+  | {
+      stop: 1;
+      doc: Doc;
+      view: View;
+      at: readonly number[];
+      condition: DeepReadonly<TableCondition>;
+      act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+      key: string;
+      property: Property;
+      remove: () => void;
+      first: string;
+      set: (to: TableValue) => void;
+      offered: readonly TableOperator[];
+      choices: ReadonlyArray<readonly [string, string]> | undefined;
+      label: string;
+    };
 
 /* what Condition shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useCondition({
@@ -1592,7 +1646,7 @@ export function useCondition({
   view,
   at,
   condition,
-}: Of & { at: readonly number[]; condition: DeepReadonly<TableCondition> }) {
+}: Of & { at: readonly number[]; condition: DeepReadonly<TableCondition> }): DrawnCondition {
   const { act } = shown;
   const key = at.join('.');
   const property = doc.properties.find(one => one.id === condition.property);
@@ -1643,6 +1697,18 @@ export function useCondition({
   };
 }
 
+/* what Conditions is drawn with (useConditions) */
+export interface DrawnConditions {
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  key: string;
+  shown: TableShown;
+  doc: Doc;
+  view: View;
+  path: readonly number[];
+  list: ReadonlyArray<DeepReadonly<TableFilter>>;
+  match: 'any' | 'all';
+}
+
 /* what Conditions shows and what its events do, worked out before it is drawn */
 export function useConditions({
   shown,
@@ -1651,22 +1717,53 @@ export function useConditions({
   path,
   list,
   match,
-}: Of & { path: readonly number[]; list: ReadonlyArray<DeepReadonly<TableFilter>>; match: 'all' | 'any' }) {
+}: Of & {
+  path: readonly number[];
+  list: ReadonlyArray<DeepReadonly<TableFilter>>;
+  match: 'all' | 'any';
+}): DrawnConditions {
   const { act } = shown;
   const key = path.join('.');
   return { act, key, shown, doc, view, path, list, match };
 }
 
+/* what Sorts is drawn with (useSorts) */
+export interface DrawnSorts {
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  sorts: ReadonlyArray<{ readonly property: string; readonly direction?: 'descending' }>;
+  unsorted: Property[];
+  shown: TableShown;
+  doc: Doc;
+  view: View;
+}
+
 /* what Sorts shows and what its events do, worked out before it is drawn */
-export function useSorts({ shown, doc, view }: Of) {
+export function useSorts({ shown, doc, view }: Of): DrawnSorts {
   const { act } = shown;
   const sorts = view.sorts ?? [];
   const unsorted = doc.properties.filter(property => !sorts.some(sort => sort.property === property.id));
   return { act, sorts, unsorted, shown, doc, view };
 }
 
+/* what Groups is drawn with (useGroups) */
+export interface DrawnGroups {
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  of: Of;
+  by: Property | undefined;
+  keys: string[];
+  shown: TableShown;
+  doc: Doc;
+  view: View;
+  groups: readonly TableGroup[] | undefined;
+}
+
 /* what Groups shows and what its events do, worked out before it is drawn */
-export function useGroups({ shown, doc, view, groups }: Of & { groups: readonly TableGroup[] | undefined }) {
+export function useGroups({
+  shown,
+  doc,
+  view,
+  groups,
+}: Of & { groups: readonly TableGroup[] | undefined }): DrawnGroups {
   const { act } = shown;
   const of: Of = { shown, doc, view };
   const by = doc.properties.find(property => property.id === view.groupBy);
@@ -1674,8 +1771,72 @@ export function useGroups({ shown, doc, view, groups }: Of & { groups: readonly 
   return { act, of, by, keys, shown, doc, view, groups };
 }
 
+/* what Table is drawn with (useTable) */
+export type DrawnTable =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      shown: TableShown;
+      picked: string;
+      pick: (element: string) => void;
+      locked: boolean;
+      add: (entry: 'view' | 'row') => void;
+      act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+      search: string;
+      find: Dispatch<StateUpdater<string>>;
+      finding: boolean;
+      seek: Dispatch<StateUpdater<boolean>>;
+      edit: Dispatch<StateUpdater<'' | 'sort' | 'filter' | 'group' | 'columns'>>;
+      naming: string;
+      name: Dispatch<StateUpdater<string>>;
+      folds: readonly string[];
+      fold: Dispatch<StateUpdater<readonly string[]>>;
+      renaming: string;
+      rename: Dispatch<StateUpdater<string>>;
+      opt: Dispatch<StateUpdater<string>>;
+      from: string;
+      fromAt: Dispatch<StateUpdater<string>>;
+      tick: Dispatch<StateUpdater<readonly string[]>>;
+      sheet: RefObject<HTMLTableElement | null>;
+      wanted: RefObject<{ row: string; column: string; edit?: boolean } | null>;
+      adding: RefObject<boolean>;
+      seen: { top: number; height: number };
+      see: Dispatch<StateUpdater<{ top: number; height: number }>>;
+      talls: RefObject<readonly number[]>;
+      part: RefObject<{ first: number; last: number } | undefined>;
+      lineOf: RefObject<(element: string) => number>;
+      together: Together | undefined;
+      shared: Presence | null;
+      doc: Doc;
+      view: View;
+      of: Of;
+      properties: Property[];
+      groups: TableGroup[] | undefined;
+      by: Property | undefined;
+      nested: NestedRow[] | undefined;
+      rows: Row[];
+      foldIn: Property;
+      beside: (at: number) => readonly Row[];
+      look: (property: Property) => ColumnLook;
+      pickedBy: Map<string, Collaborator>;
+      options: Property | undefined;
+      open: string;
+      editWith: (editor: '' | 'sort' | 'filter' | 'group' | 'columns', at?: string) => void;
+      header: (property: string) => string;
+      selected: string[];
+      chosen: Set<string>;
+      select: (ids: readonly string[], on: boolean) => void;
+      madeIn: (after: Doc) => string;
+      rowMenu: (event: MouseEvent, row: Row, among: readonly Row[]) => void;
+      keys: KeyScope;
+      tall: number;
+      onContextMenu: (event: MouseEvent) => void;
+    };
+
 /* what Table shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useTable(shown: TableShown) {
+export function useTable(shown: TableShown): DrawnTable {
   const { picked, pick, locked, add, act } = shown;
   /* what is of the window alone, and gone with it: what is searched for and whether its field shows, the editor that
      is open, the view that is being named, and the groups folded in a table that cannot be changed */

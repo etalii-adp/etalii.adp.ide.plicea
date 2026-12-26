@@ -1,6 +1,7 @@
 /* What the PDF document's tool is made of beside what it draws (opened.tsx): the PDF file it reads, where each passage is on
    the pages now, the ways to work (Select, Sentence and Paragraph), what a click, a selection and a right click do, and
    the Properties of a passage. */
+import type { RefObject } from 'preact';
 import type { VNode } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -341,8 +342,67 @@ function selectedText(room: HTMLElement | null, pages: Reading['pages']): { page
 
 /* ---- the view ---------------------------------------------------------------------------------------------------- */
 
+/* what Pdf is drawn with (usePdf) */
+export interface DrawnPdf {
+  file: OpenPdf | undefined;
+  pages: ReadonlyArray<PdfPage | undefined>;
+  done: boolean;
+  failed: boolean;
+  refused: string | undefined;
+  choosing: boolean;
+  leaveChoosing: (() => void) | undefined;
+  setPdf: (pdf: string) => void;
+  passages: ReadonlyArray<{
+    readonly id: string;
+    readonly name: string;
+    readonly page: number;
+    readonly quote: string;
+    readonly before?: string;
+    readonly after?: string;
+    readonly kind: PassageKind;
+  }>;
+  placed: readonly Placed[];
+  room: RefObject<HTMLDivElement | null>;
+  scale: number;
+  zoom: number;
+  zoomTo: (to: number | null) => void;
+  inSight: number;
+  scrolled: () => void;
+  goToPage: (page: number) => void;
+  selected: string[];
+  marking: string | null;
+  hovered: { page: number; range: PdfRange } | null;
+  moved: (event: PointerEvent) => void;
+  left: () => void;
+  clicked: (event: MouseEvent) => void;
+  menu: (event: MouseEvent) => void;
+  copied: (event: ClipboardEvent) => void;
+  words: string;
+  look: (text: string) => void;
+  found: Array<PdfRange & { page: number }>;
+  foundAt: number;
+  goToFound: (at: number, places?: Array<PdfRange & { page: number }>) => void;
+  findBox: RefObject<HTMLInputElement | null>;
+  keys: { fields: boolean; keys: (event: KeyboardEvent) => boolean };
+  shared: Presence | null;
+  follow: (id: string | null) => void;
+  up: (() => void) | undefined;
+}
+
 /* what PdfView shows and what its events do, worked out before it is drawn */
-export function usePdf({ host, item, doc, picked, pick, locked, change, way, choose, up, together }: PdfShown) {
+export function usePdf({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  locked,
+  change,
+  way,
+  choose,
+  up,
+  together,
+}: PdfShown): DrawnPdf {
   const passages = doc?.passages ?? [];
   const path = doc?.pdf ?? '';
   /* asked for another PDF file than the one it shows */
@@ -820,7 +880,11 @@ const MOST_PIXELS = 24_000_000;
 
 /* Draws a page while it is near the sight, in as many pixels as the screen has for it, and answers whether it is: what
    was drawn stays, stretched, until the page is drawn at its new size. */
-export function useSheet(file: OpenPdf, page: number, scale: number) {
+export function useSheet(
+  file: OpenPdf,
+  page: number,
+  scale: number,
+): { sheet: RefObject<HTMLDivElement | null>; ink: RefObject<HTMLDivElement | null>; near: boolean } {
   const sheet = useRef<HTMLDivElement>(null);
   const ink = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -875,7 +939,19 @@ export function useSheet(file: OpenPdf, page: number, scale: number) {
 const MOST_BYTES = 100 * 1024 * 1024;
 
 /* the PDF files of the project, and adding one from the computer */
-export function useChooser(host: ToolHost, item: Item, set: (path: string) => void) {
+export function useChooser(
+  host: ToolHost,
+  item: Item,
+  set: (path: string) => void,
+): {
+  files: readonly string[] | undefined;
+  busy: boolean;
+  over: boolean;
+  add: (file: File | undefined) => Promise<void>;
+  dragged: (event: DragEvent) => void;
+  away: () => void;
+  dropped: (event: DragEvent) => void;
+} {
   const [files, setFiles] = useState<readonly string[] | undefined>();
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);

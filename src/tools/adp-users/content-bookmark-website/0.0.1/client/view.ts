@@ -1,3 +1,5 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { UrlUse } from '../document';
 import { type VNode, h } from 'preact';
 import { draw, type Tool } from '../../../../../core/client/common/tool/kit';
 import { type BookmarkDocument, urlOf, useOf } from '../document';
@@ -28,7 +30,12 @@ export const REFUSED = 'Unable to show the web page? The website probably does n
 export const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
 
 /* what BookmarkView shows and what its events do, worked out before it is drawn */
-export function useBookmarkView({ text }: { text: string }) {
+export function useBookmarkView({ text }: { text: string }): {
+  loads: number;
+  setLoads: Dispatch<StateUpdater<number>>;
+  url: string;
+  use: UrlUse | undefined;
+} {
   const [loads, setLoads] = useState(0);
   const url = urlOf(text);
   const use = useOf(url);

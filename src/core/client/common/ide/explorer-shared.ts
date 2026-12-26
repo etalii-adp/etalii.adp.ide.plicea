@@ -1,5 +1,6 @@
 /* What explorer.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Severity, Problem } from './types';
 import type { KeyScope } from '../keys';
 import type { Item } from './types';
 import type { Collaborator } from '../../contract/contract';
@@ -70,7 +71,20 @@ export function useRow({
   selected: boolean;
   naming: Naming | null;
   on: ExplorerActions;
-}) {
+}): {
+  isFile: boolean;
+  icon: string;
+  severity: Severity | null;
+  git: boolean;
+  disabled: Problem | undefined;
+  item: Item;
+  depth: number;
+  has: boolean;
+  open: boolean;
+  selected: boolean;
+  naming: Naming | null;
+  on: ExplorerActions;
+} {
   const isFile = !item.pseudo && asFile(item);
   const box = item.children || (!item.pseudo && storedAsFiles(item));
   const icon = item.pseudo

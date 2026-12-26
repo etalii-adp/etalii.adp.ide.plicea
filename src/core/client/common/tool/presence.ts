@@ -15,7 +15,7 @@ export function useSelectionFrame({
   who: Collaborator;
   box: { x: number; y: number; width: number; height: number };
   k: number;
-}) {
+}): { gap: number; who: Collaborator; box: { x: number; y: number; width: number; height: number }; k: number } {
   const gap = 4 / k;
   return { gap, who, box, k };
 }
@@ -29,7 +29,13 @@ export function usePresenceRow({
   presence: Presence;
   follow?: (id: string | null) => void;
   lift?: number;
-}) {
+}): {
+  follow: ((id: string | null) => void) | undefined;
+  lift: number;
+  all: Collaborator[];
+  byId: Map<string, Collaborator>;
+  followed: Collaborator | undefined;
+} {
   const all = [presence.me, ...presence.others];
   const byId = new Map(all.map(one => [one.id, one]));
   const followed = presence.following ? byId.get(presence.following.id) : undefined;

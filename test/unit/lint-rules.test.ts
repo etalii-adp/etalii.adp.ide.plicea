@@ -85,13 +85,27 @@ const LEFT = [
   'export const af = (l: number[]) => l.map(one).map(x => both(x, 1));',
 ];
 
+const UNTYPED = 'typescript(explicit-module-boundary-types)';
+
 for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
   test(`${config} refuses what SonarQube finds, and leaves what is written instead`, () => {
     const lines = [...REFUSED.map(([line]) => line), ...LEFT];
-    assert.deepEqual(refusedBy(config, lines), [
-      ...REFUSED.map(([, rule]) => (rule ? [rule] : [])),
-      ...LEFT.map(() => []),
-    ]);
+    /* the lines leave out what they return, to say one thing each */
+    const said = refusedBy(config, lines).map(codes => codes.filter(code => code !== UNTYPED));
+    assert.deepEqual(said, [...REFUSED.map(([, rule]) => (rule ? [rule] : [])), ...LEFT.map(() => [])]);
+  });
+}
+
+/* ADP-TYPE-002: an exported function says what it returns */
+for (const config of ['.oxlintrc.json', 'test/.oxlintrc.json']) {
+  test(`${config} refuses an exported function that does not say what it returns`, () => {
+    const lines = [
+      'export const twice = (x: number) => 2 * x;',
+      'export const half = (x: number): number => x / 2;',
+      'const third = (x: number) => x / 3;',
+      'export const sixth = (x: number): number => half(third(x));',
+    ];
+    assert.deepEqual(refusedBy(config, lines), [[UNTYPED], [], [], []]);
   });
 }
 

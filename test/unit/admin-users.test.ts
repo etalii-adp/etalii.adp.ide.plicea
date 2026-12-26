@@ -51,7 +51,7 @@ async function made(name: string, withData = true): Promise<Made> {
     Made & {
       make?: () => Promise<DataFolder>;
     }
-  >({ folders, root, accounts, data: present(data, 'data'), users, ...(withData ? {} : { make }) });
+  >({ folders, root, accounts, users, ...(withData ? { data: present(data, 'data') } : { make }) });
 }
 const edit = async (file: string, change: (text: string) => string): Promise<void> =>
   writeFile(file, change(await readFile(file, 'utf8')));

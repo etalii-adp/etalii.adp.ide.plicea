@@ -4,6 +4,11 @@
    element is selected, moved, framed and removed as on every canvas, its corner resizes it, and an arrow is drawn from
    an anchor of one element to another element, or to an anchor of it; with the way Relation from anywhere on it. The
    Properties change what an element is shown as. */
+import type { FoundTypes } from './types';
+import type { RefObject } from 'preact';
+import type { HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Curve } from './layout';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import {
@@ -614,6 +619,96 @@ interface Banding {
   readonly of?: string;
 }
 
+/* what Structure is drawn with (useStructure) */
+export interface DrawnStructure {
+  language: StructureLanguage;
+  host: ToolHost;
+  item: Item;
+  doc: DeepReadonly<StructureDocument>;
+  types: FoundTypes;
+  locked: boolean;
+  up: (() => void) | undefined;
+  pick: (element: string) => void;
+  plane: RefObject<HTMLDivElement | null>;
+  shared: Presence | null;
+  together: Together;
+  looked: () => void;
+  held: HeldSelect;
+  relating: boolean;
+  band: Banding | null;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  renaming: string | null;
+  renamingNow: RefObject<string | null>;
+  rename: Dispatch<StateUpdater<string | null>>;
+  labelTyped: (id: string, text: string) => void;
+  keys: KeyScope;
+  laid: {
+    boxes: ReadonlyMap<string, Box>;
+    curves: ReadonlyMap<string, Curve>;
+    moved: Point;
+    width: number;
+    height: number;
+  };
+  placeOf: (x: number, y: number) => Point;
+  findingOf: Map<string, string>;
+  everything: (place: Point) => MenuEntry[];
+  actions: (id: string) => MenuEntry[];
+  connect: (event: PointerEvent, from: End) => void;
+  pressEnd: (event: PointerEvent, id: string) => void;
+  startOn: (id: string) => (event: PointerEvent) => void;
+  resize: (event: PointerEvent, id: string) => void;
+  open: (id: string) => void;
+  notes: {
+    menuOf: () => undefined;
+    key: (event: KeyboardEvent) => boolean;
+    commands: () => MenuEntry[];
+    entries: (id: string) => MenuEntry[];
+    press: (event: PointerEvent, id: string) => void;
+    on: {
+      edit: (id: string) => void;
+      remove: (id: string) => void;
+      colour: (id: string, colour: string) => void;
+      tick: (id: string, box: number, checked: boolean) => void;
+      input: (id: string, text: string) => void;
+      key: (id: string, event: KeyboardEvent, field: HTMLTextAreaElement) => void;
+      format: (
+        id: string,
+        what: 'bold' | 'italic' | 'underline' | 'check' | 'bullet' | 'in' | 'out',
+        field: HTMLTextAreaElement,
+      ) => void;
+      done: (id: string) => void;
+    };
+    shownOf: (
+      drawn: {
+        note: {
+          readonly id: string;
+          readonly text: string;
+          readonly colour: string;
+          readonly author?: string;
+          readonly addedAt?: string;
+          readonly x: number;
+          readonly y: number;
+          readonly width: number;
+          readonly height: number;
+        };
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      },
+      now: Date,
+    ) => StickyView;
+    typeIn: (id: string, event: MouseEvent) => void;
+  };
+  boxOf: (id: string) => Box | undefined;
+}
+
 /* What Structure shows and what its events do, worked out before it is drawn. */
 export function useStructure({
   language,
@@ -628,7 +723,7 @@ export function useStructure({
   way,
   choose,
   together,
-}: Shown<Doc> & { together: Together; language: StructureLanguage }) {
+}: Shown<Doc> & { together: Together; language: StructureLanguage }): DrawnStructure {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [drawnDoc, live] = useLive<Doc>(kept);
   const doc: DeepReadonly<Doc> = drawnDoc ?? { elements: [], relations: [] };

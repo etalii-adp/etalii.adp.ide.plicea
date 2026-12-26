@@ -60,8 +60,23 @@ export const newId = (): string => newShortGuid();
 export const secretKey = (row: EntriesRow, column: string, id: string): string =>
   `${row.secretsAs ?? ''}${column}_${id}`;
 
+/* what Entries is drawn with (useEntries) */
+export interface DrawnEntries {
+  row: EntriesRow;
+  on: EntriesActions;
+  entries: Entry[];
+  columns: readonly EntryColumn[];
+  locked: boolean;
+  heldOf: (entry: Entry, column: EntryColumn) => string;
+  nextOf: (at: number, by: 1 | -1) => number | undefined;
+  set: (at: number, column: string, value: string) => void;
+  move: (at: number, by: 1 | -1) => void;
+  remove: (at: number) => void;
+  template: string;
+}
+
 /* what Entries shows and what its events do, worked out before it is drawn */
-export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }) {
+export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }): DrawnEntries {
   const entries = entriesIn(row.value);
   const columns = row.columns ?? [];
   const locked = off || !!row.locked;

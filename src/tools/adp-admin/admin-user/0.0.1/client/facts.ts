@@ -2,7 +2,23 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 
 let read: Promise<void> | null = null;
 /* the facts of a user; none until they were read, and none of a user that was deleted, which has no account */
-export function factsOf(host: ToolHost, user: Item) {
+export function factsOf(
+  host: ToolHost,
+  user: Item,
+):
+  | {
+      lastSignIn: string;
+      openSignIns: number;
+      workspaces: number;
+      repositories: number;
+      canSignIn: boolean;
+      name: string;
+      email: string;
+      state: string;
+      created: string;
+      settings: Record<string, string>;
+    }
+  | undefined {
   read ??= host.administration.loadUsers().then(() => {
     host.shell.redraw({ sheet: true });
   });

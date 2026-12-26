@@ -225,7 +225,7 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
 }
 
 /* what Glyph shows and what its events do, worked out before it is drawn */
-export function useGlyph({ scheme, code }: { scheme: string; code: string }) {
+export function useGlyph({ scheme, code }: { scheme: string; code: string }): { svg: string | undefined | null } {
   const key = `${scheme}:${code}`;
   const [svg, drew] = useState(glyphs.get(key));
   useEffect(() => {

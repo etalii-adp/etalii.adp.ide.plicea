@@ -1,6 +1,11 @@
 /* What the organization structure's tool is made of beside what it draws (opened.tsx): the Toolbox, which offers each
    type of unit by its sort, the ways to work (Select, and Relation to draw a line between two units), what is added
    where, and the Properties of a unit and of a line. */
+import type { Laid } from './layout';
+import type { Collaborator, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { UnitSort } from '../document';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -429,8 +434,57 @@ export interface Dragging {
   onto: number;
 }
 
+/* what OrgChart is drawn with (useOrgChart) */
+export interface DrawnOrgChart {
+  laid: Laid | null;
+  shared: Presence | null;
+  others: readonly Collaborator[];
+  renaming: string | null;
+  rename: Dispatch<StateUpdater<string | null>>;
+  typedIn: (element: string, text: string) => void;
+  stopTyping: () => void;
+  renamingNow: RefObject<string | null>;
+  plane: RefObject<HTMLDivElement | null>;
+  band: string | null;
+  dragging: Dragging | null;
+  refused: string | null;
+  clearRefused: () => void;
+  relating: boolean;
+  held: HeldSelect;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  findingOf: Map<string, Finding>;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  everything: () => MenuEntry[];
+  pressUnit: (at: number) => (event: PointerEvent) => void;
+  boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+  looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
+  fold: (at: number) => void;
+  follow: (id: string | null) => void;
+}
+
 /* What the organization chart shows and does: its tree, its layout, and the changes of each gesture. */
-export function useOrgChart({ host, item, doc, picked, pick, locked, change, way, choose, together }: OrgShown) {
+export function useOrgChart({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  locked,
+  change,
+  way,
+  choose,
+  together,
+}: OrgShown): DrawnOrgChart {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(
@@ -1064,7 +1118,17 @@ export function walked(doc: DeepReadonly<OrgDocument>, at: number, key: string):
 }
 
 /* the colour, icon and words of a unit as it is drawn */
-export const lookOf = (unit: DeepReadonly<OrgDocument>['units'][number]) => {
+export const lookOf = (
+  unit: DeepReadonly<OrgDocument>['units'][number],
+): {
+  type: UnitKind;
+  sort: UnitSort;
+  icon: string;
+  colour: string;
+  symbol: { kind: string; icon: string; colour: string };
+  label: string;
+  subtitle: string;
+} => {
   const type = typeOf(unit.type);
   return {
     type,

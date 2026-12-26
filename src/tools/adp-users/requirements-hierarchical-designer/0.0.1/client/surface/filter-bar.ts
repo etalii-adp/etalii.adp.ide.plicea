@@ -1,3 +1,6 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { Completion } from './filter-query';
 import type { KeyboardEvent } from './events';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { SurfaceFilter, SurfaceModel } from '../../format/model';
@@ -26,8 +29,30 @@ export interface FilterBarProps {
 /** What the name field is open for: storing the applied query, or renaming the stored filter it is. */
 export type Naming = { kind: 'store' } | { kind: 'rename'; filter: SurfaceFilter };
 
+/* what FilterBar is drawn with (useFilterBar) */
+export interface DrawnFilterBar {
+  naming: Naming | null;
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  applied: SurfaceFilter | undefined;
+  operations: { store: string; rename: string; remove: string };
+  field: RefObject<HTMLInputElement | null>;
+  setCaret: Dispatch<StateUpdater<number | null>>;
+  setActive: Dispatch<StateUpdater<number>>;
+  setDismissed: Dispatch<StateUpdater<boolean>>;
+  word: { start: number; end: number; typed: string } | null;
+  offered: Completion[];
+  marked: number;
+  complete: (completion: string) => void;
+  onQueryKey: (event: KeyboardEvent<HTMLInputElement>) => void;
+  track: () => void;
+  startNaming: (next: Naming) => void;
+  commitName: () => void;
+  onNameKey: (event: KeyboardEvent) => void;
+}
+
 /* what FilterBar shows and does, for its template */
-export function useFilterBar(props: FilterBarProps) {
+export function useFilterBar(props: FilterBarProps): DrawnFilterBar {
   const { text, onChange, sortKeys, stored, filters, onGesture, labels, optionLists } = props;
   const [naming, setNaming] = useState<Naming | null>(null);
   const [name, setName] = useState('');

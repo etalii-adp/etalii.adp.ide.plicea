@@ -143,12 +143,41 @@ export const byPath = <T extends { path: string }>(a: T, b: T): number =>
 /* what answers a question: handed the folder and what the question takes, as the table checked it */
 export type Answering = { [N in GitRow]?: (dir: string, values: readonly unknown[]) => Promise<AnswerOf<N>> };
 
-/* ---- what every question reads of a repository ---------------------------------------------------------- */
+/* what repository gives */
+export interface Repository {
+  settings: BrowserGitSettings;
+  fs: RunnerFs;
+  now: () => Date;
+  cache: object;
+  at: (dir: string) => { fs: RunnerFs; dir: string; cache: object };
+  shallowOf: (dir: string) => Promise<Set<string>>;
+  commits: Map<string, Commit>;
+  commitOf: (dir: string, oid: string, shallow: Set<string>) => Promise<Commit>;
+  commitNamed: (dir: string, name: string) => Promise<string>;
+  headOf: (dir: string) => Promise<string | undefined>;
+  branchOf: (dir: string) => Promise<string | undefined>;
+  history: (dir: string, from: string[], stop?: Set<string>) => Promise<Commit[]>;
+  reachable: (dir: string, from: string) => Promise<Set<string>>;
+  treeAt: (dir: string, tree: string, path: string) => Promise<string | undefined>;
+  logOf: (
+    dir: string,
+    from: string[],
+    within: string,
+    stop?: Set<string>,
+  ) => Promise<Array<{ commit: Commit; parents: string[] }>>;
+  upstreamOf: (dir: string, branch: string) => Promise<{ name: string; ref: string } | undefined>;
+  apart: (dir: string, ours: string, theirs: string) => Promise<[number, number]>;
+  worktreeMode: (stats: { mode: number; isSymbolicLink: () => boolean }) => number;
+  contentOf: (dir: string, path: string) => Promise<Bytes>;
+  hashOf: (dir: string, path: string) => Promise<string>;
+  worktreeOf: (dir: string, within: string) => Promise<Map<string, { mode: number; size: number; mtime: number }>>;
+  ignoreText: (path: string) => Promise<string>;
+  ignored: (dir: string, filepath: string) => Promise<boolean>;
+}
 
-export type Repository = ReturnType<typeof repository>;
 /* What the browser's git needs of a repository on the file system: its commits, refs, branches and history, read the
    way git reads them. */
-export function repository(settings: BrowserGitSettings) {
+export function repository(settings: BrowserGitSettings): Repository {
   const { fs } = settings;
   const now = settings.now ?? (() => new Date());
   const cache = {};

@@ -43,8 +43,11 @@ const statementsOf = () => ({
    dispose, then its style sheet (src/core/loader/registry.ts) */
 const registry = new LoadedRegistry();
 /* the versions that are loaded on this page now, with what each registered */
-export const loadedOnPage = () =>
-  [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
+export const loadedOnPage = (): Array<{
+  tool: string;
+  version: string;
+  holds: Readonly<Record<string, readonly string[]>>;
+}> => [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
 /* what ran of each tool last, by tool: its version and the hash of its package */

@@ -1,3 +1,7 @@
+import type { RefObject } from 'preact';
+import type { Tick } from './layout';
+import type { ToolHost, Item, HeldSelect, Collaborator, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import {
   type Shown,
   removes,
@@ -366,7 +370,7 @@ export const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Findin
 
 /* What is drawn behind a timeline, worked out before it is drawn: how large its sheet is, and where every other row
    is, which is a band. */
-export function useTimeGrid({ laid }: { laid: Laid }) {
+export function useTimeGrid({ laid }: { laid: Laid }): { bands: number[]; width: number; height: number } {
   const bands: number[] = [];
   for (let row = laid.top; row <= laid.bottom; row++) {
     if ((row - laid.top) % 2) {
@@ -377,7 +381,15 @@ export function useTimeGrid({ laid }: { laid: Laid }) {
 }
 
 /* what TimeRuler shows and what its events do, worked out before it is drawn */
-export function useTimeRuler({ laid }: { laid: Laid }) {
+export function useTimeRuler({ laid }: { laid: Laid }): {
+  zoom: number;
+  place: RefObject<HTMLDivElement | null>;
+  clip: RefObject<HTMLDivElement | null>;
+  strip: RefObject<HTMLDivElement | null>;
+  shown: Tick[];
+  width: number;
+  laid: Laid;
+} {
   const zoom = useZoom();
   const place = useRef<HTMLDivElement>(null);
   const clip = useRef<HTMLDivElement>(null);
@@ -435,6 +447,74 @@ export function useTimeRuler({ laid }: { laid: Laid }) {
   return { zoom, place, clip, strip, shown, width, laid };
 }
 
+/* what Timeline is drawn with (useTimeline) */
+export type DrawnTimeline =
+  | {
+      stop: 0;
+      host: ToolHost;
+      up: (() => void) | undefined;
+      offered: () => MenuEntry[];
+      arranging: () => MenuEntry;
+      adds: (time: number, row: number) => MenuEntry[];
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      picked: string;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      choose: ((way: string) => void) | undefined;
+      together: Together | undefined;
+      doc: DeepReadonly<TimelineDocument>;
+      again: Dispatch<StateUpdater<number>>;
+      shared: Presence | null;
+      renaming: string | null;
+      rename: Dispatch<StateUpdater<string | null>>;
+      renamingNow: RefObject<string | null>;
+      plane: RefObject<HTMLDivElement | null>;
+      band: string | null;
+      relating: boolean;
+      held: HeldSelect;
+      laid: Laid;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      looked: () => void;
+      no: string | null;
+      run: (operation: (doc: TimelineDocument) => string, typing?: boolean) => void;
+      offered: () => MenuEntry[];
+      arranging: () => MenuEntry;
+      adds: (time: number, row: number) => MenuEntry[];
+      boxes: Placed[];
+      connections: ReadonlyArray<{
+        readonly id?: string;
+        readonly from: string;
+        readonly to: string;
+        readonly label?: string;
+      }>;
+      findingOf: Map<string, Finding>;
+      placeOf: (x: number, y: number) => { time: number; row: number };
+      typed: (key: string, text: string) => void;
+      relateFrom: (event: PointerEvent, at: number, backwards: boolean) => void;
+      pressElement: (at: number) => (event: PointerEvent) => void;
+      grip: (at: number, edge: 'end' | 'begin') => (event: PointerEvent) => void;
+      dragging: boolean;
+      hint: (element: DeepReadonly<TimelineElement>) => string;
+      lone: number;
+      boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+      others: readonly Collaborator[];
+      actions: (key: string) => MenuEntry[];
+      keys: KeyScope;
+    };
+
 /* what Timeline shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useTimeline(
   {
@@ -454,7 +534,7 @@ export function useTimeline(
   }: Shown<TimelineDocument> & { together?: Together },
   /* what the dialog that asks for a text shows */
   Asked: (props: { label: string; value: string }) => VNode,
-) {
+): DrawnTimeline {
   /* the document as it is drawn: while something is dragged or resized, with it where the pointer has it */
   const [doc, live] = useLive<TimelineDocument>(kept);
   const [, again] = useState(0);

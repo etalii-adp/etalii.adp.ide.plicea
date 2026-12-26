@@ -93,7 +93,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SECURITY-003 | `typescript/no-implied-eval` | error |  |
 | ADP-SECURITY-006 | `typescript/no-base-to-string` | error |  |
 | ADP-TYPE-001 | `typescript/no-inferrable-types` | error |  |
-| ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | warn | 274 |
+| ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | error |  |
 | ADP-TYPE-003 | `typescript/consistent-type-assertions` | error |  |
 | ADP-TYPE-005 | `typescript/consistent-type-definitions` | error |  |
 | ADP-TYPE-006 | `typescript/array-type` | error |  |

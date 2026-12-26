@@ -160,6 +160,7 @@ export {
   canvasKeys,
   selectEntry,
   toggled,
+  type HeldSelect,
   useHeldSelect,
   useLive,
   selectingOf,

@@ -2,6 +2,7 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 
 /* each picture shows for a few seconds here: the dialog is read, not watched */
+import type { RefObject } from 'preact';
 import { useRef, useEffect } from 'preact/hooks';
 import { pictureCloud } from '../pictures/pictures';
 import { present } from '../../../platform/present';
@@ -20,7 +21,7 @@ export interface AboutFacts {
 }
 
 /* what Cloud shows and what its events do, worked out before it is drawn */
-export function useCloud() {
+export function useCloud(): { canvas: RefObject<HTMLCanvasElement | null> } {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cloud = pictureCloud(present(canvas.current, 'canvas.current'), HOLD, POINTS);

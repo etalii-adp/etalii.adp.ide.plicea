@@ -38,7 +38,17 @@ export interface Wire {
 }
 
 /* the configuration of a room, from the settings: a TURN server is used only where one is set (R2) */
-export function roomConfig(room: string, connecting: Connecting) {
+export function roomConfig(
+  room: string,
+  connecting: Connecting,
+): {
+  turnConfig?: Array<{ urls: string; username?: string; credential?: string }>;
+  appId: string;
+  password: string;
+  identity: 'none';
+  maxUsers: number;
+  rtcConfig: { iceServers: Array<{ urls: string[] }> };
+} {
   return {
     appId: APP_ID,
     password: room,

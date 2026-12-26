@@ -117,7 +117,10 @@ export const pathOf = ({ root, at }: Home, address: string): string | undefined 
   return pathIn(root, at ? address.slice(at.length + 1) : address);
 };
 /* a source the debugger names, with its address from the project's root beside its path */
-export const withAddress = ({ root, at }: Home, source: { path?: string } | undefined) => {
+export const withAddress = (
+  { root, at }: Home,
+  source: { path?: string } | undefined,
+): { path?: string } | { address: string | undefined; path?: string } | undefined => {
   if (!source?.path) {
     return source;
   }

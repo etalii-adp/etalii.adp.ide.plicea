@@ -39,7 +39,19 @@ export function editable(text: string): Notebook & { root: JObject } {
 export const newCellId = (notebook: Notebook): string => newShortGuidBeside(notebook.cells.map(cell => cell.id));
 
 /** The JSON of a new cell of a type with a source, as nbformat 4.5 writes one. */
-export function newCell(type: CellKind, source: string, id: string | undefined, extra?: { tags?: readonly string[] }) {
+export function newCell(
+  type: CellKind,
+  source: string,
+  id: string | undefined,
+  extra?: { tags?: readonly string[] },
+): {
+  execution_count?: null;
+  outputs?: never[];
+  metadata: Record<string, unknown>;
+  source: string[];
+  id?: string;
+  cell_type: CellKind;
+} {
   const metadata: Record<string, unknown> = extra?.tags?.length ? { tags: [...extra.tags] } : {};
   return {
     cell_type: type,

@@ -2,6 +2,7 @@
    it). One search and one filter hold for the whole report, so that a block of a heat map, a part of a pie, a bar and
    something to do first all lead to the same list. What a person looks at is kept for as long as the page is there, so
    that it is as it was when the view is opened again. */
+import type { RuleGroup } from '../model/query';
 import { h, type VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { clamp, draw, follow, type Item, type Tool, type ToolHost } from '../../../../../core/client/common/tool/kit';
@@ -224,9 +225,76 @@ function resized(event: PointerEvent, host: ToolHost): void {
 const NO_FILES: readonly FileRow[] = [];
 const NO_TESTS: readonly TestRow[] = [];
 
-export type AnalysisView = ReturnType<typeof useAnalysis>;
+/* what Analysis is drawn with (useAnalysis) */
+export interface AnalysisView {
+  show: (change: Partial<Look>) => void;
+  pages: Array<
+    | { page: 'Overview'; count: undefined }
+    | { page: 'Findings'; count: number | undefined }
+    | { page: 'Files'; count: number | undefined }
+    | { page: 'Tests'; count: number | undefined }
+    | { page: 'Coverage'; count: string | undefined }
+  >;
+  files: readonly FileRow[];
+  filesShown: FileRow[];
+  fileTree: Branch<FileRow>;
+  codeTree: Branch<FileRow>;
+  tests: readonly TestRow[];
+  testsShown: TestRow[];
+  testTree: Branch<TestRow>;
+  findings: AnalysisFinding[];
+  shown: AnalysisFinding | undefined;
+  todo: ToDo[];
+  rules: RuleGroup[];
+  fixTime: number;
+  severities: Array<{ key: FindingSeverity; count: number; on: boolean; toggle: () => void }>;
+  qualities: Array<{ key: Quality; count: number; on: boolean; toggle: () => void }>;
+  toggleRule: (rule: string) => void;
+  tags: Facet[];
+  isNarrowed: boolean;
+  filterBy: (change: Partial<FindingFilter>) => void;
+  clear: () => void;
+  findingsOf: (change: FindingFilter) => void;
+  lead: (one: ToDo) => void;
+  pickFile: (path: string) => void;
+  metricsHere: Metric[];
+  metric: Metric;
+  least: FileRow[];
+  bands: Array<{ label: string; count: number }>;
+  openAt: (path: string, line?: number) => void;
+  copy: (list: readonly AnalysisFinding[]) => void;
+  sonarAt: (one: AnalysisFinding) => string;
+  onlyLooks: boolean;
+  with: { tests: boolean; coverage: boolean };
+  setTests: (on: boolean) => void;
+  setCoverage: (on: boolean) => void;
+  run: () => undefined;
+  stop: () => undefined;
+  look: () => undefined;
+  install: () => undefined;
+  dismiss: () => void;
+  openSettings: () => void;
+  sized: { '--sa-side': string } | { '--sa-side'?: undefined };
+  resize: (event: PointerEvent) => void;
+  page: Page;
+  filter: FindingFilter;
+  order: FindingOrder;
+  folder: string;
+  finding?: string;
+  file?: string;
+  test?: string;
+  outcome?: string;
+  byTime: boolean;
+  output: boolean;
+  many: number;
+  item: Item;
+  host: ToolHost;
+  state: AnalysisState;
+  report: AnalysisReport | null;
+}
+
 /** All the view of an item draws from: its analysis, what a person looks at in it, and what they can do. */
-export function useAnalysis({ item, host }: { item: Item; host: ToolHost }) {
+export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): AnalysisView {
   const state: AnalysisState = useAnalysisOf(host, item);
   const [, redraw] = useState(0);
   const { report } = state;

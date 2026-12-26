@@ -1,5 +1,9 @@
 /* What the tests of git in a real workspace share: a small project in a repository of its own, a window on it by an
    account of the program, and a file with lines enough for two changes. */
+import type { Item } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
+import type { DescMethodUnary, MessageInitShape, DescMessage, MessageShape } from '@bufbuild/protobuf';
+import type { CallOptions } from '../../src/core/storage/backend';
+import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -42,8 +46,23 @@ export async function shop(name: string, root = ''): Promise<{ repository: strin
   git('config', 'user.email', 'test@example.test');
   return { repository, folder, git };
 }
+/* what windowOn gives */
+export type WindowOnMade = Promise<{
+  projectId: string;
+  items: Item[];
+  id: (itemName: string) => string;
+  read: () => Promise<GitSnapshot>;
+  changes: () => Promise<string[]>;
+  told: (from?: number) => GitSnapshot[];
+  call: <I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ) => Promise<MessageShape<O>>;
+}>;
+
 /* a window on a project of the program, by an account that was made on it */
-export async function windowOn(page: Page, folder: string) {
+export async function windowOn(page: Page, folder: string): WindowOnMade {
   const added = await page.wire.call(Projects.method.add, { folder });
   const projectId = present(added.project, 'added.project').id;
   await page.wire.call(Projects.method.open, { projectId });
@@ -75,8 +94,27 @@ export async function windowOn(page: Page, folder: string) {
       .map(event => fromBinary(GitSnapshotSchema, event.changes));
   return { projectId, items, id, read, changes, told, call: page.wire.call.bind(page.wire) };
 }
+/* what opened gives */
+export type OpenedMade = Promise<{
+  close: () => void;
+  projectId: string;
+  items: Item[];
+  id: (itemName: string) => string;
+  read: () => Promise<GitSnapshot>;
+  changes: () => Promise<string[]>;
+  told: (from?: number) => GitSnapshot[];
+  call: <I extends DescMessage, O extends DescMessage>(
+    method: DescMethodUnary<I, O>,
+    request: MessageInitShape<I>,
+    options?: CallOptions,
+  ) => Promise<MessageShape<O>>;
+  workspace: Workspace;
+  home: string;
+  page: Page;
+}>;
+
 /* Opens a folder as a project on a program for Dana Lee, with the page and window. */
-export async function opened(folder: string, watched = false) {
+export async function opened(folder: string, watched = false): OpenedMade {
   const { workspace, home } = await program(watched ? {} : { watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
   const window = await windowOn(page, folder);

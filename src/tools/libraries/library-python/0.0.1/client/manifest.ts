@@ -1,6 +1,7 @@
 /* What the designer of a Python workspace and that of a project share of their pyproject.toml: the file read, and a change
    of it, written into the text in place (../pyproject.ts) as one step of Undo. What is wrong with the file is listed in
    the Problems by the tools' checks; a change that is refused goes there too, as a failure of the item. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
 import { readPyproject, type Pyproject, type PyprojectBox, type PythonSource } from '../pyproject';
@@ -36,8 +37,22 @@ export function useManifest(shown: Shown<PyprojectBox>): ManifestView {
   };
 }
 
+/* what TypedDependency is drawn with (useTypedDependency) */
+export interface DrawnTypedDependency {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  source: PythonSource;
+  setSource: Dispatch<StateUpdater<PythonSource>>;
+  value: string;
+  setValue: Dispatch<StateUpdater<string>>;
+  use: string;
+  setUse: Dispatch<StateUpdater<string>>;
+  group: string;
+  setGroup: Dispatch<StateUpdater<string>>;
+}
+
 /** What is typed on the page Dependencies before it is added; its use is run, or one of `uses`. */
-export function useTypedDependency(first: string) {
+export function useTypedDependency(first: string): DrawnTypedDependency {
   const [name, setName] = useState('');
   const [source, setSource] = useState<PythonSource>('index');
   const [value, setValue] = useState('');
@@ -46,7 +61,12 @@ export function useTypedDependency(first: string) {
   return { name, setName, source, setSource, value, setValue, use, setUse, group, setGroup };
 }
 /** What is typed on the page Programs before it is added. */
-export function useTypedScript() {
+export function useTypedScript(): {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  target: string;
+  setTarget: Dispatch<StateUpdater<string>>;
+} {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   return { name, setName, target, setTarget };

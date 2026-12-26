@@ -21,7 +21,7 @@ type Doc = DeepReadonly<KnowledgeTableDocument>;
 
 type Property = DeepReadonly<TableProperty>;
 
-type View = DeepReadonly<TableView>;
+export type View = DeepReadonly<TableView>;
 
 /* what each type of property is called, and its sign */
 export const TYPES: Record<TablePropertyKind, { label: string; icon: string }> = {

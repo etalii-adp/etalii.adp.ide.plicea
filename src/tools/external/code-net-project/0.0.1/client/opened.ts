@@ -14,6 +14,7 @@
    Tests where it is a project of tests, and Stop while its program runs (library-dotnet's RunBar). Every change is made
    in the text of the file by a splice of library-dotnet, one step of Undo, so the file stays what Visual Studio, Rider
    and the dotnet CLI read; what is wrong with it is listed in the Problems by the tool's checks. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -267,7 +268,14 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
 }
 
 /** What is typed in the References page before it is added: a package's id and version, and the project chosen. */
-export function useAdding() {
+export function useAdding(): {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  version: string;
+  setVersion: Dispatch<StateUpdater<string>>;
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+} {
   const [name, setName] = useState('');
   const [version, setVersion] = useState('');
   const [chosen, choose] = useState('');

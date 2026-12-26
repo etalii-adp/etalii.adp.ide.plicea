@@ -1,5 +1,8 @@
 /* What the template columns.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
+import type { Related } from './parts';
 import { type DeepReadonly, $, follow } from '../../../../../core/client/common/tool/kit';
 import {
   type KnowledgeTableDocument,
@@ -218,7 +221,16 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
 }
 
 /* what RelationAsked shows and what its events do, worked out before it is drawn */
-export function useRelationAsked({ shown, of }: { shown: TableShown; of?: Property }) {
+export function useRelationAsked({ shown, of }: { shown: TableShown; of?: Property }): {
+  target: string;
+  setTarget: Dispatch<StateUpdater<string>>;
+  offered: LinkableDocument[];
+  known: boolean;
+  named: Related;
+  properties: readonly Property[];
+  shown: TableShown;
+  of: Property | undefined;
+} {
   const [documents, read] = useState<Linked>(shown.linked);
   const [target, setTarget] = useState(of?.target ?? '');
   useEffect(() => {
@@ -236,8 +248,21 @@ export function useRelationAsked({ shown, of }: { shown: TableShown; of?: Proper
   return { target, setTarget, offered, known, named, properties, shown, of };
 }
 
+/* what RollupAsked is drawn with (useRollupAsked) */
+export interface DrawnRollupAsked {
+  doc: Doc;
+  via: string;
+  setVia: Dispatch<StateUpdater<string>>;
+  showing: string;
+  setShowing: Dispatch<StateUpdater<string>>;
+  shows: ReadonlyArray<readonly [string, string]> | null;
+  calculations: readonly TableCalculation[];
+  shown: TableShown;
+  of: Property | undefined;
+}
+
 /* what RollupAsked shows and what its events do, worked out before it is drawn */
-export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property }) {
+export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property }): DrawnRollupAsked {
   const doc = present(shown.doc, 'shown.doc');
   const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
   const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
@@ -251,9 +276,30 @@ export function useRollupAsked({ shown, of }: { shown: TableShown; of?: Property
 }
 
 /* what NewProperty shows and what its events do, worked out before it is drawn */
-export function useNewProperty({ shown }: { shown: TableShown }) {
+export function useNewProperty({ shown }: { shown: TableShown }): {
+  type: TablePropertyKind;
+  setType: Dispatch<StateUpdater<TablePropertyKind>>;
+  shown: TableShown;
+} {
   const [type, setType] = useState<TablePropertyKind>(EVERY_TYPE[0]);
   return { type, setType, shown };
+}
+
+/* what Headers is drawn with (useHeaders) */
+export interface DrawnHeaders {
+  picked: string;
+  pick: (element: string) => void;
+  locked: boolean;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  of: Of;
+  look: (property: Property) => ColumnLook;
+  named: (id: string, field: HTMLInputElement, keep: boolean) => void;
+  shown: TableShown;
+  view: View;
+  properties: readonly Property[];
+  naming: string;
+  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
+  all: { on: boolean; select: (on: boolean) => void } | undefined;
 }
 
 /* what Headers shows and what its events do, worked out before it is drawn */
@@ -273,7 +319,7 @@ export function useHeaders({
   /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
   all?: { on: boolean; select: (on: boolean) => void };
-}) {
+}): DrawnHeaders {
   const { picked, pick, locked, act } = shown;
   const of: Of = { shown, doc, view };
   const look = looksOf(view, properties);
@@ -291,8 +337,25 @@ export function useHeaders({
   return { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all };
 }
 
+/* what Options is drawn with (useOptions) */
+export interface DrawnOptions {
+  shown: TableShown;
+  doc: Doc;
+  property: Property;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  options: ReadonlyArray<{ readonly id: string; readonly name: string; readonly colour?: string }>;
+}
+
 /* what Options shows and what its events do, worked out before it is drawn */
-export function useOptions({ shown, doc, property }: { shown: TableShown; doc: Doc; property: Property }) {
+export function useOptions({
+  shown,
+  doc,
+  property,
+}: {
+  shown: TableShown;
+  doc: Doc;
+  property: Property;
+}): DrawnOptions {
   const { act } = shown;
   const options = property.options ?? [];
   return { shown, doc, property, act, options };

@@ -22,6 +22,9 @@
    Typing in one place is one step of Undo until the caret leaves the step or rests; every change is made in the text
    of the file by splices of its cards (format/sheet.ts), so the file stays OpenMath any other program reads, and two
    people who share it change it together as text (spec 102). */
+import type { Origin } from '../../../../libraries/library-math/0.0.1/client/public';
+import type { Collaborator, HeldSelect } from '../../../../../core/client/common/tool/kit';
+import type { RefObject } from 'preact';
 import { h, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -247,6 +250,52 @@ const foldName = (sheet: Sheet): string => {
 /* how long a formula rests before what was typed is written, as one step of Undo */
 const REST = 700;
 
+/* what OpenMathSheet is drawn with (useOpenMathSheet) */
+export type DrawnOpenMathSheet =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      sheet: Sheet;
+      labels: Map<string, string>;
+      origin: Origin & { width: number; height: number };
+      empty: boolean;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      typing: Typing | null;
+      shared: Presence | null;
+      others: readonly Collaborator[];
+      held: HeldSelect;
+      plane: RefObject<HTMLDivElement | null>;
+      press: (id: string, event: PointerEvent, caret?: Caret) => void;
+      doubled: (id: string, event: MouseEvent) => void;
+      clicked: (event: PointerEvent) => void;
+      keys: KeyScope;
+      menu: (event: MouseEvent) => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      looked: () => void;
+      unfollow: (event: PointerEvent) => void;
+      boxOf: (key: string) => { x: number; y: number; width: number; height: number } | undefined;
+      marksOf: (step: Step) => Marks;
+      viewOf: (card: string) => 'notation' | 'popcorn' | 'openmath';
+      adding: boolean;
+      moving: boolean;
+      classOf: (id: string) => string | undefined;
+      titleOf: (id: string) => string | undefined;
+      measured: (now: ReadonlyMap<string, { width: number; height: number }>) => void;
+      follow: (id: string | null) => void;
+      followCard: (card: string) => void;
+      band: (elements: readonly string[], adds: boolean) => void;
+      unpick: () => void;
+    };
+
 /** What MathSheet shows and what its events do, worked out before it is drawn. */
 export function useOpenMathSheet({
   host,
@@ -260,7 +309,7 @@ export function useOpenMathSheet({
   choose,
   together,
   groups,
-}: OpenMathShown) {
+}: OpenMathShown): DrawnOpenMathSheet {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(

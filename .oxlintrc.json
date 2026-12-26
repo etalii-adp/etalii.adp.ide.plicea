@@ -69,7 +69,7 @@
       }
     ],
     "typescript/no-inferrable-types": "error",
-    "typescript/explicit-module-boundary-types": "warn",
+    "typescript/explicit-module-boundary-types": "error",
     "typescript/consistent-type-definitions": [
       "error",
       "interface"

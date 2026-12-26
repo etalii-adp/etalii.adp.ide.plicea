@@ -1,6 +1,7 @@
 /* What the image's tool is made of beside what it draws (opened.tsx) and the canvas it is worked with on (stage.ts): reading
    and writing the picture file, the ways to work, what the buttons, the keys and a right click do, saving a copy in
    another format, and the Properties of what is drawn on it. */
+import type { RefObject } from 'preact';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -397,8 +398,46 @@ const NUDGES: Readonly<Record<string, readonly [number, number]>> = {
 };
 const FAR = 10;
 
+/* what Image is drawn with (useImage) */
+export interface DrawnImage {
+  ready: boolean;
+  none: NoPicture | undefined;
+  note: string | undefined;
+  box: Box;
+  moving: string | undefined;
+  says: string;
+  format: string | undefined;
+  room: RefObject<HTMLDivElement | null>;
+  element: RefObject<HTMLDivElement | null>;
+  stage: Stage | undefined;
+  view: PlaneView;
+  way: string;
+  cropped: boolean;
+  no: string | null;
+  turn: (right: boolean) => void;
+  flip: (down: boolean) => void;
+  uncrop: () => void;
+  noSave: string | null;
+  saveMenu: (event: MouseEvent) => void;
+  menu: (event: MouseEvent) => void;
+  keys: { fields: boolean; keys: (event: KeyboardEvent) => boolean };
+  file: RefObject<HTMLInputElement | null>;
+  over: boolean;
+  noReplace: string | null;
+  ask: () => void;
+  given: (event: Event & { currentTarget: HTMLInputElement }) => void;
+  dragged: (event: DragEvent) => void;
+  away: () => void;
+  dropped: (event: DragEvent) => void;
+  makePicture: (image: EarlierImage) => void;
+  shared: Presence | null;
+  frameOf: (id: string) => Box | undefined;
+  follow: (id: string | null) => void;
+  up: (() => void) | undefined;
+}
+
 /* what ImageView shows and what its events do, worked out before it is drawn */
-export function useImage(props: ImageShown) {
+export function useImage(props: ImageShown): DrawnImage {
   const { host, item, picked, pick, choose, up, together } = props;
   const [stage, setStage] = useState<Stage>();
   /* a change that was refused leaves what is drawn where it was before it */

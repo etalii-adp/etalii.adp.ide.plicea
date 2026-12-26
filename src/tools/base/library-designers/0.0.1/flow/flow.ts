@@ -27,6 +27,25 @@ export const { stepWidth, stepHeight, columnWidth, rowHeight, margin } = GRID;
    imports no tool; the name alone where the tool gives none */
 export type NameLabel = (props: { host: ToolHost; item: Item; linkKey: string | undefined; name: string }) => VNode;
 
+/* what Flow is drawn with (useFlow) */
+export interface DrawnFlow {
+  flow: DeepReadonly<FlowDocument>;
+  placeX: (node: { x: number }) => number;
+  placeY: (node: { y: number }) => number;
+  width: number;
+  height: number;
+  host: ToolHost;
+  Label: NameLabel | undefined;
+  item: Item;
+  called: string;
+  picked: number;
+  run: () => void;
+  pick: (step: number) => void;
+  unpick: () => void;
+  menu: ((step: number, x: number, y: number) => void) | undefined;
+  up: (() => void) | undefined;
+}
+
 /* what Flow shows and what its events do, worked out before it is drawn */
 export function useFlow({
   host,
@@ -55,7 +74,7 @@ export function useFlow({
   /* the context menu of a step, at a place of the page */
   menu?: (step: number, x: number, y: number) => void;
   up: (() => void) | undefined;
-}) {
+}): DrawnFlow {
   const flow = doc ?? { nodes: [], edges: [] };
   const placeX = (node: { x: number }) => margin + node.x * columnWidth;
   const placeY = (node: { y: number }) => margin + node.y * rowHeight;

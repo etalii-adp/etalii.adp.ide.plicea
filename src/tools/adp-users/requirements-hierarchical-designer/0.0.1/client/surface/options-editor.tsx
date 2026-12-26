@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { createPortal } from 'preact';
 import { OPTION_COLORS } from './option-tag';
 import { OptionTag } from './option-tag.tsx';
@@ -18,7 +19,7 @@ import {
  * <b>A name is committed when its field is left or Enter is pressed</b>, not on every key: a
  * rename is an edit of the file, and one per letter would be a write per letter.
  */
-export function OptionsEditor(props: OptionsEditorProps) {
+export function OptionsEditor(props: OptionsEditorProps): VNode {
   const { column, position, raise, addable = true, deleteQuestion = tableDeleteQuestion } = props;
   const { panelRef, adding, setAdding, listRef, moving, drag, shiftOf, add } = useOptionsEditor(props);
   // Drawn at the document's top, as a menu is: inside its header it is painted in the header's

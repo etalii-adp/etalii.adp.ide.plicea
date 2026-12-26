@@ -11,7 +11,13 @@ export interface LinkHost {
   open: (item: Item) => void;
 }
 
-export const richLinks = (of: LinkHost, item: Item) => ({
+export const richLinks = (
+  of: LinkHost,
+  item: Item,
+): {
+  askLink: (given: string, then: (address: string) => void) => void;
+  follow: (address: string, at: { x: number; y: number }) => void;
+} => ({
   askLink(given: string, then: (address: string) => void): void {
     of.dialog(
       'Link',

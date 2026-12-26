@@ -1,5 +1,6 @@
 /* What branches.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { MenuEntry, MenuItem } from '../../../../../core/client/common/tool/kit';
 import { useState } from 'preact/hooks';
 
@@ -23,6 +24,19 @@ export interface BranchGroup {
   lines: readonly BranchLine[];
 }
 
+/* what Branches is drawn with (useBranches) */
+export interface DrawnBranches {
+  choose: (item: MenuItem) => void;
+  query: string;
+  setQuery: Dispatch<StateUpdater<string>>;
+  open: string;
+  setOpen: Dispatch<StateUpdater<string>>;
+  folded: ReadonlySet<string>;
+  setFolded: Dispatch<StateUpdater<ReadonlySet<string>>>;
+  found: Array<{ lines: readonly BranchLine[]; heading: string }>;
+  offered: MenuItem[];
+}
+
 /* what Branches shows and what its events do, worked out before it is drawn */
 export function useBranches({
   commands,
@@ -34,7 +48,7 @@ export function useBranches({
   groups: (query: string) => readonly BranchGroup[];
   closed: readonly string[];
   choose: (item: MenuItem) => void;
-}) {
+}): DrawnBranches {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState('');
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set(closed));
