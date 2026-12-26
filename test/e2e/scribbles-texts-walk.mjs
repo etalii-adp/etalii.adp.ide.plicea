@@ -742,10 +742,11 @@ export async function writes(page, { read } = {}) {
     false,
   );
   if (read) {
+    /* by its keys: an id is 25 letters and digits at random, and one that held the letters "text" failed this */
     const bare = await shows(
       'the line of the shape without a text',
       async () => linesOf(await read()).find(line => idOf(line) === shape),
-      line => !!line && !/text|weight|textColour/.test(line.replace('type: shape', '')),
+      line => !!line && !/, (text|weight|textColour): /.test(line),
       1000,
     );
     if (!bare) {
