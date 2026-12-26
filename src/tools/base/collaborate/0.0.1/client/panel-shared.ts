@@ -1,5 +1,6 @@
 /* What panel.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { Link, Participant } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { useState, useEffect } from 'preact/hooks';
 
@@ -24,6 +25,19 @@ export interface HostControls {
   addLink: (access: 'edit' | 'look', minutes: number) => void;
 }
 
+/* what Running is drawn with (useRunning) */
+export interface DrawnRunning {
+  addTime: number;
+  setAddTime: Dispatch<StateUpdater<number>>;
+  addAccess: 'edit' | 'look';
+  setAddAccess: Dispatch<StateUpdater<'edit' | 'look'>>;
+  now: number;
+  all: readonly Participant[];
+  links: () => ReadonlyArray<{ link: Link; address: string }>;
+  times: readonly number[];
+  controls: HostControls;
+}
+
 /* what Running shows and what its events do, worked out before it is drawn */
 export function useRunning({
   watch,
@@ -39,7 +53,7 @@ export function useRunning({
   times: readonly number[];
   minutes: number;
   controls: HostControls;
-}) {
+}): DrawnRunning {
   const [, again] = useState(0);
   useEffect(
     () =>

@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { type ColumnEdgeProps, useColumnEdge } from './column-edge';
 import { SPLITTER } from '../../../../../../core/client/common/tool/kit';
 
@@ -6,7 +7,7 @@ import { SPLITTER } from '../../../../../../core/client/common/tool/kit';
  * depth follows the pointer, and the width is kept when the pointer is let go. A double click gives the column the
  * page's own width again; the arrow keys move the edge by a step, Home gives the page's own width.
  */
-export function ColumnEdge(props: ColumnEdgeProps) {
+export function ColumnEdge(props: ColumnEdgeProps): VNode {
   const { level, columns } = props;
   const { start, width, onPointerDown, onPointerMove, onPointerUp, onKeyDown } = useColumnEdge(props);
   return (

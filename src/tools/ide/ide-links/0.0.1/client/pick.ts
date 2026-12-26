@@ -1,5 +1,6 @@
 /* What the template pick.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { LinkableDocument, LinkableItem } from '../../../../../core/client/common/tool/kit';
 import { useState } from 'preact/hooks';
 
@@ -38,6 +39,18 @@ export function linesOf(
   );
 }
 
+/* what ProjectPicker is drawn with (useProjectPicker) */
+export interface DrawnProjectPicker {
+  query: string;
+  ask: Dispatch<StateUpdater<string>>;
+  mark: Dispatch<StateUpdater<number>>;
+  found: Array<{ picked: Picked; said: string; under: string }>;
+  marked: number;
+  take: (line: { picked: Picked; said: string; under: string } | undefined) => void;
+  asks: string;
+  done: () => void;
+}
+
 /* what ProjectPicker shows and what its events do, worked out before it is drawn */
 export function useProjectPicker({
   documents,
@@ -53,7 +66,7 @@ export function useProjectPicker({
   asks?: string;
   choose: (picked: Picked) => void;
   done: () => void;
-}) {
+}): DrawnProjectPicker {
   const [query, ask] = useState(start);
   const [at, mark] = useState(0);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);

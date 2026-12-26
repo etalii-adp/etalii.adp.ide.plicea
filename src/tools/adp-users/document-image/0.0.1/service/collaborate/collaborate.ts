@@ -20,7 +20,7 @@ interface PictureObject {
   readonly picture: string;
 }
 const ID = 'p';
-const sharedAs = (picture: string): Shared => ({ objects: [{ id: ID, picture } as PictureObject] });
+const sharedAs = (picture: string): Shared<PictureObject> => ({ objects: [{ id: ID, picture }] });
 const pictureIn = (shared: Shared): string =>
   (shared.objects.find(object => object.id === ID) as PictureObject | undefined)?.picture ?? '';
 
@@ -30,7 +30,7 @@ const LINES: Lines = {
     try {
       const { id, picture, ...more } = JSON.parse(line) as Partial<PictureObject>;
       return id === ID && typeof picture === 'string' && !Object.keys(more).length && isPicture(picture)
-        ? ({ id, picture } as PictureObject)
+        ? { id, picture }
         : undefined;
     } catch {
       return undefined;

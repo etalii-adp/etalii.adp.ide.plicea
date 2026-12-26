@@ -240,8 +240,9 @@ test('the ways of a place are listed with their groups, and applied as one step 
   const written: Array<{ label: string; texts: Record<string, string> }> = [];
   const host: ToolServiceHost = {
     ...hostOf(root, to),
-    rewrite: async (label, texts) => {
+    rewrite: (label, texts) => {
       written.push({ label, texts: { ...texts } });
+      return Promise.resolve();
     },
   };
   await call(said, 'opened', { file: 'a.tl', text: 'def alpha\nodd alpha\n', version: 1 }, host);

@@ -5,6 +5,7 @@ import { newShortGuid } from '../../../../../core/platform/ids';
 import type { Message, NetDocument, NetRequest, Pair, Rule, Variable } from '../document';
 import { isOf, formSaid, type Field, type Protocol } from './protocol';
 import { ALONE, AT, COMPARISONS, NAMES_OF_COMPARISONS, NAMES_OF_MEASURES } from './protocol';
+import { drop } from '../../../../../core/platform/drop';
 
 const isNothing = (field: Field, value: unknown): boolean =>
   value === undefined ||
@@ -16,7 +17,7 @@ const isNothing = (field: Field, value: unknown): boolean =>
 /** Sets a field of a request; what says nothing, or what holds anyway, is left out of the file. */
 export function setField(request: NetRequest, field: Field, value: unknown): void {
   if (isNothing(field, value)) {
-    delete request[field.key];
+    drop(request, field.key);
     return;
   }
   if (!isOf(field, value)) {

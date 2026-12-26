@@ -738,7 +738,12 @@ export class Stage {
         }
       });
       if (said) {
-        this.says.drew({ kind: 'text', ...now, size: text.fontSize, colour: String(text.fill) });
+        this.says.drew({
+          kind: 'text',
+          ...now,
+          size: text.fontSize,
+          colour: typeof text.fill === 'string' ? text.fill : '',
+        });
       }
       return;
     }

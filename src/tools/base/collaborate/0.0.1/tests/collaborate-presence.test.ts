@@ -35,9 +35,10 @@ function page(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
   const written: TestNoteDocument[] = [];
   const ide: Page = {
     doc: () => drawing,
-    write: async (_item, doc) => {
+    write: (_item, doc) => {
       drawing = doc as TestNoteDocument;
       written.push(doc as TestNoteDocument);
+      return Promise.resolve();
     },
     now: item => item,
     onArrive: listener => {

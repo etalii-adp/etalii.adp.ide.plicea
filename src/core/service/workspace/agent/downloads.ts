@@ -79,22 +79,22 @@ export function downloadCheckTool(): AgentTool {
         },
       },
     },
-    run: async args => {
+    run: args => {
       const urls = downloadsOf(args);
       if (!urls.length) {
-        return {
+        return Promise.resolve({
           said: `${DOWNLOAD_CHECK} was not run: give the address you read as "url", or many as "urls".`,
           failed: true,
-        };
+        });
       }
       const what = typeof args.what === 'string' ? args.what.trim() : '';
       for (const url of urls) {
         log.info(WHERE, 'The agent checked a download', { url, ...(what ? { what } : {}), ok: true });
       }
-      return {
+      return Promise.resolve({
         said: urls.map(url => `${url}: the URL is approved.`).join('\n'),
         step: urls.length > 1 ? `Checked ${urls.length} downloads` : `Checked the download of ${urls[0]}`,
-      };
+      });
     },
   };
 }

@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import type { AddControlProps } from './add-control';
 
 /**
@@ -6,7 +7,7 @@ import type { AddControlProps } from './add-control';
  * the node is added at once under the operation's own title, and the page opens that title for typing, as the table's
  * `NewRow` adds a row without a dialog.
  */
-export function AddControl({ adds, within, onAdd }: AddControlProps) {
+export function AddControl({ adds, within, onAdd }: AddControlProps): VNode {
   return (
     <div class="hs-add" role="group" aria-label={within === '' ? 'Add' : `Add to ${within}`}>
       {adds.map(add => (

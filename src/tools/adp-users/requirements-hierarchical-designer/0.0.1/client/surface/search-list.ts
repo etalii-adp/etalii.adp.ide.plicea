@@ -1,3 +1,4 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useId, useMemo, useState } from 'preact/hooks';
 import type { KeyboardEvent } from './events';
 
@@ -39,8 +40,20 @@ export function matching(items: readonly SearchListItem[], text: string): Search
   return wanted === '' ? [...items] : items.filter(item => item.label.toLowerCase().includes(wanted));
 }
 
+/* what SearchList is drawn with (useSearchList) */
+export interface DrawnSearchList {
+  text: string;
+  setText: Dispatch<StateUpdater<string>>;
+  setActive: Dispatch<StateUpdater<number>>;
+  listId: string;
+  rows: Row[];
+  current: number;
+  choose: (row: Row | undefined) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+}
+
 /* what SearchList shows and does, for its template */
-export function useSearchList(props: SearchListProps) {
+export function useSearchList(props: SearchListProps): DrawnSearchList {
   const { items, onPick, onCreate, createKinds, onClose } = props;
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);

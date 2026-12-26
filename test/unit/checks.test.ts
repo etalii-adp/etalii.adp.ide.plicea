@@ -12,6 +12,7 @@ import {
   kindNamesIn,
   layersIn,
   cyclesIn,
+  twoWayIn,
   toolSideIn,
   sharedFoldersIn,
   outsideToolsIn,
@@ -191,24 +192,26 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
 });
 
 test('only a module that gives an entry point its tools imports what is made of their folders', () => {
-  const refused = /which is made of the tools' folders; the shared code reads the sets it is given/;
+  const refused = "which is made of the tools' folders; the shared code reads the sets it is given";
   /* the program's project, the page's storage, a backend, the shell and a tool import none of it, as what it is */
   for (const [file, named] of [
     ['src/core/service/workspace/project.ts', 'plicea:tools'],
-    ['src/core/storage/collaborate/forms.ts', 'plicea:tools'],
+    ['src/core/platform/service/sharing.ts', 'plicea:tools'],
     ['src/core/service/backends/common/server/files.ts', 'plicea:lent/service'],
     ['src/core/client/common/ide/shell.ts', 'plicea:page-tools'],
     ['src/tools/adp-users/knowledge-mind-map/client/client.ts', 'plicea:lent/client'],
   ]) {
     assert.ok(
       find(file, `const a = 1;\nimport { X } from '${named}';`).some(
-        f => f.startsWith(`${file}:2:`) && refused.test(f),
+        f => f.startsWith(`${file}:2:`) && f.includes(refused),
       ),
       file,
     );
   }
   /* a type is no import of it */
-  assert.ok(!find('src/core/storage/index.ts', "import type { X } from 'plicea:tools';").some(f => refused.test(f)));
+  assert.ok(
+    !find('src/core/storage/index.ts', "import type { X } from 'plicea:tools';").some(f => f.includes(refused)),
+  );
   /* the modules that give an entry point its tools do */
   for (const [file, named] of [
     ['src/core/service/workspace/tools-given.ts', 'plicea:tools'],
@@ -216,12 +219,12 @@ test('only a module that gives an entry point its tools imports what is made of 
     ['src/core/client/common/page-tools-given.ts', 'plicea:lent/client'],
     ['src/core/client/collaborate/tools-given.ts', 'plicea:lent/service-later'],
   ]) {
-    assert.ok(!find(file, `import { X } from '${named}';`).some(f => refused.test(f)), file);
+    assert.ok(!find(file, `import { X } from '${named}';`).some(f => f.includes(refused)), file);
   }
 });
 
 test('no file of the tools is generated: what is made of their folders is made while a bundle is made', () => {
-  const refused = /no file of the tools is generated/;
+  const refused = 'no file of the tools is generated';
   for (const file of [
     'src/tools/adp-users/tools-kinds.generated.ts',
     'src/tools/adp-users/_service/tools-set.generated.ts',
@@ -230,7 +233,7 @@ test('no file of the tools is generated: what is made of their folders is made w
     'test/support/tools/tools-statements.generated.ts',
   ]) {
     assert.ok(
-      (generatedIn([file]) as string[]).some(f => f.startsWith(`${file}:`) && refused.test(f)),
+      (generatedIn([file]) as string[]).some(f => f.startsWith(`${file}:`) && f.includes(refused)),
       file,
     );
   }
@@ -292,7 +295,7 @@ test('a tool provides the form of its documents in the disk folder of its backen
 test('a call of the storage contract is answered by the program alone', () => {
   const answered = (file: string) =>
     find(file, 'server.on(Solution.method.rename, request => rename(request));').filter(found =>
-      /one server answers the storage contract/.test(found),
+      found.includes('one server answers the storage contract'),
     );
   for (const file of [
     'src/core/service/backends/slow/index.ts',
@@ -320,7 +323,7 @@ test('no page imports from the program, wherever the page is and however it impo
     ['src/core/service/backends/workspace/index.ts', '../../workspace/service'],
     ['src/core/storage/stores/identity.ts', '../../service/workspace'],
   ]) {
-    const ofProgram = (text: string) => find(file, text).filter(found => /which is the program's/.test(found));
+    const ofProgram = (text: string) => find(file, text).filter(found => found.includes("which is the program's"));
     assert.equal(ofProgram(`import { a } from '${named}';`).length, 1, named);
     assert.equal(ofProgram(`import type { A } from '${named}';`).length, 1, 'a type of ' + named);
     assert.match(ofProgram(`const a = 1;\nconst b = await import('${named}');`)[0], /:2: a page imports /);
@@ -406,7 +409,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   const view = 'src/tools/adp-users/data-entity/client/view.ts';
   for (const open of [
     '../../../../core/client/common/tool/kit',
-    '../../../../core/client/common/tool/contract',
+    '../../../../core/client/contract/contract',
     '../../../../core/platform/kind',
     './view.tsx',
     '../../data-ontology/public',
@@ -426,7 +429,7 @@ test('a tool reaches the page through the contract alone: the host it is handed,
   ]) {
     assert.match(
       find(view, `import { a } from '${shut}';`)[0] ?? '',
-      /a tool imports .*; a tool reaches the page through the host it is handed, and src\/core\/client\/common\/tool\/kit and contract/,
+      /a tool imports .*; a tool reaches the page through the host it is handed, and src\/core\/client\/common\/tool\/kit and src\/core\/client\/contract\//,
       shut,
     );
   }
@@ -473,7 +476,7 @@ test('the page reaches a tool through the sets it is given and the tools it load
 
 test('what the tool side of the contract imports, to the end, holds nothing of the window', () => {
   const texts: Record<string, string> = {
-    'src/core/client/common/tool/contract.ts': "import type {\n  Item,\n} from '../ide/types';\n",
+    'src/core/client/contract/contract.ts': "import type {\n  Item,\n} from '../common/ide/types';\n",
     'src/core/client/common/tool/kit.ts': "export { a } from './parts';\nexport type { B } from '../ide/state';\n",
     'src/core/client/common/tool/parts.ts': "import { $ } from '../dom';\n",
     'src/core/client/common/dom.ts': '',
@@ -489,10 +492,10 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
     /src\/core\/client\/common\/tool\/kit\.ts > src\/core\/client\/common\/tool\/parts\.ts > src\/core\/client\/common\/dom\.ts > src\/core\/client\/common\/ide\/state\.ts/,
   );
   texts['src/core/client/common/dom.ts'] = '';
-  texts['src/core/client/common/tool/contract.ts'] = "import { byId } from '../ide/model';\n";
+  texts['src/core/client/contract/contract.ts'] = "import { byId } from '../common/ide/model';\n";
   assert.match(
     toolSideIn(texts)[0] as string,
-    /^src\/core\/client\/common\/tool\/contract\.ts: imports \.\.\/ide\/model; it imports types alone/,
+    /^src\/core\/client\/contract\/contract\.ts: imports \.\.\/common\/ide\/model; it imports types alone/,
   );
 });
 
@@ -591,22 +594,22 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
   );
   assert.ok(
     find('src/collaboration-relay/handler.ts', "import { x } from '../core/storage/rules';").some(found =>
-      /the relay imports/.test(found),
+      found.includes('the relay imports'),
     ),
   );
   assert.ok(
     find('src/collaboration-relay/handler.ts', "import { x } from '../core/git/program/run';").some(found =>
-      /the relay imports/.test(found),
+      found.includes('the relay imports'),
     ),
   );
   assert.ok(
     find('src/core/client/worker/main.ts', "import { x } from '../common/ide/shell';").some(found =>
-      /the worker of a clone/.test(found),
+      found.includes('the worker of a clone'),
     ),
   );
   assert.ok(
     find('src/core/client/worker/main.ts', "import { x } from '../../../tools/adp-users/scribbles/client/draw';").some(
-      found => /the worker of a clone/.test(found),
+      found => found.includes('the worker of a clone'),
     ),
   );
   /* it keeps the clone in the browser's database, and holds the worker's end of the wire's connection over a port */
@@ -619,7 +622,7 @@ test("the relay to GitHub imports nothing of Plicea's, and the worker of a clone
   );
   assert.ok(
     find('src/core/client/worker/online.ts', "import { x } from '../../service/backends/hosted';").some(found =>
-      /pages read through storage\/index/.test(found),
+      found.includes('pages read through storage/index'),
     ),
   );
   assert.ok(find('src/core/client/common/ide/x.ts', "void navigator.locks.request('x', () => 1);").length > 0);
@@ -767,14 +770,14 @@ test("a tool's tests use the shared tests' helpers through test/support/ alone",
 
 test('a tool uses another through its public face, and what several share is a tool of its own', () => {
   const view = 'src/tools/adp-users/data-graph-view/client/view.ts';
-  const kept = /a file another tool keeps to itself/;
+  const kept = 'a file another tool keeps to itself';
   /* the guard of the task: a view of a knowledge graph imports what the knowledge graph keeps to itself */
   assert.ok(
     find(view, "const a = 1;\nimport * as graph from '../../data-knowledge-graph/client/shared';").some(
-      f => f.startsWith(`${view}:2:`) && kept.test(f),
+      f => f.startsWith(`${view}:2:`) && f.includes(kept),
     ),
   );
-  assert.ok(find(view, "import { ask } from '../../data-knowledge-graph/client/query';").some(f => kept.test(f)));
+  assert.ok(find(view, "import { ask } from '../../data-knowledge-graph/client/query';").some(f => f.includes(kept)));
   /* its public faces and its own files are open to it, and so are those of the tools of shared code */
   for (const named of [
     '../../data-knowledge-graph/client/public',
@@ -786,13 +789,13 @@ test('a tool uses another through its public face, and what several share is a t
     '../../library-graph-query/client/public',
   ]) {
     assert.deepEqual(
-      find(view, `import { a } from '${named}';`).filter(f => /another tool/.test(f)),
+      find(view, `import { a } from '${named}';`).filter(f => f.includes('another tool')),
       [],
       named,
     );
   }
   /* what such a tool keeps to itself is not */
-  assert.ok(find(view, "import { a } from '../../library-geo/geo';").some(f => kept.test(f)));
+  assert.ok(find(view, "import { a } from '../../library-geo/geo';").some(f => f.includes(kept)));
   /* and shared code outside every tool is refused */
   assert.equal(sharedFoldersIn({ 'src/tools/adp-users/_lib/geo/geo.ts': '' }).length, 1);
   /* nor any folder of a set: what gathered a set's tools for each side is made while a bundle is made now */
@@ -867,42 +870,42 @@ test('a generic designer is what every tool and the page may build from, and it 
 });
 
 test('the form of a project on disk is read by the storage, the program and the tools, and knows none of them', () => {
-  const page = /the form of a project on disk; the page reaches it through the storage/;
+  const page = 'the form of a project on disk; the page reaches it through the storage';
   assert.ok(
-    find('src/core/client/ide/main.ts', "import { readLevel } from '../../disk/level';").some(f => page.test(f)),
+    find('src/core/client/ide/main.ts', "import { readLevel } from '../../disk/level';").some(f => f.includes(page)),
   );
   assert.ok(
     find(
       'src/tools/adp-users/web-page/client/view.ts',
       "import { readLevel } from '../../../../core/disk/level';",
-    ).some(f => page.test(f)),
+    ).some(f => f.includes(page)),
   );
   for (const [file, named] of [
-    ['src/core/storage/stores/content.ts', '../../disk/document'],
+    ['src/core/storage/stores/content.ts', '../../disk/names'],
     ['src/core/service/workspace/project.ts', '../../disk/level'],
     ['src/tools/adp-users/knowledge-designer/disk/disk.ts', '../../../../core/disk/names'],
     ['src/core/client/worker/main.ts', '../../disk/level'],
   ]) {
-    assert.ok(!find(file, `import { a } from '${named}';`).some(f => page.test(f)), file);
+    assert.ok(!find(file, `import { a } from '${named}';`).some(f => f.includes(page)), file);
   }
   assert.ok(
     find('src/core/disk/level.ts', "import { a } from '../service/common/project';").some(f =>
-      /imports \.\.\/service\/common\/project/.test(f),
+      f.includes('imports ../service/common/project'),
     ),
   );
 });
 
 test('the page hands its host to a tool where it calls one, and no module holds one for others to import', () => {
-  const holds = /holds a host for others to import/;
+  const holds = 'holds a host for others to import';
   assert.ok(
     find('src/tools/adp-users/web-page/client/view.ts', 'export const host = { items: {} };\n').some(f =>
-      holds.test(f),
+      f.includes(holds),
     ),
   );
-  assert.ok(find('src/core/client/common/tool/kit.ts', 'export let host = null;\n').some(f => holds.test(f)));
+  assert.ok(find('src/core/client/common/tool/kit.ts', 'export let host = null;\n').some(f => f.includes(holds)));
   /* the page keeps its own, and the page's files import it */
   assert.deepEqual(
-    find('src/core/client/common/ide/tool-host.ts', 'export const toolHost = {};\n').filter(f => holds.test(f)),
+    find('src/core/client/common/ide/tool-host.ts', 'export const toolHost = {};\n').filter(f => f.includes(holds)),
     [],
   );
   assert.deepEqual(find('src/core/client/common/ide/properties.ts', "import { toolHost } from './tool-host';"), []);
@@ -915,19 +918,19 @@ test('the page hands its host to a tool where it calls one, and no module holds 
   );
   assert.ok(
     find('test/unit/a.test.ts', "import { toolHost } from '../../src/core/client/common/ide/tool-host';").some(f =>
-      /the page's host/.test(f),
+      f.includes("the page's host"),
     ),
   );
 });
 
 test('an import that goes up a layer is refused, unless checks.layers.json lists it, and the list only shrinks', () => {
-  const up = "import type { Tool } from '../client/common/tool/contract';\n";
+  const up = "import type { Tool } from '../client/contract/contract';\n";
   const down = "import { log } from '../log';\n";
-  const pair = 'src/core/storage/text.ts -> src/core/client/common/tool/contract';
-  const contract = { 'src/core/client/common/tool/contract.ts': '' };
+  const pair = 'src/core/storage/text.ts -> src/core/client/contract/contract';
+  const contract = { 'src/core/client/contract/contract.ts': '' };
   const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {}) as string[];
   assert.equal(refused.length, 1);
-  assert.match(refused[0], /shared imports src\/core\/client\/common\/tool\/contract, of tool-kit, a layer above it/);
+  assert.match(refused[0], /shared imports src\/core\/client\/contract\/contract, of tool-contract, a layer above it/);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up, ...contract }, { one: { imports: [pair] } }), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, {}), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, { one: { imports: [pair] } }), [
@@ -1026,6 +1029,33 @@ test('files that import each other, through a type as well, are refused, and the
     }),
     [],
   );
+});
+
+test('two folders that import each other are refused, in the direction with the fewer imports (ADP-DEPEND-002)', () => {
+  const texts = {
+    'src/core/disk/a.ts': "import type { B } from '../loader/b';\nexport const a = 1;\n",
+    'src/core/loader/b.ts': "import { a } from '../disk/a';\nexport const b = a;\n",
+    'src/core/loader/c.ts': "import { a } from '../disk/a';\nexport const c = a;\n",
+    /* the files of one folder, and an import one way, are no such pair */
+    'src/core/loader/d.ts': "import { b } from './b';\nimport { log } from '../log';\nexport const d = [b, log];\n",
+    'src/core/log.ts': 'export const log = 1;\n',
+  };
+  const refused = twoWayIn(texts) as string[];
+  assert.equal(refused.length, 1);
+  assert.match(refused[0], /^src\/core\/disk\/a\.ts:1: src\/core\/disk imports src\/core\/loader\/b\.ts, and /);
+  assert.deepEqual(twoWayIn({ ...texts, 'src/core/disk/a.ts': 'export const a = 1;\n' }), []);
+  /* two tools are two folders, and so are two folders of the pages */
+  for (const [one, other, back] of [
+    ['src/tools/base/one/public.ts', 'src/tools/base/other/public.ts', '../one/public'],
+    ['src/core/client/ide/one.ts', 'src/core/client/common/other.ts', '../ide/one'],
+  ]) {
+    const to = one.includes('/tools/') ? '../other/public' : '../common/other';
+    assert.equal(
+      (twoWayIn({ [one]: `export * from '${to}';\n`, [other]: `import '${back}';\n` }) as string[]).length,
+      1,
+      one,
+    );
+  }
 });
 
 test('the kit hands the tools the page primitives through page-base alone (etalii.adp spec 116, part G)', () => {

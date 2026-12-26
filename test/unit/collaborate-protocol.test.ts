@@ -1,5 +1,6 @@
 /* The messages of a collaboration (spec 102, contracts/protocol.md): the checks refuse what is not a message of the
    protocol, and their fields are the contract's tables, field for field (FR-036, FR-047). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
@@ -20,7 +21,7 @@ const CONTRACT = fromEtaliiAdp('specs/102-hosted-scribbles-collaborate/contracts
 function table(heading: string): Map<string, string[]> {
   const part = CONTRACT.split(`## ${heading}`)[1].split('\n## ')[0];
   const rows = new Map<string, string[]>();
-  for (const line of part.split('\n').filter(l => /^\| `/.test(l) && !l.startsWith('| `t` |'))) {
+  for (const line of part.split('\n').filter(l => l.startsWith('| `') && !l.startsWith('| `t` |'))) {
     const [, types, fields] = line.split('|').map(cell => cell.trim());
     const names = (text: string): string[] =>
       [...text.replace(/\([^)]*\)/g, '').matchAll(/`([a-z]+)`/g)].map(m => m[1]);
@@ -50,7 +51,9 @@ test('every message of the contract is checked, with the fields its row names an
     }
     assert.deepEqual([...rows.keys()].sort(), Object.keys(checks).sort(), heading);
     for (const [type, fields] of rows) {
-      const own = FIELDS.get(checks[type as keyof typeof checks])!.filter(f => f !== 'v' && f !== 't');
+      const own = present(FIELDS.get(checks[type as keyof typeof checks]), 'the one asked of FIELDS').filter(
+        f => f !== 'v' && f !== 't',
+      );
       assert.deepEqual(own.sort(), fields.sort(), `${heading}: ${type}`);
     }
   }

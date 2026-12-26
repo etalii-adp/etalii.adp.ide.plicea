@@ -2,6 +2,7 @@
    worker with the same envelopes as over a WebSocket. A call, a refusal and a change cross it as they cross the
    loopback's connection; the page's side opens only when the worker says so, with the visitor's token; a connection the
    worker closes is made again; and one the worker cannot serve says why. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { Refused } from '../../src/core/storage';
@@ -21,9 +22,12 @@ const quick = { limitMs: 20_000, retryMs: [5, 5, 5], pingMs: 0 };
 test('calls, refusals and changes cross a port, and the page’s side opens with the token the worker gives', async () => {
   const server = await exampleServer();
   after(() => server.close());
-  const workspace = (await server.shown.ready())!;
+  const workspace = present(await server.shown.ready(), '(await server.shown.ready())');
   const token = await workspace.accounts.signIn(
-    workspace.accounts.all.find(account => account.email === PERSON.email)!,
+    present(
+      workspace.accounts.all.find(account => account.email === PERSON.email),
+      'the one asked of workspace.accounts.all',
+    ),
     false,
   );
   const sockets: PortSocket[] = [];
@@ -47,7 +51,10 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
   assert.equal(tokenSeen, token);
   await wire.call(Projects.method.open, { projectId: projects.lastOpenedId });
   const solution = await hierarchy(wire, projects.lastOpenedId);
-  const pipelines = solution.items.find(x => x.name === 'Pipelines')!.id;
+  const pipelines = present(
+    solution.items.find(x => x.name === 'Pipelines'),
+    'the one asked of solution.items',
+  ).id;
   events.length = 0;
   const added = await wire.call(Solution.method.add, {
     projectId: projects.lastOpenedId,

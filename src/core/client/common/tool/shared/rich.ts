@@ -1,5 +1,7 @@
 /* What the template rich.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Presence, Collaborator } from '../../../contract/contract';
+import type { RefObject } from 'preact';
 import type { ComponentChild } from 'preact';
 import { type RichTogether, placeOf, caretLine } from './carets';
 import { caretElement, cellBelow, codeLine, crossed, emptyItem, quoteParagraph } from './rich-keys';
@@ -279,8 +281,31 @@ export function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
 
 export const MARK_COMMAND: Partial<Record<Mark, string>> = { bold: 'bold', italic: 'italic', strike: 'strikeThrough' };
 
+/* what RichText is drawn with (useRichText) */
+export interface DrawnRichText<B extends RichBlock> {
+  text: string;
+  format: RichFormat<B>;
+  together: RichTogether | undefined;
+  shared: Presence | null;
+  locked: string | null;
+  others: Collaborator[];
+  blocks: B[] & { readonly more?: boolean };
+  drawn: number;
+  again: { index: number; times: number };
+  root: RefObject<HTMLElement | null>;
+  onInput: (event: Event) => void;
+  mark: (which: Mark) => void;
+  form: (which: Form) => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+  onClick: (event: MouseEvent) => void;
+  onFocusOut: (event: FocusEvent) => void;
+  onContextMenu: (event: MouseEvent) => void;
+  onPaste: (event: ClipboardEvent) => void;
+  props: RichProps<B>;
+}
+
 /* what RichText shows and what its events do, worked out before it is drawn */
-export function useRichText<B extends RichBlock>(props: RichProps<B>) {
+export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRichText<B> {
   /* what this view wrote itself is shown at once, before the page draws it again: a paragraph split by Enter is two
      blocks for the next key, and a block a person emptied is gone */
   const [own, setOwn] = useState<{ text: string; given: string; passed: readonly string[] } | null>(null);

@@ -264,7 +264,7 @@ for (const [kind, name, [a, b]] of [
       fail('the host document changed');
     }
     const why = await ben.locator('.rich-locked').innerText();
-    if (!/look at this document/.test(why)) {
+    if (!why.includes('look at this document')) {
       fail(`the looking guest is not told why: ${why}`);
     }
     await stopped(host, ben);

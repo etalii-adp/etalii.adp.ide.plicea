@@ -21,6 +21,17 @@ const field = page => page.locator('#doc .code textarea');
 /* a line of the Problems that says this, found by that language */
 const told = (page, says) => page.locator('[data-panel="problems"] .prb > button', { hasText: says });
 
+/* Waits until the Problems list nothing a language found. What a language service found in the file before stays
+   listed until its answer for the new text is in, so one look right after a change can still see the old finding. */
+async function none(page, says, what) {
+  await told(page, says)
+    .first()
+    .waitFor({ state: 'detached' })
+    .catch(async () => {
+      throw new Error(`${what}: ${JSON.stringify(await told(page, says).allTextContents())} where none was expected.`);
+    });
+}
+
 /* adds a file of a kind to the Documentation from the New menu, under a name, and opens it as its text */
 async function added(page, kind, name) {
   await row(page, 'Documentation').click({ button: 'right' });
@@ -94,7 +105,7 @@ try {
     await written(page, SCHEMA);
     await added(page, 'JSON file', 'hall');
     await status(page, 'JSON language').waitFor();
-    equal(await told(page, 'JSON').count(), 0, 'findings in a new JSON file');
+    await none(page, 'JSON', 'findings in a new JSON file');
     await written(page, '{\n  "name": "Hall"\n  "phase": "L2"\n}\n');
     await told(page, 'Expected comma').waitFor();
     equal(/JSON/.test((await told(page, 'Expected comma').textContent()) ?? ''), true, 'who found it');
@@ -125,7 +136,7 @@ try {
     /* YAML: a list that is not closed is found, and the schema its first comment names is held to */
     await added(page, 'YAML file', 'hall-settings');
     await status(page, 'YAML language').waitFor();
-    equal(await told(page, 'YAML').count(), 0, 'findings in a new YAML file');
+    await none(page, 'YAML', 'findings in a new YAML file');
     await written(page, 'name: Hall\nphases: [L1, L2\n');
     const broken = page.locator('[data-panel="problems"] .prb > button', { hasText: /hall-settings\.yaml/ });
     await broken.first().waitFor();
@@ -140,7 +151,7 @@ try {
     /* CSS: a property CSS does not know and a value that is missing are found, and the values of a property offered */
     await added(page, 'CSS file', 'meter');
     await status(page, 'CSS language').waitFor();
-    equal(await told(page, 'CSS').count(), 0, 'findings in a new CSS file');
+    await none(page, 'CSS', 'findings in a new CSS file');
     await written(page, '.meter {\n  colr: red;\n  display: ;\n}\n');
     await told(page, "Unknown property: 'colr'").waitFor();
     await told(page, 'Property value expected').waitFor();

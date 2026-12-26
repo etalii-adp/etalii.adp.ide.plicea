@@ -216,6 +216,6 @@ export function merges(r: Repository, w: Work): Answering {
       }
       await writeFile(dir, String(file), { mode: entry.mode, oid: entry.oid });
     },
-    ...Object.fromEntries(NOT_AVAILABLE.map(name => [name, async () => refuse(NOT_HERE, 1)])),
+    ...Object.fromEntries(NOT_AVAILABLE.map(name => [name, () => refuse(NOT_HERE, 1)])),
   };
 }

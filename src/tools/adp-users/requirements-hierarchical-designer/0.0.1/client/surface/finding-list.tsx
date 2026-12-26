@@ -1,10 +1,11 @@
+import type { VNode } from 'preact';
 import { type FindingListProps, SEVERITY_ICONS } from './finding-list';
 
 /**
  * What reading the document reported, above the page: each finding at its line, and the node it stands at when it
  * names one. A finding at one bullet leaves the rest of the page as it is (SC-007).
  */
-export function FindingList({ findings, onSelect }: FindingListProps) {
+export function FindingList({ findings, onSelect }: FindingListProps): VNode | null {
   if (findings.length === 0) {
     return null;
   }

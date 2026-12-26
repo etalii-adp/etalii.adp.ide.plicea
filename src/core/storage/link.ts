@@ -117,7 +117,10 @@ export class Link {
   /* the calls of one project: each is handed the project with what it asks; limitMs is how long one may take, where
      that is longer than a call takes otherwise */
   of(projectId: string, reading = false, limitMs?: number): ProjectCall {
-    return (method, request, id) => this.call(method, { ...request, projectId } as never, id, reading, limitMs);
+    return (method, request, id) => {
+      const whole: object = { ...request, projectId };
+      return this.call(method, whole as never, id, reading, limitMs);
+    };
   }
   /* something a store reads because of what it was told; a call that is under way is answered after it */
   busy(work: Promise<unknown>): void {

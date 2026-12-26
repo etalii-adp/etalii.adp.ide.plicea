@@ -6,13 +6,13 @@
    over the canvas chooses Select for as long as it is held, where another way is chosen. Space held, or the button that
    moves the canvas, moves the surface instead of drawing a frame. What is selected is kept as one text, the ids of what it is
    separated by a space, as the document area keeps what is marked. */
-import type { ToolboxEntry, ToolboxGroup, Point, DeepReadonly } from '../types';
+import type { ToolboxEntry, ToolboxGroup, Point, DeepReadonly } from '../../../contract/types';
 import { useRef, useEffect, useState } from 'preact/hooks';
 import type { Shown } from '../parts';
 import { take } from '../../drag';
 import { addsToSelection } from './gestures';
 import type { KeyScope } from '../../keys';
-import type { MenuEntry } from '../../menus';
+import type { MenuEntry } from '../../../contract/popups';
 import { present } from '../../../../platform/present';
 
 /* the way in which what is clicked is selected and what is dragged is moved */

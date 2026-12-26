@@ -12,6 +12,7 @@ import { toolSettingsFor } from '../../src/core/service/workspace/stores/layers'
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import type { Account } from '../../src/core/service/workspace/accounts';
 import type { Opened } from '../../src/core/service/workspace/stores/opened';
+import { standIn } from '../support/stand-in';
 
 test('a setting a tool keeps for the person alone is set only by the person or the host instance', () => {
   const key = 'toolOwn.claudeproject.claudeCommand';
@@ -46,7 +47,7 @@ test("what a tool's call is given of its settings: the most specific level, and 
   const workspace = { folders: { settings, data } } as unknown as Workspace;
   const held = await toolSettingsFor(
     workspace,
-    { id: 'u1' } as Account,
+    standIn<Account>({ id: 'u1' }),
     { disk: { folder } } as unknown as Opened,
     'cp',
   );

@@ -20,7 +20,7 @@ export interface Use {
   readonly path: readonly string[];
   readonly all?: boolean;
 }
-export interface RustType {
+export interface RustDeclaration {
   readonly name: string;
   readonly form: 'struct' | 'enum' | 'trait';
   readonly bases: readonly string[];
@@ -40,7 +40,7 @@ export interface Impl {
 export interface RustModule {
   readonly name: string;
   readonly uses: Use[];
-  readonly types: RustType[];
+  readonly types: RustDeclaration[];
   readonly impls: Impl[];
   readonly functions: Fn[];
   /* the names it gives to types: type Shared = Arc<dyn Store> */

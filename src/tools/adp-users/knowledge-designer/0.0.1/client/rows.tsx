@@ -3,7 +3,7 @@
    which says how many, sets one property for all of them, deletes them and clears the selection; and the line of the
    calculations under the rows, and under those of every group. */
 import type { VNode } from 'preact';
-import type { KnowledgeTableDocument, TablePropertyType } from '../document';
+import type { KnowledgeTableDocument, TablePropertyKind } from '../document';
 import {
   addItem,
   calculate,
@@ -81,7 +81,7 @@ export const RowLead = (props: {
 /* ---- the rows that are selected ---- */
 
 /* the field a value for several rows is typed in, by the type of its property */
-const field = (type: TablePropertyType): VNode | undefined =>
+const field = (type: TablePropertyKind): VNode | undefined =>
   type === 'date' ? (
     <input class="in" id="km-value" type="date" />
   ) : type === 'time' ? (

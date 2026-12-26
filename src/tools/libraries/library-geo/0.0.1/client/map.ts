@@ -1,5 +1,7 @@
 /* What the template map.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import {
   type DeepReadonly,
   type Presence,
@@ -155,6 +157,68 @@ export const swallowClick = (): void => {
   }, 0);
 };
 
+/* what MapPlane is drawn with (useMapPlane) */
+export interface DrawnMapPlane {
+  move: (where: MapAt | null) => void;
+  pick: (element: string) => void;
+  edit: MapEdit | undefined;
+  base: BaseLayer;
+  chooseBase: ((x: number, y: number) => void) | undefined;
+  together: MapTogether | undefined;
+  menu: ((x: number, y: number, element: string) => void) | undefined;
+  children: ComponentChildren;
+  most: number;
+  room: RefObject<HTMLDivElement | null>;
+  wheeled: RefObject<number>;
+  came: RefObject<Set<string>>;
+  sketch: Position[];
+  pointer: Position | null;
+  hover: Dispatch<StateUpdater<Position | null>>;
+  live: { element: string; geometry: Geometry; of: Feature } | null;
+  way: string;
+  size: { width: number; height: number } | null;
+  shown: MapAt | null;
+  drawnTiles: Tile[];
+  come: (key: string, image: HTMLImageElement | null) => void;
+  level: number;
+  middle: { x: number; y: number };
+  point: (place: Readonly<Position>) => { x: number; y: number };
+  path: (places: ReadonlyArray<Readonly<Position>>) => string;
+  zoom: (by: number, x?: number, y?: number) => void;
+  within: (event: MouseEvent) => [number, number];
+  placeOf: (event: MouseEvent) => Position;
+  stay: () => void;
+  drawing: boolean;
+  previewed: readonly FigurePart[];
+  finish: (places?: readonly Position[]) => void;
+  drawAt: (event: MouseEvent) => void;
+  dragging: (
+    event: PointerEvent,
+    element: string,
+    of: Feature,
+    to: (dx: number, dy: number, at: Position) => Geometry | null,
+  ) => void;
+  mark: (
+    layer: DrawnLayer,
+    feature: Feature,
+  ) => {
+    state: string;
+    is: {
+      'data-el': string;
+      'data-item'?: string;
+      onClick: (event: MouseEvent) => void;
+      onPointerDown?: (event: PointerEvent) => void;
+    };
+  };
+  ids: string[];
+  isLive: (element: string, feature: Feature) => boolean;
+  drawnFeature: (layer: DrawnLayer, feature: Feature) => Feature;
+  shaped: { element: string; feature: Feature } | null;
+  shared: Presence | null;
+  boxOfElement: (element: string) => { x: number; y: number; width: number; height: number } | null;
+  drawn: DrawnLayer[];
+}
+
 /* what MapPlane shows and what its events do, worked out before it is drawn */
 export function useMapPlane({
   layers,
@@ -188,7 +252,7 @@ export function useMapPlane({
      graphic) is drawn anew for it */
   zoomed?: (zoom: number) => void;
   children?: ComponentChildren;
-}) {
+}): DrawnMapPlane {
   /* the closest a map comes: as close as its base layer has tiles */
   const most = Math.min(ZOOM.most, base.most);
   const room = useRef<HTMLDivElement>(null);

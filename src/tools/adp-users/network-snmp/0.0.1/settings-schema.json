@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/network-snmp/settings-schema.json",
+  "title": "SNMP Devices",
+  "description": "What the .adp file of SNMP Devices says of the element: its id, name, kind, icon and the colour of its icon. SNMP Devices is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/network-snmp@0.0.1"
+    },
+    "snmp": {
+      "description": "The version of the form, 1.",
+      "type": "integer"
+    },
+    "devices": {
+      "description": "The devices, one to a line, each with how it is reached. A password or a community that is a secret is never here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the device, its own within the file.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the device, as the list shows it.",
+            "type": "string"
+          },
+          "description": {
+            "description": "What the device is for, in a sentence.",
+            "type": "string"
+          },
+          "host": {
+            "description": "The address of the device: a name or a number.",
+            "type": "string"
+          },
+          "port": {
+            "description": "The port it answers on; 161 where it says nothing.",
+            "type": "integer"
+          },
+          "version": {
+            "description": "The version of SNMP it speaks; 2c where it says nothing.",
+            "type": "string",
+            "enum": [
+              "1",
+              "2c",
+              "3"
+            ]
+          },
+          "community": {
+            "description": "The community it is read with; public where it says nothing.",
+            "type": "string"
+          },
+          "writeCommunity": {
+            "description": "The community it is changed with, where it is one everybody may know.",
+            "type": "string"
+          },
+          "user": {
+            "description": "The user of SNMPv3.",
+            "type": "string"
+          },
+          "auth": {
+            "description": "How the user of SNMPv3 proves who it is.",
+            "type": "string",
+            "enum": [
+              "md5",
+              "sha",
+              "sha224",
+              "sha256",
+              "sha384",
+              "sha512"
+            ]
+          },
+          "privacy": {
+            "description": "How what is said over SNMPv3 is encrypted.",
+            "type": "string",
+            "enum": [
+              "des",
+              "aes"
+            ]
+          },
+          "context": {
+            "description": "The context of SNMPv3, where the device has more than one.",
+            "type": "string"
+          },
+          "writes": {
+            "description": "true where the settings may be applied to the device.",
+            "type": "boolean"
+          },
+          "timeout": {
+            "description": "How many seconds an answer is waited for; 3 where it says nothing.",
+            "type": "number"
+          }
+        }
+      }
+    },
+    "watches": {
+      "description": "What of the devices is watched, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "oid"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the watch, its own within the file.",
+            "type": "string"
+          },
+          "device": {
+            "description": "The id of the device.",
+            "type": "string"
+          },
+          "oid": {
+            "description": "The number of the object that is watched.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What it is called; the name of its object where it says nothing.",
+            "type": "string"
+          },
+          "as": {
+            "description": "What it shows as: its value, a line over time, a bar between two ends, or how fast it rises; value where it says nothing.",
+            "type": "string",
+            "enum": [
+              "value",
+              "line",
+              "gauge",
+              "rate"
+            ]
+          },
+          "least": {
+            "description": "Where the bar begins.",
+            "type": "number"
+          },
+          "most": {
+            "description": "Where the bar ends.",
+            "type": "number"
+          },
+          "unit": {
+            "description": "What the value is counted in.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "settings": {
+      "description": "What the devices should be set to, one object to a line; Apply makes the devices so.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "oid",
+          "type",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the setting, its own within the file.",
+            "type": "string"
+          },
+          "device": {
+            "description": "The id of the device.",
+            "type": "string"
+          },
+          "oid": {
+            "description": "The number of the object that is set.",
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of the value.",
+            "type": "string",
+            "enum": [
+              "integer",
+              "text",
+              "hex",
+              "oid",
+              "address",
+              "gauge",
+              "ticks"
+            ]
+          },
+          "value": {
+            "description": "What it should be, as a text whatever its type.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Why, in a few words.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recorded": {
+      "description": "The values that were kept of a device, shown where it cannot be asked.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "device",
+          "when",
+          "values"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the record, its own within the file.",
+            "type": "string"
+          },
+          "device": {
+            "description": "The id of the device.",
+            "type": "string"
+          },
+          "when": {
+            "description": "When the device answered them, as an ISO time.",
+            "type": "string"
+          },
+          "values": {
+            "description": "The values, one to a line.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "oid",
+                "type",
+                "value"
+              ],
+              "properties": {
+                "oid": {
+                  "description": "The number of the object.",
+                  "type": "string"
+                },
+                "type": {
+                  "description": "The type of the value.",
+                  "type": "string",
+                  "enum": [
+                    "integer",
+                    "text",
+                    "hex",
+                    "oid",
+                    "address",
+                    "counter",
+                    "gauge",
+                    "ticks",
+                    "opaque",
+                    "counter64",
+                    "none"
+                  ]
+                },
+                "value": {
+                  "description": "The value, as a text whatever its type.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "description": "The objects that were read from MIB files, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "oid"
+        ],
+        "properties": {
+          "id": {
+            "description": "The id of the object, its own within the file.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the object.",
+            "type": "string"
+          },
+          "oid": {
+            "description": "Its number.",
+            "type": "string"
+          },
+          "module": {
+            "description": "The module it was read from.",
+            "type": "string"
+          },
+          "is": {
+            "description": "What its values are: a type of SNMP, table or row.",
+            "type": "string"
+          },
+          "access": {
+            "description": "Whether it can be read, changed too, or neither.",
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "none"
+            ]
+          },
+          "values": {
+            "description": "The names of its values, as up=1, down=2.",
+            "type": "string"
+          },
+          "index": {
+            "description": "What the rows of its table are known by.",
+            "type": "string"
+          },
+          "unit": {
+            "description": "What it is counted in.",
+            "type": "string"
+          },
+          "about": {
+            "description": "What it says, in a sentence or a few.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

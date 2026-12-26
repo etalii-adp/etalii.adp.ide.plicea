@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The command of the npm package @etalii/adp-plicea-desktop: npx @etalii/adp-plicea-desktop [folder]. It starts the
-   desktop app (main.cjs, beside it in the package) in Electron, which the package depends on, on the folder it was
+   desktop app (main.mjs, beside it in the package) in Electron, which the package depends on, on the folder it was
    given, or on the one the app was started on last.
 
    Electron's own program is fetched by Electron's install script, which npm 12 no longer runs for a package that is

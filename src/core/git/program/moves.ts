@@ -9,7 +9,7 @@ import { lstat } from 'node:fs/promises';
 import { inFolder, readBytes } from '../../files';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { linesOf, similarity, type Lines } from '../diff/similar';
-import type { Changed } from '../port';
+import type { Changed } from '../../platform/git-state';
 import { git } from './answers';
 import { inRepository, type Within } from './within';
 

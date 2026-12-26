@@ -17,6 +17,7 @@ import {
   type Placed,
   type TextureRef,
 } from './read';
+import { drop } from '../../../../../core/platform/drop';
 
 const round = (value: number): number => Math.round(value * 1e6) / 1e6 || 0;
 
@@ -77,7 +78,7 @@ export function placeNode(json: GltfJson, key: string, to: Partial<Placed>): str
     if (value) {
       node[name] = value.map(round);
     } else {
-      delete node[name];
+      drop(node, name);
     }
   };
   put('translation', rest(next.translation, 0) ? undefined : [...next.translation]);
@@ -404,7 +405,7 @@ export function setPicture(json: GltfJson, key: string, picture: Picture, file: 
   if (file === null) {
     const holder = (on === 'pbr' ? material.pbrMetallicRoughness : material) as Refs | undefined;
     if (holder) {
-      delete holder[name];
+      drop(holder, name);
     }
     if (material.pbrMetallicRoughness && !Object.keys(material.pbrMetallicRoughness).length) {
       delete material.pbrMetallicRoughness;

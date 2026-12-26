@@ -97,7 +97,7 @@ const files = (folder: string, kind = /\.(ts|tsx)$/): string[] =>
     if (statSync(path).isDirectory()) {
       return name === 'node_modules' ? [] : files(path, kind);
     }
-    return kind.test(name) && !/\.generated\./.test(name) ? [path] : [];
+    return kind.test(name) && !name.includes('.generated.') ? [path] : [];
   });
 
 test('no canvas turns the wheel or tells the button that moves it by itself', () => {
@@ -178,7 +178,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
     if (!/framesOnEmpty\(|class="gm-move"/.test(text)) {
       continue;
     }
-    if (!/besideEverything\(/.test(text)) {
+    if (!text.includes('besideEverything(')) {
       found.push(`${file} has a canvas whose ground does not select nothing`);
     }
   }
@@ -207,7 +207,7 @@ test('a map clips what goes past its edge, and nothing is scrolled to what is on
   assert.match(reveal, /overflowX === 'clip' \|\| style\.overflowY === 'clip'\) \{\s*return;\s*\}/);
   assert.doesNotMatch(reveal, /scrollIntoView/);
   const found = files('src').filter(
-    file => /\.scrollIntoView\(/.test(readFileSync(file, 'utf8')) && /library-geo|analysis-map|data-gis/.test(file),
+    file => readFileSync(file, 'utf8').includes('.scrollIntoView(') && /library-geo|analysis-map|data-gis/.test(file),
   );
   assert.deepEqual(found, [], 'a map or what draws on it scrolls itself into view');
 });

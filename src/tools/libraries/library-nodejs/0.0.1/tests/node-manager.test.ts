@@ -76,7 +76,7 @@ test('a project uses the package manager its package.json names, else that of it
 
 const hostOf = (folder: string, settings: Readonly<Record<string, string>>): ToolServiceHost =>
   ({
-    settingOf: async (name: string, key: string) => (name === 'nodejs' ? settings[key] : undefined),
+    settingOf: (name: string, key: string) => Promise.resolve(name === 'nodejs' ? settings[key] : undefined),
     where: { root, file: join(folder, 'package.json') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     push: () => undefined,

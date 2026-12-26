@@ -6,6 +6,7 @@
    it, and Start Over writes them again. A worker that starts on nothing has a workspace without a project. Node's
    file system stands in for the browser's here, as in clone-online. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -45,7 +46,12 @@ const pageOn = (...given: Parameters<typeof pageOf>): ReturnType<typeof pageOf> 
   return kept;
 };
 const worker = (folder: string, start: 'examples' | 'nothing'): Online => {
-  const shown = workerOn(folder, start, { archive: async () => (fetches++, archive) });
+  const shown = workerOn(folder, start, {
+    archive: () => {
+      fetches++;
+      return Promise.resolve(archive);
+    },
+  });
   made.push(shown);
   return shown;
 };
@@ -121,11 +127,15 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
     status.problems.map(problem => [problem.message, solution.items.find(item => item.id === problem.itemId)?.name]),
     parts.problems.map(problem => [problem.message, problem.item]),
   );
-  await page.wire.call(Status.method.run, { projectId: atlas.id, itemId: target!.id, scope: RunScope.TARGET });
+  await page.wire.call(Status.method.run, {
+    projectId: atlas.id,
+    itemId: present(target, 'target').id,
+    scope: RunScope.TARGET,
+  });
   const ran = await page.wire.call(Status.method.read, { projectId: atlas.id });
   assert.deepEqual(
     ran.runs.map(run => [run.itemId, run.label, run.environment, run.state]),
-    [[target!.id, parts.defaultRun, parts.environment, RunState.RUNNING]],
+    [[present(target, 'target').id, parts.defaultRun, parts.environment, RunState.RUNNING]],
   );
   const no = await refused(page.wire.call(Status.method.run, { projectId: atlas.id, itemId: 'nothing' }));
   assert.match(no.message, /not in this project/);
@@ -177,7 +187,10 @@ test('a file system that holds the examples keeps what was done in it, and Start
   const page = pageOn(first);
   const atlas = await atlasOf(page);
   const solution = await hierarchy(page.wire, atlas.id);
-  const item = solution.items.find(found => found.name === parts.defaultRun)!;
+  const item = present(
+    solution.items.find(found => found.name === parts.defaultRun),
+    'the one asked of solution.items',
+  );
   await page.wire.call(Solution.method.rename, { projectId: atlas.id, itemId: item.id, name: 'Deploy elsewhere' });
   page.close();
   await first.close();

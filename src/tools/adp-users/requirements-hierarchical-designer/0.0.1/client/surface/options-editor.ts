@@ -1,3 +1,6 @@
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { PointerGesture } from './pointer-gesture';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CSSProperties, HTMLAttributes } from './events';
 import { usePointerGesture } from './pointer-gesture';
@@ -24,8 +27,20 @@ export interface OptionsEditorProps {
   deleteQuestion?: (option: TableOption, uses: number) => string;
 }
 
+/* what OptionsEditor is drawn with (useOptionsEditor) */
+export interface DrawnOptionsEditor {
+  panelRef: RefObject<HTMLDivElement | null>;
+  adding: string;
+  setAdding: Dispatch<StateUpdater<string>>;
+  listRef: RefObject<HTMLUListElement | null>;
+  moving: { from: number; to: number; dy: number; step: number } | null;
+  drag: PointerGesture<TableOption>;
+  shiftOf: (index: number) => CSSProperties | undefined;
+  add: () => void;
+}
+
 /* what OptionsEditor shows and does, for its template */
-export function useOptionsEditor(props: OptionsEditorProps) {
+export function useOptionsEditor(props: OptionsEditorProps): DrawnOptionsEditor {
   const { column, raise, onClose } = props;
   const panelRef = useRef<HTMLDivElement>(null);
   const [adding, setAdding] = useState('');
@@ -138,7 +153,16 @@ export function tableDeleteQuestion(_option: TableOption, uses: number): string 
 }
 
 /* what OptionLine shows and does, for its template */
-export function useOptionLine(props: OptionLineProps) {
+export function useOptionLine(props: OptionLineProps): {
+  name: string;
+  setName: Dispatch<StateUpdater<string>>;
+  rename: () => void;
+  move: (to: number) => void;
+  uses: number;
+  asking: boolean;
+  setAsking: Dispatch<StateUpdater<boolean>>;
+  remove: () => void;
+} {
   const { column, option, raise } = props;
   const [name, setName] = useState(option.name);
 

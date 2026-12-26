@@ -9,7 +9,7 @@ import { readLily, unquote } from '../format/syntax';
 import { present } from '../../../../../core/platform/present';
 
 const run = async (text: string, files: Record<string, string> = {}) =>
-  checks({ text, beside: async path => files[path] });
+  checks({ text, beside: path => Promise.resolve(files[path]) });
 
 test('a new score reads with nothing wrong', async () => {
   assert.deepEqual(await run(newExampleFile()), []);

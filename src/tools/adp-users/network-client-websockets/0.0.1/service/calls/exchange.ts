@@ -8,10 +8,11 @@ import {
   talked,
 } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { tool } from '../../tool';
+import { asText } from '../../../../../../core/platform/as-text';
 
 /** What a request opens. */
 export function connects(request: NetRequest): SocketAsked {
-  const address = String(request.url ?? '').trim();
+  const address = asText(request.url).trim();
   if (!address) {
     throw new Error(`"${request.name}" has no address yet.`);
   }
@@ -21,7 +22,7 @@ export function connects(request: NetRequest): SocketAsked {
     headers: ((request.headers as Pair[] | undefined) ?? [])
       .filter(one => one.name && !one.off)
       .map(one => [one.name.trim(), one.value] as const),
-    protocols: String(request.protocols ?? '')
+    protocols: asText(request.protocols)
       .split(',')
       .map(one => one.trim())
       .filter(Boolean),

@@ -6,6 +6,7 @@ import type { DataFinding, DataOffered } from '../asked';
 import { besideAddress, heldTo, knownSchemas, schemaNamed, type SchemaReach } from '../named';
 import { dataAsked, forgetFetched, type DataHost } from '../tool-asked';
 import { work } from '../worker/worker';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const METER = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -32,7 +33,7 @@ const KNOWN = [
   { $id: 'https://plicea.net/schemas/other.json' },
 ];
 const reach = (internet: SchemaReach['internet'] = 'off'): SchemaReach => ({
-  text: async address => FILES[address],
+  text: address => Promise.resolve(FILES[address]),
   known: KNOWN,
   internet,
   language: 'JSON language',
@@ -114,8 +115,14 @@ test('where the schema cannot be had the text is checked for its form only, and 
     /is on the internet, and schemas are fetched from there only where that is switched on \(Settings > Tools > JSON language, Fetch schemas from the internet\), so this file is checked for its form only\.$/,
   );
   assert.match((await why('https://example.org/s.json', 'nowhere')) ?? '', /on your own computer alone/);
-  assert.match((await why('https://example.org/s.json', async () => undefined)) ?? '', /could not be fetched/);
-  assert.match((await why('https://example.org/s.json', async () => '[1, 2]')) ?? '', /could not be fetched, or is no/);
+  assert.match(
+    (await why('https://example.org/s.json', () => Promise.resolve(undefined))) ?? '',
+    /could not be fetched/,
+  );
+  assert.match(
+    (await why('https://example.org/s.json', () => Promise.resolve('[1, 2]'))) ?? '',
+    /could not be fetched, or is no/,
+  );
 });
 
 test('one that comes with Plicea, a draft of JSON Schema and one fetched from the internet are each held to', async () => {
@@ -129,13 +136,15 @@ test('one that comes with Plicea, a draft of JSON Schema and one fetched from th
     'json',
     'a.json',
     '{ "$schema": "https://example.org/schemas/s.json" }',
-    reach(async address => {
+    reach(address => {
       asked.push(address);
-      return address.endsWith('/s.json')
-        ? JSON.stringify({
-            properties: { part: { $ref: 'part.json' }, plain: { $ref: 'http://example.org/plain.json' } },
-          })
-        : JSON.stringify({ type: 'integer' });
+      return Promise.resolve(
+        address.endsWith('/s.json')
+          ? JSON.stringify({
+              properties: { part: { $ref: 'part.json' }, plain: { $ref: 'http://example.org/plain.json' } },
+            })
+          : JSON.stringify({ type: 'integer' }),
+      );
     }),
   );
   /* only what is at an https address is fetched for it */
@@ -145,9 +154,9 @@ test('one that comes with Plicea, a draft of JSON Schema and one fetched from th
 
 /* asked as a language tool asks: the request is made of what the host offers, and the worker answers it */
 const hostOf = (settings: Record<string, boolean> = {}, more: Partial<DataHost> = {}): DataHost => ({
-  setting: async key => settings[key],
+  setting: key => Promise.resolve(settings[key]),
   settingsSchemas: () => KNOWN,
-  text: async address => FILES[address],
+  text: address => Promise.resolve(FILES[address]),
   ...more,
 });
 const TOOL = { named: { label: 'JSON language' }, io: { anyHost: true } } as const;
@@ -224,16 +233,16 @@ test('a schema of the internet is fetched only where the person switched that on
   forgetFetched();
   const calls: string[] = [];
   const io = (): never =>
-    ({
-      call: async ({ address }: { address: string }) => {
+    standIn({
+      call: ({ address }: { address: string }) => {
         calls.push(address);
-        return {
+        return Promise.resolve({
           status: 200,
           cut: false,
           body: new TextEncoder().encode(JSON.stringify({ properties: { size: { type: 'integer' } } })),
-        };
+        });
       },
-    }) as never;
+    });
   const text = '{\n  "$schema": "https://example.org/size.json",\n  "size": "large"\n}\n';
   const own = { ownComputer: true, online: false, processes: true, network: true };
   /* switched off: nothing is asked of the network */

@@ -1,5 +1,6 @@
 /* What the check of each tool with a file format of its own finds wrong in a file it still reads (the checks of
    src/core/platform/service/statement.ts, DocumentChecks), in words with where; and nothing in one that is right. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { DocumentChecks, FindingChecks } from '../../src/core/platform/service/statement';
@@ -73,11 +74,11 @@ test('each check says what is wrong, with where, and nothing of a file that is r
   );
   assert.deepEqual(await check('graphquery', { text: 'MATCH (c:Customer) RETURN c.name' }), []);
   assert.match(
-    (await check('graphquery', { text: 'MATCH (c:Customer RETURN' }))[0]!,
+    present((await check('graphquery', { text: 'MATCH (c:Customer RETURN' }))[0], 'the value'),
     /^text is no query: Line 1, column/,
   );
   assert.match(
-    (await check('geomap', { layers: [{ name: 'L', colour: 'red', filter: 'within(' }] }))[0]!,
+    present((await check('geomap', { layers: [{ name: 'L', colour: 'red', filter: 'within(' }] }))[0], 'the value'),
     /^layers\[0\]\.filter is no filter: /,
   );
   assert.deepEqual(await check('geomap', { layers: [{ name: 'L', colour: 'pink' }], zoom: 40 }), [

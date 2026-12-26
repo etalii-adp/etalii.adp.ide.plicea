@@ -10,7 +10,7 @@ export type {
   Sharing,
   SharingKit,
   Welcomed,
-} from '../../../../core/storage/collaborate/forms';
+} from '../../../../core/platform/service/sharing';
 export {
   applied,
   type Change,
@@ -18,15 +18,13 @@ export {
   changeOf,
   isEmpty,
   KEPT_STEPS,
-  type Lines,
   mergedChange,
   patchOf,
   sentChange,
-  type Shared,
-  type SharedObject,
   Steps,
   type Taken,
 } from '../../../../core/storage/collaborate/patch';
+export { type Lines, type Shared, type SharedObject } from '../../../../core/platform/service/sharing';
 /* the name a guest asks the bytes of a file by, of those a form says it shares (SharedForm.bytes) */
 export { BYTES } from '../../../../core/storage/collaborate/protocol';
 export type {

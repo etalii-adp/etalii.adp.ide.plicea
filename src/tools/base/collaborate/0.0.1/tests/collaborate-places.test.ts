@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { GuestPresence } from '../client/guest';
 import type { Item } from '../../../../../core/client/common/ide/types';
 import type { Participant } from '../../../../ide/ide-collaboration/0.0.1/client/public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const person = (id: string, name: string): Participant => ({
   id,
@@ -19,12 +20,14 @@ const item = (id: string) => ({ id, name: id, kind: 'note', parent: null }) as u
 
 function guest(scoped: boolean) {
   const sent: unknown[] = [];
-  const presence = new GuestPresence({
-    you: 'anaaaaaaaa',
-    access: 'edit',
-    scoped,
-    doing: doing => void sent.push(doing),
-  } as ConstructorParameters<typeof GuestPresence>[0]);
+  const presence = new GuestPresence(
+    standIn<ConstructorParameters<typeof GuestPresence>[0]>({
+      you: 'anaaaaaaaa',
+      access: 'edit',
+      scoped,
+      doing: (doing: unknown) => void sent.push(doing),
+    }),
+  );
   presence.roster([person('hostaaaaaa', 'Host'), person('anaaaaaaaa', 'Ana'), person('boaaaaaaaa', 'Bo')]);
   return { presence, sent, collaborate: presence.collaborate, following: presence.whereabouts };
 }

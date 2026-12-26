@@ -1,6 +1,7 @@
 /* A project that is a folder in a clone (FR-006, FR-007, FR-012; research R5, R6): where it is found, its hierarchy
    read a level at a time, what the whole of it is read for, that reading writes nothing, and what differs when a
    folder is read again. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -131,7 +132,10 @@ test('a level is read from disk when it is asked for, and an item says what its 
   /* what was read is the root's level and, for what its items say, the level of each child: nothing below those */
   assert.ok(project.node('deep0000'), 'The level of Docs was read for what Docs says of itself.');
   assert.equal(project.node('innr0000'), undefined, 'A level nobody asked for was read.');
-  const deep = await itemsOf(project, await project.children(project.node('docs0000')!));
+  const deep = await itemsOf(
+    project,
+    await project.children(present(project.node('docs0000'), "project.node('docs0000')")),
+  );
   assert.equal(deep.Deep.childCount, 1);
   assert.ok(project.node('innr0000'));
   assert.equal(project.at('docs/deep/inner.md')?.id, 'innr0000');
@@ -169,7 +173,7 @@ test('the whole project is read in the background, for the settings of its level
   assert.ok(inner && inner.id !== 'note0000');
   assert.equal(project.node('note0000')?.path, 'notes.md');
   /* an element of a kind nobody knows shows as a group, and is the error's */
-  assert.equal((await project.items([project.node('oddk0000')!]))[0].kind, 'group');
+  assert.equal((await project.items([present(project.node('oddk0000'), "project.node('oddk0000')")]))[0].kind, 'group');
 
   /* the settings of the levels: what everybody gets from .adp, and a person's own from .user.adp */
   assert.deepEqual(project.levels(), [
@@ -209,7 +213,7 @@ test('a folder that changed is read again, and what differs is what is said', as
   let differs = await project.refresh(['docs/added.md']);
   assert.deepEqual(names(differs.upserted), ['Docs', 'added']);
   assert.deepEqual(differs.removed, []);
-  assert.equal((await project.items([project.node('docs0000')!]))[0].childCount, 3);
+  assert.equal((await project.items([present(project.node('docs0000'), "project.node('docs0000')")]))[0].childCount, 3);
 
   /* nothing changed: nothing is said */
   differs = await project.refresh(['docs/added.md']);

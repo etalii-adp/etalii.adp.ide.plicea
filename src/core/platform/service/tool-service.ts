@@ -2,7 +2,7 @@
    contracts/tool-calls.md). A tool without a kind that a person adds to an item answers calls for the items it was
    added to. A tool declares its calls in its service/service.ts (`calls`), each with the arguments it
    takes as an agent function's parameters say them, so that the program checks them before the call runs; a page
-   reaches them through `host.service` (src/core/client/common/tool/contract.ts), for an item of the tool's kind. The
+   reaches them through `host.service` (src/core/client/contract/contract.ts), for an item of the tool's kind. The
    program hands each call a ToolServiceHost: the tool's own secrets and settings for the person who asks, data of its
    own kept in the program's data folder, and the pages to tell of a change. No call answers a key: what a call
    answers goes to a page, and a page never learns a secret. */

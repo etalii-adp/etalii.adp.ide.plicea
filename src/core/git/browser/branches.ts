@@ -3,6 +3,7 @@ import { ignored as letGo } from '../../log';
 import { refuse, type Answering, type Repository } from './repository';
 import type { Work } from './work';
 import git from 'isomorphic-git';
+import { asText } from '../../platform/as-text';
 
 /* How the browser's git answers the rows about branches: make, switch, rename and delete them. */
 export function branches(r: Repository, w: Work): Answering {
@@ -11,7 +12,7 @@ export function branches(r: Repository, w: Work): Answering {
 
   return {
     branch: async (dir, [name, from]) => {
-      const oid = from ? await commitNamed(dir, String(from)) : await headOf(dir);
+      const oid = from ? await commitNamed(dir, asText(from)) : await headOf(dir);
       if (!oid) {
         return refuse(`fatal: not a valid object name: '${(await branchOf(dir)) ?? 'HEAD'}'`);
       }

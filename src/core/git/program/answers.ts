@@ -4,18 +4,17 @@
 import { ChangeState, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import {
   referenceGit,
-  type Answers,
+  type AnswerOf,
   type ChangesRead,
   type CommitRead,
   type FileRead,
   type Git,
   type LineRead,
   type MomentRead,
-  type RefRead,
-  type RemoteRead,
   type StatusRead,
   type TreeFileRead,
 } from '../port';
+import type { RefRead, RemoteRead } from '../../platform/git-state';
 import { CHANGES_START, GitRefused, ROWS, runGit, tracked, type GitRow, type Ran, type RowValues } from './run';
 
 export { git } from '../port';
@@ -297,7 +296,7 @@ const commits = (ran: Ran): CommitRead[] => parseCommits(ran.out);
 const NO_SUCH_FILE = /^fatal: path '.*' (?:does not exist in|exists on disk, but not in) /;
 const NOT_AT_STAGE = /^fatal: path '.*' (?:is in the index, but not at stage \d|does not exist)/;
 
-const READ: { [N in GitRow]: (ran: Ran) => Answers[N] } = {
+const READ: { [N in GitRow]: (ran: Ran) => AnswerOf<N> } = {
   version: ran => ran.out,
   remotes: ran => lines(ran.out),
   remoteAddress: ran => line(ran.out),

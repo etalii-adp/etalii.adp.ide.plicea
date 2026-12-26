@@ -1,6 +1,7 @@
 /* Every tool is a package of npm (scripts/tool-npm.mjs): its folder has the package.json that script writes, and a
    docs/ folder with a readme.md that describes the tool to a user, and the images it shows. An image that the tool
    catalogue shows as well is a copy of the one in docs/screenshots/ (docs/screenshots/capture.mjs takes both). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +13,8 @@ const SCREENSHOTS = 'docs/screenshots';
 /* the budget of an image, as docs/screenshots/readme.md says it */
 const BUDGET = 300 * 1024;
 /* the images a readme shows, by the paths it gives them */
-const imagesIn = (markdown: string): string[] => [...markdown.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(one => one[1]!);
+const imagesIn = (markdown: string): string[] =>
+  [...markdown.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(one => present(one[1], 'one[1]'));
 
 test('every tool folder is found, each once', () => {
   assert.ok(TOOLS.length > 50, `only ${TOOLS.length} tools were found`);

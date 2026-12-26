@@ -35,6 +35,12 @@ export function frameAddress(doc: DeepReadonly<CausalLoopDocument>, title: strin
   return FRAMED + frameHash(data, title.replace(/\.cld$/i, ''));
 }
 
+/* what Visualized is drawn with (useVisualized) */
+export type DrawnVisualized =
+  | { stop: 0; item: Item; host?: undefined; doc?: undefined; address?: undefined }
+  | { stop: 1; item?: undefined; host?: undefined; doc?: undefined; address?: undefined }
+  | { stop: 2; item: Item; host: ToolHost; doc: DeepReadonly<CausalLoopDocument>; address: string };
+
 /* what Visualized shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useVisualized({
   item,
@@ -44,7 +50,7 @@ export function useVisualized({
   item: Item;
   host: ToolHost;
   doc: DeepReadonly<CausalLoopDocument> | null;
-}) {
+}): DrawnVisualized {
   if (!doc) {
     return { stop: 0 as const, item };
   }

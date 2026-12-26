@@ -61,10 +61,20 @@ import {
   type Measure,
 } from '../client/geometry';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const LIMITS = { least: 0.1, most: 8 };
 const stroke = (over: Partial<ScribblesObject> & { id: string }): ScribblesObject =>
-  ({ type: 'stroke', order: 0, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10], ...over }) as ScribblesObject;
+  standIn<ScribblesObject>({
+    type: 'stroke',
+    order: 0,
+    x: 0,
+    y: 0,
+    width: 10,
+    height: 10,
+    points: [0, 0, 10, 10],
+    ...over,
+  });
 
 test('the five pens are what research R7 says they are', () => {
   assert.deepEqual(Object.keys(PEN_LOOKS), [...PENS]);
@@ -278,7 +288,7 @@ test('a brush is wide where it was drawn slowly and narrow where it was drawn fa
 test('what is under a point is the stroke whose line comes within half its width of it, the one that lies highest first', () => {
   const thin = stroke({ id: 'a', order: 1, x: 100, y: 100, width: 100, height: 0, points: [0, 0, 50, 0, 100, 0] });
   const wide = stroke({ id: 'b', order: 2, x: 100, y: 90, width: 0, height: 100, points: [0, 0, 0, 100], size: 4 });
-  const marker = { ...wide, id: 'c', order: 0, x: 300, pen: 'marker' } as ScribblesObject;
+  const marker = standIn<ScribblesObject>({ ...wide, id: 'c', order: 0, x: 300, pen: 'marker' });
   const all = [thin, wide, marker];
   /* on the line, and beside it within its width and the slack */
   assert.equal(under(all, 130, 100, 0)?.id, 'a');
@@ -297,29 +307,31 @@ test('what is under a point is the stroke whose line comes within half its width
   /* where two cross, the one that lies over the other, whatever the order they are held in */
   assert.equal(under(all, 100, 100, 0)?.id, 'b');
   assert.equal(under([wide, thin], 100, 100, 0)?.id, 'b');
-  assert.equal(under([{ ...thin, order: 5 } as ScribblesObject, wide], 100, 100, 0)?.id, 'a');
+  assert.equal(under([standIn<ScribblesObject>({ ...thin, order: 5 }), wide], 100, 100, 0)?.id, 'a');
   /* a dot is a place */
   const dot = stroke({ id: 'd', order: 9, x: 50, y: 50, width: 0, height: 0, points: [0, 0], size: 6 });
   assert.equal(under([dot], 52, 52, 0)?.id, 'd');
   assert.equal(under([dot], 53, 53, 0), undefined);
   /* a stroke that is turned is where it is drawn: a quarter turn about the middle of its box */
-  const up = { ...thin, id: 'e', rotation: 90 } as ScribblesObject;
+  const up = standIn<ScribblesObject>({ ...thin, id: 'e', rotation: 90 });
   assert.equal(under([up], 150, 60, 0)?.id, 'e');
   assert.equal(under([up], 150, 140, 0)?.id, 'e');
   assert.equal(under([up], 120, 100, 0), undefined);
   /* a brush is as wide as it is at the places beside the point */
-  const brush = stroke({
-    id: 'f',
-    order: 1,
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 0,
-    pen: 'brush',
-    size: 10,
-    points: [0, 0, 50, 0, 100, 0],
-    widths: [0.2, 0.2, 2],
-  } as Partial<ScribblesObject> & { id: string });
+  const brush = stroke(
+    standIn<Partial<ScribblesObject> & { id: string }>({
+      id: 'f',
+      order: 1,
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 0,
+      pen: 'brush',
+      size: 10,
+      points: [0, 0, 50, 0, 100, 0],
+      widths: [0.2, 0.2, 2],
+    }),
+  );
   assert.equal(under([brush], 20, 1, 0)?.id, 'f');
   assert.equal(under([brush], 20, 4, 0), undefined);
   assert.equal(under([brush], 90, 9, 0)?.id, 'f');
@@ -463,7 +475,7 @@ test('the widths of a brush are those of the places that are kept, and between t
 
 /* objects of the other types, as the form reads them */
 const shape = (over: Record<string, unknown> & { id: string }): ScribblesObject =>
-  ({
+  standIn<ScribblesObject>({
     type: 'shape',
     order: 0,
     x: 0,
@@ -472,18 +484,18 @@ const shape = (over: Record<string, unknown> & { id: string }): ScribblesObject 
     height: 40,
     primitive: 'basic/rectangle',
     ...over,
-  }) as ScribblesObject;
+  });
 const line = (id: string, from: [number, number], to: [number, number], over = {}): ScribblesObject =>
-  ({
+  standIn<ScribblesObject>({
     id,
     type: 'line',
     order: 0,
     from: { x: from[0], y: from[1] },
     to: { x: to[0], y: to[1] },
     ...over,
-  }) as ScribblesObject;
+  });
 const memo = (over: Record<string, unknown> & { id: string }): ScribblesObject =>
-  ({
+  standIn<ScribblesObject>({
     type: 'text',
     form: 'memo',
     order: 0,
@@ -493,7 +505,7 @@ const memo = (over: Record<string, unknown> & { id: string }): ScribblesObject =
     height: 60,
     text: 'To do',
     ...over,
-  }) as ScribblesObject;
+  });
 const boxKeys = (object: ScribblesObject): Record<string, number | undefined> => {
   const { x, y, width, height, rotation } = object as {
     x: number;
@@ -532,7 +544,7 @@ test('what is under a point is a shape that has a fill and a memo by their box, 
   const over = stroke({ id: 'over', order: 2, x: 100, y: 120, width: 100, height: 0, points: [0, 0, 100, 0] });
   assert.equal(under([box, over], 150, 120, 0)?.id, 'over');
   assert.equal(under([box, over], 150, 130, 0)?.id, 'box');
-  assert.equal(under([over, { ...box, order: 3 } as ScribblesObject], 150, 120, 0)?.id, 'box');
+  assert.equal(under([over, standIn<ScribblesObject>({ ...box, order: 3 })], 150, 120, 0)?.id, 'box');
 });
 
 test('a shape with no fill is under a point where a line of its forms is, as wide as it is drawn, and where a form is filled with its line', () => {
@@ -552,9 +564,9 @@ test('a shape with no fill is under a point where a line of its forms is, as wid
   assert.equal(under([box], 150, 104, 3)?.id, 'box');
   assert.equal(under([box], 150, 105, 3), undefined);
   /* a wider line is under more */
-  assert.equal(under([{ ...box, size: 8 } as ScribblesObject], 150, 104, 0)?.id, 'box');
+  assert.equal(under([standIn<ScribblesObject>({ ...box, size: 8 })], 150, 104, 0)?.id, 'box');
   /* said to have none it is as one that says nothing */
-  assert.equal(under([{ ...box, fill: 'none' } as ScribblesObject], 150, 120, 0), undefined);
+  assert.equal(under([standIn<ScribblesObject>({ ...box, fill: 'none' })], 150, 120, 0), undefined);
   /* a quarter turn about its middle (150, 120): its sides are where it stands, 40 wide and 100 high */
   const up = shape({ id: 'up', order: 1, x: 100, y: 100, rotation: 90 });
   assert.equal(under([up], 130, 120, 0)?.id, 'up');
@@ -570,8 +582,8 @@ test('a shape with no fill is under a point where a line of its forms is, as wid
   assert.equal(under([round], 150, 120, 0), undefined);
   assert.equal(under([round], 101, 101, 0), undefined);
   /* with a fill it is its box, the corner where nothing is drawn too */
-  assert.equal(under([{ ...round, fill: 'blue' } as ScribblesObject], 150, 120, 0)?.id, 'round');
-  assert.equal(under([{ ...round, fill: 'blue' } as ScribblesObject], 101, 101, 0)?.id, 'round');
+  assert.equal(under([standIn<ScribblesObject>({ ...round, fill: 'blue' })], 150, 120, 0)?.id, 'round');
+  assert.equal(under([standIn<ScribblesObject>({ ...round, fill: 'blue' })], 101, 101, 0)?.id, 'round');
 
   /* a warning of 100 by 100: its triangle, the line in it from (50, 36) to (50, 68), and the dot about (50, 82),
      which is filled with the line whatever the fill */
@@ -615,7 +627,7 @@ test('a frame touches a stroke where its line passes through the frame, a box wh
   const wire = line('wire', [0, 300], [100, 400]);
   assert.deepEqual(ids({ x: 45, y: 345, width: 10, height: 10 }, [wire]), ['wire']);
   assert.deepEqual(ids({ x: 80, y: 300, width: 20, height: 20 }, [wire]), []);
-  const high = { ...slant, id: 'high', order: 9 } as ScribblesObject;
+  const high = standIn<ScribblesObject>({ ...slant, id: 'high', order: 9 });
   assert.deepEqual(ids({ x: 0, y: 0, width: 1000, height: 1000 }, [high, box, wire]), ['high', 'box', 'wire']);
 });
 
@@ -708,9 +720,13 @@ test('an object is scaled about a place: its box and the points of a stroke with
   });
   assert.equal(scaledBy(drawn, 1, 1, [7, 7]), drawn);
   /* the width of a line and the widths of a brush are not scaled */
-  const brush = stroke({ id: 'br', pen: 'brush', size: 6, widths: [1, 2] } as Partial<ScribblesObject> & {
-    id: string;
-  });
+  const brush = stroke(
+    standIn<
+      Partial<ScribblesObject> & {
+        id: string;
+      }
+    >({ id: 'br', pen: 'brush', size: 6, widths: [1, 2] }),
+  );
   const large = scaledBy(brush, 3, 3, [0, 0]) as ScribblesObject & { size: number; widths: number[] };
   assert.deepEqual([large.size, large.widths], [6, [1, 2]]);
 });
@@ -1049,8 +1065,8 @@ test('a part of a brush has the widths of its points, and at a cut the width the
 
 test('a label is as large as it measures, by what the caller measures with: it is clicked and framed by that, measured once, and its own object says no size', () => {
   const measure: Measure = words => [(words.text ?? '').length * 8, 20];
-  const label = { id: 'label00001', type: 'text', order: 1, x: 10, y: 10, text: 'abc' } as ScribblesObject;
-  const memo = {
+  const label = standIn<ScribblesObject>({ id: 'label00001', type: 'text', order: 1, x: 10, y: 10, text: 'abc' });
+  const memo = standIn<ScribblesObject>({
     id: 'memo000001',
     type: 'text',
     form: 'memo',
@@ -1060,7 +1076,7 @@ test('a label is as large as it measures, by what the caller measures with: it i
     width: 50,
     height: 30,
     text: 'abcdefgh',
-  } as ScribblesObject;
+  });
   const line = stroke({ id: 'stroke0001', x: 200, y: 200 });
   assert.deepEqual([label, memo, line].map(isLabel), [true, false, false]);
   assert.deepEqual(sized(label as never, measure), { ...label, width: 24, height: 20 });
@@ -1111,7 +1127,7 @@ test('a box at another size keeps its upper left corner where it is drawn, howev
 });
 
 test('a shape with no fill that says something is under a point anywhere within its box, as its text is there, and one that says nothing where its forms are drawn alone', () => {
-  const open = {
+  const open = standIn<ScribblesObject>({
     id: 'shape00001',
     type: 'shape',
     order: 1,
@@ -1120,10 +1136,10 @@ test('a shape with no fill that says something is under a point anywhere within 
     width: 100,
     height: 60,
     primitive: 'basic/rectangle',
-  } as ScribblesObject;
+  });
   assert.equal(under([open], 50, 30, 2), undefined);
   assert.equal(under([open], 1, 30, 2)?.id, 'shape00001');
-  const says = { ...open, text: 'Meter' } as ScribblesObject;
+  const says = standIn<ScribblesObject>({ ...open, text: 'Meter' });
   assert.equal(under([says], 50, 30, 2)?.id, 'shape00001');
   assert.equal(under([says], 1, 30, 2)?.id, 'shape00001');
   assert.equal(under([says], 110, 30, 2), undefined);

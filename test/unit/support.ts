@@ -1,4 +1,5 @@
 /* What more than one file of unit tests uses: an open project, an item by its name, a refusal caught, and a wait. */
+import { present } from '../../src/core/platform/present';
 import { Refused, Storage, type Item, type ProjectStorage } from '../../src/core/storage';
 import type { Backend } from '../../src/core/storage/backend';
 import { Solution, type SolutionSnapshot } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
@@ -28,7 +29,7 @@ export async function hierarchy(backend: Backend, projectId: string): Promise<So
       items.set(item.id, item);
     }
   }
-  read.items = found.itemIds.map(id => items.get(id)!);
+  read.items = found.itemIds.map(id => present(items.get(id), 'items.get(id)'));
   return read;
 }
 export const named = (project: ProjectStorage, name: string): Item => {
