@@ -5615,7 +5615,8 @@ await test('components: a component of the project shows the TypeScript files it
   }
   /* a source file opens as its text, in its language */
   const text = () => page.locator('#doc .code').innerText();
-  const keyword = word => page.locator('#doc .code .kw', { hasText: word }).count();
+  /* the class of an element of a color scheme (elementClass of src/core/platform/client/language.ts) */
+  const keyword = word => page.locator('#doc .code .x-TS_KEYWORD', { hasText: word }).count();
   await row(page, 'OutageMap.tsx').click();
   await page.locator('#doc .code').waitFor();
   assert(

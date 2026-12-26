@@ -30,7 +30,7 @@ import type {
   Storage,
   UserFacts,
 } from '../../../storage';
-import type { Language } from '../../../platform/client/language';
+import type { Language, ToolLook } from '../../../platform/client/language';
 import type { Connecting, Wire } from '../../../storage/collaborate/wire';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import type { SharedFindings } from '../../../storage/collaborate/findings';
@@ -1128,6 +1128,9 @@ export interface ToolViews {
   namedTools?: () => readonly NamedSettings[];
   /* the tools without a kind that serve files by their endings, as the language tools, as far as they came */
   servingTools?: (off?: boolean) => readonly ServingTool[];
+  /* what the files of those tools look like in the text editor (ToolClient.look), as far as they came, of those the
+     project runs none of as well */
+  looks?: () => readonly ServedLook[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */
@@ -1147,6 +1150,12 @@ export interface NamedSettings {
   readonly settings: readonly ToolSetting[];
   /* its folder (data-gis-osm-overpass), where the page knows it */
   readonly tool?: string;
+}
+/* what the files a tool serves look like: what the tool is called (ToolNamed), their endings and their look */
+export interface ServedLook {
+  readonly name: string;
+  readonly serves: readonly string[];
+  readonly look: ToolLook;
 }
 /* what the Properties say of an item of a kind beside what they say of every item (src/core/loader/client/page-views.ts) */
 export interface ToolProperties {

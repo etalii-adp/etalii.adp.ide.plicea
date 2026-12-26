@@ -34,6 +34,7 @@ Open **Settings > Tools** and the row **Rust language**.
 - **rust-analyzer program**: the rust-analyzer program, by its whole path or that of the folder it is in. Left empty, rust-analyzer is looked for on the PATH. Under the field Plicea says which one it found, with its version. Only you or the host instance set it, never a project or a workspace.
 - **Check Rust files**: switched off, Rust files are not checked and the language service is not started.
 - **Minutes kept when unused**: how long the language service is kept after the last Rust file was closed. Left empty, it is 10 minutes.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## Installing rust-analyzer
 

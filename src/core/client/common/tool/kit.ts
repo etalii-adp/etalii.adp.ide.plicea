@@ -62,6 +62,7 @@ export type {
   ToolProblem,
   ViewMode,
   Ways,
+  DrawnSetting,
   ToolSetting,
 } from './types';
 export type { MenuEntry, MenuItem } from '../page-base';

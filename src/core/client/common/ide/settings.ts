@@ -239,6 +239,8 @@ function rowsWith(
         ...(setting.options ? { options: setting.options } : {}),
         ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
         ...(setting.columns ? { columns: setting.columns, ...entrySecrets(setting, now.value) } : {}),
+        ...(setting.draws ? { draws: setting.draws } : {}),
+        ...(setting.whileOff ? { whileOff: setting.whileOff } : {}),
         value: now.value,
         from: now.from,
         setHere: valueWith(staged, level, setting.key) !== undefined,

@@ -99,6 +99,12 @@ export function viewsOf(tools: PageTools, guest = false) {
           ? [{ tool: `adp/${by}`, name: tool.named.name, label: tool.named.label, serves: tool.named.serves }]
           : [];
       }),
+    /* what the files of the tools without a kind look like, as far as those tools came: in the version the project runs
+       of each, and of those it runs none of as well, since a text shows whether or not its tool runs */
+    looks: () =>
+      [...shown.addingNow(), ...shown.addingOff()].flatMap(({ named, look }) =>
+        named?.serves?.length && look ? [{ name: named.name, serves: named.serves, look }] : [],
+      ),
     /* the run configurations the items of a kind offer the title bar, where its tool offers any */
     runsOf: (kind: string): ToolClient['runs'] => {
       const own = of(kind)?.runs;

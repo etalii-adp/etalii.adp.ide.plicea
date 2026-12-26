@@ -3,6 +3,11 @@
    panel, and the IDE's part for languages does the rest. */
 import type { ToolClient } from '../../../../../core/platform/client/statement';
 import { named } from '../tool';
+import { colors } from './colors';
 import { settings } from './tool-settings';
 
-export const tool = { named, settings } satisfies ToolClient;
+export const tool = {
+  named,
+  settings: [...settings, colors.setting],
+  look: colors.look,
+} satisfies ToolClient;

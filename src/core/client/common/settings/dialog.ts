@@ -1,7 +1,7 @@
 /* What the template dialog.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { EntryColumn } from '../tool/types';
-import type { ComponentChild } from 'preact';
+import type { DrawnSetting, EntryColumn } from '../tool/types';
+import type { ComponentChild, ComponentType } from 'preact';
 import { found } from './search';
 import { toolFound, type FoundBy } from './tool-words';
 import { useEffect, useState } from 'preact/hooks';
@@ -14,7 +14,7 @@ export interface SettingRow {
   /* what the setting is for, said in a tooltip beside its name */
   about?: string;
   /* an action is a button that does something now and keeps no value, as Reload of the Tools page */
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button' | 'drawn';
   options?: ReadonlyArray<readonly [string, string]>;
   /* what a text field shows where it is left empty */
   placeholder?: string;
@@ -25,6 +25,9 @@ export interface SettingRow {
   secretsSet?: readonly string[];
   /* why the secrets of its entries cannot be kept here, where they cannot */
   secretsLocked?: string;
+  /* what a setting its tool draws itself is drawn by, below its row, and whether it can be set while the tool is off */
+  draws?: ComponentType<DrawnSetting>;
+  whileOff?: true;
   value: string | boolean;
   from: string;
   /* whether the level that is chosen sets it, so that it can be taken away there */
