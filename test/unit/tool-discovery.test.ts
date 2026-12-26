@@ -5,7 +5,7 @@ import './tools-given';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { smallOf, SMALL_WIDTH, toolPictures } from '../../docs/screenshots/small.mjs';
+import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
 import { chipsOf, namesOf, toolGroups } from '../../src/core/client/common/settings/structured';
 import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
 import type { SettingRow } from '../../src/core/client/common/settings/dialog';

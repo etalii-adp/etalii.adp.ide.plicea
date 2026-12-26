@@ -7,31 +7,9 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/* from the root of the repository, as every script is run */
-const TOOLS = resolve('src', 'tools');
-export const SMALL_WIDTH = 480;
-/* the small picture of a picture, by its file */
-export const smallOf = picture => picture.replace(/\.png$/, '.small.webp');
+import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
 
-/* whether the tool of a docs/ folder says what a person finds it by (its discovery, docs/tools.md): the wizard shows
-   only such a tool */
-const found = docs => {
-  const tool = join(dirname(docs), 'tool.ts');
-  return existsSync(tool) && /^export const discovery\b/m.test(readFileSync(tool, 'utf8'));
-};
-/* every picture of a tool a person finds: the .png files of the docs/ folders under src/tools */
-export function toolPictures(folder = TOOLS) {
-  const pictures = [];
-  for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    const file = join(folder, entry.name);
-    if (entry.isDirectory() && entry.name !== 'node_modules') {
-      pictures.push(...toolPictures(file));
-    } else if (entry.name.endsWith('.png') && dirname(file).endsWith('docs') && found(dirname(file))) {
-      pictures.push(file);
-    }
-  }
-  return pictures.sort((a, b) => a.localeCompare(b));
-}
+export { smallOf, SMALL_WIDTH, toolPictures };
 
 /* Writes the small picture of each picture that has none, or whose small one is older; every one with all. Says how
    many it wrote. */
