@@ -8,6 +8,7 @@ An editor for Jupyter notebooks: a column of code, Markdown and raw cells with t
 
 - Read a notebook as its author left it: Markdown with headings, lists, links, pictures and formulas, code coloured in the notebook's language, and every output it was saved with, from printed text and errors with their colours to tables, pictures and charts.
 - Add a code, Markdown or raw cell from the Toolbox or with the keys Jupyter users know: A and B add a cell above or below, Enter starts typing in a cell and Escape stops, D D removes a cell and Z brings it back, Y, M and R make it code, Markdown or raw, J and K move between cells, Shift with an arrow chooses more, X, C and V cut, copy and paste them, Shift+M merges them and Ctrl+Shift+- splits one at the caret. Every key can be changed in the Keymap of Settings.
+- Run the notebook with Python in the page, online and in the desktop program alike, with nothing to install: Ctrl+Enter runs the cells chosen or the one you type in, Shift+Enter runs it and goes to the next, Alt+Enter runs it and adds a cell below, and the line at the top runs every cell, interrupts and restarts Python. numpy, pandas and matplotlib are there, a cell reads the files beside the notebook, and each cell shows `[*]` while it waits or runs, its output as it comes, and how long it took. Run All stops at the first cell that fails, and Undo takes back what one cell's run wrote.
 - Move cells by dragging them by their handle or with Alt+Shift+Up and Alt+Shift+Down, fold a cell's input or outputs, and clear the outputs of one cell or of all.
 - Jump to a part of the notebook from the list of its headings beside the cells.
 - Change a cell's type, id, tags and other metadata in the Properties, and the notebook's title, authors, kernel and language.
@@ -16,7 +17,7 @@ An editor for Jupyter notebooks: a column of code, Markdown and raw cells with t
 - Let the agent read the notebook and add, change, move, split, merge and remove cells, and work on a notebook together with others through Collaborate.
 - Undo and Redo every change, whether it was typed, made from the Properties or made by the agent.
 
-Nothing in a notebook runs when it is opened: the outputs shown are the ones it was saved with, and the pictures and tables of an output are shown without any of its scripts.
+Nothing in a notebook runs when it is opened: the outputs shown are the ones it was saved with until you run a cell, and the pictures and tables of an output are shown without any of its scripts. What a cell writes into the files beside the notebook stays in the page, unless you turn on Let cells write files in the editor's settings.
 
 ## Where it got its ideas
 

@@ -82,6 +82,12 @@ export const DEFAULT_KEYS = {
   splitCell: 'Ctrl+Shift+-, Ctrl+Shift+_',
   editCell: 'Enter',
   leaveCell: 'Escape',
+  /* running cells, as Jupyter has it: in a cell typed in and in cells chosen alike, and the kernel's I I and 0 0 */
+  runCell: 'Ctrl+Enter',
+  runAndNext: 'Shift+Enter',
+  runAndInsert: 'Alt+Enter',
+  interruptKernel: 'I I',
+  restartKernel: '0 0',
   /* the help of a language in the text editor (etalii.adp spec 126, contracts/page-language.md), as a JetBrains IDE
      has it: what can be written at the cursor, what stands there, where it is defined and used, another name for it everywhere, and the way back */
   complete: 'Ctrl+Space',
@@ -174,6 +180,11 @@ export const COMMAND_NAMES: Record<Command, string> = {
   splitCell: 'Split Cell',
   editCell: 'Edit Cell',
   leaveCell: 'Leave Cell',
+  runCell: 'Run Cell',
+  runAndNext: 'Run Cell and Select Below',
+  runAndInsert: 'Run Cell and Insert Below',
+  interruptKernel: 'Interrupt Kernel',
+  restartKernel: 'Restart Kernel',
   complete: 'Complete Code',
   describe: 'Show Description',
   definition: 'Go to Definition',

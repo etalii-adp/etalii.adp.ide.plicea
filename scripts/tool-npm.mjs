@@ -103,7 +103,14 @@ export function packageOf({ set, tool, folder, version }, root = resolve('.')) {
     repository: { type: 'git', url: `git+https://github.com/${REPOSITORY}.git`, directory: folder },
     type: 'module',
     /* what tool-package.mjs makes of the tool (tool.json and the code of each side) and its documentation */
-    files: ['tool.json', '*.js', 'style.css', 'settings-schema.json', 'docs/'],
+    files: [
+      'tool.json',
+      '*.js',
+      'style.css',
+      'settings-schema.json',
+      'docs/',
+      ...(existsSync(join(root, folder, 'assets.mjs')) ? ['assets/'] : []),
+    ],
     ...(needs.length
       ? { peerDependencies: Object.fromEntries(needs.map(one => [packageName(one.tool), one.range])) }
       : {}),

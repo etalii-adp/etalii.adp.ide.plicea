@@ -34,6 +34,7 @@ import {
   moveCells,
   removeCells,
   setHidden,
+  setRun,
   setSource,
   setType,
   splitCell,
@@ -45,6 +46,9 @@ import { cellKey, indexOfKey, readOf, saidOf } from './shared';
 import { sheetOf } from './properties';
 import { typeOfEntry } from './toolbox';
 import { present } from '../../../../../core/platform/present';
+import type { CellOutput, FilesOfFolder } from '../../../../libraries/library-jupyter/0.0.1/public';
+import { sessionOf, type Asked, type RunHost } from './running';
+import { writesFiles } from './tool-settings';
 
 /* the props the template is drawn with */
 export type NotebookShown = Shown<NotebookBox> & { groups: readonly ToolboxGroup[] };
@@ -149,6 +153,16 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const column = useRef<HTMLDivElement>(null);
   /* where what is being dragged would land, while it is dragged over the cells: a line is drawn there */
   const [landing, land] = useState<number | null>(null);
+  /* the running of the notebook's cells, drawn again whenever it changes */
+  const session = sessionOf(item.id);
+  const [, ticked] = useState(0);
+  useEffect(
+    () =>
+      session.watch(() => {
+        ticked(now => now + 1);
+      }),
+    [session],
+  );
   /* an entry dragged from the Toolbox follows the pointer, and the document area is marked while it is over it; a drag
      ended with Escape leaves the area unmarked, so the next move of the pointer takes the line away */
   useEffect(() => {
@@ -446,12 +460,213 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     });
   };
 
+  /* how a run writes what came of a cell: its outputs and count, as one step of Undo (FR-052) */
+  const runHost: RunHost = {
+    write: async (key: string, outputs: readonly CellOutput[], count: number | null) => {
+      if (locked) {
+        return false;
+      }
+      try {
+        await change(box => {
+          const at = indexOfKey(readNotebook(box.text), key);
+          if (at === undefined) {
+            throw new Error('The cell that ran is no longer there, so what came of it is not kept.');
+          }
+          box.text = setRun(box.text, at, outputs, count);
+        });
+        return true;
+      } catch (error) {
+        host.problems.failed(item, saidOf(error));
+        return false;
+      }
+    },
+    files: async () => {
+      const given = await host.service.call<{ folder: string; files: FilesOfFolder; left: number }>(item, 'files');
+      if (given.left) {
+        host.problems.failed(
+          item,
+          `${given.left} files of the notebook’s folder were not handed to Python, as they would be more than it holds`,
+        );
+      }
+      return given;
+    },
+    failed: message => {
+      host.problems.failed(item, message);
+    },
+  };
+  /* after a run, what the cells changed in the files they were handed is written back, where the person allows it */
+  const writeBack = async (): Promise<void> => {
+    if (!writesFiles(host) || locked) {
+      return;
+    }
+    const written = await session.written();
+    const files = Object.entries(written).map(([path, text]) => ({ path, text }));
+    if (files.length) {
+      await host.service.call(item, 'write', { files }).catch((error: unknown) => {
+        host.problems.failed(item, saidOf(error));
+      });
+    }
+  };
+  /* runs code cells, by their indexes, in order; Run All, Above and Below stop at the first that fails (FR-051) */
+  const runCells = (indexes: readonly number[], stopping: boolean): void => {
+    if (locked) {
+      return;
+    }
+    writeDraft();
+    const asked: Asked[] = indexes
+      .map(index => notebook.cells[index])
+      .filter((cell): cell is Cell => cell?.type === 'code')
+      .map(cell => ({ key: cellKey(cell), code: sourceOf(cell) }));
+    if (!asked.length) {
+      return;
+    }
+    void session.run(asked, runHost, stopping).then(writeBack);
+  };
+  const codeIndexes = (from: number, to: number): number[] =>
+    notebook.cells.slice(from, to).flatMap(cell => (cell.type === 'code' ? [cell.index] : []));
+  /* the cell run by its keys: the one typed in, else those chosen; afterwards the one below is chosen, or a new one */
+  const runChosen = (then: 'stay' | 'next' | 'insert'): void => {
+    const keys = editing ? [editing] : chosenKeys;
+    const indexes = indexesOf(notebook, keys);
+    if (!indexes.length) {
+      return;
+    }
+    runCells(indexes, true);
+    if (editing) {
+      /* the draft was written by the run: the cell is left without writing it again */
+      edit(null);
+      column.current?.focus();
+    }
+    const lastIndex = present(indexes[indexes.length - 1], 'indexes[indexes.length - 1]');
+    if (then === 'insert') {
+      run(text => {
+        const done = addCell(text, lastIndex + 1, 'code');
+        return { text: done.text, pick: keyAt(done.text, lastIndex + 1) };
+      });
+    } else if (then === 'next') {
+      const below = notebook.cells[lastIndex + 1];
+      if (below) {
+        pick(cellKey(below));
+      } else {
+        insert('below');
+      }
+    }
+  };
+  const busy = session.now.status === 'busy' || session.now.status === 'starting' || session.now.waiting.length > 0;
+  const started = session.now.status !== 'none' && session.now.status !== 'dead';
+  /* what runs the notebook, for the menus, the keys and the line of the kernel */
+  const runActions = (): MenuEntry[] => {
+    const first = chosen[0] ?? 0;
+    const last = chosen[chosen.length - 1] ?? notebook.cells.length - 1;
+    const noCode = notebook.cells.some(cell => cell.type === 'code') ? null : 'The notebook has no code cells';
+    return [
+      {
+        label: 'Run All Cells',
+        icon: 'play',
+        disabled: no ?? noCode,
+        action: () => {
+          runCells(codeIndexes(0, notebook.cells.length), true);
+        },
+      },
+      {
+        label: 'Run Cells Above',
+        icon: 'play',
+        disabled: no ?? (chosen.length ? null : 'Choose a cell'),
+        action: () => {
+          runCells(codeIndexes(0, first), true);
+        },
+      },
+      {
+        label: 'Run Selected Cell and All Below',
+        icon: 'play',
+        disabled: no ?? (chosen.length ? null : 'Choose a cell'),
+        action: () => {
+          runCells(codeIndexes(last, notebook.cells.length), true);
+        },
+      },
+      '-',
+      {
+        label: 'Interrupt Kernel',
+        icon: 'stop',
+        shortcut: KEYS.interruptKernel,
+        disabled: busy ? null : 'Nothing runs',
+        action: () => {
+          void session.interrupt();
+        },
+      },
+      {
+        label: 'Restart Kernel',
+        icon: 'reload',
+        shortcut: KEYS.restartKernel,
+        disabled: started ? null : 'The kernel is not started',
+        action: () => {
+          void session.restart().catch((error: unknown) => {
+            host.problems.failed(item, saidOf(error));
+          });
+        },
+      },
+      {
+        label: 'Restart Kernel and Run All Cells',
+        icon: 'reload',
+        disabled: no ?? noCode,
+        action: () => {
+          void session
+            .shutdown()
+            .then(() => {
+              runCells(codeIndexes(0, notebook.cells.length), true);
+            })
+            .catch((error: unknown) => {
+              host.problems.failed(item, saidOf(error));
+            });
+        },
+      },
+      {
+        label: 'Shut Down Kernel',
+        icon: 'x',
+        disabled: started ? null : 'The kernel is not started',
+        action: () => {
+          void session.shutdown();
+        },
+      },
+    ];
+  };
+
   /* what can be done to the chosen cells, for their context menu and their keys */
   const cellActions = (): MenuEntry[] => {
     const one = chosen.length === 1 ? notebook.cells[present(chosen[0], 'chosen[0]')] : undefined;
     const codes = chosen.some(index => notebook.cells[index]?.type === 'code');
     const link = one ? host.links.entry(item, cellKey(one), no) : null;
+    const ranNo = no ?? (codes ? null : 'Only code cells run');
     return [
+      {
+        label: 'Run Cell',
+        icon: 'play',
+        shortcut: KEYS.runCell,
+        disabled: ranNo,
+        action: () => {
+          runChosen('stay');
+        },
+      },
+      {
+        label: 'Run Cell and Select Below',
+        icon: 'play',
+        shortcut: KEYS.runAndNext,
+        disabled: ranNo,
+        action: () => {
+          runChosen('next');
+        },
+      },
+      {
+        label: 'Run Cell and Insert Below',
+        icon: 'play',
+        shortcut: KEYS.runAndInsert,
+        disabled: ranNo,
+        action: () => {
+          runChosen('insert');
+        },
+      },
+      { label: 'Run', icon: 'play', submenu: runActions() },
+      '-',
       {
         label: 'Insert Cell Above',
         icon: 'plus',
@@ -583,6 +798,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const older = (notebook.major ?? 4) < 4 || (notebook.minor ?? 0) < 5;
     const idless = findings.some(finding => finding.fix === 'give-ids' || finding.fix === 'new-ids');
     return [
+      ...runActions(),
+      '-',
       {
         label: 'Insert Cell Below',
         icon: 'plus',
@@ -644,6 +861,16 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     keys: event => {
       const typing = event.target instanceof HTMLTextAreaElement;
       if (typing) {
+        for (const [keys, then] of [
+          [KEYS.runCell, 'stay'],
+          [KEYS.runAndNext, 'next'],
+          [KEYS.runAndInsert, 'insert'],
+        ] as const) {
+          if (pressed(event, keys) && editing) {
+            runChosen(then);
+            return true;
+          }
+        }
         if (pressed(event, KEYS.leaveCell)) {
           leave();
           return true;
@@ -657,6 +884,16 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
           return true;
         }
         return false;
+      }
+      if (twice(event, KEYS.interruptKernel, chord.current)) {
+        void session.interrupt();
+        return true;
+      }
+      if (twice(event, KEYS.restartKernel, chord.current)) {
+        if (started) {
+          void session.restart();
+        }
+        return true;
       }
       if (twice(event, KEYS.deleteCells, chord.current)) {
         if (!locked) {
@@ -743,6 +980,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     column,
     landing,
     land,
+    running: session.now,
+    runActions,
     menu,
     click,
     enter,
