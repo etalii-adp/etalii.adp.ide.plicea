@@ -11,7 +11,7 @@ import { Panel, Stripe } from './docks.tsx';
 import type { StripeButton, StripeGroup } from './docks-shared';
 import { pageParts } from './given-parts';
 import { pagePortal } from './portal';
-import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
+import { comesForward, defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 import { present } from '../../../platform/present';
@@ -195,7 +195,7 @@ export function leaveGone(): void {
   for (const place of PLACES) {
     const id = state.active[place];
     const other =
-      id && !have.includes(id) && have.find(one => one !== 'console' && state.docks[one] === place && !inDocument(one));
+      id && !have.includes(id) && have.find(one => comesForward(one) && state.docks[one] === place && !inDocument(one));
     if (other) {
       update('active', all => void (all[place] = other));
     }

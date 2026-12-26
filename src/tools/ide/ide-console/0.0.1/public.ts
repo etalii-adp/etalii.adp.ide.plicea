@@ -174,8 +174,9 @@ function begun(host: ToolServiceHost, wanted: string, called: string) {
     (io: ToolCallIo, { shown = line => line, called, hides }: ConsoleShown): ToolCallIo['start'] =>
     async (command, args, within, told) => {
       const hidden = (text: string): string => (hides ? text.replaceAll(hides, '***') : text);
-      if (host.where) {
-        const place = { root: within.root, at: host.where.at ?? '', folder: within.cwd ?? within.root };
+      const { where } = host;
+      if (where) {
+        const place = { root: within.root, at: where.at ?? '', folder: within.cwd ?? within.root };
         one.about = { ...one.about, place };
       }
       write(hidden(`> ${called ?? commandLine(command, args)}`));

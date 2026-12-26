@@ -68,7 +68,7 @@ function tabMenu(event: MouseEvent, tab: number): void {
       {
         label: 'Split and Move Right',
         icon: 'split',
-        disabled: outputs.splits(tab) ? false : 'It has a pane of its own already',
+        disabled: outputs.splits(tab) ? false : 'Stands alone',
         action: () => outputs.split(tab),
       },
       { label: 'Unsplit', icon: 'window', disabled: panes.length < 2, action: () => outputs.unsplit(tab) },

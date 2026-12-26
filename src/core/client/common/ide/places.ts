@@ -71,6 +71,8 @@ export function layoutFrom(
   }
   return [docked, shown];
 }
+/* whether a tool window may show by itself in a place that another left: the Console shows once something is started */
+export const comesForward = (id: PanelId): boolean => id !== 'console';
 /* Moves a tool window to another place and shows it there; the place it leaves shows the first of the tool windows
    that stay, or nothing. */
 export function moveTo(docked: Docked, shown: Shown, id: PanelId, place: PlaceId): void {
@@ -80,7 +82,8 @@ export function moveTo(docked: Docked, shown: Shown, id: PanelId, place: PlaceId
   }
   docked[id] = place;
   if (shown[before] === id) {
-    shown[before] = (Object.keys(docked) as PanelId[]).find(other => docked[other] === before) ?? null;
+    shown[before] =
+      (Object.keys(docked) as PanelId[]).find(other => comesForward(other) && docked[other] === before) ?? null;
   }
   shown[place] = id;
 }

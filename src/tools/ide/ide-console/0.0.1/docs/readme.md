@@ -2,7 +2,7 @@
 
 The Console window of the IDE: what every build, test run, installation, analysis and program writes, each in a tab of its own.
 
-![The Console window with the output of a build beside that of a program that runs](console.png)
+![The Console window with the output of a build beside that of a program](console.png)
 
 ## What you can do
 

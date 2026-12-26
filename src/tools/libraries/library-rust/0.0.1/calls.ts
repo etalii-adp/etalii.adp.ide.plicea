@@ -186,8 +186,7 @@ const heard = (cargo: Cargo, output: ConsoleOutput): Cargo => ({
 /** What the console calls the output of a program, of the item or of a crate of it by the path of its Cargo.toml. */
 export const programOutput = (program: string, crate?: string): { readonly key: string; readonly label: string } => {
   const folder = crate?.replace(/[\\/]?Cargo\.toml$/, '');
-  const name = `${folder ? `${folder} ` : ''}${program}`;
-  return { key: `run ${name}`, label: `Run ${name}` };
+  return { key: `run ${folder ? `${folder} ` : ''}${program}`, label: `Run ${program}` };
 };
 /* the folder of the item as cargo names it, with every link followed, and the one the compiler names files from: that of
    the workspace the item is in, which may be above it */
