@@ -242,7 +242,7 @@ const plain = (html: string): string =>
       decimal
         ? String.fromCodePoint(Number(decimal))
         : hex
-          ? String.fromCodePoint(parseInt(hex, 16))
+          ? String.fromCodePoint(Number.parseInt(hex, 16))
           : (ENTITIES[(name ?? '').toLowerCase()] ?? whole),
     );
 /** The explanation of a rule, which SonarQube writes as HTML, as blocks of plain text, so that no markup of a server

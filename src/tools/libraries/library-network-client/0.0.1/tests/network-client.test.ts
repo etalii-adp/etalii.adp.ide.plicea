@@ -13,6 +13,7 @@ import { filled, withoutSecrets } from '../model/variables';
 import { judgingOf } from '../backend/judging';
 import { bodyOf } from '../backend/sockets';
 import { one } from './client-host';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* a protocol as small as one can be */
 const protocol: Protocol = {
@@ -27,7 +28,7 @@ const protocol: Protocol = {
     { key: 'headers', label: 'Headers', form: 'pairs', tab: 'Headers', about: 'The headers.' },
   ],
   badge: () => 'GET',
-  address: request => String(request.url ?? ''),
+  address: request => asText(request.url),
   measures: ['status', 'header', 'json'],
   usually: 'its status is good',
 };

@@ -1,6 +1,8 @@
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
   "plugins": [
+    "typescript",
+    "import",
     "unicorn"
   ],
   "jsPlugins": [
@@ -15,6 +17,25 @@
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error",
+    "plicea/callback-takes-its-own": "error",
+    "plicea/no-fixed-address": "error",
+    "plicea/replaced-groups": "error",
+    "plicea/sort-compare": "error",
+    "plicea/state-from-callback": "error",
+    "unicorn/no-thenable": "error",
+    "unicorn/prefer-number-properties": "error",
+    "plicea/type-names": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }],
+    "typescript/no-base-to-string": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/prefer-includes": "error",
+    "typescript/prefer-string-starts-ends-with": "error",
+    "typescript/require-await": "error",
+    "typescript/no-require-imports": "error",
+    "import/no-commonjs": "error",
+    "no-underscore-dangle": ["error", { "allowAfterThis": false }],
+    "prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
     "curly": [
       "error",
       "all"

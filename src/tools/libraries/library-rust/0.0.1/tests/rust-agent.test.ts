@@ -62,7 +62,10 @@ after(() => rm(root, { recursive: true, force: true }));
 /* what the agent is told of a call */
 async function told(name: string, args: Record<string, unknown> = {}): Promise<string> {
   const host = {
-    settingOf: async () => undefined,
+    project: 'project',
+    item: 'one',
+    push: () => undefined,
+    settingOf: () => Promise.resolve(undefined),
     where: { root, file: join(root, 'Cargo.toml') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,

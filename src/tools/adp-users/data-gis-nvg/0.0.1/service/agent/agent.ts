@@ -5,9 +5,9 @@
 import type { AgentContext, AgentFunction, AgentForm } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { newShortGuid } from '../../../../../../core/platform/ids';
-import type { NvgText } from '../../document';
-import { allOf, readNvg, type NvgDocument, type NvgElement } from '../../format/read';
-import { applied, attributeSet, elementOf, escaped, inserted, removed } from '../../format/write';
+import { allOf, readNvg } from '../../format/read';
+import { readable } from '../../format/edit';
+import { applied, attributeSet, escaped, inserted, removed } from '../../format/write';
 import {
   MODIFIER_FIELDS,
   modifierField,
@@ -15,51 +15,11 @@ import {
   namedSymbols,
 } from '../../../../../libraries/library-mil-sym/0.0.1/public';
 import { symbolRefused, symbolSetFor } from '../../format/symbol-set';
+import { changeFunctions } from './changes';
 import { meta } from './meta';
+import { elementAt, KEY, PLACE, placeArg, type Args, type Doc } from './parts';
 import { present } from '../../../../../../core/platform/present';
 
-type Doc = NvgText;
-type Args = Readonly<Record<string, unknown>>;
-
-/* the document of a text, refused where the text is not well-formed */
-function readable(text: string): NvgDocument {
-  const document = readNvg(text);
-  if (document.fault) {
-    throw new Error(
-      `The file is not well-formed XML at line ${document.fault.line}, column ${document.fault.column} (${document.fault.message}): it is changed as text until it is.`,
-    );
-  }
-  return document;
-}
-/* an element by its key, refused where none has it */
-function elementAt(document: NvgDocument, key: string): NvgElement {
-  const element = elementOf(document, key);
-  if (!element) {
-    throw new Error(
-      `No element has the key "${key}". The keys are: ${
-        allOf(document.elements)
-          .slice(0, 40)
-          .map(one => one.key)
-          .join(', ') || 'none'
-      }.`,
-    );
-  }
-  return element;
-}
-
-/* a longitude and latitude, each within its bounds */
-function placeArg(value: unknown, name: string): [number, number] {
-  const place = value as { longitude?: unknown; latitude?: unknown } | null;
-  const longitude = place?.longitude;
-  const latitude = place?.latitude;
-  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180) {
-    throw new Error(`${name}.longitude is a number from -180 to 180.`);
-  }
-  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90) {
-    throw new Error(`${name}.latitude is a number from -90 to 90.`);
-  }
-  return [longitude, latitude];
-}
 /* a symbol as the agent gives it, refused where it is no scheme and code, or not of the document's symbol set (its
    entry's, else the tool's setting, else APP-6B: format/symbol-set.ts) */
 function symbolArg(value: string, context: AgentContext | undefined): string {
@@ -93,15 +53,6 @@ function namedAttributes(args: Args, context: AgentContext | undefined): string 
 }
 const number = (value: number): string => String(Math.round(value * 1e7) / 1e7);
 
-const PLACE = {
-  type: 'object',
-  description: 'A place: its longitude and latitude in degrees.',
-  properties: {
-    longitude: { type: 'number', minimum: -180, maximum: 180, description: 'Degrees east, -180 to 180.' },
-    latitude: { type: 'number', minimum: -90, maximum: 90, description: 'Degrees north, -90 to 90.' },
-  },
-  required: ['longitude', 'latitude'],
-} as const;
 const NAMED = {
   uri: { type: 'string', description: 'Its uri, which keys it; one is made where none is given.' },
   label: { type: 'string', description: 'Its label, shown beside it.' },
@@ -152,6 +103,10 @@ export function describe(text: Doc): string {
           .map(([x, y]) => `${x},${y}`)
           .join(' ')}${element.places.length > 4 ? ' …' : ''}`,
       );
+    }
+    const measures = Object.entries(element.measures).map(([name, value]) => `${name} ${value}`);
+    if (measures.length) {
+      parts.push(measures.join(', '));
     }
     return parts.join(', ');
   });
@@ -349,7 +304,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'remove_element',
     'Removes an element, a group with what it holds, by its key.',
-    { key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' } },
+    { key: KEY },
     ['key'],
     (before, args) => {
       const document = readable(before);
@@ -362,7 +317,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_attribute',
     'Sets one attribute of an element, such as its label, symbol, modifiers or style, or removes it where no value is given.',
     {
-      key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' },
+      key: KEY,
       name: {
         type: 'string',
         enum: ['label', 'symbol', 'modifiers', 'style', 'uri'],
@@ -394,7 +349,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     'set_modifier',
     `Sets one text modifier of an element's symbol, or removes it where no value is given. The modifiers, by their letters: ${MODIFIER_FIELDS.map(one => `${one.letter} ${one.label}${KINDS[one.input.kind]}`).join(', ')}.`,
     {
-      key: { type: 'string', description: 'The key of the element, as the list of elements gives it.' },
+      key: KEY,
       modifier: {
         type: 'string',
         enum: MODIFIER_FIELDS.map(one => one.letter),
@@ -433,6 +388,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       };
     },
   ),
+  ...changeFunctions,
 ];
 
 export const agent: AgentForm<Doc> = {

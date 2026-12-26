@@ -502,7 +502,7 @@ async function authorOf(
   workspace: Workspace,
   account: Parameters<NonNullable<Workspace['commitsAs']>>[0],
 ): Promise<{ name: string; email: string } | undefined> {
-  const values = await ownValues(workspace, account).catch(() => ({}) as Record<string, string>);
+  const values = await ownValues(workspace, account).catch((): Record<string, string> => ({}));
   const text = (key: string): string => {
     try {
       const value = JSON.parse(values[key] ?? '""') as unknown;

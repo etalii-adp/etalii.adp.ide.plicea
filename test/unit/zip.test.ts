@@ -1,5 +1,6 @@
 /* The ZIP archive Save As downloads of a folder in a browser that cannot write one itself: every file as it is, under
    its path, with the checksum and the sizes every program that opens a ZIP reads. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crc32 as nodeCrc32 } from 'node:zlib';
@@ -50,8 +51,8 @@ test('a folder is archived with every file as it is, under its path', () => {
     files.map(file => file.path),
   );
   entries.forEach((entry, at) => {
-    assert.deepEqual([...entry.bytes], [...files[at]!.bytes]);
-    assert.equal(entry.crc, nodeCrc32(files[at]!.bytes));
+    assert.deepEqual([...entry.bytes], [...present(files[at], 'files[at]').bytes]);
+    assert.equal(entry.crc, nodeCrc32(present(files[at], 'files[at]').bytes));
   });
   /* an empty folder is an archive with nothing in it */
   assert.deepEqual(entriesOf(zipOf([])), []);

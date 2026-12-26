@@ -1,4 +1,5 @@
 /* The Markdown of a note: what is read of it, and what the buttons and keys of a note do to it while it is typed. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inline, read, tick } from '../../src/core/client/common/tool/shared/markdown';
@@ -119,11 +120,11 @@ test('a step in and a step out move the lines that are touched', () => {
 });
 
 test('Enter goes on with a list, and ends it on an item with nothing in it', () => {
-  assert.equal(shown(enter(typed('- one|'))!), '- one\n- |');
-  assert.equal(shown(enter(typed('  - [x] one|'))!), '  - [x] one\n  - [ ] |');
-  assert.equal(shown(enter(typed('9. nine|'))!), '9. nine\n10. |');
-  assert.equal(shown(enter(typed('- on|e\n- two'))!), '- on\n- |e\n- two');
-  assert.equal(shown(enter(typed('- one\n- |'))!), '- one\n|');
+  assert.equal(shown(present(enter(typed('- one|')), "enter(typed('- one|'))")), '- one\n- |');
+  assert.equal(shown(present(enter(typed('  - [x] one|')), "enter(typed(' - [x] one|'))")), '  - [x] one\n  - [ ] |');
+  assert.equal(shown(present(enter(typed('9. nine|')), "enter(typed('9. nine|'))")), '9. nine\n10. |');
+  assert.equal(shown(present(enter(typed('- on|e\n- two')), 'what enter answers')), '- on\n- |e\n- two');
+  assert.equal(shown(present(enter(typed('- one\n- |')), 'what enter answers')), '- one\n|');
   assert.equal(enter(typed('plain|')), null);
   assert.equal(enter(typed('‹- one›')), null);
 });

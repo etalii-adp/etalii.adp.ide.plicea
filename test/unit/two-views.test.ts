@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import './no-page';
 import { perView, toolBy } from '../../src/core/client/common/tool/parts';
 import type { Item, ToolHost } from '../../src/core/client/common/tool/kit';
+import { standIn } from '../support/stand-in';
 
-const area = (): HTMLElement => ({}) as HTMLElement;
+const area = (): HTMLElement => standIn<HTMLElement>();
 const item = { id: 'flow', name: 'Flow', kind: 'flow' } as unknown as Item;
 
 test('what a tool keeps of a view is kept for each view on its own', () => {
@@ -28,8 +29,8 @@ test('a tool is handed the host it is called with, and is made once for each hos
     made.push(host);
     return (where, _item, given) => drawn.push([where, given]);
   });
-  const one = {} as ToolHost;
-  const other = {} as ToolHost;
+  const one = standIn<ToolHost>();
+  const other = standIn<ToolHost>();
   const left = area();
   const right = area();
   tool(left, item, one);

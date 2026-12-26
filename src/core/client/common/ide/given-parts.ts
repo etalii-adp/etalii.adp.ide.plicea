@@ -10,7 +10,7 @@ import type {
   PageProblems,
   PageToolbox,
   HostDebug,
-} from '../tool/contract';
+} from '../../contract/contract';
 import { toolSwitchedOff } from '../../../loader/client/shown';
 import { pagePortal } from './portal';
 import type { KindInfo } from './types';

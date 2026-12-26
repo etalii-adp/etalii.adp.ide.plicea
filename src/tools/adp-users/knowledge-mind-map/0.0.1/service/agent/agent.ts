@@ -35,6 +35,7 @@ import {
 import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
+import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = MindMapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -290,7 +291,7 @@ function setDetails(node: MindNode, args: Args): string[] {
     if (value.trim()) {
       node[key] = value.trim();
     } else {
-      delete node[key];
+      drop(node, key);
     }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }

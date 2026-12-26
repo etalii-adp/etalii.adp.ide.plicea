@@ -68,7 +68,7 @@ const contrast = (a, b) => {
 
 /* where the ink of the text and of the chevron of each button lies, read in the page from a screenshot of it: the
    middle of each, from the middle of the button, and whether ink lies between where the text is cut and the chevron */
-const inked = async (page, shot) =>
+const inked = (page, shot) =>
   page.evaluate(async png => {
     const image = new Image();
     image.src = 'data:image/png;base64,' + png;
@@ -158,7 +158,7 @@ try {
                   style.backgroundImage.includes('svg') &&
                   style.backgroundSize === '16px 16px' &&
                   style.backgroundPositionY === '50%',
-                room: parseFloat(style.paddingRight) >= 26,
+                room: Number.parseFloat(style.paddingRight) >= 26,
               };
             })(),
             options: [...place.querySelectorAll('option')].map(option => {

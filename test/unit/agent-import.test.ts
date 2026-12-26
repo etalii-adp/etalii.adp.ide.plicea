@@ -1,6 +1,7 @@
 /* What every import of many things at once (src/core/platform/service/agent-kit.ts, importEach) does, and how the program holds
    a list of objects or of lists to its parameter (src/core/service/workspace/agent/tools.ts, wrongArgs): an entry that
    is wrong is refused alone, by its place in the list, and a call that took nothing is refused as a whole. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { importEach, refusedSaid } from '../../src/core/platform/service/agent-kit';
@@ -64,24 +65,51 @@ test('every entry of a list and every member of an object is held to its schema,
     }),
     undefined,
   );
-  assert.match(wrongArgs(parameters, { things: ['a'] })!, /"things\[0\]" must be an object, not "a"/);
-  assert.match(wrongArgs(parameters, { rows: [{}] })!, /"rows\[0\]" must be a list/);
-  assert.match(wrongArgs(parameters, { rows: [['a', 2]] })!, /"rows\[0\]\[1\]" must be a string, not 2/);
-  assert.match(wrongArgs(parameters, { things: [{ other: 1 }] })!, /"things\[0\].name" is missing: A name\./);
-  assert.match(wrongArgs(parameters, { things: [{ name: 'a', other: 1 }] })!, /"things\[0\]" takes no "other"/);
   assert.match(
-    wrongArgs(parameters, { things: [{ name: 'a', size: 0 }] })!,
+    present(wrongArgs(parameters, { things: ['a'] }), "wrongArgs(parameters, { things: ['a'] })"),
+    /"things\[0\]" must be an object, not "a"/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { rows: [{}] }), 'wrongArgs(parameters, { rows: [{}] })'),
+    /"rows\[0\]" must be a list/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { rows: [['a', 2]] }), 'what wrongArgs answers'),
+    /"rows\[0\]\[1\]" must be a string, not 2/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { things: [{ other: 1 }] }), 'what wrongArgs answers'),
+    /"things\[0\].name" is missing: A name\./,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { things: [{ name: 'a', other: 1 }] }), 'what wrongArgs answers'),
+    /"things\[0\]" takes no "other"/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { things: [{ name: 'a', size: 0 }] }), 'what wrongArgs answers'),
     /"things\[0\].size" must be 1 or more, not 0/,
   );
-  assert.match(wrongArgs(parameters, { things: [{ name: 'a', size: 2.5 }] })!, /must be a whole number, not 2\.5/);
   assert.match(
-    wrongArgs(parameters, { things: [{ name: 'a', tags: ['c'] }] })!,
+    present(wrongArgs(parameters, { things: [{ name: 'a', size: 2.5 }] }), 'what wrongArgs answers'),
+    /must be a whole number, not 2\.5/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { things: [{ name: 'a', tags: ['c'] }] }), 'what wrongArgs answers'),
     /"things\[0\].tags\[0\]" must be one of "a", "b"/,
   );
   assert.match(
-    wrongArgs(parameters, { things: [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }] })!,
+    present(
+      wrongArgs(parameters, { things: [{ name: 'a' }, { name: 'b' }, { name: 'c' }, { name: 'd' }] }),
+      'what wrongArgs answers',
+    ),
     /must hold 3 at most, not 4/,
   );
-  assert.match(wrongArgs(parameters, { share: 1.5 })!, /"share" must be 1 or less, not 1\.5/);
-  assert.match(wrongArgs(parameters, { word: 'four' })!, /"word" must be 3 characters long at most, not 4/);
+  assert.match(
+    present(wrongArgs(parameters, { share: 1.5 }), 'wrongArgs(parameters, { share: 1.5 })'),
+    /"share" must be 1 or less, not 1\.5/,
+  );
+  assert.match(
+    present(wrongArgs(parameters, { word: 'four' }), "wrongArgs(parameters, { word: 'four' })"),
+    /"word" must be 3 characters long at most, not 4/,
+  );
 });

@@ -2,7 +2,7 @@
    spec 117, FR-028): each a text made of the text before by splices (write.ts), so that the rest of the file, its
    comments and what NVG does not know of, stays as it was. A place is a longitude and a latitude in degrees. Every
    element that is added gets a uri, which NVG needs of every element it draws. Nothing here draws or reads a disk. */
-import { readNvg, type NvgDocument, type NvgElement, type NvgType } from './read';
+import { readNvg, type NvgDocument, type NvgElement, type NvgKind } from './read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from './write';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
@@ -97,8 +97,8 @@ export function withAttribute(text: string, key: string, name: string, value: st
 
 /* the types whose places are what the map draws of them: a point and a text by x and y, a line and an area and several
    points by their points */
-const BY_X_Y: ReadonlySet<NvgType> = new Set(['point', 'text']);
-const BY_POINTS: ReadonlySet<NvgType> = new Set(['polyline', 'polygon', 'multipoint']);
+const BY_X_Y: ReadonlySet<NvgKind> = new Set(['point', 'text']);
+const BY_POINTS: ReadonlySet<NvgKind> = new Set(['polyline', 'polygon', 'multipoint']);
 /* the shapes NVG gives by a centre (x and y, or cx and cy) */
 const centreOf = (element: NvgElement): 'x' | 'cx' | undefined =>
   element.attributes.some(one => one.name === 'cx')

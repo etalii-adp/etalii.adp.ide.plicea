@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readLevel, type KindOnDisk } from '../../src/core/disk/level';
-import type { Settings } from '../../src/core/disk/settings';
+import type { Settings } from '../../src/core/platform/adp-file';
 import { keptName, keptNames, wrapsFolder } from '../../src/core/storage/rules';
 
 const PROJECT: KindOnDisk = {

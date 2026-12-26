@@ -38,13 +38,7 @@ export const ComponentState = ({ item, host }: { item: Item; host: ToolHost }): 
         </button>
       ) : null}
       {building.said ? (
-        <button
-          class="btn component-built"
-          title={building.said.title}
-          onClick={event => {
-            building.output(event.currentTarget);
-          }}
-        >
+        <button class="btn component-built" title={building.said.title} onClick={building.output}>
           {words(building.said)}
         </button>
       ) : null}

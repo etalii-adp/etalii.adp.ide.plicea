@@ -18,8 +18,14 @@ import { MODULES as SERVICE_MODULES } from 'plicea:lent/service';
 test('a module lent later is lent once code that takes it is loaded, and code that says nothing is lent all', async () => {
   let brought = 0;
   lendLater({
-    'test/later-one': async () => (brought++, { one: 1 }),
-    'test/later-two': async () => (brought++, { two: 2 }),
+    'test/later-one': () => {
+      brought++;
+      return Promise.resolve({ one: 1 });
+    },
+    'test/later-two': () => {
+      brought++;
+      return Promise.resolve({ two: 2 });
+    },
   });
   assert.equal('test/later-one' in lentNow(), false);
   await lendFor({ 'test/later-one': ['one'] });
@@ -37,7 +43,7 @@ test('a module lent later is lent once code that takes it is loaded, and code th
 test('a module of CommonJS that a chunk of the pages gives under default alone is lent with its names', async () => {
   class Parser {}
   const exports = { Parser, EVENTS: ['text'] };
-  lendLater({ 'test/common-js': async () => ({ default: exports }) });
+  lendLater({ 'test/common-js': () => Promise.resolve({ default: exports }) });
   await lendFor({ 'test/common-js': ['Parser'] });
   const lent = lentNow()['test/common-js'] as Record<string, unknown>;
   assert.equal(lent.Parser, Parser);

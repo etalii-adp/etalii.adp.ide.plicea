@@ -65,6 +65,8 @@ export interface ToolKind {
   /* the endings of the files whose programs the tool debugs, as '.cs' (ide-debug): the code editor offers breakpoints
      beside the lines of a file with one of them */
   debugs?: readonly string[];
+  /* true where its tool builds, tests or runs something whose output the Console tool window shows (ide-console) */
+  outputs?: true;
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
   /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the
@@ -276,7 +278,7 @@ export interface WizardPart {
 
 /* What a tool's folder declares of itself to both sides, in its tool.ts (etalii.adp spec 110, FR-022): typed, so that
    a mistake in its shape is a type error, and gathered by tools.mjs from the file alone. Its form on disk is imported
-   with its declarations; what the pages alone read of it is in client/client.ts (src/core/platform/client/statement.ts), what
+   with its declarations; what the pages alone read of it is in client/client.ts (src/core/client/contract/statement.ts), what
    the service alone reads in service/service.ts (src/core/platform/service/statement.ts). The shape of its document is the
    types of its document.ts, and what keeps it from reading a document is its client/reads.ts, which both
    sides read and which neither statement imports, so that neither side takes in what the other alone reads. */
@@ -332,6 +334,17 @@ export function servesFile(serves: readonly string[] | undefined, address: unkno
   }
   const name = address.toLowerCase();
   return serves.some(ending => name.endsWith(ending.toLowerCase()));
+}
+
+/* The repository a person can add a tool to, in place of a kind: the project, or a link to another repository. */
+export const REPOSITORY = 'git:repository';
+
+/* What a tool without a kind is added to with Add Tool, where the ways it adds show only where a person added it
+   (Item.tools): what it is called there, and the kinds it is added to, each by its type, as adp/structure-group, or
+   REPOSITORY. The pages have the same of the ways themselves (AddedWay.added); this is what the service knows. */
+export interface ToolAddedTo {
+  readonly label: string;
+  readonly kinds: readonly string[];
 }
 
 /* What a new item of a kind starts with (a tool's disk/starter.ts): newExampleFile where a person adds it, a small
@@ -413,6 +426,8 @@ export interface ToolShared {
   readonly io?: ToolIo;
   /* what a tool without a kind is called, where it has settings or agent functions of its own (ToolNamed) */
   readonly named?: ToolNamed;
+  /* what a person adds it to with Add Tool, where the ways it adds show only there (ToolAddedTo) */
+  readonly addedTo?: ToolAddedTo;
   /* what Settings > Tools call a tool without a kind that is called by no name of its own, as the xUnit tests or a
      library: its row there switches it on and off and chooses its version, as the row of a tool of a kind does */
   readonly label?: string;

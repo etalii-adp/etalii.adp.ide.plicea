@@ -160,7 +160,10 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   const changed = new Set<() => void>();
   const ide: Page = {
     doc: one => docs.get(one.id),
-    write: async (one, next) => void docs.set(one.id, JSON.parse(JSON.stringify(next))),
+    write: (one, next) => {
+      docs.set(one.id, JSON.parse(JSON.stringify(next)));
+      return Promise.resolve();
+    },
     now: one => find(root, one.id),
     byId: id => find(root, id),
     onArrive: () => () => undefined,

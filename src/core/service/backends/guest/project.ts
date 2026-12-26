@@ -15,17 +15,10 @@ import { Workbench, WorkbenchSnapshotSchema } from '../../../storage/gen/adp/sto
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import { ignored } from '../../../log';
 import { starterOf } from '../../common/starters';
-import { stampDocument } from '../../../disk/document';
+import { stampDocument } from '../../../loader/documents';
 import { writeProject } from '../../../disk/project';
-import {
-  isFlow,
-  isNote,
-  isPlace,
-  readSettings,
-  readUserSettings,
-  type CanvasLine,
-  type PlaceLine,
-} from '../../../disk/settings';
+import { readSettings, readUserSettings } from '../../../disk/settings';
+import { isFlow, isNote, isPlace, type CanvasLine, type PlaceLine } from '../../../platform/adp-file';
 import { asFolder, partOf, type Given } from '../../common/given';
 import { catalogue } from '../../common/catalogue';
 import { present } from '../../../platform/present';

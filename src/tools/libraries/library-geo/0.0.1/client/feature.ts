@@ -11,6 +11,7 @@ import {
 import type { GeoDocument, GeoFeature, GeoValue } from '../geojson';
 import { GEOMETRY, nameOf, placesOf, propertiesOf } from '../geo';
 import { present } from '../../../../../core/platform/present';
+import { drop } from '../../../../../core/platform/drop';
 
 /* what was typed for a property: a number or yes and no where it reads as one, and nothing for nothing */
 const valueOf = (text: string): GeoValue | undefined => {
@@ -49,7 +50,7 @@ export function featureSheet(
     void change(doc => {
       const value = valueOf(text);
       if (value === undefined) {
-        delete mine(doc).properties[property];
+        drop(mine(doc).properties, property);
       } else {
         mine(doc).properties[property] = value;
       }

@@ -35,10 +35,10 @@ const wrongs = page =>
       const box = card.getBoundingClientRect();
       const style = getComputedStyle(card);
       const inner = {
-        left: box.left + parseFloat(style.borderLeftWidth),
-        right: box.right - parseFloat(style.borderRightWidth),
-        top: box.top + parseFloat(style.borderTopWidth),
-        bottom: box.bottom - parseFloat(style.borderBottomWidth),
+        left: box.left + Number.parseFloat(style.borderLeftWidth),
+        right: box.right - Number.parseFloat(style.borderRightWidth),
+        top: box.top + Number.parseFloat(style.borderTopWidth),
+        bottom: box.bottom - Number.parseFloat(style.borderBottomWidth),
       };
       const what = card.dataset.feature;
       if (card.scrollWidth > card.clientWidth + 0.5) {
@@ -67,8 +67,8 @@ const wrongs = page =>
         const [b, count, marks] = [bar, card.querySelector('.sk-card-count'), card.querySelector('.sk-marks')].map(e =>
           e.getBoundingClientRect(),
         );
-        const left = inner.left + parseFloat(style.paddingLeft);
-        const right = inner.right - parseFloat(style.paddingRight);
+        const left = inner.left + Number.parseFloat(style.paddingLeft);
+        const right = inner.right - Number.parseFloat(style.paddingRight);
         const near = (a, b) => Math.abs(a - b) <= 1;
         if (!near(count.right, right)) {
           found.push(`${what}: the count ends at ${count.right}, not at ${right}`);

@@ -10,15 +10,8 @@ import { join } from 'node:path';
 import { inFolder, readBytes, readText, writeTo } from '../../../files';
 import { newDiskName } from '../../../disk/names';
 import { readRepository, writeRepository, type RepositoryDocument } from '../../../disk/repository';
-import {
-  readSettings,
-  SHARED_HEADER,
-  writeSettings,
-  type AccountLine,
-  type Entry,
-  type KeptSettings,
-  type Settings,
-} from '../../../disk/settings';
+import { readSettings, SHARED_HEADER, writeSettings } from '../../../disk/settings';
+import type { AccountLine, Entry, KeptSettings, Settings } from '../../../platform/adp-file';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../../disk/root-files';
 import { SETTINGS_FILE, slug } from '../../../storage/rules';
 import { commitOwn, init } from '../../../git/program/repository';

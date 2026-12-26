@@ -2,6 +2,7 @@
    holds only what is drawn. */
 
 /* how far from the icon and from the edges of the window the tooltip is kept, and how wide it is at most */
+import type { RefObject } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 
 const GAP = 6;
@@ -48,7 +49,17 @@ export function useInfoTip({
   warn?: boolean;
   why?: boolean;
   tag?: string;
-}) {
+}): {
+  id: string;
+  icon: RefObject<HTMLButtonElement | null>;
+  place: Place | undefined;
+  show: () => void;
+  hide: () => void;
+  text: string;
+  warn: boolean;
+  tag: string | undefined;
+  named: string;
+} {
   const id = useId();
   const icon = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<Place | undefined>(undefined);

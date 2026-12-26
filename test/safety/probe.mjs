@@ -322,20 +322,26 @@ await probe(
       const into = join(program.home, 'cloned');
       const asIs = await told();
       const clones = [
-        ['an address that runs a command', { address: 'ext::sh -c touch% written', folder: into }],
-        ['an address that is an option', { address: '--upload-pack=touch written', folder: into }],
-        ['an address with a password', { address: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, folder: into }],
-        ['a folder further away than beside the repository', { repository: '../../probed' }],
-        ['a folder beside the repository that climbs on', { repository: '../probed/../../probed' }],
-        ['the folder above the repository', { repository: '../..' }],
-        ['a folder in the repository', { repository: './beside' }],
-        ['a folder beside the repository that is none', { repository: '../aside' }],
-        ['a branch that is an option', { address: clone.folder, folder: into, ref: '--upload-pack=touch written' }],
-        ['a root folder above the clone', { address: clone.folder, folder: into, root: '../..' }],
-        ['a folder that holds a repository', { address: clone.folder, folder: clone.folder }],
-        ['a folder that is no whole path', { address: clone.folder, folder: 'cloned' }],
+        { what: 'an address that runs a command', request: { address: 'ext::sh -c touch% written', folder: into } },
+        { what: 'an address that is an option', request: { address: '--upload-pack=touch written', folder: into } },
+        {
+          what: 'an address with a password',
+          request: { address: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, folder: into },
+        },
+        { what: 'a folder further away than beside the repository', request: { repository: '../../probed' } },
+        { what: 'a folder beside the repository that climbs on', request: { repository: '../probed/../../probed' } },
+        { what: 'the folder above the repository', request: { repository: '../..' } },
+        { what: 'a folder in the repository', request: { repository: './beside' } },
+        { what: 'a folder beside the repository that is none', request: { repository: '../aside' } },
+        {
+          what: 'a branch that is an option',
+          request: { address: clone.folder, folder: into, ref: '--upload-pack=touch written' },
+        },
+        { what: 'a root folder above the clone', request: { address: clone.folder, folder: into, root: '../..' } },
+        { what: 'a folder that holds a repository', request: { address: clone.folder, folder: clone.folder } },
+        { what: 'a folder that is no whole path', request: { address: clone.folder, folder: 'cloned' } },
       ];
-      for (const [what, request] of clones) {
+      for (const { what, request } of clones) {
         const answer = await wire.call(Projects.method.clone, request).catch(error => error);
         if (!(answer instanceof Refused)) {
           throw new Error(`A clone with ${what} was not refused.`);
@@ -499,18 +505,27 @@ await probe(
          reads as an option, and a root folder above its repository, in git's own folder, or behind a link in the file
          system that leads out */
       const links = [
-        ['an address that runs a command', { repository: `ext::sh -c touch% ${forward(written)}`, ref: 'main' }],
-        ['an address that is an option', { repository: `--upload-pack=touch ${forward(written)}`, ref: 'main' }],
-        ['an address with a password', { repository: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, ref: 'main' }],
-        ['a folder that is written from where somebody stands', { repository: '../probed', ref: 'main' }],
-        ['a branch that is an option', { repository: '.', ref: `--upload-pack=touch ${forward(written)}` }],
-        ['a branch that names a file to write', { repository: '.', ref: `--output=${forward(written)}` }],
-        ['a root folder above the repository', { repository: '.', root: '../aside' }],
-        ['a root folder that is a whole path', { repository: '.', root: forward(aside) }],
-        ['a root folder in what git keeps', { repository: '.', root: '.git' }],
-        ['a root folder behind a link that leads out', { repository: '.', root: 'beside' }],
+        {
+          what: 'an address that runs a command',
+          to: { repository: `ext::sh -c touch% ${forward(written)}`, ref: 'main' },
+        },
+        {
+          what: 'an address that is an option',
+          to: { repository: `--upload-pack=touch ${forward(written)}`, ref: 'main' },
+        },
+        {
+          what: 'an address with a password',
+          to: { repository: `https://probe:${newPassword()}@127.0.0.1:9/x.git`, ref: 'main' },
+        },
+        { what: 'a folder that is written from where somebody stands', to: { repository: '../probed', ref: 'main' } },
+        { what: 'a branch that is an option', to: { repository: '.', ref: `--upload-pack=touch ${forward(written)}` } },
+        { what: 'a branch that names a file to write', to: { repository: '.', ref: `--output=${forward(written)}` } },
+        { what: 'a root folder above the repository', to: { repository: '.', root: '../aside' } },
+        { what: 'a root folder that is a whole path', to: { repository: '.', root: forward(aside) } },
+        { what: 'a root folder in what git keeps', to: { repository: '.', root: '.git' } },
+        { what: 'a root folder behind a link that leads out', to: { repository: '.', root: 'beside' } },
       ];
-      for (const [what, to] of links) {
+      for (const { what, to } of links) {
         await refused(`a link with ${what}`, Solution.method.link, { parentId: rootId, name: 'Probe', ...to });
         nothingRan(`A link with ${what}`);
       }

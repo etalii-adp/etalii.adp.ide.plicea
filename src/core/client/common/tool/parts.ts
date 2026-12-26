@@ -2,13 +2,13 @@
    other, the curves of a diagram, dragging an element on a plane, and the rows of a sheet. The page has them
    from here as well (src/core/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe, draw } from '../dom';
-import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from './contract';
+import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from '../../contract/contract';
 /* the shapes a tool and the page hand each other are the contract's (contract.ts); they are named here as well, where
    the tool kit has always taken them from */
 export type { Adding, Change, KeptView, Sheets, Shown, Tool };
 import { still, take } from '../drag';
 import { menuAfterPress, moveButton } from './shared/gestures';
-import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider } from './types';
+import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider } from '../../contract/types';
 import { present } from '../../../platform/present';
 
 /* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares

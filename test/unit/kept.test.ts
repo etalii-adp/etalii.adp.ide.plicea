@@ -120,6 +120,7 @@ test('a document that is an .adp of its own is its file as it is, of every kind 
     'sankey',
     'scene-story',
     'scribbles',
+    'snmp',
   ]);
   for (const kind of own) {
     const starts = starterOf(kind.name, 'New one');

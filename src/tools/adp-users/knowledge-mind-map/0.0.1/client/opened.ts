@@ -1,3 +1,6 @@
+import type { ToolHost, Item, StickyNotesOf, Collaborator } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import {
   type Shown,
   inFull,
@@ -17,6 +20,8 @@ import {
   onPlane,
   KEYS,
   type KeyScope,
+  markKept,
+  type Marked,
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { MindMapDocument, MindNode, TextMode, MindNote } from '../document';
@@ -578,6 +583,49 @@ export function walk(nodes: readonly Placed[], from: Placed, key: string): Place
   return under[0];
 }
 
+/* what MindMap is drawn with (useMindMap) */
+export type DrawnMindMap =
+  | {
+      stop: 0;
+      up: (() => void) | undefined;
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      picked: string;
+      pick: (element: string) => void;
+      named: (link: string | undefined) => Item | undefined;
+      open: (item: Item, element?: string) => void;
+      up: (() => void) | undefined;
+      locked: boolean;
+      together: Together | undefined;
+      shared: Presence | null;
+      dragging: { path: string; to: number; of: object; onto?: string } | null;
+      renaming: string | null;
+      rename: Dispatch<StateUpdater<string | null>>;
+      renamingNow: RefObject<string | null>;
+      focusing: RefObject<boolean>;
+      plane: RefObject<HTMLDivElement | null>;
+      notes: StickyNotesOf;
+      looked: () => void;
+      linked: ReadonlySet<string>;
+      moving: string;
+      onto: string;
+      nodes: Placed[];
+      placedNotes: PlacedNote[];
+      width: number;
+      height: number;
+      others: readonly Collaborator[];
+      boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+      run: (operation: (doc: MindMapDocument) => string, typing?: boolean) => void;
+      typed: (path: string, text: string) => void;
+      actions: (path: string) => MenuEntry[];
+      everything: (at: { x: number; y: number } | null) => MenuEntry[];
+      keys: KeyScope;
+      press: (event: PointerEvent, path: string) => void;
+    };
+
 /* what MindMap shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useMindMap({
   host,
@@ -591,7 +639,7 @@ export function useMindMap({
   locked,
   change,
   together,
-}: Shown<MindMapDocument> & { together?: Together }) {
+}: Shown<MindMapDocument> & { together?: Together }): DrawnMindMap {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(
@@ -603,7 +651,7 @@ export function useMindMap({
   );
   const shared = together?.presence() ?? null;
   /* the node that is marked, by its id, and the document it was marked in */
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  const marked = useRef<Marked<DeepReadonly<MindMapDocument>>>({});
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
      it goes under where it is let go now, by its path as the dragged map is drawn */
   const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
@@ -654,15 +702,13 @@ export function useMindMap({
     if (!shared || !doc?.root) {
       return;
     }
-    const kept = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
-      return;
-    }
-    const path = pathOf(doc, kept.id);
-    if (path && path !== picked) {
-      marked.current = { id: kept.id, doc };
-      pick(path);
+    const now = markKept(marked.current, doc, picked, {
+      idAt: (of, path) => (of.root ? (nodeAt(of, path)?.id ?? noteMarked(path) ?? undefined) : undefined),
+      placeOf: pathOf,
+    });
+    marked.current = now.marked;
+    if (now.pick) {
+      pick(now.pick);
     }
   });
   /* following another: the place it looks at comes to the middle of this page's surface (FR-027) */

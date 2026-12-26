@@ -31,34 +31,18 @@ import { ioOffered } from './public';
 type Pairs = Array<readonly [string, string]>;
 
 /* the addresses of a network of one's own: this computer, private networks, the link, those shared by a provider,
-   and what is no address of one computer; with the IPv6 forms that hold an IPv4 address */
+   and what is no address of one computer; with the IPv6 forms that hold an IPv4 address. ::ffff:0:0/96 is not among
+   them: the list holds such an address to the IPv4 nets itself, and with that net it would hold every IPv4 address */
+const OWN_NETS = {
+  ipv4: '0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.0.0.0/24 192.168.0.0/16 198.18.0.0/15 224.0.0.0/3',
+  ipv6: '::/96 64:ff9b::/96 64:ff9b:1::/48 2002::/16 fc00::/7 fe80::/10 fec0::/10 ff00::/8',
+} as const;
 const OWN = new BlockList();
-for (const [net, bits] of [
-  ['0.0.0.0', 8],
-  ['10.0.0.0', 8],
-  ['100.64.0.0', 10],
-  ['127.0.0.0', 8],
-  ['169.254.0.0', 16],
-  ['172.16.0.0', 12],
-  ['192.0.0.0', 24],
-  ['192.168.0.0', 16],
-  ['198.18.0.0', 15],
-  ['224.0.0.0', 3],
-] as const) {
-  OWN.addSubnet(net, bits, 'ipv4');
-}
-for (const [net, bits] of [
-  ['::', 96],
-  ['::ffff:0:0', 96],
-  ['64:ff9b::', 96],
-  ['64:ff9b:1::', 48],
-  ['2002::', 16],
-  ['fc00::', 7],
-  ['fe80::', 10],
-  ['fec0::', 10],
-  ['ff00::', 8],
-] as const) {
-  OWN.addSubnet(net, bits, 'ipv6');
+for (const family of ['ipv4', 'ipv6'] as const) {
+  for (const net of OWN_NETS[family].split(' ')) {
+    const [address, bits] = net.split('/');
+    OWN.addSubnet(address, Number(bits), family);
+  }
 }
 /** Whether an address is one of a network of one's own, and no public one. */
 export const isOwnAddress = (address: string): boolean =>
@@ -510,7 +494,7 @@ function openUdp(asked: SocketAsked, url: URL, told: SocketTold): Promise<Socket
         ended('', error ?? undefined);
         return;
       }
-      const at = String(address);
+      const at = typeof address === 'string' ? address : (address[0]?.address ?? '');
       const made = createSocket(family === 6 ? 'udp6' : 'udp4');
       socket = made;
       let wrong: unknown;

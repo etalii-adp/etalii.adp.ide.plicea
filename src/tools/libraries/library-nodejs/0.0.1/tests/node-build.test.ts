@@ -1,5 +1,5 @@
 /* An installation and a build as a person follows them (../following.ts, etalii.adp spec 124): what their commands write
-   is told line by line as it comes, Stop ends the command with every process it started, a failed installation starts
+   shows in the console line by line as it comes, Stop ends the command with every process it started, a failed installation starts
    no build, and a build that fails says what the compiler said, once. The npm here is a small script, so that nothing
    is downloaded. */
 import assert from 'node:assert/strict';
@@ -11,7 +11,8 @@ import { after, before, test } from 'node:test';
 import type { ToolCallIo, ToolChecked, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { present } from '../../../../../core/platform/present';
 import { files, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
-import { ENDED, OUTPUT, STARTED, nodeCalls, type Built, type RunOutput, type WorkStarted } from '../public';
+import { CONSOLE, type ConsoleTold } from '../../../../ide/ide-console/0.0.1/public';
+import { ENDED, STARTED, nodeCalls, type Built, type WorkStarted } from '../public';
 
 const WINDOWS = process.platform === 'win32';
 const tool = { kind: { called: 'component-tscript' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
@@ -65,18 +66,22 @@ async function component(name: string, script: string, held: Record<string, stri
   let again = 0;
   const host = {
     item: 'badge',
-    settingOf: async () => undefined,
+    project: name,
+    settingOf: () => Promise.resolve(undefined),
     where: { root, file: folder },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     push: (topic: string, body: unknown) => void told.push({ topic, body, at: Date.now() }),
     checkAgain: () => void again++,
-    checked: async () => checked,
+    checked: () => Promise.resolve(checked),
     io: () => io,
   } as unknown as ToolServiceHost;
   const calls = nodeCalls(tool, { solution: false, folder: true });
   const call = async <T>(called: string, args: object = {}): Promise<T> =>
     present(calls[called], called).run(args as never, host) as Promise<T>;
-  const lines = () => told.filter(one => one.topic === OUTPUT).map(one => (one.body as RunOutput).line);
+  const written = () => told.filter(one => one.topic === CONSOLE).map(one => one.body as ConsoleTold);
+  const lines = () => written().flatMap(one => one.lines.map(line => line.text));
+  /* what the pages of the item are told of the work, beside the console */
+  const work = () => told.filter(one => one.topic !== CONSOLE).map(one => one.topic);
   const until = async (line: string) => {
     for (let at = 0; !lines().includes(line); at++) {
       assert.ok(at < 400, `${line} in ${lines().join(' | ')}`);
@@ -90,7 +95,7 @@ async function component(name: string, script: string, held: Record<string, stri
         'the start',
       ).body as WorkStarted
     ).run;
-  return { folder, told, call, lines, until, run, again: () => again };
+  return { folder, call, lines, work, state: () => written().at(-1)?.about, until, run, again: () => again };
 }
 
 test('what an installation and a build write is told as it comes, and the build says which compiler it ran', async () => {
@@ -100,8 +105,9 @@ test('what an installation and a build write is told as it comes, and the build 
   assert.ok(!one.lines().includes('last'), 'the first line is told before the build is over');
   const built = await building;
   assert.deepEqual(one.lines(), ['> yarn install', 'installing', '> node --run build', 'first', 'last']);
-  assert.deepEqual([built.ok, built.told, built.compiler, built.stopped], [true, true, '5.9.3', undefined]);
-  assert.deepEqual([one.told[0].topic, one.told.at(-1)?.topic], [STARTED, ENDED]);
+  assert.deepEqual([built.ok, built.compiler, built.stopped], [true, '5.9.3', undefined]);
+  assert.deepEqual(one.work(), [STARTED, ENDED]);
+  assert.deepEqual([one.state()?.key, one.state()?.state, one.state()?.code], ['build', 'ended', 0]);
   assert.ok(one.again() > 0, 'the types are checked again');
 });
 
@@ -118,6 +124,7 @@ test('Stop ends a build and everything it started', async () => {
   assert.deepEqual(await one.call('stop', { run: one.run() }), { stopped: true });
   const built = await building;
   assert.deepEqual([built.ok, built.stopped], [false, true]);
+  assert.equal(one.state()?.state, 'stopped');
   await wait(200);
   const beats = async () => (await readFile(join(one.folder, 'beats'), 'utf8')).length;
   const then = await beats();
@@ -130,8 +137,8 @@ test('Stop ends a build and everything it started', async () => {
 test('a failed installation starts no build', async () => {
   const one = await component('fails', `console.log('built');`, { fails: '' });
   await assert.rejects(one.call('build'), /yarn install failed with exit code 3: .*no such package/s);
-  assert.deepEqual(one.lines(), ['> yarn install', 'installing', 'no such package']);
-  assert.equal(one.told.at(-1)?.topic, ENDED);
+  assert.deepEqual(one.lines().slice(0, 3), ['> yarn install', 'installing', 'no such package']);
+  assert.deepEqual([one.work(), one.state()?.state], [[STARTED, ENDED], 'refused']);
 });
 
 test('a build that fails lists what the compiler said, and what the check lists too once', async () => {

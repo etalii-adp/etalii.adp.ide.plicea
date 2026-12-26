@@ -1,5 +1,7 @@
 /* Diagram: graph views. A view shows what its query finds in the knowledge graph it is in. A node that is clicked shows
    in the Properties as the graph has it; the graph itself is where it is changed. */
+import type { ReadGraph } from '../../../../libraries/library-graph-query/0.0.1/public';
+import type { Item } from '../../../../../core/client/common/tool/kit';
 import { h, type VNode } from 'preact';
 import type { GraphViewDocument } from '../document';
 import { type Shown, toolBy, type Tool, type DeepReadonly } from '../../../../../core/client/common/tool/kit';
@@ -44,8 +46,28 @@ export interface ViewShown extends Shown<GraphViewDocument> {
   found: Found | { error: string } | null;
 }
 
+/* what GraphView is drawn with (useGraphView) */
+export interface DrawnGraphView {
+  layout: GraphLayout;
+  part: ReadGraph | null;
+  says: string;
+  item: Item;
+  doc: {
+    readonly query: string;
+    readonly layout?: GraphLayout;
+    readonly places?: Readonly<Record<string, { readonly x: number; readonly y: number }>>;
+  } | null;
+  graph: DeepReadonly<KnowledgeGraphDocument> | null;
+  found: Found | { error: string } | null;
+  picked: string;
+  pick: (element: string) => void;
+  locked: boolean;
+  change: (by: (doc: GraphViewDocument) => void, pick?: string | (() => string)) => Promise<void>;
+  up: (() => void) | undefined;
+}
+
 /* what GraphView shows and what its events do, worked out before it is drawn */
-export function useGraphView({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown) {
+export function useGraphView({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown): DrawnGraphView {
   const layout = doc?.layout ?? 'layers';
   const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
   const says = !graph

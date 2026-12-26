@@ -9,7 +9,7 @@ import type {
   TableOperator,
   TableOption,
   TableProperty,
-  TablePropertyType,
+  TablePropertyKind,
   TableRow,
   TableView,
 } from '../document';
@@ -17,6 +17,7 @@ import { CALCULATIONS, HIERARCHICAL_NAME, ITSELF, LINKED_ROWS, TYPES } from '../
 import { calculationsOf, held, holdsMany, KEYS, relatedName, type Named } from './query';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
+import { drop } from '../../../../../core/platform/drop';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -275,7 +276,7 @@ export function setCondition(
   }
   const { property } = found;
   for (const key of Object.keys(found)) {
-    delete found[key as keyof TableCondition];
+    drop(found, key as keyof TableCondition);
   }
   Object.assign(found, { property, operator, ...structuredClone(value) });
   return DONE;
@@ -341,7 +342,7 @@ const SLOTS: readonly GroupSlot[] = ['groupOrder', 'hiddenGroups', 'collapsed'];
 /* the settings of the groups belong to the grouping, and go with it */
 function forgetGroups(view: TableView): void {
   for (const slot of SLOTS) {
-    delete view[slot];
+    drop(view, slot);
   }
 }
 /* Groups the rows of a view by a property. */
@@ -401,7 +402,7 @@ export function unsetGroup(doc: KnowledgeTableDocument, id: string, slot: GroupS
   if (keys?.length) {
     view[slot] = keys;
   } else {
-    delete view[slot];
+    drop(view, slot);
   }
   return DONE;
 }
@@ -585,7 +586,7 @@ const propertyId = (doc: KnowledgeTableDocument): string => freshId(doc.properti
 export function addProperty(
   doc: KnowledgeTableDocument,
   name: string,
-  type: TablePropertyType,
+  type: TablePropertyKind,
   after?: string,
 ): Outcome {
   const at = after === undefined ? doc.properties.length - 1 : doc.properties.findIndex(one => one.id === after);
@@ -658,7 +659,7 @@ function keep<K extends 'columns' | 'sorts' | 'filter' | GroupSlot>(
   if (list?.length) {
     view[key] = list;
   } else {
-    delete view[key];
+    drop(view, key);
   }
 }
 /* A property goes, and with it what names it: the cells of the rows, and in every view its column, the sorts and
@@ -908,7 +909,7 @@ const isDay = (text: string): boolean => {
    there and stays as it is */
 type Converted = Omit<TableCell, 'property'> | null | undefined;
 /* A text as a value of another type: parsed. An option is the one of that name, which is made where there is none. */
-function fromText(text: string, to: TablePropertyType, option: (name: string) => string): Converted {
+function fromText(text: string, to: TablePropertyKind, option: (name: string) => string): Converted {
   const typed = text.trim();
   if (!typed) {
     return undefined;
@@ -968,7 +969,7 @@ function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: Tabl
 export function changePropertyType(
   doc: KnowledgeTableDocument,
   id: string,
-  type: TablePropertyType,
+  type: TablePropertyKind,
   named: Named,
 ): Outcome {
   const property = propertyIn(doc, id);
@@ -1057,7 +1058,7 @@ function put(
   doc: KnowledgeTableDocument,
   ids: readonly string[],
   id: string,
-  types: readonly TablePropertyType[] | undefined,
+  types: readonly TablePropertyKind[] | undefined,
   content: (cell: TableCell | undefined, property: TableProperty) => Content,
 ): Outcome {
   const rows = rowsOf(doc, ids);
@@ -1081,7 +1082,7 @@ function put(
   return DONE;
 }
 /* the property of an operation, where it is of one of the types the operation sets; why not, otherwise */
-function typed(doc: KnowledgeTableDocument, id: string, types: readonly TablePropertyType[]): TableProperty | Outcome {
+function typed(doc: KnowledgeTableDocument, id: string, types: readonly TablePropertyKind[]): TableProperty | Outcome {
   const property = propertyIn(doc, id);
   return !property ? gone() : types.includes(property.type) ? property : { refused: OTHER_TYPE };
 }
@@ -1159,7 +1160,7 @@ export function deleteRows(doc: KnowledgeTableDocument, ids: readonly string[]):
             if (keys?.length) {
               view[slot] = keys;
             } else {
-              delete view[slot];
+              drop(view, slot);
             }
           }
         }

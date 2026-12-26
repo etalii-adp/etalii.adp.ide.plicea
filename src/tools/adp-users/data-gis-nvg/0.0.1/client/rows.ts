@@ -1,5 +1,7 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { NvgFault } from '../format/read';
 import { type NvgDocument, readNvg, type NvgElement, allOf } from '../format/read';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { symbolNameOf, drawSymbols } from './layers';
@@ -40,6 +42,22 @@ export const said = (element: NvgElement): string =>
 export const standardOf = (element: NvgElement): string =>
   element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
 
+/* what Elements is drawn with (useElements) */
+export interface DrawnElements {
+  search: string;
+  find: Dispatch<StateUpdater<string>>;
+  stale: NvgFault | undefined;
+  all: NvgElement[];
+  found: NvgElement[];
+  host: ToolHost | undefined;
+  item: Item;
+  up: (() => void) | undefined;
+  picked: string;
+  pick: (element: string) => void;
+  menu: (key: string, x: number, y: number) => boolean;
+  add: (() => void) | undefined;
+}
+
 /* what Elements shows and what its events do, worked out before it is drawn */
 export function useElements({
   host,
@@ -63,7 +81,7 @@ export function useElements({
   menu: (key: string, x: number, y: number) => boolean;
   /* adds a point, as the button under the table does; none where the data cannot be changed */
   add?: () => void;
-}) {
+}): DrawnElements {
   const [search, find] = useState('');
   const { document, stale } = documentOf(item, text);
   /* what the symbols stand for comes once library-mil-sym is loaded, and the table is drawn again with it */

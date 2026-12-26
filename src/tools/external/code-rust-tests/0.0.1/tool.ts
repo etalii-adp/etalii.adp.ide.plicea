@@ -4,7 +4,7 @@
    came to, with its message and what it wrote. It has no kind of its own: it adds the way Tests to those kinds
    (client/client.ts), and the tests are found and run by the service of the solution or project they are in, with the
    cargo of the computer the program runs on. */
-import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolAddedTo, ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
   { tool: 'code-rust-solution', range: '>=0.0.1 <1.0.0' },
@@ -28,4 +28,10 @@ export const discovery = {
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { needs, runsOn, discovery } satisfies ToolShared;
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: 'Rust Tests',
+  kinds: ['adp/code-rust-solution', 'adp/code-rust-project', 'adp/structure-group', 'adp/structure-area'],
+} as const satisfies ToolAddedTo;
+
+export const tool = { needs, runsOn, discovery, addedTo } satisfies ToolShared;

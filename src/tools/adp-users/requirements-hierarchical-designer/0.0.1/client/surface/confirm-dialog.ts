@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ReactNode } from './events';
 
@@ -16,7 +17,7 @@ export interface ConfirmDialogProps {
 }
 
 /* what the question holds while it is asked: Cancel has the focus, Escape cancels, and the focus goes back after */
-export function useConfirmDialog(props: ConfirmDialogProps) {
+export function useConfirmDialog(props: ConfirmDialogProps): { dialogRef: RefObject<HTMLDivElement | null> } {
   const { open, onCancel } = props;
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {

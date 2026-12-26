@@ -1,6 +1,7 @@
 /* Lint rules of our own, which Oxlint runs beside its own ones (`jsPlugins` of .oxlintrc.json). Each finds what
    SonarQube reports and no rule of Oxlint does (docs/lint-rules.md). */
-import { RegExpParser } from '@eslint-community/regexpp';
+import { isIP } from 'node:net';
+import { RegExpParser, visitRegExpAST } from '@eslint-community/regexpp';
 import { analyse } from 'scslre';
 
 /* The regular expression a node writes: a literal, or RegExp called with texts alone. */
@@ -102,6 +103,172 @@ const reduceInitialValue = {
   }),
 };
 
+/* The addresses that say nothing of a network: this computer, every one, and those kept for documentation. */
+const SAYS_NO_NETWORK =
+  /^(?:127\.|0\.0\.0\.0$|255\.255\.255\.255$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|::1?$|2001:db8:)/i;
+
+/* An IP address written in the code cannot be set where Plicea runs (Sonar's S1313). One that is only an example, as
+   in a field a user fills in, says NOSONAR and the reason in a comment on its line, which quiets SonarQube too. */
+const noFixedAddress = {
+  create: context => ({
+    Literal(node) {
+      if (typeof node.value !== 'string') {
+        return;
+      }
+      const [address, bits] = node.value.split('/');
+      if (!isIP(address) || (bits !== undefined && !/^\d{1,3}$/.test(bits)) || SAYS_NO_NETWORK.test(address)) {
+        return;
+      }
+      const isSaid = context.sourceCode
+        .getAllComments()
+        .some(one => one.loc.start.line === node.loc.start.line && /\bNOSONAR\b\W+\w/.test(one.value));
+      if (!isSaid) {
+        context.report({ node, message: 'Take this address from a setting, or say with NOSONAR why it stands here.' });
+      }
+    },
+  }),
+};
+
+/* Whether a text that stands in for what an expression found (`$1`, `$<name>`) names a group the expression lacks. */
+export function namesNoGroup({ source, flags }, written) {
+  let pattern;
+  try {
+    pattern = new RegExpParser().parsePattern(source, undefined, undefined, {
+      unicode: flags.includes('u'),
+      unicodeSets: flags.includes('v'),
+    });
+  } catch {
+    return false; // no regular expression, which the compiler says
+  }
+  let groups = 0;
+  const names = new Set();
+  visitRegExpAST(pattern, {
+    onCapturingGroupEnter(group) {
+      groups++;
+      if (group.name) {
+        names.add(group.name);
+      }
+    },
+  });
+  for (const [, number, name] of written.replaceAll('$$', '').matchAll(/\$(?:(\d{1,2})|<([^>]*)>)/g)) {
+    if (number === undefined ? names.size > 0 && !names.has(name) : Number(number) > groups || Number(number) === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/* `'012'.replace(/^0(1)/, '$10')` reads as group 10, which is not there (Sonar's S6328). */
+const replacedGroups = {
+  create: context => ({
+    CallExpression(node) {
+      const { callee } = node;
+      const [found, written] = node.arguments;
+      if (callee.type !== 'MemberExpression' || !['replace', 'replaceAll'].includes(callee.property.name)) {
+        return;
+      }
+      if (!found?.regex || written?.type !== 'Literal' || typeof written.value !== 'string') {
+        return;
+      }
+      if (namesNoGroup({ source: found.regex.pattern, flags: found.regex.flags }, written.value)) {
+        context.report({ node: written, message: 'This names a group the regular expression does not have.' });
+      }
+    },
+  }),
+};
+
+/* A state set from the state before it takes it as an argument: `this.state` may be an older one (Sonar's S6756). */
+const stateFromCallback = {
+  create: context => ({
+    'CallExpression[callee.property.name="setState"] > ObjectExpression MemberExpression[object.type="ThisExpression"][property.name="state"]'(
+      node,
+    ) {
+      context.report({ node, message: 'Give setState a function, which is handed the state it follows.' });
+    },
+  }),
+};
+
+/* The methods of a list that hand their callback more than the item: its index, and the list. */
+const HANDS_MORE = new Set(['every', 'filter', 'find', 'findIndex', 'flatMap', 'forEach', 'map', 'some']);
+
+/* A function passed by its name is handed the index and the list as well, which its later parameters then take for
+   what they are for (Sonar's S7727): `reduce(both, first)`, and `map(shown)` where `shown` has a second parameter. */
+const callbackTakesItsOwn = {
+  create(context) {
+    const takes = new Map();
+    const keep = (name, parameters) => {
+      if (name) {
+        /* of functions with one name, each in a place of its own, the one that takes least is meant */
+        takes.set(name, Math.min(parameters.length, takes.get(name) ?? parameters.length));
+      }
+    };
+    const passed = [];
+    return {
+      FunctionDeclaration: node => keep(node.id?.name, node.params),
+      VariableDeclarator(node) {
+        if (node.init?.type === 'ArrowFunctionExpression' || node.init?.type === 'FunctionExpression') {
+          keep(node.id.name, node.init.params);
+        }
+      },
+      CallExpression(node) {
+        const [callback] = node.arguments;
+        if (node.callee.type === 'MemberExpression' && !node.callee.computed && callback?.type === 'Identifier') {
+          passed.push([node.callee.property.name, callback]);
+        }
+      },
+      'Program:exit'() {
+        for (const [method, callback] of passed) {
+          const count = callback.name === 'parseInt' ? 2 : (takes.get(callback.name) ?? 0);
+          const isReduce = method === 'reduce' || method === 'reduceRight';
+          if (isReduce ? count > 0 : HANDS_MORE.has(method) && count > 1) {
+            context.report({
+              node: callback,
+              message: `Call ${callback.name} in a function of its own: ${method} hands it more than it is written for.`,
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+/* The scripts' twin of typescript/require-array-sort-compare, which needs types: sort() alone does not say its order
+   (Sonar's S2871). */
+const sortCompare = {
+  create: context => ({
+    CallExpression(node) {
+      const { callee } = node;
+      const name = callee.type === 'MemberExpression' && !callee.computed ? callee.property.name : undefined;
+      if ((name === 'sort' || name === 'toSorted') && !node.arguments.length) {
+        context.report({
+          node: callee.property,
+          message: `Give ${name}() the order: textOrder of order.mjs for names.`,
+        });
+      }
+    },
+  }),
+};
+
+/* A type is named for what it is, not for how it is declared: no `IShape`, `ShapeInterface` or `ShapeType`
+   (ADP-NAMING-006). */
+const typeNames = {
+  create(context) {
+    const look = ({ id }) => {
+      if (/^I[A-Z][a-z]|.(?:Interface|Type)$/.test(id.name)) {
+        context.report({
+          node: id,
+          message: `Name ${id.name} for what it is, without an I before or a Type after it.`,
+        });
+      }
+    };
+    return {
+      TSInterfaceDeclaration: look,
+      TSTypeAliasDeclaration: look,
+      ClassDeclaration: node => node.id && look(node),
+    };
+  },
+};
+
 /* What a module exports that others call or build on, a function, a class, an interface or a type, says above itself
    what it is for, in a comment of its own (ADP-DOC-001). A second signature of an overloaded function shares the
    comment of the first, and a declaration file (.d.ts) leans on the comments of its module. */
@@ -167,9 +334,15 @@ const documentedExports = {
 export default {
   meta: { name: 'plicea' },
   rules: {
+    'callback-takes-its-own': callbackTakesItsOwn,
     'clear-anchors': clearAnchors,
     'documented-exports': documentedExports,
     'linear-regex': linearRegex,
+    'no-fixed-address': noFixedAddress,
     'reduce-initial-value': reduceInitialValue,
+    'replaced-groups': replacedGroups,
+    'sort-compare': sortCompare,
+    'state-from-callback': stateFromCallback,
+    'type-names': typeNames,
   },
 };

@@ -18,7 +18,7 @@ import {
 } from '../../../../core/platform/service/agent-kit';
 import { isShortGuid } from '../../../../core/platform/ids';
 import { isSourcePath, type StructureLanguage } from './language';
-import type { SourceType } from './source';
+import type { SourceDeclaration } from './source';
 import { textFormOf } from './text';
 import type { TextForm } from '../../../../core/platform/disk';
 import type { StructureDocument, StructureElement, StructureRelation } from './document';
@@ -123,9 +123,9 @@ function pathOf(language: StructureLanguage, value: string): string {
   return path;
 }
 /* the types the files declare, by their paths; one that could not be read says why in their place */
-type Declared = ReadonlyMap<string, readonly SourceType[] | string>;
+type Declared = ReadonlyMap<string, readonly SourceDeclaration[] | string>;
 async function declaredIn(language: StructureLanguage, files: AgentFiles, paths: Iterable<string>): Promise<Declared> {
-  const found = new Map<string, readonly SourceType[] | string>();
+  const found = new Map<string, readonly SourceDeclaration[] | string>();
   for (const path of new Set(paths)) {
     try {
       found.set(path, language.typesIn(new TextDecoder().decode(await files.bytes(path)).replace(/^\uFEFF/, ''), path));
@@ -136,7 +136,7 @@ async function declaredIn(language: StructureLanguage, files: AgentFiles, paths:
   return found;
 }
 /* the type of a name a file declares: by its full name, or by its own where the file declares one of it */
-function typeIn(declared: Declared, path: string, named: string): SourceType {
+function typeIn(declared: Declared, path: string, named: string): SourceDeclaration {
   const types = declared.get(path);
   if (types === undefined || typeof types === 'string') {
     throw new Error(types ?? `${path} was not read.`);

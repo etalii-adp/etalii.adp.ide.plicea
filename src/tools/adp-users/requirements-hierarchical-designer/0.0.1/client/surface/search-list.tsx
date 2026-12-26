@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { type SearchListProps, useSearchList } from './search-list';
 
 /**
@@ -8,7 +9,7 @@ import { type SearchListProps, useSearchList } from './search-list';
  * event, so the same list serves one value and several. It is a combobox over a listbox to
  * assistive technology, with the row the arrow keys are on announced as the active one.
  */
-export function SearchList(props: SearchListProps) {
+export function SearchList(props: SearchListProps): VNode {
   const { label, selected, placeholder = '' } = props;
   const { text, setText, setActive, listId, rows, current, choose, onKeyDown } = useSearchList(props);
   return (

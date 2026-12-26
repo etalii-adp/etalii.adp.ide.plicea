@@ -14,6 +14,7 @@ import type {
 } from '../../../../../core/client/common/tool/kit';
 import { DEBUG, type DebugAsk, type DebugStarted, type DebugTold } from '../told';
 import { showProblems } from './reach';
+import { asText } from '../../../../../core/platform/as-text';
 
 /* what the protocol answers, as far as the IDE needs it */
 interface Source {
@@ -47,7 +48,7 @@ export function eventOf(
       return {
         type: 'stopped',
         thread: Number(said.threadId ?? 0),
-        reason: String(said.reason ?? 'paused'),
+        reason: asText(said.reason, 'paused'),
         ...(typeof said.description === 'string' || typeof said.text === 'string'
           ? { text: String(said.text ?? said.description) }
           : {}),
@@ -176,6 +177,7 @@ export async function debugItem(
     };
   const connection: DebugConnection = {
     name: item.name,
+    item: item.id,
     takes,
     async breakpoints(address, lines): Promise<DebugBreakpoint[]> {
       const answer = await ask<{ breakpoints?: DapBreakpoint[] }>('setBreakpoints', { address, lines: [...lines] });

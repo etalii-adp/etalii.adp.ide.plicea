@@ -11,7 +11,7 @@ The instructions of an AI agent as a behavior tree: what it does in order, what 
 - Move a node under another by dragging it there, by drawing a line from its new parent, from the context menu, or one place earlier or later with Alt+Shift+Left and Right; Arrange Diagram lays the tree out again.
 - See in Problems what is wrong in the tree, such as an item without a keyword, a leaf with children or a Retry without attempts.
 - Link a node to the same thing in another document.
-- Import a whole behavior, and let the agent add, move and change nodes.
+- Import a whole behavior, and let the agent add, move and change nodes and arrange the diagram.
 - Work on the model together with others through Collaborate.
 
 ## How it is kept

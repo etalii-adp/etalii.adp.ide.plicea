@@ -27,14 +27,14 @@ function pretend(
   const io: ToolCallIo = {
     home: '/home/me',
     files: {
-      read: async path => {
+      read: path => {
         if (!(path in shown)) {
-          throw new Error(`no ${path}`);
+          return Promise.reject(new Error(`no ${path}`));
         }
-        return encoder.encode(shown[path]);
+        return Promise.resolve(encoder.encode(shown[path]));
       },
-      readFrom: async (path, at) => encoder.encode(shown[path] ?? '').slice(at),
-      list: async folder => {
+      readFrom: (path, at) => Promise.resolve(encoder.encode(shown[path] ?? '').slice(at)),
+      list: folder => {
         const names = new Map<string, ToolListed>();
         for (const [path, text] of Object.entries(shown)) {
           if (!path.startsWith(folder + '/')) {
@@ -44,37 +44,38 @@ function pretend(
           names.set(name, { name, folder: rest.length > 0, size: text.length, changed });
         }
         if (!names.size) {
-          throw new Error(`no ${folder}`);
+          return Promise.reject(new Error(`no ${folder}`));
         }
-        return [...names.values()];
+        return Promise.resolve([...names.values()]);
       },
       watch: () => () => undefined,
     },
-    start: async () => ({
-      pid: 0,
-      stop: () => {
-        /* not needed here */
-      },
-    }),
-    run: async (command, args, within) => {
+    start: () =>
+      Promise.resolve({
+        pid: 0,
+        stop: () => {
+          /* not needed here */
+        },
+      }),
+    run: (command, args, within) => {
       ran.push({ command, args, root: within.root });
-      return { code: 0, out: '{}', err: '' };
+      return Promise.resolve({ code: 0, out: '{}', err: '' });
     },
-    locate: async () => undefined,
-    connect: async () => {
-      throw new Error('no program speaks here');
+    locate: () => Promise.resolve(undefined),
+    connect: () => {
+      return Promise.reject(new Error('no program speaks here'));
     },
     call: () => Promise.reject(new Error('it calls no address of a person')),
     open: () => Promise.reject(new Error('it opens no connection')),
-    ask: async (address, init) => {
+    ask: (address, init) => {
       asked.push({ address, ...(init ? { init } : {}) });
       const path = address.replace('https://api.anthropic.com', '');
       const answer = answers[path.split('?')[0]];
       if (!answer) {
-        return new Response('{"error":{"message":"not here"}}', { status: 404 });
+        return Promise.resolve(new Response('{"error":{"message":"not here"}}', { status: 404 }));
       }
       const { status, body } = answer(init);
-      return new Response(JSON.stringify(body), { status: status ?? 200 });
+      return Promise.resolve(new Response(JSON.stringify(body), { status: status ?? 200 }));
     },
   };
   return { io, ran, asked };
@@ -309,7 +310,7 @@ test('Managed Agents: agents are projects, their sessions threads, events messag
   await source.send('agent_1', 'sesn_1', 'Go on');
   const sent = present(asked.at(-1), 'asked.at(-1)');
   assert.equal(sent.init?.method, 'POST');
-  assert.deepEqual(JSON.parse(String(sent.init?.body)), {
+  assert.deepEqual(JSON.parse(sent.init?.body as string), {
     events: [{ type: 'user.message', content: [{ type: 'text', text: 'Go on' }] }],
   });
   assert.equal((sent.init?.headers as Record<string, string>)['anthropic-beta'], 'managed-agents-2026-04-01');
@@ -336,12 +337,12 @@ function hostWith(
     item: 'i1',
     project: 'p1',
     account: 'a1',
-    secret: async key => secrets[key],
-    setting: async key => settings[key],
-    settingOf: async () => undefined,
-    kept: async () => null,
-    keep: async () => undefined,
-    forget: async () => undefined,
+    secret: key => Promise.resolve(secrets[key]),
+    setting: key => Promise.resolve(settings[key]),
+    settingOf: () => Promise.resolve(undefined),
+    kept: () => Promise.resolve(null),
+    keep: () => Promise.resolve(undefined),
+    forget: () => Promise.resolve(undefined),
     push: () => undefined,
     offered: { ownComputer: true, online: false, processes: true, network: true, ...offered },
     io: () => io,

@@ -6,10 +6,38 @@ import { indexOf } from './index-file';
 import { filesOf, refuse, mode, type Leaf, type Who, type Repository } from './repository';
 import git from 'isomorphic-git';
 
-export type Work = ReturnType<typeof work>;
+/* what work gives */
+export interface Work {
+  person: (dir: string, given?: { name: string; email: string }) => Promise<Who>;
+  cleaned: (text: string) => string;
+  writeTree: (dir: string, files: Map<string, Leaf>) => Promise<string>;
+  indexTree: (dir: string) => Promise<Map<string, Leaf>>;
+  treeFiles: (dir: string, commit?: string) => Promise<Map<string, Leaf>>;
+  exists: (dir: string, path: string) => Promise<boolean>;
+  writeFile: (dir: string, path: string, leaf: Leaf) => Promise<void>;
+  removeFile: (dir: string, path: string) => Promise<void>;
+  pointHead: (dir: string, branch: string | undefined, oid: string) => Promise<void>;
+  moveFiles: (dir: string, from: string | undefined, to: string, force?: boolean) => Promise<void>;
+  makeCommit: (
+    dir: string,
+    tree: string,
+    parents: string[],
+    message: string,
+    author: Who,
+    committer: Who,
+  ) => Promise<string>;
+  unmerged: (dir: string) => Promise<string[]>;
+  own: (dir: string, name: string) => string;
+  readOwn: (dir: string, name: string) => Promise<string | undefined>;
+  removeOwn: (dir: string, ...names: string[]) => Promise<void>;
+  markedAsGit: (dir: string, ours: string | undefined, theirs?: [string, string]) => Promise<void>;
+  conflictWords: (dir: string) => Promise<string>;
+  isWorktree: (dir: string) => Promise<boolean>;
+}
+
 /* What the browser's git does to the work tree and the index: who a commit is by, the index's tree, and the files it
    moves or removes. */
-export function work(r: Repository) {
+export function work(r: Repository): Work {
   const { settings, fs, now, at, commitOf, hashOf } = r;
 
   /* who a commit is by, now: the name and address of git's configuration, as git takes them */

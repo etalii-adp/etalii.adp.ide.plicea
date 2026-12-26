@@ -104,8 +104,9 @@ function page(start: CausalLoopDocument) {
   let doc: unknown = JSON.parse(JSON.stringify(start));
   const ide: Page = {
     doc: () => doc,
-    write: async (_item, next) => {
+    write: (_item, next) => {
       doc = JSON.parse(JSON.stringify(next));
+      return Promise.resolve();
     },
     now: item => item,
     onArrive: () => () => undefined,

@@ -4,7 +4,15 @@
    findings to search and filter, heat maps of the files, the tests and their coverage, and what to do first. It has no
    kind of its own: it adds the way Analysis to those kinds (client/client.ts). What it runs, and the server it asks, are
    the person's own to set, in its settings panel (Settings > Tools). */
-import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type {
+  ToolAddedTo,
+  ToolDiscovery,
+  ToolIo,
+  ToolNamed,
+  ToolNeed,
+  ToolPlace,
+  ToolShared,
+} from '../../../../core/platform/kind';
 
 /* what its settings are kept under and what the agent's functions begin with, and what Settings > Tools call it */
 export const named = { name: 'sonar', label: '.NET Sonar analysis' } as const satisfies ToolNamed;
@@ -19,6 +27,7 @@ export const needs = [
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its service reaches beyond the project (ide-io): the .NET SDK and the SonarScanner for .NET, a SonarQube server on
@@ -40,4 +49,10 @@ export const discovery = {
    the online version cannot */
 export const runsOn = ['local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, io, runsOn, discovery } satisfies ToolShared;
+/* what a person adds it to, and as what (Add Tool; src/core/platform/kind.ts, ToolAddedTo), as client/client.ts has it */
+export const addedTo = {
+  label: '.NET Sonar Analysis',
+  kinds: ['adp/code-net-solution', 'adp/code-net-project'],
+} as const satisfies ToolAddedTo;
+
+export const tool = { named, needs, io, runsOn, discovery, addedTo } satisfies ToolShared;

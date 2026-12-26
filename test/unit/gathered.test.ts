@@ -15,7 +15,7 @@ function kept() {
     unlink: inode => void (counted.single++, files.delete(inode)),
     wipe: () => files.clear(),
     close: () => undefined,
-    async writeAll(changes) {
+    writeAll(changes) {
       counted.many++;
       for (const [key, value] of changes) {
         if (value === GONE) {
@@ -24,6 +24,7 @@ function kept() {
           files.set(key, value);
         }
       }
+      return Promise.resolve();
     },
   };
   return { files, counted, backend };
@@ -45,7 +46,7 @@ test('what a run writes is read back in it and kept at once when it is over', as
   const { files, counted, backend } = kept();
   const fs = gathering(backend);
   void fs.writeFile(500, 'before');
-  const answer = await fs.gather(async () => {
+  const answer = await fs.gather(() => {
     for (let inode = 1; inode <= 100; inode++) {
       void fs.writeFile(inode, `file ${inode}`);
     }
@@ -56,7 +57,7 @@ test('what a run writes is read back in it and kept at once when it is over', as
     assert.equal(fs.readFile(7), 'file 7');
     assert.equal(fs.readFile(500), undefined);
     assert.equal(fs.loadSuperblock(), 'tree');
-    return 'done';
+    return Promise.resolve('done');
   });
   assert.equal(answer, 'done');
   assert.equal(counted.many, 1);
@@ -70,9 +71,10 @@ test('what a run writes is read back in it and kept at once when it is over', as
 test('what was gathered last is read from memory until it is written again or deleted', async () => {
   const { counted, backend } = kept();
   const fs = gathering(backend);
-  await fs.gather(async () => {
+  await fs.gather(() => {
     void fs.writeFile(1, 'one');
     void fs.writeFile(2, 'two');
+    return Promise.resolve();
   });
   assert.equal(fs.readFile(1), 'one');
   assert.equal(counted.read, 0);
@@ -87,15 +89,18 @@ test('a run within a run is kept with the outer one, and a run that fails keeps 
   const { files, counted, backend } = kept();
   const fs = gathering(backend);
   await fs.gather(async () => {
-    await fs.gather(async () => void fs.writeFile(1, 'inner'));
+    await fs.gather(() => {
+      fs.writeFile(1, 'inner');
+      return Promise.resolve();
+    });
     assert.equal(files.size, 0);
     void fs.writeFile(2, 'outer');
   });
   assert.deepEqual([counted.many, files.size], [1, 2]);
   await assert.rejects(
-    fs.gather(async () => {
+    fs.gather(() => {
       void fs.writeFile(3, 'half');
-      throw new Error('stopped');
+      return Promise.reject(new Error('stopped'));
     }),
     /stopped/,
   );

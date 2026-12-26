@@ -5,13 +5,13 @@
      Run and Debug start; a project of the hierarchy is added from a list, and opened from its row;
    - Folders: its solution folders, added, renamed and taken away;
    - Configurations: the build types (Debug, Release) and platforms (Any CPU, x64) it is built in;
-   - Output: what the last build, run of tests or program wrote.
 
    Above them stands the bar of actions: the build type, Build, Run and Debug of the startup project, and Stop
    (library-dotnet's RunBar). Every change is made in the text of the file by a splice of library-dotnet, one step of
    Undo, so the file stays what Visual Studio, Rider and the dotnet CLI read; what is wrong with it is listed in the
    Problems by the tool's checks. Which project starts is this browser's, as Visual Studio keeps it beside the solution
    rather than in it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -50,7 +50,7 @@ export const TYPE = `adp/${kind.called}`;
 const PROJECT_KIND = 'netproj';
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Projects', 'Folders', 'Configurations', 'Output'] as const;
+export const PAGES = ['Projects', 'Folders', 'Configurations'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** A project of the solution as its row shows it. */
@@ -253,9 +253,23 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
   };
 }
 
+/* what Typed is drawn with (useTyped) */
+export interface DrawnTyped {
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+  into: string;
+  putInto: Dispatch<StateUpdater<string>>;
+  folder: string;
+  setFolder: Dispatch<StateUpdater<string>>;
+  buildType: string;
+  setBuildType: Dispatch<StateUpdater<string>>;
+  platform: string;
+  setPlatform: Dispatch<StateUpdater<string>>;
+}
+
 /** What is typed in the designer before it is added: a project chosen and its folder, a folder, a build type, a
     platform. */
-export function useTyped() {
+export function useTyped(): DrawnTyped {
   const [chosen, choose] = useState('');
   const [into, putInto] = useState('');
   const [folder, setFolder] = useState('');

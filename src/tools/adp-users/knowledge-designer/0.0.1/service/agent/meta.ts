@@ -65,4 +65,72 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'removes' },
     when: 'Use it to take one of several out; set_cell with an empty value empties a cell.',
   },
+  set_view_filter: {
+    title: 'Filter a table view',
+    effect: { does: 'changes' },
+    when: 'To show only some rows, as "the open ones of this year". Give every condition in one call: it replaces the filter the view has.',
+    examples: [
+      { conditions: [{ property: 'Status', operator: 'is-not', value: 'Done' }] },
+      {
+        view: 'Urgent',
+        match: 'any',
+        conditions: [
+          { property: 'Due', operator: 'is-before', value: '2027-01-01' },
+          {
+            match: 'all',
+            conditions: [
+              { property: 'Status', operator: 'is', value: 'Open' },
+              { property: 'Owner', operator: 'is-empty' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  set_view_sorts: {
+    title: 'Sort a table view',
+    effect: { does: 'changes' },
+    examples: [{ sorts: [{ property: 'Due' }, { property: 'Cost', direction: 'descending' }] }],
+  },
+  set_view_grouping: {
+    title: 'Group a table view',
+    effect: { does: 'changes' },
+    examples: [{ property: 'Status', order: ['Open', 'Done'], folded: ['Done'] }, { property: '' }],
+  },
+  set_parent_relation: {
+    title: 'Nest table rows by a relation',
+    effect: { does: 'changes' },
+    when: 'Before set_view_grouping, to show the rows of a table under each other.',
+  },
+  set_view_columns: {
+    title: 'Set the columns of a table view',
+    effect: { does: 'changes' },
+    examples: [
+      { properties: ['Notes'], visible: false },
+      { properties: ['Cost'], calculate: 'sum' },
+    ],
+  },
+  move_column: {
+    title: 'Move a column of a table view',
+    effect: { does: 'changes' },
+    examples: [{ property: 'Status', after: 'Name' }],
+  },
+  freeze_columns: { title: 'Freeze columns of a table view', effect: { does: 'changes' } },
+  duplicate_view: { title: 'Duplicate a table view', effect: { does: 'adds' } },
+  move_view: { title: 'Move a table view', effect: { does: 'changes' } },
+  open_view: { title: 'Show a table view', effect: { does: 'changes' } },
+  remove_view: { title: 'Remove a table view', effect: { does: 'removes' } },
+  move_rows: {
+    title: 'Move table rows',
+    effect: { does: 'changes' },
+    when: 'To put rows in an order of their own; to order them by what they hold, use set_view_sorts.',
+    examples: [{ rows: ['Read the meters'], after: 'Replace the old meters' }],
+  },
+  move_property: { title: 'Move a table property', effect: { does: 'changes' } },
+  duplicate_property: { title: 'Duplicate a table property', effect: { does: 'adds' } },
+  change_option: {
+    title: 'Change an option of a selection',
+    effect: { does: 'changes' },
+    examples: [{ property: 'Status', option: 'Open', colour: 'green', after: '' }],
+  },
 };

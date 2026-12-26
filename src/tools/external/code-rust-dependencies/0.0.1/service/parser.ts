@@ -20,7 +20,7 @@ export interface Use {
   readonly path: readonly string[];
   readonly all?: boolean;
 }
-export interface RustType {
+export interface RustDeclaration {
   readonly name: string;
   readonly form: 'struct' | 'enum' | 'trait';
   readonly bases: readonly string[];
@@ -40,7 +40,7 @@ export interface Impl {
 export interface RustModule {
   readonly name: string;
   readonly uses: Use[];
-  readonly types: RustType[];
+  readonly types: RustDeclaration[];
   readonly impls: Impl[];
   readonly functions: Fn[];
   /* the names it gives to types: type Shared = Arc<dyn Store> */
@@ -170,7 +170,7 @@ function holds(of: Pattern, on: Expr): Expr | undefined {
           return item ? holds(part, item) : UNKNOWN;
         })
       : (of.parts ?? []).map(one => (holds(one.of, UNKNOWN) ? UNKNOWN : undefined));
-  return parts.reduce(both, both(some, same));
+  return parts.reduce((held, part) => both(held, part), both(some, same));
 }
 /* the names it gives to what it is matched with */
 function binds(of: Pattern, on: Expr): Step[] {

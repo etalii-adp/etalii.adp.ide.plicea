@@ -13,6 +13,7 @@ import {
   type PropSheet,
   type Sheets,
 } from '../../../../../core/client/common/tool/kit';
+import { drop } from '../../../../../core/platform/drop';
 import {
   addEffect,
   addInteraction,
@@ -105,7 +106,7 @@ function edit(
 function put(box: Box, text: string): void {
   const held = box as unknown as Record<string, unknown>;
   for (const key of Object.keys(held)) {
-    delete held[key];
+    drop(held, key);
   }
   Object.assign(held, docOf(text));
 }
@@ -141,7 +142,7 @@ function primField(
 }
 function setOrDrop<T extends object, K extends keyof T>(one: T, key: K, value: T[K] | undefined): void {
   if (value === undefined || value === '') {
-    delete one[key];
+    drop(one, key);
   } else {
     one[key] = value;
   }

@@ -4,7 +4,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { settingsPath, type Carried, type DiskError } from '../../disk/errors';
 import type { Found } from '../../disk/level';
-import type { Settings, UserSettings } from '../../disk/settings';
+import type { Settings, UserSettings } from '../../platform/adp-file';
 import type { LevelSchema } from '../../storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../storage/gen/adp/storage/v1/solution_pb';
 import { SETTINGS_FILE } from '../../storage/rules';

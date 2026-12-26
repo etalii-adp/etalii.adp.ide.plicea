@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { userTools } from '../../src/core/loader/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
-import { textFormOf, type AdpDocument } from '../../src/core/disk/document';
+import { textFormOf, type AdpDocument } from '../../src/core/loader/documents';
 import type { ToolKind } from '../../src/core/platform/kind';
 import type { LooseJson } from './support';
 
@@ -78,7 +78,7 @@ test('every file of the examples that such a tool reads is read by it, and is la
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, and the nine of
      the Field Service App */
-  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 41);
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 42);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {

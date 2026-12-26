@@ -29,6 +29,7 @@ export const kind = {
   run: 'started',
   /* the C# files of a project take breakpoints: its program is debugged with netcoredbg (client/debug.ts) */
   debugs: ['.cs'],
+  outputs: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the music, chemistry and math of the sciences */

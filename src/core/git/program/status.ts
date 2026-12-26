@@ -18,9 +18,10 @@ import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
 import { gitCommand, knownVersion, onGitChanged, tooOld } from './executable';
 import { git } from './answers';
 import { withMoves } from './moves';
-import type { Changed, GitRoot, RefRead, RemoteRead, RootRead } from '../port';
+import type { Changed, GitRoot, RefRead, RemoteRead, RootRead } from '../../platform/git-state';
 import { textOrder } from '../../platform/order';
 import { inProject, rootIn, type Under, type Within } from './within';
+import { drop } from '../../platform/drop';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -43,10 +44,11 @@ export function gitMissing(now = Date.now()): Promise<string> {
   return why;
 }
 
-export type { Changed, RefRead, RemoteRead, StatusRead } from '../port';
+export type { StatusRead } from '../port';
+export type { Changed, RefRead, RemoteRead } from '../../platform/git-state';
 
 /* what git says of a project's root folder (port.ts) */
-export type { RootRead } from '../port';
+export type { RootRead } from '../../platform/git-state';
 /* where git keeps its own of a clone, and of every clone of the repository */
 export interface GitFolders {
   top: string;
@@ -141,7 +143,7 @@ export interface Kept {
 }
 const forget = (kept: Kept): void => {
   for (const name of Object.keys(kept) as Array<keyof Kept>) {
-    delete kept[name];
+    drop(kept, name);
   }
 };
 

@@ -1,10 +1,10 @@
 /* What a .NET solution's designer looks like: the bar of actions at the top with the startup project beside it, the tabs
-   of its pages under it (Projects, Folders, Configurations, Output), and the page that is chosen as tables and forms,
+   of its pages under it (Projects, Folders, Configurations), and the page that is chosen as tables and forms,
    the way Visual Studio's solution properties lay a solution out. A field is set when it is left or its choice changes.
    Everything this draws is worked out in opened.ts (useNetSolution). */
 import type { VNode } from 'preact';
 import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
-import { OutputPane, RunBar } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { RunBar } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { PAGES, useNetSolution, useTyped, viewWith, type NetSolutionShown, type NetSolutionView } from './opened';
 
 /* a choice of a solution folder, the top first */
@@ -355,23 +355,19 @@ export const NetSolution = (props: NetSolutionShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {s.page === 'Output' ? (
-        <OutputPane lines={s.runs.output} clear={s.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {s.unreadable ? (
-              <p class="net-none">{s.unreadable} Open it as text to put it right.</p>
-            ) : s.page === 'Projects' ? (
-              <Projects s={s} />
-            ) : s.page === 'Folders' ? (
-              <Folders s={s} />
-            ) : (
-              <Configurations s={s} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {s.unreadable ? (
+            <p class="net-none">{s.unreadable} Open it as text to put it right.</p>
+          ) : s.page === 'Projects' ? (
+            <Projects s={s} />
+          ) : s.page === 'Folders' ? (
+            <Folders s={s} />
+          ) : (
+            <Configurations s={s} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

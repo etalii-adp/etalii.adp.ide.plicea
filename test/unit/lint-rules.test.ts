@@ -41,8 +41,31 @@ const REFUSED = [
   ['export const p = new RegExp("a|b|c$");', 'plicea(clear-anchors)'],
   ['export const e = (l: number[]) => l.reduce((x, y) => x + y);', 'plicea(reduce-initial-value)'],
   ['export const f = (at = { x: 0, y: 0 }) => at;', 'unicorn(no-object-as-default-parameter)'],
+  ['export const NET = "10.0.0.0/8";', 'plicea(no-fixed-address)'],
+  ['export const LINK = "fe80::1";', 'plicea(no-fixed-address)'],
+  ['export const v = (t: string) => t.replace(/^0(\\d)$/, "$10");', 'plicea(replaced-groups)'],
+  ['export const w = (t: string) => t.replace(/^0(?<rest>\\d)$/, "$<last>");', 'plicea(replaced-groups)'],
+  ['const both = (x: number, y: number) => x + y;', undefined],
+  ['export const x = (l: number[]) => l.reduce(both, 0);', 'plicea(callback-takes-its-own)'],
+  ['export const y = (l: number[]) => l.map(both);', 'plicea(callback-takes-its-own)'],
+  ['export const z = { then: 1 };', 'unicorn(no-thenable)'],
+  ['export const aa = Number(1) || NaN;', 'unicorn(prefer-number-properties)'],
+  ['export const ab = (t: string) => parseInt(t, 10);', 'unicorn(prefer-number-properties)'],
+  [
+    'export const ac = { setState: (_: object) => 0, state: 1, on() { this.setState({ at: this.state }); } };',
+    'plicea(state-from-callback)',
+  ],
+  ['export interface IShape { x: number }', 'plicea(type-names)'],
+  ['export type SideType = "left" | "right";', 'plicea(type-names)'],
+  ['export const aj = { x: 1 } as { x: number; y: number };', 'typescript(consistent-type-assertions)'],
+  ['export const ag = (o: Record<string, number>, k: string) => delete o[k];', 'typescript(no-dynamic-delete)'],
+  ['export type Told = string | void;', 'typescript(no-invalid-void-type)'],
 ] as const;
 const LEFT = [
+  'export interface Id { type: string }',
+  'export type IOKind = "in" | "out";',
+  'export const ah = { x: 1 } as const;',
+  'export const ai: { x: number } = { x: 1 };',
   'export const g = (t: string) => t.trimEnd();',
   'export const h = /(?<!\\n)\\n+$/;',
   'export const i = /^\\s*(\\d+)\\s*(?:(px)\\s*)?$/;',
@@ -54,12 +77,35 @@ const LEFT = [
   'export const k = (l: number[]) => l.reduce((x, y) => x + y, 0);',
   'const ORIGIN = { x: 0, y: 0 };',
   'export const m = (at = ORIGIN) => at;',
+  'export const HERE = ["127.0.0.1", "::1", "0.0.0.0", "1.2.3", "10.0.0.0/8 fe80::/10"];',
+  'export const SAMPLE = "1.1.1.1"; // NOSONAR -- an example in a field',
+  'export const ad = (t: string) => t.replace(/^(\\d)(\\d)$/, "$2$1$&$$9");',
+  'export const ae = (t: string) => t.replace(/^0(?<rest>\\d)$/, "$<rest>0");',
+  'const one = (x: number) => x + 1;',
+  'export const af = (l: number[]) => l.map(one).map(x => both(x, 1));',
 ];
+
+const UNTYPED = 'typescript(explicit-module-boundary-types)';
 
 for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
   test(`${config} refuses what SonarQube finds, and leaves what is written instead`, () => {
     const lines = [...REFUSED.map(([line]) => line), ...LEFT];
-    assert.deepEqual(refusedBy(config, lines), [...REFUSED.map(([, rule]) => [rule]), ...LEFT.map(() => [])]);
+    /* the lines leave out what they return, to say one thing each */
+    const said = refusedBy(config, lines).map(codes => codes.filter(code => code !== UNTYPED));
+    assert.deepEqual(said, [...REFUSED.map(([, rule]) => (rule ? [rule] : [])), ...LEFT.map(() => [])]);
+  });
+}
+
+/* ADP-TYPE-002: an exported function says what it returns */
+for (const config of ['.oxlintrc.json', 'test/.oxlintrc.json']) {
+  test(`${config} refuses an exported function that does not say what it returns`, () => {
+    const lines = [
+      'export const twice = (x: number) => 2 * x;',
+      'export const half = (x: number): number => x / 2;',
+      'const third = (x: number) => x / 3;',
+      'export const sixth = (x: number): number => half(third(x));',
+    ];
+    assert.deepEqual(refusedBy(config, lines), [[UNTYPED], [], [], []]);
   });
 }
 

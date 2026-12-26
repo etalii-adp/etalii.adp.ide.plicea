@@ -102,7 +102,7 @@ export function useItemLabel({
   /* the key the element is linked by (HostLinks.entry): its id, or none where it has none, which is never linked */
   linkKey: string | undefined;
   name: string | VNode;
-}) {
+}): { linked: boolean; host: ToolHost; item: Item; linkKey: string | undefined; name: string | VNode } {
   const linked = useLinked(host, item, linkKey);
   return { linked, host, item, linkKey, name };
 }

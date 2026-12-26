@@ -2,7 +2,7 @@
    the key is neither written nor passed over in silence (docs/lint-rules.md, What Aikido finds). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { entryKeysFrom, kindsKnownFrom } from '../../src/core/disk/entry-keys';
+import { entryKeysFrom, kindsKnownFrom } from '../../src/core/loader/entry-keys';
 import { readSettings } from '../../src/core/disk/settings';
 import { sameText } from '../../src/core/platform/same-text';
 

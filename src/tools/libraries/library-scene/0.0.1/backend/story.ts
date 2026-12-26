@@ -18,6 +18,7 @@ import type { TextForm } from '../../../../../core/platform/disk';
 import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
 import type { Lines, Shared, Sharing, SharingKit } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { isShortGuid, newShortGuid } from '../../../../../core/platform/ids';
+import { drop } from '../../../../../core/platform/drop';
 import {
   addEffect,
   addInteraction,
@@ -169,7 +170,7 @@ function given<T extends object, K extends keyof T>(one: T, key: K, value: T[K] 
     return;
   }
   if (value === '') {
-    delete one[key];
+    drop(one, key);
   } else {
     one[key] = value;
   }
@@ -643,7 +644,10 @@ export function storyDocOf(shared: StoryShared): Doc {
     shared.objects.filter(object => object.t === t).sort((a, b) => a.order - b.order);
   const settings = sorted('d')[0];
   const entries = <T extends { id: string }>(t: 's' | 'i' | 'e'): T[] =>
-    sorted(t).map(object => ({ id: object.id.slice(2), ...membersOf(object, KEYS[t].slice(3)) }) as T);
+    sorted(t).map(object => {
+      const entry: object = { id: object.id.slice(2), ...membersOf(object, KEYS[t].slice(3)) };
+      return entry as T;
+    });
   return {
     story: VERSION,
     scene: '',
@@ -705,7 +709,8 @@ export function storySharedOf(ordersOf: SharingKit['ordersOf'], given: Doc, befo
     const ids = list.map(one => `${t}.${one.id}`);
     const orders = ordersOf(ids, was);
     list.forEach((one, at) => {
-      objects.push({ ...membersOf(one, KEYS[t].slice(3)), id: ids[at], t, order: orders[at] } as StoryObject);
+      const object: object = { ...membersOf(one, KEYS[t].slice(3)), id: ids[at], t, order: orders[at] };
+      objects.push(object as StoryObject);
     });
   }
   return { objects };

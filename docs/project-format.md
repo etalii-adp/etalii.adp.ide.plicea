@@ -230,7 +230,7 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the kinds section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/disk/document.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the kinds section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/loader/documents.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
@@ -959,6 +959,7 @@ flows: []
 | Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
 | Data source, Environment, Data store, Message channel, Platform service | `<name>.source.yaml`, `.env.yaml`, `.store.yaml`, `.channel.yaml` and `.service.yaml` | The same file with JSON in it |
 | REST API Client, WebSocket Client, gRPC Client, TCP Client, UDP Client | `<name>.adp` | |
+| SNMP Devices | `<name>.adp` | |
 | Test suite | `suite.yaml` in its folder, whose own `.adp` says what it is | The same file with JSON in it |
 
 A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.

@@ -17,6 +17,7 @@ export type Part =
   | 'git'
   | 'agent'
   | 'debug'
+  | 'console'
   | 'marks'
   | 'toolbox';
 

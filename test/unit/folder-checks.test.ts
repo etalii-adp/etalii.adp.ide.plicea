@@ -207,7 +207,7 @@ test('nothing is checked before somebody asks what is wrong in the project', asy
   await aWhile();
   assert.deepEqual(checks.states(), []);
   const { status } = await storage.open(id);
-  await until('The check', () => status.problems.some(one => /note is wrong/.test(one.message)));
+  await until('The check', () => status.problems.some(one => one.message.includes('note is wrong')));
 });
 
 test('a check that fails is one warning of the item, and the next one is as any other', async () => {
@@ -244,7 +244,7 @@ test('an item that is gone is checked no more, and neither is a project that is 
   await changed('.adp', 'notes');
   await until('The item to be gone', () => !opened.checks.states().length);
   assert.equal(
-    project.status.problems.some(one => /note is wrong/.test(one.message)),
+    project.status.problems.some(one => one.message.includes('note is wrong')),
     false,
   );
   opened.stop();

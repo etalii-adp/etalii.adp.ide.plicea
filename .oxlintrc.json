@@ -3,7 +3,8 @@
   "plugins": [
     "typescript",
     "import",
-    "unicorn"
+    "unicorn",
+    "jsx-a11y"
   ],
   "jsPlugins": [
     "./scripts/lint-rules.mjs"
@@ -17,6 +18,13 @@
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error",
+    "plicea/callback-takes-its-own": "error",
+    "plicea/no-fixed-address": "error",
+    "plicea/replaced-groups": "error",
+    "plicea/state-from-callback": "error",
+    "unicorn/no-thenable": "error",
+    "unicorn/prefer-number-properties": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
@@ -52,15 +60,16 @@
         "ts-nocheck": true
       }
     ],
+    "plicea/type-names": "error",
     "typescript/consistent-type-assertions": [
-      "warn",
+      "error",
       {
         "assertionStyle": "as",
         "objectLiteralTypeAssertions": "never"
       }
     ],
     "typescript/no-inferrable-types": "error",
-    "typescript/explicit-module-boundary-types": "warn",
+    "typescript/explicit-module-boundary-types": "error",
     "typescript/consistent-type-definitions": [
       "error",
       "interface"
@@ -84,7 +93,7 @@
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/unified-signatures": "error",
     "typescript/adjacent-overload-signatures": "error",
-    "typescript/no-invalid-void-type": "warn",
+    "typescript/no-invalid-void-type": "error",
     "typescript/no-confusing-void-expression": "warn",
     "typescript/no-this-alias": "error",
     "no-empty-function": "error",
@@ -126,13 +135,13 @@
     "guard-for-in": "error",
     "typescript/no-for-in-array": "error",
     "typescript/prefer-for-of": "error",
-    "typescript/no-dynamic-delete": "warn",
+    "typescript/no-dynamic-delete": "error",
     "typescript/no-array-delete": "error",
     "typescript/no-misused-spread": "error",
     "typescript/prefer-includes": "error",
     "typescript/prefer-string-starts-ends-with": "error",
     "typescript/prefer-reduce-type-parameter": "error",
-    "typescript/require-await": "warn",
+    "typescript/require-await": "error",
     "typescript/return-await": [
       "error",
       "in-try-catch"
@@ -146,7 +155,7 @@
     "no-implied-eval": "error",
     "typescript/no-implied-eval": "error",
     "no-new-func": "error",
-    "typescript/no-base-to-string": "warn",
+    "typescript/no-base-to-string": "error",
     "typescript/restrict-template-expressions": "error",
     "no-var": "error",
     "prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
@@ -165,9 +174,9 @@
         "boolean": false
       }
     ],
-    "typescript/no-require-imports": "warn",
+    "typescript/no-require-imports": "error",
     "typescript/triple-slash-reference": "error",
-    "import/no-commonjs": "warn",
+    "import/no-commonjs": "error",
     "import/no-default-export": "warn",
     "typescript/consistent-type-imports": "error",
     "typescript/no-import-type-side-effects": "error",
@@ -223,7 +232,10 @@
         "typescript/no-unsafe-return": "off",
         "typescript/require-array-sort-compare": "off",
         "plicea/linear-regex": "off",
-        "plicea/reduce-initial-value": "off"
+        "plicea/reduce-initial-value": "off",
+        "plicea/callback-takes-its-own": "off",
+        "plicea/no-fixed-address": "off",
+        "unicorn/no-thenable": "off"
       }
     },
     {

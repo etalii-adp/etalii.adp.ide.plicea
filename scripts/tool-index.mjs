@@ -11,6 +11,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { readText, readTextNow, writeText } from './files.mjs';
+import { textOrder } from './order.mjs';
 import { packageTool } from './tool-package.mjs';
 import { LOADABLE, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
@@ -86,7 +87,7 @@ async function pageSaidOf(folder, said, kind) {
   };
   for (const [name, value] of Object.entries(page)) {
     if (value === false) {
-      delete page[name];
+      Reflect.deleteProperty(page, name);
     }
   }
   if (/\blanguage\b/.test(client)) {
@@ -128,7 +129,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const small = existsSync(docs)
       ? readdirSync(docs)
           .filter(name => name.endsWith('.small.webp'))
-          .sort()[0]
+          .sort(textOrder)[0]
       : undefined;
     if (small) {
       await mkdir(pictures, { recursive: true });
@@ -144,7 +145,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
         .join('/'),
       ...(at !== undefined ? { at } : {}),
       /* a tool of the user portal that is no system tool can be taken out of an installed Plicea by removing its
-         package's folder (src/desktop/after-pack.cjs, takenFrom of src/core/loader/packaged.ts) */
+         package's folder (src/desktop/after-pack.mjs, takenFrom of src/core/loader/packaged.ts) */
       ...(!system && LOADABLE.some(set => resolve(folder).startsWith(resolve(root, set) + sep))
         ? { removable: true }
         : {}),

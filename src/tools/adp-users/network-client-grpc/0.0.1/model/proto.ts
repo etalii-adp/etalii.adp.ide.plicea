@@ -10,6 +10,7 @@ import {
   FieldDescriptorProtoSchema,
   FieldDescriptorProto_Label as Label,
   FieldDescriptorProto_Type as Type,
+  FieldOptionsSchema,
   FileDescriptorProtoSchema,
   OneofDescriptorProtoSchema,
   ServiceDescriptorProtoSchema,
@@ -116,7 +117,7 @@ class Reader {
   }
   private number(): number {
     const { text } = this.next();
-    const value = Number(text.replace(/^([+-]?)0([0-7]+)$/, '$10o$2'));
+    const value = Number(text.replace(/^(?<sign>[+-]?)0(?<digits>[0-7]+)$/, '$<sign>0o$<digits>'));
     if (!Number.isInteger(value)) {
       this.at--;
       this.fail(`a number is expected where "${text}" stands`);
@@ -277,9 +278,8 @@ class Reader {
         field.jsonName = this.next().text;
       } else if (text === 'packed' && this.takes('=')) {
         const packed = this.next().text === 'true';
-        field.options = { ...(field.options ?? {}), $typeName: 'google.protobuf.FieldOptions', packed } as NonNullable<
-          FieldDescriptorProto['options']
-        >;
+        field.options ??= create(FieldOptionsSchema);
+        field.options.packed = packed;
       }
     }
   }

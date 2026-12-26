@@ -224,7 +224,7 @@ export function readCsproj(text: string): MsProject {
     }
   }
   const output = properties.get('OutputType');
-  if (output && !OUTPUT_TYPES.includes(output.value as OutputType)) {
+  if (output && !OUTPUT_TYPES.includes(output.value as BuildOutput)) {
     findings.push({
       severity: 'warning',
       message: `${output.value} is no OutputType of .NET: Library, Exe or WinExe.`,
@@ -247,14 +247,14 @@ export function readCsproj(text: string): MsProject {
 
 /** What a project is built as. */
 export const OUTPUT_TYPES = ['Library', 'Exe', 'WinExe'] as const;
-export type OutputType = (typeof OUTPUT_TYPES)[number];
+export type BuildOutput = (typeof OUTPUT_TYPES)[number];
 export const NULLABLE = ['enable', 'disable', 'warnings', 'annotations'];
 
 /** The value of a property that holds for a project, or nothing. */
 export const propertyOf = (project: MsProject, name: string): string | undefined => project.properties.get(name)?.value;
 /** What a project is built as: what its OutputType says, else a library, as MSBuild takes it; a test project of the
     Microsoft.NET.Test.Sdk runs as its tests, which the dotnet CLI starts. */
-export function outputTypeOf(project: MsProject): OutputType {
+export function outputTypeOf(project: MsProject): BuildOutput {
   const said = propertyOf(project, 'OutputType');
   const found = OUTPUT_TYPES.find(one => one.toLowerCase() === said?.toLowerCase());
   return found ?? 'Library';

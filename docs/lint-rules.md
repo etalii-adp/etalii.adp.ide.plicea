@@ -8,11 +8,13 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | (Plicea's own) | `plicea/linear-regex` | error |  |
 | (Plicea's own) | `plicea/reduce-initial-value` | error |  |
 | (Plicea's own) | `unicorn/no-object-as-default-parameter` | error |  |
+| (Plicea's own) | `plicea/callback-takes-its-own`, `plicea/no-fixed-address`, `plicea/replaced-groups`, `plicea/sort-compare`, `plicea/state-from-callback` | error |  |
+| (Plicea's own) | `jsx-a11y/interactive-supports-focus`, `unicorn/no-thenable`, `unicorn/prefer-number-properties` | error |  |
 | ADP-API-006 | `typescript/method-signature-style` | error |  |
 | ADP-ASYNC-002 | `typescript/no-floating-promises` | error |  |
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
 | ADP-ASYNC-004 | `typescript/await-thenable` | error |  |
-| ADP-ASYNC-004 | `typescript/require-await` | warn | 79 |
+| ADP-ASYNC-004 | `typescript/require-await` | error |  |
 | ADP-ASYNC-005 | `typescript/return-await` | error |  |
 | ADP-CLASS-002 | `typescript/prefer-readonly` | error |  |
 | ADP-CLASS-003 | `typescript/explicit-member-accessibility` | error |  |
@@ -23,7 +25,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-001 | `typescript/no-for-in-array` | error |  |
 | ADP-COLLECTION-003 | `typescript/prefer-for-of` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-array-delete` | error |  |
-| ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | warn | 42 |
+| ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | error |  |
 | ADP-COLLECTION-006 | `typescript/no-misused-spread` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
@@ -54,13 +56,13 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FUNC-003 | `typescript/no-this-alias` | error |  |
 | ADP-FUNC-008 | `typescript/unified-signatures` | error |  |
 | ADP-FUNC-009 | `typescript/adjacent-overload-signatures` | error |  |
-| ADP-FUNC-014 | `typescript/no-invalid-void-type` | warn | 44 |
+| ADP-FUNC-014 | `typescript/no-invalid-void-type` | error |  |
 | ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
 | ADP-FUNC-016 | `no-empty-function` | error |  |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
 | ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | error |  |
-| ADP-MODULE-001 | `import/no-commonjs` | warn | 20 |
-| ADP-MODULE-001 | `typescript/no-require-imports` | warn | 14 |
+| ADP-MODULE-001 | `import/no-commonjs` | error |  |
+| ADP-MODULE-001 | `typescript/no-require-imports` | error |  |
 | ADP-MODULE-001 | `typescript/triple-slash-reference` | error |  |
 | ADP-MODULE-002 | `import/no-default-export` | warn | 10 |
 | ADP-MODULE-003 | `typescript/consistent-type-imports` | error |  |
@@ -70,6 +72,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-MODULE-007 | `no-extend-native` | error |  |
 | ADP-MODULE-007 | `no-implicit-globals` | error |  |
 | ADP-MODULE-009 | `import/no-cycle` | error |  |
+| ADP-NAMING-006 | `plicea/type-names` | error |  |
 | ADP-NAMING-007 | `no-underscore-dangle` | error |  |
 | ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | warn | 185 |
 | ADP-NULL-008 | `typescript/prefer-optional-chain` | warn | 53 |
@@ -88,10 +91,10 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SECURITY-003 | `no-implied-eval` | error |  |
 | ADP-SECURITY-003 | `no-new-func` | error |  |
 | ADP-SECURITY-003 | `typescript/no-implied-eval` | error |  |
-| ADP-SECURITY-006 | `typescript/no-base-to-string` | warn | 28 |
+| ADP-SECURITY-006 | `typescript/no-base-to-string` | error |  |
 | ADP-TYPE-001 | `typescript/no-inferrable-types` | error |  |
-| ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | warn | 274 |
-| ADP-TYPE-003 | `typescript/consistent-type-assertions` | warn | 69 |
+| ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | error |  |
+| ADP-TYPE-003 | `typescript/consistent-type-assertions` | error |  |
 | ADP-TYPE-005 | `typescript/consistent-type-definitions` | error |  |
 | ADP-TYPE-006 | `typescript/array-type` | error |  |
 | ADP-TYPE-007 | `typescript/consistent-indexed-object-style` | error |  |
@@ -109,15 +112,24 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-007 | `radix` | error |  |
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
-`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
+`npm run lint` reads `src/`, `scripts/`, `test/`, `.github/select-tests.mjs` and `docs/screenshots/`. `scripts/` and `test/` have a configuration of their own (`scripts/.oxlintrc.json`, `test/.oxlintrc.json`), with the rules that hold there too: `curly` (ADP-FLOW-002) in both, and `typescript/no-floating-promises` (ADP-ASYNC-002) in `test/` and in the tools' `tests/`, and `plicea/documented-exports` (ADP-DOC-001) in both (Peter, 2026-12-24). Both also have the rules of 26 December 2026: `typescript/require-await`, `typescript/consistent-type-assertions`, `typescript/no-base-to-string`, `typescript/no-dynamic-delete`, `typescript/no-invalid-void-type`, `typescript/prefer-includes`, `typescript/prefer-string-starts-ends-with`, `typescript/no-require-imports`, `import/no-commonjs`, `no-underscore-dangle`, `prefer-const` and `plicea/type-names`. In a test file, a test or suite of `node:test` (`test`, `describe`, `before` and the others) is the one call whose promise may stand alone, because the runner awaits it; every other promise there is awaited, taken with `.catch` or let go with `void`.
 
 `plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
 
-Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
+Where one of these rules refuses what the code means, a helper says it once:
+
+| Instead of | Write |
+| --- | --- |
+| `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
+| `delete table[key]` with a key that is worked out | `drop(table, key)` of `src/core/platform/drop.ts`, or a `Map` where the table is never written to a file |
+| `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
+| `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
+
+Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
 ## What SonarQube finds
 
-Five rules of SonarQube are kept out of the code this way (Peter, 2026-12-22 and 2026-12-23). The three of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. The four lint rules also hold for `scripts/` (`scripts/.oxlintrc.json`); `plicea/linear-regex` and `plicea/reduce-initial-value` do not hold for tests, whose texts are their own.
+These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23 and 2026-12-26). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. All but `jsx-a11y/interactive-supports-focus` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address` and `unicorn/no-thenable` do not hold for tests, whose texts are their own.
 
 | SonarQube | Held by |
 | --- | --- |
@@ -125,6 +137,14 @@ Five rules of SonarQube are kept out of the code this way (Peter, 2026-12-22 and
 | S5850 | `plicea/clear-anchors`: a `^` or `$` that holds for one alternative of a regular expression and reads as if it held for all |
 | S6959 | `plicea/reduce-initial-value`: `reduce()` without the value it starts with |
 | S7737 | `unicorn/no-object-as-default-parameter`: an object literal as the default of a parameter |
+| S1313 | `plicea/no-fixed-address`: an IP address written in the code. This computer (`127.0.0.1`, `::1`), `0.0.0.0` and the ranges kept for documentation are left |
+| S2871 | `typescript/require-array-sort-compare`, and `plicea/sort-compare` in `scripts/`: `sort()` that does not say its order |
+| S6328 | `plicea/replaced-groups`: `$1` or `$<name>` in `replace()` for a group the expression does not have |
+| S6756 | `plicea/state-from-callback`: `setState({ ... })` that reads `this.state`, instead of `setState(before => ...)` |
+| S6852 | `jsx-a11y/interactive-supports-focus`: an element with the role of a control that cannot have the focus |
+| S7727 | `plicea/callback-takes-its-own`: a function passed by its name to a method that hands it more than it is written for |
+| S7739 | `unicorn/no-thenable`: a field or property named `then`, which `await` takes for a promise |
+| S7773 | `unicorn/prefer-number-properties`: `parseInt`, `parseFloat`, `isNaN`, `isFinite` and `NaN` without `Number.` |
 | S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
 
 A regular expression is slow where two parts of it can take the same characters, or where a run of characters is looked for from every character of that run. It is written so that each character has one place to go:
@@ -143,6 +163,8 @@ A `^` or `$` belongs to the alternative it stands in, not to the whole expressio
 | --- | --- |
 | `/^a\|b\|c$/` | `/^(?:a\|b\|c)$/` where it holds for all of them |
 | `/dist\/\|\.d\.ts$/` | `/dist\/\|(?:\.d\.ts$)/` where it holds for the last one only |
+
+An address that is only an example, such as what a field holds until a user fills it in, stays, with the reason on its line: `host: '1.1.1.1', // NOSONAR -- what a new request holds in its Host field`. The comment quiets SonarQube and `plicea/no-fixed-address` alike.
 
 `/^a|b$/`, an anchor at each end of two alternatives, finds the start and the end of a text, and is left as it is.
 

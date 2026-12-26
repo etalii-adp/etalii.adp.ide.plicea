@@ -6,12 +6,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBehavior } from '../format/body';
+import { readRegistration, writeRegistration } from '../format/registration';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { BUG_FIXER, OUTAGE_TRIAGE } from './abm-example';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -23,7 +25,7 @@ const node = (text: string, place: string) => readBehavior(text).byId.get(place)
 test('every function says what it does, and the agent reads a model as its tree with places', () => {
   assert.deepEqual(
     agent.functions.map(one => one.name),
-    ['add_node', 'import_nodes', 'change_node', 'move_node', 'remove_node'],
+    ['add_node', 'import_nodes', 'change_node', 'move_node', 'remove_node', 'arrange_diagram'],
   );
   assert.ok(agent.functions.every(one => one.meta?.title && one.meta.effect));
   assert.ok(Object.values(userTools().agents ?? {}).includes(agent as never));
@@ -159,12 +161,18 @@ test('Link lists every node by its place until it is linked, and a linked node k
 });
 
 test('what is wrong with the file is found at its lines, and a file beside it that is no registration is reported', async () => {
-  const beside = (text: string | undefined) => ({ text: BUG_FIXER, name: 'bug-fixer.md', beside: async () => text });
+  const beside = (text: string | undefined) => ({
+    text: BUG_FIXER,
+    name: 'bug-fixer.md',
+    beside: () => Promise.resolve(text),
+  });
   assert.deepEqual(await checks(beside('etalii/agent-behavior-modelling\n') as never), []);
-  const faulty = await checks({
-    ...beside(undefined),
-    text: BUG_FIXER.replace('**Check:** The issue', 'The issue'),
-  } as never);
+  const faulty = await checks(
+    standIn({
+      ...beside(undefined),
+      text: BUG_FIXER.replace('**Check:** The issue', 'The issue'),
+    }),
+  );
   assert.deepEqual(faulty, [
     {
       message:
@@ -179,6 +187,21 @@ test('what is wrong with the file is found at its lines, and a file beside it th
     (other[0] as { message: string }).message,
     /^bug-fixer\.adp is not the registration of this behavior model/,
   );
-  assert.deepEqual(await checks({ text: '# Agent\n', name: 'a.md' } as never), []);
+  assert.deepEqual(await checks(standIn({ text: '# Agent\n', name: 'a.md' })), []);
   assert.ok(userTools().checks?.abm);
+});
+
+test('the agent arranges the diagram, which changes the registration beside the file alone', () => {
+  const one = present(
+    agent.functions.find(fn => fn.name === 'arrange_diagram'),
+    'arrange_diagram',
+  );
+  assert.equal(agent.beside?.('triage.behavior.md'), 'triage.behavior.adp');
+  const node = readBehavior(OUTAGE_TRIAGE).nodes[1];
+  const registration = writeRegistration(readRegistration(undefined), new Map([[node.id, { x: 10, y: 400 }]]));
+  const done = one.run(OUTAGE_TRIAGE, {}, { file: 'triage.behavior.md', beside: registration });
+  assert.equal(done.document, undefined);
+  assert.equal(readRegistration(done.beside).layout.size, 0);
+  assert.throws(() => one.run(OUTAGE_TRIAGE, {}, { beside: done.beside }), /already arranged/);
+  assert.throws(() => one.run(OUTAGE_TRIAGE, {}), /no registration/);
 });

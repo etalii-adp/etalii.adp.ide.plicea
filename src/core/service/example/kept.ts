@@ -3,7 +3,7 @@
    form on disk says so (src/core/disk/yaml-document.ts); a text document is its text and not an object around it; and a
    document that holds items of its own (an ontology model its entity types) names them in its file, as the form of its
    kind says (src/core/platform/service/inside.ts). */
-import { textFormOf } from '../../disk/document';
+import { textFormOf } from '../../loader/documents';
 import { isOwnAdp } from '../../storage/rules';
 import type { HeldItem } from '../../platform/service/inside';
 import { insideFormOf } from '../../loader/service/insides';
@@ -25,7 +25,7 @@ export const textOf = (file: string): string => (file.endsWith('\n') ? file.slic
 const written = (value: unknown): string => fileOf(JSON.stringify(value, null, 2));
 
 /* the file of a document, from the text its tool reads; nameOf gives the name of an item. A document that is an .adp
-   of its own, read and written in the form of its file (src/core/disk/document.ts), is its file as it is, to the
+   of its own, read and written in the form of its file (src/core/loader/documents.ts), is its file as it is, to the
    line end it ends in. */
 export function keptOf(kind: KeptKind, text: string, nameOf: (id: string) => string): string {
   if (isOwnAdp(kind)) {

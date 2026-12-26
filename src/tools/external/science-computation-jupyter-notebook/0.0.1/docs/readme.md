@@ -13,7 +13,7 @@ An editor for Jupyter notebooks: a column of code, Markdown and raw cells with t
 - Change a cell's type, id, tags and other metadata in the Properties, and the notebook's title, authors, kernel and language.
 - See everything the notebook format refuses, with the place it is at, in the Problems panel; an older notebook can be upgraded to the current format, and a notebook whose cells share an id can give each its own.
 - Link a cell from anywhere in the project by its heading, and open the notebook at that cell.
-- Let the agent read the notebook and add, change, move, split, merge and remove cells, and work on a notebook together with others through Collaborate.
+- Let the agent read the notebook and add, change, move, split, merge and remove cells, set metadata and upgrade an older notebook, and work on a notebook together with others through Collaborate.
 - Undo and Redo every change, whether it was typed, made from the Properties or made by the agent.
 
 Nothing in a notebook runs when it is opened: the outputs shown are the ones it was saved with, and the pictures and tables of an output are shown without any of its scripts.

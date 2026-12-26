@@ -4,12 +4,12 @@
    - Members: the folders its members name, each with the projects of the hierarchy it takes, opened from their rows; a
      project of the hierarchy is added from a list, or a folder by its path (packages/*);
    - Dependencies: the packages of its groups, as pytest and mypy, which everyone who works on it has;
-   - Output: what the last install, compiling, run of tests or program wrote.
 
    Above them stands the bar of actions: Install, Compile, the program to run of its projects with its parameters, Run,
    Debug and Stop (library-python's RunBar). Every change is written into the TOML in place, one step of Undo, so the
    file stays what uv and a person wrote; what is wrong with it is listed in the Problems by the tool's checks. Which
    program runs is this browser's, as PyCharm keeps a run configuration beside the project rather than in it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { h, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { toolBy, type Item, type Shown, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -34,7 +34,7 @@ export const TYPE = `adp/${kind.called}`;
 const PROJECT_KIND = 'pyproj';
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Members', 'Dependencies', 'Output'] as const;
+export const PAGES = ['Members', 'Dependencies'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** A member of the workspace as its row shows it: its path, and the projects of the hierarchy it takes. */
@@ -103,7 +103,12 @@ export function usePythonSolution(shown: PythonSolutionShown): PythonSolutionVie
 }
 
 /** What is typed in the designer before it is added: a project chosen, or a folder by its path. */
-export function useTyped() {
+export function useTyped(): {
+  chosen: string;
+  choose: Dispatch<StateUpdater<string>>;
+  path: string;
+  setPath: Dispatch<StateUpdater<string>>;
+} {
   const [chosen, choose] = useState('');
   const [path, setPath] = useState('');
   return { chosen, choose, path, setPath };

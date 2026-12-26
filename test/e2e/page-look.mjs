@@ -292,9 +292,9 @@ async function ofClone() {
 const reads = [];
 let failed = '';
 try {
-  reads.push(['the online version', await ofOnline()]);
+  reads.push({ where: 'the online version', read: await ofOnline() });
   if (!write) {
-    reads.push(['a real workspace', await ofClone()]);
+    reads.push({ where: 'a real workspace', read: await ofClone() });
   }
 } catch (error) {
   failed = String(error.message).split('\n').slice(0, 6).join('\n');
@@ -308,7 +308,8 @@ if (failed) {
 }
 /* every part is read of at least one page, so a part that is no longer drawn is seen */
 const names = PAGES.map(one => one.name);
-for (const [where, { look }] of reads) {
+for (const { where, read } of reads) {
+  const { look } = read;
   const missing = Object.keys(PARTS).filter(part => !names.some(name => look.dark[name].Desktop[part]));
   if (missing.length) {
     console.log(`FAIL  no page of the example draws in ${where}: ${missing.join(', ')}`);
@@ -386,7 +387,7 @@ const written = ({ look, sizes, text }) => {
 };
 
 if (write) {
-  writeFileSync(RECORD, written(reads[0][1]));
+  writeFileSync(RECORD, written(reads[0].read));
   console.log(`Written: ${RECORD}`);
   process.exit(0);
 }
@@ -452,7 +453,7 @@ function differsFrom({ look, sizes, text }) {
   return { differs, sameText };
 }
 let wrong = 0;
-for (const [where, read] of reads) {
+for (const { where, read } of reads) {
   const { differs, sameText } = differsFrom(read);
   if (differs.length) {
     wrong++;

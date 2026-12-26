@@ -6,7 +6,7 @@
 import { Refused } from '../../../storage/backend';
 import { Levels } from '../../../storage/gen/adp/storage/v1/levels_pb';
 import { Solution } from '../../../storage/gen/adp/storage/v1/solution_pb';
-import { isFlow } from '../../../disk/settings';
+import { isFlow } from '../../../platform/adp-file';
 import { options } from '../../common/catalogue/kinds';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';

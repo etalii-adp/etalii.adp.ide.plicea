@@ -6,7 +6,7 @@
 import type { MenuEntry } from '../popups';
 import { KEYS } from '../keys';
 
-import { EDITS, type EditCommand, type Edits } from '../tool/types';
+import { EDITS, type EditCommand, type Edits } from '../../contract/types';
 export { EDITS, type EditCommand, type Edits };
 
 /* what the document that shows takes, asked whenever a menu opens or a key is pressed, so it is what is true then */

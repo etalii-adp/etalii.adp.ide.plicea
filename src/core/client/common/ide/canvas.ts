@@ -50,6 +50,7 @@ import {
 } from '../tool/shared/select';
 import { relate as relateFrom, thingAt } from '../tool/shared/relate';
 import { present } from '../../../platform/present';
+import { drop } from '../../../platform/drop';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of
@@ -917,14 +918,14 @@ const on: CanvasActions = {
         .map(([one, j]) => [one, { ...canvas.places[j] }]),
     );
     let moved = false;
-    const move = (dx: number, dy: number): void | false => {
+    const move = (dx: number, dy: number): boolean => {
       /* the document area shows something else: what was being moved no longer shows */
       const now = goingOn(canvas);
       if (!now) {
         return false;
       }
       if (!moved && still(dx, dy)) {
-        return;
+        return true;
       }
       if (!moved && !among) {
         choose([id]);
@@ -941,6 +942,7 @@ const on: CanvasActions = {
         }
       });
       paint();
+      return true;
     };
     const up = (): void => {
       holding = null;
@@ -1026,7 +1028,9 @@ const on: CanvasActions = {
       openedProject()
         .levels.resetLayout(level)
         .then(() => {
-          update('views', all => void delete all[level.id]);
+          update('views', all => {
+            drop(all, level.id);
+          });
           /* the Properties say where the settings are from, which is its .adp alone from now on */
           toolChanged({ view: true, sheet: true });
         }, refused);

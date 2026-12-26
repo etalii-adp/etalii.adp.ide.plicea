@@ -41,4 +41,27 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   },
   resolve_assessment: { title: 'Resolve or reopen an assessment', effect: { does: 'changes' } },
   remove_assessment: { title: 'Remove an assessment', effect: { does: 'removes' } },
+  read_lists: {
+    title: 'Read the lists and filters',
+    effect: { does: 'reads' },
+    when: 'Use it before you change a tag, a category, a state or a stored filter.',
+  },
+  add_list_member: {
+    title: 'Add a category or a state',
+    effect: { does: 'adds' },
+    examples: [{ list: 'state', name: 'deferred', colour: 'orange' }],
+  },
+  change_list_member: {
+    title: 'Change a tag, a category or a state',
+    effect: { does: 'changes' },
+    examples: [{ list: 'tag', name: 'legal', new_name: 'compliance', colour: 'purple' }],
+  },
+  remove_list_member: { title: 'Remove a tag, a category or a state', effect: { does: 'removes' } },
+  store_filter: {
+    title: 'Store a filter',
+    effect: { does: 'adds' },
+    examples: [{ name: 'Open legal work', query: '#legal @proposed' }],
+  },
+  rename_filter: { title: 'Rename a stored filter', effect: { does: 'changes' } },
+  remove_filter: { title: 'Remove a stored filter', effect: { does: 'removes' } },
 };

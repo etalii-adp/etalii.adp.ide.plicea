@@ -5,14 +5,14 @@
    units under one unit is their order in the list of units. The agent changes a chart with these as a person does, so
    nothing here reads a page. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
-import type { LineType, OrgDocument, OrgLine, OrgUnit, UnitSort, UnitType } from '../document';
+import type { LineKind, OrgDocument, OrgLine, OrgUnit, UnitSort, UnitKind } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 
 type Doc = OrgDocument;
 type Read = DeepReadonly<OrgDocument>;
 
 /* each type of unit: what it is called, its sort, its icon, and the type a unit added under it is of */
-export const TYPES: Readonly<Record<UnitType, { label: string; sort: UnitSort; icon: string; below: UnitType }>> = {
+export const TYPES: Readonly<Record<UnitKind, { label: string; sort: UnitSort; icon: string; below: UnitKind }>> = {
   organization: { label: 'Organization', sort: 'structure', icon: 'building', below: 'division' },
   division: { label: 'Division', sort: 'structure', icon: 'layers', below: 'department' },
   department: { label: 'Department', sort: 'structure', icon: 'briefcase', below: 'team' },
@@ -23,7 +23,7 @@ export const TYPES: Readonly<Record<UnitType, { label: string; sort: UnitSort; i
   committee: { label: 'Committee', sort: 'logical', icon: 'balance', below: 'person' },
   project: { label: 'Project', sort: 'logical', icon: 'flag', below: 'person' },
 };
-export const UNIT_TYPES = Object.keys(TYPES) as UnitType[];
+export const UNIT_TYPES = Object.keys(TYPES) as UnitKind[];
 /* each sort: what it is called, and the colour of its units */
 export const SORTS: Readonly<Record<UnitSort, { label: string; colour: string }>> = {
   structure: { label: 'Structure', colour: 'blue' },
@@ -31,18 +31,18 @@ export const SORTS: Readonly<Record<UnitSort, { label: string; colour: string }>
   logical: { label: 'Logical', colour: 'purple' },
 };
 /* each type of line: what it is called, and what it says from one unit to the other */
-export const LINE_TYPES: Readonly<Record<LineType, { label: string; says: string }>> = {
+export const LINE_TYPES: Readonly<Record<LineKind, { label: string; says: string }>> = {
   dotted: { label: 'Dotted line', says: 'reports with a dotted line to' },
   member: { label: 'Membership', says: 'is a member of' },
   'works-with': { label: 'Works with', says: 'works with' },
 };
-export const LINE_TYPE_NAMES = Object.keys(LINE_TYPES) as LineType[];
+export const LINE_TYPE_NAMES = Object.keys(LINE_TYPES) as LineKind[];
 
 /* what a unit is called that a person did not name */
-export const newName = (type: UnitType): string => `New ${TYPES[type].label.toLowerCase()}`;
+export const newName = (type: UnitKind): string => `New ${TYPES[type].label.toLowerCase()}`;
 /* the type of a unit, where it says one the tool knows; a team where it does not */
-export const typeOf = (type: string | undefined): UnitType =>
-  type !== undefined && Object.hasOwn(TYPES, type) ? (type as UnitType) : 'team';
+export const typeOf = (type: string | undefined): UnitKind =>
+  type !== undefined && Object.hasOwn(TYPES, type) ? (type as UnitKind) : 'team';
 export const sortOf = (type: string | undefined): UnitSort => TYPES[typeOf(type)].sort;
 /* the colour of a unit, that of its sort */
 export const colourOf = (type: string | undefined): string => `var(--${SORTS[sortOf(type)].colour})`;
@@ -154,7 +154,7 @@ export function linesOf(doc: Read, at: number): number[] {
 
 /* A new unit of a type under the unit of an id (at the top where there is none), after the units under it, or right
    after the unit at after; answers it as the element to mark. */
-export function addUnit(doc: Doc, type: UnitType, parent?: string, name?: string, after?: number): string {
+export function addUnit(doc: Doc, type: UnitKind, parent?: string, name?: string, after?: number): string {
   const unit: OrgUnit = { id: freeId(doc), name: name?.trim() || newName(type), type };
   if (parent !== undefined && unitOf(doc, parent) >= 0) {
     unit.parent = parent;
@@ -170,7 +170,7 @@ export function addUnit(doc: Doc, type: UnitType, parent?: string, name?: string
   return `u.${doc.units.push(unit) - 1}`;
 }
 /* Tab: a unit under one, of the type its type takes below it; Enter: one beside it, of its type, right after it */
-export function addBelow(doc: Doc, at: number, type?: UnitType): string {
+export function addBelow(doc: Doc, at: number, type?: UnitKind): string {
   const unit = doc.units[at];
   if (!unit) {
     return addUnit(doc, type ?? 'organization');
@@ -178,7 +178,7 @@ export function addBelow(doc: Doc, at: number, type?: UnitType): string {
   return addUnit(doc, type ?? TYPES[typeOf(unit.type)].below, unit.id);
 }
 /* Adds a unit beside the one at a place, under the same parent, and says its id. */
-export function addBeside(doc: Doc, at: number, type?: UnitType): string {
+export function addBeside(doc: Doc, at: number, type?: UnitKind): string {
   const unit = doc.units[at];
   if (!unit) {
     return addUnit(doc, type ?? 'organization');
@@ -329,7 +329,7 @@ export function foldAll(doc: Doc, folded: boolean): void {
 export const shows = (doc: Read, at: number): boolean => !above(doc, at).some(up => doc.units[up].folded);
 
 /* Why a line between two units cannot be, by their ids; nothing where it can. */
-export function whyNotLine(doc: Read, from: string, to: string, type: LineType): string | null {
+export function whyNotLine(doc: Read, from: string, to: string, type: LineKind): string | null {
   if (from === to) {
     return 'A line joins two units, not a unit with itself.';
   }
@@ -342,7 +342,7 @@ export function whyNotLine(doc: Read, from: string, to: string, type: LineType):
   return null;
 }
 /* Makes a line from one unit to another, by their places, and answers it; nothing where it cannot be. */
-export function addLine(doc: Doc, from: number, to: number, type: LineType = 'dotted', label?: string): string {
+export function addLine(doc: Doc, from: number, to: number, type: LineKind = 'dotted', label?: string): string {
   const [one, other] = [doc.units[from]?.id, doc.units[to]?.id];
   if (one === undefined || other === undefined || whyNotLine(doc, one, other, type)) {
     return '';

@@ -7,6 +7,7 @@
    another shape in the example projects. Left as they are: the numbers of requirements (GOAL-1, REQ-1.2; Peter's
    choice, 2026-12-16), and the catalogue of the examples (examples.yaml, history.yaml, source/), whose ids are the
    names of examples and hosting services rather than ids of items. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +27,7 @@ import {
 /* the 128 bits of a ShortGuid, as the 32 hex digits of a UUID */
 const hexOf = (id: string): string =>
   [...id]
-    .reduce((sum, digit) => sum * 36n + BigInt(parseInt(digit, 36)), 0n)
+    .reduce((sum, digit) => sum * 36n + BigInt(Number.parseInt(digit, 36)), 0n)
     .toString(16)
     .padStart(32, '0');
 
@@ -39,7 +40,7 @@ test('a new id is a random UUID (version 4) in base 36, 25 characters of 0-9 and
     const hex = hexOf(id);
     assert.equal(hex.length, 32, id);
     assert.equal(hex[12], '4', `${id} is a UUID of version 4`);
-    assert.match(hex[16]!, /[89ab]/, `${id} is a UUID of the variant of RFC 9562`);
+    assert.match(present(hex[16], 'hex[16]'), /[89ab]/, `${id} is a UUID of the variant of RFC 9562`);
     made.add(id);
   }
   assert.equal(made.size, 20000);
@@ -69,7 +70,7 @@ test('an operation that is run again makes the ids it made the first time, in th
   more = true;
   const third = operation([]);
   assert.deepEqual(third.slice(0, 2), first);
-  assert.ok(isShortGuid(third[2]) && !first.includes(third[2]!));
+  assert.ok(isShortGuid(third[2]) && !first.includes(present(third[2], 'third[2]')));
   assert.deepEqual(operation([]), third);
   /* outside it, ids are new again */
   assert.ok(!first.includes(newShortGuid()));
@@ -94,7 +95,7 @@ test('an id of before is read as a ShortGuid: a shorter one of 0-9 and a-z padde
   /* the 10 characters of a Link, the 12 of a node of a mind map: the same number, padded */
   assert.equal(asShortGuid('k3x9a0b1c2'), '000000000000000k3x9a0b1c2');
   assert.equal(asShortGuid('fs4m1a0r8kqe'), '0000000000000fs4m1a0r8kqe');
-  assert.equal(BigInt(parseInt('k3x9a0b1c2', 36)), BigInt('0x' + hexOf(asShortGuid('k3x9a0b1c2'))));
+  assert.equal(BigInt(Number.parseInt('k3x9a0b1c2', 36)), BigInt('0x' + hexOf(asShortGuid('k3x9a0b1c2'))));
   /* what is not of that alphabet is the ShortGuid of its text */
   assert.equal(asShortGuid('decision-to-go'), shortGuidOf('decision-to-go'));
   assert.equal(asShortGuid('T-1001'), shortGuidOf('T-1001'));
@@ -118,11 +119,16 @@ test('a starter names its parts and is given new ids for them each time, the sam
   const first = withShortGuids(starter, ['one', 'two', 'l1']);
   const second = withShortGuids(starter, ['one', 'two', 'l1']);
   const [one, two] = first.elements.map(element => element.id);
-  assert.ok([one, two, first.links[0]!.id].every(isShortGuid));
-  assert.deepEqual(first.links[0], { id: first.links[0]!.id, from: one, to: two, note: 'One' });
-  assert.equal(first.elements[0]!.name, 'One', 'a text that is no name it is given stays');
-  assert.notEqual(second.elements[0]!.id, one);
-  assert.equal(starter.elements[0]!.id, 'one', 'the starter itself stays as it is');
+  assert.ok([one, two, present(first.links[0], 'first.links[0]').id].every(isShortGuid));
+  assert.deepEqual(first.links[0], {
+    id: present(first.links[0], 'first.links[0]').id,
+    from: one,
+    to: two,
+    note: 'One',
+  });
+  assert.equal(present(first.elements[0], 'first.elements[0]').name, 'One', 'a text that is no name it is given stays');
+  assert.notEqual(present(second.elements[0], 'second.elements[0]').id, one);
+  assert.equal(present(starter.elements[0], 'starter.elements[0]').id, 'one', 'the starter itself stays as it is');
 });
 
 const files = (folder: string, keep: (path: string) => boolean): string[] =>
@@ -148,7 +154,7 @@ const MADE = /\.toString\(36\)|0123456789abcdefghijklmnopqrstuvwxyz|\brandomUUID
 
 test('the sources make no id but through src/core/platform/ids.ts', () => {
   const found: string[] = [];
-  for (const file of files('src', path => /\.(ts|tsx|mjs)$/.test(path) && !/\/tests\//.test(path))) {
+  for (const file of files('src', path => /\.(ts|tsx|mjs)$/.test(path) && !path.includes('/tests/'))) {
     if (ELSEWHERE.has(file)) {
       continue;
     }
@@ -177,7 +183,7 @@ test('every id of the example projects is a ShortGuid, the numbers of requiremen
   for (const file of files('examples', path => DOCUMENT.test(path) && !CATALOGUE.test(path))) {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(ID)) {
-      const id = match[1] ?? match[2] ?? match[3]!;
+      const id = match[1] ?? match[2] ?? present(match[3], 'match[3]');
       seen++;
       if (!isShortGuid(id)) {
         found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${id}`);

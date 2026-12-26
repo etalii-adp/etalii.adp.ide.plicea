@@ -251,7 +251,9 @@ await test('one line: a row added, a cell changed and a property renamed are eac
   another,
   errors,
 }) => {
-  let { program, clone, page } = await charging(another, errors, { keep: true });
+  const begun = await charging(another, errors, { keep: true });
+  const { clone, page } = begun;
+  let { program } = begun;
   try {
     await openTool(page, 'Technologies');
     await rowsShow(page, 8);

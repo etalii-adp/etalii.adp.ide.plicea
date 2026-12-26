@@ -61,6 +61,8 @@ message Kind {
   // True where the file of an item is no text, as a picture: the document its tool reads and writes is the bytes of the
   // file as one text in base64 (text is true too).
   bool binary = 22;
+  // True where the tool of the kind builds, tests or runs something whose output the Console tool window shows.
+  bool outputs = 23;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.

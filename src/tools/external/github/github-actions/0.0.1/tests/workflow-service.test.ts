@@ -13,6 +13,7 @@ import { readWorkflow } from '../format/workflow';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const PLICEA = '.github/workflows';
 const ATLAS = 'examples/atlas-platform/.github/workflows';
@@ -28,7 +29,7 @@ const after = (text: string, name: string, args: Record<string, unknown>): strin
   present(run(text, name, args).document, name);
 const job = (text: string, id: string) => present(readWorkflow(text).byId.get(id), id);
 const wrong = async (text: string, beside?: (name: string) => Promise<string | undefined>): Promise<string[]> =>
-  (await checks({ text, beside } as never)).map(one =>
+  (await checks(standIn({ text, beside }))).map(one =>
     typeof one === 'string' ? one : `${one.line ?? 0}: ${one.message}`,
   );
 

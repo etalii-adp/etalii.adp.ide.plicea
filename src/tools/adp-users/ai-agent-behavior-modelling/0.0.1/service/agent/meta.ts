@@ -39,5 +39,6 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'changes' },
     when: 'Use it to put a node, with everything beneath it, under another node, at the roots, or at another position among its siblings.',
   },
+  arrange_diagram: { title: 'Arrange the diagram', effect: { does: 'changes' } },
   remove_node: { title: 'Remove a node', effect: { does: 'removes' } },
 };

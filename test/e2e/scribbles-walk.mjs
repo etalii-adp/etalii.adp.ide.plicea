@@ -732,8 +732,7 @@ export async function ways(page, name) {
   if (!same(rows, ['Stroke type', 'Size', 'Colour', 'Colour value'])) {
     fail(`the sheet of a pen has the rows ${JSON.stringify(rows)}`);
   }
-  const choices = async label =>
-    field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
+  const choices = label => field(page, label).evaluate(list => [...list.options].map(option => option.textContent));
   if (!same(await choices('Stroke type'), ['Solid', 'Dashed', 'Dotted', 'Dash-dot'])) {
     fail(`the stroke types are ${JSON.stringify(await choices('Stroke type'))}`);
   }
@@ -1015,7 +1014,7 @@ export async function draws(page, { read } = {}) {
   const dot = strokes.find(stroke => !drawn.some(one => one.id === stroke.id));
   drawn.push(dot);
   lines = await written(drawn.length, 'a dot');
-  if (read && !/, width: 0, height: 0, points: \[0, 0\] \}$/.test(lines.find(one => idOf(one) === dot.id))) {
+  if (read && !lines.find(one => idOf(one) === dot.id).endsWith(', width: 0, height: 0, points: [0, 0] }')) {
     fail(`the line of a dot: ${lines.find(one => idOf(one) === dot.id)}`);
   }
 

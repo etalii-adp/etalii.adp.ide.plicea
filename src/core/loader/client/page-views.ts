@@ -2,18 +2,65 @@
    portal asks it (src/core/client/common/ide/portal.ts): the views of each kind and the ways it shows in, the groups of
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
+import type { KeptView, RunConfiguration } from '../../client/contract/contract';
+import type { ToolSetting } from '../../client/contract/types';
+import type { MenuEntry } from '../../client/contract/popups';
 import type { VNode } from 'preact';
-import type { Item, PropGroup, Tool, ToolHost } from '../../client/common/tool/kit';
+import type { Tool, ToolHost } from '../../client/contract/contract';
+import type { Item, PropGroup } from '../../client/contract/types';
 import type { PageTools } from './page-tools';
-import { REPOSITORY, type AddedWay, type ToolClient } from '../../platform/client/statement';
+import type { AddedWay, ToolClient } from '../../client/contract/statement';
+import { REPOSITORY } from '../../platform/kind';
 import { present } from '../../platform/present';
 
 /* whether an item is a Git repository: the project, whose root it is, or a link, which leads to one */
 const isRepository = (item: Item): boolean => !item.pseudo && (!item.parent || !!item.link);
 
+/* what viewsOf gives */
+export interface ViewsOfMade {
+  viewOf: (kind: string) => Tool | undefined;
+  showsOf: (
+    kind: string,
+    item?: Item,
+  ) => ReadonlyArray<
+    | 'canvas'
+    | 'diagram'
+    | 'table'
+    | 'form'
+    | 'map'
+    | 'graph'
+    | 'designer'
+    | 'rich'
+    | 'text'
+    | 'visualize'
+    | 'tests'
+    | 'analysis'
+    | 'structure'
+    | 'history'
+    | 'dependencies'
+    | 'compare'
+    | 'resolve'
+  >;
+  addedOf: (kind: string, way: string, item?: Item) => Tool | undefined;
+  addedByOf: (kind: string, way: string, item?: Item) => string | undefined;
+  addableTo: (item: Item) => Array<{ tool: string; label: string }>;
+  // oxlint-disable-next-line typescript/no-explicit-any -- a view keeps a document of its own tool's type, which no one type of the page names
+  keptOf: (kind: string) => KeptView<any> | undefined;
+  ownTextOf: (kind: string) => boolean;
+  textFileOf: (kind: string) => string | undefined;
+  thumbOf: (kind: string) => (() => VNode) | undefined;
+  besideOf: (kind: string) => ((props: { item: Item; host: ToolHost }) => VNode | null) | undefined;
+  settingsOf: (kind: string) => readonly ToolSetting[];
+  namedTools: () => Array<{ tool?: string; name: string; label: string; settings: readonly ToolSetting[] }>;
+  servingTools: (off?: boolean) => Array<{ tool: string; name: string; label: string; serves: readonly string[] }>;
+  runsOf: (kind: string) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
+  runsAddedTo: () => readonly string[];
+  menuOf: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
+}
+
 /* What draws the items of each kind of a source, and what its tools add to the kinds of others. In the shared view of a
    collaboration (guest), of the ways a person adds to an item the ones that say guests see them alone. */
-export function viewsOf(tools: PageTools, guest = false) {
+export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
   const shown = tools.shown;
   const of = (kind: string): ToolClient | undefined => shown.of(kind);
   /* the ways the tools without a kind add, as far as they came */
@@ -132,7 +179,10 @@ export function viewsOf(tools: PageTools, guest = false) {
 }
 
 /* the groups of the properties of an item, as the tools of a source say them */
-export function propertiesOf(tools: PageTools) {
+export function propertiesOf(tools: PageTools): {
+  linkedOf: (item: Item, host: ToolHost) => false | PropGroup;
+  propertiesOf: (item: Item, host: ToolHost) => false | PropGroup;
+} {
   return {
     /* what a link says of itself, once the tool that says it came; it shows as the element it leads to, so it is asked
        of an item of any kind */

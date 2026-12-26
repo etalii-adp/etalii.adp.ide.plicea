@@ -18,15 +18,17 @@ export function clientHost(document: () => NetDocument): ToolServiceHost & { rea
     item: 'item',
     project: 'project',
     account: 'someone',
-    secret: async () => undefined,
-    setting: async () => undefined,
-    settingOf: async () => undefined,
-    kept: async name => kept.get(name) ?? null,
-    keep: async (name, text) => {
+    secret: () => Promise.resolve(undefined),
+    setting: () => Promise.resolve(undefined),
+    settingOf: () => Promise.resolve(undefined),
+    kept: name => Promise.resolve(kept.get(name) ?? null),
+    keep: (name, text) => {
       kept.set(name, text);
+      return Promise.resolve();
     },
-    forget: async name => {
+    forget: name => {
       kept.delete(name);
+      return Promise.resolve();
     },
     push: topic => {
       pushed.push(topic);
@@ -34,7 +36,7 @@ export function clientHost(document: () => NetDocument): ToolServiceHost & { rea
     pushed,
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: (tool: ToolDeclaring) => callsOf(tool) as ReturnType<ToolServiceHost['io']>,
-    document: async () => JSON.stringify(document()),
+    document: () => Promise.resolve(JSON.stringify(document())),
   };
 }
 /** Makes a call by its name. */

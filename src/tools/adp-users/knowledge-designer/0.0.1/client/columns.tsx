@@ -3,7 +3,7 @@
    new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
-import { type TablePropertyType, HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
+import { type TablePropertyKind, HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
 import {
   addCondition,
   addOption,
@@ -219,7 +219,7 @@ const NewProperty = (props: { shown: TableShown }): VNode => {
         class="in"
         id="kp-type"
         onChange={event => {
-          setType((event.currentTarget as HTMLSelectElement).value as TablePropertyType);
+          setType((event.currentTarget as HTMLSelectElement).value as TablePropertyKind);
         }}
       >
         {EVERY_TYPE.map(one => (
@@ -237,7 +237,7 @@ const NewProperty = (props: { shown: TableShown }): VNode => {
 export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
   shown.host.shell.dialog('New Property', <NewProperty shown={shown} />, 'Add', form => {
     const name = $<HTMLInputElement>('#kp-name', form).value;
-    const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyType;
+    const type = $<HTMLSelectElement>('#kp-type', form).value as TablePropertyKind;
     const relation = type === 'relation' ? relationIn(form) : undefined;
     const rollup = type === 'rollup' ? rollupIn(form) : undefined;
     shown.act(

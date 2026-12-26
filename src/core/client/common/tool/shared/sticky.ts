@@ -5,11 +5,11 @@
    changed and removed. A note may show the text of something else, as a document of the project (shows); what is typed
    in it is then written there (write). */
 import { useRef, useState } from 'preact/hooks';
-import type { DeepReadonly } from '../types';
+import type { DeepReadonly } from '../../../contract/types';
 import { onPlane, type Shown } from '../parts';
 import { still, take } from '../../drag';
 import { KEYS } from '../../keys';
-import type { MenuEntry } from '../../menus';
+import type { MenuEntry } from '../../../contract/popups';
 import { inFull, whenOf } from '../../../../storage/text';
 import { read, tick as ticked } from './markdown';
 import { formatted, keyOnNote, putTyped, typedIn, type StickyActions, type StickyView } from './note';

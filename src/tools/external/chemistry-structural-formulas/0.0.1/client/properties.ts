@@ -72,10 +72,10 @@ const ELEMENT_CHOICES: readonly Choice[] = SYMBOLS.map((symbol): Choice => [symb
     Problems. */
 export function changeBy(
   sheets: Pick<Sheets<CmlBox>, 'host' | 'item' | 'change'>,
-  operation: (structure: Structure) => string | null | void,
+  operation: (structure: Structure) => unknown,
   pick?: string,
 ): Promise<void> {
-  let made: string | null | void = null;
+  let made: unknown;
   return sheets
     .change(
       box => {
@@ -101,7 +101,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
   if (!parts) {
     return null;
   }
-  const run = (operation: (structure: Structure) => string | null | void, pick = element): void =>
+  const run = (operation: (structure: Structure) => unknown, pick = element): void =>
     void changeBy(sheets, operation, pick);
   if (parts.what === 'atom') {
     const found = atomOfKey(structure, element);
@@ -442,7 +442,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
 /* the rows that change the shape of what is selected: Clean Up, the hydrogens, flipping and turning */
 function shapeGroups(
   keys: readonly string[],
-  run: (operation: (structure: Structure) => string | null | void, pick?: string) => void,
+  run: (operation: (structure: Structure) => unknown, pick?: string) => void,
   locked: boolean,
 ): Array<PropGroup | Falsy> {
   const picked = keys.join(' ');
@@ -549,7 +549,7 @@ export function severalOf(
       ),
     )
     .join(' + ');
-  const run = (operation: (structure: Structure) => string | null | void, pick = elements.join(' ')): void =>
+  const run = (operation: (structure: Structure) => unknown, pick = elements.join(' ')): void =>
     void changeBy(sheets, operation, pick);
   return [
     [
