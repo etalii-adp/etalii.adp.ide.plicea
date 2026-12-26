@@ -44,6 +44,7 @@ export const discovery = {
   purpose: 'data',
   about: 'Keep what you know in tables, with views that filter, sort and group.',
   keywords: ['table', 'database', 'spreadsheet', 'list', 'records', 'relations', 'Notion', 'inventory'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

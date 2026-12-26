@@ -26,6 +26,7 @@ export const discovery = {
   purpose: 'ai',
   about: 'Write one prompt for a language model.',
   keywords: ['LLM', 'instructions', 'template', 'writing', 'prompt engineering'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

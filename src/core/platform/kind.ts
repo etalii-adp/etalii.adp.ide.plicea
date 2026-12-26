@@ -114,19 +114,69 @@ export const EVERY_PLACE: readonly ToolPlace[] = ['web', 'local'];
 /* What a person wants to do with a tool, in the order Settings > Tools groups the tools by it in its Structured view: what
    each is called and what it is about. */
 export const PURPOSES = {
-  think: { name: 'Think and decide', about: 'Explore ideas, causes, plans and choices in a picture.' },
-  specify: { name: 'Specify and plan', about: 'Say what has to be made, and keep track of it.' },
-  write: { name: 'Write and read', about: 'Documents, pages and what you keep to read.' },
-  data: { name: 'Data and knowledge', about: 'Describe, connect, question and show what is known.' },
-  map: { name: 'Maps and places', about: 'Everything that has a place on a map.' },
-  code: { name: 'Code', about: 'Solutions, projects, source files and their tests.' },
-  app: { name: 'Apps and websites', about: 'What people see and use: pages, components and apps.' },
-  ai: { name: 'AI and agents', about: 'Models, prompts and what agents do.' },
-  run: { name: 'Services and releases', about: 'Where a solution runs, and how it gets there.' },
-  science: { name: 'Science and music', about: 'Formulas, molecules, notebooks and scores.' },
+  think: {
+    name: 'Think and decide',
+    about: 'Explore ideas, causes, plans and choices in a picture.',
+    field: 'think',
+    icon: 'bulb',
+  },
+  specify: {
+    name: 'Specify and plan',
+    about: 'Say what has to be made, and keep track of it.',
+    field: 'specify',
+    icon: 'checkbox',
+  },
+  write: {
+    name: 'Write and read',
+    about: 'Documents, pages and what you keep to read.',
+    field: 'write',
+    icon: 'text-memo',
+  },
+  data: {
+    name: 'Data and knowledge',
+    about: 'Describe, connect, question and show what is known.',
+    field: 'data',
+    icon: 'table',
+  },
+  map: { name: 'Maps and places', about: 'Everything that has a place on a map.', field: 'map', icon: 'globe' },
+  code: { name: 'Code', about: 'Solutions, projects, source files and their tests.', field: 'software', icon: 'code' },
+  app: {
+    name: 'Apps and websites',
+    about: 'What people see and use: pages, components and apps.',
+    field: 'software',
+    icon: 'window',
+  },
+  ai: { name: 'AI and agents', about: 'Models, prompts and what agents do.', field: 'ai', icon: 'sparkle' },
+  run: {
+    name: 'Services and releases',
+    about: 'Where a solution runs, and how it gets there.',
+    field: 'software',
+    icon: 'server',
+  },
+  science: {
+    name: 'Science and music',
+    about: 'Formulas, molecules, notebooks and scores.',
+    field: 'science',
+    icon: 'beaker',
+  },
   together: { name: 'Work together', about: 'Share the work with others, and keep its history.' },
   parts: { name: 'Libraries', about: 'Parts other tools are made of. You do not use them by themselves.' },
-} as const satisfies Readonly<Record<string, { readonly name: string; readonly about: string }>>;
+} as const satisfies Readonly<
+  Record<string, { readonly name: string; readonly about: string; readonly field?: string; readonly icon?: string }>
+>;
+/* The fields of work a project can be for, as the New Project wizard offers them (etalii.adp spec 127): each purpose
+   says the field it is of (field), and a purpose that says none is no field, as nobody starts a project to use a
+   library. A purpose is its own field, but the three about software, which are one: what that one is called is said
+   here, because no purpose is called so. */
+export const SOFTWARE = 'software';
+export const SOFTWARE_FIELD = {
+  name: 'Software',
+  about: 'Applications, websites and services, from one program to a whole platform.',
+  icon: 'code',
+} as const;
+/** The field a purpose is of, or nothing where it is of none. */
+export const fieldOf = (purpose: Purpose): string | undefined =>
+  (PURPOSES[purpose] as { readonly field?: string }).field;
 export type Purpose = keyof typeof PURPOSES;
 
 /* What a tool says so that a person finds it (Peter, 2026-12-22): what it is used for, what it does in one sentence, and
@@ -136,6 +186,9 @@ export interface ToolDiscovery {
   readonly purpose: Purpose;
   readonly about: string;
   readonly keywords: readonly string[];
+  /* true where a project of its field starts with it until a person chooses otherwise (the New Project wizard); a
+     field has one to four such tools */
+  readonly usual?: true;
 }
 
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.

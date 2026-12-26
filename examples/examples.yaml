@@ -1,5 +1,5 @@
 # The examples the New Project wizard offers a copy of. Each is a folder here that holds a project; its name is the
-# name its project has. `about`, `icon` and `parts` are what the wizard shows of it, `summary` is what the list of
+# name its project has. `about`, `icon` and `parts` are what the wizard shows of it, `field` is the field of work it is of, `summary` is what the list of
 # projects says of a copy, and `branch` is the branch a copy is on. A link of an example that leads into the
 # repository it is in names its root from `inRepository`, this folder in that repository.
 # `repositories` names the folders here that a copy has as repositories of their own, beside the project: each is made
@@ -7,6 +7,7 @@
 inRepository: examples
 examples:
   - id: atlas
+    field: software
     folder: atlas-platform
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
@@ -15,6 +16,7 @@ examples:
     branch: develop
     repositories: [ grid-operator-console, grid-loss-explorer, outage-dashboard, smart-meter-hub, load-forecast-studio, reading-collector ]
   - id: knowledge
+    field: think
     folder: smart-charging-strategy
     about: A grid operator thinks through smart charging, in nine linked tools.
     icon: bulb
@@ -22,6 +24,7 @@ examples:
     summary: Knowledge management · 15 items in 4 areas
     branch: main
   - id: field-service
+    field: software
     folder: field-service-app
     about: The mobile app field technicians work their day in, from the first idea to the stores.
     icon: phone
@@ -29,6 +32,7 @@ examples:
     summary: Application · 6 areas, 41 items · 2 linked repositories
     branch: main
   - id: orchestral
+    field: science
     folder: orchestral-scores
     about: Two large LilyPond scores for orchestra, piano and choir, engraved and played.
     icon: mic

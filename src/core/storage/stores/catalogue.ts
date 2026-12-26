@@ -15,7 +15,9 @@ import type {
   SolutionSizeInfo,
   ToolName,
   ToolWord,
+  WizardFieldInfo,
   WizardQuestionInfo,
+  WizardToolInfo,
 } from '../views';
 
 /* the wizard as it was read: its questions and recipes still say which answers they are for */
@@ -24,6 +26,8 @@ interface Wizard {
   questions: Array<WizardQuestionInfo & { sizes: readonly string[] }>;
   recipes: Array<RecipeInfo & { sizes: readonly string[]; needs: readonly string[] }>;
   areas: RecipeAreaInfo[];
+  fields: WizardFieldInfo[];
+  tools: WizardToolInfo[];
   brief: string;
   briefKind: string;
   examples: ProjectExampleInfo[];
@@ -147,6 +151,7 @@ export class CatalogueStore {
         scale: size.scale,
         parts: size.parts,
         suggests: size.suggests,
+        field: size.field,
       })),
       questions: wizard.questions.map(question => ({
         id: question.id,
@@ -155,6 +160,7 @@ export class CatalogueStore {
         step: question.step === 'delivery' ? 'delivery' : 'technology',
         options: question.options.map(option => ({ id: option.id, label: option.label, about: option.about })),
         sizes: question.sizes,
+        fields: question.fields,
       })),
       recipes: wizard.recipes.map(recipe => {
         const elements = recipe.elements.map(element);
@@ -170,6 +176,28 @@ export class CatalogueStore {
         };
       }),
       areas: wizard.areas.map(area => ({ name: area.name, icon: area.icon })),
+      fields: wizard.fields.map(field => ({
+        id: field.id,
+        label: field.label,
+        about: field.about,
+        icon: field.icon,
+        tools: field.tools,
+        software: field.software,
+      })),
+      tools: wizard.tools.map(tool => ({
+        id: tool.id,
+        kind: tool.kind,
+        label: tool.label,
+        about: tool.about,
+        keywords: tool.keywords,
+        field: tool.field,
+        icon: tool.icon,
+        picture: tool.picture,
+        usual: tool.usual,
+        here: tool.here,
+        option: tool.option,
+        recipe: tool.recipe,
+      })),
       brief: wizard.brief,
       briefKind: wizard.briefKind,
       examples: wizard.examples.map(example => ({
@@ -180,6 +208,7 @@ export class CatalogueStore {
         parts: example.parts,
         branch: example.branch,
         summary: example.summary,
+        field: example.field,
       })),
       hosting: wizard.hosting.map(service => ({
         id: service.id,
@@ -207,6 +236,13 @@ export class CatalogueStore {
     return this.wizard?.examples ?? [];
   }
   /* the services a new project's repository can be set to go to (spec 106) */
+  /* the fields of work a project can be for, and the tools a project can start with (etalii.adp spec 127) */
+  get fields(): readonly WizardFieldInfo[] {
+    return this.wizard?.fields ?? [];
+  }
+  get tools(): readonly WizardToolInfo[] {
+    return this.wizard?.tools ?? [];
+  }
   get hosting(): readonly HostingServiceInfo[] {
     return this.wizard?.hosting ?? [];
   }

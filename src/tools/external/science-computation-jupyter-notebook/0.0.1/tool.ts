@@ -40,6 +40,7 @@ export const discovery = {
   purpose: 'science',
   about: 'Combine code, text and results in one notebook.',
   keywords: ['Jupyter', 'Python', 'data science', 'notebook', 'analysis', 'ipynb', 'computation'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */

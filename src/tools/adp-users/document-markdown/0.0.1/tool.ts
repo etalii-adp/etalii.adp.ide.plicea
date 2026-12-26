@@ -35,6 +35,7 @@ export const discovery = {
   purpose: 'write',
   about: 'Write a document as rich text, kept as Markdown.',
   keywords: ['text', 'notes', 'documentation', 'readme', 'writing', 'report'],
+  usual: true,
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
