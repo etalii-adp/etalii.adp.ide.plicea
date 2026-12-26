@@ -75,7 +75,24 @@ if (process.env.SCREENSHOTS) {
       device.values.set('1.3.6.1.2.1.1.3.0', { ...up, value: String(Number(up.value) + 25) });
     }, 250);
     const another = () => browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark' });
-    const { program, page } = await opened(another, errors, device);
+    for (const [port, alias] of [
+      [2, 'Protection relay, bay 1'],
+      [3, 'Protection relay, bay 2'],
+      [4, 'Weather station'],
+      [5, 'Camera at the gate'],
+    ]) {
+      const oid = `1.3.6.1.2.1.31.1.1.1.18.${port}`;
+      device.values.set(oid, { ...device.values.get(oid), value: alias });
+    }
+    device.values.set('1.3.6.1.2.1.1.6.0', { tag: 'text', value: 'Riverside substation', writes: true });
+    /* what the example says of the public device is not true of this one */
+    const { program, page } = await opened(another, errors, device, text =>
+      text
+        .replace('name: "Public test device"', 'name: "Substation switch"')
+        .replace(/description: "[^"]*"/, 'description: "The switch in the control building."')
+        .replaceAll('eth0', 'Uplink')
+        .replaceAll(/(1\.3\.6\.1\.2\.1\.2\.2\.1\.1[067])\.2\b/g, '$1.1'),
+    );
     const shot = async name => {
       await page.mouse.move(1598, 998);
       await page.waitForTimeout(600);

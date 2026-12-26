@@ -82,8 +82,8 @@ function oidOf(body: Uint8Array): string {
   return [Math.min(2, Math.floor(parts[0] / 40)), parts[0] % 40, ...parts.slice(1)].join('.');
 }
 /* the elements of a sequence, each with its tag */
-function partsOf(data: Uint8Array): { tag: number; body: Uint8Array }[] {
-  const parts: { tag: number; body: Uint8Array }[] = [];
+function partsOf(data: Uint8Array): Array<{ tag: number; body: Uint8Array }> {
+  const parts: Array<{ tag: number; body: Uint8Array }> = [];
   for (let at = 0; at < data.length;) {
     const tag = data[at];
     let length = data[at + 1];

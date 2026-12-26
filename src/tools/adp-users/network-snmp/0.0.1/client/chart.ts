@@ -19,10 +19,10 @@ export interface Laid {
   readonly high: number;
   readonly paths: readonly string[];
 }
-/* a number a scale ends at: 1, 2, 2.5 or 5 of some power of ten */
+/* a number a scale ends at: a round one, not far above the most there is */
 function niceOver(number: number): number {
   const power = 10 ** Math.floor(Math.log10(number));
-  return ([1, 2, 2.5, 5].find(one => one * power >= number) ?? 10) * power;
+  return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8].find(one => one * power >= number) ?? 10) * power;
 }
 /** Where the lines of a chart run; undefined where there is no line to draw yet. */
 export function laidOut(series: readonly Series[]): Laid | undefined {

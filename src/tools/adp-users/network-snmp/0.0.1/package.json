@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-network-snmp",
   "version": "0.0.1",
-  "description": "SNMP Devices shows what switches, routers, printers and other devices say over SNMP, and changes their configuration with undo and redo.",
+  "description": "SNMP Devices shows what switches, routers, printers, power supplies and servers say of themselves over SNMP, and changes their configuration with undo and redo.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -29,6 +29,11 @@
   ],
   "peerDependencies": {
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

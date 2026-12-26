@@ -12,6 +12,8 @@ import type { Reading, State } from '../service/calls/reading';
 
 export const TYPE = 'adp/network-snmp';
 const MOST_SAMPLES = 180;
+/* readings of one value that lie closer together than this, in milliseconds, say little of how fast it rises */
+const APART = 900;
 /* the group that says who a device is: what it is, how long it has run, who looks after it, its name and place */
 export const SYSTEM = [1, 2, 3, 4, 5, 6, 7].map(number => `1.3.6.1.2.1.1.${number}.0`);
 const AT_ONCE = 200;
@@ -37,7 +39,10 @@ function take(known: Known, reading: Reading): void {
     known.values.set(one.oid, one);
     if (one.type !== 'none' && one.type !== 'text' && one.type !== 'hex') {
       const list = known.samples.get(one.oid) ?? [];
-      list.push({ at, value: { type: one.type, value: one.value } });
+      const last = list.at(-1);
+      if (!last || at - last.at >= APART) {
+        list.push({ at, value: { type: one.type, value: one.value } });
+      }
       if (list.length > MOST_SAMPLES) {
         list.shift();
       }
@@ -125,17 +130,14 @@ export function useLive(
     const mine = knownOf(of.id);
     try {
       const watched = (asked.watches ?? []).filter(one => one.device === of.id).map(one => one.oid);
-      await readAll(of, [...new Set([...SYSTEM, ...watched])]);
+      const live = now.current.withPorts && mine.hasPorts ? liveOids(mine.values, portsOf(mine.values)) : [];
+      await readAll(of, [...new Set([...SYSTEM, ...watched, ...live])]);
       redraw();
-      if (now.current.withPorts) {
-        if (mine.hasPorts) {
-          await readAll(of, liveOids(mine.values, portsOf(mine.values)));
-        } else {
-          for (const from of PORT_TABLES) {
-            take(mine, await host.service.call<Reading>(item, 'walk', { device: of.id, from, most: MOST_PORT_VALUES }));
-          }
-          mine.hasPorts = true;
+      if (now.current.withPorts && !mine.hasPorts) {
+        for (const from of PORT_TABLES) {
+          take(mine, await host.service.call<Reading>(item, 'walk', { device: of.id, from, most: MOST_PORT_VALUES }));
         }
+        mine.hasPorts = true;
       }
       mine.error = undefined;
     } catch (error) {
