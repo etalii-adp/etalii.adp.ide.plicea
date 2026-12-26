@@ -1,4 +1,4 @@
-/* What the designers of a solution and of a project look like in every language: the bar of actions at the top, the tabs
+/* What solution and project designers look like in every language: the bar of actions at the top, the tabs
    of the pages under it, and the page that is chosen as fields and lists. The fields are the .fl of tools.css; a list
    (Listing) is a table and the forms that add to it, all in the same columns. What a language shows in them is its own
    library's and tools'. */
@@ -38,7 +38,7 @@ export const CodeDesigner = <Page extends string>({
   unreadable,
   children,
 }: {
-  /* the class the designers of the language go by */
+  /* the class a designer of the language goes by */
   tool: string;
   bar: ComponentChildren;
   label: string;

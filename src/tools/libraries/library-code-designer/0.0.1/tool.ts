@@ -1,5 +1,5 @@
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. The code
-   designer library is what the designers of a solution and of a project share in every language (.NET, Node.js, Python
+   designer library is what solution and project designers share in every language (.NET, Node.js, Python
    and Rust): the bar of actions, the tabs of the pages and the page under them, and the one set of columns that the
    fields, the lists and the rows that add to a list stand in, so that they line up alike in each of them
    (client/designer.tsx). It has no kind: it cannot be placed in the hierarchy (etalii.adp spec 113, FR-007). */

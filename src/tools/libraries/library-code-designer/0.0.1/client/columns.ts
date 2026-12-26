@@ -1,5 +1,5 @@
 /* The columns the lists of a solution's or a project's designer are made of. A list names its columns, and its header,
-   its rows and the rows that add to it all stand in them; the widths are the same in every list of every designer
+   its rows and the rows that add to it all stand in them; the widths are the same in every list of each of them
    (view.css), so what stands under each other lines up. */
 
 /** What a column holds: the name of the entry, a value that takes the room there is, where it comes from, what it is

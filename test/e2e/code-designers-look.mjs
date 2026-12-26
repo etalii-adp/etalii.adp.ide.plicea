@@ -1,4 +1,4 @@
-/* The designers of a solution and of a project in .NET, Node.js, Python and Rust line up: node
+/* Solution and project designers in .NET, Node.js, Python and Rust line up: node
    test/e2e/code-designers-look.mjs
 
    It opens a solution and a project of each language of the Atlas Platform in the online version and measures every
@@ -119,7 +119,7 @@ await browser.close();
 await site.close();
 
 if (errors.length) {
-  console.log(`FAIL  the designers of solutions and projects do not line up\n      ${errors.join('\n      ')}`);
+  console.log(`FAIL  solution and project designers do not line up\n      ${errors.join('\n      ')}`);
   process.exit(1);
 }
-console.log(`ok    the designers of solutions and projects line up: ${pages} pages measured`);
+console.log(`ok    solution and project designers line up: ${pages} pages measured`);

@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-code-designer",
   "version": "0.0.1",
-  "description": "The parts that the designers of a solution and of a project share in every language: the bar of actions, the tabs of the pages, and the columns their fields, lists and buttons line up in.",
+  "description": "The parts that solution and project designers share in every language: the bar of actions, the tabs of the pages, and the columns their fields, lists and buttons line up in.",
   "keywords": [
     "plicea",
     "plicea-tool",
