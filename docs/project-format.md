@@ -945,6 +945,7 @@ flows: []
 | Kind | Its file | What was read before, and still is |
 | --- | --- | --- |
 | Sankey diagram | `<name>.adp` | `<name>.skv`, JSON |
+| Scene story | `<name>.adp`, beside the scene it names | |
 | Organization structure | `<name>.adp` | `<name>.org.json`, JSON |
 | PDF document | `<name>.adp`, beside its PDF file | `<name>.pdf.json`, JSON |
 | .NET C# Project Structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
@@ -1035,5 +1036,21 @@ A USD scene (`adp/scene-usd`) is one `.usda` file, a layer of [Universal Scene D
 - A prim that moves has those operations written as values over time (`double3 xformOp:translate.timeSamples = { 0: (0, 2, 0), 48: (4, 2, 0), }`): a key is one of its times with the value there, one to a line, in the order of their times. Setting the first key of a prim writes all three operations so, as the prim stood, and taking the last key of an operation away makes it say that one value again. A layer that says no `endTimeCode` gets a `startTimeCode` and an `endTimeCode` with its first key, two seconds apart or as far as the key reaches.
 
 A scene whose text cannot be read is an error in the Problems on the line it goes wrong, and so are a property written twice, a value that is not one its attribute takes, a material binding that leads to no material, a mesh whose points and faces do not fit and a file it names that is not there; a path that leads to no prim, an operation its order does not name, a layer without a default prim and a file that is not shown here are warnings. Of a model the errors are what glTF 2.0 refuses: an index that leads to nothing, an accessor that reaches past its buffer, a buffer shorter than it says, a list that is empty, a file it names that is not there; an extension that is not decoded or not known, a rotation that is no turn and a file outside the project are warnings. A binary USD file opened as a text scene is said to be so and is not read there.
+
+A scene story (`adp/scene-story`) is one `<name>.adp` file in YAML beside the scene it is about, written by the rules of section 19: after what identifies it, `story` is the version of the form (1) and `scene` the path of a `.usda` file from the folder the story is in, never out of it. `shots` is the storyline, in its order: each shot has an `id`, a `name`, the `seconds` it is shown (0.1 to 3600), and where given the `camera` it is seen through (the path of a Camera prim), the time codes it runs `from` and `to`, and its `caption`. `interactions` say what a click does: each has an `id`, a `name`, the prim that is clicked (`on`, a path; a click on anything under it counts), and `does`, which is `go` with the id of a `shot`, or `say` with a `text`. `effects` are drawn on the scene: each has an `id`, a `name`, a `kind` (`smoke`, `sparks`, `glow` or `pulse`), the prim it is drawn at (`on`), and where given its `color` (`#rrggbb`), its `size` (above 0, 100 at most; 1 where not given) and the ids of the `shots` it is drawn in, every shot where none is named. Every id is a ShortGuid. The scene is read beside the story when either changes: a scene that is not there, a camera that is none, a prim the scene does not have, a shot that is not there and a time code outside what the scene moves over are in the Problems. Plicea never writes the scene for a story.
+
+```yaml
+id: 1ed7zg1kzwnaw511br7rhzwsr
+name: "Morning round"
+kind: adp/scene-story@0.0.1
+story: 1
+scene: "riverside-substation.usda"
+shots:
+  - { id: 6x0m4k2p9q1r8s7t5u3v0w2y4, name: "Transformer T1", camera: "/Substation/TransformerCamera", from: 0, seconds: 5, caption: "Transformer T1 runs warm." }
+interactions:
+  - { id: 0a9b8c7d6e5f4g3h2i1j0k9l8, name: "Open transformer T1", on: "/Substation/Transformer_T1", does: go, shot: 6x0m4k2p9q1r8s7t5u3v0w2y4 }
+effects:
+  - { id: 7m6n5o4p3q2r1s0t9u8v7w6x5, name: "Warm cooling", kind: smoke, on: "/Substation/CoolingFan_T1", size: 0.6, shots: [6x0m4k2p9q1r8s7t5u3v0w2y4] }
+```
 
 A binary USD scene (`adp/scene-usd-binary`) is one `.usdz`, `.usdc` or `.usd` file: a package, which is a zip archive that holds a layer first and the pictures it uses, each kept as it is, or a crate file, the binary form of a layer. Plicea reads it to show it and never writes it. A file that is none of these is an error in the Problems, and so are a crate file that cannot be read, a package whose first file is no layer and a file of a package that is compressed; a file of a package that does not start at a multiple of 64 bytes is a warning.

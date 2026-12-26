@@ -9,4 +9,5 @@ export * from './gltf/read';
 export * as gltfEdit from './gltf/edit';
 export { assetFindings, glbFindings, gltfFindings } from './gltf/findings';
 export { entriesOf, isCrate, isPackage, readPacked, type Packed, type PackedPrim } from './usd/packed';
+export * as story from './story/document';
 export * from './backend/public';

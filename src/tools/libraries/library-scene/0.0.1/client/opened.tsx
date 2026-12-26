@@ -120,6 +120,7 @@ const SceneView = <P,>(props: SceneShown & { adapter: Adapter<P> }): VNode => {
           data-ready={shown.note.startsWith('Opening') ? undefined : 'true'}
         >
           {shown.note ? <p class="scene-says">{shown.note}</p> : ''}
+          {shown.caption ? <p class="scene-caption">{shown.caption}</p> : ''}
         </div>
         {clip ? (
           <div class="scene-time">

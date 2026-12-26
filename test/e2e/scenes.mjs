@@ -6,7 +6,8 @@
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
    what moves is played, and a prim is given keys of where it is over time; a material of
-   a scene and of a model is given a picture, and the physics of a scene is tried out. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   a scene and of a model is given a picture, the physics of a scene is tried out, and
+   a story of a scene is played. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
    USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
@@ -196,6 +197,56 @@ await test('the physics of a scene is tried out on the bar of time, and the file
   await valued(page, 'Position Y', '3.4', 'trying out the physics changed the file');
   await page.locator('#doc .scene-time').getByLabel('Animation').selectOption({ label: 'Stage time' });
   await until(page, async () => (await moment.textContent()) === 'Time code 0', 'the stage time does not come back');
+});
+
+await test('a story of a scene plays its shots through their cameras, with captions, and its Properties change it', async page => {
+  await open(page, 'Morning round');
+  const moment = page.locator('#doc .scene-moment');
+  const caption = page.locator('#doc .scene-caption');
+  const camera = page.getByLabel('Look through');
+  const shot = name => page.locator('#doc .scene-row', { hasText: name });
+  const says = async (what, text) =>
+    until(page, async () => (await what.textContent()) === text, `it does not say "${text}"`);
+  await says(moment, 'Shot 1 of 4: Arrival at the gate');
+  await says(caption, 'Riverside substation feeds the eastern ring of the Atlas grid.');
+  assert((await camera.inputValue()) === '/Substation/GateCamera', 'the first shot is not seen through its camera');
+  /* a shot of the outline is gone to from its menu */
+  await shot('Transformer T1').click({ button: 'right' });
+  await menuItem(page, 'Go to This Shot').click();
+  await says(moment, 'Shot 2 of 4: Transformer T1');
+  assert((await camera.inputValue()) === '/Substation/TransformerCamera', 'the shot is not seen through its camera');
+  /* its Properties change it, and Undo takes that back */
+  await shot('Transformer T1').click();
+  await valued(page, 'Shown for', '5', 'the Properties do not say how long the shot is shown');
+  /* a longer text is taken once its field is left */
+  await field(page, 'Caption').fill('The fan of T1 is replaced on Friday.');
+  await field(page, 'Caption').press('Tab');
+  await quiet(page);
+  await says(caption, 'The fan of T1 is replaced on Friday.');
+  await shot('Transformer T1').focus();
+  await page.keyboard.press(`${KEYS.mod}+z`);
+  await says(caption, 'Transformer T1 runs warm: the fan of its cooling is due for replacement.');
+  /* the Toolbox adds a shot after the one that is selected, and Delete takes it away */
+  await entry(page, 'Shot').dblclick();
+  await until(page, async () => (await parts(page).count()) === 5, 'the Toolbox adds no shot');
+  await until(
+    page,
+    async () => (await shot('Shot 5').getAttribute('aria-selected')) === 'true',
+    'the new shot is not selected, after the one that was',
+  );
+  assert(
+    (await parts(page).nth(2).textContent())?.startsWith('Shot 5'),
+    'the new shot is not after the one that was selected',
+  );
+  await shot('Shot 5').focus();
+  await page.keyboard.press('Delete');
+  await until(page, async () => (await parts(page).count()) === 4, 'Delete takes no shot away');
+  /* the interactions and the effects are tabs of the outline */
+  await tab(page, 'Interactions');
+  await until(page, async () => (await shot('Ask the drone').count()) === 1, 'the interactions are not listed');
+  await tab(page, 'Effects');
+  await until(page, async () => (await shot('Arcing contact').count()) === 1, 'the effects are not listed');
+  await quiet(page);
 });
 
 await test('a material of a scene reads its colour from a picture, or is a colour alone', async page => {

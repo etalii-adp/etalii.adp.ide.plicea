@@ -21,11 +21,14 @@ import {
 import {
   keepMoment,
   momentOf,
+  putIn,
+  textIn,
   why,
   type Adapter,
   type Box,
   type Built,
   type Clip,
+  type Moment,
   type Row,
   type Section,
   type Working,
@@ -88,6 +91,8 @@ export interface SceneLooks {
     readonly go: (by: -1 | 1) => void;
   } | null;
   readonly said: string;
+  /* what is said under the picture: what a click said, or what the moment that shows says */
+  readonly caption: string;
   readonly play: () => void;
   readonly seek: (seconds: number) => void;
   readonly clip: (id: string) => void;
@@ -104,7 +109,7 @@ const lookName = (id: string, what: string): string => `scene-${what}:${id}`;
 /** What the page of a scene tool holds and does: the document as its adapter reads it, the view, and what is selected. */
 export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks {
   const { host, item, doc, locked } = props;
-  const text = doc?.text ?? '';
+  const text = doc ? textIn(adapter, doc) : '';
   const parsed = useMemo(() => adapter.read(text), [adapter, text]);
   const sections = useMemo(() => adapter.sections(parsed), [adapter, parsed]);
   const unreadable = adapter.unreadable(parsed);
@@ -119,6 +124,9 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   const viewport = useRef<Viewport | null>(null);
   const built = useRef<Built | null>(null);
   const framed = useRef(false);
+  /* the camera what plays last named, and what a click last said */
+  const seen = useRef<string | undefined>(undefined);
+  const [says, setSays] = useState('');
   /* what the callbacks of the viewport read, as it is at the latest draw */
   const now = useRef({ props, parsed, ids, timed });
   now.current = { props, parsed, ids, timed };
@@ -127,7 +135,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   const change = (by: (was: string) => string, pick?: string | (() => string)): void => {
     void now.current.props
       .change(box => {
-        box.text = by(box.text);
+        putIn(adapter, box, by(textIn(adapter, box)));
       }, pick)
       .catch((error: unknown) => {
         host.problems.failed(item, why(error));
@@ -146,6 +154,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     },
     through: lookThrough,
     moment: { clip: now.current.timed.clip, seconds: now.current.timed.seconds },
+    go,
   });
   const menuOf = (keys: readonly string[]): MenuEntry[] => {
     const offer = host.collaboration.offer(item);
@@ -164,6 +173,27 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   function lookThrough(camera: string): void {
     setThrough(camera);
     viewport.current?.lookThrough(camera ? (built.current?.cameras.get(camera) ?? null) : null);
+  }
+  /* puts what plays at a moment, seen through the camera that moment names where what plays names cameras */
+  function put(clip: string, seconds: number): void {
+    const playing = built.current?.playing;
+    playing?.at(clip, seconds);
+    const camera = playing?.through?.(clip, seconds);
+    if (camera !== undefined && camera !== seen.current) {
+      seen.current = camera;
+      lookThrough(camera);
+    }
+  }
+  /* shows another moment, of any clip, and stops there */
+  function go(moment: Moment): void {
+    const clip = built.current?.playing?.clips.find(one => one.id === moment.clip);
+    if (clip) {
+      const at = Math.max(0, Math.min(clip.seconds, moment.seconds));
+      setSays('');
+      put(clip.id, at);
+      viewport.current?.changed();
+      setTimed({ clip: clip.id, seconds: at, playing: false });
+    }
   }
 
   /* the viewport is made once the room is there, and taken down with the page */
@@ -201,6 +231,14 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           (viewport.current = new Viewport(room, kit, {
             pick: (key, adds) => {
               const { ids: had, props: latest } = now.current;
+              const pressed = key && !adds ? adapter.pressed?.(now.current.parsed, key) : undefined;
+              if (pressed) {
+                if (pressed.moment) {
+                  go(pressed.moment);
+                }
+                setSays(pressed.says ?? '');
+                return;
+              }
               latest.pick(key ? (adds ? pickedOf(toggled(had, key)) : key) : adds ? pickedOf(had) : '');
             },
             placed: (key, at) => {
@@ -232,7 +270,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
         const at = now.current.timed;
         const clip = clips.find(one => one.id === at.clip) ?? clips[0];
         if (clip) {
-          made.playing?.at(clip.id, Math.min(at.seconds, clip.seconds));
+          seen.current = undefined;
+          put(clip.id, Math.min(at.seconds, clip.seconds));
         }
         if (!clip || clip.id !== at.clip) {
           setTimed({ clip: clip?.id ?? '', seconds: 0, playing: false });
@@ -246,6 +285,10 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
             view.frame();
           }
         }
+        if (seen.current) {
+          /* framing chose the viewport's own point: what plays is seen through its camera again */
+          lookThrough(seen.current);
+        }
         view.select(now.current.ids);
         said();
         tick(count => count + 1);
@@ -253,6 +296,9 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           if (!stale) {
             if (!host.shell.looked(lookName(item.id, 'view'))) {
               view.frame();
+              if (seen.current) {
+                lookThrough(seen.current);
+              }
             }
             view.changed();
             said();
@@ -302,7 +348,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     let told = 0;
     view.play(passed => {
       at = (at + passed) % clip.seconds;
-      playing.at(clip.id, at);
+      put(clip.id, at);
       told += passed;
       if (told > 0.1) {
         told = 0;
@@ -332,7 +378,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     const clip = clips.find(one => one.id === timed.clip);
     if (clip) {
       const at = stopAt(clip, seconds);
-      built.current?.playing?.at(clip.id, at);
+      setSays('');
+      put(clip.id, at);
       /* what is selected is marked where it is now */
       viewport.current?.changed();
       setTimed({ clip: clip.id, seconds: at, playing: false });
@@ -376,7 +423,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     if (timed.playing && clip) {
       /* it stops at a moment it can be stopped at */
       const at = stopAt(clip, now.current.timed.seconds);
-      built.current?.playing?.at(clip.id, at);
+      put(clip.id, at);
       /* what is selected is marked where it is now */
       viewport.current?.changed();
       setTimed({ clip: clip.id, seconds: at, playing: false });
@@ -448,11 +495,13 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     said:
       built.current?.playing?.said?.(timed.clip, timed.seconds) ??
       `${(Math.round(timed.seconds * 100) / 100).toFixed(2)} s`,
+    caption: says || (built.current?.playing?.caption?.(timed.clip, timed.seconds) ?? ''),
     keyed,
     play,
     seek,
     clip: id => {
-      built.current?.playing?.at(id, 0);
+      setSays('');
+      put(id, 0);
       viewport.current?.draw();
       setTimed({ clip: id, seconds: 0, playing: false });
     },
@@ -485,16 +534,16 @@ export const viewWith =
   <P>(adapter: Adapter<P>): Tool =>
     toolBy(host =>
       host.shell.editor<Box>({
-        text: true,
+        text: !adapter.holds,
         View: given => SceneView({ ...given, adapter }),
-        empty: () => ({ text: adapter.empty() }),
+        empty: () => (adapter.holds ? adapter.holds.empty() : { text: adapter.empty() }),
         ways: adapter.viewOnly ? LOOKS : WAYS,
         offers: adapter.offers,
         search: `Search what a ${adapter.word} is made of`,
         add: (box, adding) => {
           try {
-            const added = adapter.add(box.text, adding.entry, idsOf(adding.picked));
-            box.text = added.text;
+            const added = adapter.add(textIn(adapter, box), adding.entry, idsOf(adding.picked));
+            putIn(adapter, box, added.text);
             return added.keys[0] ?? '';
           } catch (error) {
             host.problems.failed(adding.item, why(error));
@@ -502,10 +551,10 @@ export const viewWith =
           }
         },
         selection: {
-          all: box => adapter.all(adapter.read(box.text)),
+          all: box => adapter.all(adapter.read(textIn(adapter, box))),
           remove: (box, elements) => {
             try {
-              box.text = adapter.remove(box.text, elements);
+              putIn(adapter, box, adapter.remove(textIn(adapter, box), elements));
             } catch (error) {
               host.problems.failed(host.shell.document(), why(error));
             }
@@ -513,7 +562,8 @@ export const viewWith =
         },
         sheet: (box, key, sheets) => {
           try {
-            return adapter.sheet(box.text, adapter.read(box.text), key, sheets, momentOf(sheets.item.id));
+            const held = textIn(adapter, box);
+            return adapter.sheet(held, adapter.read(held), key, sheets, momentOf(sheets.item.id));
           } catch {
             return null;
           }
