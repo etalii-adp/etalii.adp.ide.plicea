@@ -48,10 +48,19 @@ async function test(name, body) {
     console.log(`ok - ${name}`);
   } catch (error) {
     failed++;
+    /* what the page held when it failed: how often each part of a scene's view is on it, and what the page said went
+       wrong, since a view that is there twice is what an error while it was drawn leaves */
+    const held = await page
+      .evaluate(() =>
+        ['scene-outline', 'scene-main', 'scene-room', 'scene-time', 'scene-slider', 'scene-moment']
+          .map(part => `${part} ${document.querySelectorAll(`#doc .${part}`).length}`)
+          .join(', '),
+      )
+      .catch(() => 'the page is gone');
     console.log(
       `not ok - ${name}\n  ${String(error?.stack ?? error)
         .split('\n')
-        .join(' | ')}`,
+        .join(' | ')}\n  the page held: ${held}\n  the page said: ${errors.join(' | ') || 'nothing'}`,
     );
   } finally {
     await context.close();
