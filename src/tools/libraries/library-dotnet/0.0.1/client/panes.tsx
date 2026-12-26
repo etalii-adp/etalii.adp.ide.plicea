@@ -1,11 +1,10 @@
 /* What the .NET tools draw of building, testing and running, in their designers and their Tests view: the bar of
    actions at the top (the configuration, Build, Run, Debug and Stop, as Rider's and Visual Studio's toolbars
-   offer them) and the output of the last build or run, as a console shows it. What it shows is worked out in
-   runner.ts. */
+   offer them). What a build or a run writes shows in the Console tool window (ide-console). What it shows is worked out
+   in runner.ts. */
 import type { VNode } from 'preact';
-import { useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { DotnetRuns, Written } from './runner';
+import type { DotnetRuns } from './runner';
 
 /** The bar of actions of a solution or a project. */
 export const RunBar = ({
@@ -80,40 +79,6 @@ export const RunBar = ({
                   ? 'Built'
                   : ''}
       </span>
-    </div>
-  );
-};
-
-/** What the last build, run of tests or program wrote; none says what it shows before anything was. */
-export const OutputPane = ({
-  lines,
-  clear,
-  title = 'Output',
-  none = 'Nothing was built or run yet.',
-}: {
-  lines: readonly Written[];
-  clear: () => void;
-  title?: string;
-  none?: string;
-}): VNode => {
-  const end = useFollowEnd<HTMLPreElement>(lines);
-  return (
-    <div class="net-output">
-      <div class="net-output-head">
-        <span>{title}</span>
-        <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
-          {ico('trash')}
-        </button>
-      </div>
-      <pre class="net-lines" role="log" ref={end.ref} onScroll={end.onScroll}>
-        {lines.length
-          ? lines.map((one, at) => (
-              <div key={at} class={one.err ? 'net-err' : undefined}>
-                {one.line}
-              </div>
-            ))
-          : none}
-      </pre>
     </div>
   );
 };

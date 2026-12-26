@@ -31,6 +31,13 @@ import {
   testedSaid,
   type RanFor,
 } from '../../../ide/ide-debug/0.0.1/public';
+import {
+  consoleCalls,
+  consoled,
+  consoledOn,
+  stopConsoled,
+  type ConsoleOutput,
+} from '../../../ide/ide-console/0.0.1/public';
 
 /** What a build came to. */
 export interface Built {
@@ -63,17 +70,11 @@ export interface StartedRun {
   readonly run: string;
   readonly command: string;
 }
-/** What the pages are told while a program runs, under the topics OUTPUT and EXITED. */
-export interface RunOutput {
-  readonly run: string;
-  readonly line: string;
-  readonly err: boolean;
-}
+/** What the pages are told once a program ended, under the topic EXITED; what it writes the Console shows. */
 export interface RunExited {
   readonly run: string;
   readonly code: number;
 }
-export const OUTPUT = 'output';
 export const EXITED = 'exited';
 
 /* how long a build or a run of tests may take before it is stopped */
@@ -127,6 +128,14 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
   }
   return where;
 }
+/* a refusal of dotnet in the words that say what to do */
+const missing = (error: unknown): unknown =>
+  error instanceof Error && error.message.includes('ENOENT') ? new Error(NO_SDK, { cause: error }) : error;
+/** What the console calls the output of the program of a project, which a solution names by its path. */
+export const runOutput = (project?: string): { readonly key: string; readonly label: string } =>
+  project
+    ? { key: `run ${projectNameOf(project)}`, label: `Run ${projectNameOf(project)}` }
+    : { key: 'run', label: 'Run' };
 /* a command's answer, refused in words where dotnet is not there */
 async function dotnet({ io, command, within }: Sdk, root: string, cwd: string, words: readonly string[]) {
   try {
@@ -136,10 +145,7 @@ async function dotnet({ io, command, within }: Sdk, root: string, cwd: string, w
     }
     return ran;
   } catch (error) {
-    if (error instanceof Error && error.message.includes('ENOENT')) {
-      throw new Error(NO_SDK, { cause: error });
-    }
-    throw error;
+    throw missing(error);
   }
 }
 
@@ -184,8 +190,8 @@ async function testsOf(io: ToolCallIo, file: string, from: string): Promise<Test
   return { path: fromFolder(from, file), name: projectNameOf(file), tests };
 }
 
-/* the programs that run, by their ids, to stop one */
-const running = new Map<string, { stop: () => void }>();
+/* the SDK, whose commands write to an output of the console as well */
+const heard = (sdk: Sdk, output: ConsoleOutput): Sdk => ({ ...sdk, io: output.io(sdk.io) });
 
 /** The call that restores the NuGet packages of projects, for a tool whose item is no project itself: those named by
     their paths from the item's folder, each at or below it, or, where that folder holds one solution, the solution. */
@@ -212,14 +218,19 @@ export const restoreCall = (tool: ToolDeclaring): ToolCall<{ projects?: string[]
     if (!targets.length) {
       throw new Error('There is no project to restore: add a .NET project at or below the folder of this file.');
     }
-    const sdk = await sdkOf(host, tool);
     const outputs: string[] = [];
     let code = 0;
-    for (const target of targets) {
-      const ran = await dotnet(sdk, root, folder, ['restore', target, ...(force ? ['--force'] : [])]);
-      outputs.push(ran.out, ran.err);
-      code ||= ran.code;
-    }
+    await consoled(host, { key: 'restore', label: 'Restore' }, async output => {
+      const sdk = heard(await sdkOf(host, tool), output);
+      for (const target of targets) {
+        if (output.stopped()) {
+          return;
+        }
+        const ran = await dotnet(sdk, root, folder, ['restore', target, ...(force ? ['--force'] : [])]);
+        outputs.push(ran.out, ran.err);
+        code ||= ran.code;
+      }
+    });
     const output = outputs.join('\n');
     return { ok: code === 0, code, diagnostics: relativeIn(folder, diagnosticsOf(output)), tail: tailOf(output) };
   },
@@ -241,14 +252,16 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
     arguments: args({ configuration: CONFIGURATION }),
     async run({ configuration }, host) {
       const { root, file } = placeOf(host);
-      const ran = await dotnet(await sdkOf(host, tool), root, folderOf(file), [
-        'build',
-        file,
-        '-c',
-        await configurationOf(host, configuration),
-        '-nologo',
-        '-clp:NoSummary',
-      ]);
+      const ran = await consoled(host, { key: 'build', label: 'Build' }, async output =>
+        dotnet(heard(await sdkOf(host, tool), output), root, folderOf(file), [
+          'build',
+          file,
+          '-c',
+          await configurationOf(host, configuration),
+          '-nologo',
+          '-clp:NoSummary',
+        ]),
+      );
       const output = `${ran.out}\n${ran.err}`;
       return {
         ok: ran.code === 0,
@@ -297,7 +310,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       if (tests.length) {
         words.push('--filter', tests.map(name => `FullyQualifiedName=${name}`).join('|'));
       }
-      const ran = await dotnet(await sdkOf(host, tool), root, folderOf(file), words);
+      const ran = await consoled(host, { key: 'test', label: 'Tests' }, async output =>
+        dotnet(heard(await sdkOf(host, tool), output), root, folderOf(file), words),
+      );
       const output = `${ran.out}\n${ran.err}`;
       /* each project of tests writes a file of its own, its name starting with the prefix */
       const found = await io.files.list(results).catch(() => []);
@@ -359,33 +374,27 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const { root, file } = placeOf(host);
       const folder = folderOf(file);
       const target = options.solution ? joined(folder, ...(project ?? '').split(/[\\/]/)) : file;
-      const id = newShortGuid();
       const words = ['run', '--project', target, '-c', debug ? 'Debug' : await configurationOf(host, configuration)];
-      const { io, command, within } = await sdkOf(host, tool);
-      let started: { stop: () => void };
-      try {
-        started = await io.start(
-          command,
-          words,
-          { root, cwd: folderOf(target), ...within },
-          {
-            out: (line, err) => {
-              host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
+      return consoledOn(host, runOutput(options.solution ? project : undefined), async (output, ended) => {
+        const { io, command, within } = heard(await sdkOf(host, tool), output);
+        try {
+          await io.start(
+            command,
+            words,
+            { root, cwd: folderOf(target), ...within },
+            {
+              out: () => undefined,
+              exit: code => {
+                ended(code);
+                host.push(EXITED, { run: output.id, code } satisfies RunExited);
+              },
             },
-            exit: code => {
-              running.delete(id);
-              host.push(EXITED, { run: id, code } satisfies RunExited);
-            },
-          },
-        );
-      } catch (error) {
-        if (error instanceof Error && error.message.includes('ENOENT')) {
-          throw new Error(NO_SDK, { cause: error });
+          );
+        } catch (error) {
+          throw missing(error);
         }
-        throw error;
-      }
-      running.set(id, started);
-      return { run: id, command: `${command} ${words.join(' ')}` };
+        return { run: output.id, command: `${command} ${words.join(' ')}` };
+      });
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
@@ -394,12 +403,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       { run: { type: 'string', description: 'The id the program was started under.', minLength: 1, maxLength: 80 } },
       ['run'],
     ),
-    run({ run }) {
-      const one = running.get(run);
-      one?.stop();
-      running.delete(run);
-      return { stopped: !!one };
-    },
+    run: ({ run }, host) => ({ stopped: stopConsoled(host, run) }),
   };
   const run_program: ToolCall<{ configuration?: string; project?: string; seconds?: number }, RanFor> = {
     title: options.solution ? 'Run a project of the solution for the agent' : 'Run the project for the agent',
@@ -428,16 +432,15 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
     async run({ configuration, project, seconds = RUN_S }, host) {
       const { root, file } = placeOf(host);
       const target = options.solution ? joined(folderOf(file), ...(project ?? '').split(/[\\/]/)) : file;
-      const { io, command, within } = await sdkOf(host, tool);
       const words = ['run', '--project', target, '-c', await configurationOf(host, configuration)];
-      try {
-        return await ranFor(io, command, words, { root, cwd: folderOf(target), ...within }, seconds);
-      } catch (error) {
-        if (error instanceof Error && error.message.includes('ENOENT')) {
-          throw new Error(NO_SDK, { cause: error });
+      return consoled(host, runOutput(options.solution ? project : undefined), async output => {
+        const { io, command, within } = heard(await sdkOf(host, tool), output);
+        try {
+          return await ranFor(io, command, words, { root, cwd: folderOf(target), ...within }, seconds);
+        } catch (error) {
+          throw missing(error);
         }
-        throw error;
-      }
+      });
     },
     agent: {
       description: `Builds and runs ${options.solution ? 'a project of the solution' : 'the program of the project'} with dotnet run until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A program that waits for a person, as a window does, runs until its time is up.`,
@@ -486,6 +489,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
     stop,
     discover,
     run_program,
+    ...consoleCalls(what),
     ...(options.solution ? {} : dotnetDebugCalls(tool, builtInDebug)),
   };
 }

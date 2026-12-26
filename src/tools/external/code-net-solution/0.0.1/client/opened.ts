@@ -5,7 +5,6 @@
      Run and Debug start; a project of the hierarchy is added from a list, and opened from its row;
    - Folders: its solution folders, added, renamed and taken away;
    - Configurations: the build types (Debug, Release) and platforms (Any CPU, x64) it is built in;
-   - Output: what the last build, run of tests or program wrote.
 
    Above them stands the bar of actions: the build type, Build, Run and Debug of the startup project, and Stop
    (library-dotnet's RunBar). Every change is made in the text of the file by a splice of library-dotnet, one step of
@@ -51,7 +50,7 @@ export const TYPE = `adp/${kind.called}`;
 const PROJECT_KIND = 'netproj';
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Projects', 'Folders', 'Configurations', 'Output'] as const;
+export const PAGES = ['Projects', 'Folders', 'Configurations'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** A project of the solution as its row shows it. */

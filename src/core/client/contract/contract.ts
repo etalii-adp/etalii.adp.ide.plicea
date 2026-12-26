@@ -586,6 +586,8 @@ export type DebugEvent =
 export interface DebugConnection {
   /* what is debugged, as the Debug tool window names it */
   readonly name: string;
+  /* the item whose program it is, by its id */
+  readonly item: string;
   /* whether a file, by its address, is of the program, so that its breakpoints are set */
   takes: (address: string) => boolean;
   /* sets all the breakpoints of a file, by its lines from 1; answers what the debugger made of each */
@@ -647,7 +649,7 @@ export interface PartOwn {
   changed: () => void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent' | 'debug';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent' | 'debug' | 'console';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */

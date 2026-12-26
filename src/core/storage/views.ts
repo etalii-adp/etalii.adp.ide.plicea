@@ -30,6 +30,8 @@ export interface KindInfo {
   readonly runs?: boolean;
   /* the endings of the files whose programs its tool debugs: the code editor offers breakpoints beside their lines */
   readonly debugs?: readonly string[];
+  /* its tool builds, tests or runs something whose output the Console tool window shows */
+  readonly outputs?: boolean;
   /* an item of it adds nothing to its folder but holds items: a plain folder of a level can be made into one */
   readonly inherits?: boolean;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */

@@ -4516,6 +4516,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [
       'agent: right-top, hidden',
       'commit: left-top, hidden',
+      'console: bottom-left, hidden',
       'debug: bottom-right, hidden',
       'explorer: left-top',
       'git: bottom-left',
@@ -4528,7 +4529,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of a new window',
@@ -4606,7 +4607,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: | bottom-right: debug',
     ],
     'the stripes once the Properties moved to the left',
@@ -4663,7 +4664,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
+      'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems* console',
       'right-top: toolbox* agent | right-bottom: | bottom-right: git* debug',
     ],
     'the stripes once the Git and the Problems moved',
@@ -4697,7 +4698,7 @@ await test('tool windows: every side has two groups that show together, and a to
   equal(
     [await striped(page, 'l'), await striped(page, 'r')],
     [
-      'left-top: explorer* commit | left-bottom: | bottom-left: git*',
+      'left-top: explorer* commit | left-bottom: | bottom-left: git* console',
       'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of the default layout',

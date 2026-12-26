@@ -5,7 +5,6 @@
    - Dependencies: the packages it depends on, the versions that fit, where each comes from, and whether it is needed to
      run it, by an extra, or by those who work on it;
    - Programs: the programs it installs, each with the function it calls;
-   - Output: what the last install, compiling, run of tests or program wrote.
 
    Above them stands the bar of actions: Install, Compile, the program to run with its parameters, Run, Debug and Stop
    (library-python's RunBar). Every change is written into the TOML in place, one step of Undo, so the file stays what uv
@@ -29,7 +28,7 @@ import { newEmptyFile } from '../disk/starter';
 export const TYPE = `adp/${kind.called}`;
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Project', 'Dependencies', 'Programs', 'Output'] as const;
+export const PAGES = ['Project', 'Dependencies', 'Programs'] as const;
 export type Page = (typeof PAGES)[number];
 
 export type PythonProjectShown = Shown<PyprojectBox>;

@@ -1,5 +1,5 @@
-/* What the Node.js tools draw: the bar of actions above a Node.js solution, a Node.js project or the Tests view, the output
-   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+/* What the Node.js tools draw: the bar of actions above a Node.js solution, a Node.js project or the Tests view,
+   and, beside the forms of tools.css, their tables and the rows that add to
    them. */
 .node-bar {
   display: flex;
@@ -21,33 +21,6 @@
 .node-doing {
   margin-left: auto;
   color: var(--muted);
-}
-.node-output {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-}
-.node-output-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3px 12px;
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.node-lines {
-  margin: 0;
-  padding: 4px 12px 10px;
-  flex: 1;
-  overflow: auto;
-  font: 12px var(--mono);
-  white-space: pre-wrap;
-}
-.node-lines .node-err {
-  color: var(--red);
 }
 
 .tool.nodejs {

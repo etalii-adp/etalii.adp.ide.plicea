@@ -14,6 +14,7 @@ export const kind = {
   holdsGroups: true,
   /* its build is started from the run widget of the title bar (client/runs.ts) */
   run: 'started',
+  outputs: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */
@@ -32,6 +33,7 @@ export const needs = [
   { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-nodejs', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-typescript', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what it reaches beyond the project's files: Node.js, which installs its packages (with npm, pnpm or yarn) and runs its

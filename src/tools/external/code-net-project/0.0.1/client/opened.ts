@@ -8,7 +8,6 @@
    - Package: what NuGet says of it when it is packed (its id, version, authors, description, licence and repository);
    - References: its NuGet packages, each with its version, and the other projects it references, chosen from the
      projects of the hierarchy;
-   - Output: what the last build, run of tests or program wrote.
 
    Above them stands the bar of actions: the build type, Build, Run and Debug where the project starts a program, Run
    Tests where it is a project of tests, and Stop while its program runs (library-dotnet's RunBar). Every change is made
@@ -46,7 +45,7 @@ import { newEmptyFile } from '../disk/starter';
 export const TYPE = `adp/${kind.called}`;
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Application', 'Build', 'Package', 'References', 'Output'] as const;
+export const PAGES = ['Application', 'Build', 'Package', 'References'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** The frameworks offered as targets; one the file names that is not among them is offered as well. */

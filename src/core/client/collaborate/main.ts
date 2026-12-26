@@ -200,7 +200,9 @@ async function join(parts: { room: string; link: string; host: string }, name: s
    hierarchy is shared the Explorer as well, with the items that open; an item has no menu here. */
 function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal {
   return {
-    panels: scoped ? ['explorer', 'properties', 'toolbox', 'problems'] : ['properties', 'toolbox', 'problems'],
+    panels: scoped
+      ? ['explorer', 'properties', 'toolbox', 'problems', 'console']
+      : ['properties', 'toolbox', 'problems'],
     canvas: !!scoped,
     single: true,
     guest: true,
@@ -227,9 +229,12 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     reads: READS,
     loadKinds: loadKindsOf(PAGE_TOOLS),
     onToolArrived: onToolArrivedOf(PAGE_TOOLS),
-    /* the Toolbox, the Properties and the Problems are the tool windows of ide-toolbox, ide-properties and
-       ide-problems: the guest's page is given those parts alone */
-    parts: PARTS.filter(one => one.toolbox || one.problems || one.drawn?.some(drawn => drawn.window === 'properties')),
+    /* the Toolbox, the Properties, the Problems and the Console are the tool windows of ide-toolbox,
+       ide-properties, ide-problems and ide-console, whose tools say what of an output a guest may look at: the guest's page is given those parts alone */
+    parts: PARTS.filter(
+      one =>
+        one.toolbox || one.problems || one.drawn?.some(({ window }) => window === 'properties' || window === 'console'),
+    ),
     ...(scoped ? { itemMenu: () => [], opens: (item: Item) => scoped.opens(item.id) } : {}),
   };
 }

@@ -1,5 +1,5 @@
 /* What a Node.js solution's designer looks like: the bar of actions at the top, the tabs of its pages under it
-   (Workspaces, Package, Scripts, Dependencies, Output), and the page that is chosen as tables and forms, the way
+   (Workspaces, Package, Scripts, Dependencies), and the page that is chosen as tables and forms, the way
    WebStorm and Visual Studio Code show a package.json and its workspaces. A field is set when it is left or its choice
    changes. Everything this draws is worked out in opened.ts (useNodeSolution); the pages Package, Scripts and
    Dependencies are library-nodejs's, which the Node.js Project shows too. */
@@ -7,7 +7,6 @@ import type { VNode } from 'preact';
 import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import {
   DependenciesPage,
-  OutputPane,
   PackagePage,
   RunBar,
   ScriptsPage,
@@ -149,25 +148,21 @@ export const NodeSolution = (props: NodeSolutionShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {s.page === 'Output' ? (
-        <OutputPane lines={s.runs.output} clear={s.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {s.p.unreadable ? (
-              <p class="node-none">{s.p.unreadable} Open it as text to put it right.</p>
-            ) : s.page === 'Workspaces' ? (
-              <Workspaces s={s} />
-            ) : s.page === 'Package' ? (
-              <PackagePage p={s.p} />
-            ) : s.page === 'Scripts' ? (
-              <ScriptsPage p={s.p} run={s.runOwn} />
-            ) : (
-              <DependenciesPage p={s.p} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {s.p.unreadable ? (
+            <p class="node-none">{s.p.unreadable} Open it as text to put it right.</p>
+          ) : s.page === 'Workspaces' ? (
+            <Workspaces s={s} />
+          ) : s.page === 'Package' ? (
+            <PackagePage p={s.p} />
+          ) : s.page === 'Scripts' ? (
+            <ScriptsPage p={s.p} run={s.runOwn} />
+          ) : (
+            <DependenciesPage p={s.p} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

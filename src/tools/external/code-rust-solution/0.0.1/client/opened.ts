@@ -5,7 +5,6 @@
      crate of the hierarchy is added from a list, or a folder by its path (crates/*);
    - Shared: the fields its crates take from it (version, edition, licence), and the resolver of its dependencies;
    - Dependencies: the crates its own crates take from it, each with where it comes from and its features;
-   - Output: what the last build, check, run of tests or program wrote.
 
    Above them stands the bar of actions: the profile, Build, Check, the program to run of its crates, Run and Stop
    (library-rust's RunBar). Every change is written into the TOML in place, one step of Undo, so the file stays what
@@ -42,7 +41,7 @@ export const TYPE = `adp/${kind.called}`;
 const CRATE_KIND = 'rustproj';
 
 /** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Members', 'Shared', 'Dependencies', 'Output'] as const;
+export const PAGES = ['Members', 'Shared', 'Dependencies'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** A crate of a member's row, with its version, which may be the one the workspace gives. */

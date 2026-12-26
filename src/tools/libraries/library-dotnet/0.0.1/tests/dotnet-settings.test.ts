@@ -28,6 +28,9 @@ async function started(
 ): Promise<string> {
   await rm(join(root, 'started.txt'), { force: true });
   const host = {
+    project: 'project',
+    item: 'one',
+    push: () => undefined,
     settingOf: (of: string, key: string) =>
       Promise.resolve(of === 'dotnet' ? { program: root, ...settings }[key] : undefined),
     where: { root, file: join(root, 'One.csproj') },

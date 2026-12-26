@@ -205,8 +205,8 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     await page.waitForFunction(() => !document.querySelector('#doc .code .lines > div.bp'));
     await page.locator('.dbg-bar [data-step="resume"]').click();
     await page.locator('.dbg-state', { hasText: 'ended' }).waitFor({ timeout: 60000 });
-    await page.locator('[role="tab"]', { hasText: 'Console' }).click();
-    await page.locator('.dbg-console', { hasText: 'Harbour feeder:' }).waitFor();
+    await page.locator('[data-panel="console"] [role="tab"]', { hasText: ': Debug' }).waitFor();
+    await page.locator('.con-lines', { hasText: 'Harbour feeder:' }).waitFor();
   } finally {
     await program.stop();
   }

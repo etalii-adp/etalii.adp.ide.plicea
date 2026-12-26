@@ -177,6 +177,7 @@ export async function debugItem(
     };
   const connection: DebugConnection = {
     name: item.name,
+    item: item.id,
     takes,
     async breakpoints(address, lines): Promise<DebugBreakpoint[]> {
       const answer = await ask<{ breakpoints?: DapBreakpoint[] }>('setBreakpoints', { address, lines: [...lines] });

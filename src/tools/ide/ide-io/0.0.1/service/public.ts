@@ -282,13 +282,16 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
         const rests: Array<() => void> = [];
         const lines = (err: boolean) => {
           let rest = '';
+          /* a character of more bytes may come in two parts */
+          const text = new TextDecoder();
           rests.push(() => {
+            rest += text.decode();
             if (rest) {
               told.out(rest, err);
             }
           });
           return (chunk: Buffer) => {
-            rest += chunk.toString();
+            rest += text.decode(chunk, { stream: true });
             const said = rest.split(/\r?\n/);
             rest = said.pop() ?? '';
             for (const line of said) {

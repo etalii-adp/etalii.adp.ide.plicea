@@ -11,7 +11,7 @@ A designer for the NuGet packages of a folder of .NET projects. It opens `Direct
 - Choose any version of a package to upgrade or downgrade it for every project at once. Packages that share one property for their version, such as `$(XunitVersion)`, change together.
 - Take a package out of one project, or out of the file and every project that uses it.
 - List the packages of the whole solution or of one project, search them, and sort them by name or with what needs attention first.
-- Restore the packages, and see which others they brought along under Implicitly Installed Packages. The Log page shows what the restore wrote. Restoring needs Plicea on your own computer with the .NET SDK installed.
+- Restore the packages, and see which others they brought along under Implicitly Installed Packages. The Console window shows what the restore writes. Restoring needs Plicea on your own computer with the .NET SDK installed.
 - See a package with a known vulnerability, a version that is missing or said twice, and what a restore finds wrong, in the Problems panel.
 - Start with projects that say their versions themselves: Move Versions Here says each of them in the file, the highest where projects differ, and takes them out of the projects.
 - Undo any of these as one step, also where it changed the file and several projects.

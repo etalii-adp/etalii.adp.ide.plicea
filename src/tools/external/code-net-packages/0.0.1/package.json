@@ -37,7 +37,8 @@
     "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-library-dotnet": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-console": ">=0.0.1 <1.0.0"
   },
   "peerDependenciesMeta": {
     "@etalii/adp-plicea-tool-ide-agent": {

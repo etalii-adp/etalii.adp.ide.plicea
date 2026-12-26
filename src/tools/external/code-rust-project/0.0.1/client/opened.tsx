@@ -1,5 +1,5 @@
 /* What a Rust project's designer looks like: the bar of actions at the top, the tabs of its pages under it (Package,
-   Dependencies, Features, Output), and the page that is chosen as tables and forms, the way RustRover shows a
+   Dependencies, Features), and the page that is chosen as tables and forms, the way RustRover shows a
    Cargo.toml. A field is set when it is left or its choice changes. Everything this draws is worked out in opened.ts
    (useRustProject); the bar, the fields, the dependencies and the output are library-rust's, which the Rust Solution
    shows too. */
@@ -8,7 +8,6 @@ import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import {
   DependenciesPage,
   FieldsPage,
-  OutputPane,
   RunBar,
   useTypedFeature,
 } from '../../../../libraries/library-rust/0.0.1/client/public';
@@ -127,28 +126,24 @@ export const RustProject = (props: RustProjectShown): VNode => {
           </Tab>
         ))}
       </TabStrip>
-      {d.page === 'Output' ? (
-        <OutputPane lines={d.runs.output} clear={d.runs.clear} />
-      ) : (
-        <div class="scroll">
-          <div class="form">
-            {m.unreadable ? (
-              <p class="rust-none">{m.unreadable} Open it as text to put it right.</p>
-            ) : d.page === 'Package' ? (
-              <FieldsPage
-                m={m}
-                owner="package"
-                fields={m.read.package?.fields ?? {}}
-                inherited={m.read.package?.inherited}
-              />
-            ) : d.page === 'Dependencies' ? (
-              <DependenciesPage m={m} owner="package" dependencies={m.read.dependencies} />
-            ) : (
-              <Features s={s} />
-            )}
-          </div>
+      <div class="scroll">
+        <div class="form">
+          {m.unreadable ? (
+            <p class="rust-none">{m.unreadable} Open it as text to put it right.</p>
+          ) : d.page === 'Package' ? (
+            <FieldsPage
+              m={m}
+              owner="package"
+              fields={m.read.package?.fields ?? {}}
+              inherited={m.read.package?.inherited}
+            />
+          ) : d.page === 'Dependencies' ? (
+            <DependenciesPage m={m} owner="package" dependencies={m.read.dependencies} />
+          ) : (
+            <Features s={s} />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

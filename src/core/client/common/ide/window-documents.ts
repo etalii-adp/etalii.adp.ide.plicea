@@ -10,6 +10,7 @@ import { documentsAre, drawStripes, layout, PANELS, panelElements, panelIds } fr
 import { pageParts } from './given-parts';
 import { isWindowTab, retireTab, reviveTab, rootItem, tabItem, WINDOW_TAB } from './model';
 import { openDoc } from './open';
+import { comesForward } from './places';
 import { pagePortal } from './portal';
 import { changes, settle, state, update } from './state';
 import type { Item, PanelId } from './types';
@@ -68,7 +69,9 @@ function enter(id: PanelId): void {
     if (state.active[place] === id) {
       update(
         'active',
-        all => void (all[place] = panelIds().find(other => other !== id && state.docks[other] === place) ?? null),
+        all =>
+          void (all[place] =
+            panelIds().find(other => other !== id && comesForward(other) && state.docks[other] === place) ?? null),
       );
     }
   });

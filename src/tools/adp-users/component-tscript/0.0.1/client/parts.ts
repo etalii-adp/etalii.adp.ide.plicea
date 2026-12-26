@@ -1,9 +1,9 @@
 /* What the check of a component's types came to, in the few words that stand at the right of the breadcrumbs over its
    canvas, and beside them what installs and builds it there, or why that cannot be done here (etalii.adp spec 124,
    FR-002, FR-015, FR-018). */
-import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { OutputPane, useNode, type NodeRuns } from '../../../../libraries/library-nodejs/0.0.1/client/public';
+import { showOutput } from '../../../../ide/ide-console/0.0.1/client/public';
+import { useNode, type NodeRuns } from '../../../../libraries/library-nodejs/0.0.1/client/public';
 import type { Buildable, Possible } from '../service/calls/calls';
 import type { Item, ItemChecked, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { kind } from '../tool';
@@ -94,7 +94,8 @@ export interface Building {
   readonly stop?: () => void;
   /* how the last installation or build went, or that one runs; none before the first */
   readonly said?: Said;
-  output: (button: HTMLElement) => void;
+  /* shows what it wrote, in the Console tool window */
+  output: () => void;
 }
 
 /** The words for what is installed or built now, or was last. */
@@ -120,12 +121,6 @@ export function doneOf(runs: Pick<NodeRuns, 'doing' | 'last' | 'built' | 'stoppe
     : { words: `${what} failed`, icon: 'error', colour: 'red', title };
 }
 
-/* what the last installation or build wrote, as it comes, in the popup under a button */
-const Output = ({ item, host }: { item: Item; host: ToolHost }) => {
-  const runs = useNode(host, item, TYPE);
-  return h('div', { class: 'menu component-output' }, h(OutputPane, { lines: runs.output, clear: runs.clear }));
-};
-
 /** What the buttons beside the state of the check show and do. */
 export function useBuilding(item: Item, host: ToolHost): Building {
   const runs = useNode(host, item, TYPE);
@@ -146,10 +141,6 @@ export function useBuilding(item: Item, host: ToolHost): Building {
       here = false;
     };
   }, [item.id, text, host]);
-  const output = (button: HTMLElement): void => {
-    const { left, bottom } = button.getBoundingClientRect();
-    host.shell.popup(() => h(Output, { item, host }), left, bottom + 3);
-  };
   const busy = runs.doing !== null;
   const button = (what: string, can: Buildable | undefined, start: () => Promise<boolean>): Button => ({
     off: busy || !can || !!can.why,
@@ -177,7 +168,6 @@ export function useBuilding(item: Item, host: ToolHost): Building {
         );
       } else if (can && !busy) {
         void start();
-        output(from);
       }
     },
   });
@@ -187,6 +177,6 @@ export function useBuilding(item: Item, host: ToolHost): Building {
     build: button('Build', possible?.build, runs.build),
     stop: runs.working ? runs.stop : undefined,
     said: doneOf(runs),
-    output,
+    output: () => void showOutput(item, runs.last ?? undefined),
   };
 }
