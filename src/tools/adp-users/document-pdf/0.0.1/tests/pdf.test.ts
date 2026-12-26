@@ -85,7 +85,7 @@ test('the service finds a PDF file that is not there, one that is none, and a pa
   const [broken] = (await checks({
     text: '',
     document: { pdf: 'broken.pdf', passages: [] },
-    besideBytes: async () => new Uint8Array([1, 2, 3]),
+    besideBytes: () => Promise.resolve(new Uint8Array([1, 2, 3])),
   })) as readonly Finding[];
   assert.match(present(broken, 'broken').message, /is not shown: it is no PDF file/);
   const doc = await example();

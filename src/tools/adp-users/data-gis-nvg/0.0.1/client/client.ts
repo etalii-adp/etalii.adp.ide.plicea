@@ -1,7 +1,7 @@
-/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs. NVG
+/* What the tool says of itself to the pages (src/core/client/contract/statement.ts, ToolClient): gathered by tools.mjs. NVG
    items are layers of map views as soon as this tool is there: it offers library-geo a source of features, whose code
    (layers.ts) is loaded the first time a map shows such a layer, which is drawn again once it came. */
-import type { ToolClient } from '../../../../../core/platform/client/statement';
+import type { ToolClient } from '../../../../../core/client/contract/statement';
 import { offerSource, sourcesChanged, type GeoSource } from '../../../../libraries/library-geo/0.0.1/public';
 import { newExampleFile } from '../disk/starter';
 import { kind } from '../tool';

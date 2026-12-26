@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { ScribblesDocument, ScribblesObject } from '../document';
-import type { DocumentIdentity } from '../../../../../core/disk/identity';
+import type { DocumentIdentity } from '../../../../../core/platform/adp-file';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import { readSettings } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '../document';

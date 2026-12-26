@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { type SortMenuProps, useSortMenu } from './sort-menu';
 
 /**
@@ -5,7 +6,7 @@ import { type SortMenuProps, useSortMenu } from './sort-menu';
  * under the header's sort button, with a mark at the one applied. It changes the query's `sort:` word, so a stored
  * filter keeps it, and it writes nothing.
  */
-export function SortMenu(props: SortMenuProps) {
+export function SortMenu(props: SortMenuProps): VNode {
   const { keys, value, onChange } = props;
   const { known } = useSortMenu(props);
   const rows = [{ key: '', label: 'File order' }, ...keys, ...(known ? [] : [{ key: value, label: value }])];

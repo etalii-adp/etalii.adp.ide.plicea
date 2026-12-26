@@ -18,6 +18,7 @@ import { ALONE, AT, COMPARISONS, counts, formSaid, isOf, NAMES_OF_MEASURES, valu
 import { fromBase64, fromHex } from './bytes';
 import type { Message, Pair } from '../document';
 import { namesIn, variableNamed } from './variables';
+import { asText } from '../../../../../core/platform/as-text';
 
 type Fault = string | undefined;
 const variable = object((members, at) =>
@@ -117,13 +118,13 @@ function requestFindings(protocol: Protocol, doc: NetDocument, request: NetReque
   };
   for (const field of protocol.fields.filter(one => counts(protocol, one, request))) {
     const value = valueOf(field, request);
-    if (field.needed && !String(value ?? '').trim()) {
+    if (field.needed && !asText(value).trim()) {
       say('warning', `has no ${field.label.toLowerCase()} yet, so it cannot be sent`);
     }
     if (field.form === 'choice' && value !== undefined && !field.choices?.some(one => one.value === value)) {
       say(
         'error',
-        `has "${String(value)}" as its ${field.label.toLowerCase()}, which is none of ${(field.choices ?? []).map(one => one.value).join(', ')}`,
+        `has "${asText(value)}" as its ${field.label.toLowerCase()}, which is none of ${(field.choices ?? []).map(one => one.value).join(', ')}`,
       );
     }
     if (

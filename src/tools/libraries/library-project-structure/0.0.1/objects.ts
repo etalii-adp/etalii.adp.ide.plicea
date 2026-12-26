@@ -8,12 +8,14 @@ import { newShortGuid } from '../../../../core/platform/ids';
 import { isTypeForm } from './source';
 import type { StructureDocument, StructureElement, StructureRelation } from './document';
 
+/* an element of each sort without its id */
+type Unnamed<E> = E extends unknown ? Omit<E, 'id'> : never;
 /* an element (`e.` and its id) and an arrow (`r.` and its id), each with the number of its place in its list */
 interface ElementObject {
   id: string;
   t: 'e';
   order: number;
-  of: Omit<StructureElement, 'id'>;
+  of: Unnamed<StructureElement>;
 }
 interface RelationObject {
   id: string;
@@ -113,9 +115,7 @@ export const isStructureDocument = (value: unknown): value is StructureDocument 
 export function structureDocOf(shared: StructureShared): StructureDocument {
   const objects = [...shared.objects].sort((a, b) => a.order - b.order);
   return {
-    elements: objects.flatMap(object =>
-      object.t === 'e' ? [{ id: object.id.slice(2), ...object.of } as StructureElement] : [],
-    ),
+    elements: objects.flatMap(object => (object.t === 'e' ? [{ id: object.id.slice(2), ...object.of }] : [])),
     relations: objects.flatMap(object => (object.t === 'r' ? [{ id: object.id.slice(2), ...object.of }] : [])),
   };
 }

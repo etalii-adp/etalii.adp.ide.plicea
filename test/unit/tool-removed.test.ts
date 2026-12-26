@@ -3,6 +3,7 @@
    with every tool that cannot run without it, and every example still reads whole. An item of a kind nobody knows stays
    an item under its own name, with one error that says no tool here knows its kind, and nothing else is wrong: no file
    that "cannot be read", no folder whose other items went with it, no root that is silently something else. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TOOLS, COMMON } from 'plicea:tools';
@@ -14,7 +15,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { CATALOGUE, ROOTS, TAKEN, everyPart, typeOf, under } from '../support/examples';
 
-const NAMED = USER_STATEMENTS.named!;
+const NAMED = present(USER_STATEMENTS.named, 'USER_STATEMENTS.named');
 const calledOf = (kind: string): string => typeOf(kind).replace(/^adp\//, '');
 /* the tools that cannot run without one of these, and those that cannot run without them */
 function withDependents(tool: string): Set<string> {
@@ -67,13 +68,12 @@ test('with a tool and the tools that need it away, every example reads whole and
         /* every item that is entered, and every item of a kind that is still here, is an item as before; a file nobody
            entered is an item by the ending of its kind alone, and is a file beside the items without its tool */
         const lost = (part: Part): boolean => gone.has(calledOf(part.kind));
-        for (const part of whole.get(root)!.filter(one => one.entered || !lost(one))) {
+        for (const part of present(whole.get(root), 'whole.get(root)').filter(one => one.entered || !lost(one))) {
           assert.ok(parts.has(part.id), `${where}: ${part.name} is no item`);
-          assert.equal(parts.get(part.id)!.name, part.name, where);
-          assert.equal(parts.get(part.id)!.kind, part.kind, where);
+          assert.equal(present(parts.get(part.id), 'parts.get(part.id)').name, part.name, where);
+          assert.equal(present(parts.get(part.id), 'parts.get(part.id)').kind, part.kind, where);
         }
-        const expected = whole
-          .get(root)!
+        const expected = present(whole.get(root), 'whole .get(root)')
           .filter(one => one.entered && lost(one))
           .map(one => one.id);
         assert.deepEqual(

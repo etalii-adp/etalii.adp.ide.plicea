@@ -9,7 +9,8 @@
    What was kept as JSON before is read as well, because JSON is YAML. Nothing here reads a disk. */
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import type { DiskForm, TextForm } from '../platform/disk';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
+import { IDENTITY, identityLines, identityOf } from './identity';
+import type { DocumentIdentity } from '../platform/adp-file';
 import { quoted, Unreadable, word } from './settings';
 import type { Node } from 'yaml';
 

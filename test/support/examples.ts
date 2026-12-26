@@ -1,5 +1,6 @@
 /* The examples as projects on disk (examples/), for the tests that read them: the shared tests and those of the tools
    whose documents the examples hold (src/tools/<set>/<tool>/tests/). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parse } from 'yaml';
@@ -12,14 +13,23 @@ import { ownFiles } from '../../scripts/own-files.mjs';
 export const CATALOGUE = catalogue();
 export const typeOf = (kind: string): string => kind.replace(/@.*$/, '');
 export const TAKEN = CATALOGUE.defaultAccepts.map(name =>
-  typeOf(CATALOGUE.kinds.find(kind => kind.name === name)!.type),
+  typeOf(
+    present(
+      CATALOGUE.kinds.find(kind => kind.name === name),
+      'the one asked of CATALOGUE.kinds',
+    ).type,
+  ),
 );
 /* what examples/examples.yaml says of them: the folder they are in their repository, and the folder of each */
 export const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
   inRepository: string;
   examples: { id: string; folder: string; branch: string; repositories?: string[] }[];
 };
-export const folderOf = (id: string): string => SAID.examples.find(one => one.id === id)!.folder;
+export const folderOf = (id: string): string =>
+  present(
+    SAID.examples.find(one => one.id === id),
+    'SAID.examples.find(one => one.id === id)',
+  ).folder;
 export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -27,7 +37,13 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
   folderOf('orchestral'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
-export const APPLICATIONS = SAID.examples.find(one => one.id === 'atlas')!.repositories!;
+export const APPLICATIONS = present(
+  present(
+    SAID.examples.find(one => one.id === 'atlas'),
+    'the one asked of SAID.examples',
+  ).repositories,
+  'its repositories',
+);
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
    would take, without the PDF files, the data folder of the administration, what says how the examples are kept and
    what is said around them (source/). A picture is the base64 of its bytes, as its document is, and so is any other
@@ -66,7 +82,7 @@ export const ROOTS = Object.keys(examples)
 export const read = (folder: string): Part => {
   const project = readProject(under(folder), CATALOGUE.kinds, TAKEN);
   assert.deepEqual(project.errors, [], `examples/${folder}`);
-  return project.root!;
+  return present(project.root, 'project.root');
 };
 export const everyPart = (part: Part, each: (part: Part) => void): void => {
   each(part);

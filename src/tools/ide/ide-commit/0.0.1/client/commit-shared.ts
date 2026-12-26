@@ -1,5 +1,6 @@
 /* What commit.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { KeyScope, Item, ChangedFile, Vcs } from '../../../../../core/client/common/tool/kit';
 import { crumbsOf } from '../../../ide-git/0.0.1/client/public';
 import { useState } from 'preact/hooks';
@@ -175,6 +176,24 @@ export const useTicks = (
   ];
 };
 
+/* what Commit is drawn with (useCommit) */
+export interface DrawnCommit {
+  tracked: boolean;
+  file: boolean;
+  branch: string;
+  operation: string;
+  conflicts: number;
+  unavailable: string;
+  lines: readonly CommitLine[];
+  selected: string;
+  picked: number;
+  message: string;
+  amend: boolean;
+  recent: number;
+  box: number;
+  on: CommitActions;
+}
+
 /* what Commit shows and what its events do, worked out before it is drawn */
 export function useCommit({
   branch,
@@ -203,7 +222,7 @@ export function useCommit({
   amend: boolean;
   recent: number;
   on: CommitActions;
-}) {
+}): DrawnCommit {
   const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
   const file = lines.some(line => line.key === selected && line.file);
   return {
@@ -233,13 +252,35 @@ export function useShelveForm({
   lists: readonly CommitList[];
   asked: ReadonlySet<string>;
   name: string;
-}) {
+}): {
+  ticked: ReadonlySet<string>;
+  tick: (keys: readonly string[], on: boolean) => void;
+  lists: readonly CommitList[];
+  name: string;
+} {
   const [ticked, tick] = useTicks(asked);
   return { ticked, tick, lists, name };
 }
 
+/* what RollbackForm is drawn with (useRollbackForm) */
+export interface DrawnRollbackForm {
+  ticked: ReadonlySet<string>;
+  tick: (keys: readonly string[], on: boolean) => void;
+  deletes: boolean;
+  setDeletes: Dispatch<StateUpdater<boolean>>;
+  counts: Array<readonly [number, string]>;
+  added: boolean;
+  lists: readonly CommitList[];
+}
+
 /* what RollbackForm shows and what its events do, worked out before it is drawn */
-export function useRollbackForm({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }) {
+export function useRollbackForm({
+  lists,
+  asked,
+}: {
+  lists: readonly CommitList[];
+  asked: ReadonlySet<string>;
+}): DrawnRollbackForm {
   const [ticked, tick] = useTicks(asked);
   const [deletes, setDeletes] = useState(false);
   const every = lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => ({ group, file }))));

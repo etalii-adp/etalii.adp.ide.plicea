@@ -1,6 +1,8 @@
 /* the small picture of the diagram on the card of an item on a canvas, drawn in the card's own strokes: a rounded node
    at the top, its children under it, and a wrapper with the step it holds */
-export const Thumb = () => (
+import type { VNode } from 'preact';
+
+export const Thumb = (): VNode => (
   <>
     <rect x="70" y="3" width="52" height="11" rx="5" />
     <rect x="14" y="27" width="44" height="11" />

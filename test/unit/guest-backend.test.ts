@@ -2,6 +2,7 @@
    started on nothing, drawn by the stores as any project; a write of the drawing written there and handed on as a
    change with its label; what the host sends written there too; Undo and its labels the host's; every other command
    refused; nothing of the drawing kept once the guest left (FR-010 to FR-013, FR-019, FR-045). */
+import { present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -143,7 +144,7 @@ test('a guest the host lets look only is shown the drawing as not written, and i
 
 test('every other command is refused, and nothing changes', async () => {
   const { project, item } = await opened();
-  const root = item.parent!.parent!;
+  const root = present(present(item.parent, 'item.parent').parent, 'item.parent.parent');
   for (const refused of [
     () => project.solution.add(root, 'note'),
     () => project.solution.rename(item, 'Other'),

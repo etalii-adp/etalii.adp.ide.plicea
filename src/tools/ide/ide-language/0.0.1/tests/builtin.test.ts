@@ -17,6 +17,7 @@ import {
   type LanguageStateOf,
 } from '../public';
 import { heard, hostOf, until, type Heard } from './support';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 let root = '';
 before(async () => {
@@ -108,9 +109,9 @@ const hostWith = (to: Heard): ToolServiceHost => ({
         ) as R;
       }
       if (one.what === 'describe') {
-        return { contents: { kind: 'plaintext', value: `line ${one.line} of ${one.address}` } } as R;
+        return standIn<R>({ contents: { kind: 'plaintext', value: `line ${one.line} of ${one.address}` } });
       }
-      return { isIncomplete: false, items: [{ label: 'alpha' }, { label: 'beta' }] } as R;
+      return standIn<R>({ isIncomplete: false, items: [{ label: 'alpha' }, { label: 'beta' }] });
     },
   },
 });

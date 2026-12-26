@@ -1,6 +1,7 @@
 /* The breakpoints of a project: the lines of its files a program stops at, by each file's address from the project's
    root. They are the person's, kept in this browser for each project (as a JetBrains IDE keeps them in the workspace
    file, never in the files a team shares), and set in every program that is debugged and takes the file. */
+import { drop } from '../../../../../core/platform/drop';
 
 /** The lines of each file that hold a breakpoint, in order, by the file's address. */
 export type Kept = Readonly<Record<string, readonly number[]>>;
@@ -65,7 +66,7 @@ export class Breakpoints {
     if (sorted.length) {
       this.held[address] = sorted;
     } else {
-      delete this.held[address];
+      drop(this.held, address);
     }
     this.keep(Object.keys(this.held).length ? { ...this.held } : null);
     return sorted;

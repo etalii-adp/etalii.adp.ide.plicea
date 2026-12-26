@@ -1,6 +1,7 @@
 /* The program's storage behind a connection: nothing is answered before a sign-in but the calls of signing in, a
    sign-in ends on every connection at once, and a person's settings and list of projects are their own (FR-042 to
    FR-044, FR-050 to FR-056). */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -250,7 +251,7 @@ test('the settings of a person are kept by the program for the account, and told
   const own = (await lee.wire.call(Identity.method.read, {})).settings;
   assert.deepEqual([own?.theme, own?.fontSize, own?.density, own?.animation, own?.update], ['', '', '', undefined, '']);
   /* one file per account in the system's folder for settings, and none of them in the folder of the accounts */
-  const dana = (await here.wire.call(Identity.method.read, {})).user!.id;
+  const dana = present((await here.wire.call(Identity.method.read, {})).user, 'its user').id;
   assert.deepEqual(await readdir(join(home, 'settings', 'accounts')), [dana]);
   const kept = (): Promise<string> => readFile(join(home, 'settings', 'accounts', dana, 'settings.yaml'), 'utf8');
   assert.match(await kept(), /^theme: dark$/m);
@@ -389,19 +390,25 @@ test('each account has its own list of projects: a folder in a clone, with its r
   assert.deepEqual([first.projects, first.lastOpenedId, first.folders], [[], '', true]);
   await there.wire.call(Projects.method.read, {});
 
-  const shop = (await here.wire.call(Projects.method.add, { folder })).project!;
+  const shop = present((await here.wire.call(Projects.method.add, { folder })).project, 'its project');
   assert.deepEqual(
     [shop.name, shop.initials, shop.repository, shop.ref, shop.branch, shop.root, shop.path],
     ['Shop', 'SH', folder, 'main', 'main', '', folder],
   );
   /* a project in a folder of the repository: named as the folder itself, or as the root folder below the one named */
   const inner = join(folder, 'examples', 'charging');
-  const charging = (await here.wire.call(Projects.method.add, { folder, root: 'examples\\charging/' })).project!;
+  const charging = present(
+    (await here.wire.call(Projects.method.add, { folder, root: 'examples\\charging/' })).project,
+    'its project',
+  );
   assert.deepEqual(
     [charging.name, charging.repository, charging.root, charging.path],
     ['Charging', folder, 'examples/charging', inner],
   );
-  assert.equal((await here.wire.call(Projects.method.add, { folder: inner })).project!.id, charging.id);
+  assert.equal(
+    present((await here.wire.call(Projects.method.add, { folder: inner })).project, 'its project').id,
+    charging.id,
+  );
   assert.notEqual(charging.id, shop.id);
   const listed = await here.wire.call(Projects.method.read, {});
   assert.deepEqual(
@@ -416,7 +423,7 @@ test('each account has its own list of projects: a folder in a clone, with its r
   const heard = told(there.events, 'Projects').map(event => fromBinary(ProjectsSnapshotSchema, event.changes));
   assert.equal(heard.length, 3);
   assert.deepEqual(
-    heard.at(-1)!.projects.map(project => project.name),
+    present(heard.at(-1), 'heard.at(-1)').projects.map(project => project.name),
     ['Charging', 'Shop'],
   );
   assert.deepEqual(told(lee.events, 'Projects'), []);
@@ -430,13 +437,13 @@ test('each account has its own list of projects: a folder in a clone, with its r
   const left = await here.wire.call(Projects.method.forget, { projectId: charging.id });
   assert.deepEqual([left.projects.map(project => project.name), left.lastOpenedId], [['Shop'], shop.id]);
   /* the lists are in the system's folder for data, one per account, and nothing was written into the clone */
-  const dana = (await here.wire.call(Identity.method.read, {})).user!.id;
+  const dana = present((await here.wire.call(Identity.method.read, {})).user, 'its user').id;
   assert.match(await readFile(join(home, 'data', 'accounts', dana, 'projects.yaml'), 'utf8'), /repository: /);
   assert.deepEqual((await readdir(folder)).sort(), ['.adp', '.git', 'area', 'empty', 'examples']);
   assert.deepEqual(await readdir(join(folder, '.git')), ['HEAD']);
 
   /* a project of the list opens, for the account whose list it is in and for nobody else, and opening writes nothing */
-  const opened = (await here.wire.call(Projects.method.open, { projectId: shop.id })).project!;
+  const opened = present((await here.wire.call(Projects.method.open, { projectId: shop.id })).project, 'its project');
   assert.deepEqual([opened.name, opened.ref, opened.errors], ['Shop', 'main', 0]);
   assert.equal((await here.wire.call(Solution.method.read, { projectId: shop.id })).items[0].name, 'Shop');
   for (const call of [

@@ -21,7 +21,7 @@ import { mkdir, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve, sep } from 'node:path';
 import { inFolder, readText } from '../../files';
 import { Refused } from '../../storage/backend';
-import type { KeptLink } from '../../disk/settings';
+import type { KeptLink } from '../../platform/adp-file';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { addTree, cloneBare, fetchAll, headCommit, refsOf, switchTreeTo } from '../../git/program/repository';
 import { changing, GitRefused } from '../../git/program/run';

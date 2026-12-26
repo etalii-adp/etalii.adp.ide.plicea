@@ -7,7 +7,7 @@ import type {
   TableFilter,
   TableOperator,
   TableProperty,
-  TablePropertyType,
+  TablePropertyKind,
   TableRow,
   TableView,
 } from '../document';
@@ -27,7 +27,7 @@ type View = DeepReadonly<TableView>;
 export type TableValue = string | number | boolean | string[];
 
 /* the key a cell holds the value of a property under, by the type of the property */
-export const KEYS: Record<TablePropertyType, TableCellKey> = {
+export const KEYS: Record<TablePropertyKind, TableCellKey> = {
   text: 'text',
   number: 'number',
   checkbox: 'checked',
@@ -45,7 +45,7 @@ export const KEYS: Record<TablePropertyType, TableCellKey> = {
 /* whether a cell of a relation holds any number of rows or items, rather than one (TableProperty.limit) */
 export const holdsMany = (property: DeepReadonly<Pick<TableProperty, 'type' | 'limit'>>): boolean =>
   property.limit !== 'one';
-export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
+export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyKind): TableValue | undefined => {
   if (!cell || type === 'rollup') {
     return undefined;
   }
@@ -224,7 +224,7 @@ const NUMBERS: readonly TableOperator[] = [
 const MOMENTS: readonly TableOperator[] = ['is', 'is-before', 'is-after', 'is-on-or-before', 'is-on-or-after'];
 const SEVERAL: readonly TableOperator[] = ['contains', 'does-not-contain'];
 /* the comparisons of each type, in the order of the definition: the first is the one a new condition starts with */
-const COMPARISONS: Record<TablePropertyType, readonly TableOperator[]> = {
+const COMPARISONS: Record<TablePropertyKind, readonly TableOperator[]> = {
   text: TEXTS,
   number: NUMBERS,
   checkbox: ['is-checked', 'is-not-checked'],
@@ -238,7 +238,7 @@ const COMPARISONS: Record<TablePropertyType, readonly TableOperator[]> = {
   rollup: [],
 };
 /* the comparisons a condition on a property of a type chooses from: every type is also empty or not */
-export const comparisonsOf = (type: TablePropertyType): readonly TableOperator[] => [
+export const comparisonsOf = (type: TablePropertyKind): readonly TableOperator[] => [
   ...COMPARISONS[type],
   'is-empty',
   'is-not-empty',
@@ -609,7 +609,7 @@ const OF_NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'mi
 export const calculationsOf = (property: Pick<Property, 'type'>): readonly TableCalculation[] =>
   property.type === 'rollup' ? [] : calculationsOfValues(property.type);
 /* the calculations of the values of a type, as a rollup calculates what it fetches too */
-export const calculationsOfValues = (type: TablePropertyType): readonly TableCalculation[] => [
+export const calculationsOfValues = (type: TablePropertyKind): readonly TableCalculation[] => [
   ...COUNTS,
   ...(type === 'date' || type === 'dateTime' ? OF_DATES : []),
   ...(type === 'number' ? OF_NUMBERS : []),

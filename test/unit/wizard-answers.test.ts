@@ -1,6 +1,7 @@
 /* The answers of the New Project wizard as one value (etalii.adp spec 125): what is usual is in them from the moment a
    kind of solution is chosen, so the project that is made on the first step is the one every step makes when nothing
    is changed; what keeps a project from being made; and the one rule for a name. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -102,7 +103,10 @@ test('a recipe that is put aside is not asked for, and a choice that is taken ou
   const answers = noAnswers();
   startWithSize(
     answers,
-    SIZES.find(size => size.id === 'web')!,
+    present(
+      SIZES.find(size => size.id === 'web'),
+      "SIZES.find(size => size.id === 'web')",
+    ),
   );
   const offered = offeredOf(answers, RECIPES);
   answers.aside.add(offered[0].id);
@@ -562,7 +566,7 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   assert.deepEqual(entryOf('{"version":3}', now), { version: 3 });
   /* what was kept before the fields of work is still read (etalii.adp spec 127, FR-027): a kind of solution was of the
      field of software */
-  const { fields: _leftFields, ...leftThen } = left!;
+  const { fields: _leftFields, ...leftThen } = present(left, 'left');
   const { fields: _lastFields, ...lastThen } = last;
   assert.deepEqual(entryOf(JSON.stringify({ version: 1, left: leftThen, last: lastThen }), now), {
     version: 3,
@@ -572,12 +576,18 @@ test('what the browser keeps is read with suspicion: no JSON, another version or
   /* and what was kept before the step of the tools: a step after the first is one further, the first is the first */
   assert.deepEqual(entryOf(JSON.stringify({ version: 2, left, last }), now), {
     version: 3,
-    left: { ...left, step: left!.step + 1 },
+    left: { ...left, step: present(left, 'left').step + 1 },
     last,
   });
   assert.equal(entryOf(JSON.stringify({ version: 2, left: { ...left, step: 0 } }), now)?.left?.step, 0);
   assert.deepEqual(
-    restored(entryOf(JSON.stringify({ version: 1, left: leftThen }), now)!.left!, OFFER)?.answers.fields,
+    restored(
+      present(
+        present(entryOf(JSON.stringify({ version: 1, left: leftThen }), now), 'what entryOf answers').left,
+        'its left',
+      ),
+      OFFER,
+    )?.answers.fields,
     [SOFTWARE],
   );
   for (const bad of [
@@ -745,8 +755,14 @@ test('a field brings the tools that are usual for it, more than one field holds,
   assert.deepEqual(answers.fields, [first, second]);
   assert.deepEqual(sorted(answers.options), sorted([...usual(first), ...usual(second)]));
   /* a tool a person keeps is theirs, and one they put back stays put back when the field is chosen again */
-  const other = toolsOfFields([second], TOOLS).find(tool => !tool.usual)!;
-  const put = toolsOfFields([second], TOOLS).find(tool => tool.usual)!;
+  const other = present(
+    toolsOfFields([second], TOOLS).find(tool => !tool.usual),
+    'the one asked of toolsOfFields',
+  );
+  const put = present(
+    toolsOfFields([second], TOOLS).find(tool => tool.usual),
+    'the one asked of toolsOfFields',
+  );
   keepTool(answers, other, TOOLS);
   keepTool(answers, put, TOOLS);
   assert.ok(answers.options.has(other.option) && !answers.options.has(put.option));
@@ -815,14 +831,14 @@ test('the fields are kept with what is left and remembered with the last project
   const left = leftOf(answers, 0, undefined, new Date('2026-12-25T12:00:00Z'));
   assert.deepEqual([left?.start, left?.fields], [{ fields: true }, [other]]);
   const entry = entryOf(JSON.stringify({ version: 3, left }), new Date('2026-12-26T00:00:00Z'));
-  const again = restored(entry!.left!, OFFER);
+  const again = restored(present(present(entry, 'entry').left, 'entry.left'), OFFER);
   assert.deepEqual(
-    [again?.answers.fields, sorted(again!.answers.options), again?.gone],
+    [again?.answers.fields, sorted(present(again, 'again').answers.options), again?.gone],
     [[other], sorted(answers.options), 0],
   );
   /* a field that is no longer offered is left out and counted, and nothing is gone on with when none is left */
-  assert.equal(restored({ ...left!, fields: ['alchemy'] }, OFFER), undefined);
-  const less = restored({ ...left!, fields: [other, 'alchemy'] }, OFFER);
+  assert.equal(restored({ ...present(left, 'left'), fields: ['alchemy'] }, OFFER), undefined);
+  const less = restored({ ...present(left, 'left'), fields: [other, 'alchemy'] }, OFFER);
   assert.deepEqual([less?.answers.fields, less?.gone], [[other], 1]);
   /* the last project remembers its fields; a copy of an example leaves them as they were */
   const last = remembered(undefined, answers, RECIPES, undefined);
@@ -834,7 +850,10 @@ test('the fields are kept with what is left and remembered with the last project
 });
 
 test('a proposal that is kept brings its tool and the field of that tool alone, and a choice of the detailed way brings software with that choice made (FR-011, FR-013)', () => {
-  const tool = TOOLS.find(one => one.field !== SOFTWARE && !one.usual && one.here)!;
+  const tool = present(
+    TOOLS.find(one => one.field !== SOFTWARE && !one.usual && one.here),
+    'the one asked of TOOLS',
+  );
   const answers = noAnswers('w1');
   keepProposed(answers, { tool: tool.id }, TOOLS);
   assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], [tool.option]]);
@@ -842,7 +861,10 @@ test('a proposal that is kept brings its tool and the field of that tool alone, 
   keepProposed(answers, { tool: tool.id }, TOOLS);
   assert.deepEqual([answers.fields, sorted(answers.options)], [[tool.field], []]);
   /* in a field that is chosen already, the tools that are kept stay */
-  const usual = toolsOfFields([tool.field], TOOLS).find(one => one.usual && one.here)!;
+  const usual = present(
+    toolsOfFields([tool.field], TOOLS).find(one => one.usual && one.here),
+    'the one asked of toolsOfFields',
+  );
   keepProposed(answers, { tool: usual.id }, TOOLS);
   keepProposed(answers, { tool: tool.id }, TOOLS);
   assert.deepEqual(sorted(answers.options), sorted([tool.option, usual.option]));
@@ -852,7 +874,10 @@ test('a proposal that is kept brings its tool and the field of that tool alone, 
   assert.deepEqual([answers.fields, answers.options.has(choice), answers.sizeId], [[tool.field, SOFTWARE], true, '']);
   startWithSize(
     answers,
-    SIZES.find(size => size.id === 'console')!,
+    present(
+      SIZES.find(size => size.id === 'console'),
+      'the one asked of SIZES',
+    ),
     ASKED('console'),
     RECIPES,
     toolOptions(answers.fields, TOOLS),

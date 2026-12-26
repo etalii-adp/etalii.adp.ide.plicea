@@ -12,6 +12,7 @@ import type { Answer } from './conversations';
 import { McpServer } from './mcp';
 import type { AgentTools } from './tools';
 import { present } from '../../../platform/present';
+import { asText } from '../../../platform/as-text';
 
 export interface AcpSettings {
   command: string;
@@ -297,7 +298,7 @@ const textIn = (content: unknown): string =>
   Array.isArray(content)
     ? content.map(textIn).join('')
     : content && typeof content === 'object' && (content as { type?: string }).type === 'text'
-      ? String((content as { text?: unknown }).text ?? '')
+      ? asText((content as { text?: unknown }).text)
       : '';
 
 /** The sessions of the coding agents, one for each conversation, while Plicea runs. */

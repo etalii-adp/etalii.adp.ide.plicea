@@ -2,6 +2,7 @@
    or state, a password, the end of its sign-ins and its deletion. What changes a file and can be taken back is a
    command of the data folder's history; a lock-out holds at once, committed or not; and nothing that authenticates is
    in the data folder or in an answer. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -77,7 +78,7 @@ test('a new user has its folder and its first workspace, signs in at the user po
   await signIn('dana@example.test');
   /* what authenticates is in neither folder git could carry, nor in an answer */
   const kept = await readFile(join(folders.data, 'accounts.yaml'), 'utf8');
-  const hash = /hash: (\S+)/.exec(kept)![1];
+  const hash = present(/hash: (\S+)/.exec(kept), 'the value')[1];
   const carried = await everything(root);
   assert.ok(!carried.includes(hash) && !carried.includes(PASSWORD));
   assert.ok(!JSON.stringify(await wire.call(Admin.method.readUsers, {})).includes(hash));

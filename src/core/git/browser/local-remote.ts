@@ -8,8 +8,24 @@ import type { Bytes } from './file-system';
 import { refuse, type Repository } from './repository';
 import git from 'isomorphic-git';
 
+/* what localRemote gives */
+export interface LocalRemoteMade {
+  isRepository: (folder: string) => Promise<boolean>;
+  fetchFolder: (dir: string, from: string, remote: string) => Promise<void>;
+  cloneFolder: (from: string, into: string) => Promise<void>;
+  pushFolder: (
+    dir: string,
+    address: string,
+    to: string,
+    branch: string,
+    as: string,
+    force: boolean,
+    follow: boolean,
+  ) => Promise<void>;
+}
+
 /* Fetching from, cloning and pushing to a repository that is a folder of the same file system. */
-export function localRemote(r: Repository) {
+export function localRemote(r: Repository): LocalRemoteMade {
   const { fs, cache, at, shallowOf, reachable } = r;
 
   const isFolder = (path: string) =>

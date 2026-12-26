@@ -22,7 +22,7 @@ if (process.argv.includes('--version')) {
 startLogging();
 
 /* --tools <folder>: the folder the installed desktop app keeps the tools in that can be taken out of it, one folder a
-   package as the build makes them (src/desktop/after-pack.cjs). The program takes those tools from there and not from
+   package as the build makes them (src/desktop/after-pack.mjs). The program takes those tools from there and not from
    what it carries, and a tool whose folder was removed does not run (Peter, 2026-12-21). */
 const TOOLS_ARGUMENT = '--tools';
 const given = process.argv.slice(2);
@@ -49,7 +49,10 @@ const built = new Map(Object.entries(pages));
    since Plicea lends it what it takes, and that ends in its exports (scripts/tool-package.mjs, tool-index.mjs). The
    body is that of an async function, so a package that waits at its top, as one that compiles WebAssembly does
    (library-xsd), is run as a module would be. */
-const AsyncFunction = (async () => undefined).constructor as new (body: string) => () => Promise<unknown>;
+const waits = async (): Promise<void> => {
+  await Promise.resolve();
+};
+const AsyncFunction = waits.constructor as new (body: string) => () => Promise<unknown>;
 const NAMED_EXPORTS = /\nexport\s*\{([^}]*)\};?\s*$/;
 const DEFAULT_EXPORT = /^export default /;
 function moduleOf(code: string, path: string): unknown {
@@ -140,12 +143,12 @@ const fileOf = (path: string): { type: string; body: Buffer } | undefined => {
   return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
 };
 /* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
-const tools = await packagedTools(async path => {
+const tools = await packagedTools(path => {
   const page = fileOf(`${PACKAGES}/${path}`);
   if (!page) {
-    throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
+    return Promise.reject(new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`));
   }
-  return moduleOf(page.body.toString('utf8'), path);
+  return Promise.resolve(moduleOf(page.body.toString('utf8'), path));
 }, 'local');
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';

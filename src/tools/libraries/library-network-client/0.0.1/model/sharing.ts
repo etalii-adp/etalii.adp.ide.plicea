@@ -57,7 +57,7 @@ export function sharedOf(ordersOf: SharingKit['ordersOf'], doc: NetDocument, bef
       return `${t}.${id}`;
     });
     const orders = ordersOf(ids, was);
-    return list.map((one, at) => ({ ...one, id: ids[at], t, order: orders[at] }) as NetObject);
+    return list.map((one, at) => ({ ...one, id: ids[at], t, order: orders[at] }));
   };
   return {
     objects: [

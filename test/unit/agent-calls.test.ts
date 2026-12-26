@@ -33,33 +33,34 @@ const nodeOf = (id: string): Node | undefined =>
   NODES[id] ? ({ id, path: 'run', found: { name: NODES[id].name } } as unknown as Node) : undefined;
 const disk = {
   node: nodeOf,
-  levelsRead: async () => undefined,
+  levelsRead: () => Promise.resolve(undefined),
   kind: (node: Node) => ({ type: NODES[node.id]?.type ?? '' }),
 } as unknown as Parameters<typeof callTools>[0];
-const hostOf = async (node: Node): Promise<ToolServiceHost> => ({
-  item: node.id,
-  project: 'project',
-  account: 'account',
-  secret: async () => undefined,
-  setting: async () => undefined,
-  settingOf: async () => undefined,
-  kept: async () => null,
-  keep: async () => undefined,
-  forget: async () => undefined,
-  push: () => undefined,
-  offered: { ownComputer: true, online: false, processes: true, network: true },
-  where: { root, file: join(root, 'package.json') },
-  io: one => ({
-    home: tmpdir(),
-    files,
-    run: processesOf(one).run,
-    start: processesOf(one).start,
-    locate: processesOf(one).locate,
-    ask: networkOf(one).ask,
-    ...callsOf(one),
-    connect: loopbackOf(one).connect,
-  }),
-});
+const hostOf = (node: Node): Promise<ToolServiceHost> =>
+  Promise.resolve({
+    item: node.id,
+    project: 'project',
+    account: 'account',
+    secret: () => Promise.resolve(undefined),
+    setting: () => Promise.resolve(undefined),
+    settingOf: () => Promise.resolve(undefined),
+    kept: () => Promise.resolve(null),
+    keep: () => Promise.resolve(undefined),
+    forget: () => Promise.resolve(undefined),
+    push: () => undefined,
+    offered: { ownComputer: true, online: false, processes: true, network: true },
+    where: { root, file: join(root, 'package.json') },
+    io: one => ({
+      home: tmpdir(),
+      files,
+      run: processesOf(one).run,
+      start: processesOf(one).start,
+      locate: processesOf(one).locate,
+      ask: networkOf(one).ask,
+      ...callsOf(one),
+      connect: loopbackOf(one).connect,
+    }),
+  });
 
 test('the calls the agent may make are functions on an item of their kind, named after its agent form', async () => {
   const tools = callTools(disk, hostOf, 'adp/code-nodejs-project');

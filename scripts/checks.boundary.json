@@ -7,15 +7,15 @@
     ]
   },
   "composition-root": {
-    "reason": "The composition root (etalii.adp spec 116, FR-039): the entry points of the pages and the program, and the modules that give them the tools (tools-given.ts, tools-loaded.ts) and the symbols of the IDE (symbols-given.ts, icons-given.ts), import the IDE symbols and the code designer's highlighting, and hand them to the core, which imports no tool itself.",
+    "reason": "The composition root (etalii.adp spec 116, FR-039): the entry points of the pages and the program, and the modules that give them the tools (tools-given.ts, tools-loaded.ts) and the symbols of the IDE (client/given/symbols.ts, icons-given.ts), import the IDE symbols and the code designer's highlighting, and hand them to the core, which imports no tool itself.",
     "imports": [
       "src/core/client/admin/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/client/collaborate/main.ts -> src/tools/base/library-designers/code/highlight",
-      "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/icon",
-      "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/icons",
-      "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/menu-icons",
-      "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/client/picker",
-      "src/core/client/common/symbols-given.ts -> src/tools/ide/ide-symbols/colours",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/icon",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/icons",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/menu-icons",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/picker",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/colours",
       "src/core/client/ide/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/colours",
       "src/core/service/common/catalogue/icons-given.ts -> src/tools/ide/ide-symbols/service/icon-library"

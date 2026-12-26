@@ -2,7 +2,7 @@
    with it: a file of the project opens, any other address is offered to be copied, and nothing is followed. The page's
    dialog, menu and items are handed in by the tool, from its host. */
 import { h, type ComponentChild } from 'preact';
-import type { Item } from '../types';
+import type { Item } from '../../../contract/types';
 
 export interface LinkHost {
   dialog: (title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void) => void;
@@ -11,7 +11,13 @@ export interface LinkHost {
   open: (item: Item) => void;
 }
 
-export const richLinks = (of: LinkHost, item: Item) => ({
+export const richLinks = (
+  of: LinkHost,
+  item: Item,
+): {
+  askLink: (given: string, then: (address: string) => void) => void;
+  follow: (address: string, at: { x: number; y: number }) => void;
+} => ({
   askLink(given: string, then: (address: string) => void): void {
     of.dialog(
       'Link',

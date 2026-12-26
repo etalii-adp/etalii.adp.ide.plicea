@@ -4,7 +4,7 @@ import { USES_PREFIX } from './options-editor';
 import type { SurfaceNode, SurfaceOption } from '../../format/model';
 
 /** CEL's `lowerAscii`, as the specification compares a label's values with its members. */
-export const lowerAscii = (text: string) => text.replace(/[A-Z]/g, letter => letter.toLowerCase());
+export const lowerAscii = (text: string): string => text.replace(/[A-Z]/g, letter => letter.toLowerCase());
 
 /** The values of `label` that `node` carries. */
 export function valuesOf(node: SurfaceNode, label: string): readonly string[] {
@@ -61,7 +61,7 @@ export function listRaise(
   operations: ListOperations,
   options: readonly SurfaceOption[],
   onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown,
-) {
+): (gesture: TableGesture) => void {
   const { params } = operations;
   return (gesture: TableGesture) => {
     const target = gesture.targetId ?? '';

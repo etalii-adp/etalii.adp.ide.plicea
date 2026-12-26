@@ -91,7 +91,7 @@ export const wizard = {
         null,
         2,
       ) + '\n',
-    'client/client.ts': `import type { ToolClient } from '../../../../../core/platform/client/statement';
+    'client/client.ts': `import type { ToolClient } from '../../../../../core/client/contract/statement';
 import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;

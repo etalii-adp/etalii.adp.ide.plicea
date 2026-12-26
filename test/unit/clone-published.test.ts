@@ -4,6 +4,7 @@
    is fetched and the visitor's commits and changes are put on it; a conflict leaves the visitor's branch as it was and
    says so; starting over drops everything; and the log deepens on demand. */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -136,7 +137,7 @@ test('a version that conflicts with the visitor’s work leaves their branch as 
 });
 
 test('the log deepens on demand, as far as the repository goes', async () => {
-  const record = (await recordOf(p))!;
+  const record = present(await recordOf(p), '(await recordOf(p))');
   const deeper = await deepen(p, record, 2);
   const log = await git.log({ fs, dir: p.dir, ref: record.published });
   assert.equal(log.length, 3);

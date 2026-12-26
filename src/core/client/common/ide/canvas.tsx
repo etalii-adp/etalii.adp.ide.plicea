@@ -7,7 +7,7 @@ import { iconColour, KINDS } from './kinds';
 import { NoteCard } from './notes.tsx';
 import type { NoteActions, NoteView } from './notes';
 import { Arrow, LevelHead, Side, Steady, ZoomBar } from '../tool/shared/shared.tsx';
-import type { Presence } from '../tool/contract';
+import type { Presence } from '../../contract/contract';
 import { PresenceRow } from '../tool/presence.tsx';
 import { pagePortal } from './portal';
 import type { Item, Point, View } from './types';

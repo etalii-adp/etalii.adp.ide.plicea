@@ -24,5 +24,32 @@ export const OTHERS = new Map(
     }),
 );
 
+/* what otherProjects gives */
+export interface OtherProjectsMade {
+  after: string;
+  closed: string;
+  projects: Array<{
+    id: string;
+    workspaceId: string;
+    errors: number;
+    repository: string;
+    ref: string;
+    root: string;
+    $typeName: 'adp.storage.v1.Project';
+    name: string;
+    initials: string;
+    colour: string;
+    path: string;
+    branch: string;
+    about: string;
+    opened: string;
+    asset: boolean;
+  }>;
+}
+
 /** As a service on the examples lists them (src/core/service/workspace/stores/shared.ts, parts.others). */
-export const otherProjects = () => ({ after: listed.opens, closed: listed.closed, projects: [...OTHERS.values()] });
+export const otherProjects = (): OtherProjectsMade => ({
+  after: listed.opens,
+  closed: listed.closed,
+  projects: [...OTHERS.values()],
+});

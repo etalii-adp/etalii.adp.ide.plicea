@@ -33,18 +33,9 @@ import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from
 import { folderReaderOf } from '../../loader/readers';
 import { takenBy } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
-import { readDocument, textFormOf, type DocumentRead } from '../../disk/document';
-import {
-  isFlow,
-  isNote,
-  isPlace,
-  readSettings,
-  readUserSettings,
-  type KeptLink,
-  type Read,
-  type Settings,
-  type UserSettings,
-} from '../../disk/settings';
+import { readDocument, textFormOf, type DocumentRead } from '../../loader/documents';
+import { readSettings, readUserSettings, type Read } from '../../disk/settings';
+import { isFlow, isNote, isPlace, type KeptLink, type Settings, type UserSettings } from '../../platform/adp-file';
 import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
 import { shortGuidOf } from '../../storage/ids';

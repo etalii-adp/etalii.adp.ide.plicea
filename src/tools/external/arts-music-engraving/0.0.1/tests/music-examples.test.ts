@@ -68,9 +68,9 @@ test('every score of the examples opens with no error', async () => {
         const path = join(dirname(adp), present(file, 'file'));
         const found = await checks({
           text: readFileSync(path, 'utf8'),
-          beside: async named => {
+          beside: named => {
             const at = join(dirname(path), named);
-            return existsSync(at) ? readFileSync(at, 'utf8') : undefined;
+            return Promise.resolve(existsSync(at) ? readFileSync(at, 'utf8') : undefined);
           },
         });
         const errors = found.filter(one => typeof one !== 'string' && one.severity === 'error');

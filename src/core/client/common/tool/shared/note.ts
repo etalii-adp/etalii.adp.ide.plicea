@@ -123,7 +123,13 @@ export function useStickyNote({
   view: StickyView;
   colours: readonly string[];
   on: StickyActions;
-}) {
+}): {
+  field: (event: Event) => HTMLTextAreaElement | null;
+  head: { shows: VNode; title: string; name: string } | undefined;
+  view: StickyView;
+  colours: readonly string[];
+  on: StickyActions;
+} {
   const field = (event: Event): HTMLTextAreaElement | null =>
     present(
       (event.currentTarget as HTMLElement).closest('.note'),

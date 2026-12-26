@@ -1,6 +1,8 @@
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes: an interface over
    two classes of UML, joined by arrows */
-export const StructureThumb = () => (
+import type { VNode } from 'preact';
+
+export const StructureThumb = (): VNode => (
   <>
     <rect x="72" y="3" width="52" height="17" />
     <path d="M72 9h52" />

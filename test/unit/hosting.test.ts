@@ -1,6 +1,7 @@
 /* The hosting services the wizard and Manage Remotes offer (etalii.adp spec 106, T007, research R2): every backend's
    wizard has the four, each pattern makes the address the service documents for a clone over HTTPS, and a
    repository's name is made of a project's name. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { projectWizard } from '../../src/core/service/common/catalogue';
@@ -25,7 +26,11 @@ test('the wizard offers GitHub, Azure DevOps, GitLab and Bitbucket, each making 
     workspace: 'contoso',
     name: repositoryName('Atlas Platform'),
   };
-  const of = (id: string) => hosting.find(service => service.id === id)!;
+  const of = (id: string) =>
+    present(
+      hosting.find(service => service.id === id),
+      'the one asked of hosting',
+    );
   assert.deepEqual(
     hosting.map(service => filled(service.address, fields)),
     [

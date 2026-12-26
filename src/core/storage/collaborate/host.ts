@@ -3,24 +3,14 @@
    done with it (FR-047); a guest that may only look has every change refused here, whatever its page shows (FR-031).
    The page hands it the drawing as it is, a way to write it for the collaboration, and the breadcrumb; it hands the
    page what the others are doing. Nothing here draws or knows a network: it speaks through a Wire. */
-import type { DocumentIdentity } from '../../disk/identity';
+import type { DocumentIdentity } from '../../platform/adp-file';
 import { Avatars } from './avatars';
 import type { From, Wire } from './wire';
 import { randomCode } from './link';
-import type { SharedForm } from './forms';
+import type { SharedForm } from '../../platform/service/sharing';
 import type { SharedFindings } from './findings';
-import {
-  applied,
-  changeFrom,
-  changeOf,
-  isEmpty,
-  mergedChange,
-  patchOf,
-  sentChange,
-  Steps,
-  type Change,
-  type Shared,
-} from './patch';
+import { applied, changeFrom, changeOf, isEmpty, mergedChange, patchOf, sentChange, Steps, type Change } from './patch';
+import type { Shared } from '../../platform/service/sharing';
 import {
   guestMessage,
   otherVersion,

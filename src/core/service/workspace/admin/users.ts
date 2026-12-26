@@ -7,11 +7,12 @@
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { parse, stringify } from 'yaml';
-import type { KeptSettings } from '../../../disk/settings';
+import type { KeptSettings } from '../../../platform/adp-file';
 import { SETTINGS_FILE } from '../../../storage/rules';
 import type { Account, Accounts } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';
 import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataFolder, type DataUser, type Problem } from './data-folder';
+import { drop } from '../../../platform/drop';
 
 const LOCKED = 'This account is locked out. The administrator of this portal can let it in again.';
 const TWICE = 'Two users have the email of this account. Neither signs in until the administrator changed one.';
@@ -60,7 +61,7 @@ const flat = (settings: Record<string, unknown>): Record<string, unknown> => {
   }
   return rest;
 };
-const grouped = (settings: KeptSettings): KeptSettings => {
+const grouped = (settings: KeptSettings): Record<string, unknown> => {
   const values: Record<string, string> = {};
   const collaborate: Record<string, string | string[]> = {};
   const rest: Record<string, unknown> = {};
@@ -78,7 +79,7 @@ const grouped = (settings: KeptSettings): KeptSettings => {
     ...rest,
     ...(Object.keys(values).length ? { values } : {}),
     ...(Object.keys(collaborate).length ? { collaborate } : {}),
-  } as KeptSettings;
+  };
 };
 /* the settings that say something: a text that is empty says nothing, and is not kept */
 const saying = (settings: Record<string, unknown>): KeptSettings =>
@@ -141,7 +142,7 @@ export class Users {
     if (!(id in seen)) {
       return;
     }
-    delete seen[id];
+    drop(seen, id);
     await writeKept(this.seenFile, stringify({ seen }));
   }
 
@@ -280,7 +281,7 @@ export class Users {
   }
 
   /* the settings of a user that belong to no project, as its file has them */
-  async settingsOf(account: Account): Promise<KeptSettings> {
+  async settingsOf(account: Account): Promise<Record<string, unknown>> {
     await this.sync();
     return grouped(this.users.get(account.id)?.settings ?? {});
   }

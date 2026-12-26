@@ -10,7 +10,7 @@ import type {
   TableCalculation,
   TableFilter,
   TableOperator,
-  TablePropertyType,
+  TablePropertyKind,
   TableSort,
   TableView,
 } from '../document';
@@ -151,7 +151,7 @@ test('the comparisons of each type are the ones the definition gives it, and eve
   );
   for (const [type, comparisons] of given) {
     assert.deepEqual(
-      comparisonsOf(type as TablePropertyType),
+      comparisonsOf(type as TablePropertyKind),
       [...comparisons, 'is-empty', 'is-not-empty'],
       `the comparisons of ${type}`,
     );
@@ -612,7 +612,7 @@ const DATES: readonly TableCalculation[] = ['earliest', 'latest', 'date-range'];
 const NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min', 'max', 'range'];
 
 test('calculations: the counts and the shares are of every type, three more of dates and of dates and times, and six of numbers', () => {
-  const of = (type: TablePropertyType): readonly TableCalculation[] => calculationsOf({ type });
+  const of = (type: TablePropertyKind): readonly TableCalculation[] => calculationsOf({ type });
   for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation'] as const) {
     assert.deepEqual(of(type), COUNTS, type);
   }

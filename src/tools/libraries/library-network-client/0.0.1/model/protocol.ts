@@ -3,6 +3,7 @@
    may give and what a collaboration shares are all made of it, so that a protocol adds a field in one place. */
 import type { AgentParameter } from '../../../../../core/platform/service/agent';
 import type { Comparison, Measure, NetRequest } from '../document';
+import { asText } from '../../../../../core/platform/as-text';
 
 /** What a field holds: a line, a text of several lines, one of some words, a number, yes or no, names with their values,
     or messages. */
@@ -114,7 +115,7 @@ export function counts(protocol: Protocol, field: Field, request: NetRequest): b
     return true;
   }
   const other = protocol.fields.find(one => one.key === when.key);
-  return !!other && counts(protocol, other, request) && when.is.includes(String(valueOf(other, request) ?? ''));
+  return !!other && counts(protocol, other, request) && when.is.includes(asText(valueOf(other, request)));
 }
 /** The tabs of the fields, in the order they are said. */
 export const tabsOf = (protocol: Protocol): string[] => [

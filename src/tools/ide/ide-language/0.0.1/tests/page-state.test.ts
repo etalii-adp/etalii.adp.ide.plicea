@@ -39,9 +39,9 @@ function pageOf(state: LanguageStateOf) {
     model: { root: () => ({ id: 'root' }) },
     project: () => ({
       tools: {
-        call: async (item: string, name: string, args: Record<string, unknown>, tool: string) => {
+        call: (item: string, name: string, args: Record<string, unknown>, tool: string) => {
           asked.push({ item, name, args, tool });
-          return name === 'state' ? state : null;
+          return Promise.resolve(name === 'state' ? state : null);
         },
         on: (kind: string, topic: string, run: (body: unknown) => void) => {
           told.set(`${kind} ${topic}`, run);

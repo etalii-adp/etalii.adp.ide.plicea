@@ -2,6 +2,7 @@
    holds only what is drawn. */
 
 /* what a line of text is in: an element of the class tx, whose text is in a span of its own that is moved across */
+import type { RefObject } from 'preact';
 import { useRef, useLayoutEffect } from 'preact/hooks';
 
 const LINES = '.tx > .ac';
@@ -41,7 +42,12 @@ export function wheel(event: WheelEvent, room: HTMLElement, group: string): void
 }
 
 /* what Across shows and what its events do, worked out before it is drawn */
-export function useAcross({ group, room }: { group: string; room: string }) {
+export function useAcross({ group, room }: { group: string; room: string }): {
+  bar: RefObject<HTMLDivElement | null>;
+  wide: RefObject<HTMLDivElement | null>;
+  group: string;
+  room: string;
+} {
   const bar = useRef<HTMLDivElement>(null);
   const wide = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

@@ -2,7 +2,7 @@
    each of them as well, so that the hierarchy can show them before anybody opens the model; the document its tool
    reads does not. */
 import type { EntityContent, OntologyDocument } from '../../document';
-import type { Relation } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
+import type { Item, Relation } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { InsideForm } from '../../../../../../core/platform/service/inside';
 
 /* an entity type as the file of its model holds it */
@@ -15,7 +15,7 @@ interface KeptOntology {
 /* how tall an entity type is drawn, so that a new one goes under the others */
 const height = (entity: EntityContent): number => 38 + entity.attrs.length * 19;
 
-export const form: InsideForm<OntologyDocument> = {
+export const form: InsideForm<OntologyDocument, Item> = {
   holds: 'entity',
   heldIn: file =>
     Object.entries((file as KeptOntology).entities).map(([id, entity]) => ({

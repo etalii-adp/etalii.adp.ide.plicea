@@ -15,6 +15,7 @@ import {
   type State,
 } from '../../src/core/client/common/ide/state';
 import type { Item } from '../../src/core/client/common/ide/types';
+import { standIn } from '../support/stand-in';
 
 const stops: (() => void)[] = [];
 afterEach(() => {
@@ -45,8 +46,8 @@ function open(): void {
       animated: false,
       commitMessage: undefined,
       shownSeverities: { error: true, warning: true, info: true },
-      docks: {} as State['docks'],
-      active: {} as State['active'],
+      docks: standIn<State['docks']>(),
+      active: standIn<State['active']>(),
       windowDocuments: [],
       git: { root: '*', branch: null, user: null, days: null, search: '', selected: '', selectedOf: '' },
       runTarget: null,

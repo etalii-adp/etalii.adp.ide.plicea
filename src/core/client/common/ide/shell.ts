@@ -13,7 +13,7 @@ import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
 import { openStorage, openedProject, refused, pageStorage } from './storage';
 import { pagePortal } from './portal';
-import type { PagePart } from '../tool/contract';
+import type { PagePart } from '../../contract/contract';
 import { kindsAre, pageParts } from './given-parts';
 import { kindsOn } from './kinds';
 import { startParts } from './page-parts';

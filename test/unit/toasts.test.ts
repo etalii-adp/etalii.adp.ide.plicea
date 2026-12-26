@@ -50,6 +50,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 4,
     why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
   },
+  'src/tools/adp-users/network-snmp/0.0.1/client/dialogs.tsx': {
+    calls: 1,
+    why: 'how many objects were read from a MIB file (confirmation)',
+  },
   'src/tools/base/collaborate/0.0.1/client/panel.ts': { calls: 1, why: 'a name typed in that is too long or empty' },
   'src/tools/external/chemistry-structural-formulas/0.0.1/client/opened.ts': {
     calls: 1,

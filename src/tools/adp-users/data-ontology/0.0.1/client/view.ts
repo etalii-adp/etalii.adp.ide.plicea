@@ -198,7 +198,11 @@ export const { width: boxWidth, margin } = BOX;
 export const heightOf = (entity: Item): number => 38 + (entity.attributes?.length ?? 0) * 19;
 
 /* what Line shows and what its events do, worked out before it is drawn */
-export function useLine({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }) {
+export function useLine({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }): {
+  start: [number, number];
+  end: [number, number];
+  label: string;
+} {
   const fromX = margin + at(from).x;
   const fromY = margin + at(from).y;
   const toX = margin + at(to).x;
@@ -215,6 +219,21 @@ export function useLine({ relation: [from, to, label], at }: { relation: Relatio
     end = [toX + boxWidth / 2, toY + (dy > 0 ? -2 : heightOf(to) + 2)];
   }
   return { start, end, label };
+}
+
+/* what Ontology is drawn with (useOntology) */
+export interface DrawnOntology {
+  width: number;
+  h: number;
+  item: Item;
+  entities: readonly Item[];
+  relations: readonly Relation[];
+  at: (entity: Item) => Point;
+  marked: string | null;
+  pick: (entity: Item) => void;
+  unpick: () => void;
+  open: (entity: Item) => void;
+  up: (() => void) | undefined;
 }
 
 /* what Ontology shows and what its events do, worked out before it is drawn */
@@ -239,7 +258,7 @@ export function useOntology({
   unpick: () => void;
   open: (entity: Item) => void;
   up: (() => void) | undefined;
-}) {
+}): DrawnOntology {
   const width = margin * 2 + boxWidth + Math.max(0, ...entities.map(entity => at(entity).x));
   const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
   return { width, h, item, entities, relations, at, marked, pick, unpick, open, up };

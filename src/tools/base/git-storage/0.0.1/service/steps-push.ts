@@ -16,7 +16,10 @@ import { BY_GIT, type GitBase } from './context';
 import type { Call, Opened } from './host';
 
 /* The steps of git that push, which several calls share: where a push goes and how it is told. */
-export function pushSteps(context: GitBase) {
+export function pushSteps(context: GitBase): {
+  pushing: (state: RootRead) => Target;
+  send: (opened: Opened, call: Call, force: boolean) => Promise<{ message: string; tracking: string }>;
+} {
   const { tell, now, byGit } = context;
   /* where a push of the branch that is checked out goes */
   const pushing = (state: RootRead): Target => {

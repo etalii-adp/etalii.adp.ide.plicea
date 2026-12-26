@@ -2,6 +2,7 @@
    the Atlas example, with the git of the computer. contract-examples.test.ts holds the same expectations against the
    program's service on the examples, with the browser's git (etalii.adp spec 109, T036). */
 // tag: real git
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,7 +40,7 @@ async function onDisk(): Promise<Subject> {
   /* the test says itself what changed, so that it is told of a change once: watching has tests of its own */
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
-  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
   await page.wire.call(Projects.method.open, { projectId });
   const everything = async (): Promise<Sent[]> => {
     const other = await account(workspace, 'Lee Park', `lee${Math.random()}@example.test`);
@@ -54,7 +55,10 @@ async function onDisk(): Promise<Subject> {
     told: toldOf(page.events),
     everything,
     rename: async (itemId, name) => {
-      const item = (await everything()).find(one => one.id === itemId)!;
+      const item = present(
+        (await everything()).find(one => one.id === itemId),
+        'the value',
+      );
       /* a folder says its name in its own .adp, and a file's name is on its line in the .adp of its folder */
       const folderOf = item.container || !item.path.includes('.') ? item.path : item.path.replace(/\/[^/]+$/, '');
       const path = join(folderOf, '.adp');

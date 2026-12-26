@@ -14,7 +14,7 @@ export function useRuler({
   count: number;
   at: (month: number) => number;
   width: number;
-}) {
+}): { zoom: number; every: number; first: number; count: number; at: (month: number) => number; width: number } {
   const zoom = useZoom();
   const wide = (at(first + 1) - at(first)) * zoom;
   /* where the years are too close to each be said, every second, fifth or tenth is */

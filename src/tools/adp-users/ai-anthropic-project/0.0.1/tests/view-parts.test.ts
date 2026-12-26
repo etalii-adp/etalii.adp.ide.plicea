@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { leadsOf, pageOf } from '../client/links';
 import { ROW, rowsDrawn, threadMenu, threadsShown } from '../client/rows';
 import type { Thread } from '../format/read';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const THREADS: Thread[] = [
   { id: 'a', title: 'Fix the checkout total', state: 'idle', updated: '2026-12-14T09:00:00Z' },
@@ -64,9 +65,9 @@ test('only the rows in sight, and a few either side, are drawn', () => {
 });
 
 test('a thread opens in Claude only where its source has a page of it, and no entry ends in an ellipsis', () => {
-  const host = {} as Parameters<typeof threadMenu>[0];
-  const item = {} as Parameters<typeof threadMenu>[1];
-  const reading = {} as Parameters<typeof threadMenu>[2];
+  const host = standIn<Parameters<typeof threadMenu>[0]>();
+  const item = standIn<Parameters<typeof threadMenu>[1]>();
+  const reading = standIn<Parameters<typeof threadMenu>[2]>();
   const [open] = threadMenu(host, item, reading, THREADS[0]) as Array<{ label: string; disabled?: unknown }>;
   assert.equal(typeof open.disabled, 'string');
   const [linked] = threadMenu(host, item, reading, THREADS[1]) as Array<{ label: string; disabled?: unknown }>;

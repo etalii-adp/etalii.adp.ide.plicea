@@ -3,8 +3,25 @@
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { DashboardDocument } from '../document';
 
+/* what Dashboard is drawn with (useDashboard) */
+export type DrawnDashboard =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      doc: DeepReadonly<DashboardDocument>;
+      actual: number[];
+      compared: number[];
+      hourX: (i: number) => number;
+      valueY: (value: number) => number;
+      points: (values: number[]) => string;
+      ticks: number[];
+      longestBar: number;
+    };
+
 /* what Dashboard shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useDashboard({ doc }: { doc: DeepReadonly<DashboardDocument> | null }) {
+export function useDashboard({ doc }: { doc: DeepReadonly<DashboardDocument> | null }): DrawnDashboard {
   if (!doc) {
     return { stop: 0 as const };
   }

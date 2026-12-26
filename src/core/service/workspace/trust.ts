@@ -7,6 +7,7 @@
 import { join, resolve } from 'node:path';
 import type { ToolTrust } from '../../platform/service/tool-service';
 import { readKept, writeKept } from './system';
+import { drop } from '../../platform/drop';
 
 /* a person's answers: the folder of each project they answered for, and whether they trust it */
 type Answers = Record<string, boolean>;
@@ -46,7 +47,7 @@ export async function trustKept(
     .then(async () => {
       const answers = await answersIn(file);
       if (answer === undefined) {
-        delete answers[resolve(folder)];
+        drop(answers, resolve(folder));
       } else {
         answers[resolve(folder)] = answer;
       }

@@ -1,5 +1,7 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { TableShown, View } from './parts';
+import type { Outcome } from './operations';
 import { KEYS, type DeepReadonly, type MenuEntry } from '../../../../../core/client/common/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableRow, TableCalculation } from '../document';
 import type { Of } from './parts';
@@ -80,6 +82,21 @@ const OF_BOXES: Partial<Record<TableCalculation, readonly [string, string]>> = {
 export const calledOf = (property: Property, calculation: TableCalculation): readonly [string, string] =>
   (property.type === 'checkbox' && OF_BOXES[calculation]) || CALCULATIONS[calculation];
 
+/* what RowLead is drawn with (useRowLead) */
+export interface DrawnRowLead {
+  shown: TableShown;
+  doc: Doc;
+  view: View;
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  sorted: boolean;
+  mine: () => string;
+  of: Of;
+  row: Row;
+  among: readonly Row[];
+  selected: boolean;
+  select: (on: boolean) => void;
+}
+
 /* what RowLead shows and what its events do, worked out before it is drawn */
 export function useRowLead({
   of,
@@ -94,12 +111,24 @@ export function useRowLead({
   among: readonly Row[];
   selected: boolean;
   select: (on: boolean) => void;
-}) {
+}): DrawnRowLead {
   const { shown, doc, view } = of;
   const { act } = shown;
   const sorted = !!view.sorts?.length;
   const mine = (): string => `r.${row.id}`;
   return { shown, doc, view, act, sorted, mine, of, row, among, selected, select };
+}
+
+/* what Sums is drawn with (useSums) */
+export interface DrawnSums {
+  act: (by: (table: KnowledgeTableDocument) => Outcome, pick?: (after: Doc) => string) => void;
+  locked: boolean;
+  shown: TableShown;
+  view: View;
+  properties: readonly Property[];
+  rows: readonly Row[];
+  look: (property: Property) => ColumnLook;
+  group: string | undefined;
 }
 
 /* what Sums shows and what its events do, worked out before it is drawn */
@@ -116,7 +145,7 @@ export function useSums({
   look: (property: Property) => ColumnLook;
   /* the key of the group the rows are of, where they are those of a group */
   group?: string;
-}) {
+}): DrawnSums {
   const { act, locked } = shown;
   return { act, locked, shown, view, properties, rows, look, group };
 }

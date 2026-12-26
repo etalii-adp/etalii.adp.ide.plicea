@@ -101,8 +101,8 @@ test('the checks say what is wrong, where, and a workspace folder without a pack
     run(newEmptyFile('shop'), 'add_workspace', { workspace: 'apps/web' }).document,
     "run(newEmptyFile('shop'), 'add_workspace', { workspace: '...",
   );
-  const missing = await checks({ text: named, beside: async () => undefined });
+  const missing = await checks({ text: named, beside: () => Promise.resolve(undefined) });
   assert.ok(missing.some(one => one.message.includes('apps/web has no package.json')));
-  const there = await checks({ text: named, beside: async () => '{}' });
+  const there = await checks({ text: named, beside: () => Promise.resolve('{}') });
   assert.ok(!there.some(one => one.message.includes('has no package.json')));
 });

@@ -1,3 +1,7 @@
+import type { ToolHost, Item, HeldSelect, KeyScope, Collaborator } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import type { Placed, Line } from './layout';
 import {
   type Shown,
   choice,
@@ -340,6 +344,59 @@ export const colourOf = (state: CascadingState): string => `var(--${STATES[state
 
 export const GREEN: Cascaded = { state: 'green', inputs: 0, red: 0 };
 
+/* what Cascading is drawn with (useCascading) */
+export type DrawnCascading =
+  | {
+      stop: 0;
+      host: ToolHost;
+      up: (() => void) | undefined;
+      everything: (place: Point) => MenuEntry[];
+    }
+  | {
+      stop: 1;
+      host: ToolHost;
+      item: Item;
+      pick: (element: string) => void;
+      locked: boolean;
+      up: (() => void) | undefined;
+      together: Together | undefined;
+      doc: DeepReadonly<CascadingDocument>;
+      shared: Presence | null;
+      renaming: string | null;
+      rename: Dispatch<StateUpdater<string | null>>;
+      renamingNow: RefObject<string | null>;
+      plane: RefObject<HTMLDivElement | null>;
+      band: string | null;
+      refused: string | null;
+      refuse: Dispatch<StateUpdater<string | null>>;
+      relating: boolean;
+      held: HeldSelect;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      looked: () => void;
+      run: (operation: (doc: CascadingDocument) => string, typing?: boolean) => void;
+      everything: (place: Point) => MenuEntry[];
+      boxes: Placed[];
+      lines: Array<Line | null>;
+      width: number;
+      height: number;
+      stateOf: (id: string) => Cascaded;
+      placeOf: (x: number, y: number) => Point;
+      findingOf: Map<string, Finding>;
+      actions: (element: string) => MenuEntry[];
+      typed: (element: string, text: string) => void;
+      keys: KeyScope;
+      connect: (event: PointerEvent, at: number, out: boolean) => void;
+      pressElement: (at: number) => (event: PointerEvent) => void;
+      boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+      others: readonly Collaborator[];
+    };
+
 /* what Cascading shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useCascading({
   host,
@@ -353,7 +410,7 @@ export function useCascading({
   way,
   choose,
   together,
-}: Shown<CascadingDocument> & { together?: Together }) {
+}: Shown<CascadingDocument> & { together?: Together }): DrawnCascading {
   const [doc, live] = useLive<CascadingDocument>(kept);
   const [, again] = useState(0);
   useEffect(

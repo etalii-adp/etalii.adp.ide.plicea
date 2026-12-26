@@ -88,13 +88,13 @@ const host: ToolServiceHost = {
   item: 'item',
   project: 'project',
   account: 'account',
-  secret: async () => undefined,
-  setting: async () => undefined,
+  secret: () => Promise.resolve(undefined),
+  setting: () => Promise.resolve(undefined),
   /* pip, which every Python has, whether uv is there or not */
-  settingOf: async (_, key) => (key === 'installer' ? 'pip' : undefined),
-  kept: async () => null,
-  keep: async () => undefined,
-  forget: async () => undefined,
+  settingOf: (_, key) => Promise.resolve(key === 'installer' ? 'pip' : undefined),
+  kept: () => Promise.resolve(null),
+  keep: () => Promise.resolve(undefined),
+  forget: () => Promise.resolve(undefined),
   push: (topic, body) => {
     pushed.push({ topic, body });
     if (topic === 'exited') {

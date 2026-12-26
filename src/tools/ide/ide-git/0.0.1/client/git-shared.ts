@@ -1,5 +1,6 @@
 /* What git.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { Commit, Item, Vcs } from '../../../../../core/client/common/tool/kit';
 import type { VNode, ComponentChild } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
@@ -150,6 +151,20 @@ export interface OutgoingFolder {
   files: ReadonlyArray<{ name: string; vcs: Vcs }>;
 }
 
+/* what PushForm is drawn with (usePushForm) */
+export interface DrawnPushForm {
+  chosen: number;
+  choose: Dispatch<StateUpdater<number>>;
+  define: ComponentChild;
+  branch: string;
+  remote: string;
+  remoteBranch: string;
+  isNew: boolean;
+  rows: readonly OutgoingRow[];
+  filesOf: (commit: number) => readonly OutgoingFolder[];
+  count: (files: number) => string;
+}
+
 /* what PushForm shows and what its events do, worked out before it is drawn */
 export function usePushForm({
   define,
@@ -170,7 +185,7 @@ export function usePushForm({
   rows: readonly OutgoingRow[];
   filesOf: (commit: number) => readonly OutgoingFolder[];
   count: (files: number) => string;
-}) {
+}): DrawnPushForm {
   const [chosen, choose] = useState(-1);
   return { chosen, choose, define, branch, remote, remoteBranch, isNew, rows, filesOf, count };
 }

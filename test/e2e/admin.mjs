@@ -396,7 +396,7 @@ await test('a name changed in the Properties is a change until the administrator
   await rename(page, 'Sam Rivers-Hale');
   await row(page, 'Sam Rivers-Hale').waitFor();
   /* it shows in the Commit tool window within two seconds, and in the other window */
-  await becomes(async () => (await changed(page)).some(line => /^\.adp /.test(line)), true, 'the change in Commit');
+  await becomes(async () => (await changed(page)).some(line => line.startsWith('.adp ')), true, 'the change in Commit');
   await row(second, 'Sam Rivers-Hale').waitFor({ timeout: SOON });
   equal(Number(git('rev-list', '--count', 'HEAD')), before, 'the commits before anybody committed');
 

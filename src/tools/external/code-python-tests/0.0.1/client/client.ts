@@ -1,9 +1,9 @@
-/* What the tool says of itself to the pages (src/core/platform/client/statement.ts, ToolClient): gathered by tools.mjs. It
+/* What the tool says of itself to the pages (src/core/client/contract/statement.ts, ToolClient): gathered by tools.mjs. It
    is a tool a person adds to a Python solution, a Python project, a group or an area (Add Tool in its context menu, kept in
    its .adp under tools), and only there it adds Tests to the ways the item shows in, right of its own, Run Tests to its
    context menu and Tests in it to the run widget of the title bar (Peter, 2026-12-21). */
 import type { MenuEntry, RunConfiguration } from '../../../../../core/client/common/tool/kit';
-import type { AddedWay, ToolClient } from '../../../../../core/platform/client/statement';
+import type { AddedWay, ToolClient } from '../../../../../core/client/contract/statement';
 import { kind as solution } from '../../../code-python-solution/0.0.1/public';
 import { kind as project } from '../../../code-python-project/0.0.1/public';
 import { kind as group } from '../../../../adp-users/structure-group/0.0.1/public';

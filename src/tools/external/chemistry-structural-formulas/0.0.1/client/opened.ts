@@ -15,6 +15,10 @@
 
    Every change is made in the text of the file by splices (format/write.ts), as one step of Undo, so the file is read
    by any other program of CML as it was, and two people who share it change it together as text (spec 102). */
+import type { DrawnMolecule } from './geometry';
+import type { Collaborator, HeldSelect } from '../../../../../core/client/common/tool/kit';
+import type { RefObject } from 'preact';
+import type { Molecule, Atom } from '../format/model';
 import { h, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -209,6 +213,48 @@ interface Band {
   to: Point;
 }
 
+/* what StructuralFormula is drawn with (useStructuralFormula) */
+export type DrawnStructuralFormula =
+  | {
+      stop: 0;
+    }
+  | {
+      stop: 1;
+      drawn: Drawing;
+      empty: boolean;
+      selecting: {
+        ids: readonly string[];
+        on: (element: string) => boolean;
+        press: (element: string) => (event: PointerEvent) => void;
+        band: (elements: readonly string[], adds: boolean) => void;
+        key: (event: KeyboardEvent) => boolean;
+      };
+      band: Band | null;
+      moving: boolean;
+      relating: boolean;
+      erasing: boolean;
+      framed: DrawnMolecule[];
+      shared: Presence | null;
+      others: readonly Collaborator[];
+      held: HeldSelect;
+      plane: RefObject<HTMLDivElement | null>;
+      press: (key: string) => (event: PointerEvent) => void;
+      whole: (key: string) => void;
+      clicked: (event: PointerEvent) => void;
+      over: (key: string | null) => void;
+      keys: KeyScope;
+      menu: (event: MouseEvent) => void;
+      pointed: (event: PointerEvent) => void;
+      away: () => void;
+      looked: () => void;
+      unfollow: (event: PointerEvent) => void;
+      boxOf: (key: string) => { x: number; y: number; width: number; height: number } | undefined;
+      follow: (id: string | null) => void;
+      summary: string | undefined;
+      atomOf: (key: string) => { molecule: Molecule; atom: Atom } | undefined;
+      moleculeOf: (key: string) => Molecule | undefined;
+    };
+
 /** What StructuralFormula shows and what its events do, worked out before it is drawn. */
 export function useStructuralFormula({
   host,
@@ -222,7 +268,7 @@ export function useStructuralFormula({
   choose,
   together,
   groups,
-}: FormulaShown) {
+}: FormulaShown): DrawnStructuralFormula {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(
@@ -308,11 +354,11 @@ export function useStructuralFormula({
   const no = locked ? 'The structural formula cannot be changed.' : null;
 
   /* changes the formula by an operation on its structure, as one step of Undo; what it answers is selected */
-  const run = (operation: (structure: Structure) => string | null | void, keep?: string): void => {
+  const run = (operation: (structure: Structure) => unknown, keep?: string): void => {
     if (locked) {
       return;
     }
-    let made: string | null | void = null;
+    let made: unknown;
     void change(
       box => {
         const done = edited(box.text, operation);
@@ -531,7 +577,7 @@ export function useStructuralFormula({
               action: () => {
                 pick(moleculeKey(single.molecule));
               },
-            } as MenuEntry,
+            },
           ]
         : []),
       ...(linkKey ? [host.links.entry(item, single?.what === 'molecule' ? linkKey : first, no)] : []),

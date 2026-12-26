@@ -9,7 +9,7 @@ A designer for NATO Vector Graphics (NVG) overlays: military symbols, areas and 
 - Place military symbols of APP-6 and MIL-STD-2525 from the Toolbox, and find a symbol by what it stands for.
 - Draw circles, rectangles, sectors, corridors, lines and areas.
 - Set the attributes and modifiers of an element, and the NVG version of the file.
-- See what does not match the NVG schema in the Problems, and let the agent draw for you.
+- See what does not match the NVG schema in the Problems, and let the agent draw, move, reshape and resize for you.
 
 ## How it is kept
 

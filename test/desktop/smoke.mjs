@@ -45,7 +45,7 @@ try {
   const address = new URL(window.url());
   await window.waitForLoadState('load');
   const title = await window.title();
-  if (!/Plicea/.test(title)) {
+  if (!title.includes('Plicea')) {
     fail(`the window's title is "${title}", not one of Plicea`);
   } else {
     console.log(`ok the window shows the set-up of the program at ${address.origin}${address.pathname} ("${title}")`);

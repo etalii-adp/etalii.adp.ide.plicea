@@ -20,6 +20,19 @@ export const typesIn = (types: Types, graph: ReadGraph): Types =>
 
 export const colourOf = (types: Types, type: string): string => types.find(one => one.name === type)?.colour ?? 'muted';
 
+/* what Plane is drawn with (usePlane) */
+export interface DrawnPlane {
+  at: Map<string, { x: number; y: number }>;
+  width: number;
+  height: number;
+  named: boolean;
+  graph: ReadGraph;
+  types: Types;
+  picked: string;
+  pick: (id: string) => void;
+  move: ((id: string, to: { x: number; y: number }) => void) | undefined;
+}
+
 /* what Plane shows and what its events do, worked out before it is drawn */
 export function usePlane({
   graph,
@@ -37,7 +50,7 @@ export function usePlane({
   picked: string;
   pick: (id: string) => void;
   move?: (id: string, to: { x: number; y: number }) => void;
-}) {
+}): DrawnPlane {
   const { at, width, height } = place(
     graph.nodes.map(node => node.id),
     graph.edges.map(([from, , to]) => [from, to]),

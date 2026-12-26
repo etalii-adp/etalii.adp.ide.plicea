@@ -1,10 +1,10 @@
-/* What the desktop app takes out of a website's answer so that a website bookmark shows it (src/desktop/framing.cjs):
+/* What the desktop app takes out of a website's answer so that a website bookmark shows it (src/desktop/framing.mjs):
    X-Frame-Options and the frame-ancestors of its policy, of the first load of a frame of the app's window whose parent
    is a page of the program, and nothing else. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // @ts-expect-error a CommonJS module of the desktop app, without types
-import { isBookmarkFrame, unframed, withoutFrameAncestors } from '../../src/desktop/framing.cjs';
+import { isBookmarkFrame, unframed, withoutFrameAncestors } from '../../src/desktop/framing.mjs';
 
 const window = { webContents: { id: 7 } };
 const frame = (url: string, parent?: string, more: Record<string, unknown> = {}) => ({

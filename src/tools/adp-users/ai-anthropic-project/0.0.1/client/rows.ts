@@ -1,5 +1,7 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { ThreadState, Thread } from '../format/read';
 import type { ToolHost, Item, MenuEntry } from '../../../../../core/client/common/tool/kit';
 import { pageOf } from './links';
@@ -62,8 +64,36 @@ export function threadMenu(host: ToolHost, item: Item, reading: Reading, thread:
   ];
 }
 
+/* what ThreadRows is drawn with (useThreadRows) */
+export interface DrawnThreadRows {
+  search: string;
+  setSearch: Dispatch<StateUpdater<string>>;
+  finding: boolean;
+  setFinding: Dispatch<StateUpdater<boolean>>;
+  state: '' | 'unknown' | 'ended' | 'running' | 'idle';
+  setState: Dispatch<StateUpdater<'' | 'unknown' | 'ended' | 'running' | 'idle'>>;
+  setTop: Dispatch<StateUpdater<number>>;
+  height: number;
+  setHeight: Dispatch<StateUpdater<number>>;
+  list: RefObject<HTMLDivElement | null>;
+  shown: Thread[];
+  first: number;
+  last: number;
+  host: ToolHost;
+  item: Item;
+  reading: Reading;
+}
+
 /* what ThreadRows shows and what its events do, worked out before it is drawn */
-export function useThreadRows({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+export function useThreadRows({
+  host,
+  item,
+  reading,
+}: {
+  host: ToolHost;
+  item: Item;
+  reading: Reading;
+}): DrawnThreadRows {
   const [search, setSearch] = useState('');
   const [finding, setFinding] = useState(false);
   const [state, setState] = useState<ThreadState | ''>('');

@@ -27,7 +27,7 @@ import { calledOf, drawnAs, memberLines, NOTE_COLOURS } from '../operations';
 import type { StructureLanguage } from '../language';
 import { shortName } from '../source';
 import { ofProjectWith, useStructure, viewWith, type Drawn, type Together } from './opened';
-import type { FoundType } from './types';
+import type { FoundDeclaration } from './types';
 
 /* one form of a figure in a box */
 const Formed = ({ form, width, height }: { form: Form; width: number; height: number }): VNode => {
@@ -77,7 +77,7 @@ const Members = ({
 }: {
   one: DeepReadonly<TypeElement>;
   figure: Figure;
-  type: FoundType | undefined;
+  type: FoundDeclaration | undefined;
   children: VNode;
 }): VNode => {
   const abstract = type?.form === 'class' && type.modifiers.includes('abstract');

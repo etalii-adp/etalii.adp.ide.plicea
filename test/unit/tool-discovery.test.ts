@@ -13,6 +13,7 @@ import { rowFound } from '../../src/core/client/common/settings/dialog';
 import { discoveryOf, givenHere } from '../../src/core/loader/loaded';
 import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import { standIn } from '../support/stand-in';
 
 const NAMED = USER_STATEMENTS.named ?? {};
 /* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */
@@ -47,8 +48,8 @@ test('the pages are told what each tool is found by, and a tool of a package tha
   assert.equal(here.discoveries?.['knowledge-mind-map']?.purpose, 'think');
   assert.equal(discoveryOf(undefined), undefined);
   assert.equal(discoveryOf({}), undefined);
-  assert.equal(discoveryOf({ discovery: { purpose: 'think' } as never }), undefined);
-  assert.deepEqual(discoveryOf({ discovery: { purpose: 'cook', about: 'Cooks.', keywords: ['pan', 3] } as never }), {
+  assert.equal(discoveryOf({ discovery: standIn({ purpose: 'think' }) }), undefined);
+  assert.deepEqual(discoveryOf({ discovery: standIn({ purpose: 'cook', about: 'Cooks.', keywords: ['pan', 3] }) }), {
     purpose: 'cook',
     about: 'Cooks.',
     keywords: ['pan'],

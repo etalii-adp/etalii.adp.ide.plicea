@@ -1,3 +1,5 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { SurfaceNode, SurfaceOption } from '../../format/model';
 import type { HierarchySurfaceLabelPick } from './definition';
@@ -20,8 +22,30 @@ export interface ClassificationPickerProps {
   onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
 }
 
+/* what ClassificationPicker is drawn with (useClassificationPicker) */
+export interface DrawnClassificationPicker {
+  operations: {
+    set: string;
+    clear: string;
+    add: string;
+    rename: string;
+    recolour: string;
+    move: string;
+    delete: string;
+  };
+  params: { value: string; name: string; colour: string; after: string };
+  words: { list: string; value: string; clear: string };
+  value: string;
+  member: SurfaceOption | undefined;
+  open: boolean;
+  setOpen: Dispatch<StateUpdater<boolean>>;
+  editorAt: { x: number; y: number } | null;
+  setEditorAt: Dispatch<StateUpdater<{ x: number; y: number } | null>>;
+  ref: RefObject<HTMLSpanElement | null>;
+}
+
 /* what ClassificationPicker shows and does, for its template */
-export function useClassificationPicker(props: ClassificationPickerProps) {
+export function useClassificationPicker(props: ClassificationPickerProps): DrawnClassificationPicker {
   const { label, pick, node, options } = props;
   const { operations, params, words } = pick;
   const value = valuesOf(node, label)[0];

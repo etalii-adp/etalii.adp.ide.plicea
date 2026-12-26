@@ -1,3 +1,6 @@
+import type { Root } from 'mdast';
+import type { Heading } from '../../../../../base/library-markdown/0.0.1/client/public';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { type VNode, h } from 'preact';
 import {
   draw,
@@ -281,19 +284,25 @@ export const MARKS: Readonly<Record<Tab, string>> = {
 };
 
 /* what Bar shows and what its events do, worked out before it is drawn */
-export function useBar(props: { done: number; all: number; small?: boolean }) {
+export function useBar(props: { done: number; all: number; small?: boolean }): {
+  share: number;
+  props: { done: number; all: number; small?: boolean };
+} {
   const share = percent(props.done, props.all);
   return { share, props };
 }
 
 /* what Marks shows and what its events do, worked out before it is drawn */
-export function useMarks(props: { feature: Feature }) {
+export function useMarks(props: { feature: Feature }): { has: Set<Tab> } {
   const has = new Set(props.feature.documents.map(one => one.tab));
   return { has };
 }
 
 /* what Card shows and what its events do, worked out before it is drawn */
-export function useCard(props: { known: Known; open: () => void }) {
+export function useCard(props: { known: Known; open: () => void }): {
+  known: Known;
+  props: { known: Known; open: () => void };
+} {
   const { known } = props;
   return { known, props };
 }
@@ -303,7 +312,11 @@ export function useReading(props: {
   text: string;
   path: string;
   follow: (path: string | undefined, address: string) => void;
-}) {
+}): {
+  tree: Root;
+  headings: Heading[];
+  props: { text: string; path: string; follow: (path: string | undefined, address: string) => void };
+} {
   const tree = useMemo(() => treeOf(props.text), [props.text]);
   const headings = useMemo(() => headingsOf(tree), [tree]);
   return { tree, headings, props };
@@ -317,13 +330,46 @@ export function useTaskRow(props: {
   select: (event: MouseEvent) => void;
   tick: (done: boolean) => void;
   menu: (event: MouseEvent) => void;
-}) {
+}): {
+  task: Task;
+  props: {
+    task: Task;
+    selected: boolean;
+    locked: string | null;
+    select: (event: MouseEvent) => void;
+    tick: (done: boolean) => void;
+    menu: (event: MouseEvent) => void;
+  };
+} {
   const { task } = props;
   return { task, props };
 }
 
+/* what SpecKitView is drawn with (useSpecKitView) */
+export interface DrawnSpecKitView {
+  page: SpecKitPage;
+  look: Look;
+  selected: { path: string; lines: readonly number[]; anchor?: number };
+  setSelected: Dispatch<StateUpdater<{ path: string; lines: readonly number[]; anchor?: number }>>;
+  together: Together | undefined;
+  shared: Presence | null;
+  menuOfDesigner: (event: MouseEvent) => void;
+  setLook: (next: Partial<Look>) => void;
+  root: string;
+  project: Project;
+  known: Known[];
+  open: (folder: string, tab?: Tab, extra?: Partial<Look>) => void;
+  follow: (path: string | undefined, address: string) => void;
+  copy: (feature: Feature, tasks: readonly Task[]) => void;
+  totals: { done: number; all: number };
+  doneFeatures: number;
+  inProgress: number;
+  current: Known | undefined;
+  keys: KeyScope;
+}
+
 /* what SpecKitView shows and what its events do, worked out before it is drawn */
-export function useSpecKitView(props: { page: SpecKitPage }) {
+export function useSpecKitView(props: { page: SpecKitPage }): DrawnSpecKitView {
   const { page } = props;
   const [look, setLookNow] = useState<Look>(page.kept);
   const [selected, setSelected] = useState<{ path: string; lines: readonly number[]; anchor?: number }>({

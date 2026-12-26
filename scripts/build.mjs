@@ -140,7 +140,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
   );
 }
 
-/* The pages of their own that tools serve (ToolPages, src/core/platform/client/statement.ts), each from the client/pages.ts of
+/* The pages of their own that tools serve (ToolPages, src/core/client/contract/statement.ts), each from the client/pages.ts of
    its tool, under tools/pages/<tool>/: what a tool shows in a frame, as the visualization of a causal loop diagram
    shows its flow page. A page of a tool is written as its pages.ts makes it when the pages are built, so it cannot be
    out of step with what it is made from, and the program serves it as the one kind of page another page may frame
@@ -367,7 +367,7 @@ if (heavy.length) {
    holds no tool's folder, no backend and no parser of the forms on disk. The backend a visit uses is loaded when the
    page connects (client/common/connect.ts), and only the pages that open a project are given the tools (tools-given.ts). The
    icons every page draws are the one tool's they may load: the IDE's symbols (src/tools/ide/ide-symbols/client/ and its
-   colours, which the page is handed at startup by common/symbols-given.ts). */
+   colours, which the page is handed at startup by given/symbols.ts). */
 const loadedFirst = entry => {
   const seen = new Set();
   const walk = file => {
