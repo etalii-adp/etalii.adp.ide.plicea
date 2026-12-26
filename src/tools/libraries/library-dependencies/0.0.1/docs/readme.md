@@ -12,6 +12,10 @@ What Plicea's tools for dependency injection share: the diagram of which type an
 - Move the cards: where they stand is kept for each level, and apart for the picture with only what is used.
 - Read what is wrong in the Problems window: what is missing, what lives longer than what it holds, and what needs itself.
 
+## With the agent
+
+The agent reads how the program is composed. Of the diagram it says where each card stands, moves cards, arranges them automatically again and refreshes it from the source, each a change that Undo takes back.
+
 ## The file
 
 The diagram of a folder is `.dependencies.adp` in that folder, and that of a file is named after it: `Program.dependencies.adp` for `Program.cs`. It is YAML with a line for each thing that was read, so that a change of the program is a small change of the file. Reading the code again replaces what was read and leaves the cards where you put them.

@@ -2,8 +2,10 @@
    which choice, how it is laid out, and the file that keeps it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { Analysis } from '../analysis';
 import { dependenciesChecks } from '../checks';
+import { dependenciesCalls } from '../calls';
 import { cardsOf, composed, compositionsOf, examined, problemSaid } from '../composition';
 import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
@@ -217,4 +219,46 @@ test('the agent is told what answers under a choice, and which switches there ar
   const said = analysisSaid(PROGRAM, language, [{ switch: 'Live', value: 'No' }]);
   assert.match(said, /SampleSource/);
   assert.throws(() => analysisSaid(PROGRAM, language, [{ switch: 'Colour', value: 'No' }]), /Live/);
+});
+
+test('the agent says where the cards stand, moves them, arranges them again and refreshes the diagram', async () => {
+  /* a program of its own, as the file and the reader have it: nothing in it is shared between two entries */
+  const program = JSON.parse(JSON.stringify(PROGRAM)) as DependenciesDocument;
+  const files: Record<string, string> = { 'app/.dependencies.adp': writeDependencies(program) };
+  const labels: string[] = [];
+  const host = {
+    keeps: 'app/.dependencies.adp',
+    where: { root: '/', file: '/app' },
+    offered: { processes: true },
+    text: async (address: string) => files[address],
+    rewrite: async (label: string, texts: Record<string, string>) => {
+      labels.push(label);
+      Object.assign(files, texts);
+    },
+  } as unknown as ToolServiceHost;
+  const { language: _, read: _read, places: _places, ...source } = program;
+  const calls = dependenciesCalls(language, async () => source);
+  const run = async (name: string, args: Record<string, unknown> = {}, on = host): Promise<string> =>
+    calls[name].agent?.said(await calls[name].run(args, on), args) ?? '';
+  const kept = (): DependenciesDocument => readDependencies(files['app/.dependencies.adp']).document;
+
+  assert.match(await run('read_places'), /- App: x \d+, y \d+/);
+  assert.match(await run('move_cards', { cards: [{ card: 'app', x: 500.4, y: 40 }] }), /App: x 500, y 40/);
+  assert.match(await run('read_places'), /- App: x 500, y 40/);
+  assert.doesNotMatch(await run('read_places', { level: 'classes' }), /x 500, y 40/);
+  /* a card in a frame moves its frame, and the picture with only what a choice uses has places of its own */
+  const live = { only_used: true, choices: [{ switch: 'Live', value: 'yes' }] };
+  await run('move_cards', { cards: [{ card: 'Under', x: 7, y: 9 }], ...live });
+  assert.deepEqual(kept().places[1].used, { live: 'Yes' });
+  assert.match(await run('read_places', live), /IRule \(Over, Under\): x 7, y 9/);
+  await assert.rejects(run('read_places', { choices: live.choices }), /only with only_used/);
+  await assert.rejects(run('move_cards', { cards: [{ card: 'Nothing', x: 0, y: 0 }] }), /no card called Nothing/);
+
+  assert.match(await run('arrange', live), /1 moved card stands/);
+  assert.match(await run('arrange'), /1 moved card stands/);
+  assert.match(await run('arrange'), /already/);
+  assert.deepEqual(kept().places, []);
+  assert.match(await run('refresh'), /as it was read on 2026-12-24/);
+  assert.deepEqual(labels.length, 4);
+  await assert.rejects(run('read_places', {}, { ...host, keeps: 'other/.dependencies.adp' }), /not calculated yet/);
 });

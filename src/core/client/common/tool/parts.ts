@@ -34,10 +34,7 @@ export const curveLeft = (x1: number, y1: number, x2: number, y2: number): strin
   return `M${x1} ${y1}C${x1 - dx} ${y1} ${x2 + dx} ${y2} ${x2} ${y2}`;
 };
 
-/* how wide a text is drawn, near enough to give it a box: so much for each character and so much around them, and no
-   wider than most */
-export const widthOf = (text: string, each = 7.3, around = 28, most = 280): number =>
-  Math.min(most, Math.round(text.length * each + around));
+export { widthOf } from '../../../platform/text-width';
 
 /* Scrolls a tool to something it shows, no further than that takes. A plane that is moved by itself rather than
    scrolled, as a map, clips what goes past its edge (overflow clip) and is never scrolled, nor is anything around it:

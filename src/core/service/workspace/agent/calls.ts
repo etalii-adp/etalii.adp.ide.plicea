@@ -34,6 +34,10 @@ function elementAt(disk: Disk, path: string): Node {
   return disk.root;
 }
 
+/* what the kinds of these types are called */
+const kindsOf = (types: readonly string[] | undefined): string | undefined =>
+  types?.map(type => userTools().kinds.find(one => `adp/${one.called}` === type)?.label ?? type).join(' or ');
+
 /** The functions the calls of the tools' services make, on the items of a project's disk; hostOf hands a call what its
     tool may reach for an item, and focused is the type of the item in focus, whose tool's functions are always shown. */
 export function callTools(
@@ -59,7 +63,8 @@ export function callTools(
        element the file or folder it is asked about is, or is in */
     const serves = !!added?.serves?.length;
     const answers = (node: Node): boolean =>
-      serves || (added ? toolsAdded(node).includes(type) : typeOf(node) === type);
+      serves ||
+      (added ? toolsAdded(node).includes(type) || !!added.answers?.includes(typeOf(node)) : typeOf(node) === type);
     return Object.entries(calls).flatMap(([callName, one]): AgentTool[] => {
       const agent = one.agent;
       if (!agent || !/^[A-Za-z0-9_]+$/.test(callName) || documentFunctionFaults(one.arguments).length) {
@@ -94,9 +99,9 @@ export function callTools(
             if (!answers(node)) {
               throw new Refused(
                 'invalid',
-                added
+                added && !added.answers
                   ? `${label} is not added to "${node.found.name}": ${family}_${callName} works on an item it is added to.`
-                  : `"${node.found.name}" is no ${label}: ${family}_${callName} works on one.`,
+                  : `"${node.found.name}" is no ${kindsOf(added?.answers) ?? label}: ${family}_${callName} works on one.`,
               );
             }
             const { item: _, ...rest } = args;

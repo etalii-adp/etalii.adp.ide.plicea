@@ -496,7 +496,9 @@ test('a tool without a kind that is called by a name of its own has settings, ag
         `${folder} shows nothing but its settings and what it adds`,
       );
       for (const added of tool.adds ?? []) {
-        assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);
+        /* or to every item of a kind, whose items its calls are answered for (ToolNamed.answers) */
+        const answered = shared.named.answers?.includes((byName.get(added.kind)?.type ?? '').replace(/@.*$/, ''));
+        assert.ok(added.added ?? answered, `${folder} is called by a name of its own, so a person adds its ways`);
         if (added.kind === REPOSITORY) {
           continue;
         }

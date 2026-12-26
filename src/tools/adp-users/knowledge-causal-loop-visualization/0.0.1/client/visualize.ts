@@ -4,7 +4,7 @@
    for, so that no page carries the template it does not use. */
 import type { DeepReadonly, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
-import { flowLayout, flowPage, pageName } from './flow-page/page';
+import { visualization } from './flow-page/page';
 
 /* how long the document of a file that was not opened yet is waited for */
 const WAIT = 15_000;
@@ -31,16 +31,6 @@ function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoop
       }
     });
   });
-}
-
-/* the flow page of a diagram, and the name it is saved by */
-export function visualization(
-  doc: DeepReadonly<CausalLoopDocument>,
-  name: string,
-  moment = new Date(),
-): { file: string; page: string } {
-  const page = flowPage(doc, flowLayout(doc), name);
-  return { file: pageName(name.replace(/\.cld$/i, ''), moment), page };
 }
 
 /* makes the visualization of the diagram of an item and has the browser save it */
