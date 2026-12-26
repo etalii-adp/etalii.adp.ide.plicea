@@ -86,6 +86,22 @@ export const opened = (page, text) =>
 /* the text a document shows, whether it can be typed in or not */
 export const shownText = async page =>
   (await page.locator('#doc .code > div, #doc .code .lines > div').allTextContents()).join('\n');
+/* The text of the Text view once what was typed in another view is in it. A view that is typed in writes a moment
+   after the last key, or as it is left, and the Text view shows what it wrote some tens of milliseconds after it opened:
+   read at once it showed the text from before, which failed a test of the Markdown document now and then. The text is
+   read until it is the same a quarter of a second later. */
+export const writtenText = async page => {
+  let text = await shownText(page);
+  for (const end = Date.now() + 5000; Date.now() < end;) {
+    await page.waitForTimeout(250);
+    const now = await shownText(page);
+    if (now === text) {
+      break;
+    }
+    text = now;
+  }
+  return text;
+};
 /* types into the field that has the focus, once there is one: a field for a name comes up when the storage has
    answered */
 export const typed = async (page, text) => {

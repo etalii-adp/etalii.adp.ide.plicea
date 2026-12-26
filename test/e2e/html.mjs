@@ -7,7 +7,7 @@
    harmful document does is test/e2e/text-harm.mjs. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText, typed } from './page.mjs';
+import { errorsTo, expand, row, typed, writtenText } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -74,7 +74,7 @@ const view = async (page, way) => {
 /* the text of the document as its Text view shows it, back in the view it was in */
 const textOf = async (page, back = 'designer') => {
   await view(page, 'text');
-  const text = await shownText(page);
+  const text = await writtenText(page);
   await view(page, back);
   return text;
 };

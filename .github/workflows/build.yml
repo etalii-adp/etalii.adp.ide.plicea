@@ -342,7 +342,7 @@ jobs:
           # of the archive as LilyPond released it; a new version brings its own
           SHA256: cd8a097a9f52cb2b9f4e7914774786f203f4fc61fcd299afcbb63c23fa5c6b24
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/lilypond.tar.gz" https://gitlab.com/lilypond/lilypond/-/releases/v2.26.0/downloads/lilypond-2.26.0-linux-x86_64.tar.gz
+          curl -fsSL --retry 6 --retry-all-errors --retry-max-time 300 -o "$RUNNER_TEMP/lilypond.tar.gz" https://gitlab.com/lilypond/lilypond/-/releases/v2.26.0/downloads/lilypond-2.26.0-linux-x86_64.tar.gz
           echo "$SHA256  $RUNNER_TEMP/lilypond.tar.gz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/lilypond.tar.gz" -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/lilypond-2.26.0/bin/lilypond" --version | head -1

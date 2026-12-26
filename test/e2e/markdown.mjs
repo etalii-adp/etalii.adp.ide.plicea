@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText, typed } from './page.mjs';
+import { errorsTo, expand, row, typed, writtenText } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const GOLDEN = JSON.parse(readFileSync('test/golden/markdown-text.json', 'utf8'));
@@ -58,7 +58,7 @@ const opened = async (page, name, ...levels) => {
 const textOf = async page => {
   await page.locator('#dm button[data-dm="text"]').click();
   await page.locator('#doc .code').waitFor();
-  const text = await shownText(page);
+  const text = await writtenText(page);
   await page.locator('#dm button[data-dm="rich"]').click();
   await page.locator('#doc .rich-doc').waitFor();
   return text;
