@@ -1,5 +1,8 @@
 /* A program of a test with both portals (spec 101): set up, the administrator signed in at the administration portal
    with the data folder open, and a user portal whose windows sign in. No password here is anybody's. */
+import type { AdminPortal } from '../../src/core/service/workspace/admin/service';
+import type { Size, UserFacts, UsersChanged } from '../../src/core/storage/gen/adp/storage/v1/admin_pb';
+import type { Done } from '../../src/core/storage/gen/adp/storage/v1/common_pb';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, realpath } from 'node:fs/promises';
@@ -31,8 +34,29 @@ export const refused = async (run: Promise<unknown>, code: string): Promise<Refu
 };
 export const NOW = '2026-12-05T10:00:00.000Z';
 
+/* what portal gives */
+export type PortalMade = Promise<{
+  home: string;
+  folders: { data: string; settings: string };
+  root: string;
+  setUp: SetUp;
+  admin: AdminPortal;
+  wire: Wire;
+  projectId: string;
+  sizes: () => Size[];
+  signIn: (email: string, password?: string) => Promise<Page>;
+  signedIn: (window: Page) => Promise<boolean>;
+  signedOut: (window: Page) => boolean;
+  add: (name: string, email: string) => Promise<string>;
+  facts: (userId: string) => Promise<UserFacts | undefined>;
+  changed: () => UsersChanged[];
+  file: (...path: string[]) => Promise<string>;
+  undo: () => Promise<Done>;
+  status: () => string;
+}>;
+
 /* a program that is set up, with the administrator signed in at the administration portal and the data folder open */
-export async function portal() {
+export async function portal(): PortalMade {
   const home = await realpath(await mkdtemp(join(tmpdir(), 'adp-admin-users-')));
   const folders = { data: join(home, 'system', 'data'), settings: join(home, 'system', 'settings') };
   const ticking = clock();

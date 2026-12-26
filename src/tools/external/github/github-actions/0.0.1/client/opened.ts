@@ -2,6 +2,9 @@
    Properties of the workflow, of what starts it, of a job, of a step and of the line between two jobs, the context
    menus and keys, the line that lets one job wait for another, and the drag that moves a step. Every change is a
    splice of the text of the .yml file (format/edit.ts) through the editor of the page, one step of Undo. */
+import type { Collaborator, HeldSelect, KeyScope } from '../../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -530,8 +533,51 @@ export function walked(workflow: Workflow, laid: Laid, element: string, key: str
   return at < 0 && next.steps.length ? stepElement(next.id, next.steps.length - 1) : jobElement(next.id);
 }
 
+/* what Workflow is drawn with (useWorkflow) */
+export interface DrawnWorkflow {
+  workflow: Workflow;
+  laid: Laid;
+  shared: Presence | null;
+  others: readonly Collaborator[];
+  renaming: string | null;
+  rename: Dispatch<StateUpdater<string | null>>;
+  nameOf: (element: string) => string;
+  typedIn: (element: string, name: string) => void;
+  stopTyping: () => void;
+  renamingNow: RefObject<string | null>;
+  plane: RefObject<HTMLDivElement | null>;
+  band: string | null;
+  dragging: Dragging | null;
+  landing: { x: number; y: number } | null;
+  refused: string | null;
+  clearRefused: () => void;
+  relating: boolean;
+  held: HeldSelect;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  findingOf: Map<string, Finding>;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  press: (element: string, job?: string, step?: Step) => (event: PointerEvent) => void;
+  connect: (event: PointerEvent, id: string) => void;
+  addEvent: (event: MouseEvent) => void;
+  addStepTo: (job: string) => (event: MouseEvent) => void;
+  addFirst: (event: MouseEvent) => void;
+  boxOf: (element: string) => { x: number; y: number; width: number; height: number } | undefined;
+  looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
+  follow: (id: string | null) => void;
+}
+
 /* The state and handlers of the workflow canvas: the workflow read from the text, its layout, and what a gesture changes. */
-export function useWorkflow(props: WorkflowShown) {
+export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
   const { host, item, doc, picked, pick, locked, change, way, choose, together } = props;
   const text = doc?.text ?? '';
   const workflow = useMemo(() => readWorkflow(text), [text]);

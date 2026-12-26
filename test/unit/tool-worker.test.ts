@@ -2,6 +2,7 @@
    that of a tool it needs, one ask at a time for each tool in a project; an ask can be ended, a worker that fails or
    takes too long is ended with a sentence, and one nobody asks anything is let go. The program runs the package's
    worker.js in a thread, and the online version borrows a worker from a page, and another where that page goes. */
+import { present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import { installLocks } from './locks';
 import assert from 'node:assert/strict';
@@ -11,7 +12,13 @@ import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { lender, type LendAsked } from '../../src/core/service/backends/worker/lent';
-import { packageRefused, setWithLoaded, setWithout, type ToolPackage } from '../../src/core/loader/loaded';
+import {
+  packageRefused,
+  setWithLoaded,
+  setWithout,
+  type Statements,
+  type ToolPackage,
+} from '../../src/core/loader/loaded';
 import { provideTools, userTools, type ToolWorking } from '../../src/core/loader/set';
 import type { StartWorker, WorkAnswered, WorkAsked, WorkerHeard } from '../../src/core/platform/service/tool-work';
 import { GIVEN } from '../../src/core/service/workspace/tools-given';
@@ -25,6 +32,7 @@ import {
 import { threads } from '../../src/service/tool-threads';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
+import { standIn } from '../support/stand-in';
 
 /* a set that says a tool that needs another, whose worker is one of the program's */
 installLocks();
@@ -63,7 +71,10 @@ function stand(): { readonly workers: Stand[]; readonly start: StartWorker } {
 }
 const settled = () => new Promise(done => setImmediate(done));
 const answer = (one: Stand | undefined, at: number, value: unknown): void => {
-  one!.heard.answered({ id: one!.posted[at]!.id, answer: value });
+  present(one, 'one').heard.answered({
+    id: present(present(one, 'one').posted[at], 'one.posted[at]').id,
+    answer: value,
+  });
 };
 
 test('a call asks the worker of its tool, from the source here, and keeps it for the next', async () => {
@@ -99,7 +110,7 @@ test('one ask runs at a time for a tool in a project, and other projects do not 
   assert.equal(await first, 'one');
   await settled();
   assert.deepEqual(
-    workers[0]!.posted.map(word => word.request),
+    present(workers[0], 'workers[0]').posted.map(word => word.request),
     [1, 2],
   );
   answer(workers[0], 1, 'two');
@@ -110,7 +121,7 @@ test('one ask runs at a time for a tool in a project, and other projects do not 
     [true, false],
   );
   endWorkersIn('two');
-  assert.equal(workers[1]!.ended, true);
+  assert.equal(present(workers[1], 'workers[1]').ended, true);
 });
 
 test('an ask ended before it began never runs, and the answer of one that runs is dropped', async () => {
@@ -130,13 +141,13 @@ test('an ask ended before it began never runs, and the answer of one that runs i
   await assert.rejects(ask('a-library', 4, { signal: runs.signal }), { name: 'AbortError' });
   /* what runs is let finish before the next */
   assert.deepEqual(
-    workers[0]!.posted.map(word => word.request),
+    present(workers[0], 'workers[0]').posted.map(word => word.request),
     [1],
   );
   answer(workers[0], 0, 'dropped');
   await settled();
   assert.deepEqual(
-    workers[0]!.posted.map(word => word.request),
+    present(workers[0], 'workers[0]').posted.map(word => word.request),
     [1, 3],
   );
   answer(workers[0], 1, 'three');
@@ -156,7 +167,7 @@ test('a worker that fails, passes its time or cannot start is refused with a sen
   const second = refused(ask('a-library', 2, { timeoutMs: 20 }));
   const third = ask('a-library', 3);
   await settled();
-  workers[0]!.heard.failed('it broke');
+  present(workers[0], 'workers[0]').heard.failed('it broke');
   assert.equal((await first).message, 'The work of a-library failed: it broke');
   assert.match((await second).message, /^The work of a-library took longer than .* and was stopped\.$/);
   await settled();
@@ -165,7 +176,10 @@ test('a worker that fails, passes its time or cannot start is refused with a sen
     [true, true, false],
   );
   /* what an ended worker still says is not taken for the answer of the next */
-  workers[1]!.heard.answered({ id: workers[2]!.posted[0]!.id, answer: 'late' });
+  present(workers[1], 'workers[1]').heard.answered({
+    id: present(present(workers[2], 'workers[2]').posted[0], 'workers[2].posted[0]').id,
+    answer: 'late',
+  });
   answer(workers[2], 0, 'three');
   assert.equal(await third, 'three');
   endWorkersIn('project');
@@ -200,9 +214,9 @@ test('a worker nobody asks anything for five minutes is ended, and one whose ver
     answer(workers[0], 1, 'two');
     await second;
     mock.timers.tick(4 * 60_000);
-    assert.equal(workers[0]!.ended, false);
+    assert.equal(present(workers[0], 'workers[0]').ended, false);
     mock.timers.tick(60_000);
-    assert.equal(workers[0]!.ended, true);
+    assert.equal(present(workers[0], 'workers[0]').ended, true);
     assert.equal(linesOpen(), before);
   } finally {
     mock.timers.reset();
@@ -211,7 +225,7 @@ test('a worker nobody asks anything for five minutes is ended, and one whose ver
   await settled();
   endWorkersOf('a-library@1');
   assert.equal((await last).message, 'This version of the tool was unloaded.');
-  assert.equal(workers[1]!.ended, true);
+  assert.equal(present(workers[1], 'workers[1]').ended, true);
   assert.equal(linesOpen(), before);
 });
 
@@ -219,7 +233,7 @@ test('a loaded version brings its own worker, and a tool that is switched off ha
   const said = { tool: 'test-note', version: '0.2.0', plicea: 'dev' };
   const loaded = {
     package: said,
-    shared: { kind: TESTS.kinds.find(kind => kind.called === 'test-note') } as never,
+    shared: standIn<Statements['shared'][number]>({ kind: TESTS.kinds.find(kind => kind.called === 'test-note') }),
     worker: { tool: 'test-note', key: 'test-note@0.2.0@here#1', file: '/tools/worker.js' },
   };
   const statements = { shared: [loaded.shared], served: [] };

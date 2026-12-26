@@ -7,7 +7,7 @@ import { consoleCalls, consoled, consoledOn, outputSaid, stopConsoled, type Cons
 
 /* a computer whose commands write their words, line by line, and end with 0; `forever` runs until it is stopped */
 const io = {
-  start: async (
+  start: (
     command: string,
     args: readonly string[],
     _within: unknown,
@@ -21,7 +21,7 @@ const io = {
         told.exit(0);
       }
     });
-    return { stop: () => setImmediate(() => told.exit(1)) };
+    return Promise.resolve({ stop: () => setImmediate(() => told.exit(1)) });
   },
 } as unknown as ToolCallIo;
 function hostOf(item: string) {
@@ -61,7 +61,7 @@ test('a person stops a program that runs on', async () => {
 });
 test('the same thing done twice at once has two outputs, and done again takes its own', async () => {
   const { host, told } = hostOf('twice');
-  const build = () => consoled(host, { key: 'build', label: 'Build' }, async output => output.id);
+  const build = () => consoled(host, { key: 'build', label: 'Build' }, output => Promise.resolve(output.id));
   await consoled(host, { key: 'build', label: 'Build' }, async () => build());
   await build();
   assert.deepEqual([...new Set(told.map(one => one.about.label))], ['Build', 'Build (2)']);
@@ -69,7 +69,7 @@ test('the same thing done twice at once has two outputs, and done again takes it
 });
 test('what is refused is written, and the agent reads the last lines of any output', async () => {
   const { host } = hostOf('reads');
-  await consoled(host, { key: 'build', label: 'Build' }, async output => output.write('a\nb\nc'));
+  await consoled(host, { key: 'build', label: 'Build' }, output => Promise.resolve(output.write('a\nb\nc')));
   await assert.rejects(
     consoled(host, { key: 'test', label: 'Tests' }, () => Promise.reject(new Error('no SDK'))),
     /no SDK/,

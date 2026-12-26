@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { CONFLICT_BAR, type ConflictBarProps, useConflictBar } from './conflict-bar';
 
 /**
@@ -5,7 +6,7 @@ import { CONFLICT_BAR, type ConflictBarProps, useConflictBar } from './conflict-
  * R10, R11, FR-023), in the shape of the text editors' conflict bar. It offers both sides and never drops the text by
  * itself.
  */
-export function ConflictBar(props: ConflictBarProps) {
+export function ConflictBar(props: ConflictBarProps): VNode {
   const { onShowFile, onKeepText } = props;
   const { keepFocus } = useConflictBar();
   return (

@@ -494,7 +494,7 @@ function openUdp(asked: SocketAsked, url: URL, told: SocketTold): Promise<Socket
         ended('', error ?? undefined);
         return;
       }
-      const at = String(address);
+      const at = typeof address === 'string' ? address : (address[0]?.address ?? '');
       const made = createSocket(family === 6 ? 'udp6' : 'udp4');
       socket = made;
       let wrong: unknown;

@@ -2,7 +2,7 @@
    of a package in microsoft/winget-pkgs, written from the version and the SHA-256 of what is installed. There are two
    products, each with a package for its releases and one for its previews (a version with a suffix, as
    0.1.3-preview.6), so `winget upgrade` takes a person who installed releases only to releases, as the app's own
-   updates do (src/desktop/releases.cjs):
+   updates do (src/desktop/releases.mjs):
    - desktop: the app in a window of its own, from its Windows installer (src/desktop/, Plicea-<version>-win-x64.exe);
    - service: the program of a workspace as one executable, started in a terminal or on a server
      (src/service/service-exe.mjs, plicea-service-<version>-win-x64.exe), installed as the command plicea-service.

@@ -1,5 +1,7 @@
 /* A project of a folder on disk, open in the page of somebody who is signed in on a program: what the tests of a
    document that is a file of its own ask of it, whichever tool the document is of. */
+import type { Workspace } from '../../src/core/service/workspace/stores/shared';
+import type { ProjectStorage, Problem } from '../../src/core/storage';
 import assert from 'node:assert/strict';
 import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -14,8 +16,37 @@ export async function until(what: string, is: () => boolean | Promise<boolean>):
     await soon();
   }
 }
+/* what onProject gives */
+export type OnProjectMade<T> = Promise<{
+  folder: string;
+  repository: string;
+  git: (...args: string[]) => string;
+  workspace: Workspace;
+  storage: Storage;
+  project: ProjectStorage;
+  item: (path: string) => Promise<Item>;
+  doc: (of: Item) => Promise<Writable<T>>;
+  second: () => Promise<{
+    project: ProjectStorage;
+    item: (path: string) => Promise<Item>;
+    doc: (of: Item) => Promise<Writable<T>>;
+  }>;
+  onDisk: (path: string) => Promise<string>;
+  there: (path: string) => Promise<boolean>;
+  typed: (path: string, text: string | null) => Promise<void>;
+  lines: (path: string) => string[];
+  staged: () => string[];
+  level: (path: string) => Promise<string[]>;
+  errors: () => Problem[];
+  warnings: () => Problem[];
+}>;
+
 /* a page of somebody who is signed in on a program, with the project of a folder open */
-export async function onProject<T>(folder: string, git: (...args: string[]) => string, repository = folder) {
+export async function onProject<T>(
+  folder: string,
+  git: (...args: string[]) => string,
+  repository = folder,
+): OnProjectMade<T> {
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const storage = new Storage(page(workspace).wire);
   await storage.identity.load();

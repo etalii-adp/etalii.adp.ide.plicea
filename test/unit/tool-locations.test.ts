@@ -1,5 +1,6 @@
 /* "Tool locations" of Settings > Tools (src/core/client/common/ide/tool-locations.ts): one list of the folders and the
    git repositories tools are found in, kept as the two settings they were before it. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { listOf, LOCATION_COLUMNS, placesOf } from '../../src/core/client/common/ide/tool-locations';
@@ -38,7 +39,10 @@ test('an entry without a place is a folder that sets nothing, and stays in the l
 });
 
 test('a location is refused as the kind it is said to be', () => {
-  const place = LOCATION_COLUMNS.find(one => one.key === 'place')!;
+  const place = present(
+    LOCATION_COLUMNS.find(one => one.key === 'place'),
+    'the one asked of LOCATION_COLUMNS',
+  );
   assert.equal(place.refused?.('/home/me/tools', { kind: 'folder' }), undefined);
   assert.equal(place.refused?.('https://github.com/me/tools', { kind: 'repository' }), undefined);
   assert.match(place.refused?.('tools', {}) ?? '', /no whole path of a folder/);

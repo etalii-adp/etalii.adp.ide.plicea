@@ -1,5 +1,6 @@
 /* A tool's settings panel (src/core/client/common/settings/dialog.tsx, withPanels): a tool's own settings go under
    the tool's row of Tools, in the order they come in, and a setting whose row is not shown stays a row of its own. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog';
@@ -28,11 +29,11 @@ test("a tool's own settings go in the panel under the tool's row, in their order
     ['tools.map', 'tools.text'],
   );
   assert.deepEqual(
-    rows[0]!.panel?.map(one => one.key),
+    present(rows[0], 'rows[0]').panel?.map(one => one.key),
     ['toolSettings.map.set', 'toolSettings.map.size'],
   );
   /* a tool without settings of its own has no panel, so its row has nothing to open */
-  assert.equal(rows[1]!.panel, undefined);
+  assert.equal(present(rows[1], 'rows[1]').panel, undefined);
 });
 
 test('a setting whose row is not shown stays a row of its own', () => {
@@ -66,7 +67,9 @@ test('a setting shown only while another holds some values is left out of the pa
     shownWhen: { key: 'toolOwn.cp.source', is: ['compliance', 'managed'] },
   };
   const shown = (value: string) =>
-    withPanels([row('tools.cp'), source(value), folder, key])[0]!.panel?.map(one => one.key);
+    present(withPanels([row('tools.cp'), source(value), folder, key])[0], 'the one asked of withPanels').panel?.map(
+      one => one.key,
+    );
   assert.deepEqual(shown('local'), ['toolOwn.cp.source', 'toolOwn.cp.folder']);
   assert.deepEqual(shown('managed'), ['toolOwn.cp.source', 'toolSecrets.cp.key']);
 });

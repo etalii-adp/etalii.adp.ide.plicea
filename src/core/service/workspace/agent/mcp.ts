@@ -12,6 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { annotationsOf, type AgentTools } from './tools';
 import { base64Of } from '../../../platform/base64';
 import { present } from '../../../platform/present';
+import { asText } from '../../../platform/as-text';
 
 /* the versions of MCP this server speaks, the latest first */
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -178,7 +179,7 @@ export class McpServer {
     });
     switch (message.method) {
       case 'initialize': {
-        const asked = String(message.params?.protocolVersion ?? '');
+        const asked = asText(message.params?.protocolVersion);
         return ok({
           protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
           capabilities: { tools: { listChanged: true } },
@@ -208,7 +209,7 @@ export class McpServer {
           })),
         });
       case 'tools/call': {
-        const name = String(message.params?.name ?? '');
+        const name = asText(message.params?.name);
         const args = message.params?.arguments;
         const answer = await tools.run(
           name,

@@ -14,9 +14,9 @@ import {
 import { Refused, type CallOptions } from '../../../storage/backend';
 import { ignored } from '../../../log';
 import { shortGuidOf } from '../../../storage/ids';
-import type { DocumentIdentity } from '../../../disk/identity';
-import type { SharedForm } from '../../../storage/collaborate/forms';
-import type { Shared } from '../../../storage/collaborate/patch';
+import type { DocumentIdentity } from '../../../platform/adp-file';
+import type { SharedForm } from '../../../platform/service/sharing';
+import type { Shared } from '../../../platform/service/sharing';
 import type { Crumb } from '../../../storage/collaborate/protocol';
 import { GuestProject, type GuestServer, type Held } from './project';
 import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
@@ -116,7 +116,7 @@ export class GuestBackend extends GuestWire {
     if (name === 'History.Undo' || name === 'History.Redo') {
       /* carried out at the host, of this guest's own steps; what changed arrives from there */
       this.port.undo(name === 'History.Redo');
-      return create(method.output, {} as MessageInitShape<O>);
+      return create(method.output);
     }
     if (name === 'Content.Write' || name === 'Content.WriteSeveral') {
       const several = name === 'Content.WriteSeveral';

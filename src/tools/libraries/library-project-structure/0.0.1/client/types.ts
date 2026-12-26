@@ -4,20 +4,20 @@
    again when it changed, and what is known is told to what shows it. */
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { isSourcePath, type StructureLanguage } from '../language';
-import type { SourceType } from '../source';
+import type { SourceDeclaration } from '../source';
 
 /* how many files are asked for at once */
 const AT_ONCE = 12;
 
 /** A type, with the file that declares it, by its path from the folder of the canvas. */
-export interface FoundType extends SourceType {
+export interface FoundDeclaration extends SourceDeclaration {
   readonly file: string;
 }
 /** What is known of the types of a folder: all of them, and whether files are still on their way. */
 export interface FoundTypes {
-  readonly types: readonly FoundType[];
+  readonly types: readonly FoundDeclaration[];
   /* the type of a name: that of the file it is said to be in, or else the only one of that name, which moved */
-  readonly of: (type: string, file: string) => FoundType | undefined;
+  readonly of: (type: string, file: string) => FoundDeclaration | undefined;
   readonly coming: boolean;
 }
 
@@ -26,14 +26,14 @@ interface Folder {
   listed: readonly string[];
   asked: string;
   /* each file as it was last read */
-  readonly read: Map<string, { text: string; types: readonly FoundType[] }>;
+  readonly read: Map<string, { text: string; types: readonly FoundDeclaration[] }>;
   found: FoundTypes;
 }
 const folders = new WeakMap<ToolHost, Map<string, Folder>>();
 const NONE: FoundTypes = { types: [], of: () => undefined, coming: true };
 /* the types with the ways to find one: several files may each declare one of the same name */
-function foundOf(types: readonly FoundType[], coming: boolean): FoundTypes {
-  const named = new Map<string, FoundType[]>();
+function foundOf(types: readonly FoundDeclaration[], coming: boolean): FoundTypes {
+  const named = new Map<string, FoundDeclaration[]>();
   for (const type of types) {
     const others = named.get(type.fullName);
     if (others) {

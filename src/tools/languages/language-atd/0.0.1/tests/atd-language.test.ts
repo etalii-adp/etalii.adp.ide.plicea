@@ -53,10 +53,10 @@ async function ask(
     { address: `tools/mind map/${name}`, text, uri: uriOf(name) },
     position,
     {
-      setting: async () => undefined,
+      setting: () => Promise.resolve(undefined),
       settingsSchemas: () => [],
-      names: async at => (at === 'tools/mind map' ? Object.keys(folder) : []),
-      text: async address => folder[address.replace('tools/mind map/', '')],
+      names: at => Promise.resolve(at === 'tools/mind map' ? Object.keys(folder) : []),
+      text: address => Promise.resolve(folder[address.replace('tools/mind map/', '')]),
     },
     more,
   )) as AtdAsked;
@@ -172,6 +172,6 @@ test('a name is described, completed, led to, listed and renamed across the file
   assert.ok(completed.answer.items.some(one => one.label === 'Node'));
 });
 
-test('what it is asked that it does not answer is refused', async () => {
-  await assert.rejects(async () => work.run({ do: 'schemas' }), /asked something it does not answer/);
+test('what it is asked that it does not answer is refused', () => {
+  assert.throws(() => work.run({ do: 'schemas' }), /asked something it does not answer/);
 });

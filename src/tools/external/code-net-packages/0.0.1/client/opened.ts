@@ -783,7 +783,7 @@ export const countSaid = (count: number): string => {
 };
 
 /** Whether the picture of a package could not be read, so that the box of every package shows in its place. */
-export function usePicture(address: string | undefined) {
+export function usePicture(address: string | undefined): { shows: boolean; failed: () => void } {
   const [broken, setBroken] = useState<string | undefined>();
   return {
     shows: address !== undefined && broken !== address,

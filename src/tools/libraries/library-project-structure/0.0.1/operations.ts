@@ -15,6 +15,7 @@ import type { TypeForm } from './source';
 import { shortName } from './source';
 import type { Figure } from './definition';
 import { figureOf, figureOfForm, PLAIN } from './figures';
+import { drop } from '../../../../core/platform/drop';
 
 type Doc = StructureDocument;
 type Read = DeepReadonly<Doc>;
@@ -100,12 +101,12 @@ function put(
   }[StructureElement['is']],
 ): string {
   const id = newShortGuid();
-  doc.elements.push({ id, x: Math.round(at.x), y: Math.round(at.y), ...made } as StructureElement);
+  doc.elements.push({ id, x: Math.round(at.x), y: Math.round(at.y), ...made });
   return id;
 }
 
 /* a type as it is put on the canvas */
-export interface AddedType {
+export interface AddedDeclaration {
   readonly fullName: string;
   readonly form: TypeForm;
   readonly file: string;
@@ -119,7 +120,7 @@ export const typeSize = (members: number): { width: number; height: number } => 
 export const memberLines = (height: number): number =>
   Math.max(0, Math.floor((height - TYPE.head - TYPE.foot) / TYPE.line));
 /* Adds a type: one that is on the canvas already may be there again, as a large canvas shows it at two places. */
-export const addType = (doc: Doc, at: Point, type: AddedType): string =>
+export const addType = (doc: Doc, at: Point, type: AddedDeclaration): string =>
   put(doc, at, {
     is: 'type',
     type: type.fullName,
@@ -311,7 +312,7 @@ export function reconnect(doc: Doc, id: string, which: 'from' | 'to', end: End):
   if (end.anchor) {
     arrow[key] = end.anchor;
   } else {
-    delete arrow[key];
+    drop(arrow, key);
   }
 }
 /* Turns an arrow round, so that it goes from where it went to. */

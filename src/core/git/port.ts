@@ -6,33 +6,8 @@
    git wrote; that reading is there and nowhere else. The program's own modules take `git` from there, so that it is the
    git that answers where no other was given. In the browser it is the browser's git, which answers from the
    clone. Where the two differ, the browser's answer is the one that is wrong. */
-import type { ChangeState, Operation, RefKind } from '../storage/gen/adp/storage/v1/git_pb';
-
-/* a file that is changed, by its path from the project's root folder */
-export interface Changed {
-  path: string;
-  state: ChangeState;
-  /* where a file that was renamed was, from the project's root folder */
-  previous?: string;
-}
-export interface RefRead {
-  name: string;
-  label: string;
-  kind: RefKind;
-  /* the commit it points at, abbreviated and whole */
-  hash: string;
-  full: string;
-  /* for a branch: the branch it follows, and how many commits each has that the other has not */
-  upstream: string;
-  ahead: number;
-  behind: number;
-}
-/* a remote of the repository: its name and its fetch address, and its push address where that is another (spec 106) */
-export interface RemoteRead {
-  name: string;
-  address: string;
-  pushAddress: string;
-}
+import type { ChangeState } from '../storage/gen/adp/storage/v1/git_pb';
+import type { Changed, RefRead, RemoteRead } from '../platform/git-state';
 
 export interface StatusRead {
   head: string;
@@ -134,16 +109,12 @@ export interface PreviewRead {
   conflicts: string[];
 }
 
-/** What each question answers. */
-export interface Answers {
+/** What a question answers, of those that answer anything; the others only do what they say. */
+interface Told {
   version: string;
   remotes: string[];
   remoteAddress: string;
   remotesWithAddresses: RemoteRead[];
-  remoteAdd: void;
-  remoteRename: void;
-  remoteSetUrl: void;
-  remoteRemove: void;
   /* the names of the tags a repository has at an address, without refs/tags/ */
   remoteTags: string[];
   /* empty where no branch is checked out, or no tag names the commit */
@@ -176,40 +147,10 @@ export interface Answers {
   blame: LineRead[];
   outgoing: CommitRead[];
   mergePreview: PreviewRead;
-  checkName: void;
-  add: void;
-  commit: void;
-  commitAs: void;
-  restore: void;
-  clean: void;
-  forget: void;
-  fetch: void;
-  merge: void;
-  rebase: void;
-  mergeGoing: void;
-  rebaseGoing: void;
-  push: void;
-  pushNew: void;
-  branch: void;
-  switch: void;
-  switchDetached: void;
-  branchRename: void;
-  branchDelete: void;
-  cherryPick: void;
-  revert: void;
-  reset: void;
-  cherryPickGoing: void;
-  revertGoing: void;
   /* a patch of the changes, as the document that is kept of them */
   patch: Buffer;
-  apply: void;
   /* null where that side of the conflict has no such file */
   conflictSide: Buffer | null;
-  resolveWith: void;
-  cloneBare: void;
-  worktree: void;
-  init: void;
-  clone: void;
 }
 
 /** What git is asked, by the row of git's table (program/run.ts, whose TABLE satisfies this) and the values each row
@@ -281,9 +222,11 @@ export interface GitRows {
 }
 export type GitRow = keyof GitRows;
 export type RowValues<N extends GitRow> = GitRows[N];
+/** What a row answers, and nothing where it only does something. */
+export type AnswerOf<N extends GitRow> = (Told & Record<Exclude<GitRow, keyof Told>, void>)[N];
 
 /** git, as it is asked: every question in a folder, the repository's or the one a repository is made in. */
-export type Git = { [N in GitRow]: (within: string, ...values: RowValues<N>) => Promise<Answers[N]> };
+export type Git = { [N in GitRow]: (within: string, ...values: RowValues<N>) => Promise<AnswerOf<N>> };
 
 let given: Git | undefined;
 let reference: Git | undefined;
@@ -356,44 +299,3 @@ export function gitHost(): GitHost {
 }
 
 /* ---- what git says of a project's root folder, as it is watched (program/status.ts, WatchedRoot) ------------------ */
-
-/** What git says of the repository a project's root folder is in, at one moment. */
-export interface RootRead {
-  /* the branch that is checked out, or the tag or the commit where none is */
-  branch: string;
-  detached: string;
-  /* the commit that is checked out, whole; empty in a repository with no commit yet */
-  head: string;
-  /* the message of that commit, which an amended commit starts from */
-  lastMessage: string;
-  upstream: string;
-  ahead: number;
-  behind: number;
-  operation: Operation;
-  fetched: string;
-  refs: RefRead[];
-  remotes: RemoteRead[];
-  changed: Changed[];
-  /* what git ignores of the project's root folder, each from there: a file, or a folder as a whole with a / at its
-     end */
-  ignored: string[];
-  /* why git cannot be asked, where it cannot */
-  unavailable: string;
-  /* why no git can be run on this computer, where that is why */
-  gitMissing?: string;
-}
-/** The repository a project's root folder is in, watched, as what answers a storage reads it (etalii.adp spec 113,
-    contracts/store-host.md): the state as it was last read, and read again. */
-export interface GitRoot {
-  /** the repository's folder, and the project's root folder from it with / between its folders */
-  readonly repository: string;
-  readonly root: string;
-  /** that folder, with where it is in the project: at the project's root folder, or at the link that leads to it
-      (program/within.ts) */
-  readonly within: { readonly root: string; readonly at: string };
-  state: () => Promise<RootRead>;
-  seen: () => Promise<RootRead>;
-  settled: () => Promise<RootRead>;
-  refresh: (tell?: boolean) => Promise<RootRead>;
-  isNow: (state: RootRead) => boolean;
-}

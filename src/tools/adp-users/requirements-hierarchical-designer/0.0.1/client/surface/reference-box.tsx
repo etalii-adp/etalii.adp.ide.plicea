@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import type { SurfaceNode, SurfaceReference } from '../../format/model';
 import { type ReferenceBoxProps, useReferenceText } from './reference-box';
 
@@ -6,7 +7,7 @@ import { type ReferenceBoxProps, useReferenceText } from './reference-box';
  * shows the target when it is selected (FR-018). One that names nothing keeps the text as written and is marked broken;
  * the finding beside the page says why.
  */
-export function ReferenceBox({ written, target, onReveal }: ReferenceBoxProps) {
+export function ReferenceBox({ written, target, onReveal }: ReferenceBoxProps): VNode {
   if (target === undefined) {
     return (
       <span
@@ -55,7 +56,7 @@ export function ReferenceText(props: {
   references: readonly SurfaceReference[];
   nodeOf: (id: string) => SurfaceNode | undefined;
   onReveal: (targetId: string) => void;
-}) {
+}): VNode {
   const { nodeOf, onReveal } = props;
   const { parts } = useReferenceText(props);
   return (

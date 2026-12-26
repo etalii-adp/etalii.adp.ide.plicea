@@ -18,6 +18,7 @@ import {
   type YAMLMap,
   type YAMLSeq,
 } from 'yaml';
+import { drop } from '../../../../../../core/platform/drop';
 
 export type Plain = string | number | boolean | null | Plain[] | { [key: string]: Plain };
 export type PlainMap = Record<string, Plain>;
@@ -404,7 +405,7 @@ export function removeAt(text: string, path: Path): string {
     if (Array.isArray(at)) {
       at.splice(Number(last), 1);
     } else {
-      delete at[last];
+      drop(at, String(last));
     }
   });
   if (parent.flow) {
@@ -585,7 +586,7 @@ export function renameKey(text: string, path: Path, name: string): string {
   const expected = changedData(text, path, (at, last) => {
     const holder = at as PlainMap;
     const value = holder[last];
-    delete holder[last];
+    drop(holder, String(last));
     holder[name] = value;
   });
   return held(text, splice(text, startOf(node), endOf(text, node), keyed(name)), expected);

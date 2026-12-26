@@ -5,6 +5,7 @@
    its kind in the sets (items). The program keeps which documents of a project hold each id
    (src/core/service/workspace/items.ts) and tells every document that holds an id when the item was updated in one of
    them; the tool then updates its own document. Nothing here reads a disk. */
+import { asText } from '../as-text';
 
 /** An item a document holds, as Link lists it. */
 export interface LinkableItem {
@@ -81,7 +82,7 @@ export function namedLists<D extends object>(
         entries(doc, list).map((entry, at): LinkableItem => ({
           key: keyOfListed(list.sort, entry, at),
           ...(entry.id ? { id: entry.id } : {}),
-          name: String(entry[list.name] ?? ''),
+          name: asText(entry[list.name]),
           path: [],
           ...(list.what ? { what: list.what } : {}),
         })),

@@ -1,5 +1,8 @@
 /* Editor: graph queries. A query is run on the knowledge graph it is in, and shows what it finds. A node of what was
    found that is clicked shows in the Properties as the graph has it. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { ReadGraph } from '../../../../libraries/library-graph-query/0.0.1/public';
+import type { Item } from '../../../../../core/client/common/tool/kit';
 import { h, type VNode } from 'preact';
 import type { GraphQueryDocument } from '../document';
 import { language } from './language';
@@ -56,6 +59,24 @@ export interface QueryShown extends Shown<GraphQueryDocument> {
   lines: (text: string) => string;
 }
 
+/* what GraphQuery is drawn with (useGraphQuery) */
+export interface DrawnGraphQuery {
+  type: Dispatch<StateUpdater<string | null>>;
+  text: string;
+  shows: string;
+  run: () => void;
+  marked: string;
+  part: ReadGraph | null;
+  says: string;
+  item: Item;
+  graph: DeepReadonly<KnowledgeGraphDocument> | null;
+  found: Found | { error: string } | null;
+  lines: (text: string) => string;
+  pick: (element: string) => void;
+  locked: boolean;
+  up: (() => void) | undefined;
+}
+
 /* what GraphQuery shows and what its events do, worked out before it is drawn */
 export function useGraphQuery({
   item,
@@ -69,7 +90,7 @@ export function useGraphQuery({
   locked,
   change,
   up,
-}: QueryShown) {
+}: QueryShown): DrawnGraphQuery {
   const ran = doc?.text ?? '';
   /* what is typed and not run yet; nothing of that kind when it is what was run */
   const [typed, type] = useState<string | null>(null);

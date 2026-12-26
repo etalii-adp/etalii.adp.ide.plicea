@@ -9,10 +9,11 @@ import { checks } from '../service/checks/checks';
 import { functions } from '../service/agent/agent';
 import { isSecretKey, levelledSettingOf } from '../../../../../core/storage/rules';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const NEW = newExampleFile('A viewer');
 const found = (text: string): readonly string[] =>
-  checks({ text } as Parameters<typeof checks>[0]) as readonly string[];
+  checks(standIn<Parameters<typeof checks>[0]>({ text })) as readonly string[];
 
 test('a new item names no project, and its file passes the checks', () => {
   assert.equal(chosenOf(NEW), null);

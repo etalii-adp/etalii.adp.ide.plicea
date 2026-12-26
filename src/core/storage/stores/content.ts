@@ -12,7 +12,7 @@ import {
   writeDocument,
   type AdpDocument,
   type DocumentIdentity,
-} from '../../disk/document';
+} from '../../loader/documents';
 import type { TextForm } from '../../platform/disk';
 import { insideFormOf } from '../../loader/service/insides';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';

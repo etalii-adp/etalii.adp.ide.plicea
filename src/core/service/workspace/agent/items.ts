@@ -179,16 +179,16 @@ export function itemTools(workspace: Workspace, opened: Opened, nextCall: () => 
       properties: { query: { type: 'string', description: 'What it shows, in English words, as "wind turbine".' } },
       required: ['query'],
     },
-    run: async args => {
+    run: args => {
       const query = words(args, 'query');
       const found = iconsFor(query);
       const more = found.length > MOST_ICONS ? `\n… and ${found.length - MOST_ICONS} more: ask with more words.` : '';
-      return {
+      return Promise.resolve({
         said: found.length
           ? found.slice(0, MOST_ICONS).join('\n') + more
           : `No icon shows "${query}". Try one other word.`,
         step: `Looked for icons of ${query}`,
-      };
+      });
     },
   };
 
@@ -386,18 +386,15 @@ export function itemTools(workspace: Workspace, opened: Opened, nextCall: () => 
     effect: { does: 'changes' },
     openWorld: true,
     description:
-      'Has a linked repository follow another branch or tag. An empty text is that of the repository itself.',
+      'Has a linked repository follow another branch or tag, or, without one, the branch of the repository itself.',
     parameters: {
       type: 'object',
       properties: { item: ITEM, ref: { type: 'string', description: 'The branch or the tag.' } },
-      required: ['item', 'ref'],
+      required: ['item'],
     },
     run: async args => {
       const node = await linkOf(args);
-      const ref = maybeEmpty(args, 'ref');
-      if (ref === undefined) {
-        throw new Refused('invalid', '"ref" is the name of a branch or a tag, or an empty text.');
-      }
+      const ref = maybeEmpty(args, 'ref') ?? '';
       await server.run(Solution.method.setRef, { projectId, itemId: node.id, ref }, nextCall());
       return {
         said: `"${node.found.name}" follows ${ref || 'the branch of the repository itself'} now.`,
@@ -426,15 +423,15 @@ export function itemTools(workspace: Workspace, opened: Opened, nextCall: () => 
     title: 'Change a setting the project keeps for a file',
     effect: { does: 'changes' },
     description:
-      'Changes a setting the project keeps beside a file, as the version of its format it is read as. read_item gives the settings an item has and their values. An empty value takes the setting out.',
+      'Changes a setting the project keeps beside a file, as the version of its format it is read as. read_item gives the settings an item has and their values. Without a value the setting is taken out.',
     parameters: {
       type: 'object',
       properties: {
         item: ITEM,
         key: { type: 'string', description: 'The setting, as read_item names it.' },
-        value: { type: 'string', description: 'Its value, or an empty text.' },
+        value: { type: 'string', description: 'Its value.' },
       },
-      required: ['item', 'key', 'value'],
+      required: ['item', 'key'],
     },
     run: async args => {
       const node = await nodeOf(args);

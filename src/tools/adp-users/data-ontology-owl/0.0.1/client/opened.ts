@@ -4,6 +4,10 @@
    command (model/edit.ts). The Toolbox adds a class, an object, data or annotation property, an individual or a
    datatype: under the entity of its sort that is marked, and an individual of the class that is marked. An entity's
    context menu adds one under it, links it with an item of another document (Link) and removes it. */
+import type { RefObject } from 'preact';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { Iri, TurtleFault } from '../format/turtle';
+import type { OntologyHeader } from '../model/owl';
 import { h, type VNode, type ComponentChildren } from 'preact';
 import {
   toolBy,
@@ -432,7 +436,16 @@ export function useAdder({
   fields: readonly Field[];
   add: (values: readonly string[]) => void;
   close: () => void;
-}) {
+}): {
+  values: string[];
+  first: RefObject<HTMLElement | null>;
+  listed: Array<readonly Option[]>;
+  shown: string[];
+  setAt: (index: number, value: string) => void;
+  done: () => void;
+  fields: readonly Field[];
+  close: () => void;
+} {
   const [values, set] = useState<string[]>(() => fields.map(() => ''));
   const first = useRef<HTMLElement | null>(null);
   useEffect(() => first.current?.focus(), []);
@@ -466,21 +479,47 @@ export function useSection({
   fields?: readonly Field[];
   add?: (values: readonly string[]) => void;
   children?: ComponentChildren;
-}) {
+}): {
+  adding: boolean;
+  setAdding: Dispatch<StateUpdater<boolean>>;
+  empty: boolean;
+  title: string;
+  fields: readonly Field[] | undefined;
+  add: ((values: readonly string[]) => void) | undefined;
+  children: ComponentChildren;
+} {
   const [adding, setAdding] = useState(false);
   const empty = !children || (Array.isArray(children) && !children.flat().filter(Boolean).length);
   return { adding, setAdding, empty, title, fields, add, children };
 }
 
 /* what Annotations shows and what its events do, worked out before it is drawn */
-export function useAnnotations({ describing, subject }: { describing: Describing; subject: Term }) {
+export function useAnnotations({ describing, subject }: { describing: Describing; subject: Term }): {
+  ontology: Ontology;
+  edit: ((make: (editing: Editing) => void) => void) | undefined;
+  own: Triple[];
+  subject: Term;
+} {
   const { ontology, edit } = describing;
   const own = ownOf(ontology, subject).filter(one => !isStructural(ontology, one));
   return { ontology, edit, own, subject };
 }
 
+/* what ClassDescription is drawn with (useClassDescription) */
+export interface DrawnClassDescription {
+  ontology: Ontology;
+  value: string;
+  edit: ((make: (editing: Editing) => void) => void) | undefined;
+  go: (value: string) => void;
+  subject: Iri;
+  classes: Option[];
+  classOrRestriction: Field[];
+  adding: (predicate: string, equivalent: boolean) => (values: readonly string[]) => void;
+  describing: Describing;
+}
+
 /* what ClassDescription shows and what its events do, worked out before it is drawn */
-export function useClassDescription({ describing }: { describing: Describing }) {
+export function useClassDescription({ describing }: { describing: Describing }): DrawnClassDescription {
   const { ontology, value, edit, go } = describing;
   const subject = iri(value);
   const classes = optionsOf(ontology, 'class').filter(([one]) => one !== value);
@@ -519,8 +558,23 @@ export function useClassDescription({ describing }: { describing: Describing }) 
   return { ontology, value, edit, go, subject, classes, classOrRestriction, adding, describing };
 }
 
+/* what PropertyDescription is drawn with (usePropertyDescription) */
+export interface DrawnPropertyDescription {
+  value: string;
+  sort: EntitySort;
+  edit: ((make: (editing: Editing) => void) => void) | undefined;
+  subject: Iri;
+  same: Option[];
+  classes: Option[];
+  ranges: Option[];
+  linking: (predicate: string) => (values: readonly string[]) => void;
+  characteristics: Array<readonly [string, string, readonly EntitySort[]]>;
+  has: Set<string>;
+  describing: Describing;
+}
+
 /* what PropertyDescription shows and what its events do, worked out before it is drawn */
-export function usePropertyDescription({ describing }: { describing: Describing }) {
+export function usePropertyDescription({ describing }: { describing: Describing }): DrawnPropertyDescription {
   const { ontology, value, sort, edit } = describing;
   const subject = iri(value);
   const same = optionsOf(ontology, sort).filter(([one]) => one !== value);
@@ -549,7 +603,13 @@ export function useOntologyDescription({
 }: {
   ontology: Ontology;
   edit?: (make: (editing: Editing) => void) => void;
-}) {
+}): {
+  header: OntologyHeader;
+  describing: Describing;
+  subject: Term;
+  ontology: Ontology;
+  edit: ((make: (editing: Editing) => void) => void) | undefined;
+} {
   const { header } = ontology;
   const describing: Describing = {
     ontology,
@@ -562,8 +622,21 @@ export function useOntologyDescription({
   return { header, describing, subject, ontology, edit };
 }
 
+/* what IndividualDescription is drawn with (useIndividualDescription) */
+export interface DrawnIndividualDescription {
+  describing: Describing;
+  ontology: Ontology;
+  value: string;
+  edit: ((make: (editing: Editing) => void) => void) | undefined;
+  go: (value: string) => void;
+  subject: Iri;
+  others: Option[];
+  object: readonly Triple[];
+  data: readonly Triple[];
+}
+
 /* what IndividualDescription shows and what its events do, worked out before it is drawn */
-export function useIndividualDescription({ describing }: { describing: Describing }) {
+export function useIndividualDescription({ describing }: { describing: Describing }): DrawnIndividualDescription {
   const { ontology, value, edit, go } = describing;
   const subject = iri(value);
   const others = optionsOf(ontology, 'individual').filter(([one]) => one !== value);
@@ -572,7 +645,15 @@ export function useIndividualDescription({ describing }: { describing: Describin
 }
 
 /* what Description shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
-export function useDescription({ describing, item }: { describing: Describing | undefined; item: Item }) {
+export function useDescription({
+  describing,
+  item,
+}: {
+  describing: Describing | undefined;
+  item: Item;
+}):
+  | { stop: 0; describing?: undefined; item?: undefined; ontology?: undefined; value?: undefined; sort?: undefined }
+  | { stop: 1; describing: Describing; item: Item; ontology: Ontology; value: string; sort: EntitySort } {
   if (!describing) {
     return { stop: 0 as const };
   }
@@ -580,13 +661,44 @@ export function useDescription({ describing, item }: { describing: Describing | 
   return { stop: 1 as const, describing, item, ontology, value, sort };
 }
 
+/* what OwlDesigner is drawn with (useOwlDesigner) */
+export type DrawnOwlDesigner =
+  | {
+      stop: 0;
+      root: RefObject<HTMLDivElement | null>;
+    }
+  | {
+      stop: 1;
+      shown: Shown<OwlBox> & { menu: (element: string, x: number, y: number) => boolean };
+      root: RefObject<HTMLDivElement | null>;
+    }
+  | {
+      stop: 2;
+      host: ToolHost;
+      item: Item;
+      picked: string;
+      pick: (element: string) => void;
+      menu: (element: string, x: number, y: number) => boolean;
+      tab: OwlTab;
+      show: Dispatch<StateUpdater<OwlTab>>;
+      search: string;
+      find: Dispatch<StateUpdater<string>>;
+      shut: ReadonlySet<string>;
+      setShut: Dispatch<StateUpdater<ReadonlySet<string>>>;
+      root: RefObject<HTMLDivElement | null>;
+      ontology: Ontology;
+      stale: TurtleFault | undefined;
+      edit: ((make: (editing: Editing) => void) => void) | undefined;
+      describing: Describing | undefined;
+    };
+
 /* what OwlDesigner shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useOwlDesigner(
   shown: Shown<OwlBox> & {
     /* opens the context menu of an element at a point of the page; false where it has nothing to offer */
     menu: (element: string, x: number, y: number) => boolean;
   },
-) {
+): DrawnOwlDesigner {
   const { host, item, doc, picked, pick, locked, change, menu } = shown;
   const [tab, show] = useState<OwlTab>(() => tabOf(picked) ?? 'class');
   const [search, find] = useState('');

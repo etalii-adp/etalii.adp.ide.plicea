@@ -1,6 +1,7 @@
 /* The settings of the levels of a real workspace, written (FR-017, FR-022, FR-023, FR-025; project-format.md, sections
    5 and 6): what a person sets for themselves goes to the .user.adp of the level, which git ignores and which is no
    command; a note goes to its .adp as one line, is a command, and is taken back by Undo. */
+import { present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
@@ -54,7 +55,7 @@ async function shop(files: Record<string, string> = FILES, beside?: Record<strin
   const { workspace } = await program({ watching: { watcher: SILENT } });
   const open = async (name: string, email: string): Promise<{ page: Page; projectId: string }> => {
     const page = await account(workspace, name, email);
-    const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+    const projectId = present((await page.wire.call(Projects.method.add, { folder })).project, 'its project').id;
     await page.wire.call(Projects.method.open, { projectId });
     await hierarchy(page.wire, projectId);
     return { page, projectId };
@@ -363,7 +364,10 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   assert.equal(await onDisk('.adp'), ROOT + first + '\n');
   assert.deepEqual(lines('.adp'), ['+' + first]);
   assert.equal(git('status', '--porcelain'), ' M .adp\n');
-  const kept = (await level('root0000'))!.notes.find(note => note.id === added.noteId)!;
+  const kept = present(
+    present(await level('root0000'), "(await level('root0000'))").notes.find(note => note.id === added.noteId),
+    'the value',
+  );
   assert.deepEqual(
     [kept.text, kept.colour, kept.author, kept.addedAt, kept.box?.width],
     ['Ask "Sam"\nabout this', 'yellow', 'Dana Lee', '1970-01-01T00:16:40.000Z', 220],
@@ -438,7 +442,10 @@ test('a Markdown document shows as a note in the place of its card: its line kee
   const line = `  - { note: ${shown.noteId}, of: note0000, by: "Dana Lee", at: "1970-01-01T00:16:40.000Z", colour: blue, box: { x: 70, y: 80, width: 320, height: 240 } }`;
   assert.deepEqual(lines('.adp'), ['+' + line]);
   assert.deepEqual((await history())[0], 'Show Notes as a note');
-  const kept = (await level('root0000'))!.notes.find(note => note.id === shown.noteId)!;
+  const kept = present(
+    present(await level('root0000'), "(await level('root0000'))").notes.find(note => note.id === shown.noteId),
+    'the value',
+  );
   assert.deepEqual([kept.of, kept.text], ['note0000', '']);
 
   /* its text is the file: one command writes it, and the line of the .adp stays as it is */

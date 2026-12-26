@@ -14,7 +14,7 @@ import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
 import { entryIdsIn } from '../settings/entries';
-import type { EntryColumn } from '../tool/types';
+import type { EntryColumn } from '../../contract/types';
 import { keyOf } from '../keys';
 import { pagePortal, type OwnSettings } from './portal';
 import {

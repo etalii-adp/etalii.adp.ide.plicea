@@ -7,17 +7,18 @@ import {
   talked,
 } from '../../../../../libraries/library-network-client/0.0.1/public';
 import { tool } from '../../tool';
+import { asText } from '../../../../../../core/platform/as-text';
 
 /** What a request opens. */
 export function connects(request: NetRequest): SocketAsked {
-  const host = String(request.host ?? '').trim();
+  const host = asText(request.host).trim();
   if (!host || !request.port) {
     throw new Error(`"${request.name}" has no ${host ? 'port' : 'host'} yet.`);
   }
   return {
     kind: 'udp',
     /* an IPv6 address stands between brackets, as in every address with a port */
-    address: `udp://${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}:${String(request.port)}`,
+    address: `udp://${host.includes(':') && !host.startsWith('[') ? `[${host}]` : host}:${asText(request.port)}`,
     timeoutMs: Number(request.timeout ?? 5) * 1000,
   };
 }

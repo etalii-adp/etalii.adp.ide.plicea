@@ -98,6 +98,21 @@ export const NONE: Readonly<Record<EntitySort, string>> = {
   datatype: 'This ontology declares no datatypes of its own.',
 };
 
+/* what EntityList is drawn with (useEntityList) */
+export interface DrawnEntityList {
+  looked: string;
+  rows: Row[];
+  top: string;
+  host: ToolHost | undefined;
+  item: Item;
+  ontology: Ontology;
+  sort: EntitySort;
+  fold: (key: string) => void;
+  picked: string;
+  pick: (element: string) => void;
+  menu: (element: string, x: number, y: number) => boolean;
+}
+
 /* what EntityList shows and what its events do, worked out before it is drawn */
 export function useEntityList({
   host,
@@ -123,7 +138,7 @@ export function useEntityList({
   pick: (element: string) => void;
   /* opens the context menu of an entity at a point of the page; false where it has nothing to offer */
   menu: (element: string, x: number, y: number) => boolean;
-}) {
+}): DrawnEntityList {
   const looked = search.trim().toLowerCase();
   const rows = rowsOf(ontology, sort, shut, looked ? entity => saidOf(ontology, entity).includes(looked) : undefined);
   const top =

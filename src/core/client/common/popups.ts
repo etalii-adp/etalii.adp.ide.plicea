@@ -2,10 +2,9 @@
 import { h, type ComponentChild } from 'preact';
 import { $$, $maybe, clamp, drop, hit, raise } from './dom';
 import { Dialog, Menu, Notice, Toast } from './popups.tsx';
-import type { KeptSize } from './popups-shared';
 
-export type { MenuEntry, MenuItem } from './menus';
-import type { MenuEntry, MenuItem } from './menus';
+export type { MenuEntry, MenuItem } from '../contract/popups';
+import type { DialogExtras, MenuEntry, MenuItem } from '../contract/popups';
 
 let openPopup: HTMLElement | null = null;
 /* the button the open popup was opened from (popupAt) */
@@ -180,15 +179,6 @@ export function closeNotice(id: string): void {
   notices.delete(id);
 }
 
-/* what a dialog has beside its two buttons: more ways to confirm it, under an arrow beside the button that does, each
-   with why it is not offered where it is not; that there is nothing to confirm; and that it is a wide one */
-export interface DialogExtras {
-  more?: ReadonlyArray<{ label: string; why?: string; action: (dialogElement: HTMLElement) => void }>;
-  disabled?: boolean;
-  wide?: boolean;
-  /* can be resized, the size it opens at as the least; the size chosen is kept under this name */
-  sizeKept?: KeptSize;
-}
 /* a dialog with a form; accept gets the dialog when it is confirmed. other is a third button, apart from the two,
    that closes the dialog and does something else with what it held */
 export function dialog(

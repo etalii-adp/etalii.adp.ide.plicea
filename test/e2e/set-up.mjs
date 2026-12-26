@@ -67,7 +67,7 @@ await test('a program that was never set up says where it is set up, and its use
   assert(!program.wasSetUp, 'A program that was never set up says "Open".');
   assert(/Set up\s+http:\/\/127\.0\.0\.1:\d+\/admin\/\n/.test(program.output()), 'It does not say where it is set up.');
   assert(
-    /The user portal opens once the administration portal is set up\./.test(program.output()),
+    program.output().includes('The user portal opens once the administration portal is set up.'),
     'It does not say that the user portal waits.',
   );
   /* a browser says of a page that answers 503 that it failed to load, which is what is asked of it here */
@@ -136,8 +136,11 @@ await test('the set-up: the code from the address, what is refused in words, and
   await fill(page, { ...admin, folder: offered });
   equal(await adminOpen(page), offered, 'the data folder');
   equal(await page.getAttribute('#w-user', 'title'), admin.name, 'who is signed in');
-  assert(/kind: adp\/admin-portal@0\.0\.1/.test(await readFile(join(offered, '.adp'), 'utf8')), 'No data folder.');
-  assert(/The user portal is open at http/.test(program.output()), 'The program does not say the user portal is open.');
+  assert((await readFile(join(offered, '.adp'), 'utf8')).includes('kind: adp/admin-portal@0.0.1'), 'No data folder.');
+  assert(
+    program.output().includes('The user portal is open at http'),
+    'The program does not say the user portal is open.',
+  );
   /* the password is in no file of the program as it was typed, and nothing that authenticates is in the data folder */
   equal(await filesHolding(home, [admin.password]), [], 'files that hold the password');
   equal(
@@ -196,7 +199,7 @@ await test('a second start asks the administrator to sign in, and a new password
   await page.reload();
   await onPage(page, 'admin');
   await page.waitForSelector('#loginForm');
-  assert(/\/admin\/$/.test(page.url()), 'A sign-in that ended leads away from the administration portal.');
+  assert(page.url().endsWith('/admin/'), 'A sign-in that ended leads away from the administration portal.');
 
   await page.fill('#lg-email', admin.name);
   await page.fill('#lg-pw', 'not the password');
@@ -284,7 +287,7 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
     () => null,
     error => String(error),
   );
-  assert(taken && /is in use on this computer/.test(taken), 'A port that is in use is not said: ' + taken);
+  assert(taken && taken.includes('is in use on this computer'), 'A port that is in use is not said: ' + taken);
 });
 
 await test('from an empty computer to an open project, by what the console and the pages say alone, in under three minutes', async ({

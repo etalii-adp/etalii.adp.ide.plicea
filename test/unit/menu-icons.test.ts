@@ -3,6 +3,7 @@
    submenu or a submenu read later) and names no icon of its own is read, and its label has to call for one. A choice,
    which shows its tick, is left out, and so is a label that is made of data (a name, a path, a message), which no rule
    can know; of a label that starts with words and goes on with data, those words are read. */
+import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,7 +52,10 @@ const withoutIcon = (): string[] => {
       if (!/\b(action|submenu|later)\b/.test(entry) || /\b(icon|checked)\s*:/.test(entry)) {
         continue;
       }
-      const words = match[1] === '`' ? match[2]!.split('${')[0]!.trim() : match[2]!;
+      const words =
+        match[1] === '`'
+          ? present(present(match[2], 'match[2]').split('${')[0], "match[2].split('${')[0]").trim()
+          : present(match[2], 'match[2]');
       if (!words || menuIcon(words, false)) {
         continue;
       }

@@ -7,7 +7,7 @@ Plicea is published on npm as three packages, under the `@etalii` scope, each wi
 | Package | What it is | Started with |
 |---|---|---|
 | `@etalii/adp-plicea-service` | The program of a real workspace, the one file the build makes with the pages inside it (`src/service/`), with the commands `adp-plicea-service` and `plicea-service` | `npx @etalii/adp-plicea-service [folder] [arguments]` |
-| `@etalii/adp-plicea-desktop` | The desktop app of `src/desktop/` (`main.cjs`, `preload.cjs`, `updates.cjs`, `releases.cjs`) with the program beside it in `program/`, and the command `adp-plicea-desktop`, which starts it in Electron | `npx @etalii/adp-plicea-desktop [folder]` |
+| `@etalii/adp-plicea-desktop` | The desktop app of `src/desktop/` (`main.mjs`, `preload.cjs`, `updates.mjs`, `releases.mjs`) with the program beside it in `program/`, and the command `adp-plicea-desktop`, which starts it in Electron | `npx @etalii/adp-plicea-desktop [folder]` |
 | `@etalii/plicea` | A short name for the desktop app: it depends on `@etalii/adp-plicea-desktop` of its own version, and its command `plicea` starts that package's with the same arguments | `npx @etalii/plicea [folder]` |
 
 All three need Node.js 22 or newer, and the program git 2.38 or newer, as everywhere.
@@ -18,7 +18,7 @@ The desktop package is the app itself, not an installer: it depends on `electron
 
 Electron's own program is fetched by Electron's install script, which npm 12 no longer runs for an installed package (`allowScripts`). The command therefore runs that script itself the first time, when Electron's `path.txt` is missing, and says so (`desktop/adp-plicea-desktop.mjs`). Run as root on Linux it adds `--no-sandbox`, which Chromium needs there.
 
-Started from npm, the app is not packaged: `main.cjs` finds the program in `program/` beside it, and the app does not update itself. A newer version shows as the Update Plicea button, which opens its release; `npx @etalii/plicea@latest` starts it.
+Started from npm, the app is not packaged: `main.mjs` finds the program in `program/` beside it, and the app does not update itself. A newer version shows as the Update Plicea button, which opens its release; `npx @etalii/plicea@latest` starts it.
 
 ## Files
 

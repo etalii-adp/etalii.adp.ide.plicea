@@ -4,11 +4,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { FORMERLY_UNDER, moveFormerNames } from '../../src/core/storage/local';
+import { standIn } from '../support/stand-in';
 
 /* a storage as a browser has one */
 const store = (entries: Record<string, string>): Storage & { kept: Map<string, string> } => {
   const kept = new Map(Object.entries(entries));
-  return {
+  return standIn<Storage & { kept: Map<string, string> }>({
     kept,
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
@@ -18,7 +19,7 @@ const store = (entries: Record<string, string>): Storage & { kept: Map<string, s
     get length() {
       return kept.size;
     },
-  } as Storage & { kept: Map<string, string> };
+  });
 };
 const browser = globalThis as { localStorage?: Storage; sessionStorage?: Storage };
 afterEach(() => {

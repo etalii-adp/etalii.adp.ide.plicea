@@ -1,3 +1,5 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { KeyboardEvent } from './events';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { SurfaceNote } from '../../format/model';
@@ -36,8 +38,25 @@ export const REMOVE_ICON = 'mdi-delete-outline';
 /** The gap between the list and the icon it opened from, and between the list and the window's edges, in pixels. */
 export const GAP = 4;
 
+/* what NoteList is drawn with (useNoteList) */
+export interface DrawnNoteList {
+  kinds: string[];
+  operations: { add: string; change: string; resolve: string; remove: string };
+  words: { list: string; add: string; change: string; resolve: string; reopen: string; remove: string };
+  changing: { noteId: string; draft: Draft } | null;
+  setChanging: Dispatch<StateUpdater<{ noteId: string; draft: Draft } | null>>;
+  adding: Draft;
+  setAdding: Dispatch<StateUpdater<Draft>>;
+  ref: RefObject<HTMLDivElement | null>;
+  spot: RefObject<HTMLSpanElement | null>;
+  place: { left: number; top: number } | null;
+  onKeyDown: (event: KeyboardEvent) => void;
+  add: () => void;
+  save: () => void;
+}
+
 /* what NoteList shows and does, for its template */
-export function useNoteList(props: NoteListProps) {
+export function useNoteList(props: NoteListProps): DrawnNoteList {
   const { definition, onGesture, nodeId, onClose } = props;
   const kinds = Object.keys(definition.noteIcons);
   const { operations, params, words } = definition.notes;
@@ -142,7 +161,7 @@ export function useNoteList(props: NoteListProps) {
 }
 
 /* what NoteRow shows and does, for its template */
-export function useNoteRow() {
+export function useNoteRow(): { body: RefObject<HTMLDivElement | null>; tall: boolean } {
   const body = useRef<HTMLDivElement>(null);
   const [tall, setTall] = useState(false);
   useLayoutEffect(() => {
@@ -166,8 +185,19 @@ export interface KindChoiceProps {
   onChange: (kind: string) => void;
 }
 
+/* what KindChoice is drawn with (useKindChoice) */
+export interface DrawnKindChoice {
+  open: boolean;
+  setOpen: Dispatch<StateUpdater<boolean>>;
+  active: number;
+  setActive: Dispatch<StateUpdater<number>>;
+  iconOf: (kind: string) => string;
+  choose: (kind: string | undefined) => void;
+  onKeyDown: (event: KeyboardEvent) => void;
+}
+
 /* what KindChoice shows and does, for its template */
-export function useKindChoice(props: KindChoiceProps) {
+export function useKindChoice(props: KindChoiceProps): DrawnKindChoice {
   const { kinds, icons, fallback, value, onChange } = props;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(Math.max(0, kinds.indexOf(value)));

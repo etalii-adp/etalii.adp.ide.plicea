@@ -8,6 +8,7 @@
    or button of the bar), what the element shows is read back as ShownNodes, the tool writes the block's new text, and
    the document is written as one change, which is one step of Undo. What the browser holds of a block a person is
    typing in is never drawn over by the change it made. */
+import type { RefObject } from 'preact';
 import { Component, h, render, type ComponentChild, type VNode } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Carets } from './carets.tsx';
@@ -88,7 +89,13 @@ function Block(props: BlockProps): VNode {
 }
 
 /* what Block shows and what its events do, worked out before it is drawn */
-export function useBlock({ index, source, nodes, editable, type, picture, extra, again }: BlockProps) {
+export function useBlock({ index, source, nodes, editable, type, picture, extra, again }: BlockProps): {
+  index: number;
+  editable: boolean;
+  type: string;
+  extra: ComponentChild;
+  element: RefObject<HTMLDivElement | null>;
+} {
   const element = useRef<HTMLDivElement>(null);
   const drawnFrom = useRef<string | null>(null);
   const drawnAgain = useRef(0);

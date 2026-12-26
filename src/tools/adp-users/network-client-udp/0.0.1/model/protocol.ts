@@ -1,6 +1,7 @@
 /* What a request over UDP says: the host and the port, the datagrams it sends as text or bytes, and how many it waits for. The page, the checks, the agent functions and the sharing are made of it
    (library-network-client, model/protocol.ts). */
 import type { Protocol } from '../../../../libraries/library-network-client/0.0.1/public';
+import { asText } from '../../../../../core/platform/as-text';
 
 export const protocol: Protocol = {
   type: 'adp/network-client-udp',
@@ -56,7 +57,7 @@ export const protocol: Protocol = {
     },
   ],
   badge: () => 'UDP',
-  address: request => `${String(request.host ?? '')}:${String(request.port ?? '')}`,
+  address: request => `${asText(request.host)}:${asText(request.port)}`,
   measures: ['hex', 'text', 'json', 'schema', 'count', 'time', 'size'],
   usually: 'as many datagrams came back as it waits for',
   talks: true,

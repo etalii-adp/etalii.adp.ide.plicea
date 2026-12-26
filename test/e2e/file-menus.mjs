@@ -182,11 +182,17 @@ await test(
     window.pliceaApp = {
       run: () => {},
       platform: 'win32',
-      update: async () => undefined,
+      update: () => Promise.resolve(),
       onUpdate: () => {},
       updateEvery: () => {},
-      reveal: async path => (window.asked.push(['reveal', path]), window.refuse),
-      openPath: async path => (window.asked.push(['open', path]), window.refuse),
+      reveal: path => {
+        window.asked.push(['reveal', path]);
+        return Promise.resolve(window.refuse);
+      },
+      openPath: path => {
+        window.asked.push(['open', path]);
+        return Promise.resolve(window.refuse);
+      },
     };
   },
 );

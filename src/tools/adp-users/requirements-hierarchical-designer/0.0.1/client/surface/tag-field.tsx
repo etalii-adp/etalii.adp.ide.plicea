@@ -1,3 +1,4 @@
+import type { VNode } from 'preact';
 import { SearchList } from './search-list.tsx';
 import { OptionTag } from './option-tag.tsx';
 import { OptionsEditor } from './options-editor.tsx';
@@ -11,7 +12,7 @@ import { TAG_FIELD_LIST, type TagFieldProps, useTagField } from './tag-field';
  * it is: each member renamed, recoloured, put in its place and deleted. Every change is one gesture, sent as it is made;
  * what the files then say is the page's next model.
  */
-export function TagField(props: TagFieldProps) {
+export function TagField(props: TagFieldProps): VNode {
   const { edit, node, options, open, onOpen, onClose, canEdit } = props;
   const { words, values, listAt, setListAt, ref, optionOf, carries, add, remove, column, raise, onKeyDown } =
     useTagField(props);

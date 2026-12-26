@@ -3,7 +3,7 @@
    where its own caret is as the `live` of what it reports, written as one line ({ block, from, to }, offsets in the
    text of that block of the rich view); the others' are drawn over the block they are in. */
 import type { VNode } from 'preact';
-import type { Collaborator } from '../contract';
+import type { Collaborator } from '../../../contract/contract';
 import { useCarets } from './carets';
 
 /* The carets of the others that are in one block, drawn over it: a bar where the caret is, a band over what is

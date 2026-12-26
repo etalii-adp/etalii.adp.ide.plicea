@@ -10,6 +10,7 @@ import type { ToolServiceHost } from '../../../../../core/platform/service/tool-
 import { present } from '../../../../../core/platform/present';
 import { adp, commit, tempFolder, write } from '../../../../../../test/unit/on-disk';
 import { openedAt } from './component';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 async function badge(files: Record<string, string>) {
   const folder = join(await tempFolder('agent'), 'shop');
@@ -25,9 +26,8 @@ async function badge(files: Record<string, string>) {
   const item = await shown.at('badge');
   await shown.ended(item);
   const { opened } = shown;
-  const tools = callTools(
-    opened.disk,
-    async node => ({ checked: (ms: number) => opened.checks.checked(node.id, ms) }) as ToolServiceHost,
+  const tools = callTools(opened.disk, node =>
+    Promise.resolve(standIn<ToolServiceHost>({ checked: (ms: number) => opened.checks.checked(node.id, ms) })),
   );
   const check = present(
     tools.find(one => one.name === 'typescript_component_check'),

@@ -4,6 +4,9 @@
    drag that moves a row and reorders it. Every change is an edit of the Markdown file (format/edit.ts) through the
    editor of the page, one step of Undo; a drag and Arrange change the registration beside it too, both files as one
    step (format/arrange.ts). The tree is drawn as the standalone IDE draws it (format/layout.ts). */
+import type { Collaborator, HeldSelect, KeyScope } from '../../../../../core/client/common/tool/kit';
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import { h, type ComponentChildren, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
@@ -543,9 +546,48 @@ export function walked(behavior: Behavior, id: string, key: string): string | un
   return siblings[siblings.indexOf(id) + (key === 'ArrowLeft' ? -1 : 1)];
 }
 
+/* what Abm is drawn with (useAbm) */
+export interface DrawnAbm {
+  behavior: Behavior;
+  laid: Laid;
+  shared: Presence | null;
+  others: readonly Collaborator[];
+  renaming: string | null;
+  rename: Dispatch<StateUpdater<string | null>>;
+  typedIn: (element: string, label: string) => void;
+  stopTyping: () => void;
+  renamingNow: RefObject<string | null>;
+  plane: RefObject<HTMLDivElement | null>;
+  band: string | null;
+  dragging: Dragging | null;
+  refused: string | null;
+  clearRefused: () => void;
+  relating: boolean;
+  held: HeldSelect;
+  selecting: {
+    ids: readonly string[];
+    on: (element: string) => boolean;
+    press: (element: string) => (event: PointerEvent) => void;
+    band: (elements: readonly string[], adds: boolean) => void;
+    key: (event: KeyboardEvent) => boolean;
+  };
+  findingOf: Map<string, Finding>;
+  drawnAs: (id: string) => string;
+  keys: KeyScope;
+  menu: (event: MouseEvent) => void;
+  everything: () => MenuEntry[];
+  pressNode: (id: string) => (event: PointerEvent) => void;
+  boxOf: (id: string) => { x: number; y: number; width: number; height: number } | undefined;
+  looked: () => void;
+  pointed: (event: PointerEvent) => void;
+  away: () => void;
+  unfollow: (event: PointerEvent) => void;
+  follow: (id: string | null) => void;
+}
+
 /* What the behavior tree of an agent's model shows and does: the tree read from its file, its layout, and the
    changes of each gesture. */
-export function useAbm(props: AbmShown, NotesField: NotesField) {
+export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
   const { host, item, doc, picked, pick, locked, change, way, choose, together } = props;
   const text = doc?.text ?? '';
   const behavior = useMemo(() => readBehavior(text), [text]);

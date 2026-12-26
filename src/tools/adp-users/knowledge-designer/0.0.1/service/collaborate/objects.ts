@@ -5,12 +5,13 @@
    the id of its property), so that two people who change two cells of one row both keep their change: a change of an
    object carries what it was before (`was`), and the host sets of it only the members that change changed. The
    properties, views and rows keep their order by a number each (order.ts). Nothing here draws. */
-import type { KnowledgeTableDocument, TableCell, TableProperty, TableRow, TableView } from '../../document';
+import type { KnowledgeTableDocument, TableCell, TableProperty, TableView } from '../../document';
 import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document';
 
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { textOrder } from '../../../../../../core/platform/order';
+import { drop } from '../../../../../../core/platform/drop';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = Record<string, unknown>;
@@ -284,7 +285,7 @@ export const TABLE_LINES: Lines<TableObject> = {
         continue;
       }
       if (after[key] === undefined) {
-        delete next[key];
+        drop(next, key);
       } else {
         next[key] = after[key];
       }
@@ -323,7 +324,7 @@ export function tableDocOf(shared: TableShared): KnowledgeTableDocument {
       .filter(object => object.t === 'r')
       .map(object => {
         const cells = cellsOf(members(object));
-        return { id: own(object), ...(cells.length ? { cells } : {}) } as TableRow;
+        return { id: own(object), ...(cells.length ? { cells } : {}) };
       }),
   };
   return table?.activeView !== undefined ? { activeView: table.activeView, ...doc } : doc;

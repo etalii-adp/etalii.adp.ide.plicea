@@ -1,3 +1,5 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { FocusEvent, KeyboardEvent, MouseEvent } from './events';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { SurfaceNode } from '../../format/model';
@@ -20,8 +22,27 @@ export interface EntryTextFieldProps {
   references?: readonly SurfaceNode[];
 }
 
+/* what EntryTextField is drawn with (useEntryTextField) */
+export interface DrawnEntryTextField {
+  lookupAt: number | null;
+  setLookupAt: Dispatch<StateUpdater<number | null>>;
+  caret: RefObject<number | null>;
+  leave: (event: FocusEvent) => void;
+  change: (typed: string, typedAt: number) => void;
+  shared: {
+    ref: RefObject<HTMLTextAreaElement | null>;
+    className: string;
+    'aria-label': string;
+    value: string;
+    onClick: (event: MouseEvent) => void;
+    onDblClick: (event: MouseEvent) => void;
+    onBlur: (event: FocusEvent) => void;
+    onKeyDown: (event: KeyboardEvent) => void;
+  };
+}
+
 /* what EntryTextField shows and does, for its template */
-export function useEntryTextField(props: EntryTextFieldProps) {
+export function useEntryTextField(props: EntryTextFieldProps): DrawnEntryTextField {
   const { text, multiline, label, onChange, onCommit, onCancel, references } = props;
   const ref = useRef<HTMLTextAreaElement>(null);
   // Leaving the field by Escape is no commit, though the blur that follows looks like one.

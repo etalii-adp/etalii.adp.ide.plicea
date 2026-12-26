@@ -7,6 +7,7 @@ import './no-page';
 import { sharing } from '../../src/core/client/common/ide/sharing';
 import { pagePortal, says, type Portal } from '../../src/core/client/common/ide/portal';
 import type { Item, PageSharing } from '../../src/core/client/common/tool/kit';
+import { standIn } from '../support/stand-in';
 
 const item = { id: 'n', name: 'Notes', kind: 'scribbles' } as unknown as Item;
 
@@ -16,7 +17,7 @@ test('a page given no part that shares offers no Collaborate and shares nothing'
   const collaborate = pagePortal().collaborate ?? sharing().collaborate;
   assert.equal(collaborate.offer(item), null, 'no Collaborate entry');
   assert.equal(collaborate.presence(item), null);
-  assert.doesNotThrow(() => collaborate.report(item, { kind: 'idle' } as never));
+  assert.doesNotThrow(() => collaborate.report(item, standIn({ kind: 'idle' })));
   assert.doesNotThrow(() => collaborate.watch(item, () => undefined)());
   assert.equal(sharing().sharedBy(item), 0);
   assert.equal(sharing().shares(item), false);

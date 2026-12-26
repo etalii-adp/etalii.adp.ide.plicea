@@ -179,3 +179,29 @@ test('a circle, a rect, an arcband and a corridor are added by their measures in
     /type is one of circle, ellipse, rect, arcband, corridor/,
   );
 });
+
+test('an element is moved, reshaped and resized as on the map, and the rest of the file stays as it was', async () => {
+  const at = (longitude: number, latitude: number) => ({ longitude, latitude });
+  const after = (name: string, text: string, args: Record<string, unknown>) =>
+    present(run(name, text, args).document, name);
+  const moved = after('move_element', SMALL, { key: 'urn:line:1', to: at(5.3, 52.1) });
+  assert.equal(moved, SMALL.replace('5.1,52.0 5.2,52.05', '5.3,52.1 5.4,52.15'));
+  const point = after('move_element', SMALL, { key: 'urn:unit:1', to: at(5, 52) });
+  assert.match(point, /<point uri="urn:unit:1" x="5" y="52" label/);
+  const bent = after('set_places', SMALL, { key: 'urn:line:1', places: [at(5.25, 52.1)], at: 2 });
+  assert.match(bent, /points="5\.1,52(\.0)? 5\.25,52\.1"/);
+  const longer = after('set_places', SMALL, { key: 'urn:line:1', places: [at(1, 2), at(3, 4), at(5, 6)] });
+  assert.match(longer, /points="1,2 3,4 5,6"/);
+
+  const circle = after('add_measured_shape', SMALL, { type: 'circle', centre: at(5, 52), r: 500, uri: 'urn:c' });
+  const wider = after('set_measures', circle, { key: 'urn:c', r: 1200 });
+  assert.match(wider, /r="1200"/);
+  assert.match(describe(wider), /urn:c: circle.*r 1200/);
+  assert.deepEqual(await checks({ text: wider }), []);
+
+  assert.throws(() => run('set_measures', circle, { key: 'urn:c', width: 3 }), /has the measures: r\./);
+  assert.throws(() => run('set_measures', circle, { key: 'urn:c', r: 0 }), /more than 0/);
+  assert.throws(() => run('set_places', circle, { key: 'urn:c', places: [at(1, 1)] }), /goes through no places/);
+  assert.throws(() => run('set_places', SMALL, { key: 'urn:line:1', places: [at(1, 1)] }), /at least 2 places/);
+  assert.throws(() => run('move_element', SMALL, { key: 'urn:line:1', to: at(179.95, 52) }), /beyond the edge/);
+});

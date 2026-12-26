@@ -1,3 +1,4 @@
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { type VNode, h } from 'preact';
 import { factsOf, factsRead, stateOf as stateWord } from '../../../admin-user/0.0.1/client/public';
 import { draw, type Tool } from '../../../../../core/client/common/tool/kit';
@@ -90,7 +91,16 @@ export function useUsers({
   states: boolean;
   pick: (id: string) => void;
   open: (id: string) => void;
-}) {
+}): {
+  sought: string;
+  find: Dispatch<StateUpdater<string>>;
+  shown: UserRow[];
+  rows: readonly UserRow[];
+  selected: string;
+  states: boolean;
+  pick: (id: string) => void;
+  open: (id: string) => void;
+} {
   const [sought, find] = useState('');
   const shown = rows.filter(row => holds(row, sought.trim().toLowerCase()));
   return { sought, find, shown, rows, selected, states, pick, open };

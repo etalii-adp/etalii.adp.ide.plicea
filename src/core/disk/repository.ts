@@ -5,7 +5,8 @@
    (service/workspace/admin/data-folder.ts), and the system tool admin-repository hands it on as its form, so it is
    part of the form of a project on disk rather than of the tool (modularity analysis F4). */
 import { parseDocument, type Node } from 'yaml';
-import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
+import { IDENTITY, identityLines, identityOf } from './identity';
+import type { DocumentIdentity } from '../platform/adp-file';
 import { fail, once, pairsOf, quoted, text, Unreadable, word } from './settings';
 
 export interface RepositoryDocument {

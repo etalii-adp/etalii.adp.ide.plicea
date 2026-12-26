@@ -57,15 +57,15 @@ test('the agent is offered its calls on the project, with no item named, for the
   const docs = { id: 'docs', path: 'docs', found: { name: 'Docs' } } as unknown as Node;
   const disk = {
     node: () => undefined,
-    levelsRead: async () => undefined,
+    levelsRead: () => Promise.resolve(undefined),
     kind: () => ({ type: '' }),
     at: (path: string) => (path === 'docs' ? docs : path === '' ? root : undefined),
     root,
   } as unknown as Parameters<typeof callTools>[0];
   const asked: string[] = [];
-  const tools = callTools(disk, async node => {
+  const tools = callTools(disk, node => {
     asked.push(node.id);
-    return { item: node.id } as unknown as ToolServiceHost;
+    return Promise.resolve({ item: node.id } as unknown as ToolServiceHost);
   });
   const served = tools.find(tool => tool.name === 'testlanguage_served');
   assert.ok(served, 'the call the agent may make is a function named after the tool');

@@ -106,7 +106,11 @@ test('a merge that stopped at a conflict has the sides of each file, which is re
 
   /* what is in conflict is resolved before the merge is concluded */
   const early = await refused(call(Git.method.continue, { projectId }));
-  assert.deepEqual([early.code, /3 files are still in conflict/.test(early.message)], ['invalid', true], early.message);
+  assert.deepEqual(
+    [early.code, early.message.includes('3 files are still in conflict')],
+    ['invalid', true],
+    early.message,
+  );
 
   /* resolved by a text: the file is that text, and git has it as resolved */
   const before = page.events.length;
