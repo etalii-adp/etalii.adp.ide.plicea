@@ -55,9 +55,13 @@ jobs:
         env:
           SOURCE: https://raw.githubusercontent.com/etalii-adp/etalii.adp/develop
           REPOSITORY: ${{ github.event.repository.name }}
+        # both files are fetched here, and again where GitHub's file server is busy: it answered 503 now and then,
+        # which failed the check, and the script itself asks for its list once
         run: |
-          curl -fsSL "$SOURCE/.github/scripts/terminology-check.py" -o "$RUNNER_TEMP/terminology-check.py"
-          python "$RUNNER_TEMP/terminology-check.py" --name "$REPOSITORY" --config "$SOURCE/docs/terminology-check.json"
+          fetch() { curl -fsSL --retry 6 --retry-all-errors --retry-max-time 180 "$SOURCE/$1" -o "$RUNNER_TEMP/$(basename "$1")"; }
+          fetch .github/scripts/terminology-check.py
+          fetch docs/terminology-check.json
+          python "$RUNNER_TEMP/terminology-check.py" --name "$REPOSITORY" --config "$RUNNER_TEMP/terminology-check.json"
 
   # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
   # into eight parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
