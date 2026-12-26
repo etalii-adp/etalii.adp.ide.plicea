@@ -175,6 +175,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
         view.dispose();
       }
       viewport.current = null;
+      built.current?.gone?.();
       built.current = null;
       keepMoment(item.id, null);
     },
@@ -216,6 +217,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           dispose(made.root);
           return;
         }
+        built.current?.gone?.();
         built.current = made;
         view.show(made.root, { zUp: made.zUp, scale: made.scale });
         const said = (): void => {
@@ -350,7 +352,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
     ? {
         at: keysAt,
         here: keysAt.some(at => near(at, timed.seconds)),
-        takes: !locked && ids.length > 0 && adapter.keys.takes(parsed, ids),
+        takes: !locked && ids.length > 0 && adapter.keys.takes(parsed, ids, moment),
         toggle: () => {
           const keys = adapter.keys;
           if (keys) {

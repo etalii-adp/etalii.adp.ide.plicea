@@ -70,6 +70,8 @@ export interface Built {
   /* what could not be shown, in words, as it is known now */
   readonly missed: () => readonly string[];
   readonly loaded: Promise<void>;
+  /* told once what was built is drawn no more, to let go of what it holds */
+  readonly gone?: () => void;
 }
 /* what a menu or the Toolbox works with */
 export interface Working {
@@ -89,7 +91,7 @@ export interface Keys<P> {
   /* the moments, in seconds into the animation that shows, at which what some keys name has a key */
   readonly at: (parsed: P, keys: readonly string[], moment: Moment) => readonly number[];
   /* whether a key can be set of what some keys name */
-  readonly takes: (parsed: P, keys: readonly string[]) => boolean;
+  readonly takes: (parsed: P, keys: readonly string[], moment: Moment) => boolean;
   /* sets a key of what some keys name at the moment, as it is there; and takes the key at the moment away */
   readonly set: (text: string, keys: readonly string[], moment: Moment) => string;
   readonly remove: (text: string, keys: readonly string[], moment: Moment) => string;

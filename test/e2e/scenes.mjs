@@ -6,7 +6,7 @@
    a prim is placed by its numbers in the Properties, which Undo takes back; the Toolbox adds a shape under what is
    selected, Delete removes it and the menu copies one; the tabs list what moves and the files the scene names, and
    what moves is played, and a prim is given keys of where it is over time; a material of
-   a scene and of a model is given a picture. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
+   a scene and of a model is given a picture, and the physics of a scene is tried out. A material of a glTF model and a node of a GLB model are changed the same way, and a binary
    USD file, a crate file and a package, is looked at and not changed. Nothing here
    looks at what the viewport draws: a browser without WebGL still shows the outline and the Properties.
    It needs dist/ (npm run build). */
@@ -176,6 +176,26 @@ await test('a prim that moves is placed at a moment, which sets a key there; key
   await part(page, '/Substation/Transformer_T1').click({ button: 'right' });
   await menuItem(page, 'Make It Stand Still').click();
   await until(page, async () => (await parts(page).count()) === 1, 'the transformer still moves');
+});
+
+await test('the physics of a scene is tried out on the bar of time, and the file stays as it is', async page => {
+  await open(page, 'Riverside substation');
+  await tab(page, 'Physics');
+  await part(page, '/Substation/SpareParts/Crate_C').click();
+  await valued(page, 'Position Y', '3.4', 'the Properties do not say where the crate is');
+  const moment = page.locator('#doc .scene-moment');
+  await page.locator('#doc .scene-time').getByLabel('Animation').selectOption({ label: 'Physics, tried out' });
+  await page.locator('#doc .scene-slider').fill('4');
+  await until(
+    page,
+    async () => (await moment.textContent()) === '4.0 s after it is let go',
+    'the bar of time does not say how long the physics was tried out',
+  );
+  await quiet(page);
+  /* what is tried out is shown and not written: the crate is still where the file has it */
+  await valued(page, 'Position Y', '3.4', 'trying out the physics changed the file');
+  await page.locator('#doc .scene-time').getByLabel('Animation').selectOption({ label: 'Stage time' });
+  await until(page, async () => (await moment.textContent()) === 'Time code 0', 'the stage time does not come back');
 });
 
 await test('a material of a scene reads its colour from a picture, or is a colour alone', async page => {

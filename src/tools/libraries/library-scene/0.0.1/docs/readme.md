@@ -9,6 +9,7 @@ What Plicea's 3D tools share: the page with the outline and the 3D viewport, the
 - Show a USD scene with everything it refers to, glTF and GLB models, other USD layers and pictures, in one viewport, and a glTF or GLB model on its own.
 - Turn the view with the left button, move it with the button every canvas of Plicea moves with, and zoom with the wheel; look at what is selected, or through a camera of the scene.
 - Move, turn and scale what is selected with handles in the viewport, or by its numbers in the Properties.
+- Try out the physics of a scene on the time bar: its rigid bodies fall and collide, worked out by Rapier, and are put back as the file has them.
 - Play what moves over time, and drag through it. Where the format keeps what moves as keys a person sets, as USD does, the time bar marks the keys of what is selected, goes from one to the next, and sets or removes a key at the moment that shows.
 - Have a file checked whenever it changes, with what is wrong on its line in the Problems.
 

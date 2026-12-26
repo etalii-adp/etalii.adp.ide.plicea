@@ -60,6 +60,8 @@ import {
   type Row,
   type Working,
 } from './adapter';
+import { tryOut, type Physical } from './physics';
+import type { Three } from './three';
 import { stageOf } from './usd-stage';
 
 export const STAGE = '/';
@@ -248,8 +250,59 @@ const three = (
     ),
   ]);
 
-/* the time code of the moment that shows */
-const codeOf = (layer: UsdLayer, moment: Moment): number => codeAfter(timingOf(layer), moment.seconds);
+/* the two things a scene plays: its own time, and its physics tried out for some seconds */
+const STAGE_TIME = 'stage';
+const PHYSICS = 'physics';
+const TRIED_SECONDS = 10;
+/* the time code of the moment that shows; while physics is tried out, the start of the stage */
+const codeOf = (layer: UsdLayer, moment: Moment): number =>
+  codeAfter(timingOf(layer), moment.clip === PHYSICS ? 0 : moment.seconds);
+
+/* What of a scene takes part in physics, as the objects that are drawn of it: the rigid bodies that stand still in
+   the file, the prims that only collide, and how things fall. Nothing where no body could fall. */
+function physicalOf(layer: UsdLayer, root: Three.Object3D, metersPerUnit: number, zUp: boolean): Physical | undefined {
+  const drawn = new Map<string, Three.Object3D>();
+  root.traverse(object => {
+    const key = object.userData.key as string | undefined;
+    if (key && !drawn.has(key)) {
+      drawn.set(key, object);
+    }
+  });
+  const bodies: Array<{ object: Three.Object3D; mass?: number }> = [];
+  const fixed: Three.Object3D[] = [];
+  let scene: UsdPrim | undefined;
+  for (const prim of eachPrim(layer)) {
+    const apis = apisOf(prim);
+    const object = drawn.get(prim.path);
+    if (prim.type === 'PhysicsScene') {
+      scene ??= prim;
+    } else if (object && apis.includes(BODY) && !hidden(prim)) {
+      /* a body that moves over time is moved by its keys, and falls nowhere */
+      if (!transformOf(prim).times.length) {
+        const mass = propertyOf(prim, 'physics:mass')?.value;
+        bodies.push({ object, ...(typeof mass === 'number' && mass > 0 ? { mass } : {}) });
+      }
+    } else if (object && apis.includes(COLLIDER) && !hidden(prim)) {
+      fixed.push(object);
+    }
+  }
+  if (!bodies.length) {
+    return undefined;
+  }
+  const said = numbersOf(scene ? propertyOf(scene, 'physics:gravityDirection')?.value : undefined);
+  const long = Math.hypot(said?.[0] ?? 0, said?.[1] ?? 0, said?.[2] ?? 0);
+  const down: [number, number, number] =
+    said?.length === 3 && long > 0
+      ? [(said[0] ?? 0) / long, (said[1] ?? 0) / long, (said[2] ?? 0) / long]
+      : zUp
+        ? [0, 0, -1]
+        : [0, -1, 0];
+  const strength = scene ? propertyOf(scene, 'physics:gravityMagnitude')?.value : undefined;
+  /* what USD says where a scene says nothing: as on Earth, in the units of the stage */
+  const pull =
+    typeof strength === 'number' && Number.isFinite(strength) && strength >= 0 ? strength : 9.81 / metersPerUnit;
+  return { root, bodies, fixed, gravity: [down[0] * pull, down[1] * pull, down[2] * pull] };
+}
 const sameCode = (one: number, other: number): boolean => Math.abs(one - other) < 5e-5;
 
 function placing(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean, code: number): PropGroup {
@@ -925,25 +978,39 @@ export const usdAdapter: Adapter<UsdLayer> = {
     const stage = stageOf(kit, layer, files, redraw);
     const seconds = stage.moves ? (stage.end - stage.start) / (stage.perSecond || 24) : 0;
     const step = 1 / (stage.perSecond || 24);
+    const physical = physicalOf(layer, stage.root, stage.metersPerUnit, stage.zUp);
+    const tried = physical ? tryOut(kit, physical, redraw) : undefined;
+    const clips = [
+      ...(stage.moves ? [{ id: STAGE_TIME, label: 'Stage time', seconds, step }] : []),
+      ...(tried ? [{ id: PHYSICS, label: 'Physics, tried out', seconds: TRIED_SECONDS }] : []),
+    ];
     return Promise.resolve({
       root: stage.root,
       zUp: stage.zUp,
       scale: stage.metersPerUnit,
       cameras: stage.cameras,
-      ...(stage.moves
+      ...(clips.length
         ? {
             playing: {
-              clips: [{ id: 'stage', label: 'Stage time', seconds, step }],
-              at: (_clip: string, at: number) => {
-                stage.at(stage.start + at * (stage.perSecond || 24));
+              clips,
+              at: (clip: string, at: number) => {
+                if (clip === PHYSICS) {
+                  tried?.at(at);
+                } else {
+                  tried?.rest();
+                  stage.at(stage.start + at * (stage.perSecond || 24));
+                }
               },
-              said: (_clip: string, at: number) =>
-                `Time code ${Math.round((stage.start + at * (stage.perSecond || 24)) * 10) / 10}`,
+              said: (clip: string, at: number) =>
+                clip === PHYSICS
+                  ? `${(Math.round(at * 10) / 10).toFixed(1)} s after it is let go`
+                  : `Time code ${Math.round((stage.start + at * (stage.perSecond || 24)) * 10) / 10}`,
             },
           }
         : {}),
       missed: () => stage.missed,
       loaded: stage.loaded,
+      ...(tried ? { gone: tried.rest } : {}),
     });
   },
   places: (layer, key) => {
@@ -974,9 +1041,10 @@ export const usdAdapter: Adapter<UsdLayer> = {
           times.add(Math.round(((time - start) / perSecond) * 1e6) / 1e6);
         }
       }
-      return moment.clip === 'stage' || !moment.clip ? [...times].filter(at => at >= 0).sort((a, b) => a - b) : [];
+      return moment.clip === STAGE_TIME || !moment.clip ? [...times].filter(at => at >= 0).sort((a, b) => a - b) : [];
     },
-    takes: (layer, keys) =>
+    takes: (layer, keys, moment) =>
+      moment.clip !== PHYSICS &&
       !layer.findings.some(one => one.severity === 'error') &&
       keys.some(key => {
         const prim = layer.byPath.get(key);

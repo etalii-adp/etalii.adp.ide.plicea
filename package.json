@@ -79,6 +79,7 @@
   "dependencies": {
     "@armyc2.c5isr.renderer/mil-sym-ts-web": "2.11.2",
     "@babel/parser": "8.1.9",
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@expo-google-fonts/arimo": "0.4.3",
     "@vexflow-fonts/bravura": "1.0.2",
     "buffer": "6.0.3",
