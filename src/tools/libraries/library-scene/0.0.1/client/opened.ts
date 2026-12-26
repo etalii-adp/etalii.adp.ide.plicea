@@ -338,11 +338,16 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
       setTimed({ clip: clip.id, seconds: at, playing: false });
     }
   };
-  /* the Properties read the moment that shows: it is kept for them, and they are drawn again once it stands still */
+  /* The Properties read the moment that shows: it is kept for them, and they are drawn again once it stands still.
+     They are asked to once this effect is over, and never within it: an effect that is still owed runs at the start
+     of the next drawing of this view, and the window draws the document again with the Properties, at once, which
+     inside a drawing of that same document left the whole view on the page twice. */
   keepMoment(item.id, { clip: timed.clip, seconds: timed.seconds });
   useEffect(() => {
     if (!timed.playing && ids.length) {
-      host.shell.redraw({ view: false, sheet: true });
+      queueMicrotask(() => {
+        host.shell.redraw({ view: false, sheet: true });
+      });
     }
   }, [timed.seconds, timed.playing, timed.clip]);
   const moment = { clip: timed.clip, seconds: timed.seconds };
