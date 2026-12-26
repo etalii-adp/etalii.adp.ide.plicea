@@ -22,7 +22,7 @@ import {
   VERSIONS,
   WATCH_FORMS,
   type Device,
-  type SetType,
+  type SettableForm,
   type SnmpDocument,
   type Watch,
 } from '../../document';
@@ -259,7 +259,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error('value is a text.');
       }
       const setting = setSetting(doc, device.id, textArg(args, 'object'), args.value, {
-        type: args.type as SetType | undefined,
+        type: args.type as SettableForm | undefined,
         note: args.note === undefined ? undefined : textArg(args, 'note', true),
       });
       const mib = mibOf(doc);

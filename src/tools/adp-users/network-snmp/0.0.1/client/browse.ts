@@ -1,5 +1,6 @@
 /* The objects of a device: the tree they are numbered in, those a person looks for, and what the device answered of the
    one that is chosen, as a table where it is one. */
+import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useEffect, useState } from 'preact/hooks';
 import type { Held, MibObject } from '../document';
 import { calledAs, columnsOf, hasValue, settingType, tableOf, type Mib } from '../model/mib';
@@ -91,8 +92,22 @@ export function answeredOf(p: SnmpPage, oid: string): { readonly rows: readonly 
     more: Math.max(0, all.length - MOST_ROWS),
   };
 }
+/* what Browse is drawn with (useBrowse) */
+export interface DrawnBrowse {
+  find: string;
+  setFind: Dispatch<StateUpdater<string>>;
+  nodes: Node[];
+  toggle: (oid: string) => void;
+  object: MibObject | undefined;
+  root: string;
+  table: MibObject | undefined;
+  read: () => void;
+  isReading: boolean;
+  isCut: boolean;
+}
+
 /** The tree, what is looked for in it, and reading what is chosen. */
-export function useBrowse(p: SnmpPage) {
+export function useBrowse(p: SnmpPage): DrawnBrowse {
   const [find, setFind] = useState('');
   const [reading, setReading] = useState<string | undefined>();
   const [cut, setCut] = useState<string | undefined>();

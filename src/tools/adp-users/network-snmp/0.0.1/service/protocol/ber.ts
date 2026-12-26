@@ -1,7 +1,7 @@
 /* The bytes SNMP is written in: ASN.1 by the Basic Encoding Rules (X.690), as far as SNMP uses them (RFC 3417, section 8).
    A value is a tag, a length and its octets. Reading holds every length to the bytes there are, since what arrives
    comes from anybody. */
-import type { Held, SetType, ValueType } from '../../document';
+import type { Held, SettableForm, ValueForm } from '../../document';
 import { partsOf } from '../../model/oid';
 
 export const TAG = {
@@ -79,7 +79,7 @@ export const fromHex = (hex: string): Uint8Array =>
 export const toHex = (bytes: Uint8Array): string =>
   Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(':');
 /** A value that is set, as its type says it. */
-export function valued(type: SetType, value: string): Uint8Array {
+export function valued(type: SettableForm, value: string): Uint8Array {
   switch (type) {
     case 'integer':
       return integer(Number(value));
@@ -183,7 +183,7 @@ export function textRead(bytes: Uint8Array): string | undefined {
     return undefined;
   }
 }
-const NUMBERS: Readonly<Record<number, ValueType>> = {
+const NUMBERS: Readonly<Record<number, ValueForm>> = {
   [TAG.counter]: 'counter',
   [TAG.gauge]: 'gauge',
   [TAG.ticks]: 'ticks',

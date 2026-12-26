@@ -242,8 +242,9 @@ test('a document is shared line by line, and comes back the same', () => {
   assert.equal(needsIds(doc), false);
   const shared = sharedOf(ordersOf, doc);
   const back = shared.objects.map(one => lines.objectOf(lines.lineOf(one)));
-  assert.ok(back.every(one => one !== undefined));
-  assert.deepEqual(docOf({ objects: back } as typeof shared), doc);
+  const isThere = <T>(one: T | undefined): one is T => one !== undefined;
+  assert.ok(back.every(isThere));
+  assert.deepEqual(docOf({ objects: back.filter(isThere) }), doc);
   assert.equal(lines.objectOf('{"id":"n.x","t":"n","order":1,"name":"x","script":"y"}'), undefined);
   assert.equal(lines.objectOf('nothing'), undefined);
 });

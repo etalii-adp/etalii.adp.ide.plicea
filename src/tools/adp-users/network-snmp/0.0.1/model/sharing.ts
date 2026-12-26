@@ -116,7 +116,10 @@ export function sharedOf(ordersOf: SharingKit['ordersOf'], doc: SnmpDocument, be
           return `${t}.${id}`;
         });
         const orders = ordersOf(ids, was);
-        return list.map((one, at) => ({ ...one, id: ids[at], t, order: orders[at] }) as SnmpObject);
+        return list.map((one, at) => {
+          const object: object = { ...one, id: ids[at], t, order: orders[at] };
+          return object as SnmpObject;
+        });
       }),
     ],
   };

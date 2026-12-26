@@ -1,6 +1,6 @@
 /* What the numbers of a device are called and what their values are: the objects the tool knows (catalogue.ts) with those
    a document read from MIB files, and the ways a person and the agent name one: sysName.0, ifAlias.3, or the number. */
-import type { MibObject, SetType, SnmpDocument, ValueType } from '../document';
+import type { MibObject, SettableForm, SnmpDocument, ValueForm } from '../document';
 import { catalogue } from './catalogue';
 import { after, compareOids, isOid, isUnder, oidOf, parentOf } from './oid';
 
@@ -106,7 +106,7 @@ export const columnsOf = (mib: Mib, table: MibObject): MibObject[] =>
     .filter(one => hasValue(one) && one.access !== 'none');
 
 /** The type a value of an object is set as; undefined where it cannot be set. */
-export function settingType(object: MibObject | undefined): SetType | undefined {
+export function settingType(object: MibObject | undefined): SettableForm | undefined {
   switch (object?.is) {
     case 'integer':
     case 'text':
@@ -126,7 +126,7 @@ export function settingType(object: MibObject | undefined): SetType | undefined 
 }
 /** The type a setting is given: what its object says, else that of the value a device has now, else what its text looks
     like. */
-export const typeFor = (object: MibObject | undefined, now: ValueType | undefined, text: string): SetType =>
+export const typeFor = (object: MibObject | undefined, now: ValueForm | undefined, text: string): SettableForm =>
   /* octets that are no readable text now are written as octets, whatever the object says of them */
   (now === 'hex' ? now : settingType(object)) ??
   (now === 'integer' || now === 'oid' || now === 'address' || now === 'gauge' || now === 'ticks'

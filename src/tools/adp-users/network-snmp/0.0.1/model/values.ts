@@ -1,10 +1,10 @@
 /* The values of SNMP as a person reads and writes them. A value is a type and a text; what the text says depends on the
    object it is of (mib.ts), as 1 is up of an interface. */
-import type { Held, MibObject, SetType, ValueType } from '../document';
+import type { Held, MibObject, SettableForm, ValueForm } from '../document';
 import { oidOf } from './oid';
 
 export type Value = Pick<Held, 'type' | 'value'>;
-const NUMBERS: ReadonlySet<ValueType> = new Set(['integer', 'counter', 'gauge', 'ticks', 'counter64']);
+const NUMBERS: ReadonlySet<ValueForm> = new Set(['integer', 'counter', 'gauge', 'ticks', 'counter64']);
 export const isNumeric = (value: Pick<Held, 'type'>): boolean => NUMBERS.has(value.type);
 export const isCounter = (value: Pick<Held, 'type'>): boolean => value.type === 'counter' || value.type === 'counter64';
 /** The number a value is, where it is one. */
@@ -102,7 +102,7 @@ export const isAddress = (text: string): boolean =>
 
 /** The text a value of a type is kept as, from what a person typed: a name of the object is its number. Throws, in words,
     where it is none of the type. */
-export function valueFrom(type: SetType, typed: string, object?: Pick<MibObject, 'values'>): string {
+export function valueFrom(type: SettableForm, typed: string, object?: Pick<MibObject, 'values'>): string {
   const text = typed.trim();
   switch (type) {
     case 'integer': {
@@ -151,7 +151,7 @@ export const isSame = (a: Value, b: Value): boolean =>
     ? octets(a) === octets(b)
     : a.type === b.type && a.value === b.value;
 /** The type a value is set as; undefined for one that cannot be set, as a counter. */
-export function setTypeOf(type: ValueType): SetType | undefined {
+export function setTypeOf(type: ValueForm): SettableForm | undefined {
   switch (type) {
     case 'integer':
     case 'text':

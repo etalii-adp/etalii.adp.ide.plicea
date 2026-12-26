@@ -9,7 +9,8 @@ import type { VNode } from 'preact';
 import type { Tool, ToolHost } from '../../client/contract/contract';
 import type { Item, PropGroup } from '../../client/contract/types';
 import type { PageTools } from './page-tools';
-import { REPOSITORY, type AddedWay, type ToolClient } from '../../client/contract/statement';
+import type { AddedWay, ToolClient } from '../../client/contract/statement';
+import { REPOSITORY } from '../../platform/kind';
 import { present } from '../../platform/present';
 
 /* whether an item is a Git repository: the project, whose root it is, or a link, which leads to one */

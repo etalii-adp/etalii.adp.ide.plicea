@@ -1,12 +1,12 @@
 /* What is asked of an agent and what it answers, the same in every version of SNMP (RFC 3416): a request with its
    number, and the objects it is of, each with a value where one is set. */
-import type { Held, SetType } from '../../document';
+import type { Held, SettableForm } from '../../document';
 import { encoded, heldOf, integer, nothing, oid, oidRead, Reader, TAG, valued } from './ber';
 
 export const ASK = { get: 0xa0, next: 0xa1, response: 0xa2, set: 0xa3, bulk: 0xa5, report: 0xa8 } as const;
 export interface Asked {
   readonly ask: 'get' | 'next' | 'set' | 'bulk';
-  readonly oids: ReadonlyArray<{ readonly oid: string; readonly type?: SetType; readonly value?: string }>;
+  readonly oids: ReadonlyArray<{ readonly oid: string; readonly type?: SettableForm; readonly value?: string }>;
   /** how many rows a bulk request asks for at once */
   readonly rows?: number;
 }

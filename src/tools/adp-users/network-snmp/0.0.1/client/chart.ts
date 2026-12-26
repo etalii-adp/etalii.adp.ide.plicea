@@ -57,7 +57,16 @@ const nearest = (points: readonly Point[], at: number): Point | undefined =>
     undefined,
   );
 /** What is under the pointer: the moment nearest to it, and what each line is there. */
-export function usePointed(series: readonly Series[], laid: Laid | undefined) {
+export function usePointed(
+  series: readonly Series[],
+  laid: Laid | undefined,
+): {
+  pointed:
+    | { at: number; left: number; values: Array<{ name: string; tone: 'first' | 'second'; value: number | undefined }> }
+    | undefined;
+  move: (event: { clientX: number; currentTarget: Element }) => void;
+  leave: () => void;
+} {
   const [share, setShare] = useState<number | undefined>();
   const at =
     laid && share !== undefined

@@ -28,8 +28,8 @@ import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 import { languagesReady } from '../../src/core/loader/client/page-views';
 
 const LANGUAGES = PAGE_TOOLS.languages;
-import type { ToolKind, ToolShared } from '../../src/core/platform/kind';
-import { REPOSITORY, type ToolClient } from '../../src/core/client/contract/statement';
+import { REPOSITORY, type ToolKind, type ToolShared } from '../../src/core/platform/kind';
+import type { ToolClient } from '../../src/core/client/contract/statement';
 import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';

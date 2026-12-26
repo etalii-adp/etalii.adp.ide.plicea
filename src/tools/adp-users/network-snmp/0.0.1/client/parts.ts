@@ -7,7 +7,17 @@ import type { SnmpPage } from './page';
 
 /** What a person types in a field, which is theirs until they leave it: a page that is drawn again meanwhile, as when a
     device answers, leaves it as it is. */
-export function useTyped(value: string, commit: (value: string) => string | undefined | void) {
+export function useTyped(
+  value: string,
+  commit: (value: string) => string | undefined,
+): {
+  wrong: string | undefined;
+  field: {
+    value: string;
+    onInput: (event: { currentTarget: { value: string } }) => void;
+    onChange: (event: { currentTarget: { value: string } }) => void;
+  };
+} {
   const [typed, setTyped] = useState<string | undefined>();
   const [wrong, setWrong] = useState<string | undefined>();
   const last = useRef(value);

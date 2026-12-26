@@ -60,9 +60,9 @@ export interface Watch {
   unit?: string;
 }
 /** The forms a value of SNMP has. A text of octets that is no readable text is hex. */
-export type ValueType =
+export type ValueForm =
   'integer' | 'text' | 'hex' | 'oid' | 'address' | 'counter' | 'gauge' | 'ticks' | 'opaque' | 'counter64' | 'none';
-export const VALUE_TYPES: readonly ValueType[] = [
+export const VALUE_TYPES: readonly ValueForm[] = [
   'integer',
   'text',
   'hex',
@@ -76,14 +76,14 @@ export const VALUE_TYPES: readonly ValueType[] = [
   'none',
 ];
 /** The forms a value can be set to. */
-export type SetType = 'integer' | 'text' | 'hex' | 'oid' | 'address' | 'gauge' | 'ticks';
-export const SET_TYPES: readonly SetType[] = ['integer', 'text', 'hex', 'oid', 'address', 'gauge', 'ticks'];
+export type SettableForm = 'integer' | 'text' | 'hex' | 'oid' | 'address' | 'gauge' | 'ticks';
+export const SET_TYPES: readonly SettableForm[] = ['integer', 'text', 'hex', 'oid', 'address', 'gauge', 'ticks'];
 /** What one object of a device should be. */
 export interface Setting {
   id: string;
   device: string;
   oid: string;
-  type: SetType;
+  type: SettableForm;
   value: string;
   /** why, in a few words */
   note?: string;
@@ -91,7 +91,7 @@ export interface Setting {
 /** A value a device answered, as a text whatever its type. */
 export interface Held {
   oid: string;
-  type: ValueType;
+  type: ValueForm;
   value: string;
 }
 /** What a device answered at some time. */

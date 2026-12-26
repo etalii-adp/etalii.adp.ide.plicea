@@ -10,9 +10,9 @@ import {
   type MibObject,
   type Recorded,
   type Setting,
-  type SetType,
+  type SettableForm,
   type SnmpDocument,
-  type ValueType,
+  type ValueForm,
   type Watch,
 } from '../document';
 import { calledAs, mibOf, numbered, typeFor } from './mib';
@@ -108,7 +108,7 @@ export function setSetting(
   device: string,
   object: string,
   typed: string,
-  more: { readonly type?: SetType; readonly now?: ValueType; readonly note?: string } = {},
+  more: { readonly type?: SettableForm; readonly now?: ValueForm; readonly note?: string } = {},
 ): Setting {
   const mib = mibOf(doc);
   const oid = numbered(mib, object);
@@ -150,7 +150,7 @@ export function addWatch(
   doc: SnmpDocument,
   device: string,
   object: string,
-  more: Omit<Partial<Watch>, 'id' | 'device' | 'oid'> & { readonly now?: ValueType } = {},
+  more: Omit<Partial<Watch>, 'id' | 'device' | 'oid'> & { readonly now?: ValueForm } = {},
 ): Watch {
   const mib = mibOf(doc);
   const oid = numbered(mib, object);

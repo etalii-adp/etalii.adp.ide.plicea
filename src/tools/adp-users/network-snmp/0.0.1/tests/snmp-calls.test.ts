@@ -43,22 +43,24 @@ async function bench(more: Partial<SnmpDocument['devices'][number]> = {}, online
     item: 'item',
     project: 'project',
     account: 'someone',
-    secret: async () => undefined,
-    setting: async () => undefined,
-    settingOf: async () => undefined,
-    kept: async name => kept.get(name) ?? null,
-    keep: async (name, text) => {
+    secret: () => Promise.resolve(undefined),
+    setting: () => Promise.resolve(undefined),
+    settingOf: () => Promise.resolve(undefined),
+    kept: name => Promise.resolve(kept.get(name) ?? null),
+    keep: (name, text) => {
       kept.set(name, text);
+      return Promise.resolve();
     },
-    forget: async name => {
+    forget: name => {
       kept.delete(name);
+      return Promise.resolve();
     },
     push: topic => {
       pushed.push(topic);
     },
     offered: { ownComputer: !online, online, processes: !online, network: true },
     io: (tool: ToolDeclaring) => callsOf(tool) as ReturnType<ToolServiceHost['io']>,
-    document: async () => JSON.stringify(doc),
+    document: () => Promise.resolve(JSON.stringify(doc)),
   };
   return {
     device,

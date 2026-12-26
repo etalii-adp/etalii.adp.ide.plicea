@@ -34,7 +34,7 @@ export const Line = ({
   number,
 }: {
   value: string;
-  commit: (value: string) => string | undefined | void;
+  commit: (value: string) => string | undefined;
   label: string;
   hint?: string;
   locked: boolean;

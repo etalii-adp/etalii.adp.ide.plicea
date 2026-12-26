@@ -1,7 +1,7 @@
 /* What was changed on the devices from this Plicea: each change with what was there before, so that it can be taken back
    and made again on the device, as Undo and Redo do in the document. And how the settings a document wants compare with
    what the devices say. */
-import type { Setting, SetType } from '../document';
+import type { Setting, SettableForm } from '../document';
 import { isSame, type Value } from './values';
 
 /** A change that was made on a device. */
@@ -9,7 +9,7 @@ export interface Change {
   readonly id: string;
   readonly device: string;
   readonly oid: string;
-  readonly type: SetType;
+  readonly type: SettableForm;
   readonly before: Value;
   readonly after: Value;
   readonly when: string;
@@ -27,7 +27,7 @@ export interface Compared {
   readonly device: string;
   readonly oid: string;
   readonly called: string;
-  readonly type: SetType;
+  readonly type: SettableForm;
   /** what it should be: of what is left, what it was before */
   readonly wanted: Value;
   readonly now?: Value;
@@ -39,7 +39,7 @@ export interface Compared {
 export interface Left {
   readonly device: string;
   readonly oid: string;
-  readonly type: SetType;
+  readonly type: SettableForm;
   readonly before: Value;
   readonly after: Value;
 }

@@ -8,14 +8,11 @@ import type { DocMode, Item, PropGroup, ToolSetting } from './types';
 import type { Language } from '../../platform/client/language';
 import type { ToolNamed } from '../../platform/kind';
 
-/* What an added way names in the place of a kind where it shows every item that is a Git repository, whatever its kind
-   (Peter, 2026-12-23): the project itself, and a link to another repository. */
-export { REPOSITORY } from '../kind';
-
 /* A way of showing an item of another tool's kind, which a tool adds to that kind: its button
    stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
 export interface AddedWay {
-  /* the name of the kind it shows items of, or REPOSITORY */
+  /* the name of the kind it shows items of, or REPOSITORY of src/core/platform/kind.ts, which stands for every item that is a Git repository, whatever its
+     kind (Peter, 2026-12-23): the project itself, and a link to another repository */
   readonly kind: string;
   /* its button */
   readonly way: Exclude<DocMode, 'editor'>;

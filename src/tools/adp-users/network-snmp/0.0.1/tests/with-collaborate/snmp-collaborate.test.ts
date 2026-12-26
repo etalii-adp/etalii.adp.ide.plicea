@@ -54,7 +54,10 @@ test('a guest sets a value and takes it back, and what the host adds meanwhile s
   const room = new Room();
   const page: Page = {
     doc: () => doc,
-    write: async (_, next) => void (doc = JSON.parse(JSON.stringify(next))),
+    write: (_, next) => {
+      doc = JSON.parse(JSON.stringify(next));
+      return Promise.resolve();
+    },
     now: one => (one.id === item.id ? item : undefined),
     byId: id => (id === item.id ? item : undefined),
     onArrive: () => () => undefined,

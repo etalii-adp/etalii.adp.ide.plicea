@@ -26,7 +26,7 @@ export const LAMPS: ReadonlyArray<{ readonly lamp: Lamp; readonly label: string 
 ];
 export const lampSaid = (lamp: Lamp): string => LAMPS.find(one => one.lamp === lamp)?.label ?? '';
 /** How many interfaces each lamp has, of those that are there. */
-export const lampsOf = (ports: readonly Port[]) =>
+export const lampsOf = (ports: readonly Port[]): Array<{ count: number; lamp: Lamp; label: string }> =>
   LAMPS.map(one => ({ ...one, count: ports.filter(port => port.lamp === one.lamp).length })).filter(one => one.count);
 const TWO_ROWS_FROM = 9;
 /** The interfaces that are drawn as the front of the device: its sockets, or all where it has none; in two rows, as on
@@ -42,7 +42,8 @@ export const lastSaid = (points: readonly Point[]): string => {
   const last = points.at(-1);
   return last ? bits(last.value) : '–';
 };
-export const trafficIn = (p: SnmpPage, port: Port) => trafficOf(p.live.known.samples, port.index);
+export const trafficIn = (p: SnmpPage, port: Port): { readonly into: Point[]; readonly out: Point[] } =>
+  trafficOf(p.live.known.samples, port.index);
 
 export interface Tile {
   readonly watch: Watch;

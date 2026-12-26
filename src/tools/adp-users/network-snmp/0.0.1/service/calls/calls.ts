@@ -16,7 +16,7 @@ import {
   type Device,
   type Held,
   type MibObject,
-  type SetType,
+  type SettableForm,
   type SnmpDocument,
 } from '../../document';
 import { leftOf, type Applied, type Change, type Compared } from '../../model/changes';
@@ -257,7 +257,7 @@ const mayChange = (device: Device): void => {
 };
 interface Step {
   readonly oid: string;
-  readonly type: SetType;
+  readonly type: SettableForm;
   readonly value: string;
 }
 /* what undoes a change: the value from before, or, of a row that was made, that it goes away again */

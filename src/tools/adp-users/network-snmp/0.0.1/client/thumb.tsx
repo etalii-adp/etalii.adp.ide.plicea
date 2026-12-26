@@ -1,6 +1,8 @@
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes: a switch with its
    ports, two of which are lit, and a line of traffic beside it */
-export const Thumb = () => (
+import type { VNode } from 'preact';
+
+export const Thumb = (): VNode => (
   <>
     <rect x="42" y="12" width="62" height="20" rx="3" />
     <path d="M49 18h5v6h-5zM59 18h5v6h-5zM69 18h5v6h-5zM79 18h5v6h-5zM89 18h5v6h-5z" />
