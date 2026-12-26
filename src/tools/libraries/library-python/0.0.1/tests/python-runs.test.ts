@@ -13,6 +13,7 @@ import { after, before, test } from 'node:test';
 import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
 import { files, loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { CONSOLE, type ConsoleTold } from '../../../../ide/ide-console/0.0.1/public';
 import { pythonCalls, type Built, type Discovered, type StartedRun, type Tested } from '../public';
 
 const python = (() => {
@@ -150,10 +151,21 @@ test('a program runs with what it is given, told line by line, and to its end fo
     arguments: ['of', 'two words'],
   });
   await end;
-  assert.deepEqual(pushed, [
-    { topic: 'output', body: { run: started.run, line: 'result 4 of two words', err: false } },
-    { topic: 'exited', body: { run: started.run, code: 0 } },
-  ]);
+  assert.deepEqual(
+    pushed.filter(one => one.topic === 'exited').map(one => one.body),
+    [{ run: started.run, code: 0 }],
+  );
+  const told = pushed.filter(one => one.topic === CONSOLE).map(one => one.body as ConsoleTold);
+  const written = told.filter(one => one.about.id === started.run);
+  assert.deepEqual(written.flatMap(one => one.lines.map(line => line.text)).slice(1), ['result 4 of two words']);
+  assert.deepEqual([written.at(-1)?.about.state, written.at(-1)?.about.code], ['ended', 0]);
+  const compiled = told.filter(one => one.about.key === 'compile').flatMap(one => one.lines.map(line => line.text));
+  assert.ok(compiled.includes('Compiled 6 Python files.'), compiled.join('\n'));
+  assert.ok(
+    compiled.some(line => line.startsWith('packages/loads/broken.py:1: error: ')),
+    compiled.join('\n'),
+  );
+  assert.ok(!compiled.some(line => line.includes('@plicea-python@')), 'what a script tells the tools is not shown');
   const ran = JSON.stringify(await call('run_program', { program: 'loads', project: 'packages/loads' }));
   assert.match(ran, /loads loads/);
   assert.match(ran, /3/);

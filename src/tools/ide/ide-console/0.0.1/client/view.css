@@ -1,0 +1,92 @@
+/* The Console tool window: panes beside each other, each a row of tabs over a bar and the lines of the output that
+   shows, as the Run tool window of a JetBrains IDE. The tabs are the shared ones (tabs.css). */
+.con-panes {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.con-pane {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.con-pane + .con-pane {
+  border-left: 1px solid var(--line);
+}
+.con-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  min-width: 0;
+}
+.con-state {
+  flex: 1;
+  min-width: 0;
+  margin: 0 8px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.con-lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 10px 8px;
+  background: var(--editor);
+  font: 12px/18px var(--mono);
+  white-space: pre;
+  user-select: text;
+}
+.con-lines.con-wraps {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.con-err {
+  color: var(--red);
+}
+.con-link {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  color: var(--link);
+  text-align: left;
+  white-space: inherit;
+  user-select: text;
+  cursor: pointer;
+}
+.con-link:hover,
+.con-link:focus-visible {
+  text-decoration: underline;
+}
+.con-bold {
+  font-weight: 700;
+}
+.con-black {
+  color: var(--dim);
+}
+.con-red {
+  color: var(--red);
+}
+.con-green {
+  color: var(--green);
+}
+.con-yellow {
+  color: var(--yellow);
+}
+.con-blue {
+  color: var(--blue);
+}
+.con-magenta {
+  color: var(--purple);
+}
+.con-cyan {
+  color: var(--cyan);
+}
+.con-white {
+  color: var(--fg);
+}

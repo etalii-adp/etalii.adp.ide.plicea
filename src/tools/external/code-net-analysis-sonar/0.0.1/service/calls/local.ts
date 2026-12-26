@@ -2,6 +2,7 @@
    begin, a build it listens in on, the tests, and end, which sends what was found to the server. Each command is told
    line by line as it runs and can be stopped. The token is given to the scanner in its environment, never among its
    arguments, where any program on the computer could read it, and is taken out of every line that is told. */
+import type { ConsoleOutput } from '../../../../../ide/ide-console/0.0.1/public';
 import type { ToolCallIo, ToolRunIn } from '../../../../../../core/platform/service/tool-service';
 import {
   diagnosticsOf,
@@ -100,26 +101,25 @@ const KEPT_LINES = 50_000;
 
 /** Runs the commands of one analysis, one after another, until it is stopped. */
 export class Runner {
-  private stopNow: (() => void) | undefined;
-  private stopped = false;
+  private readonly io: ToolCallIo;
 
+  /* what the commands write goes to an output of the console, without the token */
   constructor(
-    private readonly io: ToolCallIo,
+    io: ToolCallIo,
     private readonly token: string,
+    private readonly output: ConsoleOutput,
     private readonly told: (line: string) => void,
-  ) {}
+  ) {
+    this.io = output.io(io, { hides: token });
+  }
 
   get isStopped(): boolean {
-    return this.stopped;
-  }
-  stop(): void {
-    this.stopped = true;
-    this.stopNow?.();
+    return this.output.stopped();
   }
   /** Runs one command to its end; what it says is told as it says it. */
   async run(command: string, words: readonly string[], within: ToolRunIn): Promise<Ended> {
     const lines: string[] = [];
-    if (this.stopped) {
+    if (this.isStopped) {
       return { code: 1, lines };
     }
     const say = (line: string): void => {
@@ -132,14 +132,8 @@ export class Runner {
     say(`> ${nameOf(command) || command} ${words.join(' ')}`);
     let ended: (code: number) => void = () => undefined;
     const end = new Promise<number>(done => (ended = done));
-    const started = await this.io.start(command, words, within, { out: say, exit: code => ended(code) });
-    this.stopNow = started.stop;
-    if (this.stopped) {
-      started.stop();
-    }
-    const code = await end;
-    this.stopNow = undefined;
-    return { code, lines };
+    await this.io.start(command, words, within, { out: say, exit: code => ended(code) });
+    return { code: await end, lines };
   }
 }
 

@@ -1,5 +1,5 @@
 /* Designer: the packages of a Directory.Packages.props as Rider's NuGet window shows those of a solution (Peter,
-   2026-12-21). Its pages are tabs, Packages and Log. Packages is a list and, beside it or below it, the package that is
+   2026-12-21). It is a list and, beside it or below it, the package that is
    chosen:
 
    - Installed: Packages to Update (each with a box, and Update for those ticked), Installed Packages, and Implicitly
@@ -77,10 +77,7 @@ import {
 
 /** The type the service of the tool is called by. */
 export const TYPE = `adp/${kind.called}`;
-/** The pages of the designer, in the order of their tabs. */
-export const PAGES = ['Packages', 'Log'] as const;
-export type Page = (typeof PAGES)[number];
-/** The lists of the page Packages. */
+/** The lists of the designer. */
 export const LISTS = ['Installed', 'Discover'] as const;
 export type List = (typeof LISTS)[number];
 /** The sections of the installed packages. */
@@ -141,8 +138,6 @@ export interface NetPackagesView {
   readonly ready: boolean;
   readonly unreadable: string | null;
   readonly locked: boolean;
-  readonly page: Page;
-  choosePage: (page: Page) => void;
   readonly list: List;
   chooseList: (list: List) => void;
   /* the ways the list is looked at */
@@ -209,7 +204,6 @@ export interface NetPackagesView {
 /* the name under which this browser keeps how a person looks at a file's packages */
 const lookOf = (item: Item): string => `netpkgs:${item.id}`;
 interface Look {
-  readonly page?: Page;
   readonly list?: List;
   readonly scope?: string;
   readonly prerelease?: boolean;
@@ -368,7 +362,7 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
   const prerelease = look.prerelease ?? false;
   const projects = projectsBelow(host, item);
   const addresses = projects.map(one => one.address);
-  const search = useSearch(shown, list === 'Discover' && look.page !== 'Log', find, prerelease);
+  const search = useSearch(shown, list === 'Discover', find, prerelease);
 
   /* what the last restore brought along, read once and again whenever the projects are others */
   const everyAddress = addresses.join('\n');
@@ -474,7 +468,7 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
         message: `${one.name} ${one.version}${one.by} has a known vulnerability of ${severityOf(one.known)} severity.`,
         select: () => {
           host.shell.openDoc(item, 'designer');
-          kept({ page: 'Packages', list: 'Installed' });
+          kept({ list: 'Installed' });
           pick(one.name);
         },
       })),
@@ -607,10 +601,6 @@ export function useNetPackages(shown: NetPackagesShown): NetPackagesView {
         ? (props.findings[0]?.message ?? `The file is no ${PACKAGES_PROPS}.`)
         : null,
     locked,
-    page: look.page ?? 'Packages',
-    choosePage: page => {
-      kept({ page });
-    },
     list,
     chooseList: next => {
       kept({ list: next });

@@ -45,7 +45,8 @@ await test('a component is built, stopped and built again over its canvas', asyn
     const folder = join(repository, 'atlas-platform', 'components', 'status-badge');
     const build = page.locator('.component-hammer');
     const says = words => page.locator('.component-built').filter({ hasText: words }).waitFor({ timeout: LONG });
-    const wrote = words => page.locator('.component-output').getByText(words).first().waitFor({ timeout: LONG });
+    const wrote = words =>
+      page.locator('[data-panel="console"] .con-lines').getByText(words).first().waitFor({ timeout: LONG });
     const close = () => page.keyboard.press('Escape');
     await build.waitFor();
     const file = join(folder, 'package.json');
@@ -70,17 +71,14 @@ await test('a component is built, stopped and built again over its canvas', asyn
 
     await build.click();
     await wrote('Wrote the component');
-    const box = await page.locator('.component-output').boundingBox();
-    assert(box.y > 0 && box.y + box.height <= 800, 'what it wrote is not under the button');
     await says('Built');
+    await page.locator('[data-panel="console"] .con-state', { hasText: 'exit code 0' }).waitFor();
     assert(existsSync(join(folder, 'built.txt')), 'its build script did not run');
-    await close();
 
     await writeFile(join(folder, 'wait'), '');
     await build.click();
     await wrote('Reading the parts');
     await says('Building');
-    await close();
     await page.locator('.component-stop').click();
     await says('Build stopped');
 

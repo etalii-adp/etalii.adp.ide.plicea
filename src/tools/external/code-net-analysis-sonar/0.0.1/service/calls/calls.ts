@@ -11,10 +11,10 @@ import {
   type BuildDiagnostic,
   type TestResult,
 } from '../../../../../libraries/library-dotnet/0.0.1/public';
+import { consoleCalls, consoled, stopConsoled } from '../../../../../ide/ide-console/0.0.1/public';
 import { ruleOf, type SonarRule } from '../../model/reading';
 import {
   DONE,
-  LINES,
   PROGRESS,
   QUALITIES,
   SEVERITIES,
@@ -26,7 +26,6 @@ import {
   type Checked,
   type DoneTold,
   type FindingSeverity,
-  type LinesTold,
   type Progress,
   type ProgressTold,
   type Quality,
@@ -80,7 +79,10 @@ export interface State {
   readonly same?: true;
   readonly report: AnalysisReport | null;
   readonly progress: Progress | null;
+  /* the last lines the analysis that runs wrote, and how many it wrote in all: a guest of a collaboration, whom the
+     console is told nothing, reads them here */
   readonly lines: readonly string[];
+  readonly written: number;
   /* what the levels say of taking in the tests and the coverage, until the person chooses in the view */
   readonly tests: boolean;
   readonly coverage: boolean;
@@ -89,20 +91,19 @@ export interface State {
 /* the analysis that runs */
 interface Running {
   readonly key: string;
-  readonly runner: Runner;
+  stop: () => void;
   progress: Progress;
-  readonly lines: string[];
+  lines: string[];
+  written: number;
 }
 let running: Running | undefined;
 /* the lines a page that opens while an analysis runs is shown of it */
 const SHOWN_LINES = 400;
-/* how often the pages are told what a command wrote */
-const TELL_MS = 200;
 const keyOf = (host: ToolServiceHost): string => `${host.account}/${host.project}/${host.item}`;
 
 /** Ends what runs, as this version of the tool is unloaded. */
 export function dispose(): void {
-  running?.runner.stop();
+  running?.stop();
 }
 
 /* where the item's file is; refused where the program runs nothing */
@@ -219,6 +220,7 @@ const state: ToolCall<{ has?: string }, State> = {
       ...(isKnown ? { same: true as const } : {}),
       progress: own?.progress ?? null,
       lines: own?.lines.slice(-SHOWN_LINES) ?? [],
+      written: own?.written ?? 0,
       tests: await isOn(host, SETTING.tests),
       coverage: await isOn(host, SETTING.coverage),
     };
@@ -271,175 +273,170 @@ const run: ToolCall<{ tests?: boolean; coverage?: boolean; configuration?: strin
     refuseSecond(host);
     const io = host.io(declared);
     const startedAt = Date.now();
-    /* told together, a few times a second, as a build writes hundreds of lines */
-    let waiting: string[] = [];
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const tell = (): void => {
-      timer = undefined;
-      host.push(LINES, { item: host.item, lines: waiting } satisfies LinesTold);
-      waiting = [];
-    };
     const { server, token } = await serverOf(host);
     /* asked again, as another may have started while the settings were read */
     refuseSecond(host);
-    const runner = new Runner(io, token, line => {
-      waiting.push(line);
-      own.lines.push(line);
-      timer ??= setTimeout(tell, TELL_MS);
-    });
     const own: Running = {
       key: keyOf(host),
-      runner,
+      stop: () => undefined,
       progress: { step: 'begin', steps: ['begin'], startedAt },
       lines: [],
+      written: 0,
     };
     running = own;
-    let step: Step = 'begin';
-    const failed = (why: string, errors: readonly BuildDiagnostic[] = []): Analysed => ({
-      report: null,
-      failed: { step, why, errors },
-    });
-    try {
-      const folder = folderOf(file);
-      const [sdk, scanner, version, configuration, exclusions, before] = await Promise.all([
-        sdkOf(host, declared),
-        scannerOf(io, await host.setting(SETTING.scanner)),
-        serverSaid(io, server.address),
-        configurationOf(host, asked.configuration),
-        host.setting(SETTING.exclusions),
-        keptReport(host),
-      ]);
-      const tested = asked.tests ?? (await isOn(host, SETTING.tests));
-      const covered = tested && (asked.coverage ?? (await isOn(host, SETTING.coverage)));
-      const targets = tested ? await testTargets(io, file, root) : [];
-      const steps: Step[] = ['begin', 'build', ...(targets.length ? (['test'] as const) : []), 'end', 'wait', 'read'];
-      const enter = (next: Step): void => {
-        step = next;
-        own.progress = { step, steps, startedAt };
-        host.push(PROGRESS, { item: host.item, progress: own.progress } satisfies ProgressTold);
+    return consoled(host, { key: 'analysis', label: 'Analysis' }, async output => {
+      own.stop = () => void stopConsoled(host, output.id);
+      const runner = new Runner(io, token, output, line => {
+        own.lines.push(line);
+        own.written++;
+        if (own.lines.length > 2 * SHOWN_LINES) {
+          own.lines = own.lines.slice(-SHOWN_LINES);
+        }
+      });
+      let step: Step = 'begin';
+      const failed = (why: string, errors: readonly BuildDiagnostic[] = []): Analysed => {
+        output.write(why, true);
+        return { report: null, failed: { step, why, errors } };
       };
-      const notes: string[] = [];
-      if (tested && !targets.length) {
-        notes.push('No tests were run: no project of tests is part of this, or references it.');
-      }
-      const key = `plicea-${host.item}`;
-      const name = nameOf(file).replace(/\.\w+$/, '');
-      const results = joined(folder, 'TestResults', `plicea-${newShortGuid()}`);
+      try {
+        const folder = folderOf(file);
+        const [sdk, scanner, version, configuration, exclusions, before] = await Promise.all([
+          sdkOf(host, declared),
+          scannerOf(io, await host.setting(SETTING.scanner)),
+          serverSaid(io, server.address),
+          configurationOf(host, asked.configuration),
+          host.setting(SETTING.exclusions),
+          keptReport(host),
+        ]);
+        const tested = asked.tests ?? (await isOn(host, SETTING.tests));
+        const covered = tested && (asked.coverage ?? (await isOn(host, SETTING.coverage)));
+        const targets = tested ? await testTargets(io, file, root) : [];
+        const steps: Step[] = ['begin', 'build', ...(targets.length ? (['test'] as const) : []), 'end', 'wait', 'read'];
+        const enter = (next: Step): void => {
+          step = next;
+          own.progress = { step, steps, startedAt };
+          host.push(PROGRESS, { item: host.item, progress: own.progress } satisfies ProgressTold);
+        };
+        const notes: string[] = [];
+        if (tested && !targets.length) {
+          notes.push('No tests were run: no project of tests is part of this, or references it.');
+        }
+        const key = `plicea-${host.item}`;
+        const name = nameOf(file).replace(/\.\w+$/, '');
+        const results = joined(folder, 'TestResults', `plicea-${newShortGuid()}`);
 
-      enter('begin');
-      const scanning = {
-        root,
-        cwd: folder,
-        env: { ...sdk.within.env, ...tokenIn(token) },
-        /* the scanner starts dotnet in turn */
-        path: [...(sdk.within.path ?? []), ...scanner.path],
-      };
-      const begun = await runner.run(
-        scanner.command,
-        beginWords({
-          key,
-          name,
-          server: server.address,
-          folder,
-          exclusions: typeof exclusions === 'string' ? exclusions : '',
-          coverage: covered,
-          ...(targets.length ? { results: slashed(results) } : {}),
-        }),
-        scanning,
-      );
-      if (runner.isStopped) {
-        return { report: null, stopped: true };
-      }
-      if (begun.code) {
-        return failed(`The scanner did not start: ${scannerRefusal(begun.lines)}`);
-      }
-
-      enter('build');
-      const within = withinOf(sdk, root, folder);
-      /* the item, and the projects of tests that are no part of it */
-      for (const target of new Set([file, ...targets])) {
-        const built = await runner.run(sdk.command, buildWords(target, configuration), within);
+        enter('begin');
+        const scanning = {
+          root,
+          cwd: folder,
+          env: { ...sdk.within.env, ...tokenIn(token) },
+          /* the scanner starts dotnet in turn */
+          path: [...(sdk.within.path ?? []), ...scanner.path],
+        };
+        const begun = await runner.run(
+          scanner.command,
+          beginWords({
+            key,
+            name,
+            server: server.address,
+            folder,
+            exclusions: typeof exclusions === 'string' ? exclusions : '',
+            coverage: covered,
+            ...(targets.length ? { results: slashed(results) } : {}),
+          }),
+          scanning,
+        );
         if (runner.isStopped) {
           return { report: null, stopped: true };
         }
-        if (built.code) {
-          const errors = buildErrors(built.lines, folder);
-          return failed(
-            errors.length
-              ? `The code does not compile: ${errors.length === 1 ? 'an error' : `${errors.length} errors`}.`
-              : `The build failed: ${built.lines.at(-1) ?? ''}`,
-            errors,
-          );
+        if (begun.code) {
+          return failed(`The scanner did not start: ${scannerRefusal(begun.lines)}`);
         }
-      }
 
-      let tests: TestResult[] | undefined;
-      if (targets.length) {
-        enter('test');
-        let isBare = false;
-        for (const target of targets) {
-          const ran = await runner.run(sdk.command, testWords(target, configuration, results, covered), within);
+        enter('build');
+        const within = withinOf(sdk, root, folder);
+        /* the item, and the projects of tests that are no part of it */
+        for (const target of new Set([file, ...targets])) {
+          const built = await runner.run(sdk.command, buildWords(target, configuration), within);
           if (runner.isStopped) {
             return { report: null, stopped: true };
           }
-          isBare ||= ran.lines.some(line => line.includes("'XPlat Code Coverage'"));
+          if (built.code) {
+            const errors = buildErrors(built.lines, folder);
+            return failed(
+              errors.length
+                ? `The code does not compile: ${errors.length === 1 ? 'an error' : `${errors.length} errors`}.`
+                : `The build failed: ${built.lines.at(-1) ?? ''}`,
+              errors,
+            );
+          }
         }
-        tests = await resultsIn(io, results);
-        if (!tests.length) {
-          notes.push('The tests left no results: look at the output of the analysis.');
-        }
-        if (isBare) {
-          notes.push(
-            'The coverage is not measured of every project of tests: add the package coverlet.collector to those without it.',
-          );
-        }
-      }
 
-      enter('end');
-      const sent = await runner.run(scanner.command, ['end'], scanning);
-      if (runner.isStopped) {
-        return { report: null, stopped: true };
-      }
-      if (sent.code) {
-        return failed(`The scanner sent nothing: ${scannerRefusal(sent.lines)}`);
-      }
+        let tests: TestResult[] | undefined;
+        if (targets.length) {
+          enter('test');
+          let isBare = false;
+          for (const target of targets) {
+            const ran = await runner.run(sdk.command, testWords(target, configuration, results, covered), within);
+            if (runner.isStopped) {
+              return { report: null, stopped: true };
+            }
+            isBare ||= ran.lines.some(line => line.includes("'XPlat Code Coverage'"));
+          }
+          tests = await resultsIn(io, results);
+          if (!tests.length) {
+            notes.push('The tests left no results: look at the output of the analysis.');
+          }
+          if (isBare) {
+            notes.push(
+              'The coverage is not measured of every project of tests: add the package coverlet.collector to those without it.',
+            );
+          }
+        }
 
-      enter('wait');
-      const warned = await taken(server, await taskOf(io, folder), () => runner.isStopped);
-      if (runner.isStopped) {
-        return { report: null, stopped: true };
+        enter('end');
+        const sent = await runner.run(scanner.command, ['end'], scanning);
+        if (runner.isStopped) {
+          return { report: null, stopped: true };
+        }
+        if (sent.code) {
+          return failed(`The scanner sent nothing: ${scannerRefusal(sent.lines)}`);
+        }
+
+        enter('wait');
+        const warned = await taken(server, await taskOf(io, folder), () => runner.isStopped);
+        if (runner.isStopped) {
+          return { report: null, stopped: true };
+        }
+        enter('read');
+        const read = await readProject(server, key);
+        const report = sinceThen(
+          {
+            ...read,
+            at: new Date().toISOString(),
+            took: Date.now() - startedAt,
+            address: `${server.address}/dashboard?id=${encodeURIComponent(key)}`,
+            key,
+            server: version,
+            configuration,
+            folder: projectFolderOf({ root, file, ...(at ? { at } : {}) }),
+            ...(tests ? { tests } : {}),
+            covered: covered && !!targets.length,
+            /* the history of git is not read, so that there is none is nothing to say */
+            notes: [...notes, ...warned.filter(one => !one.includes('SCM provider'))],
+          },
+          before,
+        );
+        await keepReport(host, report);
+        output.write(`The analysis is done: ${report.findings.length} findings.`);
+        return { report };
+      } catch (error) {
+        return failed(error instanceof Error ? error.message : String(error));
+      } finally {
+        running = undefined;
+        host.push(DONE, { item: host.item } satisfies DoneTold);
       }
-      enter('read');
-      const read = await readProject(server, key);
-      const report = sinceThen(
-        {
-          ...read,
-          at: new Date().toISOString(),
-          took: Date.now() - startedAt,
-          address: `${server.address}/dashboard?id=${encodeURIComponent(key)}`,
-          key,
-          server: version,
-          configuration,
-          folder: projectFolderOf({ root, file, ...(at ? { at } : {}) }),
-          ...(tests ? { tests } : {}),
-          covered: covered && !!targets.length,
-          /* the history of git is not read, so that there is none is nothing to say */
-          notes: [...notes, ...warned.filter(one => !one.includes('SCM provider'))],
-        },
-        before,
-      );
-      await keepReport(host, report);
-      return { report };
-    } catch (error) {
-      return failed(error instanceof Error ? error.message : String(error));
-    } finally {
-      if (timer) {
-        clearTimeout(timer);
-        tell();
-      }
-      running = undefined;
-      host.push(DONE, { item: host.item } satisfies DoneTold);
-    }
+    });
   },
   agent: {
     description:
@@ -469,7 +466,7 @@ const stop: ToolCall<Record<string, never>, { stopped: boolean }> = {
     if (running?.key !== keyOf(host)) {
       return { stopped: false };
     }
-    running.runner.stop();
+    running.stop();
     return { stopped: true };
   },
 };
@@ -724,4 +721,5 @@ export const calls = {
   rule,
   source,
   uncovered,
+  ...consoleCalls('the analysis'),
 } satisfies ToolCalls;

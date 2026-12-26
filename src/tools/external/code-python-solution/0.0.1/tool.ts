@@ -27,6 +27,7 @@ export const kind = {
   run: 'started',
   /* the files a breakpoint of its programs stands in, debugged with debugpy (library-python, debug.ts) */
   debugs: ['.py'],
+  outputs: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: before the Python Project it holds */
