@@ -25,7 +25,7 @@ const assert = (ok, message) => {
   }
 };
 
-async function test(name, body) {
+async function test(name, body, { late = false } = {}) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) {
     return;
   }
@@ -36,6 +36,16 @@ async function test(name, body) {
   const errors = [];
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
+  if (late) {
+    /* A page whose effects run late, as on a busy computer: what a view owes after it was drawn (Preact runs it after
+       the next frame, or after 35 ms without one) then runs at the start of its next drawing instead. */
+    await page.addInitScript(() => {
+      const timeout = window.setTimeout.bind(window);
+      const frame = window.requestAnimationFrame.bind(window);
+      window.setTimeout = (run, ms, ...rest) => timeout(run, ms === 35 ? 1500 : ms, ...rest);
+      window.requestAnimationFrame = run => timeout(() => frame(run), 1500);
+    });
+  }
   /* a browser without a graphics card says how it draws, which is no error of the page */
   errorsTo(page, errors, /Failed to load resource|WebGL|GPU stall|GL Driver/);
   try {
@@ -212,7 +222,8 @@ await test('a prim that moves is placed at a moment, which sets a key there; key
   await until(page, async () => (await parts(page).count()) === 1, 'the transformer still moves');
 });
 
-await test('the physics of a scene is tried out on the bar of time, and the file stays as it is', async page => {
+/* the physics of a scene tried out; twice below, the second time on a page whose effects run late */
+const triesPhysics = async page => {
   await open(page, 'Riverside substation');
   await tab(page, 'Physics');
   await part(page, '/Substation/SpareParts/Crate_C').click();
@@ -230,7 +241,18 @@ await test('the physics of a scene is tried out on the bar of time, and the file
   await valued(page, 'Position Y', '3.4', 'trying out the physics changed the file');
   await page.locator('#doc .scene-time').getByLabel('Animation').selectOption({ label: 'Stage time' });
   await until(page, async () => (await moment.textContent()) === 'Time code 0', 'the stage time does not come back');
-});
+};
+await test('the physics of a scene is tried out on the bar of time, and the file stays as it is', triesPhysics);
+/* Found in the merge queue (2026-12-26): asked to draw the Properties again from an effect, the window drew the
+   document again as well, and where the effect ran at the start of a drawing of the view, the view was on the page
+   twice. */
+await test(
+  'the physics of a scene is tried out where the effects of the page run late, and the view is there once',
+  triesPhysics,
+  {
+    late: true,
+  },
+);
 
 await test('a story of a scene plays its shots through their cameras, with captions, and its Properties change it', async page => {
   await open(page, 'Morning round');
