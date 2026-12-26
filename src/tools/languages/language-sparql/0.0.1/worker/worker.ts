@@ -165,8 +165,10 @@ const more = (asked: QueryAsked): object => {
       return { context: { triggerKind: 1 } };
     case 'uses':
       return { context: { includeDeclaration: true }, ...asked.more };
-    case 'rename':
-      return { newName: String(asked.more?.newName ?? '').replace(/^[?$]/, '') };
+    case 'rename': {
+      const name = asked.more?.newName;
+      return { newName: typeof name === 'string' ? name.replace(/^[?$]/, '') : '' };
+    }
     default:
       return {};
   }

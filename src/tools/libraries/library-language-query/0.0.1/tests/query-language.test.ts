@@ -6,12 +6,14 @@ import { queryLanguage, schemaNear, type QueryAsked } from '../public';
 
 const hostOn = (files: Readonly<Record<string, string>>, settings: Readonly<Record<string, string>> = {}) =>
   ({
-    text: async (address: string) => files[address],
-    names: async (folder: string) =>
-      Object.keys(files)
-        .filter(one => one.slice(0, Math.max(one.lastIndexOf('/'), 0)) === folder)
-        .map(one => one.slice(one.lastIndexOf('/') + 1)),
-    setting: async (key: string) => settings[key],
+    text: (address: string) => Promise.resolve(files[address]),
+    names: (folder: string) =>
+      Promise.resolve(
+        Object.keys(files)
+          .filter(one => one.slice(0, Math.max(one.lastIndexOf('/'), 0)) === folder)
+          .map(one => one.slice(one.lastIndexOf('/') + 1)),
+      ),
+    setting: (key: string) => Promise.resolve(settings[key]),
   }) as unknown as LanguageAsking;
 
 test('the nearest schema above a query is the one it is held against', async () => {
@@ -38,9 +40,7 @@ test('the worker is asked with the text, the place, the schema and the dialect',
     schemas: ['schema.x'],
     dialect: 'dialect',
   });
-  const file = { uri: 'file:///q.x', address: 'q.x', text: 'ask' } as Parameters<
-    NonNullable<typeof builtIn>['asked']
-  >[1];
+  const file: Parameters<NonNullable<typeof builtIn>['asked']>[1] = { uri: 'file:///q.x', address: 'q.x', text: 'ask' };
   const host = hostOn({ 'schema.x': 'described' }, { dialect: 'other' });
   const position = { line: 0, character: 1 };
   assert.deepEqual(await builtIn?.asked('complete', file, position, host), {
@@ -57,9 +57,11 @@ test('the worker is asked with the text, the place, the schema and the dialect',
 
 test('a name is asked about with the cursor in it and right behind it', async () => {
   const { builtIn } = queryLanguage({ tool: 'language-x', name: 'X', id: 'x', endings: ['.x'], offers: ['describe'] });
-  const file = { uri: 'file:///q.x', address: 'q.x', text: 'count (a)' } as Parameters<
-    NonNullable<typeof builtIn>['asked']
-  >[1];
+  const file: Parameters<NonNullable<typeof builtIn>['asked']>[1] = {
+    uri: 'file:///q.x',
+    address: 'q.x',
+    text: 'count (a)',
+  };
   const placeOf = async (character: number): Promise<number | undefined> =>
     ((await builtIn?.asked('describe', file, { line: 0, character }, hostOn({}))) as QueryAsked).position?.character;
   assert.equal(await placeOf(2), 2);

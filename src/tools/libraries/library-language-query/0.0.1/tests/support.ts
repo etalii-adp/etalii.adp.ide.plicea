@@ -75,11 +75,13 @@ export const hostWith = (
       return (await ask(request)) as R;
     },
   },
-  text: async address => files[address],
-  names: async folder =>
-    Object.keys(files)
-      .filter(one => one.slice(0, Math.max(one.lastIndexOf('/'), 0)) === folder)
-      .map(one => one.slice(one.lastIndexOf('/') + 1)),
+  text: address => Promise.resolve(files[address]),
+  names: folder =>
+    Promise.resolve(
+      Object.keys(files)
+        .filter(one => one.slice(0, Math.max(one.lastIndexOf('/'), 0)) === folder)
+        .map(one => one.slice(one.lastIndexOf('/') + 1)),
+    ),
 });
 
 /** What a test asks the worker of a language. */
