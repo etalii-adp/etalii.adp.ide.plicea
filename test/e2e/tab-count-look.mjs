@@ -8,7 +8,7 @@
    of its count ends at the bottom: the name's first letter, a capital, and the count's figures end on the baseline. It needs dist/ (npm run build) and exits with 0 when they end within half a pixel. */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -18,7 +18,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   page.setDefaultTimeout(8000);
   await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'AI');
   await expand(page, 'Prompts');
   await row(page, 'Next for the agent').click();

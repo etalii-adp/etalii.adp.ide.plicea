@@ -6,7 +6,7 @@
    guest takes back its own variable and keeps the host's work. node test/e2e/causal-loop-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -107,7 +107,7 @@ let link;
 
 await test('causal loop: a right click on a variable, on a loop and beside them opens the menu of the diagram', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'Data quality dynamics').dblclick();
   await host.locator('#doc .km-loops').waitFor();

@@ -5,7 +5,7 @@
    the host's work. node test/e2e/mind-map-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -86,7 +86,7 @@ let link;
 
 await test('mind map: the host starts collaborating from the context menu of the mind map', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'Platform map').dblclick();
   await host.locator('#doc .km-mind').waitFor();
@@ -150,7 +150,11 @@ await test('mind map: a branch the guest adds and names shows at the host', asyn
 
 await test("mind map: the host's move and rename show at the guest", async () => {
   const branches = await branchesOf(host);
+  /* the guest's branch is drawn at the host while its change is still being written there: the keys are for the node
+     that is marked once that is over */
+  await quiet(host, 20000);
   await node(host, branches[1]).click();
+  await host.locator('#doc .km-mind .kn.on', { hasText: branches[1] }).waitFor();
   await host.keyboard.press('Alt+Shift+ArrowUp');
   await until(
     async () => (await branchesOf(ana))[0] === branches[1],

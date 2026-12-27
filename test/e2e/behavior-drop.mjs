@@ -7,7 +7,7 @@
    each to the way from where it was at the release to where it ends. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, quiet, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -124,7 +124,7 @@ const DECIDE = 'Decide how severe it is';
 
 await test('a node let go glides to its place among its siblings, and nothing else moves', async () => {
   await page.goto(`${site.url}ide/index.html?backend=browser`);
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'AI');
   await expand(page, 'Behavior models');
   await row(page, 'Outage triage behavior').dblclick();

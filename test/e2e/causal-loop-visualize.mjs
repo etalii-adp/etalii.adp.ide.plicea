@@ -4,7 +4,7 @@
    context menu of the diagram's file offers Generate visualization. node test/e2e/causal-loop-visualize.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -20,7 +20,7 @@ try {
   page.setDefaultTimeout(8000);
   errorsTo(page, errors, /Failed to load resource/);
   await page.goto(`${site.url}ide/index.html?backend=browser`);
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'Documentation');
   await row(page, 'Data quality dynamics').dblclick();
   await page.locator('#doc .km-loops').waitFor();

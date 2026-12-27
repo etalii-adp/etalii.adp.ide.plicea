@@ -31,7 +31,7 @@ import { offerToolWorkers } from '../../service/workspace/tool-workers';
 import { lender } from '../../service/backends/worker/lent';
 import { present } from '../../platform/present';
 import { webIo } from './web-io';
-import { log } from '../../log';
+import { ignored, log } from '../../log';
 import { NOT_STARTED, type CloneState } from '../../service/backends/worker/port-socket';
 
 /* The online version's service runs in the browser: its tools' calls run no command, reach no network of their own accord
@@ -80,12 +80,18 @@ const fs = database
       working,
     })
   : memoryFs(written, working);
+/* the keeping that is under way: an answer that comes while it is waits for it as well, though nothing was written
+   since; where it fails, the answer it was begun for says so, and no later one */
+let keeping: Promise<unknown> = Promise.resolve();
 const kept = async (): Promise<void> => {
   if (!unkept) {
+    await keeping;
     return;
   }
   unkept = false;
-  await fs.promises.flush();
+  const flushed = keeping.then(() => fs.promises.flush());
+  keeping = flushed.catch(ignored('worker/main'));
+  await flushed;
 };
 useFs(fs);
 /* the New Project wizard's examples are the ones of the repository this worker has */

@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { errorsTo, expand, KEYS, kindOf, quiet, row, shownText, typed, viewAs } from './page.mjs';
+import { allKept, atRest, errorsTo, expand, KEYS, kindOf, quiet, row, shownText, typed, viewAs } from './page.mjs';
 import { serve } from './serve.mjs';
 import { drag, drawnOnce, draws, emptySurface, surface, unfinished, ways, waysOf } from './scribbles-walk.mjs';
 import { erases } from './scribbles-erasers-walk.mjs';
@@ -403,7 +403,7 @@ await test("browser storage: a change and the window's own state are there after
   await page.locator('[data-tw="problems"]').first().click();
   const tabs = await page.locator('#tabs .tab').count();
   /* the window's state is kept a moment after it changed */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await row(page, 'Customer feed').waitFor();
@@ -435,7 +435,8 @@ await test("browser storage: what a browser kept under the names from before Pli
   await expand(first, 'Ingestion');
   await expand(first, 'Pipelines');
   await rename(first, 'Customer sync', 'Customer feed');
-  await first.waitForTimeout(600);
+  await row(first, 'Customer feed').waitFor();
+  await allKept(first);
   await first.close();
   /* the browser as a page of before kept its settings: under adp-hosted-...; made in a page of the same site that
      keeps no database open. What the storage of before kept in its database is of a storage there is no more (etalii.adp
@@ -1049,8 +1050,7 @@ await test('agent: conversations that are over open, a question is answered from
   );
   /* the conversation, and that the window shows it, are kept: the window's state is written a moment after its last
      change (KEEP_MS in src/core/storage/stores/workbench.ts), and the page reloads once that write was answered */
-  await page.waitForTimeout(400);
-  await quiet(page);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await answered(page, 2);
@@ -1171,7 +1171,7 @@ await test("browser storage: what another tab keeps of its own, its window's sta
   await row(one, 'Weather enrichment').waitFor({ state: 'detached' });
   /* the other tab selects something else, and its window's state is kept a moment later */
   await row(one, 'Customer sync').click();
-  await one.waitForTimeout(600);
+  await allKept(one);
   /* and it asks the agent: the conversation is kept as well, and shows here */
   await one.locator('[data-tw="agent"]').click();
   await one.locator('.ag-ask textarea').fill('Who changed what lately?');
@@ -3051,7 +3051,7 @@ await test('wizard: with the storage in the browser another tab lists the projec
   await expand(one, 'Services');
   await rename(one, 'C# service', 'Tide service');
   await row(one, 'Tide service').waitFor();
-  await one.waitForTimeout(300);
+  await allKept(one);
   await one.reload();
   await ready(one);
   await row(one, 'Tide service').waitFor();
@@ -4716,7 +4716,7 @@ await test('tool windows: every side has two groups that show together, and a to
   await stripeButton(page, 'toolbox').click();
   /* the places are kept with the window */
   const before = await placed(page);
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   equal(await placed(page), before, 'where the tool windows are after a reload');
@@ -6728,6 +6728,7 @@ const graphOf = async page =>
   `${await countOf(page, '[data-el^="t."]')} trends, ${await countOf(page, '[data-el^="g."]')} triggers, ${await countOf(page, '.dg > svg > path')} influences`;
 /* drags something of the document area by so much, in steps as a hand does */
 const dragBy = async (page, locator, dx, dy) => {
+  await atRest(page, locator);
   const box = await locator.boundingBox();
   const [x, y] = [box.x + Math.min(box.width / 2, 12), box.y + box.height / 2];
   await page.mouse.move(x, y);
@@ -7096,7 +7097,7 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
   assert((await pinned()).join() === '0,true', `the years are not at the foot of the graph: ${await pinned()}`);
 
   /* what was changed is there when the page is loaded again */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await openTool(page, 'Rollout roadmap');
@@ -7303,7 +7304,7 @@ await test('editing: a knowledge table shows its rows through its views, a cell 
   );
 
   /* what was changed is there when the page is loaded again */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await openTool(page, 'Technologies');
@@ -7327,7 +7328,7 @@ await test('editing: the views of a knowledge table are worked with on their tab
       await openTool(page, 'Risks');
     },
     again: async () => {
-      await page.waitForTimeout(600);
+      await allKept(page);
       await page.reload();
       await ready(page);
       await openTool(page, 'Risks');
@@ -8618,7 +8619,7 @@ await test('knowledge graph: its nodes, relations and types are managed as table
   await sheet.locator('.pg-head b', { hasText: 'Vermeer Metaal' }).waitFor();
   /* it is all kept: the graph, the view and the query are after a reload as they were left. Which tool shows is the
      window's own state, which is kept a moment after it changed */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await page.locator('#doc .kg-found .kg-plane').waitFor();
@@ -8970,7 +8971,7 @@ await test('maps: GeoJSON data is managed as a table and shows on a map and as i
   );
   /* it is all kept: the map view and the data are after a reload as they were left. Which tool shows is the window's
      own state, which is kept a moment after it changed */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await page.locator('#doc #gm-rows').waitFor();
@@ -9665,7 +9666,7 @@ await test('scribbles: surface: the wheel, the controls, a drag with the right b
       await openTool(page, 'Load curve');
     },
     again: async () => {
-      await page.waitForTimeout(600);
+      await allKept(page);
       await page.reload();
       await ready(page);
       await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
@@ -9833,7 +9834,7 @@ await test('scribbles: select: one object and several are selected, moved, scale
       await page.locator('#doc #sc-surface').waitFor();
     },
     again: async () => {
-      await page.waitForTimeout(600);
+      await allKept(page);
       await page.reload();
       await ready(page);
       await page.locator('#tabs .on', { hasText: 'Load curve' }).waitFor();
@@ -9969,7 +9970,7 @@ await test('settings: the Settings dialog sets a key and a view setting at a lev
   );
   await page.keyboard.press('Escape');
   /* after a reload it says where each comes from */
-  await page.waitForTimeout(600);
+  await allKept(page);
   await page.reload();
   await ready(page);
   await page.keyboard.press('Control+Alt+s');

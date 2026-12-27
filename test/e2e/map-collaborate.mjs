@@ -6,7 +6,7 @@
    same holds for GeoJSON data opened on its own. node test/e2e/map-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -123,7 +123,7 @@ let link;
 
 await test('maps: the host starts collaborating on a map view from the context menu of its map', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Data analysis');
   await expand(host, 'Maps');
   await row(host, 'Loaded transformers').dblclick();

@@ -11,7 +11,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const RECORD = resolve('test/golden/table-look.json');
@@ -89,24 +89,23 @@ const page = await context.newPage();
 page.setDefaultTimeout(5000);
 const errors = [];
 errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
-const ready = () => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
 
 const look = {};
 let failed = '';
 try {
   /* a copy of the example, made with the wizard as a person makes one, in the storage in the browser, which keeps it across the pages as the program does */
   await page.goto(site.url + 'projects/index.html?backend=browser');
-  await ready();
+  await pageDrawn(page);
   await page.locator('#pj-new').click();
   await page.waitForURL(/\/wizard\//);
-  await ready();
+  await pageDrawn(page);
   await page.locator('.wz').waitFor();
   await page.locator('[data-example="knowledge"]').dblclick();
   await page.locator('.wz [data-next]').click();
   /* where its repository goes: Not now (spec 106) */
   await page.locator('.wz [data-next]').click();
   await page.waitForURL(/ide/);
-  await ready();
+  await pageDrawn(page);
   await expand(page, 'Knowledge');
 
   for (const table of TABLES) {

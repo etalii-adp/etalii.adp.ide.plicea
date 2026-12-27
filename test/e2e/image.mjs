@@ -6,7 +6,7 @@
    sees the picture and draws on it. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, quiet, row } from './page.mjs';
+import { allKept, errorsTo, expand, KEYS, pageDrawn, quiet, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -31,7 +31,7 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await quiet(page);
     await expand(page, 'Documentation');
     await body(page);
@@ -131,10 +131,9 @@ await test('what is drawn is in the picture file, and there once the page is ope
   await subject(page, 'Rectangle');
   await page.locator('[data-panel="properties"] input[type=checkbox]').first().click();
   await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
-  /* the change is in the storage a moment after it shows */
-  await page.waitForTimeout(1500);
+  await allKept(page);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await ready(page);
   await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the picture file is as it was');
   /* it is part of the picture now, as in every picture file */
@@ -217,9 +216,9 @@ await test('another picture takes the place of a new one, in the format of its f
   assert((await page.locator('.im-says').getAttribute('title')).includes('PNG'), 'the file is no PNG file any more');
   /* it is one still picture there, which is worked with as any other */
   await page.getByTitle('Turn right').click();
-  await page.waitForTimeout(1000);
+  await allKept(page);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await says(page, '8 × 8');
   assert((await page.locator('.im-says').getAttribute('title')).includes('PNG'), 'a change made it another format');
   assert(!(await page.getByTitle('Turn right').isDisabled()), 'it cannot be changed');

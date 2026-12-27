@@ -6,7 +6,7 @@
    what was typed is in the notebook's text. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, quiet, row, shownText } from './page.mjs';
+import { allKept, errorsTo, expand, pageDrawn, quiet, row, shownText } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -42,7 +42,7 @@ async function test(name, body, expected) {
   }
 }
 
-const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const ready = pageDrawn;
 const cells = page => page.locator('#doc .jn-cell');
 const opened = async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -90,7 +90,7 @@ await test('the keys of command mode add, type, remove, bring back and retype a 
   await page.keyboard.type('answer = 42');
   await page.keyboard.press('Escape');
   await page.locator('#doc textarea.jn-typed').waitFor({ state: 'detached' });
-  await page.waitForTimeout(300);
+  await allKept(page);
   assert((await textOf(page)).includes('answer = 42'), 'what was typed is in the notebook');
 
   await cells(page).nth(2).locator('.jn-prompt').click();
@@ -296,7 +296,7 @@ const formed = text => {
   return notebook;
 };
 const checked = async (page, what) => {
-  await page.waitForTimeout(400);
+  await allKept(page);
   const notebook = formed(await textOf(page));
   const found = await problemsOf(page);
   assert(!found.length, `after ${what} the Problems list: ${found}`);
@@ -337,13 +337,13 @@ await test('notebook: edit', async page => {
 
   await cells(page).nth(1).locator('.jn-prompt').click();
   await page.keyboard.press('r');
-  await page.waitForTimeout(300);
+  await allKept(page);
   notebook = await checked(page, 'making it raw');
   assert(notebook.cells[1].cell_type === 'raw', 'raw in the file');
 
   await cells(page).nth(1).locator('.jn-prompt').click();
   await page.keyboard.press('y');
-  await page.waitForTimeout(300);
+  await allKept(page);
   notebook = await checked(page, 'making it code again');
   assert(notebook.cells[1].cell_type === 'code', 'code in the file');
 

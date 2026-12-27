@@ -7,7 +7,7 @@
 import '../git-settings.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { asText, errorsTo, row, typed } from './page.mjs';
+import { asText, errorsTo, pageDrawn, row, typed } from './page.mjs';
 import { equal, runner } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -95,7 +95,7 @@ try {
     const requests = [];
     const page = await opened(another, errors, requests);
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Documentation').waitFor();
     await page.locator('[data-tw="problems"]').first().click();
 
@@ -194,7 +194,7 @@ try {
     const requests = [];
     const page = await opened(another, errors, requests);
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Documentation').waitFor();
     /* a document of a tool with a form of its own is opened, and the page is left to settle */
     await row(page, 'Documentation').click();

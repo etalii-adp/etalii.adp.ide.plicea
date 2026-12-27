@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText, typed } from './page.mjs';
+import { allKept, errorsTo, expand, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const GOLDEN = JSON.parse(readFileSync('test/golden/markdown-text.json', 'utf8'));
@@ -44,7 +44,7 @@ async function test(name, body) {
 
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const ready = pageDrawn;
 const opened = async (page, name, ...levels) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
@@ -65,8 +65,12 @@ const textOf = async page => {
 };
 /* what a block of the rich view shows, by its number */
 const block = (page, index) => page.locator('#doc .rich-block').nth(index);
-/* waits until a change was written: the rich view writes a moment after the last key */
-const settled = page => page.waitForTimeout(1000);
+/* waits until a change was written: the rich view writes a moment after the last key, and is drawn again with what
+   was written. A key pressed while it is lands in a block that is gone. */
+const settled = async page => {
+  await page.waitForTimeout(1000);
+  await allKept(page);
+};
 
 await test('every Markdown document of the example shows in Rich text the words it showed as HTML', async page => {
   const named = {
@@ -549,6 +553,8 @@ await test('a new document from the Explorer starts with the name it is given, o
   await page.keyboard.press('Enter');
   await row(page, 'Meeting notes').click();
   await page.locator('#doc .rich-doc').waitFor();
+  /* the document is new: what the storage tells of it draws it again */
+  await quiet(page, 20000);
   await block(page, 1).click();
   await page.keyboard.press('Control+End');
   await page.keyboard.type(' And more.');
@@ -582,7 +588,7 @@ await test('a Markdown document on the canvas of its level shows as a note whose
   /* Escape leaves the note, which hands over what was typed */
   await page.keyboard.press('Escape');
   await page.locator('#doc .cv .note.of .nb').waitFor();
-  await page.waitForTimeout(800);
+  await allKept(page);
   /* the note shows what it says now, from the file */
   assert(
     (await note.locator('.nb').textContent()).includes('Typed on the canvas.'),

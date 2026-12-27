@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { startRelay } from '../support/relay.mjs';
-import { asText, errorsTo, expand, row } from './page.mjs';
+import { asText, errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { committed, equal, inIde, runner, startProgram } from './program.mjs';
 
@@ -47,7 +47,7 @@ await test('a guest is told what the HTML language found in a shared document, u
     const address = new URL(host.url());
     address.searchParams.set('collaborate-relay', relay.url);
     await host.goto(address.href);
-    await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(host);
     await expand(host, 'Documentation');
     await row(host, 'Release notes').click();
     await asText(host);

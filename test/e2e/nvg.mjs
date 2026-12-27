@@ -5,7 +5,7 @@ import '../git-settings.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, quiet, row } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -209,6 +209,8 @@ await test('an element is added from the table and the Toolbox, changed in the P
     await until(page, 'a hostile symbol', async () =>
       new RegExp(`<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SH`).test(await file()),
     );
+    /* the Properties are drawn again with what was written: a choice made while they are is of a list that is gone */
+    await quiet(page);
     await page.locator('[data-panel="properties"] select[data-f="Echelon"]').selectOption('E');
     await until(page, 'a company', async () =>
       /<point [^>]*label="Checkpoint Alpha"[^>]*symbol="app6b:SH[A-Z-]{9}E---"/.test(await file()),

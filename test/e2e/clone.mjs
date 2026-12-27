@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { asText, expand, row, shownText } from './page.mjs';
+import { asText, expand, pageDrawn, row, shownText } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -81,7 +81,7 @@ await test('every item of the online version is in a clone under its name, kind 
 
     const inBrowser = await newPage(await another(), errors);
     await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
-    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(inBrowser);
     await openEveryRow(inBrowser);
     const shown = await rowsOf(inBrowser);
     const shownKinds = await kindsOf(inBrowser, shown);
@@ -195,11 +195,13 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await expand(page, 'Views');
     await row(page, 'Data quality monitor').click();
     await page.locator('#doc .rp-chart', { hasText: 'Failed checks by source' }).waitFor();
-    equal(
-      await page.locator('#doc .rp-chart', { hasText: 'Smart meters' }).count(),
-      1,
-      'the charts that show the rows of failed-checks.csv',
-    );
+    /* its rows are in a file of their own, read beside the report's */
+    await page
+      .locator('#doc .rp-chart', { hasText: 'Smart meters' })
+      .waitFor()
+      .catch(() => {
+        throw new Error('No chart, or more than one, shows the rows of failed-checks.csv.');
+      });
     await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code').waitFor();
     equal(
@@ -274,7 +276,16 @@ await test('what is changed in a terminal shows without a reload, also after the
       await put(clone, 'documentation/onboarding-guide.md', `# Onboarding\n\nTyped in a terminal, ${round}.\n`);
       took.changed.push(
         await shows('A change of the open document', () =>
-          page.locator('#doc .code', { hasText: `Typed in a terminal, ${round}.` }).waitFor(),
+          page
+            .locator('#doc .code', { hasText: `Typed in a terminal, ${round}.` })
+            .waitFor()
+            .catch(async () => {
+              /* it failed twice on GitHub's runners and never elsewhere: what each side holds says which one missed it */
+              const [shown, held] = [await shownText(page), await text(clone, 'documentation/onboarding-guide.md')];
+              throw new Error(
+                `Round ${round}: the page shows ${JSON.stringify(shown)}, the file holds ${JSON.stringify(held)}.`,
+              );
+            }),
         ),
       );
 
