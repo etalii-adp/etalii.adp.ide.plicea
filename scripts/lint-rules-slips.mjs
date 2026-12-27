@@ -41,7 +41,7 @@ const steadyCounter = {
 export function isInexact(raw) {
   const [, whole, part = '', power = '0'] = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(raw.replaceAll('_', '')) ?? [];
   const places = part.length - Number(power);
-  return whole !== undefined && places > 0 && BigInt(whole + part) % 5n ** BigInt(places) !== 0n;
+  return whole !== undefined && places > 0 && BigInt(whole + part) % 5n ** BigInt(places) > 0n;
 }
 
 /* `0.1 + 0.2 === 0.3` is false (Sonar's S1244). */
