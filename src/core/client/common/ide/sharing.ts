@@ -2,6 +2,7 @@
    documents, where the page was given one (given-parts.ts), and otherwise one that shares nothing, so that a page
    without collaborate offers no Collaborate and marks nothing as shared. */
 import type { PageSharing } from '../../contract/page-parts';
+import type { FormOf } from '../../../platform/service/sharing';
 import { partWith } from './given-parts';
 import { own } from './state';
 
@@ -25,6 +26,8 @@ const NONE: PageSharing = {
 };
 /* the sharing of this page */
 export const sharing = (): PageSharing => partWith(one => one.sharing)?.sharing ?? NONE;
+/* how a kind of item is shared, where the page has what shares it */
+export const sharedForm: FormOf = kind => partWith(one => one.formOf)?.formOf?.(kind);
 /* which items are shared, as the Explorer marks them, and with how many each tab is, as the tabs say: those parts read
    them, and the document area says when either changed (document-area.ts) */
 export const sharingShown = own();

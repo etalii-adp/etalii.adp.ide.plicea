@@ -151,7 +151,8 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             </svg>
             {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, height, mode }) => (
               <div
-                key={path}
+                /* by its id, so that a field that is typed in stays where another's change gives its node another path */
+                key={one.id ?? path}
                 data-item={one.id}
                 class={
                   'kx' +
@@ -226,7 +227,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             {nodes.map(({ path, node: one, x, y, width: nodeWidth, colour, side, hidden, height }) =>
               side && one.children?.length ? (
                 <button
-                  key={'f' + path}
+                  key={'f' + (one.id ?? path)}
                   class={'km-fold' + (hidden ? ' folded' : '')}
                   data-fold={path}
                   title={hidden ? `Expand (${hidden} hidden)` : 'Collapse'}

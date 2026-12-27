@@ -1,4 +1,5 @@
 /* The knowledge table as the page opens it: its items, its toolbox and its properties. */
+import { followElements } from '../follow';
 import { COLOURS, OFFERED, TYPES, type TableShown, signOf } from '../parts';
 import { type VNode, h } from 'preact';
 import {
@@ -227,6 +228,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         return h(Table, table) as VNode;
       },
       empty: emptyTable,
+      follow: followElements,
       onto: 'the designer',
       offers: [
         { title: 'Rows', entries: [{ id: 'row', label: 'Row', icon: 'sheet', colour: 'yellow' }] },

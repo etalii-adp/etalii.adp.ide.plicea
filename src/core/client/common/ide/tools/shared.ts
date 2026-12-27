@@ -1,16 +1,16 @@
 /* What the tools of the document area share: how a tool draws, the curves of a diagram, how a tool shows what was added
    to it, how a tool changes a document, and the tool that shows a document with what the Properties, the Toolbox and
    the pointer change of it. */
-import type { DocMode, Item } from '../types';
+import type { DeepReadonly, DocMode, Item } from '../types';
 import { draw } from '../../dom';
 import { h } from 'preact';
 import { Unread, Waiting } from '../../tool/shared/shared/small-parts.tsx';
 import { byId } from '../model';
 import { openDoc } from '../open';
 import { act, inTurn, openedProject } from '../storage';
-import { sharing } from '../sharing';
+import { sharedForm, sharing } from '../sharing';
 import { toolChanged } from '../state';
-import { mergedText } from '../../../../storage';
+import { mergedDocument, mergedText } from '../../../../storage';
 import { KINDS } from '../kinds';
 import { SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
 import { pagePortal } from '../portal';
@@ -80,18 +80,31 @@ export const openNow = (item: Item, element?: string): void => {
    is written. holder is the item that holds the document when that is not the item itself, as a model holds what its
    entity types are. The Explorer and the Properties show the item as changed afterwards. The edits have their turn one
    after the other, with what takes a change back among them, so that each starts from what the one before it left:
-   where that is a real file, which is read again after it was told to have changed, the edit waits until it was. */
-export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
+   where that is a real file, which is read again after it was told to have changed, the edit waits until it was.
+   earlier answers, of the document as it is by then, the one the change is to be made of instead, where the change was
+   meant for that one: what changed since is kept beside it. */
+export function edit<T>(
+  item: Item,
+  empty: T,
+  change: (doc: T) => void,
+  holder: Item = item,
+  earlier: (now: DeepReadonly<T>) => DeepReadonly<T> | undefined = () => undefined,
+): Promise<unknown> {
   return inTurn(async () => {
     await openedProject().content.settled(holder);
-    const doc = structuredClone(openedProject().content.doc<T>(holder) ?? empty) as T;
+    const now = openedProject().content.doc<T>(holder);
+    const form = sharedForm(holder.kind);
+    const was = now && form ? earlier(now) : undefined;
+    const from = was ?? now ?? empty;
+    const doc = structuredClone(from) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (holder === item && (await sharing().changed(item, doc, 'Change'))) {
+    if (holder === item && (await sharing().changed(item, doc, 'Change', from))) {
       toolChanged({ view: false, sheet: true });
       return;
     }
-    await act(openedProject().content.write(holder, doc, holder === item ? undefined : item));
+    const written = was && form ? mergedDocument(form, was, now, doc) : doc;
+    await act(openedProject().content.write(holder, written, holder === item ? undefined : item));
     toolChanged({ view: false, sheet: true });
   });
 }

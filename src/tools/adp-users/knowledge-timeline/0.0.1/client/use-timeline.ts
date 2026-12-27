@@ -18,8 +18,11 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
   useLive,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements } from './follow';
 import type { TimelineDocument, TimelineElement } from '../document';
 import { type Together, WAYS, connectionPath, into, outOf } from './opened';
 import { type VNode, h } from 'preact';
@@ -38,7 +41,6 @@ import {
   elementAt,
   elementKey,
   idOfKey,
-  keyOfId,
   moveBy,
   placeOfId,
   relate,
@@ -65,6 +67,8 @@ export function useTimeline(
     way,
     choose,
     together,
+    renaming: naming,
+    rename: name,
   }: Shown<TimelineDocument> & { together?: Together },
   /* what the dialog that asks for a text shows */
   Asked: (props: { label: string; value: string }) => VNode,
@@ -81,11 +85,14 @@ export function useTimeline(
   );
   const shared = together?.presence() ?? null;
   /* the element whose label is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{
+    doc: DeepReadonly<TimelineDocument>;
+    run: (operation: (doc: TimelineDocument) => string, typing?: boolean) => void;
+    placeOf: (x: number, y: number) => { time: number; row: number };
+  } | null>(null);
   /* the connection that is being drawn, from an element to the pointer */
   const [band, drawBand] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
@@ -117,30 +124,13 @@ export function useTimeline(
       field.select();
     }
   });
-  /* what this page selected, told to the others while the timeline is shared, and kept selected where another's
-     change gave it another place */
-  const markedNow = doc && selecting.ids.length === 1 ? idOfKey(doc, selecting.ids[0]) : undefined;
+  /* what this page selected, told to the others while the timeline is shared */
   const markedAll = doc ? selecting.ids.flatMap(key => idOfKey(doc, key) ?? []) : [];
   useEffect(() => {
     if (shared) {
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const was = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) {
-      return;
-    }
-    const key = keyOfId(doc, was.id);
-    if (key && key !== picked) {
-      marked.current = { id: was.id, doc };
-      pick(key);
-    }
-  });
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
@@ -191,11 +181,8 @@ export function useTimeline(
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   const offered = (): MenuEntry[] => {
     const entry = together?.offer();
@@ -259,6 +246,7 @@ export function useTimeline(
     }
     void change(d => void (d.elements[at].label = label));
   };
+  drawnNow.current = { doc, run, placeOf };
   /* Draws a connection from an element to the pointer (from its begin: from the pointer to it), and once it is let go
      over another element connects the two; let go on the empty timeline, it adds an element there, connected. */
   const relateFrom = (event: PointerEvent, at: number, backwards: boolean): void => {
@@ -286,21 +274,27 @@ export function useTimeline(
           pick(elementKey(at));
           return;
         }
+        /* let go in the timeline as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current ?? { doc, run, placeOf };
+        const own = placeNow(followElements, doc, drawn.doc, elementKey(at));
+        if (own < 0) {
+          return;
+        }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-elm');
         if (target !== null) {
           const other = Number(target);
-          if (other === at) {
+          if (other === own) {
             host.shell.toast(SELF);
           } else {
-            run(d => (backwards ? relate(d, other, at) : relate(d, at, other)));
+            drawn.run(d => (backwards ? relate(d, other, own) : relate(d, own, other)));
           }
           return;
         }
         if (thingAt(surface, now.clientX, now.clientY, 'data-link') !== null) {
           return;
         }
-        const place = placeOf(now.clientX, now.clientY);
-        run(d => addRelated(d, at, place.time, place.row, backwards), true);
+        const place = drawn.placeOf(now.clientX, now.clientY);
+        drawn.run(d => addRelated(d, own, place.time, place.row, backwards), true);
       },
       cancel: () => {
         drawBand(null);

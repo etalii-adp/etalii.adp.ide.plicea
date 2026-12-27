@@ -31,6 +31,7 @@ import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { applied, insertedInto, layoutOf } from '../format/write';
 import { givenIds } from '../format/upgrade';
 import type { RunState } from './running';
+import { followElements } from './follow';
 
 /* the props the template is drawn with */
 export type NotebookShown = Shown<NotebookBox> & { groups: readonly ToolboxGroup[] };
@@ -64,6 +65,7 @@ export const viewWith = ({
       text: true,
       View: given => h(Notebook, { ...given, groups }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
+      follow: followElements,
       onto: 'the notebook',
       offers: groups,
       search: 'Search cells',

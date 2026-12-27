@@ -60,8 +60,17 @@ export interface KeptView<T> {
 }
 /* Changes the document of the tool. Afterwards the tool shows it as it is now, and marks an element: the one that is
    named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
-   said. */
-export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string)) => Promise<void>;
+   said; with name, typing its name starts. by names the elements as the document the tool was drawn with has them: where
+   another changed it since and they went elsewhere, by is given that document, and what changed since is kept beside
+   what it made. */
+export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string), name?: boolean) => Promise<void>;
+/* Where the elements of a document are in a later one: whether each is still where it was, and where one is now, which
+   is nowhere for one that is gone. */
+export interface Moves {
+  readonly still: boolean;
+  readonly at: (element: string) => string | undefined;
+}
+export type Followed<T> = (from: DeepReadonly<T>, to: DeepReadonly<T>) => Moves;
 /* what the Toolbox adds to a tool: the entry, where on the plane of the diagram it was dropped, when it was, and the
    element that is marked */
 export interface Adding {

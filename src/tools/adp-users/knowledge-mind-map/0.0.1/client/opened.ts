@@ -31,6 +31,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
 import { type Together, besides, laidOut, named } from './laid-out';
+import { followNodes } from './follow';
 import type { VNode } from 'preact';
 import { noteMark, noteMarked } from './notes';
 import { present, nonEmpty } from '../../../../../core/platform/present';
@@ -62,6 +63,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
+      follow: followNodes,
       offers: [
         {
           title: 'Nodes',

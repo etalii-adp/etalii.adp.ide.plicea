@@ -8,7 +8,6 @@ import type {
   MenuEntry,
   Presence,
 } from '../../../../../core/client/common/tool/kit';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Finding } from './thickness-and-findings';
 import type { Read } from './diagram-group';
@@ -38,7 +37,7 @@ export interface DrawnSankey {
   shared: Presence | null;
   others: readonly Collaborator[];
   renaming: string | null;
-  rename: Dispatch<StateUpdater<string | null>>;
+  rename: (element: string | null) => void;
   typedIn: (element: string, text: string) => void;
   stopTyping: () => void;
   renamingNow: RefObject<string | null>;

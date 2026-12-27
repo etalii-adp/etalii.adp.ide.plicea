@@ -35,6 +35,7 @@ import {
   turn,
   whyNotDependency,
 } from './operations';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { type Cascaded, STATES, cascade, whySaid } from './cascade';
 import { laidOut } from './layout';
@@ -104,6 +105,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ elements: [], dependencies: [] }),
+      follow: followElements,
       offers: [
         {
           title: 'Cascading dependency graph',
