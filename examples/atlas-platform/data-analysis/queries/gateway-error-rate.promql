@@ -1,0 +1,4 @@
+# The share of requests to the API gateway that failed, by route, over five minutes
+sum by (route) (rate(gateway_requests_total{status=~"5.."}[5m]))
+/
+sum by (route) (rate(gateway_requests_total[5m]))

@@ -68,7 +68,7 @@ await build({
 });
 const disk = await import(pathToFileURL(bundle).href);
 
-const QUERY = 'adp/analysis-query@0.0.1';
+const QUERY = 'adp/data-query-sql@0.0.1';
 const GROUP = 'adp/structure-group@0.0.1';
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';
