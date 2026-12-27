@@ -2,6 +2,7 @@
    draws the outline, the viewport, the time bar, the Properties and the menus of what an adapter hands it, and writes
    the text an adapter makes of a change. The document is the text of the file, which is base64 for a .glb file. */
 import type {
+  Followed,
   MenuEntry,
   PropSheet,
   Sheets,
@@ -135,6 +136,8 @@ export interface Adapter<P> {
   /* what a click on something in the viewport does in place of selecting it, where it does something */
   readonly pressed?: (parsed: P, key: string) => Pressed | undefined;
   readonly empty: () => string;
+  /* where what its keys name went when somebody else changed the document, of a format whose keys are places in it */
+  readonly follow?: Followed<Box>;
   /* the document read; it never throws */
   readonly read: (text: string) => P;
   /* why nothing can be drawn of it, where that is so */

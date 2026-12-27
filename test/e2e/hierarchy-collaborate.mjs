@@ -6,7 +6,7 @@
    loopback. node test/e2e/hierarchy-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -88,7 +88,7 @@ const SHARED = [
 
 await test('hierarchy: the host starts collaborating on an area from the Explorer', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'Documentation').click({ button: 'right' });
   await menuItem(host, 'Collaborate').click();

@@ -7,7 +7,7 @@
    docks. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row } from './page.mjs';
+import { allKept, errorsTo, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -27,7 +27,7 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Ingestion').waitFor();
     await body(page);
     assert(!errors.length, errors.join('\n'));
@@ -115,10 +115,9 @@ await test('Document panel of the three dots, another document in its place, and
 
 await test('the window keeps it as a document, and a place of the menu takes it back to the docks', async page => {
   await toDocument(page, 'stripe');
-  /* the window is kept a moment after it changed */
-  await page.waitForTimeout(800);
+  await allKept(page);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await page.locator('#tabs .tab', { hasText: 'Agent' }).click();
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
   assert((await shown(page)).inDoc, 'it came back as a document');

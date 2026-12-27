@@ -7,7 +7,7 @@
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { errorsTo, expand, KEYS, quiet, row, shownText, typed } from './page.mjs';
+import { errorsTo, expand, KEYS, pageDrawn, quiet, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -27,7 +27,7 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await quiet(page);
     await expand(page, 'GitHub');
     await expand(page, 'Workflows');

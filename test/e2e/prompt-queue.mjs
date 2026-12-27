@@ -10,7 +10,7 @@
    change writes the lines of what changed alone, as the Text view shows. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText, typed } from './page.mjs';
+import { allKept, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -58,7 +58,7 @@ const subItem = (page, text) =>
   page.locator('body > .menu .menu .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
 const opened = async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'AI');
   await expand(page, 'Prompts');
   await row(page, QUEUE).click();
@@ -95,10 +95,9 @@ const textOf = async page => {
    busy runners. So the reload waits until the state was kept. Then it waits for drawn, not ready: the page shows itself
    as ready after 3 s even when it has not drawn the reopened document yet. */
 const reloaded = async page => {
-  await page.waitForTimeout(500);
-  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-storage-waiting'));
+  await allKept(page);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await pageDrawn(page);
 };
 const STARTING = ['processed Fix', 'processing Docs', 'prepared Feature', 'prepared Test', 'prepared '];
 
@@ -423,7 +422,7 @@ await test('the Type header sorts the rows by type, ascending, descending and as
 await test('a new user finds the example queue, adds an entry, copies it with Copy + Set state to "Processing" and finds it marked; a new queue says how to start', async page => {
   const started = Date.now();
   await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'AI');
   await expand(page, 'Prompts');
   await row(page, QUEUE).click();

@@ -7,7 +7,7 @@
    the program the computer opens it with, in the desktop app and nowhere else. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, typed } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -30,7 +30,7 @@ async function test(name, body, setUp = () => undefined) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await body(page);
     assert(!errors.length, errors.join('\n'));
     console.log(`ok - ${name}`);

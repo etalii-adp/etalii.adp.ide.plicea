@@ -7,7 +7,7 @@
    takes back its own change and keeps the host's. node test/e2e/table-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -98,7 +98,7 @@ let start;
 
 await test('table: a row that is dragged is lifted and follows the pointer, the rows between make room, and it lands in the gap', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Delivery');
   await row(host, 'Release work').dblclick();
   await host.locator('#doc .km-sheet tbody tr[data-el]').first().waitFor();

@@ -2,6 +2,7 @@
 import {
   type Choice,
   type DeepReadonly,
+  type Named,
   type PropSheet,
   type Sheets,
   choice,
@@ -45,7 +46,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
   if (!parts) {
     return null;
   }
-  const run = (operation: (structure: Structure) => unknown, pick = element): void =>
+  const run = (operation: (structure: Structure, named: Named) => unknown, pick = element): void =>
     void changeBy(sheets, operation, pick);
   if (parts.what === 'atom') {
     const found = atomOfKey(structure, element);
@@ -54,8 +55,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
     }
     const { molecule, atom } = found;
     const onAtom = (does: (atom: NonNullable<ReturnType<typeof atomOfKey>>['atom'], structure: Structure) => void) => {
-      run(now => {
-        const there = atomOfKey(now, element);
+      run((now, named) => {
+        const there = atomOfKey(now, named.one(element));
         if (!there) {
           throw new Error('The atom is no longer there.');
         }
@@ -206,7 +207,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Draw its hydrogens',
                 icon: 'plus',
                 run: () => {
-                  run(now => showHydrogens(now, [element]).join(' ') || element);
+                  run((now, named) => showHydrogens(now, [named.one(element)]).join(' ') || named.one(element));
                 },
               },
             ],
@@ -216,8 +217,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Fold in its hydrogens',
                 icon: 'minus',
                 run: () => {
-                  run(now => {
-                    hideHydrogens(now, [element]);
+                  run((now, named) => {
+                    hideHydrogens(now, [named.one(element)]);
                   });
                 },
               },
@@ -228,8 +229,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Remove atom',
                 icon: 'x',
                 run: () => {
-                  run(now => {
-                    removeParts(now, [element]);
+                  run((now, named) => {
+                    removeParts(now, [named.one(element)]);
                   }, '');
                 },
               },
@@ -246,8 +247,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
     }
     const { molecule, bond } = found;
     const onBond = (does: (bond: NonNullable<ReturnType<typeof bondOfKey>>['bond']) => void) => {
-      run(now => {
-        const there = bondOfKey(now, element);
+      run((now, named) => {
+        const there = bondOfKey(now, named.one(element));
         if (!there) {
           throw new Error('The bond is no longer there.');
         }
@@ -321,8 +322,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Remove bond',
                 icon: 'x',
                 run: () => {
-                  run(now => {
-                    removeParts(now, [element]);
+                  run((now, named) => {
+                    removeParts(now, [named.one(element)]);
                   }, '');
                 },
               },
@@ -350,8 +351,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
             typed(
               molecule.title ?? '',
               value => {
-                run(now => {
-                  const there = moleculeOfKey(now, element);
+                run((now, named) => {
+                  const there = moleculeOfKey(now, named.one(element));
                   if (!there) {
                     throw new Error('The molecule is no longer there.');
                   }
@@ -381,8 +382,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
       removes(
         'molecule',
         () => {
-          run(now => {
-            removeParts(now, [element]);
+          run((now, named) => {
+            removeParts(now, [named.one(element)]);
           }, '');
         },
         locked,

@@ -19,7 +19,7 @@ const BACKEND_TOOL =
 export const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the check that a value is there instead of `!` (ADP-SAFETY-006), a value of no known type as a text, a record without
    one of its keys, and the shapes of what an .adp file holds: every part of the code may use them */
-export const PLAIN_HELPERS = ['present', 'as-text', 'drop', 'fields', 'adp-file'].map(
+export const PLAIN_HELPERS = ['present', 'as-text', 'drop', 'fields', 'adp-file', 'repeated'].map(
   name => 'src/core/platform/' + name,
 );
 /* the contracts of the catalogue every tool and the page go by */

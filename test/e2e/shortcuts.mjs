@@ -8,7 +8,7 @@
    Shift twice and Ctrl+Shift+F search from wherever the focus is. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -49,7 +49,7 @@ const variables = page.locator('#doc .km-loops .kn');
 const chosen = page.locator('#doc .km-loops .kn.on');
 
 await page.goto(`${site.url}ide/index.html?backend=browser`);
-await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+await pageDrawn(page);
 await expand(page, 'Documentation');
 await row(page, 'Data quality dynamics').dblclick();
 await page.locator('#doc .km-loops').waitFor();

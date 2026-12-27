@@ -1,8 +1,9 @@
 /* The Properties of what is chosen, with what a table's columns and several items at once have. */
-import type { Item, Report } from '../model/report';
+import type { Box, Item, Report } from '../model/report';
 import type { ReportFormat } from '../model/format';
 import {
   type DeepReadonly,
+  type Named,
   type PropGroup,
   type PropSheet,
   type Sheets,
@@ -132,8 +133,8 @@ export function sheetOf(
                   let key = element;
                   void sheets
                     .change(
-                      box => {
-                        const done = format.write.set(box.text, [element], { name: value.trim() });
+                      (box, named) => {
+                        const done = format.write.set(box.text, [named.one(element)], { name: value.trim() });
                         box.text = done.text;
                         key = done.keys[0] ?? element;
                       },
@@ -152,7 +153,7 @@ export function sheetOf(
       !item.fixed &&
         removes(
           `the ${item.what.toLowerCase()}`,
-          () => void changeBy(sheets, text => format.write.remove(text, [element]), ''),
+          () => void changeBy(sheets, (text, named) => format.write.remove(text, [named.one(element)]), ''),
           locked,
         ),
     ],
@@ -169,19 +170,31 @@ export function columnOf(table: Item, cell: Item): number | undefined {
   }
   return undefined;
 }
+/* some places, by what their items are called in the document a change is made of */
+const placesNow = (places: ReadonlyMap<string, Box>, named: Named): Map<string, Box> =>
+  new Map(
+    [...places].flatMap(([key, box]) => {
+      const now = named.at(key);
+      return now === undefined ? [] : [[now, box] as const];
+    }),
+  );
 /** What lines some items up, for the Properties, the context menu and the agent alike. */
 export const lineUps = (
   format: ReportFormat,
   report: Report,
   keys: readonly string[],
-): ReadonlyArray<{ id: LineUp; label: string; run: (text: string) => string }> => {
+): ReadonlyArray<{ id: LineUp; label: string; run: (text: string, named: Named) => string }> => {
   const items = keys.flatMap(key => report.items.get(key) ?? []).filter(one => !one.fixed);
   const room = report.page.width - report.page.left - report.page.right;
   return LINES.filter(to =>
     to === 'across' || to === 'down'
       ? items.length > 2
       : items.length > 1 || to === 'left' || to === 'centre' || to === 'right',
-  ).map(to => ({ id: to, label: LINE_LABELS[to], run: text => putAt(format, text, linedUp(items, to, room)) }));
+  ).map(to => ({
+    id: to,
+    label: LINE_LABELS[to],
+    run: (text, named) => putAt(format, text, placesNow(linedUp(items, to, room), named)),
+  }));
 };
 /** The groups for several selected at once: what they look like together, and how they line up. */
 export function severalOf(

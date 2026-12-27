@@ -8,7 +8,7 @@
    window keeps its groups when it is opened again. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row } from './page.mjs';
+import { allKept, errorsTo, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -28,7 +28,7 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Ingestion').waitFor();
     await body(page);
     assert(!errors.length, errors.join('\n'));
@@ -144,10 +144,9 @@ await test('Unsplit All brings every tab into one group, and the window keeps it
   await splitRight(page, 'Ingestion');
   await open(page, 'Ontology');
   await groupsAre(page, 2);
-  /* the window is kept a moment after it changed */
-  await page.waitForTimeout(800);
+  await allKept(page);
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   const [left, right] = await groupsAre(page, 2);
   assert(left.tabs.includes('Ingestion') && !left.active, 'the left group came back');
   assert(right.active && right.on === 'Ontology' && right.ids, 'the right group came back as the active one');

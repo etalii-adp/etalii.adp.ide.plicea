@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row, viewAs } from './page.mjs';
+import { errorsTo, pageDrawn, row, viewAs } from './page.mjs';
 import { equal, runner } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -23,7 +23,7 @@ const shoot = async (page, name) => {
 /* the page, with an .adp open as text */
 async function opened(page, site) {
   await page.goto(`${site.url}ide/index.html?backend=browser`);
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await row(page, 'Ingestion').waitFor();
   await viewAs(page, 'Ingestion', 'File System');
   await viewAs(page, 'Ingestion', 'Show All Files');

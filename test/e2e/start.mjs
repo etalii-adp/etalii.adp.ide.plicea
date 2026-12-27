@@ -146,7 +146,8 @@ await test('started after what it is built from changed, as after a pull, "npm r
     home,
     args: [clone.folder],
     run: join(copy, 'src/service/run.mjs'),
-    within: 5 * 60 * 1000,
+    /* a whole build: up to three minutes on GitHub's runners as a rule, and twice it was not done after five */
+    within: 10 * 60 * 1000,
   });
   try {
     assert(
@@ -197,6 +198,8 @@ await test('a root folder that is named is the project that opens; one that hold
     const page = await arrive(await another(), errors, program);
     await createAccount(page, dana);
     await opened(page, 'Charging Plan');
+    /* a page that is still open asks a program that is gone for the parts it loads as it needs them */
+    await page.close();
     await program.stop();
 
     /* started again on a folder of it, without a root: the folder itself is the project */
@@ -208,6 +211,7 @@ await test('a root folder that is named is the project that opens; one that hold
     await again.goto(program.url + 'projects/');
     await onPage(again, 'projects');
     await listed(again, ['Web Shop', 'Charging Plan']);
+    await again.close();
     await program.stop();
 
     /* a root folder that holds no project */

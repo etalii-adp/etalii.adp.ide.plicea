@@ -5,7 +5,9 @@ import { perhaps } from '../../platform/present';
 import { visit } from '../../storage/local';
 import { here, pageOf, pages, type PageName } from './pages';
 import { applyPrefs } from './prefs';
+import { watchRefused } from './refused';
 
+watchRefused();
 applyPrefs();
 
 const root = document.documentElement;

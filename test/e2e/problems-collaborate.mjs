@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { startRelay } from '../support/relay.mjs';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { assert, committed, equal, inIde, runner, startProgram } from './program.mjs';
 
@@ -50,7 +50,7 @@ await test('a guest sees the type error of a shared component come and go, and i
     const address = new URL(host.url());
     address.searchParams.set('collaborate-relay', relay.url);
     await host.goto(address.href);
-    await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(host);
     await expand(host, 'Components');
     await row(host, 'Live outage map').click();
     await says(host, 'No errors · TypeScript');

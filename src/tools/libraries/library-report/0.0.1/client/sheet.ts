@@ -3,6 +3,7 @@ import { type ItemChange, type ReportFormat, titled } from '../model/format';
 import type { Box, ChartSaid, ColumnSaid, Item, LookName, Report, SeriesSaid, TableSaid } from '../model/report';
 import {
   type Choice,
+  type Named,
   type PropGroup,
   type PropRow,
   type Sheets,
@@ -25,6 +26,7 @@ import {
   listed,
   withColumn,
 } from './properties';
+import { chartNow, inList, tableNow } from './follow';
 import { asKind, dataOf, newChart, putAt } from '../model/compose';
 import { colourOf } from '../layout/dress';
 import { CHART_KINDS, type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
@@ -45,7 +47,7 @@ export class Sheet {
 
     this.locked = sheets.locked;
   }
-  run(operation: (text: string) => string): void {
+  run(operation: (text: string, named: Named) => string): void {
     void changeBy(this.sheets, operation, this.pick);
   }
 
@@ -67,7 +69,7 @@ export class Sheet {
     label: string,
     data: string,
     now: string,
-    set: (text: string, value: string) => string,
+    set: (text: string, value: string, named: Named) => string,
     none?: string,
     measured = true,
   ): PropRow[] {
@@ -78,7 +80,7 @@ export class Sheet {
     const made = (field: string, by: string): string =>
       field ? (by ? expressions.measured(field, by) : expressions.field(field)) : '';
     const write = (value: string): void => {
-      this.run(text => set(text, this.checked(value)));
+      this.run((text, named) => set(text, this.checked(value), named));
     };
     const measuring = none === undefined && measured && measures.length > 0;
     return [
@@ -126,7 +128,7 @@ export class Sheet {
     return { value: all[0] ?? '', differs: all.some(one => one !== all[0]) };
   }
   set(keys: readonly string[], change: ItemChange): void {
-    this.run(text => this.format.write.set(text, keys, change).text);
+    this.run((text, named) => this.format.write.set(text, named.all(keys), change).text);
   }
   colour(label: string, keys: readonly string[], name: 'colour' | 'fill' | 'lineColour'): PropRow[] {
     const now = this.look(keys, name);
@@ -234,9 +236,11 @@ export class Sheet {
         cm(item.box[name]),
         value => {
           if (value !== '' && Number(value) >= least) {
-            this.run(text =>
-              putAt(this.format, text, new Map([[item.key, { ...item.box, [name]: Number(value) * CM }]])),
-            );
+            this.run((text, named) => {
+              const key = named.one(item.key);
+              const now = this.format.read(text).items.get(key)?.box ?? item.box;
+              return putAt(this.format, text, new Map([[key, { ...now, [name]: Number(value) * CM }]]));
+            });
           }
         },
         this.locked,
@@ -248,7 +252,7 @@ export class Sheet {
 
   /* ---- charts ---- */
 
-  data(now: string, set: (text: string, name: string) => string): PropRow {
+  data(now: string, set: (text: string, name: string, named: Named) => string): PropRow {
     return [
       'Data',
       choice(
@@ -261,7 +265,7 @@ export class Sheet {
           now,
         ),
         name => {
-          this.run(text => set(text, name));
+          this.run((text, named) => set(text, name, named));
         },
         this.locked,
       ),
@@ -270,8 +274,13 @@ export class Sheet {
   chart(item: Item, chart: ChartSaid): Array<PropGroup | false> {
     const { format, locked } = this;
     const set = (change: Partial<ChartSaid>): void => {
-      this.run(text => format.write.chart(text, item.key, change));
+      this.run((text, named) => format.write.chart(text, named.one(item.key), change));
     };
+    /* the series as they are now, with the one that was drawn at a place changed */
+    const among =
+      (at: number, by: (all: SeriesSaid[], at: number) => readonly SeriesSaid[]) =>
+      (text: string, named: Named): string =>
+        chartNow(format, text, named.one(item.key), now => ({ series: inList(chart.series, now.series, at, by) }));
     const word = (
       label: string,
       name: 'title' | 'categoryTitle' | 'valueTitle' | 'min' | 'max',
@@ -291,9 +300,8 @@ export class Sheet {
     ];
     const takes = format.takes(chart.kind);
     const { form } = kindSaid(chart.kind);
-    const several = (at: number, change: Partial<SeriesSaid>): Partial<ChartSaid> => ({
-      series: chart.series.map((one, i) => (i === at ? { ...one, ...change } : one)),
-    });
+    const several = (place: number, change: (one: SeriesSaid) => SeriesSaid): ReturnType<typeof among> =>
+      among(place, (all, at) => all.map((one, i) => (i === at ? change(one) : one)));
     const series = chart.series.map((one, at): PropGroup => {
       const kind = one.kind ?? chart.kind;
       return [
@@ -307,7 +315,7 @@ export class Sheet {
                   typed(
                     one.name,
                     value => {
-                      set(several(at, { name: value }));
+                      this.run(several(at, was => ({ ...was, name: value })));
                     },
                     locked,
                   ),
@@ -318,8 +326,8 @@ export class Sheet {
               kindSaid(kind).slots.length > 1 ? SLOTS[slot] : 'Value',
               chart.data,
               one.values[slot] ?? '',
-              (text, value) =>
-                format.write.chart(text, item.key, several(at, { values: { ...one.values, [slot]: value } })),
+              (text, value, named) =>
+                several(at, was => ({ ...was, values: { ...was.values, [slot]: value } }))(text, named),
               undefined,
               format.gathers || form === 'dial',
             ),
@@ -327,10 +335,7 @@ export class Sheet {
           ...(form === 'parts'
             ? []
             : colourRows('Colour', one.colour ?? '', false, locked, value => {
-                const { colour: _, ...rest } = one;
-                set({
-                  series: chart.series.map((was, i) => (i === at ? (value ? { ...rest, colour: value } : rest) : was)),
-                });
+                this.run(several(at, ({ colour: _, ...rest }) => (value ? { ...rest, colour: value } : rest)));
               })),
           ...(chart.series.length > 1 && !locked
             ? [
@@ -340,7 +345,7 @@ export class Sheet {
                     action: 'Remove this series',
                     icon: 'trash',
                     run: () => {
-                      set({ series: chart.series.filter((_, i) => i !== at) });
+                      this.run(among(at, (all, place) => all.filter((_, i) => i !== place)));
                     },
                   },
                 ] as PropRow,
@@ -368,7 +373,7 @@ export class Sheet {
             ),
           ],
           word('Title', 'title'),
-          this.data(chart.data, (text, name) => {
+          this.data(chart.data, (text, name, named) => {
             const data = dataOf(this.report, name);
             const known = new Set(data?.fields.map(one => one.name));
             const fits = [chart.category, chart.group, ...chart.series.flatMap(one => Object.values(one.values))].every(
@@ -379,7 +384,7 @@ export class Sheet {
             );
             /* other data has other fields: the chart shows those it can */
             const { legend: _, ...fresh } = newChart(format, data, chart.kind);
-            return format.write.chart(text, item.key, fits ? { data: name } : { ...fresh, data: name });
+            return format.write.chart(text, named.one(item.key), fits ? { data: name } : { ...fresh, data: name });
           }),
         ],
       ],
@@ -389,7 +394,7 @@ export class Sheet {
           'Field',
           chart.data,
           chart.category,
-          (text, value) => format.write.chart(text, item.key, { category: value }),
+          (text, value, named) => format.write.chart(text, named.one(item.key), { category: value }),
           'None',
         ),
       ],
@@ -400,7 +405,7 @@ export class Sheet {
           'Field',
           chart.data,
           chart.group,
-          (text, value) => format.write.chart(text, item.key, { group: value }),
+          (text, value, named) => format.write.chart(text, named.one(item.key), { group: value }),
           'Nothing',
         ),
       ],
@@ -433,7 +438,12 @@ export class Sheet {
                     chart.kind,
                   ).series;
                   if (next) {
-                    set({ series: [...chart.series, next], ...(chart.legend === 'none' ? { legend: 'bottom' } : {}) });
+                    this.run((text, named) =>
+                      chartNow(format, text, named.one(item.key), now => ({
+                        series: [...now.series, next],
+                        ...(now.legend === 'none' ? { legend: 'bottom' } : {}),
+                      })),
+                    );
                   }
                 },
               },
@@ -531,18 +541,18 @@ export class Sheet {
   table(item: Item, table: TableSaid): Array<PropGroup | false> {
     const { format, locked } = this;
     const set = (change: Partial<TableSaid>): void => {
-      this.run(text => format.write.table(text, item.key, change));
+      this.run((text, named) => format.write.table(text, named.one(item.key), change));
     };
     return [
       [
         'Table',
         [
-          this.data(table.data, (text, name) => format.write.table(text, item.key, { data: name })),
+          this.data(table.data, (text, name, named) => format.write.table(text, named.one(item.key), { data: name })),
           ...this.value(
             'Grouped by',
             table.data,
             table.group,
-            (text, value) => format.write.table(text, item.key, { group: value }),
+            (text, value, named) => format.write.table(text, named.one(item.key), { group: value }),
             'Nothing',
           ),
           ...(table.group && this.format.summaries
@@ -574,7 +584,9 @@ export class Sheet {
               name => {
                 const field = dataOf(this.report, table.data)?.fields.find(one => one.name === name);
                 if (field) {
-                  set({ columns: withColumn(format, table, field) });
+                  this.run((text, named) =>
+                    tableNow(format, text, named.one(item.key), now => ({ columns: withColumn(format, now, field) })),
+                  );
                 }
               },
               locked,
@@ -589,16 +601,23 @@ export class Sheet {
 export function columnGroup(sheet: Sheet, key: string, table: TableSaid, at: number): PropGroup {
   const { format, locked } = sheet;
   const column = table.columns[at] ?? { header: '', value: '', width: 72 };
-  const change = (to: Partial<ColumnSaid>): Partial<TableSaid> => ({
-    columns: table.columns.map((one, i) => (i === at ? { ...one, ...to } : one)),
-  });
+  /* the columns as they are now, with the one this group was drawn of changed */
+  const among =
+    (by: (all: ColumnSaid[], at: number) => readonly ColumnSaid[]) =>
+    (text: string, named: Named): string =>
+      tableNow(format, text, named.one(key), now => ({ columns: inList(table.columns, now.columns, at, by) }));
+  const changed = (by: (one: ColumnSaid) => ColumnSaid): ReturnType<typeof among> =>
+    among((all, place) => all.map((one, i) => (i === place ? by(one) : one)));
   const set = (to: Partial<ColumnSaid>): void => {
-    sheet.run(text => format.write.table(text, key, change(to)));
+    sheet.run(changed(one => ({ ...one, ...to })));
   };
   const moved = (by: number): void => {
-    const all = [...table.columns];
-    all.splice(at + by, 0, ...all.splice(at, 1));
-    sheet.run(text => format.write.table(text, key, { columns: all }));
+    sheet.run(
+      among((all, place) => {
+        all.splice(Math.max(0, place + by), 0, ...all.splice(place, 1));
+        return all;
+      }),
+    );
   };
   return [
     `Column ${at + 1}${column.header ? `: ${column.header}` : ''}`,
@@ -613,8 +632,8 @@ export function columnGroup(sheet: Sheet, key: string, table: TableSaid, at: num
           locked,
         ),
       ],
-      ...sheet.value('Field', table.data, column.value, (text, value) =>
-        format.write.table(text, key, change({ value })),
+      ...sheet.value('Field', table.data, column.value, (text, value, named) =>
+        changed(one => ({ ...one, value }))(text, named),
       ),
       [
         'Written as',
@@ -622,14 +641,7 @@ export function columnGroup(sheet: Sheet, key: string, table: TableSaid, at: num
           column.format ?? '',
           listed(FORMATS, column.format ?? ''),
           value => {
-            const { format: _, ...rest } = column;
-            sheet.run(text =>
-              format.write.table(text, key, {
-                columns: table.columns.map((one, i) =>
-                  i === at ? { ...rest, ...(value ? { format: value } : {}) } : one,
-                ),
-              }),
-            );
+            sheet.run(changed(({ format: _, ...rest }) => ({ ...rest, ...(value ? { format: value } : {}) })));
           },
           locked,
         ),
@@ -705,9 +717,7 @@ export function columnGroup(sheet: Sheet, key: string, table: TableSaid, at: num
                 action: 'Remove this column',
                 icon: 'trash',
                 run: () => {
-                  sheet.run(text =>
-                    format.write.table(text, key, { columns: table.columns.filter((_, i) => i !== at) }),
-                  );
+                  sheet.run(among((all, place) => all.filter((_, i) => i !== place)));
                 },
               },
             ],

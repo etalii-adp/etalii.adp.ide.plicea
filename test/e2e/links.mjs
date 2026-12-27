@@ -10,7 +10,7 @@ import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { expand, row } from './page.mjs';
+import { expand, pageDrawn, row } from './page.mjs';
 import {
   APPLICATIONS,
   assert,
@@ -87,7 +87,7 @@ await test('the links of the example show what they lead to, as the online versi
 
     const inBrowser = await newPage(await another(), errors);
     await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
-    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(inBrowser);
     await openEveryRow(inBrowser);
     const shown = await rowsOf(inBrowser);
     const shownKinds = await kindsOf(inBrowser, shown);
@@ -261,10 +261,12 @@ await test('a root that is changed by hand to a folder that is not there is an e
     /* nothing is under the link, and it shows as disabled */
     await row(page, 'Theme tokens').waitFor({ state: 'detached' });
     equal(await row(page, 'Design system').locator('.tw svg').count(), 0, 'whether the link can be opened');
-    assert(
-      await row(page, 'Design system').evaluate(one => one.classList.contains('dis')),
-      'A link that cannot be followed does not show as disabled.',
-    );
+    await page
+      .locator('#tree .row.dis', { has: page.locator('.nm:text-is("Design system")') })
+      .waitFor()
+      .catch(() => {
+        throw new Error('A link that cannot be followed does not show as disabled.');
+      });
     equal(await problems(page).count(), 1, 'how many problems there are');
     /* the other links are as they were */
     await expand(page, 'Audit logging');

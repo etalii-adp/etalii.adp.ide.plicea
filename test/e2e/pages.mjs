@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
-import { expand, fromEdit, row, shownText } from './page.mjs';
+import { expand, fromEdit, pageDrawn, retyped, row, shownText } from './page.mjs';
 import { APPLICATIONS, assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -139,7 +139,7 @@ await test('each of the six pages of a clone opens with the page tool and shows 
   try {
     const inBrowser = await newPage(await another(), errors);
     await inBrowser.goto(site.url + 'ide/index.html?backend=browser');
-    await inBrowser.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(inBrowser);
 
     for (const one of PAGES) {
       await openPage(page, one);
@@ -702,11 +702,8 @@ await test('a page whose page.html is cut short is an error within two seconds a
     /* the error opens the file as text, where it is put right as any text is */
     await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
     await page.locator('#tabs .on', { hasText: 'page.html' }).waitFor();
-    await page.locator('#doc .code.editing', { hasText: HERO }).waitFor();
-    await page.locator('#doc .code.editing').click();
-    await page.keyboard.press('Control+a');
+    await retyped(page, cut, whole);
     const repaired = Date.now();
-    await page.keyboard.insertText(whole);
     /* what was typed is saved a moment later: the file is repaired once it is whole on disk */
     while ((await text(folder, `${HOME}/page.html`)) !== whole) {
       assert(Date.now() - repaired <= LATEST, 'What was typed is not saved.');

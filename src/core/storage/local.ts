@@ -46,7 +46,8 @@ export type VisitKey =
   | 'git-relay'
   | 'git-commit'
   | 'signed-out'
-  | 'started-again';
+  | 'started-again'
+  | 'loaded-again';
 
 /* every name this browser keeps something of Plicea under begins so */
 export const KEPT_UNDER = 'plicea-';

@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo } from './page.mjs';
+import { errorsTo, pageDrawn } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -46,7 +46,7 @@ const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
 const about = async page => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await page.locator('#menus button', { hasText: /^Help$/ }).click();
   await menuItem(page, 'About Plicea').click();
   return page.locator('.dlg', { has: page.locator('.about') });

@@ -10,7 +10,7 @@ import '../git-settings.mjs';
 import { copyFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, viewAs } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row, viewAs } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -103,7 +103,7 @@ try {
     errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
     page.on('request', request => requests.push(request.url()));
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Documentation').waitFor();
     await page.locator('[data-tw="problems"]').first().click();
 

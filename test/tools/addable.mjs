@@ -120,7 +120,10 @@ export const shows = ['text'] as const;
   if (changed.length) {
     throw new Error(`adding a tool's folder changed committed files outside it:\n${changed.join('\n')}`);
   }
-  execFileSync(join(copy, 'node_modules/.bin/tsc'), ['--noEmit', '-p', '.'], { cwd: copy, stdio: 'inherit' });
+  execFileSync(process.execPath, [join(copy, 'node_modules/typescript/bin/tsc'), '--noEmit', '-p', '.'], {
+    cwd: copy,
+    stdio: 'inherit',
+  });
   console.log('a tool is added by adding its folder: no other committed file changes');
 } finally {
   /* git may still tidy up after its commit, in the background */

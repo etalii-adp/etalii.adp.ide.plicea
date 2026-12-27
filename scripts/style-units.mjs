@@ -97,8 +97,18 @@ writeFileSync(
 );
 
 try {
-  execFileSync(resolve('node_modules/.bin/tsc'), ['--noEmit', '-p', config], { stdio: 'inherit' });
-} catch {
+  /* through node, since Windows does not start node_modules/.bin/tsc, which is a script of a shell */
+  execFileSync(process.execPath, [resolve('node_modules/typescript/bin/tsc'), '--noEmit', '-p', config], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+} catch (error) {
+  console.error(error.stdout ?? '');
+  /* a compiler that did not start says nothing of a style: what went wrong is told as it is */
+  if (!/error TS\d+/.test(error.stdout ?? '')) {
+    throw error;
+  }
   console.error(
     'style-units: a style above gives a length as a bare number, which Preact 11 does not turn into px: ' +
       'write it as a string with its unit, as `${n}px`',

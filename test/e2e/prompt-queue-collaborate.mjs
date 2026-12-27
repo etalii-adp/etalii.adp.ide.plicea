@@ -6,7 +6,7 @@
    node test/e2e/prompt-queue-collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -75,7 +75,7 @@ let start;
 
 await test('queue: the context menu of a row offers Collaborate, and the host starts collaborating from it', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'AI');
   await expand(host, 'Prompts');
   await row(host, 'Next for the agent').click();

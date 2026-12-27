@@ -1,5 +1,5 @@
 /* The properties that several chosen atoms and bonds share. */
-import type { DeepReadonly, PropGroup, Sheets } from '../../../../../core/client/common/tool/kit';
+import type { DeepReadonly, Named, PropGroup, Sheets } from '../../../../../core/client/common/tool/kit';
 import type { CmlBox } from '../document';
 import { type Falsy, changeBy, shapeGroups } from './properties';
 import { readOf } from './shared';
@@ -28,7 +28,7 @@ export function severalOf(
       ),
     )
     .join(' + ');
-  const run = (operation: (structure: Structure) => unknown, pick = elements.join(' ')): void =>
+  const run = (operation: (structure: Structure, named: Named) => unknown, pick = elements.join(' ')): void =>
     void changeBy(sheets, operation, pick);
   return [
     [

@@ -7,7 +7,7 @@ import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { parse } from 'yaml';
-import { expand, row, typed, typeOver } from './page.mjs';
+import { expand, retyped, row, typed, typeOver } from './page.mjs';
 import {
   assert,
   cloneOfExample,
@@ -475,9 +475,7 @@ await test('cannot be read: a table left empty, cut short, with an unknown key, 
       await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
       await page.locator('#doc .code.editing').waitFor();
       equal(await countOf(page, '.km-sheet'), 0, `how many tables show for a file ${what}`);
-      await page.locator('#doc .code.editing').click();
-      await page.keyboard.press('Control+a');
-      await page.keyboard.insertText(whole);
+      await retyped(page, broken, whole);
       await onDisk(clone, TABLE, now => now === whole, 3000);
       await line.waitFor({ state: 'detached', timeout: 3000 });
       equal(status(clone), [], `what git says changed once the file that was ${what} is as it was`);

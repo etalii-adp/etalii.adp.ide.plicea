@@ -7,6 +7,7 @@ import {
   GROUNDS,
   type Ground,
   type Live,
+  movedLive,
   MOST_BOXES,
   type SvgShown,
   type Typing,
@@ -46,9 +47,11 @@ import {
   KEYS,
   type KeyScope,
   type MenuEntry,
+  type Named,
   SELECT,
   addsToSelection,
   follow,
+  idsOf,
   joined,
   middleOf as sightOf,
   onPlane,
@@ -58,9 +61,12 @@ import {
   still,
   take,
   toggled,
+  useFollowed,
   useHeldSelect,
   wayOfKey,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements, movedKey } from './follow';
+import type { SvgBox } from '../document';
 import { boxNow, measuredBy, readOf, saidOf } from './shared';
 import { type SvgNode, isGroup, isShape, matrixIn, nameOf, ownMatrix, valueOf, viewOf } from '../format/read';
 import { each, matrixOf, topmost, transformed } from '../format/transform';
@@ -106,13 +112,19 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   const chosen = useRef('');
   chosen.current = picked;
   /* the group that is worked in, which a double click goes into */
-  const [scope, enter] = useState('');
-  const [live, drag] = useState<Live | null>(null);
+  const following = { doc, follow: followElements };
+  const [scope, enter] = useFollowed({ ...following, first: '' }, (key, at) => at(key) ?? '');
+  const [live, drag] = useFollowed<SvgBox, Live | null>({ ...following, first: null }, (was, at) => movedLive(was, at));
   const [sketch, draw] = useState<{ d: string } | null>(null);
   const [anchors, place] = useState<readonly Anchor[]>([]);
   const [pointer, point] = useState<Point | null>(null);
-  const [typing, type] = useState<Typing | null>(null);
-  const [marked, mark] = useState<{ key: string; segment: number } | null>(null);
+  const [typing, type] = useFollowed<SvgBox, Typing | null>({ ...following, first: null }, (was, at) =>
+    was?.key === undefined ? was : movedKey(was, at),
+  );
+  const [marked, mark] = useFollowed<SvgBox, { key: string; segment: number } | null>(
+    { ...following, first: null },
+    (was, at) => was && movedKey(was, at),
+  );
   /* what can be done to what is selected, as it was drawn last */
   const latest = useRef<() => MenuEntry[]>(() => []);
   /* counted up once the browser drew the drawing, so that what lies over it is placed by where things are */
@@ -251,7 +263,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     plane.current?.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
   };
   /* changes the drawing by an operation on its text, as one step of Undo, and selects what it answers */
-  const run = (operation: (text: string) => string | Edited, keep: string = picked): Promise<void> => {
+  const run = (operation: (text: string, named: Named) => string | Edited, keep: string = picked): Promise<void> => {
     if (locked) {
       return Promise.resolve();
     }
@@ -259,26 +271,25 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     if (window.document.activeElement === window.document.body) {
       focusHere();
     }
-    let keys: string | undefined;
+    let keys = '';
     const before = chosen.current;
     return change(
-      box => {
-        const done = operation(box.text);
-        if (typeof done === 'string') {
-          box.text = done;
-        } else {
-          box.text = done.text;
-          keys = pickedOf(done.keys);
-        }
+      (box, named) => {
+        const kept = idsOf(keep).flatMap(key => named.at(key) ?? []);
+        const done = operation(box.text, named);
+        box.text = typeof done === 'string' ? done : done.text;
+        keys = pickedOf(typeof done === 'string' ? kept : done.keys);
       },
       /* who selected something else in the meantime keeps that */
-      () => (chosen.current === before ? (keys ?? keep) : chosen.current),
+      () => (chosen.current === before ? keys : undefined),
     ).catch((error: unknown) => {
       host.problems.failed(item, saidOf(error));
     });
   };
+  /* where something new is put: the group that is worked in, and the drawing itself once that is gone */
+  const into = (named: Named): string => named.at(parent.key) ?? root.key;
   const add = (shape: NewShape, look: Readonly<Record<string, string>>): void => {
-    void run(now => addedShape(now, shape, look, parent.key));
+    void run((now, named) => addedShape(now, shape, look, into(named)));
     choose?.(SELECT);
   };
 
@@ -366,7 +377,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
           return;
         }
         swallowClick();
-        void run(now => transformed(now, each(keys, by)), pickedOf(keys)).finally(() => {
+        void run((now, named) => transformed(now, each(named.all(keys), by)), pickedOf(keys)).finally(() => {
           drag(null);
         });
       },
@@ -540,7 +551,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
             const k = Math.min(1 / page.k, view.width / 2 / width, view.height / 2 / height);
             const n = (value: number): string => said(value, 3);
             const markup = `<image id="${newSvgId()}" x="${n(at.x - (width * k) / 2)}" y="${n(at.y - (height * k) / 2)}" width="${n(width * k)}" height="${n(height * k)}" href="${escaped(address)}"/>`;
-            void run(now => added(now, [markup], parent.key));
+            void run((now, named) => added(now, [markup], into(named)));
           },
           (error: unknown) => {
             host.problems.failed(item, saidOf(error));
@@ -564,13 +575,14 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   const changePath = (operation: (segments: readonly Segment[]) => Segment[]): void => {
     if (pathNode) {
       const key = pathNode.key;
-      void run(now => {
-        const node = readOf(now).document.byKey.get(key);
+      void run((now, named) => {
+        const at = named.one(key);
+        const node = readOf(now).document.byKey.get(at);
         const path = node && pathOf(node);
         if (!path) {
           throw new Error('The path is no longer there.');
         }
-        return setPath(now, key, operation(path));
+        return setPath(now, at, operation(path));
       });
     }
   };
@@ -601,7 +613,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
             return;
           }
           swallowClick();
-          void run(before => setPath(before, key, to)).finally(() => {
+          void run((before, named) => setPath(before, named.one(key), to)).finally(() => {
             drag(null);
           });
         },
@@ -662,7 +674,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
             return;
           }
           swallowClick();
-          void run(now => transformed(now, each(ids, by), { within })).finally(() => {
+          void run((now, named) => transformed(now, each(named.all(ids), by), { within })).finally(() => {
             drag(null);
           });
         },
@@ -695,7 +707,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
           return;
         }
         swallowClick();
-        void run(now => transformed(now, each(ids, by))).finally(() => {
+        void run((now, named) => transformed(now, each(named.all(ids), by))).finally(() => {
           drag(null);
         });
       },
@@ -785,7 +797,9 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
       }
       return;
     }
-    void (value.trim() ? run(now => setText(now, key, value)) : run(now => without(now, [key]), ''));
+    void (value.trim()
+      ? run((now, named) => setText(now, named.one(key), value))
+      : run((now, named) => without(now, [named.one(key)]), ''));
   };
 
   /* ---- the commands ---- */
@@ -795,7 +809,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   const order =
     (to: Ordering): (() => void) =>
     () =>
-      void run(now => ordered(now, ids, to));
+      void run((now, named) => ordered(now, named.all(ids), to));
   function edits(): Edits {
     const selected = (does: () => void): (() => void) | string => no ?? (ids.length ? does : 'Nothing is selected');
     const copy = (): void => {
@@ -807,7 +821,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     return {
       cut: selected(() => {
         copy();
-        void run(now => without(now, ids), '');
+        void run((now, named) => without(now, named.all(ids)), '');
       }),
       copy: ids.length ? copy : 'Nothing is selected',
       paste:
@@ -816,16 +830,18 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
           ? () => {
               const copy = JSON.parse(present(was.lines[0], 'was.lines[0]')) as CopiedSvg;
               const times = (was.into === item.id ? (was.times ?? 0) : 0) + (was.from === item.id ? 1 : 0);
-              void run(now => pasted(now, copy, { x: step * times, y: step * times }, parent.key)).then(() => {
-                host.shell.clipboard.set({
-                  ...was,
-                  into: item.id,
-                  times: (was.into === item.id ? (was.times ?? 0) : 0) + 1,
-                });
-              });
+              void run((now, named) => pasted(now, copy, { x: step * times, y: step * times }, into(named))).then(
+                () => {
+                  host.shell.clipboard.set({
+                    ...was,
+                    into: item.id,
+                    times: (was.into === item.id ? (was.times ?? 0) : 0) + 1,
+                  });
+                },
+              );
             }
           : 'Nothing was copied from a drawing'),
-      duplicate: selected(() => void run(now => duplicated(now, ids, { x: step, y: step }))),
+      duplicate: selected(() => void run((now, named) => duplicated(now, named.all(ids), { x: step, y: step }))),
       selectAll: all.length
         ? () => {
             choose?.(SELECT);
@@ -840,7 +856,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
         if (marked && pathNode?.key === marked.key) {
           takePoint(marked.segment);
         } else {
-          void run(now => without(now, ids), '');
+          void run((now, named) => without(now, named.all(ids)), '');
         }
       }),
     };
@@ -855,13 +871,13 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
   const flip = (across: boolean): void => {
     if (selectedBox) {
       const m = across ? scaled(-1, 1, middleOf(selectedBox)) : scaled(1, -1, middleOf(selectedBox));
-      void run(now => transformed(now, each(ids, m)));
+      void run((now, named) => transformed(now, each(named.all(ids), m)));
     }
   };
   const turnBy = (degrees: number): void => {
     if (selectedBox) {
       const m = turned(degrees, middleOf(selectedBox));
-      void run(now => transformed(now, each(ids, m)));
+      void run((now, named) => transformed(now, each(named.all(ids), m)));
     }
   };
   /* what can be done to what is selected, for its context menu and its keys */
@@ -916,7 +932,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
               label: 'Convert to Path',
               icon: 'line-curve',
               disabled: no,
-              action: () => void run(now => toPath(now, ids)),
+              action: () => void run((now, named) => toPath(now, named.all(ids))),
             },
           ]
         : []),
@@ -930,7 +946,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
               label: 'Group',
               icon: 'folder',
               disabled: no ?? (same ? null : 'Only elements that are in the same group are put together in a group.'),
-              action: () => void run(now => grouped(now, ids)),
+              action: () => void run((now, named) => grouped(now, named.all(ids))),
             },
           ]
         : []),
@@ -940,7 +956,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
               label: 'Ungroup',
               icon: 'unfold',
               disabled: no,
-              action: () => void run(now => ungrouped(now, only.key)),
+              action: () => void run((now, named) => ungrouped(now, named.one(only.key))),
             },
           ]
         : []),
@@ -1163,7 +1179,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
         event.preventDefault();
         /* a pixel of the page, or ten */
         const far = (event.shiftKey ? 10 : 1) / Math.max(1, page.k);
-        void run(now => transformed(now, each(ids, moved(arrow[0] * far, arrow[1] * far))));
+        void run((now, named) => transformed(now, each(named.all(ids), moved(arrow[0] * far, arrow[1] * far))));
         return true;
       }
       return false;

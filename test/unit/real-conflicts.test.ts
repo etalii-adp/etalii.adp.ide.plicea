@@ -18,7 +18,10 @@ import { refused } from './support';
 
 import { lines, opened, shop, until } from './real-shop';
 
-interface Named { itemId?: string; path?: string }
+interface Named {
+  itemId?: string;
+  path?: string;
+}
 
 /* a shop whose main and whose branch `side` each changed the first line of the notes, a file both added and a file
    one changed and the other deleted */

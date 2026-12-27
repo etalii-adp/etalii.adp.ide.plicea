@@ -10,7 +10,7 @@ import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { startRelay } from '../support/relay.mjs';
 import { standInPrograms, standInSonar, TOKEN } from '../support/sonar-answers.mjs';
-import { expand, row } from './page.mjs';
+import { expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
@@ -175,7 +175,7 @@ await test('a guest of a collaboration looks at the analysis and at the Git Hist
     const address = new URL(page.url());
     address.searchParams.set('collaborate-relay', relay.url);
     await page.goto(address.href);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Applications').click({ button: 'right' });
     await page.locator('.menu .mi', { hasText: /^Collaborate$/ }).click();
     await page.locator('.dlg button.pri', { hasText: 'Start' }).click();
