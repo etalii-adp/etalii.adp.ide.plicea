@@ -160,6 +160,7 @@ These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2
 | S6324 | `plicea/no-hidden-character`: a control character looked for by itself in a regular expression. A class with a range of them and the start of an escape code are left |
 | S6845 | `jsx-a11y/no-noninteractive-tabindex`: `tabIndex` on an element whose role says that nothing is done with it. What scrolls has the role `REGION`, and a surface of its own `SURFACE` (`shared/focus.ts` of the tool kit) |
 | S6853 | `jsx-a11y/label-has-associated-control`: a label that neither names its field with `htmlFor` nor holds it |
+| S3403 | `scripts/conditions.mjs`, in JavaScript: `===` or `!==` between two things that are never of one type. In TypeScript the compiler refuses it (TS2367) |
 | S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
 
 A regular expression is slow where two parts of it can take the same characters, or where a run of characters is looked for from every character of that run. It is written so that each character has one place to go:
