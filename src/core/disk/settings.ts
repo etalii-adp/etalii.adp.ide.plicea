@@ -6,83 +6,32 @@
    merges an `.adp` by
    keeping the lines of both sides, and a line that is whole by itself stays readable wherever such a merge puts it.
    Nothing here reads a disk. */
-import { isMap, isScalar, isSeq, LineCounter, Pair, parseDocument, Scalar, YAMLMap, YAMLSeq, type Node } from 'yaml';
-import { shortGuidOf } from '../storage/ids';
-import { isAdpDocument } from '../storage/rules';
-import { iconColours } from '../symbols';
-import { typeNow } from '../platform/formerly';
-import { entryKeysOf, entryValueFault, kindKnown } from '../loader/entry-keys';
+import { type Node, isScalar, isSeq } from 'yaml';
+import { Unreadable, fail, pairsOf } from './pairs-of';
 import {
-  isPlace,
+  ACCOUNT_STATES,
+  type AccountLine,
+  type AccountState,
+  type CanvasLine,
+  type Entry,
+  type FlowLine,
+  type KeptLink,
+  type NoteLine,
+  type PlaceLine,
+  SECTION_TYPES,
+  type SectionKind,
+  type SectionLine,
+  type View,
   isFlow,
   isNote,
-  SECTION_TYPES,
-  ACCOUNT_STATES,
-  type Entry,
-  type PlaceLine,
-  type FlowLine,
-  type NoteLine,
-  type CanvasLine,
-  type SectionLine,
-  type SectionKind,
-  type KeptLink,
-  type View,
-  type AccountState,
-  type AccountLine,
-  type KeptSettings,
-  type Settings,
-  type UserSettings,
+  isPlace,
 } from '../platform/adp-file';
-import { present } from '../platform/present';
+import { iconColours } from '../symbols';
+import { entryKeysOf, entryValueFault, kindKnown } from '../loader/entry-keys';
+import { typeNow } from '../platform/formerly';
+import { isAdpDocument } from '../storage/rules/names-and-paths';
+import { shortGuidOf } from '../storage/ids';
 
-/* the line of comment a settings file starts with when a program makes it */
-export const SHARED_HEADER = '# Shared settings of this folder. Committed with the project.';
-export const USER_HEADER = '# Your personal overrides for this folder. Ignored by git, so they stay on this computer.';
-
-/* what a file read as: its settings, with the same as a plain value for the schema of its kind; or why it cannot be
-   read */
-export type Read<T> = { settings: T; plain: Record<string, unknown> } | { error: string };
-
-/* what makes a file one that cannot be read; the readers of this folder throw it and answer it as an error */
-export class Unreadable extends Error {}
-export const fail = (why: string): never => {
-  throw new Unreadable(why);
-};
-
-/* ---- reading ------------------------------------------------------------------------------------------------- */
-
-export const headerOf = (text: string): string[] => {
-  const lines: string[] = [];
-  for (const line of text.split('\n')) {
-    if (!line.startsWith('#')) {
-      break;
-    }
-    lines.push(line.replace(/\r$/, ''));
-  }
-  return lines;
-};
-
-/* the keys that lead to the prototype of an object, through which a file could change what every object holds */
-const RESERVED = ['__proto__', 'constructor', 'prototype'];
-/* the pairs of a map, in the order they are written; a key that is there twice is in it twice.
-   Every key of a file is read here, and is refused where it is one of those: told, and not passed over in silence */
-export function pairsOf(node: unknown, what: string): Array<[key: string, value: Node | null]> {
-  if (node == null) {
-    return [];
-  }
-  if (!isMap(node)) {
-    return fail(`${what} is not a set of keys.`);
-  }
-  return (node as YAMLMap).items.map(pair => {
-    if (!isScalar(pair.key) || typeof pair.key.value !== 'string') {
-      return fail(`${what} has a key that is not a word.`);
-    }
-    if (RESERVED.includes(pair.key.value)) {
-      return fail(`${what} has the key "${pair.key.value}", which JavaScript keeps for itself.`);
-    }
-    return [pair.key.value, pair.value as Node | null];
-  });
-}
 /* the texts among these keys of a map that it has: an object is made of its keys at once and never written by a key that
    is worked out, as Aikido asks for it (js_prototype_pollution_recursive_func_call; Peter, 2026-12-23) */
 const textsOf = <K extends string>(
@@ -125,7 +74,7 @@ export const flag = (node: Node | null | undefined, what: string): boolean => {
   const value = scalar(node, what);
   return typeof value === 'boolean' ? value : fail(`${what} is not true or false.`);
 };
-const view = (node: Node | null | undefined, what: string): View => {
+export const view = (node: Node | null | undefined, what: string): View => {
   const value = text(node, what);
   return value === 'logical' || value === 'files' ? value : fail(`${what} is neither logical nor files.`);
 };
@@ -141,7 +90,8 @@ export const iconColour = (node: Node | null | undefined, what: string): string 
 
 /* the tools added to an element: types of tools without a version, each once */
 const TOOL_TYPE = /^[a-z]+\/[a-z0-9]+(-[a-z0-9]+)*$/;
-function toolsOf(node: Node | null | undefined, what: string): string[] {
+/* The tools a file switches on or off. */
+export function toolsOf(node: Node | null | undefined, what: string): string[] {
   const tools = list(node, what).map((item, at) => text(item, `${what}, ${at + 1}`));
   for (const tool of tools) {
     if (!TOOL_TYPE.test(tool)) {
@@ -278,7 +228,7 @@ const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.strin
    - a note given twice with another text or box is two notes, the later one under an id made from what it holds;
    - two different entries of one element are an error: nothing here can tell which one is meant;
    - two different lines of one section of a web page are an error too, named by the lines of the file they are on. */
-function linesOf(
+export function linesOf(
   lists: Array<[string, Node | null]>,
   user: boolean,
   lineOf: (node: Node) => number,
@@ -352,7 +302,8 @@ function linesOf(
   return { children, canvas, sections };
 }
 
-function linkOf(node: Node | null | undefined): KeptLink {
+/* The link to a repository a file states. */
+export function linkOf(node: Node | null | undefined): KeptLink {
   const keys = once(pairsOf(node, 'link'), 'link', ['repository', 'ref', 'root']);
   const link: KeptLink = { repository: text(keys.get('repository'), 'link.repository') };
   if (keys.has('ref')) {
@@ -364,7 +315,8 @@ function linkOf(node: Node | null | undefined): KeptLink {
   return link;
 }
 
-function accountOf(node: Node | null | undefined): AccountLine {
+/* The account a file states. */
+export function accountOf(node: Node | null | undefined): AccountLine {
   const keys = once(pairsOf(node, 'account'), 'account', ['email', 'state', 'created']);
   const part = (key: string): string => {
     try {
@@ -381,546 +333,4 @@ function accountOf(node: Node | null | undefined): AccountLine {
     fail(`${state} is no state of an account.`);
   }
   return { email, state: state as AccountState, created };
-}
-function keptSettingsOf(node: Node | null | undefined): KeptSettings {
-  const kept = new Map<string, string | boolean | number>();
-  for (const [key, value] of pairsOf(node, 'settings')) {
-    if (kept.has(key)) {
-      fail(`settings has the key "${key}" twice.`);
-    }
-    const said = scalar(value, `settings, ${key}`);
-    if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number') {
-      fail(`settings, ${key} is not a text, a number or true or false.`);
-    }
-    kept.set(key, said as string | boolean | number);
-  }
-  return Object.fromEntries(kept);
-}
-
-/* An .adp as Plicea writes it, read without the YAML library: lines of `key: value`, a key whose list follows on lines
-   of `  - { key: value, ... }` or `  - value`, flow lists of values, and comments on lines of their own. A level of ten
-   thousand elements is one line each, which the library takes a third of a second to read and this a few
-   milliseconds. It reads only what is plainly one of those, to the same nodes the library makes; anything else, a
-   value it is not sure how YAML takes included, is read by the library (quickRootOf answers undefined). */
-const QUICK_KEY = /^[A-Za-z][A-Za-z0-9_]*$/;
-/* a word YAML takes as a text in any place, unless it is one of the words below or reads as a number of YAML's core
-   schema: nothing in it YAML reads as a sign */
-const QUICK_PLAIN = /^[A-Za-z0-9_][A-Za-z0-9_./@+-]*(?: [A-Za-z0-9_./@+-]+)*$/;
-const QUICK_WORDS = new Set(['null', 'Null', 'NULL', 'true', 'True', 'TRUE', 'false', 'False', 'FALSE']);
-const CORE_NUMBER =
-  /^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+|[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?)$/;
-const QUICK_INTEGER = /^-?(?:0|[1-9][0-9]*)$/;
-const QUICK_DECIMAL = /^-?(?:0|[1-9][0-9]*)\.[0-9]+$/;
-function quickValue(said: string, at: number): Scalar | undefined {
-  let value: string | number | boolean;
-  if (said.length >= 2 && said.startsWith('"') && said.endsWith('"')) {
-    value = said.slice(1, -1);
-    if (/["\\]/.test(value)) {
-      return undefined;
-    }
-  } else if (said.length >= 2 && said.startsWith("'") && said.endsWith("'")) {
-    value = said.slice(1, -1);
-    if (value.includes("'")) {
-      return undefined;
-    }
-  } else if (said === 'true' || said === 'false') {
-    value = said === 'true';
-  } else if (QUICK_INTEGER.test(said) || QUICK_DECIMAL.test(said)) {
-    value = Number(said);
-  } else if (QUICK_PLAIN.test(said) && !QUICK_WORDS.has(said) && !CORE_NUMBER.test(said)) {
-    value = said;
-  } else {
-    return undefined;
-  }
-  const scalar = new Scalar(value);
-  scalar.range = [at, at + said.length, at + said.length];
-  return scalar;
-}
-/* the parts of a flow collection between commas, each with where it starts; a quoted part may hold a comma */
-function quickParts(inner: string, at: number): Array<{ said: string; at: number }> | undefined {
-  const parts: Array<{ said: string; at: number }> = [];
-  let start = 0;
-  let quote = '';
-  for (let index = 0; index <= inner.length; index++) {
-    const char = inner[index];
-    if (quote) {
-      if (char === quote) {
-        quote = '';
-      } else if (char === undefined) {
-        return undefined;
-      }
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-    } else if (char === undefined || char === ',') {
-      const raw = inner.slice(start, index);
-      const said = raw.trim();
-      if (!said) {
-        return undefined;
-      }
-      parts.push({ said, at: at + start + raw.indexOf(said) });
-      start = index + 1;
-    } else if ('{}[]#&*!|>%`'.includes(char)) {
-      return undefined;
-    }
-  }
-  return parts;
-}
-function quickNode(said: string, at: number): Node | undefined {
-  if (said.startsWith('{') && said.endsWith('}')) {
-    const map = new YAMLMap();
-    map.flow = true;
-    map.range = [at, at + said.length, at + said.length];
-    const inner = said.slice(1, -1);
-    if (!inner.trim()) {
-      return undefined;
-    }
-    for (const part of quickParts(inner, at + 1) ?? [undefined]) {
-      if (!part) {
-        return undefined;
-      }
-      const colon = part.said.indexOf(': ');
-      if (colon < 0) {
-        return undefined;
-      }
-      const key = part.said.slice(0, colon);
-      const rest = part.said.slice(colon + 2);
-      const value = quickValue(rest.trim(), part.at + colon + 2 + rest.indexOf(rest.trim()));
-      if (!QUICK_KEY.test(key) || !value) {
-        return undefined;
-      }
-      map.items.push(new Pair(new Scalar(key), value));
-    }
-    return map;
-  }
-  if (said.startsWith('[') && said.endsWith(']')) {
-    const list = new YAMLSeq();
-    list.flow = true;
-    list.range = [at, at + said.length, at + said.length];
-    const inner = said.slice(1, -1);
-    if (!inner.trim()) {
-      return list;
-    }
-    for (const part of quickParts(inner, at + 1) ?? [undefined]) {
-      const value = part && quickValue(part.said, part.at);
-      if (!value) {
-        return undefined;
-      }
-      list.items.push(value);
-    }
-    return list;
-  }
-  return quickValue(said, at);
-}
-/* The root of a settings file read quickly, line by line, where it is in the shape Plicea writes; nothing where it
-   is not. */
-export function quickRootOf(source: string, lines: LineCounter): Node | undefined {
-  const root = new YAMLMap();
-  const starts: number[] = [];
-  let list: YAMLSeq | undefined;
-  let at = 0;
-  while (at < source.length) {
-    const end = source.indexOf('\n', at);
-    const next = end < 0 ? source.length : end + 1;
-    starts.push(at);
-    const line = source.slice(at, end < 0 ? source.length : end).replace(/\r$/, '');
-    if (line.startsWith('  - ')) {
-      const item = list && quickNode(line.slice(4).trimEnd(), at + 4);
-      if (!item || !list || line.slice(4) !== line.slice(4).trimStart()) {
-        return undefined;
-      }
-      list.items.push(item);
-    } else if (line.startsWith('#') || !line.trim()) {
-      if (line.trim() && list) {
-        return undefined;
-      }
-    } else {
-      if (list && !list.items.length) {
-        return undefined;
-      }
-      list = undefined;
-      const colon = line.indexOf(':');
-      const key = line.slice(0, colon);
-      if (colon < 0 || !QUICK_KEY.test(key)) {
-        return undefined;
-      }
-      const rest = line.slice(colon + 1);
-      if (!rest.trim()) {
-        list = new YAMLSeq();
-        list.range = [at, at, at];
-        root.items.push(new Pair(new Scalar(key), list));
-      } else {
-        if (!rest.startsWith(' ')) {
-          return undefined;
-        }
-        const said = rest.trim();
-        const value = quickNode(said, at + colon + 1 + rest.indexOf(said));
-        if (!value || isMap(value)) {
-          return undefined;
-        }
-        root.items.push(new Pair(new Scalar(key), value));
-      }
-    }
-    at = next;
-  }
-  if ((list && !list.items.length) || !root.items.length) {
-    return undefined;
-  }
-  for (const start of starts) {
-    lines.addNewLine(start);
-  }
-  return root;
-}
-
-/* the root of a file's text, or why it is not YAML; lines is told where the lines of the text start */
-function rootOf(source: string, lines: LineCounter): Node | null {
-  const quick = quickRootOf(source, lines);
-  if (quick) {
-    return quick;
-  }
-  const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
-  if (document.errors.length) {
-    fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
-  }
-  return document.contents as Node | null;
-}
-const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> }): Read<T> => {
-  try {
-    return read();
-  } catch (error) {
-    if (error instanceof Unreadable) {
-      return { error: error.message };
-    }
-    throw error;
-  }
-};
-
-/* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
-const LISTS = ['children', 'canvas', 'sections'];
-/* the keys that are one line each and that a merge which keeps both sides can leave twice (spec 101, the folder
-   contract, section 8): the same twice is one, and two that differ are an error that names both */
-const ONE_LINE: Record<string, string> = { account: 'The account is', settings: 'The settings are' };
-const SHARED = [
-  'id',
-  'name',
-  'kind',
-  'icon',
-  'colour',
-  'view',
-  'showAllFiles',
-  'accepts',
-  'tools',
-  'link',
-  'from',
-  'components',
-  'account',
-  'settings',
-] as const;
-/* the keys of a file's text, the lists it holds, and the line of the file something of it is on */
-const split = (
-  source: string,
-): { keys: Array<[string, Node | null]>; lists: Array<[string, Node | null]>; lineOf: (node: Node) => number } => {
-  const lines = new LineCounter();
-  const lineOf = (node: Node | null): number => lines.linePos(node?.range?.[0] ?? 0).line;
-  const first = new Map<string, Node | null>();
-  const pairs = pairsOf(rootOf(source, lines), 'The file').filter(([key, value]) => {
-    if (!Object.hasOwn(ONE_LINE, key)) {
-      return true;
-    }
-    if (!first.has(key)) {
-      first.set(key, value);
-      return true;
-    }
-    const earlier = first.get(key) ?? null;
-    if (JSON.stringify(earlier?.toJSON()) !== JSON.stringify(value?.toJSON())) {
-      fail(
-        `${ONE_LINE[key]} there twice and differ${key === 'account' ? 's' : ''}, on lines ${lineOf(earlier)} and ${lineOf(value)}; take one of them out.`,
-      );
-    }
-    return false;
-  });
-  return {
-    keys: pairs.filter(([key]) => !LISTS.includes(key)),
-    lists: pairs.filter(([key]) => LISTS.includes(key)),
-    lineOf: node => lines.linePos(node.range?.[0] ?? 0).line,
-  };
-};
-
-/* what an .adp holds, from its text */
-export const readSettings = (source: string): Read<Settings> =>
-  reading(() => {
-    const { keys: pairs, lists, lineOf } = split(source);
-    const keys = once(pairs, 'The file', SHARED);
-    const { children, canvas, sections } = linesOf(lists, false, lineOf);
-    const settings: Settings = {
-      header: headerOf(source),
-      id: text(keys.get('id'), 'id'),
-      name: text(keys.get('name'), 'name'),
-      kind: typeNow(text(keys.get('kind'), 'kind')),
-      children,
-      canvas,
-    };
-    if (keys.has('icon')) {
-      settings.icon = text(keys.get('icon'), 'icon');
-    }
-    if (keys.has('colour')) {
-      settings.colour = iconColour(keys.get('colour'), 'colour');
-    }
-    if (keys.has('view')) {
-      settings.view = view(keys.get('view'), 'view');
-    }
-    if (keys.has('showAllFiles')) {
-      settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
-    }
-    if (keys.has('accepts')) {
-      settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) =>
-        typeNow(text(item, `accepts, ${at + 1}`)),
-      );
-    }
-    if (keys.has('tools')) {
-      settings.tools = toolsOf(keys.get('tools'), 'tools');
-    }
-    if (keys.has('link')) {
-      settings.link = linkOf(keys.get('link'));
-    }
-    if (keys.has('from')) {
-      settings.from = text(keys.get('from'), 'from');
-    }
-    if (keys.has('components')) {
-      settings.components = list(keys.get('components'), 'components').map((item, at) =>
-        text(item, `components, ${at + 1}`),
-      );
-    }
-    if (sections.length) {
-      settings.sections = sections;
-    }
-    if (keys.has('account')) {
-      settings.account = accountOf(keys.get('account'));
-    }
-    if (keys.has('settings')) {
-      settings.settings = keptSettingsOf(keys.get('settings'));
-    }
-    return { settings, plain: plainOf(settings) };
-  });
-
-/* what a .user.adp holds, from its text; a file with nothing in it holds nothing */
-export const readUserSettings = (source: string): Read<UserSettings> =>
-  reading(() => {
-    const { keys: pairs, lists, lineOf } = split(source);
-    const keys = once(pairs, 'The file', ['view', 'showAllFiles']);
-    if (lists.some(([key]) => key !== 'canvas')) {
-      fail('A .user.adp lists no elements: they are in the .adp beside it.');
-    }
-    const settings: UserSettings = {
-      header: headerOf(source),
-      canvas: linesOf(lists, true, lineOf).canvas as PlaceLine[],
-    };
-    if (keys.has('view')) {
-      settings.view = view(keys.get('view'), 'view');
-    }
-    if (keys.has('showAllFiles')) {
-      settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
-    }
-    return { settings, plain: plainOfUser(settings) };
-  });
-
-/* ---- as a plain value, for the schema of a kind ---------------------------------------------------------------- */
-
-export function plainOf(settings: Settings): Record<string, unknown> {
-  const plain: Record<string, unknown> = { id: settings.id, name: settings.name, kind: settings.kind };
-  if (settings.icon !== undefined) {
-    plain.icon = settings.icon;
-  }
-  if (settings.colour !== undefined) {
-    plain.colour = settings.colour;
-  }
-  if (settings.view !== undefined) {
-    plain.view = settings.view;
-  }
-  if (settings.showAllFiles !== undefined) {
-    plain.showAllFiles = settings.showAllFiles;
-  }
-  if (settings.accepts) {
-    plain.accepts = settings.accepts;
-  }
-  if (settings.tools) {
-    plain.tools = settings.tools;
-  }
-  if (settings.link) {
-    plain.link = settings.link;
-  }
-  /* the keys of a kind on an entry are checked as they are read (entry-keys.ts), and are not of the common form */
-  if (settings.children.length) {
-    plain.children = settings.children.map(({ keys: _keys, ...entry }) => entry);
-  }
-  if (settings.canvas.length) {
-    plain.canvas = settings.canvas;
-  }
-  if (settings.from) {
-    plain.from = settings.from;
-  }
-  if (settings.components?.length) {
-    plain.components = settings.components;
-  }
-  if (settings.sections?.length) {
-    plain.sections = settings.sections;
-  }
-  if (settings.account) {
-    plain.account = settings.account;
-  }
-  if (settings.settings && Object.keys(settings.settings).length) {
-    plain.settings = settings.settings;
-  }
-  return plain;
-}
-/* The plain object a person's settings are written as, without what is left to the default. */
-export function plainOfUser(settings: UserSettings): Record<string, unknown> {
-  const plain: Record<string, unknown> = {};
-  if (settings.view !== undefined) {
-    plain.view = settings.view;
-  }
-  if (settings.showAllFiles !== undefined) {
-    plain.showAllFiles = settings.showAllFiles;
-  }
-  if (settings.canvas.length) {
-    plain.canvas = settings.canvas;
-  }
-  return plain;
-}
-
-/* ---- writing --------------------------------------------------------------------------------------------------- */
-
-/* a word that YAML reads as a text when it stands by itself: an id, a kind, a name on disk. An id of digits alone, or
-   one that reads as a number in another notation, is not such a word and is written between quotes */
-const PLAIN = /^[A-Za-z0-9_][A-Za-z0-9._@/+-]*$/;
-const NOT_A_TEXT = /^(true|false|null|yes|no|on|off|y|n|nan|inf)$/i;
-const A_NUMBER = /^([0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?|0o[0-7]+|0x[0-9a-fA-F]+)$/;
-/* the characters some tools take for the end of a line, which a text between quotes may hold and a line may not */
-const BREAKS = new RegExp(`[${[0x85, 0x2028, 0x2029, 0xfeff].map(code => String.fromCharCode(code)).join('')}]`, 'g');
-/* a text between quotes, on one line whatever it holds */
-export const quoted = (value: string): string =>
-  JSON.stringify(value).replace(BREAKS, found => '\\u' + found.charCodeAt(0).toString(16).padStart(4, '0'));
-export const word = (value: string): string =>
-  PLAIN.test(value) && !NOT_A_TEXT.test(value) && !A_NUMBER.test(value) ? value : quoted(value);
-
-/* one child, on one line */
-const entryLine = (entry: Entry): string =>
-  entry.folder !== undefined
-    ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
-    : entry.name === undefined && entry.kind === undefined
-      ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
-      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${entry.tools?.length ? `, tools: [${entry.tools.map(word).join(', ')}]` : ''}${keysOf(entry)} }`;
-/* the keys of its kind an entry carries, in the order its kind lists them, then any its kind no longer names */
-function keysOf(entry: Entry): string {
-  if (!entry.keys) {
-    return '';
-  }
-  const order = entryKeysOf(entry.kind).map(one => one.key);
-  const keys = Object.keys(entry.keys).sort(
-    (a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1),
-  );
-  return keys
-    .map(
-      key =>
-        `, ${word(key)}: ${word(present(present(entry.keys, 'entry.keys')[key], "present(entry.keys, 'entry.keys')[key]"))}`,
-    )
-    .join('');
-}
-/* one thing on the canvas, on one line */
-const canvasLine = (line: CanvasLine): string =>
-  isPlace(line)
-    ? `  - { place: ${word(line.place)}, x: ${line.x}, y: ${line.y} }`
-    : isFlow(line)
-      ? `  - { from: ${word(line.from)}, to: ${word(line.to)} }`
-      : `  - { note: ${word(line.note)}${line.of !== undefined ? `, of: ${word(line.of)}` : ''}, by: ${quoted(line.by)}, at: ${quoted(line.at)}, colour: ${word(line.colour)}, box: { x: ${line.box.x}, y: ${line.box.y}, width: ${line.box.width}, height: ${line.box.height} }${line.of !== undefined ? '' : `, text: ${quoted(line.text)}`} }`;
-
-/* what is known of one section of a web page, on one line */
-const sectionLine = (section: SectionLine): string =>
-  `  - { id: ${word(section.id)}, name: ${quoted(section.name)}` +
-  (section.type ? `, type: ${section.type}` : '') +
-  (section.component ? `, component: ${word(section.component)}` : '') +
-  (section.binding ? `, binding: ${quoted(section.binding)}` : '') +
-  (section.refresh ? `, refresh: ${quoted(section.refresh)}` : '') +
-  (section.unbound ? ', unbound: true' : '') +
-  ' }';
-
-/* the text of an .adp */
-export function writeSettings(settings: Settings): string {
-  const lines = [
-    ...settings.header,
-    `id: ${word(settings.id)}`,
-    `name: ${quoted(settings.name)}`,
-    `kind: ${word(settings.kind)}`,
-  ];
-  if (settings.icon) {
-    lines.push(`icon: ${word(settings.icon)}`);
-  }
-  if (settings.colour) {
-    lines.push(`colour: ${word(settings.colour)}`);
-  }
-  if (settings.account) {
-    lines.push(
-      `account: { email: ${quoted(settings.account.email)}, state: ${settings.account.state}, created: ${quoted(settings.account.created)} }`,
-    );
-  }
-  if (settings.settings && Object.keys(settings.settings).length) {
-    lines.push(
-      `settings: { ${Object.entries(settings.settings)
-        .map(([key, value]) => `${word(key)}: ${typeof value === 'string' ? word(value) : value}`)
-        .join(', ')} }`,
-    );
-  }
-  if (settings.view && settings.view !== 'logical') {
-    lines.push(`view: ${settings.view}`);
-  }
-  if (settings.showAllFiles) {
-    lines.push('showAllFiles: true');
-  }
-  if (settings.accepts) {
-    lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
-  }
-  if (settings.tools?.length) {
-    lines.push(`tools: [${settings.tools.map(word).join(', ')}]`);
-  }
-  if (settings.link) {
-    lines.push('link:', `  repository: ${word(settings.link.repository)}`);
-    if (settings.link.ref) {
-      lines.push(`  ref: ${word(settings.link.ref)}`);
-    }
-    if (settings.link.root) {
-      lines.push(`  root: ${word(settings.link.root)}`);
-    }
-  }
-  if (settings.children.length) {
-    lines.push('children:', ...settings.children.map(entryLine));
-  }
-  if (settings.canvas.length) {
-    lines.push('canvas:', ...settings.canvas.map(canvasLine));
-  }
-  if (settings.from) {
-    lines.push(`from: ${quoted(settings.from)}`);
-  }
-  if (settings.components?.length) {
-    lines.push(`components: [${settings.components.map(quoted).join(', ')}]`);
-  }
-  if (settings.sections?.length) {
-    lines.push('sections:', ...settings.sections.map(sectionLine));
-  }
-  return lines.join('\n') + '\n';
-}
-
-/* the text of a .user.adp */
-export function writeUserSettings(settings: UserSettings): string {
-  const lines = [...settings.header];
-  if (settings.view) {
-    lines.push(`view: ${settings.view}`);
-  }
-  if (settings.showAllFiles !== undefined) {
-    lines.push(`showAllFiles: ${settings.showAllFiles}`);
-  }
-  if (settings.canvas.length) {
-    lines.push('canvas:', ...settings.canvas.map(canvasLine));
-  }
-  return lines.length ? lines.join('\n') + '\n' : '';
 }

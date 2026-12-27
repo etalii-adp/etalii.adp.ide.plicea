@@ -5,17 +5,8 @@
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { lineOf, RDF_TYPE, type Triple } from '../../format/turtle';
 import { valueFor } from '../../model/edit';
-import {
-  ONTOLOGY,
-  OWL,
-  SORT_NAMES,
-  SUB_CLASS,
-  EQUIVALENT_CLASS,
-  ontologyOfText,
-  shortName,
-  usedAs,
-  type Ontology,
-} from '../../model/owl';
+import { ONTOLOGY, OWL, SORT_NAMES, SUB_CLASS, EQUIVALENT_CLASS, ontologyOfText, type Ontology } from '../../model/owl';
+import { shortName, usedAs } from '../../model/ontology-parts';
 import { present } from '../../../../../../core/platform/present';
 
 /* the line of the statement a triple is written in */

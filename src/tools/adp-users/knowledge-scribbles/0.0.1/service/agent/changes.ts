@@ -6,19 +6,12 @@ import { agentFunction as fn, numberArg, textArg, textsArg } from '../../../../.
 import { present } from '../../../../../../core/platform/present';
 import { DASHES, PENS, type ScribblesDocument, type ScribblesEnd, type ScribblesObject } from '../../document';
 import { objectLines, objectsOf } from '../../disk/disk';
-import { anchorsOf, frameOf } from '../../client/geometry';
-import {
-  addStroke,
-  backward,
-  duplicate,
-  forward,
-  scale,
-  setEnd,
-  toBack,
-  toFront,
-  turn,
-  type Look,
-} from '../../client/operations';
+import { anchorsOf } from '../../client/geometry';
+import { frameOf } from '../../client/geometry/touched';
+import { addStroke, type Look } from '../../client/operations/shapes';
+import { backward, duplicate, forward, toBack, toFront } from '../../client/operations';
+import { scale, turn } from '../../client/operations/move-and-erase';
+import { setEnd } from '../../client/operations/looks-and-lines';
 import { changed, objectOf, OBJECTS, type Args, type Doc } from './parts';
 
 /* where objects go in the order, by the word of the menu */

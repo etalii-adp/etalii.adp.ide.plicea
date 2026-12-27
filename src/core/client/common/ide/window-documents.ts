@@ -4,11 +4,12 @@
    active, and is drawn where a document is, without its header; it keeps its place among the docks, and a place of
    that menu takes it back there. */
 import { draw } from '../dom';
-import type { WindowDocument } from '../../contract/contract';
+import type { WindowDocument } from '../../contract/page-parts';
 import { effect, untracked } from '@preact/signals-core';
 import { documentsAre, drawStripes, layout, PANELS, panelElements, panelIds } from './docks';
 import { pageParts } from './given-parts';
-import { isWindowTab, retireTab, reviveTab, rootItem, tabItem, WINDOW_TAB } from './model';
+import { isWindowTab, retireTab, reviveTab, tabItem, WINDOW_TAB } from './model/shown-items';
+import { rootItem } from './model';
 import { openDoc } from './open';
 import { comesForward } from './places';
 import { pagePortal } from './portal';

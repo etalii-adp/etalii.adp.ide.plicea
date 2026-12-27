@@ -6,10 +6,12 @@ import type { ToolServiceHost } from '../../../../../core/platform/service/tool-
 import type { Analysis } from '../analysis';
 import { dependenciesChecks } from '../checks';
 import { dependenciesCalls } from '../calls';
-import { cardsOf, composed, compositionsOf, examined, problemSaid } from '../composition';
+import { cardsOf, composed, compositionsOf } from '../composition';
+import { examined, problemSaid } from '../composition/examined';
 import { readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from '../kept';
 import type { DependenciesLanguage } from '../language';
-import { along, laidOut } from '../layout';
+import { along } from '../layout/order';
+import { laidOut } from '../layout/laid-out';
 import { analysisSaid } from '../said';
 import { standIn } from '../../../../../../test/support/stand-in';
 

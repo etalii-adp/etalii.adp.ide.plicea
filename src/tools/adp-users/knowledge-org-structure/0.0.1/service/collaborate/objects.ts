@@ -138,7 +138,7 @@ export function withIds(given: OrgDocument): OrgDocument {
   const taken = new Set<string>();
   const renamed = new Map<string, string>();
   for (const unit of doc.units) {
-    if (!ID.test(unit.id ?? '') || taken.has(unit.id)) {
+    if (!ID.test(unit.id) || taken.has(unit.id)) {
       const id = freeId(doc);
       if (unit.id && !renamed.has(unit.id) && !taken.has(unit.id)) {
         renamed.set(unit.id, id);
@@ -153,7 +153,7 @@ export function withIds(given: OrgDocument): OrgDocument {
     }
   }
   for (const line of doc.lines) {
-    if (!ID.test(line.id ?? '') || taken.has(line.id)) {
+    if (!ID.test(line.id) || taken.has(line.id)) {
       line.id = freeId(doc);
     }
     taken.add(line.id);
@@ -194,7 +194,7 @@ export function orgSharedOf(ordersOf: SharingKit['ordersOf'], given: OrgDocument
 export function orgNeedsIds(doc: OrgDocument): boolean {
   const seen = new Set<string>();
   return [...doc.units, ...doc.lines].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+    if (!ID.test(one.id) || seen.has(one.id)) {
       return true;
     }
     seen.add(one.id);

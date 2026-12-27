@@ -7,7 +7,7 @@ import type { ToolServiceHost } from '../../../../../../core/platform/service/to
 import { SETTING } from '../../format/settings';
 import { tool } from '../../tool';
 import { ComplianceSource } from './compliance';
-import { LocalSource } from './local';
+import { LocalSource } from './local-source';
 import { ManagedSource } from './managed';
 import { SOURCE_IDS, type Source, type SourceId } from '../../format/read';
 

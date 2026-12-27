@@ -35,6 +35,12 @@ const docsOf = tool => {
 /* the row of a name under another of the same name, as a project under the solution that is named after it */
 const innerRow = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).last();
 /* closes every document that is open */
+/* a chart of a report, selected with a click on its title */
+const pressed = async (page, title) => {
+  const { x, y, width, height } = await page.locator('#doc .rp-chart text', { hasText: title }).first().boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await page.locator('#doc .rp-handle').first().waitFor();
+};
 const closeAll = async page => {
   for (let open = await page.locator('#tabs .tab .x').count(); open > 0; open--) {
     await page.locator('#tabs .tab .x').first().click();
@@ -112,6 +118,19 @@ const written = (kind, name, text) => async page => {
   /* what its language found is underlined and listed, and what the IDE said of the new file has gone */
   await page.locator('#doc .code .marks i').first().waitFor();
   await page.waitForTimeout(5000);
+};
+/* What the language of a query offers behind the first place where this is written, as Ctrl+Space shows it; the query
+   stays as it is. */
+const offeredAfter = text => async page => {
+  const field = page.locator('#doc .code textarea');
+  await field.waitFor();
+  await field.focus();
+  await field.evaluate((area, written) => {
+    const at = area.value.indexOf(written) + written.length;
+    area.setSelectionRange(at, at);
+  }, text);
+  await page.keyboard.press('Control+Space');
+  await page.locator('body > .code-help.offered [role="option"]').first().waitFor();
 };
 const JSON_TEXT = `{
   "meter": "E-0042-7781",
@@ -457,9 +476,51 @@ const IMAGES = [
   },
   {
     file: 'query.png',
-    tools: ['analysis-query'],
+    tools: ['data-query-sql', 'language-sql', 'library-language-query'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Queries', 'Peak load by feeder'],
+    act: offeredAfter('where r.'),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'graphql-query.png',
+    tools: ['data-query-graphql', 'language-graphql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Open outages by region'],
+    act: offeredAfter('feeder {\n      '),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'sparql-query.png',
+    tools: ['data-query-sparql', 'language-sparql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Overloaded transformers'],
+    act: offeredAfter('FILTER ('),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'cypher-query.png',
+    tools: ['data-query-cypher', 'language-cypher'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Customers behind a substation'],
+    act: offeredAfter('RETURN f.'),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'kql-query.png',
+    tools: ['data-query-kql', 'language-kql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Late pipelines'],
+    act: offeredAfter('| where '),
+    undo: page => page.keyboard.press('Escape'),
+  },
+  {
+    file: 'promql-query.png',
+    tools: ['data-query-promql', 'language-promql'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Queries', 'Gateway error rate'],
+    act: offeredAfter('sum by (route) ('),
+    undo: page => page.keyboard.press('Escape'),
   },
   {
     file: 'csharp-file.png',
@@ -866,10 +927,20 @@ const IMAGES = [
      test/e2e/git-history.mjs, test/e2e/network-clients.mjs and test/e2e/snmp.mjs (readme.md), and only copied here */
   { file: 'code-git-history.png', tools: ['code-git-history'], taken: false },
   {
-    file: 'analysis-view.png',
-    tools: ['analysis-view'],
+    file: 'reporting-rdl.png',
+    tools: ['reporting-rdl'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Views', 'Outage heatmap'],
+    ready: '#doc .rp-chart',
+    wait: page => pressed(page, 'Outages by region and cause'),
+  },
+  {
+    file: 'reporting-jrxml.png',
+    tools: ['reporting-jrxml', 'library-report'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Views', 'Load forecast overview'],
+    ready: '#doc .rp-chart',
+    wait: page => pressed(page, 'System load, last 24 hours'),
   },
   {
     file: 'component.png',

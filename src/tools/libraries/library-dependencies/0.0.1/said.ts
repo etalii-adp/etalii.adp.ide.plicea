@@ -1,16 +1,7 @@
 /* What the agent is told of how a program is composed: how it can be put together, what goes wrong, and each class with
    what it takes and what answers for it, in words a model reads well. */
-import {
-  cardsOf,
-  composed,
-  examined,
-  holds,
-  problemSaid,
-  rowOf,
-  type Card,
-  type Composition,
-  type Pick,
-} from './composition';
+import { cardsOf, composed, holds, rowOf, type Card, type Composition, type Pick } from './composition';
+import { examined, problemSaid } from './composition/examined';
 import { shown } from './layout';
 import type { Analysis } from './analysis';
 import type { DependenciesLanguage } from './language';

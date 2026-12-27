@@ -10,7 +10,8 @@ export type { CausalLoopDocument, CausalScenario, CausalScenarioValue, Inspectio
 export { laidOut } from './client/layout';
 export { loopState } from './client/loops';
 /* the diagram as a scenario has it, and with everything any scenario adds, which the visualization lays out once */
-export { effectiveOf, everythingOf } from './client/scenarios';
+export { effectiveOf } from './client/scenarios';
+export { everythingOf } from './client/scenario-edits';
 /* the text of a diagram's file as its document. It is here and not in a public.ts of service/, since a page loads what a tool
    says to the service as well, and no page lends that one */
 export const readDiagram = (text: string): CausalLoopDocument => agent.read(text);

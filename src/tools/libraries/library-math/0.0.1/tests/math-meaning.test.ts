@@ -2,24 +2,9 @@
    the XML encoding with where it is written, and written back as an object equal to it. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  readOpenMath,
-  omXml,
-  omDocument,
-  sameOm,
-  unwritten,
-  omAt,
-  withOmAt,
-  pathOfId,
-  idsOf,
-  omv,
-  oma,
-  oms,
-  omi,
-  attributionOf,
-  boundName,
-  type Om,
-} from '../meaning';
+import { readOpenMath, omXml, omDocument } from '../om-xml';
+import { sameOm, omAt, withOmAt, pathOfId, idsOf, attributionOf, boundName } from '../om-paths';
+import { unwritten, omv, oma, oms, omi, type Om } from '../meaning';
 import { present } from '../../../../../core/platform/present';
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
@@ -67,7 +52,7 @@ test('every kind of object is read, with its span', () => {
   const plus = present(omAt(om, [2, 2]), 'omAt(om, [2, 2])');
   assert.equal(plus.kind, 'OMA');
   assert.deepEqual(
-    (plus.kind === 'OMA' ? plus.args : []).map(one => one.kind),
+    plus.args.map(one => one.kind),
     ['OMA', 'OMF', 'OMSTR', 'OMB', 'OMR', 'OME', 'OMFOREIGN'],
   );
   const text = present(omAt(om, [2, 2, 3]), 'omAt(om, [2, 2, 3])');

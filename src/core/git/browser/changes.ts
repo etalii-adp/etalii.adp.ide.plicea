@@ -4,16 +4,8 @@ import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import type { StatusAnswer } from '../port';
 import type { Changed } from '../../platform/git-state';
 import { indexOf, type Entry } from './index-file';
-import {
-  filesOf,
-  stateOf,
-  byPath,
-  refuse,
-  type Leaf,
-  type Commit,
-  type Answering,
-  type Repository,
-} from './repository';
+import { filesOf, stateOf, byPath, refuse, type Leaf, type Commit, type Answering } from './repository';
+import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';

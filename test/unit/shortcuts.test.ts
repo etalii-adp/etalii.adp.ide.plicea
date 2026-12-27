@@ -8,14 +8,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import {
-  COMMAND_NAMES,
-  DEFAULT_KEYS,
-  pressed,
-  pressesOf,
-  runKeyed,
-  shownKeys,
-} from '../../src/core/client/common/keys';
+import { COMMAND_NAMES, DEFAULT_KEYS } from '../../src/core/client/common/keys/default-keys';
+import { pressed, pressesOf, runKeyed, shownKeys } from '../../src/core/client/common/keys';
 import { standIn } from '../support/stand-in';
 
 const files = (folder: string): string[] =>
@@ -49,15 +43,16 @@ const LISTENERS: Record<string, string> = {
   'src/core/client/common/ide/browser.ts': "keeps the browser from its own use of the IDE's keys",
   'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/flow-page/template.ts':
     'a page of its own, no IDE',
-  'src/core/client/common/tool/shared/select.ts': 'Shift and Space held, Escape of a drag',
-  'src/tools/adp-users/document-image/0.0.1/client/stage.ts': 'Space held, which moves the canvas',
+  'src/core/client/common/tool/shared/select/held-select.ts': 'Shift and Space held, Escape of a drag',
+  'src/tools/adp-users/document-image/0.0.1/client/stage-class.ts': 'Space held, which moves the canvas',
   'src/core/client/splash/splash.ts': 'the splash, no IDE',
-  'src/core/client/wizard/wizard.ts': 'the wizard, no IDE',
-  'src/tools/libraries/library-geo/0.0.1/client/map.ts': 'a shape being drawn',
+  'src/core/client/wizard/start.ts': 'the wizard, no IDE',
+  'src/tools/libraries/library-geo/0.0.1/client/use-map-plane.ts': 'a shape being drawn',
   'src/tools/ide/ide-toolbox/0.0.1/client/window.ts': 'a drag from the toolbox',
   'src/tools/adp-users/data-gis-nvg/0.0.1/client/opened.ts': 'a symbol armed to be placed',
-  'src/tools/adp-users/knowledge-designer/0.0.1/client/opened.ts': 'a popup of a cell',
-  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface.ts': 'a panel that is open',
+  'src/tools/adp-users/knowledge-designer/0.0.1/client/opened/use-editor-popup.ts': 'a popup of a cell',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface/use-hierarchy-surface.ts':
+    'a panel that is open',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/options-editor.ts': 'a popup',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/note-list.ts': 'a popup',
   'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/confirm-dialog.ts': 'a dialog',
@@ -73,7 +68,7 @@ test('no part of the page listens to the keys of the window but the dispatcher a
 test('no tool compares a key press with the keys of a command written by hand', () => {
   const found: string[] = [];
   for (const { file, text } of sources) {
-    if (file.endsWith('/keys.ts')) {
+    if (/\/keys(\.ts$|\/)/.test(file)) {
       continue;
     }
     text.split(/\r?\n/).forEach((line, at) => {

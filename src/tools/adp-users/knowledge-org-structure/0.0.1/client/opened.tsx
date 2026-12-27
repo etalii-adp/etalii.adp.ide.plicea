@@ -31,7 +31,9 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { BOX } from './layout';
-import { lineColour, lookOf, useOrgChart, viewWith, type Together } from './opened';
+import { lineColour, lookOf } from './look-of';
+import { useOrgChart } from './use-org-chart';
+import { viewWith, type Together } from './opened';
 
 export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;

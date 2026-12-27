@@ -4,12 +4,8 @@
    clone (ToolServiceHost.repository), and nothing is kept but the order of the commits, for the histories that were
    last asked for: a page asks for part after part of the same one. */
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type {
-  ToolCall,
-  ToolCalls,
-  ToolRepository,
-  ToolServiceHost,
-} from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolRepository, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import {
   courseOf,
   dayOf,

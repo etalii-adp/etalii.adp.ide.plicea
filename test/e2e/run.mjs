@@ -388,7 +388,7 @@ await test('start page: comes up without loading the storage', async (context, e
   for (const script of scripts) {
     sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
   }
-  const storage = sources.filter(s => /src\/core\/storage\/(?!local\.ts|text\.ts)|workspace\//.test(s));
+  const storage = sources.filter(s => /src\/core\/storage\/(?!local(?:\.ts|\/)|text\.ts)|workspace\//.test(s));
   assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
 
@@ -684,8 +684,15 @@ await test('slow storage: the page says that it waits, and shows the answer when
   await row(page, 'Customer sync').click();
   await page.keyboard.press('F2');
   await typed(page, 'Customer feed');
+  /* it stands there for less than half a second, which a busy computer may not look at: the page keeps that it did */
+  await page.evaluate(() => {
+    window.waited = false;
+    new MutationObserver(() => {
+      window.waited ||= document.querySelector('#status')?.textContent.includes('Waiting for the storage…') ?? false;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await page.keyboard.press('Enter');
-  await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor();
+  await page.waitForFunction(() => window.waited);
   await row(page, 'Customer feed').waitFor();
   await page.locator('#status', { hasText: 'Waiting for the storage…' }).waitFor({ state: 'detached' });
 });
@@ -5124,12 +5131,12 @@ await test('toolbox: every tool offers what can be added to it, and adds it wher
     'the item that was added to a contents list is not its marked row and the selected item',
   );
   /* a tool nothing can be added to says so */
-  await expand(page, 'Data analysis');
-  await expand(page, 'Views');
-  await row(page, 'Load forecast overview').click();
+  await expand(page, 'Quality');
+  await expand(page, 'Test suites');
+  await row(page, 'Pipeline regression').click();
   assert(
     (await page.locator('#toolbox .tx-e').count()) === 0 &&
-      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Load forecast overview here.',
+      (await page.locator('#toolbox .tx-note').innerText()) === 'Nothing can be added to Pipeline regression here.',
     'a tool nothing can be added to does not say so',
   );
   /* what comes from a linked repository is read-only: it shows what it would take, and takes nothing */
@@ -8170,7 +8177,7 @@ await test('views: one row at the top right of the document area says how an ite
     ['Grid map', 'text,table,map*'],
     ['Meter reading', 'text,form*'],
     ['Triage golden set', 'text,table*'],
-    ['Load forecast overview', 'table*'],
+    ['Load forecast overview', 'text,table,designer*'],
     ['Home', 'text,designer*'],
     ['Architecture overview', 'text,rich*'],
     ['Asset types', 'text*'],
@@ -10011,7 +10018,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 20, `${await marks.count()} tools are tagged showcase, and not 20`);
+  assert((await marks.count()) === 18, `${await marks.count()} tools are tagged showcase, and not 18`);
   await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
@@ -10034,8 +10041,9 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     assert(!over.length, `icons overlap on ${over.map(one => one.key).join(', ')}`);
   }
   assert(both, 'no tool shows two icons, so nothing was measured');
-  /* the tools of a query and of a data source can be switched off, and a data source then still opens, as its text */
-  await page.locator('[id="st-tools.code"]').uncheck();
+  /* the tool of a data source can be switched off, and a data source then still opens, as its text; a query is text in
+     the code editor and has no row */
+  assert(!(await page.locator('[id="st-tools.code"]').count()), 'the SQL query has a row on Tools');
   await page.locator('[id="st-tools.source"]').uncheck();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });

@@ -7,17 +7,9 @@
    The unit tests and the programs they build make the sets the same way of the tools' folders (sourcedSet).
    The administration portal's tools and the base's are loaded at the version Plicea comes with, and a project runs no
    other version of them. */
-import {
-  COMES_WITH,
-  faceOwner,
-  lendFaces,
-  lendFor,
-  needsMissing,
-  setOfPackages,
-  type LoadedTool,
-  type Statements,
-  type ToolPackage,
-} from './loaded';
+import { COMES_WITH, needsMissing, type ToolPackage } from './package-said';
+import { faceOwner, lendFaces, lendFor, setOfPackages } from './loaded';
+import type { LoadedTool, Statements } from './tool-sets';
 import type { GivenTools } from './set';
 import type { FolderReader } from '../platform/disk';
 import type { ToolWork, WorkerSource } from '../platform/service/tool-work';

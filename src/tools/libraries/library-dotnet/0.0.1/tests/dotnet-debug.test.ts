@@ -9,9 +9,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
-import { files, loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callsOf } from '../../../../ide/ide-io/0.0.1/service/calls-of';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { dotnetCalls } from '../public';
 
 const debuggerPath = process.env.NETCOREDBG ?? '';

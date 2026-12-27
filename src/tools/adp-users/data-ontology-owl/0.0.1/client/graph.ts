@@ -25,9 +25,11 @@ import {
 import { type EdgeKind, graphOf, type GraphNode, edgeOf, NODE, across } from './layout';
 import { type OwlBox, ontologyOfItem, elementOf, entityOf } from './shared';
 import { useRef, useState, useLayoutEffect } from 'preact/hooks';
-import { type Editing, setLinked, addEntity, setAnnotation, renameEntity } from '../model/edit';
+import { type Editing, addEntity, setAnnotation, renameEntity } from '../model/entities';
+import { setLinked } from '../model/edit';
 import { changed } from './operations';
-import { SUB_CLASS, shownName, entitiesOf, objectsOf, LABEL } from '../model/owl';
+import { SUB_CLASS, LABEL } from '../model/owl';
+import { shownName, entitiesOf, objectsOf } from '../model/ontology-parts';
 import { RDF_TYPE, iri } from '../format/turtle';
 import { renamedTo } from './properties';
 

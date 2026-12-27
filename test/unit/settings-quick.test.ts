@@ -7,7 +7,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { LineCounter, parseDocument, type Node } from 'yaml';
-import { quickRootOf, readSettings } from '../../src/core/disk/settings';
+import { quickRootOf } from '../../src/core/disk/quick-root-of';
+import { readSettings } from '../../src/core/disk/write-settings';
 
 const library = (source: string): { json: unknown; lines: number[] } => {
   const lines = new LineCounter();

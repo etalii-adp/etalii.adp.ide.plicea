@@ -187,7 +187,7 @@ test('Link lists the elements, and gives one another id with the arrows that nam
   );
   const updated = items.update(doc, { key: pattern, newId: 'shared', name: 'Watchers' });
   assert.equal(updated?.relations[0].to, 'shared');
-  assert.equal(updated?.elements[1].id, 'shared');
+  assert.equal(updated.elements[1].id, 'shared');
   assert.equal(items.items(updated)[1].name, 'Watchers');
   assert.equal(items.update(doc, { key: 'nowhere', newId: 'x' }), undefined);
 });

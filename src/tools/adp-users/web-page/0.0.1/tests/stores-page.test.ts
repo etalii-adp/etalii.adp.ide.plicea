@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { Item, ProjectStorage } from '../../../../../core/storage';
 import type { PageDocument } from '../document';
 import { sectionIdOf } from '../document';
-import { named, soon, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
+import { named, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
@@ -48,7 +48,12 @@ test('a component of the project is made of TypeScript files that each have thei
   for (const [x, f] of files) {
     project.content.file(x, f);
   }
-  await soon(400);
+  await storesUntil(
+    () =>
+      sources.every(x => project.content.text(x) !== undefined) &&
+      files.every(([x, f]) => project.content.file(x, f) !== undefined),
+    'the texts of the component did not arrive',
+  );
   for (const x of sources) {
     assert.ok(
       present(project.content.text(x), 'project.content.text(x)').length > 100 &&
@@ -70,7 +75,7 @@ test('a component of the project is made of TypeScript files that each have thei
   const home = named(project, 'Home');
   project.content.doc(shows);
   project.content.doc(home);
-  await soon(400);
+  await storesUntil(() => Boolean(project.content.doc(shows) && project.content.doc(home)), 'the pages did not arrive');
   const doc = present(project.content.doc<PageDocument>(shows), 'project.content.doc<PageDocument>(shows)');
   const own = doc.sections.filter(s => s.component);
   assert.deepEqual(
@@ -98,7 +103,7 @@ async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<
   return Object.fromEntries(
     PAGE_FILES.map(file => [
       file,
-      whole(present(project.content.file(item, file), 'project.content.file(item, file)').text ?? ''),
+      whole(present(project.content.file(item, file), 'project.content.file(item, file)').text),
     ]),
   );
 }
@@ -117,7 +122,7 @@ test('a web page shows as its three files, written from its document, and a chan
 
   /* a section is added, as the Toolbox adds one: second, with an id of its own */
   project.content.doc(home);
-  await soon(400);
+  await storesUntil(() => Boolean(project.content.doc(home)), 'the page did not arrive');
   const doc = structuredClone(
     present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)'),
   ) as PageDocument;

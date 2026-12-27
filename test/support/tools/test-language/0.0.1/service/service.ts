@@ -1,11 +1,7 @@
 /* What the language of the tests says of itself to the service (src/core/platform/service/statement.ts, ToolService): a
    call that says which file it was asked for, and one that tells what is wrong in files as a language service does. */
-import {
-  ToolFetchable,
-  type FoundInFile,
-  type ToolCalls,
-  type ToolFound,
-} from '../../../../../../src/core/platform/service/tool-service';
+import { ToolFetchable, type ToolCalls, type ToolFound } from '../../../../../../src/core/platform/service/tool-call';
+import type { FoundInFile } from '../../../../../../src/core/platform/service/tool-service';
 import type { ToolService } from '../../../../../../src/core/platform/service/statement';
 import { languageCalls, type LanguageSaid } from '../../../../../../src/tools/ide/ide-language/0.0.1/public';
 import { named } from '../tool';

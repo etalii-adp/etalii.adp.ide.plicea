@@ -3,8 +3,9 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FoundInFile, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { callsOf } from '../../../ide-io/0.0.1/service/net';
-import { files, loopbackOf, networkOf, processesOf } from '../../../ide-io/0.0.1/service/public';
+import { callsOf } from '../../../ide-io/0.0.1/service/calls-of';
+import { files } from '../../../ide-io/0.0.1/service/public';
+import { loopbackOf, networkOf, processesOf } from '../../../ide-io/0.0.1/service/processes-of';
 import type { LanguageSaid, LanguageTold } from '../public';
 
 const SERVER = join(process.cwd(), 'src/tools/ide/ide-language/0.0.1/tests/server.mjs');

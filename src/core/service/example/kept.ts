@@ -4,7 +4,7 @@
    document that holds items of its own (an ontology model its entity types) names them in its file, as the form of its
    kind says (src/core/platform/service/inside.ts). */
 import { textFormOf } from '../../loader/documents';
-import { isOwnAdp } from '../../storage/rules';
+import { isOwnAdp } from '../../storage/rules/names-and-paths';
 import type { HeldItem } from '../../platform/service/inside';
 import { insideFormOf } from '../../loader/service/insides';
 

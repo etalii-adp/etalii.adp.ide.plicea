@@ -47,6 +47,7 @@ await build({
     contents: [
       "import './test/unit/tools-given';",
       "export * from './src/core/disk/settings';",
+      "export * from './src/core/disk/write-settings';",
       "export * from './src/core/disk/root-files';",
       "export * from './src/tools/adp-users/knowledge-designer/0.0.1/disk/disk';",
       "export { readScribbles, writeScribbles } from './src/tools/adp-users/knowledge-scribbles/0.0.1/disk/disk';",
@@ -68,7 +69,7 @@ await build({
 });
 const disk = await import(pathToFileURL(bundle).href);
 
-const QUERY = 'adp/analysis-query@0.0.1';
+const QUERY = 'adp/data-query-sql@0.0.1';
 const GROUP = 'adp/structure-group@0.0.1';
 const TABLE = 'adp/knowledge-designer@0.0.1';
 const SCRIBBLES = 'adp/knowledge-scribbles@0.0.1';

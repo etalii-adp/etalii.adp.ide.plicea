@@ -1,0 +1,15 @@
+# The transformers that carry more than they are rated for, by substation
+PREFIX atlas: <https://atlas.example/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?substation ?transformer ?load ?rating
+WHERE {
+  ?transformer a atlas:Transformer ;
+    rdfs:label ?name ;
+    atlas:feeds ?feeder ;
+    atlas:loadKw ?load ;
+    atlas:ratingKw ?rating .
+  ?feeder atlas:leaves ?substation .
+  FILTER (?load > ?rating)
+}
+ORDER BY ?substation DESC(?load)

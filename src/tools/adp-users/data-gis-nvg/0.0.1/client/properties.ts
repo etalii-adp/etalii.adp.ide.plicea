@@ -11,7 +11,8 @@ import {
   type Sheets,
 } from '../../../../../core/client/common/tool/kit';
 import { degree, withAttribute, withPlaces, withRemoved, type Settable } from '../format/edit';
-import { allOf, type Measure, type NvgElement } from '../format/read';
+import { allOf } from '../format/read-nvg';
+import type { Measure, NvgElement } from '../format/read';
 import { ELEMENT, keyOf, type NvgBox } from './shared';
 import { modifierRows, symbolRows } from './symbol-rows';
 import { symbolSetOf } from './tool-settings';

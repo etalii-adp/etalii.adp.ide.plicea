@@ -122,6 +122,7 @@ jobs:
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below); after them, in
           # part 1 the menus, the dialogs and the prompt queue, and in part 3 the documents of text and pictures
+          # and the reports
           - part: pages 1
             tests: >-
               E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs &&
@@ -142,7 +143,8 @@ jobs:
               node test/e2e/html.mjs &&
               node test/e2e/pdf.mjs &&
               node test/e2e/image.mjs &&
-              node test/e2e/svg.mjs
+              node test/e2e/svg.mjs &&
+              node test/e2e/reports.mjs
           # and, after them, the published online version on a clone against a stand-in of GitHub behind the relay's code
           # (etalii.adp spec 105): the published build, which carries no example, and the tests of the online version on it,
           # which run there only, since only the published build is what plicea.net serves

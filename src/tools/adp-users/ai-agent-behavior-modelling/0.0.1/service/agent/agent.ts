@@ -17,17 +17,10 @@ import {
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
-import { findingsOf, keywordOfNode, readBehavior, type AbmNode, type Behavior } from '../../format/body';
-import {
-  addNode,
-  moveNode,
-  removeNode,
-  setAttempts,
-  setKind,
-  setLabel,
-  setNotes,
-  type Edited,
-} from '../../format/edit';
+import { findingsOf, keywordOfNode, readBehavior } from '../../format/body';
+import type { AbmNode, Behavior } from '../../format/abm-shapes';
+import { addNode, setAttempts, setKind, setLabel, setNotes, type Edited } from '../../format/edit';
+import { moveNode, removeNode } from '../../format/move-node';
 import { arrange } from '../../format/arrange';
 import { registrationPath } from '../../format/registration';
 import { counted, isKind, KIND_IDS, KINDS, kindOf } from '../../format/kinds';

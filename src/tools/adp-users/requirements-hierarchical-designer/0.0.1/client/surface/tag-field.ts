@@ -78,7 +78,7 @@ export function useTagField(props: TagFieldProps): DrawnTagField {
   // designer's has, so typing searches at once.
   useEffect(() => {
     if (open) {
-      ref.current?.querySelector(`.${TAG_FIELD_LIST}`)?.scrollIntoView?.({ block: 'nearest' });
+      ref.current?.querySelector(`.${TAG_FIELD_LIST}`)?.scrollIntoView({ block: 'nearest' });
       ref.current?.querySelector<HTMLInputElement>(`.${TAG_FIELD_LIST} input`)?.focus();
     }
   }, [open]);

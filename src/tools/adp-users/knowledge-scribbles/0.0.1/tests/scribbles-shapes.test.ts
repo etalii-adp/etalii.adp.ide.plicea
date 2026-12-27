@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesShape } from '../document';
-import { dashesOf } from '../client/geometry';
+import { dashesOf } from '../client/geometry/traced';
 import { shapeLook } from '../client/objects';
 import { primitives, spelled } from '../client/primitives';
 
@@ -47,7 +47,7 @@ test('a shape has its fill, of the palette or a value, its line colour, its size
     dashes: dashesOf('dashed', 6, 'round'),
     forms: [{ form: { is: 'ellipse', cx: 100, cy: 50, rx: 100, ry: 50 }, fill: 'var(--yellow)' }],
   });
-  assert.ok(look?.dashes);
+  assert.ok(look.dashes);
   assert.equal(shapeLook(shape('basic/ellipse', { fill: '#12ab34' }))?.forms[0].fill, '#12ab34');
   assert.equal(shapeLook(shape('basic/ellipse', { fill: 'none' }))?.forms[0].fill, 'none');
   assert.equal(shapeLook(shape('basic/ellipse', { dash: 'dotted', size: 4 }))?.dashes, dashesOf('dotted', 4, 'round'));

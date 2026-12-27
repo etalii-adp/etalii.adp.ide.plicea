@@ -29,7 +29,7 @@ export function mountFollowing(open: (item: Item) => void): void {
       sharingShown.changed();
     }
     const shown = state.document;
-    const to = shown && following()?.leads(shown);
+    const to = following()?.leads(shown);
     const item = to ? byId(to) : undefined;
     if (item && item !== shown) {
       open(item);

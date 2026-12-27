@@ -2,7 +2,8 @@
    thread anew, sends a message into one, and tells the models and the plan usage. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolCall, ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { calls } from '../service/calls/calls';
 import { usageSaid } from '../service/calls/said';
 import { FIXTURES, fixtureIo } from './fixture-io';

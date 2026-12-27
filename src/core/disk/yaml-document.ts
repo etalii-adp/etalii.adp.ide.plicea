@@ -7,11 +7,13 @@
    holds the document alone, because its level says what it is.
 
    What was kept as JSON before is read as well, because JSON is YAML. Nothing here reads a disk. */
+import { perhaps } from '../platform/present';
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import type { DiskForm, TextForm } from '../platform/disk';
 import { IDENTITY, identityLines, identityOf } from './identity';
 import type { DocumentIdentity } from '../platform/adp-file';
-import { quoted, Unreadable, word } from './settings';
+import { quoted, word } from './write-settings';
+import { Unreadable } from './pairs-of';
 import type { Node } from 'yaml';
 
 type Values = Record<string, unknown>;
@@ -35,7 +37,7 @@ function flow(value: unknown): string {
     return members.length ? `{ ${members.map(([key, held]) => `${keyOf(key)}: ${flow(held)}`).join(', ')} }` : '{}';
   }
   /* a number, true, false or null, which YAML writes as JSON does; a number that is none is null there */
-  return JSON.stringify(value) ?? 'null';
+  return perhaps(JSON.stringify(value)) ?? 'null';
 }
 /* The lines of a list, an entry to a line. An entry that is itself a list with a list of lists in it, as the section of a
    form with its settings, has each of those on a line of its own as well. */

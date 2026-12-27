@@ -12,7 +12,7 @@ import { PAGE_CSS, PAGE_HTML, pageOf } from '../disk/disk';
 import { readPageHtml } from '../disk/html';
 import { readSettings } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { Content } from '../../../../../core/storage/gen/adp/storage/v1/content_pb';
-import { SETTINGS_FILE } from '../../../../../core/storage/rules';
+import { SETTINGS_FILE } from '../../../../../core/storage/rules/names-and-paths';
 import {
   cloneOfExamples,
   CODE,

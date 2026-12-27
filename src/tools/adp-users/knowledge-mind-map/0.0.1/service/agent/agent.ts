@@ -5,451 +5,58 @@
    that the agent can name it by its id afterwards and a map that is shared moves that one node. Nothing here reads a
    disk. The functions set a node's text mode and the map's too, and add, change and take away the notes of the map. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
-import type { MindMapDocument, MindNode } from '../../document';
 import {
-  addChild,
-  addNote,
-  changeNote,
-  COLOUR_VALUE,
-  COLOURS,
-  isTextMode,
-  mapMode,
+  type Doc,
+  copyOf,
+  describe,
+  everyNode,
+  modeOf,
+  nodeNamed,
+  noteColour,
+  noteNamed,
+  noteSize,
+  noteText,
+  pixels,
+  position,
+  quoted,
+  text,
+} from './describe';
+import {
+  COLOUR,
+  MODE,
+  NODE,
+  NOTE,
+  NOTE_COLOUR,
+  PLACE,
+  POSITION,
+  SIZE,
+  adding,
+  fn,
+  setDetails,
+} from './adding-functions';
+import { perhaps, present } from '../../../../../../core/platform/present';
+import {
   MODE_LABELS,
   NOTE_COLOURS,
-  NOTE_LONGEST,
-  NOTE_SIZE,
-  noteOf,
-  removeNote,
-  setMapMode,
   TEXT_MODES,
+  addNote,
+  changeNote,
+  isTextMode,
   moveTo,
   moveUnder,
-  newNodeId,
   nodeAt,
+  noteOf,
   parentOf,
-  pathOf,
   placeOf,
   remove,
+  removeNote,
+  setMapMode,
   whyNotUnder,
 } from '../../client/operations';
-import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
+import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
-import { present } from '../../../../../../core/platform/present';
-import { drop } from '../../../../../../core/platform/drop';
 
-type Doc = MindMapDocument;
-type Args = Readonly<Record<string, unknown>>;
-
-/* a copy of a document, which a function changes and answers, every node of it with an id */
-function copyOf(doc: Doc): Doc {
-  const copy = structuredClone(doc);
-  const named = (node: MindNode): void => {
-    node.id ??= newNodeId();
-    for (const child of node.children ?? []) {
-      named(child);
-    }
-  };
-  named(copy.root);
-  return copy;
-}
-
-const text = (args: Args, name: string, optional = false): string => {
-  const value = args[name];
-  if (typeof value === 'string' && value.trim()) {
-    return value.trim();
-  }
-  if (optional && (value === undefined || value === null || value === '')) {
-    return '';
-  }
-  throw new Error(`${name} is a text that is not empty.`);
-};
-/* a place among siblings, counted from 0; undefined where none was given */
-const position = (args: Args): number | undefined => {
-  const value = args.position;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
-    return value;
-  }
-  throw new Error('position is a whole number from 0: the place among the siblings, 0 for the first.');
-};
-/* a colour a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own colour away */
-const colourOf = (args: Args): string | undefined => {
-  const value = args.colour;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'string' && (value === '' || (COLOURS as readonly string[]).includes(value))) {
-    return value;
-  }
-  if (typeof value === 'string' && COLOUR_VALUE.test(value)) {
-    return value.toLowerCase();
-  }
-  throw new Error(`colour is one of ${COLOURS.join(', ')}, a value as #rrggbb, or "" to take it away.`);
-};
-
-/* a text mode, where one was given: one of the three, or "" for none of its own (a node shows in the map's) */
-const modeOf = (args: Args): string | undefined => {
-  const value = args.mode;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (value === '' || isTextMode(value)) {
-    return value;
-  }
-  throw new Error(`mode is one of ${TEXT_MODES.join(', ')}, or "" to show it in the map's mode.`);
-};
-/* a number of pixels, where one was given */
-const pixels = (args: Args, name: string): number | undefined => {
-  const value = args[name];
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'number' && Number.isFinite(value)) {
-    return Math.round(value);
-  }
-  throw new Error(`${name} is a number of pixels.`);
-};
-/* a size of a note, where one was given, within what a note can be */
-const noteSize = (args: Args, name: 'width' | 'height'): number | undefined => {
-  const value = pixels(args, name);
-  const least = NOTE_SIZE.least[name];
-  if (value !== undefined && (value < least || value > NOTE_SIZE.most)) {
-    throw new Error(`${name} is from ${least} to ${NOTE_SIZE.most} pixels.`);
-  }
-  return value;
-};
-/* the colour of a note, where one was given */
-const noteColour = (args: Args): string | undefined => {
-  const value = args.colour;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value === 'string' && (NOTE_COLOURS as readonly string[]).includes(value)) {
-    return value;
-  }
-  throw new Error(`colour is one of ${NOTE_COLOURS.join(', ')}.`);
-};
-/* the text of a note, where one was given */
-const noteText = (args: Args): string | undefined => {
-  const value = args.text;
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value !== 'string') {
-    throw new Error('text is the text of the note, in Markdown.');
-  }
-  if (value.length > NOTE_LONGEST) {
-    throw new Error(`text is ${NOTE_LONGEST} characters at most.`);
-  }
-  return value;
-};
-/* the id of a note of the map */
-function noteNamed(doc: Doc, args: Args): string {
-  const id = text(args, 'note');
-  if (noteOf(doc, id)) {
-    return id;
-  }
-  const ids = (doc.notes ?? []).map(note => note.id);
-  throw new Error(
-    ids.length ? `No note has the id "${id}". The notes are: ${ids.join(', ')}.` : 'The map has no notes.',
-  );
-}
-
-/* every node of a map with its path, in the order an outline reads them */
-function everyNode(doc: Doc): Array<{ path: string; node: MindNode }> {
-  const all: Array<{ path: string; node: MindNode }> = [];
-  const walk = (node: MindNode, path: string): void => {
-    all.push({ path, node });
-    (node.children ?? []).forEach((child, place) => {
-      walk(child, `${path}.${place}`);
-    });
-  };
-  walk(doc.root, 'r');
-  return all;
-}
-/* the path of a node, by its id or its text (case aside); refused where none or two have it */
-function nodeNamed(doc: Doc, named: string): string {
-  const all = everyNode(doc);
-  const byId = all.find(one => one.node.id === named);
-  if (byId) {
-    return byId.path;
-  }
-  const lower = named.toLowerCase();
-  const found = all.filter(one => one.node.text.toLowerCase() === lower);
-  if (found.length === 1) {
-    return found[0].path;
-  }
-  if (found.length > 1) {
-    throw new Error(`${found.length} nodes say "${named}": name one by its id.`);
-  }
-  const texts = all.map(one => `"${one.node.text}"`);
-  const listed =
-    texts.length > 40 ? `${texts.slice(0, 40).join(', ')} and ${texts.length - 40} more` : texts.join(', ');
-  throw new Error(`No node says "${named}". The nodes are: ${listed}.`);
-}
-const quoted = (node: MindNode | undefined): string => `"${node?.text ?? '?'}"`;
-
-/* the map in words: its central topic, and its nodes as an outline, each under the one it is indented under */
-export function describe(doc: Doc): string {
-  const lines: string[] = [];
-  const all = everyNode(doc);
-  lines.push(
-    `Central topic: "${doc.root.text}"${doc.root.id ? ` (id ${doc.root.id})` : ''}${doc.root.mode ? `, text mode ${doc.root.mode}` : ''}${doc.root.note ? `, note: ${JSON.stringify(doc.root.note)}` : ''}`,
-    `Text mode of the map: ${mapMode(doc)} (a node without a text mode of its own shows in it)`,
-    '',
-    `Nodes (${all.length - 1}), each indented under the node it is under, in their order among their siblings (position 0 first); a node has the colour of the branch it is in unless it says its own:`,
-  );
-  if (all.length === 1) {
-    lines.push('- none yet');
-  }
-  for (const { path, node } of all.slice(1)) {
-    const depth = path.split('.').length - 2;
-    const bits = [
-      node.id ? `id ${node.id}` : '',
-      node.colour ? `colour ${node.colour}` : '',
-      node.folded ? 'folded' : '',
-      node.mode ? `text mode ${node.mode}` : '',
-      node.note ? `note: ${JSON.stringify(node.note)}` : '',
-      node.link ? `link: ${node.link}` : '',
-    ].filter(Boolean);
-    lines.push(`${'  '.repeat(depth)}- "${node.text}"${bits.length ? ` (${bits.join(', ')})` : ''}`);
-  }
-  /* the notes, where it has any: a map without says nothing of them, as add_note tells how one is added */
-  const notes = doc.notes ?? [];
-  if (notes.length) {
-    lines.push(
-      '',
-      `Notes on the map (${notes.length}), each placed by its top left corner, in pixels from the middle of the central topic (x to the right, y down):`,
-      ...notes.map(
-        note =>
-          `- id ${note.id}, ${note.colour}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
-      ),
-    );
-  }
-  return lines.join('\n');
-}
-
-const fn = (
-  name: string,
-  description: string,
-  properties: AgentFunction<Doc>['parameters']['properties'],
-  required: string[],
-  run: AgentFunction<Doc>['run'],
-): AgentFunction<Doc> => ({ name, description, parameters: { type: 'object', properties, required }, run });
-
-const NODE = {
-  type: 'string',
-  description: 'A node: its id, or its text where no other node has that text. The central topic is a node too.',
-} as const;
-const POSITION = {
-  type: 'integer',
-  minimum: 0,
-  description:
-    'Its place among the branches of the node it is under, 0 for the first; after the last where none is given.',
-} as const;
-const MODE = {
-  type: 'string',
-  enum: ['', ...TEXT_MODES],
-  description: `Its text mode: ${TEXT_MODES.map(mode => `${mode} (${MODE_LABELS[mode]})`).join(', ')}; compact shows its text on one line cut short, expanded on one line as long as it is, multiline wrapped over as many lines as it takes. "" shows it in the map's text mode.`,
-} as const;
-const NOTE = { type: 'string', description: 'A note of the map, by its id.' } as const;
-const NOTE_COLOUR = {
-  type: 'string',
-  enum: [...NOTE_COLOURS],
-  description: 'The colour of the note.',
-} as const;
-const PLACE = (axis: 'x' | 'y') =>
-  ({
-    type: 'number',
-    description: `Where its top left corner is, in pixels from the middle of the central topic, ${axis === 'x' ? 'to the right (less than 0 to the left)' : 'down (less than 0 up)'}.`,
-  }) as const;
-const SIZE = (side: 'width' | 'height') =>
-  ({
-    type: 'integer',
-    minimum: NOTE_SIZE.least[side],
-    maximum: NOTE_SIZE.most,
-    description: `Its ${side} in pixels.`,
-  }) as const;
-const COLOUR = {
-  type: 'string',
-  description: `Its own colour: one of ${COLOURS.join(', ')}, or a value as #rrggbb; "" takes it away, and it has the colour of its branch.`,
-} as const;
-
-/* sets what a node says besides its text, as given: an empty text takes a note, a link or a colour away */
-function setDetails(node: MindNode, args: Args): string[] {
-  const said: string[] = [];
-  for (const key of ['note', 'link'] as const) {
-    const value = args[key];
-    if (value === undefined || value === null) {
-      continue;
-    }
-    if (typeof value !== 'string') {
-      throw new Error(`${key} is a text; "" takes it away.`);
-    }
-    if (value.trim()) {
-      node[key] = value.trim();
-    } else {
-      drop(node, key);
-    }
-    said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
-  }
-  const colour = colourOf(args);
-  if (colour !== undefined) {
-    if (colour) {
-      node.colour = colour;
-    } else {
-      delete node.colour;
-    }
-    said.push(colour ? `coloured ${colour}` : 'its own colour taken away');
-  }
-  const mode = modeOf(args);
-  if (mode !== undefined) {
-    if (isTextMode(mode)) {
-      node.mode = mode;
-    } else {
-      delete node.mode;
-    }
-    said.push(mode ? `text mode ${mode}` : "shown in the map's text mode");
-  }
-  return said;
-}
-
-export const functions: ReadonlyArray<AgentFunction<Doc>> = [
-  fn(
-    'add_node',
-    'Adds a node under another node: a branch of the central topic, or of any node under it. The node it goes under is unfolded to show it.',
-    {
-      parent: NODE,
-      text: { type: 'string', description: 'What the node says: a few words.' },
-      position: POSITION,
-      note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
-      link: { type: 'string', description: 'A link to another document or an https address.' },
-      colour: COLOUR,
-      mode: MODE,
-    },
-    ['parent', 'text'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const parent = nodeNamed(doc, text(args, 'parent'));
-      const said = text(args, 'text');
-      const place = position(args);
-      const last = addChild(doc, parent, said);
-      const path = place === undefined ? last : moveTo(doc, last, place);
-      const details = setDetails(present(nodeAt(doc, path), 'nodeAt(doc, path)'), args);
-      const added = present(nodeAt(doc, path), 'nodeAt(doc, path)');
-      return {
-        document: doc,
-        said: `Added "${said}" (id ${added.id}) under ${quoted(nodeAt(doc, parent))} at position ${placeOf(path)}${details.length ? `, ${details.join(', ')}` : ''}.`,
-        label: `Add ${said}`,
-      };
-    },
-  ),
-  fn(
-    'add_nodes',
-    'Adds several nodes under one node at once, in the order given, after its last branch.',
-    {
-      parent: NODE,
-      texts: { type: 'array', items: { type: 'string' }, description: 'What each node says, in their order.' },
-    },
-    ['parent', 'texts'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const parent = nodeNamed(doc, text(args, 'parent'));
-      const texts = Array.isArray(args.texts) ? args.texts : [];
-      if (!texts.length || texts.some(one => typeof one !== 'string' || !one.trim())) {
-        throw new Error('texts is a list of texts that are not empty, one at least.');
-      }
-      const ids = (texts as string[]).map(
-        one =>
-          present(nodeAt(doc, addChild(doc, parent, one.trim())), 'nodeAt(doc, addChild(doc, parent, one.trim()))').id,
-      );
-      return {
-        document: doc,
-        said: `Added ${ids.length} node${ids.length === 1 ? '' : 's'} under ${quoted(nodeAt(doc, parent))}: ${(texts as string[]).map((one, at) => `"${one.trim()}" (id ${ids[at]})`).join(', ')}.`,
-        label: `Add ${ids.length} under ${present(nodeAt(doc, parent), 'nodeAt(doc, parent)').text}`,
-      };
-    },
-  ),
-  fn(
-    'import_nodes',
-    `Imports many nodes at once, in the order given, as one change: a whole outline, each node under a node of the map or under one earlier in the list, after its last branch. A node that does not fit what this function takes refuses the call, with where and why; one that fits and cannot be added is refused alone, with its place in the list and why, and the others are imported. ${MOST_IMPORTED} at most in one call.`,
-    {
-      parent: {
-        ...NODE,
-        description:
-          'The node every node of the list goes under where it names no parent of its own; the central topic where none is given.',
-      },
-      nodes: {
-        type: 'array',
-        minItems: 1,
-        maxItems: MOST_IMPORTED,
-        description: 'The nodes to import, each after the node it goes under.',
-        items: {
-          type: 'object',
-          properties: {
-            text: { type: 'string', description: 'What the node says: a few words.' },
-            key: {
-              type: 'string',
-              description:
-                'A name of your own for it, unique in this list, by which a later node of the list names it as its parent.',
-            },
-            parent: {
-              ...NODE,
-              description:
-                'The node it goes under: one of the map (its id or text), or the key of one earlier in this list.',
-            },
-            note: { type: 'string', description: 'A longer note, which shows where the pointer rests on the node.' },
-            link: { type: 'string', description: 'A link to another document or an https address.' },
-            colour: COLOUR,
-            mode: MODE,
-          },
-          required: ['text'],
-        },
-      },
-    },
-    ['nodes'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const named = text(args, 'parent', true);
-      const first = named
-        ? present(
-            present(nodeAt(doc, nodeNamed(doc, named)), 'nodeAt(doc, nodeNamed(doc, named))').id,
-            "present(nodeAt(doc, nodeNamed(doc, named)), 'nodeAt(doc, ...",
-          )
-        : present(doc.root.id, 'doc.root.id');
-      const keys = new Map<string, string>();
-      const { taken, refused } = importEach(args, 'nodes', entry => {
-        const said = text(entry, 'text');
-        const key = text(entry, 'key', true);
-        if (key && keys.has(key)) {
-          throw new Error(`the key "${key}" is an earlier node's already.`);
-        }
-        const own = text(entry, 'parent', true);
-        const parent = !own
-          ? present(pathOf(doc, first), 'pathOf(doc, first)')
-          : keys.has(own)
-            ? present(
-                pathOf(doc, present(keys.get(own), 'keys.get(own)')),
-                "pathOf(doc, present(keys.get(own), 'keys.get(own)'))",
-              )
-            : nodeNamed(doc, own);
-        /* what it says besides its text is checked before anything is added */
-        setDetails({ text: said }, entry);
-        const node = present(nodeAt(doc, addChild(doc, parent, said)), 'nodeAt(doc, addChild(doc, parent, said))');
-        setDetails(node, entry);
-        if (key) {
-          keys.set(key, present(node.id, 'node.id'));
-        }
-      });
-      return {
-        document: doc,
-        said: [`Imported ${taken} node${taken === 1 ? '' : 's'}.`, refusedSaid(refused)].filter(Boolean).join(' '),
-        label: `Import ${taken} node${taken === 1 ? '' : 's'}`,
-      };
-    },
-  ),
+const changing: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'change_node',
     'Changes what a node says, its note, its link, its own colour, its text mode, or whether it is folded (its branches hidden). What is not given stays as it is.',
@@ -663,11 +270,13 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   }),
 ];
 
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [...adding, ...changing];
+
 const isDocument = (value: unknown): value is Doc =>
   typeof value === 'object' &&
   value !== null &&
   typeof (value as Doc).root === 'object' &&
-  (value as Doc).root !== null &&
+  perhaps<unknown>((value as Doc).root) !== null &&
   typeof (value as Doc).root.text === 'string';
 
 export const agent: AgentForm<Doc> = {

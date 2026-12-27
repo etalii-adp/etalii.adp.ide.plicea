@@ -104,12 +104,7 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
     if (
       om.kind === 'OMATTR' &&
       om.id &&
-      om.pairs.some(
-        pair =>
-          pair.key.kind === 'OMS' &&
-          pair.key.cd === SHEET_CD &&
-          (pair.key.name === 'step' || pair.key.name === 'relation'),
-      )
+      om.pairs.some(pair => pair.key.cd === SHEET_CD && (pair.key.name === 'step' || pair.key.name === 'relation'))
     ) {
       stepIds.add(om.id);
     }
@@ -161,7 +156,6 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
     if (om.kind === 'OMATTR') {
       for (const pair of om.pairs) {
         if (
-          pair.key.kind === 'OMS' &&
           pair.key.cd === SHEET_CD &&
           pair.key.name === 'from' &&
           pair.value.kind === 'OMSTR' &&

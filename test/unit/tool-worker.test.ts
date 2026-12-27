@@ -12,13 +12,8 @@ import { join } from 'node:path';
 import { mock, test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { lender, type LendAsked } from '../../src/core/service/backends/worker/lent';
-import {
-  packageRefused,
-  setWithLoaded,
-  setWithout,
-  type Statements,
-  type ToolPackage,
-} from '../../src/core/loader/loaded';
+import { packageRefused, type ToolPackage } from '../../src/core/loader/package-said';
+import { setWithLoaded, setWithout, type Statements } from '../../src/core/loader/tool-sets';
 import { provideTools, userTools, type ToolWorking } from '../../src/core/loader/set';
 import type { StartWorker, WorkAnswered, WorkAsked, WorkerHeard } from '../../src/core/platform/service/tool-work';
 import { GIVEN } from '../../src/core/service/workspace/tools-given';

@@ -8,7 +8,7 @@ import { Refused } from '../../storage/backend';
 import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../storage/changes';
 import { newShortGuid } from '../../storage/ids';
 import { gitHost } from '../port';
-import { present } from '../../platform/present';
+import { perhaps, present } from '../../platform/present';
 import { drop } from '../../platform/drop';
 
 export interface Changelist {
@@ -43,7 +43,7 @@ export function listsOf(kept: string | null): Lists {
   }
   const changelists: Changelist[] = [];
   for (const one of Array.isArray(read.changelists) ? read.changelists : []) {
-    if (!one || !text(one.id) || !text(one.name)) {
+    if (!perhaps(one) || !text(one.id) || !text(one.name)) {
       continue;
     }
     if (changelists.some(list => list.id === one.id || list.name.toLowerCase() === one.name.trim().toLowerCase())) {

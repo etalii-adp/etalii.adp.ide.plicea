@@ -38,6 +38,23 @@ async function page(
 }
 /* long enough for an answer that was asked for to have arrived */
 const later = (ms = 40): Promise<void> => wait(ms);
+/* waits until a page has heard what git says of its project and was told nothing more for a while: on a busy computer
+   that takes longer than a fixed wait allows for */
+async function quiet(project: ProjectStorage, told: () => number): Promise<void> {
+  const by = Date.now() + 10_000;
+  let last = told();
+  let since = Date.now();
+  while (Date.now() < by) {
+    await wait(20);
+    if (told() !== last || !project.git.commits.length || !project.git.refs.length) {
+      last = told();
+      since = Date.now();
+    } else if (Date.now() - since >= 300) {
+      return;
+    }
+  }
+  throw new Error('The page did not come to rest.');
+}
 /* what was said in a conversation, once it has arrived; with `answered`, once the agent has answered: an answer that
    reads git takes longer on a busy computer, so it may take up to ten seconds */
 async function said(project: ProjectStorage, id: string, answered = 0) {
@@ -77,7 +94,8 @@ test('a question starts a conversation, and the answer arrives later as a change
   const other = await page(server);
   const count = project.agent.conversations.length;
   /* what the service tells of the project by itself once it is open, as what git says, has been told by now */
-  await wait(300);
+  await quiet(project, told);
+  await quiet(other.project, other.told);
   const toldBefore = told() + other.told();
   const id = await project.agent.ask('  What is wrong in this project?  ');
   assert.equal(project.agent.conversations.length, count + 1);
@@ -122,7 +140,7 @@ test('the agent answers from the project as it is', async () => {
   );
   assert.match(
     await ask('Where is the outage map?'),
-    /^48 items have that in their names:\n• Outage map, web page in Pages\n• Live outage map, TypeScript component in Components\n/,
+    /^49 items have that in their names:\n• Outage map, web page in Pages\n• Live outage map, TypeScript component in Components\n/,
   );
   assert.match(await ask('Where is the zeppelin?'), /^Nothing in .+ has "zeppelin" in its name\.$/);
   assert.match(await ask('Can we release?'), /The run button starts Deploy to staging\./);
@@ -134,7 +152,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 528 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 536 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);

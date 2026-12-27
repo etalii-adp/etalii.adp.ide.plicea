@@ -9,7 +9,7 @@ import {
   ConversationSchema,
   MentionSchema,
 } from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
-import { mentionedIn } from '../../src/core/service/workspace/agent/tools';
+import { mentionedIn } from '../../src/core/service/workspace/agent/tools/agent-tools';
 
 const PILOT = create(MentionSchema, {
   itemId: 'doc1',

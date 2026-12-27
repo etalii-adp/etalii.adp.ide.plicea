@@ -3,7 +3,7 @@
    another one than is open, a character that is no sign of LilyPond. */
 import type { Token, Tree } from '@etalii/lark';
 import { parseLily } from './grammar';
-import { lexLily } from './lexer';
+import { lexLily } from './lex-lily';
 import { present } from '../../../../../core/platform/present';
 
 export interface Fault {

@@ -5,9 +5,11 @@ import { test } from 'node:test';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { present } from '../../../../../core/platform/present';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
-import { gltfAgent, usdAgent } from '../backend/agent';
+import { gltfAgent } from '../backend/gltf-agent';
+import { usdAgent } from '../backend/agent';
 import { glbParts, gltfOf } from '../gltf/read';
-import { eachPrim, metaOf, readUsd, textsOf } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
+import { metaOf, textsOf } from '../usd/read';
 import { transformOf } from '../usd/xform';
 import { LAYER, triangleBuffer, triangleGlb, triangleGltf } from './samples';
 
@@ -26,7 +28,7 @@ test('every function says what it does and asks for typed values, never a text o
     assert.match(agent.name, /^[a-z_]+$/);
     for (const one of agent.functions) {
       assert.ok(one.meta?.title && one.meta.effect, one.name);
-      for (const [name, parameter] of Object.entries(one.parameters.properties ?? {})) {
+      for (const [name, parameter] of Object.entries(one.parameters.properties)) {
         assert.notEqual((parameter as { type?: string }).type, 'object', `${one.name}.${name}`);
       }
     }
@@ -114,7 +116,7 @@ test('the agent reads and changes a glTF model, and its file stays written as it
   const json = gltfOf(text);
   assert.deepEqual(json.nodes?.[1]?.translation, [3, 1, 0]);
   assert.deepEqual(json.materials?.[0]?.pbrMetallicRoughness, { baseColorFactor: [0, 1, 0, 1], roughnessFactor: 0.2 });
-  assert.deepEqual(json.nodes?.[2], { name: 'Second flag', mesh: 0, translation: [1, 1, 0] });
+  assert.deepEqual(json.nodes[2], { name: 'Second flag', mesh: 0, translation: [1, 1, 0] });
   /* two spaces a level and a line at its end, as before */
   assert.ok(text.startsWith('{\n  "asset"') && text.endsWith('}\n'));
   assert.throws(() => run(agent, before, 'place_node', { node: 'nodes/7', position: [0, 0, 0] }), /no node/);

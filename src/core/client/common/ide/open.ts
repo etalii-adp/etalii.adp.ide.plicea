@@ -3,7 +3,8 @@
 import { sharing } from './sharing';
 import { show } from './docks';
 import { shownNow } from './following';
-import { asText, fileUnder, isWindowTab, rootItem } from './model';
+import { asText, fileUnder, isWindowTab } from './model/shown-items';
+import { rootItem } from './model';
 import { PLACES_OF } from './places';
 import { pagePortal } from './portal';
 import { changes, state, toolChanged, update } from './state';

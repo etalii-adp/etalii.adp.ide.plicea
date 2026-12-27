@@ -3,7 +3,8 @@
 import { ignored as letGo } from '../../log';
 import { decoder } from './file-system';
 import { indexOf } from './index-file';
-import { filesOf, refuse, mode, type Leaf, type Who, type Repository } from './repository';
+import { filesOf, refuse, mode, type Leaf, type Who } from './repository';
+import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 
 /* what work gives */

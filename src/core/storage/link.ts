@@ -13,7 +13,7 @@ import { Refused, type Backend, type BackendState } from './backend';
 import type { Event } from './gen/adp/storage/v1/envelope_pb';
 import { newCallId } from './ids';
 import { Listeners } from './listeners';
-import { session } from './local';
+import { session } from './local/session-kept';
 
 /* after this long without an answer the page says it is waiting */
 const WAITING_MS = 350;

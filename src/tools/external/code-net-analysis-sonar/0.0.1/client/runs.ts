@@ -11,7 +11,7 @@ import {
   startOutput,
   type Writing,
 } from '../../../../ide/ide-console/0.0.1/client/public';
-import type { Analysed, State } from '../service/calls/calls';
+import type { Analysed, State } from '../service/calls/state';
 import { ordered } from '../model/query';
 import {
   DONE,

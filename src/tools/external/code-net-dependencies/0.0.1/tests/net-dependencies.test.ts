@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { adp, commit, onProject, tempFolder, until, write } from '../../../../../../test/support/for-tools';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { files, offerIo, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { offerIo, processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import {
   analysisOf,
   holds,

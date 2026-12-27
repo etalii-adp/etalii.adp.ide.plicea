@@ -9,7 +9,8 @@ import type { AgentParameters } from '../../src/core/platform/service/agent';
 import { withMeta } from '../../src/core/platform/service/agent-kit';
 import { agentForms } from '../../src/core/loader/service/agents';
 import { userTools } from '../../src/core/loader/set';
-import { annotationsOf, toldOf, wrongArgs } from '../../src/core/service/workspace/agent/tools';
+import { annotationsOf, toldOf } from '../../src/core/service/workspace/agent/tools/agent-tools';
+import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 
 const withItem = (parameters: AgentParameters): AgentParameters => ({
   type: 'object',

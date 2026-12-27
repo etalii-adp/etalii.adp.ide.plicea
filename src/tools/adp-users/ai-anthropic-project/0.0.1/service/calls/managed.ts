@@ -2,6 +2,7 @@
    as projects, and each agent's sessions as its threads, with the Claude API key of the tool's settings. The chosen
    session is followed by its stream of events, and the list of sessions is read again every half minute. A message is
    sent into a session as a user.message event; the model is the agent's own and cannot be chosen. */
+import { isAborted } from '../../../../../../core/platform/aborted';
 import { askJson, askStream, queryOf, type Ask } from './http';
 import { readEvents } from './sse';
 import {
@@ -219,7 +220,7 @@ export class ManagedSource implements Source {
           changed(`messages:${thread}`);
         });
       } catch {
-        if (signal.aborted) {
+        if (isAborted(signal)) {
           return;
         }
       }

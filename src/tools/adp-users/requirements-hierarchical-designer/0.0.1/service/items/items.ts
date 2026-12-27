@@ -9,7 +9,9 @@ import {
   type ItemsForm,
   type LinkableItem,
 } from '../../../../../../core/platform/service/items';
-import { readBody, withLink, type Body, type Entry } from '../../format/body';
+import { readBody } from '../../format/read-body';
+import { withLink } from '../../format/with-link';
+import type { Body, Entry } from '../../format/body';
 import { textNow } from '../../format/former';
 import { apply } from '../../format/operations';
 

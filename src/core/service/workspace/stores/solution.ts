@@ -7,28 +7,15 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { Solution, type ChildrenSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
-import {
-  add,
-  adopt,
-  convert,
-  link,
-  move,
-  remove,
-  addFile,
-  rename,
-  renameFile,
-  setAccepts,
-  setColour,
-  setEntryKey,
-  setTools,
-  setIcon,
-  setRef,
-  type Worked,
-} from '../hierarchy';
+import { add, adopt, convert } from '../hierarchy/add';
+import { link, setAccepts, setColour, setEntryKey, setTools, setIcon, setRef } from '../hierarchy';
+import { move, remove, addFile, renameFile } from '../hierarchy/move';
+import { rename } from '../hierarchy/rename';
+import type { Worked } from '../hierarchy/sheets';
 import type { DiskProject } from '../project';
 import type { Node } from '../nodes';
 import { carryOut, inTurn } from './history';
-import { linkSteps } from './content';
+import { linkSteps } from './content/saving';
 import { nodeOf } from './node-of';
 import { sent, type Opened } from './opened';
 import type { Workspace } from './shared';

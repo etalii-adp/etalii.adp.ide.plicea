@@ -2,7 +2,8 @@
    added before the end tag of the root or a group with the indentation of its siblings, one taken out with its line, an
    attribute set or taken out where it is written. Everything else of the file, comments, foreign attributes, metadata,
    extension and ExtendedData, stays byte for byte as it was. */
-import { allOf, type NvgDocument, type NvgElement } from './read';
+import { allOf, type NvgDocument } from './read-nvg';
+import type { NvgElement } from './read';
 import { present } from '../../../../../core/platform/present';
 
 /* what replaces the text from start up to end */

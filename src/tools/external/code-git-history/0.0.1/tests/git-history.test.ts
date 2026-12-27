@@ -24,7 +24,7 @@ import {
   type Touched,
 } from '../model/history';
 import { packed, radiusOf } from '../model/layout';
-import { Scene } from '../model/scene';
+import { Scene } from '../model/scene-class';
 import { saidOf, touchedIn, type Summary } from '../service/calls/calls';
 
 const START = Date.UTC(2026, 0, 1) / 1000;

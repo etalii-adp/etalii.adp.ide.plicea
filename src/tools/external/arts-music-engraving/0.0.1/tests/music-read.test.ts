@@ -3,9 +3,9 @@
    cadenzas, and bar checks that do not add up. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readScore } from '../format/read';
+import { readScore } from '../format/read-score';
 import { pitchOf, nameOf, marksOf, semitones } from '../format/pitch';
-import { placeScore, voicesOf, eventsOf } from '../model/place';
+import { placeScore, voicesOf, eventsOf } from '../model/place-score';
 import { text } from '../model/rational';
 import type { Score } from '../model/types';
 import { present } from '../../../../../core/platform/present';

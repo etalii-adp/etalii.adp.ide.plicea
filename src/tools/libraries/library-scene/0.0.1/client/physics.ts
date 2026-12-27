@@ -80,7 +80,7 @@ export function tryOut({ THREE }: ThreeKit, physical: Physical, ready: () => voi
         return;
       }
       const mesh = one as Three.Mesh;
-      if (mesh.isMesh) {
+      if ('isMesh' in one) {
         mesh.geometry.computeBoundingBox();
         const box = mesh.geometry.boundingBox;
         if (box && !box.isEmpty()) {

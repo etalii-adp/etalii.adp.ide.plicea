@@ -12,6 +12,8 @@ let connected: Storage;
 export const pageStorage = (): Storage => connected;
 let opened: ProjectStorage;
 export const openedProject = (): ProjectStorage => opened;
+/* the same where a page may show before any project is open */
+export const projectIfOpen = (): ProjectStorage | undefined => opened;
 
 /* Connects, and opens the project the visit remembers, or the one that was open last. False when there is none to
    open. */

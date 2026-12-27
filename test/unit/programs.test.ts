@@ -9,7 +9,8 @@ import { test } from 'node:test';
 import { programNamed, variableRefused, variablesIn } from '../../src/core/platform/programs';
 import { offerToolCalls } from '../../src/core/service/workspace/tool-calls';
 import type { ToolCallIo, ToolOffer } from '../../src/core/platform/service/tool-service';
-import { files, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
 import { withNotes, page } from '../support/stores';
 import { refused } from './support';
 

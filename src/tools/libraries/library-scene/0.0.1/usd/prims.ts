@@ -1,0 +1,280 @@
+/* Edits of the prims of a USD layer: adding, renaming, removing and what is said of them. */
+import { type Span, type UsdLayer, type UsdMeta, type UsdPrim, isPrimName, metaOf } from './read';
+import { parentPath, readUsd } from './read-usd';
+
+export interface Edited {
+  readonly text: string;
+  /* the prims the change made or is about, by their paths as they are afterwards */
+  readonly paths: readonly string[];
+}
+export const INDENT = '    ';
+
+/* ---- writing values ---- */
+
+/** A number as a layer writes it: no more decimals than it needs, six at most. */
+export function numberSaid(value: number): string {
+  if (!Number.isFinite(value)) {
+    return value > 0 ? 'inf' : value < 0 ? '-inf' : 'nan';
+  }
+  const rounded = Math.round(value * 1e6) / 1e6;
+  return Object.is(rounded, -0) ? '0' : String(rounded);
+}
+export const tupleSaid = (values: readonly number[]): string => `(${values.map(numberSaid).join(', ')})`;
+export const textSaid = (text: string): string =>
+  `"${text.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n')}"`;
+/** The name of a file as a layer writes it; refused where it holds what would end it. */
+export function assetSaid(asset: string, prim?: string): string {
+  if (/[@\n\r]/.test(asset)) {
+    throw new Error('The name of a file holds no @ and no end of a line.');
+  }
+  if (prim !== undefined && !/^\/[A-Za-z0-9_/]*$/.test(prim)) {
+    throw new Error(`"${prim}" is no path of a prim.`);
+  }
+  return `@${asset}@${prim ? `<${prim}>` : ''}`;
+}
+
+/* ---- the text around a place ---- */
+
+const lineStart = (text: string, at: number): number => text.lastIndexOf('\n', at - 1) + 1;
+export const lineEnd = (text: string, at: number): number => {
+  const end = text.indexOf('\n', at);
+  return end < 0 ? text.length : end;
+};
+/* what a line is indented with, where only blanks stand before a place on it */
+export function indentAt(text: string, at: number): string {
+  const before = text.slice(lineStart(text, at), at);
+  return /^[ \t]*$/.test(before) ? before : (/^[ \t]*/.exec(before)?.[0] ?? '');
+}
+export const newline = (text: string): string => (text.includes('\r\n') ? '\r\n' : '\n');
+export const splice = (text: string, span: Span, put: string): string =>
+  text.slice(0, span.start) + put + text.slice(span.end);
+/* a statement with the whole of its line where it has the line to itself, so that taking it away leaves no empty line */
+export function wholeLines(text: string, span: Span): Span {
+  const start = lineStart(text, span.start);
+  const end = lineEnd(text, span.end);
+  const alone = /^[ \t]*$/.test(text.slice(start, span.start)) && /^[ \t;]*\r?$/.test(text.slice(span.end, end));
+  return alone ? { start, end: Math.min(text.length, end + 1) } : span;
+}
+
+/* The prim at a path, or why there is none. */
+export function primAt(layer: UsdLayer, path: string): UsdPrim {
+  const prim = layer.byPath.get(path);
+  if (!prim) {
+    throw new Error(`The scene has no prim "${path}".`);
+  }
+  if (prim.inVariant) {
+    throw new Error(`"${path}" is written inside a variant: change it in the text of the file.`);
+  }
+  return prim;
+}
+/* A layer that can be read, or why it cannot be edited. */
+export function readable(text: string): UsdLayer {
+  const layer = readUsd(text);
+  const error = layer.findings.find(one => one.severity === 'error');
+  if (error) {
+    throw new Error(`The file cannot be changed while it has a mistake: ${error.message} (line ${error.line}).`);
+  }
+  return layer;
+}
+/* a name no prim under a parent has, made of the one asked for */
+export function freeName(layer: UsdLayer, parent: string, wanted: string): string {
+  const base = wanted.replace(/[^A-Za-z0-9_]/g, '_').replace(/^(?=\d)/, '_') || 'Prim';
+  const taken = new Set((parent ? (layer.byPath.get(parent)?.children ?? []) : layer.prims).map(one => one.name));
+  if (!taken.has(base)) {
+    return base;
+  }
+  const stem = base.replace(/(?<![_\d])_?\d+$/, '');
+  for (let count = 2; ; count++) {
+    if (!taken.has(`${stem}_${count}`)) {
+      return `${stem}_${count}`;
+    }
+  }
+}
+
+/* ---- prims ---- */
+
+export interface NewPrim {
+  readonly type: string;
+  readonly name: string;
+  /* the lines of its metadata, as `kind = "component"`, and of its properties, as `double radius = 0.5` */
+  readonly metadata?: readonly string[];
+  readonly properties?: readonly string[];
+}
+function primText({ type, name, metadata = [], properties = [] }: NewPrim, indent: string, nl: string): string {
+  const head = `${indent}def ${type ? `${type} ` : ''}"${name}"`;
+  const meta = metadata.length
+    ? ` (${nl}${metadata.map(line => `${indent}${INDENT}${line}`).join(nl)}${nl}${indent})`
+    : '';
+  const body = properties.map(line => `${indent}${INDENT}${line}${nl}`).join('');
+  return `${head}${meta}${nl}${indent}{${nl}${body}${indent}}${nl}`;
+}
+/* the place a new child of a prim is written at, before its closing brace, and what it is indented with */
+export function childPlace(text: string, parent: UsdPrim): { at: number; indent: string; before: string } {
+  const nl = newline(text);
+  const indent = indentAt(text, parent.span.start) + INDENT;
+  const closing = parent.body.end;
+  const start = lineStart(text, closing);
+  if (/^[ \t]*$/.test(text.slice(start, closing))) {
+    return { at: start, indent, before: '' };
+  }
+  /* { } on one line: the brace gets a line of its own */
+  return { at: closing, indent, before: nl };
+}
+
+/** Adds a prim under a parent, or at the top of the layer where the parent is ''. Its name is made free. */
+export function addPrim(text: string, parent: string, prim: NewPrim): Edited {
+  const layer = readable(text);
+  if (prim.type && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(prim.type)) {
+    throw new Error(`"${prim.type}" is no type of a prim.`);
+  }
+  const name = freeName(layer, parent, prim.name);
+  const nl = newline(text);
+  if (!parent) {
+    const head = text.trim() ? text.trimEnd() + nl + nl : `#usda 1.0${nl}${nl}`;
+    return { text: head + primText({ ...prim, name }, '', nl), paths: [`/${name}`] };
+  }
+  const into = primAt(layer, parent);
+  const { at, indent, before } = childPlace(text, into);
+  const closingIndent = indentAt(text, into.span.start);
+  const blank = into.children.length || into.properties.length ? nl : '';
+  const put = before
+    ? `${nl}${primText({ ...prim, name }, indent, nl)}${closingIndent}`
+    : `${blank}${primText({ ...prim, name }, indent, nl)}`;
+  return { text: text.slice(0, at) + put + text.slice(at), paths: [`${parent}/${name}`] };
+}
+
+/* of some paths, those that are under none of the others */
+export function topmost(paths: readonly string[]): string[] {
+  const all = [...new Set(paths)];
+  return all.filter(path => !all.some(other => other !== path && path.startsWith(`${other}/`)));
+}
+
+/** Takes prims away, with everything under them. */
+export function removePrims(text: string, paths: readonly string[]): Edited {
+  const layer = readable(text);
+  const spans = topmost(paths)
+    .map(path => primAt(layer, path))
+    .map(prim => {
+      const whole = wholeLines(text, prim.span);
+      /* with the empty line before it, so that none is left double */
+      const before = lineStart(text, whole.start - 1);
+      return whole.start > 0 && /^[ \t]*\r?\n$/.test(text.slice(before, whole.start))
+        ? { start: before, end: whole.end }
+        : whole;
+    })
+    .sort((one, other) => other.start - one.start);
+  let now = text;
+  for (const span of spans) {
+    now = splice(now, span, '');
+  }
+  return { text: now, paths: [] };
+}
+
+/* every place the text names a path, with what it names */
+function pathsNamed(text: string): Array<{ span: Span; path: string }> {
+  const found: Array<{ span: Span; path: string }> = [];
+  for (const match of text.matchAll(/<(\/[^>\n]*)>/g)) {
+    found.push({
+      span: { start: match.index + 1, end: match.index + 1 + (match[1]?.length ?? 0) },
+      path: match[1] ?? '',
+    });
+  }
+  return found;
+}
+/* the text with every path at or under one prim written as at or under another */
+export function repathed(text: string, from: string, to: string): string {
+  let now = text;
+  for (const { span, path } of pathsNamed(text).reverse()) {
+    if (path === from || path.startsWith(`${from}/`) || path.startsWith(`${from}.`)) {
+      now = splice(now, span, to + path.slice(from.length));
+    }
+  }
+  return now;
+}
+
+/** Gives a prim another name; what names it by its path in the layer follows, and so does defaultPrim. */
+export function renamePrim(text: string, path: string, name: string): Edited {
+  const layer = readable(text);
+  const prim = primAt(layer, path);
+  if (!isPrimName(name)) {
+    throw new Error(`"${name}" is no name of a prim: letters, digits and _, not starting with a digit.`);
+  }
+  if (name === prim.name) {
+    return { text, paths: [path] };
+  }
+  const parent = parentPath(path);
+  if ((parent ? (layer.byPath.get(parent)?.children ?? []) : layer.prims).some(one => one.name === name)) {
+    throw new Error(`A prim called "${name}" is there already.`);
+  }
+  const to = `${parent}/${name}`;
+  /* the paths first: they are after the name or before it, and the name's place is found again afterwards */
+  let now = repathed(text, path, to);
+  const again = readUsd(now).byPath.get(path) ?? prim;
+  now = splice(now, again.nameSpan, `"${name}"`);
+  const standing = metaOf(layer.metadata, 'defaultPrim');
+  if (!parent && standing?.value === prim.name) {
+    now = setLayerMeta(now, 'defaultPrim', textSaid(name)).text;
+  }
+  return { text: now, paths: [to] };
+}
+
+/** A copy of a prim beside it, with everything under it, under a name of its own. */
+export function duplicatePrim(text: string, path: string): Edited {
+  const layer = readable(text);
+  const prim = primAt(layer, path);
+  const parent = parentPath(path);
+  const name = freeName(layer, parent, prim.name);
+  const nl = newline(text);
+  const indent = indentAt(text, prim.span.start);
+  const copy =
+    text.slice(prim.span.start, prim.nameSpan.start) + `"${name}"` + text.slice(prim.nameSpan.end, prim.span.end);
+  const to = `${parent}/${name}`;
+  const at = prim.span.end;
+  const put = `${nl}${nl}${indent}${repathed(copy, path, to)}`;
+  return { text: text.slice(0, at) + put + text.slice(at), paths: [to] };
+}
+
+/* What is said of a prim or a layer, with one word of it changed. */
+export function metaSet(
+  text: string,
+  entries: readonly UsdMeta[],
+  metaSpan: Span | undefined,
+  after: number,
+  indent: string,
+  name: string,
+  value: string | null,
+  listOp?: string,
+): string {
+  const nl = newline(text);
+  const has = metaOf(entries, name);
+  if (has) {
+    return value === null ? splice(text, wholeLines(text, has.span), '') : splice(text, has.valueSpan, value);
+  }
+  if (value === null) {
+    return text;
+  }
+  const line = `${indent}${INDENT}${listOp ? `${listOp} ` : ''}${name} = ${value}`;
+  if (metaSpan) {
+    const close = metaSpan.end - 1;
+    const start = lineStart(text, close);
+    return /^[ \t]*$/.test(text.slice(start, close))
+      ? text.slice(0, start) + line + nl + text.slice(start)
+      : text.slice(0, close) + nl + line + nl + indent + text.slice(close);
+  }
+  return `${text.slice(0, after)} (${nl}${line}${nl}${indent})${text.slice(after)}`;
+}
+/** Sets a piece of metadata of the layer, as upAxis or defaultPrim, or takes it away where the value is null. */
+export function setLayerMeta(text: string, name: string, value: string | null): Edited {
+  const layer = readable(text);
+  const nl = newline(text);
+  if (!layer.metaSpan && value !== null) {
+    const header = /^#usda[^\n]*/.exec(text);
+    const at = header ? header[0].length : 0;
+    const head = header ? '' : `#usda 1.0`;
+    return {
+      text: `${head}${text.slice(0, at)}${nl}(${nl}${INDENT}${name} = ${value}${nl})${header ? '' : nl}${text.slice(at)}`,
+      paths: [],
+    };
+  }
+  return { text: metaSet(text, layer.metadata, layer.metaSpan, 0, '', name, value), paths: [] };
+}

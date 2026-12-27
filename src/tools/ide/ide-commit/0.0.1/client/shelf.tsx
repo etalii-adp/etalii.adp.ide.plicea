@@ -4,7 +4,7 @@
    Beside it, what "Unshelve" asks. */
 import type { VNode } from 'preact';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
-import { tool } from './commit.tsx';
+import { tool } from './commit-window.tsx';
 import { files, onRow } from './commit-shared';
 import { KEYS, keyScope, RowNote } from '../../../../../core/client/common/tool/kit';
 import { type ShelfLine, type ShelfActions, nameOf, folderOf } from './shelf-shared';

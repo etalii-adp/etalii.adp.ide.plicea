@@ -48,8 +48,8 @@ export async function readdir(
   path: string,
   options?: { withFileTypes?: boolean; recursive?: boolean } | string,
 ): Promise<string[] | Entry[]> {
-  const typed = typeof options === 'object' && !!options?.withFileTypes;
-  const recursive = typeof options === 'object' && !!options?.recursive;
+  const typed = typeof options === 'object' && !!options.withFileTypes;
+  const recursive = typeof options === 'object' && !!options.recursive;
   if (!recursive) {
     return typed ? current().promises.readdir(path, { withFileTypes: true }) : current().promises.readdir(path);
   }

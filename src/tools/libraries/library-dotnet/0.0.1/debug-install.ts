@@ -7,13 +7,8 @@
    It is downloaded with curl and unpacked with tar, which Windows (10 and later), macOS and Linux come with: the tar
    of Windows and of macOS reads a .zip as well. */
 import { programNamed } from '../../../../core/platform/programs';
-import {
-  ToolFetchable,
-  type ToolCallIo,
-  type ToolDeclaring,
-  type ToolFound,
-  type ToolFoundHost,
-} from '../../../../core/platform/service/tool-service';
+import { ToolFetchable, type ToolFound, type ToolFoundHost } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolDeclaring } from '../../../../core/platform/service/tool-service';
 
 /** Where netcoredbg's releases are, for a person who gets it themselves. */
 export const DEBUGGER_RELEASES = 'https://github.com/Samsung/netcoredbg/releases';

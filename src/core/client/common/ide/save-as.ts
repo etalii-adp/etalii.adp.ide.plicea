@@ -6,7 +6,8 @@
 import { toast } from '../popups';
 import { inApp } from './app';
 import { failed } from './failed';
-import { embedded, fileOf, ownerOf, path } from './model';
+import { embedded, ownerOf, path } from './model';
+import { fileOf } from './model/shown-items';
 import { openedProject, refused } from './storage';
 import type { Item } from './types';
 import { ZIP_MOST_BYTES, ZIP_MOST_FILES, zipOf } from './zip';

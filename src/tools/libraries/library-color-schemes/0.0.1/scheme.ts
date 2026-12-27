@@ -47,13 +47,14 @@ export type SchemeNamed = (name: string) => Scheme | undefined;
 /** A scheme and those it builds on, itself first. */
 export function lineOf(scheme: Scheme, named: SchemeNamed): Scheme[] {
   const line = [scheme];
-  for (let at: Scheme | undefined = scheme; at?.parent;) {
-    at = named(at.parent);
+  for (let { parent } = scheme; parent;) {
+    const next = named(parent);
     /* a scheme that builds on itself, as a file somebody wrote may say, ends there */
-    if (!at || line.includes(at)) {
+    if (!next || line.includes(next)) {
       break;
     }
-    line.push(at);
+    line.push(next);
+    ({ parent } = next);
   }
   return line;
 }

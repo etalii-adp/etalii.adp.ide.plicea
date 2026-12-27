@@ -27,7 +27,9 @@ import {
   type Shown,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, cutShort, centred, useMindMap } from './opened';
+import { viewWith, cutShort, centred } from './opened';
+import type { Together } from './laid-out';
+import { useMindMap } from './use-mind-map';
 
 export const MindMap = (props: Shown<MindMapDocument> & { together?: Together }): VNode => {
   const shown = useMindMap(props);

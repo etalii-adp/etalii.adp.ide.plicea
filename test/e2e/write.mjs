@@ -84,7 +84,7 @@ const menuItem = (page, name) =>
 const DOCUMENT = 'documentation/architecture-overview.md';
 const GUIDE = 'documentation/onboarding-guide.md';
 /* a file of an element kept as the files of a folder, whose tool is not here: it opens as text */
-const SQL = 'data-analysis/views/data-quality-monitor/queries.sql';
+const SQL = 'ingestion/pipelines/meter-readings-to-bronze/transform.sql';
 
 await test('a text that is typed in is saved by itself, git shows that edit and nothing else, and Undo takes it back', async ({
   another,
@@ -93,10 +93,11 @@ await test('a text that is typed in is saved by itself, git shows that edit and 
   const { program, clone, page } = await atlas(another, errors);
   try {
     await expand(page, 'Atlas Platform');
-    await expand(page, 'Data analysis');
-    await expand(page, 'Views');
-    await row(page, 'Data quality monitor').click();
-    await page.locator('#doc table.grid tr', { hasText: 'queries.sql' }).click();
+    await expand(page, 'Ingestion');
+    /* the files of a pipeline, one of which no tool is made for, are the File System view's */
+    await viewAs(page, 'Pipelines', 'File System');
+    await expand(page, 'meter-readings-to-bronze');
+    await row(page, 'transform.sql').click();
     await page.locator('#doc .code.editing').waitFor();
     const was = await text(clone, SQL);
     const before = await moments(clone.folder);
@@ -328,10 +329,11 @@ await test('what is typed while the text before it is being saved is saved befor
   await inIde(page, program, clone.folder);
   try {
     await expand(page, 'Atlas Platform');
-    await expand(page, 'Data analysis');
-    await expand(page, 'Views');
-    await row(page, 'Data quality monitor').click();
-    await page.locator('#doc table.grid tr', { hasText: 'queries.sql' }).click();
+    await expand(page, 'Ingestion');
+    /* the files of a pipeline, one of which no tool is made for, are the File System view's */
+    await viewAs(page, 'Pipelines', 'File System');
+    await expand(page, 'meter-readings-to-bronze');
+    await row(page, 'transform.sql').click();
     await page.locator('#doc .code.editing').waitFor();
     const was = await text(clone, SQL);
     await caretAfter(page, 2);
@@ -360,7 +362,7 @@ await test('what is typed while the text before it is being saved is saved befor
     await page.keyboard.type(', quality');
     await onDisk(clone, SQL, now => now.includes(', quality'));
     await page.keyboard.type(', source');
-    await row(page, 'Data quality monitor').click();
+    await row(page, 'mapping.yaml').click();
     await page.locator('#doc textarea.typed').waitFor({ state: 'detached' });
     const first = was.split('\n');
     first[1] += ', quality';

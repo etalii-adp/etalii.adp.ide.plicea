@@ -3,7 +3,7 @@
    what the catalogue hands out, made of what the tools say of themselves: nothing here names one. Nothing here draws or
    keeps anything. */
 import { SOFTWARE } from '../../platform/kind';
-import { switchOption, type Answers } from './wizard-answers';
+import { switchOption, type Answers } from './choices';
 
 /* what the wizard reads of a tool a project can start with */
 export interface FieldTool {

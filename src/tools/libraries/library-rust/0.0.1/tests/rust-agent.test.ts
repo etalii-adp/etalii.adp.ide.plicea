@@ -7,8 +7,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { files, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { cargoCalls } from '../public';
 
 const cargo = (() => {

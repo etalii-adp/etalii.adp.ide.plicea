@@ -4,27 +4,31 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SankeyDocument } from '../document';
-import { crossingsOf, GEOMETRY, laidOut } from '../client/layout';
+import { crossingsOf } from '../client/arranged-order';
+import { GEOMETRY } from '../client/geometry';
+import { laidOut } from '../client/layout';
 import {
   addFlow,
   addNode,
-  arrange,
   defaultStep,
-  elementsOf,
-  findingsOf,
   formatted,
   moveAmong,
   nodeOf,
-  relabel,
   remainderOf,
   removeElements,
-  scaleThickness,
   stepValue,
   whyNotArrange,
   whyNotFlow,
   whyNotLess,
-  whyNotThicker,
 } from '../client/operations';
+import {
+  arrange,
+  elementsOf,
+  findingsOf,
+  relabel,
+  scaleThickness,
+  whyNotThicker,
+} from '../client/thickness-and-findings';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { userTools } from '../../../../../core/loader/set';
 import { present } from '../../../../../core/platform/present';

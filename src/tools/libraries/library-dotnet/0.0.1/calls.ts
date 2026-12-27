@@ -9,13 +9,8 @@
    person what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
 import { newShortGuid } from '../../../../core/platform/ids';
-import type {
-  ToolCall,
-  ToolCallIo,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { diagnosticsOf, resultsOfTrx, type BuildDiagnostic, type TestResult, type TestRun } from './results';
 import { isTestProject, readCsproj } from './csproj';
 import { projectNameOf, readSlnx } from './slnx';
