@@ -283,7 +283,7 @@ export function reads(r: Repository): Answering {
     },
     tree: async (dir, [commit, within]) => {
       const { tree } = await commitOf(dir, await commitNamed(dir, String(commit)), await shallowOf(dir));
-      return [...(await filesOf(fs, dir, tree, String(within)))]
+      return [...(await filesOf(at(dir), tree, String(within)))]
         .filter(([, leaf]) => leaf.mode !== SUBMODULE)
         .map(([path, leaf]) => ({ path, blob: leaf.oid }));
     },
@@ -327,9 +327,9 @@ export function reads(r: Repository): Answering {
         return { commit: shown, files: [] };
       }
       const before = commit.parents.length
-        ? await filesOf(fs, dir, (await commitOf(dir, commit.parents[0], new Set())).tree, within)
+        ? await filesOf(at(dir), (await commitOf(dir, commit.parents[0], new Set())).tree, within)
         : new Map<string, Leaf>();
-      const files = differing(before, await filesOf(fs, dir, commit.tree, within));
+      const files = differing(before, await filesOf(at(dir), commit.tree, within));
       /* a commit that changed nothing of the folder it is asked of is not shown at all */
       return { commit: files.length || !within ? shown : null, files };
     },
@@ -347,7 +347,7 @@ export function reads(r: Repository): Answering {
       const files = async (rev: string): Promise<Map<string, Leaf>> =>
         rev === EMPTY_TREE
           ? new Map()
-          : filesOf(fs, dir, (await commitOf(dir, await commitNamed(dir, rev), new Set())).tree, folder);
+          : filesOf(at(dir), (await commitOf(dir, await commitNamed(dir, rev), new Set())).tree, folder);
       return differing(await files(String(from)), await files(String(to)));
     },
     outgoing: async (dir, [upstream, branch]) => {

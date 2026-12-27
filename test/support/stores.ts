@@ -25,9 +25,10 @@ after(async () => {
   }
 });
 /* what the program tells by itself, of git and of what it validates, arrives a moment after the call that caused it;
-   up to ten seconds, as a test runs beside others that each start a service of their own */
+   up to half a minute, as a test runs beside others that each start a service of their own: on a runner of GitHub's,
+   where a whole test here takes 10 to 30 seconds, git's answer once took longer than ten */
 export async function until(holds: () => boolean, what: string): Promise<void> {
-  const by = Date.now() + 10_000;
+  const by = Date.now() + 30_000;
   while (!holds() && Date.now() < by) {
     await soon();
   }
