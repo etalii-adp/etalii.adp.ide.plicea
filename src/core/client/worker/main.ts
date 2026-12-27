@@ -122,6 +122,7 @@ const made = () =>
       'examples/ai-act-check',
       'examples/one-ocean',
       'examples/future-generations',
+      'examples/litter-in-deventer',
       'examples/shared-wheels',
     ],
     commit: given.get('commit') ?? '',

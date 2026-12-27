@@ -1,0 +1,4583 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "9z0e13h1a9vizkpmoadc5t30k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1936309,
+          52.2545406
+        ]
+      },
+      "properties": {
+        "name": "Bin 1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "by40aoeixztpdn2zci7u3d1tv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2097724,
+          52.2601089
+        ]
+      },
+      "properties": {
+        "name": "Bin 2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bpv4nlat5s06ir752g07bew4r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2103868,
+          52.2594805
+        ]
+      },
+      "properties": {
+        "name": "Bin 3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "04qt4l2i2b3whihzqksbwxil5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2109223,
+          52.2600872
+        ]
+      },
+      "properties": {
+        "name": "Bin 4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "71mxia594g88w2fnzwu4oiuvu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2121288,
+          52.2585195
+        ]
+      },
+      "properties": {
+        "name": "Bin 5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1ob0pxnux3qcn02uv6cv26wfi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2113276,
+          52.2590748
+        ]
+      },
+      "properties": {
+        "name": "Bin 6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ay1idxuyzwc06pvaksur7bffm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2119155,
+          52.2595244
+        ]
+      },
+      "properties": {
+        "name": "Bin 7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "936fx6ww2hrca2pu31nq6jwcu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2123822,
+          52.2561944
+        ]
+      },
+      "properties": {
+        "name": "Bin 8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1hsg0a4mzkyl1wz7px8rgpehk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.214542,
+          52.2569803
+        ]
+      },
+      "properties": {
+        "name": "Bin 9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "22hp9dq3tyzyu8imeoa416c6k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2133987,
+          52.2575321
+        ]
+      },
+      "properties": {
+        "name": "Bin 10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e0d9h67ggem262r1laoxvcpok",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2144403,
+          52.2575211
+        ]
+      },
+      "properties": {
+        "name": "Bin 11"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "99iz4klseeuu61842gntl3sop",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2152007,
+          52.2580067
+        ]
+      },
+      "properties": {
+        "name": "Bin 12"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3zmolt0ewnq5y5g9q8lupswo9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.216946,
+          52.2565218
+        ]
+      },
+      "properties": {
+        "name": "Bin 13"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2pnqhucyebh96ks4hjc1g9lt9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2200131,
+          52.2551468
+        ]
+      },
+      "properties": {
+        "name": "Bin 14"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "402gtwe7xq2mezn57qx6t5699",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2180285,
+          52.2551969
+        ]
+      },
+      "properties": {
+        "name": "Bin 15"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8lnuao417hcikwun0im9piqwe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2194784,
+          52.2555384
+        ]
+      },
+      "properties": {
+        "name": "Bin 16"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8hw4trd4j9kbp668vi2z9mbxh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2187849,
+          52.2560553
+        ]
+      },
+      "properties": {
+        "name": "Bin 17"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8qaul1bbqo409a1vxg56sl4qq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2179303,
+          52.2564238
+        ]
+      },
+      "properties": {
+        "name": "Bin 18"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "22rc5zv1kehi5yarwddya5ub8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2189036,
+          52.2568888
+        ]
+      },
+      "properties": {
+        "name": "Bin 19"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ckdoysnjbt9i1e3fm3lugfmvn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2241415,
+          52.2557806
+        ]
+      },
+      "properties": {
+        "name": "Bin 20"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6vuerv4ka9cgua6qwya83o26j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2222431,
+          52.2563946
+        ]
+      },
+      "properties": {
+        "name": "Bin 21"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e5s7na946z5491ff2at5qbcm6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2249004,
+          52.253695
+        ]
+      },
+      "properties": {
+        "name": "Bin 22"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "er9h2xt8kuru8w5udebow6q1i",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2223821,
+          52.2526786
+        ]
+      },
+      "properties": {
+        "name": "Bin 23"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0er43fznq9m29r0wsjvx9a2b0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2238219,
+          52.2478635
+        ]
+      },
+      "properties": {
+        "name": "Bin 24"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1tq8f79uk3regryicptwebkjc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2287234,
+          52.2485093
+        ]
+      },
+      "properties": {
+        "name": "Bin 25"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "024jxuaumum201gdnsh6b47k8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2323057,
+          52.2465691
+        ]
+      },
+      "properties": {
+        "name": "Bin 26"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "axs6fx333x441jmnnne25tx0z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1933335,
+          52.2697571
+        ]
+      },
+      "properties": {
+        "name": "Bin 27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cizsd6corqtxxwn8x1ijpi8xh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1879846,
+          52.2697879
+        ]
+      },
+      "properties": {
+        "name": "Bin 28"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1brcgmv1kk819rz0gjiy3s86z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1839614,
+          52.2699534
+        ]
+      },
+      "properties": {
+        "name": "Bin 29"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5owe23aznkd1obaz01nhkdfce",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1895102,
+          52.2679203
+        ]
+      },
+      "properties": {
+        "name": "Bin 30"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0uvqbclomww4v0banibdm05a8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1831696,
+          52.2588594
+        ]
+      },
+      "properties": {
+        "name": "Bin 31"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "71jbze0tjkxc28m6vzjdppnmu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1852075,
+          52.260103
+        ]
+      },
+      "properties": {
+        "name": "Bin 32"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9tpqx4tfvrzj09st1y8rihd28",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1831741,
+          52.2601759
+        ]
+      },
+      "properties": {
+        "name": "Bin 33"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ac0mh4k9jhbuyw8sszn8ovcj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1546589,
+          52.2547087
+        ]
+      },
+      "properties": {
+        "name": "Bin 34"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c26mavu839i6xtoya390nyc4c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1774678,
+          52.2577642
+        ]
+      },
+      "properties": {
+        "name": "Bin 35"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7opqdinxskukp6qn8fvx4fcib",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1667855,
+          52.2764404
+        ]
+      },
+      "properties": {
+        "name": "Bin 36"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "731f936hwp6b6fkd2r7hte0gi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2210631,
+          52.2615847
+        ]
+      },
+      "properties": {
+        "name": "Bin 37"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "diqizo7u67oog4ubkjljg0rrm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2226546,
+          52.2624653
+        ]
+      },
+      "properties": {
+        "name": "Bin 38"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "47be60knvx66u1n0a4no08i3k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1972797,
+          52.2713866
+        ]
+      },
+      "properties": {
+        "name": "Bin 39"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dkzmw78udn3tjoeyenifsxzlh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.168061,
+          52.2457555
+        ]
+      },
+      "properties": {
+        "name": "Bin 40"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "50rngr9txvggdtjyjkqc8h7f0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1543307,
+          52.2507863
+        ]
+      },
+      "properties": {
+        "name": "Bin 41"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b20ybjxpmmh7j20uil7mqrffe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1532457,
+          52.2516818
+        ]
+      },
+      "properties": {
+        "name": "Bin 42"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "92zhzrsyv1700rtr0nl56md9t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1033284,
+          52.2371075
+        ]
+      },
+      "properties": {
+        "name": "Bin 43"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9pyptyxayv3byfzq3xy0temqk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1142579,
+          52.2407793
+        ]
+      },
+      "properties": {
+        "name": "Bin 44"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a0sfpz2utmfwo58ky9ukf4b5k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1160608,
+          52.2695969
+        ]
+      },
+      "properties": {
+        "name": "Bin 45"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ro2hqsdjmnooucz7qqx90eqz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1368495,
+          52.2668465
+        ]
+      },
+      "properties": {
+        "name": "Bin 46"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9irz9vlqr44w80tf4hwdnj7sp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1362164,
+          52.2671735
+        ]
+      },
+      "properties": {
+        "name": "Bin 47"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bkn1n7l7w6upi7vhmkivq7tep",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2198775,
+          52.2451897
+        ]
+      },
+      "properties": {
+        "name": "Bin 48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "709as7suh9z53nx18oc8inq6u",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2201307,
+          52.2452
+        ]
+      },
+      "properties": {
+        "name": "Bin 49"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "152vi3thuqxxprkols2zrq1bf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2178469,
+          52.2452092
+        ]
+      },
+      "properties": {
+        "name": "Bin 50"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3yhlwm26pbexbzwmr1u04i8x5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2296112,
+          52.2440246
+        ]
+      },
+      "properties": {
+        "name": "Bin 51"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "32owngsnaog8j5p004gx20pww",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1910213,
+          52.2507116
+        ]
+      },
+      "properties": {
+        "name": "Bin 52"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9d6oemnf9ozfv99jvlhe4oz1f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.189339,
+          52.2626984
+        ]
+      },
+      "properties": {
+        "name": "Bin 53"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0cfmccarwlhruafc6c9zrfnh9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2007815,
+          52.2657276
+        ]
+      },
+      "properties": {
+        "name": "Bin 54"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6enbjrw1trpx9asoxbazkj9ou",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2112107,
+          52.2631981
+        ]
+      },
+      "properties": {
+        "name": "Bin 55"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6gidght1le4f49m9bnz7jcnfx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2063726,
+          52.2589506
+        ]
+      },
+      "properties": {
+        "name": "Bin 56"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "epid26pza3nbhsa92b7iw3202",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1698596,
+          52.2654894
+        ]
+      },
+      "properties": {
+        "name": "Bin 57"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "etazvwb0w5iiskhvxw9ova46k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1731722,
+          52.266547
+        ]
+      },
+      "properties": {
+        "name": "Bin 58"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3wwcbh6w5rjwjkapcl4o0eudp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.174347,
+          52.2668212
+        ]
+      },
+      "properties": {
+        "name": "Bin 59"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6bnpg2p1mlkk5nvczvxnjcmtm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1427727,
+          52.246715
+        ]
+      },
+      "properties": {
+        "name": "Bin 60"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ckmosz7ohq3r047ru6uemzega",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1525768,
+          52.2587883
+        ]
+      },
+      "properties": {
+        "name": "Bin 61"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0eapp23dsr5mqeprga4ljxrsj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0989497,
+          52.2837313
+        ]
+      },
+      "properties": {
+        "name": "Bin 62"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d398hdrh01pe81trj5g5cuaib",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1485508,
+          52.2774695
+        ]
+      },
+      "properties": {
+        "name": "Bin 63"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3x1vi9m82gc6nvf95b1vpu95y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.149868,
+          52.2828192
+        ]
+      },
+      "properties": {
+        "name": "Bin 64"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6rdbep4svbdc5b2223z0shv5e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1737659,
+          52.2720843
+        ]
+      },
+      "properties": {
+        "name": "Bin 65"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5ns04s89v2crldkmperg490k3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1729335,
+          52.2724617
+        ]
+      },
+      "properties": {
+        "name": "Bin 66"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5jp7l0w7n8m4at09tlkyhji0p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1716794,
+          52.2727197
+        ]
+      },
+      "properties": {
+        "name": "Bin 67"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6qmqqcbj7dqzctt011f5aluzg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1679926,
+          52.2731147
+        ]
+      },
+      "properties": {
+        "name": "Bin 68"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beyax9oyrzdjjafdo78h7h028",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1664825,
+          52.2736593
+        ]
+      },
+      "properties": {
+        "name": "Bin 69"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7gav55yutrsj72ndgz6zqztvb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1614033,
+          52.2773444
+        ]
+      },
+      "properties": {
+        "name": "Bin 70"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dt02s8st1tw1b4fwep5qwggrg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1521296,
+          52.2857826
+        ]
+      },
+      "properties": {
+        "name": "Bin 71"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "05ykavoj0bnwaj7o6rj04rphv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1543069,
+          52.288537
+        ]
+      },
+      "properties": {
+        "name": "Bin 72"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6xlf6q4eycnc84166k13rftcd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1157039,
+          52.238709
+        ]
+      },
+      "properties": {
+        "name": "Bin 73"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3tco7pv2ul28hqh5k3xku5813",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1456332,
+          52.2896285
+        ]
+      },
+      "properties": {
+        "name": "Bin 74"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7yqonlkhumh72ppsk4u3l8ugs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1714617,
+          52.273728
+        ]
+      },
+      "properties": {
+        "name": "Bin 75"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7bftewngbzrhzfcvepf9pv6vr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1682756,
+          52.2740165
+        ]
+      },
+      "properties": {
+        "name": "Bin 76"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2i4pbwx32knmph80qudxx1ogn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.165625,
+          52.2764538
+        ]
+      },
+      "properties": {
+        "name": "Bin 77"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c1wk1vp8wpngmvmlienssyj6j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1633784,
+          52.277563
+        ]
+      },
+      "properties": {
+        "name": "Bin 78"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cs2b4g7vfk3edr9e7n6q2jx0c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1741595,
+          52.2735922
+        ]
+      },
+      "properties": {
+        "name": "Bin 79"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9kv1of2pr1mi9ivm5dhg4wrbk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1676351,
+          52.2754532
+        ]
+      },
+      "properties": {
+        "name": "Bin 80"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bunsloqh2xvx1497pmq5xx8rj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1622523,
+          52.2687523
+        ]
+      },
+      "properties": {
+        "name": "Bin 81"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cixd60iv0j6tj1f76uj7ogfge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1644214,
+          52.2526595
+        ]
+      },
+      "properties": {
+        "name": "Bin 82"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8n70wcusg1md0pfbzob1976qk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2268253,
+          52.2411933
+        ]
+      },
+      "properties": {
+        "name": "Bin 83"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b627s9wxt91lbggi8pcicdy6p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.152767,
+          52.2568661
+        ]
+      },
+      "properties": {
+        "name": "Bin 84"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9b8q7taza8yknfzj3y4rje69j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1572241,
+          52.2520024
+        ]
+      },
+      "properties": {
+        "name": "Bin 85"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2kx9kityczi2kmgtxawxi5jzb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1640757,
+          52.252121
+        ]
+      },
+      "properties": {
+        "name": "Bin 86"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "adxzvkmqq579fr054cm9lf7ty",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1646752,
+          52.2533079
+        ]
+      },
+      "properties": {
+        "name": "Bin 87"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8oxwepj5ih8dmb6nr56sghcwe",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2299141,
+          52.2411926
+        ]
+      },
+      "properties": {
+        "name": "Bin 88"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1gch60ae33kh8wvv587o1nje0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1055732,
+          52.279957
+        ]
+      },
+      "properties": {
+        "name": "Bin 89"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5olk4rlzii6oqqf10ghd95lrw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2351749,
+          52.2571145
+        ]
+      },
+      "properties": {
+        "name": "Bin 90"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9kw8sah7pjh2elrvyg8n8q0kk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2116904,
+          52.2395506
+        ]
+      },
+      "properties": {
+        "name": "Bin 91"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "avh7414mqzg6a4scy985mm24o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1866888,
+          52.2375861
+        ]
+      },
+      "properties": {
+        "name": "Bin 92"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d97eds6znreevzfz4qi41awp9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1655038,
+          52.2849249
+        ]
+      },
+      "properties": {
+        "name": "Bin 93"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bfrryrhhxm8h6g96yy148keea",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1789983,
+          52.2650988
+        ]
+      },
+      "properties": {
+        "name": "Bin 94"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3tcqfvroxt52gm2s7jh166ex0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.178536,
+          52.2647686
+        ]
+      },
+      "properties": {
+        "name": "Bin 95"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2br7wnd2h5mdl9frejkqgb6am",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1604973,
+          52.2570603
+        ]
+      },
+      "properties": {
+        "name": "Bin 96"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "15k1rjh5r1amgry6aqosuxxyp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.160331,
+          52.2570131
+        ]
+      },
+      "properties": {
+        "name": "Bin 97"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4rbg2lsfhxxtskr836om1946t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1605454,
+          52.2569331
+        ]
+      },
+      "properties": {
+        "name": "Bin 98"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6x8nhr5yl6igthp2fecftyt9c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1608429,
+          52.2568077
+        ]
+      },
+      "properties": {
+        "name": "Bin 99"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6fqdnfqxiie5fje8gxj2if5ai",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1613299,
+          52.2566056
+        ]
+      },
+      "properties": {
+        "name": "Bin 100"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2c4sl4pbxgi4h8g0bzq0nn9k9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1605026,
+          52.2576055
+        ]
+      },
+      "properties": {
+        "name": "Bin 101"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "65spsrfyid8qf7xl9pytbe3jk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1607367,
+          52.2574056
+        ]
+      },
+      "properties": {
+        "name": "Bin 102"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7mwcluma6c4wiq6wy383kpn43",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1608267,
+          52.2574852
+        ]
+      },
+      "properties": {
+        "name": "Bin 103"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2qva9jf6z2x4itqhzzoe9v173",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1612078,
+          52.2572721
+        ]
+      },
+      "properties": {
+        "name": "Bin 104"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "64q0opom6i9pp1ot2v6vg34ne",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1600608,
+          52.2577038
+        ]
+      },
+      "properties": {
+        "name": "Bin 105"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7bb6wfvukfvx83lslamhimcxt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1601243,
+          52.2577622
+        ]
+      },
+      "properties": {
+        "name": "Bin 106"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9pxge0e0ynyazh8xo4nhoy078",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1589284,
+          52.2582078
+        ]
+      },
+      "properties": {
+        "name": "Bin 107"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8c6syrp5bmhwgs1ciyjdpnof2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1583536,
+          52.2584651
+        ]
+      },
+      "properties": {
+        "name": "Bin 108"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bpbxtsxjxbyd7vrs2zb7rh7m6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1590945,
+          52.2578587
+        ]
+      },
+      "properties": {
+        "name": "Bin 109"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "45r92rci27w5fc8nn9swu4fb0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1622735,
+          52.2568099
+        ]
+      },
+      "properties": {
+        "name": "Bin 110"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "493xrb3t92h5ep6ql3k4dnmgj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1620731,
+          52.2566256
+        ]
+      },
+      "properties": {
+        "name": "Bin 111"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9048b8gd9i866mfp0z8zcg1z0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1008509,
+          52.2382858
+        ]
+      },
+      "properties": {
+        "name": "Bin 112"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eokg9vyflh4hi4iek4gfhd75p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1007281,
+          52.2384156
+        ]
+      },
+      "properties": {
+        "name": "Bin 113"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4tfpez6irmlzqwjkrrut6iyp0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1005065,
+          52.2383232
+        ]
+      },
+      "properties": {
+        "name": "Bin 114"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9k8qehq1w3ilav4wwq437u6te",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1006052,
+          52.2382271
+        ]
+      },
+      "properties": {
+        "name": "Bin 115"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b8699dyrpcx1mb6zdcl6oy8nt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1000793,
+          52.2381856
+        ]
+      },
+      "properties": {
+        "name": "Bin 116"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b9p21wetl0sahtc9oh53dxl47",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1001679,
+          52.2380859
+        ]
+      },
+      "properties": {
+        "name": "Bin 117"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ezewk5kkh4c6d1pofgtkwt7bn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0989046,
+          52.2378321
+        ]
+      },
+      "properties": {
+        "name": "Bin 118"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "108wdouqlgsw7o144spa8msma",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.098985,
+          52.2377321
+        ]
+      },
+      "properties": {
+        "name": "Bin 119"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "55q05r9aj69hzl8x39ffjn6pk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1009942,
+          52.2384971
+        ]
+      },
+      "properties": {
+        "name": "Bin 120"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9s3h9dtjwueheqql9mw8qt8mp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1276232,
+          52.2351398
+        ]
+      },
+      "properties": {
+        "name": "Bin 121"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0ubq58sjhkvrgpksf21i6kp87",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1653869,
+          52.2492918
+        ]
+      },
+      "properties": {
+        "name": "Bin 122"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "atq4u5ikwtv4mkl3y0ugz61tl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1397803,
+          52.2491441
+        ]
+      },
+      "properties": {
+        "name": "Bin 123"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3w7jl1aftvaxtfkkred8iugo2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1496327,
+          52.2493388
+        ]
+      },
+      "properties": {
+        "name": "Bin 124"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dj7q7pbh98lxijkbjadekifgi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.148874,
+          52.2487979
+        ]
+      },
+      "properties": {
+        "name": "Bin 125"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ajzfaj8pw21sf40ds61z5iqh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1627916,
+          52.2520103
+        ]
+      },
+      "properties": {
+        "name": "Bin 126"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "exy1iggabxe92bdm7zzbl7ev1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1426127,
+          52.2502746
+        ]
+      },
+      "properties": {
+        "name": "Bin 127"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "78eirwrr9t6tkpgpwqjplm4c2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1589893,
+          52.2571468
+        ]
+      },
+      "properties": {
+        "name": "Bin 128"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "67fomph0ji0yaw0pq7rw01qlx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1818344,
+          52.2667354
+        ]
+      },
+      "properties": {
+        "name": "Bin 129"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bql42oquuy928jtuxjjgqyeo4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2206838,
+          52.2608519
+        ]
+      },
+      "properties": {
+        "name": "Bin 130"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2imaqua48jzbgyc0h0d1943fz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1387287,
+          52.2729215
+        ]
+      },
+      "properties": {
+        "name": "Bin 131"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cb27i6oik3os3ehx6ulnrozq2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1542771,
+          52.2869007
+        ]
+      },
+      "properties": {
+        "name": "Bin 132"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5gxcr8vlijxun5n0rv4x10ot3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1518851,
+          52.2839101
+        ]
+      },
+      "properties": {
+        "name": "Bin 133"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5kq44mmnxj74x1zfs1dba946v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1494862,
+          52.2867203
+        ]
+      },
+      "properties": {
+        "name": "Bin 134"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4xrr6mflu0c7vuhstjqy100zf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1481495,
+          52.2866462
+        ]
+      },
+      "properties": {
+        "name": "Bin 135"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dwsh1o063rmpgwo1kgmz8bp1t",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2067452,
+          52.2535248
+        ]
+      },
+      "properties": {
+        "name": "Bin 136"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dk15pko46anw83wxmcyuziou2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1499353,
+          52.2574577
+        ]
+      },
+      "properties": {
+        "name": "Bin 137"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2g8bgngf00y5p4p5dt1zetj88",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1556871,
+          52.2505851
+        ]
+      },
+      "properties": {
+        "name": "Bin 138"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "506uzyujqlfqhcygby77q72pa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.185929,
+          52.2690306
+        ]
+      },
+      "properties": {
+        "name": "Bin 139"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "13jt74eou7yzjnvu3vcuzvy2b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1597939,
+          52.2492165
+        ]
+      },
+      "properties": {
+        "name": "Bin 140"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b5xao3e6nc0euqcgwcy0exbpn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1602783,
+          52.2491019
+        ]
+      },
+      "properties": {
+        "name": "Bin 141"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cnhdzh16adxz8rw21h4judg02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.155714,
+          52.2506434
+        ]
+      },
+      "properties": {
+        "name": "Bin 142"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d77om6xqueb8d4c5ulybfl4eq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1566315,
+          52.2579363
+        ]
+      },
+      "properties": {
+        "name": "Bin 143"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aihixn6yx9hxtubi7jx6c2axw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.154875,
+          52.2585847
+        ]
+      },
+      "properties": {
+        "name": "Bin 144"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9971sbb8jmvhm67ztxw94vqhh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1561106,
+          52.2585443
+        ]
+      },
+      "properties": {
+        "name": "Bin 145"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1jt7zf2ueduksadosc2y2g4sj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1535045,
+          52.257725
+        ]
+      },
+      "properties": {
+        "name": "Bin 146"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e7solakbn7pd3tufzo7t025du",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1508314,
+          52.2576655
+        ]
+      },
+      "properties": {
+        "name": "Bin 147"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "alsyk4vcnh7y07103u3xbtrdl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1523368,
+          52.2580645
+        ]
+      },
+      "properties": {
+        "name": "Bin 148"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bgumiblpcgd9p0b9xti2jsmw0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1534422,
+          52.2590039
+        ]
+      },
+      "properties": {
+        "name": "Bin 149"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clayk0rpwqnpdx8xthmwe37et",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1565547,
+          52.257949
+        ]
+      },
+      "properties": {
+        "name": "Bin 150"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4kt0ff0t1oknq6du3gm97b1vm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1794311,
+          52.2634047
+        ]
+      },
+      "properties": {
+        "name": "Bin 151"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eesg16m7bdloj8h2t3w7ag450",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1756346,
+          52.2617104
+        ]
+      },
+      "properties": {
+        "name": "Bin 152"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6ypb44ul4ehnq42jj1xxjzpeg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1758732,
+          52.2613582
+        ]
+      },
+      "properties": {
+        "name": "Bin 153"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6wev12mtc0u83a2hckek1hdp1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1865267,
+          52.2616024
+        ]
+      },
+      "properties": {
+        "name": "Bin 154"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "66rs40wsyhzbtsrac55iegetq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2182259,
+          52.2436429
+        ]
+      },
+      "properties": {
+        "name": "Bin 155"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6iljo29s20vh3yhj3j02xkcqw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1401524,
+          52.2607552
+        ]
+      },
+      "properties": {
+        "name": "Bin 156"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "11cxuutp9exnijgc21ovpcpan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1023071,
+          52.2385292
+        ]
+      },
+      "properties": {
+        "name": "Bin 157"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "anvz5i7w9as604dhaqm079lp5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1021697,
+          52.2384865
+        ]
+      },
+      "properties": {
+        "name": "Bin 158"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d4uccggt3fxu4aepr3jfv1k1z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1020503,
+          52.2385342
+        ]
+      },
+      "properties": {
+        "name": "Bin 159"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a9qvt6m53zu3jttcaw735jihy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2153234,
+          52.2655251
+        ]
+      },
+      "properties": {
+        "name": "Bin 160"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e4bqiq07uypglkavy9y80ehzj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1585078,
+          52.2495454
+        ]
+      },
+      "properties": {
+        "name": "Bin 161"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bf3l7ko1i4hbbks5hj7pzpy5l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1583319,
+          52.2496204
+        ]
+      },
+      "properties": {
+        "name": "Bin 162"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "25ecn567w99qg7lubav048wt9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1582301,
+          52.2496741
+        ]
+      },
+      "properties": {
+        "name": "Bin 163"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2md9gl0pug540fi6jebj66ue0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1307397,
+          52.2646803
+        ]
+      },
+      "properties": {
+        "name": "Bin 164"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "362rc5ddovykbksfkq85x4z80",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1272661,
+          52.2704087
+        ]
+      },
+      "properties": {
+        "name": "Bin 165"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6hbxhe5ug9gnzkxdpbgwpngxd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1259121,
+          52.2726225
+        ]
+      },
+      "properties": {
+        "name": "Bin 166"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dalccj1zrkg2x3002sd3k7iv8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1280306,
+          52.2673359
+        ]
+      },
+      "properties": {
+        "name": "Bin 167"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "djzm9arsavr20453hmub6t3fs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1529994,
+          52.2627374
+        ]
+      },
+      "properties": {
+        "name": "Bin 168"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "41t45oio5kgvteontbgem0yrt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2299496,
+          52.2651141
+        ]
+      },
+      "properties": {
+        "name": "Bin 169"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cxy2neskge0exk44xyvrx16yl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.229269,
+          52.2662215
+        ]
+      },
+      "properties": {
+        "name": "Bin 170"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7lzm2q3f4yv17x1mii35c14q1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1549565,
+          52.2506177
+        ]
+      },
+      "properties": {
+        "name": "Bin 171"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0lfkefl2gipxngxeul4fjooim",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1781964,
+          52.2366226
+        ]
+      },
+      "properties": {
+        "name": "Bin 172"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ao6hcwqv6884yc43jicghvkzt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2097692,
+          52.2520036
+        ]
+      },
+      "properties": {
+        "name": "Bin 173"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dn171jxj8hec7vm2grgiiras8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2058665,
+          52.2540505
+        ]
+      },
+      "properties": {
+        "name": "Bin 174"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4sh8yk9egji0wis9chcj6givn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2078544,
+          52.2521549
+        ]
+      },
+      "properties": {
+        "name": "Bin 175"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "71ay1xh84enzd6a8w4ygh8ewq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2088429,
+          52.2521869
+        ]
+      },
+      "properties": {
+        "name": "Bin 176"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dr61jlfm917r55m0r2w75ca12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2062122,
+          52.2542454
+        ]
+      },
+      "properties": {
+        "name": "Bin 177"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "deb8jfbeegv56bzmdhcl72f0u",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2037565,
+          52.2561944
+        ]
+      },
+      "properties": {
+        "name": "Bin 178"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "75un34c92d2c9hbamq9qimpbh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2076643,
+          52.2545255
+        ]
+      },
+      "properties": {
+        "name": "Bin 179"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3qg1u79xvbgm82oy375l5fbau",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2076379,
+          52.2601594
+        ]
+      },
+      "properties": {
+        "name": "Bin 180"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "943bpf6ftd05gw9siy7bchwla",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2196033,
+          52.2625013
+        ]
+      },
+      "properties": {
+        "name": "Bin 181"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1sqyjr5lgcbilj0aq2pwtpoq1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2187138,
+          52.2622672
+        ]
+      },
+      "properties": {
+        "name": "Bin 182"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4c4zq93qxpenttptf520fvgru",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.211998,
+          52.2553555
+        ]
+      },
+      "properties": {
+        "name": "Bin 183"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6g1w8bqxc1xa5u0efg8tlisn1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2190951,
+          52.2577646
+        ]
+      },
+      "properties": {
+        "name": "Bin 184"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cqlxzius4r0vts3v3lcwnjjsr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2197306,
+          52.2606747
+        ]
+      },
+      "properties": {
+        "name": "Bin 185"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0lll9j001fk7ru4zqyl107bgs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2210875,
+          52.2569632
+        ]
+      },
+      "properties": {
+        "name": "Bin 186"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clgipnserq5k2m9c1wjjjdevw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2276481,
+          52.2545731
+        ]
+      },
+      "properties": {
+        "name": "Bin 187"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d6ocyhnxgwxfrdubr3sm6v4sz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2133034,
+          52.2417916
+        ]
+      },
+      "properties": {
+        "name": "Bin 188"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6o3w3w56wydbtuofw35zfxn8a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2182837,
+          52.2422022
+        ]
+      },
+      "properties": {
+        "name": "Bin 189"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7miz40ixe3kwzavvnr9s2a8ji",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2263738,
+          52.254306
+        ]
+      },
+      "properties": {
+        "name": "Bin 190"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "89sfoa0bora6ny1xi7vkn5ejo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2322053,
+          52.2609694
+        ]
+      },
+      "properties": {
+        "name": "Bin 191"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1l9m5vsf8d3jmdwd63ou5jgnf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2283899,
+          52.2626929
+        ]
+      },
+      "properties": {
+        "name": "Bin 192"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2v4qjhzw2eff90ew3nurq7r4a",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2284395,
+          52.2626216
+        ]
+      },
+      "properties": {
+        "name": "Bin 193"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e9drkktlfgpf8wun3xf8bjw85",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2265888,
+          52.2661566
+        ]
+      },
+      "properties": {
+        "name": "Bin 194"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "886n8rwdtpfmto1xtxq603d9d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2195731,
+          52.2628661
+        ]
+      },
+      "properties": {
+        "name": "Bin 195"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9m90yrnm19d0r9bdx0wlw5xnu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2295867,
+          52.2533396
+        ]
+      },
+      "properties": {
+        "name": "Bin 196"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1nkyyushzwqags12mon1dja3g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2295646,
+          52.2533385
+        ]
+      },
+      "properties": {
+        "name": "Bin 197"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bi2d6tpdcq1m0wxnzk1igxts9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.217947,
+          52.2602803
+        ]
+      },
+      "properties": {
+        "name": "Bin 198"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ilqrfmifitv08ja5b7ikz78x",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2226808,
+          52.2435436
+        ]
+      },
+      "properties": {
+        "name": "Bin 199"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "efc9d00kmptm52fnet5h232hu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2036646,
+          52.2563881
+        ]
+      },
+      "properties": {
+        "name": "Bin 200"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "djkuc6b57r1adninqtrd6ngsu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.204871,
+          52.2548707
+        ]
+      },
+      "properties": {
+        "name": "Bin 201"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5s0ii9wnvy3fu44ofldp04g7r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2245717,
+          52.2456721
+        ]
+      },
+      "properties": {
+        "name": "Bin 202"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eqi43ycvvdqrn6p9qyxe0pcgt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2245199,
+          52.2455849
+        ]
+      },
+      "properties": {
+        "name": "Bin 203"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6mfc2s5spuqdsnptdd8ehgum7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2262644,
+          52.2452476
+        ]
+      },
+      "properties": {
+        "name": "Bin 204"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0m5pvjiaadzrpe1f93ry1bqx6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2235068,
+          52.2436672
+        ]
+      },
+      "properties": {
+        "name": "Bin 205"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "49sc7ywbo3dd6ksg6ft893fw0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2198245,
+          52.2431552
+        ]
+      },
+      "properties": {
+        "name": "Bin 206"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9xnji0kt1uqgxwoaq3apyo3mh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2260328,
+          52.2436533
+        ]
+      },
+      "properties": {
+        "name": "Bin 207"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cezf23f1t19kzlyq3ndc4efyj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2277816,
+          52.2437671
+        ]
+      },
+      "properties": {
+        "name": "Bin 208"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5u545dcle6cyfly6tcfa0rt2d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2029441,
+          52.2528301
+        ]
+      },
+      "properties": {
+        "name": "Bin 209"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c3n02ij5j9xsc0buou7trpn4g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2291988,
+          52.2611833
+        ]
+      },
+      "properties": {
+        "name": "Bin 210"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ei9gfi3uxc5n6br14i2d2fq7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2304844,
+          52.2613842
+        ]
+      },
+      "properties": {
+        "name": "Bin 211"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7viloo7tl9xya2j46ljxzfezg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2334754,
+          52.2628298
+        ]
+      },
+      "properties": {
+        "name": "Bin 212"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1gdo3g2yp6knyehfn1ksgojtf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2322039,
+          52.2663067
+        ]
+      },
+      "properties": {
+        "name": "Bin 213"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ez6d5ksmxnwqwf1b9f8ospxym",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2106341,
+          52.2404972
+        ]
+      },
+      "properties": {
+        "name": "Bin 214"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ecu8f26vgb6hs4g08ca3cn6gs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2152786,
+          52.2608585
+        ]
+      },
+      "properties": {
+        "name": "Bin 215"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ec6dyeb5suy6stwad062cfp3p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1999944,
+          52.2527744
+        ]
+      },
+      "properties": {
+        "name": "Bin 216"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2gvggu4t8b6bb9a6xy2idwwpn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1963128,
+          52.2532499
+        ]
+      },
+      "properties": {
+        "name": "Bin 217"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "buh0h2rg1wd9f0etao6v7rzd5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2295166,
+          52.2598612
+        ]
+      },
+      "properties": {
+        "name": "Bin 218"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6v8us6jg6xa8sngji1cmltv6w",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2299279,
+          52.258102
+        ]
+      },
+      "properties": {
+        "name": "Bin 219"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "evw2nw9dkdgsfre6jxhp1793p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2300562,
+          52.2567423
+        ]
+      },
+      "properties": {
+        "name": "Bin 220"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4hb0n5m8m2dx95r1vkxdzm6zb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2304391,
+          52.2560044
+        ]
+      },
+      "properties": {
+        "name": "Bin 221"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4wy7jq1e4nhum55q8l2wn57wt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1247161,
+          52.2619211
+        ]
+      },
+      "properties": {
+        "name": "Bin 222"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5xnollt5krtnn6dm8syfyfxfl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1196114,
+          52.2645252
+        ]
+      },
+      "properties": {
+        "name": "Bin 223"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "56jknsm9n5s9fwktesttkieeo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1535295,
+          52.2475146
+        ]
+      },
+      "properties": {
+        "name": "Bin 224"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6qdwhsli54knkvaldiv9eiq3v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1941346,
+          52.2678606
+        ]
+      },
+      "properties": {
+        "name": "Bin 225"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7kr0ndjhv8xbb2i8rebko7huh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1940238,
+          52.2680214
+        ]
+      },
+      "properties": {
+        "name": "Bin 226"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "76val1ibx5jnwila3exko4yqx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1629573,
+          52.2524618
+        ]
+      },
+      "properties": {
+        "name": "Bin 227"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5n67zgs7o4s21m78pyjkbqrtu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1845021,
+          52.2667909
+        ]
+      },
+      "properties": {
+        "name": "Bin 228"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3b52ekryfnppzwv9skzuf3jcr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1761641,
+          52.2682193
+        ]
+      },
+      "properties": {
+        "name": "Bin 229"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4jy7thsk77woj94e758zjppbg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.165997,
+          52.257008
+        ]
+      },
+      "properties": {
+        "name": "Bin 230"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9y7ptm6hs04ae4mw5ym5xhao6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1884398,
+          52.2571851
+        ]
+      },
+      "properties": {
+        "name": "Bin 231"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bommsmjhl18ow6bfhy7u3zrns",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.215474,
+          52.2517608
+        ]
+      },
+      "properties": {
+        "name": "Bin 232"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ayv59fbcisktuukuf9nrd2fsg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1933021,
+          52.2562151
+        ]
+      },
+      "properties": {
+        "name": "Bin 233"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f195v7azrhupxhfnf0hode0k0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1951952,
+          52.254182
+        ]
+      },
+      "properties": {
+        "name": "Bin 234"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cw6mm5adlgpkkx0c0u96yt3a9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2078912,
+          52.2503831
+        ]
+      },
+      "properties": {
+        "name": "Bin 235"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3z1qsnqpymcz18nsbjkbu62cm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2154676,
+          52.2522291
+        ]
+      },
+      "properties": {
+        "name": "Bin 236"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8y8k26nm7zmb88gflv99ab7lm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2153512,
+          52.252759
+        ]
+      },
+      "properties": {
+        "name": "Bin 237"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a2zc71u4l0kfc7dcv4t1cgxe8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.221076,
+          52.2612389
+        ]
+      },
+      "properties": {
+        "name": "Bin 238"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ee8sa4j1mxt8auhpd3n6a9bqn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1032677,
+          52.2781553
+        ]
+      },
+      "properties": {
+        "name": "Bin 239"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "82esgyzx4ovmtrq2nvunn3uej",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1760763,
+          52.2587492
+        ]
+      },
+      "properties": {
+        "name": "Bin 240"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1fbv0ds6rqpkc6plhj524qj5p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.175871,
+          52.2586973
+        ]
+      },
+      "properties": {
+        "name": "Bin 241"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "061q221ju06x8ldw1ouifyd33",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2229624,
+          52.2622197
+        ]
+      },
+      "properties": {
+        "name": "Bin 242"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bq99s31ao3mlvy2geiyllw70z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1597662,
+          52.2578755
+        ]
+      },
+      "properties": {
+        "name": "Bin 243"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "amhcx8d6klraobuy00gcqjo23",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1592646,
+          52.2580292
+        ]
+      },
+      "properties": {
+        "name": "Bin 244"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6nq4v6grf1t3n1otnex0oacyt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1593329,
+          52.2580907
+        ]
+      },
+      "properties": {
+        "name": "Bin 245"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0hh2q1er12zlrclh6b4n3jkbp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1582951,
+          52.2584066
+        ]
+      },
+      "properties": {
+        "name": "Bin 246"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ywo8xd4wwhlte556apzerngc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.160116,
+          52.2574368
+        ]
+      },
+      "properties": {
+        "name": "Bin 247"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cbtmmuyfscg7afp3x82u0k37g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1606013,
+          52.2564362
+        ]
+      },
+      "properties": {
+        "name": "Bin 248"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "93d9vp7tit5n78yyuaq7dn0lv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1605555,
+          52.2568652
+        ]
+      },
+      "properties": {
+        "name": "Bin 249"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ddnyc10u8dli5pw3kmfnvp028",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1607481,
+          52.2566429
+        ]
+      },
+      "properties": {
+        "name": "Bin 250"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0rnexlelbm03tukbc302nxjnu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1608584,
+          52.2567419
+        ]
+      },
+      "properties": {
+        "name": "Bin 251"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "49lw8iheeljfxo48mxvbv3iyu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1612817,
+          52.2565633
+        ]
+      },
+      "properties": {
+        "name": "Bin 252"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7sogi70o6hot5d3uk1jq3j9nt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1614267,
+          52.2571298
+        ]
+      },
+      "properties": {
+        "name": "Bin 253"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9b4s5l1eltuop9yhdvquac728",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1614872,
+          52.2571907
+        ]
+      },
+      "properties": {
+        "name": "Bin 254"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "atrz5mb3nf0yzmwkhxse44djn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1618893,
+          52.256985
+        ]
+      },
+      "properties": {
+        "name": "Bin 255"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ackxofrjgnazagkg9cws29snq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1616473,
+          52.2568044
+        ]
+      },
+      "properties": {
+        "name": "Bin 256"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bire5nru6dwauppjhyrex5h2k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1613145,
+          52.2569413
+        ]
+      },
+      "properties": {
+        "name": "Bin 257"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1k5ne9wpnfnwf46c91drh729v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1610459,
+          52.2570566
+        ]
+      },
+      "properties": {
+        "name": "Bin 258"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bl7j59t72d2n2rst14s385npb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1607765,
+          52.2571695
+        ]
+      },
+      "properties": {
+        "name": "Bin 259"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9lbkq0p4mswjk42cpnf0urkx0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1605468,
+          52.2572629
+        ]
+      },
+      "properties": {
+        "name": "Bin 260"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aut8ndqlo7w35s6vclptqkimd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1596681,
+          52.2576224
+        ]
+      },
+      "properties": {
+        "name": "Bin 261"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7hvt6xqquzudga2te94p9u5de",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1595427,
+          52.2576772
+        ]
+      },
+      "properties": {
+        "name": "Bin 262"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "67w6a9hqxghrty75xsxiaxla5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1604242,
+          52.2526799
+        ]
+      },
+      "properties": {
+        "name": "Bin 263"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "06qc8i4hu4m0besqbfrbdkj3o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1600569,
+          52.2530273
+        ]
+      },
+      "properties": {
+        "name": "Bin 264"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3xdi38ebrihzipzlzvs2oazqg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1356946,
+          52.2616738
+        ]
+      },
+      "properties": {
+        "name": "Bin 265"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ejijza7tm58au1pdvq4jei5kx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1368148,
+          52.2609933
+        ]
+      },
+      "properties": {
+        "name": "Bin 266"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "63hru8vrseiv9qbvarjcmhzmy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.132972,
+          52.2630026
+        ]
+      },
+      "properties": {
+        "name": "Bin 267"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6vz3t7118bnmm94ptuv0n8a10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1394667,
+          52.2620152
+        ]
+      },
+      "properties": {
+        "name": "Bin 268"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0axvsri1a6ul4yf0nquzdq0s3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1363099,
+          52.2606981
+        ]
+      },
+      "properties": {
+        "name": "Bin 269"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "al6ymax8o5gm4u35e9pvoy0zv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1363081,
+          52.2621435
+        ]
+      },
+      "properties": {
+        "name": "Bin 270"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d5ljk3eitnjnmlb6xuut5fycb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1400976,
+          52.2612774
+        ]
+      },
+      "properties": {
+        "name": "Bin 271"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5ed03665v6i9zltm8pkf3kvjp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1319409,
+          52.2637035
+        ]
+      },
+      "properties": {
+        "name": "Bin 272"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8g1gd7v11r613nwlowx670fdi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1313783,
+          52.2641154
+        ]
+      },
+      "properties": {
+        "name": "Bin 273"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4g6w8jd8q00jmmlzxvameoq6p",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1297057,
+          52.2655374
+        ]
+      },
+      "properties": {
+        "name": "Bin 274"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aatp9fxourzxoqg9wcwkbq01k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1289588,
+          52.2658252
+        ]
+      },
+      "properties": {
+        "name": "Bin 275"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4f7kboymctegfud469j4tvr74",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1343077,
+          52.2620499
+        ]
+      },
+      "properties": {
+        "name": "Bin 276"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7k9y2g295nzmucux607e6n72r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1613818,
+          52.2560569
+        ]
+      },
+      "properties": {
+        "name": "Bin 277"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3j5m83tjcasks24ghuwchj96f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1621459,
+          52.2559436
+        ]
+      },
+      "properties": {
+        "name": "Bin 278"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ey7qppo6ywdc58qylghexxrpb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1626998,
+          52.2511577
+        ]
+      },
+      "properties": {
+        "name": "Bin 279"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cskrdx6zvunz4tjk7ynzwehn9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1523069,
+          52.2524213
+        ]
+      },
+      "properties": {
+        "name": "Bin 280"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2t8ul3avcq0ts1qx17mnc3o67",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1554076,
+          52.253721
+        ]
+      },
+      "properties": {
+        "name": "Bin 281"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cdpie05fxfg0i5iai9thj73zb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1346612,
+          52.2643044
+        ]
+      },
+      "properties": {
+        "name": "Bin 282"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dgqy3dxmzjfenqmtx1xuj32eu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1503873,
+          52.2597956
+        ]
+      },
+      "properties": {
+        "name": "Bin 283"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0f1apg9q9lyijtrdfl3ghmil8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1502842,
+          52.2595982
+        ]
+      },
+      "properties": {
+        "name": "Bin 284"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ctn0isw9tqikc4y9w81qbnmcz",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1495335,
+          52.2592164
+        ]
+      },
+      "properties": {
+        "name": "Bin 285"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6gjcg5bhmmse7btvatm03syyv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.157474,
+          52.25495
+        ]
+      },
+      "properties": {
+        "name": "Bin 286"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "azi96myce7ks1h7n1qnog6kia",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1561322,
+          52.2556437
+        ]
+      },
+      "properties": {
+        "name": "Bin 287"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5bxevxnwkxbhy6qtsbywb0ync",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1560054,
+          52.2848889
+        ]
+      },
+      "properties": {
+        "name": "Bin 288"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "56e17flbj14z3lxrenscohky8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.175164,
+          52.2372579
+        ]
+      },
+      "properties": {
+        "name": "Bin 289"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4l1clak3klwcmp7u4qtuf8nzt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1750176,
+          52.2368523
+        ]
+      },
+      "properties": {
+        "name": "Bin 290"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ex2cvndyt1lyzbjhzrxkcub3l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1748342,
+          52.2364254
+        ]
+      },
+      "properties": {
+        "name": "Bin 291"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7h5cwxp27svj714thmxy1zl71",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1737918,
+          52.2362104
+        ]
+      },
+      "properties": {
+        "name": "Bin 292"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6xb8ov8v0zraawjqoe5kg6s53",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1646597,
+          52.2567108
+        ]
+      },
+      "properties": {
+        "name": "Bin 293"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d0ywvvxdrbmy8qdt58v17nwlb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1634899,
+          52.2560017
+        ]
+      },
+      "properties": {
+        "name": "Bin 294"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4rld8dpw2lpbipu1ii3wg7cnk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2240991,
+          52.2611807
+        ]
+      },
+      "properties": {
+        "name": "Bin 295"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c6500ou03vgccbcyy1u7s6qh5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.201339,
+          52.2538275
+        ]
+      },
+      "properties": {
+        "name": "Bin 296"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3xe6po17gxonctufccg8chuja",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1009259,
+          52.2383154
+        ]
+      },
+      "properties": {
+        "name": "Bin 297"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5yi0crveg09igumbedf3gqr1b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1011978,
+          52.2384248
+        ]
+      },
+      "properties": {
+        "name": "Bin 298"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d2qn4inb3sdpxfbu69vau0td0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.10081,
+          52.2384435
+        ]
+      },
+      "properties": {
+        "name": "Bin 299"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3qif62525o2w1l81xg0a3wf5y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1501304,
+          52.2507046
+        ]
+      },
+      "properties": {
+        "name": "Bin 300"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "693yf0fa0jrvv23auiblwtcp9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1516271,
+          52.249746
+        ]
+      },
+      "properties": {
+        "name": "Bin 301"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3q3vdb3say08n7bm7zytx2pmn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1641054,
+          52.2466909
+        ]
+      },
+      "properties": {
+        "name": "Bin 302"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ciz4bwb6528fkdnn6e412mrln",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1516996,
+          52.2497179
+        ]
+      },
+      "properties": {
+        "name": "Bin 303"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "90hwb143bbs0u55umaulwast3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1512148,
+          52.2498286
+        ]
+      },
+      "properties": {
+        "name": "Bin 304"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5rcp42d0i997ga6pr04b4ibzu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1486831,
+          52.2522122
+        ]
+      },
+      "properties": {
+        "name": "Bin 305"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5hzhtl2ljyga9zw9uxte28ssq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1500826,
+          52.2507193
+        ]
+      },
+      "properties": {
+        "name": "Bin 306"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dqmatblewmsrvozcpwy5xn6i9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1608745,
+          52.2681955
+        ]
+      },
+      "properties": {
+        "name": "Bin 307"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a2a0r56beq9b7sijxdpcd7fsi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.206859,
+          52.2542667
+        ]
+      },
+      "properties": {
+        "name": "Bin 308"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5tn3i62ar3at1w71ttopytleo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2060825,
+          52.2525055
+        ]
+      },
+      "properties": {
+        "name": "Bin 309"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3xxkic9ojz58pzhv2hl3xmc9e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.210319,
+          52.2519302
+        ]
+      },
+      "properties": {
+        "name": "Bin 310"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cy61diobzvp5x7ms3cxquqakf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2113933,
+          52.2523518
+        ]
+      },
+      "properties": {
+        "name": "Bin 311"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8dy3xgw10ey80k5u4412rvfs8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2110426,
+          52.2516954
+        ]
+      },
+      "properties": {
+        "name": "Bin 312"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ng19271922mb5jqzt0ai2lnv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0971539,
+          52.2830635
+        ]
+      },
+      "properties": {
+        "name": "Bin 313"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1q3l1qmqzsmh2756m52px62is",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1518194,
+          52.2525742
+        ]
+      },
+      "properties": {
+        "name": "Bin 314"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "erq7gmnp5xm0o6fb91f3c9o8z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2146094,
+          52.2503789
+        ]
+      },
+      "properties": {
+        "name": "Bin 315"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1gkdwd5ly4ojlxx6qksrhkyw2",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2149832,
+          52.2503964
+        ]
+      },
+      "properties": {
+        "name": "Bin 316"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "exasrd1qi2rbdmls38ht5ebn8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.214868,
+          52.2502684
+        ]
+      },
+      "properties": {
+        "name": "Bin 317"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e3t1zw53oamonh2znnqtf2p1m",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2151691,
+          52.2503986
+        ]
+      },
+      "properties": {
+        "name": "Bin 318"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "50f1zpqy1fimnhoe0fp71mxy1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2140895,
+          52.2502417
+        ]
+      },
+      "properties": {
+        "name": "Bin 319"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ei8p3y0zgfymmuafjw0uel3q",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2148304,
+          52.2503883
+        ]
+      },
+      "properties": {
+        "name": "Bin 320"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f3xnhkiwj8vwp0uegif0t7een",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2152205,
+          52.25028
+        ]
+      },
+      "properties": {
+        "name": "Bin 321"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8mceermm4pmdym1vkk29w4g3z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1359563,
+          52.273823
+        ]
+      },
+      "properties": {
+        "name": "Bin 322"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aj6nd154liaw0hroerzr1a9y9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.136877,
+          52.277346
+        ]
+      },
+      "properties": {
+        "name": "Bin 323"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cxrrnpb7yp4zfecq7jqsk6i8g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1457869,
+          52.2603632
+        ]
+      },
+      "properties": {
+        "name": "Bin 324"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cerw92p46piq7bkp1cuf28pjp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1410506,
+          52.2739293
+        ]
+      },
+      "properties": {
+        "name": "Bin 325"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1yzj2pb9pdm9x60k1jvjmsu1n",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1406356,
+          52.2746104
+        ]
+      },
+      "properties": {
+        "name": "Bin 326"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "08ai5mq2g51fmfmqxcwf74npv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1465683,
+          52.2647362
+        ]
+      },
+      "properties": {
+        "name": "Bin 327"
+      }
+    }
+  ]
+}

@@ -77,8 +77,8 @@ test('every file of the examples that such a tool reads is read by it, and is la
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
      two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the story of a scene, the two project structures of the Atlas Grid and those of its outages and its meters, the five of its service checks, the nine of
-     the Field Service App, and the twenty of the projects of the videos */
-  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 62);
+     the Field Service App, and the twenty-seven of the projects of the videos */
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 69);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {

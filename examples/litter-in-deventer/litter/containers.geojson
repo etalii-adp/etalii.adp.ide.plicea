@@ -1,0 +1,1069 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "c7qssm8fvtdlqb9pu350hfd91",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1488248,
+          52.2842027
+        ]
+      },
+      "properties": {
+        "name": "Container 1"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "319m09wcgaup3aoab54xlutgs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1855821,
+          52.2559363
+        ]
+      },
+      "properties": {
+        "name": "Container 2"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bzr8c6k5xfrioul4yuilxe5y4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1845395,
+          52.2559677
+        ]
+      },
+      "properties": {
+        "name": "Container 3"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ao97yna4d1ungp73veuo6wl47",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1670951,
+          52.250727
+        ]
+      },
+      "properties": {
+        "name": "Container 4"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a4lj9bi3su91iz4hv2rzqf1dp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1722136,
+          52.2617731
+        ]
+      },
+      "properties": {
+        "name": "Container 5"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3hqfhfa5w39w9r22lnvj9xxc7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2252516,
+          52.2612716
+        ]
+      },
+      "properties": {
+        "name": "Container 6"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9s6w5do3afzjp2n7kzigdb5qc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2252677,
+          52.2612588
+        ]
+      },
+      "properties": {
+        "name": "Container 7"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "358cecvawrv3ls024jnnyl9xd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2252819,
+          52.2612449
+        ]
+      },
+      "properties": {
+        "name": "Container 8"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7jyjbo2ibv7dbe1e4xdc0wh6e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2253009,
+          52.2612287
+        ]
+      },
+      "properties": {
+        "name": "Container 9"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3lm5295sypr0myatsef5szioc",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1906532,
+          52.2467269
+        ]
+      },
+      "properties": {
+        "name": "Container 10"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "brckh1kv2kafdmci0hd9g613e",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2061571,
+          52.2545997
+        ]
+      },
+      "properties": {
+        "name": "Container 11"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "90e2b5cg0z50d84k9f32w4lq0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2061858,
+          52.2546125
+        ]
+      },
+      "properties": {
+        "name": "Container 12"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0gp15dki30v41qecfuzggjcd5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2061717,
+          52.2546276
+        ]
+      },
+      "properties": {
+        "name": "Container 13"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a5vcqul0vxa4867obz5qchs5j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1523056,
+          52.2620025
+        ]
+      },
+      "properties": {
+        "name": "Container 14"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "84ep23pcay6o83anwljza404j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1530696,
+          52.2625355
+        ]
+      },
+      "properties": {
+        "name": "Container 15"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7sk6g9qan9ukw3132rz94jlho",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1525254,
+          52.2624456
+        ]
+      },
+      "properties": {
+        "name": "Container 16"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "e700jfbcajqivdtruqk40wwz3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1505852,
+          52.262309
+        ]
+      },
+      "properties": {
+        "name": "Container 17"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9d1r8od1uwk10b7qz8rdme15q",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.150539,
+          52.2623474
+        ]
+      },
+      "properties": {
+        "name": "Container 18"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2u7bb6srvbe55ouomij77k1ib",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1524815,
+          52.2624526
+        ]
+      },
+      "properties": {
+        "name": "Container 19"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2x0ygyepqm2j4wsiqkz78cvzk",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2149199,
+          52.2517271
+        ]
+      },
+      "properties": {
+        "name": "Container 20"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2pa2vzbm7d31df9wwg9caj13g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2148916,
+          52.2517342
+        ]
+      },
+      "properties": {
+        "name": "Container 21"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "37782krehw7j6pmahmj2p0isv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.16375,
+          52.2570139
+        ]
+      },
+      "properties": {
+        "name": "Container 22"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3qo43malw1jm7emkjnhse7ztm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1637374,
+          52.2569984
+        ]
+      },
+      "properties": {
+        "name": "Container 23"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cxrlh378z84x5riqw825tev7d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1637236,
+          52.2569766
+        ]
+      },
+      "properties": {
+        "name": "Container 24"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0qy95rvgg7sy6k7wbeq9hom8z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1637085,
+          52.2569583
+        ]
+      },
+      "properties": {
+        "name": "Container 25"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4bw0mmtaza1imq2xw1bbp0b4q",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1729149,
+          52.2566761
+        ]
+      },
+      "properties": {
+        "name": "Container 26"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5dt4ap0n8b5rm1xpki3n8gdtn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2204296,
+          52.260558
+        ]
+      },
+      "properties": {
+        "name": "Container 27"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b8fi3te0fov8smd7pjzi8drnv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.222151,
+          52.2618229
+        ]
+      },
+      "properties": {
+        "name": "Container 28"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bp5ags3jdmlx4oxvblvkks7sq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1856219,
+          52.25529
+        ]
+      },
+      "properties": {
+        "name": "Container 29"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4k2gpgwojp5jv7rkvrpxne6rr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1855917,
+          52.2552974
+        ]
+      },
+      "properties": {
+        "name": "Container 30"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "48ybi6ryimtt5m77v6mpvtryt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1855676,
+          52.255304
+        ]
+      },
+      "properties": {
+        "name": "Container 31"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7m58zun2uicr0bk11lma4mqvw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2146321,
+          52.2482482
+        ]
+      },
+      "properties": {
+        "name": "Container 32"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "arezdfb7l5b82netdctofq1v6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1408153,
+          52.2614943
+        ]
+      },
+      "properties": {
+        "name": "Container 33"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9qqt6o7qgoq14hlcz82m19wcu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.139705,
+          52.2614409
+        ]
+      },
+      "properties": {
+        "name": "Container 34"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b7jixarsiauvg598lud696zha",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1391752,
+          52.2609077
+        ]
+      },
+      "properties": {
+        "name": "Container 35"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1kztswemlnwgnsarggrdn3qce",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1523136,
+          52.2524831
+        ]
+      },
+      "properties": {
+        "name": "Container 36"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4wpj4xd2m4o21cbdns70209hm",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1510018,
+          52.255853
+        ]
+      },
+      "properties": {
+        "name": "Container 37"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f4zx5fvkzwmjf4g2ratkxgtkg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1510239,
+          52.255866
+        ]
+      },
+      "properties": {
+        "name": "Container 38"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3zn0cd3o0oucbcqt9ko5khf6s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1510454,
+          52.2558782
+        ]
+      },
+      "properties": {
+        "name": "Container 39"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9s5gk0wdu43rhgg3qkw02ccx0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1576675,
+          52.2527361
+        ]
+      },
+      "properties": {
+        "name": "Container 40"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61qubd493n0r65bzypik1whs9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1577422,
+          52.2527046
+        ]
+      },
+      "properties": {
+        "name": "Container 41"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1689qpdoq0qvjmznb6agw3nb7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1374957,
+          52.2648032
+        ]
+      },
+      "properties": {
+        "name": "Container 42"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "eo8q4meuxitczt0wm10hanvux",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1374782,
+          52.2647886
+        ]
+      },
+      "properties": {
+        "name": "Container 43"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "56azgsb3nn3ply7cdss1qa67h",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1374638,
+          52.264817
+        ]
+      },
+      "properties": {
+        "name": "Container 44"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2b1vxk0hee5p80m58hee0h1tb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1374461,
+          52.2648029
+        ]
+      },
+      "properties": {
+        "name": "Container 45"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0wwmhzme36rz8t168tndpy22m",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1370455,
+          52.2650044
+        ]
+      },
+      "properties": {
+        "name": "Container 46"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a8ebql0p0srzls24w94g8u9b8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1510347,
+          52.2604665
+        ]
+      },
+      "properties": {
+        "name": "Container 47"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dbyvx0lmopo791hoouxxybpg1",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.150418,
+          52.2585528
+        ]
+      },
+      "properties": {
+        "name": "Container 48"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "89kbjj2k9nc2s78wz8a0aefov",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1504077,
+          52.2585342
+        ]
+      },
+      "properties": {
+        "name": "Container 49"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9jee0h1ugurhsbrmrf0d2wp9j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1502897,
+          52.259562
+        ]
+      },
+      "properties": {
+        "name": "Container 50"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "58c9kuo9shhgkutylxof73f6j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1511008,
+          52.2587908
+        ]
+      },
+      "properties": {
+        "name": "Container 51"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3ehkcf4dh7ds8dswzq3vw0gfh",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1494428,
+          52.2592501
+        ]
+      },
+      "properties": {
+        "name": "Container 52"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5hattr910msp89ygcykqgc8u0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1551371,
+          52.2560522
+        ]
+      },
+      "properties": {
+        "name": "Container 53"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4nl73wc4xbuhxo8fusudg7mm8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.155103,
+          52.2560593
+        ]
+      },
+      "properties": {
+        "name": "Container 54"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2758uypdks5sbmkrfuhvgd5v5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1550736,
+          52.2560656
+        ]
+      },
+      "properties": {
+        "name": "Container 55"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "346ti9ksnu6xrvrt9b8zg4vsp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1551639,
+          52.256044
+        ]
+      },
+      "properties": {
+        "name": "Container 56"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d0vkkvotymgzn5jcw7jf6r6rj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1424108,
+          52.2666528
+        ]
+      },
+      "properties": {
+        "name": "Container 57"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ao888t3e9wp8l9nv64qzyumde",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1424388,
+          52.2666604
+        ]
+      },
+      "properties": {
+        "name": "Container 58"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8knj1kht9kjnxmh27drtmy3ip",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1422274,
+          52.2635264
+        ]
+      },
+      "properties": {
+        "name": "Container 59"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cawl8x75mdm77vuq3qi52pzzx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1422029,
+          52.2635148
+        ]
+      },
+      "properties": {
+        "name": "Container 60"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8y66t1wleawl4q26ycw9yd1wp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.142214,
+          52.2634992
+        ]
+      },
+      "properties": {
+        "name": "Container 61"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "07r9m6idgcwpoc4kiyapjrrfa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.143964,
+          52.2665174
+        ]
+      },
+      "properties": {
+        "name": "Container 62"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2tw49nyub6w6fv51if686n8tx",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1439412,
+          52.2665118
+        ]
+      },
+      "properties": {
+        "name": "Container 63"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d0o0dd28pato6w6up1vsagc8y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1439119,
+          52.2665065
+        ]
+      },
+      "properties": {
+        "name": "Container 64"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "djk2dflf0cappvgydlkeii5sa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1501048,
+          52.2507122
+        ]
+      },
+      "properties": {
+        "name": "Container 65"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ds9qx0ky4nf1nppc389tgsw9x",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1486607,
+          52.2522281
+        ]
+      },
+      "properties": {
+        "name": "Container 66"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "084nv0gew3xbtczq5uqpjfh6j",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.153725,
+          52.2522735
+        ]
+      },
+      "properties": {
+        "name": "Container 67"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0hh35sg87mur87cszusc7uq1y",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1537031,
+          52.2522913
+        ]
+      },
+      "properties": {
+        "name": "Container 68"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1ddbkzwlsom0wysjn9yf95efr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1536749,
+          52.2522774
+        ]
+      },
+      "properties": {
+        "name": "Container 69"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5cgd24p1hu8xywqu0vjab2tfa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1536966,
+          52.2522597
+        ]
+      },
+      "properties": {
+        "name": "Container 70"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1dzp6h1a22spxfo8bofvc2079",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0980136,
+          52.2833451
+        ]
+      },
+      "properties": {
+        "name": "Container 71"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3wgm5sqgqayigbbso7nlljly8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0980505,
+          52.2833392
+        ]
+      },
+      "properties": {
+        "name": "Container 72"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bm0fngo38eyzkrniuf1b6zn3m",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0980473,
+          52.2833119
+        ]
+      },
+      "properties": {
+        "name": "Container 73"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2xcv2p8kb0p2bm7di32rop14i",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0980206,
+          52.2833152
+        ]
+      },
+      "properties": {
+        "name": "Container 74"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7zqtb20ca6q3hcutoxosvcbhg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.097994,
+          52.2833184
+        ]
+      },
+      "properties": {
+        "name": "Container 75"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "28r08wl14i5vkvtav5jtxfvb9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.151876,
+          52.2457965
+        ]
+      },
+      "properties": {
+        "name": "Container 76"
+      }
+    }
+  ]
+}

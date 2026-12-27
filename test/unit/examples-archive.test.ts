@@ -253,6 +253,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['ai-act', 'AI Act check', 'main'],
       ['one-ocean', 'One ocean', 'main'],
       ['future-generations', 'Future generations', 'main'],
+      ['litter-in-deventer', 'Litter in Deventer', 'main'],
       ['shared-wheels', 'Shared wheels', 'main'],
     ],
   );

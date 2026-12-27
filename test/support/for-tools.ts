@@ -16,6 +16,7 @@ export {
   examples,
   FIELD_SERVICE,
   FUTURE_GENERATIONS,
+  LITTER,
   KNOWLEDGE,
   ONE_OCEAN,
   OPENS,

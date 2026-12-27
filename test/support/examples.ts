@@ -38,6 +38,7 @@ export const [
   AI_ACT,
   ONE_OCEAN,
   FUTURE_GENERATIONS,
+  LITTER,
   SHARED_WHEELS,
 ] = [
   folderOf('atlas'),
@@ -48,6 +49,7 @@ export const [
   folderOf('ai-act'),
   folderOf('one-ocean'),
   folderOf('future-generations'),
+  folderOf('litter-in-deventer'),
   folderOf('shared-wheels'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
