@@ -264,6 +264,64 @@ await test('a cell typed in runs with Shift+Enter, and an error stops Run All', 
   assert(after.join(' ') === '[2]: [3]: [4]: [1]: [ ]:', `the cells after the error kept their counts: ${after}`);
 });
 
+/* FR-063, SC-005: a person new to Plicea opens the Science area's notebook in the online version, runs it with nothing
+   installed and gets what it saved (FR-066), changes a cell and runs it, follows its link to a sheet of the area, and
+   the Problems say nothing of it */
+await test('notebook: first use', async page => {
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  await ready(page);
+  await expand(page, 'Science');
+  await row(page, 'Charging load on the depot feeder').click();
+  await page.locator('#doc .jn-column').waitFor();
+  await counted(page, 9);
+  const code = page.locator('#doc .jn-cell.jn-code');
+  const outputsOf = () => code.evaluateAll(all => all.map(one => one.querySelector('.jn-outputs')?.textContent ?? ''));
+  const saved = await outputsOf();
+  assert(saved[0].includes('Highest net load: 410 kW'), `what the notebook saved: ${saved[0]}`);
+  await ranAll(page, 45_000);
+  const again = await outputsOf();
+  /* the run stops at the cell that raises, as the notebook saved it */
+  assert(
+    (await prompts(page)).join(' ') === '[1]: [2]: [3]: [4]: [5]:',
+    `the counts of the run: ${await prompts(page)}`,
+  );
+  for (const at of [0, 3, 4]) {
+    assert(again[at] === saved[at], `cell ${at + 1} gave ${again[at]} where the notebook saved ${saved[at]}`);
+  }
+  assert((await code.nth(1).locator('.jn-outputs iframe').count()) === 1, 'the table');
+  assert((await code.nth(2).locator('.jn-outputs img').count()) === 1, 'the chart');
+
+  /* a larger transformer, and the check passes */
+  await code.nth(4).locator('.jn-prompt').click();
+  await page.keyboard.press('Enter');
+  await page.locator('#doc textarea.jn-typed').waitFor();
+  await page.keyboard.press('ControlOrMeta+Home');
+  await page.keyboard.press('End');
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Backspace');
+  }
+  await page.keyboard.type('500');
+  await page.keyboard.press('Shift+Enter');
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelectorAll('#doc .jn-cell.jn-code')[4]
+        ?.querySelector('.jn-outputs')
+        ?.textContent.includes('431 kVA of 500'),
+    undefined,
+    { timeout: 15_000 },
+  );
+
+  await page.locator('[data-tw="problems"]').first().click();
+  await page.waitForTimeout(500);
+  const found = await page.locator('[data-panel="problems"] .prb', { hasText: 'Charging load' }).count();
+  assert(found === 0, `the Problems list ${found} findings of the notebook`);
+
+  /* its link opens the sheet it names */
+  await page.locator('#doc .jn-md a', { hasText: 'Losses on a feeder' }).click();
+  await page.locator('#doc .jn-column').waitFor({ state: 'detached' });
+});
+
 await browser.close();
 await site.close();
 if (failed) {
