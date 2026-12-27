@@ -155,7 +155,7 @@ These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2
 | S6328 | `plicea/replaced-groups`: `$1` or `$<name>` in `replace()` for a group the expression does not have |
 | S6756 | `plicea/state-from-callback`: `setState({ ... })` that reads `this.state`, instead of `setState(before => ...)` |
 | S6852 | `jsx-a11y/interactive-supports-focus`: an element with the role of a control that cannot have the focus |
-| S7727 | `plicea/callback-takes-its-own`: a function passed by its name to a method that hands it more than it is written for |
+| S7727 | `plicea/callback-takes-its-own`: a function passed by its name to a method that hands it more than it is written for; in a script also a function that was itself handed in, whose parameters nothing there says |
 | S7739 | `unicorn/no-thenable`: a field or property named `then`, which `await` takes for a promise |
 | S7773 | `unicorn/prefer-number-properties`: `parseInt`, `parseFloat`, `isNaN`, `isFinite` and `NaN` without `Number.` |
 | S1244 | `plicea/no-equal-fraction`: `===` or `!==` with a fraction that has no exact value in the computer, as 0.1. 0.5 has one and is left |

@@ -174,6 +174,6 @@ export class Listed {
   }
   /* what was found, with what is said of the pairs that are to go from the list */
   end(gone) {
-    return [...this.found, ...[...this.#listed].filter(pair => !this.#seen.has(pair)).map(gone)];
+    return [...this.found, ...[...this.#listed].filter(pair => !this.#seen.has(pair)).map(pair => gone(pair))];
   }
 }
