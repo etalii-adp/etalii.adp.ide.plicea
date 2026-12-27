@@ -6,6 +6,7 @@ import { drop } from '../../../../../../core/platform/drop';
 import { laidOut } from '../../client/layout';
 import { present } from '../../../../../../core/platform/present';
 import { findingsOf } from '../../client/thickness-and-findings';
+import { fieldsOf } from '../../../../../../core/platform/fields';
 
 export type Doc = SankeyDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -76,7 +77,7 @@ export function flowNamed(doc: Doc, args: Args): number {
 /* sets what a node or a flow says besides what names it, as given: an empty text takes it away */
 export function setTexts(one: SankeyNode | SankeyFlow, args: Args, keys: readonly string[]): string[] {
   const said: string[] = [];
-  const set = one as unknown as Record<string, unknown>;
+  const set = fieldsOf(one);
   for (const key of keys) {
     const value = args[key];
     if (value === undefined || value === null) {

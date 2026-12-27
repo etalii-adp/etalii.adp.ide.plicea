@@ -14,10 +14,11 @@ import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { CONSOLE, type ConsoleTold } from '../../../../ide/ide-console/0.0.1/public';
 import { ENDED, STARTED, nodeCalls, type Built, type WorkStarted } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const WINDOWS = process.platform === 'win32';
 const tool = { kind: { called: 'component-tscript' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
-const io = { home: tmpdir(), files, ...processesOf(tool) } as unknown as ToolCallIo;
+const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const PATH = process.env.PATH;
 let bin = '';
 let root = '';
@@ -65,7 +66,7 @@ async function component(name: string, script: string, held: Record<string, stri
   }
   const told: Array<{ topic: string; body: unknown; at: number }> = [];
   let again = 0;
-  const host = {
+  const host = standIn<ToolServiceHost>({
     item: 'badge',
     project: name,
     settingOf: () => Promise.resolve(undefined),
@@ -75,7 +76,7 @@ async function component(name: string, script: string, held: Record<string, stri
     checkAgain: () => void again++,
     checked: () => Promise.resolve(checked),
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
   const calls = nodeCalls(tool, { solution: false, folder: true });
   const call = async <T>(called: string, args: object = {}): Promise<T> =>
     present(calls[called], called).run(args, host) as Promise<T>;

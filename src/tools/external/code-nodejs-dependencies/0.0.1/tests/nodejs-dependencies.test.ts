@@ -9,8 +9,9 @@ import type { ToolServiceHost } from '../../../../../core/platform/service/tool-
 import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { type Analysis, analysisOf, readDependencies } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { readSource } from '../service/reader';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const host = { io: () => ({ files }) } as unknown as ToolServiceHost;
+const host = standIn<ToolServiceHost>({ io: () => ({ files }) });
 const PACKAGE = '{ "name": "works", "type": "module", "scripts": { "start": "node src/main.ts" } }';
 
 async function read(sources: Record<string, string>, of = ''): Promise<Analysis> {

@@ -35,7 +35,7 @@ import { untouched, type Mark } from '../document';
 import { earlierImage } from '../format/earlier';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
-import { standIn } from '../../../../../../test/support/stand-in';
+import { insideOf, standIn } from '../../../../../../test/support/stand-in';
 
 const PHOTO = 'examples/atlas-platform/documentation/substation-inspection.jpg';
 const found = async (start: Uint8Array): Promise<readonly Finding[]> =>
@@ -246,8 +246,8 @@ function page(file = 'png:') {
   const failed: string[] = [];
   const ways: Array<Promise<unknown>> = [];
   const held = { file, refuses: false };
-  const item = { id: `image-${Math.random()}`, name: 'Site' } as unknown as Item;
-  const host = {
+  const item = standIn<Item>({ id: `image-${Math.random()}`, name: 'Site' });
+  const host = standIn<ToolHost>({
     shell: {
       redraw: () => undefined,
       editSeveral: async (made: () => ReadonlyArray<{ doc: unknown }> | undefined) => {
@@ -263,7 +263,7 @@ function page(file = 'png:') {
     },
     hierarchy: { doc: () => held.file, onItsWay: (change: Promise<unknown>) => ways.push(change) },
     problems: { failed: (_item: Item, message: string) => failed.push(message) },
-  } as unknown as ToolHost;
+  });
   const making: Making = {
     read: text =>
       Promise.resolve(
@@ -281,7 +281,7 @@ function page(file = 'png:') {
       ),
     write: ({ from, doc, format }) =>
       Promise.resolve(
-        `${format === from.info.format ? '' : `${format} of `}${(from.picture as unknown as { of: string }).of} ${doc.turn} ${doc.adjust.brightness} ${doc.marks.length}`,
+        `${format === from.info.format ? '' : `${format} of `}${insideOf<{ of: string }>(from.picture).of} ${doc.turn} ${doc.adjust.brightness} ${doc.marks.length}`,
       ),
   };
   const session: Session = sessionOf(host, item, making);

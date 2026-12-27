@@ -12,6 +12,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { textOrder } from '../../../../../../core/platform/order';
 import { drop } from '../../../../../../core/platform/drop';
+import { knownAs } from '../../../../../../core/platform/fields';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = Record<string, unknown>;
@@ -278,8 +279,8 @@ export const TABLE_LINES: Lines<TableObject> = {
     }
     const next: Members = { ...held };
     delete next.was;
-    const before = was as unknown as Members;
-    const after = object as unknown as Members;
+    const before = was as Members;
+    const after = object as Members;
     for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
       if (key === 'id' || key === 't' || same(before[key], after[key])) {
         continue;
@@ -290,7 +291,7 @@ export const TABLE_LINES: Lines<TableObject> = {
         next[key] = after[key];
       }
     }
-    return next as unknown as TableObject;
+    return next as TableObject;
   },
 };
 
@@ -316,10 +317,10 @@ export function tableDocOf(shared: TableShared): KnowledgeTableDocument {
   const doc: KnowledgeTableDocument = {
     properties: objects
       .filter(object => object.t === 'p')
-      .map(object => ({ id: own(object), ...members(object) }) as unknown as TableProperty),
+      .map(object => knownAs<TableProperty>({ id: own(object), ...members(object) })),
     views: objects
       .filter(object => object.t === 'v')
-      .map(object => ({ id: own(object), ...members(object) }) as unknown as TableView),
+      .map(object => knownAs<TableView>({ id: own(object), ...members(object) })),
     rows: objects
       .filter(object => object.t === 'r')
       .map(object => {
@@ -357,7 +358,7 @@ export function tableSharedOf(
     kept.forEach((one, at) => objects.push({ id: ids[at], t, order: orders[at], ...members(one) }));
   };
   const strip = (one: { id: string }): Members => {
-    const { id: _id, ...rest } = one as unknown as Members;
+    const { id: _id, ...rest } = one as Members;
     return sorted(rest);
   };
   add('p', doc.properties, strip as (one: TableProperty) => Members);

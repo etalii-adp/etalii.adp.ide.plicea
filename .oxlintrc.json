@@ -71,7 +71,11 @@
       }
     ],
     "plicea/type-names": "error",
+    "plicea/no-asserted-keys": "error",
+    "plicea/no-double-assertion": "error",
+    "plicea/no-enum": "error",
     "plicea/no-null-alias": "error",
+    "plicea/no-types-in-comments": "error",
     "typescript/consistent-type-assertions": [
       "error",
       {
@@ -188,7 +192,7 @@
     "typescript/no-require-imports": "error",
     "typescript/triple-slash-reference": "error",
     "import/no-commonjs": "error",
-    "import/no-default-export": "warn",
+    "import/no-default-export": "error",
     "typescript/consistent-type-imports": "error",
     "typescript/no-import-type-side-effects": "error",
     "import/no-mutable-exports": "error",
@@ -234,7 +238,6 @@
       ],
       "rules": {
         "typescript/no-floating-promises": ["error", {"allowForKnownSafeCalls": [{"from": "package", "package": "node:test", "name": ["test", "it", "describe", "suite", "before", "after", "beforeEach", "afterEach"]}]}],
-        "typescript/no-misused-promises": "off",
         "no-console": "off",
         "typescript/require-array-sort-compare": "off",
         "plicea/linear-regex": "off",

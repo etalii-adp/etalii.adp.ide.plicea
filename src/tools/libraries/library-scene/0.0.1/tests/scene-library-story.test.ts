@@ -26,6 +26,7 @@ import {
   type StoryDocument,
 } from '../story/document';
 import { findingsOf } from '../story/findings';
+import { insideOf } from '../../../../../../test/support/stand-in';
 
 const SCENE = `#usda 1.0
 (
@@ -131,7 +132,7 @@ test('what is wrong with a story is said, with the scene it names where that is 
     effects: [{ id: 'c', name: 'Fire', kind: 'fire', on: '/World/Pump', color: 'red', size: 0, shots: ['z'] }],
     notes: 'kept',
   });
-  assert.equal((doc as unknown as { notes: string }).notes, 'kept');
+  assert.equal(insideOf<{ notes: string }>(doc).notes, 'kept');
   assert.deepEqual(
     findingsOf(doc, sceneKnown(SCENE)).map(one => one.message),
     [

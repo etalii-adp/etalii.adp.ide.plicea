@@ -28,6 +28,7 @@ import { applied, elementsOf, readXml } from '../../../../libraries/library-xml/
 import { everyOf, isJava, set } from './write/write-look';
 import { add, copied, order, pasted, placeOne, remove, table } from './write/write-items';
 import { chart } from './write/write-chart';
+import { membersIn } from '../../../../../core/platform/fields';
 
 /* ---- the page, the sections and the data ---------------------------------------------------------------------------------------- */
 
@@ -41,7 +42,7 @@ const PAGE: Readonly<Record<keyof PageSize, string>> = {
 };
 function page(text: string, change: Partial<PageSize>): string {
   const report = open(text);
-  for (const [name, value] of Object.entries(change) as Array<[keyof PageSize, number]>) {
+  for (const [name, value] of membersIn(change)) {
     report.setAttribute(top, PAGE[name], String(Math.round(value)));
   }
   const { page: now } = readJrxml(report.text);

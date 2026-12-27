@@ -232,7 +232,7 @@ export function noteOf(vf: VF, sign: NoteSign, drawn: Drawn): Note {
 /* the articulations, dynamics, words, syllables and tremolo of a note */
 export function decorate(vf: VF, note: Note, sign: NoteSign): void {
   for (const articulation of sign.articulations ?? []) {
-    const char = (vf.VexFlow.Glyphs as unknown as Record<string, string>)[articulation.glyph];
+    const char = (vf.VexFlow.Glyphs as Record<string, string>)[articulation.glyph];
     if (!char) {
       continue;
     }
@@ -253,7 +253,7 @@ export function decorate(vf: VF, note: Note, sign: NoteSign): void {
   }
   if (sign.dynamic) {
     const chars = Array.from(sign.dynamic)
-      .map(letter => (vf.VexFlow.Glyphs as unknown as Record<string, string>)[DYNAMIC_LETTERS[letter] ?? ''] ?? '')
+      .map(letter => (vf.VexFlow.Glyphs as Record<string, string>)[DYNAMIC_LETTERS[letter] ?? ''] ?? '')
       .join('');
     if (chars) {
       const annotation = new vf.Annotation(chars);

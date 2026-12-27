@@ -5,15 +5,16 @@ import { test } from 'node:test';
 import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
 import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const document = (itemId: string, path: string[], items: Array<{ key: string; id?: string; name: string }>) =>
-  ({
+  standIn<LinkableDocument>({
     itemId,
     name: `Document ${itemId}`,
     kind: 'mindmap',
     path,
     items: items.map(one => ({ ...one, path: [], uses: 1 })),
-  }) as unknown as LinkableDocument;
+  });
 
 const DOCUMENTS = [
   document(

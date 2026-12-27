@@ -8,6 +8,7 @@ import { FindBox } from '../../../../libraries/library-filter-bar/0.0.1/client/p
 import type { ThreadState } from '../format/read';
 import { chooseThread, type Reading } from './live';
 import { STATES, ROW, whenOf, threadMenu, useThreadRows } from './rows';
+import { namesIn } from '../../../../../core/platform/fields';
 
 export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading }): VNode => {
   const {
@@ -46,7 +47,7 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
           }}
         >
           <option value="">Every state</option>
-          {(Object.keys(STATES) as ThreadState[]).map(one => (
+          {namesIn(STATES).map(one => (
             <option key={one} value={one}>
               {STATES[one]}
             </option>

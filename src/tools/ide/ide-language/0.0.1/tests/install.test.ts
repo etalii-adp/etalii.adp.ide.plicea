@@ -17,6 +17,7 @@ import { ToolFetchable, type ToolFetching, type ToolFoundHost } from '../../../.
 import type { ToolCallIo } from '../../../../../core/platform/service/tool-service';
 import { programOf, putProgram, removeProgram } from '../../../../../core/service/workspace/tool-programs';
 import { installed, installOffer, unpacked, type Installable, type InstallFile, type Unpack } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* ---- archives made by the test ---------------------------------------------------------------------------------- */
 
@@ -143,12 +144,12 @@ after(async () => {
 });
 
 /* the publisher's host is the server of the test */
-const io = {
+const io = standIn<ToolCallIo>({
   ask: (address: string, init?: RequestInit) =>
     address.startsWith('https://files.test/')
       ? fetch(address.replace('https://files.test/', `http://127.0.0.1:${port}/`), init)
       : Promise.reject(new Error(`${new URL(address).host} is no host the tool declares.`)),
-} as unknown as ToolCallIo;
+});
 
 const fileOf = (name: string, unpack: Unpack, more: Partial<InstallFile> = {}): InstallFile => ({
   address: `https://files.test/${name}`,
@@ -271,11 +272,11 @@ test('the folder of programs takes plain names alone, and Remove takes a program
 test('what is offered names the program, its publisher, version, licence and size; a system without a file is told where to get it', () => {
   const tool = { named: { label: 'Sample' } };
   const host = (platform: string, network = true): ToolFoundHost =>
-    ({
+    standIn<ToolFoundHost>({
       offered: { ownComputer: true, online: false, processes: true, network },
       system: { platform, arch: 'x64', programs },
       io: () => io,
-    }) as unknown as ToolFoundHost;
+    });
   const installable = installableOf('sample', fileOf('good.zip', 'zip', { bytes: 17_705_492 }));
   const offer = installOffer('sample is not on the PATH.', installable, tool, host('linux'));
   assert.ok(offer instanceof ToolFetchable);

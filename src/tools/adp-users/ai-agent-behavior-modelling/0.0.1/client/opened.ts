@@ -24,6 +24,7 @@ import { readRegistration, registrationPath } from '../format/registration';
 import type { AbmBox } from '../document';
 import { removeNode } from '../format/move-node';
 import { type Edited, addNode } from '../format/edit';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the room around the tree on its plane */
 export const MARGIN = 40;
@@ -46,7 +47,7 @@ export const nodeIdOf = (element: string): string | undefined =>
   element.startsWith('n.') ? element.slice(2) : undefined;
 
 /* the Toolbox: the eleven kinds of node, by their family */
-export const OFFERS: readonly ToolboxGroup[] = (Object.keys(FAMILIES) as Family[]).map(family => ({
+export const OFFERS: readonly ToolboxGroup[] = namesIn(FAMILIES).map(family => ({
   title: FAMILIES[family].label,
   entries: KINDS.filter(one => one.family === family).map(one => ({
     id: one.id,

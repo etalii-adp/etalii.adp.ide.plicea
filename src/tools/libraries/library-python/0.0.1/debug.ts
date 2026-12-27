@@ -11,6 +11,7 @@ import { PYTHON_DEBUGS } from './debugs';
 import { having, pythonFor } from './environment';
 import { folderOf, joined } from './paths';
 import { launchOfProgram } from './targets';
+import { knownAs } from '../../../../core/platform/fields';
 
 /* the events of the debugger the session is told; the modules it loads and what it counts are not */
 const TOLD = new Set(['stopped', 'continued', 'output', 'exited', 'terminated', 'breakpoint', 'thread']);
@@ -112,5 +113,5 @@ export const pythonLauncher = (tool: ToolDeclaring, solution: boolean): DebugLau
   what: solution ? 'a program of the Python solution' : 'a program of the Python project',
   takes: [...PYTHON_DEBUGS],
   arguments: programArguments(solution),
-  start: (given, host, telling) => debugpy(tool, given as unknown as GivenProgram, host, telling),
+  start: (given, host, telling) => debugpy(tool, knownAs(given), host, telling),
 });

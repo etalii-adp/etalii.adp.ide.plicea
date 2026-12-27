@@ -17,14 +17,14 @@ written.toString = function (this: Buffer, encoding?: string, start?: number, en
     .replace(/(?<!=)=+$/, '');
 };
 const from = Buffer.from;
-(Buffer as unknown as { from: unknown }).from = function (value: unknown, encoding?: unknown, length?: unknown) {
+(Buffer as { from: unknown }).from = function (value: unknown, encoding?: unknown, length?: unknown) {
   if (typeof value === 'string' && encoding === 'base64url') {
     return Buffer.from(value.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
   }
   return (from as (...values: unknown[]) => Buffer).call(Buffer, value, encoding, length);
 };
 
-const globals = globalThis as unknown as { process?: unknown; Buffer?: unknown; global?: unknown };
+const globals = globalThis as { process?: unknown; Buffer?: unknown; global?: unknown };
 globals.Buffer ??= Buffer;
 globals.global ??= globalThis;
 globals.process ??= {

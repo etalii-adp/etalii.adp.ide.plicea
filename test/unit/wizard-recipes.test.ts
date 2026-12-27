@@ -16,7 +16,11 @@ const AREAS = areasOf();
 const QUESTIONS = questionsOf();
 const RECIPES = recipesOf();
 
-type Element = { kind?: string; accepts?: string[]; children?: Element[] };
+interface Element {
+  kind?: string;
+  accepts?: string[];
+  children?: Element[];
+}
 /* the user portal's kinds and what its tools bring the New Project wizard */
 const { kinds: KINDS, wizard: WIZARD } = userTools();
 const kinds = new Set<string>([...KINDS.map(kind => kind.name), GROUP]);

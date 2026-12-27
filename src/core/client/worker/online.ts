@@ -23,6 +23,7 @@ import { create, toJson } from '@bufbuild/protobuf';
 import { WorkbenchSnapshotSchema } from '../../storage/gen/adp/storage/v1/workbench_pb';
 import { FIRST_WINDOW } from '../../service/example/gen/window';
 import { stringify } from 'yaml';
+import { knownAs } from '../../platform/fields';
 
 /** Where the clone stands, as a page is told it. */
 export type CloneState =
@@ -199,9 +200,11 @@ export async function firstWindow(workspace: Workspace, accountId: string): Prom
   if (await readKept(file)) {
     return;
   }
-  const call = { id: '', user: '', connection: { account: account.id } } as unknown as Parameters<
-    Workspace['opened']['of']
-  >[0];
+  const call = knownAs<Parameters<Workspace['opened']['of']>[0]>({
+    id: '',
+    user: '',
+    connection: { account: account.id },
+  });
   const { disk } = await workspace.opened.of(call, projectId);
   await disk.whole();
   const ids = new Map<string, string>();

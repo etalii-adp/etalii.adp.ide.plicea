@@ -11,8 +11,7 @@ import { unmatched, type TagRead } from '../tags';
 
 /* The package is CommonJS where Node.js loads it by itself, as in the unit tests, which hands all of it over as its
    default; bundled, it is the package's own modules, with each name exported. */
-const { getLanguageService, TextDocument, TokenType } =
-  (packaged as unknown as { default?: typeof packaged }).default ?? packaged;
+const { getLanguageService, TextDocument, TokenType } = (packaged as { default?: typeof packaged }).default ?? packaged;
 
 let service: LanguageService | undefined;
 const DOES = new Set(['check', 'complete', 'describe']);

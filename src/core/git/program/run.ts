@@ -22,6 +22,7 @@ import { invalid } from './run/arguments';
 import { drop } from '../../platform/drop';
 import { execFile } from 'node:child_process';
 import { NO_GIT, gitCommand } from './executable';
+import { namesIn } from '../../platform/fields';
 export { ref, hash, rev, count, path } from './run/arguments';
 export { address, COMMIT_FORMAT, CHANGES_START, CHANGES_FORMAT, REF_FORMAT } from './run/table';
 
@@ -123,7 +124,7 @@ export function runGit<N extends GitRow>(within: string, name: N, ...values: Git
   return tracked(name, values, row => (runner ? runner(within, name, values) : execute(within, row)));
 }
 /* every question of the table, by its name */
-export const ROWS = Object.keys(TABLE) as GitRow[];
+export const ROWS = namesIn(TABLE);
 /* What every answer to a question goes through, whoever gives it: a question that is not in the table is refused, as
    is a value that is not what its row takes, and the question is counted and timed. */
 export function tracked<N extends GitRow, T>(

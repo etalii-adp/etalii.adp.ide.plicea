@@ -80,7 +80,7 @@ test('the pages have the views of the tools that can be taken away only once a k
 test('a way a tool adds only where a person added it shows, offers its menu and its run configurations on those items alone, also on a level the page draws itself, and the tool is offered to add', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const view = (): void => undefined;
-  const tests = {
+  const tests = standIn<ToolClient>({
     adds: (['netproj', 'group'] as const).map(kind => ({
       kind,
       way: 'tests' as const,
@@ -91,7 +91,7 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
       runs: (items: ReadonlyArray<{ id: string; name: string }>) =>
         items.map(item => ({ id: item.id, label: `Tests in ${item.name}`, run: () => undefined })),
     })),
-  } as unknown as ToolClient;
+  });
   const shown = new ShownTools(
     [['netproj', tool(['designer'])]],
     new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
@@ -127,7 +127,7 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
 
 test('a tool without a kind that the project runs none of adds nothing: no way, no tool to add, no run configurations', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
-  const tests = {
+  const tests = standIn<ToolClient>({
     adds: [
       {
         kind: 'netproj',
@@ -138,7 +138,7 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
         runs: () => [],
       },
     ],
-  } as unknown as ToolClient;
+  });
   const shown = new ShownTools(
     [['netproj', tool(['designer'])]],
     new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
@@ -164,9 +164,9 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
 test('a version of a tool without a kind that a project runs shows in place of the one Plicea comes with, and that one again once it runs no more', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const adds = (label: string) =>
-    ({
+    standIn<ToolClient>({
       adds: [{ kind: 'netproj', way: 'tests', view: () => undefined, added: label, tool: 'adp/code-net-tests-xunit' }],
-    }) as unknown as ToolClient;
+    });
   const bundled = adds('Tests');
   const shown = new ShownTools(
     [['netproj', tool(['designer'])]],
@@ -211,9 +211,9 @@ test('a tool of a kind may add ways to the kinds of others: the ways alone come 
 test('a way a tool adds to every Git repository shows on the project and on a link a person added it to, whatever their kinds, and is offered on no other item', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const view = (): void => undefined;
-  const history = {
+  const history = standIn<ToolClient>({
     adds: [{ kind: REPOSITORY, way: 'history' as const, view, added: 'Git History', tool: 'adp/code-git-history' }],
-  } as unknown as ToolClient;
+  });
   const shown = new ShownTools([], new Map(), () => Promise.resolve([history]));
   /* the tools without a kind come for a project that holds nothing but its root as well */
   assert.equal(await shown.want(['solution']), true);

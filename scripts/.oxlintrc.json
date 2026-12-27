@@ -12,6 +12,20 @@
     "correctness": "off"
   },
   "rules": {
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/method-signature-style": ["error", "property"],
+    "radix": "error",
+    "no-sequences": "error",
+    "no-labels": ["error", {"allowLoop": true}],
+    "no-with": "error",
+    "no-debugger": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/prefer-for-of": "error",
+    "no-empty": "error",
+    "preserve-caught-error": "error",
+    "import/no-default-export": "error",
     "plicea/clear-anchors": "error",
     "plicea/documented-exports": ["error", { "kinds": ["function", "class"] }],
     "plicea/linear-regex": "error",
@@ -33,7 +47,17 @@
     "unicorn/no-thenable": "error",
     "unicorn/prefer-number-properties": "error",
     "plicea/type-names": "error",
+    "plicea/no-asserted-keys": "error",
+    "plicea/no-double-assertion": "error",
+    "no-implicit-coercion": [
+      "error",
+      {
+        "boolean": false
+      }
+    ],
+    "plicea/no-enum": "error",
     "plicea/no-null-alias": "error",
+    "plicea/no-types-in-comments": "error",
     "typescript/array-type": ["error", { "default": "array-simple" }],
     "typescript/no-confusing-void-expression": "error",
     "typescript/no-unnecessary-type-assertion": "error",

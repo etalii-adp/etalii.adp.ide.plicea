@@ -279,7 +279,7 @@ export class FolderCompiler {
         readFile: at => this.textAt(at),
         directoryExists: at => this.at(at) === 'folder',
         readDirectory: (folder, endings, excluded, included, depth) =>
-          (ts as unknown as MatchesFiles).matchFiles(
+          (ts as typeof ts & MatchesFiles).matchFiles(
             folder,
             endings,
             excluded,
@@ -310,7 +310,7 @@ export class FolderCompiler {
         names: read.fileNames,
         options,
         faults: [
-          ...((file as unknown as { parseDiagnostics?: Compiler.Diagnostic[] }).parseDiagnostics ?? []),
+          ...((file as { parseDiagnostics?: Compiler.Diagnostic[] }).parseDiagnostics ?? []),
           ...read.errors,
         ].filter((one, at, all) => all.indexOf(one) === at),
       },

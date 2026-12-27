@@ -13,6 +13,7 @@ import type { AnalysisReport } from '../model/report';
 import { calls } from '../service/calls/calls';
 import { scannerRefusal } from '../service/calls/local';
 import { serverNamed } from '../settings';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const REPORT: AnalysisReport = {
   at: '2026-12-23T10:00:00.000Z',
@@ -254,7 +255,7 @@ function played({ buildFails = false } = {}) {
     'qualitygates/project_status': { projectStatus: { status: 'OK', conditions: [] } },
     'measures/search_history': { measures: [] },
   };
-  const io = {
+  const io = standIn<ToolCallIo>({
     home: '/home',
     files: {
       read: (path: string) => {
@@ -299,8 +300,8 @@ function played({ buildFails = false } = {}) {
         new Response(JSON.stringify(answers[path] ?? {}), { status: path in answers ? 200 : 404 }),
       );
     },
-  } as unknown as ToolCallIo;
-  const host = {
+  });
+  const host = standIn<ToolServiceHost>({
     item: 'item',
     project: 'project',
     account: 'account',
@@ -317,7 +318,7 @@ function played({ buildFails = false } = {}) {
     offered: { ownComputer: true, online: false, processes: true, network: true },
     where: { root: '/p', file: '/p/Atlas.Tests.csproj' },
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
   return { host, ran, pushed, answers };
 }
 

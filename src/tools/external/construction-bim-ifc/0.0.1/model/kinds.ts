@@ -1,5 +1,6 @@
 /* What an element can be made as, the measures each kind has, and which entity of a file is of which kind. */
 import type { Element } from './elements';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /** What an element can be made as, with the entity it becomes and how it is drawn. */
 export const KINDS = {
@@ -16,7 +17,7 @@ export const KINDS = {
   box: { type: 'IfcBuildingElementProxy', label: 'Box', typed: 'IfcBuildingElementProxyType' },
 } as const;
 export type KindName = keyof typeof KINDS;
-export const KIND_NAMES = Object.keys(KINDS) as KindName[];
+export const KIND_NAMES = namesIn(KINDS);
 
 /** The measures a new element has where nothing else is said. */
 export const DEFAULTS: Readonly<Record<KindName, Readonly<Record<string, number>>>> = {

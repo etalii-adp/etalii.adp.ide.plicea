@@ -8,7 +8,7 @@ import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
 import type { UpdateState } from '../../src/core/client/common/ide/app';
 import { updateLabel, updateMenu } from '../../src/core/client/common/ide/app-update-menu';
 
-const holder = globalThis as unknown as { window?: { pliceaApp?: unknown } };
+const holder = globalThis as { window?: { pliceaApp?: unknown } };
 const ran: string[] = [];
 const state = (more: Partial<UpdateState>): UpdateState => ({
   state: 'available',

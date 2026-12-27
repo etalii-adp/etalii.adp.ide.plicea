@@ -7,7 +7,6 @@ import {
   type FileRow,
   type Look,
   METRICS,
-  type Metric,
   NOTHING,
   NO_FILES,
   NO_TESTS,
@@ -61,6 +60,7 @@ import { textOrder } from '../../../../../core/platform/order';
 import { named } from '../tool';
 import type { SourceLines } from '../service/calls/calls';
 import { type VNode, h } from 'preact';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /** All the view of an item draws from: its analysis, what a person looks at in it, and what they can do. */
 export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): AnalysisView {
@@ -202,9 +202,7 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): Ana
         show({ page: 'Files', file: file ? path : undefined, folder: file ? '' : path });
       }
     },
-    metricsHere: (Object.keys(METRICS) as Metric[]).filter(
-      one => one !== 'uncovered' || report?.totals.coverage !== undefined,
-    ),
+    metricsHere: namesIn(METRICS).filter(one => one !== 'uncovered' || report?.totals.coverage !== undefined),
     metric: metric === 'uncovered' && report?.totals.coverage === undefined ? 'findings' : metric,
     least: useMemo(() => leastCovered(filesShown) as FileRow[], [filesShown]),
     bands: useMemo(() => coverageBands(filesShown), [filesShown]),

@@ -12,6 +12,7 @@ import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration
 import { encoded, imageInfo, newPixels } from '../../../../../libraries/library-image/0.0.1/public';
 import { MOST_SHARED, REDUCED } from '../../document';
 import { form } from '../../service/collaborate/collaborate';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 /* a small picture of one grey */
 function picture(grey: number): string {
@@ -59,8 +60,8 @@ test('a large picture is sent as a smaller copy, and stays whole at the host', (
   assert.equal(form.docOf(shared), file);
 });
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const IMAGE = { id: 'imag000000', name: 'Inspection', kind: 'image-document', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const IMAGE = standIn<Item>({ id: 'imag000000', name: 'Inspection', kind: 'image-document', parent: ROOT });
 
 test('what a guest makes of the picture reaches the host, and Undo of the guest takes it back', async () => {
   const room = new Room();

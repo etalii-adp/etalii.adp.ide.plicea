@@ -2,8 +2,9 @@
    with where nobody chose another: those of its two default themes, Islands Light and Islands Dark. */
 import schemes from './schemes/schemes.json';
 import type { Scheme } from './scheme';
+import { knownAs } from '../../../../core/platform/fields';
 
-export const BUNDLED = schemes as unknown as readonly Scheme[];
+export const BUNDLED = knownAs<readonly Scheme[]>(schemes);
 export const bundled = (name: string): Scheme | undefined => BUNDLED.find(one => one.name === name);
 /* the scheme every other builds on, and the dark one the dark ones build on: IntelliJ IDEA finds these by name in any
    version of it */

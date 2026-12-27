@@ -6,8 +6,9 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { tryOut, type TriedOut } from '../client/physics';
 import type { ThreeKit } from '../client/three';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const kit = { THREE } as unknown as ThreeKit;
+const kit = standIn<ThreeKit>({ THREE });
 /* a yard of 20 by 20 with its top at 0, a crate of 1 that is 5 above it under a group that is moved and scaled, and a
    ball of a radius of 0.5 beside it */
 function yard() {

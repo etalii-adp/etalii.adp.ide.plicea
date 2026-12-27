@@ -33,7 +33,7 @@ interface Scope {
   onmessage: ((event: MessageEvent<WorkerAsked>) => void) | null;
   postMessage: (said: WorkerSaid) => void;
 }
-const scope = globalThis as unknown as Scope;
+const scope = globalThis as Scope;
 /* what is used of Pyodide's file system, which is Emscripten's and has no types of its own */
 interface PythonFiles {
   mkdirTree: (path: string) => void;
@@ -46,7 +46,7 @@ interface PythonFiles {
 const filesOf = (loaded: PyodideAPI): PythonFiles => loaded.FS as PythonFiles;
 /* a function of the kernel (kernel.py), by its name */
 const kernelOf = (loaded: PyodideAPI, name: string): unknown =>
-  (loaded.globals as unknown as { get: (name: string) => unknown }).get(name);
+  (loaded.globals as PyodideAPI['globals'] & { get: (name: string) => unknown }).get(name);
 
 let python: PyodideAPI | undefined;
 let folder = HOME;

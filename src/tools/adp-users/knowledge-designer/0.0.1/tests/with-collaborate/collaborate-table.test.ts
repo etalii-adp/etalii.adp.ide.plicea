@@ -16,6 +16,7 @@ import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { present } from '../../../../../../core/platform/present';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const table = (): KnowledgeTableDocument => ({
   activeView: 'board',
@@ -155,8 +156,8 @@ test('two people who change two cells of one row both keep their change, and Und
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const TABLE = { id: 'tabl000000', name: 'Technologies', kind: 'knowledgetable', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const TABLE = standIn<Item>({ id: 'tabl000000', name: 'Technologies', kind: 'knowledgetable', parent: ROOT });
 
 function page(start: KnowledgeTableDocument) {
   const room = new Room();

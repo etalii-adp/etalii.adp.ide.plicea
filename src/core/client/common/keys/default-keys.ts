@@ -1,5 +1,6 @@
 /* The commands of Plicea and the keys they have by default. */
 import { nonEmpty } from '../../../platform/present';
+import { namesIn } from '../../../platform/fields';
 
 export const DEFAULT_KEYS = {
   open: 'Enter',
@@ -104,7 +105,7 @@ export type Command = keyof typeof DEFAULT_KEYS;
 export const KEYS: Record<Command, string> = { ...DEFAULT_KEYS };
 /* puts the keys the Keymap sets in the place of the defaults; a command it sets nothing for has its default */
 export function applyKeymap(set: Partial<Record<Command, string>>): void {
-  for (const command of Object.keys(DEFAULT_KEYS) as Command[]) {
+  for (const command of namesIn(DEFAULT_KEYS)) {
     KEYS[command] = nonEmpty(set[command]) ?? DEFAULT_KEYS[command];
   }
 }

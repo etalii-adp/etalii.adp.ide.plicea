@@ -13,8 +13,8 @@ export interface GitExample {
   origin: string;
   /* some of its commits, by a name */
   ids: Record<string, string>;
-  git(...args: string[]): string;
-  remove(): void;
+  git: (...args: string[]) => string;
+  remove: () => void;
 }
 
 /* A repository with an origin and a few commits an hour apart, made in a temporary folder. */

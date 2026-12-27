@@ -32,6 +32,7 @@ import { marksOf, nameOf } from '../format/pitch';
 import { newExampleFile } from '../disk/starter';
 import { entryEdit } from '../client/toolbox';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const textsOf = (own: string, files: Record<string, string> = {}): Texts =>
   new Map([['', own], ...Object.entries(files)]);
@@ -313,7 +314,7 @@ test('a new score is filled from its empty bar: a note takes the place of empty 
 });
 
 test('the Toolbox fills an empty score with nothing selected, and still asks for a note to add after in one with music', () => {
-  const adding = (entry: string) => ({ entry, picked: '' }) as unknown as Parameters<typeof entryEdit>[1];
+  const adding = (entry: string) => standIn<Parameters<typeof entryEdit>[1]>({ entry, picked: '' });
   const texts = textsOf(newExampleFile());
   const added = done(entryEdit(texts, adding('note:2'), undefined));
   assert.match(present(added.get(''), "added.get('')"), /c''4 s2\./);

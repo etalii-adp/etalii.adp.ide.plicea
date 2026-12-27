@@ -25,7 +25,7 @@ import { standIn } from '../support/stand-in';
 const KINDS = kindsOf();
 
 /* the kinds as the catalogue serves them */
-const CATALOGUE = KINDS as unknown as KindOnDisk[];
+const CATALOGUE = KINDS as KindOnDisk[];
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const B = '0b7e2a4c9d1f43e8b5a6c7d8e';
@@ -716,7 +716,12 @@ test('a file with another ending of a kind (also) is an item of it, named withou
 });
 
 test('an item inside the file of another is named by that file and its own name', () => {
-  type T = { name: string; parent?: T; inside?: boolean; files?: string[] };
+  interface T {
+    name: string;
+    parent?: T;
+    inside?: boolean;
+    files?: string[];
+  }
   const model: T = { name: 'Grid model', files: ['model.did', 'shapes.ttl'] };
   const entity: T = { name: 'Feeder', parent: model, inside: true };
   const form = {
@@ -1290,7 +1295,12 @@ test('the way from one folder of a repository to another, and where what is link
   assert.equal(wayTo('a/b', 'a/b'), '.');
   assert.equal(wayTo('', 'x/y'), 'x/y');
   assert.equal(wayTo('a/b', ''), '../..');
-  type T = { name: string; parent?: T; repository?: string; root?: string };
+  interface T {
+    name: string;
+    parent?: T;
+    repository?: string;
+    root?: string;
+  }
   const top: T = { name: 'Atlas' };
   const form = {
     parentOf: (item: T) => item.parent,

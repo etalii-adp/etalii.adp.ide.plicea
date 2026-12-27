@@ -4,7 +4,14 @@
    asked for by one name here, and answered for the way the report is written. */
 import { type Form, type Slot, chartTypeOf, componentOf, formOf, kindOf } from './dialect-items';
 import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
-import { attributeOf, childOf, childrenOf, under } from '../../../../libraries/library-report/0.0.1/public';
+import {
+  type Slot as ValueSlot,
+  attributeOf,
+  childOf,
+  childrenOf,
+  under,
+} from '../../../../libraries/library-report/0.0.1/public';
+import { membersIn } from '../../../../../core/platform/fields';
 
 /* ---- charts ------------------------------------------------------------------------------------------------------------ */
 
@@ -48,7 +55,7 @@ export interface DataForm {
   /* the expression that names a series, the one that names a category, and the one of each value */
   readonly name?: string;
   readonly category?: string;
-  readonly values: Readonly<Record<string, string>>;
+  readonly values: Readonly<Partial<Record<ValueSlot, string>>>;
 }
 const CATEGORY: DataForm = {
   six: 'categoryDataset',
@@ -118,12 +125,14 @@ const DATA: Readonly<Record<string, DataForm>> = {
 /** The form the data of a type of chart has. */
 export function dataForm(type: string, form: Form = 6): DataForm {
   const found = DATA[type] ?? CATEGORY;
-  return form === 6
-    ? found
-    : {
-        ...found,
-        values: Object.fromEntries(Object.entries(found.values).map(([slot, name]) => [slot, inSeven(name)])),
-      };
+  if (form === 6) {
+    return found;
+  }
+  const values: Partial<Record<ValueSlot, string>> = {};
+  for (const [slot, name] of membersIn(found.values)) {
+    values[slot] = inSeven(name);
+  }
+  return { ...found, values };
 }
 /* version 7 writes a name that starts with one small letter on as small: xvalueExpression, yaxisLabelExpression */
 const inSeven = (name: string): string =>
