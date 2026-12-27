@@ -115,6 +115,7 @@ before(async () => {
       'examples/future-generations',
       'examples/litter-in-deventer',
       'examples/shared-wheels',
+      'examples/the-red-curtain',
     ],
     commit: published,
     userPortal: '../',
