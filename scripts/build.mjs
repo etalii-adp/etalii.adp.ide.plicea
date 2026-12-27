@@ -5,7 +5,7 @@
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
-import { posix } from 'node:path';
+import { posix, resolve } from 'node:path';
 import { readText, writeText } from './files.mjs';
 import { checkBoundary } from './checks.mjs';
 import { examplesArchive } from './example.mjs';
@@ -424,16 +424,16 @@ const types = {
   woff2: 'font/woff2',
   txt: 'text/plain; charset=utf-8',
 };
-/* the program, built with the pages it serves (pages): once without them, for the packages it has code of, and then
-   with them */
-const pagesOf = pagesServed => ({
+/* the program, built with the pages it serves: once without them, for the packages it has code of, and then with them,
+   which esbuild reads from a file, since what a plugin hands it is copied again with every piece of it that arrives:
+   minutes for pages of this size */
+const pagesOf = file => ({
   name: 'adp-pages',
   setup(plugin) {
-    plugin.onResolve({ filter: /^adp-pages$/ }, () => ({ path: 'adp-pages', namespace: 'adp-pages' }));
-    plugin.onLoad({ filter: /.*/, namespace: 'adp-pages' }, () => ({
-      contents: JSON.stringify(pagesServed),
-      loader: 'json',
-    }));
+    plugin.onResolve({ filter: /^adp-pages$/ }, () =>
+      file ? { path: file } : { path: 'none', namespace: 'adp-pages' },
+    );
+    plugin.onLoad({ filter: /.*/, namespace: 'adp-pages' }, () => ({ contents: '{}', loader: 'json' }));
   },
 });
 const programBuild = {
@@ -457,7 +457,7 @@ const programAlone = await build({
   write: false,
   metafile: true,
   logLevel: 'warning',
-  plugins: [pagesOf({}), toolSources()],
+  plugins: [pagesOf(), toolSources()],
 });
 
 /* The libraries only some tools draw or check with (etalii.adp spec 117, FR-025, SC-005; spec 120, FR-056): mil-sym-ts,
@@ -548,4 +548,8 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
    it to nobody (src/service/adp-workspace.ts) */
 served['examples.bin'] = { type: 'application/octet-stream', body: Buffer.from(archive).toString('base64') };
 await rm(program, { recursive: true, force: true });
-await build({ ...programBuild, plugins: [pagesOf(served), toolSources()] });
+await mkdir(program, { recursive: true });
+const servedFile = resolve(program, 'pages.json');
+await writeText(servedFile, JSON.stringify(served));
+await build({ ...programBuild, plugins: [pagesOf(servedFile), toolSources()] });
+await rm(servedFile);

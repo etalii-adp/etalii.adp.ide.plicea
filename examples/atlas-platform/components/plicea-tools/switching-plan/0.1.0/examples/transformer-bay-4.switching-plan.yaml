@@ -1,0 +1,6 @@
+steps:
+  - { id: 1h8k2m5p7r9t3v6x0z4b8d2f5, name: "Move the load to feeder 6", place: "Control room", about: "Watch the current for ten minutes before the next step.", done: true }
+  - { id: 2j9l3n6q8s0u4w7y1a5c9e3g6, name: "Open the feeder breaker", place: "Substation Noord, bay 4", done: true }
+  - { id: 3k0m4p7r9t1v5x8z2b6d0f4h7, name: "Lock and tag the breaker", place: "Substation Noord, bay 4", about: "The key stays with the person who works on the bay." }
+  - { id: 4l1n5q8s0u2w6y9a3c7e1g5i8, name: "Test that there is no voltage", place: "Substation Noord, bay 4" }
+  - { id: 5m2p6r9t1v3x7z0b4d8f2h6j9, name: "Earth the bay", place: "Substation Noord, bay 4" }
