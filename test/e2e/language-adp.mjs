@@ -7,7 +7,7 @@
 import '../git-settings.mjs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, restOn, row, viewAs } from './page.mjs';
+import { errorsTo, pageDrawn, restOn, row, viewAs } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -123,7 +123,7 @@ await test('an .adp is checked as it is typed in the online version', async ({ a
     page.setDefaultTimeout(20000);
     errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await walk(page);
   } finally {
     await site.close();

@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row, typed } from './page.mjs';
+import { allKept, expand, pageDrawn, retyped, row, typed } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 import {
   chooseWay,
@@ -243,9 +243,9 @@ await test('surface: the document opens with everything in sight, the wheel, the
         await openTool(page, 'Hand sketch');
       },
       again: async () => {
-        await page.waitForTimeout(600);
+        await allKept(page);
         await page.reload();
-        await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+        await pageDrawn(page);
         await page.locator('#tabs .on', { hasText: 'Hand sketch' }).waitFor();
         await page.locator('#doc #sc-surface').waitFor();
       },
@@ -338,9 +338,7 @@ await test('cannot be read: a file cut short, with an unknown key and with two l
       await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
       await page.locator('#doc .code.editing').waitFor();
       equal(await countOf(page, '#sc-surface'), 0, `how many surfaces show for a file ${what}`);
-      await page.locator('#doc .code.editing').click();
-      await page.keyboard.press('Control+a');
-      await page.keyboard.insertText(HAND);
+      await retyped(page, broken, HAND);
       await onDisk(clone, SKETCH, now => now === HAND, 3000);
       await line.waitFor({ state: 'detached', timeout: 3000 });
       equal(status(clone), [], `what git says changed once the file that was ${what} is as it was`);

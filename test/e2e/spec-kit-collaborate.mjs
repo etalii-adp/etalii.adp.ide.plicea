@@ -8,7 +8,7 @@ import '../git-settings.mjs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { cloneOfExample, inIde, startProgram } from './program.mjs';
 import { startRelay } from '../support/relay.mjs';
@@ -117,7 +117,7 @@ async function looksOn(host, ana) {
 await test('spec kit: in the online version a guest reads the project the host shares and ticks nothing, and a task the host ticks shows at the guest', async () => {
   const host = await pageOf({ width: 1440, height: 900 });
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await row(host, ITEM).click();
   await host.locator('#doc .sk-tiles').waitFor();
   const link = await share(host);
@@ -154,7 +154,7 @@ await test('spec kit: on the program a task the host ticks is saved, and shows a
     const address = new URL(host.url());
     address.searchParams.set('collaborate-relay', relay.url);
     await host.goto(address.href);
-    await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(host);
     await expand(host, 'Atlas Platform');
     await row(host, ITEM).click();
     await host.locator('#doc .sk-tiles').waitFor();

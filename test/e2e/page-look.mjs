@@ -21,7 +21,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { APPLICATIONS, committed, inIde, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -256,7 +256,7 @@ async function newWindow() {
 async function ofOnline() {
   const { page, errors } = await newWindow();
   await page.goto(site.url + 'ide/index.html?backend=browser');
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   const read = await readPages(page);
   if (errors.length) {
     throw new Error(errors.join('; '));

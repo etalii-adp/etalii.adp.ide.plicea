@@ -5,7 +5,7 @@
    keep another's work. node test/e2e/collaborate.mjs */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 import { chooseWay, drag, fail, roomOf, viewOf } from './scribbles-walk.mjs';
 import { startRelay } from '../support/relay.mjs';
@@ -114,7 +114,7 @@ async function test(name, run) {
 await test('collaborate: the relays set in the Settings dialog are kept, and a link carries them to its guests', async () => {
   const page = await pageOf('settings', { width: 1440, height: 900 });
   await page.goto(`${site.url}ide/index.html?backend=browser`);
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await page.locator('#menus [data-m="File"]').click();
   await page.locator('body > .menu > .mi', { hasText: 'Settings' }).click();
   await page.locator('.st-page[data-page="Collaboration"]').click();
@@ -122,7 +122,7 @@ await test('collaborate: the relays set in the Settings dialog are kept, and a l
   await page.locator('#set-stun').fill('stun:stun.example.org:3478');
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   /* the page takes keys once it shows the project */
   await page.locator('#tree .row').first().waitFor();
   await page.keyboard.press('Control+Alt+s');
@@ -156,7 +156,7 @@ let link;
 
 await test('collaborate: the host starts and gives a link', async () => {
   await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-  await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(host);
   await expand(host, 'Documentation');
   await row(host, 'Platform sketch').dblclick();
   await host.locator('#doc #sc-surface').waitFor();

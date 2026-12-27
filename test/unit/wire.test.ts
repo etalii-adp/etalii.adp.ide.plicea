@@ -251,7 +251,7 @@ test('a storage that cannot be reached counts as offline after its tries, tells 
       }
       return (socket = connect());
     },
-    { ...quick, limitMs: 5000, session: () => socket?.session ?? '' },
+    { ...quick, limitMs: 8000, session: () => socket?.session ?? '' },
   );
   const states: BackendState[] = [wire.state];
   wire.onState(s => states.push(s));

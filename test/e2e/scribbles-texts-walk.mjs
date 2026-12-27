@@ -397,10 +397,12 @@ export async function writes(page, { read } = {}) {
   lines = await lineIs('it is written otherwise', label, looked, lines);
   /* each choice is one command */
   await undo('Change label');
+  await shows(
+    'whether the label is red once its colour is undone',
+    async () => (await textOf(label))?.colour === red,
+    false,
+  );
   await written('once the colour is undone', label, { slant: 'italic', align: 'right', weight: '700' });
-  if ((await textOf(label)).colour === red) {
-    fail('the colour of the label is not undone');
-  }
   await redo('Change label');
   await written('once the colour is done again', label, { colour: red });
 

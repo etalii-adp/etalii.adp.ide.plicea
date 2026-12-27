@@ -10,7 +10,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
-import { expand, row, typed } from './page.mjs';
+import { expand, pageDrawn, quiet, row, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const SOON = 5000;
@@ -39,8 +39,7 @@ async function becomes(read, expected, what, within = SOON) {
     await new Promise(next => setTimeout(next, 50));
   }
 }
-const drawn = page =>
-  page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 30000 });
+const drawn = pageDrawn;
 /* A person makes an account on the online version's sign-in page, as amendment 1 of spec 105 has it: no start code, the
    password twice, kept in this browser; signing up leads on to the projects. */
 export async function signedUp(page, stand, site, { name = 'Ada Lovelace', email = 'ada@example.org', commit } = {}) {
@@ -180,12 +179,14 @@ export async function onlineClone(context, site, newPage, stand) {
   }
   await commitPanel(page).waitFor();
   await becomes(async () => (await commitPanel(page).locator('.cm-f').count()) > 0, true, 'a change to commit');
+  /* a rename changes more files than one, each listed as git says so: they are ticked once all are there */
+  await quiet(page, 20000);
   for (const box of await commitPanel(page).locator('.cm-f input').all()) {
     await box.setChecked(true);
   }
   await page.fill('#cm-msg', 'Keep the pipelines');
   await page.click('#cm-go');
-  await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit');
+  await becomes(() => commitPanel(page).locator('.cm-f').count(), 0, 'the files to commit after the commit', 15000);
   if (!(await page.locator('[data-panel="git"]').isVisible())) {
     await page.locator('.stripe [data-tw="git"]').click();
   }

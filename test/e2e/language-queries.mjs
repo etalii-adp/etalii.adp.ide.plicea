@@ -6,7 +6,7 @@
 import '../git-settings.mjs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { equal, runner } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -129,7 +129,7 @@ try {
     };
 
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     for (const folder of ['Data analysis', 'Queries']) {
       await expand(page, folder);
     }

@@ -15,7 +15,7 @@ import { chmod, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
-import { errorsTo, expand, restOn, row, viewAs } from './page.mjs';
+import { errorsTo, expand, pageDrawn, restOn, row, viewAs } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
@@ -322,7 +322,7 @@ try {
     page.setDefaultTimeout(20000);
     errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
     await page.goto(`${site.url}ide/index.html?backend=browser`);
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Applications').waitFor();
     await expand(page, 'Applications');
     await viewAs(page, 'Reading collector', 'File System');

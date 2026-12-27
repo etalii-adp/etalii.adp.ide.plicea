@@ -6,7 +6,7 @@ import '../git-settings.mjs';
 import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, fromEdit, row, shownText, typeOver } from './page.mjs';
+import { expand, fromEdit, retyped, row, shownText, typeOver } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, onPage, open, runner, startProgram } from './program.mjs';
 
 const browser = await chromium.launch();
@@ -91,6 +91,15 @@ const toolbox = async page => {
 };
 const entry = (page, id) => page.locator(`#toolbox [data-entry="${id}"]`);
 const countOf = (page, selector) => page.locator(`#doc ${selector}`).count();
+/* what the document no longer shows is taken away a moment after the Problems say why */
+const gone = (page, selector, what) =>
+  page
+    .locator(`#doc ${selector}`)
+    .first()
+    .waitFor({ state: 'detached' })
+    .catch(() => {
+      throw new Error(what);
+    });
 /* what a map view of the transformers draws */
 const drawn = async page =>
   `${await countOf(page, '[data-el^="f.0."]')} loaded, ${await countOf(page, '[data-el^="f.1."]')} other, ${await countOf(page, '.gm-line')} feeders, ${await countOf(page, '[data-el^="f.3."]')} substations`;
@@ -575,19 +584,13 @@ await test('each map view of a clone draws what the online version draws with th
     /* the Properties of a layer offer the GeoJSON data of the project and nothing else, and other data is drawn */
     await mark(page, 'l.0').click();
     await properties(page);
-    /* the page asks the program which data the project has, and shows it when it is told */
-    await page
-      .waitForFunction(
-        () => document.querySelectorAll('[data-panel="properties"] [data-f="Data"] option').length > 1,
-        undefined,
-        { timeout: SOON },
-      )
-      .catch(() => undefined);
-    equal(
-      (await field(page, 'Data').locator('option').allInnerTexts()).sort().join(),
-      'Feeders,Nothing,Outage response,Outages,Regions,Substations,Transformers',
-      'the data a layer is offered',
-    );
+    /* the page asks the program which data the project has, and shows it as it is told of it */
+    const offers = async () => (await field(page, 'Data').locator('option').allInnerTexts()).sort().join();
+    const all = 'Feeders,Nothing,Outage response,Outages,Regions,Substations,Transformers';
+    for (const until = Date.now() + 5000; (await offers()) !== all && Date.now() < until;) {
+      await page.waitForTimeout(50);
+    }
+    equal(await offers(), all, 'the data a layer is offered');
     await field(page, 'Data').selectOption({ label: 'Regions' });
     await layersDraw(page, '2,4,12,8,2');
     await onDisk(clone, GRID, now => now.split('"data": "dkc8bpudxx4vwh9h9qbbo91ws"').length === 3, SOON);
@@ -834,13 +837,10 @@ await test('cannot read: a mind map that is left empty, cut short, as JSON that 
       await line.waitFor({ timeout: 2000 });
       await page.locator('#tabs .tab', { hasText: 'Charging options' }).first().click();
       await page.locator('#doc #unread').waitFor({ timeout: 2000 });
-      equal(await countOf(page, '.km-mind'), 0, `how many mind maps show for: ${says}`);
+      await gone(page, '.km-mind', `A mind map still shows for: ${says}`);
       /* it is put right in its text, which the error opens */
       await line.locator('.btn.act', { hasText: 'Open as Text' }).click();
-      await page.locator('#doc .code.editing').waitFor();
-      await page.locator('#doc .code.editing').click();
-      await page.keyboard.press('Control+a');
-      await page.keyboard.insertText(whole);
+      await retyped(page, left, whole);
       await onDisk(clone, MIND, now => now === whole);
       await line.waitFor({ state: 'detached', timeout: 3000 });
       await page.locator('#tabs .tab', { hasText: 'Charging options' }).first().click();
@@ -853,7 +853,7 @@ await test('cannot read: a mind map that is left empty, cut short, as JSON that 
     await problems(page)
       .filter({ hasText: `"Charging options" is entered in explore/.adp and its file, ${MIND}, is not there.` })
       .waitFor({ timeout: 2000 });
-    equal(await countOf(page, '.km-mind'), 0, 'how many mind maps show for a file that is gone');
+    await gone(page, '.km-mind', 'A mind map still shows for a file that is gone.');
     await writeFile(join(clone.folder, MIND), whole);
     await problems(page).first().waitFor({ state: 'detached', timeout: 3000 });
     await expand(page, 'Explore').catch(() => undefined);
@@ -882,7 +882,7 @@ await test('gone and back: a mind map that is opened in the moment its file is d
     await rm(join(clone.folder, MIND));
     await row(page, 'Charging options').dblclick();
     await missing.waitFor({ timeout: 2000 });
-    equal(await countOf(page, '.km-mind'), 0, 'how many mind maps show for a file that is gone');
+    await gone(page, '.km-mind', 'A mind map still shows for a file that is gone.');
     await writeFile(join(clone.folder, MIND), whole);
     await missing.waitFor({ state: 'detached', timeout: 3000 });
     await openTool(page, 'Charging options');

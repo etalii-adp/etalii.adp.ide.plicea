@@ -6,7 +6,7 @@
    node test/e2e/text-collaborate.mjs (needs dist/, npm run build) */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { asText, collaborateOn, errorsTo, expand, row, shownText } from './page.mjs';
+import { asText, collaborateOn, errorsTo, expand, pageDrawn, quiet, row, shownText } from './page.mjs';
 import { serve } from './serve.mjs';
 import { startRelay } from '../support/relay.mjs';
 
@@ -135,10 +135,11 @@ for (const [kind, name, [a, b]] of [
 
   await test(`${kind}: the host starts collaborating from the bar, and a guest sees the document as the host has it`, async () => {
     await host.goto(`${site.url}ide/index.html?backend=browser&collaborate-relay=${encodeURIComponent(relay.url)}`);
-    await host.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(host);
     await expand(host, 'Documentation');
     await row(host, name).click();
     await host.locator('#doc .rich-doc').waitFor();
+    await quiet(host, 20000);
     link = await started(host);
     ana = await joined(link, 'Ana');
     await alike('the document at the guest', [host, ana]);

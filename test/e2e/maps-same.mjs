@@ -5,7 +5,7 @@
 import '../git-settings.mjs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { expand, row } from './page.mjs';
+import { expand, pageDrawn, row } from './page.mjs';
 import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
@@ -27,7 +27,7 @@ async function pageWithTiles(another, errors) {
   );
   return page;
 }
-const drawn = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const drawn = pageDrawn;
 /* the online version with the Atlas example, which is the project it opens with */
 async function onlineOfAtlas(another, errors) {
   const page = await pageWithTiles(another, errors);

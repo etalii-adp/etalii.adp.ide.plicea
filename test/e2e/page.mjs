@@ -30,9 +30,13 @@ export const errorsTo = (page, list, quiet = /Failed to load resource/) => {
    on a busy computer, after which it dials the peer again a moment later (signal-handler.mjs of @trystero-p2p/core).
    A test that needs the connection still fails where it never comes. */
 const RETRIED = 'Trystero signal error: Error: Trystero: failed to get offer for peer';
+/* Until a page is drawn. It shows itself (ready) after three seconds whether it is drawn or not (boot.ts), which on a
+   busy computer is before its Explorer has a row: what is looked for from here on has its own time, not the start's. */
+export const pageDrawn = page =>
+  page.waitForFunction(() => document.documentElement.classList.contains('drawn'), undefined, { timeout: 30000 });
 /* until no call to the storage is on its way and its worker is done with its files: what it tells afterwards draws
    parts of the page again, which a gesture that is under way would lose */
-export const quiet = page =>
+export const quiet = (page, within) =>
   page.waitForFunction(
     () => {
       const root = document.documentElement;
@@ -48,8 +52,45 @@ export const quiet = page =>
       return !busy && now - window.quietSince >= 250;
     },
     undefined,
-    { polling: 50 },
+    { polling: 50, ...(within && { timeout: within }) },
   );
+/* Until what was done on a page is kept, so that a page that is loaded after it finds it: the change is answered, the
+   window's own state is written a moment after its last change (KEEP_MS in src/core/storage/stores/workbench.ts), and
+   that write is answered as well. A fixed wait is over before the change was answered on a computer that is busy. */
+export const allKept = async page => {
+  await quiet(page, 20000);
+  await page.evaluate(() => new Promise(done => setTimeout(done, 400)));
+  await quiet(page, 20000);
+};
+/* Until a part lies where it lay a moment ago: a diagram moves its nodes when one is added or it is fitted, and a drag
+   that starts where a node was a moment ago starts on nothing. */
+export const atRest = async (page, locator) => {
+  await quiet(page, 20000);
+  await locator.evaluate(async part => {
+    const place = () => {
+      const { x, y } = part.getBoundingClientRect();
+      return `${x} ${y}`;
+    };
+    for (let was = '', tries = 0; was !== place() && tries < 50; tries++) {
+      was = place();
+      await new Promise(done => setTimeout(done, 100));
+    }
+  });
+};
+/* Puts a whole text in the place of what the open file holds. A file that is opened as text shows the text the page
+   had of it until its reading is answered: what is typed before that is typed over what the file no longer holds, and
+   the same text over itself is no change to save. So it is typed once the editor shows what the file holds. */
+export const retyped = async (page, held, whole) => {
+  await page.locator('#doc .code.editing').waitFor();
+  await page
+    .waitForFunction(text => document.querySelector('#doc .code.editing textarea')?.value === text, held)
+    .catch(() => {
+      throw new Error('The editor does not show what the file holds.');
+    });
+  await page.locator('#doc .code.editing').click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.insertText(whole);
+};
 /* the row of the Explorer that has a name */
 export const row = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).first();
 /* opens a row by its twisty, unless it is open */

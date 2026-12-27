@@ -7,7 +7,7 @@
    only. A card's progress bar fills the room the count leaves it and does not fade. A feature's Show its text button looks as the IDE's icon buttons do elsewhere, pressed and not. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row } from './page.mjs';
+import { errorsTo, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const ITEM = 'Feature specs';
@@ -127,7 +127,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(5000);
 errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
 await page.goto(site.url + 'ide/index.html?backend=browser');
-await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+await pageDrawn(page);
 await row(page, ITEM).click();
 await page.locator('#doc .sk-tiles').waitFor();
 /* the tasks, and with them the progress of a card, are read after the features */

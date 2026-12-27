@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
 import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { errorsTo } from './page.mjs';
+import { errorsTo, pageDrawn } from './page.mjs';
 
 export const PROGRAM = resolve('dist/workspace/adp-workspace.mjs');
 
@@ -269,7 +269,7 @@ export async function newPage(context, errors) {
   return page;
 }
 /* a page is ready once its scripts drew and wired it: it shows a moment after it loaded whether they did or not */
-export const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+export const ready = pageDrawn;
 export const onPage = async (page, name) => {
   await page.waitForURL(new RegExp(`/${name}/(index\\.html)?([?#].*)?$`));
   await ready(page);

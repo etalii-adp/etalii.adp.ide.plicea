@@ -6,7 +6,7 @@
    same on the canvas of a level (Documentation). It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row } from './page.mjs';
+import { atRest, errorsTo, expand, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -76,12 +76,12 @@ async function setLeftDrag(value) {
 
 await test('causal loop: the right button moves the diagram, and a right click opens its menu', async () => {
   await page.goto(`${site.url}ide/index.html?backend=browser`);
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await expand(page, 'Documentation');
   await row(page, 'Data quality dynamics').dblclick();
   await page.locator('#doc .km-loops').waitFor();
   await page.locator('#dg-fit').click();
-  await page.waitForTimeout(300);
+  await atRest(page, page.locator('#doc .km-loops .kn').first());
   const before = await firstAt();
   await dragWith('right', await emptyAt(), 80, -40);
   const after = await firstAt();

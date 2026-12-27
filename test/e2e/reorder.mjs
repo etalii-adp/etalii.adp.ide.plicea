@@ -7,7 +7,7 @@
    level's .adp. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, row } from './page.mjs';
+import { errorsTo, pageDrawn, row } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -27,7 +27,7 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await pageDrawn(page);
     await row(page, 'Ingestion').waitFor();
     await body(page);
     assert(!errors.length, errors.join('\n'));
@@ -85,7 +85,7 @@ await test('Move Up and Move Down give an item another place in its level, and t
   await inOrder(page, [b, c, a, ...first.slice(3)], 'after Alt+Shift+Up');
   /* the order is the project's: it is there when the page opens again */
   await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await pageDrawn(page);
   await row(page, a).waitFor();
   await inOrder(page, [b, c, a, ...first.slice(3)], 'after the page opened again');
 });

@@ -7,7 +7,7 @@
    harmful document does is test/e2e/text-harm.mjs. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText, typed } from './page.mjs';
+import { allKept, errorsTo, expand, pageDrawn, row, shownText, typed } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -56,7 +56,7 @@ async function test(name, body) {
 
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
-const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+const ready = pageDrawn;
 const RICH = '#doc .rich-doc';
 const opened = async (page, name, ...levels) => {
   await page.goto(site.url + 'ide/index.html?backend=browser');
@@ -79,7 +79,11 @@ const textOf = async (page, back = 'designer') => {
   return text;
 };
 const block = (page, index) => page.locator('#doc .rich-block').nth(index);
-const settled = page => page.waitForTimeout(1000);
+/* the rich view writes a moment after the last key, and is drawn again with what was written */
+const settled = async page => {
+  await page.waitForTimeout(1000);
+  await allKept(page);
+};
 await test('the release notes show with their own style, their pictures and their table, at each width', async page => {
   await opened(page, 'Release notes', 'Documentation');
   const doc = page.locator(RICH);
