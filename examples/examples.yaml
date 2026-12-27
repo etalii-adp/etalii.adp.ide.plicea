@@ -87,3 +87,11 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: still-stuck
+    field: think
+    folder: still-stuck
+    about: Why a wider road fills up again.
+    icon: bulb
+    parts: [ Causal loops, Timeline, Maps and map data ]
+    summary: Knowledge management · 1 area, 5 items
+    branch: main
