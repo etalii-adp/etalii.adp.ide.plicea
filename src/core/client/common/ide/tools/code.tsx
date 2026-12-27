@@ -40,6 +40,7 @@ const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
 export const CodeEditor = ({
   text,
   lines,
+  look,
   onDisk,
   blame,
   marks,
@@ -50,6 +51,8 @@ export const CodeEditor = ({
 }: {
   text: string;
   lines: string;
+  /* the class the colors of its language have, where it has any of its own (looks.ts) */
+  look: string;
   onDisk: OnDisk | null;
   /* the annotations beside the lines, where they are asked for, and what a right click beside the text asks */
   blame: Blame | null;
@@ -87,7 +90,7 @@ export const CodeEditor = ({
         ))}
       </div>
     ) : (
-      <div key="editing" class={'code editing' + (blame ? ' annotated' : '')} onContextMenu={menu}>
+      <div key="editing" class={`code editing ${look}` + (blame ? ' annotated' : '')} onContextMenu={menu}>
         {blame ? <BlameColumn blame={blame} /> : null}
         <section class="typing">
           <section class="lines" aria-hidden="true" dangerouslySetInnerHTML={{ __html: lines }} />
@@ -124,11 +127,13 @@ export const CodeEditor = ({
 export const Code = ({
   unshown,
   lines,
+  look,
   blame,
   menu,
 }: {
   unshown: string | null;
   lines: string | undefined;
+  look: string;
   blame: Blame | null;
   menu: (event: MouseEvent) => void;
 }): VNode => (
@@ -140,7 +145,7 @@ export const Code = ({
     ) : blame ? (
       <div
         key="annotated"
-        class="code annotated"
+        class={`code annotated ${look}`}
         role={REGION}
         aria-label="Text with annotations"
         tabindex={0}
@@ -152,7 +157,7 @@ export const Code = ({
     ) : (
       <div
         key="lines"
-        class="code"
+        class={`code ${look}`}
         role={REGION}
         aria-label="Text"
         tabindex={0}

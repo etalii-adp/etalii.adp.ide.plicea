@@ -28,6 +28,7 @@
     "docs/"
   ],
   "peerDependencies": {
-    "@etalii/adp-plicea-tool-ide-language": ">=0.0.1 <1.0.0"
+    "@etalii/adp-plicea-tool-ide-language": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-color-schemes": ">=0.0.1 <1.0.0"
   }
 }
