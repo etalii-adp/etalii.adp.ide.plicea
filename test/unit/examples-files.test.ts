@@ -30,6 +30,7 @@ import {
   ROOTS,
   SAID,
   SHARED_WHEELS,
+  ONE_SUBSTATION,
   typeOf,
   under,
 } from '../support/examples';
@@ -58,6 +59,7 @@ test('every example is a project that reads without an error, with the files a r
       FUTURE_GENERATIONS,
       LITTER,
       SHARED_WHEELS,
+      ONE_SUBSTATION,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),
