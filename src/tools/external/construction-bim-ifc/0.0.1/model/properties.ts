@@ -1,10 +1,9 @@
 /* The property sets of an element, a type or the project: names and values any program reads, kept in sets by relations
    of their own. A value keeps the type the file gave it as long as what is set still fits it. */
-import type { Entity, Model } from './model';
-import { plain } from './model';
+import { plain, type Entity, type Model } from './model';
+import { rooted } from './placing';
 import { kindOfValue } from './schema';
 import { isRef, isTyped, isWord, ref, valued, type Value } from './values';
-import { rooted } from './write';
 
 export type Said = string | number | boolean;
 export interface Property {

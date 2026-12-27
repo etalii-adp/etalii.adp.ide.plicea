@@ -16,7 +16,7 @@ const run = (text: string, name: string, args: Args): { text: string; said: stri
     agent.functions.find(one => one.name === name),
     name,
   ).run(agent.read(text), args, {}) as AgentDone<string>;
-  const said = String(done.said ?? '');
+  const { said } = done;
   return {
     text: done.document === undefined ? text : agent.write(done.document, text),
     said,

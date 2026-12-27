@@ -23,13 +23,13 @@ import { emptyModel } from '../document';
 import { elementIn, elementsOf, storeysOf } from '../model/elements';
 import { modelOf } from '../model/file';
 import type { Model } from '../model/model';
-import { addEntry, kindIn, showingOf } from './operations';
 import { menuOf } from './menu';
+import { addEntry, kindIn, showingOf } from './operations';
 import { sectionsOf, sectionWith, type Row, type Section } from './outline';
 import { ends, type PlanProps } from './plan';
-import type { RoomProps } from './room';
 import { severalSheet, sheetOf } from './properties';
-import { OFFERS, WAYS } from './toolbox';
+import type { RoomProps } from './room';
+import { OFFERS, WAYS } from './toolbox.tsx';
 import { change, changedText, removeKeys, why, type Box, type Working } from './working';
 
 export type BimShown = Shown<Box>;

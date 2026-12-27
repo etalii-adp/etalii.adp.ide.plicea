@@ -1,5 +1,6 @@
 /* What an attribute of an entity holds, the same for a STEP file and an ifcXML file: a text, a number, a switch, or one
    of the forms below; a list of these; and null where nothing is said. */
+
 export interface Ref {
   /** the id of another entity: 55 for #55 of a STEP file, and the id as written of an ifcXML file */
   readonly ref: string;

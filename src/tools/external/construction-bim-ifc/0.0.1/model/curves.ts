@@ -1,6 +1,7 @@
 /* The curves and the profiles of a file as points and outlines, in the units of the file: a line, a circle or an ellipse
    and what is cut out of one, curves made of others, and the profiles a solid is drawn along. */
 import type { Entity, Model } from './model';
+import type { Outline } from './solids';
 import { unitsOf } from './units';
 import { isList, isRef, isTyped, type Value } from './values';
 import {
@@ -15,7 +16,6 @@ import {
   type Vec2,
   type Vec3,
 } from './vectors';
-import type { Outline } from './solids';
 
 /* how many pieces a whole circle is drawn with */
 const ROUND = 32;
@@ -25,11 +25,10 @@ export const pointOf = (model: Model, entity: Entity | undefined): Vec3 => {
   const [x = 0, y = 0, z = 0] = model.numbers(entity, 'Coordinates');
   return [x, y, z];
 };
-const directionOf = (model: Model, entity: Entity | undefined): Vec3 | undefined => {
+export const directionOf = (model: Model, entity: Entity | undefined): Vec3 | undefined => {
   const [x = 0, y = 0, z = 0] = model.numbers(entity, 'DirectionRatios');
   return entity ? [x, y, z] : undefined;
 };
-export { directionOf };
 /** The placement an IfcAxis2Placement or an IfcAxis1Placement says; the plain one where there is none. */
 export function axesOf(model: Model, entity: Entity | undefined): Placement {
   if (!entity) {

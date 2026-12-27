@@ -1,10 +1,11 @@
 /* What is wrong in an IFC file: what cannot be read, what the schema does not allow, identities that are there twice,
    formulas that cannot be worked out, and doors and windows that do not fit in their walls. Each is said on the line of
    the entity it is about. */
-import { elementsOf, isShown, storeysOf, wallFrame } from './elements';
-import { fitsType, KIND_NAMES, KINDS, measuresOf } from './edits';
+import { elementsOf, isShown, storeysOf } from './elements';
 import { lineOfEntity, modelOf } from './file';
-import { ELEVATION, FORMULAS, namesFor, parametersOf, PARAMETERS, worked } from './formulas';
+import { ELEVATION, FORMULAS, namesFor, PARAMETERS, parametersOf, worked } from './formulas';
+import { wallFrame } from './frames';
+import { fitsType, KIND_NAMES, KINDS, measuresOf } from './kinds';
 import type { Entity, Model } from './model';
 import { propertySetsOf, setsOf } from './properties';
 import { typeOf } from './shapes';

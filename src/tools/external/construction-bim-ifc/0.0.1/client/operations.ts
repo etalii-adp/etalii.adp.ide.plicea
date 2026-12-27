@@ -1,12 +1,14 @@
 /* What is added to a model from the page: what the Toolbox puts into it, dropped on the plan or pressed, and what a
    gesture on the plan draws. */
 import { idsOf, type Adding, type ToolHost } from '../../../../../core/client/common/tool/kit';
-import { fitsType, KIND_NAMES, KINDS, kindOf, type Edit, type KindName, type NewElement } from '../model/edits';
+import type { NewElement } from '../model/edit-making';
+import type { Edit } from '../model/edits';
 import { elementIn, elementsOf, isShown, storeysOf } from '../model/elements';
 import { parametersOf } from '../model/formulas';
+import { fitsType, KIND_NAMES, kindOf, KINDS, type KindName } from '../model/kinds';
 import type { Model } from '../model/model';
-import { typesOf } from '../model/words';
 import type { Vec2 } from '../model/vectors';
+import { typesOf } from '../model/words';
 import { boxOf, planOf, wallNear } from './floor';
 import { changedText, parameterKey, why, type Box } from './working';
 

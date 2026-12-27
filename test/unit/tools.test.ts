@@ -9,7 +9,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { needsIn, versionOf } from '../../scripts/tool-needs.mjs';
@@ -260,16 +260,6 @@ const OWN = [
   'browse.ts',
   'configuration.tsx',
   'configuration.ts',
-  /* the floor plan of a storey and the geometry of it, the 3D view, the rows of a building, its menu, what a change is
-     made with, and the drawings of its parts (BIM Model) */
-  'plan.tsx',
-  'plan.ts',
-  'floor.ts',
-  'room.ts',
-  'outline.ts',
-  'menu.ts',
-  'working.ts',
-  'drawings.tsx',
   'chart.tsx',
   'chart.ts',
   'dialogs.tsx',
@@ -314,6 +304,26 @@ const having = (file: string): string[] =>
           : shown().includes(folder) && readdirSync(client(folder)).includes(file),
     )
     .sort();
+/* the modules a tool's own code imports, each by its path without its ending: a long file is written as several, so
+   beside the files that are known by their names a folder holds the parts those files are made of (ADP-STRUCTURE-005) */
+const importedIn = (folder: string): readonly string[] =>
+  (readdirSync(at(folder), { recursive: true, encoding: 'utf8' }) as string[])
+    .map(path => path.replaceAll('\\', '/'))
+    .filter(path => /\.tsx?$/.test(path) && !path.startsWith('tests/'))
+    .flatMap(path =>
+      [...readFileSync(`${at(folder)}/${path}`, 'utf8').matchAll(/\bfrom '(\.[^']*)'/g)].map(([, named]) =>
+        posix.join(posix.dirname(path), named).replace(/\.tsx?$/, ''),
+      ),
+    );
+/* the files of a tool's folder that are neither known by their names nor a part another file of the tool imports */
+const strays = (folder: string, inside: string, known: readonly string[]): string[] => {
+  const files = readdirSync(`${at(folder)}/${inside}`).filter(file => !known.includes(file));
+  const imported = files.length ? importedIn(folder) : [];
+  return files.filter(file => {
+    const path = `${inside}/${file.replace(/\.tsx?$/, '')}`;
+    return !imported.some(one => one === path || one.startsWith(`${path}/`));
+  });
+};
 /* what the folder of a tool can hold, by its capabilities: in disk/ its form on disk and what a new item starts with, and in
    service/ how a collaboration shares it, what the example data asks of it, how it holds items of its own and what it
    offers the agent */
@@ -405,9 +415,8 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
       if (name === 'service.ts' || name === 'public.ts') {
         continue;
       }
-      const files = readdirSync(`${at(folder)}/${capability}`);
       assert.deepEqual(
-        files.filter(file => !CAPABILITIES[name].includes(file)),
+        strays(folder, capability, CAPABILITIES[name]),
         [],
         `${folder}/${capability} holds a file no tool has there`,
       );
@@ -437,11 +446,7 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
     const kind = KINDS.find(one => folderOf(one) === folder);
     assert.ok(kind, `${folder} is of no kind of the catalogue`);
     const files = readdirSync(client(folder));
-    assert.deepEqual(
-      files.filter(file => !OWN.includes(file)),
-      [],
-      `${folder} holds a file no folder of a tool has`,
-    );
+    assert.deepEqual(strays(folder, 'client', OWN), [], `${folder} holds a file no folder of a tool has`);
     assert.ok(!files.includes('view.tsx') || files.includes('view.ts'), `${folder}: a template of no view`);
     assert.ok(!files.includes('opened.tsx') || files.includes('opened.ts'), `${folder}: a template of nothing opened`);
   }
@@ -461,12 +466,7 @@ test('a tool without a kind adds ways to show the kinds of the tools it is made 
       [],
       `${folder} has no kind, so it has nothing on disk and nothing of the service`,
     );
-    const files = readdirSync(client(folder));
-    assert.deepEqual(
-      files.filter(file => !OWN.includes(file)),
-      [],
-      `${folder} holds a file no folder of a tool has`,
-    );
+    assert.deepEqual(strays(folder, 'client', OWN), [], `${folder} holds a file no folder of a tool has`);
     const { tool } = (await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient };
     const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(tool.adds?.length, `${folder} has no kind and adds no way to show one`);

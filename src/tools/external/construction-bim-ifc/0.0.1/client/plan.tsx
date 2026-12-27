@@ -3,8 +3,9 @@
 import { Fragment, type VNode } from 'preact';
 import { PointerMark, SelectionFrame, ZoomBar } from '../../../../../core/client/common/tool/kit';
 import { metres } from '../model/words';
-import { pathOf, usePlan, type PlanProps } from './plan';
 import type { Drawn } from './floor';
+import { usePlan, type PlanProps } from './plan';
+import { pathOf } from './plan-parts';
 
 const Shape = ({ one, on, by }: { one: Drawn; on?: boolean; by?: readonly [number, number] }): VNode => (
   <g

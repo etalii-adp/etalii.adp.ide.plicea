@@ -1,7 +1,7 @@
 /* What the Toolbox offers: the ways to work, what is drawn on the plan, each with a small drawing of it, and what a
    model keeps beside its elements. */
 import { selectEntry, type ToolboxGroup } from '../../../../../core/client/common/tool/kit';
-import { drawn } from './drawings';
+import { drawn } from './drawings.tsx';
 
 /* the ways to work on what is there */
 export const WAYS: readonly ToolboxGroup[] = [

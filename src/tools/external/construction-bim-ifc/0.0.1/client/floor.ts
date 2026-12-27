@@ -1,12 +1,14 @@
 /* What a storey looks like from above, worked out without a page: the lines of each element as a floor plan has them,
    and where the pointer is taken to while something is drawn. Everything is in metres, x to the right and y up; what
    draws it (plan.tsx) turns y over. */
-import { elementsOf, hostOf, openingBox, openingOf, wallFrame, type Element } from '../model/elements';
+import { elementsOf, type Element } from '../model/elements';
+import { hostOf, openingBox, openingOf, wallFrame } from '../model/frames';
 import type { Entity, Model } from '../model/model';
+import { frameOf } from '../model/placing';
 import { shapeOf } from '../model/shapes';
 import { areaOf, distinct, hullOf, middleOf, placedAt, type Vec2, type Vec3 } from '../model/vectors';
-import { frameOf, solidsOf } from '../model/write';
 import { metres } from '../model/words';
+import { solidsOf } from '../model/write';
 
 export interface Drawn {
   readonly id: string;

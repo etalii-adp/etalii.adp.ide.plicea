@@ -1,7 +1,7 @@
 /* A model in words, for the agent and for the page: what each thing is called, and the whole building as lines. */
 import { elementsOf, storeysOf, type Element } from './elements';
-import { KIND_NAMES, KINDS } from './edits';
-import { ELEVATION, formulasOf, FORMULAS, parametersOf, PARAMETERS } from './formulas';
+import { ELEVATION, FORMULAS, formulasOf, PARAMETERS, parametersOf } from './formulas';
+import { KIND_NAMES, KINDS } from './kinds';
 import type { Entity, Model } from './model';
 import { propertySetsOf } from './properties';
 import { lookOfMaterial, materialsOf, type Look } from './shapes';

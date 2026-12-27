@@ -61,7 +61,7 @@ export function useRoom(props: RoomProps): RoomLooks {
   );
   useEffect(() => {
     const room = element.current;
-    let stale = false;
+    const left = new AbortController();
     if (!room) {
       return undefined;
     }
@@ -91,7 +91,7 @@ export function useRoom(props: RoomProps): RoomLooks {
     void (async () => {
       try {
         const kit = await threeKit();
-        if (stale) {
+        if (left.signal.aborted) {
           return;
         }
         const first = !viewport.current;
@@ -131,13 +131,13 @@ export function useRoom(props: RoomProps): RoomLooks {
         view.select(now.current.ids);
         setNote(missedSaid(made.missed));
       } catch (error) {
-        if (!stale) {
+        if (!left.signal.aborted) {
           setNote(`The 3D view cannot be drawn: ${why(error)}`);
         }
       }
     })();
     return () => {
-      stale = true;
+      left.abort();
     };
   }, [model, only, again]);
   useEffect(() => {

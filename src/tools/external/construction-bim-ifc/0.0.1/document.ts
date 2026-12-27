@@ -2,8 +2,8 @@
    person adds one, a small house on it whose walls, openings and roof follow a few parameters, to show what the tool is
    for. */
 import { edited } from './model/edits';
-import { stepHead } from './model/step';
-import { globalId } from './model/write';
+import { globalId } from './model/placing';
+import { stepHead } from './model/step-write';
 
 /** A model with nothing built in it yet. */
 export function emptyModel(name: string, at?: string): string {

@@ -9,7 +9,8 @@
    of lists), and ? one that may be left out. What follows = is worked out by the format itself, and a STEP file writes
    a star for it. The lines of IFC2x3 and IFC4x3 give all attributes of an entity, inherited ones included, or /8 where
    it has the first eight of IFC4's. */
-import { IFC2X3, IFC4, IFC4X3, VALUE_TYPES } from './schema-names';
+import { IFC2X3 } from './names-ifc2x3';
+import { IFC4, IFC4X3, VALUE_TYPES } from './schema-names';
 
 export type SchemaName = 'IFC2X3' | 'IFC4' | 'IFC4X3';
 export interface Attribute {
