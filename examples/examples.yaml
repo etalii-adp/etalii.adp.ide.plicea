@@ -95,3 +95,11 @@ examples:
     parts: [ Causal loops, Timeline, Maps and map data ]
     summary: Knowledge management · 1 area, 5 items
     branch: main
+  - id: everyone-is-right
+    field: think
+    folder: everyone-is-right
+    about: Housing, seen by four people who are all right.
+    icon: bulb
+    parts: [ Causal loops, Four views of one market, Knowledge tables, Scenarios in motion ]
+    summary: Knowledge management · 1 area, 7 items
+    branch: main

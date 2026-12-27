@@ -41,6 +41,7 @@ export const [
   LITTER,
   SHARED_WHEELS,
   STILL_STUCK,
+  EVERYONE_IS_RIGHT,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -53,6 +54,7 @@ export const [
   folderOf('litter-in-deventer'),
   folderOf('shared-wheels'),
   folderOf('still-stuck'),
+  folderOf('everyone-is-right'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(

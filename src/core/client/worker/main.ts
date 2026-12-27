@@ -131,6 +131,7 @@ const made = () =>
       'examples/litter-in-deventer',
       'examples/shared-wheels',
       'examples/still-stuck',
+      'examples/everyone-is-right',
     ],
     commit: given.get('commit') ?? '',
     kept,

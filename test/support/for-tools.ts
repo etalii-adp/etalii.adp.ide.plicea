@@ -22,6 +22,7 @@ export {
   OPENS,
   read,
   SHARED_WHEELS,
+  EVERYONE_IS_RIGHT,
   typeOf,
 } from './examples';
 export { fresh, page as storesPage, until as storesUntil, type Server } from './stores';

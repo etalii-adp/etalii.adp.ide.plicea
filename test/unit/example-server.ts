@@ -114,6 +114,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/litter-in-deventer',
       'examples/shared-wheels',
       'examples/still-stuck',
+      'examples/everyone-is-right',
     ],
     commit: '',
     userPortal: '../',

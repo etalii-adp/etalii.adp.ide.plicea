@@ -375,6 +375,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Litter in Deventer',
       'Shared wheels',
       'Still stuck',
+      'Everyone is right',
     ],
     'the examples offered',
   );
