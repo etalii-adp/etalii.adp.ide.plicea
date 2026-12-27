@@ -118,6 +118,7 @@ before(async () => {
       'examples/still-stuck',
       'examples/everyone-is-right',
       'examples/one-substation',
+      'examples/the-red-curtain',
     ],
     commit: published,
     userPortal: '../',

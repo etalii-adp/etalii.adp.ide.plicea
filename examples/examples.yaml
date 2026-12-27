@@ -111,3 +111,11 @@ examples:
     parts: [ Map, Map data, Knowledge tables, Cascading dependencies ]
     summary: Knowledge and maps · 1 area, 10 items
     branch: main
+  - id: the-red-curtain
+    field: software
+    folder: the-red-curtain
+    about: Code an AI wrote for a theatre, and why it is there.
+    icon: ticket
+    parts: [ Feature specs, Requirements, Knowledge table, Scribbles, Node.js project, Node.js tests, Dependencies ]
+    summary: Application · 1 area, 1 Node.js project
+    branch: main

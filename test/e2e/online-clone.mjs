@@ -377,6 +377,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Still stuck',
       'Everyone is right',
       'One substation',
+      'The red curtain',
     ],
     'the examples offered',
   );

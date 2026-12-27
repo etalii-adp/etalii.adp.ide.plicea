@@ -43,6 +43,7 @@ export const [
   STILL_STUCK,
   EVERYONE_IS_RIGHT,
   ONE_SUBSTATION,
+  RED_CURTAIN,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -57,6 +58,7 @@ export const [
   folderOf('still-stuck'),
   folderOf('everyone-is-right'),
   folderOf('one-substation'),
+  folderOf('the-red-curtain'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
