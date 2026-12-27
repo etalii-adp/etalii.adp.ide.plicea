@@ -1,6 +1,7 @@
 /* Small DOM helpers every script uses. What is drawn comes from a template file (.tsx) as Preact components; draw, el
    and raise are the ways it reaches the page. */
-import { Component, Fragment, h, render, type ComponentChild, type ComponentChildren } from 'preact';
+import { Component, Fragment, h, options, render, type ComponentChild, type ComponentChildren } from 'preact';
+import 'preact/hooks';
 
 /* oxlint-disable typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the
    element a selector it wrote finds */
@@ -92,7 +93,53 @@ class Guarded extends Component<{ children?: ComponentChildren }, { round: numbe
    is still there keeps its focus and where it was scrolled to. A field somebody is typing in keeps what was typed as
    well, and the place in it, whatever the page has for it by now: what was typed is taken or dropped when the field is
    left, and not while it is drawn again around the one who types. */
+/* whether something is being drawn now, and what each element was asked to hold meanwhile */
+let drawing = false;
+const owed = new Map<Element, ComponentChild>();
+const drawOwed = (): void => {
+  for (const [target, holds] of owed) {
+    owed.delete(target);
+    draw(target, holds);
+    return;
+  }
+};
+/* Draws what an element holds, as drawNow says. Nothing is drawn while something is being drawn: what an element is
+   asked to hold meanwhile, as when a view that is being drawn tells the window that something changed and the window
+   draws the document again at once, is drawn right after, the last of it. Drawn inside its own drawing, Preact loses
+   the elements it made last and makes them again beside them: the whole view of a scene was on the page twice that
+   way. */
 export const draw = (target: Element, what: ComponentChild): void => {
+  if (drawing) {
+    owed.delete(target);
+    owed.set(target, what);
+    queueMicrotask(drawOwed);
+    return;
+  }
+  drawing = true;
+  try {
+    drawNow(target, what);
+  } finally {
+    drawing = false;
+  }
+  drawOwed();
+};
+/* A component that draws itself again is in its drawing too, and that is where it happened: Preact's hooks run the
+   effects a component still owes at the start of its next drawing, through the option Preact names `__r` in what it
+   publishes (hooks.mjs sets it), so an effect that asks the window to draw is asked inside that drawing. The option is
+   wrapped once, after the hooks set theirs, and what is asked meanwhile is drawn in a microtask. */
+type BeforeDrawing = (vnode: unknown) => void;
+const preact = options as unknown as Record<string, BeforeDrawing | undefined>;
+const owedEffects = preact['__r'];
+preact['__r'] = vnode => {
+  const was = drawing;
+  drawing = true;
+  try {
+    owedEffects?.(vnode);
+  } finally {
+    drawing = was;
+  }
+};
+const drawNow = (target: Element, what: ComponentChild): void => {
   const field = typing && target.contains(typing) ? typing : null;
   const held = field && {
     value: field.value,
