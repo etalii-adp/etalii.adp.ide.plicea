@@ -14,12 +14,15 @@ import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/core/
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 import {
+  AI_ACT,
+  AI_WAVE,
   APPLICATIONS,
   everyPart,
   examples,
   FIELD_SERVICE,
   ORCHESTRAL,
   KNOWLEDGE,
+  ONE_OCEAN,
   OPENS,
   read,
   ROOTS,
@@ -46,6 +49,9 @@ test('every example is a project that reads without an error, with the files a r
       'components/outage-map',
       FIELD_SERVICE,
       ORCHESTRAL,
+      AI_WAVE,
+      AI_ACT,
+      ONE_OCEAN,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

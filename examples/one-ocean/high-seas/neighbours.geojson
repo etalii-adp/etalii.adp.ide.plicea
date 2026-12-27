@@ -1,0 +1,155 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "0586yn0q1ys4ecuqrejbch4vr",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          159.0636715,
+          -31.5233816
+        ]
+      },
+      "properties": {
+        "name": "Lord Howe Island",
+        "place": "town",
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "clyweij1a0why4k6g1x5jpmol",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.8313164,
+          -33.6357292
+        ]
+      },
+      "properties": {
+        "name": "San Juan Bautista",
+        "place": "village",
+        "population": 839,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dmomass056w7slgrdbt7xxy1m",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -109.427344,
+          -27.1481172
+        ]
+      },
+      "properties": {
+        "name": "Hanga Roa",
+        "place": "town",
+        "population": 7163,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6spc3hsfs715voocuo7hs6pol",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -12.3110702,
+          -37.0675708
+        ]
+      },
+      "properties": {
+        "name": "Edinburgh of the Seven Seas",
+        "place": "village",
+        "population": 250,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9ucz9l7x9pl1n8w0jkknn4hjl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.676717,
+          32.3810447
+        ]
+      },
+      "properties": {
+        "name": "St. George's",
+        "place": "town",
+        "population": 1527,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0vexhfid3f6h0flw2z759u37u",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          165.9969098,
+          55.1979733
+        ]
+      },
+      "properties": {
+        "name": "Nikolskoye",
+        "place": "village",
+        "population": 615,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dvn35rik7hvb5mi4voyvor6c8",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.7853167,
+          32.2942679
+        ]
+      },
+      "properties": {
+        "name": "Hamilton",
+        "place": "city",
+        "population": 854,
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0z2ji52nbh7ayodumj9hyw3l7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          56.6176598,
+          -10.3887066
+        ]
+      },
+      "properties": {
+        "name": "Vingt Cinq",
+        "place": "village",
+        "source": "OpenStreetMap"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9qyzsjxs7ngafg3qsvl1y61dp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          56.6816513,
+          -10.454599
+        ]
+      },
+      "properties": {
+        "name": "Sainte Rita",
+        "place": "village",
+        "source": "OpenStreetMap"
+      }
+    }
+  ]
+}

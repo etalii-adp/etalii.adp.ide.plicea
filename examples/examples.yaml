@@ -39,3 +39,27 @@ examples:
     parts: [ Mozart's Piano Concerto No. 23, Mendelssohn's Psalm 42, Three movements and seven, A score of many files, Play and stop ]
     summary: Music · 2 scores
     branch: main
+  - id: ai-wave
+    field: think
+    folder: the-ai-wave
+    about: Is AI a bubble? The figures and the loops behind it.
+    icon: trend
+    parts: [ Knowledge tables, Mind map, Hype cycle graph, Causal loops, Scenarios, Maps and map data ]
+    summary: Technology assessment · 3 areas, 9 items
+    branch: main
+  - id: ai-act
+    field: ai
+    folder: ai-act-check
+    about: What the EU AI Act asks of four AI systems.
+    icon: gavel
+    parts: [ Mind map, Knowledge table, Prompt queue, Python project, Python tests ]
+    summary: Knowledge and code · 1 area, 1 Python project
+    branch: main
+  - id: one-ocean
+    field: map
+    folder: one-ocean
+    about: The road to a first sanctuary on the high seas.
+    icon: fish
+    parts: [ Knowledge tables, Dependency graph, Maps and map data, Scribbles, Linked items ]
+    summary: Knowledge and maps · 1 area, 10 items
+    branch: main
