@@ -216,4 +216,28 @@ def Xform "Substation" (
         float3 xformOp:rotateXYZ = (-8, 0, 0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
     }
+
+    def Camera "TransformerCamera"
+    {
+        float focalLength = 30
+        double3 xformOp:translate = (-9.5, 3.2, 7.5)
+        float3 xformOp:rotateXYZ = (-10, -36, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+    }
+
+    def Camera "OverviewCamera"
+    {
+        float focalLength = 24
+        double3 xformOp:translate = (-13, 10, 13)
+        float3 xformOp:rotateXYZ = (-26, -45, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+    }
+
+    def Camera "BreakerCamera"
+    {
+        float focalLength = 30
+        double3 xformOp:translate = (8.5, 2.8, -8)
+        float3 xformOp:rotateXYZ = (-14, 135, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+    }
 }

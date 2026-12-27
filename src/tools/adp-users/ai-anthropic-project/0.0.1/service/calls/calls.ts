@@ -5,8 +5,21 @@
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
 import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { sourceFor } from './source';
-import { keptName, type KeptProject, type Message, type Project, type SourceId, type Thread } from '../../format/read';
+import {
+  keptName,
+  type Model,
+  type NoUsage,
+  type Usage,
+  type KeptProject,
+  type Message,
+  type Project,
+  type SourceId,
+  type Thread,
+} from '../../format/read';
+import { chosenOf } from '../../document';
+import { messageText, threadsText } from '../agent/agent';
 import { usageFor } from './usage';
+import { usageSaid } from './said';
 
 /* the most messages kept of one thread */
 const KEPT_MESSAGES = 10_000;
@@ -49,6 +62,22 @@ const THREAD = {
   minLength: 1,
   maxLength: 200,
 } as const;
+
+/* the same where it may be left out, as the agent does: the project the item shows */
+const OWN_PROJECT = {
+  ...PROJECT,
+  description: 'The id of the Claude project, as its source names it; the one the item shows where it is left out.',
+} as const;
+async function projectOf(project: string | undefined, host: ToolServiceHost): Promise<string> {
+  const id = project || chosenOf((await host.document?.()) ?? '')?.id;
+  if (!id) {
+    throw new Error('The item shows no Claude project: choose one first.');
+  }
+  return id;
+}
+/* the most of a conversation the agent is told, from its end */
+const TOLD_MESSAGES = 20;
+const TOLD_THREADS = 50;
 
 /* what a call answers beside what it read: the warning of the source chosen, where there is one */
 interface Answered {
@@ -114,26 +143,33 @@ const kept: ToolCall<{ project: string }, Answered & { kept: KeptProject; sends:
   },
 };
 
-const threads: ToolCall<{ project: string }, Answered & { threads: Thread[] }> = {
+const threads: ToolCall<{ project?: string }, Answered & { threads: Thread[] }> = {
   title: 'Read the threads of the Claude project',
-  arguments: args({ project: PROJECT }, ['project']),
-  async run({ project }, host) {
+  arguments: args({ project: OWN_PROJECT }),
+  async run({ project: named }, host) {
+    const project = await projectOf(named, host);
     const { source, warning } = await sourceFor(host);
     const read = await source.threads(project);
     const before = await keptOf(host, source.id, project);
     await keep(host, source.id, project, { ...before, read: new Date().toISOString(), threads: read });
     return { source: source.id, ...(warning ? { warning } : {}), threads: read };
   },
+  agent: {
+    openWorld: true,
+    description: `Reads the threads of the Claude project anew from where they are kept, and lists the ${TOLD_THREADS} that changed last. claudeproject_list_threads lists what was read before.`,
+    meta: { title: 'Read the threads of the Claude project anew', effect: { does: 'reads' } },
+    said: ({ threads: read, warning }) => [warning, threadsText(read, TOLD_THREADS)].filter(Boolean).join('\n'),
+  },
 };
 
 const messages: ToolCall<
-  { project: string; thread: string; after?: string },
+  { project?: string; thread: string; after?: string },
   Answered & { items: Message[]; cursor: string; fresh: boolean }
 > = {
   title: 'Read a thread of the Claude project',
   arguments: args(
     {
-      project: PROJECT,
+      project: OWN_PROJECT,
       thread: THREAD,
       after: {
         type: 'string',
@@ -141,9 +177,10 @@ const messages: ToolCall<
         maxLength: 400,
       },
     },
-    ['project', 'thread'],
+    ['thread'],
   ),
-  async run({ project, thread, after }, host) {
+  async run({ project: named, thread, after }, host) {
+    const project = await projectOf(named, host);
     const { source, warning } = await sourceFor(host);
     const before = await keptOf(host, source.id, project);
     const known = before.messages[thread];
@@ -165,32 +202,48 @@ const messages: ToolCall<
       fresh: !!after,
     };
   },
-};
-
-const models: ToolCall<
-  { project: string; thread?: string },
-  { models: Array<{ id: string; label: string }>; sends: boolean }
-> = {
-  title: 'Read the models a message is sent with',
-  arguments: args({ project: PROJECT, thread: THREAD }, ['project']),
-  async run({ project, thread }, host) {
-    const { source } = await sourceFor(host);
-    return { models: await source.models(project, thread), sends: source.sends };
+  agent: {
+    openWorld: true,
+    description: `Reads a thread of the Claude project anew from where it is kept, as after a message was sent into it, and tells its last ${TOLD_MESSAGES} messages, with each tool call folded to one line. claudeproject_read_thread tells more of what was read before.`,
+    meta: {
+      title: 'Read a thread of the Claude project anew',
+      effect: { does: 'reads' },
+      examples: [{ thread: '0b1c2d3e-aaaa-bbbb-cccc-1234567890ab' }],
+    },
+    said: ({ items }) => items.slice(-TOLD_MESSAGES).map(messageText).join('\n\n') || 'The thread has no messages yet.',
   },
 };
 
-const send: ToolCall<{ project: string; thread: string; text: string; model?: string }, { sent: true }> = {
+const models: ToolCall<{ project?: string; thread?: string }, { models: Model[]; sends: boolean }> = {
+  title: 'Read the models a message is sent with',
+  arguments: args({ project: OWN_PROJECT, thread: THREAD }),
+  async run({ project, thread }, host) {
+    const { source } = await sourceFor(host);
+    return { models: await source.models(await projectOf(project, host), thread), sends: source.sends };
+  },
+  agent: {
+    openWorld: true,
+    description: 'Lists the models a message can be sent with into a thread of the Claude project, by their ids.',
+    meta: { title: 'List the models of the Claude project', effect: { does: 'reads' } },
+    said: ({ models: list, sends }) =>
+      sends
+        ? list.map(one => `- ${one.label} (id ${one.id})`).join('\n') || 'It names no model.'
+        : 'The source is read only: no message can be sent into its threads.',
+  },
+};
+
+const send: ToolCall<{ project?: string; thread: string; text: string; model?: string }, { sent: true }> = {
   title: 'Send a message into the thread',
   arguments: args(
     {
-      project: PROJECT,
+      project: OWN_PROJECT,
       thread: THREAD,
       text: { type: 'string', description: 'What to send.', minLength: 1, maxLength: SEND_MAX },
       model: { type: 'string', description: 'The model to answer with, by its id.', maxLength: 200 },
     },
-    ['project', 'thread', 'text'],
+    ['thread', 'text'],
   ),
-  async run({ project, thread, text, model }, host) {
+  async run({ project: named, thread, text, model }, host) {
     const { source } = await sourceFor(host);
     if (!source.send || !source.sends) {
       throw new Error('The Compliance API only reads: a message cannot be sent into this thread.');
@@ -198,17 +251,38 @@ const send: ToolCall<{ project: string; thread: string; text: string; model?: st
     if (!text.trim()) {
       throw new Error('There is nothing to send.');
     }
+    const project = await projectOf(named, host);
     await source.send(project, thread, text, model || undefined);
     host.push('changed', { project, what: `messages:${thread}` });
     host.push('changed', { project, what: 'threads' });
     return { sent: true };
   },
+  agent: {
+    openWorld: true,
+    description:
+      'Sends a message into a thread of the Claude project, where Claude reads it and goes on with its work: it can change files and use up the plan of the person. A local Claude Code session answers before this returns, which can take minutes; claudeproject_messages reads the answer.',
+    meta: {
+      title: 'Send a message into a thread of the Claude project',
+      effect: { does: 'changes', repeatable: false },
+      when: 'Use it only where the person asks for a message to be sent, with what they want to say.',
+      examples: [{ thread: '0b1c2d3e-aaaa-bbbb-cccc-1234567890ab', text: 'Add a test for the new report too.' }],
+    },
+    said: (_, { thread }) =>
+      `The message was sent. claudeproject_messages with thread ${thread} reads what is answered.`,
+  },
 };
 
-const usage: ToolCall<Record<string, never>, unknown> = {
+const usage: ToolCall<Record<string, never>, Usage | NoUsage> = {
   title: 'Read the plan usage',
   arguments: args({}),
   run: (_args, host) => usageFor(host),
+  agent: {
+    openWorld: true,
+    description:
+      "Tells how much of the 5-hour and weekly limits of the person's Claude plan is used, and when each starts again.",
+    meta: { title: 'Read the plan usage', effect: { does: 'reads' } },
+    said: usageSaid,
+  },
 };
 
 const forget: ToolCall<{ project: string }, { forgotten: true }> = {

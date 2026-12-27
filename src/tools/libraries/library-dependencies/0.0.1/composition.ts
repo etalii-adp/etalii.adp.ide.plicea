@@ -5,6 +5,7 @@
 import {
   bare,
   type Analysis,
+  type Chosen,
   type Condition,
   type Given,
   type Life,
@@ -19,9 +20,18 @@ export type Pick = Readonly<Record<string, string>>;
 
 export const holds = (when: readonly Condition[] | undefined, pick: Pick): boolean =>
   (when ?? []).every(one => {
+    if ('any' in one) {
+      return one.any.some(way => holds(way, pick));
+    }
     const value = pick[one.switch];
     return value === undefined || one.values.includes(value);
   });
+
+/* whether it holds whatever is chosen of the switches that are still open */
+const certain = (when: readonly Condition[] | undefined, pick: Pick): boolean =>
+  (when ?? []).every(one =>
+    'any' in one ? one.any.some(way => certain(way, pick)) : one.values.includes(pick[one.switch] ?? ''),
+  );
 
 /* how many compositions are worked out at most: the switches after those stay open in all of them */
 const MOST = 256;
@@ -131,25 +141,28 @@ export function cardsOf(analysis: Analysis): Map<string, Card> {
 }
 /* what only says that the framework runs it, and that no class asks for */
 const isFramework = (service: string): boolean => /(?:^|\.)IHostedService$/.test(service);
+/* the one switch something is taken under, where it is one */
+const singleOf = ({ when }: Take): Chosen | undefined =>
+  when?.length === 1 && 'switch' in when[0] ? when[0] : undefined;
 /* one row for what is taken twice under other values of a switch, as by a program that makes a class in either branch */
 function takesOf(takes: readonly Take[]): Take[] {
   const rows: Take[] = [];
   for (const one of takes) {
+    const own = singleOf(one);
     const on = rows.findIndex(
       held =>
         held.name === one.name &&
         held.type === one.type &&
         held.key === one.key &&
         held.by === one.by &&
-        held.when?.length === 1 &&
-        one.when?.length === 1 &&
-        held.when[0].switch === one.when[0].switch,
+        own !== undefined &&
+        singleOf(held)?.switch === own.switch,
     );
-    const held = rows.at(on)?.when?.[0];
-    if (on < 0 || !held) {
+    const held = on < 0 ? undefined : singleOf(rows[on]);
+    if (!held || !own) {
       rows.push(one);
     } else {
-      const values = [...new Set([...held.values, ...(one.when?.[0].values ?? [])])];
+      const values = [...new Set([...held.values, ...own.values])];
       rows[on] = { ...one, when: [{ switch: held.switch, values }] };
     }
   }
@@ -190,10 +203,7 @@ class Register {
       }
     }
     /* where a switch is still open, each it chooses between counts, down to the last that always does */
-    const always = there.reduce(
-      (last, one, at) => ((one.when ?? []).every(each => pick[each.switch] !== undefined) ? at : last),
-      -1,
-    );
+    const always = there.reduce((last, one, at) => (certain(one.when, pick) ? at : last), -1);
     const counts = many ? there : there.slice(Math.max(always, 0));
     return counts.flatMap(one =>
       one.same === undefined

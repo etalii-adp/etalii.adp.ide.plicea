@@ -167,10 +167,10 @@ const CSS_TEXT = `/* The look of the meter cards of the portal */
 const IMAGES = [
   {
     file: 'code-net-solution.png',
-    tools: ['code-net-solution', 'library-dotnet', 'library-xml'],
+    tools: ['code-net-solution', 'library-code-designer', 'library-dotnet', 'library-xml'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Loss Explorer'],
-    ready: '#doc .tool.net .net-grid',
+    ready: '#doc .tool.net .cd-grid',
   },
   {
     file: 'code-net-project.png',
@@ -297,13 +297,15 @@ const IMAGES = [
   },
   {
     file: 'code-nodejs-solution.png',
+    logical: true,
     tools: ['code-nodejs-solution', 'library-nodejs'],
     example: 'Atlas Platform',
     path: ['Applications', 'Outage Dashboard', 'atlas-outages'],
-    ready: '#doc .tool.nodejs .node-grid',
+    ready: '#doc .tool.nodejs .cd-grid',
   },
   {
     file: 'code-nodejs-project.png',
+    logical: true,
     tools: ['code-nodejs-project'],
     example: 'Atlas Platform',
     path: ['Applications', 'Outage Dashboard', 'Packages', 'outage-service'],
@@ -311,6 +313,7 @@ const IMAGES = [
   },
   {
     file: 'code-nodejs-tests.png',
+    logical: true,
     tools: ['code-nodejs-tests'],
     example: 'Atlas Platform',
     path: ['Applications', 'Outage Dashboard', 'atlas-outages'],
@@ -322,24 +325,27 @@ const IMAGES = [
   },
   {
     file: 'code-rust-solution.png',
+    logical: true,
     tools: ['code-rust-solution', 'library-rust', 'library-toml'],
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
-    ready: '#doc .tool.rust .rust-crates .lnk',
+    ready: '#doc .tool.rust .cd-links .lnk',
   },
   {
     file: 'code-rust-project.png',
+    logical: true,
     tools: ['code-rust-project'],
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'Crates', 'meter-service'],
     ready: '#doc .tool.rust .form .fl',
     act: async page => {
       await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
-      await page.locator('#doc .rust-grid').waitFor();
+      await page.locator('#doc .cd-grid').waitFor();
     },
   },
   {
     file: 'code-rust-tests.png',
+    logical: true,
     tools: ['code-rust-tests'],
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
@@ -354,17 +360,17 @@ const IMAGES = [
     tools: ['code-python-solution', 'library-python'],
     example: 'Atlas Platform',
     path: ['Applications', 'Load Forecast Studio'],
-    ready: '#doc .python-projects .lnk',
+    ready: '#doc .cd-links .lnk',
   },
   {
     file: 'code-python-project.png',
     tools: ['code-python-project'],
     example: 'Atlas Platform',
     path: ['Applications', 'Load Forecast Studio', 'applications', 'forecast-studio'],
-    ready: '#doc .python-bar',
+    ready: '#doc .cd-bar',
     act: async page => {
       await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
-      await page.locator('#doc .python-grid').waitFor();
+      await page.locator('#doc .cd-grid').waitFor();
     },
   },
   {
@@ -600,6 +606,19 @@ const IMAGES = [
       await page.locator('#doc .scene-row[data-key="/Substation/InspectionDrone"]').click();
       await page.locator('#toolbox').getByText('Move', { exact: true }).first().click();
       await page.locator('#doc .scene-slider').fill('2');
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
+    file: 'scene-story.png',
+    tools: ['scene-story'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Morning round'],
+    ready: '#doc .scene-room[data-ready]',
+    wait: async page => {
+      await page.locator('#doc .scene-row', { hasText: 'Transformer T1' }).click({ button: 'right' });
+      await page.locator('body > .menu > .mi', { hasText: 'Go to This Shot' }).click();
+      await page.locator('#doc .scene-row', { hasText: 'Transformer T1' }).click();
       await page.waitForTimeout(1500);
     },
   },
@@ -1189,8 +1208,9 @@ for (const key of [...new Set(images.map(contextOf))]) {
       await expand(page, example);
       if (image.path) {
         for (const [at, folder] of image.path.entries()) {
-          /* the images show the files of a linked repository of code, which starts as Logical Structure */
-          if (at === 1 && (image.path[0] === 'Applications' || folder === 'Live outage map')) {
+          /* the images show the files of a linked repository of code, which starts as Logical Structure, but
+             where the path is that of the structure (logical) */
+          if (at === 1 && !image.logical && (image.path[0] === 'Applications' || folder === 'Live outage map')) {
             await viewAs(page, folder, 'File System');
             /* it says that it was saved, over the panels, for a few seconds */
             await page.waitForFunction(() => !document.querySelector('body > .toast'));

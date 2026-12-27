@@ -42,7 +42,7 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     await inIde(page, program, clone.folder);
     await expand(page, STUDIO[0]);
     await row(page, STUDIO[1]).dblclick();
-    const bar = page.locator('#doc .python-bar');
+    const bar = page.locator('#doc .cd-bar');
     const output = page.locator('[data-panel="console"] .con-lines');
     const idle = () =>
       page.waitForFunction(() => !document.querySelector('#doc .python-install')?.disabled, null, LONG);
@@ -63,12 +63,12 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     await shot(page, '3-compiled');
 
     /* the web application is run with a port of its own, answers, and is gone once it is stopped */
-    const programs = await bar.locator('.python-config option').allTextContents();
+    const programs = await bar.locator('.cd-config option').allTextContents();
     await bar
-      .locator('.python-config')
+      .locator('.cd-config')
       .selectOption({ index: programs.findIndex(one => /atlas-forecast-studio/.test(one)) });
-    await bar.locator('.python-parameters').fill(`--port ${PORT}`);
-    await bar.locator('.python-parameters').blur();
+    await bar.locator('.cd-parameters').fill(`--port ${PORT}`);
+    await bar.locator('.cd-parameters').blur();
     await bar.locator('.python-run').click();
     await output.getByText(`Load Forecast Studio is at http://127.0.0.1:${PORT}`).waitFor(LONG);
     let answer;
@@ -111,10 +111,10 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     await page.locator('#doc .code .lines > div.bp').waitFor();
     await row(page, 'forecast-cli').dblclick();
     await bar.waitFor();
-    const own = await bar.locator('.python-config option').allTextContents();
-    await bar.locator('.python-config').selectOption({ index: own.findIndex(one => one.startsWith('atlas-forecast')) });
-    await bar.locator('.python-parameters').fill('forecast meadow-park --hours 24 --model last-week');
-    await bar.locator('.python-parameters').blur();
+    const own = await bar.locator('.cd-config option').allTextContents();
+    await bar.locator('.cd-config').selectOption({ index: own.findIndex(one => one.startsWith('atlas-forecast')) });
+    await bar.locator('.cd-parameters').fill('forecast meadow-park --hours 24 --model last-week');
+    await bar.locator('.cd-parameters').blur();
     await bar.locator('.python-debug').click();
     await page.locator('#doc .code .lines > div.bp-at').waitFor(LONG);
     await page.locator('.dbg-frames .dbg-frame').first().waitFor();
@@ -158,7 +158,7 @@ await test('a Python project of its own is installed, compiled, run and tested',
     await inIde(page, program, clone.folder);
     await expand(page, 'Applications');
     await row(page, 'Reading collector').dblclick();
-    const bar = page.locator('#doc .python-bar');
+    const bar = page.locator('#doc .cd-bar');
     const output = page.locator('[data-panel="console"] .con-lines');
     const idle = () =>
       page.waitForFunction(() => !document.querySelector('#doc .python-install')?.disabled, null, LONG);

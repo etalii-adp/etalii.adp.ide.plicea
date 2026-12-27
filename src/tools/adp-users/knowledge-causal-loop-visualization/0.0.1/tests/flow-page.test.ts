@@ -4,8 +4,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { laidOut } from '../../../knowledge-causal-loop/0.0.1/client/public';
-import type { CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
+import { laidOut, type CausalLoopDocument } from '../../../knowledge-causal-loop/0.0.1/public';
 import { flowData, flowLayout, flowPage, pageName } from '../client/flow-page/page';
 import { TEMPLATE } from '../client/flow-page/template';
 import { FRAME_PAGE, FRAME_SCRIPT, frameHash, framePage, frameScript } from '../client/flow-page/frame';

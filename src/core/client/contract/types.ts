@@ -4,7 +4,7 @@
    and the commands of the Edit menu it takes. The shape of what one tool
    keeps is in the folder of that tool. checks.mjs holds that this file imports nothing of src/core/client/common/ide/ (the second
    architecture review, recommendation 4). */
-import type { VNode } from 'preact';
+import type { ComponentType, VNode } from 'preact';
 import type { Point, Problem, Severity, ViewMode } from '../../storage';
 
 export type {
@@ -207,7 +207,13 @@ export interface ToolSetting {
   readonly about?: string;
   /* a secret, as an API key, is kept by the program for the person or the host instance and never shown again: a
      page learns only whether it is set (true), and the tool's service reads it (toolSecrets.<kind>.<key>) */
-  readonly kind: 'choice' | 'toggle' | 'text' | 'secret' | 'entries';
+  readonly kind: 'choice' | 'toggle' | 'text' | 'secret' | 'entries' | 'drawn';
+  /* what draws a setting no field of the dialog is made for, as the colors of a language, below its name: kept as one
+     text, in a form of the tool's own */
+  readonly draws?: ComponentType<DrawnSetting>;
+  /* whether it can be set while its tool is switched off or does not run here, as what is said by it holds all the
+     same */
+  readonly whileOff?: true;
   /* the columns of each entry of a list of entries, a row of fields each, which a person adds to, takes from and puts
      in another order, as the endpoints of OSM Overpass: kept as one text, the JSON of its entries (each an id and the
      texts of its text columns). A secret column is kept for each entry as a secret of its own, by the column's key, _
@@ -225,6 +231,15 @@ export interface ToolSetting {
   readonly placeholder?: string;
   readonly fallback: string | boolean;
   readonly page?: string;
+}
+/* what a setting its tool draws itself is given (ToolSetting.draws): the text that holds, '' where nothing sets it, what
+   it is called, whether it cannot be set here, and what sets it at the level the dialog keeps its changes at, or takes
+   it away there */
+export interface DrawnSetting {
+  readonly value: string;
+  readonly label: string;
+  readonly locked: boolean;
+  readonly change: (value: string | undefined) => void;
 }
 /* a column of a list of entries (ToolSetting.columns) */
 export interface EntryColumn {

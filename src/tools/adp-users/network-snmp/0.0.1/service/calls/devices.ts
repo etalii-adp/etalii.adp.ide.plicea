@@ -47,12 +47,14 @@ export function speakingOf(device: Device, secrets: Secrets, toChange: boolean):
     return kept?.value;
   };
   const read = secret('community') ?? device.community ?? 'public';
+  const forChanges = toChange ? (secret('writeCommunity') ?? device.writeCommunity ?? read) : read;
   const host = device.host.trim();
   return {
     /* an IPv6 address stands between brackets, as in every address with a port */
     address: addressOf({ ...device, host: host.includes(':') && !host.startsWith('[') ? `[${host}]` : host }),
     version: device.version ?? '2c',
-    community: toChange ? (secret('writeCommunity') ?? device.writeCommunity ?? read) : read,
+    community: forChanges,
+    ...(forChanges === read ? {} : { calledCommunity: 'community for changes' }),
     ...(isThree(device)
       ? {
           user: device.user,

@@ -37,6 +37,9 @@ export interface DebugLauncher {
   readonly what: string;
   /** what debugging takes beside the item, as the script of a package that runs the program; none for a project */
   readonly arguments?: Readonly<Record<string, AgentSchema & { readonly description: string }>>;
+  /** which of those have to be given, and a value of each for an example the agent is shown */
+  readonly required?: readonly string[];
+  readonly example?: Readonly<Record<string, unknown>>;
   /** the endings of the files breakpoints are set in, as '.cs' */
   readonly takes: readonly string[];
   /** what is done before the agent's session starts, as the build of a project in Debug: nothing where it went well,
@@ -385,7 +388,7 @@ async function stopped(session: Session): Promise<void> {
 export function debugCalls(tool: ToolDeclaring, launcher: DebugLauncher): ToolCalls {
   const debug: ToolCall<Record<string, unknown>, DebugStarted> = {
     title: `Debug ${launcher.what}`,
-    arguments: args(launcher.arguments ?? {}),
+    arguments: args(launcher.arguments ?? {}, launcher.required),
     async run(given, host) {
       const session = await started(launcher, tool, given, host, 'page');
       return { session: session.id, program: session.program };
@@ -616,20 +619,23 @@ function agentCalls(tool: ToolDeclaring, launcher: DebugLauncher): ToolCalls {
   const what = launcher.what;
   const debug_start: ToolCall<Record<string, unknown>, string> = {
     title: `Debug ${what} for the agent`,
-    arguments: args({
-      ...launcher.arguments,
-      breakpoints: {
-        type: 'array',
-        description: `The breakpoints to stop at, by file: the program stops at the first it reaches. ${launcher.takes.join(', ')} files take them.`,
-        items: {
-          type: 'object',
-          properties: { file: FILE, lines: LINES },
-          required: ['file', 'lines'],
+    arguments: args(
+      {
+        ...launcher.arguments,
+        breakpoints: {
+          type: 'array',
+          description: `The breakpoints to stop at, by file: the program stops at the first it reaches. ${launcher.takes.join(', ')} files take them.`,
+          items: {
+            type: 'object',
+            properties: { file: FILE, lines: LINES },
+            required: ['file', 'lines'],
+          },
+          maxItems: 100,
         },
-        maxItems: 100,
+        seconds: SECONDS,
       },
-      seconds: SECONDS,
-    }),
+      launcher.required,
+    ),
     async run(given, host) {
       const {
         breakpoints = [],
@@ -675,7 +681,9 @@ function agentCalls(tool: ToolDeclaring, launcher: DebugLauncher): ToolCalls {
         title: `Debug ${what}`,
         effect: { does: 'adds', repeatable: false },
         when: 'Use it to find out what a program does at a line: why a value is wrong, where it fails, which way it goes.',
-        examples: [{ breakpoints: [{ file: `src/Program${launcher.takes[0] ?? ''}`, lines: [12] }] }],
+        examples: [
+          { ...launcher.example, breakpoints: [{ file: `src/Program${launcher.takes[0] ?? ''}`, lines: [12] }] },
+        ],
       },
       said: answer => answer,
     },

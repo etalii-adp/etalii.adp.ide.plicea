@@ -9,7 +9,12 @@ import { test } from 'node:test';
 import { adp, commit, onProject, tempFolder, until, write } from '../../../../../../test/support/for-tools';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { files, offerIo, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
-import { analysisOf } from '../../../../libraries/library-dependencies/0.0.1/public';
+import {
+  analysisOf,
+  holds,
+  readDependencies,
+  writeDependencies,
+} from '../../../../libraries/library-dependencies/0.0.1/public';
 import { assembliesIn, partsIn, readSource, runtimeFor } from '../service/reader';
 import { tool } from '../tool';
 
@@ -55,6 +60,16 @@ const hasDotnet = (): boolean => {
     return false;
   }
 };
+
+/* what the reader has of the program, with the folder it keeps what it compiles in */
+function hostOf(programs: string): ToolServiceHost {
+  offerIo({ processes: true, network: false });
+  return {
+    settingOf: () => Promise.resolve(undefined),
+    programs: () => Promise.resolve(programs),
+    io: () => ({ home: programs, files, ...processesOf(tool) }),
+  } as unknown as ToolServiceHost;
+}
 
 async function repository(more: Record<string, string> = {}) {
   const folder = await tempFolder('net-dependencies');
@@ -119,12 +134,7 @@ test(
   async () => {
     const { folder } = await repository();
     const programs = await tempFolder('net-dependencies-programs');
-    offerIo({ processes: true, network: false });
-    const host = {
-      settingOf: () => Promise.resolve(undefined),
-      programs: () => Promise.resolve(programs),
-      io: () => ({ home: programs, files, ...processesOf(tool) }),
-    } as unknown as ToolServiceHost;
+    const host = hostOf(programs);
     try {
       for (const file of [folder, join(folder, 'Program.cs')]) {
         const read = analysisOf(await readSource(host, { root: folder, file }));
@@ -134,10 +144,10 @@ test(
         );
         const feeds = read.registrations.filter(one => one.service === 'Atlas.IFeed');
         assert.deepEqual(
-          feeds.map(one => [one.type, one.when?.[0].values]),
+          feeds.map(one => [one.type, one.when]),
           [
-            ['Atlas.LiveFeed', ['Yes']],
-            ['Atlas.FileFeed', ['No']],
+            ['Atlas.LiveFeed', [{ switch: 'args.Contains("--live")', values: ['Yes'] }]],
+            ['Atlas.FileFeed', [{ switch: 'args.Contains("--live")', values: ['No'] }]],
           ],
         );
         const report = read.types.find(one => one.name === 'Atlas.Report');
@@ -148,6 +158,83 @@ test(
             ['Printer', 'property'],
           ],
         );
+      }
+    } finally {
+      await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+      await rm(programs, { recursive: true, force: true });
+    }
+  },
+);
+
+/* a program that registers by conditions of several switches, and what it registers for each of them */
+const COMPOSITE = `using Microsoft.Extensions.DependencyInjection;
+var live = args.Contains("--live");
+var doDebug = args.Contains("--debug");
+var services = new ServiceCollection();
+if (live && doDebug)
+{
+    services.AddSingleton<IRunner, DebugRunner>();
+}
+else
+{
+    services.AddSingleton<IRunner, Runner>();
+}
+if (live || doDebug) services.AddSingleton<Or>();
+if (!(live && doDebug)) services.AddSingleton<NotBoth>();
+var mode = args[0];
+switch (mode)
+{
+    case "x" when live: services.AddSingleton<XLive>(); break;
+    case "x": services.AddSingleton<X>(); break;
+    default: services.AddSingleton<Rest>(); break;
+}
+services.AddSingleton<ILog>(_ => mode switch { "x" when doDebug => new DebugLog(), _ => new Log() });
+public interface IRunner { }
+public interface ILog { }
+public class DebugRunner : IRunner { }
+public class Runner : IRunner { }
+public class DebugLog : ILog { }
+public class Log : ILog { }
+public class Or { }
+public class NotBoth { }
+public class XLive { }
+public class X { }
+public class Rest { }
+`;
+test(
+  'conditions of several switches are read whole: and, or, not, the else of them and the when of a case',
+  { skip: !hasDotnet() && 'there is no .NET SDK on this computer' },
+  async () => {
+    const { folder } = await repository({ 'Program.cs': COMPOSITE });
+    const programs = await tempFolder('net-dependencies-programs');
+    try {
+      const read = analysisOf(await readSource(hostOf(programs), { root: folder, file: folder }));
+      assert.deepEqual(
+        read.notes.filter(one => one.message.startsWith('When this')),
+        [],
+      );
+      /* what is kept in the file is what was read */
+      const written = writeDependencies({ ...readDependencies('').document, ...read });
+      assert.deepEqual(readDependencies(written).wrong, []);
+      const kept = readDependencies(written).document;
+      for (const live of ['Yes', 'No']) {
+        for (const debug of ['Yes', 'No']) {
+          for (const mode of ['x', 'Other']) {
+            const pick = { 'args.Contains("--live")': live, 'args.Contains("--debug")': debug, 'args[0]': mode };
+            const [isLive, isDebug] = [live === 'Yes', debug === 'Yes'];
+            assert.deepEqual(
+              kept.registrations.filter(one => holds(one.when, pick)).map(one => one.type),
+              [
+                isLive && isDebug ? 'DebugRunner' : 'Runner',
+                ...(isLive || isDebug ? ['Or'] : []),
+                ...(isLive && isDebug ? [] : ['NotBoth']),
+                mode === 'x' ? (isLive ? 'XLive' : 'X') : 'Rest',
+                mode === 'x' && isDebug ? 'DebugLog' : 'Log',
+              ],
+              JSON.stringify(pick),
+            );
+          }
+        }
       }
     } finally {
       await rm(folder, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });

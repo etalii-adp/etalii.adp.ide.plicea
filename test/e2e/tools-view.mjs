@@ -1,7 +1,7 @@
 /* The feature "Tools view" of Settings > Features: node test/e2e/tools-view.mjs
 
-   Settings > Tools is one list until Structured is chosen, and then, before OK, the tools in groups by what they are for,
-   found by keywords, kinds and files, each with its switch, its version and its settings; OK keeps the choice, and Standard
+   Settings > Tools is one list until Structured is chosen, and then, before OK, a page below Tools for each thing they are for,
+   its tools found by keywords, kinds and files, each with its switch, its version and its settings; OK keeps the choice, and Standard
    brings the list back. In the dark and in the light theme. It needs dist/ (npm run build). With SHOT=<folder> it writes
    pictures there. */
 import { join, resolve } from 'node:path';
@@ -36,6 +36,7 @@ for (const theme of ['dark', 'light']) {
     }
   };
   const go = which => page.locator(`.st-page[data-page="${which}"]`).click();
+  const category = which => page.locator(`.st-subpage[data-category="${which}"]`).click();
   const open = async () => {
     await page.keyboard.press('Control+Alt+s');
     await page.locator('#settings').waitFor();
@@ -56,6 +57,7 @@ for (const theme of ['dark', 'light']) {
     await page.locator('.st-row[data-key="tools.mindmap"]').waitFor();
     const listed = await page.locator('.st-rows [data-key^="tools."].st-row').count();
     assert(!(await structured.count()), 'the Tools are not one list to begin with');
+    assert(!(await page.locator('.st-subpage').count()), 'the Standard view has pages below Tools');
     assert(!(await page.locator('.st-said').count()), 'the Standard view says more than it did');
     /* the tag of a tool is one of the words it is found by, in the dialog's own field as in that of the Structured view */
     const showcase = page.locator('.st-tag', { hasText: 'showcase' });
@@ -77,19 +79,36 @@ for (const theme of ['dark', 'light']) {
     await view.selectOption('structured');
     await shot('features');
     await go('Tools');
-    await structured.waitFor();
-    await shot('folded');
-    /* every group opened holds every tool of the list */
-    for (const head of await page.locator('.st-group-head').all()) {
-      await head.click();
+    /* Tools itself keeps where they come from, with the categories below it */
+    await page.getByRole('heading', { name: 'Where tools come from' }).waitFor();
+    assert(!(await page.locator('.st-rows [data-key^="tools."].st-row').count()), 'Tools itself lists tools');
+    assert(await page.locator('.st-page[data-page="Tools"][aria-expanded="true"]').count(), 'Tools is not expanded');
+    await shot('places');
+    /* the pages of the categories hold every tool of the list between them, each with the same parts */
+    let grouped = 0;
+    let showcases = 0;
+    const categories = await page.locator('.st-subpage').all();
+    for (const one of categories) {
+      await one.click();
+      await page.locator(`.st-structured[data-category="${await one.getAttribute('data-category')}"]`).waitFor();
+      assert(
+        (await page.locator('.st-levels').isVisible()) &&
+          (await field.isVisible()) &&
+          (await page.locator('.st-filter').count()) === 5,
+        `${await one.textContent()} lacks the level, the field or the filters`,
+      );
+      const tools = page.locator('.st-structured [data-key^="tools."].st-row');
+      grouped += await tools.count();
+      showcases += await tools.filter({ has: showcase }).count();
     }
-    const grouped = await page.locator('.st-structured [data-key^="tools."].st-row').count();
-    assert(grouped === listed, `the list has ${listed} tools and the groups ${grouped}`);
+    assert(grouped === listed, `the list has ${listed} tools and the categories ${grouped}`);
+    assert(showcases === tagged, `the categories have ${showcases} of the ${tagged} showcase tools`);
     assert(
-      !(await page.locator('.st-group[data-purpose="other"]').count()),
+      !(await page.locator('.st-subpage[data-category="other"]').count()),
       'a tool Plicea comes with does not say what it is for',
     );
-    await shot('open');
+    await category('think');
+    await shot('category');
 
     await field.fill('roadmap');
     await tool('timeline').waitFor();
@@ -98,9 +117,11 @@ for (const theme of ['dark', 'light']) {
     /* a click on a word finds the tools that share it */
     await tool('timeline').locator('.st-chip', { hasText: 'milestones' }).click();
     assert((await field.inputValue()) === 'milestones', 'a click on a keyword does not find by it');
-    await field.fill('showcase');
-    await allTagged('.st-structured .st-row[data-key^="tools."]', 'the Structured view');
-    await shot('showcase');
+    /* the dialog's own field finds the tools of every category, and going back to one shows all of its tools */
+    await search.fill('showcase');
+    await allTagged('.st-rows .st-row[data-key^="tools."]', 'the field of the dialog in the Structured view');
+    await category('think');
+    assert((await search.inputValue()) === '', 'a category leaves what the field of the dialog sought');
     await field.fill('no such tool');
     await page.locator('.st-structured .hint').waitFor();
     await page.locator('.st-clear').click();
@@ -112,13 +133,17 @@ for (const theme of ['dark', 'light']) {
     /* a tool can do what it does in the list */
     await field.fill('mind map');
     await page.locator('.st-levels [data-level="user"]').click();
+    await category('map');
+    assert(await page.locator('.st-levels [data-level="user"].on').count(), 'another category changes the level');
+    assert((await field.inputValue()) === '', 'a category shows what was sought in another');
+    await category('think');
     await page.locator('[id="st-tools.mindmap"]').uncheck();
     assert(await page.locator('[id="st-toolVersions.mindmap"]').isDisabled(), 'a tool that is off has a version');
     await ok();
 
     await open();
     await go('Tools');
-    await structured.waitFor();
+    await category('think');
     await page.locator('[data-filter="off"]').click();
     await tool('mindmap').waitFor();
     assert(!(await page.locator('[id="st-tools.mindmap"]').isChecked()), 'the tool that was switched off is on');

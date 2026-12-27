@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { newCsproj } from '../../../code-net-project/0.0.1/disk/starter';
 import { centralOf, packageOf, readCsproj, readPackagesProps } from '../../../../libraries/library-dotnet/0.0.1/public';
+import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
 import type { Finding } from '../../../../../core/platform/service/statement';
+import { askAgain, enter, leave, lookIn, lookUp } from '../client/live';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
 import { newEmptyFile } from '../disk/starter';
 import {
@@ -23,6 +25,8 @@ import {
 import { agent } from '../service/agent/agent';
 import { briefsOf, detailsOf, forgetKept, searched, type Ask } from '../service/calls/source';
 import { broughtIn } from '../service/calls/local';
+import { broughtSaid, detailsSaid, lookedUpSaid, searchedSaid } from '../service/calls/said';
+import { calls } from '../service/calls/calls';
 import { checks as checksOf } from '../service/checks/checks';
 import { KNOWN, knownIn, knownWith } from '../service/calls/kept';
 import { standIn } from '../../../../../../test/support/stand-in';
@@ -180,6 +184,79 @@ test('a search asks the second address where the first does not answer, and says
   );
 });
 
+test('a connection that fails for a moment is tried once more, and one that keeps failing says the reason behind it', async () => {
+  let times = 0;
+  const { packages } = await briefsOf(
+    address => {
+      times++;
+      return times === 1 ? Promise.reject(new TypeError('fetch failed')) : answering(NEWTONSOFT)(address);
+    },
+    ['Newtonsoft.Json'],
+  );
+  assert.equal(packages.length, 1);
+  const refused = (cause: Error): Ask => answering({ 'https://': new TypeError('fetch failed', { cause }) });
+  const reason = new Error('getaddrinfo ENOTFOUND api.nuget.org');
+  await assert.rejects(
+    briefsOf(refused(reason), ['Polly']),
+    /cannot be reached: getaddrinfo ENOTFOUND api\.nuget\.org\./,
+  );
+  const each = new AggregateError([new Error('connect ETIMEDOUT 192.0.2.1:443')]);
+  await assert.rejects(briefsOf(refused(each), ['Polly']), /cannot be reached: connect ETIMEDOUT 192\.0\.2\.1:443\./);
+});
+
+test('what nuget.org did not answer is a problem until it answers, and none once the page is closed', async () => {
+  /* all that is read of it here is its id */
+  const known: unknown = { id: 'packages-file' };
+  const item = known as Item;
+  let isDown = true;
+  let problems: readonly string[] = [];
+  const host = {
+    service: {
+      call: (_item: Item, name: string, { ids = [] }: { ids?: readonly string[] }) =>
+        isDown
+          ? Promise.reject(new Error('down'))
+          : Promise.resolve(
+              name === 'packages' ? { packages: ids.map(id => ({ id, versions: [] })), unknown: [] } : null,
+            ),
+    },
+    problems: {
+      report: (_item: Item, found: ReadonlyArray<{ message: string }>) => {
+        problems = found.map(one => one.message);
+      },
+    },
+  } as unknown as ToolHost;
+  enter(item);
+  await lookUp(host, item, ['One', 'Two']);
+  await lookIn(host, item, 'One', '1.0.0');
+  assert.deepEqual(problems, ['down'], 'the same reason is said once');
+  isDown = false;
+  /* another package that is answered does not answer for those */
+  await lookUp(host, item, ['Three']);
+  await lookIn(host, item, 'One', '1.0.0');
+  assert.deepEqual(problems, ['down']);
+  await askAgain(host, item);
+  assert.deepEqual(problems, [], 'they are answered');
+  /* as Refresh asks */
+  isDown = true;
+  await lookUp(host, item, ['One', 'Two'], true);
+  assert.deepEqual(problems, ['down']);
+  isDown = false;
+  await askAgain(host, item);
+  assert.deepEqual(problems, [], 'what was known already and failed when it was asked afresh is answered');
+  isDown = true;
+  await lookUp(host, item, ['Gone']);
+  assert.deepEqual(problems, ['down']);
+  isDown = false;
+  await lookUp(host, item, ['One', 'Two'], true);
+  assert.deepEqual(problems, [], 'Refresh takes it away');
+  isDown = true;
+  await lookUp(host, item, ['One'], true);
+  leave(host, item);
+  assert.deepEqual(problems, [], 'the page is closed');
+  await lookUp(host, item, ['Four']);
+  assert.deepEqual(problems, [], 'an answer after that says nothing');
+});
+
 test('a restore says which packages others brought along, and who needs them', () => {
   const text = JSON.stringify({
     targets: {
@@ -298,4 +375,48 @@ test('the checks say what is wrong in the file, and that its versions hold for n
   assert.match((await said(off))[0] ?? '', /hold for no project/);
   const build = '<Project><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></Project>';
   assert.deepEqual(await said(off, build), []);
+});
+
+test('the agent is told what nuget.org and a restore say, in words', () => {
+  assert.deepEqual(
+    Object.entries(calls)
+      .filter(([, one]) => one.agent)
+      .map(([name]) => name),
+    ['packages', 'details', 'search', 'brought', 'restore', 'output'],
+  );
+  assert.equal(
+    lookedUpSaid({
+      packages: [
+        {
+          id: 'Serilog',
+          versions: [{ version: '5.0.0-dev.1' }, { version: '4.2.0' }, { version: '1.0.0', vulnerable: 2 }],
+        },
+      ],
+      unknown: ['Nothing.Here'],
+    }),
+    '- Serilog: 4.2.0; prerelease 5.0.0-dev.1; known vulnerabilities in 1.0.0 (high)\nnuget.org has no package called Nothing.Here.',
+  );
+  assert.match(lookedUpSaid({ packages: [], unknown: [], offline: 'Only at home.' }), /^Only at home\.$/);
+  assert.match(detailsSaid(null), /no such version/);
+  assert.match(
+    detailsSaid({
+      id: 'Serilog',
+      version: '4.2.0',
+      authors: 'Serilog Contributors',
+      description: 'Logging.',
+      license: 'Apache-2.0',
+      tags: [],
+      frameworks: [{ framework: 'net8.0', dependencies: [{ id: 'Other', range: '>= 1.0' }] }],
+      vulnerabilities: [],
+    }),
+    /^Serilog 4\.2\.0, by Serilog Contributors\. Licence: Apache-2\.0\.\nLogging\.\nFor net8\.0: Other >= 1\.0\.$/,
+  );
+  assert.equal(searchedSaid({ total: 0, packages: [] }), 'Nothing was found.');
+  assert.match(
+    broughtSaid([
+      { path: 'a.csproj', restored: false, brought: [] },
+      { path: 'b.csproj', restored: true, brought: [{ id: 'X', version: '1.0.0', requiredBy: ['Y', 'Z'] }] },
+    ]),
+    /^a\.csproj was not restored yet\.\nb\.csproj:\n- X 1\.0\.0, needed by Y, Z$/,
+  );
 });

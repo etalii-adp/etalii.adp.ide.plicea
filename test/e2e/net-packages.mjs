@@ -2,14 +2,16 @@
    Grid Loss Explorer it lists the packages of Directory.Packages.props with what is newer, gives one another version, adds a
    package a search found to a project and takes it out again, each one step of Undo over every file it changed, moves
    the versions a project says itself to the file, and restores, after which the packages the others bring along are
-   listed and a vulnerable one is in the Problems. A plain Directory.Packages.props is made one from the File System
+   listed and a vulnerable one is in the Problems. Where nuget.org is out of reach, the Problems say why until Refresh
+   reaches it. A plain Directory.Packages.props is made one from the File System
    view. The sash between the list and the details gives the details the room it is dragged to, beside the list and
    below it. nuget.org is answered by the test (test/support/nuget-answers.mjs), and dotnet by a script of it, so the walk
    needs neither. It needs dist/ (npm run build). With SCREENSHOT=<image.png> it also takes the tool's image for the
    catalogue (docs/screenshots/readme.md), then with what nuget.org itself answers: the online version reaches no
    network for its tools. */
 import '../git-settings.mjs';
-import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -123,6 +125,28 @@ await test('the packages are listed with what is newer, and one is given its new
     /* a scope lists the packages of one project */
     await page.locator('#doc .np-scope').selectOption({ label: 'Atlas.Grid.Viewer' });
     equal(await packages(section(page, 'Installed Packages in')), [], 'the packages of a project that has none');
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('nuget.org out of reach is a problem that says why, and goes once Refresh reaches it', async ({
+  another,
+  errors,
+}) => {
+  const away = join(await mkdtemp(join(tmpdir(), 'adp-nuget-')), 'away');
+  await writeFile(away, '');
+  const { program, page } = await opened(another, errors, { env: { NUGET_AWAY: away } });
+  try {
+    await shown(page);
+    await page.locator('[data-tw="problems"]').first().click();
+    const problem = page.locator('[data-panel="problems"] .prb', { hasText: 'nuget.org cannot be reached' });
+    await problem.filter({ hasText: 'the test holds it away' }).waitFor();
+    equal(await problem.count(), 1, 'the problems of nuget.org');
+    await rm(away);
+    await page.locator('#doc button[aria-label="Refresh"]:not(:disabled)').click();
+    await section(page, 'Packages to Update').locator('.np-newer').first().waitFor();
+    await problem.waitFor({ state: 'detached' });
   } finally {
     await program.stop();
   }

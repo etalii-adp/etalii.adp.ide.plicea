@@ -13,7 +13,7 @@ A REST API Client keeps the requests of a REST API with your project, sends them
 - Give a service's address or a key a name under Variables, and write it as `{{name}}` in any request. A secret variable keeps its value in your own Plicea, never in the file.
 - Send every request at once, and see which ones are not valid.
 - Order, copy and take away requests in the list, which shows how each one last came out.
-- Let the agent write requests and checks, send them and read what came back.
+- Let the agent write requests and checks, send them, and read the last answers.
 - Work on the requests together with others through Collaborate.
 
 ## Where it reaches

@@ -2,6 +2,7 @@
    (Install, Compile, the program to run with its parameters, Run, Debug and Stop, as PyCharm's toolbar offers them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in look.ts and runner.ts. */
 import type { VNode } from 'preact';
+import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { PythonActions } from './look';
 import { doingOf } from './runner';
@@ -11,7 +12,7 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
   const { runs } = d;
   const busy = runs.doing !== null;
   return (
-    <div class="python-bar" role="toolbar" aria-label="Compile and run">
+    <ActionBar label="Compile and run" doing={doingOf(runs)}>
       <button
         type="button"
         class="btn python-install"
@@ -35,7 +36,7 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
       {d.programs.length ? (
         <>
           <select
-            class="in python-config"
+            class="in cd-config"
             title="Program to run"
             aria-label="Program to run"
             value={d.program}
@@ -50,7 +51,7 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
             ))}
           </select>
           <input
-            class="in python-parameters"
+            class="in cd-parameters"
             title="What the program is given on its command line"
             aria-label="Parameters of the program"
             placeholder="Parameters"
@@ -64,7 +65,7 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
             Run
           </button>
           <button type="button" class="btn python-debug" disabled={busy} title="Debug" onClick={d.debug}>
-            {ico('bug')}
+            {ico('bug', 'c-green')}
             Debug
           </button>
         </>
@@ -75,9 +76,6 @@ export const RunBar = ({ d }: { d: PythonActions }): VNode => {
           Stop
         </button>
       ) : null}
-      <span class="python-doing" aria-live="polite">
-        {doingOf(runs)}
-      </span>
-    </div>
+    </ActionBar>
   );
 };

@@ -26,7 +26,7 @@ const bare = (name = ''): string => name.split('.').slice(-1).join();
 const said = ({ registrations }: Analysis): string[] =>
   registrations.map(
     ({ service, type, life, when }) =>
-      `${bare(service)}: ${bare(type)} ${life}${(when ?? []).map(one => ` [${one.values.join()}]`).join('')}`,
+      `${bare(service)}: ${bare(type)} ${life}${(when ?? []).map(one => ` [${'values' in one ? one.values.join() : 'any'}]`).join('')}`,
   );
 
 const FEEDS = `
