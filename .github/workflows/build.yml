@@ -102,7 +102,7 @@ jobs:
           - part: program 1
             tests: npm run test:workspace:1
           # and a collaboration of a host and two guests through a relay on the loopback, for each kind of document, and
-          # the scenes, the workflows of GitHub Actions and the tools in a worker
+          # the scenes, a building, the workflows of GitHub Actions and the tools in a worker
           - part: program 2
             tests: >-
               npm run test:workspace:2 &&
@@ -114,6 +114,7 @@ jobs:
               node test/e2e/map-collaborate.mjs &&
               node test/e2e/text-collaborate.mjs &&
               node test/e2e/scenes.mjs &&
+              node test/e2e/bim-model.mjs &&
               node test/e2e/github-actions.mjs &&
               node test/e2e/tool-worker.mjs
           - part: program 3

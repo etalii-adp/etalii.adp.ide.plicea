@@ -11,7 +11,7 @@
     "imports": [
       "src/core/client/admin/main.ts -> src/tools/base/library-designers/code/highlight",
       "src/core/client/collaborate/main.ts -> src/tools/base/library-designers/code/highlight",
-      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/icon",
+      "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/public",
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/icons",
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/menu-icons",
       "src/core/client/given/symbols.ts -> src/tools/ide/ide-symbols/client/picker",

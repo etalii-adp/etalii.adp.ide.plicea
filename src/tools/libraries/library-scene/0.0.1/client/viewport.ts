@@ -26,6 +26,8 @@ export interface ViewportAsks {
   readonly menu: (key: string, x: number, y: number) => void;
   /* whether what a key names can be placed with the handles */
   readonly places: (key: string) => boolean;
+  /* whether an object is turned around the axis that points up alone, as what stands in a building is */
+  readonly upright?: boolean;
 }
 export interface Looked {
   readonly target: readonly [number, number, number];
@@ -132,6 +134,8 @@ export class Viewport {
     this.content.rotation.set(zUp ? -Math.PI / 2 : 0, 0, 0);
     this.content.scale.setScalar(scale > 0 && Number.isFinite(scale) ? scale : 1);
     this.content.add(root);
+    /* what frames the scene before it is first drawn measures it as it is turned and scaled here */
+    this.content.updateMatrixWorld(true);
     this.through = null;
     this.select(this.selected);
   }
@@ -171,6 +175,9 @@ export class Viewport {
       this.handles.attach(one);
       this.handles.setMode(this.mode === 'move' ? 'translate' : this.mode === 'turn' ? 'rotate' : 'scale');
       this.handles.setSpace(this.mode === 'scale' ? 'local' : 'world');
+      const up = this.mode === 'turn' && !!this.asks.upright;
+      this.handles.showX = !up;
+      this.handles.showZ = !up;
     } else {
       this.handles.detach();
     }

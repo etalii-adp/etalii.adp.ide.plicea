@@ -1,0 +1,894 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ifcXML xmlns="http://www.buildingsmart-tech.org/ifcXML/IFC4/Add2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="ifcXML4">
+  <header>
+    <name>cable-house</name>
+    <time_stamp>2026-12-26T12:00:00</time_stamp>
+    <author></author>
+    <organization></organization>
+    <preprocessor_version>Plicea</preprocessor_version>
+    <originating_system>Plicea</originating_system>
+    <authorization></authorization>
+    <documentation></documentation>
+  </header>
+  <IfcProject id="i1" GlobalId="23fr5_O510KAOmkot1fdY9" Name="Cable house">
+    <RepresentationContexts><IfcGeometricRepresentationContext xsi:nil="true" ref="i6"/></RepresentationContexts>
+    <UnitsInContext xsi:type="IfcUnitAssignment" xsi:nil="true" ref="i2"/>
+  </IfcProject>
+  <IfcUnitAssignment id="i2">
+    <Units><IfcSIUnit xsi:nil="true" ref="i3"/><IfcSIUnit xsi:nil="true" ref="i4"/><IfcSIUnit xsi:nil="true" ref="i5"/><IfcSIUnit xsi:nil="true" ref="i10"/></Units>
+  </IfcUnitAssignment>
+  <IfcSIUnit id="i3" UnitType="lengthunit" Name="metre"/>
+  <IfcSIUnit id="i4" UnitType="areaunit" Name="square_metre"/>
+  <IfcSIUnit id="i5" UnitType="volumeunit" Name="cubic_metre"/>
+  <IfcSIUnit id="i10" UnitType="planeangleunit" Name="radian"/>
+  <IfcGeometricRepresentationContext id="i6" ContextType="Model" CoordinateSpaceDimension="3" Precision="0.00001">
+    <WorldCoordinateSystem><IfcAxis2Placement3D xsi:nil="true" ref="i7"/></WorldCoordinateSystem>
+  </IfcGeometricRepresentationContext>
+  <IfcAxis2Placement3D id="i7">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i8"/>
+  </IfcAxis2Placement3D>
+  <IfcCartesianPoint id="i8" Coordinates="0 0 0"/>
+  <IfcGeometricRepresentationSubContext id="i11" ContextIdentifier="Body" ContextType="Model" TargetView="model_view">
+    <ParentContext xsi:type="IfcGeometricRepresentationContext" xsi:nil="true" ref="i6"/>
+  </IfcGeometricRepresentationSubContext>
+  <IfcGeometricRepresentationSubContext id="i12" ContextIdentifier="Axis" ContextType="Model" TargetView="graph_view">
+    <ParentContext xsi:type="IfcGeometricRepresentationContext" xsi:nil="true" ref="i6"/>
+  </IfcGeometricRepresentationSubContext>
+  <IfcSite id="i13" GlobalId="1WVmLjKUz9HgNu1FZQbQx9" Name="Riverside substation" CompositionType="element">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i14"/>
+  </IfcSite>
+  <IfcLocalPlacement id="i14">
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i16"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i15" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i16">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i15"/>
+  </IfcAxis2Placement3D>
+  <IfcRelAggregates id="i17" GlobalId="0l9brJian4lB7w6vrJqrxF">
+    <RelatingObject xsi:type="IfcProject" xsi:nil="true" ref="i1"/>
+    <RelatedObjects><IfcSite xsi:nil="true" ref="i13"/></RelatedObjects>
+  </IfcRelAggregates>
+  <IfcBuilding id="i18" GlobalId="1dXTpTHsnFiuNGm6Oivll4" Name="Cable house" CompositionType="element">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i19"/>
+  </IfcBuilding>
+  <IfcLocalPlacement id="i19">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i14"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i21"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i20" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i21">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i20"/>
+  </IfcAxis2Placement3D>
+  <IfcRelAggregates id="i22" GlobalId="2zxfqHcOrFrPz$iUVnbDjR">
+    <RelatingObject xsi:type="IfcSite" xsi:nil="true" ref="i13"/>
+    <RelatedObjects><IfcBuilding xsi:nil="true" ref="i18"/></RelatedObjects>
+  </IfcRelAggregates>
+  <IfcBuildingStorey id="i23" GlobalId="0xQT8c0bDAyRXNjcfJhZhz" Name="Ground floor" CompositionType="element" Elevation="0">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+  </IfcBuildingStorey>
+  <IfcLocalPlacement id="i24">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i19"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i26"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i25" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i26">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i25"/>
+  </IfcAxis2Placement3D>
+  <IfcRelAggregates id="i27" GlobalId="0AI17L5qX32PUJyBLMm16C">
+    <RelatingObject xsi:type="IfcBuilding" xsi:nil="true" ref="i18"/>
+    <RelatedObjects><IfcBuildingStorey xsi:nil="true" ref="i23"/></RelatedObjects>
+  </IfcRelAggregates>
+  <IfcPropertySingleValue id="i28" Name="Height">
+    <NominalValue><IfcLengthMeasure-wrapper>2.6</IfcLengthMeasure-wrapper></NominalValue>
+  </IfcPropertySingleValue>
+  <IfcPropertySet id="i29" GlobalId="0AvgPv3oP4gg3yZE63gYjz" Name="Plicea_Parameters">
+    <HasProperties><IfcPropertySingleValue xsi:nil="true" ref="i28"/></HasProperties>
+  </IfcPropertySet>
+  <IfcRelDefinesByProperties id="i30" GlobalId="08YvLby7v2Jh1ybk54d9Fx">
+    <RelatedObjects><IfcProject xsi:nil="true" ref="i1"/></RelatedObjects>
+    <RelatingPropertyDefinition><IfcPropertySet xsi:nil="true" ref="i29"/></RelatingPropertyDefinition>
+  </IfcRelDefinesByProperties>
+  <IfcMaterial id="i31" Name="Precast concrete"/>
+  <IfcColourRgb id="i32" Red="0.72" Green="0.72" Blue="0.7"/>
+  <IfcSurfaceStyleShading id="i33">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i32"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i34" Name="Precast concrete" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i33"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i35">
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i34"/></Styles>
+  </IfcStyledItem>
+  <IfcStyledRepresentation id="i36" RepresentationIdentifier="Style" RepresentationType="Material">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcStyledItem xsi:nil="true" ref="i35"/></Items>
+  </IfcStyledRepresentation>
+  <IfcMaterialDefinitionRepresentation id="i37">
+    <Representations><IfcStyledRepresentation xsi:nil="true" ref="i36"/></Representations>
+    <RepresentedMaterial xsi:type="IfcMaterial" xsi:nil="true" ref="i31"/>
+  </IfcMaterialDefinitionRepresentation>
+  <IfcMaterial id="i38" Name="Zinc"/>
+  <IfcColourRgb id="i39" Red="0.48" Green="0.52" Blue="0.56"/>
+  <IfcSurfaceStyleShading id="i40">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i39"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i41" Name="Zinc" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i40"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i42">
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i41"/></Styles>
+  </IfcStyledItem>
+  <IfcStyledRepresentation id="i43" RepresentationIdentifier="Style" RepresentationType="Material">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcStyledItem xsi:nil="true" ref="i42"/></Items>
+  </IfcStyledRepresentation>
+  <IfcMaterialDefinitionRepresentation id="i44">
+    <Representations><IfcStyledRepresentation xsi:nil="true" ref="i43"/></Representations>
+    <RepresentedMaterial xsi:type="IfcMaterial" xsi:nil="true" ref="i38"/>
+  </IfcMaterialDefinitionRepresentation>
+  <IfcWallType id="i45" GlobalId="2UcoC9TonEHv4yOhUdHwBQ" Name="Precast wall" PredefinedType="notdefined">
+    <HasPropertySets><IfcPropertySet xsi:nil="true" ref="i48"/></HasPropertySets>
+  </IfcWallType>
+  <IfcRelDeclares id="i46" GlobalId="0tDf7W30n9jQGNn9onP3Ow">
+    <RelatingContext xsi:type="IfcProject" xsi:nil="true" ref="i1"/>
+    <RelatedDefinitions><IfcWallType xsi:nil="true" ref="i45"/></RelatedDefinitions>
+  </IfcRelDeclares>
+  <IfcPropertySingleValue id="i47" Name="Thickness">
+    <NominalValue><IfcText-wrapper>0.15</IfcText-wrapper></NominalValue>
+  </IfcPropertySingleValue>
+  <IfcPropertySet id="i48" GlobalId="0rrhI9viv84QYhGi$aloQE" Name="Plicea_Formulas">
+    <HasProperties><IfcPropertySingleValue xsi:nil="true" ref="i47"/><IfcPropertySingleValue xsi:nil="true" ref="i49"/></HasProperties>
+  </IfcPropertySet>
+  <IfcPropertySingleValue id="i49" Name="Height">
+    <NominalValue><IfcText-wrapper>Height</IfcText-wrapper></NominalValue>
+  </IfcPropertySingleValue>
+  <IfcRelAssociatesMaterial id="i50" GlobalId="2h4vSj$CHCcPjPRSpFC7o7">
+    <RelatedObjects><IfcWallType xsi:nil="true" ref="i45"/><IfcSlab xsi:nil="true" ref="i51"/></RelatedObjects>
+    <RelatingMaterial><IfcMaterial xsi:nil="true" ref="i31"/></RelatingMaterial>
+  </IfcRelAssociatesMaterial>
+  <IfcSlab id="i51" GlobalId="1Zos5p_dLFavcnk_puMnc2" Name="Foundation">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i53"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i56"/>
+  </IfcSlab>
+  <IfcRelContainedInSpatialStructure id="i52" GlobalId="2BZHOfKbb8kwrONu6d3$Ls">
+    <RelatedElements><IfcSlab xsi:nil="true" ref="i51"/><IfcWall xsi:nil="true" ref="i68"/><IfcWall xsi:nil="true" ref="i89"/><IfcWall xsi:nil="true" ref="i111"/><IfcWall xsi:nil="true" ref="i133"/><IfcDoor xsi:nil="true" ref="i157"/><IfcWindow xsi:nil="true" ref="i217"/><IfcRoof xsi:nil="true" ref="i293"/><IfcBuildingElementProxy xsi:nil="true" ref="i317"/><IfcBuildingElementProxy xsi:nil="true" ref="i330"/><IfcBuildingElementProxy xsi:nil="true" ref="i343"/></RelatedElements>
+    <RelatingStructure xsi:type="IfcBuildingStorey" xsi:nil="true" ref="i23"/>
+  </IfcRelContainedInSpatialStructure>
+  <IfcLocalPlacement id="i53">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i55"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i54" Coordinates="0 0 -0.3"/>
+  <IfcAxis2Placement3D id="i55">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i54"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i56">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i57"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i57" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i65"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i58" Coordinates="-0.3 -0.3"/>
+  <IfcCartesianPoint id="i59" Coordinates="5.3 -0.3"/>
+  <IfcCartesianPoint id="i60" Coordinates="5.3 3.8"/>
+  <IfcCartesianPoint id="i61" Coordinates="-0.3 3.8"/>
+  <IfcPolyline id="i62">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i58"/><IfcCartesianPoint xsi:nil="true" ref="i59"/><IfcCartesianPoint xsi:nil="true" ref="i60"/><IfcCartesianPoint xsi:nil="true" ref="i61"/><IfcCartesianPoint xsi:nil="true" ref="i58"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i63" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i62"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i64" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i65" Depth="0.3">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i63"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i67"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i64"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i66" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i67">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i66"/>
+  </IfcAxis2Placement3D>
+  <IfcWall id="i68" GlobalId="3DiNPYaYvFQBhucBTJZbvr" Name="South wall">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i70"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i73"/>
+  </IfcWall>
+  <IfcRelDefinesByType id="i69" GlobalId="3ggS0VVy17Xw3HmxVTNy7B">
+    <RelatedObjects><IfcWall xsi:nil="true" ref="i68"/><IfcWall xsi:nil="true" ref="i89"/><IfcWall xsi:nil="true" ref="i111"/><IfcWall xsi:nil="true" ref="i133"/></RelatedObjects>
+    <RelatingType xsi:type="IfcWallType" xsi:nil="true" ref="i45"/>
+  </IfcRelDefinesByType>
+  <IfcLocalPlacement id="i70">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i72"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i71" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i72">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i71"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i73">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i74"/><IfcShapeRepresentation xsi:nil="true" ref="i78"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i74" RepresentationIdentifier="Axis" RepresentationType="Curve2D">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i12"/>
+    <Items><IfcPolyline xsi:nil="true" ref="i77"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i75" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i76" Coordinates="5 0"/>
+  <IfcPolyline id="i77">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i75"/><IfcCartesianPoint xsi:nil="true" ref="i76"/></Points>
+  </IfcPolyline>
+  <IfcShapeRepresentation id="i78" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i86"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i79" Coordinates="-0.075 -0.075"/>
+  <IfcCartesianPoint id="i80" Coordinates="5.075 -0.075"/>
+  <IfcCartesianPoint id="i81" Coordinates="4.925 0.075"/>
+  <IfcCartesianPoint id="i82" Coordinates="0.075 0.075"/>
+  <IfcPolyline id="i83">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i79"/><IfcCartesianPoint xsi:nil="true" ref="i80"/><IfcCartesianPoint xsi:nil="true" ref="i81"/><IfcCartesianPoint xsi:nil="true" ref="i82"/><IfcCartesianPoint xsi:nil="true" ref="i79"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i84" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i83"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i85" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i86" Depth="2.6">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i84"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i88"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i85"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i87" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i88">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i87"/>
+  </IfcAxis2Placement3D>
+  <IfcWall id="i89" GlobalId="24K8Oiorf6TOTUEWrg8SIR" Name="East wall">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i90"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i95"/>
+  </IfcWall>
+  <IfcLocalPlacement id="i90">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i92"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i91" Coordinates="5 0 0"/>
+  <IfcAxis2Placement3D id="i92">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i91"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i93"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i94"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i93" DirectionRatios="0 0 1"/>
+  <IfcDirection id="i94" DirectionRatios="0 1 0"/>
+  <IfcProductDefinitionShape id="i95">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i96"/><IfcShapeRepresentation xsi:nil="true" ref="i100"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i96" RepresentationIdentifier="Axis" RepresentationType="Curve2D">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i12"/>
+    <Items><IfcPolyline xsi:nil="true" ref="i99"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i97" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i98" Coordinates="3.5 0"/>
+  <IfcPolyline id="i99">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i97"/><IfcCartesianPoint xsi:nil="true" ref="i98"/></Points>
+  </IfcPolyline>
+  <IfcShapeRepresentation id="i100" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i108"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i101" Coordinates="-0.075 -0.075"/>
+  <IfcCartesianPoint id="i102" Coordinates="3.575 -0.075"/>
+  <IfcCartesianPoint id="i103" Coordinates="3.425 0.075"/>
+  <IfcCartesianPoint id="i104" Coordinates="0.075 0.075"/>
+  <IfcPolyline id="i105">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i101"/><IfcCartesianPoint xsi:nil="true" ref="i102"/><IfcCartesianPoint xsi:nil="true" ref="i103"/><IfcCartesianPoint xsi:nil="true" ref="i104"/><IfcCartesianPoint xsi:nil="true" ref="i101"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i106" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i105"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i107" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i108" Depth="2.6">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i106"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i110"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i107"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i109" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i110">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i109"/>
+  </IfcAxis2Placement3D>
+  <IfcWall id="i111" GlobalId="0qnD11PNfBg9qQ1z8WSa3z" Name="North wall">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i112"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i117"/>
+  </IfcWall>
+  <IfcLocalPlacement id="i112">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i114"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i113" Coordinates="5 3.5 0"/>
+  <IfcAxis2Placement3D id="i114">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i113"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i115"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i116"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i115" DirectionRatios="0 0 1"/>
+  <IfcDirection id="i116" DirectionRatios="-1 0 0"/>
+  <IfcProductDefinitionShape id="i117">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i118"/><IfcShapeRepresentation xsi:nil="true" ref="i122"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i118" RepresentationIdentifier="Axis" RepresentationType="Curve2D">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i12"/>
+    <Items><IfcPolyline xsi:nil="true" ref="i121"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i119" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i120" Coordinates="5 0"/>
+  <IfcPolyline id="i121">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i119"/><IfcCartesianPoint xsi:nil="true" ref="i120"/></Points>
+  </IfcPolyline>
+  <IfcShapeRepresentation id="i122" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i130"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i123" Coordinates="-0.075 -0.075"/>
+  <IfcCartesianPoint id="i124" Coordinates="5.075 -0.075"/>
+  <IfcCartesianPoint id="i125" Coordinates="4.925 0.075"/>
+  <IfcCartesianPoint id="i126" Coordinates="0.075 0.075"/>
+  <IfcPolyline id="i127">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i123"/><IfcCartesianPoint xsi:nil="true" ref="i124"/><IfcCartesianPoint xsi:nil="true" ref="i125"/><IfcCartesianPoint xsi:nil="true" ref="i126"/><IfcCartesianPoint xsi:nil="true" ref="i123"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i128" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i127"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i129" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i130" Depth="2.6">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i128"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i132"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i129"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i131" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i132">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i131"/>
+  </IfcAxis2Placement3D>
+  <IfcWall id="i133" GlobalId="2FN8jOwAzExfkU8dWz_Ay2" Name="West wall">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i134"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i139"/>
+  </IfcWall>
+  <IfcLocalPlacement id="i134">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i136"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i135" Coordinates="0 3.5 0"/>
+  <IfcAxis2Placement3D id="i136">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i135"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i137"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i138"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i137" DirectionRatios="0 0 1"/>
+  <IfcDirection id="i138" DirectionRatios="0 -1 0"/>
+  <IfcProductDefinitionShape id="i139">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i140"/><IfcShapeRepresentation xsi:nil="true" ref="i144"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i140" RepresentationIdentifier="Axis" RepresentationType="Curve2D">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i12"/>
+    <Items><IfcPolyline xsi:nil="true" ref="i143"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i141" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i142" Coordinates="3.5 0"/>
+  <IfcPolyline id="i143">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i141"/><IfcCartesianPoint xsi:nil="true" ref="i142"/></Points>
+  </IfcPolyline>
+  <IfcShapeRepresentation id="i144" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i152"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i145" Coordinates="-0.075 -0.075"/>
+  <IfcCartesianPoint id="i146" Coordinates="3.575 -0.075"/>
+  <IfcCartesianPoint id="i147" Coordinates="3.425 0.075"/>
+  <IfcCartesianPoint id="i148" Coordinates="0.075 0.075"/>
+  <IfcPolyline id="i149">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i145"/><IfcCartesianPoint xsi:nil="true" ref="i146"/><IfcCartesianPoint xsi:nil="true" ref="i147"/><IfcCartesianPoint xsi:nil="true" ref="i148"/><IfcCartesianPoint xsi:nil="true" ref="i145"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i150" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i149"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i151" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i152" Depth="2.6">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i150"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i154"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i151"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i153" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i154">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i153"/>
+  </IfcAxis2Placement3D>
+  <IfcOpeningElement id="i155" GlobalId="2RPwU003r5MhMnxlfxYZ85" Name="Opening" PredefinedType="opening">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i159"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i162"/>
+  </IfcOpeningElement>
+  <IfcRelVoidsElement id="i156" GlobalId="1m62nCXwvBx9AOdNNeUavU">
+    <RelatingBuildingElement xsi:type="IfcWall" xsi:nil="true" ref="i68"/>
+    <RelatedOpeningElement xsi:type="IfcOpeningElement" xsi:nil="true" ref="i155"/>
+  </IfcRelVoidsElement>
+  <IfcDoor id="i157" GlobalId="3MGLAlPFj2QwB2nguU171_" Name="Door" OverallHeight="2.1" OverallWidth="1.2">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i174"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i177"/>
+  </IfcDoor>
+  <IfcRelFillsElement id="i158" GlobalId="0gpuheAMX8EOezUr6Zycbq">
+    <RelatingOpeningElement xsi:type="IfcOpeningElement" xsi:nil="true" ref="i155"/>
+    <RelatedBuildingElement xsi:type="IfcDoor" xsi:nil="true" ref="i157"/>
+  </IfcRelFillsElement>
+  <IfcLocalPlacement id="i159">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i70"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i161"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i160" Coordinates="0.6 0 0"/>
+  <IfcAxis2Placement3D id="i161">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i160"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i162">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i163"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i163" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i171"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i164" Coordinates="0 -0.175"/>
+  <IfcCartesianPoint id="i165" Coordinates="1.2 -0.175"/>
+  <IfcCartesianPoint id="i166" Coordinates="1.2 0.175"/>
+  <IfcCartesianPoint id="i167" Coordinates="0 0.175"/>
+  <IfcPolyline id="i168">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i164"/><IfcCartesianPoint xsi:nil="true" ref="i165"/><IfcCartesianPoint xsi:nil="true" ref="i166"/><IfcCartesianPoint xsi:nil="true" ref="i167"/><IfcCartesianPoint xsi:nil="true" ref="i164"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i169" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i168"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i170" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i171" Depth="2.1">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i169"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i173"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i170"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i172" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i173">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i172"/>
+  </IfcAxis2Placement3D>
+  <IfcLocalPlacement id="i174">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i159"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i176"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i175" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i176">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i175"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i177">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i178"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i178" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i190"/><IfcExtrudedAreaSolid xsi:nil="true" ref="i206"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i179" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i180" Coordinates="0.06 0"/>
+  <IfcCartesianPoint id="i181" Coordinates="0.06 2.04"/>
+  <IfcCartesianPoint id="i182" Coordinates="1.14 2.04"/>
+  <IfcCartesianPoint id="i183" Coordinates="1.14 0"/>
+  <IfcCartesianPoint id="i184" Coordinates="1.2 0"/>
+  <IfcCartesianPoint id="i185" Coordinates="1.2 2.1"/>
+  <IfcCartesianPoint id="i186" Coordinates="0 2.1"/>
+  <IfcPolyline id="i187">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i179"/><IfcCartesianPoint xsi:nil="true" ref="i180"/><IfcCartesianPoint xsi:nil="true" ref="i181"/><IfcCartesianPoint xsi:nil="true" ref="i182"/><IfcCartesianPoint xsi:nil="true" ref="i183"/><IfcCartesianPoint xsi:nil="true" ref="i184"/><IfcCartesianPoint xsi:nil="true" ref="i185"/><IfcCartesianPoint xsi:nil="true" ref="i186"/><IfcCartesianPoint xsi:nil="true" ref="i179"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i188" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i187"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i189" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i190" Depth="0.1">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i188"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i192"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i189"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i191" Coordinates="0 0.05 0"/>
+  <IfcAxis2Placement3D id="i192">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i191"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i193"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i194"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i193" DirectionRatios="0 -1 0"/>
+  <IfcDirection id="i194" DirectionRatios="1 0 0"/>
+  <IfcColourRgb id="i195" Red="0.94" Green="0.94" Blue="0.92"/>
+  <IfcSurfaceStyleShading id="i196">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i195"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i197" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i196"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i198">
+    <Item xsi:type="IfcExtrudedAreaSolid" xsi:nil="true" ref="i190"/>
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i197"/></Styles>
+  </IfcStyledItem>
+  <IfcCartesianPoint id="i199" Coordinates="0.06 0"/>
+  <IfcCartesianPoint id="i200" Coordinates="1.14 0"/>
+  <IfcCartesianPoint id="i201" Coordinates="1.14 2.04"/>
+  <IfcCartesianPoint id="i202" Coordinates="0.06 2.04"/>
+  <IfcPolyline id="i203">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i199"/><IfcCartesianPoint xsi:nil="true" ref="i200"/><IfcCartesianPoint xsi:nil="true" ref="i201"/><IfcCartesianPoint xsi:nil="true" ref="i202"/><IfcCartesianPoint xsi:nil="true" ref="i199"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i204" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i203"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i205" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i206" Depth="0.045">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i204"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i208"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i205"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i207" Coordinates="0 0.0225 0"/>
+  <IfcAxis2Placement3D id="i208">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i207"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i209"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i210"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i209" DirectionRatios="0 -1 0"/>
+  <IfcDirection id="i210" DirectionRatios="1 0 0"/>
+  <IfcColourRgb id="i211" Red="0.52" Green="0.36" Blue="0.23"/>
+  <IfcSurfaceStyleShading id="i212">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i211"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i213" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i212"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i214">
+    <Item xsi:type="IfcExtrudedAreaSolid" xsi:nil="true" ref="i206"/>
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i213"/></Styles>
+  </IfcStyledItem>
+  <IfcOpeningElement id="i215" GlobalId="1k9FfxgEzAbeEjj_oIHML8" Name="Opening" PredefinedType="opening">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i219"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i222"/>
+  </IfcOpeningElement>
+  <IfcRelVoidsElement id="i216" GlobalId="0Oo54Ym7D0vuXebAiwx$Yf">
+    <RelatingBuildingElement xsi:type="IfcWall" xsi:nil="true" ref="i89"/>
+    <RelatedOpeningElement xsi:type="IfcOpeningElement" xsi:nil="true" ref="i215"/>
+  </IfcRelVoidsElement>
+  <IfcWindow id="i217" GlobalId="342AFcpD18CQSFB6AdHRun" Name="Vent" OverallHeight="0.4" OverallWidth="0.8">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i234"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i237"/>
+  </IfcWindow>
+  <IfcRelFillsElement id="i218" GlobalId="2mdhIlggr7DQ8z24TPivLB">
+    <RelatingOpeningElement xsi:type="IfcOpeningElement" xsi:nil="true" ref="i215"/>
+    <RelatedBuildingElement xsi:type="IfcWindow" xsi:nil="true" ref="i217"/>
+  </IfcRelFillsElement>
+  <IfcLocalPlacement id="i219">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i90"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i221"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i220" Coordinates="1.35 0 2"/>
+  <IfcAxis2Placement3D id="i221">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i220"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i222">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i223"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i223" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i231"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i224" Coordinates="0 -0.175"/>
+  <IfcCartesianPoint id="i225" Coordinates="0.8 -0.175"/>
+  <IfcCartesianPoint id="i226" Coordinates="0.8 0.175"/>
+  <IfcCartesianPoint id="i227" Coordinates="0 0.175"/>
+  <IfcPolyline id="i228">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i224"/><IfcCartesianPoint xsi:nil="true" ref="i225"/><IfcCartesianPoint xsi:nil="true" ref="i226"/><IfcCartesianPoint xsi:nil="true" ref="i227"/><IfcCartesianPoint xsi:nil="true" ref="i224"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i229" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i228"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i230" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i231" Depth="0.4">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i229"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i233"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i230"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i232" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i233">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i232"/>
+  </IfcAxis2Placement3D>
+  <IfcLocalPlacement id="i234">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i219"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i236"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i235" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i236">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i235"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i237">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i238"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i238" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i251"/><IfcExtrudedAreaSolid xsi:nil="true" ref="i267"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i239" Coordinates="0 0"/>
+  <IfcCartesianPoint id="i240" Coordinates="0.8 0"/>
+  <IfcCartesianPoint id="i241" Coordinates="0.8 0.4"/>
+  <IfcCartesianPoint id="i242" Coordinates="0 0.4"/>
+  <IfcPolyline id="i243">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i239"/><IfcCartesianPoint xsi:nil="true" ref="i240"/><IfcCartesianPoint xsi:nil="true" ref="i241"/><IfcCartesianPoint xsi:nil="true" ref="i242"/><IfcCartesianPoint xsi:nil="true" ref="i239"/></Points>
+  </IfcPolyline>
+  <IfcCartesianPoint id="i244" Coordinates="0.06 0.06"/>
+  <IfcCartesianPoint id="i245" Coordinates="0.74 0.06"/>
+  <IfcCartesianPoint id="i246" Coordinates="0.74 0.34"/>
+  <IfcCartesianPoint id="i247" Coordinates="0.06 0.34"/>
+  <IfcPolyline id="i248">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i244"/><IfcCartesianPoint xsi:nil="true" ref="i245"/><IfcCartesianPoint xsi:nil="true" ref="i246"/><IfcCartesianPoint xsi:nil="true" ref="i247"/><IfcCartesianPoint xsi:nil="true" ref="i244"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryProfileDefWithVoids id="i249" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i243"/>
+    <InnerCurves><IfcPolyline xsi:nil="true" ref="i248"/></InnerCurves>
+  </IfcArbitraryProfileDefWithVoids>
+  <IfcDirection id="i250" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i251" Depth="0.1">
+    <SweptArea xsi:type="IfcArbitraryProfileDefWithVoids" xsi:nil="true" ref="i249"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i253"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i250"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i252" Coordinates="0 0.05 0"/>
+  <IfcAxis2Placement3D id="i253">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i252"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i254"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i255"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i254" DirectionRatios="0 -1 0"/>
+  <IfcDirection id="i255" DirectionRatios="1 0 0"/>
+  <IfcColourRgb id="i256" Red="0.94" Green="0.94" Blue="0.92"/>
+  <IfcSurfaceStyleShading id="i257">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i256"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i258" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i257"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i259">
+    <Item xsi:type="IfcExtrudedAreaSolid" xsi:nil="true" ref="i251"/>
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i258"/></Styles>
+  </IfcStyledItem>
+  <IfcCartesianPoint id="i260" Coordinates="0.06 0.06"/>
+  <IfcCartesianPoint id="i261" Coordinates="0.74 0.06"/>
+  <IfcCartesianPoint id="i262" Coordinates="0.74 0.34"/>
+  <IfcCartesianPoint id="i263" Coordinates="0.06 0.34"/>
+  <IfcPolyline id="i264">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i260"/><IfcCartesianPoint xsi:nil="true" ref="i261"/><IfcCartesianPoint xsi:nil="true" ref="i262"/><IfcCartesianPoint xsi:nil="true" ref="i263"/><IfcCartesianPoint xsi:nil="true" ref="i260"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i265" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i264"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i266" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i267" Depth="0.024">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i265"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i269"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i266"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i268" Coordinates="0 0.012 0"/>
+  <IfcAxis2Placement3D id="i269">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i268"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i270"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i271"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i270" DirectionRatios="0 -1 0"/>
+  <IfcDirection id="i271" DirectionRatios="1 0 0"/>
+  <IfcColourRgb id="i272" Red="0.62" Green="0.78" Blue="0.86"/>
+  <IfcSurfaceStyleShading id="i273" Transparency="0.55">
+    <SurfaceColour xsi:type="IfcColourRgb" xsi:nil="true" ref="i272"/>
+  </IfcSurfaceStyleShading>
+  <IfcSurfaceStyle id="i274" Side="both">
+    <Styles><IfcSurfaceStyleShading xsi:nil="true" ref="i273"/></Styles>
+  </IfcSurfaceStyle>
+  <IfcStyledItem id="i275">
+    <Item xsi:type="IfcExtrudedAreaSolid" xsi:nil="true" ref="i267"/>
+    <Styles><IfcSurfaceStyle xsi:nil="true" ref="i274"/></Styles>
+  </IfcStyledItem>
+  <IfcSpace id="i276" GlobalId="35kBg5qLf3Vvy5uPRF129P" Name="Cable terminations" CompositionType="element" PredefinedType="internal">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i278"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i281"/>
+  </IfcSpace>
+  <IfcRelAggregates id="i277" GlobalId="1IhyXov1v2J8z4hEOnvaO$">
+    <RelatingObject xsi:type="IfcBuildingStorey" xsi:nil="true" ref="i23"/>
+    <RelatedObjects><IfcSpace xsi:nil="true" ref="i276"/></RelatedObjects>
+  </IfcRelAggregates>
+  <IfcLocalPlacement id="i278">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i280"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i279" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i280">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i279"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i281">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i282"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i282" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i290"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i283" Coordinates="0.075 0.075"/>
+  <IfcCartesianPoint id="i284" Coordinates="4.925 0.075"/>
+  <IfcCartesianPoint id="i285" Coordinates="4.925 3.425"/>
+  <IfcCartesianPoint id="i286" Coordinates="0.075 3.425"/>
+  <IfcPolyline id="i287">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i283"/><IfcCartesianPoint xsi:nil="true" ref="i284"/><IfcCartesianPoint xsi:nil="true" ref="i285"/><IfcCartesianPoint xsi:nil="true" ref="i286"/><IfcCartesianPoint xsi:nil="true" ref="i283"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i288" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i287"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i289" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i290" Depth="2.6">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i288"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i292"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i289"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i291" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i292">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i291"/>
+  </IfcAxis2Placement3D>
+  <IfcRoof id="i293" GlobalId="3c6fm7$Wz4_RdkYW_WXigt" Name="Roof" PredefinedType="gable_roof">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i294"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i297"/>
+  </IfcRoof>
+  <IfcLocalPlacement id="i294">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i296"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i295" Coordinates="2.5 1.75 2.6"/>
+  <IfcAxis2Placement3D id="i296">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i295"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i297">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i298"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i298" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i308"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i299" Coordinates="-2.25 0"/>
+  <IfcCartesianPoint id="i300" Coordinates="0 1"/>
+  <IfcCartesianPoint id="i301" Coordinates="2.25 0"/>
+  <IfcCartesianPoint id="i302" Coordinates="2.25 0.12"/>
+  <IfcCartesianPoint id="i303" Coordinates="0 1.12"/>
+  <IfcCartesianPoint id="i304" Coordinates="-2.25 0.12"/>
+  <IfcPolyline id="i305">
+    <Points><IfcCartesianPoint xsi:nil="true" ref="i299"/><IfcCartesianPoint xsi:nil="true" ref="i300"/><IfcCartesianPoint xsi:nil="true" ref="i301"/><IfcCartesianPoint xsi:nil="true" ref="i302"/><IfcCartesianPoint xsi:nil="true" ref="i303"/><IfcCartesianPoint xsi:nil="true" ref="i304"/><IfcCartesianPoint xsi:nil="true" ref="i299"/></Points>
+  </IfcPolyline>
+  <IfcArbitraryClosedProfileDef id="i306" ProfileType="area">
+    <OuterCurve xsi:type="IfcPolyline" xsi:nil="true" ref="i305"/>
+  </IfcArbitraryClosedProfileDef>
+  <IfcDirection id="i307" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i308" Depth="5.8">
+    <SweptArea xsi:type="IfcArbitraryClosedProfileDef" xsi:nil="true" ref="i306"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i310"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i307"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i309" Coordinates="-2.9 0 0"/>
+  <IfcAxis2Placement3D id="i310">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i309"/>
+    <Axis xsi:type="IfcDirection" xsi:nil="true" ref="i311"/>
+    <RefDirection xsi:type="IfcDirection" xsi:nil="true" ref="i312"/>
+  </IfcAxis2Placement3D>
+  <IfcDirection id="i311" DirectionRatios="1 0 0"/>
+  <IfcDirection id="i312" DirectionRatios="0 1 0"/>
+  <IfcPropertySingleValue id="i313" Name="Base">
+    <NominalValue><IfcText-wrapper>Height</IfcText-wrapper></NominalValue>
+  </IfcPropertySingleValue>
+  <IfcPropertySet id="i314" GlobalId="0zEDlfweT1xQjpGeguTBw_" Name="Plicea_Formulas">
+    <HasProperties><IfcPropertySingleValue xsi:nil="true" ref="i313"/></HasProperties>
+  </IfcPropertySet>
+  <IfcRelDefinesByProperties id="i315" GlobalId="0BkExEjkP5vOnWJuB8RjFL">
+    <RelatedObjects><IfcRoof xsi:nil="true" ref="i293"/></RelatedObjects>
+    <RelatingPropertyDefinition><IfcPropertySet xsi:nil="true" ref="i314"/></RelatingPropertyDefinition>
+  </IfcRelDefinesByProperties>
+  <IfcRelAssociatesMaterial id="i316" GlobalId="0MeO548wP3DeM4jgIvFl1W">
+    <RelatedObjects><IfcRoof xsi:nil="true" ref="i293"/><IfcBuildingElementProxy xsi:nil="true" ref="i317"/><IfcBuildingElementProxy xsi:nil="true" ref="i330"/><IfcBuildingElementProxy xsi:nil="true" ref="i343"/></RelatedObjects>
+    <RelatingMaterial><IfcMaterial xsi:nil="true" ref="i38"/></RelatingMaterial>
+  </IfcRelAssociatesMaterial>
+  <IfcBuildingElementProxy id="i317" GlobalId="1$sOLS7NX3GhMMaq49jDNt" Name="Cable box 1">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i318"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i321"/>
+  </IfcBuildingElementProxy>
+  <IfcLocalPlacement id="i318">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i320"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i319" Coordinates="2.6 2.9 0"/>
+  <IfcAxis2Placement3D id="i320">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i319"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i321">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i322"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i322" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i327"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i323" Coordinates="0 0"/>
+  <IfcAxis2Placement2D id="i324">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i323"/>
+  </IfcAxis2Placement2D>
+  <IfcRectangleProfileDef id="i325" ProfileType="area" XDim="0.7" YDim="0.6">
+    <Position xsi:type="IfcAxis2Placement2D" xsi:nil="true" ref="i324"/>
+  </IfcRectangleProfileDef>
+  <IfcDirection id="i326" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i327" Depth="1.4">
+    <SweptArea xsi:type="IfcRectangleProfileDef" xsi:nil="true" ref="i325"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i329"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i326"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i328" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i329">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i328"/>
+  </IfcAxis2Placement3D>
+  <IfcBuildingElementProxy id="i330" GlobalId="1X3721egvEAfh8pYSDKJD$" Name="Cable box 2">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i331"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i334"/>
+  </IfcBuildingElementProxy>
+  <IfcLocalPlacement id="i331">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i333"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i332" Coordinates="3.5 2.9 0"/>
+  <IfcAxis2Placement3D id="i333">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i332"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i334">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i335"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i335" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i340"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i336" Coordinates="0 0"/>
+  <IfcAxis2Placement2D id="i337">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i336"/>
+  </IfcAxis2Placement2D>
+  <IfcRectangleProfileDef id="i338" ProfileType="area" XDim="0.7" YDim="0.6">
+    <Position xsi:type="IfcAxis2Placement2D" xsi:nil="true" ref="i337"/>
+  </IfcRectangleProfileDef>
+  <IfcDirection id="i339" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i340" Depth="1.4">
+    <SweptArea xsi:type="IfcRectangleProfileDef" xsi:nil="true" ref="i338"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i342"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i339"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i341" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i342">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i341"/>
+  </IfcAxis2Placement3D>
+  <IfcBuildingElementProxy id="i343" GlobalId="3D1u9WH99CGfbugzJPFlkI" Name="Cable box 3">
+    <ObjectPlacement xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i344"/>
+    <Representation xsi:type="IfcProductDefinitionShape" xsi:nil="true" ref="i347"/>
+  </IfcBuildingElementProxy>
+  <IfcLocalPlacement id="i344">
+    <PlacementRelTo xsi:type="IfcLocalPlacement" xsi:nil="true" ref="i24"/>
+    <RelativePlacement><IfcAxis2Placement3D xsi:nil="true" ref="i346"/></RelativePlacement>
+  </IfcLocalPlacement>
+  <IfcCartesianPoint id="i345" Coordinates="4.4 2.9 0"/>
+  <IfcAxis2Placement3D id="i346">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i345"/>
+  </IfcAxis2Placement3D>
+  <IfcProductDefinitionShape id="i347">
+    <Representations><IfcShapeRepresentation xsi:nil="true" ref="i348"/></Representations>
+  </IfcProductDefinitionShape>
+  <IfcShapeRepresentation id="i348" RepresentationIdentifier="Body" RepresentationType="SweptSolid">
+    <ContextOfItems xsi:type="IfcGeometricRepresentationSubContext" xsi:nil="true" ref="i11"/>
+    <Items><IfcExtrudedAreaSolid xsi:nil="true" ref="i353"/></Items>
+  </IfcShapeRepresentation>
+  <IfcCartesianPoint id="i349" Coordinates="0 0"/>
+  <IfcAxis2Placement2D id="i350">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i349"/>
+  </IfcAxis2Placement2D>
+  <IfcRectangleProfileDef id="i351" ProfileType="area" XDim="0.7" YDim="0.6">
+    <Position xsi:type="IfcAxis2Placement2D" xsi:nil="true" ref="i350"/>
+  </IfcRectangleProfileDef>
+  <IfcDirection id="i352" DirectionRatios="0 0 1"/>
+  <IfcExtrudedAreaSolid id="i353" Depth="1.4">
+    <SweptArea xsi:type="IfcRectangleProfileDef" xsi:nil="true" ref="i351"/>
+    <Position xsi:type="IfcAxis2Placement3D" xsi:nil="true" ref="i355"/>
+    <ExtrudedDirection xsi:type="IfcDirection" xsi:nil="true" ref="i352"/>
+  </IfcExtrudedAreaSolid>
+  <IfcCartesianPoint id="i354" Coordinates="0 0 0"/>
+  <IfcAxis2Placement3D id="i355">
+    <Location xsi:type="IfcCartesianPoint" xsi:nil="true" ref="i354"/>
+  </IfcAxis2Placement3D>
+</ifcXML>

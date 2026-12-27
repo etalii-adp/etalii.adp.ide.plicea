@@ -1055,3 +1055,14 @@ effects:
 ```
 
 A binary USD scene (`adp/scene-usd-binary`) is one `.usdz`, `.usdc` or `.usd` file: a package, which is a zip archive that holds a layer first and the pictures it uses, each kept as it is, or a crate file, the binary form of a layer. Plicea reads it to show it and never writes it. A file that is none of these is an error in the Problems, and so are a crate file that cannot be read, a package whose first file is no layer and a file of a package that is compressed; a file of a package that does not start at a multiple of 64 bytes is a warning.
+
+## 24. A building information model: an IFC file as it is
+
+A BIM Model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
+
+- An element is known by the number of its entity in the file (`#120`) while it is open, and by its `GlobalId` to other programs. Both stay as they are.
+- A change is written over just the entities it concerns. The rest of the file, with its comments and what another program keeps in it, stays to the character. New entities come after the last one, one a line; in ifcXML what is added comes at the end of the document.
+- Lengths are kept in the unit the file counts in, and shown in metres.
+- A parameter is a property of the project in the property set `Plicea_Parameters`: a length or a number, with its formula, where it has one, as the description of the property (`=FloorHeight - 0.25`).
+- A measure that follows a formula is named in the property set `Plicea_Formulas` of its element, its type or its storey, with the formula as its text. The shape in the file is always the one the formula last came to, so a program that knows nothing of the sets shows the building as it is.
+- While others work on the same file in a collaboration, what is added takes its numbers from a random place further on, so that two people who add at the same moment do not give the same ones.

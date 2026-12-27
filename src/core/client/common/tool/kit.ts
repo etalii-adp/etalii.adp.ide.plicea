@@ -105,7 +105,15 @@ export type {
 /* zooming a plane around a point */
 export { ZOOM_STEP, zoomedAround, type PlaneView } from './shared/zoom';
 /* what the mouse does on every canvas, as the Settings dialog's Canvas page sets it */
-export { addsToSelection, GESTURES, menuAfterPress, moveButton, wheelTurn } from './shared/gestures';
+export {
+  addsToSelection,
+  framesOnEmpty,
+  GESTURES,
+  menuAfterPress,
+  moveButton,
+  movesFromAnywhere,
+  wheelTurn,
+} from './shared/gestures';
 
 /* what a tool is to the document area, the curves of a diagram, dragging on a plane, the rows of a sheet */
 export {
@@ -165,6 +173,7 @@ export {
   useHeldSelect,
   useLive,
   selectingOf,
+  spaceHeld,
   wayOfKey,
 } from './shared/select';
 /* what stays marked on a shared document that another changed */

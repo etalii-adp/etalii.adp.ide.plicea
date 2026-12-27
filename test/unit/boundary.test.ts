@@ -73,11 +73,11 @@ const reaches = (texts: Record<string, string>, allowed: object = {}): string[] 
 const CORE = 'src/core/client/common/explorer.ts';
 
 test('the core that imports a tool is refused, but the contracts of the tools are not a tool', () => {
-  const refused = reaches({ [CORE]: "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n" });
+  const refused = reaches({ [CORE]: "import { ico } from '../../../tools/ide/ide-symbols/client/public';\n" });
   assert.equal(refused.length, 1);
   assert.match(
     present(refused[0], 'refused[0]'),
-    /the core imports src\/tools\/ide\/ide-symbols\/client\/icon, of a tool/,
+    /the core imports src\/tools\/ide\/ide-symbols\/client\/public, of a tool/,
   );
   assert.deepEqual(
     reaches({
@@ -92,8 +92,8 @@ test('the core that imports a tool is refused, but the contracts of the tools ar
 
 test('an entry point listed as a composition root may hand the core a tool, and one that no longer does must go', () => {
   const root = 'src/core/client/given/symbols.ts';
-  const pair = `${root} -> src/tools/ide/ide-symbols/client/icon`;
-  const text = "import { ico } from '../../../tools/ide/ide-symbols/client/icon';\n";
+  const pair = `${root} -> src/tools/ide/ide-symbols/client/public`;
+  const text = "import { ico } from '../../../tools/ide/ide-symbols/client/public';\n";
   assert.deepEqual(reaches({ [root]: text }, { 'composition-root': { imports: [pair] } }), []);
   assert.deepEqual(reaches({ [root]: '' }, { 'composition-root': { imports: [pair] } }), [
     `checks.boundary.json: ${pair} no longer goes into a tool; take it off the list`,
