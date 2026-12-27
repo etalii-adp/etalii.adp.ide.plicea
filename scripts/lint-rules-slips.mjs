@@ -39,9 +39,13 @@ const steadyCounter = {
 
 /** Whether a number as it is written has no exact value in the computer, as 0.1 has none and 0.5 has. */
 export function isInexact(raw) {
-  const [, whole, part = '', power = '0'] = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(raw.replaceAll('_', '')) ?? [];
+  const written = /^(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(raw.replaceAll('_', ''));
+  if (!written) {
+    return false; // hexadecimal, octal or binary, which are whole
+  }
+  const [, whole, part = '', power = '0'] = written;
   const places = part.length - Number(power);
-  return whole !== undefined && places > 0 && BigInt(whole + part) % 5n ** BigInt(places) > 0n;
+  return places > 0 && BigInt(whole + part) % 5n ** BigInt(places) > 0n;
 }
 
 /* `0.1 + 0.2 === 0.3` is false (Sonar's S1244). */
