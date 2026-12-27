@@ -21,6 +21,7 @@ export {
   ONE_OCEAN,
   OPENS,
   read,
+  RED_CURTAIN,
   SHARED_WHEELS,
   ONE_SUBSTATION,
   typeOf,

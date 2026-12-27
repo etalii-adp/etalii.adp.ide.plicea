@@ -214,6 +214,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['future-generations', 'Future generations'],
       ['litter-in-deventer', 'Litter in Deventer'],
       ['shared-wheels', 'Shared wheels'],
+      ['the-red-curtain', 'The red curtain'],
       ['one-substation', 'One substation'],
     ],
   );

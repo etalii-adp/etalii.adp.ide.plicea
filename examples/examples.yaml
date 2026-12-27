@@ -87,6 +87,14 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: the-red-curtain
+    field: software
+    folder: the-red-curtain
+    about: Code an AI wrote for a theatre, and why it is there.
+    icon: ticket
+    parts: [ Feature specs, Requirements, Knowledge table, Scribbles, Node.js project, Node.js tests, Dependencies ]
+    summary: Application · 1 area, 1 Node.js project
+    branch: main
   - id: one-substation
     field: map
     folder: one-substation
