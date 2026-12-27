@@ -100,6 +100,16 @@ export interface SettingsSection {
   content: ComponentChild;
 }
 
+/* a category of the tools, which is what a person wants to do, with its tools (structured.ts) */
+export interface ToolGroup {
+  readonly id: string;
+  readonly name: string;
+  readonly about: string;
+  readonly rows: readonly SettingRow[];
+  /* how many of its tools are used */
+  readonly on: number;
+}
+
 export interface SettingsShown {
   pages: readonly string[];
   page: string;
@@ -110,12 +120,16 @@ export interface SettingsShown {
   level: string;
   rows: ReadonlyArray<SettingRow & { page: string }>;
   sections: readonly SettingsSection[];
-  /* the page whose rows show in groups with a field of their own, as the Tools in the Structured view */
-  structured?: string;
+  /* the page whose tools show in a page for each category below it, as the Tools in the Structured view, and those
+     categories */
+  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] };
+  /* the category of that page that is shown, by its id; the page itself where none is, or no tool is in it any more */
+  category?: string;
 }
 
 export interface SettingsActions {
-  page: (page: string) => void;
+  /* goes to a page, or to the page of a category below it */
+  page: (page: string, category?: string) => void;
   seek: (text: string) => void;
   level: (level: string) => void;
   /* changes a setting at the level that is chosen; undefined takes it away there */
@@ -321,7 +335,10 @@ export interface DrawnSettingsDialog {
   toggle: (key: string) => void;
   sections: SettingsSection[];
   own: boolean;
-  structured: boolean;
+  /* the category that is shown, where the page of one is */
+  category: ToolGroup | undefined;
+  /* whether the structured page itself is shown, which keeps what is no category's */
+  places: boolean;
   shown: SettingsShown;
   on: SettingsActions;
 }
@@ -333,11 +350,15 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
      finds, and that of the one row it finds */
   const [opened, open] = useState<ReadonlySet<string>>(new Set());
+  /* what the dialog's own field finds is listed as on every page */
+  const structured = !seeking && shown.page === shown.structured?.page ? shown.structured : undefined;
+  const category = structured?.categories.find(one => one.id === shown.category);
+  const places = !!structured && !category;
   const rows = seeking
     ? shown.rows.filter(
         row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
       )
-    : shown.rows.filter(row => row.page === shown.page);
+    : shown.rows.filter(row => row.page === shown.page && !(places && row.foundBy));
   /* a row with no panel has no button before its name, so its name starts where the button of a row with one does */
   const foldOf = (row: SettingRow): Fold =>
     !row.panel?.length
@@ -360,9 +381,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   );
   /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
   const own = sections.length > 0 && !rows.length;
-  /* the Tools in the Structured view; what the dialog's own field finds is listed as on every page */
-  const structured = !seeking && !!shown.structured && shown.page === shown.structured;
-  return { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on };
+  return { level, seeking, rows, foldOf, toggle, sections, own, category, places, shown, on };
 }
 
 /* what SettingRowShown is drawn with (useSettingRowShown) */

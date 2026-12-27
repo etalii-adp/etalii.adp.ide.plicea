@@ -1,11 +1,12 @@
 /* What a Claude project item offers the agent a person set (src/core/platform/service/agent.ts, etalii.adp spec 119,
    contracts/agent.md): which Claude project it shows, the functions that choose one and choose none, and the functions
-   that read its threads and a thread's conversation as the program last kept them for the person. No function sends a
-   message: that stays a person's act in the prompt (FR-028). Nothing here reads a disk: what was kept is handed in. */
+   that read its threads and a thread's conversation as the program last kept them for the person. What reaches the
+   source, as reading a thread anew, sending a message and the plan usage, are calls of its service (service/calls/).
+   Nothing here reads a disk: what was kept is handed in. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import type { AgentContext } from '../../../../../../core/platform/service/agent';
-import { keptName, SOURCE_IDS, type KeptProject, type Message, type Part } from '../../format/read';
+import { keptName, SOURCE_IDS, type KeptProject, type Message, type Part, type Thread } from '../../format/read';
 import { chosenOf, withChosen, type ClaudeProjectDocument } from '../../document';
 import { meta } from './meta';
 
@@ -44,7 +45,7 @@ function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
     }
   }
   if (!newest) {
-    throw new Error(`Nothing of "${chosen.name}" was read yet: open the item in Plicea once, so that it is read.`);
+    throw new Error(`Nothing of "${chosen.name}" was read yet: claudeproject_threads reads its threads.`);
   }
   return newest;
 }
@@ -65,8 +66,18 @@ const oneLine = (text: string): string => {
   const line = text.replace(/\s+/g, ' ').trim();
   return line.length > 160 ? `${line.slice(0, 160)}…` : line;
 };
-const messageText = (message: Message): string =>
+/** A message in words: who wrote it, when, and its parts. */
+export const messageText = (message: Message): string =>
   `${message.from ?? (message.role === 'user' ? 'User' : message.role === 'assistant' ? 'Claude' : 'Tool')}${message.at ? ` (${message.at})` : ''}: ${message.parts.map(partText).join('\n')}`;
+
+/** Threads in a line each, at most so many. */
+export const threadsText = (threads: readonly Thread[], most: number): string =>
+  threads.length
+    ? threads
+        .slice(0, most)
+        .map(one => `- ${one.title} (id ${one.id}, ${one.state}${one.updated ? `, ${one.updated}` : ''})`)
+        .join('\n')
+    : 'No thread fits.';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
@@ -104,15 +115,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       (before, args, context) => {
         const kept = keptOf(before, context);
         const state = textArg(args, 'state', true);
-        const threads = kept.threads
-          .filter(one => !state || one.state === state)
-          .slice(0, numberArg(args, 'limit', 50));
         return {
-          said: threads.length
-            ? threads
-                .map(one => `- ${one.title} (id ${one.id}, ${one.state}${one.updated ? `, ${one.updated}` : ''})`)
-                .join('\n')
-            : 'No thread fits.',
+          said: threadsText(
+            kept.threads.filter(one => !state || one.state === state),
+            numberArg(args, 'limit', 50),
+          ),
         };
       },
     ),
@@ -142,7 +149,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         }
         if (!said) {
           return {
-            said: `The conversation of "${known?.title ?? thread}" was not read yet: choose it in the viewer once.`,
+            said: `The conversation of "${known?.title ?? thread}" was not read yet: claudeproject_messages reads it.`,
           };
         }
         const last = said.items.slice(-numberArg(args, 'last', 20));

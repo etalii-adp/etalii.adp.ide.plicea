@@ -8,9 +8,10 @@ import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { WaitingSplash } from '../tool/shared/waiting-splash.tsx';
 import { Entries, EntriesAdd } from './entries.tsx';
-import { StructuredTools, ToolSaid } from './structured.tsx';
+import { CategoryTools, ToolPlaces, ToolSaid } from './structured.tsx';
 import {
   type SettingRow,
+  type ToolGroup,
   NOT_SET_FROM,
   type LevelChoice,
   type SettingsShown,
@@ -46,29 +47,60 @@ export const SearchField = ({ sought, seek }: { sought: string; seek: (text: str
 
 export const PageTree = ({
   pages,
+  structured,
   chosen,
+  category,
   choose,
 }: {
   pages: readonly string[];
-  /* the page that is shown, or nothing while the field searches */
+  /* the page that has a page for each category below it, always in sight, and those categories */
+  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] };
+  /* the page that is shown, or nothing while the field searches, and the category of it that is */
   chosen: string;
-  choose: (page: string) => void;
+  category?: string;
+  choose: (page: string, category?: string) => void;
 }): VNode => (
   <div class="st-tree" role="tree" aria-label="Pages">
-    {pages.map(page => (
-      <button
-        type="button"
-        role="treeitem"
-        class={'st-page' + (page === chosen ? ' on' : '')}
-        aria-selected={page === chosen}
-        data-page={page}
-        onClick={() => {
-          choose(page);
-        }}
-      >
-        {page}
-      </button>
-    ))}
+    {pages.map(page => {
+      const below = page === structured?.page ? structured.categories : [];
+      const on = page === chosen && !category;
+      return (
+        <>
+          <button
+            type="button"
+            role="treeitem"
+            class={'st-page' + (on ? ' on' : '')}
+            aria-level={1}
+            aria-selected={on}
+            aria-expanded={below.length ? true : undefined}
+            data-page={page}
+            onClick={() => {
+              choose(page);
+            }}
+          >
+            {page}
+          </button>
+          {below.map(({ id, name }) => {
+            const shown = page === chosen && id === category;
+            return (
+              <button
+                type="button"
+                role="treeitem"
+                class={'st-page st-subpage' + (shown ? ' on' : '')}
+                aria-level={2}
+                aria-selected={shown}
+                data-category={id}
+                onClick={() => {
+                  choose(page, id);
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </>
+      );
+    })}
   </div>
 );
 
@@ -464,7 +496,7 @@ export const SettingRowShown = (props: {
 };
 
 export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsActions }): VNode => {
-  const { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on } = useSettingsDialog(props);
+  const { level, seeking, rows, foldOf, toggle, sections, own, category, places, shown, on } = useSettingsDialog(props);
   const drawn = (row: SettingRow, sought: string, seek?: (word: string) => void): VNode => (
     <SettingRowShown
       key={row.key}
@@ -485,11 +517,17 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
     <div class="st-dialog" id="settings">
       <div class="st-side">
         <SearchField sought={shown.sought} seek={on.seek} />
-        <PageTree pages={shown.pages} chosen={seeking ? '' : shown.page} choose={on.page} />
+        <PageTree
+          pages={shown.pages}
+          structured={shown.structured}
+          chosen={seeking ? '' : shown.page}
+          category={category?.id}
+          choose={on.page}
+        />
       </div>
       <div class="st-main">
         <div class="st-crumb">
-          {seeking ? `Settings with "${shown.sought}"` : shown.page}
+          {seeking ? `Settings with "${shown.sought}"` : category ? `${shown.page} › ${category.name}` : shown.page}
           {/* what the page is about: its own, or, where it is a page of its own, the section's */}
           {seeking ? (
             ''
@@ -503,8 +541,10 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
         </div>
         {own ? '' : <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />}
         <div class="st-rows" hidden={own}>
-          {structured ? (
-            <StructuredTools rows={rows} draw={drawn} />
+          {category ? (
+            <CategoryTools key={category.id} category={category} draw={drawn} />
+          ) : places ? (
+            <ToolPlaces rows={rows} draw={row => drawn(row, '')} />
           ) : rows.length ? (
             rows.map(row => drawn(row, shown.sought))
           ) : (

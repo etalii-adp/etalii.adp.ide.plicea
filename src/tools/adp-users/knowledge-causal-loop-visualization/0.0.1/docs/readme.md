@@ -9,7 +9,7 @@ Adds Visualize to a causal loop diagram: the diagram animated as flows of influe
 - Switch a causal loop diagram to Visualize, beside Text and Diagram.
 - Watch dots carry influence along the links, slower where a link is delayed.
 - Choose a heatmap, change the speed, strength and delays, and try a scenario.
-- Save the visualization as a page of its own.
+- Save the visualization as a page of its own, or ask the agent to save it beside the diagram.
 
 ---
 

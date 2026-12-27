@@ -1,27 +1,25 @@
 /* What the page of a network client asks its service, whatever its protocol, and what of it the agent may ask too: to send
    a request, which reads the request from the document, fills in its variables, exchanges it and holds the answer to its
    checks; the last answers; the secrets of this person, which are set and never answered; and, where the protocol talks,
-   a connection that is kept open. What was answered is kept in the memory of the program for the person who sent it, and
-   the pages are told only that there is something new. */
-import type { AgentParameters } from '../../../../../core/platform/service/agent';
+   a connection that is kept open (talks.ts). What was answered is kept in the memory of the program for the person who
+   sent it, and the pages are told only that there is something new. */
 import type {
   SocketAsked,
-  SocketOpened,
   ToolCall,
   ToolCalls,
   ToolDeclaring,
   ToolServiceHost,
 } from '../../../../../core/platform/service/tool-service';
 import type { TextForm } from '../../../../../core/platform/disk';
-import { namedIn } from '../../../../../core/platform/service/agent-kit';
-import type { Answer, AnswerBrief, Body, Exchanged, Said, Talk } from '../model/answer';
-import { bytesOf, dumped, fromBase64, sizeSaid, timeSaid } from '../model/bytes';
-import { isNetDocument, type MessageForm, type NetDocument, type NetRequest } from '../document';
+import type { Answer, AnswerBrief, Exchanged } from '../model/answer';
+import type { NetDocument, NetRequest } from '../document';
 import type { Protocol, Suggestion } from '../model/protocol';
 import { judged } from '../model/rules';
 import { filled, withoutSecrets } from '../model/variables';
 import { judgingOf } from './judging';
-import { bodyOf, noteOf } from './sockets';
+import { args, documentsOf, idIn, keyOf, REQUEST, requestIn, secretsFile, secretsOf, tell, worded } from './request';
+import { answerSaid, briefsSaid } from './said';
+import { talkCalls } from './talks';
 
 /** How a protocol exchanges a request whose variables are filled in. What cannot be sent, or is not answered, is
     refused. */
@@ -42,7 +40,6 @@ export interface ClientService {
 /* the last answers, by person, item and request; the oldest is forgotten where there are many */
 const answers = new Map<string, Answer>();
 const MOST_ANSWERS = 200;
-const keyOf = (host: ToolServiceHost, request: string): string => `${host.account}|${host.item}|${request}`;
 function keepAnswer(key: string, answer: Answer): void {
   answers.delete(key);
   answers.set(key, answer);
@@ -54,82 +51,14 @@ function keepAnswer(key: string, answer: Answer): void {
   }
 }
 
-/* the connections that are open, by person, item and request; each is closed when nobody used it for a while */
-interface Line {
-  readonly socket: SocketOpened;
-  readonly lines: Said[];
-  readonly started: number;
-  open: boolean;
-  idle?: ReturnType<typeof setTimeout>;
-}
-const talks = new Map<string, Line>();
-const IDLE_MS = 10 * 60_000;
-const MOST_LINES = 2000;
-const MOST_TALKS = 50;
-
-/** Closes every connection, as when the tool is unloaded. */
-export function closeTalks(): void {
-  for (const talk of talks.values()) {
-    clearTimeout(talk.idle);
-    talk.socket.close();
-  }
-  talks.clear();
-}
-
-const secretsFile = (host: ToolServiceHost): string => `${host.item}.json`;
-async function secretsOf(host: ToolServiceHost): Promise<Record<string, string>> {
-  try {
-    const read: unknown = JSON.parse((await host.kept(secretsFile(host))) ?? '{}');
-    return typeof read === 'object' && read !== null ? (read as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-}
-
-const args = (properties: AgentParameters['properties'], required: readonly string[] = []): AgentParameters => ({
-  type: 'object',
-  properties,
-  required,
-});
-const REQUEST = {
-  type: 'string',
-  minLength: 1,
-  maxLength: 200,
-  description: 'The request: its id, or its name where no other request has that name.',
-} as const;
-const worded = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
 /** The calls of the service of a network client: its service/calls. */
 export function clientCalls({ protocol, tool, form, exchange, connects, suggest }: ClientService): ToolCalls {
-  const documentOf = async (host: ToolServiceHost): Promise<NetDocument> => {
-    if (!host.document) {
-      throw new Error(`The ${protocol.label} has no document here.`);
-    }
-    const read = form.read(await host.document());
-    if (!isNetDocument(read)) {
-      throw new Error(`The ${protocol.label} cannot read its document: it has no list of requests.`);
-    }
-    return read;
-  };
-  const requestIn = (doc: NetDocument, named: string): NetRequest =>
-    doc.requests[
-      namedIn(
-        doc.requests,
-        named,
-        'request',
-        one => one.id,
-        one => one.name,
-      )
-    ];
-  const tell = (host: ToolServiceHost, topic: string, request: string): void => {
-    host.push(topic, { item: host.item, request });
-  };
-
+  const document = documentsOf(protocol, form);
   const send: ToolCall<{ request: string }, Answer> = {
     title: 'Send a request',
     arguments: args({ request: REQUEST }, ['request']),
     async run({ request }, host) {
-      const doc = await documentOf(host);
+      const doc = await document(host);
       const found = requestIn(doc, request);
       const secrets = await secretsOf(host);
       const started = performance.now();
@@ -183,13 +112,28 @@ export function clientCalls({ protocol, tool, form, exchange, connects, suggest 
       description: `Sends a saved request of the ${protocol.label} as it is, and answers what came back: its status, how long it took, whether it is valid by the checks of the request, and what was received. It reaches the service for real, so a request that changes something there changes it. Values of secrets are never shown.`,
       meta: { title: 'Send a request', effect: { does: 'changes', repeatable: false } },
       said: answerSaid,
+      /* a service may send back what it was sent */
+      saidWith: async (answer, _, host) => withoutSecrets(answerSaid(answer), await secretsOf(host)),
     },
   };
 
   const last: ToolCall<{ request: string }, Answer | null> = {
     title: 'Read the last answer',
     arguments: args({ request: REQUEST }, ['request']),
-    run: ({ request }, host) => answers.get(keyOf(host, request)) ?? null,
+    run: async ({ request }, host) => answers.get(keyOf(host, await idIn(document, host, request, answers))) ?? null,
+    agent: {
+      description: `Tells what a request of the ${protocol.label} was answered when it was last sent, by the person or by you, without sending it again. An answer is kept until Plicea stops.`,
+      meta: { title: 'Read the last answer', effect: { does: 'reads' } },
+      said: answer => (answer ? answerSaid(answer) : 'It was not sent since Plicea started.'),
+      saidWith: async (answer, { request }, host) => {
+        if (answer) {
+          return withoutSecrets(answerSaid(answer), await secretsOf(host));
+        }
+        /* a request that is not there is refused with the names there are */
+        const { name } = requestIn(await document(host), request);
+        return `"${name}" was not sent since Plicea started.`;
+      },
+    },
   };
   const lasts: ToolCall<Record<string, never>, AnswerBrief[]> = {
     title: 'Read how the last answers came out',
@@ -208,6 +152,13 @@ export function clientCalls({ protocol, tool, form, exchange, connects, suggest 
             ]
           : [],
       );
+    },
+    agent: {
+      description: `Lists which requests of the ${protocol.label} were sent since Plicea started, and whether the last answer of each is valid by its checks.`,
+      meta: { title: 'List how the last answers came out', effect: { does: 'reads' } },
+      said: found => briefsSaid(found, []),
+      saidWith: async (found, _, host) =>
+        withoutSecrets(briefsSaid(found, (await document(host)).requests), await secretsOf(host)),
     },
   };
   const secrets: ToolCall<Record<string, never>, string[]> = {
@@ -239,7 +190,7 @@ export function clientCalls({ protocol, tool, form, exchange, connects, suggest 
     title: 'Ask what can be called',
     arguments: args({ request: REQUEST }, ['request']),
     async run({ request }, host) {
-      const doc = await documentOf(host);
+      const doc = await document(host);
       const known = await secretsOf(host);
       try {
         return suggest ? await suggest(filled(doc, requestIn(doc, request), known), host) : [];
@@ -267,181 +218,5 @@ export function clientCalls({ protocol, tool, form, exchange, connects, suggest 
     secrets,
     set_secret: setSecret,
   };
-  if (!connects) {
-    return calls;
-  }
-
-  /* a connection that nobody used for a while is closed, so that none stays open behind a page that was closed */
-  const used = (key: string, talk: Line): void => {
-    clearTimeout(talk.idle);
-    talk.idle = setTimeout(() => {
-      talk.socket.close();
-      talks.delete(key);
-    }, IDLE_MS);
-    (talk.idle as { unref?: () => void }).unref?.();
-  };
-  const talkOf = (host: ToolServiceHost, request: string): Line => {
-    const talk = talks.get(keyOf(host, request));
-    if (!talk?.open) {
-      throw new Error('The connection is closed. Connect again to talk over it.');
-    }
-    return talk;
-  };
-  const stateOf = (talk: Line | undefined, from = 0): Talk => ({
-    open: talk?.open ?? false,
-    lines: talk?.lines.slice(from) ?? [],
-    count: talk?.lines.length ?? 0,
-  });
-  const say = (host: ToolServiceHost, request: string, talk: Line, way: Said['way'], body: Body): void => {
-    if (talk.lines.length < MOST_LINES) {
-      talk.lines.push({ at: Math.round(performance.now() - talk.started), way, body });
-      if (talk.lines.length === MOST_LINES) {
-        talk.lines.push({
-          at: Math.round(performance.now() - talk.started),
-          way: 'note',
-          body: noteOf('What comes from here on is not kept. Connect again to go on.'),
-        });
-      }
-      tell(host, 'said', request);
-    }
-  };
-  const open: ToolCall<{ request: string }, Talk> = {
-    title: 'Connect',
-    arguments: args({ request: REQUEST }, ['request']),
-    async run({ request }, host) {
-      const doc = await documentOf(host);
-      const found = requestIn(doc, request);
-      const key = keyOf(host, found.id);
-      const before = talks.get(key);
-      if (before) {
-        clearTimeout(before.idle);
-        before.open = false;
-        before.socket.close();
-        talks.delete(key);
-      }
-      if (talks.size >= MOST_TALKS) {
-        throw new Error(
-          `${MOST_TALKS} connections are open here, which is the most there are at once. Close one first.`,
-        );
-      }
-      const asked = connects(filled(doc, found, await secretsOf(host)));
-      const early: Array<() => void> = [];
-      let talk: Line | undefined;
-      const soon = (run: () => void): void => {
-        if (talk) {
-          run();
-        } else {
-          early.push(run);
-        }
-      };
-      const socket = await host.io(tool).open(asked, {
-        heard: data => {
-          soon(() => {
-            if (talk) {
-              say(host, found.id, talk, 'heard', bodyOf(data));
-            }
-          });
-        },
-        closed: why => {
-          soon(() => {
-            if (talk) {
-              const isOpen = talk.open;
-              talk.open = false;
-              if (isOpen) {
-                say(host, found.id, talk, 'note', noteOf(why ? `Closed: ${why}` : 'Closed'));
-              }
-            }
-          });
-        },
-      });
-      talk = { socket, lines: [], started: performance.now(), open: true };
-      talks.set(key, talk);
-      used(key, talk);
-      say(host, found.id, talk, 'note', noteOf(`Connected${socket.said ? ` ${socket.said}` : ''}`));
-      early.forEach(run => {
-        run();
-      });
-      return stateOf(talk);
-    },
-  };
-  const sayCall: ToolCall<{ request: string; message: string; as?: MessageForm }, Talk> = {
-    title: 'Send a message over the connection',
-    arguments: args(
-      {
-        request: REQUEST,
-        message: { type: 'string', maxLength: 1_000_000, description: 'The message.' },
-        as: { type: 'string', enum: ['text', 'hex', 'base64'], description: 'How the message is written.' },
-      },
-      ['request', 'message'],
-    ),
-    run({ request, message, as }, host) {
-      const talk = talkOf(host, request);
-      const data = bytesOf({ value: message, as });
-      talk.socket.send(data);
-      used(keyOf(host, request), talk);
-      say(host, request, talk, 'sent', bodyOf(data));
-      return stateOf(talk, talk.lines.length);
-    },
-  };
-  const heard: ToolCall<{ request: string; from: number }, Talk> = {
-    title: 'Read what was said over the connection',
-    arguments: args(
-      { request: REQUEST, from: { type: 'integer', minimum: 0, description: 'The first line that is wanted.' } },
-      ['request', 'from'],
-    ),
-    run({ request, from }, host) {
-      const key = keyOf(host, request);
-      const talk = talks.get(key);
-      if (talk?.open) {
-        used(key, talk);
-      }
-      return stateOf(talk, from);
-    },
-  };
-  const hangUp: ToolCall<{ request: string }, Talk> = {
-    title: 'Disconnect',
-    arguments: args({ request: REQUEST }, ['request']),
-    run({ request }, host) {
-      const talk = talks.get(keyOf(host, request));
-      if (talk?.open) {
-        clearTimeout(talk.idle);
-        talk.socket.close();
-        talk.open = false;
-        say(host, request, talk, 'note', noteOf('Disconnected'));
-      }
-      return stateOf(talk);
-    },
-  };
-  return { ...calls, open, say: sayCall, heard, hang_up: hangUp };
-}
-
-/* the most of what was received that the agent reads */
-const MOST_SAID = 12_000;
-/** An answer in words, for the agent. */
-export function answerSaid(answer: Answer): string {
-  if (answer.error !== undefined) {
-    return `It was not answered: ${answer.error}`;
-  }
-  const size = answer.received.reduce((sum, body) => sum + body.size, 0);
-  const lines = [
-    `${answer.valid ? 'Valid' : 'Not valid'}. ${[answer.status, answer.reason].filter(Boolean).join(' ')} from ${answer.address} in ${timeSaid(answer.took.all)}, ${sizeSaid(size)}.`,
-    ...answer.judged.map(
-      one => `- ${one.ok ? 'holds' : 'does not hold'}: ${one.said}${one.found ? ` (it is ${one.found})` : ''}`,
-    ),
-    ...(answer.notes ?? []),
-  ];
-  const headers = [...(answer.headers ?? []), ...(answer.trailers ?? [])];
-  if (headers.length) {
-    lines.push('', 'Headers:', ...headers.map(([name, value]) => `${name}: ${value}`));
-  }
-  let left = MOST_SAID;
-  answer.received.forEach((body, at) => {
-    const text = body.text ?? dumped(fromBase64(body.base64 ?? '').subarray(0, 1024));
-    lines.push('', answer.received.length > 1 ? `Message ${at + 1} (${sizeSaid(body.size)}):` : 'Received:');
-    lines.push(
-      text.slice(0, left) + (text.length > left ? `\n(${text.length - left} more characters are left out)` : ''),
-    );
-    left = Math.max(0, left - text.length);
-  });
-  return lines.join('\n');
+  return connects ? { ...calls, ...talkCalls(document, tool, connects) } : calls;
 }

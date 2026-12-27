@@ -1,0 +1,58 @@
+# Takes every tool of Plicea away, one at a time, and checks what is left (test/tools/removable.mjs), each night on develop
+# and by hand on any branch. It was part of the merge queue until 27 December 2026, where it took a quarter of the runner
+# time: each tool is a type check and a run of a whole copy of Plicea, so it grows with the tools and with the code. A
+# pull request takes away the tools it changed (the tools job of build.yml); what is left for the night is a tool that
+# starts to know another one. A run that fails is mailed by GitHub and names the files that know the tool.
+name: Tools
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tools-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: every tool (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    # a part took 25 to 32 minutes with 143 tools
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/2', '2/2']
+    defaults:
+      run:
+        working-directory: plicea
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: plicea
+      # the documents three unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the Build workflow has them
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: etalii-adp/etalii.adp
+          ref: develop
+          path: etalii.adp
+          sparse-checkout: |
+            definitions
+            specifications
+            specs/102-hosted-scribbles-collaborate
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Generate what the type check reads
+        run: npm run generate
+      - name: Every tool is taken away by removing its folders
+        env:
+          TOOLS_SHARD: ${{ matrix.shard }}
+        run: node test/tools/removable.mjs

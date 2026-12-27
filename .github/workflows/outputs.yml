@@ -9,14 +9,14 @@
 #   @etalii/adp-plicea-desktop, the desktop app started in Electron, and @etalii/plicea, a short name for the latter;
 #   installed as npx installs them and started before they are kept, and checked by npm publish --dry-run. Release
 #   publishes them on npm (release.yml, src/npm/publish.mjs).
-# Build runs it on every pull request and every change to develop, where the downloads are artifacts of the run;
+# Build runs it in the merge queue and on every change to develop, where the downloads are artifacts of the run;
 # Release runs it on a vX.Y.Z tag and attaches them to the GitHub release of that tag.
 name: Outputs
 
 on:
   workflow_call:
     inputs:
-      # whether the macOS app is built too: Build leaves it out on pull requests, where a macOS runner kept the run
+      # whether the macOS app is built too: Build leaves it out in the merge queue, where a macOS runner kept the run
       # waiting
       macos:
         type: boolean
