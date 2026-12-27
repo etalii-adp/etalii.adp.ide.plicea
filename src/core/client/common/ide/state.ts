@@ -125,11 +125,9 @@ for (const member of MEMBERS) {
    read it is drawn again. A member is never changed in place. */
 export function update<K extends keyof State>(member: K, change: (copy: State[K]) => void): void {
   const now = state[member] as unknown;
-  const copy = (now instanceof Set
-    ? new Set(now)
-    : Array.isArray(now)
-      ? [...(now as unknown[])]
-      : { ...(now as object) }) as unknown as State[K];
+  const copy = (
+    now instanceof Set ? new Set(now) : Array.isArray(now) ? [...(now as unknown[])] : { ...(now as object) }
+  ) as State[K];
   change(copy);
   /* a change that changed nothing is none: what read the member is not drawn again */
   if (!same(now, copy)) {

@@ -5,14 +5,15 @@ import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { items } from '../service/items/items';
 import type { DependencyDocument } from '../document';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const DOC = {
+const DOC = standIn<DependencyDocument>({
   elements: [
     { id: 'api', label: 'API' },
     { id: 'db', label: 'Database' },
   ],
   relations: [{ from: 'api', to: 'db' }],
-} as unknown as DependencyDocument;
+});
 
 test('a dependency graph lists its nodes by id', () => {
   assert.deepEqual(

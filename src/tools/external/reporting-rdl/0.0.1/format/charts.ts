@@ -1,6 +1,7 @@
 /* The kinds of chart as a report definition names them: a Type and a Subtype of each series, or a gauge, which is an
    element of its own. */
 import type { ChartKind, Slot } from '../../../../libraries/library-report/0.0.1/public';
+import { namesIn } from '../../../../../core/platform/fields';
 
 export const TYPES = {
   column: ['Column', 'Plain'],
@@ -37,7 +38,7 @@ export const WRITES = [...Object.keys(TYPES), ...DIALS] as ChartKind[];
 /** The kind a type and a subtype of a series name. */
 export function kindOfType(type: string, subtype: string): ChartKind {
   const plain = subtype.replace(/^Exploded/, '') || 'Plain';
-  const found = (Object.keys(TYPES) as Array<keyof typeof TYPES>).find(
+  const found = namesIn(TYPES).find(
     kind => TYPES[kind][0].toLowerCase() === type.toLowerCase() && TYPES[kind][1].toLowerCase() === plain.toLowerCase(),
   );
   const first: Readonly<Record<string, ChartKind>> = {

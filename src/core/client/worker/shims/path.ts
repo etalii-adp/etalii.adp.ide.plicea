@@ -133,4 +133,5 @@ export const posix: typeof posixPath & { posix: unknown; win32: unknown } = {
 export const win32 = posix;
 posix.posix = posix;
 posix.win32 = posix;
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default posix;

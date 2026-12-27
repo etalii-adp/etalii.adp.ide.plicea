@@ -16,6 +16,7 @@ import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
 import { present } from '../../../platform/present';
 import { drop } from '../../../platform/drop';
+import { namesIn } from '../../../platform/fields';
 
 /* the tool windows: title and icon */
 export const PANELS: Record<PanelId, [title: string, icon: string]> = {
@@ -29,7 +30,7 @@ export const PANELS: Record<PanelId, [title: string, icon: string]> = {
   debug: ['Debug', 'bug'],
   console: ['Console', 'terminal'],
 };
-const everyPanel = Object.keys(PANELS) as PanelId[];
+const everyPanel = namesIn(PANELS);
 /* the tool windows the page has (portal.ts); those a tool draws, only where the page was given that tool (page-parts.ts) */
 const drawnByTools = (): ReadonlySet<string> =>
   new Set(pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
@@ -44,7 +45,7 @@ const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>([
 ]);
 export const panelIds = (): PanelId[] =>
   everyPanel.filter(id => pagePortal().panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));
-const docks = Object.keys(PLACES_OF) as DockId[];
+const docks = namesIn(PLACES_OF);
 /* how large the first group of a side is while both of its groups show, once the splitter between them was dragged;
    until then they share the side in halves */
 const first: Partial<Record<DockId, number>> = {};

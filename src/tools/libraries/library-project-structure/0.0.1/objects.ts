@@ -7,6 +7,7 @@ import type { Lines, Shared, SharingKit } from '../../../ide/ide-collaboration/0
 import { newShortGuid } from '../../../../core/platform/ids';
 import { isTypeForm } from './source';
 import type { StructureDocument, StructureElement, StructureRelation } from './document';
+import { knownAs } from '../../../../core/platform/fields';
 
 /* an element of each sort without its id */
 type Unnamed<E> = E extends unknown ? Omit<E, 'id'> : never;
@@ -103,7 +104,7 @@ export function structureOfLine(line: string): StructureObject | undefined {
   if (sort === 'relation' && !(ID.test(of.from as string) && ID.test(of.to as string))) {
     return undefined;
   }
-  return value as unknown as StructureObject;
+  return knownAs(value);
 }
 
 export const STRUCTURE_LINES: Lines<StructureObject> = { lineOf: lineOfStructure, objectOf: structureOfLine };
@@ -166,13 +167,13 @@ export function structureSharedOf(
         id: elementIds[at],
         t: 'e',
         order: elementOrders[at],
-        of: ordered(of.is, of) as unknown as ElementObject['of'],
+        of: ordered(of.is, of) as ElementObject['of'],
       })),
       ...doc.relations.map(({ id: _id, ...of }, at): StructureObject => ({
         id: relationIds[at],
         t: 'r',
         order: relationOrders[at],
-        of: ordered('relation', of) as unknown as RelationObject['of'],
+        of: ordered('relation', of) as RelationObject['of'],
       })),
     ],
   };

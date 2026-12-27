@@ -63,7 +63,7 @@ export class LspClient {
 
   /** hands it what the program wrote */
   read(chunk: Uint8Array): void {
-    for (const message of this.reader.push(chunk) as unknown as LspMessage[]) {
+    for (const message of this.reader.push(chunk) as LspMessage[]) {
       if (message.method !== undefined && message.id !== undefined && message.id !== null) {
         this.answer(message.id, message.method, message.params);
       } else if (message.method !== undefined) {

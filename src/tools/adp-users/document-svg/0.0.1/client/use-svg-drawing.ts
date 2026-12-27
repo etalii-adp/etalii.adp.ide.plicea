@@ -587,7 +587,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
       mark({ key: pathNode.key, segment: one.segment });
       const { key } = pathNode;
       let now: Segment[] | null = null;
-      follow(event, event.currentTarget as unknown as HTMLElement, {
+      follow(event, event.currentTarget as HTMLElement, {
         move: (dx, dy, moves) => {
           if (!now && still(dx, dy, 2)) {
             return;
@@ -648,7 +648,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
       /* a text and a picture keep their proportions, unless Shift says otherwise */
       const keeps = nodes.every(node => ['text', 'image', 'use'].includes(node.local));
       let m: Matrix | null = null;
-      follow(event, event.currentTarget as unknown as HTMLElement, {
+      follow(event, event.currentTarget as HTMLElement, {
         move: (dx, dy, now) => {
           if (!m && still(dx, dy, 2)) {
             return;
@@ -681,7 +681,7 @@ export function useSvgDrawing(shown: SvgShown): DrawnSvgDrawing {
     const from = placeOf(event);
     const already = single ? angleOf(single.matrix) : 0;
     let m: Matrix | null = null;
-    follow(event, event.currentTarget as unknown as HTMLElement, {
+    follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
         if (!m && still(dx, dy, 2)) {
           return;

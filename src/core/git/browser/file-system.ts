@@ -38,4 +38,4 @@ export const decoder = new TextDecoder();
 export type Bytes = Uint8Array;
 /* Buffer is there in Node and, by the worker's own copy of it, in the browser: isomorphic-git needs it as well */
 export const asBuffer = (bytes: Bytes): Buffer =>
-  (globalThis as unknown as { Buffer: { from: (bytes: Bytes) => Buffer } }).Buffer.from(bytes);
+  (globalThis as { Buffer: { from: (bytes: Bytes) => Buffer } }).Buffer.from(bytes);

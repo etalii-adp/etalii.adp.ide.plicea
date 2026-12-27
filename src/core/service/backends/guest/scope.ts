@@ -22,6 +22,7 @@ import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, isLevel, type GuestServer } from './project';
 import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 import { present } from '../../../platform/present';
+import { knownAs } from '../../../platform/fields';
 
 /* what a guest's page writes the canvas of a level with, and what each is called as a change */
 const CANVAS_WRITES: Record<string, string> = {
@@ -169,7 +170,7 @@ export class ScopeGuestBackend extends GuestWire {
       this.made(present(one.itemId, 'one.itemId'));
       return create(
         method.output,
-        (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,
+        knownAs<MessageInitShape<O> & object>(several ? { versions: [answer.version] } : answer),
       );
     }
     if (name === 'Content.Read') {

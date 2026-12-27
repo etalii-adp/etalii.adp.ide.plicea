@@ -41,7 +41,9 @@ test('a module lent later is lent once code that takes it is loaded, and code th
 });
 
 test('a module of CommonJS that a chunk of the pages gives under default alone is lent with its names', async () => {
-  class Parser {}
+  class Parser {
+    readonly said = "";
+  }
   const exports = { Parser, EVENTS: ['text'] };
   lendLater({ 'test/common-js': () => Promise.resolve({ default: exports }) });
   await lendFor({ 'test/common-js': ['Parser'] });

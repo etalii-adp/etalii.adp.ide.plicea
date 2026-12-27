@@ -6,6 +6,7 @@ import type * as MilSym from '@armyc2.c5isr.renderer/mil-sym-ts-web';
 import { perhaps } from '../../../../../core/platform/present';
 import { drawnCode, schemeOf } from '../symbols';
 import { ANCHOR_POINTS } from '../anchor-points';
+import { fieldsOf } from '../../../../../core/platform/fields';
 
 export interface SymbolInfo {
   readonly scheme: string;
@@ -170,7 +171,7 @@ export async function anchorGuide(scheme: string, code: string): Promise<string 
     return undefined;
   }
   const rule = info.getDrawRule();
-  const rules = lib.DrawRules as unknown as Readonly<Record<string, unknown>>;
+  const rules = fieldsOf(lib.DrawRules);
   const name = Object.keys(rules).find(one => rules[one] === rule);
   return name ? ANCHOR_POINTS[name] : undefined;
 }

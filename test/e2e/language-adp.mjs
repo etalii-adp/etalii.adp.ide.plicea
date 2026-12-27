@@ -96,7 +96,7 @@ async function walk(page) {
   /* taken out again, the finding leaves */
   await page.locator('#doc .code textarea').focus();
   await page.keyboard.press('Control+End');
-  for (let at = 0; at < WRONG.length; at++) {
+  for (const letter of WRONG) {
     await page.keyboard.press('Backspace');
   }
   await told.waitFor({ state: 'detached' });

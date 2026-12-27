@@ -22,4 +22,3 @@ export const build = options =>
       ? { ...options, ...addressed(options), minify: false, sourcemap: 'external' }
       : options,
   );
-export default { ...esbuild.default, build };

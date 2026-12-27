@@ -21,18 +21,21 @@ import {
   write,
 } from '../client/outputs';
 import { reachOf } from '../client/reach';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const item = { id: 'grid', name: 'Atlas.Grid' };
 let windows: string[] = [];
 beforeEach(() => {
   forget();
   windows = [];
-  reachOf({
-    own: () => ({ read: () => undefined, changed: () => undefined }),
-    model: { root: () => ({ id: 'root' }), byId: (id: string) => (id === item.id ? item : undefined) },
-    windows: { offered: () => true, show: (id: string) => void windows.push(id) },
-    project: () => ({ tools: { call: () => Promise.resolve(undefined) } }),
-  } as unknown as PageReach);
+  reachOf(
+    standIn<PageReach>({
+      own: () => ({ read: () => undefined, changed: () => undefined }),
+      model: { root: () => ({ id: 'root' }), byId: (id: string) => (id === item.id ? item : undefined) },
+      windows: { offered: () => true, show: (id: string) => void windows.push(id) },
+      project: () => ({ tools: { call: () => Promise.resolve(undefined) } }),
+    }),
+  );
 });
 const says = (id: string, key: string, lines: readonly string[], more: Partial<ConsoleTold['about']> = {}, at = 0) =>
   ({

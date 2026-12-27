@@ -61,21 +61,21 @@ function treeOf(
       const [keyFrom, keyTo] = rangeOf(key, from);
       const value = pair.value as Node | null;
       const end = value?.range ? value.range[1] : keyTo;
+      const keyNode: Writable<StringASTNode> = {
+        type: 'string',
+        offset: keyFrom,
+        length: keyTo - keyFrom,
+        value: isScalar(key) ? String(key.value) : String(key ?? ''),
+      };
       const property: Writable<PropertyASTNode> = {
         type: 'property',
         parent: one,
         offset: keyFrom,
         length: Math.max(end, keyTo) - keyFrom,
         children: [],
-        keyNode: undefined as unknown as StringASTNode,
+        keyNode,
       };
-      property.keyNode = {
-        type: 'string',
-        parent: property,
-        offset: keyFrom,
-        length: keyTo - keyFrom,
-        value: isScalar(key) ? String(key.value) : String(key ?? ''),
-      };
+      keyNode.parent = property;
       const valued = treeOf(value, property, document, keyTo, depth + 1);
       if (valued) {
         property.valueNode = valued;

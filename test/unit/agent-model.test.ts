@@ -17,6 +17,7 @@ import {
   type ModelApi,
 } from '../../src/core/service/workspace/agent/model';
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
+import { membersIn } from '../../src/core/platform/fields';
 
 interface Seen {
   path: string;
@@ -97,7 +98,7 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
   },
 };
 
-for (const [api, expected] of Object.entries(answers) as Array<[ModelApi, (typeof answers)[ModelApi]]>) {
+for (const [api, expected] of membersIn(answers)) {
   test(`${api}: the whole conversation goes to the address that was set, with the key, and the answer is the model's`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: expected.body });
@@ -206,7 +207,7 @@ const streams: Record<ModelApi, { path: string; events: unknown[] }> = {
   },
 };
 
-for (const [api, expected] of Object.entries(streams) as Array<[ModelApi, (typeof streams)[ModelApi]]>) {
+for (const [api, expected] of membersIn(streams)) {
   test(`${api}: a streamed answer is told as it comes, and is whole at the end`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: {}, events: expected.events });
@@ -422,7 +423,7 @@ const results: Record<Calling, unknown> = {
   ],
 };
 
-for (const [one, expected] of Object.entries(calling) as Array<[Calling, (typeof calling)[Calling]]>) {
+for (const [one, expected] of membersIn(calling)) {
   test(`${one}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
@@ -479,7 +480,7 @@ const files: Record<Calling, unknown> = {
   'openai-compatible': undefined,
   'openai-compatible-streamed': undefined,
 };
-for (const [one, file] of Object.entries(files) as Array<[Calling, unknown]>) {
+for (const [one, file] of membersIn(files)) {
   test(`${one}: a file a function shows is ${file ? 'sent to the model' : 'said not to be shown'}`, async () => {
     const showing = { ...offered, run: () => Promise.resolve({ said: 'Three pages.', file: PDF }) };
     const { first, second, result } = calling[one];

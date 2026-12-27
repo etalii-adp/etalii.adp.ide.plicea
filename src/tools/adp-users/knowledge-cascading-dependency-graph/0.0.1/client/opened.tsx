@@ -17,7 +17,7 @@
    While the graph is shared with others (spec 102), their pointers and what they marked show on it, with the row of
    who takes part at the bottom, and a click on one of them follows where that one looks. */
 import type { VNode } from 'preact';
-import type { CascadingDocument, CascadingState } from '../document';
+import type { CascadingDocument } from '../document';
 import { BOX, toggleCritical } from './operations';
 import { STATES, whySaid } from './cascade';
 import {
@@ -35,11 +35,12 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, colourOf } from './opened';
 import { useCascading } from './use-cascading';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the arrowheads of the dependencies, filled in the colour of their line */
 const Heads = (): VNode => (
   <defs>
-    {(Object.keys(STATES) as CascadingState[]).map(state => (
+    {namesIn(STATES).map(state => (
       <marker id={`cdg-${state}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
         <path d="M0 0L8 4L0 8z" style={`fill:${colourOf(state)};stroke:none`} />
       </marker>

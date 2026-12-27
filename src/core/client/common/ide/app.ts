@@ -45,7 +45,7 @@ interface PliceaApp {
   openPath: (path: string) => Promise<string>;
 }
 
-export const app = (): PliceaApp | undefined => (window as unknown as { pliceaApp?: PliceaApp }).pliceaApp;
+export const app = (): PliceaApp | undefined => (window as { pliceaApp?: PliceaApp }).pliceaApp;
 
 /* whether the person asked to look for a newer version, so that what is found, or that nothing is, is said once */
 let asked = false;

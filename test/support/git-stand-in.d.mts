@@ -4,15 +4,15 @@ export interface GitStandIn {
   url: string;
   bare: string;
   requests: Array<{ method: string; path: string; headers: Record<string, string | string[] | undefined> }>;
-  block(on: boolean): void;
-  update(): void;
-  close(): Promise<void>;
+  block: (on: boolean) => void;
+  update: () => void;
+  close: () => Promise<void>;
 }
 export function startGitStandIn(from: string): Promise<GitStandIn>;
 export interface HostingStandIn {
   url: string;
   bare: string;
   requests: Array<{ method: string; path: string; headers: Record<string, string | string[] | undefined> }>;
-  close(): Promise<void>;
+  close: () => Promise<void>;
 }
 export function startHostingStandIn(options: { path: string; token: string; branch?: string }): Promise<HostingStandIn>;

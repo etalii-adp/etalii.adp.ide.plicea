@@ -10,6 +10,7 @@ import { Severity } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { findingsOf } from '../../src/core/storage/collaborate/findings';
 import type { Item, ItemChecked, Problem } from '../../src/core/storage/views';
 import { offsetOf, showTextAt, textPlaceOf } from '../../src/core/client/common/ide/text-place';
+import { standIn } from '../support/stand-in';
 
 /* a project as far as its warnings go: what the checks found, in the file of one element */
 function projectWith(messages: readonly unknown[]): DiskProject {
@@ -61,26 +62,26 @@ test('the text of an item is shown once at the place Problems asked for, by its 
 });
 
 test('a guest is told the file of a finding from the folder of the shared item whose check found it', () => {
-  const group = { id: 'group', parent: undefined } as unknown as Item;
-  const component = { id: 'component', parent: group } as unknown as Item;
-  const file = { id: 'file', parent: component } as unknown as Item;
+  const group = standIn<Item>({ id: 'group', parent: undefined });
+  const component = standIn<Item>({ id: 'component', parent: group });
+  const file = standIn<Item>({ id: 'file', parent: component });
   const folders = new Map([
     [group, 'components'],
     [component, 'components/map'],
     [file, 'components/map/src/projection.ts'],
   ]);
-  const problem = {
+  const problem = standIn<Problem>({
     item: file,
     severity: 'error',
     message: 'components/map/src/projection.ts does not fit',
     paths: ['components/map/src/projection.ts'],
-  } as unknown as Problem;
+  });
   const told = (items: Item[]): unknown[] =>
     findingsOf(
       items,
       {
         problems: [problem],
-        checked: one => (one === component ? ({ state: 'checked', missing: [] } as unknown as ItemChecked) : undefined),
+        checked: one => (one === component ? standIn<ItemChecked>({ state: 'checked', missing: [] }) : undefined),
       },
       one => folders.get(one) ?? '',
     ).findings.map(one => [one.item, one.file, one.message]);

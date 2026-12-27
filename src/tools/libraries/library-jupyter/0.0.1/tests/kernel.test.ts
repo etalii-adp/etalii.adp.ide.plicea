@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { before, test } from 'node:test';
 import { loadPyodide, type PyodideAPI } from 'pyodide';
 import { applied, NOTHING_RAN, messageOf, type CellOutput, type OutputMessage } from '../protocol';
+import { insideOf } from '../../../../../../test/support/stand-in';
 
 const ROOT = process.cwd();
 const KERNEL = join(ROOT, 'src', 'tools', 'libraries', 'library-jupyter', '0.0.1', 'pyodide', 'kernel.py');
@@ -26,7 +27,7 @@ interface Files {
   writeFile: (file: string, text: string, how: { encoding: 'utf8' }) => void;
 }
 const named = (python: PyodideAPI, name: string): unknown =>
-  (python.globals as unknown as { get: (name: string) => unknown }).get(name);
+  insideOf<{ get: (name: string) => unknown }>(python.globals).get(name);
 
 class Kernel {
   private readonly python: PyodideAPI;

@@ -5,14 +5,15 @@ import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { items } from '../service/items/items';
 import type { TimelineDocument } from '../document';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const DOC = {
+const DOC = standIn<TimelineDocument>({
   elements: [
     { id: 'start', label: 'Start', date: '2026-01-01' },
     { label: 'Launch', date: '2026-06-01' },
   ],
   connections: [{ from: 'start', to: 'start' }],
-} as unknown as TimelineDocument;
+});
 
 test('a timeline lists its elements by id or by place', () => {
   assert.deepEqual(

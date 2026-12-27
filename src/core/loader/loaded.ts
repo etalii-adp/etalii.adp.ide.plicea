@@ -118,14 +118,15 @@ export const packageAddress = (tool: string, version: string, file: string): str
 export const HOST_MODULES = '__pliceaModules';
 /* the modules a side lends, each the namespace of one module, by the name a package asks for it by */
 export type LentModules = Readonly<Record<string, object>>;
+/* the global object of a side, which holds them */
+type Lending = typeof globalThis & { [HOST_MODULES]?: LentModules };
 /* Lends modules of this side to the tools' packages, which import them by their name. */
 export function lendModules(modules: LentModules): void {
-  const global = globalThis as unknown as Record<string, LentModules | undefined>;
+  const global = globalThis as Lending;
   global[HOST_MODULES] = { ...global[HOST_MODULES], ...modules };
 }
 /* what this side lends now */
-export const lentNow = (): LentModules =>
-  (globalThis as unknown as Record<string, LentModules | undefined>)[HOST_MODULES] ?? {};
+export const lentNow = (): LentModules => (globalThis as Lending)[HOST_MODULES] ?? {};
 /* The modules a side lends that it loads when a version's code first takes them, each by what brings it: on the pages'
    side, those no page has before a tool needs them (plicea:lent/client, MODULES_LATER), so that a page carries
    no code of a tool until it shows one. */
@@ -195,7 +196,7 @@ async function faceFrom(name: string): Promise<object | undefined> {
 /* Takes back the faces lent of these tools, as another version of them runs now: code loaded from now on is lent the
    faces of the version that runs. */
 export function unlendFacesOf(tools: ReadonlySet<string>): void {
-  const global = globalThis as unknown as Record<string, LentModules | undefined>;
+  const global = globalThis as Lending;
   const lent = global[HOST_MODULES];
   if (!lent) {
     return;

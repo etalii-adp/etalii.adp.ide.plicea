@@ -312,3 +312,73 @@ test('scripts/.oxlintrc.json refuses a function that was handed in where a list 
   );
   assert.deepEqual(refused, [true, false, true, false, false]);
 });
+
+/* The rules of the guide that hold in the code, the scripts and the tests alike, each with a line it refuses
+   (Peter, 2026-12-27) */
+const EVERYWHERE = [
+  ['export type Point = { x: number };', 'typescript(consistent-type-definitions)'],
+  ['import { type Stats } from "node:fs";', 'typescript(no-import-type-side-effects)'],
+  ['import { Dirent } from "node:fs"; export type Entry = Dirent;', 'typescript(consistent-type-imports)'],
+  ['export interface Named { name(): string }', 'typescript(method-signature-style)'],
+  ['export const a = (t: string): number => Number.parseInt(t);', 'eslint(radix)'],
+  ['export const b = (t: string): boolean => !!t.length === !!+t;', 'eslint(no-implicit-coercion)'],
+  ['let c = 0; c++, c++;', 'eslint(no-sequences)'],
+  ['debugger;', 'eslint(no-debugger)'],
+  ['one: { if (process.title) { break one; } console.log(1); }', 'eslint(no-labels)'],
+  ['export class Holder { static one = 1; }', 'typescript(no-extraneous-class)'],
+  [
+    'export const e = (l: number[]): void => { for (let i = 0; i < l.length; i++) { console.log(l[i]); } };',
+    'typescript(prefer-for-of)',
+  ],
+  ['try { process.cwd(); } catch {}', 'eslint(no-empty)'],
+  [
+    'try { process.cwd(); } catch (error) { throw new Error(`no folder ${typeof error}`); }',
+    'eslint(preserve-caught-error)',
+  ],
+  ['export default 1;', 'import(no-default-export)'],
+  ['export const f = (o: object): string => (o as unknown as { x: string }).x;', 'plicea(no-double-assertion)'],
+  ['export const g = (o: object): string => ((o as object) as { x: string }).x;', 'plicea(no-double-assertion)'],
+  ['export const h = (o: { x: 1 }): string[] => Object.keys(o) as Array<"x">;', 'plicea(no-asserted-keys)'],
+  ['export const i = (o: { x: 1 }): unknown => Object.entries(o) as Array<["x", 1]>;', 'plicea(no-asserted-keys)'],
+  ['export enum Side { Left }', 'plicea(no-enum)'],
+  ['/** @param {string} name who it is */', 'plicea(no-types-in-comments)'],
+  ['export const j = ["x", "y"] as const;', undefined],
+  ['export const k = "enum Side { Left } value as unknown as Side";', undefined],
+  ['/** @param name who it is, an enum would say the same */', undefined],
+  ['export const m = (o: { x: 1 }): string[] => Object.keys(o);', undefined],
+] as const;
+const EVERYWHERE_BY_TYPE = [
+  ['setTimeout(async () => { await Promise.resolve(); }, 1);', 'typescript(no-misused-promises)'],
+  ['export const a = (l: number[]): object => ({ ...l });', 'typescript(no-misused-spread)'],
+  [
+    'export const b = (p: Promise<number>): unknown => p.catch((error: Error) => error.message);',
+    'typescript(use-unknown-in-catch-callback-variable)',
+  ],
+  ['export const c = (o: object): string => `${o}`;', 'typescript(restrict-template-expressions)'],
+  ['export const d = (n: number): string => `${n}`;', undefined],
+] as const;
+
+for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json', 'test/.oxlintrc.json']) {
+  test(`${config} holds the rules of the guide that hold everywhere`, () => {
+    /* a script is JavaScript, in which there is no type to go by */
+    const typed = config.startsWith('scripts') ? [] : EVERYWHERE_BY_TYPE;
+    for (const [rows, more] of [
+      [EVERYWHERE, []],
+      [typed, ['--type-aware']],
+    ] as const) {
+      if (rows.length) {
+        const ours = new Set<string>(rows.flatMap(([, by]) => by ?? []));
+        const said = refusedBy(
+          config,
+          rows.map(([line]) => line),
+          'code.ts',
+          [...more],
+        );
+        assert.deepEqual(
+          said.map(rules => [...new Set(rules.filter(rule => ours.has(rule)))]),
+          rows.map(([, by]) => (by ? [by] : [])),
+        );
+      }
+    }
+  });
+}

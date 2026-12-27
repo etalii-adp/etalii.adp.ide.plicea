@@ -12,12 +12,13 @@ import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { type Analysis, analysisOf, readDependencies } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { readSource } from '../service/reader';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const host = {
+const host = standIn<ToolServiceHost>({
   io: (tool: { io: ToolIo }) => ({ home: homedir(), files, ...processesOf(tool) }),
   offered: { processes: true },
   settingOf: () => Promise.resolve(undefined),
-} as unknown as ToolServiceHost;
+});
 
 const taken = ({ types }: Analysis): string[] =>
   types.flatMap(one =>

@@ -24,6 +24,7 @@ import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { present } from '../../../../../../core/platform/present';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({
@@ -178,8 +179,8 @@ test('two nodes each moved under the other at once are both kept, alike everywhe
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const MAP = { id: 'mmap000000', name: 'Ideas', kind: 'mindmap', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const MAP = standIn<Item>({ id: 'mmap000000', name: 'Ideas', kind: 'mindmap', parent: ROOT });
 
 /* a page that holds one mind map in memory, as its file does: JSON of its tree, read anew after each write */
 function page(start: MindTree) {

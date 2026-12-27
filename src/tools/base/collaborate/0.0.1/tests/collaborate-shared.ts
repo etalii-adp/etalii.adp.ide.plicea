@@ -133,7 +133,7 @@ export async function shared(example: string, path: string, before?: (real: Real
   });
   ana.join(parts.link, 'Ana');
   await until('The welcome', () => !!backend);
-  const guest = backend as unknown as ScopeGuestBackend;
+  const guest = backend as ScopeGuestBackend;
   const storage = new Storage(guest);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const project = await storage.open(guest.projectId);
@@ -150,7 +150,7 @@ export async function shared(example: string, path: string, before?: (real: Real
       found = [...project.solution.all()].find(one => one.name === name);
       return !!found && guest.opens(found.id);
     });
-    return found as unknown as Item;
+    return found as Item;
   };
   const text = async (of: Item, is: (now: string) => boolean): Promise<string> => {
     await until(`The text of ${of.name} at the guest`, () => is(project.content.text(of) ?? ''));

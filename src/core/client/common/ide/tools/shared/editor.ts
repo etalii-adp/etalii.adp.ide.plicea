@@ -69,7 +69,7 @@ export function editor<T>(tool: {
     /* what was picked when shown was given: while it stays picked, the Properties keep showing the same sheet */
     shownOf: '',
     way: tool.ways?.[0]?.entries[0]?.id ?? SELECT,
-    host: null as unknown as ToolHost,
+    host: undefined as ToolHost | undefined,
   }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
   /* the document of an item as the tool reads it: a text as { text }, the same object for as long as the text is */
@@ -178,7 +178,7 @@ export function editor<T>(tool: {
         }
       });
   const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
-    host: views(area).host,
+    host: present(views(area).host, 'the host a view is drawn with'),
     item,
     named,
     change: change(area, item),
@@ -204,7 +204,7 @@ export function editor<T>(tool: {
       area,
       h(tool.View, {
         key: item.id,
-        host: view.host,
+        host: present(view.host, 'the host a view is drawn with'),
         item,
         doc,
         shows: shownAs(item),

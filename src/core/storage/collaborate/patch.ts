@@ -7,6 +7,7 @@
 import type { Patch } from './protocol';
 import type { Lines, Shared, SharedObject } from '../../platform/service/sharing';
 import { drop } from '../../platform/drop';
+import { fieldsOf, knownAs } from '../../platform/fields';
 
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
@@ -142,10 +143,7 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
     if (key === 'id' || key === 'type') {
       continue;
     }
-    const [was, will] = [
-      (from as unknown as Record<string, unknown>)[key],
-      (to as unknown as Record<string, unknown>)[key],
-    ];
+    const [was, will] = [fieldsOf(from)[key], fieldsOf(to)[key]];
     if (!same(next[key], was)) {
       continue;
     }
@@ -155,7 +153,7 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
       next[key] = will;
     }
   }
-  return next as unknown as SharedObject;
+  return knownAs(next);
 }
 
 /* The change that takes a document from what a step left (from) to what was before it (to), object by object; or,

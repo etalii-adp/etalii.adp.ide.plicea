@@ -9,6 +9,7 @@ import { withChosen } from '../../document';
 import { newExampleFile } from '../../disk/starter';
 import { sourceFor } from '../../service/calls/source';
 import { fixtureIo } from '../fixture-io';
+import { insideOf } from '../../../../../../../test/support/stand-in';
 
 const FILE = withChosen(newExampleFile('Planning viewer'), { id: 'proj_01', name: 'Roadmap' });
 
@@ -43,6 +44,6 @@ test('two participants each read the project with their own key', async () => {
   const one = await sourceFor(participant('alice', 'sk-ant-admin-alice'));
   const other = await sourceFor(participant('bob', 'sk-ant-admin-bob'));
   assert.notEqual(one.source, other.source);
-  const keyOf = (chosen: typeof one): string => (chosen.source as unknown as { key: string }).key;
+  const keyOf = (chosen: typeof one): string => insideOf<{ key: string }>(chosen.source).key;
   assert.deepEqual([keyOf(one), keyOf(other)], ['sk-ant-admin-alice', 'sk-ant-admin-bob']);
 });

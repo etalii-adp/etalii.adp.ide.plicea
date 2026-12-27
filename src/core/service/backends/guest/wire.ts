@@ -26,6 +26,7 @@ import { CheckProgress, Severity, StatusSnapshotSchema } from '../../../storage/
 import type { SharedFindings } from '../../../storage/collaborate/findings';
 import type { GuestProject, GuestServer } from './project';
 import { present } from '../../../platform/present';
+import { knownAs } from '../../../platform/fields';
 
 /* what refuses everything a guest's page may not do */
 export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
@@ -124,19 +125,17 @@ export abstract class GuestWire implements Backend {
     await this.project.ready;
     const name = nameOf(method);
     if (name === 'History.Read') {
-      return create(method.output, this.history() as unknown as MessageInitShape<O>);
+      return create(method.output, knownAs<MessageInitShape<O> & object>(this.history()));
     }
     if (name === 'Status.Read') {
-      return create(method.output, this.status() as unknown as MessageInitShape<O>);
+      return create(method.output, this.status() as MessageInitShape<O>);
     }
     const answer = await this.answer(name, method, request, options);
     /* a guest's settings are its browser's own: the worker keeps none of them, and is gone with the page */
     if (name === 'Identity.Read') {
-      (answer as unknown as { settings?: unknown }).settings = undefined;
+      (answer as { settings?: unknown }).settings = undefined;
     }
-    return name === 'Content.Read'
-      ? (this.marked(answer as unknown as Document) as unknown as MessageShape<O>)
-      : answer;
+    return name === 'Content.Read' ? knownAs<MessageShape<O>>(this.marked(knownAs(answer))) : answer;
   }
   /* what a call is answered with, where it is not refused */
   protected abstract answer<I extends DescMessage, O extends DescMessage>(
@@ -158,10 +157,10 @@ export abstract class GuestWire implements Backend {
       });
     if (name === 'Content.ReadBeside') {
       const bytes = bytesOf(await said(BYTES, JSON.stringify({ path: asked.path })));
-      return create(output, { bytes } as unknown as MessageInitShape<O>);
+      return create(output, knownAs<MessageInitShape<O> & object>({ bytes }));
     }
     const answer = await said(`${asked.tool ?? ''}/${asked.name ?? ''}`, asked.arguments ?? '');
-    return create(output, { answer } as unknown as MessageInitShape<O>);
+    return create(output, knownAs<MessageInitShape<O> & object>({ answer }));
   }
   /* the program's answer */
   protected asked<I extends DescMessage, O extends DescMessage>(

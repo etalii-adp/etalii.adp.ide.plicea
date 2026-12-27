@@ -11,6 +11,7 @@ import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration
 import { changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Passage, PdfDocument } from '../../document';
 import { PDF_LINES, pdfDocOf, pdfNeedsIds, pdfSharedOf } from '../../service/collaborate/objects';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const passage = (id: string, page: number, quote: string): Passage => ({
   id,
@@ -46,8 +47,8 @@ test('a PDF document is its objects and back, and a passage that is renamed is t
   assert.equal(pdfNeedsIds({ pdf: '', passages: [passage('one', 1, 'a'), passage('one', 1, 'b')] }), true);
 });
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const POLICY = { id: 'pdfs000000', name: 'Policy', kind: 'pdf', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const POLICY = standIn<Item>({ id: 'pdfs000000', name: 'Policy', kind: 'pdf', parent: ROOT });
 const plain = (doc: unknown): unknown => JSON.parse(JSON.stringify(doc ?? null));
 
 test('two guests and the host mark passages at once, and every page ends with all of them', async () => {

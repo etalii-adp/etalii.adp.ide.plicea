@@ -10,6 +10,7 @@
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import { present } from '../../../../../../core/platform/present';
+import { knownAs } from '../../../../../../core/platform/fields';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {
@@ -116,7 +117,7 @@ const finite = (value: unknown): boolean => typeof value === 'number' && Number.
 function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapObject | undefined {
   if (object.kind === 'map') {
     return Object.keys(object).length === 3 && object.id === MAP_ID && MODES.includes(object.mode as string)
-      ? (object as unknown as MindMapObject)
+      ? knownAs<MindMapObject>(object)
       : undefined;
   }
   if (object.kind !== 'note' || Object.keys(object).some(key => !NOTE_KEYS.has(key))) {
@@ -137,7 +138,7 @@ function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapO
   if (!optional(object.author) || !optional(object.addedAt)) {
     return undefined;
   }
-  return object as unknown as MindNoteObject;
+  return knownAs(object);
 }
 /* the node, note or map a line holds, where it is one a mind map can hold */
 export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapObject | undefined {
@@ -181,7 +182,7 @@ export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapO
   if (node.folded !== undefined && node.folded !== true) {
     return undefined;
   }
-  return node as unknown as MindObject;
+  return knownAs(node);
 }
 
 /* the nodes under each node, in their order; two of the same order by their ids */

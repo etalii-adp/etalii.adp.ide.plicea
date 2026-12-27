@@ -123,8 +123,8 @@ await test('hierarchy: the guest sees the area, the shared items under it and th
     const names = [];
     for (let at = one.previousElementSibling; at; at = at.previousElementSibling) {
       if (
-        Number.parseInt(getComputedStyle(at).getPropertyValue('--d') || '0') <
-        Number.parseInt(getComputedStyle(one).getPropertyValue('--d') || '0')
+        Number.parseInt(getComputedStyle(at).getPropertyValue('--d') || '0', 10) <
+        Number.parseInt(getComputedStyle(one).getPropertyValue('--d') || '0', 10)
       ) {
         names.unshift(at.querySelector('.nm')?.textContent.trim());
       }

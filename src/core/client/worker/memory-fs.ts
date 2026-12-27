@@ -5,7 +5,7 @@
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { browserFs, type BrowserFs, type Working, type Written } from './fs';
 
-const MemoryBackend = (LightningFS as unknown as { MemoryBackend: new () => unknown }).MemoryBackend;
+const MemoryBackend = (LightningFS as typeof LightningFS & { MemoryBackend: new () => unknown }).MemoryBackend;
 
 let made = 0;
 /** A file system of its own in memory, telling `written` of every change. */

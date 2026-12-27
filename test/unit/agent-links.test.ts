@@ -43,7 +43,7 @@ const toolsWith = () => {
       return Promise.resolve(called === 'link' ? { id: 'n1', message: 'Linked as "Load".' } : { documents: DOCUMENTS });
     },
   };
-  const tools = linkTools({ server } as unknown as Workspace, 'proj0001', () => standIn<Call>());
+  const tools = linkTools(standIn<Workspace>({ server }), 'proj0001', () => standIn<Call>());
   const named = (name: string) =>
     present(
       tools.find(one => one.name === name),

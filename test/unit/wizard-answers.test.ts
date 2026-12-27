@@ -55,7 +55,7 @@ import {
 } from '../../src/core/client/wizard/choices';
 import { fits, projectNameOf, projectNameRefusal } from '../../src/core/storage/rules/names-and-paths';
 
-const SIZES = sizesOf() as unknown as AnswerSize[];
+const SIZES = sizesOf() as AnswerSize[];
 const RECIPES = recipesOf().map(recipe => ({
   id: recipe.id ?? '',
   count: 1,

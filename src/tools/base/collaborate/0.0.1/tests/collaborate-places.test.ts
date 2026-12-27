@@ -16,7 +16,7 @@ const person = (id: string, name: string): Participant => ({
   access: 'edit',
   state: 'here',
 });
-const item = (id: string) => ({ id, name: id, kind: 'note', parent: null }) as unknown as Item;
+const item = (id: string) => standIn<Item>({ id, name: id, kind: 'note', parent: null });
 
 function guest(scoped: boolean) {
   const sent: unknown[] = [];

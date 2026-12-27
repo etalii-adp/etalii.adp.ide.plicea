@@ -12,7 +12,7 @@ import { after, before, test } from 'node:test';
 import http from 'isomorphic-git/http/node';
 import { browserGit, NOT_HERE } from '../../src/core/git/browser';
 import { programGit } from '../../src/core/git/program/answers';
-import { GitRefused } from '../../src/core/git/program/run';
+import type { GitRefused } from '../../src/core/git/program/run';
 import { gitIn } from './on-disk';
 import { ORIGIN, relayed, type Relayed } from './relayed';
 import { utcOfGit } from './git-utc';

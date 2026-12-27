@@ -24,7 +24,7 @@ const TEXTS = {
   'two.tl': 'use alpha here\n',
   'three.tl': 'nothing of it, then alpha\n',
 } as const;
-type Renamed = { files: Array<{ file: string; changes: number }>; applied: boolean };
+interface Renamed { files: Array<{ file: string; changes: number }>; applied: boolean }
 
 /* a page on the example with three files of the language of the tests, each shown to its language service */
 async function shown(t: { after: (run: () => void) => void }) {

@@ -13,11 +13,12 @@ import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
 import { withNotes, page } from '../support/stores';
 import { refused } from './support';
+import { standIn } from '../support/stand-in';
 
 /* the program as it runs on a person's own computer (service/main.ts) */
 const OWN: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };
 const offer = (offered: ToolOffer): void => {
-  offerToolCalls(offered, tool => ({ home: tmpdir(), files, ...processesOf(tool) }) as unknown as ToolCallIo);
+  offerToolCalls(offered, tool => standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) }));
 };
 
 const WINDOWS = process.platform === 'win32';

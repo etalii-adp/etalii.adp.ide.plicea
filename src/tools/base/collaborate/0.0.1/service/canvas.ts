@@ -60,7 +60,7 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
   }
   if (t === 'p') {
     return object.id.startsWith('p.') && ID.test(object.id.slice(2)) && isNumber(object.x) && isNumber(object.y)
-      ? (object as unknown as CanvasObject)
+      ? (object as CanvasObject)
       : undefined;
   }
   if (t === 'f') {
@@ -70,7 +70,7 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
       ID.test(object.to) &&
       object.from !== object.to &&
       object.id === flowId(object.from, object.to)
-      ? (object as unknown as CanvasObject)
+      ? (object as CanvasObject)
       : undefined;
   }
   return object.id.startsWith('n.') &&
@@ -78,7 +78,7 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
     [object.x, object.y, object.width, object.height].every(isNumber) &&
     [object.colour, object.text, object.author, object.addedAt].every(isText) &&
     (object.of === undefined || (typeof object.of === 'string' && ID.test(object.of)))
-    ? (object as unknown as CanvasObject)
+    ? (object as CanvasObject)
     : undefined;
 }
 

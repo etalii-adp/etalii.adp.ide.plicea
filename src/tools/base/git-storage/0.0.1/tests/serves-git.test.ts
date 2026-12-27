@@ -9,6 +9,7 @@ import { serveNoGit } from '../../../../../core/service/workspace/no-git';
 import { storeHost } from '../../../../../core/service/workspace/store-host';
 import { program } from '../../../../../../test/support/for-tools';
 import { serve } from '../service/serve';
+import { insideOf } from '../../../../../../test/support/stand-in';
 
 test('git-storage answers every call of Git, and the fallback leaves every one of them to it', async () => {
   const { workspace } = await program();
@@ -18,7 +19,7 @@ test('git-storage answers every call of Git, and the fallback leaves every one o
   for (const method of methods) {
     assert.ok(server.answers(method), `git-storage answers ${method.name}`);
   }
-  const handlers = (server as unknown as { handlers: Map<string, unknown> }).handlers;
+  const handlers = insideOf<{ handlers: Map<string, unknown> }>(server).handlers;
   const theirs = methods.map(method => handlers.get(methodName(method)));
   serveNoGit(server);
   assert.deepEqual(

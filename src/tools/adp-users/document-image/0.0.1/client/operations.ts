@@ -2,6 +2,7 @@
    along, and adding, changing and taking away what is drawn. Nothing here reads a file or draws. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { Box, Effect, ImageDocument, Mark, MarkKind, Turn } from '../document';
+import { namesIn } from '../../../../../core/platform/fields';
 
 export interface Size {
   readonly width: number;
@@ -33,7 +34,7 @@ export const COLOURS = {
   white: '#ffffff',
 } as const;
 export type ColourName = keyof typeof COLOURS;
-export const COLOUR_NAMES = Object.keys(COLOURS) as ColourName[];
+export const COLOUR_NAMES = namesIn(COLOURS);
 export const isColour = (colour: string): boolean => /^#[0-9a-f]{6}$/i.test(colour);
 export const colourNamed = (colour: string): string => COLOUR_NAMES.find(name => COLOURS[name] === colour) ?? colour;
 

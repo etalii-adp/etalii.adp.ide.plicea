@@ -91,7 +91,7 @@ export class Reader {
       allowReturnOutsideFunction: true,
       plugins,
     });
-    const body = this.steps(program.body as unknown as Node[]);
+    const body = this.steps(program.body as Node[]);
     return {
       id: this.id,
       file: this.file,

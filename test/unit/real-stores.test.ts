@@ -308,10 +308,10 @@ test('the levels of the settings are files: the host’s only read, the workspac
   await mkdir(join(home, 'settings'), { recursive: true });
   await writeFile(join(home, 'settings', 'host-settings.yaml'), 'appearance.theme: dark\n');
   const read = () => page.wire.call(Layers.method.read, { projectId });
-  const problems = async () => (
-    await page.wire.call(Status.method.validate, { projectId }),
-    (await page.wire.call(Status.method.read, { projectId })).problems.map(problem => problem.message)
-  );
+  const problems = async () => {
+    await page.wire.call(Status.method.validate, { projectId });
+    return (await page.wire.call(Status.method.read, { projectId })).problems.map(problem => problem.message);
+  };
   const before = await problems();
   const first = await read();
   assert.deepEqual([first.host, first.workspace, first.project], [{ 'appearance.theme': '"dark"' }, {}, {}]);

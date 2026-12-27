@@ -5,8 +5,9 @@ import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { items } from '../service/items/items';
 import type { CausalLoopDocument } from '../document';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const DOC = {
+const DOC = standIn<CausalLoopDocument>({
   variables: [
     { id: 'demand', name: 'Demand', x: 0, y: 0 },
     { name: 'Revenue', x: 300, y: 0 },
@@ -20,7 +21,7 @@ const DOC = {
       loops: [{ id: 'growth', name: 'Growth', members: ['demand'] }],
     },
   ],
-} as unknown as CausalLoopDocument;
+});
 
 test('a causal loop diagram lists its variables and loops by id or by place', () => {
   assert.deepEqual(

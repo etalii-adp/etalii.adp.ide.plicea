@@ -19,6 +19,7 @@ import { calledAs, mibOf, numbered, typeFor } from './mib';
 import { readMib, type MibRead } from './mib-read';
 import { catalogue } from './catalogue';
 import { isCounter, valueFrom } from './values';
+import { fieldsOf } from '../../../../../core/platform/fields';
 
 /** What of a device can be set, apart from its id. */
 export type DeviceChange = { readonly [K in keyof Omit<Device, 'id'>]?: Device[K] | '' | undefined };
@@ -45,7 +46,7 @@ export function setDevice(device: Device, change: DeviceChange): void {
   if (privacy && !PRIVACIES.includes(privacy)) {
     throw new Error(`The privacy is one of ${PRIVACIES.join(', ')}.`);
   }
-  const all = device as unknown as Record<string, unknown>;
+  const all = fieldsOf(device);
   for (const [key, value] of Object.entries<unknown>(change)) {
     if (value === undefined) {
       continue;
@@ -168,7 +169,7 @@ export function addWatch(
 export type WatchChange = { readonly [K in keyof Omit<Watch, 'id' | 'device' | 'oid'>]?: Watch[K] | '' };
 /** Sets what is given of something that is watched; what is empty is left out of the file. */
 export function setWatch(watch: Watch, change: WatchChange): void {
-  const all = watch as unknown as Record<string, unknown>;
+  const all = fieldsOf(watch);
   for (const [key, value] of Object.entries<string | number | undefined>(change)) {
     if (value === undefined) {
       continue;

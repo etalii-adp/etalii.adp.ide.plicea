@@ -18,6 +18,7 @@ import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { present } from '../../../../../../core/platform/present';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const diagram = (): CausalLoopDocument => ({
   variables: [
@@ -97,8 +98,8 @@ test("Undo of a loop's type puts the type back", () => {
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const LOOPS = { id: 'loop000000', name: 'Dynamics', kind: 'causalloop', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const LOOPS = standIn<Item>({ id: 'loop000000', name: 'Dynamics', kind: 'causalloop', parent: ROOT });
 
 function page(start: CausalLoopDocument) {
   const room = new Room();

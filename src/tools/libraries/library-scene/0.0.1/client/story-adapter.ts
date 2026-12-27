@@ -47,6 +47,7 @@ import { stageOf } from './usd-stage';
 import type { Three } from './three';
 import { type Drawn, effectOf } from './effects';
 import { add, effectSheet, menu, storySheet } from './story-adapter/story-menu';
+import { knownAs } from '../../../../../core/platform/fields';
 
 /* ---- drawing ---- */
 
@@ -58,7 +59,7 @@ export const storyAdapter: Adapter<Read> = {
   holds: {
     text: held => textOf(storyOf(held)),
     put,
-    empty: () => emptyStory() as unknown as Box,
+    empty: () => knownAs<Box>(emptyStory()),
   },
   empty: () => textOf(emptyStory()),
   read: text => {

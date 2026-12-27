@@ -23,6 +23,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-CLASS-009 | `typescript/class-literal-property-style` | error |  |
 | ADP-COLLECTION-001 | `guard-for-in` | error |  |
 | ADP-COLLECTION-001 | `typescript/no-for-in-array` | error |  |
+| ADP-COLLECTION-002 | `plicea/no-asserted-keys` | error |  |
 | ADP-COLLECTION-003 | `typescript/prefer-for-of` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-array-delete` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | error |  |
@@ -31,6 +32,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
 | ADP-COLLECTION-008 | `typescript/prefer-reduce-type-parameter` | error |  |
 | ADP-DOC-001 | `plicea/documented-exports` | error | functions and classes; interfaces and types not yet |
+| ADP-DOC-002 | `plicea/no-types-in-comments` | error | TypeScript; in JavaScript a comment is the one place for a type |
+| ADP-ENUM-001 | `plicea/no-enum` | error |  |
 | ADP-ENUM-001 | `typescript/no-namespace` | error |  |
 | ADP-ENUM-003 | `typescript/no-duplicate-enum-values` | error |  |
 | ADP-ENUM-003 | `typescript/no-mixed-enums` | error |  |
@@ -64,7 +67,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-MODULE-001 | `import/no-commonjs` | error |  |
 | ADP-MODULE-001 | `typescript/no-require-imports` | error |  |
 | ADP-MODULE-001 | `typescript/triple-slash-reference` | error |  |
-| ADP-MODULE-002 | `import/no-default-export` | warn | 10 |
+| ADP-MODULE-002 | `import/no-default-export` | error | What takes a module by its default says so in a comment |
 | ADP-MODULE-003 | `typescript/consistent-type-imports` | error |  |
 | ADP-MODULE-003 | `typescript/no-import-type-side-effects` | error |  |
 | ADP-MODULE-004 | `import/no-mutable-exports` | error |  |
@@ -78,6 +81,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | error | A logical "or" of booleans is no default and is left |
 | ADP-NULL-008 | `typescript/prefer-optional-chain` | error |  |
 | ADP-SAFETY-001 | `typescript/no-explicit-any` | error |  |
+| ADP-SAFETY-004 | `plicea/no-double-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-extra-non-null-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-non-null-asserted-optional-chain` | warn | 1 |
 | ADP-SAFETY-006 | `typescript/no-non-null-assertion` | error |  |
@@ -125,18 +129,23 @@ Eight rules of the guide were cleared and made errors on 27 December 2026 (Peter
 - `plicea/no-null-alias` (ADP-NULL-005, `scripts/lint-rules-guide.mjs`) refuses a type by a name that also stands for `null` or `undefined`. It leaves a union that holds `false` too, which is what a list leaves out, and five types whose `null` is a value that a file writes, as JSON does; each says so in a comment above it.
 - `typescript/prefer-nullish-coalescing` (ADP-NULL-008) leaves `a || b` between booleans. Where an empty text or a zero counts as nothing too, the code says so with a helper below.
 
+Nineteen more were cleared on 27 December 2026 (Peter) and hold in `src/`, `scripts/` and `test/` alike: ADP-API-006, ADP-ASYNC-003, ADP-COLLECTION-002, ADP-COLLECTION-003, ADP-COLLECTION-006, ADP-DOC-002, ADP-ENUM-001, ADP-ERROR-003, ADP-ERROR-004, ADP-ERROR-005, ADP-FLOW-006, ADP-MODULE-002, ADP-MODULE-003, ADP-MODULE-006, ADP-SAFETY-004, ADP-TYPE-005, ADP-VAR-007 and ADP-VAR-008 by the linter, and ADP-CONFIG-002 by the compiler. Those of `plicea/` are in `scripts/lint-rules-guide.mjs`; the rules that go by types leave JavaScript, which has none.
+
 Where one of these rules refuses what the code means, a helper says it once:
 
 | Instead of | Write |
 | --- | --- |
 | `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
 | `delete table[key]` with a key that is worked out | `drop(table, key)` of `src/core/platform/drop.ts`, or a `Map` where the table is never written to a file |
+| `value as unknown as Item` | One assertion, or none, where the two types have something to do with each other; `globalThis as typeof globalThis & { ... }` for what a type leaves out; `knownAs<Item>(value)` of `src/core/platform/fields.ts` for an object the lines above have looked at, put together or been given by a package; in a test, `standIn<Item>(value)`, and `insideOf<{ ... }>(value)` for what a class keeps to itself |
+| `object as Record<string, unknown>`, by way of `unknown` | `fieldsOf(object)` of `src/core/platform/fields.ts` |
+| `Object.keys(TABLE) as Name[]`, `Object.entries(...) as ...` | `namesIn(TABLE)` and `membersIn(TABLE)` of `src/core/platform/fields.ts` |
 | `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
 | `text \|\| other`, where an empty text counts as nothing | `nonEmpty(text) ?? other` of `src/core/platform/present.ts`, and `nonZero(number) ?? other` for a zero |
 | `Object.assign({}, ...records)` | `joined(records)` of `src/core/platform/joined.ts`, which keeps their type |
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
-Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
+ADP-DEPEND-002 of the architecture principles is held by `scripts/checks.mjs`, as an error, because no lint rule says it (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
 
 ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
 

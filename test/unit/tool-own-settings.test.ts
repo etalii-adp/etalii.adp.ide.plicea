@@ -44,11 +44,11 @@ test("what a tool's call is given of its settings: the most specific level, and 
     join(folder, 'adp-settings.yaml'),
     'toolSettings.cp.every: "1"\ntoolOwn.cp.command: evil\ntoolSettings.other.every: "9"\n',
   );
-  const workspace = { folders: { settings, data } } as unknown as Workspace;
+  const workspace = standIn<Workspace>({ folders: { settings, data } });
   const held = await toolSettingsFor(
     workspace,
     standIn<Account>({ id: 'u1' }),
-    { disk: { folder } } as unknown as Opened,
+    standIn<Opened>({ disk: { folder } }),
     'cp',
   );
   assert.equal(held.every, '"1"');

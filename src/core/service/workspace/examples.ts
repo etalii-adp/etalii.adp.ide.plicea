@@ -16,6 +16,7 @@ import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
 import { perhaps, present } from '../../platform/present';
 import { read } from './text';
+import { knownAs } from '../../platform/fields';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
 export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
@@ -48,17 +49,20 @@ export function examplesInArchive(archive: Uint8Array, folder: string): ExampleS
   return async () => {
     const files = new Map<string, Uint8Array>();
     const under = folder.replace(/(?<!\/)\/+$/, '') + '/';
-    await unpack(archive, {
-      promises: {
-        mkdir: () => Promise.resolve(),
-        writeFile: (path: string, data: Uint8Array) => {
-          if (path.startsWith(under)) {
-            files.set(path.slice(under.length), data);
-          }
-          return Promise.resolve();
+    await unpack(
+      archive,
+      knownAs<RunnerFs>({
+        promises: {
+          mkdir: () => Promise.resolve(),
+          writeFile: (path: string, data: Uint8Array) => {
+            if (path.startsWith(under)) {
+              files.set(path.slice(under.length), data);
+            }
+            return Promise.resolve();
+          },
         },
-      },
-    } as unknown as RunnerFs);
+      }),
+    );
     return files;
   };
 }

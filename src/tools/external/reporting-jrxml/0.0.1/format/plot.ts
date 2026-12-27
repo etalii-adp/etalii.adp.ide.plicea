@@ -13,6 +13,7 @@ import {
 import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
 import { attributeAt, chartPaths } from './dialect';
 import { saidIn, type Where } from './evaluate';
+import { membersIn } from '../../../../../core/platform/fields';
 
 const wordsOf = (said: string, where: Where): string => textOfValue(saidIn(said, where));
 const amountOf = (said: string, where: Where): number | undefined => {
@@ -66,7 +67,7 @@ export function plotted(
     for (const series of said.series) {
       const name = said.kind === 'pie' ? '' : wordsOf(said.group || series.name, where);
       const point: Partial<Record<Slot, number>> = {};
-      for (const [slot, value] of Object.entries(series.values) as Array<[Slot, string]>) {
+      for (const [slot, value] of membersIn(series.values)) {
         const come = saidIn(value, where);
         const number = come === null ? undefined : numberOf(come);
         const isMoment = slot === 'start' || slot === 'end' || (slot === 'x' && said.kind === 'time');

@@ -139,7 +139,9 @@ await test('Enter splits a paragraph in two at once, and what is typed straight 
   await block(page, 1).click();
   await block(page, 1).evaluate(element => {
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid')) {}
+    while (walk.nextNode() && !walk.currentNode.textContent.includes('of the grid')) {
+      /* on to the text that has it */
+    }
     getSelection().collapse(walk.currentNode, walk.currentNode.textContent.indexOf('of the grid'));
   });
   await page.keyboard.press('Enter');
@@ -216,7 +218,9 @@ await test('a heading whose words are all taken out is gone at once, and leaves 
 const select = (page, index, words) =>
   block(page, index).evaluate((element, words) => {
     const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode() && !walk.currentNode.textContent.includes(words)) {}
+    while (walk.nextNode() && !walk.currentNode.textContent.includes(words)) {
+      /* on to the text that has them */
+    }
     const at = walk.currentNode.textContent.indexOf(words);
     const range = document.createRange();
     range.setStart(walk.currentNode, at);

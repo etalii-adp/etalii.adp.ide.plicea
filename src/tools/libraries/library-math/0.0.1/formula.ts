@@ -123,7 +123,12 @@ export const samePath = (one: Path, other: Path): boolean =>
 export const pathKey = (path: Path): string => path.map(([item, slot]) => `${item}.${slot}`).join('/');
 /** The path a text names. */
 export const pathOfKey = (key: string): Path =>
-  key ? key.split('/').map(step => step.split('.').map(Number) as unknown as PathStep) : [];
+  key
+    ? key.split('/').map(step => {
+        const [item, slot] = step.split('.');
+        return [Number(item), Number(slot)];
+      })
+    : [];
 
 /** Every empty slot of a formula, in reading order. */
 export function emptySlots(root: Row, path: Path = []): Path[] {

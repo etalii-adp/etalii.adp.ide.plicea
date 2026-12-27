@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { markKept, type Marked, type Marks } from '../../src/core/client/common/tool/shared/marked';
 
 /* a document of elements that are marked by their place in it */
-type Listed = { ids: readonly string[] };
+interface Listed { ids: readonly string[] }
 const marks: Marks<Listed> = {
   idAt: (doc, picked) => doc.ids[Number(picked)],
   placeOf: (doc, id) => (doc.ids.includes(id) ? String(doc.ids.indexOf(id)) : undefined),

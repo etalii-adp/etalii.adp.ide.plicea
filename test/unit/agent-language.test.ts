@@ -15,6 +15,7 @@ import type { Node } from '../../src/core/service/workspace/nodes';
 import { languageCalls, languageDisposed } from '../../src/tools/ide/ide-language/0.0.1/public';
 import { heard, hostOf, until, type Heard } from '../../src/tools/ide/ide-language/0.0.1/tests/support';
 import { said } from '../support/tools/test-language/0.0.1/service/service';
+import { standIn } from '../support/stand-in';
 
 const TEXTS = { 'a.tl': 'def alpha\nuse alpha twice alpha\nwrong\n', 'lib/b.tl': 'use alpha here\n' } as const;
 let root = '';
@@ -30,14 +31,14 @@ afterEach(() => {
 });
 
 /* a project of one element, its root, whose files the language of the tests serves */
-const ROOT = { id: 'root', path: '', found: { name: 'Project' } } as unknown as Node;
-const disk = {
+const ROOT = standIn<Node>({ id: 'root', path: '', found: { name: 'Project' } });
+const disk = standIn<Parameters<typeof callTools>[0]>({
   node: () => undefined,
   levelsRead: () => Promise.resolve(undefined),
   kind: () => ({ type: '' }),
   at: (path: string) => (path === '' ? ROOT : undefined),
   root: ROOT,
-} as unknown as Parameters<typeof callTools>[0];
+});
 
 /* the functions of the language the agent is offered in a project, by what follows the name of the tool; `host` is
    what a call of them runs with, and `rewritten` the steps of the history they made */

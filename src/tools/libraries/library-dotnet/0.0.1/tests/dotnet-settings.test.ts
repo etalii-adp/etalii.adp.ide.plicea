@@ -10,10 +10,11 @@ import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/s
 import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { dotnetCalls } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const skip = process.platform === 'win32';
 const tool = { kind: { called: 'code-net-project' }, io: { commands: ['dotnet'] } };
-const io = { home: tmpdir(), files, ...processesOf(tool) } as unknown as ToolCallIo;
+const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 let root = '';
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'plicea-dotnet-'));
@@ -29,7 +30,7 @@ async function started(
   settings: Readonly<Record<string, string>>,
 ): Promise<string> {
   await rm(join(root, 'started.txt'), { force: true });
-  const host = {
+  const host = standIn<ToolServiceHost>({
     project: 'project',
     item: 'one',
     push: () => undefined,
@@ -38,7 +39,7 @@ async function started(
     where: { root, file: join(root, 'One.csproj') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
   const one = dotnetCalls(tool, { solution: false })[call] as ToolCall<Record<string, unknown>, unknown>;
   /* a program that only writes down how it was started makes no build and no results, which is not what is asked here */
   await Promise.resolve(one.run(args, host)).catch(() => undefined);
@@ -75,7 +76,7 @@ test(
     await writeFile(join(root, 'netcoredbg'), `#!/bin/sh\necho "netcoredbg $*" >> "${root}/started.txt"\n`);
     await chmod(join(root, 'netcoredbg'), 0o755);
     const debugs = { kind: { called: 'code-net-solution' }, io: { commands: ['dotnet', 'netcoredbg'] } };
-    const host = {
+    const host = standIn<ToolServiceHost>({
       item: 'solution',
       setting: () => Promise.resolve(undefined),
       settingOf: (of: string, key: string) =>
@@ -84,7 +85,7 @@ test(
       offered: { ownComputer: true, online: false, processes: true, network: true },
       io: () => ({ home: tmpdir(), files, ...processesOf(debugs) }),
       push: () => undefined,
-    } as unknown as ToolServiceHost;
+    });
     await mkdir(join(root, 'src', 'One'), { recursive: true });
     const call = dotnetCalls(debugs, { solution: true, debuggerOf: 'netproj' }).debug_start;
     assert.deepEqual(call.arguments.required, ['project']);
@@ -109,11 +110,11 @@ test('the agent lists the tests of a project as its source says them', { skip },
     join(folder, 'LoadTests.cs'),
     'namespace Atlas;\npublic class LoadTests\n{\n    [Fact]\n    public void Sums() { }\n    [Fact(Skip = "slow")]\n    public void Peaks() { }\n}\n',
   );
-  const host = {
+  const host = standIn<ToolServiceHost>({
     where: { root, file: join(folder, 'Tests.csproj') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
   const { discover } = dotnetCalls(tool, { solution: false });
   const said = async (args: Record<string, unknown>): Promise<string> =>
     discover.agent?.said(await discover.run(args, host), args) ?? '';

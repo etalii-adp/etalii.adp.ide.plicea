@@ -26,7 +26,7 @@ import {
 
 /* the 128 bits of a ShortGuid, as the 32 hex digits of a UUID */
 const hexOf = (id: string): string =>
-  [...id]
+  Array.from(id)
     .reduce((sum, digit) => sum * 36n + BigInt(Number.parseInt(digit, 36)), 0n)
     .toString(16)
     .padStart(32, '0');
@@ -191,7 +191,7 @@ test('every id of the example projects is a ShortGuid, the numbers of requiremen
       const id = match[1] ?? match[2] ?? present(match[3], 'match[3]');
       seen++;
       if (!isShortGuid(id)) {
-        found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${id}`);
+        found.push(`${file}:${text.slice(0, match.index).split('\n').length} ${match[0].trim()}`);
       }
     }
   }
