@@ -1,0 +1,15 @@
+timeline: 1
+elements:
+  - { id: ewjf2v3hqtqxfbe98myt6snx9, label: "Pay for what you do not separate", begin: 2013-01-01, row: 0 }
+  - { id: 4vu12r75gmp3bn89p3vef630i, label: "Grey bin emptied every four weeks", begin: 2016-01-01, row: 1 }
+  - { id: 9kdhcab3od9qmn6b8ohr2129l, label: "Under 100 kg a person", begin: 2016-01-01, end: 2026-12-01, row: 2 }
+  - { id: 3rrts4x3rylsfj5sxw4c2a20y, label: "Container gardens, a trial", begin: 2021-12-03, row: 3 }
+  - { id: 1jd3baedkl2xy83j592ows7kw, label: "Deposit on small bottles", begin: 2021-07-01, row: 4 }
+  - { id: cgfd4u8lvkp57fe5s4i638qn8, label: "Deposit on cans", begin: 2023-04-01, row: 4 }
+  - { id: 4856u79p6xs4xj8i1lq7l17b7, label: "2024: 70% fewer cans in litter", begin: 2024-07-01, row: 5 }
+  - { id: 60lf3jnxd66glsepu6xdlhvcs, label: "300 kg for free", begin: 2023-01-01, end: 2026-12-01, row: 6 }
+  - { id: bec2ywaqrahpyfwl991kfwo58, label: "2024: 35% more beside containers", begin: 2024-07-01, row: 7 }
+  - { id: 5ohmhfh75svwtop7ue9zxb5lf, label: "New plan: talk with people first", begin: 2025-01-01, end: 2028-12-31, row: 8 }
+  - { id: dnleepm9i3f4dj2g6n6rld7n6, label: "A clean IJssel", begin: 2030-01-01, row: 9 }
+connections:
+  - { id: 8dyc10j46rn4vef1dnaafibdg, from: cgfd4u8lvkp57fe5s4i638qn8, to: 4856u79p6xs4xj8i1lq7l17b7 }

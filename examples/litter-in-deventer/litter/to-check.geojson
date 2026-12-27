@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "89krrc8s8w4nuudrdc6qkybtw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1599101,
+          52.2532373
+        ]
+      },
+      "properties": {
+        "name": "A corner Joris knows"
+      }
+    }
+  ]
+}

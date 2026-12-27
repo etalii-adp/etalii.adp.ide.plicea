@@ -208,6 +208,17 @@ test('items the host renames, adds and takes away show, with what they hold', as
   await until(() => names().join() === 'Overview,Outage map,Later', `the items show as ${names().join()}`);
   /* the drawing that was renamed is the drawing it was */
   await until(() => ids().join() === 'aaaaaaaaaa', 'the renamed drawing lost what it held');
+  /* what the host draws later comes with the name the drawing was first sent with, and does not take the new one back */
+  backend.shown(
+    { objects: [shape('aaaaaaaaaa'), shape('bbbbbbbbbb', 60)] },
+    identityOf(SKETCH, 'Sketch', scribbles.fileKind),
+    scribbles,
+  );
+  await until(() => ids().length === 2, 'what the host drew after the rename does not show');
+  for (let tries = 0; tries < 20; tries++) {
+    await soon();
+  }
+  assert.equal(names().join(), 'Overview,Outage map,Later');
 });
 
 test('every other command is refused', async () => {

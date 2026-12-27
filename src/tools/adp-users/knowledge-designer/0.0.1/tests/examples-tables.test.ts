@@ -12,6 +12,7 @@ import {
   FIELD_SERVICE,
   KNOWLEDGE,
   FUTURE_GENERATIONS,
+  LITTER,
   ONE_OCEAN,
   OPENS,
   read,
@@ -20,8 +21,8 @@ import {
 import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
-   four in the field service app and ten in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their twenty-two knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+   four in the field service app and thirteen in the projects of the videos, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their twenty-five knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -45,6 +46,9 @@ test('the examples hold their twenty-two knowledge tables, each an element of it
     [ONE_OCEAN, 'high-seas/species.adp', 'Species'],
     [FUTURE_GENERATIONS, 'investing/investments.adp', 'Investments'],
     [FUTURE_GENERATIONS, 'investing/studies.adp', 'Studies'],
+    [LITTER, 'litter/what-we-found.adp', 'What we found'],
+    [LITTER, 'litter/what-may-cause-it.adp', 'What may cause it'],
+    [LITTER, 'litter/what-was-tried.adp', 'What was tried'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

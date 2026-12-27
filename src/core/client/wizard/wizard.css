@@ -3,7 +3,7 @@
 
 .wz {
   width: min(960px, 100%);
-  height: min(640px, calc(100dvh - 48px));
+  height: min(680px, calc(100dvh - 48px));
   display: flex;
   overflow: hidden;
 }
