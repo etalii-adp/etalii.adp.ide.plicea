@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { kmBetween } from '../../../../libraries/library-geo/0.0.1/public';
 import { bearingOf, destination, featuresOf } from '../client/geo';
-import { readNvg } from '../format/read';
+import { readNvg } from '../format/read-nvg';
 import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');

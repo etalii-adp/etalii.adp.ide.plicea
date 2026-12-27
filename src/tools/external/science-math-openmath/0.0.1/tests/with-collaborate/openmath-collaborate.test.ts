@@ -15,7 +15,7 @@ import { agent } from '../../service/agent/agent';
 import { newExampleFile } from '../../disk/starter';
 import { notationsOf } from '../../format/notations';
 import { readSheet, stepMeaning } from '../../format/sheet';
-import { popcornOf } from '../../format/popcorn';
+import { popcornOf } from '../../format/popcorn-of';
 import { present } from '../../../../../../core/platform/present';
 
 const run = (text: string, name: string, args: Record<string, unknown>): string =>

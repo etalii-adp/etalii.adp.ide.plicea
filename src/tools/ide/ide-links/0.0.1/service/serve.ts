@@ -4,7 +4,8 @@
    shows one of them follows; and, before any document is written, what other documents become with it. */
 import { Content } from '../../../../../core/storage/gen/adp/storage/v1/content_pb';
 import type { OpenedProject, StoreHost } from '../../../../../core/platform/service/store-host';
-import { ItemIndex, itemsCacheOf } from './index';
+import { ItemIndex } from './item-index';
+import { itemsCacheOf } from './items-cache-of';
 
 /* Has the server answer the calls of the item index, one index for each open project. */
 export function serve(host: StoreHost): void {

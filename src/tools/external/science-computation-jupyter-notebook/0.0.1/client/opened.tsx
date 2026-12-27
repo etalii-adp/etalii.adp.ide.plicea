@@ -4,16 +4,18 @@
    outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
    with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
 import type { ComponentChildren, VNode } from 'preact';
-import { keyScope, LevelHead, SURFACE, type MenuEntry } from '../../../../../core/client/common/tool/kit';
+import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/common/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
 import { kernelOf, languageOf, outputsOf, type Cell } from '../format/model';
-import { STATUS_SAID, timeSaid } from './running';
+import { timeSaid } from './running';
+import { RunBar } from './run-bar';
 import { OutputShown, type Formula } from './outputs';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
-import { landingIn, useNotebook, viewWith, type NotebookShown } from './opened';
+import { landingIn, viewWith, type NotebookShown } from './opened';
+import { useNotebook } from './use-notebook';
 
 /* A formula, drawn as the LaTeX it is written in, set apart as math, until the math tools' library draws it
    (library-math, spec 121). */
@@ -279,56 +281,7 @@ export const Notebook = (props: NotebookShown): VNode => {
           <span class="jn-dim">
             nbformat {notebook.major ?? '?'}.{notebook.minor ?? '?'}
           </span>
-          <span class="jn-run">
-            <button
-              type="button"
-              class="jn-run-button"
-              title="Run all cells"
-              aria-label="Run All Cells"
-              disabled={f.locked}
-              onClick={() => {
-                runEntry(f.runActions(), 'Run All Cells');
-              }}
-            >
-              {ico('play')}
-            </button>
-            <button
-              type="button"
-              class="jn-run-button"
-              title="Interrupt the kernel"
-              aria-label="Interrupt Kernel"
-              disabled={f.running.status !== 'busy' && !f.running.waiting.length}
-              onClick={() => {
-                runEntry(f.runActions(), 'Interrupt Kernel');
-              }}
-            >
-              {ico('stop')}
-            </button>
-            <button
-              type="button"
-              class="jn-run-button"
-              title="Restart the kernel"
-              aria-label="Restart Kernel"
-              disabled={f.running.status === 'none' || f.running.status === 'dead'}
-              onClick={() => {
-                runEntry(f.runActions(), 'Restart Kernel');
-              }}
-            >
-              {ico('reload')}
-            </button>
-            <span
-              class={'jn-status jn-status-' + f.running.status}
-              data-status={f.running.status}
-              title={
-                f.running.status === 'none'
-                  ? 'Outputs show as the notebook keeps them; nothing runs until you run a cell'
-                  : `${f.running.spec.display}: ${STATUS_SAID[f.running.status]}`
-              }
-            >
-              <span class="jn-status-dot" />
-              {f.running.spec.display} · {STATUS_SAID[f.running.status]}
-            </span>
-          </span>
+          <RunBar running={f.running} runActions={f.runActions} locked={f.locked} />
         </div>
         {read.notebook.fault ? (
           <div class="jn-broken">
@@ -383,16 +336,6 @@ export const Notebook = (props: NotebookShown): VNode => {
       </div>
     </div>
   );
-};
-
-/* runs the entry of a menu by its label, as the buttons of the line of the kernel do what its menu does */
-const runEntry = (entries: readonly MenuEntry[], label: string): void => {
-  for (const one of entries) {
-    if (one && typeof one === 'object' && 'label' in one && one.label === label && !one.disabled) {
-      one.action?.();
-      return;
-    }
-  }
 };
 
 /* a text coloured as nothing: its lines only */

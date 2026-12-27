@@ -3,7 +3,7 @@
    path in this repository is looked for beside the file, which is where GitHub keeps every workflow, and has to say
    that others may call it. */
 import type { Finding, FindingChecks } from '../../../../../../../core/platform/service/statement';
-import { calledFile, readWorkflow } from '../../format/workflow';
+import { calledFile, readWorkflow } from '../../format/read-workflow';
 
 export const checks: FindingChecks = async ({ text, beside }) => {
   const workflow = readWorkflow(text);

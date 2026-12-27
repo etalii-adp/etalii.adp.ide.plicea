@@ -12,7 +12,8 @@ import {
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
-import type { AgentMessage, ConversationInfo, Done, Item } from '../views';
+import type { AgentMessage, ConversationInfo, Done } from '../views/documents';
+import type { Item } from '../views';
 import type { SolutionStore } from './solution';
 
 const info = (summary: ConversationSummary): ConversationInfo => ({

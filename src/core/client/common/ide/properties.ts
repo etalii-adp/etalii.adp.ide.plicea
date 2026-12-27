@@ -4,7 +4,6 @@ import { iconPick, setMode } from './explorer';
 import { iconColour, KINDS } from './kinds';
 import {
   embedded,
-  fileOf,
   filesOf,
   AS_CHECKED_OUT,
   linkedIn,
@@ -13,10 +12,10 @@ import {
   ownerOf,
   lockedWhy,
   repositoryOf,
-  tabOf,
   unwritable,
   wrapsFolder,
 } from './model';
+import { fileOf, tabOf } from './model/shown-items';
 import { pagePortal } from './portal';
 import { toolHost } from './tool-host';
 import { act, openedProject, refused } from './storage';

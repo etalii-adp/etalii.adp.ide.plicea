@@ -2,12 +2,13 @@
    with every atom given a place (an atom its file places nowhere is placed as a chemist would draw it, and keeps its
    mark unplaced until it is written), and what is wrong in it. The last text read is kept, so that the many draws of
    one text (a hover, a selection, another's pointer) read it once. */
-import { readCml, type CmlDocument } from '../format/read';
+import { readCml } from '../format/read-cml';
+import type { CmlDocument } from '../format/read';
 import { bondLengthOf, structureOf, type Structure } from '../format/model';
-import { placeMissing } from '../format/layout';
+import { placeMissing } from '../format/place-missing';
 import { findingsOf, type CmlFinding } from '../format/findings';
 import { settle } from '../format/edit';
-import { written } from '../format/write';
+import { written } from '../format/written';
 
 export interface Read {
   text: string;

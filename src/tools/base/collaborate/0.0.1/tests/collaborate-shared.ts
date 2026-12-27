@@ -1,14 +1,14 @@
 /* A host who shares a part of an example and a guest who opens its link, for the tests of what a collaboration shares
    (spec 102): the host is a page of the program on a clone of the example, the guest the backend of the shared view. */
-import type { AnyHosting } from '../client/session';
+import type { AnyHosting } from '../client/hostings';
 import assert from 'node:assert/strict';
 import { after } from 'node:test';
-import type { SharedPage } from '../../../../../core/client/contract/contract';
+import type { SharedPage } from '../../../../../core/client/contract/page-reach';
 import { ScopeGuestBackend } from '../../../../../core/service/backends/guest/scope';
 import { Storage, type Item, type ProjectStorage } from '../../../../../core/storage';
-import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest/guest-collaboration';
 import { linkOf } from '../../../../../core/storage/collaborate/link';
-import { Hostings } from '../client/session';
+import { Hostings } from '../client/hostings';
 import { sharedFormOf } from '../service/forms';
 import { guestServer, realOpened, realUntil as until, Room } from '../../../../../../test/support/for-tools';
 

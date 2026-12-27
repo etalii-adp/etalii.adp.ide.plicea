@@ -8,7 +8,8 @@ import {
   type StatusSnapshot,
 } from '../gen/adp/storage/v1/status_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Done, Item, ItemChecked, Problem, Severity } from '../views';
+import type { Done } from '../views/documents';
+import type { Item, ItemChecked, Problem, Severity } from '../views';
 import type { SolutionStore } from './solution';
 
 const severities: Record<number, Severity> = {

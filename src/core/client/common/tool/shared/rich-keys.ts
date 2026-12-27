@@ -84,7 +84,7 @@ function placeAt(x: number, y: number): { node: Node; offset: number } | null {
 function caretOnLine(block: HTMLElement, x: number, last: boolean): void {
   block.scrollIntoView({ block: 'nearest' });
   block.closest<HTMLElement>('.rich-block')?.focus({ preventScroll: true });
-  const edge = placeOf(block, last ? (block.textContent?.length ?? 0) : 0);
+  const edge = placeOf(block, last ? block.textContent.length : 0);
   const range = document.createRange();
   range.setStart(edge.node, edge.offset);
   const line = caretRect(range);
@@ -129,7 +129,7 @@ export function crossed(block: HTMLElement, key: string, goal: { x: number | nul
     goal.x = null;
     const forward = key === 'ArrowRight';
     const at = caretOffset(block, selection);
-    if (forward ? at < (block.textContent?.length ?? 0) : at > 0) {
+    if (forward ? at < block.textContent.length : at > 0) {
       return false;
     }
     const next = neighbour(block, !forward);
@@ -138,7 +138,7 @@ export function crossed(block: HTMLElement, key: string, goal: { x: number | nul
     }
     next.scrollIntoView({ block: 'nearest' });
     next.focus({ preventScroll: true });
-    const place = placeOf(next, forward ? 0 : (next.textContent?.length ?? 0));
+    const place = placeOf(next, forward ? 0 : next.textContent.length);
     selection.collapse(place.node, place.offset);
     return true;
   }
@@ -222,7 +222,7 @@ export function quoteParagraph(paragraph: HTMLElement, quote: HTMLElement): 'spl
   const selection = getSelection();
   if (!paragraph.textContent && !paragraph.querySelector('img, .rich-keep, .rich-alt')) {
     paragraph.remove();
-    if (!quote.textContent?.trim() && !quote.querySelector('img, .rich-keep, .rich-alt')) {
+    if (!quote.textContent.trim() && !quote.querySelector('img, .rich-keep, .rich-alt')) {
       quote.remove();
     }
     return 'left';
@@ -251,7 +251,7 @@ export function emptyItem(item: HTMLElement): 'next' | 'left' | undefined {
   const list = item.parentElement;
   if (
     !list ||
-    item.textContent?.trim() ||
+    item.textContent.trim() ||
     item.querySelector('img, .rich-keep, .rich-alt, ul, ol') ||
     list.parentElement?.closest('li')
   ) {

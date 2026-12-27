@@ -91,13 +91,7 @@ export const escaped = (value: string): string =>
 
 /** The line and column of an offset, from 1. */
 export function placeOf(text: string, offset: number): XmlPlace {
-  let line = 1;
-  let start = 0;
-  for (let at = text.indexOf('\n'); at >= 0 && at < offset; at = text.indexOf('\n', at + 1)) {
-    line++;
-    start = at + 1;
-  }
-  return { line, column: offset - start + 1 };
+  return placesOf(text)(offset);
 }
 
 /* what is being read of an element until its end tag */
@@ -106,8 +100,25 @@ interface Open {
   local: string;
   namespace?: string;
   tag: Span;
+  place: XmlPlace;
   attributes: XmlAttribute[];
   children: XmlNode[];
+}
+
+/* the line and column, from 1, of offsets that are asked for from the first to the last: each line is counted once,
+   since counting from the start of the text for each element makes a file of many thousands of them wait minutes */
+function placesOf(text: string): (offset: number) => XmlPlace {
+  let line = 1;
+  let start = 0;
+  let next = text.indexOf('\n');
+  return offset => {
+    while (next >= 0 && next < offset) {
+      line++;
+      start = next + 1;
+      next = text.indexOf('\n', start);
+    }
+    return { line, column: offset - start + 1 };
+  };
 }
 
 /* saxes counts its position in characters; a character outside the Basic Multilingual Plane (the mathematical
@@ -131,6 +142,7 @@ function offsetsOf(text: string): (position: number) => number {
 export function readXml(text: string): XmlDocument {
   const parser = new SaxesParser({ xmlns: true, position: true });
   const offset = offsetsOf(text);
+  const place = placesOf(text);
   const stack: Open[] = [];
   let root: XmlElement | undefined;
   let fault: XmlFault | undefined;
@@ -152,9 +164,10 @@ export function readXml(text: string): XmlDocument {
     const span = { start: tagStart, end: offset(parser.position) };
     stack.push({
       name: tag.name,
-      local: tag.local ?? tag.name.replace(/^.*:/, ''),
+      local: tag.local,
       ...(tag.uri ? { namespace: tag.uri } : {}),
       tag: span,
+      place: place(span.start),
       attributes: attributesOf(text, span),
       children: [],
     });
@@ -191,7 +204,6 @@ export function readXml(text: string): XmlDocument {
     }
     const end = offset(parser.position);
     const close = tag.isSelfClosing ? undefined : { start: text.lastIndexOf('</', end - 1), end };
-    const place = placeOf(text, open.tag.start);
     const element: XmlElement = {
       kind: 'element',
       name: open.name,
@@ -202,7 +214,7 @@ export function readXml(text: string): XmlDocument {
       span: { start: open.tag.start, end },
       tag: open.tag,
       ...(close ? { close } : {}),
-      ...place,
+      ...open.place,
     };
     if (stack.length) {
       present(stack.at(-1), 'stack.at(-1)').children.push(element);

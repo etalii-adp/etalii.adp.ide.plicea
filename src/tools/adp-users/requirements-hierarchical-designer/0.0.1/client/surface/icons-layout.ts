@@ -107,7 +107,7 @@ function readFonts(box: Element) {
   const title = box.querySelector('.hs-title');
   if (number !== null && title !== null) {
     const font = fontOf(number);
-    const measured = textWidth(number.textContent ?? '', font);
+    const measured = textWidth(number.textContent, font);
     const drawn = number.getBoundingClientRect().width;
     fonts = { number: font, title: fontOf(title), numberScale: measured && drawn > measured ? drawn / measured : 1 };
   }

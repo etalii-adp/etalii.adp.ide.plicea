@@ -1,7 +1,7 @@
 /* History: the commands that changed the project, taking the last one back, and doing it again. */
 import { History, HistorySnapshotSchema, type HistorySnapshot } from '../gen/adp/storage/v1/history_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Done } from '../views';
+import type { Done } from '../views/documents';
 
 /* What Undo and Redo of a project would do, and the calls that do it. */
 export class HistoryStore {

@@ -8,7 +8,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { starterOf } from '../../src/core/service/common/starters';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
-import { isOwnAdp } from '../../src/core/storage/rules';
+import { isOwnAdp } from '../../src/core/storage/rules/names-and-paths';
 import { exampleServer, hierarchy } from './support';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });
@@ -97,7 +97,18 @@ test('every document of the example is kept and read back as what its tool read'
     assert.ok(file.endsWith('\n') && !file.includes('\r'), `${item.name}: its file does not end in one line end`);
     assert.equal(readOf(kind, file), read, `${item.name}: its document is not what was kept`);
   }
-  for (const tool of ['flow', 'onto', 'schema', 'page', 'dash', 'form', 'check', 'markdown', 'code']) {
+  for (const tool of [
+    'flow',
+    'onto',
+    'schema',
+    'page',
+    'rdl-report',
+    'jrxml-report',
+    'form',
+    'check',
+    'markdown',
+    'code',
+  ]) {
     assert.ok(tools.has(tool), `no document of the example is of the tool ${tool}`);
   }
 });

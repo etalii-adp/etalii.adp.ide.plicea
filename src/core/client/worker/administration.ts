@@ -6,7 +6,8 @@
 import { cp, readdir, rm, stat } from 'node:fs/promises';
 import { readText, writeTo } from '../../files';
 import { StartCode, type Clock } from '../../service/workspace/accounts';
-import { makeAdmin, type AdminPortal } from '../../service/workspace/admin/service';
+import { makeAdmin } from '../../service/workspace/admin/make-admin';
+import type { AdminPortal } from '../../service/workspace/admin/service';
 import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';

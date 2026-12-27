@@ -29,7 +29,9 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, CANVAS, useCausalLoops } from './opened';
+import { viewWith, CANVAS } from './opened';
+import type { Together } from './canvas-of';
+import { useCausalLoops } from './use-causal-loops';
 import { present } from '../../../../../core/platform/present';
 
 export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Together }): VNode => {

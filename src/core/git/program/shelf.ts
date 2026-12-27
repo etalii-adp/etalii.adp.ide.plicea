@@ -2,6 +2,7 @@
    the files, as a JetBrains IDE has it. It is the IDE's own and nothing of git's: a person's, of one project, kept in
    the data folder of the system as a patch per file, and in no repository. A shelved change that was unshelved or
    deleted is listed as deleted until it is restored or deleted for good. */
+import { perhaps } from '../../platform/present';
 import { log } from '../../log';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -55,7 +56,7 @@ export function shelfOf(kept: string | null): Shelf {
   }
   const shelved: Shelved[] = [];
   for (const one of read && typeof read === 'object' && Array.isArray(read.shelved) ? read.shelved : []) {
-    if (!one || !text(one.id) || !/^[a-z0-9]+$/i.test(one.id) || !text(one.name)) {
+    if (!perhaps(one) || !text(one.id) || !/^[a-z0-9]+$/i.test(one.id) || !text(one.name)) {
       continue;
     }
     if (shelved.some(other => other.id === one.id)) {
@@ -63,7 +64,7 @@ export function shelfOf(kept: string | null): Shelf {
     }
     const files: ShelvedFile[] = [];
     for (const file of Array.isArray(one.files) ? one.files : []) {
-      if (file && text(file.path) && text(file.patch) && PATCH.test(file.patch) && ChangeState[file.state]) {
+      if (perhaps(file) && text(file.path) && text(file.patch) && PATCH.test(file.patch) && ChangeState[file.state]) {
         files.push({
           path: file.path,
           ...(text(file.previous) ? { previous: file.previous } : {}),

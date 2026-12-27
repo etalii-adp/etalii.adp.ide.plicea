@@ -1,7 +1,7 @@
 /* What the browser keeps of the New Project wizard for the person who is signed in (etalii.adp spec 125,
    contracts/kept-answers.md): read with suspicion, written whole, forgotten in one act. What is kept and the rules it
    is held to are plain values of wizard-answers.ts; this is the one place that reads and writes them. */
-import { wizardKept } from '../../storage/local';
+import { wizardKept } from '../../storage/local/session-kept';
 import { entryOf, KEPT_VERSION, type KeptEntry } from './wizard-answers';
 
 export interface Kept {

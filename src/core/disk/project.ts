@@ -8,10 +8,10 @@ import {
   PREVIEW_FILE,
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
-} from '../storage/rules';
+} from '../storage/rules/names-and-paths';
 import { duplicateIds, join, kindError, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
 import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
-import { readSettings, readUserSettings, writeSettings, writeUserSettings } from './settings';
+import { readSettings, readUserSettings, writeSettings, writeUserSettings } from './write-settings';
 import type { Entry, Settings, UserSettings } from '../platform/adp-file';
 import { readDocument, stampDocument } from '../loader/documents';
 import { toolOf as typeOf } from '../platform/kind';

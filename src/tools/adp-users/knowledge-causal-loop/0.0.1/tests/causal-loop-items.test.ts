@@ -40,7 +40,7 @@ test('a variable that takes a new id takes it in loops and scenarios too, and le
   assert.equal(updated.variables[0].name, 'Need');
   assert.deepEqual(updated.loops[0].members, ['d2']);
   assert.equal(updated.scenarios?.[0]?.values?.[0]?.variable, 'd2');
-  assert.deepEqual(updated.scenarios?.[0]?.loops?.[0]?.members, ['d2']);
+  assert.deepEqual(updated.scenarios[0].loops?.[0]?.members, ['d2']);
   assert.equal(DOC.variables[0].id, 'demand');
 });
 

@@ -30,7 +30,6 @@ test('two nodes of two mind maps are linked, and a rename of one is made in the 
     listed.find(one => one.itemId === second.id),
     'listed.find(one => one.itemId === second.id)',
   );
-  assert.ok(ofFirst && ofSecond, 'both mind maps are listed');
   const shift = present(
     ofFirst.items.find(one => one.name === 'Shift the load'),
     "ofFirst.items.find(one => one.name === 'Shift the load')",

@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import { usdAgent } from '../backend/agent';
 import { holdStill, keyPlace, keyTimes, placePrim, removeKey, setKey, stillPlace, unkeyPlace } from '../usd/edit';
-import { metaOf, readUsd, type UsdLayer, type UsdPrim } from '../usd/read';
+import { metaOf, type UsdLayer, type UsdPrim } from '../usd/read';
+import { readUsd } from '../usd/read-usd';
 import { codeAfter, timingOf, transformOf } from '../usd/xform';
 import { LAYER } from './samples';
 

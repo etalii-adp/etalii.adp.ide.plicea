@@ -1,6 +1,6 @@
 /* What a language is to the diagram: its words. The tool of a language says them (as code-net-dependencies), and brings
    the reader of its source as a call of its service (calls.ts). */
-import type { LifeWords } from './composition';
+import type { LifeWords } from './composition/examined';
 
 export interface DependenciesLanguage {
   /* as the file of the diagram names it */

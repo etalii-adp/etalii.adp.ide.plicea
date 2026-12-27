@@ -5,7 +5,8 @@
 import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Hostings, type Page } from '../client/session';
+import { Hostings } from '../client/hostings';
+import type { Page } from '../client/session';
 import type { Item } from '../../../../../core/client/common/ide/types';
 import type { CanvasDocument } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { CANVAS_LINES, canvasDocOf, canvasOfLine, canvasSharedOf } from '../service/canvas';

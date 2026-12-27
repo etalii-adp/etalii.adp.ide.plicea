@@ -4,24 +4,10 @@
    written, where any of them changed meanwhile. An edit that cannot be written is said in the Problems, never
    elsewhere, as is one made while the score is no whole text of LilyPond. */
 import { KEYS, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
-import {
-  addDot,
-  addStaff,
-  removeStaff,
-  addMark,
-  alterBy,
-  addSlur,
-  durationText,
-  removeMarks,
-  setDuration,
-  makeChord,
-  splitVoices,
-  toRests,
-  transpose,
-  typedAfter,
-  type Edited,
-  type Texts,
-} from '../format/edit';
+import { addDot, alterBy, makeChord, splitVoices, typedAfter } from '../format/edit';
+import { addStaff, removeStaff } from '../format/staves';
+import { addMark, addSlur, removeMarks, setDuration, toRests, transpose } from '../format/pitches-and-durations';
+import { durationText, type Edited, type Texts } from '../format/settled';
 import { readLily } from '../format/syntax';
 import { ownerOf, scoreOf, showAhead } from './shared';
 import { present } from '../../../../../core/platform/present';

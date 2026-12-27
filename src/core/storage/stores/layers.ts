@@ -2,10 +2,11 @@
    project set, as the storage keeps them, told again when another window or person changed one. A person's own level
    is not here: it is kept with the identity's settings (local.ts, `values`). */
 import { Layer, Layers, LayersSnapshotSchema, type LayersSnapshot } from '../gen/adp/storage/v1/layers_pb';
-import type { LentImports, ToolVersionThere } from '../../loader/loaded';
+import type { LentImports } from '../../loader/package-said';
+import type { ToolVersionThere } from '../../loader/tool-sets';
 import type { ToolNeed } from '../../platform/kind';
 import type { Link, ProjectCall } from '../link';
-import type { Done } from '../views';
+import type { Done } from '../views/documents';
 import { drop } from '../../platform/drop';
 
 /* the levels that are kept by a project's storage */

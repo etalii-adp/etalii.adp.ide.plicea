@@ -10,7 +10,7 @@ import type { Lines, Shared, SharedForm, Sharing, Welcomed } from '../../../../i
 import { besidePath, filesOf } from '../gltf/findings';
 import { glbOf, glbParts, gltfOf, isGlb, isObject, type GltfJson } from '../gltf/read';
 import { filesNamed, leavesProject, relative } from '../usd/findings';
-import { readUsd } from '../usd/read';
+import { readUsd } from '../usd/read-usd';
 
 /* the most of a .glb file a message of a collaboration carries, in characters of base64 */
 export const MOST_SHARED = 900_000;

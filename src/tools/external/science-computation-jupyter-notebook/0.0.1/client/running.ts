@@ -54,7 +54,7 @@ export interface RunState {
 export const ways = pageWays;
 
 /* a notebook's running, while the page is open */
-class Session {
+export class Session {
   private kernel: Kernel | undefined;
   private stopWatching: (() => void) | undefined;
   private queue: Asked[] = [];

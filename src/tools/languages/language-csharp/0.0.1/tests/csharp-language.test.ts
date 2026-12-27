@@ -11,7 +11,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import {
   languageDisposed,
   type LanguageAction,
@@ -109,11 +110,11 @@ test('it serves C# files, can run code of the project, reports no use and is a p
   assert.deepEqual([...named.serves], ['.cs']);
   assert.deepEqual(Object.keys(service.found), [SETTING.program, SETTING.dotnet]);
   assert.equal(said.program?.runsCode, true);
-  const started = said.program?.arguments ?? [];
+  const started = said.program.arguments;
   assert.equal(started[started.indexOf('--telemetryLevel') + 1], 'off');
   assert.ok(started.includes('--stdio'));
   assert.ok(!started.includes('--autoLoadProjects'), 'it is told what to open');
-  assert.equal(said.program?.env?.DOTNET_CLI_TELEMETRY_OPTOUT, '1');
+  assert.equal(said.program.env?.DOTNET_CLI_TELEMETRY_OPTOUT, '1');
   assert.equal(said.id('Program.cs'), 'csharp');
   assert.equal(tag, 'preview');
   assert.equal(service.calls.trust?.agent, undefined, 'the agent cannot trust a project');
@@ -233,7 +234,7 @@ test(
       host,
     );
     assert.equal(places[0]?.file, 'Program.cs');
-    assert.equal(places[0]?.line, 5);
+    assert.equal(places[0].line, 5);
     const described = await call<LanguageDescribed | null>(
       'describe',
       { file: 'Program.cs', line: 9, column: 26, version: 2 },
@@ -290,14 +291,14 @@ test(
     };
     const did = await call<LanguageRenamed>(
       'fix',
-      { ...place, fix: remove?.id, title: remove?.title, apply: true },
+      { ...place, fix: remove.id, title: remove.title, apply: true },
       writing,
     );
     assert.deepEqual(did, { files: [{ file: 'Program.cs', changes: 1 }], applied: true });
     assert.deepEqual(written, [{ 'Program.cs': TEXT }]);
     const whole = await call<LanguageRenamed>(
       'fix',
-      { ...place, fix: all?.nested?.[0]?.id, title: 'In this file', apply: false },
+      { ...place, fix: all.nested[0].id, title: 'In this file', apply: false },
       writing,
     );
     assert.deepEqual(whole.files, [{ file: 'Program.cs', changes: 1 }]);

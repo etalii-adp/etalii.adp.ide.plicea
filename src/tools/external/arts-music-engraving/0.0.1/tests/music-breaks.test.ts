@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { readFile, type Reference } from './reference/compare';
-import { engrave } from '../client/engrave/engrave';
+import { engrave } from '../client/engrave/engrave-score';
 import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
 
 const FOLDER = 'src/tools/external/arts-music-engraving/0.0.1/tests/reference/json';

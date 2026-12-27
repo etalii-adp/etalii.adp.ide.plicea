@@ -78,10 +78,10 @@ Every line of the file is whole by itself: a key with its value, a key that star
 id: 0a1b2c3d4e5f6a7b8c9d0e1f2
 name: "Data"
 kind: adp/structure-area@0.0.1
-accepts: [adp/data-pipeline, adp/analysis-query]
+accepts: [adp/data-pipeline, adp/data-query-sql]
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
-  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }
 canvas:
   - { place: 0c5f1d3e8a9b47d2a6e0f1b2c, x: 0, y: 95 }
   - { from: 0c5f1d3e8a9b47d2a6e0f1b2c, to: 0b7e2a4c9d1f43e8b5a6c7d8e }
@@ -95,7 +95,7 @@ A YAML list in block style, each entry one line in flow style. There are three f
 ```yaml
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
-  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }
   - { id: 0a1b2c3d4e5f6a7b8c9d0e1f2, file: setup.sql, name: "setup.sql", kind: adp/structure-file@0.0.1 }
   - { id: cj8pkwig2c0z648oyjl1ljawa, file: risks.adp }
 ```
@@ -1055,3 +1055,26 @@ effects:
 ```
 
 A binary USD scene (`adp/scene-usd-binary`) is one `.usdz`, `.usdc` or `.usd` file: a package, which is a zip archive that holds a layer first and the pictures it uses, each kept as it is, or a crate file, the binary form of a layer. Plicea reads it to show it and never writes it. A file that is none of these is an error in the Problems, and so are a crate file that cannot be read, a package whose first file is no layer and a file of a package that is compressed; a file of a package that does not start at a multiple of 64 bytes is a warning.
+
+## 24. A building information model: an IFC file as it is
+
+A BIM Model (`adp/construction-bim-ifc`) is one IFC file, an element of its level: an `.ifc` file, the text form of STEP (ISO 10303-21), or an `.ifcxml` file, the same model as XML. A new one is an `.ifc` file of IFC4; a file of IFC2x3 or IFC4x3 stays what it is. Plicea adds no file beside it and nothing to the format:
+
+- An element is known by the number of its entity in the file (`#120`) while it is open, and by its `GlobalId` to other programs. Both stay as they are.
+- A change is written over just the entities it concerns. The rest of the file, with its comments and what another program keeps in it, stays to the character. New entities come after the last one, one a line; in ifcXML what is added comes at the end of the document.
+- Lengths are kept in the unit the file counts in, and shown in metres.
+- A parameter is a property of the project in the property set `Plicea_Parameters`: a length or a number, with its formula, where it has one, as the description of the property (`=FloorHeight - 0.25`).
+- A measure that follows a formula is named in the property set `Plicea_Formulas` of its element, its type or its storey, with the formula as its text. The shape in the file is always the one the formula last came to, so a program that knows nothing of the sets shows the building as it is.
+- While others work on the same file in a collaboration, what is added takes its numbers from a random place further on, so that two people who add at the same moment do not give the same ones.
+
+## 25. A report: an RDL or a JRXML file as it is
+
+An RDL report (`adp/reporting-rdl`) is one `.rdl` file, an element of its level, in Microsoft's Report Definition Language, as SQL Server Reporting Services, Report Builder and Power BI's paginated reports read it. A JRXML report (`adp/reporting-jrxml`) is one `.jrxml` file as JasperReports reads it. Plicea adds nothing of its own to either format:
+
+- A change is written over just the elements and attributes it concerns. The rest of the file, with its comments, its line ends and what another program keeps in it, stays to the character.
+- The rows a person gives a report are in the report itself, in the way its own program reads: in RDL as an `XmlData` query of an XML data source, in JRXML as the text a `CSV_READER` parameter reads. A CSV, JSON or XML file a JRXML report names is read from beside it, and its rows are changed there.
+- A data set that asks a server keeps its query, which Plicea does not run. The rows shown in its place are a sample, kept in a property of the data set that the report's own program passes over.
+- A part of an RDL report is known by its `Name`. One that is linked with an item of another document gets a name made of that id: `id_` and its 25 characters. A part of a JRXML report is known by its `uuid`, which is its id in Plicea too, written as Plicea writes ids.
+- A JRXML file is read and written in the form it has: that of version 6, with an element for each kind of item, or that of version 7, with `<element kind="...">`. A new report is in the form of version 6.
+
+What cannot be read, an expression that asks for a field, a data set, a parameter or a variable that is not there, and what the report's own program refuses, as an item that reaches below its band in JRXML, are errors in the Problems, each on its line. An expression that Plicea does not work out, a part it does not show and a data set without rows are warnings.

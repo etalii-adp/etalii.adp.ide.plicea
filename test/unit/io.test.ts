@@ -6,7 +6,8 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { files, networkOf, offerIo, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { networkOf, offerIo, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
 
 test('a file is read, and asked about, by the absolute path the program gave', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'adp-io-'));
@@ -42,6 +43,24 @@ test('a tool runs a command it declares, with its arguments as a list, in a fold
   );
   assert.equal(quoted.out, 'a; echo b');
 });
+
+test(
+  'what is written to a command that no longer listens is lost, and Plicea runs on',
+  { skip: process.platform === 'win32' },
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), 'adp-io-write-'));
+    const code = await new Promise<number>((ended, failed) => {
+      const started = processesOf(DECLARING).start(
+        'node',
+        ['-e', "require('node:fs').closeSync(0); console.log('deaf'); setTimeout(() => {}, 300)"],
+        { root, input: true },
+        { out: () => void started.then(({ write }) => write?.('nobody reads this')), exit: ended },
+      );
+      started.catch(failed);
+    });
+    assert.equal(code, 0);
+  },
+);
 
 test('a command a tool does not declare, a folder outside its root and a host that offers none are refused', async () => {
   const root = await mkdtemp(join(tmpdir(), 'adp-io-root-'));

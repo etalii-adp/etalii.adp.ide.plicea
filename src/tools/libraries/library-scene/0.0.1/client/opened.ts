@@ -35,7 +35,8 @@ import {
 } from './adapter';
 import type { Files } from './gltf-stage';
 import { threeKit } from './three';
-import { dispose, Viewport, type HandleMode } from './viewport';
+import { dispose, type HandleMode } from './viewport';
+import { Viewport } from './viewport/viewport-class';
 import { asText } from '../../../../../core/platform/as-text';
 
 /* the ways to work, as the Toolbox offers them: what the handles of the viewport do to what is selected */
@@ -215,7 +216,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
 
   /* what is drawn is built again whenever the text is another */
   useEffect(() => {
-    let stale = false;
+    let stale = false as boolean;
+    const isStale = (): boolean => stale;
     if (unreadable !== undefined || !element.current) {
       return undefined;
     }
@@ -252,7 +254,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
         const made = await adapter.build(kit, parsed, files, () => {
           view.changed();
         });
-        if (stale) {
+        if (isStale()) {
           dispose(made.root);
           return;
         }
@@ -386,16 +388,11 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
       setTimed({ clip: clip.id, seconds: at, playing: false });
     }
   };
-  /* The Properties read the moment that shows: it is kept for them, and they are drawn again once it stands still.
-     They are asked to once this effect is over, and never within it: an effect that is still owed runs at the start
-     of the next drawing of this view, and the window draws the document again with the Properties, at once, which
-     inside a drawing of that same document left the whole view on the page twice. */
+  /* the Properties read the moment that shows: it is kept for them, and they are drawn again once it stands still */
   keepMoment(item.id, { clip: timed.clip, seconds: timed.seconds });
   useEffect(() => {
     if (!timed.playing && ids.length) {
-      queueMicrotask(() => {
-        host.shell.redraw({ view: false, sheet: true });
-      });
+      host.shell.redraw({ view: false, sheet: true });
     }
   }, [timed.seconds, timed.playing, timed.clip]);
   const moment = { clip: timed.clip, seconds: timed.seconds };

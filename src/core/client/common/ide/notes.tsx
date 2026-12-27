@@ -5,7 +5,7 @@ import { ico } from '../symbols';
 import { StickyNote } from '../tool/shared/note.tsx';
 import type { Format } from '../tool/shared/note';
 import { iconColour, KINDS } from './kinds';
-import type { NoteView, NoteActions } from './notes';
+import type { NoteView, NoteActions } from './notes/free-place';
 
 export type { Format };
 

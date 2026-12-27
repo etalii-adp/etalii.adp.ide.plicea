@@ -3,8 +3,59 @@
    (Directory.Packages.props) read with where each part is written and changed by splices, the xUnit tests a C# file holds, what a build and a run
    of tests said, and the calls that build, test, run and stop with the dotnet CLI (whose service side reaches the
    computer through ide-io alone). */
-export * from './slnx';
-export * from './csproj';
+export {
+  type SlnxProject,
+  type SlnxFolder,
+  type SlnxFinding,
+  type Slnx,
+  DEFAULT_BUILD_TYPES,
+  DEFAULT_PLATFORMS,
+  buildTypesOf,
+  platformsOf,
+  slashed,
+  projectNameOf,
+  folderNameOf,
+  folderLabelOf,
+  readSlnx,
+  SlnxRefused,
+  projectOf,
+  addProject,
+  removeProject,
+  moveProject,
+  setProjectAttribute,
+  addFolder,
+} from './slnx';
+export { removeFolder, renameFolder, setConfigurations, newSlnx } from './folders-and-configurations';
+export {
+  type MsProperty,
+  type MsPackage,
+  type MsProjectReference,
+  type MsFinding,
+  type MsProject,
+  readCsproj,
+  OUTPUT_TYPES,
+  type BuildOutput,
+  NULLABLE,
+  propertyOf,
+  outputTypeOf,
+  isTestProject,
+  usesXunit,
+  isRunnable,
+  frameworksOf,
+} from './csproj';
+export {
+  CsprojRefused,
+  setProperty,
+  PACKAGE,
+  VERSION,
+  packageOf,
+  addPackage,
+  setPackageVersion,
+  withoutPackageVersion,
+  removePackage,
+  addProjectReference,
+  removeProjectReference,
+} from './edit-csproj';
 export * from './packages-props';
 export * from './tests-source';
 export { blanked } from './source-text';

@@ -101,7 +101,7 @@ export class Paper {
   placed(key: string): Placed | undefined {
     const node = this.nodes.get(key);
     const root = this.root?.getScreenCTM();
-    const own = node?.getScreenCTM?.();
+    const own = node?.getScreenCTM();
     if (!node || !root || !own) {
       return undefined;
     }

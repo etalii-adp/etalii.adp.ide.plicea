@@ -2,7 +2,8 @@
    one system, both loading VexFlow and Bravura the first time they are asked for. Nothing outside this tool names a
    class of VexFlow. */
 import type { SystemSign } from '../public';
-import { drawSystem, type DrawnSystem } from './draw';
+import { drawSystem } from './draw-system';
+import type { DrawnSystem } from './draw';
 import { measuringCanvas } from './measure';
 import { bravuraOf, type Bravura, type BravuraMetadata } from './metrics';
 

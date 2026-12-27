@@ -46,7 +46,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FLOW-002 | `curly` | error |  |
 | ADP-FLOW-003 | `typescript/switch-exhaustiveness-check` | error |  |
 | ADP-FLOW-004 | `no-fallthrough` | error |  |
-| ADP-FLOW-005 | `typescript/no-unnecessary-condition` | warn | 779 |
+| ADP-FLOW-005 | `typescript/no-unnecessary-condition`, by `scripts/conditions.mjs` | error |  |
 | ADP-FLOW-006 | `no-debugger` | error |  |
 | ADP-FLOW-006 | `no-labels` | error |  |
 | ADP-FLOW-006 | `no-sequences` | error |  |
@@ -116,6 +116,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 
 `plicea/documented-exports` (`scripts/lint-rules.mjs`) refuses an exported function or class with no comment above it that says what it is for (Peter, 2026-12-24); a `/* */` comment counts as well as a `/** */` one, as everywhere in Plicea. The second signature of an overloaded function shares the comment of the first, and a declaration file (`.d.ts`, `.d.mts`) leans on the comments of the module it declares. It holds for interfaces and types too once they are written, with `{ "kinds": [...] }` in `.oxlintrc.json`.
 
+`typescript/no-unnecessary-condition` (ADP-FLOW-005) is run by a script of its own, `scripts/conditions.mjs`, as the last part of `npm run lint` (Peter, 2026-12-26). The compiler gives an entry of a list or a record the type of what it holds, also where there may be none, so the rule would refuse the guards such a read needs. The script runs it with `noUncheckedIndexedAccess` on a copy of the sources, where an entry may be missing, and with every file named: a `page.tsx` beside a `page.ts` is in no pattern of a `tsconfig.json`, and Oxlint reads it without its types. Where a type says that something is there and it may be missing after all, as the clipboard of a browser or what is read from a file, the code says so with `perhaps` (`src/core/platform/present.ts`); a switch that a callback turns is made with `false as boolean`, since the compiler holds it to be false otherwise; and a signal is asked again after an await with `isAborted` (`src/core/platform/aborted.ts`).
+
 Where one of these rules refuses what the code means, a helper says it once:
 
 | Instead of | Write |
@@ -126,6 +128,8 @@ Where one of these rules refuses what the code means, a helper says it once:
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
 Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).
+
+ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
 
 ## What SonarQube finds
 

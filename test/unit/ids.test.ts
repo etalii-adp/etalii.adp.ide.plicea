@@ -144,6 +144,10 @@ const files = (folder: string, keep: (path: string) => boolean): string[] =>
 const ELSEWHERE = new Map([
   ['src/core/platform/ids.ts', 'the one place every id is made'],
   [
+    'src/tools/external/reporting-jrxml/0.0.1/disk/values.ts',
+    'the UUID JasperReports wrote on an item, in the form of an id of Plicea and back; none is made there',
+  ],
+  [
     'src/core/client/worker/shims/crypto.ts',
     "the online version's stand-in for Node's crypto, which passes randomUUID on",
   ],
@@ -166,7 +170,8 @@ test('the sources make no id but through src/core/platform/ids.ts', () => {
   assert.deepEqual(found, []);
   /* and every exception is still needed */
   for (const [file, why] of ELSEWHERE) {
-    assert.match(readFileSync(file, 'utf8'), MADE, `${file} (${why}) makes nothing of the kind any more`);
+    /* search starts at the beginning of each file, where a match would go on from where it found the one before */
+    assert.ok(readFileSync(file, 'utf8').search(MADE) >= 0, `${file} (${why}) makes nothing of the kind any more`);
   }
 });
 

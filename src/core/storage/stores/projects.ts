@@ -8,7 +8,8 @@ import {
 import { REMOTE_LIMIT_MS } from '../backend';
 import type { Link } from '../link';
 import { Listeners } from '../listeners';
-import type { ProjectAnswers, ProjectInfo, WorkspaceInfo } from '../views';
+import type { ProjectAnswers } from '../views/wizard';
+import type { ProjectInfo, WorkspaceInfo } from '../views';
 
 /** The id of the online version's workspace of the published examples (etalii.adp spec 105, amendment 2). */
 export const EXAMPLES_WORKSPACE = 'examples';

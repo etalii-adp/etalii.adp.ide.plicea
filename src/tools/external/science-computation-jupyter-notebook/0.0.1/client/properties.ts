@@ -236,7 +236,7 @@ function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBo
   const kernel = kernelOf(notebook);
   const title = typeof notebook.metadata.title === 'string' ? notebook.metadata.title : '';
   const authors = Array.isArray(notebook.metadata.authors)
-    ? (notebook.metadata.authors as Array<{ name?: unknown }>)
+    ? (notebook.metadata.authors as Array<{ name?: unknown } | null>)
         .map(one => (typeof one?.name === 'string' ? one.name : ''))
         .filter(Boolean)
     : [];

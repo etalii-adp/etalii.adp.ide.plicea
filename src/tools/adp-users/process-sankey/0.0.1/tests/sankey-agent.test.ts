@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { SankeyDocument } from '../document';
-import { findingsOf } from '../client/operations';
+import { findingsOf } from '../client/thickness-and-findings';
 import { laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { present } from '../../../../../core/platform/present';

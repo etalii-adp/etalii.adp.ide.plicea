@@ -2,10 +2,17 @@
    disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
    reads no disk and writes nothing. */
 import { shortGuidOf } from '../storage/ids';
-import { isAdpDocument, isOwnAdp, keptNames, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
+import {
+  isAdpDocument,
+  isOwnAdp,
+  keptNames,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  USER_SETTINGS_FILE,
+} from '../storage/rules/names-and-paths';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
-import type { Read } from './settings';
+import type { Read } from './pairs-of';
 import type { Settings } from '../platform/adp-file';
 import type { DocumentIdentity } from '../platform/adp-file';
 import { toolOf as typeOf } from '../platform/kind';

@@ -4,7 +4,7 @@
    nothing, and its tool says so itself. */
 import { once, userTools } from '../../loader/set';
 import { writeDocument, type AdpDocument } from '../../loader/documents';
-import { isOwnAdp } from '../../storage/rules';
+import { isOwnAdp } from '../../storage/rules/names-and-paths';
 import { kinds } from './catalogue/kinds';
 import type { NewFolder } from '../../platform/kind';
 import { present } from '../../platform/present';

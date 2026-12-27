@@ -9,36 +9,21 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { addAfter, addDot, makeChord, splitVoices, startOfEmpty, alterBy, typedAfter } from '../format/edit';
 import {
-  addAfter,
-  addDot,
   addMark,
   addSlur,
-  addStaff,
-  removeStaff,
-  makeChord,
-  splitVoices,
-  startOfEmpty,
-  alterBy,
-  fromKey,
   removeMarks,
-  scoreOfTexts,
-  setClef,
-  setDirection,
   setDuration,
-  setKey,
-  setLyrics,
   setPitches,
-  setStaffName,
-  setTime,
   toRests,
   transpose,
-  typedAfter,
-  type Edited,
-  type Texts,
-} from '../format/edit';
+} from '../format/pitches-and-durations';
+import { addStaff, removeStaff } from '../format/staves';
+import { fromKey, scoreOfTexts, type Edited, type Texts } from '../format/settled';
+import { setClef, setDirection, setKey, setLyrics, setStaffName, setTime } from '../format/staves-and-signs';
 import { MARKS } from '../format/marks';
-import { eventsOf } from '../model/place';
+import { eventsOf } from '../model/place-score';
 import type { MusicEvent, Staff, StaffGroup } from '../model/types';
 import { newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
@@ -110,7 +95,7 @@ function engraves(texts: Texts, what: string): void {
       cwd: folder,
       encoding: 'utf8',
     });
-    const errors = (run.stderr ?? '').split('\n').filter(line => line.includes(' error: '));
+    const errors = run.stderr.split('\n').filter(line => line.includes(' error: '));
     assert.ok(run.status === 0 && !errors.length, `${what}: LilyPond says\n${run.stderr}\n${texts.get('')}`);
   } finally {
     rmSync(folder, { recursive: true, force: true });

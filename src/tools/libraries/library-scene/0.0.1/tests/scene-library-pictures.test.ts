@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
-import { gltfAgent, usdAgent } from '../backend/agent';
+import { gltfAgent } from '../backend/gltf-agent';
+import { usdAgent } from '../backend/agent';
 import { pictureOf, setPicture } from '../gltf/edit';
-import { assetFindings } from '../gltf/findings';
+import { assetFindings } from '../gltf/asset-findings';
 import { gltfOf } from '../gltf/read';
-import { materialPicture, setMaterialPicture } from '../usd/edit';
+import { materialPicture, setMaterialPicture } from '../usd/materials';
 import { layerFindings } from '../usd/findings';
-import { readUsd } from '../usd/read';
+import { readUsd } from '../usd/read-usd';
 import { triangleGltf } from './samples';
 
 const SCENE = [
@@ -48,23 +49,23 @@ test('a glTF material is given a picture, and the image and the texture of a fil
   assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
   assert.deepEqual(setPicture(json, 'materials/0', 'colour', 'textures/steel.png'), ['materials/0']);
   assert.equal(json.images?.length, images + 1);
-  assert.equal(json.images?.[images]?.uri, 'textures/steel.png');
+  assert.equal(json.images[images]?.uri, 'textures/steel.png');
   assert.equal(pictureOf(json, 'materials/0', 'colour'), `images/${images}`);
   const texture = present(json.materials?.[0]?.pbrMetallicRoughness?.baseColorTexture?.index, 'texture');
   assert.equal(json.textures?.[texture]?.source, images);
   /* the same file for its glow: no second image, no second texture */
   setPicture(json, 'materials/0', 'glow', 'textures/steel.png');
-  assert.equal(json.images?.length, images + 1);
+  assert.equal(json.images.length, images + 1);
   assert.equal(json.materials?.[0]?.emissiveTexture?.index, texture);
   setPicture(json, 'materials/0', 'bumps', 'textures/steel bumps.jpg');
-  assert.equal(json.images?.[images + 1]?.uri, 'textures/steel%20bumps.jpg');
+  assert.equal(json.images[images + 1]?.uri, 'textures/steel%20bumps.jpg');
   assert.deepEqual(
     assetFindings(json, false).filter(one => one.severity === 'error' && !/not there|is not among/.test(one.message)),
     [],
   );
   setPicture(json, 'materials/0', 'colour', null);
   assert.equal(pictureOf(json, 'materials/0', 'colour'), '');
-  assert.equal(json.materials?.[0]?.pbrMetallicRoughness?.baseColorTexture, undefined);
+  assert.equal(json.materials[0].pbrMetallicRoughness?.baseColorTexture, undefined);
   assert.throws(
     () => setPicture(json, 'materials/0', 'colour', '../steel.png'),
     /beside the model or under its folder/,

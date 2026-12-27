@@ -12,7 +12,8 @@ import {
 } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { iconLibrary } from '../../../symbols';
 import { BRIEF, briefKind, defaultAccepts, kinds, options, words } from './kinds';
-import { areas, fields, questions, recipes, sizes, tools, WIZARD_VERSION } from './wizard';
+import { areas, fields, questions, recipes, sizes, tools } from './wizard';
+import { WIZARD_VERSION } from './wizard-shapes';
 import { hosting } from '../../example/gen/hosting';
 
 /* changes when anything in this folder does */

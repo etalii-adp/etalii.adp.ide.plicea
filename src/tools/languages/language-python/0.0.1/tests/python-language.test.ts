@@ -7,7 +7,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import {
   languageDisposed,
   type LanguageDescribed,
@@ -86,8 +87,8 @@ test(
     const found = to.found.get('Python')?.get('sums.py') ?? [];
     assert.equal(found.length, 1);
     assert.equal(found[0]?.severity, 'error');
-    assert.equal(found[0]?.line, 5);
-    assert.match(found[0]?.message ?? '', /int|str/);
+    assert.equal(found[0].line, 5);
+    assert.match(found[0].message, /int|str/);
 
     const state = await call<LanguageStateOf>('state', {}, host);
     assert.equal(state.state, 'running');
@@ -107,7 +108,7 @@ test(
       host,
     );
     assert.equal(places[0]?.file, 'sums.py');
-    assert.equal(places[0]?.line, 1);
+    assert.equal(places[0].line, 1);
 
     /* corrected, the finding is gone */
     const fixed = TEXT.replace('total: str', 'total: int');

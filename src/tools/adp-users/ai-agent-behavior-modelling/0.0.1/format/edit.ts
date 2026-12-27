@@ -9,25 +9,14 @@
    of links (body.ts) follows them, so that a node linked with an item of another document stays linked. Every edit
    answers the text it makes, or why it is refused, in the writer's words. Nothing here knows a page, a disk or
    Plicea's other parts. */
-import {
-  childrenOf,
-  columnOf,
-  keywordOfNode,
-  LINKS_LINE,
-  outdented,
-  readBehavior,
-  takesAnotherChild,
-  whyNotKind,
-  type AbmNode,
-  type Behavior,
-} from './body';
-import { DEFAULT_ATTEMPTS, familyOf, isKind, KIND_IDS, keywordOf, kindOf, type KindId } from './kinds';
-import { present } from '../../../../../core/platform/present';
+import type { AbmNode, Behavior } from './abm-shapes';
+import { childrenOf, keywordOfNode, readBehavior, takesAnotherChild, whyNotKind } from './body';
+import { DEFAULT_ATTEMPTS, familyOf, isKind, keywordOf, kindOf } from './kinds';
 
 /* what an edit made: the text, and the place of the node it is about now; or why it was refused */
 export type Edited = { text: string; id: string; refused?: undefined } | { refused: string };
 
-const refused = (why: string): Edited => ({ refused: why });
+export const refused = (why: string): Edited => ({ refused: why });
 
 /* a label as one line: line breaks become spaces, and the ends are trimmed */
 export const oneLine = (label: string): string =>
@@ -43,7 +32,7 @@ const itemLine = (prefix: string, keyword: string, label: string): string =>
   (label ? `${prefix}**${keyword}:** ${label}` : `${prefix}**${keyword}:**`).trimEnd();
 
 /* the item line's indentation and marker, as written: everything before its text */
-function prefixOf(behavior: Behavior, node: AbmNode): string {
+export function prefixOf(behavior: Behavior, node: AbmNode): string {
   const text = behavior.lines[node.line];
   let at = 0;
   while (at < text.length && (text[at] === ' ' || text[at] === '\t')) {
@@ -56,11 +45,11 @@ function prefixOf(behavior: Behavior, node: AbmNode): string {
   return text.slice(0, Math.min(at, text.length));
 }
 /* a sibling's prefix, with one space after the marker */
-const prefixFor = (behavior: Behavior, sibling: AbmNode): string => prefixOf(behavior, sibling).trimEnd() + ' ';
+export const prefixFor = (behavior: Behavior, sibling: AbmNode): string => prefixOf(behavior, sibling).trimEnd() + ' ';
 
 /* The lines of a text as it is edited: each without its ending, and the ending each new line gets. Lines that were
    not touched are written back with the ending they had. */
-class Lines {
+export class Lines {
   readonly raw: string[];
   constructor(
     behavior: Behavior,
@@ -103,7 +92,7 @@ interface Shape {
 type Reshape = (roots: Shape[], find: (id: string) => { list: Shape[]; at: number }) => void;
 
 /* the places nodes have after an edit of the tree's shape, by the places they had */
-function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> {
+export function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> {
   const shapeOf = (node: AbmNode): Shape => ({ old: node.id, kids: childrenOf(behavior, node).map(shapeOf) });
   const roots = behavior.roots.map(shapeOf);
   const find = (id: string): { list: Shape[]; at: number } => {
@@ -161,7 +150,7 @@ export function withLinks(text: string, links: ReadonlyMap<string, string>): str
 }
 
 /* the text with its line of links following the nodes to their new places; a link of a node that is gone goes */
-function linksFollow(text: string, before: Behavior, places: ReadonlyMap<string, string>): string {
+export function linksFollow(text: string, before: Behavior, places: ReadonlyMap<string, string>): string {
   if (!before.links.size) {
     return text;
   }
@@ -178,8 +167,8 @@ function linksFollow(text: string, before: Behavior, places: ReadonlyMap<string,
 
 /* ---- the edits ---------------------------------------------------------------------------------------------------- */
 
-const nodeOf = (behavior: Behavior, id: string): AbmNode | undefined => behavior.byId.get(id);
-const noNode = (id: string): Edited => refused(`The behavior model has no node at ${id}.`);
+export const nodeOf = (behavior: Behavior, id: string): AbmNode | undefined => behavior.byId.get(id);
+export const noNode = (id: string): Edited => refused(`The behavior model has no node at ${id}.`);
 
 /* sets a node's label, keeping its keyword as the author wrote it */
 export function setLabel(text: string, id: string, label: string): Edited {
@@ -328,130 +317,3 @@ export function addNode(
   }
   return { text: linksFollow(lines.text(), behavior, placesAfter(behavior, reshape)), id };
 }
-
-/* takes a node away, with its notes and everything beneath it */
-export function removeNode(text: string, id: string): Edited {
-  const behavior = readBehavior(text);
-  const node = nodeOf(behavior, id);
-  if (!node) {
-    return noNode(id);
-  }
-  const lines = new Lines(behavior, behavior.eol);
-  lines.remove(node.line, node.end);
-  const places = placesAfter(behavior, (_, find) => {
-    const { list, at } = find(id);
-    list.splice(at, 1);
-  });
-  return { text: linksFollow(lines.text(), behavior, places), id: node.parent ?? '' };
-}
-
-/* why a node cannot go under another; null where it can */
-export function whyNotUnder(_behavior: Behavior, node: AbmNode, parent: AbmNode | undefined): string | null {
-  if (!parent) {
-    return null;
-  }
-  if (parent.id === node.id || parent.id.startsWith(node.id + '.')) {
-    return 'A node cannot move beneath itself.';
-  }
-  const family = familyOf(parent.kind);
-  if (family === 'leaf') {
-    return `"${keywordOfNode(parent)}" holds no children.`;
-  }
-  if (family === 'decorator' && parent.children.length && node.parent !== parent.id) {
-    return `"${keywordOfNode(parent)}" holds exactly one child, and already has it.`;
-  }
-  return null;
-}
-
-/* Moves a node with everything beneath it under another, or to the roots where none is named, before the child now at
-   index there, or after the last where the index is past them or not given. The index counts the children as they are
-   before the move, the node itself among them where it is one: one earlier is its index less one, one later its index
-   and two. */
-export function moveNode(text: string, id: string, parentId: string | undefined, index?: number): Edited {
-  const behavior = readBehavior(text);
-  const node = nodeOf(behavior, id);
-  if (!node) {
-    return noNode(id);
-  }
-  const parent = parentId === undefined ? undefined : nodeOf(behavior, parentId);
-  if (parentId !== undefined && !parent) {
-    return noNode(parentId);
-  }
-  const why = whyNotUnder(behavior, node, parent);
-  if (why) {
-    return refused(why);
-  }
-  const siblings = parent ? childrenOf(behavior, parent) : behavior.roots;
-  const at = Math.max(0, Math.min(index ?? siblings.length, siblings.length));
-  const current = node.parent === parent?.id ? siblings.findIndex(one => one.id === id) : -1;
-  if (current >= 0 && (at === current || at === current + 1)) {
-    return refused('That node is already there.');
-  }
-  const target =
-    at < siblings.length ? siblings[at].line : (parent?.end ?? behavior.roots[behavior.roots.length - 1].end) + 1;
-  /* the indentation it lands at: a sibling's other than itself, or the parent's text column */
-  const neighbour = siblings.find(one => one.id !== id);
-  const prefix = neighbour
-    ? prefixFor(behavior, neighbour)
-    : parent
-      ? ' '.repeat(parent.content) + parent.marker + ' '
-      : ' '.repeat(behavior.listIndent) + node.marker + ' ';
-  const delta = columnOf(prefix) - node.indent;
-  const moved: string[] = [];
-  for (let line = node.line; line <= node.end; line++) {
-    const written = behavior.lines[line];
-    if (line === node.line) {
-      moved.push(prefix + written.slice(prefixOf(behavior, node).length));
-    } else if (!written.trim()) {
-      moved.push('');
-    } else {
-      moved.push(delta >= 0 ? ' '.repeat(delta) + written : outdented(written, -delta));
-    }
-  }
-  const lines = new Lines(behavior, behavior.eol);
-  if (target > node.end) {
-    lines.insert(target, moved);
-    lines.remove(node.line, node.end);
-  } else {
-    lines.remove(node.line, node.end);
-    lines.insert(target, moved);
-  }
-  const places = placesAfter(behavior, (roots, find) => {
-    const { list: from, at: was } = find(id);
-    const shape = from[was];
-    const into = parent ? find(parent.id) : undefined;
-    const list = into ? into.list[into.at].kids : roots;
-    /* where it goes, by the sibling it goes before, which is not itself */
-    const before = at < siblings.length ? siblings[at].id : undefined;
-    from.splice(was, 1);
-    const place = before ? list.findIndex(one => one.old === before) : list.length;
-    list.splice(place < 0 ? list.length : place, 0, shape);
-  });
-  return { text: linksFollow(lines.text(), behavior, places), id: places.get(id) ?? id };
-}
-
-/* moves a node one place earlier or later among its siblings */
-export function moveAmong(text: string, id: string, by: -1 | 1): Edited {
-  const behavior = readBehavior(text);
-  const node = nodeOf(behavior, id);
-  if (!node) {
-    return noNode(id);
-  }
-  const siblings = node.parent
-    ? present(behavior.byId.get(node.parent), 'behavior.byId.get(node.parent)').children
-    : behavior.roots.map(one => one.id);
-  const at = siblings.indexOf(id);
-  if (by < 0 && at === 0) {
-    return refused('It is already the first of its siblings.');
-  }
-  if (by > 0 && at === siblings.length - 1) {
-    return refused('It is already the last of its siblings.');
-  }
-  return moveNode(text, id, node.parent, by < 0 ? at - 1 : at + 2);
-}
-
-/* whether a line is the line of links */
-export const isLinksLine = (line: string): boolean => LINKS_LINE.test(line.trim());
-
-/* the kinds a node can become, for the children it has */
-export const kindsFor = (node: AbmNode): KindId[] => KIND_IDS.filter(kind => !whyNotKind(node, kind));

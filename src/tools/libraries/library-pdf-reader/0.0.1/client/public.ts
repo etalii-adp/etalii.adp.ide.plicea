@@ -4,9 +4,23 @@
    the first time a file asks for them. The worker is started from a blob, which the pages' content security policy
    allows, and nothing is fetched from anywhere. */
 import type * as PdfJs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { pageOf, pieceOf, refusalOf, type PdfItem, type PdfPage } from '../text';
+import { pageOf, type PdfPage } from '../text';
+import { pieceOf, refusalOf, type PdfItem } from '../locate';
 
-export * from '../text';
+export {
+  type PdfGiven,
+  type PdfPiece,
+  type PdfRange,
+  type PdfPage,
+  type PdfBox,
+  type PdfQuote,
+  sentencesIn,
+  trimmed,
+  pageOf,
+  rangeAt,
+  boxesOf,
+} from '../text';
+export { locate, quoteOf, findIn, PdfRefused, refusalOf, type PdfItem, pieceOf } from '../locate';
 
 export interface PdfSize {
   readonly width: number;

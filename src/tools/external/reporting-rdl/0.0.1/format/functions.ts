@@ -1,0 +1,263 @@
+/* The functions of Visual Basic that the expressions of a report call. */
+import {
+  type Aggregate,
+  ExpressionError,
+  type Row,
+  type Value,
+  formatted,
+  isTrue,
+  numberOf,
+  readDate,
+  readNumber,
+  textOfValue,
+} from '../../../../libraries/library-report/0.0.1/public';
+
+/* where an expression is worked out */
+export interface Where {
+  /* the rows of the scope it is in, and the one row where it is of one */
+  readonly rows: readonly Row[];
+  readonly row?: Row;
+  /* the rows of the scopes around it by their names, a table and its groups */
+  readonly scopes: ReadonlyMap<string, readonly Row[]>;
+  /* the rows of the table it is in, and how many of them are passed with this one */
+  readonly region?: readonly Row[];
+  readonly passed?: number;
+  /* the rows of the group before this one */
+  readonly before?: readonly Row[];
+  readonly report: Known;
+}
+/* what holds for a whole report */
+export interface Known {
+  readonly rowsOf: (data: string) => readonly Row[] | undefined;
+  readonly parameters: ReadonlyMap<string, Value>;
+  readonly globals: ReadonlyMap<string, Value>;
+  readonly fields: ReadonlySet<string>;
+}
+
+export const AGGREGATE: Readonly<Record<string, Aggregate>> = {
+  sum: 'sum',
+  avg: 'avg',
+  count: 'count',
+  countdistinct: 'countdistinct',
+  min: 'min',
+  max: 'max',
+  first: 'first',
+  last: 'last',
+  stdev: 'stdev',
+  stdevp: 'stdev',
+  var: 'var',
+  varp: 'var',
+};
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+const DAYS = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+const DAY = 86_400_000;
+
+const dateOf = (value: Value | undefined): Date => {
+  const date = value instanceof Date ? value : readDate(textOfValue(value ?? null));
+  if (!date) {
+    throw new ExpressionError(`"${textOfValue(value ?? null)}" is no date.`);
+  }
+  return date;
+};
+export const number = (value: Value | undefined): number => {
+  const found = value === null || value === undefined ? 0 : numberOf(value);
+  if (found === undefined) {
+    throw new ExpressionError(`"${textOfValue(value ?? null)}" is no number.`);
+  }
+  return found;
+};
+export const text = (value: Value | undefined): string => textOfValue(value ?? null);
+/* Visual Basic rounds a half to the even neighbour */
+const rounded = (value: number, digits: number): number => {
+  const k = 10 ** digits;
+  const scaled = value * k;
+  const floor = Math.floor(scaled);
+  const rest = scaled - floor;
+  return (Math.abs(rest - 0.5) < 1e-9 ? floor + (floor % 2 ? 1 : 0) : Math.round(scaled)) / k;
+};
+const intervalOf = (value: Value | undefined): string => {
+  const said = text(value).toLowerCase();
+  return (
+    {
+      yyyy: 'year',
+      q: 'quarter',
+      m: 'month',
+      d: 'day',
+      y: 'day',
+      ww: 'week',
+      w: 'week',
+      h: 'hour',
+      n: 'minute',
+      s: 'second',
+    }[said] ?? said.replace(/^(?:weekofyear|weekday)$/, 'week')
+  );
+};
+function dateAdded(interval: string, count: number, from: Date): Date {
+  const months = { year: 12, quarter: 3, month: 1 }[interval];
+  if (months) {
+    const to = new Date(from);
+    const day = to.getUTCDate();
+    to.setUTCDate(1);
+    to.setUTCMonth(to.getUTCMonth() + months * count);
+    const last = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth() + 1, 0)).getUTCDate();
+    to.setUTCDate(Math.min(day, last));
+    return to;
+  }
+  const step = { week: 7 * DAY, day: DAY, hour: DAY / 24, minute: 60_000, second: 1000 }[interval];
+  if (!step) {
+    throw new ExpressionError(`"${interval}" is no interval of dates.`);
+  }
+  return new Date(from.getTime() + count * step);
+}
+function dateApart(interval: string, from: Date, to: Date): number {
+  const months = (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth();
+  const step = { week: 7 * DAY, day: DAY, hour: DAY / 24, minute: 60_000, second: 1000 }[interval];
+  switch (interval) {
+    case 'year':
+      return to.getUTCFullYear() - from.getUTCFullYear();
+    case 'quarter':
+      return (
+        Math.floor(to.getUTCMonth() / 3) -
+        Math.floor(from.getUTCMonth() / 3) +
+        (to.getUTCFullYear() - from.getUTCFullYear()) * 4
+      );
+    case 'month':
+      return months;
+    default:
+      if (!step) {
+        throw new ExpressionError(`"${interval}" is no interval of dates.`);
+      }
+      return Math.trunc((to.getTime() - from.getTime()) / step);
+  }
+}
+export const now = (): Date => {
+  const at = new Date();
+  return new Date(
+    Date.UTC(at.getFullYear(), at.getMonth(), at.getDate(), at.getHours(), at.getMinutes(), at.getSeconds()),
+  );
+};
+export const today = (): Date => new Date(Math.floor(now().getTime() / DAY) * DAY);
+
+/* the functions of values alone */
+export const FUNCTIONS: Readonly<Record<string, (...args: Array<Value | undefined>) => Value>> = {
+  isnothing: value => value === null,
+  isnumeric: value => typeof value === 'number' || readNumber(text(value)) !== undefined,
+  isdate: value => value instanceof Date || !!readDate(text(value)),
+  cstr: text,
+  tostring: (value, format) => formatted(value ?? null, text(format)),
+  cint: value => rounded(number(value), 0),
+  clng: value => rounded(number(value), 0),
+  cdbl: number,
+  cdec: number,
+  csng: number,
+  todouble: number,
+  todecimal: number,
+  toint32: value => rounded(number(value), 0),
+  cbool: value => isTrue(value ?? null),
+  cdate: dateOf,
+  todatetime: dateOf,
+  parse: value => readDate(text(value)) ?? number(value),
+  val: value => readNumber(/^\s*[-+]?[\d.]*/.exec(text(value))?.[0] ?? '') ?? 0,
+  format: (value, format) => formatted(value ?? null, text(format)),
+  formatnumber: (value, digits) => formatted(number(value), `N${digits === undefined ? 2 : number(digits)}`),
+  formatpercent: (value, digits) => formatted(number(value), `P${digits === undefined ? 2 : number(digits)}`),
+  formatcurrency: (value, digits) => formatted(number(value), `C${digits === undefined ? 2 : number(digits)}`),
+  formatdatetime: (value, style) =>
+    formatted(
+      dateOf(value),
+      { longdate: 'D', '1': 'D', shortdate: 'd', '2': 'd', longtime: 'T', '3': 'T', shorttime: 'HH:mm', '4': 'HH:mm' }[
+        text(style).toLowerCase()
+      ] ?? 'G',
+    ),
+  len: value => text(value).length,
+  length: value => text(value).length,
+  left: (value, count) => text(value).slice(0, number(count)),
+  right: (value, count) => (number(count) ? text(value).slice(-number(count)) : ''),
+  mid: (value, start, count) => text(value).substr(number(start) - 1, count === undefined ? undefined : number(count)),
+  substring: (value, start, count) =>
+    text(value).substr(number(start), count === undefined ? undefined : number(count)),
+  ucase: value => text(value).toUpperCase(),
+  toupper: value => text(value).toUpperCase(),
+  lcase: value => text(value).toLowerCase(),
+  tolower: value => text(value).toLowerCase(),
+  trim: value => text(value).trim(),
+  ltrim: value => text(value).trimStart(),
+  rtrim: value => text(value).trimEnd(),
+  replace: (value, from, to) => (text(from) ? text(value).split(text(from)).join(text(to)) : text(value)),
+  instr: (value, find) => text(value).indexOf(text(find)) + 1,
+  indexof: (value, find) => text(value).indexOf(text(find)),
+  contains: (value, find) => text(value).includes(text(find)),
+  startswith: (value, find) => text(value).startsWith(text(find)),
+  endswith: (value, find) => text(value).endsWith(text(find)),
+  space: count => ' '.repeat(Math.min(1000, number(count))),
+  strdup: (count, value) =>
+    text(value)
+      .slice(0, 1)
+      .repeat(Math.min(1000, number(count))),
+  concat: (...values) => values.map(text).join(''),
+  abs: value => Math.abs(number(value)),
+  round: (value, digits) => rounded(number(value), digits === undefined ? 0 : number(digits)),
+  int: value => Math.floor(number(value)),
+  fix: value => Math.trunc(number(value)),
+  truncate: value => Math.trunc(number(value)),
+  floor: value => Math.floor(number(value)),
+  ceiling: value => Math.ceil(number(value)),
+  sqrt: value => Math.sqrt(number(value)),
+  pow: (a, b) => number(a) ** number(b),
+  exp: value => Math.exp(number(value)),
+  log: value => Math.log(number(value)),
+  log10: value => Math.log10(number(value)),
+  sign: value => Math.sign(number(value)),
+  sgn: value => Math.sign(number(value)),
+  year: value => dateOf(value).getUTCFullYear(),
+  month: value => dateOf(value).getUTCMonth() + 1,
+  day: value => dateOf(value).getUTCDate(),
+  hour: value => dateOf(value).getUTCHours(),
+  minute: value => dateOf(value).getUTCMinutes(),
+  second: value => dateOf(value).getUTCSeconds(),
+  date: value => new Date(Math.floor(dateOf(value).getTime() / DAY) * DAY),
+  weekday: value => dateOf(value).getUTCDay() + 1,
+  dayofweek: value => DAYS[dateOf(value).getUTCDay()] ?? '',
+  monthname: (value, short) => {
+    const name = MONTHS[number(value) - 1] ?? '';
+    return short ? name.slice(0, 3) : name;
+  },
+  weekdayname: (value, short) => {
+    const name = DAYS[number(value) - 1] ?? '';
+    return short ? name.slice(0, 3) : name;
+  },
+  datepart: (interval, value) => {
+    const [date, part] = [dateOf(value), intervalOf(interval)];
+    const parts: Readonly<Record<string, number>> = {
+      year: date.getUTCFullYear(),
+      quarter: Math.floor(date.getUTCMonth() / 3) + 1,
+      month: date.getUTCMonth() + 1,
+      day: date.getUTCDate(),
+      week: Math.ceil(
+        ((date.getTime() - Date.UTC(date.getUTCFullYear(), 0, 1)) / DAY +
+          new Date(Date.UTC(date.getUTCFullYear(), 0, 1)).getUTCDay() +
+          1) /
+          7,
+      ),
+      hour: date.getUTCHours(),
+      minute: date.getUTCMinutes(),
+      second: date.getUTCSeconds(),
+    };
+    return parts[part] ?? null;
+  },
+  dateadd: (interval, count, value) => dateAdded(intervalOf(interval), number(count), dateOf(value)),
+  adddays: (value, count) => dateAdded('day', number(count), dateOf(value)),
+  addmonths: (value, count) => dateAdded('month', number(count), dateOf(value)),
+  addyears: (value, count) => dateAdded('year', number(count), dateOf(value)),
+  addhours: (value, count) => dateAdded('hour', number(count), dateOf(value)),
+  datediff: (interval, from, to) => dateApart(intervalOf(interval), dateOf(from), dateOf(to)),
+  dateserial: (year, month, day) => new Date(Date.UTC(number(year), number(month) - 1, number(day))),
+  now,
+  today,
+  utcnow: now,
+  /* what a parameter of several values is asked for by its place */
+  at: value => value ?? null,
+  count: () => 1,
+  toshortdatestring: value => formatted(dateOf(value), 'd'),
+  tolongdatestring: value => formatted(dateOf(value), 'D'),
+};

@@ -7,3 +7,9 @@ export function present<T>(value: T | null | undefined, what: string): T {
   }
   return value;
 }
+
+/* A value whose type says that it is there and that may be missing after all: what some browsers lack, and what someone
+   else wrote or an older Plicea kept. The code that reads it says so with this and looks whether it is there. */
+export function perhaps<T>(value: T): T | undefined {
+  return value;
+}

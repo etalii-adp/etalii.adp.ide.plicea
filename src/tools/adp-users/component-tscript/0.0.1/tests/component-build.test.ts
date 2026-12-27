@@ -8,7 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { files, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { adp, commit, tempFolder, write } from '../../../../../../test/unit/on-disk';
 import { offerToolCalls } from '../../../../../core/service/workspace/tool-io';
 import { openedAt } from './component';
@@ -62,10 +63,7 @@ test('the build script of the component runs in its folder, and the agent reads 
   assert.equal(calls.check.agent?.said(await calls.check.run({}, host), {}).includes('last build'), false);
   const built = await calls.build.run({}, host);
   assert.deepEqual([built.ok, existsSync(join(folder, 'built.txt'))], [true, true]);
-  assert.match(
-    calls.check.agent?.said(await calls.check.run({}, host), {}) ?? '',
-    /The last build: the component built\./i,
-  );
+  assert.match(calls.check.agent.said(await calls.check.run({}, host), {}), /The last build: the component built\./i);
   assert.deepEqual(
     [calls.build.agent?.family, calls.build.agent?.meta.effect],
     ['typescript_component', { does: 'changes' }],

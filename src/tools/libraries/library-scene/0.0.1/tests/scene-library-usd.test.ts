@@ -3,19 +3,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
-import {
-  addPrim,
-  duplicatePrim,
-  movePrim,
-  placePrim,
-  referTo,
-  removePrims,
-  renamePrim,
-  setLayerMeta,
-  setProperty,
-} from '../usd/edit';
+import { addPrim, duplicatePrim, removePrims, renamePrim, setLayerMeta } from '../usd/prims';
+import { movePrim, setProperty } from '../usd/materials';
+import { placePrim, referTo } from '../usd/edit';
 import { filesNamed, layerFindings, usdFindings } from '../usd/findings';
-import { assetsOf, eachPrim, metaOf, propertyOf, readUsd, textsOf } from '../usd/read';
+import { assetsOf, metaOf, propertyOf, textsOf } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
 import { transformOf } from '../usd/xform';
 import { LAYER } from './samples';
 
@@ -108,7 +101,7 @@ test('a change that cannot be made is refused with why, and changes nothing', ()
 test('what is wrong in a layer is said on its line: a mistake in its text, a path to nothing, a file that is not there', async () => {
   const broken = readUsd(LAYER.replace('double size = 1', 'double size = '));
   assert.equal(broken.findings[0]?.severity, 'error');
-  assert.equal(broken.findings[0]?.line, 14);
+  assert.equal(broken.findings[0].line, 14);
   const dangling = layerFindings(readUsd(LAYER.replace('</World/Looks/Steel>', '</World/Looks/Brass>')));
   assert.equal(dangling.length, 1);
   assert.match(dangling[0]?.message ?? '', /Brass/);

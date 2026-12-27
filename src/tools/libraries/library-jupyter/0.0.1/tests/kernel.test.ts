@@ -93,7 +93,7 @@ test('printing, a result, an error and the count of each run', async () => {
   assert.equal(failed.count, 3);
   const error = failed.outputs[0];
   assert.equal(error?.['ename'], 'ZeroDivisionError');
-  const traceback = (error?.['traceback'] as string[]).join('\n');
+  const traceback = (error['traceback'] as string[]).join('\n');
   assert.match(traceback, /<cell 3>/);
   assert.doesNotMatch(traceback, /eval_code_async|_pyodide/);
 

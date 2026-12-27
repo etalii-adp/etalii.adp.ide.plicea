@@ -21,7 +21,8 @@ import {
   type GraphicShape,
 } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
 import { readable, withAdded, withRemoved } from '../format/edit';
-import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
+import { allOf, readNvg, type NvgDocument } from '../format/read-nvg';
+import type { NvgElement } from '../format/read';
 import { newExampleFile } from '../disk/starter';
 import { kind } from '../tool';
 import { featuresOf } from './geo';

@@ -34,7 +34,8 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, stateOf, colourOf, useDependencies } from './opened';
+import { viewWith, type Together, stateOf, colourOf } from './opened';
+import { useDependencies } from './use-dependencies';
 
 /* the arrowheads of the dependencies, filled in the colour of their line: that of how far the node that depends is */
 const Heads = (): VNode => (

@@ -11,7 +11,8 @@ import v44 from './schemas/nbformat.v4.4.schema.json';
 import v45 from './schemas/nbformat.v4.5.schema.json';
 import { atPointer, placeOf, plainOf } from './json';
 import { readNotebook, type Notebook } from './model';
-import { SchemaChecker, type Schema, type SchemaError } from './schema';
+import { SchemaChecker } from './schema-checker';
+import type { Schema, SchemaError } from './schema';
 import { sentenceOf } from './sentences';
 import { present } from '../../../../../core/platform/present';
 

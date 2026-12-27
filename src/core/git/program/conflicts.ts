@@ -1,6 +1,7 @@
 /* Conflicts on the real repository (FR-035): the sides of a file git could not merge, the file resolved by a text or
    by one of its sides, and what the repository is in the middle of continued or aborted. Every path is from the
    repository's folder and is one git itself names as in conflict; git is asked by the rows of the table alone. */
+import { perhaps } from '../../platform/present';
 import { lstat, mkdir, rm } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { writeTo } from '../../files';
@@ -79,7 +80,7 @@ const GOING = {
 } as const;
 /* what a repository is in the middle of goes on, or is given up with everything as it was before it */
 export async function going(repository: string, operation: Operation, how: 'continue' | 'abort'): Promise<void> {
-  const row = GOING[operation as keyof typeof GOING];
+  const row = perhaps(GOING[operation as keyof typeof GOING]);
   if (!row) {
     throw new Refused('invalid', 'The repository is in the middle of nothing.');
   }

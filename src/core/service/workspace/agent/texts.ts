@@ -3,13 +3,14 @@
    document, and every file beside the items, as the File System view of the Explorer shows them. A change is what a
    person who types in the text makes: one command, which one Undo takes back. The settings files of Plicea itself are
    read and not written, since an item is renamed, moved and drawn on with the functions of the hierarchy. */
-import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
+import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { join } from '../../../disk/errors';
 import type { AgentForm } from '../../../platform/service/agent';
 import type { Node } from '../nodes';
-import { changeFileForAgent, documentOf, fileForAgent } from '../stores/content';
+import { changeFileForAgent, fileForAgent } from '../stores/content/change-for-agent';
+import { documentOf } from '../stores/content';
 import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
 import type { AgentTool } from './function';

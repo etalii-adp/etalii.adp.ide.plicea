@@ -5,7 +5,8 @@ import { hunks } from '../diff/patch';
 import { merged as merge3 } from '../diff/three-way';
 import { encoder, decoder, asBuffer } from './file-system';
 import { indexOf, writeConflict, type Entry } from './index-file';
-import { filesOf, refuse, ZERO, short, mode, type Leaf, type Answering, type Repository } from './repository';
+import { filesOf, refuse, ZERO, short, mode, type Leaf, type Answering } from './repository';
+import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import { textOrder } from '../../platform/order';
 

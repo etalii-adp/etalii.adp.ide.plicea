@@ -191,7 +191,7 @@ export function titleFrom(text: string): string | undefined {
     return undefined;
   }
   const first = unwrapped.parts.find(part => part.kind === 'text');
-  if (!first || first.kind !== 'text') {
+  if (!first) {
     return undefined;
   }
   const line = first.text

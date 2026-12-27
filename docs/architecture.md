@@ -318,6 +318,8 @@ Tenancy (the architecture review's recommendation 9): the online version runs on
 
 GitHub now and then refuses or fails the relay for a moment, since the relay reaches it from addresses it shares with others. `src/core/client/worker/patient.ts` asks for the clone again a few times, and gives up an answer that falls silent, before the page says that the repository cannot be read. Behind that notice the worker goes on asking for about four minutes, and the page opens by itself once the clone is there.
 
+The worker also loads files of Plicea itself, the packages of the tools among them, and one that is refused is asked for again a few times. Where one keeps failing, or the worker's own script does not load, the page says so (`gone` in `CloneState`) and loads again by itself up to four times (`src/core/service/backends/worker/index.ts`).
+
 ### A call over the wire
 
 A call travels in an `Envelope`. A command carries an id; when its answer is lost it is sent again under the same id and carried out once. The events a command caused arrive before its answer.
@@ -693,7 +695,7 @@ flowchart LR
 
   leaf --> fData["Data pipeline"]
   leaf --> fAI["AI model · Agent"]
-  leaf --> fRest["Analysis view · Web page · Component ·<br/>Release pipeline · Test suite"]
+  leaf --> fRest["Web page · Component ·<br/>Release pipeline · Test suite"]
 
   inside --> entity["Entity type (in an Ontology model)"]
 
@@ -732,7 +734,7 @@ flowchart LR
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
-  designer --> gOwn["entity · schema · dash · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical Requirement Designer"]
+  designer --> gOwn["entity · schema · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical Requirement Designer"]
 
   editor --> eCode["code (tools/base/library-designers/code, drawn by common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
   editor --> eGq["graphquery (common/ide/tools/code + library-graph-query)<br/>Graph query"]

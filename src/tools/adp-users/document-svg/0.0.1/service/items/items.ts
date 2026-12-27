@@ -3,7 +3,7 @@
    linked; one renamed elsewhere takes the new name as its title, and one given another id takes it here too, with what
    refers to it. Nothing here reads a disk. */
 import type { ItemsForm, LinkableItem } from '../../../../../../core/platform/service/items';
-import { setId, setTitle } from '../../format/edit';
+import { setId, setTitle } from '../../format/elements';
 import { kindOf, nameOf, readSvg, type SvgNode } from '../../format/read';
 
 const ID = /^[A-Za-z_][\w.-]*$/;

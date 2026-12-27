@@ -2,7 +2,7 @@
    repository's folder, as git has it, and by its path from the project's root folder, as everything else has it. For
    the project's own repository the folder is the project's root folder. For one a link reads as it is checked out it
    is the folder the link leads to, whose files are under the link in the project. */
-import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules';
+import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../../storage/rules/names-and-paths';
 
 export interface Under {
   /* the folder from the repository's, with / between its folders; empty where the two are one */

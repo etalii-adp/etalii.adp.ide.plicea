@@ -2,7 +2,19 @@
    does on the page: its devices, what is watched, the settings that are wanted, and the MIB files. Reading a device,
    comparing it and applying the settings are calls of the service (service/calls/calls.ts). What the agent cannot do is
    allow changes on a device and set a password: a person does both. Nothing here reaches a device. */
-import type { AgentForm, AgentFunction, AgentFunctionMeta } from '../../../../../../core/platform/service/agent';
+import {
+  AUTHS,
+  type Device,
+  PRIVACIES,
+  SET_TYPES,
+  type SettableForm,
+  VERSIONS,
+  type Watch,
+  addressOf,
+  isSnmpDocument,
+  isThree,
+} from '../../document';
+import { type Args, DEVICE, type Doc, OBJECT, WATCH, WATCHED, metaOf } from './meta-of';
 import {
   agentFunction,
   copyOf,
@@ -11,22 +23,9 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { form } from '../../disk/disk';
+import { calledAs, mibOf, numbered, objectSaid } from '../../model/mib';
 import {
-  addressOf,
-  AUTHS,
-  isSnmpDocument,
-  isThree,
-  PRIVACIES,
-  SET_TYPES,
-  VERSIONS,
-  WATCH_FORMS,
-  type Device,
-  type SettableForm,
-  type SnmpDocument,
-  type Watch,
-} from '../../document';
-import {
+  type DeviceChange,
   addDevice,
   addWatch,
   importMib,
@@ -38,65 +37,12 @@ import {
   setDevice,
   setSetting,
   setWatch,
-  type DeviceChange,
 } from '../../model/edits';
 import { findingsOf } from '../../model/findings';
-import { calledAs, mibOf, numbered, objectSaid } from '../../model/mib';
 import { said } from '../../model/values';
+import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
+import { form } from '../../disk/disk';
 
-type Doc = SnmpDocument;
-type Args = Readonly<Record<string, unknown>>;
-
-const metaOf: Readonly<Record<string, AgentFunctionMeta>> = {
-  add_device: { title: 'Add a device', effect: { does: 'adds' } },
-  change_device: { title: 'Change how a device is reached', effect: { does: 'changes' } },
-  remove_device: { title: 'Remove a device', effect: { does: 'removes' } },
-  set_setting: {
-    title: 'Set what an object should be',
-    effect: { does: 'changes' },
-    when: 'Use it to change the configuration of a device: it writes down what is wanted, compare shows what differs, and apply makes the device so.',
-    examples: [{ device: 'Core switch', object: 'ifAlias.3', value: 'Uplink to hall 2' }],
-  },
-  remove_setting: { title: 'Remove a setting', effect: { does: 'removes' } },
-  add_watch: {
-    title: 'Watch an object',
-    effect: { does: 'adds' },
-    examples: [{ device: 'Core switch', object: 'ifHCInOctets.3', name: 'Uplink in', as: 'rate', unit: 'octets' }],
-  },
-  change_watch: { title: 'Change how an object is watched', effect: { does: 'changes' } },
-  remove_watch: { title: 'Stop watching an object', effect: { does: 'removes' } },
-  find_objects: {
-    title: 'Find objects by name or purpose',
-    effect: { does: 'reads' },
-    when: 'Use it where you do not know what an object is called.',
-  },
-  import_mib: { title: 'Import a MIB file', effect: { does: 'adds', repeatable: false } },
-  remove_mib: { title: 'Remove a MIB file', effect: { does: 'removes' } },
-};
-
-const DEVICE = {
-  type: 'string',
-  description: 'The device: its id, or its name where no other device has that name.',
-} as const;
-const OBJECT = {
-  type: 'string',
-  description: 'The object, by its name with its row, as sysName or ifAlias.3, or by its number.',
-} as const;
-const WATCH = { type: 'string', description: 'What is watched: its id, or its name.' } as const;
-const WATCHED = {
-  as: {
-    type: 'string',
-    enum: WATCH_FORMS,
-    description:
-      'How it shows: the value alone, a line over time, a gauge from least to most, or how fast a counter rises. A counter is a rate where it is left out.',
-  },
-  least: { type: 'number', description: 'Where a gauge begins.' },
-  most: { type: 'number', description: 'Where a gauge ends.' },
-  unit: {
-    type: 'string',
-    description: 'The unit after the value, as octets; a rate adds /s itself. "" takes it away.',
-  },
-} as const;
 const REACHED = {
   description: { type: 'string', description: 'What the device is, in a sentence; "" takes it away.' },
   host: { type: 'string', description: 'Its name on the network or its IP address.' },

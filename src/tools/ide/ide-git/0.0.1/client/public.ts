@@ -2,4 +2,5 @@
    both reach of the page, which the page hands ide-git's part when it starts it, and pushing and the history of a file,
    which a commit offers. */
 export * from './reach';
-export { askPush, showHistory } from './git';
+export { askPush } from './git';
+export { showHistory } from './git/render-git';

@@ -5,7 +5,7 @@
    is called, and nothing of it is a link. */
 import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
-import type { ToolFetchedFile } from '../../platform/service/tool-service';
+import type { ToolFetchedFile } from '../../platform/service/tool-call';
 
 /* a folder of the programs, and a part of a path inside one: plain names */
 const PLAIN = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;

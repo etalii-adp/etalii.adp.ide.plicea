@@ -8,10 +8,11 @@ import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { parse, stringify } from 'yaml';
 import type { KeptSettings } from '../../../platform/adp-file';
-import { SETTINGS_FILE } from '../../../storage/rules';
+import { SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import type { Account, Accounts } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';
-import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataFolder, type DataUser, type Problem } from './data-folder';
+import { DEFAULT_WORKSPACE, USERS_FOLDER, type DataUser, type Problem } from './data-folder';
+import type { DataFolder } from './data-folder-class';
 import { drop } from '../../../platform/drop';
 
 const LOCKED = 'This account is locked out. The administrator of this portal can let it in again.';

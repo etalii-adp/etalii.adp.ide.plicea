@@ -1,7 +1,7 @@
 /* The sharing of documents, as the shell's modules ask for it (etalii.adp spec 113, PageSharing): the part that shares
    documents, where the page was given one (given-parts.ts), and otherwise one that shares nothing, so that a page
    without collaborate offers no Collaborate and marks nothing as shared. */
-import type { PageSharing } from '../../contract/contract';
+import type { PageSharing } from '../../contract/page-parts';
 import { partWith } from './given-parts';
 import { own } from './state';
 

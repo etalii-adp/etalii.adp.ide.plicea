@@ -46,7 +46,7 @@ test('a text that is not well-formed says where, with or without a set', async (
   const text = '<list xmlns="urn:test:list">\n  <item count="2">\n</list>\n';
   for (const found of [await checkXml(text, SET), await wellFormed(text)]) {
     assert.equal(found[0]?.kind, 'well-formed');
-    assert.equal(found[0]?.line, 3);
+    assert.equal(found[0].line, 3);
     assert.ok(present(found[0], 'found[0]').column > 0);
   }
   assert.deepEqual(await wellFormed('<a/>'), []);

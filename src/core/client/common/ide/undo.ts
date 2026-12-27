@@ -21,7 +21,7 @@ export const onItsWay = (change: Promise<unknown>): void => {
    the edits that are on their way, which are the changes before it. */
 export const undo = (again = false): void => {
   /* while a shared document shows, the host's own steps in it are taken back by its collaboration (spec 102) */
-  const shared = state.document && sharing().undo(state.document, again);
+  const shared = sharing().undo(state.document, again);
   if (shared) {
     void shared.then(why => {
       if (why) {
@@ -42,7 +42,7 @@ export const undo = (again = false): void => {
 /* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the
    project's */
 export const undoLabels = (): { undo: string; redo: string } =>
-  (state.document && sharing().labels(state.document)) ?? {
+  sharing().labels(state.document) ?? {
     undo: openedProject().history.undoLabel,
     redo: openedProject().history.redoLabel,
   };
