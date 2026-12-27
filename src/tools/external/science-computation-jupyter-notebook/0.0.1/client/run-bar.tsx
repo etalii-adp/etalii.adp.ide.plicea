@@ -9,10 +9,12 @@ import { type RunState, STATUS_SAID } from './running';
 export const RunBar = ({
   running,
   runActions,
+  pickKernel,
   locked,
 }: {
   running: RunState;
   runActions: () => MenuEntry[];
+  pickKernel: (x: number, y: number) => void;
   locked: boolean;
 }): VNode => (
   <span class="jn-run">
@@ -52,18 +54,24 @@ export const RunBar = ({
     >
       {ico('reload')}
     </button>
-    <span
+    <button
+      type="button"
+      aria-label="Change Kernel"
+      onClick={event => {
+        const box = event.currentTarget.getBoundingClientRect();
+        pickKernel(box.left, box.bottom);
+      }}
       class={'jn-status jn-status-' + running.status}
       data-status={running.status}
       title={
         running.status === 'none'
-          ? 'Outputs show as the notebook keeps them; nothing runs until you run a cell'
+          ? 'Outputs show as the notebook keeps them; nothing runs until you run a cell. Choose the kernel here'
           : `${running.spec.display}: ${STATUS_SAID[running.status]}`
       }
     >
       <span class="jn-status-dot" />
       {running.spec.display} · {STATUS_SAID[running.status]}
-    </span>
+    </button>
   </span>
 );
 

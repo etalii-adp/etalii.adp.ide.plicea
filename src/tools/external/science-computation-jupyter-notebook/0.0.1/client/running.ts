@@ -16,7 +16,6 @@ import {
   type Running,
   type Status,
 } from '../../../../libraries/library-jupyter/0.0.1/public';
-import { pageWays } from '../../../../libraries/library-jupyter/0.0.1/client/public';
 
 /* what the editor hands a run: how a cell's outputs are written, which the editor does as one step of Undo, and what
    the files of the notebook's folder are */
@@ -24,6 +23,8 @@ export interface RunHost {
   /* writes a cell's outputs and count, by its key; false where the cell is no longer there or cannot be changed */
   readonly write: (key: string, outputs: readonly CellOutput[], count: number | null) => Promise<boolean>;
   readonly files: () => Promise<{ readonly folder: string; readonly files: FilesOfFolder }>;
+  /* starts a kernel of the spec chosen (kernels.ts) */
+  readonly start: (spec: KernelSpec) => Promise<Kernel>;
   /* says that something failed, in the Problems */
   readonly failed: (message: string) => void;
 }
@@ -50,9 +51,6 @@ export interface RunState {
   readonly timed: Readonly<Record<string, Timed>>;
 }
 
-/* the kernels a notebook can run with in this page, for the picker */
-export const ways = pageWays;
-
 /* a notebook's running, while the page is open */
 export class Session {
   private kernel: Kernel | undefined;
@@ -61,6 +59,8 @@ export class Session {
   private loop: Promise<void> | undefined;
   private state: RunState;
   private readonly watchers = new Set<() => void>();
+  /* whether the kernel it runs with was looked for once the notebook opened (run-cells.ts, useSession) */
+  found = false;
 
   constructor(spec: KernelSpec) {
     this.state = { spec, status: 'none', waiting: [], timed: {} };
@@ -89,8 +89,7 @@ export class Session {
       return this.kernel;
     }
     this.set({ status: 'starting' });
-    const notebook = await host.files();
-    const kernel = await ways.start(this.state.spec, notebook);
+    const kernel = await host.start(this.state.spec);
     this.kernel = kernel;
     this.stopWatching = kernel.watch(status => {
       this.set({ status });
@@ -176,6 +175,15 @@ export class Session {
     this.set({ status: 'none', waiting: [], current: undefined });
   }
 
+  /** Runs the notebook with another kernel from now on: the one that runs is shut down, and nothing waits. */
+  async choose(spec: KernelSpec): Promise<void> {
+    if (spec.way === this.state.spec.way && spec.name === this.state.spec.name) {
+      return;
+    }
+    await this.shutdown();
+    this.set({ spec });
+  }
+
   /* the files the cells wrote or changed in the notebook's folder since they were handed in */
   async written(): Promise<FilesOfFolder> {
     return (await this.kernel?.written?.()) ?? {};
@@ -201,7 +209,7 @@ export async function endSession(item: string): Promise<void> {
   await session?.shutdown();
 }
 
-/* the kernel chosen by default (FR-040): Python in the page, which is the one way this page offers */
+/* the kernel a session shows before the one of FR-040 is known: Python in the page */
 const DEFAULT: KernelSpec = PAGE_PYTHON;
 
 /** What a status is called beside the kernel. */
