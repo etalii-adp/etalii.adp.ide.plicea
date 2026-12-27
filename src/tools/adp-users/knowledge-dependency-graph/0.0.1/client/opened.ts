@@ -41,11 +41,15 @@ type Change = Sheets<DependencyDocument>['change'];
 /* a change of a graph that is one from before is a change of the one of now it is */
 const upgrading =
   (change: Change): Change =>
-  (by, pick) =>
-    change(doc => {
-      upgrade(doc);
-      by(doc);
-    }, pick);
+  (by, pick, name) =>
+    change(
+      doc => {
+        upgrade(doc);
+        by(doc);
+      },
+      pick,
+      name,
+    );
 
 /* the document as it shows: the one of now */
 const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<DependencyDocument> => current(doc);
