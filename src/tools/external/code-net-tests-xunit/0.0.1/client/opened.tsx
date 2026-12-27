@@ -3,6 +3,7 @@
    how long it took, and below it the test that is chosen: its full name, its message, its stack trace and its output.
    Everything this draws is worked out in opened.ts (useTests). */
 import type { VNode } from 'preact';
+import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { tookOf, useTests, viewWith, type TestRow } from './opened';
@@ -46,7 +47,7 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
   const t = useTests({ item, host });
   return (
     <div class="tool xt">
-      <div class="net-bar" role="toolbar" aria-label="Tests">
+      <ActionBar label="Tests" doing={t.testing ? 'Testing' : t.finding ? 'Finding tests' : ''}>
         <button type="button" class="btn" disabled={t.testing || !t.total} onClick={t.runAll}>
           {ico('play', 'c-green')}
           Run All
@@ -67,10 +68,7 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
           <input type="checkbox" checked={t.onlyFailed} onChange={t.toggleFailed} />
           Failed only
         </label>
-        <span class="net-doing" aria-live="polite">
-          {t.testing ? 'Testing' : t.finding ? 'Finding tests' : ''}
-        </span>
-      </div>
+      </ActionBar>
       <div class="xt-counts">
         <span>{t.total} tests</span>
         <span class="c-green">{t.counts.passed} passed</span>

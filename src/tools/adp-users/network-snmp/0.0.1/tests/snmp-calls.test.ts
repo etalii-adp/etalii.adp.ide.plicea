@@ -190,6 +190,17 @@ test('a device that a person did not allow changes on is not sent one', async ()
   }
 });
 
+test('a device that knows another community for changes than the document says is not changed, and that is said', async () => {
+  const { device, doc, make } = await bench({ writeCommunity: 'wrong', timeout: 0.2 });
+  try {
+    setSetting(doc, 'd1', NAME, 'core-1');
+    await assert.rejects(make('apply'), /does not know the community for changes/);
+    assert.equal(device.sets(), 0);
+  } finally {
+    device.close();
+  }
+});
+
 test('a secret community is used in the place of that of the document, and is never answered', async () => {
   const { device, doc, make } = await bench({ community: 'wrong', timeout: 0.2 });
   try {

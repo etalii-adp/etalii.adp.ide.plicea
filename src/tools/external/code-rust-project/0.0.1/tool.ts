@@ -35,6 +35,7 @@ export const at = 479;
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-rust', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },

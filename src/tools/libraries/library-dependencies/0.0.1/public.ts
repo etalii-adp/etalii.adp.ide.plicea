@@ -3,7 +3,7 @@
 export type * from './analysis';
 export type { DependenciesLanguage } from './language';
 export { KEEPS, readDependencies, writeDependencies, analysisOf } from './kept';
-export { cardsOf, composed, examined, problemSaid } from './composition';
+export { cardsOf, composed, examined, holds, problemSaid } from './composition';
 export { analysisSaid } from './said';
 export { dependenciesCalls, type SourceReader } from './calls';
 export { dependenciesChecks } from './checks';
