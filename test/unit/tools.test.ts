@@ -260,6 +260,16 @@ const OWN = [
   'browse.ts',
   'configuration.tsx',
   'configuration.ts',
+  /* the floor plan of a storey and the geometry of it, the 3D view, the rows of a building, its menu, what a change is
+     made with, and the drawings of its parts (BIM Model) */
+  'plan.tsx',
+  'plan.ts',
+  'floor.ts',
+  'room.ts',
+  'outline.ts',
+  'menu.ts',
+  'working.ts',
+  'drawings.tsx',
   'chart.tsx',
   'chart.ts',
   'dialogs.tsx',
