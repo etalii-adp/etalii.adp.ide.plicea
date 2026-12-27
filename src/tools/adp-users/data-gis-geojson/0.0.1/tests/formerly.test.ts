@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { kinds as kindsOf } from '../../../../../core/service/common/catalogue/kinds';
-import { readLevel } from '../../../../../core/disk/level';
+import { readLevel } from '../../../../../core/disk/level-reading';
 import { readSettings, writeSettings } from '../../../../../core/disk/write-settings';
 import { toolOf } from '../../../../../core/platform/kind';
 import { typeNow } from '../../../../../core/platform/formerly';

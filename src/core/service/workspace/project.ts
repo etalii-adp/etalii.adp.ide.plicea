@@ -26,7 +26,8 @@ import {
   readThrough,
   toolsAdded,
 } from './nodes';
-import { type Found, type KindOnDisk, type Listed, isPlainFile, readLevel } from '../../disk/level';
+import { type Found, type KindOnDisk, type Listed, isPlainFile } from '../../disk/level';
+import { readLevel } from '../../disk/level-reading';
 import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import {
   type Carried,
