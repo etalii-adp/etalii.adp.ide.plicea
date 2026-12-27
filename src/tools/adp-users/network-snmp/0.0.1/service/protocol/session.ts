@@ -77,7 +77,7 @@ export class Session {
   private ended: ((why: string) => void) | undefined;
   private engine: Engine | undefined;
   private crypto: Crypto | undefined;
-  private last = Math.floor(Math.random() * 0x3fffffff);
+  private last = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] & 0x3fffffff;
   private readonly open: Open;
   private readonly by: Speaking;
   constructor(open: Open, by: Speaking) {

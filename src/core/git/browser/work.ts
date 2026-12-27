@@ -112,7 +112,7 @@ export function work(r: Repository): Work {
         .map(entry => [entry.path, { mode: entry.mode, oid: entry.oid }]),
     );
   const treeFiles = async (dir: string, commit?: string): Promise<Map<string, Leaf>> =>
-    commit ? filesOf(fs, dir, (await commitOf(dir, commit, new Set())).tree) : new Map<string, Leaf>();
+    commit ? filesOf(at(dir), (await commitOf(dir, commit, new Set())).tree) : new Map<string, Leaf>();
   const exists = (dir: string, path: string) =>
     fs.promises.lstat(`${dir}/${path}`).then(
       () => true,
@@ -130,7 +130,7 @@ export function work(r: Repository): Work {
     } else {
       await fs.promises.writeFile(at2, blob);
       if (leaf.mode === 0o100755) {
-        await fs.promises.chmod?.(at2, 0o755);
+        await fs.promises.chmod?.(at2, 0o700);
       }
     }
   };

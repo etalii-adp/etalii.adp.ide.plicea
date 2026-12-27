@@ -4,7 +4,7 @@ import { newUuid } from '../disk/values';
 import type { Form } from './dialect-items';
 import { isExpression, javaIn, written } from './expression';
 
-export const COMPONENTS = 'http://jasperreports.sourceforge.net/jasperreports/components';
+export const COMPONENTS = 'http://jasperreports.sourceforge.net/jasperreports/components'; // NOSONAR -- the name of a namespace, which is never opened
 /** An element that holds an expression of Java. */
 export const java = (name: string, text: string): string => tag(name, {}, cdataOf(text));
 export const whole = (value: number, least = 0): number => Math.max(least, Math.round(value));

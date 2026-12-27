@@ -177,7 +177,7 @@ export function textRead(bytes: Uint8Array): string | undefined {
   const whole = bytes.length > 1 && bytes[bytes.length - 1] === 0 ? bytes.subarray(0, -1) : bytes;
   try {
     const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(whole);
-    // oxlint-disable-next-line no-control-regex -- a control character is what tells octets from a text
+    /* a control character is what tells octets from a text */
     return /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(text) ? undefined : text;
   } catch {
     return undefined;

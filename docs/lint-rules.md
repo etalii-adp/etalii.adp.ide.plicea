@@ -133,7 +133,7 @@ ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mj
 
 ## What SonarQube finds
 
-These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23 and 2026-12-26). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. All but `jsx-a11y/interactive-supports-focus` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address` and `unicorn/no-thenable` do not hold for tests, whose texts are their own.
+These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23, 2026-12-26 and 2026-12-27). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin, and in the files it brings together: `lint-rules-security.mjs` and `lint-rules-slips.mjs`. All but those of `jsx-a11y/` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address`, `plicea/no-plain-http`, `plicea/no-guessed-secret`, `plicea/owners-mode`, `plicea/whole-program-path`, `plicea/no-equal-fraction`, `plicea/steady-counter` and `unicorn/no-thenable` do not hold for tests, whose texts are their own; `plicea/holds-tests` holds for them alone.
 
 | SonarQube | Held by |
 | --- | --- |
@@ -149,6 +149,17 @@ These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2
 | S7727 | `plicea/callback-takes-its-own`: a function passed by its name to a method that hands it more than it is written for |
 | S7739 | `unicorn/no-thenable`: a field or property named `then`, which `await` takes for a promise |
 | S7773 | `unicorn/prefer-number-properties`: `parseInt`, `parseFloat`, `isNaN`, `isFinite` and `NaN` without `Number.` |
+| S1244 | `plicea/no-equal-fraction`: `===` or `!==` with a fraction that has no exact value in the computer, as 0.1. 0.5 has one and is left |
+| S1751 | `no-unreachable-loop`: a loop that never goes round twice |
+| S2187 | `plicea/holds-tests`: a test file that calls no `test()` itself |
+| S2245 | `plicea/no-guessed-secret`: `Math.random()` in a module that names a key, a token, a signature or the like |
+| S2310 | `plicea/steady-counter`: a `for` loop whose body sets its counter anew. Skipping ahead with `++` or `+=` is left |
+| S2612 | `plicea/owners-mode`: `chmod` that gives others than the owner of a file a right to it |
+| S4036 | `plicea/whole-program-path`: a program started by its bare name, which the PATH decides on |
+| S5332 | `plicea/no-plain-http`: an `http`, `ftp` or `telnet` address. This computer, `example.org` and the like, and the well-known namespaces are left |
+| S6324 | `plicea/no-hidden-character`: a control character looked for by itself in a regular expression. A class with a range of them and the start of an escape code are left |
+| S6845 | `jsx-a11y/no-noninteractive-tabindex`: `tabIndex` on an element whose role says that nothing is done with it. What scrolls has the role `REGION`, and a surface of its own `SURFACE` (`shared/focus.ts` of the tool kit) |
+| S6853 | `jsx-a11y/label-has-associated-control`: a label that neither names its field with `htmlFor` nor holds it |
 | S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
 
 A regular expression is slow where two parts of it can take the same characters, or where a run of characters is looked for from every character of that run. It is written so that each character has one place to go:
@@ -168,7 +179,7 @@ A `^` or `$` belongs to the alternative it stands in, not to the whole expressio
 | `/^a\|b\|c$/` | `/^(?:a\|b\|c)$/` where it holds for all of them |
 | `/dist\/\|\.d\.ts$/` | `/dist\/\|(?:\.d\.ts$)/` where it holds for the last one only |
 
-An address that is only an example, such as what a field holds until a user fills it in, stays, with the reason on its line: `host: '1.1.1.1', // NOSONAR -- what a new request holds in its Host field`. The comment quiets SonarQube and `plicea/no-fixed-address` alike.
+An address that is only an example, such as what a field holds until a user fills it in, stays, with the reason on its line: `host: '1.1.1.1', // NOSONAR -- what a new request holds in its Host field`. The comment quiets SonarQube and `plicea/no-fixed-address` alike. The name of a namespace that is an `http` address stays the same way: `// NOSONAR -- the name of a namespace, which is never opened`.
 
 `/^a|b$/`, an anchor at each end of two alternatives, finds the start and the end of a text, and is left as it is.
 

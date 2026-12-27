@@ -80,7 +80,7 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
   const value = setting?.value ?? now?.value ?? '';
   return (
     <>
-      <label for="snmp-set-object">Object</label>
+      <label htmlFor="snmp-set-object">Object</label>
       <input
         class="in"
         id="snmp-set-object"
@@ -102,7 +102,7 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
       <span class={known.wrong && name ? 'dlg-no' : 'dlg-hint'}>
         {known.wrong && name ? known.wrong : (known.object?.about ?? 'Its name with its row, or its number.')}
       </span>
-      <label for="snmp-set-value">Should be</label>
+      <label htmlFor="snmp-set-value">Should be</label>
       {names.size && settingType(known.object) === 'integer' ? (
         <select class="in" id="snmp-set-value" key={known.oid} defaultValue={value}>
           {[...names].map(([number, called]) => (
@@ -122,7 +122,7 @@ const SetForm = ({ p, oid }: { p: SnmpPage; oid: string | undefined }): VNode =>
         />
       )}
       {now && now.type !== 'none' ? <span class="dlg-hint">Now {p.saidOf(now.oid, now) || 'empty'}</span> : null}
-      <label for="snmp-set-note">Why</label>
+      <label htmlFor="snmp-set-note">Why</label>
       <input class="in" id="snmp-set-note" autocomplete="off" defaultValue={setting?.note ?? ''} />
     </>
   );
@@ -151,9 +151,9 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
   const [as, setAs] = useState(one.as ?? 'value');
   return (
     <>
-      <label for="snmp-watch-name">Name</label>
+      <label htmlFor="snmp-watch-name">Name</label>
       <input class="in" id="snmp-watch-name" placeholder={p.called(one.oid)} defaultValue={one.name ?? ''} />
-      <label for="snmp-watch-as">Shows</label>
+      <label htmlFor="snmp-watch-as">Shows</label>
       <select
         class="in"
         id="snmp-watch-as"
@@ -170,13 +170,13 @@ const WatchForm = ({ p, watch: one }: { p: SnmpPage; watch: Watch }): VNode => {
       </select>
       {as === 'gauge' ? (
         <>
-          <label for="snmp-watch-least">From</label>
+          <label htmlFor="snmp-watch-least">From</label>
           <input class="in" id="snmp-watch-least" type="number" step="any" defaultValue={String(one.least ?? '')} />
-          <label for="snmp-watch-most">To</label>
+          <label htmlFor="snmp-watch-most">To</label>
           <input class="in" id="snmp-watch-most" type="number" step="any" defaultValue={String(one.most ?? '')} />
         </>
       ) : null}
-      <label for="snmp-watch-unit">Unit</label>
+      <label htmlFor="snmp-watch-unit">Unit</label>
       <input class="in" id="snmp-watch-unit" defaultValue={one.unit ?? ''} />
     </>
   );
@@ -215,7 +215,7 @@ const MibForm = ({ p }: { p: SnmpPage }): VNode => {
           }
         }}
       />
-      <label for="snmp-mib">Or its text</label>
+      <label htmlFor="snmp-mib">Or its text</label>
       <textarea
         class="in snmp-mib"
         id="snmp-mib"

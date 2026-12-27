@@ -3,3 +3,4 @@
    to a cell's outputs. client/public.ts starts Python in the page. */
 export * from './kernel';
 export * from './protocol';
+export * from './remote';
