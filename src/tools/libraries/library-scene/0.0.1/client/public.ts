@@ -1,4 +1,5 @@
-/* What the pages of the scene tools are made of: the page itself, and what it shows of each format. */
+/* What the pages of the scene tools are made of: the page itself, and what it shows of each format; and, for a tool
+   with a page of its own, the viewport alone with the three.js it draws with. */
 import type { Tool } from '../../../../../core/client/common/tool/kit';
 import { gltfAdapter } from './gltf-adapter';
 import { sceneTool } from './opened.tsx';
@@ -12,5 +13,7 @@ export const usdView = sceneTool(usdAdapter);
 export const gltfView = (glb: boolean): Tool => sceneTool(gltfAdapter(glb));
 /** The page of a binary USD file (.usdc, .usdz), which is looked at. */
 export const packedView = sceneTool(packedAdapter);
+export { threeKit, type Three, type ThreeKit } from './three';
+export { Viewport, type HandleMode, type Looked, type PlacedObject, type ViewportAsks } from './viewport';
 /** The page of the story of a scene: its storyline, interactions and effects, on the scene it is about. */
 export const storyView = sceneTool(storyAdapter);

@@ -433,6 +433,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       .sort(),
     [
       'abm in abm',
+      'bim-model in bim-model',
       'bookmark in bookmark',
       'cascade in cascade',
       'causalloop in loops',

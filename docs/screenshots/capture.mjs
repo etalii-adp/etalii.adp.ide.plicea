@@ -684,6 +684,17 @@ const IMAGES = [
     },
   },
   {
+    file: 'construction-bim-ifc.png',
+    tools: ['construction-bim-ifc'],
+    example: 'Atlas Platform',
+    path: ['Digital twin', 'Operations building'],
+    ready: '#doc .bim-room[data-ready]',
+    wait: async page => {
+      await page.locator('#doc .bim-row', { hasText: 'Control room window 1' }).click();
+      await page.waitForTimeout(1500);
+    },
+  },
+  {
     file: 'scene-usd-binary.png',
     tools: ['scene-usd-binary'],
     example: 'Atlas Platform',

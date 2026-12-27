@@ -143,3 +143,9 @@ test('a page says the tools of the packages, and loads the code of one the first
   /* the language as the index writes it is the language a tool says */
   assert.deepEqual(languageOf({ endings: ['.x'], words: 'w', comment: { source: 'a', flags: '' } }).comment, /a/);
 });
+
+test("a tool draws its icons from the page's icon set, with the icons the page adds to it", () => {
+  /* what the page holds of the IDE's symbols is lent to the tools as it is; a public face a package offered would draw
+     from a copy of the set, and every icon the page adds would show as a file there */
+  assert.ok('src/tools/ide/ide-symbols/client/public' in MODULES_LATER);
+});

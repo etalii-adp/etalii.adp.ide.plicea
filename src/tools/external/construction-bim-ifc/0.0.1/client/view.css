@@ -1,0 +1,312 @@
+/* The page of a BIM model: what the building is made of at the left, the plan and the 3D view beside it. Every colour
+   is one of Plicea's own (tokens.css), in both themes. */
+.bim {
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}
+.bim-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bim-alone {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.bim-outline {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 150px;
+  min-height: 0;
+  background: var(--editor);
+}
+.bim-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 0;
+}
+.bim-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+}
+.bim-row:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.bim-row.on {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.bim-row.dim .bim-name {
+  color: var(--muted);
+}
+.bim-row svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.bim-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 1px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.bim-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bim-note {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+.bim-who {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.bim-none {
+  padding: 12px;
+  white-space: normal;
+}
+.bim-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.bim-plan,
+.bim-room {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+.bim-plan + .bim-room {
+  border-left: 1px solid var(--line);
+}
+.bim-room .scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+.bim-says,
+.bim-tool,
+.bim-scale,
+.bim-start {
+  position: absolute;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--editor);
+  color: var(--muted);
+  font-size: 12px;
+}
+.bim-says {
+  left: 12px;
+  bottom: 10px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.bim-tool {
+  top: 8px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+}
+.bim-tool label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.bim-start {
+  top: 40%;
+  left: 50%;
+  width: min(320px, 80%);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.bim-scale {
+  left: 8px;
+  bottom: 10px;
+  pointer-events: none;
+}
+
+/* the plan */
+.bim-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.bim-plan.draws .bim-paper {
+  cursor: crosshair;
+}
+.bim-paper path,
+.bim-paper rect,
+.bim-paper circle {
+  vector-effect: non-scaling-stroke;
+}
+.bim-thin,
+.bim-strong {
+  fill: none;
+  stroke: var(--grid);
+  vector-effect: none !important;
+}
+.bim-thin {
+  opacity: 0.45;
+}
+.bim-origin {
+  stroke: var(--muted);
+  stroke-width: 1px;
+}
+.bim-beneath path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.bim-area {
+  fill: color-mix(in srgb, var(--fg) 12%, var(--bg));
+  stroke: var(--fg);
+  stroke-width: 1px;
+}
+.bim-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1px;
+}
+.bim-wall .bim-area {
+  fill: color-mix(in srgb, var(--fg) 62%, var(--bg));
+}
+.bim-post .bim-area {
+  fill: var(--fg);
+}
+.bim-slab .bim-area {
+  fill: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  stroke: var(--muted);
+}
+.bim-space .bim-area {
+  fill: color-mix(in srgb, var(--blue) 14%, transparent);
+  stroke: none;
+}
+.bim-door .bim-area,
+.bim-window .bim-area {
+  fill: var(--bg);
+}
+.bim-window .bim-line {
+  stroke: var(--blue);
+  stroke-width: 2px;
+}
+.bim-roof .bim-area,
+.bim-beam .bim-area {
+  fill: transparent;
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+}
+.bim-roof .bim-line {
+  stroke: var(--muted);
+  stroke-dasharray: 6 4;
+}
+/* what lies over a storey is taken by its edge, so that what stands under it can be clicked */
+.bim-roof .bim-area,
+.bim-beam .bim-area {
+  pointer-events: stroke;
+}
+.on > .bim-area {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+.bim-space.on > .bim-area {
+  stroke: var(--accent);
+}
+.on > .bim-line {
+  stroke: var(--accent);
+}
+.going {
+  opacity: 0.6;
+}
+.bim-label {
+  fill: var(--fg);
+  stroke: color-mix(in srgb, var(--bg) 75%, transparent);
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.bim-small {
+  fill: var(--muted);
+}
+.bim-ghost,
+.bim-ghost-wall {
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+  stroke: var(--accent);
+  pointer-events: none;
+}
+.bim-paper .bim-ghost-wall {
+  fill: none;
+  stroke-opacity: 0.35;
+  vector-effect: none;
+}
+.bim-draft {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.bim-draft.closed {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.bim-dot {
+  fill: var(--accent);
+  pointer-events: none;
+}
+.bim-handle {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  cursor: move;
+}
+.bim-handle.makes {
+  fill: var(--accent);
+}
+.bim-band {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  pointer-events: none;
+}
+.bim-glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
