@@ -4,6 +4,13 @@
    when it is left or its choice changes. The file is read and changed through manifest.ts (useManifest). */
 import type { VNode } from 'preact';
 import {
+  AddButton,
+  type Column,
+  Listing,
+  Note,
+  RemoveButton,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
+import {
   EDITIONS,
   FIELDS,
   inheritField,
@@ -46,6 +53,7 @@ export const FieldsPage = ({
   inherited?: readonly CargoField[];
 }): VNode => (
   <>
+    <h3>{owner === 'package' ? 'Package' : 'Shared by the crates'}</h3>
     {(owner === 'package' ? FIELDS : SHARED_FIELDS).map(field => {
       const [label, placeholder] = LABELS[field];
       const value = fields[field] ?? '';
@@ -56,7 +64,7 @@ export const FieldsPage = ({
         }
       };
       return (
-        <div class="rust-field" key={field}>
+        <div class={owner === 'package' ? 'cd-field' : undefined} key={field}>
           <label class="fl">
             <span>{label}</span>
             {field === 'edition' ? (
@@ -88,7 +96,7 @@ export const FieldsPage = ({
             )}
           </label>
           {owner === 'package' && field !== 'name' ? (
-            <label class="rust-tick">
+            <label class="cd-tick">
               <input
                 type="checkbox"
                 checked={taken}
@@ -135,8 +143,8 @@ const Row = ({ m, one, owner }: { m: ManifestView; one: CargoDependency; owner: 
     <tr>
       <td>
         {one.name}
-        {one.optional ? <span class="rust-dim"> optional</span> : null}
-        {one.platform === undefined ? null : <span class="rust-dim"> {one.platform}</span>}
+        {one.optional ? <span class="cd-dim"> optional</span> : null}
+        {one.platform === undefined ? null : <span class="cd-dim"> {one.platform}</span>}
       </td>
       <td>{SOURCES.find(([name]) => name === source)?.[1]}</td>
       <td>
@@ -192,20 +200,21 @@ const Row = ({ m, one, owner }: { m: ManifestView; one: CargoDependency; owner: 
         </td>
       )}
       <td>
-        <button
-          type="button"
-          class="btn"
+        <RemoveButton
+          name={one.name}
           disabled={locked}
-          onClick={() => {
+          remove={() => {
             m.edit(text => removeDependency(text, place, one.name));
           }}
-        >
-          Remove
-        </button>
+        />
       </td>
     </tr>
   );
 };
+
+/* the columns of the dependencies; those of a workspace do not say what they are needed for */
+const SHARED_COLUMNS: readonly Column[] = ['name', 'source', 'value', 'value', 'act'];
+const COLUMNS: readonly Column[] = ['name', 'source', 'value', 'value', 'use', 'act'];
 
 /** The dependencies of a package, or those a workspace has for its crates. */
 export const DependenciesPage = ({
@@ -223,99 +232,101 @@ export const DependenciesPage = ({
   return (
     <>
       <h3>Dependencies</h3>
-      {dependencies.length ? (
-        <table class="grid rust-grid">
-          <thead>
-            <tr>
-              <th>Crate</th>
-              <th>Comes from</th>
-              <th></th>
-              <th>Features</th>
-              {owner === 'workspace' ? null : <th>Needed for</th>}
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {dependencies.map(one => (
-              <Row key={`${one.platform ?? ''}:${one.use}:${one.name}`} m={m} one={one} owner={owner} />
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="rust-none">
-          {owner === 'workspace'
-            ? 'None yet: a crate named here once is taken by every crate of the workspace that asks for it.'
-            : 'It depends on no crate.'}
-        </p>
-      )}
-      <form
-        class="rust-add"
-        onSubmit={event => {
-          event.preventDefault();
-          const place = owner === 'workspace' ? 'workspace' : (USES.find(use => use === typed.use) ?? 'run');
-          m.edit(text => setDependency(text, place, typed.name, changeTo(typed.source, typed.value)));
-          typed.setName('');
-          typed.setValue('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Crate to depend on"
-          placeholder="As serde"
-          value={typed.name}
-          disabled={m.locked}
-          onInput={event => {
-            typed.setName(event.currentTarget.value);
-          }}
-        />
-        <select
-          class="in"
-          aria-label="Where it comes from"
-          value={typed.source}
-          disabled={m.locked}
-          onChange={event => {
-            typed.setSource(sources.find(([source]) => source === event.currentTarget.value)?.[0] ?? 'version');
+      <Listing columns={owner === 'workspace' ? SHARED_COLUMNS : COLUMNS}>
+        {dependencies.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Crate</th>
+                <th>Comes from</th>
+                <th></th>
+                <th>Features</th>
+                {owner === 'workspace' ? null : <th>Needed for</th>}
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {dependencies.map(one => (
+                <Row key={`${one.platform ?? ''}:${one.use}:${one.name}`} m={m} one={one} owner={owner} />
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>
+            {owner === 'workspace'
+              ? 'None yet: a crate named here once is taken by every crate of the workspace that asks for it.'
+              : 'It depends on no crate.'}
+          </Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            const place = owner === 'workspace' ? 'workspace' : (USES.find(use => use === typed.use) ?? 'run');
+            m.edit(text => setDependency(text, place, typed.name, changeTo(typed.source, typed.value)));
+            typed.setName('');
+            typed.setValue('');
           }}
         >
-          {sources.map(([source, label]) => (
-            <option key={source} value={source}>
-              {label}
-            </option>
-          ))}
-        </select>
-        {typed.source === 'workspace' ? null : (
           <input
             class="in"
-            aria-label="Its versions, folder or address"
-            placeholder={sources.find(([source]) => source === typed.source)?.[2]}
-            value={typed.value}
+            aria-label="Crate to depend on"
+            placeholder="As serde"
+            value={typed.name}
             disabled={m.locked}
             onInput={event => {
-              typed.setValue(event.currentTarget.value);
+              typed.setName(event.currentTarget.value);
             }}
           />
-        )}
-        {owner === 'workspace' ? null : (
           <select
             class="in"
-            aria-label="What it is needed for"
-            value={typed.use}
+            aria-label="Where it comes from"
+            value={typed.source}
             disabled={m.locked}
             onChange={event => {
-              typed.setUse(event.currentTarget.value);
+              typed.setSource(sources.find(([source]) => source === event.currentTarget.value)?.[0] ?? 'version');
             }}
           >
-            {USES.map(use => (
-              <option key={use} value={use}>
-                {USE_WORDS[use]}
+            {sources.map(([source, label]) => (
+              <option key={source} value={source}>
+                {label}
               </option>
             ))}
           </select>
-        )}
-        <button type="submit" class="btn" disabled={m.locked || !ready}>
-          Add Dependency
-        </button>
-      </form>
+          {typed.source === 'workspace' ? (
+            <span class="cd-double"></span>
+          ) : (
+            <input
+              class="in cd-double"
+              aria-label="Its versions, folder or address"
+              placeholder={sources.find(([source]) => source === typed.source)?.[2]}
+              value={typed.value}
+              disabled={m.locked}
+              onInput={event => {
+                typed.setValue(event.currentTarget.value);
+              }}
+            />
+          )}
+          {owner === 'workspace' ? null : (
+            <select
+              class="in"
+              aria-label="What it is needed for"
+              value={typed.use}
+              disabled={m.locked}
+              onChange={event => {
+                typed.setUse(event.currentTarget.value);
+              }}
+            >
+              {USES.map(use => (
+                <option key={use} value={use}>
+                  {USE_WORDS[use]}
+                </option>
+              ))}
+            </select>
+          )}
+          <AddButton what="dependency" disabled={m.locked || !ready} />
+        </form>
+      </Listing>
     </>
   );
 };

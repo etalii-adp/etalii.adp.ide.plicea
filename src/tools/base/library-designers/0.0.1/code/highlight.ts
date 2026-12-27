@@ -2,7 +2,8 @@
    comments and keywords marked. The page's text editor highlights with it as well, and so does a tool that shows a
    text of its own (a query, a schema as JSON). */
 import { escapeHtml } from '../../../../../core/client/common/tool/kit';
-import type { Language } from '../../../../../core/platform/client/language';
+import { elementClass, type Language, type TextGrammar } from '../../../../../core/platform/client/language';
+import { piecesOf } from './pieces';
 
 /* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
 const keywordsOf = (language: Language): RegExp =>
@@ -10,9 +11,25 @@ const keywordsOf = (language: Language): RegExp =>
 /* the comment a line ends with, in a text of no language */
 const COMMENT = /^(.*?)((?:--|#|\/\/) .*|#$)$/;
 
-/* a text as highlighted lines: strings, numbers and comments, the keywords of its language, and without a language the
-   keys of a .adp file */
+/* a text as lines whose pieces have the class of the element they are, by the grammar of its language */
+const marked = (source: string, grammar: TextGrammar): string =>
+  `<div>${piecesOf(source, grammar)
+    .map(({ text, as }) => {
+      const [open, close] = as ? [`<span class="${elementClass(as)}">`, '</span>'] : ['', ''];
+      /* a piece of more lines than one, as a comment, is one of each line */
+      return text
+        .split('\n')
+        .map(line => (line ? open + escapeHtml(line) + close : ''))
+        .join('</div><div>');
+    })
+    .join('')}</div>`;
+
+/* a text as highlighted lines: by the grammar of its language where that has one, and else its strings, numbers and
+   comments, the keywords of its language, and without a language the keys of a .adp file */
 export function highlight(source: string, language?: Language): string {
+  if (language?.grammar) {
+    return marked(source, language.grammar);
+  }
   const plain = !language || !!language.keys;
   const keywords = language?.words ? keywordsOf(language) : undefined;
   const marks = plain

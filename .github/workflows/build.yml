@@ -13,9 +13,12 @@
 # - a pull request gets a light run: the check of the types, the lint rules and the formatting, the build, the unit
 #   tests and the merge of two clones in the unit part, and the taking away of tools; where only the folders of some
 #   tools changed, only their unit tests and those of the tools that need them run beside those of test/unit/, and only
-#   they are taken away (.github/select-tests.mjs); the other parts report at once that they leave it to the queue;
-# - the merge queue runs every test, and its jobs first cancel the runs of groups that are no longer in the queue, which
-#   would keep the runners from those that are (.github/leftover-runs.mjs);
+#   they are taken away (.github/select-tests.mjs); the other parts report at once that they leave it to the queue, and
+#   the downloads and the desktop app are not made;
+# - the merge queue runs every test but the taking away of every tool, which tools.yml does each night (Peter's choice of
+#   2026-12-27: it took a quarter of the queue's runner time and found nothing the other jobs did not), and its jobs
+#   first cancel the runs of groups that are no longer in the queue, which would keep the runners from those that are
+#   (.github/leftover-runs.mjs);
 # - a change to develop runs no test: it is the commit the merge queue tested, since nothing reaches develop otherwise.
 name: Build
 
@@ -82,33 +85,65 @@ jobs:
     permissions:
       contents: read
       actions: write # to cancel the runs of queue groups that are gone
-    # the longest part, unit, takes 24 to 27 minutes and a slow runner adds three more, which the limit of 30 cut off
-    # while every test passed; a test that hangs ends the part rather than holding a runner for hours
+    # the longest part, unit, took up to 36 minutes before its browser tests went to other parts, and a slow runner adds
+    # some, which a limit of 30 cut off while every test passed; a test that hangs ends the part rather than holding a runner for hours
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          # the unit tests, the merge of two clones, the looks of the table and the web pages against their record, and
-          # a collaboration of a host and two guests through a relay on the loopback
+          # the unit tests, the merge of two clones, and the looks of the table and the web pages against their record.
+          # Nothing else is added here: this part is the longest, and the browser tests that ran after these made it 35
+          # minutes (26 December 2026). A new browser test goes to the part that is shortest
           - part: unit
-            tests: npm run test:unit && npm run test:merge && npm run test:looks && node test/e2e/collaborate.mjs && node test/e2e/mind-map-collaborate.mjs && node test/e2e/causal-loop-collaborate.mjs && node test/e2e/table-collaborate.mjs && node test/e2e/hierarchy-collaborate.mjs && node test/e2e/map-collaborate.mjs && node test/e2e/markdown.mjs && node test/e2e/html.mjs && node test/e2e/pdf.mjs && node test/e2e/image.mjs  && node test/e2e/svg.mjs && node test/e2e/svg.mjs node test/e2e/svg.mjs && node test/e2e/reports.mjs && node test/e2e/scenes.mjs && node test/e2e/github-actions.mjs && node test/e2e/tool-worker.mjs && node test/e2e/text-collaborate.mjs && node test/e2e/about.mjs && node test/e2e/save-as.mjs && node test/e2e/file-menus.mjs && node test/e2e/reorder.mjs && node test/e2e/behavior-drop.mjs && node test/e2e/accepts.mjs && node test/e2e/prompt-queue.mjs && node test/e2e/prompt-queue-collaborate.mjs
+            tests: npm run test:unit && npm run test:merge && npm run test:looks
           # the tests on the program as a person starts it: the safety probe, signing in, a person's own settings and
           # projects, the search for a password anywhere, and the first tools on a clone
           - part: program 1
             tests: npm run test:workspace:1
+          # and a collaboration of a host and two guests through a relay on the loopback, for each kind of document, and
+          # the scenes, the workflows of GitHub Actions and the tools in a worker
           - part: program 2
-            tests: npm run test:workspace:2
+            tests: >-
+              npm run test:workspace:2 &&
+              node test/e2e/collaborate.mjs &&
+              node test/e2e/mind-map-collaborate.mjs &&
+              node test/e2e/causal-loop-collaborate.mjs &&
+              node test/e2e/table-collaborate.mjs &&
+              node test/e2e/hierarchy-collaborate.mjs &&
+              node test/e2e/map-collaborate.mjs &&
+              node test/e2e/text-collaborate.mjs &&
+              node test/e2e/scenes.mjs &&
+              node test/e2e/github-actions.mjs &&
+              node test/e2e/tool-worker.mjs
           - part: program 3
             tests: npm run test:workspace:3
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
-          # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below)
+          # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below); after them, in
+          # part 1 the menus, the dialogs and the prompt queue, and in part 3 the documents of text and pictures
+          # and the reports
           - part: pages 1
-            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs
+            tests: >-
+              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs &&
+              node test/e2e/about.mjs &&
+              node test/e2e/save-as.mjs &&
+              node test/e2e/file-menus.mjs &&
+              node test/e2e/reorder.mjs &&
+              node test/e2e/behavior-drop.mjs &&
+              node test/e2e/accepts.mjs &&
+              node test/e2e/prompt-queue.mjs &&
+              node test/e2e/prompt-queue-collaborate.mjs
           - part: pages 2
             tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
           - part: pages 3
-            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs
+            tests: >-
+              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs &&
+              node test/e2e/markdown.mjs &&
+              node test/e2e/html.mjs &&
+              node test/e2e/pdf.mjs &&
+              node test/e2e/image.mjs &&
+              node test/e2e/svg.mjs &&
+              node test/e2e/reports.mjs
           # and, after them, the published online version on a clone against a stand-in of GitHub behind the relay's code
           # (etalii.adp spec 105): the published build, which carries no example, and the tests of the online version on it,
           # which run there only, since only the published build is what plicea.net serves
@@ -204,9 +239,10 @@ jobs:
         run: ${{ env.LIGHT == 'true' && 'npm run test:unit && npm run test:merge' || matrix.tests }}
 
   # Every tool can be taken away by removing its folder, and one can be added by adding its folder (test/tools/), in two
-  # parts at once: in pages 1 it held that part six minutes longer than any other. In the merge queue it runs where what
-  # it reads changed; on a pull request where only the folders of some tools changed, only they are taken away
-  # (.github/select-tests.mjs). The job passes either way, so that it can be a required check.
+  # parts at once: in pages 1 it held that part six minutes longer than any other. On a pull request where only the
+  # folders of some tools changed, only they are taken away (.github/select-tests.mjs). In the merge queue a tool is
+  # added and none is taken away: every tool is taken away each night (tools.yml). The job passes either way, as it is a
+  # required check.
   tools:
     name: tools (${{ matrix.shard }})
     if: github.event_name != 'push'
@@ -245,16 +281,22 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
           SCOPE: ${{ steps.select.outputs.scope }}
+          SHARD: ${{ matrix.shard }}
         run: |
           if [ "$SCOPE" = docs ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Only documentation changed; the tools are taken away in the merge queue."
+            echo "Only documentation changed; every tool is taken away each night (tools.yml)."
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = merge_group ] && [ "$SHARD" != 1/2 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "In the merge queue no tool is taken away; every tool is each night (tools.yml)."
             exit 0
           fi
           read="src scripts examples test/tools test/unit test/support test/errors test/git test/git-settings.mjs test/temp-folder.mjs test/tsconfig.json tsconfig.json package.json package-lock.json .github/workflows/build.yml"
           if [ -n "$BASE" ] && git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $read | grep -q .; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing the tool checks read changed; they run on develop."
+            echo "Nothing the tool checks read changed."
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -283,7 +325,7 @@ jobs:
         if: steps.changed.outputs.run == 'true' && matrix.shard == '1/2'
         run: node test/tools/addable.mjs
       - name: Every tool is taken away by removing its folders
-        if: steps.changed.outputs.run == 'true'
+        if: steps.changed.outputs.run == 'true' && github.event_name != 'merge_group'
         env:
           TOOLS_SHARD: ${{ matrix.shard }}
           # on a pull request that changed only the folders of some tools, those tools; * for all
@@ -434,11 +476,13 @@ jobs:
 
   # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
   # vX.Y.Z attaches them to its GitHub release (release.yml).
+  # Not on a pull request (Peter's choice of 2026-12-27): the merge queue makes them before the merge.
   outputs:
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/outputs.yml
     with:
       # the macOS app is built on develop and on tags only: a macOS runner can take a quarter of an hour to come, which
-      # held every pull request's run open and red
+      # held every run open and red
       macos: ${{ github.event_name == 'push' }}
 
   # Starts the Publish workflow of etalii.adp.ide.plicea.site for a change to develop, which builds and checks the pages

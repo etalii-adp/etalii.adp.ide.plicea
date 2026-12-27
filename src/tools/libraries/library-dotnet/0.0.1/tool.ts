@@ -11,6 +11,7 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    bar of actions draws, the faces of the page its runs report through, the settings its defaults are read of, and ide-io,
    which runs dotnet */
 export const needs = [
+  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },

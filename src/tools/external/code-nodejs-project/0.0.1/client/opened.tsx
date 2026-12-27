@@ -3,7 +3,7 @@
    Code show a package.json. A field is set when it is left or its choice changes. Everything this draws is worked out in
    opened.ts (useNodeProject); the pages are library-nodejs's, which the Node.js Solution shows too. */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { CodeDesigner } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import {
   DependenciesPage,
   PackagePage,
@@ -15,38 +15,26 @@ import { PAGES, useNodeProject, viewWith, type NodeProjectShown } from './opened
 export const NodeProject = (props: NodeProjectShown): VNode => {
   const s = useNodeProject(props);
   if (!s.p.read) {
-    return <div class="tool nodejs"></div>;
+    return <div class="tool cd nodejs"></div>;
   }
   return (
-    <div class="tool nodejs">
-      <RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />
-      <TabStrip label="Package">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={s.page === page}
-            choose={() => {
-              s.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {s.p.unreadable ? (
-            <p class="node-none">{s.p.unreadable} Open it as text to put it right.</p>
-          ) : s.page === 'Package' ? (
-            <PackagePage p={s.p} />
-          ) : s.page === 'Scripts' ? (
-            <ScriptsPage p={s.p} run={s.runOwn} />
-          ) : (
-            <DependenciesPage p={s.p} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="nodejs"
+      bar={<RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />}
+      label="Package"
+      pages={PAGES}
+      page={s.page}
+      choosePage={s.choosePage}
+      unreadable={s.p.unreadable}
+    >
+      {s.page === 'Package' ? (
+        <PackagePage p={s.p} />
+      ) : s.page === 'Scripts' ? (
+        <ScriptsPage p={s.p} run={s.runOwn} />
+      ) : (
+        <DependenciesPage p={s.p} />
+      )}
+    </CodeDesigner>
   );
 };
 

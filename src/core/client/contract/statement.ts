@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import type { KeptView, RunConfiguration, Tool, ToolHost } from './contract';
 import type { MenuEntry } from './popups';
 import type { DocMode, Item, PropGroup, ToolSetting } from './types';
-import type { Language } from '../../platform/client/language';
+import type { Language, ToolLook } from '../../platform/client/language';
 import type { ToolNamed } from '../../platform/kind';
 
 /* A way of showing an item of another tool's kind, which a tool adds to that kind: its button
@@ -66,6 +66,9 @@ export interface ToolClient {
   readonly linked?: (item: Item, host: ToolHost) => PropGroup | false;
   /* what the code editor highlights its files as */
   readonly language?: Language;
+  /* what the files a tool without a kind serves (ToolNamed.serves) look like in the text editor, wherever that shows
+     them, and whether or not the tool runs here */
+  readonly look?: ToolLook;
   /* what the context menu of an item of it offers beside what every item has */
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the ways it adds to the kinds of other tools: all a tool without a kind of its own does, and what one with a kind

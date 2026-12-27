@@ -4,7 +4,13 @@
    changes. Everything this draws is worked out in opened.ts (useNodeSolution); the pages Package, Scripts and
    Dependencies are library-nodejs's, which the Node.js Project shows too. */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import {
+  AddButton,
+  CodeDesigner,
+  Note,
+  RemoveButton,
+  Listing,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import {
   DependenciesPage,
   PackagePage,
@@ -18,111 +24,106 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
   return (
     <>
       <h3>Workspaces</h3>
-      {s.workspaces.length ? (
-        <table class="grid node-grid">
-          <thead>
-            <tr>
-              <th>Folder</th>
-              <th>Packages</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.workspaces.map(row => (
-              <tr key={row.path}>
-                <td>{row.path}</td>
-                <td class="node-packages">
-                  {row.packages.length
-                    ? row.packages.map(one => (
-                        <button
-                          key={one.path}
-                          type="button"
-                          class="lnk"
-                          title={one.path}
-                          disabled={!one.item}
-                          onClick={() => {
-                            if (one.item) {
-                              s.open(one.item);
-                            }
-                          }}
-                        >
-                          {one.name}
-                          {one.read.version ? ` ${one.read.version}` : ''}
-                        </button>
-                      ))
-                    : 'No package of the hierarchy'}
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={s.p.locked}
-                    onClick={() => {
-                      s.removeWorkspace(row.path);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+      <Listing columns={['name', 'value', 'act']}>
+        {s.workspaces.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>Packages</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="node-none">
-          No workspaces yet: add a package of the hierarchy, or a folder such as packages/*, below.
-        </p>
-      )}
-      <form
-        class="node-add"
-        onSubmit={event => {
-          event.preventDefault();
-          s.addWorkspace(typed.chosen);
-          typed.choose('');
-        }}
-      >
-        <select
-          class="in"
-          aria-label="Package to add"
-          value={typed.chosen}
-          disabled={s.p.locked || !s.addable.length}
-          onChange={event => {
-            typed.choose(event.currentTarget.value);
+            </thead>
+            <tbody>
+              {s.workspaces.map(row => (
+                <tr key={row.path}>
+                  <td>{row.path}</td>
+                  <td class="cd-links">
+                    {row.packages.length
+                      ? row.packages.map(one => (
+                          <button
+                            key={one.path}
+                            type="button"
+                            class="lnk"
+                            title={one.path}
+                            disabled={!one.item}
+                            onClick={() => {
+                              if (one.item) {
+                                s.open(one.item);
+                              }
+                            }}
+                          >
+                            {one.name}
+                            {one.read.version ? ` ${one.read.version}` : ''}
+                          </button>
+                        ))
+                      : 'No package of the hierarchy'}
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={row.path}
+                      disabled={s.p.locked}
+                      remove={() => {
+                        s.removeWorkspace(row.path);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>No workspaces yet: add a package of the hierarchy, or a folder such as packages/*, below.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            s.addWorkspace(typed.chosen);
+            typed.choose('');
           }}
         >
-          <option value="">{s.addable.length ? 'Choose a package' : 'Every package of the hierarchy is in it'}</option>
-          {s.addable.map(one => (
-            <option key={one.item.id} value={one.folder}>
-              {one.item.name} ({one.folder})
+          <select
+            class="in cd-wide"
+            aria-label="Package to add"
+            value={typed.chosen}
+            disabled={s.p.locked || !s.addable.length}
+            onChange={event => {
+              typed.choose(event.currentTarget.value);
+            }}
+          >
+            <option value="">
+              {s.addable.length ? 'Choose a package' : 'Every package of the hierarchy is in it'}
             </option>
-          ))}
-        </select>
-        <button type="submit" class="btn" disabled={s.p.locked || !typed.chosen}>
-          Add Package
-        </button>
-      </form>
-      <form
-        class="node-add"
-        onSubmit={event => {
-          event.preventDefault();
-          s.addWorkspace(typed.path);
-          typed.setPath('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Folder of the new workspace"
-          placeholder="As packages/* or apps/web"
-          value={typed.path}
-          disabled={s.p.locked}
-          onInput={event => {
-            typed.setPath(event.currentTarget.value);
+            {s.addable.map(one => (
+              <option key={one.item.id} value={one.folder}>
+                {one.item.name} ({one.folder})
+              </option>
+            ))}
+          </select>
+          <AddButton what="package" disabled={s.p.locked || !typed.chosen} />
+        </form>
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            s.addWorkspace(typed.path);
+            typed.setPath('');
           }}
-        />
-        <button type="submit" class="btn" disabled={s.p.locked || !typed.path.trim()}>
-          Add Folder
-        </button>
-      </form>
+        >
+          <input
+            class="in cd-wide"
+            aria-label="Folder of the new workspace"
+            placeholder="As packages/* or apps/web"
+            value={typed.path}
+            disabled={s.p.locked}
+            onInput={event => {
+              typed.setPath(event.currentTarget.value);
+            }}
+          />
+          <AddButton what="folder" disabled={s.p.locked || !typed.path.trim()} />
+        </form>
+      </Listing>
     </>
   );
 };
@@ -130,40 +131,28 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
 export const NodeSolution = (props: NodeSolutionShown): VNode => {
   const s = useNodeSolution(props);
   if (!s.p.read) {
-    return <div class="tool nodejs"></div>;
+    return <div class="tool cd nodejs"></div>;
   }
   return (
-    <div class="tool nodejs">
-      <RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />
-      <TabStrip label="Solution">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={s.page === page}
-            choose={() => {
-              s.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {s.p.unreadable ? (
-            <p class="node-none">{s.p.unreadable} Open it as text to put it right.</p>
-          ) : s.page === 'Workspaces' ? (
-            <Workspaces s={s} />
-          ) : s.page === 'Package' ? (
-            <PackagePage p={s.p} />
-          ) : s.page === 'Scripts' ? (
-            <ScriptsPage p={s.p} run={s.runOwn} />
-          ) : (
-            <DependenciesPage p={s.p} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="nodejs"
+      bar={<RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />}
+      label="Solution"
+      pages={PAGES}
+      page={s.page}
+      choosePage={s.choosePage}
+      unreadable={s.p.unreadable}
+    >
+      {s.page === 'Workspaces' ? (
+        <Workspaces s={s} />
+      ) : s.page === 'Package' ? (
+        <PackagePage p={s.p} />
+      ) : s.page === 'Scripts' ? (
+        <ScriptsPage p={s.p} run={s.runOwn} />
+      ) : (
+        <DependenciesPage p={s.p} />
+      )}
+    </CodeDesigner>
   );
 };
 

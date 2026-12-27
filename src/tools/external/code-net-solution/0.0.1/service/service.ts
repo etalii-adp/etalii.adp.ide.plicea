@@ -6,7 +6,8 @@ import { form as collaborate } from './collaborate/collaborate';
 import { checks } from './checks/checks';
 import { agent } from './agent/agent';
 
-/* building and testing the solution and running a project of it with the dotnet CLI, as its page asks */
-const calls = dotnetCalls(declared, { solution: true });
+/* building and testing the solution, and running and debugging a project of it with the dotnet CLI, as its page and the
+   agent ask; the debugger is the one the settings of the .NET Project name */
+const calls = dotnetCalls(declared, { solution: true, debuggerOf: 'netproj' });
 
 export const tool = { collaborate, checks, agent, calls } satisfies ToolService;

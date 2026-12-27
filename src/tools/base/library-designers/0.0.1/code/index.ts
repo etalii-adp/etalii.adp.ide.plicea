@@ -12,3 +12,4 @@ export const code =
     host.shell.text(area, item, language, laid);
   };
 export { highlight } from './highlight';
+export { piecesOf, type Piece } from './pieces';

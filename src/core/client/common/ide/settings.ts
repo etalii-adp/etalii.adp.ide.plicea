@@ -53,6 +53,7 @@ import {
   type Setting,
 } from './layered';
 import { SettingsDialog } from '../settings/dialog.tsx';
+import { categoriesOf } from '../settings/structured';
 import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
 import { CollaborationSettings } from './settings.tsx';
 import type { CollaborationShown } from './settings-shared';
@@ -239,6 +240,8 @@ function rowsWith(
         ...(setting.options ? { options: setting.options } : {}),
         ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
         ...(setting.columns ? { columns: setting.columns, ...entrySecrets(setting, now.value) } : {}),
+        ...(setting.draws ? { draws: setting.draws } : {}),
+        ...(setting.whileOff ? { whileOff: setting.whileOff } : {}),
         value: now.value,
         from: now.from,
         setHere: valueWith(staged, level, setting.key) !== undefined,
@@ -428,6 +431,7 @@ const Body = ({
 }): ComponentChild => {
   const { pages, levels } = shownHere();
   const [page, setPage] = useState(pages.includes(first) ? first : present(pages[0], 'pages[0]'));
+  const [category, setCategory] = useState<string>();
   const [sought, seek] = useState(words);
   const [level, setLevel] = useState<LevelName>(
     levels.length === 1
@@ -451,12 +455,13 @@ const Body = ({
     shown: {
       pages,
       page,
+      category,
       about: sought ? '' : (PAGE_ABOUT[page] ?? ''),
       sought,
       levels: levels.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
       rows,
-      ...(rows.some(row => row.foundBy) ? { structured: PAGES.tools } : {}),
+      ...(rows.some(row => row.foundBy) ? { structured: { page: PAGES.tools, categories: categoriesOf(rows) } } : {}),
       sections: pages.includes(PAGES.collaboration)
         ? [
             {
@@ -471,11 +476,13 @@ const Body = ({
         : own.map(one => one.section),
     },
     on: {
-      page: one => {
+      page: (one, below) => {
         seek('');
         setPage(one);
-        /* the tools are the project's: their page keeps its changes there, where the project can be written */
-        if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
+        setCategory(below);
+        /* the tools are the project's: their page keeps its changes there, where the project can be written; from one
+           category of them to the next the level that was chosen stays */
+        if (one === PAGES.tools && page !== PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
           setLevel('project');
         }
         /* how a person works with Plicea is theirs, unless they choose to set it for more */

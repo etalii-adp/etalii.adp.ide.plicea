@@ -12,6 +12,7 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    its bar of actions draws, the faces of the page its runs report through, the settings its page reads, ide-io, which
    runs python, and ide-debug, whose sessions its programs are debugged in */
 export const needs = [
+  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },

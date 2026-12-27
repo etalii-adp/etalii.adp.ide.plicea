@@ -14,8 +14,8 @@
    A changed tool that so many need (CORE_REACH) that the selection would be nearly all of them makes the scope all.
 
    removable is the tools that are taken away (test/tools/removable.mjs): the changed tools. That a changed tool starts
-   to know another one, which shows only when that other one is taken away, is found in the merge queue, where every
-   tool is taken away.
+   to know another one, which shows only when that other one is taken away, is found each night, when every tool is
+   taken away (.github/workflows/tools.yml).
 
    The browser tests do not run on a pull request at all: the merge queue runs every test on what a pull request would
    make of develop, and only what passed there is merged (Peter's choice of 2026-12-20, etalii-adp CI time inventory). */
