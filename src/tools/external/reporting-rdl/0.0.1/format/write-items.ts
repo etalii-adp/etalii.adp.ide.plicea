@@ -260,7 +260,7 @@ export function pasted(
     holds(report, section, box, pen);
     const last =
       (sectionIn(report.root, section) &&
-        childrenOf(sectionIn(report.root, section), 'ReportItems').flatMap(elementsOf)) ||
+        childrenOf(sectionIn(report.root, section), 'ReportItems').flatMap(elementsOf)) ??
       [];
     const front = Math.max(0, ...last.map(one => Number(saidAt(one, 'ZIndex')) || 0));
     if (front) {

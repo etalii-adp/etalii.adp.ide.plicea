@@ -27,9 +27,17 @@ async function keyShown(page) {
     window.whenShown = new Promise(shown => {
       let start = 0;
       addEventListener('keydown', e => (start = e.timeStamp), { once: true, capture: true });
-      const look = () => (field.value !== before ? shown(performance.now() - start) : requestAnimationFrame(look));
+      const look = () => {
+        if (field.value !== before) {
+          shown(performance.now() - start);
+        } else {
+          requestAnimationFrame(look);
+        }
+      };
       requestAnimationFrame(look);
-      setTimeout(() => shown(Infinity), 3000);
+      setTimeout(() => {
+        shown(Infinity);
+      }, 3000);
     });
   });
   await page.keyboard.type('x');
@@ -61,7 +69,7 @@ await test('a queue of 1,000 entries opens in under two seconds, and a key typed
     const started = Date.now();
     await which.click();
     await page.waitForFunction(
-      count => document.querySelector('#doc [data-count]')?.textContent?.trim() === `${count} entries`,
+      count => document.querySelector('#doc [data-count]')?.textContent.trim() === `${count} entries`,
       ENTRIES,
       { timeout: 10000, polling: 'raf' },
     );

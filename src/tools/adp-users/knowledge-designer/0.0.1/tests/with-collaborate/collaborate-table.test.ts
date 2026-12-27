@@ -134,7 +134,7 @@ test('two people who change two cells of one row both keep their change, and Und
     ),
     remove: change.remove,
   });
-  const steps = new Steps(() => 'Ana', TABLE_LINES as never);
+  const steps = new Steps(() => 'Ana', TABLE_LINES);
   const first = mergedChange(before, read(one), TABLE_LINES);
   steps.did('ana', 'Rename', before, first);
   const middle = applied(before, first, TABLE_LINES);

@@ -132,7 +132,9 @@ const pass = (files, at) =>
       ],
       { stdio: 'inherit' },
     );
-    run.on('exit', code => done(code ?? 1));
+    run.on('exit', code => {
+      done(code ?? 1);
+    });
   });
 /* What would still hold the run, as a file whose test waits for what never comes after its timeout or a process that
    does not end, holds it without a word until CI's limit cancels it. Past TEST_HANG_MS the run says which test files

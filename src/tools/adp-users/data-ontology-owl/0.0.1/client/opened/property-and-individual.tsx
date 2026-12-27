@@ -164,11 +164,13 @@ export const IndividualDescription = (props: { describing: Describing }): VNode 
         fields={[{ options: optionsOf(ontology, 'class'), label: 'Class' }]}
         add={
           edit &&
-          (([one]) =>
-            one &&
-            edit(editing => {
-              setLinked(editing, value, RDF_TYPE, one, true);
-            }))
+          (([one]) => {
+            if (one) {
+              edit(editing => {
+                setLinked(editing, value, RDF_TYPE, one, true);
+              });
+            }
+          })
         }
       >
         {typesOf(ontology, value).map(one => (
@@ -196,11 +198,13 @@ export const IndividualDescription = (props: { describing: Describing }): VNode 
         fields={[{ options: others, label: 'Individual' }]}
         add={
           edit &&
-          (([one]) =>
-            one &&
-            edit(editing => {
-              setLinked(editing, value, SAME_AS, one, true);
-            }))
+          (([one]) => {
+            if (one) {
+              edit(editing => {
+                setLinked(editing, value, SAME_AS, one, true);
+              });
+            }
+          })
         }
       >
         {linesOf(describing, subject, SAME_AS)}
@@ -210,11 +214,13 @@ export const IndividualDescription = (props: { describing: Describing }): VNode 
         fields={[{ options: others, label: 'Individual' }]}
         add={
           edit &&
-          (([one]) =>
-            one &&
-            edit(editing => {
-              setLinked(editing, value, DIFFERENT_FROM, one, true);
-            }))
+          (([one]) => {
+            if (one) {
+              edit(editing => {
+                setLinked(editing, value, DIFFERENT_FROM, one, true);
+              });
+            }
+          })
         }
       >
         {linesOf(describing, subject, DIFFERENT_FROM)}
@@ -227,12 +233,13 @@ export const IndividualDescription = (props: { describing: Describing }): VNode 
         ]}
         add={
           edit &&
-          (([property, other]) =>
-            property &&
-            other &&
-            edit(editing => {
-              addAssertion(editing, value, property, other);
-            }))
+          (([property, other]) => {
+            if (property && other) {
+              edit(editing => {
+                addAssertion(editing, value, property, other);
+              });
+            }
+          })
         }
       >
         {object.map(assertionLine)}
@@ -245,11 +252,13 @@ export const IndividualDescription = (props: { describing: Describing }): VNode 
         ]}
         add={
           edit &&
-          (([property, typed]) =>
-            property &&
-            edit(editing => {
-              addAssertion(editing, value, property, typed ?? '');
-            }))
+          (([property, typed]) => {
+            if (property) {
+              edit(editing => {
+                addAssertion(editing, value, property, typed ?? '');
+              });
+            }
+          })
         }
       >
         {data.map(assertionLine)}
@@ -279,11 +288,13 @@ export const OntologyDescription = (props: {
         fields={[{ text: 'https://example.org/other-ontology', label: 'IRI of the ontology it imports' }]}
         add={
           edit &&
-          (([one]) =>
-            one?.trim() &&
-            edit(editing => {
-              setHeader(editing, { imports: [...header.imports, one.trim()] });
-            }))
+          (([one]) => {
+            if (one?.trim()) {
+              edit(editing => {
+                setHeader(editing, { imports: [...header.imports, one.trim()] });
+              });
+            }
+          })
         }
       >
         {header.imports.map(one => (

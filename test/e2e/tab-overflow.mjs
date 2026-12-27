@@ -48,7 +48,7 @@ async function test(name, body) {
 const names = page =>
   page.evaluate(() =>
     [...document.querySelectorAll('#tree .row')]
-      .map(line => line.querySelector('.nm')?.textContent?.trim() ?? '')
+      .map(line => line.querySelector('.nm')?.textContent.trim() ?? '')
       .filter(Boolean),
   );
 /* opens items from the Explorer, one after the other, until the row of the open documents does not hold them all */

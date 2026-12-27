@@ -185,8 +185,9 @@ if ('onconnect' in self) {
   };
 } else {
   scope.onmessage = event => {
-    if (event.data && typeof event.data === 'object' && 'control' in event.data) {
-      page(event.data.control as MessagePort);
+    const data: unknown = event.data;
+    if (data && typeof data === 'object' && 'control' in data) {
+      page(data.control as MessagePort);
     }
   };
 }

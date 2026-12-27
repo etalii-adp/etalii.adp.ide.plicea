@@ -17,14 +17,20 @@ test('a page given no part that shares offers no Collaborate and shares nothing'
   const collaborate = pagePortal().collaborate ?? sharing().collaborate;
   assert.equal(collaborate.offer(item), null, 'no Collaborate entry');
   assert.equal(collaborate.presence(item), null);
-  assert.doesNotThrow(() => collaborate.report(item, standIn({ kind: 'idle' })));
-  assert.doesNotThrow(() => collaborate.watch(item, () => undefined)());
+  assert.doesNotThrow(() => {
+    collaborate.report(item, standIn({ kind: 'idle' }));
+  });
+  assert.doesNotThrow(() => {
+    collaborate.watch(item, () => undefined)();
+  });
   assert.equal(sharing().sharedBy(item), 0);
   assert.equal(sharing().shares(item), false);
   assert.equal(sharing().undo(item, false), undefined, 'Undo is the project’s');
   assert.equal(sharing().labels(item), undefined);
   assert.equal(await sharing().changed(item, {}, 'Change'), false, 'a change is written as any other');
-  assert.doesNotThrow(() => sharing().stopAll());
+  assert.doesNotThrow(() => {
+    sharing().stopAll();
+  });
 });
 
 test('a page given a part that shares asks that part', () => {

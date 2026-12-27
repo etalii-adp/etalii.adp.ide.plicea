@@ -350,7 +350,11 @@ export function useTimeline(
           return;
         }
         const at2 = time;
-        void change(d => void (d.elements[at] && resize(d.elements[at], edge, at2)), elementKey(at));
+        void change(d => {
+          if (d.elements[at]) {
+            resize(d.elements[at], edge, at2);
+          }
+        }, elementKey(at));
       },
       cancel: () => {
         live.show(null);

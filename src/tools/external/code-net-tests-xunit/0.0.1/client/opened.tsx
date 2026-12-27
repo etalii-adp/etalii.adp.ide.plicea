@@ -7,7 +7,7 @@ import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/cli
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { tookOf, useTests, viewWith, type TestRow } from './opened';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 /* the mark of what a test came to, and what it says */
 const MARKS: Record<string, readonly [icon: string, cls: string, said: string]> = {
@@ -98,11 +98,10 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
           <p class="xt-none">
             {t.finding
               ? 'Looking for tests'
-              : t.refused
-                ? t.refused
-                : t.onlyFailed
+              : (nonEmpty(t.refused) ??
+                (t.onlyFailed
                   ? 'No test failed.'
-                  : 'No xUnit tests here: add a project of tests (an xUnit project) to the solution, or write a [Fact] in one.'}
+                  : 'No xUnit tests here: add a project of tests (an xUnit project) to the solution, or write a [Fact] in one.'))}
           </p>
         )}
       </div>

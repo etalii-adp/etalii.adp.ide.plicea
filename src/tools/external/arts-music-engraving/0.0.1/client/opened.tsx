@@ -58,7 +58,7 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
               title="The book of the score that shows"
               value={String(bookIndex)}
               onChange={event => {
-                keep({ ...look, book: Number((event.currentTarget as HTMLSelectElement).value), page: 0 });
+                keep({ ...look, book: Number(event.currentTarget.value), page: 0 });
               }}
             >
               {books.map((book, index) => (
@@ -222,7 +222,11 @@ const Pages = (props: {
       style={`gap:${GAP}px;padding:${GAP}px;grid-template-columns:repeat(${across(look.mode)}, ${width}px)`}
       onPointerDown={pressed}
       onPointerMove={hovered}
-      onPointerLeave={() => holder.current && markAs(holder.current, 'me-hover', [])}
+      onPointerLeave={() => {
+        if (holder.current) {
+          markAs(holder.current, 'me-hover', []);
+        }
+      }}
     >
       {frame ? (
         <div

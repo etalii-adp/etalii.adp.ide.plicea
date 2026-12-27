@@ -28,7 +28,7 @@ test('a tool a project switched off does nothing for that project, with the tool
     const TYPE = 'adp/knowledge-causal-loop';
     const whole = userTools();
     assert.ok(whole.agents?.[TYPE], 'the causal loop offers the agent something');
-    assert.ok(whole.checks?.causalloop || whole.calls?.[TYPE] || whole.collaborate.length);
+    assert.ok(whole.checks?.causalloop ?? whole.calls?.[TYPE] ?? whole.collaborate.length);
 
     assert.deepEqual(tools.offOf('on'), []);
     assert.equal(
@@ -58,7 +58,7 @@ test('a tool a project switched off does nothing for that project, with the tool
     assert.ok(own.collaborate.length < whole.collaborate.length);
     assert.ok(!own.offered.some(kind => kind.name === 'causalloop'));
     /* a tool that was not switched off is whole */
-    assert.equal(own.agents?.['adp/knowledge-mind-map'], whole.agents?.['adp/knowledge-mind-map']);
+    assert.equal(own.agents?.['adp/knowledge-mind-map'], whole.agents['adp/knowledge-mind-map']);
 
     /* switched on again, the project has the whole set again, and its pages are told */
     told.length = 0;

@@ -2,7 +2,9 @@
    buffer in one container), and what a person is shown of it: its scenes and nodes as a tree, its meshes, materials,
    textures and animations, each with a key that names it (nodes/3, materials/0). The shapes follow the glTF 2.0
    specification of Khronos; what a file holds beyond them is kept as it is. Nothing here draws or knows a page. */
+import { nonEmpty } from '../../../../../core/platform/present';
 
+// oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type Json = null | boolean | number | string | Json[] | { [name: string]: Json };
 export interface Extended {
   name?: string;
@@ -182,7 +184,7 @@ export function gltfOf(text: string): GltfJson {
   if (!isObject(read)) {
     throw new Error('A glTF file is a JSON object');
   }
-  return read as GltfJson;
+  return read;
 }
 /* what a file is indented with: as it is, two spaces where it cannot be told, nothing for a file on one line */
 export function indentOf(text: string): string | number {
@@ -236,12 +238,12 @@ export function named(
   if (!COLLECTIONS.includes(collection as Collection) || !Number.isInteger(index)) {
     return undefined;
   }
-  const value = (json[collection as Collection] as Extended[] | undefined)?.[index];
+  const value = json[collection as Collection]?.[index];
   return isObject(value) ? { collection: collection as Collection, index, value } : undefined;
 }
 export const nameOf = (json: GltfJson, key: string): string => {
   const found = named(json, key);
-  return found ? found.value.name || `${SINGULAR[found.collection]} ${found.index}` : key;
+  return found ? (nonEmpty(found.value.name) ?? `${SINGULAR[found.collection]} ${found.index}`) : key;
 };
 
 /* ---- what is shown of it ---- */
@@ -271,7 +273,7 @@ export function outlineOf(json: GltfJson, scene = json.scene ?? 0): Outline[] {
     ].filter((one): one is string => !!one);
     return {
       key: keyOf('nodes', index),
-      name: node.name || `Node ${index}`,
+      name: nonEmpty(node.name) ?? `Node ${index}`,
       carries,
       children: (Array.isArray(node.children) ? node.children : []).map(of).filter((one): one is Outline => !!one),
     };

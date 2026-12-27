@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-// @ts-expect-error a script of the build, without types of its own
 import { copyOwn } from '../../scripts/own-files.mjs';
 
 export const tempFolder = async (name: string): Promise<string> =>

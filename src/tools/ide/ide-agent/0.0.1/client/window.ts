@@ -1,6 +1,7 @@
 /* The Agent tool window: a conversation with the agent about the project, and the conversations that are over. The
    question is asked of the selected item unless that is switched off; the agent's answer arrives a moment later, and
    names the items it is about. */
+import { STARTERS } from './starters';
 import { h } from 'preact';
 import {
   $,
@@ -34,14 +35,6 @@ const openDoc = (item: Item): void => {
 const pickedPart = (): PropSheet | null => reach().properties.picked();
 const element = (): HTMLElement => reach().windows.element('agent');
 const body = (): HTMLElement => reach().windows.body('agent');
-
-/* what a new conversation offers to start with */
-const STARTERS = [
-  'What is wrong in this project?',
-  'What changed since the last commit?',
-  'Tell me about the selected item.',
-  'Who changed what lately?',
-];
 
 /* What the tool window shows, part by part. Each part is as it was last worked out: the conversation while the list
    shows, the list while a conversation shows, and what a question is asked of while the tool window is out of sight. */
@@ -210,10 +203,15 @@ function all(): void {
    conversation, as its icon. */
 export const agentAsDocument = (): WindowDocument => {
   const lists = !!page()?.state.showsConversations;
+  const turned = (turns: boolean) => () => {
+    if (turns) {
+      all();
+    }
+  };
   return {
     ways: [
-      { label: 'Chat', icon: 'chat', on: !lists, run: () => void (lists && all()) },
-      { label: 'History', icon: 'clock', on: lists, run: () => void (lists || all()) },
+      { label: 'Chat', icon: 'chat', on: !lists, run: turned(lists) },
+      { label: 'History', icon: 'clock', on: lists, run: turned(!lists) },
     ],
     side: [{ label: 'New conversation', icon: 'plus', run: fresh }],
   };

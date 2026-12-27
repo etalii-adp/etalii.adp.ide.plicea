@@ -2,12 +2,11 @@
    does not grow and leaves the list once it is short enough. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error the checks are a script of the build, without types of their own
 import { longIn } from '../../scripts/checks-long.mjs';
 
 const FILE = 'src/core/one.ts';
 const long = (lines: number, listed: Record<string, number> = {}, file = FILE): string[] =>
-  longIn({ [file]: 'const a = 1;\n'.repeat(lines) }, listed) as string[];
+  longIn({ [file]: 'const a = 1;\n'.repeat(lines) }, listed);
 
 test('a file of more than 400 lines is refused, and one of 400 is not', () => {
   assert.deepEqual(long(400), []);

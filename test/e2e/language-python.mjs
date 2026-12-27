@@ -163,7 +163,7 @@ if (process.platform !== 'win32') {
           one.setSelectionRange(0, 0);
           const before = performance.now();
           document.execCommand('insertText', false, 'def zebra_marker\nzeb\n');
-          const drawn = document.querySelector('#doc .code .lines')?.textContent?.includes('zeb') ?? false;
+          const drawn = document.querySelector('#doc .code .lines')?.textContent.includes('zeb') ?? false;
           const within = performance.now() - before < 50;
           /* the cursor after what is the start of a name */
           one.setSelectionRange(20, 20);

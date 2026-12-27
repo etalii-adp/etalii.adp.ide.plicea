@@ -144,15 +144,18 @@ test('a web page shows as its three files, written from its document, and a chan
   const now = await filesOfPage(project, home);
   /* page.html has one line more, the element of the section, after the first section */
   const at = lines(start['page.html']).findIndex(line => line.startsWith('<section ')) + 1;
-  assert.deepEqual(lines(now['page.html']), lines(start['page.html']).toSpliced(at, 0, element));
+  assert.deepEqual(
+    lines(now['page.html']),
+    lines(start['page.html']).flatMap((line, i) => (i === at ? [element, line] : [line])),
+  );
   /* its .adp has one line more, the line of the section, at the same place among the lines */
   const first = lines(start['.adp']).indexOf('sections:') + 2;
   assert.deepEqual(
     lines(now['.adp']),
-    lines(start['.adp']).toSpliced(
-      first,
-      0,
-      `  - { id: ${id}, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }`,
+    lines(start['.adp']).flatMap((line, i) =>
+      i === first
+        ? [`  - { id: ${id}, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }`, line]
+        : [line],
     ),
   );
   assert.equal(now['page.css'], start['page.css']);

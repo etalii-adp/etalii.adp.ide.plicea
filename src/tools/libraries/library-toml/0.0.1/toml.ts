@@ -527,7 +527,7 @@ export function withValue(text: string, path: readonly string[], value: string):
   if (there?.value) {
     return spliced(text, there.value.span, value);
   }
-  if (there && (there.header ?? there.tables ?? there.entries.length)) {
+  if (there?.header ?? there?.tables ?? there?.entries.length) {
     /* it is written as a table: that is taken away, and the value written in its table's way */
     return withValue(cut(text, path), path, value);
   }

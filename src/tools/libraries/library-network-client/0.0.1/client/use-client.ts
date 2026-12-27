@@ -23,6 +23,7 @@ import { newShortGuid } from '../../../../../core/platform/ids';
 import { addRequest, copyRequest, moveRequest, setField } from '../model/edits';
 import { COMPARISONS, tabsOf } from '../model/protocol';
 import type { MenuEntry } from '../../../../../core/client/common/tool/kit';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** Works out what the page draws of a document of a network client. */
 export function useClient(shown: ClientShown): ClientPage {
@@ -32,11 +33,11 @@ export function useClient(shown: ClientShown): ClientPage {
   const look = (host.shell.looked(lookOf(item)) as Look | undefined) ?? {};
   const room = (host.shell.looked(ROOM) as Room | undefined) ?? {};
   const kept = (more: Look): void => {
-    host.shell.look(lookOf(item), { ...((host.shell.looked(lookOf(item)) as Look | undefined) ?? {}), ...more });
+    host.shell.look(lookOf(item), { ...(host.shell.looked(lookOf(item)) ?? {}), ...more });
     host.shell.redraw({ view: true });
   };
   const keepRoom = (more: Room): void => {
-    host.shell.look(ROOM, { ...((host.shell.looked(ROOM) as Room | undefined) ?? {}), ...more });
+    host.shell.look(ROOM, { ...(host.shell.looked(ROOM) ?? {}), ...more });
     host.shell.redraw({ view: true });
   };
   const picked =
@@ -336,7 +337,7 @@ export function useClient(shown: ClientShown): ClientPage {
           const isSecret = secret ?? one.secret ?? false;
           return {
             id,
-            name: name?.trim() || one.name,
+            name: nonEmpty(name?.trim()) ?? one.name,
             ...(isSecret ? { secret: true } : { value: value ?? one.value ?? '' }),
           };
         }),

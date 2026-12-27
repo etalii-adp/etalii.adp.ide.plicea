@@ -267,7 +267,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
       }
 
       if (has(question, 'add', 'create', 'new ', 'make', 'build', 'generate')) {
-        const level = about && about.container ? about : about ? (parentOf(about) ?? root) : root;
+        const level = about?.container ? about : about ? (parentOf(about) ?? root) : root;
         const kind = kindOf(level);
         const takes = (
           level.accepts?.length ? level.accepts : kind?.takes.length ? kind.takes : workspace.catalogue.defaultAccepts

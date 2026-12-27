@@ -12,7 +12,7 @@ export interface Piece {
 }
 /* the pieces of a line, where some of it changed and some did not; nothing where all of it is the same, or where none
    of its words is left, which the colour of the line already says */
-export type Pieces = readonly Piece[] | undefined;
+export type Pieces = readonly Piece[];
 
 /* how many words two sides of a change may differ by and still be compared word by word */
 const FARTHEST = 2000;
@@ -28,8 +28,8 @@ const SAYS = /[\p{L}\p{N}]/u;
 const blank = (text: string): boolean => !text.trim();
 
 /* the pieces of each line of one side, from its words and whether each is changed */
-function piecesOf(words: readonly string[], changed: readonly boolean[]): Pieces[] {
-  const lines: Pieces[] = [];
+function piecesOf(words: readonly string[], changed: readonly boolean[]): Array<Pieces | undefined> {
+  const lines: Array<Pieces | undefined> = [];
   let line: Piece[] = [];
   const end = (): void => {
     /* space between two changed words is changed too, so a change of a few words is one piece */
@@ -70,7 +70,10 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Pieces
 
 /* The pieces of each line of both sides of a change: the lines taken away, and the lines that came in their place.
    Where one side has no lines, or both differ too much to compare, no line has pieces. */
-export function changedWithin(gone: readonly string[], come: readonly string[]): { gone: Pieces[]; come: Pieces[] } {
+export function changedWithin(
+  gone: readonly string[],
+  come: readonly string[],
+): { gone: Array<Pieces | undefined>; come: Array<Pieces | undefined> } {
   const none = { gone: gone.map(() => undefined), come: come.map(() => undefined) };
   if (!gone.length || !come.length) {
     return none;

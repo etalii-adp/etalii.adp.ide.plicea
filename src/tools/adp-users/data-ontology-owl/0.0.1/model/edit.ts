@@ -23,6 +23,7 @@ import {
   XSD_NS,
 } from './owl';
 import { objectsOf, shortName } from './ontology-parts';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** Adds an annotation: a literal, in a language where one is given, or an IRI where the value is one. */
 export function addAnnotation(
@@ -37,7 +38,7 @@ export function addAnnotation(
     throw new Error('An annotation has a value.');
   }
   const asIri = /^<[^>\s]+>$/.test(text) ? text.slice(1, -1) : /^https?:\/\/\S+$/.test(text) ? text : undefined;
-  editing.add(subject, property, asIri ? iri(asIri) : literal(text, language?.trim() || undefined));
+  editing.add(subject, property, asIri ? iri(asIri) : literal(text, nonEmpty(language?.trim())));
 }
 
 /** Sets the named objects of a predicate of a subject (its parents, domains, ranges, types), keeping its class

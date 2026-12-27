@@ -69,7 +69,7 @@ export const openInOf = (item: Item): MenuEntry[] =>
         failed(why, undefined, item);
       });
 
-export const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
+export const changed = (item: Item): boolean => !!item.vcs || (item.children ?? []).some(changed);
 /* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
    other changes that are handed in, the files git does not track */
 export function changedFiles(item: Item, changes = openedProject().git.changes): FileOf[] {

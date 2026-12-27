@@ -10,7 +10,7 @@ import type { Attribute } from '../../format/read';
 import { structureOf } from '../../format/model';
 import { applied, escaped, type Splice } from '../../format/write';
 import { written } from '../../format/written';
-import { present } from '../../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../../core/platform/present';
 
 const ID = /^[A-Za-z][\w-]{0,63}$/;
 
@@ -24,7 +24,7 @@ export const items: ItemsForm<string> = {
     }
     const found: LinkableItem[] = [];
     for (const molecule of structureOf(document).molecules) {
-      const name = molecule.title || formulaOf(molecule) || molecule.id;
+      const name = nonEmpty(molecule.title) ?? nonEmpty(formulaOf(molecule)) ?? molecule.id;
       found.push({
         key: molecule.id,
         ...(ID.test(molecule.id) ? { id: molecule.id } : {}),

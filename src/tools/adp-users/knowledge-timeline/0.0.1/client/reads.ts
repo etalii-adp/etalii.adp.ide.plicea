@@ -14,7 +14,7 @@ import {
   type Fault,
 } from '../../../../../core/platform/client/reading';
 
-const whole = (value: unknown, path: string): Fault =>
+const whole = (value: unknown, path: string): Fault | undefined =>
   number(value, path) ?? (Number.isInteger(value) ? undefined : not(path, 'a whole number'));
 const element = object((members, at) =>
   first(

@@ -144,6 +144,6 @@ export const isIndex = (value: unknown): value is number =>
 export const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 export const numbers = (value: unknown, count: number): boolean =>
   Array.isArray(value) && value.length === count && value.every(isNumber);
-export const list = (value: unknown): Json[] => (Array.isArray(value) ? value : []);
+export const list = (value: unknown): Json[] => (Array.isArray(value) ? (value as Json[]) : []);
 
 export type Unplaced = Omit<GltfFinding, 'line' | 'column'>;

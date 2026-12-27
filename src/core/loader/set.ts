@@ -24,6 +24,7 @@ import type { ToolCalls, ToolFound } from '../platform/service/tool-call';
 import type { DocumentChecks, FindingChecks, FolderChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
 import type { WorkerSource } from '../platform/service/tool-work';
+import { joined } from '../platform/joined';
 
 /* what the pages read of a set of tools, as the service does: how a document of a kind is read and written (its form
    on disk, and the kind a file that names none is read as), how a collaboration shares it, and how it holds items of
@@ -224,22 +225,22 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     kinds: all.flatMap(set => set.kinds),
     offered: all.flatMap(set => set.offered),
     wizard: all.flatMap(set => set.wizard),
-    starters: Object.assign({}, ...all.map(set => set.starters)),
-    newFolders: Object.assign({}, ...all.map(set => set.newFolders ?? {})),
-    forms: Object.assign({}, ...all.map(set => set.forms)),
-    folders: Object.assign({}, ...all.map(set => set.folders)),
+    starters: joined(all.map(set => set.starters)),
+    newFolders: joined(all.map(set => set.newFolders)),
+    forms: joined(all.map(set => set.forms)),
+    folders: joined(all.map(set => set.folders)),
     unnamed: unnamed[0],
-    reads: Object.assign({}, ...all.map(set => set.reads)),
+    reads: joined(all.map(set => set.reads)),
     collaborate: all.flatMap(set => set.collaborate),
-    insides: Object.assign({}, ...all.map(set => set.insides)),
-    agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
-    calls: Object.assign({}, ...all.map(set => set.calls ?? {})),
-    added: Object.assign({}, ...all.map(set => set.added ?? {})),
-    found: Object.assign({}, ...all.map(set => set.found ?? {})),
+    insides: joined(all.map(set => set.insides)),
+    agents: joined(all.map(set => set.agents)),
+    calls: joined(all.map(set => set.calls)),
+    added: joined(all.map(set => set.added)),
+    found: joined(all.map(set => set.found)),
     functions: all.flatMap(set => set.functions ?? []),
-    checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
-    folderChecks: Object.assign({}, ...all.map(set => set.folderChecks ?? {})),
-    workers: Object.assign({}, ...all.map(set => set.workers ?? {})),
+    checks: joined(all.map(set => set.checks)),
+    folderChecks: joined(all.map(set => set.folderChecks)),
+    workers: joined(all.map(set => set.workers)),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };
 }

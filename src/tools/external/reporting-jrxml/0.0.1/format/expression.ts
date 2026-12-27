@@ -62,8 +62,8 @@ const ESCAPES: Readonly<Record<string, string>> = { n: '\n', t: '\t', r: '\r', b
 export const unquoted = (said: string): string =>
   said
     .slice(1, -1)
-    .replace(/\\(?:u+([0-9a-fA-F]{4})|(.))/gs, (_, code?: string, sign = '') =>
-      code ? String.fromCharCode(Number.parseInt(code, 16)) : (ESCAPES[sign] ?? sign),
+    .replace(/\\(?:u+([0-9a-fA-F]{4})|(.))/gs, (_, code: string | undefined, sign: string | undefined) =>
+      code ? String.fromCharCode(Number.parseInt(code, 16)) : (ESCAPES[sign ?? ''] ?? sign ?? ''),
     );
 /** A text as a string of Java. */
 export const quoted = (text: string): string =>

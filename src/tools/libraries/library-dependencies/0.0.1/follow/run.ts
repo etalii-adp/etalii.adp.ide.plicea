@@ -77,11 +77,15 @@ export class Run {
   private maybe = 0;
   private steps = 0;
 
-  constructor(
-    private readonly program: ProgramSeen,
-    readonly words: Words,
-    private readonly picked: Picked,
-  ) {
+  private readonly program: ProgramSeen;
+  readonly words: Words;
+  private readonly picked: Picked;
+
+  constructor(program: ProgramSeen, words: Words, picked: Picked) {
+    this.program = program;
+    this.words = words;
+    this.picked = picked;
+
     this.modules = new Map(program.modules.map(one => [one.id, one]));
   }
 

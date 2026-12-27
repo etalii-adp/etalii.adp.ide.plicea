@@ -3,7 +3,7 @@
    cell an id, 3 by turning its worksheets, heading cells and outputs into those of 4 first. Ids and the version are
    set by splices; a notebook of 3 is written anew, as nbformat writes one. Nothing here reads a disk. */
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
-import { fieldOf, parseJson, plainOf, type JObject } from './json';
+import { fieldOf, parseJson, plainOf } from './json';
 import { editable } from './edit';
 import { readNotebook } from './model';
 import { applied, dumped, layoutOf, linesOf, memberSet, replaced, type Splice } from './write';
@@ -57,9 +57,7 @@ export function upgraded(text: string): string {
   }
   const layout = layoutOf(text);
   const minor = fieldOf(parsed.root, 'nbformat_minor');
-  const set = minor
-    ? replaced(text, minor, 5, layout)
-    : memberSet(text, parsed.root as JObject, 'nbformat_minor', 5, layout);
+  const set = minor ? replaced(text, minor, 5, layout) : memberSet(text, parsed.root, 'nbformat_minor', 5, layout);
   const versioned = minor?.kind === 'number' && minor.value >= 5 ? text : applied(text, [set]);
   return readNotebook(versioned).cells.every(cell => cell.id && VALID_ID.test(cell.id))
     ? versioned

@@ -648,7 +648,11 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
     band,
     dragging,
     refused,
-    clearRefused: () => refused && refuse(null),
+    clearRefused: () => {
+      if (refused) {
+        refuse(null);
+      }
+    },
     relating,
     held,
     selecting,

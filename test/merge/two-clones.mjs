@@ -87,7 +87,7 @@ writeFileSync(noSettings, '');
 const env = { ...process.env, GIT_CONFIG_GLOBAL: noSettings, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' };
 function git(cwd, ...words) {
   const run = spawnSync('git', words, { cwd, env, encoding: 'utf8' });
-  return { ok: run.status === 0, out: (run.stdout ?? '') + (run.stderr ?? '') };
+  return { ok: run.status === 0, out: run.stdout + run.stderr };
 }
 function must(cwd, ...words) {
   const run = git(cwd, ...words);
@@ -224,8 +224,9 @@ const readTable = clone => {
   }
   return got;
 };
-const writeTable = (clone, { identity, table }) =>
+const writeTable = (clone, { identity, table }) => {
   writeFileSync(join(clone, KNOWLEDGE, RISKS), disk.writeTable(identity, table));
+};
 const cellOf = (row, property) => (row.cells ?? []).find(cell => cell.property === property);
 /* what one person does to the table in a round: each returns what the merged table must hold */
 const tabled = {
@@ -318,8 +319,9 @@ const readDrawing = clone => {
   }
   return got;
 };
-const writeDrawing = (clone, { identity, drawing }) =>
+const writeDrawing = (clone, { identity, drawing }) => {
   writeFileSync(join(clone, SKETCHES, BOARD), disk.writeScribbles(identity, drawing));
+};
 /* the id of what a person draws in a round: ten characters, as an object has them */
 const drawnId = (type, who, round) => `${type}${who}${String(round).padStart(6, '0')}`;
 /* what one person draws in a round: each returns what the merged drawing must hold */

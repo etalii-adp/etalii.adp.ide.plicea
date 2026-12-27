@@ -62,5 +62,7 @@ export const said: LanguageSaid = {
 export const tool = {
   calls: languageCalls(said),
   found: { [SETTING.program]: settingFound },
-  dispose: () => languageDisposed(said),
+  dispose: () => {
+    languageDisposed(said);
+  },
 } satisfies ToolService;

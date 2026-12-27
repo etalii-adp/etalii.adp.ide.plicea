@@ -240,7 +240,7 @@ export function useSankey({
     {
       label: 'Arrange Diagram',
       icon: 'wand',
-      disabled: no || (doc ? whyNotArrange(doc) : null),
+      disabled: no ?? (doc ? whyNotArrange(doc) : null),
       action: () => {
         run(d => arrange(d));
       },
@@ -248,7 +248,7 @@ export function useSankey({
     {
       label: 'Thicker',
       icon: 'plus',
-      disabled: no || (doc ? whyNotThicker(doc, 1) : null),
+      disabled: no ?? (doc ? whyNotThicker(doc, 1) : null),
       action: () => {
         run(d => {
           scaleThickness(d, 1);
@@ -259,7 +259,7 @@ export function useSankey({
     {
       label: 'Thinner',
       icon: 'minus',
-      disabled: no || (doc ? whyNotThicker(doc, -1) : null),
+      disabled: no ?? (doc ? whyNotThicker(doc, -1) : null),
       action: () => {
         run(d => {
           scaleThickness(d, -1);
@@ -333,7 +333,7 @@ export function useSankey({
           label: 'Decrease Value',
           shortcut: KEYS.decrease,
           icon: 'minus',
-          disabled: no || whyNotLess(doc, at),
+          disabled: no ?? whyNotLess(doc, at),
           action: () => {
             run(d => stepValue(d, at, -1));
           },
@@ -350,7 +350,7 @@ export function useSankey({
           label: 'Turn Round',
           icon: 'relation',
           disabled:
-            no || whyNotFlow({ ...doc, flows: doc.flows.filter((_, place) => place !== at) }, flow.to, flow.from),
+            no ?? whyNotFlow({ ...doc, flows: doc.flows.filter((_, place) => place !== at) }, flow.to, flow.from),
           action: () => {
             run(d => {
               const one = d.flows[at];
@@ -455,7 +455,7 @@ export function useSankey({
       {
         label: 'Move Up',
         shortcut: KEYS.moveUp,
-        disabled: no || whyNotAmong(doc, at, -1),
+        disabled: no ?? whyNotAmong(doc, at, -1),
         action: () => {
           run(d => moveAmong(d, at, -1));
         },
@@ -463,7 +463,7 @@ export function useSankey({
       {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
-        disabled: no || whyNotAmong(doc, at, 1),
+        disabled: no ?? whyNotAmong(doc, at, 1),
         action: () => {
           run(d => moveAmong(d, at, 1));
         },
@@ -708,7 +708,11 @@ export function useSankey({
     band,
     dragging,
     refused,
-    clearRefused: () => refused && refuse(null),
+    clearRefused: () => {
+      if (refused) {
+        refuse(null);
+      }
+    },
     relating,
     held,
     selecting,

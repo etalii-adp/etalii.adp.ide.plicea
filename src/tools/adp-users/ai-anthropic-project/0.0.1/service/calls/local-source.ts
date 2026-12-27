@@ -45,11 +45,15 @@ export class LocalSource implements Source {
   readonly #relays = new Map<string, { used: number; relays: Relay[] }>();
   #scan?: { at: number; sessions: Promise<Session[]> };
 
-  constructor(
-    readonly io: ToolCallIo,
-    readonly folder: string,
-    readonly command: string,
-  ) {}
+  readonly io: ToolCallIo;
+  readonly folder: string;
+  readonly command: string;
+
+  constructor(io: ToolCallIo, folder: string, command: string) {
+    this.io = io;
+    this.folder = folder;
+    this.command = command;
+  }
 
   #root(): string {
     return `${this.folder}/${PROJECTS}`;
@@ -76,7 +80,7 @@ export class LocalSource implements Source {
   /* what a session's file says of itself, read again only once it changed */
   async #tell(path: string, size: number, changed: number): Promise<Told> {
     const known = this.#told.get(path);
-    if (known && known.size === size && known.changed === changed) {
+    if (known?.size === size && known.changed === changed) {
       return known;
     }
     let cwd: string | undefined;

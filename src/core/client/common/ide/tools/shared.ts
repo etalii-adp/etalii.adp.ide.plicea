@@ -138,7 +138,8 @@ const pictures = new WeakMap<object, Map<string, Promise<string | undefined>>>()
 export function picture(item: Item, address: string): Promise<string | undefined> {
   let ofProject = pictures.get(openedProject().content);
   if (!ofProject) {
-    pictures.set(openedProject().content, (ofProject = new Map()));
+    ofProject = new Map();
+    pictures.set(openedProject().content, ofProject);
   }
   const key = `${item.id}\n${address}`;
   let read = ofProject.get(key);

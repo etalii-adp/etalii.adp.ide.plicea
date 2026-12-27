@@ -13,7 +13,7 @@ interface Heard {
 }
 
 const heard: Heard[] = [];
-let send: (message: unknown) => void = () => {};
+let send: (message: unknown) => void = () => undefined;
 
 /* joins the room of a link through a relay, and asks to join with the link's code where join is set */
 function start(hash: string, relay: string, join = true): Promise<void> {
@@ -23,18 +23,28 @@ function start(hash: string, relay: string, join = true): Promise<void> {
   }
   const wire = wireOf(parts.room, { ownRelays: [relay], stun: [] });
   wire.onMessage(message => heard.push(message as Heard));
-  return new Promise(done =>
+  return new Promise(done => {
     wire.onJoin(from => {
       if (from.user !== parts.host) {
         return;
       }
-      send = message => wire.send(message, from.peer);
+      send = message => {
+        wire.send(message, from.peer);
+      };
       if (join) {
         send({ v: 1, t: 'join', link: parts.link, name: 'Mallory' });
       }
       done();
-    }),
-  );
+    });
+  });
 }
 
-Object.assign(window, { hostile: { start, send: (message: unknown) => send(message), heard } });
+Object.assign(window, {
+  hostile: {
+    start,
+    send: (message: unknown) => {
+      send(message);
+    },
+    heard,
+  },
+});

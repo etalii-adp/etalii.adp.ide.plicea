@@ -68,7 +68,10 @@ function routeRow(
   return choice(
     routes.size === 1 ? [...routes][0] : '',
     ROUTES.map(route => [route, ROUTE_NAMES[route]] as const),
-    value => void change(doc => void setRoute(doc, places, value as CascadingRoute)),
+    value =>
+      void change(doc => {
+        setRoute(doc, places, value as CascadingRoute);
+      }),
     locked,
   );
 }
@@ -195,7 +198,17 @@ export const viewWith = ({
             [
               'Element',
               [
-                ['Name', typed(node.name, name => void change(doc => void rename(doc, at, name)), locked)],
+                [
+                  'Name',
+                  typed(
+                    node.name,
+                    name =>
+                      void change(doc => {
+                        rename(doc, at, name);
+                      }),
+                    locked,
+                  ),
+                ],
                 ['State', `${STATES[worked.state].label}: ${whySaid(node, worked)}`],
                 ['In', sheets.item.name],
               ],
@@ -203,7 +216,17 @@ export const viewWith = ({
             [
               'Cascade',
               [
-                ['Critical', ticked(!!node.critical, on => void change(doc => void setCritical(doc, at, on)), locked)],
+                [
+                  'Critical',
+                  ticked(
+                    !!node.critical,
+                    on =>
+                      void change(doc => {
+                        setCritical(doc, at, on);
+                      }),
+                    locked,
+                  ),
+                ],
                 [
                   'Knockout threshold',
                   slid(
@@ -211,7 +234,10 @@ export const viewWith = ({
                     LEAST,
                     MOST,
                     1,
-                    value => void change(doc => void setKnockout(doc, at, value)),
+                    value =>
+                      void change(doc => {
+                        setKnockout(doc, at, value);
+                      }),
                     locked,
                   ),
                 ],
@@ -220,7 +246,9 @@ export const viewWith = ({
                   ticked(
                     node.warning !== undefined,
                     on =>
-                      void change(doc => void setWarning(doc, at, on ? warningFor(doc.elements[at].knockout) : null)),
+                      void change(doc => {
+                        setWarning(doc, at, on ? warningFor(doc.elements[at].knockout) : null);
+                      }),
                     locked,
                   ),
                 ],
@@ -232,7 +260,10 @@ export const viewWith = ({
                         LEAST,
                         MOST,
                         1,
-                        value => void change(doc => void setWarning(doc, at, value)),
+                        value =>
+                          void change(doc => {
+                            setWarning(doc, at, value);
+                          }),
                         locked,
                       ),
                     ]

@@ -101,7 +101,11 @@ export class IdentityStore {
   private waiting = false;
   private told: Settings | undefined;
 
-  constructor(private readonly link: Link) {
+  private readonly link: Link;
+
+  constructor(link: Link) {
+    this.link = link;
+
     /* a sign-in that ended in another window ends here, and settings that were changed there are the ones here */
     link.listen(
       'Identity',

@@ -21,7 +21,7 @@ import { guestServer } from './example-server';
 import { soon } from './support';
 
 const [ROOT, AREA, OTHER] = ['root', 'area', 'othr'].map(name => name + '0'.repeat(21));
-const itemOf = (id: string): Item => ({ id, name: id, kind: 'area', parent: null }) as unknown as Item;
+const itemOf = (id: string): Item => ({ id, name: id, kind: 'area', parent: null });
 const problem = (id: string, message: string, more: Partial<Problem> = {}): Problem => ({
   severity: 'error',
   message,

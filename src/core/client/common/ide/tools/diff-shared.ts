@@ -39,8 +39,6 @@ export interface DiffActions {
   go: (by: -1 | 1) => void;
 }
 
-export type Line = DiffLine | undefined;
-
 /* the first row of a difference is found by its number: between two differences is a line both texts have */
 export const first = (rows: readonly DiffRow[], at: number): boolean => at === 0 || !rows[at - 1].kind;
 

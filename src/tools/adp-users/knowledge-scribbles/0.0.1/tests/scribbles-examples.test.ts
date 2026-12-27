@@ -13,6 +13,7 @@ import { DASHES, DEFAULTS, FONTS, LINE_ENDS, PENS, ROUTES, TEXT_FORMS } from '..
 import { PRIMITIVE_GROUPS, primitiveOf } from '../client/primitives';
 import { reads } from '../client/reads';
 import { exampleServer, opened } from '../../../../../../test/support/for-tools';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the four documents: the example each is of, its level, its file and what it is called */
 const DRAWINGS = [
@@ -208,7 +209,11 @@ test('a copy of each example gives its drawings to the tool as their files hold 
       const shown = drawingOf(text);
       assert.deepEqual(shown.drawing, kept.drawing, `${name} is another drawing in a copy of ${one.name}`);
       assert.deepEqual([shown.identity.id, shown.identity.name, shown.identity.kind], [item.id, name, KIND]);
-      assert.equal(project.content.state(item)?.notText || '', '', `${name} is not opened in a copy of ${one.name}`);
+      assert.equal(
+        nonEmpty(project.content.state(item)?.notText) ?? '',
+        '',
+        `${name} is not opened in a copy of ${one.name}`,
+      );
     }
   }
   assert.deepEqual(

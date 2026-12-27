@@ -89,7 +89,7 @@ export const items: ItemsForm<string> = {
       return undefined;
     }
     const cell = cellOfKey(notebook.cells, update.key);
-    if (!cell || cell.node.kind !== 'object') {
+    if (cell?.node.kind !== 'object') {
       return undefined;
     }
     let now = text;

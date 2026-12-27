@@ -7,8 +7,8 @@ export interface NeedSaid {
 export function needsIn(text: string): NeedSaid[];
 export function runsOnIn(text: string): string[] | undefined;
 export function statementOf(folder: string): string;
-export const DISK_PARTS: readonly (readonly [string, string])[];
-export function diskPartsOf(folder: string): (readonly [string, string])[];
+export const DISK_PARTS: ReadonlyArray<readonly [string, string]>;
+export function diskPartsOf(folder: string): Array<readonly [string, string]>;
 /* a tool's folder holds a folder for each of its versions (src/tools/<set>/<tool>/<version>/) */
 export function versionsOf(toolFolder: string): string[];
 export function versionOf(toolFolder: string): string | undefined;

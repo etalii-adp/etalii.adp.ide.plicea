@@ -314,7 +314,8 @@ const logs = async (page, expected, what) => {
       return;
     }
     if (Date.now() > deadline) {
-      return equal(now, expected, what);
+      equal(now, expected, what);
+      return;
     }
     await page.waitForTimeout(50);
   }

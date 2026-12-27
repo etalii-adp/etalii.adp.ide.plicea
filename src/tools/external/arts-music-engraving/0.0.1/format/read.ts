@@ -200,10 +200,13 @@ export const STAFF_CONTEXTS = new Set([
 /* the reading of one sequence of nodes: where it is, and the next node */
 export class Cursor {
   index = 0;
-  constructor(
-    readonly nodes: Node[],
-    readonly file: string,
-  ) {}
+  readonly nodes: Node[];
+  readonly file: string;
+
+  constructor(nodes: Node[], file: string) {
+    this.nodes = nodes;
+    this.file = file;
+  }
   peek(ahead = 0): Node | undefined {
     return this.nodes[this.index + ahead];
   }

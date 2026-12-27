@@ -4,6 +4,7 @@
    changes, so that one scene can have several stories. No format for this is agreed between the tools that draw USD
    and glTF, which is why it is plain YAML. Nothing here draws or reads a disk. */
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const VERSION = 1;
 export interface Shot {
@@ -195,7 +196,11 @@ export const interactionOn = (doc: StoryDocument, path: string): Interaction | u
 
 /** Adds a shot, with what is said of it, after another or at the end; answers its key. */
 export function addShot(doc: StoryDocument, says: Partial<Omit<Shot, 'id'>> = {}, after?: string): string {
-  const shot: Shot = { id: freeId(doc), name: says.name?.trim() || freeName(doc, 'shots', 'Shot'), seconds: 4 };
+  const shot: Shot = {
+    id: freeId(doc),
+    name: nonEmpty(says.name?.trim()) ?? freeName(doc, 'shots', 'Shot'),
+    seconds: 4,
+  };
   Object.assign(shot, { ...says, name: shot.name, seconds: says.seconds ?? 4 });
   const at = after ? doc.shots.findIndex(one => one.id === after) : -1;
   doc.shots.splice(at < 0 ? doc.shots.length : at + 1, 0, shot);
@@ -205,7 +210,7 @@ export function addShot(doc: StoryDocument, says: Partial<Omit<Shot, 'id'>> = {}
 export function addInteraction(doc: StoryDocument, says: Partial<Omit<Interaction, 'id'>> = {}): string {
   const made: Interaction = {
     id: freeId(doc),
-    name: says.name?.trim() || freeName(doc, 'interactions', 'Interaction'),
+    name: nonEmpty(says.name?.trim()) ?? freeName(doc, 'interactions', 'Interaction'),
     on: says.on ?? '',
     does: says.does ?? 'go',
   };
@@ -218,7 +223,7 @@ export function addEffect(doc: StoryDocument, says: Partial<Omit<Effect, 'id'>> 
   const kind = says.kind ?? 'smoke';
   const made: Effect = {
     id: freeId(doc),
-    name: says.name?.trim() || freeName(doc, 'effects', EFFECT_LABELS[kind]),
+    name: nonEmpty(says.name?.trim()) ?? freeName(doc, 'effects', EFFECT_LABELS[kind]),
     kind,
     on: says.on ?? '',
   };

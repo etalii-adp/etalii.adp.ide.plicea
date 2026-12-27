@@ -36,12 +36,20 @@ let fetches = 0;
 const made: Online[] = [];
 /* every page is closed at the end as well: a test that fails before it closes its pages leaves their ports open,
    which keep the file's process from ending */
-const pages: ReturnType<typeof pageOf>[] = [];
+const pages: Array<ReturnType<typeof pageOf>> = [];
 const pageOn = (...given: Parameters<typeof pageOf>): ReturnType<typeof pageOf> => {
   const one = pageOf(...given);
   let open = true;
   const close = one.close;
-  const kept = { ...one, close: () => void (open && ((open = false), close())) };
+  const kept = {
+    ...one,
+    close: () => {
+      if (open) {
+        open = false;
+        close();
+      }
+    },
+  };
   pages.push(kept);
   return kept;
 };
@@ -109,8 +117,8 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   assert.equal(log.commits[0].author, PERSON.name);
   const state = await page.wire.call(Git.method.read, { projectId: atlas.id });
   assert.equal(state.roots[0]?.branch, 'develop');
-  assert.equal(state.roots[0]?.ahead, 1);
-  assert.equal(state.roots[0]?.behind, 3);
+  assert.equal(state.roots[0].ahead, 1);
+  assert.equal(state.roots[0].behind, 3);
   assert.ok(state.items.length > 0, 'what is not committed yet shows as changed');
 
   /* the environment: what there is, what the run button starts, and starting it */

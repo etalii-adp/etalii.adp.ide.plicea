@@ -20,7 +20,11 @@ export class Hostings {
   private readonly listeners = new Map<string, Set<() => void>>();
   private readonly everyone = new Set<() => void>();
 
-  constructor(private readonly page: Page) {}
+  private readonly page: Page;
+
+  constructor(page: Page) {
+    this.page = page;
+  }
 
   /* the collaboration an item is shared by: its own, or that of a hierarchy it is in */
   of(item: Item | string): AnyHosting | undefined {

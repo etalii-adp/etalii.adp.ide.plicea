@@ -14,6 +14,7 @@ import {
   withoutPackageVersion,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
 import { compareVersions, exactOf } from '../model/nuget';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** The texts of the file of central versions and of the projects below it, by their places in the list. */
 export interface Texts {
@@ -85,7 +86,7 @@ export function centralised(texts: Texts): Texts {
     const central = centralOf(readPackagesProps(props), name);
     const wanted = said
       .map(one => one.version)
-      .reduce((highest, version) => higher(highest, version), central?.version || (said[0]?.version ?? ''));
+      .reduce((highest, version) => higher(highest, version), nonEmpty(central?.version) ?? said[0]?.version ?? '');
     if (!central) {
       props = addCentralPackage(props, said[0]?.name ?? name, wanted);
     } else if (!central.condition && wanted !== central.version) {

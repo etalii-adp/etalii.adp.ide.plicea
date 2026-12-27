@@ -48,11 +48,11 @@ export interface Parsed {
 }
 
 class Refused extends Error {
-  constructor(
-    message: string,
-    readonly at: number,
-  ) {
+  readonly at: number;
+
+  constructor(message: string, at: number) {
     super(message);
+    this.at = at;
   }
 }
 
@@ -77,7 +77,11 @@ export function parseJson(text: string): Parsed {
 
 class Reader {
   at = 0;
-  constructor(readonly text: string) {}
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
 
   space(): void {
     const text = this.text;

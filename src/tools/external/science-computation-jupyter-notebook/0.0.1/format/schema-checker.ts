@@ -17,7 +17,11 @@ const sorted = (value: unknown): unknown =>
 /** A checker of one schema; check answers what the value breaks, none where it is valid. */
 export class SchemaChecker {
   private readonly patterns = new Map<string, RegExp>();
-  constructor(private readonly root: Schema) {
+  private readonly root: Schema;
+
+  constructor(root: Schema) {
+    this.root = root;
+
     this.known(root, '#');
   }
 
@@ -55,7 +59,7 @@ export class SchemaChecker {
     if (!value || typeof value !== 'object') {
       return;
     }
-    for (const [name, inner] of Object.entries(value)) {
+    for (const [name, inner] of Object.entries<unknown>(value as Record<string, unknown>)) {
       const keys = inner && typeof inner === 'object' ? Object.keys(inner) : [];
       const isSchema = keys.some(key => CHECKING.has(key) || DESCRIBING.has(key));
       if (isSchema) {

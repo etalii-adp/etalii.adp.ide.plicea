@@ -4,6 +4,7 @@
    is followed both ways, and what comes of it is one of several. */
 import type { Expr, Fn, Module, TypeSaid, TypeSeen } from './program';
 import type { Given, Life, Take } from './analysis';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /* ---- what something is ------------------------------------------------------------------------------------------ */
 
@@ -63,14 +64,19 @@ export class Made {
   handed = false;
   /* a container has it, which hands it on */
   contained = false;
-  constructor(
-    readonly at: TypeAt,
-    readonly place: Place,
-    /* it is made in a loop, or by a function that is called again and again */
-    readonly often: boolean,
-    /* the object that makes it, where one does */
-    public owner: Made | undefined,
-  ) {}
+  readonly at: TypeAt;
+  readonly place: Place;
+  /* it is made in a loop, or by a function that is called again and again */
+  readonly often: boolean;
+  /* the object that makes it, where one does */
+  owner: Made | undefined;
+
+  constructor(at: TypeAt, place: Place, often: boolean, owner: Made | undefined) {
+    this.at = at;
+    this.place = place;
+    this.often = often;
+    this.owner = owner;
+  }
 }
 /** The objects in a value, those in a list and in what holds them too. */
 export function objectsIn(value: Value | undefined): Made[] {
@@ -147,8 +153,11 @@ export interface Handed {
 
 /* how a step ends more than itself */
 export class Ends extends Error {
-  constructor(readonly how: 'return' | 'leave' | 'fail') {
+  readonly how: 'return' | 'leave' | 'fail';
+
+  constructor(how: 'return' | 'leave' | 'fail') {
     super(how);
+    this.how = how;
   }
 }
 /* how many steps are followed at most, and how deep */
@@ -278,6 +287,6 @@ export function labelOf(code: string): string {
     .replace(/\(…?\)$/, '')
     .split(/[^\p{L}\p{N}_$]/u)
     .at(-1);
-  return wordsOf((/[)\]]\??$/.test(code) || code.includes('" in ') ? (said ?? last) : last) || code);
+  return wordsOf(nonEmpty(/[)\]]\??$/.test(code) || code.includes('" in ') ? (said ?? last) : last) ?? code);
 }
 export type { TypeSaid };

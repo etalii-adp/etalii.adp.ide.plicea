@@ -24,7 +24,7 @@ export function serve(host: StoreHost): void {
   links.follow = async (project, path, text) => {
     const at = project.disk.at(path);
     const node =
-      at && at.path === path && links.formOf(project, at)
+      at?.path === path && links.formOf(project, at)
         ? at
         : links.holders(project).find(one => links.documentOf(project, one) === path);
     return node ? indexOf(project).following(node, text) : [];

@@ -199,7 +199,7 @@ test('a finding said under two names is one finding, and how it is to be drawn i
   await until(() => to.found.get('Twice')?.get('a.tl')?.length === 4, 'the four findings, each once');
   await new Promise(done => setTimeout(done, 200));
   assert.equal(to.found.get('Twice')?.get('a.tl')?.length, 4);
-  const marks = to.pushed.findLast(one => one.file === 'a.tl')?.marks ?? [];
+  const marks = to.pushed.filter(one => one.file === 'a.tl').at(-1)?.marks ?? [];
   const of = (code: string) => marks.find(mark => mark.code === code);
   assert.equal(of('T004')?.deprecated, true);
   assert.equal(of('T004')?.severity, 'warning');

@@ -23,7 +23,11 @@ export const Handle = ({
     onPointerDown={event => {
       dragAmong(event, event.currentTarget.parentElement, false, done);
     }}
-    onClick={event => wasDragged() || menuUnder(host, event.currentTarget, lines())}
+    onClick={event => {
+      if (!wasDragged()) {
+        menuUnder(host, event.currentTarget, lines());
+      }
+    }}
   >
     {ico('more')}
   </button>

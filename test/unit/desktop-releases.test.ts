@@ -2,7 +2,6 @@
    of previews and releases, a release of the app of releases alone, and never of an older or a draft one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error a CommonJS module of the desktop app, without types
 import { compare, newest } from '../../src/desktop/releases.mjs';
 
 const release = (tag: string, prerelease = tag.includes('-'), draft = false) => ({

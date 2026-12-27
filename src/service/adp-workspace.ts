@@ -71,7 +71,7 @@ function moduleOf(code: string, path: string): unknown {
   }
   if (code.startsWith('export default ')) {
     /* an index of the packages: tool-index.mjs writes what it exports as JSON */
-    return { default: JSON.parse(code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')) };
+    return { default: JSON.parse(code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')) as unknown };
   }
   throw new Error(`${PACKAGES}/${path} is no module the program can run`);
 }

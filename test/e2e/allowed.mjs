@@ -63,11 +63,12 @@ function withoutNew(rules, trace) {
   rules
     .filter(rule => rule.item)
     .forEach((rule, order) => {
-      let id;
+      const said = [];
       texts(now, text => {
-        id ??= new RegExp(rule.item).exec(text)?.[1];
+        said.push(text);
         return text;
       });
+      const id = said.map(text => new RegExp(rule.item).exec(text)?.[1]).find(Boolean);
       if (id === undefined) {
         return;
       }

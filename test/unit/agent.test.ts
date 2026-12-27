@@ -226,10 +226,9 @@ test('a question the agent was still answering when its part stopped is answered
   assert.ok(project.agent.conversations[0].answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
   const kept = join(first.folder, 'settings', 'data', 'agent');
-  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10)) {
-    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
-      break;
-    }
+  const until = Date.now() + 5_000;
+  while (Date.now() < until && !(await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
+    await wait(10);
   }
   await first.shown.close();
   /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the

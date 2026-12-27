@@ -5,6 +5,7 @@ import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 import { asText } from '../../platform/as-text';
+import { nonEmpty } from '../../platform/present';
 
 /* How the browser's git answers the rows about branches: make, switch, rename and delete them. */
 export function branches(r: Repository, w: Work): Answering {
@@ -68,7 +69,7 @@ export function branches(r: Repository, w: Work): Answering {
       }
       await git.renameBranch({ ...at(dir), oldref: a, ref: b });
       for (const key of ['remote', 'merge']) {
-        const value = await git.getConfig({ ...at(dir), path: `branch.${a}.${key}` });
+        const value = (await git.getConfig({ ...at(dir), path: `branch.${a}.${key}` })) as string | undefined;
         if (value === undefined) {
           continue;
         }
@@ -88,7 +89,7 @@ export function branches(r: Repository, w: Work): Answering {
       if (!unmergedToo) {
         const upstream = await upstreamOf(dir, branch);
         const against =
-          (upstream && (await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(letGo('git/browser')))) ||
+          nonEmpty(upstream && (await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(letGo('git/browser')))) ??
           (await headOf(dir));
         if (!against || !(await reachable(dir, against)).has(oid)) {
           return refuse(

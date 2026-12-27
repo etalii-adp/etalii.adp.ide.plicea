@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import * as text from '../../src/core/service/workspace/text';
 import { cloneOfExample } from './on-disk';
 
-const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
+const bytesOf = (...parts: Array<string | number[]>): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
 const utf16 = (written: string, highFirst = false): number[] => {
   const low = Buffer.from(written, 'utf16le');

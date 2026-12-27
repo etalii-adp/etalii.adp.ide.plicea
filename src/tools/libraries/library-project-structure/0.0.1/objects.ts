@@ -60,7 +60,7 @@ export const lineOfStructure = (object: StructureObject): string =>
     id: object.id,
     t: object.t,
     order: object.order,
-    of: ordered(sortOf(object), object.of as unknown as Record<string, unknown>),
+    of: ordered(sortOf(object), object.of),
   });
 
 /* the object a line holds, where it is one a canvas can hold */

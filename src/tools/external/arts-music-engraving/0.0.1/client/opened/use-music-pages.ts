@@ -96,7 +96,11 @@ export function useMusicPages({
           setEngraver(done);
         }
       },
-      (error: unknown) => current && setFailed(String(error)),
+      (error: unknown) => {
+        if (current) {
+          setFailed(String(error));
+        }
+      },
     );
     return () => void (current = false);
   }, []);

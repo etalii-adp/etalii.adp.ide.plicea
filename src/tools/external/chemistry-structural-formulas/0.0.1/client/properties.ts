@@ -89,7 +89,9 @@ export function shapeGroups(
             action: 'Flip left to right',
             icon: 'relation',
             run: () => {
-              run(now => void flipParts(now, keys, true), picked);
+              run(now => {
+                flipParts(now, keys, true);
+              }, picked);
             },
           },
         ],
@@ -99,7 +101,9 @@ export function shapeGroups(
             action: 'Flip top to bottom',
             icon: 'relation',
             run: () => {
-              run(now => void flipParts(now, keys, false), picked);
+              run(now => {
+                flipParts(now, keys, false);
+              }, picked);
             },
           },
         ],
@@ -109,7 +113,9 @@ export function shapeGroups(
             action: 'Turn 30° left',
             icon: 'up',
             run: () => {
-              run(now => void rotateParts(now, keys, 30), picked);
+              run(now => {
+                rotateParts(now, keys, 30);
+              }, picked);
             },
           },
         ],
@@ -119,7 +125,9 @@ export function shapeGroups(
             action: 'Turn 30° right',
             icon: 'up',
             run: () => {
-              run(now => void rotateParts(now, keys, -30), picked);
+              run(now => {
+                rotateParts(now, keys, -30);
+              }, picked);
             },
           },
         ],
@@ -139,7 +147,9 @@ export function shapeGroups(
             action: 'Fold in the hydrogens',
             icon: 'minus',
             run: () => {
-              run(now => void hideHydrogens(now, keys), picked);
+              run(now => {
+                hideHydrogens(now, keys);
+              }, picked);
             },
           },
         ],

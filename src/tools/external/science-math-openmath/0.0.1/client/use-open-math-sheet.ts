@@ -897,7 +897,7 @@ export function useOpenMathSheet({
       {
         label: 'Fold Selection',
         icon: 'fold',
-        disabled: no || (range ? null : 'Select a part of the formula first.'),
+        disabled: no ?? (range ? null : 'Select a part of the formula first.'),
         action: () => {
           if (!range) {
             return;
@@ -942,7 +942,11 @@ export function useOpenMathSheet({
       const added = addStep(now, { step });
       made = added.step;
       return added.sheet;
-    }).then(() => made && begin(made));
+    }).then(() => {
+      if (made) {
+        begin(made);
+      }
+    });
   };
   const branchFrom = (step: string): void => {
     let made: string | undefined;
@@ -950,7 +954,11 @@ export function useOpenMathSheet({
       const added = addBranch(now, step, sizes.current.get(stepOf(now, step)?.card.id ?? '')?.width ?? 320);
       made = added.step;
       return added.sheet;
-    }).then(() => made && pick(made));
+    }).then(() => {
+      if (made) {
+        pick(made);
+      }
+    });
   };
   /* what can be done on the plane beside the cards */
   const everything = (at?: { x: number; y: number }): MenuEntry[] => [

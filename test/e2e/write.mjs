@@ -685,7 +685,7 @@ await test('an add, a rename, a move and a delete are each that change in the fi
       'what a move changes in the two .adp files',
     );
     await page.keyboard.press('Control+z');
-    await page.waitForFunction(() => !document.querySelector('.toast')?.textContent?.includes('Moved'));
+    await page.waitForFunction(() => !document.querySelector('.toast')?.textContent.includes('Moved'));
     while (status(clone).length) {
       assert(Date.now() - started < 5000, `Undo of a move leaves ${JSON.stringify(status(clone))}.`);
       await page.waitForTimeout(25);

@@ -10,9 +10,7 @@ import type { Finding } from '../../../../../core/platform/service/statement';
 
 /* the checks' findings, each as a finding with its severity and message */
 const checks = async (...args: Parameters<typeof checksOf>): Promise<Finding[]> =>
-  (await checksOf(...args)).map(
-    one => (typeof one === 'string' ? { severity: 'error', message: one } : one) as Finding,
-  );
+  (await checksOf(...args)).map(one => (typeof one === 'string' ? { severity: 'error', message: one } : one));
 import { readSlnx } from '../../../../libraries/library-dotnet/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 

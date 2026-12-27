@@ -107,7 +107,7 @@ const three = (value: unknown, rest: number): [number, number, number] =>
 export function placedOf(node: GltfNode | undefined): Placed {
   const matrix = node?.matrix;
   if (Array.isArray(matrix) && matrix.length === 16) {
-    const m = matrix as number[];
+    const m = matrix;
     const sx = Math.hypot(m[0] ?? 0, m[1] ?? 0, m[2] ?? 0);
     const sy = Math.hypot(m[4] ?? 0, m[5] ?? 0, m[6] ?? 0);
     const sz = Math.hypot(m[8] ?? 0, m[9] ?? 0, m[10] ?? 0);

@@ -6,7 +6,7 @@
 import type { TimelineConnection, TimelineDocument, TimelineElement } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { DAY, dateText, dayOf, hasClock, readTime, textLike, today } from './times';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 export interface ReadonlyDoc {
   readonly elements: ReadonlyArray<Readonly<TimelineElement>>;
@@ -60,7 +60,8 @@ export function keyOfId(doc: ReadonlyDoc, id: string): string | undefined {
   return connection >= 0 ? connectionKey(connection) : undefined;
 }
 /* what an element is called: its label, or its id where it has none */
-export const shownLabel = (element: Readonly<TimelineElement>): string => element.label || element.id || 'Element';
+export const shownLabel = (element: Readonly<TimelineElement>): string =>
+  nonEmpty(element.label) ?? nonEmpty(element.id) ?? 'Element';
 
 /* every id the timeline holds, elements and connections alike */
 const idsOf = (doc: ReadonlyDoc): Set<string> =>

@@ -56,5 +56,10 @@ test('the checks say what is wrong, where', () => {
   assert.deepEqual(checks({ text: newExampleFile('grid') }), []);
   const found = checks({ text: '{\n  "scripts": { "start": 3 }\n}' });
   assert.ok(Array.isArray(found));
-  assert.ok(found.some(one => typeof one !== 'string' && one.severity === 'error' && one.line === 2));
+  assert.ok(
+    found.some(
+      (one: string | { severity: string; line: number }) =>
+        typeof one !== 'string' && one.severity === 'error' && one.line === 2,
+    ),
+  );
 });

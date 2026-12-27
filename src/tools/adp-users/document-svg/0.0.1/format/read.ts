@@ -11,6 +11,7 @@ import {
 } from '../../../../libraries/library-xml/0.0.1/public';
 import { classesOf, declarationsOf, lengthOf, ruledValue, rulesOf, withoutImportant, type Rule } from './style';
 import { IDENTITY, inverse, moved, numbersOf, readTransform, times, type Box, type Matrix } from './matrix';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const SVG = 'http://www.w3.org/2000/svg';
 
@@ -253,5 +254,12 @@ export function nameOf(node: SvgNode): string {
   const short = text.length > 40 ? `${text.slice(0, 39)}…` : text;
   /* an id made by a program says nothing to a person */
   const id = node.id && !/^[a-z]?[0-9a-z]{25}$/.test(node.id) ? node.id : '';
-  return titleOf(node) || attribute(node, 'aria-label')?.trim() || label || short || id || kindOf(node);
+  return (
+    nonEmpty(titleOf(node)) ??
+    nonEmpty(attribute(node, 'aria-label')?.trim()) ??
+    nonEmpty(label) ??
+    nonEmpty(short) ??
+    nonEmpty(id) ??
+    kindOf(node)
+  );
 }

@@ -4,7 +4,6 @@
    nothing leaves the browser. It is used for an address that is a folder of the worker's file system, and for no
    other. */
 import { ignored as letGo } from '../../log';
-import type { Bytes } from './file-system';
 import { refuse } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
@@ -58,7 +57,7 @@ export function localRemote(r: Repository): LocalRemoteMade {
           () => false,
         ))
       ) {
-        await fs.promises.writeFile(target, (await fs.promises.readFile(source)) as Bytes);
+        await fs.promises.writeFile(target, await fs.promises.readFile(source));
       }
     }
   };

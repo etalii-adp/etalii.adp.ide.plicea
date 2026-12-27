@@ -14,6 +14,7 @@ import type { GivenTools } from './set';
 import type { FolderReader } from '../platform/disk';
 import type { ToolWork, WorkerSource } from '../platform/service/tool-work';
 import { present } from '../platform/present';
+import { joined } from '../platform/joined';
 
 /* where the packages are, among the files the pages are served with */
 export const PACKAGES = 'tools/packages';
@@ -289,7 +290,7 @@ export function sourcedSet<Host = never>(
       lacking,
     );
   }
-  const faces: Record<string, object> = Object.assign({}, ...tools.map(one => one.side.faces ?? {}));
+  const faces = joined(tools.map(one => one.side.faces));
   lendFaces(name => Promise.resolve(faces[name]));
   return composed(
     tools.map(one => ({

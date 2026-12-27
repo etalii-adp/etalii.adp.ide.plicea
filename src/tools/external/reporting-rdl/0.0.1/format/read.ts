@@ -19,6 +19,7 @@ import { type Member, membersOf } from './members';
 import { kindOfType } from './charts';
 import { KINDS } from './read-items';
 import { pointsOf } from './units';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const LEGENDS: ReadonlyArray<readonly [RegExp, LegendPlace]> = [
   [/^(?:top)/i, 'top'],
@@ -100,7 +101,7 @@ export function chartIn(chart: XmlElement): ChartSaid {
     kind,
     data: saidAt(chart, 'DataSetName') ?? '',
     title: saidAt(chart, 'ChartTitles/ChartTitle/Caption') ?? '',
-    category: kind === 'time' ? '' : category?.group ? category.label || by : '',
+    category: kind === 'time' ? '' : category?.group ? (nonEmpty(category.label) ?? by) : '',
     group: group?.group?.by[0] ?? '',
     series,
     legend: legendOf(under(chart, 'ChartLegends/ChartLegend')),

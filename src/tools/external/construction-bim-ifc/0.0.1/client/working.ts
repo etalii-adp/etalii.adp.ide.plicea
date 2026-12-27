@@ -15,7 +15,7 @@ export interface Working {
   readonly locked: boolean;
 }
 /** What an edit made, to be selected once it is done. */
-export type Made = string | readonly string[] | undefined;
+export type Made = string | readonly string[];
 
 export const why = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 /* the key of a parameter, which has no id of its own among what is selected */
@@ -28,11 +28,12 @@ export const parameterOf = (key: string): string | undefined =>
 export const changedText = (
   { host, item }: Pick<Working, 'host' | 'item'>,
   text: string,
-  does: (edit: Edit) => Made,
-): { text: string; made: Made } => edited(text, does, host.collaboration.presence(item) ? Math.random() : undefined);
+  does: (edit: Edit) => Made | undefined,
+): { text: string; made: Made | undefined } =>
+  edited(text, does, host.collaboration.presence(item) ? Math.random() : undefined);
 
 /** Makes a change; what was selected stays so. */
-export function change(working: Working, does: (edit: Edit) => Made): void {
+export function change(working: Working, does: (edit: Edit) => Made | undefined): void {
   void working
     .change(box => {
       box.text = changedText(working, box.text, does).text;
@@ -42,7 +43,7 @@ export function change(working: Working, does: (edit: Edit) => Made): void {
     });
 }
 /** Makes a change and selects what it made: nothing, where it answers nothing. */
-export function make(working: Working, does: (edit: Edit) => Made): void {
+export function make(working: Working, does: (edit: Edit) => Made | undefined): void {
   let picks = '';
   void working
     .change(

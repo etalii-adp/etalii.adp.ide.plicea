@@ -11,6 +11,7 @@ import {
   type FindingSeverity,
   type Quality,
 } from './report';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** What a person or the agent narrowed the findings to; what is left out narrows nothing. */
 export interface FindingFilter {
@@ -24,14 +25,14 @@ export interface FindingFilter {
   readonly onlyNew?: boolean;
 }
 export const isFiltering = (filter: FindingFilter): boolean =>
-  !!(
+  Boolean(
     filter.text?.trim() ||
     filter.severities?.length ||
     filter.qualities?.length ||
     filter.rules?.length ||
     filter.path ||
     filter.tag ||
-    filter.onlyNew
+    filter.onlyNew,
   );
 
 export const isBelow = (path: string, folder: string): boolean =>
@@ -160,7 +161,7 @@ export function toDo(report: AnalysisReport, most = 12): ToDo[] {
       key: `test:${one.name}`,
       severity: 'blocker',
       says: `Fix the test ${lastOf(one.name)}`,
-      why: one.message?.split('\n')[0]?.trim() || 'It fails.',
+      why: nonEmpty(one.message?.split('\n')[0]?.trim()) ?? 'It fails.',
       leads: { to: 'test', test: one.name },
     }));
   const rules = rulesOf(report, report.findings);

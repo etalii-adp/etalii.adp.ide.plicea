@@ -25,6 +25,7 @@ import { earlierImage } from '../format/earlier';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { fileOf } from './drawn';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* what a collaboration of the document lets the tool ask and say, as the page's host has it */
 export interface Together {
@@ -175,7 +176,7 @@ export const viewWith = ({ ImageView }: { ImageView: (props: ImageShown) => VNod
         return {
           icon: MARK_ICONS[mark.kind],
           colour: 'orange',
-          title: mark.text?.split('\n')[0] || MARK_LABELS[mark.kind],
+          title: nonEmpty(mark.text?.split('\n')[0]) ?? MARK_LABELS[mark.kind],
           subtitle: `Drawn on ${item.name}`,
           groups: [
             [

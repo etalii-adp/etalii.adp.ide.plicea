@@ -56,7 +56,7 @@ export async function rename(
   if (name === found.name) {
     return undefined;
   }
-  const kept = found.own || found.adp || !found.folder;
+  const kept = found.own ?? found.adp ?? !found.folder;
 
   let disked = found.disk;
   /* in a project whose folders other things name, a name is changed and its file or folder stays where it is */

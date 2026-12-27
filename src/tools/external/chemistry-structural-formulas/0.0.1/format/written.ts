@@ -19,7 +19,7 @@ import {
   stepOf,
   tagSplices,
 } from './write';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { readCml } from './read-cml';
 
 function bondWas(read: CmlMolecule['bonds'][number]): (name: string) => string | undefined {
@@ -59,9 +59,7 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
   const titled = read.attributes.find(one => one.name === 'title');
   const wasTitle = titled?.value ?? read.name;
   if ((now.title ?? undefined) !== wasTitle && !(now.title === read.name && !titled)) {
-    splices.push(
-      ...tagSplices(text, read.tag, read.attributes, [['title', now.title || undefined]], () => titled?.value),
-    );
+    splices.push(...tagSplices(text, read.tag, read.attributes, [['title', nonEmpty(now.title)]], () => titled?.value));
   }
   const readAtoms = new Map(read.atoms.map(atom => [atom.key, atom]));
   const readBonds = new Map(read.bonds.map(bond => [bond.key, bond]));
@@ -181,7 +179,7 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
     if (!xmls.length) {
       return '';
     }
-    if (array && array.close) {
+    if (array?.close) {
       const { at, indent: inner } = arrayEnd(text, array, last, step);
       return { start: at, end: at, text: lines(inner, xmls) };
     }

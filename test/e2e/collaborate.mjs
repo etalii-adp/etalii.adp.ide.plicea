@@ -104,7 +104,7 @@ async function test(name, run) {
       ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/${name.slice(13, 30).replace(/\W/g, '-')}-${who}.png` })
-          .catch(() => {});
+          .catch(() => undefined);
       }
     }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);

@@ -45,7 +45,7 @@ const adjust = object((members, at) =>
     needed(members.saturation, `${at}.saturation`, number),
   ),
 );
-const turn = (value: unknown, at: string): Fault =>
+const turn = (value: unknown, at: string): Fault | undefined =>
   (TURNS as readonly unknown[]).includes(value) ? undefined : `${at} is not 0, 90, 180 or 270`;
 
 const read = document(doc =>

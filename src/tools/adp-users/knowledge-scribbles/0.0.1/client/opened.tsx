@@ -47,7 +47,7 @@ import {
   keyScope,
   SURFACE,
 } from '../../../../../core/client/common/tool/kit';
-import type { ScribblesDocument, ScribblesObject, ScribblesShape } from '../document';
+import type { ScribblesDocument, ScribblesObject } from '../document';
 import { Objects } from './objects.tsx';
 import type { VNode } from 'preact';
 import { liveOf } from './live';
@@ -62,6 +62,7 @@ import { CLICK, LIMITS, reachOf } from './opened';
 import { MEMO, SELECT } from './ways';
 import { dashesOf, said } from './geometry/traced';
 import { LinkIcon } from '../../../../ide/ide-links/0.0.1/client/public';
+import { nonZero } from '../../../../../core/platform/present';
 
 /* What the others are doing on the drawing (FR-014 to FR-016): the object each is drawing, faint, the frame of what
    each has selected, and each pointer with its name, in the colour of its avatar. */
@@ -185,7 +186,7 @@ export const Scribbles = (
       <Framed
         frame={frame}
         ids={ids.join(' ')}
-        reach={marked.length === 1 ? reachOf(marked[0] as ScribblesObject) : 0}
+        reach={marked.length === 1 ? reachOf(marked[0]) : 0}
         zoom={now.k}
         handles={!up && !locked && way === SELECT && !lone}
       />
@@ -207,7 +208,7 @@ export const Scribbles = (
         data-lifted={up ? '' : undefined}
         data-tied={tying ? '' : undefined}
         data-erasing={wiped ? '' : undefined}
-        data-rubbed={wiped?.marks?.size || undefined}
+        data-rubbed={nonZero(wiped?.marks?.size)}
         data-typing={typing ? typing.typed.id : undefined}
         /* the dots of the grid lie on the drawing, as those of the canvas of a level do */
         style={{
@@ -316,9 +317,7 @@ export const Scribbles = (
                 <Objects objects={[tying.line]} among={all} />
               </g>
             ) : null}
-            {offers?.type === 'shape' ? (
-              <Anchors shape={offers as ScribblesShape} on={tying?.anchor} zoom={now.k} />
-            ) : null}
+            {offers?.type === 'shape' ? <Anchors shape={offers} on={tying?.anchor} zoom={now.k} /> : null}
             {fresh ? <g id="sc-typing">{fresh}</g> : null}
             {ends}
             <path

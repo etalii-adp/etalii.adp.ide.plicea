@@ -111,7 +111,7 @@ function heldIn(source: string, identified: boolean): Held {
       if (identity.has(name)) {
         throw new Unreadable(`"${name}" is in the file twice.`);
       }
-      identity.set(name, value as Node | null);
+      identity.set(name, value);
       continue;
     }
     const held: unknown = (value as Node | null)?.toJS(parsed) ?? null;

@@ -9,6 +9,7 @@ import { storedAsFiles, disabledBy } from './model';
 import { KINDS } from './kinds';
 import { worstSeverity } from './severity';
 import { gitPart } from './given-parts';
+import { nonEmpty } from '../../../platform/present';
 
 /* a row of the tree: an item at its depth, whether it has rows under it and whether those show */
 export interface TreeLine {
@@ -87,7 +88,7 @@ export function useRow({
   on: ExplorerActions;
 } {
   const isFile = !item.pseudo && asFile(item);
-  const box = item.children || (!item.pseudo && storedAsFiles(item));
+  const box = item.children ?? (!item.pseudo && storedAsFiles(item));
   const icon = item.pseudo
     ? item.entries
       ? 'folder'
@@ -96,7 +97,7 @@ export function useRow({
       ? box
         ? 'folder'
         : 'file'
-      : item.icon || KINDS[item.kind].icon;
+      : (nonEmpty(item.icon) ?? KINDS[item.kind].icon);
   const severity = item.pseudo ? null : worstSeverity(item);
   /* what git says of an item, its status and the branch of a linked repository, only where a tool holds git (page-parts.ts) */
   const git = !!gitPart();

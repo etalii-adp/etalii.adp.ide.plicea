@@ -259,7 +259,14 @@ export async function addressServer(host: ToolServiceHost): Promise<JupyterServe
           },
         },
       );
-      return { send: text => opened.send(text), close: () => opened.close() };
+      return {
+        send: text => {
+          opened.send(text);
+        },
+        close: () => {
+          opened.close();
+        },
+      };
     },
     use: () => () => undefined,
   };

@@ -125,7 +125,8 @@ export function check() {
   checking ??= (async () => {
     /* a new version that is fetched or in place stays what is said, and is said again to whoever asked */
     if (known.state === 'downloading' || known.state === 'ready') {
-      return void told(known);
+      told(known);
+      return;
     }
     const before = known;
     set({ state: 'checking' });

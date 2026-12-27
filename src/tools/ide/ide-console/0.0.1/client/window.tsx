@@ -31,7 +31,9 @@ class Lines extends Component<BlockShown> {
                   type="button"
                   class="con-link"
                   title={`Open ${link.path} at line ${link.line}`}
-                  onClick={() => open(output, link)}
+                  onClick={() => {
+                    open(output, link);
+                  }}
                 >
                   {piece.text}
                 </button>

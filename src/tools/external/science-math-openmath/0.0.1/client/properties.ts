@@ -159,7 +159,7 @@ export function itemSheet(
     'Term',
     [
       ['Popcorn', popcornOf(meaning) ?? '–'],
-      ...(path && path.length
+      ...(path?.length
         ? ([
             [
               'Define as',

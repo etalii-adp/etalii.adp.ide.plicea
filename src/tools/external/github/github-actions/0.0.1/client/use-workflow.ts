@@ -507,7 +507,11 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
     dragging,
     landing,
     refused,
-    clearRefused: () => refused && refuse(null),
+    clearRefused: () => {
+      if (refused) {
+        refuse(null);
+      }
+    },
     relating,
     held,
     selecting,

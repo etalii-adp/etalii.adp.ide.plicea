@@ -1,5 +1,5 @@
 /* What the sheet does: its cells, its keys, its selection and dragging a row. */
-import type { Of, TableShown, View } from '../parts';
+import type { Of, TableShown } from '../parts';
 import { type DrawnTable, type Editing, ROW_TALL, type Row, SETTINGS, sumOf } from './drawn-table';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { looksOf, placeFrozen } from '../columns';
@@ -124,7 +124,7 @@ export function useTable(shown: TableShown): DrawnTable {
     scroller.scrollTop = followed.y;
   }, [followed?.x, followed?.y]);
   const doc = shown.doc;
-  const view = doc?.views[shown.view] as View | undefined;
+  const view = doc?.views[shown.view];
   if (!doc || !view) {
     return { stop: 0 as const };
   }

@@ -40,18 +40,19 @@ export class Viewport {
   private ticking: ((seconds: number) => void) | null = null;
   private last = 0;
   private through: Three.Camera | null = null;
+  readonly host: HTMLElement;
+  private readonly kit: ThreeKit;
+  private asks: ViewportAsks;
 
-  constructor(
-    readonly host: HTMLElement,
-    private readonly kit: ThreeKit,
-    private asks: ViewportAsks,
-  ) {
+  constructor(host: HTMLElement, kit: ThreeKit, asks: ViewportAsks) {
+    this.host = host;
+    this.kit = kit;
+    this.asks = asks;
     const { THREE } = kit;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(2, globalThis.devicePixelRatio || 1));
     this.canvas = this.renderer.domElement;
-    this.canvas.className = 'scene-canvas';
-    this.canvas.tabIndex = -1;
+    Object.assign(this.canvas, { className: 'scene-canvas', tabIndex: -1 });
     host.append(this.canvas);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, 1, 0.01, 10_000);

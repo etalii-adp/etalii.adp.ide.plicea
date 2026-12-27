@@ -20,7 +20,7 @@ const PILOT = create(MentionSchema, {
 const RISKS = create(MentionSchema, { itemId: 'doc2', key: '@', name: 'Risks', document: 'Risks' });
 
 test('the documents and items added with @ are named once to the model, and nothing where none was added', () => {
-  const said = (mentions: (typeof PILOT)[]) =>
+  const said = (mentions: Array<typeof PILOT>) =>
     create(AgentMessageSchema, { author: Author.USER, text: 'What threatens @Pilot starts', mentions });
   assert.equal(mentionedIn(create(ConversationSchema, { messages: [said([])] })), '');
   const text = mentionedIn(create(ConversationSchema, { messages: [said([PILOT]), said([PILOT, RISKS])] }));

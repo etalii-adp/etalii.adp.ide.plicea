@@ -114,7 +114,7 @@ const count = (many: number, one: string, more: string): string => `${many} ${ma
 /* what goes with a workspace, a repository or a former user, as the dialog says it */
 function goes(item: Item): string {
   const owner = item.kind === REPOSITORY ? item.parent?.parent : item.parent;
-  const of = owner && owner.kind === USER ? ` of ${owner.name}` : '';
+  const of = owner?.kind === USER ? ` of ${owner.name}` : '';
   if (item.kind === REPOSITORY) {
     return `The repository ${item.name}${of}, with everything in its folder.`;
   }

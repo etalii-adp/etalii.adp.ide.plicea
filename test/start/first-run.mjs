@@ -93,12 +93,16 @@ const start = (hosted, command) => {
     };
     program.stdout.setEncoding('utf8').on('data', read);
     program.stderr.setEncoding('utf8').on('data', read);
-    program.once('exit', code => refused(new Error(`"${command}" stopped with ${code}:\n${said}`)));
-    setTimeout(() => refused(new Error(`"${command}" did not start the program in time:\n${said}`)), LIMIT).unref();
+    program.once('exit', code => {
+      refused(new Error(`"${command}" stopped with ${code}:\n${said}`));
+    });
+    setTimeout(() => {
+      refused(new Error(`"${command}" did not start the program in time:\n${said}`));
+    }, LIMIT).unref();
   });
 };
 const stop = async () => {
-  if (!program || program.exitCode !== null) {
+  if (program?.exitCode !== null) {
     return;
   }
   const ended = new Promise(done => program.once('exit', done));

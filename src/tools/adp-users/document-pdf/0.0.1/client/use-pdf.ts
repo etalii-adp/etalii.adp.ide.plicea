@@ -272,7 +272,7 @@ export function usePdf({
               ),
           )
           /* of passages over each other, the shortest */
-          .sort((a, b) => a.range.to - a.range.from - (b.range.to - b.range.from))[0]) ||
+          .sort((a, b) => a.range.to - a.range.from - (b.range.to - b.range.from))[0]) ??
       undefined
     );
   };

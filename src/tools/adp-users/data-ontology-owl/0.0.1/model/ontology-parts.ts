@@ -18,6 +18,7 @@ import {
 } from './owl';
 import { type Literal, RDF_TYPE, type Term, type Triple, termKey } from '../format/turtle';
 import { DC, OWL, RDFS, SKOS } from '../format/write';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the triples of a subject */
 export const ownOf = (ontology: Ontology, subject: Term | string): readonly Triple[] =>
@@ -46,7 +47,7 @@ export function shownName(ontology: Ontology, value: string): string {
   const label =
     labels.find(one => !one.lang || one.lang === 'en' || one.lang.startsWith('en-')) ??
     (labels.length ? labels[0] : undefined);
-  return label?.v || shortName(ontology, value);
+  return nonEmpty(label?.v) ?? shortName(ontology, value);
 }
 
 /** An IRI by its prefixed name where a prefix of the ontology gives one, else by what follows its last # or /. */

@@ -6,7 +6,7 @@ import { readNvg, type NvgDocument } from './read-nvg';
 import type { NvgElement, NvgKind } from './read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from './write';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 export type Place = readonly [number, number];
 /* what a person may set of an element in the Properties, as its attribute */
@@ -29,7 +29,7 @@ export interface Said {
 }
 function attributes(said: Said): string {
   const all: Array<[string, string | undefined]> = [
-    ['uri', said.uri || newUri()],
+    ['uri', nonEmpty(said.uri) ?? newUri()],
     ['label', said.label],
     ['symbol', said.symbol],
     ['modifiers', said.modifiers],
@@ -154,7 +154,7 @@ export function withMoved(text: string, key: string, east: number, north: number
 /** The text with one place of several points (a multipoint) moved, the first being 1. */
 export function withPlaceAt(text: string, key: string, at: number, place: Place): string {
   const element = elementOf(readable(text), key);
-  if (!element || element.type !== 'multipoint' || at < 1 || at > element.places.length) {
+  if (element?.type !== 'multipoint' || at < 1 || at > element.places.length) {
     return text;
   }
   const places = element.places.map((one, index): Place => (index === at - 1 ? place : one));

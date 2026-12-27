@@ -22,6 +22,7 @@ import { chartIn, columnsOf, runOf, saysOf, textIn } from './read';
 import { lookOf } from './style';
 import { bandOf, bandsIn, chartPaths } from './dialect';
 import { readJava, splitOf, spoken } from './expression';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** Whether a parameter is one a person is asked for. */
 const isAsked = (one: XmlElement): boolean =>
@@ -69,7 +70,7 @@ export function readJrxml(text: string): Report {
     const count = (counts.get(called) ?? 0) + 1;
     counts.set(called, count);
     const own = slotIn(element, 'key');
-    const name = own || `${called} ${count}`;
+    const name = nonEmpty(own) ?? `${called} ${count}`;
     const said = itemKind === 'text' ? textIn(element) : undefined;
     const table = kind === 'table' ? tableIn(root, element) : undefined;
     const isBreak = kind === 'break';

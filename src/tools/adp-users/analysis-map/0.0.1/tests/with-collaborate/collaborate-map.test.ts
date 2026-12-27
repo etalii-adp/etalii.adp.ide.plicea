@@ -78,7 +78,7 @@ test('GeoJSON data is its features and back, each property a member of its own, 
   assert.equal(geoNeedIds(twice), true);
   assert.equal(geoNeedIds(geoDocOf(geoSharedOf(twice))), false);
   /* one property changed is the one object that changes, and Undo of it leaves another property changed since */
-  const steps = new Steps(() => 'Ana', GEO_LINES as never);
+  const steps = new Steps(() => 'Ana', GEO_LINES);
   const renamed = data();
   renamed.features[0].properties.name = 'North yard';
   const change = changeOf(shared, geoSharedOf(renamed), GEO_LINES);

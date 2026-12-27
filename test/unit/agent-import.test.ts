@@ -23,8 +23,11 @@ test('an import takes the entries that are right and refuses the others by their
     /^Refused 2 \(by their place in the list, counted from 1\): 2: .*; 4: n is below 0\./,
   );
   assert.equal(refusedSaid([]), '');
-  assert.throws(() => importEach({ list: [] }, 'list', () => {}), /a list of one thing to import at least/);
-  assert.throws(() => importEach({ list: [{}, {}] }, 'list', () => {}, 1), /holds 2: one call imports 1 at most/);
+  assert.throws(() => importEach({ list: [] }, 'list', () => undefined), /a list of one thing to import at least/);
+  assert.throws(
+    () => importEach({ list: [{}, {}] }, 'list', () => undefined, 1),
+    /holds 2: one call imports 1 at most/,
+  );
   assert.throws(
     () =>
       importEach({ list: [{}] }, 'list', () => {

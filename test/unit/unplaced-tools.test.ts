@@ -11,7 +11,6 @@ import type { ToolShared } from '../../src/core/platform/kind';
 import { defaultAccepts, kinds } from '../../src/core/service/common/catalogue/kinds';
 import { areas, recipes } from '../../src/core/service/common/catalogue/wizard';
 import { kindError } from '../../src/core/disk/errors';
-// @ts-expect-error the checks are a script of the build, without types of their own
 import { toolNames } from '../../scripts/checks.mjs';
 import { versionOf } from '../../scripts/tool-needs.mjs';
 
@@ -56,12 +55,12 @@ test('an item that names a tool without a kind as its kind is refused as a kind 
   for (const folder of UNPLACED) {
     const refused = kindError(`adp/${folder}@0.0.1`, known, 'project.adp');
     assert.equal(refused?.code, 'unknown-kind');
-    assert.equal(refused?.message, `No tool here knows the kind adp/${folder}.`);
+    assert.equal(refused.message, `No tool here knows the kind adp/${folder}.`);
   }
 });
 
 test("the code that is no one tool's names no tool without a kind either, but a system tool (checks.mjs)", async () => {
-  const named = new Set(((await toolNames()) as readonly { folder: string }[]).map(one => one.folder));
+  const named = new Set(((await toolNames()) as ReadonlyArray<{ folder: string }>).map(one => one.folder));
   /* a system tool (src/core/loader/system.ts) is no tool that can be taken away, so the code may name it */
   for (const folder of UNPLACED) {
     const { tool } = (await import(

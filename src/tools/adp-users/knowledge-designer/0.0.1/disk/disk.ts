@@ -82,7 +82,7 @@ export function readTable(source: string): TableRead {
         if (is === 'property') {
           table.properties.push(entry as TableProperty);
         } else if (is === 'row') {
-          table.rows.push(entry as TableRow);
+          table.rows.push(entry);
         } else {
           table.views.push(entry as TableView);
         }

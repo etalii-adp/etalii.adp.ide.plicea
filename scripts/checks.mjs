@@ -766,7 +766,8 @@ export function declarationsIn(texts) {
     if (behind(file)) {
       follow(file, text, (_named, to) => {
         if (to && inToolFolder(to) && !seen.has(to)) {
-          seen.add(to) && queue.push([to, file]);
+          seen.add(to);
+          queue.push([to, file]);
         }
       });
     }
@@ -780,7 +781,8 @@ export function declarationsIn(texts) {
           `${file}: the storage reads it (through ${via}), and it imports ${named}, which is of a page; a declaration of a tool imports nothing of a page`,
         );
       } else if (to && isToolFolder(to) && !seen.has(to)) {
-        seen.add(to) && queue.push([to, via]);
+        seen.add(to);
+        queue.push([to, via]);
       }
     });
   }

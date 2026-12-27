@@ -37,7 +37,9 @@ async function services() {
   });
   const sockets = new WebSocketServer({ server: http });
   sockets.on('connection', socket => {
-    socket.on('message', (data, isBinary) => socket.send(data, { binary: isBinary }));
+    socket.on('message', (data, isBinary) => {
+      socket.send(data, { binary: isBinary });
+    });
   });
   const lines = createLines(socket => {
     socket.on('error', () => undefined);
@@ -45,14 +47,21 @@ async function services() {
       socket.end(`domain:       ${data.toString().trim().toUpperCase()}\r\norganisation: A registry\r\n`),
     );
   });
-  const listening = server => new Promise(ready => server.listen(0, '127.0.0.1', () => ready(server.address().port)));
+  const listening = server =>
+    new Promise(ready =>
+      server.listen(0, '127.0.0.1', () => {
+        ready(server.address().port);
+      }),
+    );
   const port = await listening(http);
   return {
     http: `http://127.0.0.1:${port}`,
     ws: `ws://127.0.0.1:${port}`,
     lines: await listening(lines),
     close: () => {
-      sockets.clients.forEach(socket => socket.terminate());
+      sockets.clients.forEach(socket => {
+        socket.terminate();
+      });
       http.closeAllConnections();
       http.close();
       lines.close();
@@ -182,7 +191,9 @@ await test('a request is sent, and its answer is held to its checks', async ({ a
               watch.disconnect();
               field.value = '202';
               field.dispatchEvent(new Event('input', { bubbles: true }));
-              setTimeout(() => settled(field.value), 500);
+              setTimeout(() => {
+                settled(field.value);
+              }, 500);
             }
           });
           watch.observe(document.querySelector('#doc'), { childList: true, subtree: true });

@@ -227,7 +227,7 @@ export const refuse = (message: string): never => {
 };
 export const readable = (text: string): Slnx => {
   const solution = readSlnx(text);
-  if (!solution.document.root || solution.document.root.local !== 'Solution') {
+  if (solution.document.root?.local !== 'Solution') {
     refuse(solution.findings[0]?.message ?? 'It is no solution file.');
   }
   return solution;

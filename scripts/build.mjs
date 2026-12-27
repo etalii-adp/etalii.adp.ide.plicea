@@ -18,6 +18,7 @@ import { LOADABLE } from './tool-modules.mjs';
 import { versionOf } from './tool-needs.mjs';
 import { toolSources } from './tools.mjs';
 import { textOrder } from './order.mjs';
+import { nonEmpty } from './non-empty.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
@@ -199,14 +200,14 @@ const shared = {
    clone then refuses to start (FR-028). */
 const git = (...args) => runProgram('git', args, { encoding: 'utf8' });
 const clean = git('status', '--porcelain').stdout === '';
-const commit = clean ? process.env.GITHUB_SHA || git('rev-parse', 'HEAD').stdout.trim() : '';
+const commit = clean ? (nonEmpty(process.env.GITHUB_SHA) ?? git('rev-parse', 'HEAD').stdout.trim()) : '';
 const published = /^[0-9a-f]{40}$/.test(commit) ? { PLICEA_COMMIT: JSON.stringify(commit) } : {};
 /* The published online version (PLICEA_PUBLISH=1, spec 105 T027, FR-002, FR-028): the online version on a clone of the commit it
    is built from is what every page starts on, through the relay PLICEA_RELAY names (the deployed one where it names
    none); the backends that start from the examples bundled in the page are left out, and so are the examples. A
    published build that knows no commit is refused: the online version would not know what to clone. */
 const publish = process.env.PLICEA_PUBLISH === '1';
-const RELAY = process.env.PLICEA_RELAY || 'https://plicea-git.notion-adp.workers.dev';
+const RELAY = nonEmpty(process.env.PLICEA_RELAY) ?? 'https://plicea-git.notion-adp.workers.dev';
 if (publish && !published.PLICEA_COMMIT) {
   console.error(
     'A published build needs the commit it is built from: build from a clean checkout, or name it in GITHUB_SHA.',
@@ -218,8 +219,8 @@ if (publish && !published.PLICEA_COMMIT) {
    the desktop app's version as a build between releases */
 const described = git('describe', '--tags', '--match', 'v[0-9]*', '--dirty');
 const version =
-  process.env.PLICEA_VERSION ||
-  (described.status === 0 && described.stdout.trim().replace(/^v/, '')) ||
+  nonEmpty(process.env.PLICEA_VERSION) ??
+  nonEmpty(described.status === 0 ? described.stdout.trim().replace(/^v/, '') : undefined) ??
   `${JSON.parse(await readFile('src/desktop/package.json', 'utf8')).version}-dev`;
 console.log(`Plicea ${version}`);
 /* the day the pages are built from: the day of their commit, so that two builds of one commit say the same, else today */
@@ -514,7 +515,7 @@ if (!publish) {
    lets a browser keep any file for ten minutes: a page could start the scripts of the version before, or keep them
    longer where a browser guesses. Each address in a page carries what it was built from, so a new page asks for its own
    scripts, and the chunks they import are named by their content already. */
-const stamp = (commit && commit.slice(0, 12)) || version;
+const stamp = commit?.slice(0, 12) || version;
 for (const file of (await readdir(out, { recursive: true, withFileTypes: true })).filter(
   entry => entry.isFile() && entry.name.endsWith('.html'),
 )) {

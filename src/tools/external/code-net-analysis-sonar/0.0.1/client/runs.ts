@@ -139,7 +139,9 @@ export function tellProblems(host: ToolHost, item: Item): void {
   const open = (path: string, line?: number) => () => {
     void host.shell.openText([report?.folder, path].filter(Boolean).join('/'), line ? { line } : undefined);
   };
-  const show = (): void => host.shell.openDoc(item, 'analysis');
+  const show = (): void => {
+    host.shell.openDoc(item, 'analysis');
+  };
   if (failed) {
     problems.push({ severity: 'error', message: failed.why, select: show });
     for (const one of failed.errors) {
@@ -337,7 +339,9 @@ export function useAnalysisOf(host: ToolHost, item: Item): AnalysisState {
   const [, redraw] = useState(0);
   useEffect(() => {
     const one = keptOf(item.id);
-    const tell = (): void => redraw(count => count + 1);
+    const tell = (): void => {
+      redraw(count => count + 1);
+    };
     one.told.add(tell);
     /* what runs already, as what the agent started, shows in the Console */
     hearItem(host, item, TYPE);

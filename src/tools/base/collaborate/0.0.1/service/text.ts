@@ -164,7 +164,7 @@ export function textForm(kind: string, fileKind: string, called: string): Shared
     kind,
     fileKind,
     called,
-    lines: TEXT_LINES as unknown as Lines,
+    lines: TEXT_LINES,
     sharedOf: (doc, before) => sharedOfText(typeof doc === 'string' ? doc : '', before as TextShared | undefined),
     docOf: shared => textOfShared(shared as TextShared),
     welcomeText: (identity, shared) =>
@@ -192,7 +192,7 @@ export function textForm(kind: string, fileKind: string, called: string): Shared
           }
           objects.push(block);
         }
-        return { identity: { header: [], id, name, kind: named }, shared: settled({ objects }) as Shared };
+        return { identity: { header: [], id, name, kind: named }, shared: settled({ objects }) };
       } catch {
         return { error: unread };
       }

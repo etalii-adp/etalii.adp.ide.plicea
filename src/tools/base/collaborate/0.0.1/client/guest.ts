@@ -22,7 +22,11 @@ export class GuestPresence {
   /* where the others look, as last answered */
   private kept: KeptPlaces | undefined;
 
-  constructor(private readonly guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing' | 'scoped'>) {}
+  private readonly guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing' | 'scoped'>;
+
+  constructor(guest: Pick<GuestCollaboration, 'you' | 'access' | 'doing' | 'scoped'>) {
+    this.guest = guest;
+  }
 
   /* the host said who takes part, or what one of them does */
   roster(participants: readonly Participant[]): void {

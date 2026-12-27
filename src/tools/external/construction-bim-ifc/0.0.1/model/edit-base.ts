@@ -30,11 +30,14 @@ export const said = (metres: number): string => String(Math.round(metres * 1000)
 export abstract class EditBase {
   /* where walls began and ended that were changed: whatever wall meets them there is cut again */
   protected readonly corners: Vec2[] = [];
-  constructor(
-    readonly model: Model,
-    /** whether others change the file at the same time: relations are then made anew instead of made longer */
-    protected readonly shared = false,
-  ) {}
+  readonly model: Model;
+  /** whether others change the file at the same time: relations are then made anew instead of made longer */
+  protected readonly shared: boolean;
+
+  constructor(model: Model, shared = false) {
+    this.model = model;
+    this.shared = shared;
+  }
 
   entity(id: string): Entity {
     const found = this.model.get(id);

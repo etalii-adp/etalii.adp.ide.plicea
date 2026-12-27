@@ -197,7 +197,11 @@ export function dragAmong(
         from = across ? pointer.clientX - dx : pointer.clientY - dy;
         if (lifts) {
           mine.classList.add('km-lifted');
-          all.forEach(one => one !== mine && one.classList.add('km-aside'));
+          all.forEach(one => {
+            if (one !== mine) {
+              one.classList.add('km-aside');
+            }
+          });
         }
       }
       const point = across ? pointer.clientX : pointer.clientY;

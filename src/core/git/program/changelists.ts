@@ -183,8 +183,12 @@ export function committedWith(lists: Lists, message: string): void {
 export class KeptLists {
   private readonly read = new Map<string, Promise<Lists>>();
 
+  private readonly file: (accountId: string) => string;
+
   /* `file` says where an account's lists are kept */
-  constructor(private readonly file: (accountId: string) => string) {}
+  constructor(file: (accountId: string) => string) {
+    this.file = file;
+  }
 
   of(accountId: string): Promise<Lists> {
     let lists = this.read.get(accountId);

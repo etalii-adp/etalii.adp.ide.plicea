@@ -36,8 +36,12 @@ function spoken(): {
         stopped++;
       };
     },
-    hint: path => hint(path),
-    fail: error => fail(error),
+    hint: path => {
+      hint(path);
+    },
+    fail: error => {
+      fail(error);
+    },
     stopped: () => stopped,
   };
 }
@@ -99,7 +103,7 @@ test('hints are handed on together a moment after the last one, and hints that k
     await wait(QUICK.settleMs / 3);
   }
   assert.ok(
-    handed.length >= 3,
+    (handed.length as number) >= 3,
     `Hints that kept coming held the change back: it was handed on ${handed.length - 1} times.`,
   );
 
@@ -158,7 +162,7 @@ test('where the system cannot watch a folder, the program says so once and the l
   held = ['.', 'docs/.'];
   handed.length = 0;
   await wait(QUICK.againMs * 2.5);
-  assert.deepEqual(handed.at(-1), ['.', 'docs/.']);
+  assert.deepEqual(handed.slice(-1), [['.', 'docs/.']]);
   /* nobody holds a level open: nothing is read */
   held = [];
   await wait(QUICK.againMs * 1.5);
@@ -189,11 +193,12 @@ test('every folder is watched by itself: a file that was replaced, a folder that
   /* on Windows a folder that is watched cannot get another name, and the program does not watch that way there: it
      watches a repository as a whole (watch.ts) */
   if (process.platform === 'win32') {
-    return here.skip('Windows is not watched folder by folder');
+    here.skip('Windows is not watched folder by folder');
+    return;
   }
   const folder = join(await tempFolder('watch'), 'by-folder');
   await write(folder, { 'docs/a.md': '1', 'docs/deep/b.md': '1', 'notes.md': '1' });
-  const hints: (string | null)[] = [];
+  const hints: Array<string | null> = [];
   const failures: unknown[] = [];
   const stop = byFolder(
     folder,
@@ -201,7 +206,7 @@ test('every folder is watched by itself: a file that was replaced, a folder that
     error => failures.push(error),
   );
   /* what was hinted a moment after something was done */
-  const after = async (change: () => unknown): Promise<(string | null)[]> => {
+  const after = async (change: () => unknown): Promise<Array<string | null>> => {
     await wait(150);
     hints.length = 0;
     await change();
@@ -462,7 +467,14 @@ test('what a page saves is told once, as its own: the file the program writes be
 
 test('where the system says that something changed and not what, every level that was read is read again', async () => {
   /* Windows names no file where more changed at once than it keeps, as when git checks another branch out */
-  const nameless: Watcher = (folder, hint, failed) => byFolder(folder, () => hint(null), failed);
+  const nameless: Watcher = (folder, hint, failed) =>
+    byFolder(
+      folder,
+      () => {
+        hint(null);
+      },
+      failed,
+    );
   const { folder, git, page, close } = await shop({ watcher: nameless });
   const told = async (change: () => Promise<unknown>): Promise<Told[]> => (await after(page, change)).told;
 

@@ -17,7 +17,9 @@ import { ask, said } from './git-asking';
 import { utcOfGit } from './git-utc';
 
 const top = mkdtempSync(join(tmpdir(), 'browser-remotes-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const A = join(top, 'git');
 const B = join(top, 'browser');
 const browser = browserGit({ fs, address: 'https://example.test/repo.git', now: () => new Date(), utc: utcOfGit() });

@@ -15,6 +15,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 import { expand, row, viewAs } from './page.mjs';
+import { nonEmpty } from '../../scripts/non-empty.mjs';
 
 const found = command => {
   try {
@@ -25,7 +26,7 @@ const found = command => {
     return '';
   }
 };
-const debuggerAt = process.env.NETCOREDBG || found('netcoredbg');
+const debuggerAt = nonEmpty(process.env.NETCOREDBG) ?? found('netcoredbg');
 if (!found('dotnet') || !debuggerAt || !existsSync(debuggerAt)) {
   console.log('Skipped: debugging a .NET program needs the .NET SDK and netcoredbg (NETCOREDBG, or on the PATH).');
   process.exit(0);

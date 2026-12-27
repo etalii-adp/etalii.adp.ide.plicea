@@ -17,7 +17,7 @@ export function worstSeverity(item: Item): Severity | null {
       worse(problem.severity);
     }
   }
-  for (const child of item.children || []) {
+  for (const child of item.children ?? []) {
     worse(worstSeverity(child));
   }
   return severity;

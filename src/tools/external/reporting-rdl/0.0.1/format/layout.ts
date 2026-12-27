@@ -31,11 +31,15 @@ import { gridOf, headerSizes } from './read';
 export class Layout {
   readonly problems = new Map<string, string>();
   readonly #items: ReadonlyMap<string, Item>;
-  constructor(
-    readonly report: Report,
-    readonly root: XmlElement,
-    readonly known: Known,
-  ) {
+  readonly report: Report;
+  readonly root: XmlElement;
+  readonly known: Known;
+
+  constructor(report: Report, root: XmlElement, known: Known) {
+    this.report = report;
+    this.root = root;
+    this.known = known;
+
     this.#items = report.items;
   }
   #says(item: string, error: unknown): void {

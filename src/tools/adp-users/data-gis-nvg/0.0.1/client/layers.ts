@@ -29,6 +29,7 @@ import { featuresOf } from './geo';
 import { DEFAULT_SYMBOL_SIZE } from './tool-settings';
 import { drawnXml, reshaped } from './operations';
 import { ELEMENT, keyOf } from './shared';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the size of a symbol's icon on the map, in pixels */
 /* how large a symbol of one place is drawn, in pixels, as the settings of the tool say (tool-settings.ts); a map
@@ -65,7 +66,7 @@ const symbolKey = (element: NvgElement): string | undefined =>
 /** What the symbol of an element stands for, where its name came already (drawSymbols): "Infantry", say. */
 export const symbolNameOf = (element: NvgElement): string | undefined => {
   const key = symbolKey(element);
-  return (key && names.get(key)) || undefined;
+  return nonEmpty(key && names.get(key));
 };
 
 /* the figures of the tactical graphics drawn so far (a line or an area with a symbol mil-sym-ts draws as lines, areas,
@@ -299,7 +300,11 @@ export const nvgSource: GeoSource = {
       return [];
     }
     /* the pictures of its symbols are drawn once, and the maps that show them are told when they came */
-    void drawSymbols(allOf(document.elements), view?.zoom).then(came => came && sourcesChanged());
+    void drawSymbols(allOf(document.elements), view?.zoom).then(came => {
+      if (came) {
+        sourcesChanged();
+      }
+    });
     return markedFeatures(document, view?.zoom);
   },
   apply: (doc, edit) => {

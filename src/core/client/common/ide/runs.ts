@@ -57,9 +57,7 @@ export async function configurations(): Promise<RunConfiguration[]> {
   await pagePortal().loadKinds?.(present);
   /* the kinds a tool added to items offers configurations for, as .NET XUnit Tests on a folder: only the items it was
      added to are offered them */
-  const others = (pagePortal().views.runsAddedTo?.() ?? []).filter(
-    kind => !(started as readonly string[]).includes(kind),
-  );
+  const others = (pagePortal().views.runsAddedTo?.() ?? []).filter(kind => !started.includes(kind));
   await readOfKind(...others);
   const carried = others.filter(kind => ofKind(kind).some(item => item.tools?.length));
   if (carried.length) {

@@ -40,7 +40,7 @@ export function start(argv = process.argv.slice(2)) {
     console.log(JSON.stringify({ electron: executable, app }));
     return;
   }
-  const where = process.env.INIT_CWD || process.cwd();
+  const where = process.env.INIT_CWD ?? process.cwd();
   const named = argv.map(argument => (argument.startsWith('-') ? argument : resolve(where, argument)));
   /* the sandbox of Chromium cannot start as root on Linux, as in a container */
   const root = process.platform === 'linux' && process.getuid?.() === 0 ? ['--no-sandbox'] : [];

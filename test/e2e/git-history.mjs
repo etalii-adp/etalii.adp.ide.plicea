@@ -30,7 +30,9 @@ const slide = (page, place) =>
       new Promise((done, failed) => {
         const view = document.querySelector('#doc .gh');
         let began = false;
-        const late = setTimeout(() => failed(new Error('The files of the day were not read.')), 8000);
+        const late = setTimeout(() => {
+          failed(new Error('The files of the day were not read.'));
+        }, 8000);
         const watch = new MutationObserver(changes => {
           began ||= view.dataset.reading === 'true' || changes.some(change => change.oldValue === 'true');
           if (began && view.dataset.reading === 'false') {

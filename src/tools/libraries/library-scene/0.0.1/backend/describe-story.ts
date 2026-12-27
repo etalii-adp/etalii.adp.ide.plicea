@@ -74,7 +74,7 @@ export const shotNamed = (doc: Doc, named: string): Shot => {
     one => one.id,
     one => one.name,
   );
-  return doc.shots[at] as Shot;
+  return doc.shots[at];
 };
 export const interactionNamed = (doc: Doc, named: string): Interaction => {
   const at = namedIn(
@@ -84,7 +84,7 @@ export const interactionNamed = (doc: Doc, named: string): Interaction => {
     one => one.id,
     one => one.name,
   );
-  return doc.interactions[at] as Interaction;
+  return doc.interactions[at];
 };
 export const effectNamed = (doc: Doc, named: string): Effect => {
   const at = namedIn(
@@ -94,7 +94,7 @@ export const effectNamed = (doc: Doc, named: string): Effect => {
     one => one.id,
     one => one.name,
   );
-  return doc.effects[at] as Effect;
+  return doc.effects[at];
 };
 /* The argument that names a prim of the scene. */
 export function primArg(args: Args, name: string, optional = false): string | undefined {

@@ -230,7 +230,8 @@ export function useGlyph({ scheme, code }: { scheme: string; code: string }): { 
   const [svg, drew] = useState(glyphs.get(key));
   useEffect(() => {
     if (glyphs.has(key)) {
-      return void drew(glyphs.get(key));
+      drew(glyphs.get(key));
+      return;
     }
     let gone = false;
     void symbolPicture(scheme, code, {}, 18).then(

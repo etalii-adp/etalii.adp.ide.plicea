@@ -51,7 +51,7 @@ export function callTools(
     description,
 ): AgentTool[] {
   const typeOf = (node: Node): string => toolOf(disk.kind(node)?.type ?? '');
-  return (Object.entries(userTools().calls ?? {}) as Array<[string, ToolCalls]>).flatMap(([type, calls]) => {
+  return Object.entries<ToolCalls>(userTools().calls ?? {}).flatMap(([type, calls]) => {
     const kind = userTools().kinds.find(one => `adp/${one.called}` === type);
     /* a tool without a kind answers for the items it was added to (Item.tools), and is named after what it is called */
     const added = kind ? undefined : userTools().added?.[type];

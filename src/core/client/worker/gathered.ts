@@ -130,7 +130,7 @@ export function idbBackend(name: string, store: string): ManyAtOnce {
     });
   };
   const put = (key: IDBValidKey, value: unknown): Promise<undefined> =>
-    within('readwrite', files => void files.put(value, key)) as Promise<undefined>;
+    within<undefined>('readwrite', files => void files.put(value, key));
   return {
     saveSuperblock: superblock => put(ROOT, superblock),
     loadSuperblock: () => within('readonly', files => files.get(ROOT)),

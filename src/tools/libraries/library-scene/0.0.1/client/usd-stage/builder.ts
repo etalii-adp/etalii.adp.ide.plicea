@@ -27,11 +27,15 @@ export class Builder {
   times: number[] = [];
   private readonly textures = new Map<string, Promise<Three.Texture | undefined>>();
 
-  constructor(
-    private readonly kit: ThreeKit,
-    private readonly files: Files,
-    private readonly redraw: () => void,
-  ) {}
+  private readonly kit: ThreeKit;
+  private readonly files: Files;
+  private readonly redraw: () => void;
+
+  constructor(kit: ThreeKit, files: Files, redraw: () => void) {
+    this.kit = kit;
+    this.files = files;
+    this.redraw = redraw;
+  }
 
   miss(what: string): void {
     if (this.missed.length < 20 && !this.missed.includes(what)) {

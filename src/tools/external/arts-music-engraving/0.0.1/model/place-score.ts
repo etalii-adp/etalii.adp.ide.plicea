@@ -2,7 +2,7 @@
 import type { Book, MusicEvent, Problem, Repeat, Score, ScoreMusic, StaffGroup, Voice } from './types';
 import { Placer } from './placer';
 import { type Rational, ZERO, add, compare, div, max, rational, same, sub } from './rational';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import type { BookDraft, Read } from '../format/read';
 
 /* every voice of a group of staves */
@@ -217,10 +217,10 @@ function outermost(repeats: readonly Repeat[]): Repeat[] {
 export function placeScore(read: Read): Score {
   const problems = [...read.problems];
   const titleOf = (book: BookDraft, index: number): string =>
-    book.headers.title ||
-    book.scores.find(score => score.headers.title || score.headers.piece)?.headers.title ||
-    book.scores.find(score => score.headers.piece)?.headers.piece ||
-    (read.books.length === 1 ? read.headers.title : '') ||
+    nonEmpty(book.headers.title) ??
+    nonEmpty(book.scores.find(score => score.headers.title || score.headers.piece)?.headers.title) ??
+    nonEmpty(book.scores.find(score => score.headers.piece)?.headers.piece) ??
+    nonEmpty(read.books.length === 1 ? read.headers.title : '') ??
     `${book.kind === 'score' ? 'Score' : book.kind === 'book' ? 'Book' : 'Book part'} ${index + 1}`;
   /* a score that holds no staff, as music at the top that only sets something, is no score; a book of none is left
      out of the books shown, as a cover of text alone is */

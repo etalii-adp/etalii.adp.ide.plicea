@@ -52,14 +52,14 @@ test('the index for the pages says of each tool what its folder says: its kind, 
     const byTool = (tools: readonly PageTool[]) =>
       tools.map(saidOf).sort((one, other) => one.tool.localeCompare(other.tool));
     /* a tool of code several tools share is said for its public faces alone, which only packages offer */
-    const placed = packaged.filter(one => one.kind || PARTS.some(part => one[part]));
+    const placed = packaged.filter(one => one.kind ?? PARTS.some(part => one[part]));
     assert.deepEqual(byTool(placed), byTool([...USER, ...ADMIN, ...BASE]));
     assert.ok(packaged.some(one => one.language) && packaged.some(one => one.client && !one.kind));
     /* a package takes the public face of another tool, the tools of shared code among them, from that tool's package,
        which offers it (its faces), of every set on the service's side; no tool is named here */
     const all = (
       JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')) as {
-        tools: readonly { readonly tool: string; readonly package: string }[];
+        tools: ReadonlyArray<{ readonly tool: string; readonly package: string }>;
       }
     ).tools;
     const said = all.map(one => ({
@@ -139,7 +139,9 @@ test('a page says the tools of the packages, and loads the code of one the first
   assert.equal(page.languages.length, 1);
   assert.ok(page.shown.has('one') && !page.shown.has('none'));
   /* said once */
-  assert.throws(() => page.say([]));
+  assert.throws(() => {
+    page.say([]);
+  });
   /* the language as the index writes it is the language a tool says */
   assert.deepEqual(languageOf({ endings: ['.x'], words: 'w', comment: { source: 'a', flags: '' } }).comment, /a/);
 });

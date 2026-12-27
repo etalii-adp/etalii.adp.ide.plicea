@@ -48,7 +48,9 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
         event.preventDefault();
         event.currentTarget.classList.add(place === 'into' ? 'drop' : 'drop-' + place);
       }}
-      onDragLeave={event => event.currentTarget.classList.remove(...DROPS)}
+      onDragLeave={event => {
+        event.currentTarget.classList.remove(...DROPS);
+      }}
       onDrop={event => {
         event.preventDefault();
         event.currentTarget.classList.remove(...DROPS);

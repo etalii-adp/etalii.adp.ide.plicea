@@ -43,12 +43,17 @@ export class Filler {
   /* where the group of each name began among the rows */
   readonly began = new Map<string, number>();
   page = 1;
-  constructor(
-    readonly report: Report,
-    readonly root: XmlElement,
-    readonly files: Files,
-    readonly parameters: ReadonlyMap<string, Value>,
-  ) {
+  readonly report: Report;
+  readonly root: XmlElement;
+  readonly files: Files;
+  readonly parameters: ReadonlyMap<string, Value>;
+
+  constructor(report: Report, root: XmlElement, files: Files, parameters: ReadonlyMap<string, Value>) {
+    this.report = report;
+    this.root = root;
+    this.files = files;
+    this.parameters = parameters;
+
     for (const one of itemsOf(root)) {
       this.#keys.set(one.element, one.key);
     }
@@ -107,7 +112,9 @@ export class Filler {
     if (!item.chart) {
       return undefined;
     }
-    const tell = (message: string): void => this.says(item.key, message);
+    const tell = (message: string): void => {
+      this.says(item.key, message);
+    };
     const paths = chartPaths(element);
     const run = under(element, paths.run);
     if (run && runOf(run) !== MAIN) {

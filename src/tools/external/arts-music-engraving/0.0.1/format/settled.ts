@@ -92,7 +92,8 @@ export function written(score: Score): MusicEvent[] {
         }
         let starts = files.get(event.from.file);
         if (!starts) {
-          files.set(event.from.file, (starts = new Map()));
+          starts = new Map();
+          files.set(event.from.file, starts);
         }
         /* a key of where it starts and ends, as numbers: no text is that long */
         const key = event.from.start * 1e8 + event.from.end;

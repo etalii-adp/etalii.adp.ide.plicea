@@ -156,7 +156,7 @@ async function shop(files: Record<string, string> = FILES) {
   };
 }
 /* the names of the items a page was told are new or another since a moment, and how many it was told are gone */
-const toldOf = (page: Page, from: number): { upserted: string[]; removed: number }[] =>
+const toldOf = (page: Page, from: number): Array<{ upserted: string[]; removed: number }> =>
   told(page.events.slice(from), 'Solution').map(event => {
     const changes = fromBinary(SolutionChangesSchema, event.changes);
     return { upserted: changes.upserted.map(item => item.name).sort(), removed: changes.removed.length };

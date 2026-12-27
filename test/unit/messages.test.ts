@@ -12,6 +12,7 @@ import {
   type DescMessage,
   type DescMethodUnary,
   type DescService,
+  type JsonValue,
 } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../src/core/storage/backend';
 import * as agent from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
@@ -61,7 +62,7 @@ function trips(schema: DescMessage, bytes: Uint8Array): void {
   const message = fromBinary(schema, bytes);
   assert.ok(equals(schema, message, fromBinary(schema, toBinary(schema, message))), schema.typeName + ' as bytes');
   assert.ok(
-    equals(schema, message, fromJson(schema, JSON.parse(JSON.stringify(toJson(schema, message))))),
+    equals(schema, message, fromJson(schema, JSON.parse(JSON.stringify(toJson(schema, message))) as JsonValue)),
     schema.typeName + ' as JSON',
   );
 }
@@ -140,7 +141,7 @@ test('every call is answered, and what it answers with survives both trips', asy
 });
 
 test('an envelope of every kind survives both trips', () => {
-  const kinds: envelope.Envelope['kind'][] = [
+  const kinds: Array<envelope.Envelope['kind']> = [
     { case: 'hello', value: create(envelope.HelloSchema, { protocol: 1, peer: 'page' }) },
     {
       case: 'request',

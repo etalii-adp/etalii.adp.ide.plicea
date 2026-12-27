@@ -28,7 +28,7 @@ const WELCOMED: Welcomed = {
 const ids = (doc: unknown): string[] => ((doc as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
 
 /* the workers of the tests, each closed when all are done */
-const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
+const workers: Array<Awaited<ReturnType<typeof guestServer>>> = [];
 after(async () => {
   for (const worker of workers) {
     await worker.close();
@@ -37,7 +37,7 @@ after(async () => {
 
 async function opened() {
   const told = {
-    changes: [] as { ids: string[]; label: string; from?: string[] }[],
+    changes: [] as Array<{ ids: string[]; label: string; from?: string[] }>,
     undos: [] as boolean[],
   };
   const worker = await guestServer();
@@ -59,7 +59,7 @@ async function opened() {
   for (let tries = 0; ids(project.content.doc(item)).length < 1 && tries < 400; tries++) {
     await soon();
   }
-  return { backend, project, item: item as Item, told, worker };
+  return { backend, project, item: item, told, worker };
 }
 
 test('the drawing is the one item the project leads to, under the path the host named, and reads as the host sent it', async () => {

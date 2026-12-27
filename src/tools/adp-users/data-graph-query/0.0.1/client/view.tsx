@@ -88,7 +88,11 @@ export const GraphQuery = (props: QueryShown): VNode => {
                         (cell.node ? ' clk' : '') +
                         (cell.node && cell.node === marked ? ' on' : '')
                       }
-                      onClick={() => cell.node && pick(`n.${cell.node}`)}
+                      onClick={() => {
+                        if (cell.node) {
+                          pick(`n.${cell.node}`);
+                        }
+                      }}
                     >
                       {String(cell.value)}
                     </td>

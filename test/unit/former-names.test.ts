@@ -14,7 +14,9 @@ const store = (entries: Record<string, string>): Storage & { kept: Map<string, s
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
     removeItem: (key: string) => void kept.delete(key),
-    clear: () => kept.clear(),
+    clear: () => {
+      kept.clear();
+    },
     key: (at: number) => [...kept.keys()][at] ?? null,
     get length() {
       return kept.size;
@@ -56,5 +58,7 @@ test("a name of Plicea's that is kept already wins, and a browser that keeps not
   moveFormerNames();
   assert.deepEqual(Object.fromEntries(local.kept), { 'plicea-prefs': '{"theme":"dark"}' });
   delete browser.localStorage;
-  assert.doesNotThrow(() => moveFormerNames());
+  assert.doesNotThrow(() => {
+    moveFormerNames();
+  });
 });

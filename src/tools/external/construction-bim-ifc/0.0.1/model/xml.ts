@@ -86,7 +86,11 @@ class XmlReader {
   readonly lines = new Map<string, number>();
   private unnamed = 0;
   private block: string[] = [];
-  constructor(private readonly model: Model) {}
+  private readonly model: Model;
+
+  constructor(model: Model) {
+    this.model = model;
+  }
 
   collect(element: XmlElement): void {
     for (const one of element.attributes) {

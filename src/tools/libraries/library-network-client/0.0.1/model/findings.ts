@@ -20,7 +20,7 @@ import type { Message, Pair } from '../document';
 import { namesIn, variableNamed } from './variables';
 import { asText } from '../../../../../core/platform/as-text';
 
-type Fault = string | undefined;
+type Fault = string;
 const variable = object((members, at) =>
   first(
     needed(members.id, `${at}.id`, text),
@@ -39,7 +39,7 @@ const rule = object((members, at) =>
   ),
 );
 /** What keeps the tool of a protocol from reading a document: the client/reads.ts of each tool. */
-export const readsOf = (protocol: Protocol): ((value: unknown) => Fault) => {
+export const readsOf = (protocol: Protocol): ((value: unknown) => Fault | undefined) => {
   const request = object((members, at) =>
     first(
       needed(members.id, `${at}.id`, text),

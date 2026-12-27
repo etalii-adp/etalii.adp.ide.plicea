@@ -112,10 +112,9 @@ async function test(name, run) {
     await Promise.race([
       run(context, errors),
       new Promise((_, refuse) => {
-        limit = setTimeout(
-          () => refuse(new Error(`it took more than ${Math.round(TEST_LIMIT / 60_000)} minutes, and was stopped`)),
-          TEST_LIMIT,
-        );
+        limit = setTimeout(() => {
+          refuse(new Error(`it took more than ${Math.round(TEST_LIMIT / 60_000)} minutes, and was stopped`));
+        }, TEST_LIMIT);
       }),
     ]);
     assert(!errors.length, errors.join('; '));
@@ -260,9 +259,11 @@ await test('projects: a project that is double-clicked is gone to once', async (
       asked.push(said.text().slice(13).replace(site.url, ''));
     }
   });
-  await page.evaluate(() =>
-    navigation.addEventListener('navigate', event => console.log('sets off for ' + event.destination.url)),
-  );
+  await page.evaluate(() => {
+    navigation.addEventListener('navigate', event => {
+      console.log('sets off for ' + event.destination.url);
+    });
+  });
   await page.locator('.pj-row').first().dblclick();
   await page.waitForURL(/ide/);
   await ready(page);
@@ -416,7 +417,9 @@ await test("browser storage: a change and the window's own state are there after
   await page
     .locator('#tree .row .nm.vM:text-is("Customer feed")')
     .waitFor()
-    .catch(() => assert(false, 'the renamed item no longer shows as changed'));
+    .catch(() => {
+      assert(false, 'the renamed item no longer shows as changed');
+    });
   /* what Undo can take back ends with the page that made the changes */
   await page.locator('#menus [data-m="Edit"]').click();
   assert(
@@ -484,7 +487,9 @@ await test('browser storage: another tab shows a change without a reload, and ke
   await two
     .locator('#tree .row.sel .nm', { hasText: 'Weather enrichment' })
     .waitFor()
-    .catch(() => assert(false, 'the other tab lost its own selection'));
+    .catch(() => {
+      assert(false, 'the other tab lost its own selection');
+    });
 });
 
 await test('explorer: an item is moved to another level with Move, F6 and a drag, another tab shows it where it is now, and Undo takes it back', async (context, errors) => {
@@ -727,11 +732,12 @@ await test('slow storage: an answer that comes after another tab was shown is ke
   await page.locator('#tabs .on', { hasText: 'Diff: transform.sql' }).waitFor();
   assert((await shows()).count === '', `the difference was there before it was asked for: ${(await shows()).count}`);
   await page.locator('#tabs .tab', { hasText: ADDED.tab }).click();
-  const same = (now, what) =>
+  const same = (now, what) => {
     assert(
       JSON.stringify(now) === JSON.stringify({ ...ADDED, count }),
       `${what}: ${JSON.stringify(now)} where ${JSON.stringify({ ...ADDED, count })} was expected`,
     );
+  };
   same(await shows(), 'the tab that is shown again');
   await page.waitForTimeout(2500);
   same(await shows(), 'the tab that shows once the difference of another arrived');
@@ -2314,7 +2320,13 @@ await test('wizard: a wizard that is left is offered to go on with, applies noth
     path: '',
     branch: 'main',
   };
-  const keep = entry => page.evaluate(([name, text]) => localStorage.setItem(name, text), [mine, entry]);
+  const keep = entry =>
+    page.evaluate(
+      ([name, text]) => {
+        localStorage.setItem(name, text);
+      },
+      [mine, entry],
+    );
   await keep(JSON.stringify({ version: 1, left }));
   await page.reload();
   await ready(page);
@@ -2420,8 +2432,12 @@ const keptWith = (page, word) =>
     }
     const asked = request =>
       new Promise((done, failed) => {
-        request.onsuccess = () => done(request.result);
-        request.onerror = () => failed(request.error);
+        request.onsuccess = () => {
+          done(request.result);
+        };
+        request.onerror = () => {
+          failed(request.error);
+        };
       });
     for (const { name } of await indexedDB.databases()) {
       const database = await asked(indexedDB.open(name));
@@ -3882,11 +3898,12 @@ await test('git: a commit of the log is selected by itself and shows its message
   if (await page.locator('[data-panel="git"]').isHidden()) {
     await page.locator('.stripe [data-tw="git"]').click();
   }
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
       `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
     );
+  };
   const commit = hash => page.locator(`#g-rows .g-row[data-h="${hash}"]`);
   const rowsAre = count =>
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
@@ -4131,11 +4148,12 @@ await test('git: the parts of the Git and the Commit tool window are sized with 
   if (await page.locator('[data-panel="commit"]').isHidden()) {
     await page.locator('[data-tw="commit"]').first().click();
   }
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
       `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
     );
+  };
   const sizeOf = (id, side) =>
     page.locator(id).evaluate((part, of) => Math.round(part.getBoundingClientRect()[of]), side);
   /* takes hold of a bar in its middle and lets it go that far from there */
@@ -4236,11 +4254,12 @@ await test('git: the difference of a file is a tab of the editor, its history a 
   if (await page.locator('[data-panel="commit"]').isHidden()) {
     await page.locator('[data-tw="commit"]').first().click();
   }
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
       `${what}: ${JSON.stringify(actual)} where ${JSON.stringify(expected)} was expected`,
     );
+  };
   const file = name => page.locator('[data-panel="commit"] .cm-f', { has: page.locator(`.nm:text-is("${name}")`) });
   const tab = () => page.locator('#tabs .on').first().innerText();
   /* what the viewer says: its sides, how many differences, and of each line what it is */
@@ -4508,11 +4527,12 @@ await test('git: with motion, a changed file that is double-clicked shows its di
 
 await test('tool windows: every side has two groups that show together, and a tool window moves to another place by its menu or by dragging its button, as in a JetBrains IDE', async (context, errors) => {
   const page = await newPage(context, errors);
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),
       `${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`,
     );
+  };
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   /* the page shows its skeleton once a moment has passed, while the project is still being opened and checked; the
@@ -6793,7 +6813,7 @@ await test('editing: a timeline and a hype cycle graph are changed in the Proper
       null,
       { timeout: 10000 },
     )
-    .catch(() => {});
+    .catch(() => undefined);
   assert(
     (await timelineOf(page)) === '6 elements, 3 moments, 9 relations',
     `the timeline does not draw its elements as boxes, its moments as diamonds and its relations: ${await timelineOf(page)}`,
@@ -7550,8 +7570,9 @@ await test('editing: a rollup of a knowledge table shows what the rows of a rela
   await charging(page, '?backend=browser');
   await openTool(page, 'Risks');
   const tool = page.locator('#doc');
-  const is = (found, wanted, what = 'the rollup') =>
+  const is = (found, wanted, what = 'the rollup') => {
     assert(JSON.stringify(found) === JSON.stringify(wanted), `${what}: ${JSON.stringify(found)}`);
+  };
   const dialog = page.locator('.dlg');
   const rolled = () =>
     tool
@@ -9901,8 +9922,9 @@ await test('scribbles: themes: every object of an example drawing is drawn in th
 
 await test('settings: the Settings dialog sets a key and a view setting at a level of its own, the menus take the key, the level is kept from page to page, and a setting is taken away at the level it is set at', async (context, errors) => {
   const page = await newPage(context, errors);
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
+  };
   await page.goto(site.url + 'ide/index.html?backend=browser');
   await ready(page);
   /* the gear opens it on the page it names */
@@ -10058,8 +10080,9 @@ await test('settings: a tool that runs on a computer alone is off in the online 
 
 await test('settings: the version of each tool is Latest unless a level says otherwise, can be set to Latest preview at the project, and is taken away there again', async (context, errors) => {
   const page = await newPage(context, errors);
-  const equal = (actual, expected, what) =>
+  const equal = (actual, expected, what) => {
     assert(actual === expected, `${what}: ${JSON.stringify(actual)} and not ${JSON.stringify(expected)}`);
+  };
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page shows itself after a while even when it is not drawn yet, and takes no key until it is */
   await ready(page);
@@ -10177,7 +10200,9 @@ await test('mind map: a node goes under another node with everything under it, d
   await expand(page, 'Documentation');
   await row(page, 'Platform map').click();
   await page.locator('#doc .km-mind').waitFor();
-  const equal = (actual, expected, what) => assert(actual === expected, `${what}: ${actual}, not ${expected}`);
+  const equal = (actual, expected, what) => {
+    assert(actual === expected, `${what}: ${actual}, not ${expected}`);
+  };
   const text = path => page.locator(`#doc .kn[data-el="${path}"]`).textContent();
   const count = path =>
     page
@@ -10271,8 +10296,17 @@ await test('mind map: a right click on the background, beside the mind map as we
     await page.evaluate(
       ([x, y]) => {
         window.contextmenuSeen = new Promise(done => {
-          addEventListener('contextmenu', event => setTimeout(() => done(event.defaultPrevented)), { once: true });
-          setTimeout(() => done('no contextmenu'), 5000);
+          addEventListener(
+            'contextmenu',
+            event =>
+              setTimeout(() => {
+                done(event.defaultPrevented);
+              }),
+            { once: true },
+          );
+          setTimeout(() => {
+            done('no contextmenu');
+          }, 5000);
         }).then(prevented => ({ prevented, on: document.elementFromPoint(x, y)?.className }));
       },
       [at.x, at.y],
@@ -10283,7 +10317,9 @@ await test('mind map: a right click on the background, beside the mind map as we
     assert(prevented, `the browser's own menu opens ${where}`);
     assert(!String(on).includes('kn'), `the click ${where} is on a node`);
     const menu = page.locator('body > .menu');
-    await menu.waitFor({ timeout: 2000 }).catch(() => assert(false, `no context menu opens ${where}`));
+    await menu.waitFor({ timeout: 2000 }).catch(() => {
+      assert(false, `no context menu opens ${where}`);
+    });
     for (const entry of ['Add Branch', 'Expand All', 'Collapse All']) {
       assert((await menu.innerText()).includes(entry), `the context menu ${where} has no ${entry}`);
     }
@@ -10533,9 +10569,9 @@ await test('diagrams: the Wardley map, the timeline, the technology radar and th
     await page.keyboard.press('Delete');
     await page
       .waitForFunction(n => document.querySelectorAll('#doc .dg [data-el]').length === n - 2, count)
-      .catch(async () =>
-        assert(false, `${name}: Delete does not take two away: ${await elements.count()} of ${count} are left`),
-      );
+      .catch(async () => {
+        assert(false, `${name}: Delete does not take two away: ${await elements.count()} of ${count} are left`);
+      });
     /* from the empty top right corner of the room to its bottom left */
     await page.mouse.move(room.x + room.width - 4, room.y + 4);
     await page.mouse.down();
@@ -10600,16 +10636,16 @@ await test('music: a score of the examples opens as sheet music in the online ve
   await page.locator('[data-mode="one"]').click();
   const pageIs = page.locator('.me-page-is');
   await page.waitForFunction(() =>
-    /^Page 1 of \d+$/.test(document.querySelector('.me-page-is')?.textContent?.trim() ?? ''),
+    /^Page 1 of \d+$/.test(document.querySelector('.me-page-is')?.textContent.trim() ?? ''),
   );
   await page.locator('.me-pages button[title="The page after"]').click();
   await page.waitForFunction(() =>
-    (document.querySelector('.me-page-is')?.textContent?.trim() ?? '').startsWith('Page 2 of'),
+    (document.querySelector('.me-page-is')?.textContent.trim() ?? '').startsWith('Page 2 of'),
   );
   await page.locator('#doc [data-page="1"] [data-sign^="staff-"]').first().waitFor();
   await page.locator('.me-pages button[title="The page before"]').click();
   await page.waitForFunction(() =>
-    (document.querySelector('.me-page-is')?.textContent?.trim() ?? '').startsWith('Page 1 of'),
+    (document.querySelector('.me-page-is')?.textContent.trim() ?? '').startsWith('Page 1 of'),
   );
   /* the page turned to again is drawn again */
   await page.locator('#doc [data-page="0"] [data-sign^="staff-"]').first().waitFor();
@@ -10640,7 +10676,7 @@ await test('music: a score of the examples opens as sheet music in the online ve
       for (const one of left) {
         window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
       }
-      return start.apply(this, given);
+      start.apply(this, given);
     };
     const tone = AudioContext.prototype.createOscillator;
     AudioContext.prototype.createOscillator = function () {
@@ -10922,7 +10958,7 @@ await test('music: a person adds a guitar and drums to a new score from the cont
       for (const one of left) {
         window.sounds.loud = Math.max(window.sounds.loud, Math.abs(one));
       }
-      return start.apply(this, given);
+      start.apply(this, given);
     };
     const tone = AudioContext.prototype.createOscillator;
     AudioContext.prototype.createOscillator = function () {

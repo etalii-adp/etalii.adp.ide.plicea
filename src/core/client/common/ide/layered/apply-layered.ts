@@ -91,8 +91,7 @@ const secretsAt = (level: LevelName): readonly string[] =>
 export function ownValueAt(level: LevelName, setting: Setting): string | boolean | undefined {
   if (level === 'user') {
     if (setting.own) {
-      const own = personal.get()[setting.own];
-      return own === undefined || own === null ? undefined : (own as string | boolean);
+      return personal.get()[setting.own] ?? undefined;
     }
     const text = personal.get().values?.[setting.key];
     return text === undefined ? undefined : parsed(text);
@@ -176,7 +175,7 @@ function ownOf(levels: readonly LevelName[]): Personal {
       }
     }
   }
-  return prefs as Personal;
+  return prefs;
 }
 
 /* puts what holds in place: the look of the page, the keys of the commands, and whether moving is animated */

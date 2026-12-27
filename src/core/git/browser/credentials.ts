@@ -66,8 +66,12 @@ export function browserTokens(name = 'plicea-credentials'): TokenStore {
   return {
     get: address => at('readonly', store => store.get(address) as IDBRequest<string | undefined>),
     set: async (address, token) => void (await at('readwrite', store => store.put(token, address))),
-    delete: async address => void (await at('readwrite', store => store.delete(address))),
-    clear: async () => void (await at('readwrite', store => store.clear())),
+    delete: async address => {
+      await at('readwrite', store => store.delete(address));
+    },
+    clear: async () => {
+      await at('readwrite', store => store.clear());
+    },
   };
 }
 
@@ -76,7 +80,11 @@ export class Credentials {
   /* the token given for the push that is going on, with the address it is for */
   private lent: { token: string } | null = null;
 
-  constructor(private readonly store: TokenStore) {}
+  private readonly store: TokenStore;
+
+  constructor(store: TokenStore) {
+    this.store = store;
+  }
 
   /** the token of the next push, remembered where that was asked */
   async lend(address: string, token: string, remember: boolean): Promise<void> {

@@ -103,13 +103,16 @@ const KEPT_LINES = 50_000;
 export class Runner {
   private readonly io: ToolCallIo;
 
+  private readonly token: string;
+  private readonly output: ConsoleOutput;
+  private readonly told: (line: string) => void;
+
   /* what the commands write goes to an output of the console, without the token */
-  constructor(
-    io: ToolCallIo,
-    private readonly token: string,
-    private readonly output: ConsoleOutput,
-    private readonly told: (line: string) => void,
-  ) {
+  constructor(io: ToolCallIo, token: string, output: ConsoleOutput, told: (line: string) => void) {
+    this.token = token;
+    this.output = output;
+    this.told = told;
+
     this.io = output.io(io, { hides: token });
   }
 
@@ -132,7 +135,12 @@ export class Runner {
     say(`> ${nameOf(command) || command} ${words.join(' ')}`);
     let ended: (code: number) => void = () => undefined;
     const end = new Promise<number>(done => (ended = done));
-    await this.io.start(command, words, within, { out: say, exit: code => ended(code) });
+    await this.io.start(command, words, within, {
+      out: say,
+      exit: code => {
+        ended(code);
+      },
+    });
     return { code: await end, lines };
   }
 }

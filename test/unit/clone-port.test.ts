@@ -82,7 +82,9 @@ test('a connection the worker cannot serve is closed with the reason, and the pa
     () => {
       const { port1, port2 } = new MessageChannel();
       const near = portSocket(port1);
-      setTimeout(() => sayClosed(port2, 'GitHub cannot be reached.'));
+      setTimeout(() => {
+        sayClosed(port2, 'GitHub cannot be reached.');
+      });
       setTimeout(() => reasons.push(near.reason), 20);
       return near;
     },

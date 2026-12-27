@@ -30,7 +30,11 @@ export class Reader {
   readonly findings: UsdFinding[] = [];
   private readonly lineStarts: number[] = [0];
 
-  constructor(readonly text: string) {
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+
     for (let index = text.indexOf('\n'); index >= 0; index = text.indexOf('\n', index + 1)) {
       this.lineStarts.push(index + 1);
     }

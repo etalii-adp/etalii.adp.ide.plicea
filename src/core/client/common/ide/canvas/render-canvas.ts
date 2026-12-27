@@ -618,7 +618,7 @@ const on: CanvasActions = {
     /* an item that shows as a note has the menu of the item, as its card has */
     const card = hit(event, '.card') ?? hit(event, '.note[data-of]');
     event.preventDefault();
-    const item = (card && byId(card.dataset.id ?? present(card.dataset.of, 'card.dataset.of'))) || canvas.level;
+    const item = (card && byId(card.dataset.id ?? present(card.dataset.of, 'card.dataset.of'))) ?? canvas.level;
     if (card && !chosenNow().includes(item.id)) {
       choose([item.id]);
     }
@@ -698,7 +698,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   const again = carried?.level === level.id ? carried : undefined;
   carried = null;
   const going = holding?.level === level.id ? holding : null;
-  const items = level.children || [];
+  const items = level.children ?? [];
   const canvas: Live = (live = {
     area,
     level,

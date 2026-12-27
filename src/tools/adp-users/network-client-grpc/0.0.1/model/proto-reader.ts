@@ -26,7 +26,11 @@ export class Reader {
   private readonly methods: Array<{ set: (type: string) => void; name: string; scope: string; line: number }> = [];
   private readonly known = new Map<string, Type>();
 
-  constructor(private readonly tokens: readonly Token[]) {
+  private readonly tokens: readonly Token[];
+
+  constructor(tokens: readonly Token[]) {
+    this.tokens = tokens;
+
     this.isOld = !tokens.some((token, at) => token.text === 'syntax' && tokens[at + 2]?.text === 'proto3');
   }
 

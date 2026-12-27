@@ -26,7 +26,7 @@ import {
 } from '../../../../../../core/platform/service/agent-kit';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { primitiveOf, primitives, spelled } from '../../client/primitives';
-import { present } from '../../../../../../core/platform/present';
+import { present, nonZero } from '../../../../../../core/platform/present';
 import { addLine, setLook } from '../../client/operations/looks-and-lines';
 import { addLabel, addMemo, move, remove, setText } from '../../client/operations/move-and-erase';
 import { changeFunctions } from './changes';
@@ -215,7 +215,12 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         args.memo === true
           ? addMemo(
               before.drawing,
-              { x, y, width: numberArg(args, 'width') || 200, height: numberArg(args, 'height') || 120 },
+              {
+                x,
+                y,
+                width: nonZero(numberArg(args, 'width')) ?? 200,
+                height: nonZero(numberArg(args, 'height')) ?? 120,
+              },
               text,
               look,
             )

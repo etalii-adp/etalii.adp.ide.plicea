@@ -229,8 +229,12 @@ export const Headers = (
                 id="km-all"
                 aria-label="Select every row"
                 checked={all.on}
-                onClick={event => event.stopPropagation()}
-                onPointerDown={event => event.stopPropagation()}
+                onClick={event => {
+                  event.stopPropagation();
+                }}
+                onPointerDown={event => {
+                  event.stopPropagation();
+                }}
                 onChange={event => {
                   all.select(event.currentTarget.checked);
                 }}
@@ -275,15 +279,16 @@ export const Headers = (
             {...marks}
             class={'clk' + (picked === `p.${property.id}` ? ' on' : '') + drawn}
             title={`${property.name}: ${signOf(property).label}`}
-            onPointerDown={event =>
-              locked ||
-              dragAmong(event, event.currentTarget, true, after => {
-                act(
-                  table => moveColumn(table, view.id, property.id, after),
-                  () => `p.${property.id}`,
-                );
-              })
-            }
+            onPointerDown={event => {
+              if (!locked) {
+                dragAmong(event, event.currentTarget, true, after => {
+                  act(
+                    table => moveColumn(table, view.id, property.id, after),
+                    () => `p.${property.id}`,
+                  );
+                });
+              }
+            }}
             onClick={event => {
               if (wasDragged()) {
                 return;
@@ -310,7 +315,9 @@ export const Headers = (
                 onPointerDown={event => {
                   resize(event, of, property.id);
                 }}
-                onClick={event => event.stopPropagation()}
+                onClick={event => {
+                  event.stopPropagation();
+                }}
               ></span>
             )}
           </th>

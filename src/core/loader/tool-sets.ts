@@ -298,6 +298,8 @@ export function addedToWith(
     readonly shared: Partial<Pick<ToolShared, 'addedTo'>>;
   }>,
 ): Readonly<Record<string, ToolAddedTo>> {
-  const said = loaded.flatMap(({ package: { tool }, shared: { addedTo } }) => (addedTo ? [[tool, addedTo]] : []));
+  const said = loaded.flatMap(({ package: { tool }, shared: { addedTo } }) =>
+    addedTo ? [[tool, addedTo] as const] : [],
+  );
   return { ...given, ...Object.fromEntries(said) };
 }

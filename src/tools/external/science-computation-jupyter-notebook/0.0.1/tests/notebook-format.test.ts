@@ -62,9 +62,20 @@ test('new values are written as nbformat writes them', () => {
 });
 
 /* each change compared with the notebook nbformat would write after the same change */
-// oxlint-disable-next-line typescript/no-explicit-any -- the test changes the notebook it parsed at any depth, and a wrong path fails it
-const changed = (change: (nb: any) => void): string => {
-  const nb = JSON.parse(VALID);
+interface Notebook {
+  nbformat_minor: number;
+  metadata: Record<string, unknown>;
+  cells: Array<{
+    cell_type: string;
+    id?: string;
+    source: string[];
+    metadata: Record<string, unknown>;
+    outputs?: unknown[];
+    execution_count?: number | null;
+  }>;
+}
+const changed = (change: (nb: Notebook) => void): string => {
+  const nb = JSON.parse(VALID) as Notebook;
   change(nb);
   return nbformatWrites(nb);
 };
@@ -124,11 +135,11 @@ test('a cell is added, its source, type, tags and hidden flags set, as nbformat 
 test('cells are moved, split, merged and taken away; outputs cleared and set by a run', () => {
   assert.equal(
     moveCells(VALID, [2], 0),
-    changed(nb => nb.cells.unshift(nb.cells.pop())),
+    changed(nb => nb.cells.unshift(...nb.cells.splice(-1))),
   );
   assert.equal(
     moveCells(VALID, [0], 3),
-    changed(nb => nb.cells.push(nb.cells.shift())),
+    changed(nb => nb.cells.push(...nb.cells.splice(0, 1))),
   );
   assert.equal(
     moveCells(VALID, [0, 1], 3),
@@ -136,7 +147,10 @@ test('cells are moved, split, merged and taken away; outputs cleared and set by 
   );
   assert.equal(
     removeCells(VALID, [0, 2]),
-    changed(nb => nb.cells.splice(2, 1) && nb.cells.splice(0, 1)),
+    changed(nb => {
+      nb.cells.splice(2, 1);
+      nb.cells.splice(0, 1);
+    }),
   );
   assert.equal(
     removeCells(removeCells(removeCells(VALID, [0]), [0]), [0]),
@@ -183,7 +197,7 @@ test('a change keeps the layout of a notebook another program wrote: its indent,
   const done = setSource(two, 0, 'One\nTwo');
   assert.ok(!/[^\r]\n/.test(done), 'no bare line feed');
   assert.equal(layoutOf(done).step, '  ');
-  assert.deepEqual(JSON.parse(done).cells[0].source, ['One\n', 'Two']);
+  assert.deepEqual((JSON.parse(done) as Notebook).cells[0].source, ['One\n', 'Two']);
   const added = addCell(two, 3, 'markdown', 'End').text;
   assert.ok(added.includes('\r\n    {\r\n      "cell_type": "markdown",'), added.slice(-300));
 });
@@ -195,7 +209,7 @@ test('every notebook of the corpus can be changed, and stays as nbformat reads i
       continue;
     }
     const added = addCell(text, 0, 'markdown', '# Added').text;
-    const back = JSON.parse(added);
+    const back = JSON.parse(added) as Notebook;
     assert.equal(back.cells.length, notebook.cells.length + 1, name);
     const removed = removeCells(added, [0]);
     assert.deepEqual(JSON.parse(removed), JSON.parse(text), name);

@@ -105,12 +105,22 @@ export class Users {
   /* told when something of a user changed that no file says: a sign-in */
   changed: () => void = () => undefined;
 
+  private readonly accounts: Accounts;
+  private readonly data: () => DataFolder | undefined;
+  private readonly folders: Folders;
+  private readonly now: () => string;
+
   constructor(
-    private readonly accounts: Accounts,
-    private readonly data: () => DataFolder | undefined,
-    private readonly folders: Folders,
-    private readonly now: () => string = () => new Date().toISOString(),
+    accounts: Accounts,
+    data: () => DataFolder | undefined,
+    folders: Folders,
+    now: () => string = () => new Date().toISOString(),
   ) {
+    this.accounts = accounts;
+    this.data = data;
+    this.folders = folders;
+    this.now = now;
+
     accounts.refusal = account => this.refused.get(account.id);
   }
 

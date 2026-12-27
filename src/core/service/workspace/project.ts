@@ -139,20 +139,34 @@ export class DiskProject {
   readonly heldAt: Whole = new Map();
   root!: Node;
 
+  readonly id: string;
+  /* the project's root folder, as it really is */
+  readonly folder: string;
+  readonly where: Where;
+  /* what follows a link; a project that was given none shows a link as itself, with nothing under it */
+  private readonly links?: Links;
+  /* how long a change takes to settle, for a file that is being written (filled.ts) */
+  readonly settles?: Settles;
+  /* what a project that is no solution of the user portal is: the data folder of the administration portal */
+  readonly as: ProjectForm;
+
   private constructor(
-    readonly id: string,
-    /* the project's root folder, as it really is */
-    readonly folder: string,
-    readonly where: Where,
+    id: string,
+    folder: string,
+    where: Where,
     catalogue: CatalogueSnapshot,
     roots: Roots,
-    /* what follows a link; a project that was given none shows a link as itself, with nothing under it */
-    private readonly links?: Links,
-    /* how long a change takes to settle, for a file that is being written (filled.ts) */
-    readonly settles?: Settles,
-    /* what a project that is no solution of the user portal is: the data folder of the administration portal */
-    readonly as: ProjectForm = {},
+    links?: Links,
+    settles?: Settles,
+    as: ProjectForm = {},
   ) {
+    this.id = id;
+    this.folder = folder;
+    this.where = where;
+    this.links = links;
+    this.settles = settles;
+    this.as = as;
+
     this.roots = roots;
     this.kinds = catalogue.kinds;
     this.byType = new Map(catalogue.kinds.map(kind => [typeOf(kind.type), kind]));

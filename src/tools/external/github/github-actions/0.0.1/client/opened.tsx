@@ -42,7 +42,9 @@ const NameField = ({ canvas, element }: { canvas: Canvas; element: string }): VN
        something */
     defaultValue={canvas.nameOf(element)}
     aria-label="Name"
-    onPointerDown={event => event.stopPropagation()}
+    onPointerDown={event => {
+      event.stopPropagation();
+    }}
     onKeyDown={event => {
       event.stopPropagation();
       if (event.key === 'Enter') {
@@ -115,7 +117,9 @@ const Foot = ({ says, add }: { says: string; add: (event: MouseEvent) => void })
   <button
     class="gha-foot"
     style={`height:${CARD.foot}px`}
-    onPointerDown={event => event.stopPropagation()}
+    onPointerDown={event => {
+      event.stopPropagation();
+    }}
     onClick={add}
   >
     {ico('plus')}
@@ -323,7 +327,9 @@ export const WorkflowCanvas = (props: WorkflowShown): VNode => {
               <button
                 class="gha-first"
                 style={`left:${laid.start.x + CARD.width + CARD.across}px;top:${laid.start.y}px;width:${CARD.width}px`}
-                onPointerDown={event => event.stopPropagation()}
+                onPointerDown={event => {
+                  event.stopPropagation();
+                }}
                 onClick={canvas.addFirst}
               >
                 {ico('plus')}

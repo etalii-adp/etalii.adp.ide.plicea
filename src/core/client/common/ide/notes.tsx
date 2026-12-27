@@ -6,6 +6,7 @@ import { StickyNote } from '../tool/shared/note.tsx';
 import type { Format } from '../tool/shared/note';
 import { iconColour, KINDS } from './kinds';
 import type { NoteView, NoteActions } from './notes/free-place';
+import { nonEmpty } from '../../../platform/present';
 
 export type { Format };
 
@@ -31,7 +32,7 @@ export const NoteCard = ({
         ...(item
           ? {
               head: {
-                shows: ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
+                shows: ico(nonEmpty(item.icon) ?? KINDS[item.kind].icon, 'c-' + iconColour(item)),
                 title: `${item.name}: its text is its own file`,
                 name: item.name,
               },

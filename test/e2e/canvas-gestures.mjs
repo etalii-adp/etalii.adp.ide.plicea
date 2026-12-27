@@ -51,7 +51,7 @@ async function closeMenu() {
   await page
     .locator('body > .menu')
     .waitFor({ state: 'detached', timeout: 2000 })
-    .catch(() => {});
+    .catch(() => undefined);
 }
 /* where the first variable of the diagram is on the page */
 const firstAt = async () => {

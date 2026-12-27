@@ -137,7 +137,7 @@ export const canvasForm = (kind: string, fileKind: string, called: string): Shar
   fileKind,
   called,
   canvas: true,
-  lines: CANVAS_LINES as unknown as Lines,
+  lines: CANVAS_LINES,
   sharedOf: doc => canvasSharedOf(isCanvas(doc) ? doc : EMPTY),
   docOf: shared => canvasDocOf(shared as CanvasShared),
   welcomeText: (identity, shared) =>

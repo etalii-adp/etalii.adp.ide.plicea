@@ -9,7 +9,7 @@ export function packageTool(
     plicea?: string;
     metafiles?: object[];
     npm?: boolean;
-    sides?: readonly ('client' | 'service' | 'serve')[];
+    sides?: ReadonlyArray<'client' | 'service' | 'serve'>;
   },
 ): Promise<string>;
 /* the work of a tool beside the service, from its folder, for the thread of a test */

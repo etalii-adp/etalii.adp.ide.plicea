@@ -82,8 +82,12 @@ export async function startProgram({ home, args = [], env = {}, run, within = 15
     };
     child.stdout.setEncoding('utf8').on('data', read);
     child.stderr.setEncoding('utf8').on('data', read);
-    child.once('exit', code => failed(new Error(`The program stopped with ${code}: ${output}`)));
-    setTimeout(() => failed(new Error('The program did not start in time: ' + output)), within).unref();
+    child.once('exit', code => {
+      failed(new Error(`The program stopped with ${code}: ${output}`));
+    });
+    setTimeout(() => {
+      failed(new Error('The program did not start in time: ' + output));
+    }, within).unref();
   });
   await said;
   /* set up, it says where the user portal and the administration portal are; not set up, where it is set up */
@@ -345,7 +349,13 @@ export const tokenOf = page =>
 let wire = null;
 export const ADMIN_STORAGE = '/admin/storage';
 /* A connection to a program over its wire, as a page has it, built once. */
-export async function connection(program, token = '', origin = undefined, storage = '/storage', carried = undefined) {
+export async function connection(
+  program,
+  token = '',
+  origin = `http://127.0.0.1:${program.port}`,
+  storage = '/storage',
+  carried = undefined,
+) {
   const out = 'test/out/e2e/program-wire.mjs';
   if (!wire) {
     await build({
@@ -380,13 +390,15 @@ export async function connection(program, token = '', origin = undefined, storag
   const made = new Wire(
     'test',
     () => {
-      const ws = new WebSocket(`ws://127.0.0.1:${program.port}${storage}`, {
-        origin: origin ?? `http://127.0.0.1:${program.port}`,
-      });
+      const ws = new WebSocket(`ws://127.0.0.1:${program.port}${storage}`, { origin });
       ws.binaryType = 'nodebuffer';
       const socket = {
-        send: data => ws.send(data),
-        close: () => ws.close(),
+        send: data => {
+          ws.send(data);
+        },
+        close: () => {
+          ws.close();
+        },
         onopen: null,
         onmessage: null,
         onclose: null,

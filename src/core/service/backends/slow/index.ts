@@ -28,10 +28,13 @@ const reads = (method: { name: string }): boolean => readsOnly(method) || method
 export class Slow implements Backend {
   readonly name: string;
   private readonly signal: StateSignal;
-  constructor(
-    private readonly inner: Backend,
-    private readonly how: Slowness,
-  ) {
+  private readonly inner: Backend;
+  private readonly how: Slowness;
+
+  constructor(inner: Backend, how: Slowness) {
+    this.inner = inner;
+    this.how = how;
+
     this.name = `slow ${inner.name}`;
     this.signal = new StateSignal(how.offline ? 'offline' : 'ready');
   }

@@ -123,7 +123,7 @@ export function useDragEntry(
         return;
       }
       setHint(
-        found === null || found.drop === null
+        !found?.drop
           ? null
           : {
               nodeId: found.over.id,

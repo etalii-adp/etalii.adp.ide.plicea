@@ -331,7 +331,7 @@ test('the log is read a part at a time with its graph, and is kept to a branch, 
   }
 
   /* a part at a time is the same log with the same graph, and the last part says that it is */
-  const parts: (typeof whole.commits)[number][] = [];
+  const parts: Array<(typeof whole.commits)[number]> = [];
   let after = '';
   let asked = 0;
   do {

@@ -1136,7 +1136,7 @@ const projectFiles = (): Map<string, string> =>
     ['data/plan.md', '# Plan\n'],
     ['data/setup.sql', '-- before anything\n'],
   ]);
-const sorted = (files: ReadonlyMap<string, string>): [string, string][] =>
+const sorted = (files: ReadonlyMap<string, string>): Array<[string, string]> =>
   [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 test('a whole project is read from the text of its files: its folders, its files, what is beside them, and what one person set', () => {

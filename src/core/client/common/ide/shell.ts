@@ -196,6 +196,10 @@ export async function startShell(): Promise<boolean> {
   /* What git says is not waited for above. The parts that read it are drawn when it is there; what else marks an item
      as changed, as a card of the canvas, is drawn once more for it. */
   const without = !openedProject().git.known;
-  void openedProject().gitRead.then(() => without && pageChanged(), refused);
+  void openedProject().gitRead.then(() => {
+    if (without) {
+      pageChanged();
+    }
+  }, refused);
   return true;
 }

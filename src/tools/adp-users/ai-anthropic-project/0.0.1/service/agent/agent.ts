@@ -51,7 +51,7 @@ function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
   return newest;
 }
 const numberArg = (args: Readonly<Record<string, unknown>>, name: string, fallback: number): number =>
-  typeof args[name] === 'number' ? (args[name] as number) : fallback;
+  typeof args[name] === 'number' ? args[name] : fallback;
 
 /** A part of a message in a line or a few: text as it is, a tool's call folded to one line. */
 export function partText(part: Part): string {

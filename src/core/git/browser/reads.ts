@@ -183,7 +183,7 @@ export function reads(r: Repository): Answering {
     version: () => Promise.resolve(`git version 2.47.0 (isomorphic-git ${settings.version ?? git.version()})\n`),
     remotes: async dir => (await git.listRemotes({ ...at(dir) })).map(remote => remote.remote),
     remoteAddress: async (dir, [name, push]) => {
-      const url =
+      const url: unknown =
         (push ? await git.getConfig({ ...at(dir), path: `remote.${String(name)}.pushurl` }) : undefined) ??
         (await git.getConfig({ ...at(dir), path: `remote.${String(name)}.url` }));
       return typeof url === 'string' ? url : refuse(`error: No such remote '${String(name)}'`, 2);
@@ -195,8 +195,9 @@ export function reads(r: Repository): Answering {
         a.remote < b.remote ? -1 : a.remote > b.remote ? 1 : 0,
       );
       for (const { remote, url } of remotes) {
-        const push = (await git.getConfig({ ...at(dir), path: `remote.${remote}.pushurl` })) ?? url;
-        read.push({ name: remote, address: url, pushAddress: push === url ? '' : String(push) });
+        const push =
+          ((await git.getConfig({ ...at(dir), path: `remote.${remote}.pushurl` })) as string | undefined) ?? url;
+        read.push({ name: remote, address: url, pushAddress: push === url ? '' : push });
       }
       return read;
     },

@@ -107,7 +107,8 @@ export function useManageRemotes({
   const confirm = (): void => {
     if (part.is === 'add') {
       if (part.setup.check()) {
-        return void redraw(n => n + 1);
+        redraw(n => n + 1);
+        return;
       }
       void run(() => add(name.trim(), part.setup.address(), root));
     } else if (part.is === 'edit') {
