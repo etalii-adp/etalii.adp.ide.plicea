@@ -10,8 +10,9 @@ import { language } from '../model/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { present } from '../../../../../core/platform/present';
 
-const reads = userTools().reads.netstructure;
+const reads = present(userTools().reads.netstructure, 'userTools().reads.netstructure');
 const SOURCE = 'namespace Atlas; public class Feeder { public int Length; }';
 const files = { bytes: () => Promise.resolve(new TextEncoder().encode(SOURCE)) };
 

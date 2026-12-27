@@ -3,7 +3,7 @@ import { amongOf, stacked } from './geometry';
 import { changed, settled } from './operations/looks-and-lines';
 import { newObjectId, orderOf } from './operations/shapes';
 import { frameOf, moved } from './geometry/touched';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { remove } from './operations/move-and-erase';
 
 /* ---- copying (research R15) ------------------------------------------------------------------------------------ */
@@ -119,7 +119,7 @@ function toEnd(doc: ScribblesDocument, ids: readonly string[], front: boolean): 
   if (beyond.every(object => named.has(object.id))) {
     return doc;
   }
-  const edge = front ? rest[rest.length - 1].order + 1 : rest[0].order - named.size;
+  const edge = front ? nth(rest, rest.length - 1).order + 1 : nth(rest, 0).order - named.size;
   return numbered(
     doc,
     new Map(stack.filter(object => named.has(object.id)).map((object, at) => [object.id, edge + at])),
@@ -140,8 +140,8 @@ function step(doc: ScribblesDocument, ids: readonly string[], up: boolean): Scri
   const numbers = stack.map(object => object.order);
   const to = [...stack];
   const pass = (at: number, by: number): void => {
-    if (named.has(to[at].id) && !named.has(to[at + by].id)) {
-      [to[at], to[at + by]] = [to[at + by], to[at]];
+    if (named.has(nth(to, at).id) && !named.has(nth(to, at + by).id)) {
+      [to[at], to[at + by]] = [nth(to, at + by), nth(to, at)];
     }
   };
   if (up) {
@@ -159,8 +159,8 @@ function step(doc: ScribblesDocument, ids: readonly string[], up: boolean): Scri
   const orders = new Map<string, number>();
   let under: { order: number; id: string } | undefined;
   to.forEach((object, at) => {
-    const lies = under && (numbers[at] < under.order || (numbers[at] === under.order && object.id < under.id));
-    under = { order: lies ? present(under, 'under').order + 1 : numbers[at], id: object.id };
+    const lies = under && (nth(numbers, at) < under.order || (numbers[at] === under.order && object.id < under.id));
+    under = { order: lies ? present(under, 'under').order + 1 : nth(numbers, at), id: object.id };
     orders.set(object.id, under.order);
   });
   return numbered(doc, orders);

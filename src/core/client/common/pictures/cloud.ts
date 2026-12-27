@@ -2,7 +2,7 @@
    its place from left to right is the first picture, and its depth is the next one. Turning the cloud a quarter brings
    the next picture to the front, so nothing is redrawn: the same points are only looked at from somewhere else. */
 import type { Stroke } from './shapes';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 
 export type Rgb = number[];
 /* one colour per picture, and the accent one point in nine takes */
@@ -33,7 +33,7 @@ function cloudPoints(strokes: Stroke[], n: number): Float32Array {
   const total = len.reduce((a, b) => a + b, 0);
   const pts: Array<[x: number, y: number, order: number]> = [];
   strokes.forEach((stroke, i) => {
-    const k = Math.max(2, Math.round((n * len[i]) / total));
+    const k = Math.max(2, Math.round((n * nth(len, i)) / total));
     for (let j = 0; j < k; j++) {
       const t = (j + 0.2 + 0.6 * rnd()) / k;
       pts.push([stroke[0] + (stroke[2] - stroke[0]) * t, stroke[1] + (stroke[3] - stroke[1]) * t, rnd()]);
@@ -59,7 +59,7 @@ function cloudPoints(strokes: Stroke[], n: number): Float32Array {
     pts.splice(Math.floor(rnd() * pts.length), 1);
   }
   while (pts.length < n) {
-    const p = pts[Math.floor(rnd() * pts.length)];
+    const p = nth(pts, Math.floor(rnd() * pts.length));
     pts.push([p[0], p[1], rnd()]);
   }
   pts.sort((p, q) => p[1] - q[1] || p[2] - q[2]);
@@ -112,7 +112,7 @@ export function makeCloud(
   let asked = 0;
   let stopped = false;
   for (let i = 0; i < N; i++) {
-    depth[i] = P[1][i * 2];
+    depth[i] = present(nth(P, 1)[i * 2], 'P[1][i * 2]');
     tone[i] = i % 9 === 0 ? 1 : 0;
   }
   const api: Cloud = {
@@ -148,7 +148,7 @@ export function makeCloud(
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function land(): void {
     for (let i = 0; i < N; i++) {
-      depth[i] = -P[at][i * 2];
+      depth[i] = -present(nth(P, at)[i * 2], 'P[at][i * 2]');
     }
     at = to;
     held = 0;
@@ -180,7 +180,7 @@ export function makeCloud(
       size();
     }
   }
-  const mix = (a: Rgb, b: Rgb, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+  const mix = (a: Rgb, b: Rgb, t: number) => `rgb(${a.map((v, i) => Math.round(v + (nth(b, i) - v) * t)).join(',')})`;
   function frame(now: number): void {
     if (stopped) {
       return;
@@ -194,9 +194,9 @@ export function makeCloud(
       }
     } else {
       held += dt;
-      const next = P[(at + 1) % P.length];
+      const next = nth(P, (at + 1) % P.length);
       for (let i = 0; i < N; i++) {
-        depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004);
+        depth[i] = nth(depth, i) + (present(next[i * 2], 'next[i * 2]') - nth(depth, i)) * Math.min(1, dt * 0.004);
       }
       if (auto && held > hold) {
         api.show((at + 1) % P.length);
@@ -209,8 +209,8 @@ export function makeCloud(
     yaw += (yawTo - yaw) * 0.12;
     pitch += (pitchTo - pitch) * 0.12;
     const e = p < 1 ? ease(p) : 0;
-    const A = P[at];
-    const B = P[to];
+    const A = nth(P, at);
+    const B = nth(P, to);
     const th = (e * Math.PI) / 2;
     const cs = Math.cos(th);
     const sn = Math.sin(th);
@@ -230,26 +230,26 @@ export function makeCloud(
     }
     context.clearRect(0, 0, W, H);
     /* most points take the picture's colour, one in nine the accent */
-    const paint = [mix(col.views[at], col.views[to], e), mix(col.accent, col.accent, 0)];
+    const paint = [mix(nth(col.views, at), nth(col.views, to), e), mix(col.accent, col.accent, 0)];
     for (let band = 0; band < 3; band++) {
       for (let t = 0; t < 2; t++) {
-        context.fillStyle = paint[t];
-        context.globalAlpha = [0.45, 0.75, 1][band];
-        const sz = [1.4, 1.9, 2.4][band] + (t ? 0.4 : 0);
+        context.fillStyle = nth(paint, t);
+        context.globalAlpha = nth([0.45, 0.75, 1], band);
+        const sz = nth([1.4, 1.9, 2.4], band) + (t ? 0.4 : 0);
         for (let i = 0; i < N; i++) {
           if (tone[i] !== t) {
             continue;
           }
-          const xa = A[i * 2];
-          const ya = A[i * 2 + 1];
+          const xa = present(A[i * 2], 'A[i * 2]');
+          const ya = present(A[i * 2 + 1], 'A[i * 2 + 1]');
           let x = xa;
           let y = ya;
-          let z = depth[i];
+          let z = nth(depth, i);
           if (p < 1) {
-            const zb = z0[i] + (B[i * 2] - z0[i]) * e;
+            const zb = nth(z0, i) + (present(B[i * 2], 'B[i * 2]') - nth(z0, i)) * e;
             x = xa * cs + zb * sn;
             z = -xa * sn + zb * cs;
-            y = ya + (B[i * 2 + 1] - ya) * e;
+            y = ya + (present(B[i * 2 + 1], 'B[i * 2 + 1]') - ya) * e;
             x *= 1 + z * lens;
             y *= 1 + z * lens;
           }

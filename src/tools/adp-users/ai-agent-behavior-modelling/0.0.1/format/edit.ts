@@ -12,6 +12,7 @@
 import type { AbmNode, Behavior } from './abm-shapes';
 import { childrenOf, keywordOfNode, readBehavior, takesAnotherChild, whyNotKind } from './body';
 import { DEFAULT_ATTEMPTS, familyOf, isKind, keywordOf, kindOf } from './kinds';
+import { nth } from '../../../../../core/platform/present';
 
 /* what an edit made: the text, and the place of the node it is about now; or why it was refused */
 export type Edited = { text: string; id: string; refused?: undefined } | { refused: string };
@@ -33,7 +34,7 @@ const itemLine = (prefix: string, keyword: string, label: string): string =>
 
 /* the item line's indentation and marker, as written: everything before its text */
 export function prefixOf(behavior: Behavior, node: AbmNode): string {
-  const text = behavior.lines[node.line];
+  const text = nth(behavior.lines, node.line);
   let at = 0;
   while (at < text.length && (text[at] === ' ' || text[at] === '\t')) {
     at++;
@@ -65,7 +66,7 @@ export class Lines {
   end(): number {
     if (this.raw[this.raw.length - 1] !== '') {
       /* the last line had no ending: it gets the file's */
-      this.raw[this.raw.length - 1] = this.written(this.raw[this.raw.length - 1]);
+      this.raw[this.raw.length - 1] = this.written(nth(this.raw, this.raw.length - 1));
       this.raw.push('');
     }
     return this.raw.length - 1;
@@ -99,10 +100,10 @@ export function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, s
   const find = (id: string): { list: Shape[]; at: number } => {
     const walk = (list: Shape[]): { list: Shape[]; at: number } | undefined => {
       for (let at = 0; at < list.length; at++) {
-        if (list[at].old === id) {
+        if (nth(list, at).old === id) {
           return { list, at };
         }
-        const deeper = walk(list[at].kids);
+        const deeper = walk(nth(list, at).kids);
         if (deeper) {
           return deeper;
         }
@@ -139,7 +140,7 @@ export function withLinks(text: string, links: ReadonlyMap<string, string>): str
       lines.remove(behavior.linksLine, behavior.linksLine);
       /* the blank line written before it goes with it */
       const before = behavior.linksLine - 1;
-      if (before >= 0 && !behavior.lines[before].trim() && behavior.linksLine >= lines.raw.length - 1) {
+      if (before >= 0 && !nth(behavior.lines, before).trim() && behavior.linksLine >= lines.raw.length - 1) {
         lines.remove(before, before);
       }
     }
@@ -287,8 +288,8 @@ export function addNode(
       return { text: lines.text(), id: '1' };
     }
     const at = Math.max(0, Math.min(index ?? roots.length, roots.length));
-    const line = at < roots.length ? roots[at].line : roots[roots.length - 1].end + 1;
-    lines.insert(line, [itemLine(prefixFor(behavior, roots[0]), keyword, words)]);
+    const line = at < roots.length ? nth(roots, at).line : nth(roots, roots.length - 1).end + 1;
+    lines.insert(line, [itemLine(prefixFor(behavior, nth(roots, 0)), keyword, words)]);
     id = String(at + 1);
     reshape = list => void list.splice(at, 0, { old: '', kids: [] });
   } else {
@@ -305,15 +306,15 @@ export function addNode(
     }
     const children = childrenOf(behavior, parent);
     const at = Math.max(0, Math.min(index ?? children.length, children.length));
-    const line = at < children.length ? children[at].line : parent.end + 1;
+    const line = at < children.length ? nth(children, at).line : parent.end + 1;
     const prefix = children.length
-      ? prefixFor(behavior, children[0])
+      ? prefixFor(behavior, nth(children, 0))
       : ' '.repeat(parent.content) + parent.marker + ' ';
     lines.insert(line, [itemLine(prefix, keyword, words)]);
     id = `${parent.id}.${at + 1}`;
     reshape = (_, find) => {
       const { list, at: place } = find(parent.id);
-      list[place].kids.splice(at, 0, { old: '', kids: [] });
+      nth(list, place).kids.splice(at, 0, { old: '', kids: [] });
     };
   }
   return { text: linksFollow(lines.text(), behavior, placesAfter(behavior, reshape)), id };

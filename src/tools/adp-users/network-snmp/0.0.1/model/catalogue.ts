@@ -6,6 +6,7 @@
    values, what the rows of its table are known by, and its unit. Any other object comes from a MIB file (mib-read.ts). */
 import type { Access, MibObject } from '../document';
 import { ROW_STATUS } from './values';
+import { leading, present } from '../../../../../core/platform/present';
 
 const LINES = String.raw`
 mgmt|1.3.6.1.2||-|What the internet's own modules define
@@ -329,14 +330,14 @@ export function catalogue(): readonly MibObject[] {
       module = line.slice(1);
       continue;
     }
-    const [name, number, is, access, about, values, index, unit] = line.split('|');
+    const [name, number, is, access, about, values, index, unit] = leading(line.split('|'), 5);
     const oid = numberFrom(known, number);
     known.set(name, oid);
     objects.push({
       name,
       oid,
       module,
-      access: ACCESS[access],
+      access: present(ACCESS[access], 'ACCESS[access]'),
       about,
       ...(is ? { is } : {}),
       ...(values ? { values: values === 'ROW' ? ROW_STATUS : values } : {}),

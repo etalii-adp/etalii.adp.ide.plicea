@@ -7,7 +7,7 @@
    reads, and the row of the log stays the one it is. */
 import type { CommitRead } from './update';
 import { git } from './answers';
-import { nonZero } from '../../platform/present';
+import { nonZero, nth } from '../../platform/present';
 
 /* how many commits a part has where none is asked for, and at most */
 export const PART = 100;
@@ -191,7 +191,7 @@ export function placesOf(after: string, roots: number): Places | null {
   if (!found) {
     return null;
   }
-  const skips = found[1].split(',').map(Number);
+  const skips = nth(found, 1).split(',').map(Number);
   return skips.length === roots ? { skips, lanes: found[2] === undefined ? [] : found[2].split(',') } : null;
 }
 
@@ -271,14 +271,14 @@ export async function partOfRoots(
         (!author || commit.author.toLowerCase().includes(author) || commit.email.toLowerCase().includes(author)) &&
         (!text || commit.message.toLowerCase().includes(text) || commit.hash.startsWith(text)) &&
         (Number.isNaN(since) || Date.parse(commit.at) >= since);
-  const roots = await Promise.all(readers.map((read, root) => had(read, places.skips[root], limit, kept)));
+  const roots = await Promise.all(readers.map((read, root) => had(read, nth(places.skips, root), limit, kept)));
   const at = roots.map(() => 0);
   const taken: Array<CommitRead & { root: number }> = [];
   while (taken.length < limit) {
     let pick = -1;
     let newest = -Infinity;
     for (const [root, one] of roots.entries()) {
-      const head = one.found[at[root]];
+      const head = one.found[nth(at, root)];
       if (head && momentOf(head.commit) > newest) {
         [pick, newest] = [root, momentOf(head.commit)];
       }
@@ -289,11 +289,15 @@ export async function partOfRoots(
     if (roots.some((one, root) => at[root] === one.found.length && !one.ended && one.last > newest)) {
       break;
     }
-    taken.push({ ...roots[pick].found[at[pick]++].commit, root: pick });
+    const next = nth(at, pick);
+    taken.push({ ...nth(nth(roots, pick).found, next).commit, root: pick });
+    at[pick] = next + 1;
   }
   /* a root is read on at the next commit it has for the log, and where it has none, where its reading ended */
-  const skips = roots.map((one, root) => (at[root] === one.found.length ? one.reached : one.found[at[root]].after - 1));
-  const more = roots.some((one, root) => at[root] < one.found.length || !one.ended);
+  const skips = roots.map((one, root) =>
+    at[root] === one.found.length ? one.reached : nth(one.found, nth(at, root)).after - 1,
+  );
+  const more = roots.some((one, root) => nth(at, root) < one.found.length || !one.ended);
   const lanes = [...places.lanes];
   /* a commit is drawn as that of its root: a line of one root never goes to a commit of another */
   const of = (root: number, hash: string): string => `${root}.${hash}`;
@@ -305,7 +309,7 @@ export async function partOfRoots(
           parents: commit.parents.map(parent => of(commit.root, parent)),
         })),
         lanes,
-      ).map((drawn, nth) => ({ ...taken[nth], lane: drawn.lane, parentLanes: drawn.parentLanes }))
+      ).map((drawn, row) => ({ ...nth(taken, row), lane: drawn.lane, parentLanes: drawn.parentLanes }))
     : taken.map(commit => ({ ...commit, lane: 0, parentLanes: commit.parents.map(() => 0) }));
   return {
     commits,

@@ -14,7 +14,7 @@ export interface LoopsVariable {
   name: string;
   x: number;
   y: number;
-  link?: string;
+  link?: string | undefined;
   inspect?: Inspection;
   pressure?: number;
 }
@@ -22,8 +22,8 @@ export interface LoopsLink {
   from: number;
   to: number;
   sign: '+' | '-';
-  delay?: boolean;
-  flipped?: boolean;
+  delay?: boolean | undefined;
+  flipped?: boolean | undefined;
 }
 export interface LoopsLoop {
   id?: string;
@@ -31,7 +31,7 @@ export interface LoopsLoop {
   type: 'R' | 'B';
   x: number;
   y: number;
-  members?: string[];
+  members?: string[] | undefined;
 }
 /* what a scenario overwrites of one variable, as the diagram's own tool has it */
 export interface LoopsScenarioValue {
@@ -72,22 +72,22 @@ export interface LoopsScenarioLoop {
 }
 /* what a scenario changes of the diagram, beside its values */
 export interface LoopsScenarioChanges {
-  variables?: LoopsScenarioVariable[];
-  links?: LoopsScenarioLink[];
-  loops?: LoopsScenarioLoop[];
+  variables?: LoopsScenarioVariable[] | undefined;
+  links?: LoopsScenarioLink[] | undefined;
+  loops?: LoopsScenarioLoop[] | undefined;
 }
 /* a scenario of the diagram, as the diagram's own tool has it */
 export interface LoopsScenario extends LoopsScenarioChanges {
   id?: string;
   name: string;
-  values?: LoopsScenarioValue[];
+  values?: LoopsScenarioValue[] | undefined;
 }
 export interface LoopsDocument {
   variables: LoopsVariable[];
   links: LoopsLink[];
   loops: LoopsLoop[];
-  scenarios?: LoopsScenario[];
-  scenario?: string;
+  scenarios?: LoopsScenario[] | undefined;
+  scenario?: string | undefined;
 }
 
 /* the objects of a shared causal loop diagram: a variable (v), a link between two variables (l) and a loop (o), whose

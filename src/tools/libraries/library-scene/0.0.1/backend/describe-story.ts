@@ -19,6 +19,7 @@ import { timingOf } from '../usd/xform';
 import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
 import { namedIn, numberArg, textsArg } from '../../../../../core/platform/service/agent-kit';
 import { drop } from '../../../../../core/platform/drop';
+import { nth } from '../../../../../core/platform/present';
 
 export type Doc = StoryDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -74,7 +75,7 @@ export const shotNamed = (doc: Doc, named: string): Shot => {
     one => one.id,
     one => one.name,
   );
-  return doc.shots[at];
+  return nth(doc.shots, at);
 };
 export const interactionNamed = (doc: Doc, named: string): Interaction => {
   const at = namedIn(
@@ -84,7 +85,7 @@ export const interactionNamed = (doc: Doc, named: string): Interaction => {
     one => one.id,
     one => one.name,
   );
-  return doc.interactions[at];
+  return nth(doc.interactions, at);
 };
 export const effectNamed = (doc: Doc, named: string): Effect => {
   const at = namedIn(
@@ -94,7 +95,7 @@ export const effectNamed = (doc: Doc, named: string): Effect => {
     one => one.id,
     one => one.name,
   );
-  return doc.effects[at];
+  return nth(doc.effects, at);
 };
 /* The argument that names a prim of the scene. */
 export function primArg(args: Args, name: string, optional = false): string | undefined {

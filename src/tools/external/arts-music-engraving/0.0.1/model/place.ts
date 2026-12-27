@@ -30,8 +30,8 @@ function lengthNow(duration: Duration): Rational {
 
 export interface Place {
   readonly group: StaffGroup;
-  readonly staff?: Staff;
-  readonly voice?: Voice;
+  readonly staff?: Staff | undefined;
+  readonly voice?: Voice | undefined;
   readonly factor: Rational;
   readonly grace: boolean;
   /* inside \repeat tremolo: every note bears the strokes of a tremolo */

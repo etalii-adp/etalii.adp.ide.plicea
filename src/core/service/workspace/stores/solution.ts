@@ -19,7 +19,7 @@ import { linkSteps } from './content/saving';
 import { nodeOf } from './node-of';
 import { sent, type Opened } from './opened';
 import type { Workspace } from './shared';
-import { present } from '../../../platform/present';
+import { leading, nth, present } from '../../../platform/present';
 
 type ChildrenInit = MessageInitShape<typeof ChildrenSchema>;
 
@@ -67,7 +67,7 @@ export function serveSolution(workspace: Workspace): void {
     async (request, call) => {
       const { disk, revisions } = await opened(request, call);
       call.connection?.hold(disk.id, disk.root.id);
-      const [root] = await disk.items([disk.root]);
+      const [root] = leading(await disk.items([disk.root]), 1);
       return {
         revision: revisions.solution,
         rootId: disk.root.id,
@@ -90,7 +90,7 @@ export function serveSolution(workspace: Workspace): void {
     async (request, call) => {
       const { disk } = await opened(request, call);
       const node = await nodeOf(disk, request.itemId);
-      const [item] = await disk.items([node]);
+      const [item] = leading(await disk.items([node]), 1);
       if (!item.container) {
         throw new Refused('invalid', `${item.name} does not hold items.`);
       }
@@ -147,7 +147,7 @@ export function serveSolution(workspace: Workspace): void {
       const all = disk.all();
       const items = await disk.items(all);
       const found = all.filter((_, at) => {
-        const item = items[at];
+        const item = nth(items, at);
         return (!request.kinds.length || request.kinds.includes(item.kind ?? '')) && (!request.links || !!item.link);
       });
       return { itemIds: found.map(node => node.id), levels: await levelsTo(disk, found, call) };

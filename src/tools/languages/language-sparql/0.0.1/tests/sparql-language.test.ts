@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { nth, present } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -78,7 +79,7 @@ test('a variable is found and renamed, with or without its question mark', async
       changes: Record<string, Array<{ newText: string }>>;
     };
     assert.deepEqual(
-      changes[at.uri].map(one => one.newText),
+      present(changes[at.uri], 'changes[at.uri]').map(one => one.newText),
       ['?meter', '?meter'],
     );
   }
@@ -89,7 +90,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   const host = hostWith(root, said.builtIn?.tool ?? '', work, heard(), {});
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.rq' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /never declared/);
+  assert.match(nth(marks, 0).message, /never declared/);
 });
 
 test('what it does not know is refused', async () => {

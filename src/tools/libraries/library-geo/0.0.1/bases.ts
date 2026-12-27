@@ -6,6 +6,7 @@
    own, and the tiles of a person's own are named there by the address of a tile, with {z}, {x} and {y} in it. */
 import type { ToolSetting } from '../../../../core/client/common/tool/kit';
 import { ZOOM } from './geo';
+import { nth } from '../../../../core/platform/present';
 
 /* a base layer: what it is called, the address of a tile at a level, the credit on the map and where it leads, whether
    the tiles are drawn in the colours of the application (--map-tiles), and the closest level there are tiles of */
@@ -13,7 +14,7 @@ export interface BaseLayer {
   id: string;
   label: string;
   tile?: (level: number, x: number, y: number) => string;
-  credit?: { text: string; href?: string };
+  credit?: { text: string; href?: string } | undefined;
   tinted: boolean;
   most: number;
 }
@@ -94,7 +95,7 @@ export function baseOf(chosen: string | undefined, own: { tiles: string; credit:
       };
     }
   }
-  return BASES.find(base => base.id === chosen) ?? BASES[0];
+  return BASES.find(base => base.id === chosen) ?? nth(BASES, 0);
 }
 
 /* the settings of maps, which GeoJSON data has and a map view reads (Settings, page Maps) */

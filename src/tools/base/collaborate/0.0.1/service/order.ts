@@ -3,7 +3,7 @@
    (the longest run that is still in order), and the objects between take numbers between those of their neighbours,
    so that a row moved, added or taken away changes the number of that row and no other. Only where two neighbours
    leave no room between them is every number given again. Nothing here knows a kind, draws, or knows a network. */
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* the smallest room between two numbers that a number is still put between */
 const ROOM = 1e-9;
@@ -21,19 +21,19 @@ function rising(numbers: ReadonlyArray<number | undefined>): Set<number> {
     let high = ends.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (present(numbers[ends[middle]], 'numbers[ends[middle]]') < value) {
+      if (present(numbers[nth(ends, middle)], 'numbers[ends[middle]]') < value) {
         low = middle + 1;
       } else {
         high = middle;
       }
     }
     if (low > 0) {
-      before[at] = ends[low - 1];
+      before[at] = nth(ends, low - 1);
     }
     ends[low] = at;
   });
   const kept = new Set<number>();
-  for (let at = ends.at(-1) ?? -1; at >= 0; at = before[at]) {
+  for (let at = ends.at(-1) ?? -1; at >= 0; at = nth(before, at)) {
     kept.add(at);
   }
   return kept;

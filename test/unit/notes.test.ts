@@ -1,5 +1,5 @@
 /* The Markdown of a note: what is read of it, and what the buttons and keys of a note do to it while it is typed. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { inline, read, tick } from '../../src/core/client/common/tool/shared/markdown';
@@ -68,8 +68,8 @@ test('the lines of a note are text, bullets, numbers, checkboxes and headings, e
       [2, true],
     ],
   );
-  const number = lines[6];
-  assert.ok(number.kind === 'number' && number.number === '1.' && number.spans[0].text === 'four');
+  const number = nth(lines, 6);
+  assert.ok(number.kind === 'number' && number.number === '1.' && nth(number.spans, 0).text === 'four');
   assert.deepEqual(read('a\r\nb').length, 2);
   assert.deepEqual(read(''), [{ kind: 'blank' }]);
 });

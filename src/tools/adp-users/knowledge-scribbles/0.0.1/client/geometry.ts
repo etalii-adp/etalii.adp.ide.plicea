@@ -11,6 +11,7 @@ import {
 import { type Box, PEN_LOOKS, off, tenth, turned } from './geometry/traced';
 import { type Route, type RouteEnd, type Vector, distanceTo, markOf, routed } from './routes';
 import { type Side, outlined, primitiveOf } from './primitives';
+import { nth } from '../../../../../core/platform/present';
 
 /* how far the line of an object reaches beyond its box */
 const reach = (object: DeepReadonly<ScribblesObject>): number =>
@@ -101,10 +102,10 @@ export const endsOf = (line: DeepReadonly<ScribblesLine>): number[] => [line.fro
 export function around(points: readonly number[]): Box {
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (let at = 0; at + 1 < points.length; at += 2) {
-    left = Math.min(left, points[at]);
-    right = Math.max(right, points[at]);
-    top = Math.min(top, points[at + 1]);
-    bottom = Math.max(bottom, points[at + 1]);
+    left = Math.min(left, nth(points, at));
+    right = Math.max(right, nth(points, at));
+    top = Math.min(top, nth(points, at + 1));
+    bottom = Math.max(bottom, nth(points, at + 1));
   }
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
@@ -196,11 +197,11 @@ function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): nu
   const half = ((stroke.size ?? DEFAULTS.size) * PEN_LOOKS[stroke.pen ?? DEFAULTS.pen].times) / 2;
   const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
   if (points.length < 4) {
-    return Math.hypot(px - points[0], py - points[1]) - half * wide(0);
+    return Math.hypot(px - nth(points, 0), py - nth(points, 1)) - half * wide(0);
   }
   let nearest = Infinity;
   for (let i = 0; i + 3 < points.length; i += 2) {
-    const far = off(px, py, points[i], points[i + 1], points[i + 2], points[i + 3]);
+    const far = off(px, py, nth(points, i), nth(points, i + 1), nth(points, i + 2), nth(points, i + 3));
     nearest = Math.min(nearest, far - half * Math.max(wide(i / 2), wide(i / 2 + 1)));
   }
   return nearest;
@@ -220,7 +221,12 @@ function onForms(shape: DeepReadonly<ScribblesShape>, px: number, py: number, sl
       /* whether a line to the right of the place crosses the outline an odd number of times: the place is within */
       let within = false;
       for (let at = closed ? 0 : 2, from = closed ? last : 0; at <= last; from = at, at += 2) {
-        const [fromX, fromY, toX, toY] = [points[from], points[from + 1], points[at], points[at + 1]];
+        const [fromX, fromY, toX, toY] = [
+          nth(points, from),
+          nth(points, from + 1),
+          nth(points, at),
+          nth(points, at + 1),
+        ];
         if (off(px, py, fromX, fromY, toX, toY) <= reach) {
           return true;
         }

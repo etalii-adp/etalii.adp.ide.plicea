@@ -14,6 +14,7 @@ import type { Item, Presence, ToolHost } from '../../../../../core/client/common
 import { useEffect, useState } from 'preact/hooks';
 import type { PassageKind } from '../document';
 import type { RefObject } from 'preact';
+import { nth } from '../../../../../core/platform/present';
 
 /* a file as it is read: the file, the text of the pages read so far, by their places, and whether that is all */
 interface Reading {
@@ -183,7 +184,7 @@ export function selectedText(
     return null;
   }
   const own = spans.filter(span => sheet.contains(span));
-  const [start, end] = [own[0], own[own.length - 1]];
+  const [start, end] = [nth(own, 0), nth(own, own.length - 1)];
   const from = Number(start.dataset.from) + (start.contains(range.startContainer) ? range.startOffset : 0);
   const to = Number(end.dataset.from) + (end.contains(range.endContainer) ? range.endOffset : end.textContent.length);
   const found = trimmed(page.text, { from, to });

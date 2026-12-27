@@ -1,6 +1,6 @@
 /* What the Commit window opens: a difference, a file and its first line. */
 import type { CommitLine } from './commit-shared';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import {
   annotate,
   asText,
@@ -68,6 +68,6 @@ export function jump(line: CommitLine): void {
 
 /* the first line of a message, short enough for a menu */
 export const firstLine = (message: string): string => {
-  const line = message.split('\n')[0];
+  const line = nth(message.split('\n'), 0);
   return line.length > 60 ? line.slice(0, 59) + '…' : line;
 };

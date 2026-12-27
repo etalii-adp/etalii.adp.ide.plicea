@@ -4,6 +4,7 @@
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules/names-and-paths';
 import { GROUP_TYPE } from '../loader/system';
 import { textOrder } from '../platform/order';
+import { nth } from '../platform/present';
 
 export type ErrorCode =
   | 'duplicate-id'
@@ -23,7 +24,7 @@ export interface DiskError {
   /* the files it touches, from the project's root; none of them is written until it is gone */
   paths: string[];
   /* the element it is about, when it is about one */
-  itemId?: string;
+  itemId?: string | undefined;
   /* true for a file that is text and is repaired in its text, whatever its code says of other files */
   asText?: boolean;
 }
@@ -66,9 +67,9 @@ export function duplicateIds(carried: Iterable<Carried>): DiskError[] {
     .filter(same => new Set(same.map(one => one.path)).size > 1)
     .map(same => ({
       code: 'duplicate-id' as const,
-      message: `${same.map(one => `"${one.name}"`).join(' and ')} carry the same id, ${same[0].id}. An id is carried by one element.`,
+      message: `${same.map(one => `"${one.name}"`).join(' and ')} carry the same id, ${nth(same, 0).id}. An id is carried by one element.`,
       paths: [...new Set(same.flatMap(one => [one.settings, one.path]))].sort(textOrder),
-      itemId: same[0].id,
+      itemId: nth(same, 0).id,
     }));
 }
 
@@ -77,7 +78,7 @@ const KIND = /^(adp\/[a-z]+(?:-[a-z]+)*)@(\d+)\.(\d+)\.(\d+)$/;
 const newer = (a: number[], b: number[]): boolean => {
   for (let i = 0; i < 3; i++) {
     if (a[i] !== b[i]) {
-      return a[i] > b[i];
+      return nth(a, i) > nth(b, i);
     }
   }
   return false;

@@ -31,7 +31,7 @@ export interface GeoSource {
   apply: (doc: unknown, edit: GeoEdit, shared: boolean) => string;
   /* how a feature is known as a linkable item of its document (ide-links): its key there, and the id other documents
      name it by, where it has one (on one element of what is drawn as several); its own id for both where not said */
-  link?: (feature: LinkedFeature) => { key: string; id?: string };
+  link?: (feature: LinkedFeature) => { key: string; id?: string | undefined };
 }
 
 const sources = new Map<string, GeoSource>();
@@ -49,7 +49,7 @@ export function offerSource(source: GeoSource): void {
 /* the source of a kind, where one is offered */
 export const sourceOf = (kind: string): GeoSource | undefined => sources.get(kind);
 /* how a feature of a source is known as a linkable item of its document */
-export const linkOf = (source: GeoSource, feature: LinkedFeature): { key: string; id?: string } =>
+export const linkOf = (source: GeoSource, feature: LinkedFeature): { key: string; id?: string | undefined } =>
   source.link?.(feature) ?? { key: feature.id, id: feature.id };
 /* the kinds that offer one */
 export const sourceKinds = (): readonly string[] => [...sources.keys()];

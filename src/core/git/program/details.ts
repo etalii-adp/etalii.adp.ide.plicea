@@ -8,6 +8,7 @@ import { GitRefused } from './run';
 import { git } from './answers';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { textOrder } from '../../platform/order';
+import { leading } from '../../platform/present';
 
 export interface Remote {
   readonly name: string;
@@ -55,7 +56,7 @@ export function shownAddress(address: string): string {
   }
   const way = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)(.*)/.exec(given);
   if (way) {
-    const [, scheme, authority, rest] = way;
+    const [, scheme, authority, rest] = leading(way, 4);
     if (scheme.toLowerCase() === 'file') {
       return given;
     }
@@ -73,7 +74,7 @@ export function shownAddress(address: string): string {
   /* the short form of ssh: [name@]host:path, where nothing before the colon is a folder */
   const short = /^([^/\\]*?)@([^/\\:@]+):(.*)$/.exec(given);
   if (short) {
-    const [, who, host, path] = short;
+    const [, who, host, path] = leading(short, 4);
     return who.includes(':') || who.includes('@') ? `${host}:${path}` : `${who}@${host}:${path}`;
   }
   return given;

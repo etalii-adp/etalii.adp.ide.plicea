@@ -32,7 +32,7 @@ export const ORDER = { folder: 0, rename: 1, write: 2, remove: 3 } as const;
    was renamed, which a rename leaves as it was. A folder that was renamed has none: what changes in it goes with it. */
 export type Kept =
   | { do: 'folder'; path: string }
-  | { do: 'rename'; from: string; to: string; left?: string }
+  | { do: 'rename'; from: string; to: string; left?: string | undefined }
   | { do: 'write'; path: string; base: string | null; left: string }
   | { do: 'remove'; path: string };
 export interface Journal {

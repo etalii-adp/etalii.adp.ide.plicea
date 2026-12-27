@@ -16,6 +16,7 @@ import {
 import type { FlowDocument, StepKind } from './document';
 import { Flow } from './flow.tsx';
 import { GRID, TYPE_COLOURS, type NameLabel } from './flow';
+import { nth } from '../../../../../core/platform/present';
 
 /* the step that was clicked, by its place, and the item it is of, for each view: a diagram of another item starts
    with none, and the same one drawn again, as once the storage told of a change, keeps it */
@@ -111,7 +112,7 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepKind, at?:
       const last = doc.nodes.length - 1;
       const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
       let column = last < 0 ? 0 : Math.max(...doc.nodes.map(node => node.x)) + 1;
-      let row = last < 0 ? 0 : doc.nodes[last].y;
+      let row = last < 0 ? 0 : nth(doc.nodes, last).y;
       if (at && onto) {
         const on = onPlane(onto, at);
         column = Math.max(0, Math.round((on.x - GRID.margin - GRID.stepWidth / 2) / GRID.columnWidth));

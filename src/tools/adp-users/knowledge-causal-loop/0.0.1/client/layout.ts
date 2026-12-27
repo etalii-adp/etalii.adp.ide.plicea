@@ -3,6 +3,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import { widthOf } from '../../../../../core/platform/text-width';
 import type { CausalLoopDocument } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 /* how high a variable is, and the margin around the diagram */
 export const BOX = { height: 30, margin: 28 } as const;
@@ -113,8 +114,8 @@ export function laidOut(
   const arrows = doc.links.map(link =>
     boxes[link.from] && boxes[link.to]
       ? arrow(
-          boxes[link.from],
-          boxes[link.to],
+          nth(boxes, link.from),
+          nth(boxes, link.to),
           doc.loops,
           doc.links.some(other => other.from === link.to && other.to === link.from),
           !!link.flipped,

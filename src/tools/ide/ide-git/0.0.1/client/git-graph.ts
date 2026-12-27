@@ -2,6 +2,7 @@
    reads the page or the storage, so what the log draws can be said and tested on its own. */
 import type { Commit, GitRef } from '../../../../../core/client/common/tool/kit';
 import type { Graph, RefLabel } from './git-shared';
+import { nth } from '../../../../../core/platform/present';
 
 /* the colour of each lane of the graph */
 const LANE_COLOURS = ['blue', 'green', 'orange'];
@@ -67,13 +68,13 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
     commits.forEach((commit, row) => {
       const lane = commit.lane;
       lanes = Math.max(lanes, lane + 1);
-      commit.parents.forEach((parent, nth) => {
+      commit.parents.forEach((parent, line) => {
         const parentRow = rowOf(commit.root, parent);
         if (parentRow === undefined && !more) {
           return;
         }
-        const parentLane = parentRow === undefined ? lane : commits[parentRow].lane;
-        const via = commit.parentLanes[nth] ?? Math.max(lane, parentLane);
+        const parentLane = parentRow === undefined ? lane : nth(commits, parentRow).lane;
+        const via = commit.parentLanes[line] ?? Math.max(lane, parentLane);
         lanes = Math.max(lanes, via + 1);
         const to = parentRow === undefined ? undefined : ([parentRow, parentLane] as const);
         lines.push({ colour: colourOf(via), d: lineTo([row, lane], via, to, height) });

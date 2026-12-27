@@ -16,6 +16,7 @@ import {
 } from '@bufbuild/protobuf/wkt';
 import { SCALARS, type Token, jsonNameOf, pascal } from './proto-words';
 import { create } from '@bufbuild/protobuf';
+import { nth } from '../../../../../core/platform/present';
 
 /* Goes through the words of a .proto file. */
 export class Reader {
@@ -239,7 +240,7 @@ export class Reader {
     }
   }
   private field(message: DescriptorProto, scope: string, first: string, oneof?: number): void {
-    const { line } = this.tokens[this.at - 1];
+    const { line } = nth(this.tokens, this.at - 1);
     let label = Label.OPTIONAL;
     let type = first;
     let isOptional = false;

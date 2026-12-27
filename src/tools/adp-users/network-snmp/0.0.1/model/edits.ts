@@ -20,6 +20,7 @@ import { readMib, type MibRead } from './mib-read';
 import { catalogue } from './catalogue';
 import { isCounter, valueFrom } from './values';
 import { fieldsOf } from '../../../../../core/platform/fields';
+import { leading } from '../../../../../core/platform/present';
 
 /** What of a device can be set, apart from its id. */
 export type DeviceChange = { readonly [K in keyof Omit<Device, 'id'>]?: Device[K] | '' | undefined };
@@ -98,7 +99,7 @@ export function removeDevice(doc: SnmpDocument, id: string): void {
 export function moveDevice(doc: SnmpDocument, id: string, to: number): void {
   const at = doc.devices.findIndex(one => one.id === id);
   if (at >= 0) {
-    const [device] = doc.devices.splice(at, 1);
+    const [device] = leading(doc.devices.splice(at, 1), 1);
     doc.devices.splice(Math.max(0, Math.min(to, doc.devices.length)), 0, device);
   }
 }
@@ -109,7 +110,11 @@ export function setSetting(
   device: string,
   object: string,
   typed: string,
-  more: { readonly type?: SettableForm; readonly now?: ValueForm; readonly note?: string } = {},
+  more: {
+    readonly type?: SettableForm | undefined;
+    readonly now?: ValueForm | undefined;
+    readonly note?: string | undefined;
+  } = {},
 ): Setting {
   const mib = mibOf(doc);
   const oid = numbered(mib, object);

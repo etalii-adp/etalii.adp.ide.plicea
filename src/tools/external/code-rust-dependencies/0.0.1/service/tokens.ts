@@ -1,5 +1,7 @@
 /* The words, texts, numbers and marks of a Rust file, without its comments, as the reference of Rust has them
    (https://doc.rust-lang.org/reference/tokens.html). */
+import { nth } from '../../../../../core/platform/present';
+
 export interface Token {
   readonly is: 'word' | 'text' | 'number' | 'life' | 'mark';
   /* as it is written; of a text what it says */
@@ -73,12 +75,12 @@ export function tokensOf(text: string): Token[] {
     if (raw) {
       const close = text.indexOf(`"${raw[1]}`, at + raw[0].length);
       const end = close < 0 ? text.length : close;
-      add('text', text.slice(at + raw[0].length, end), Math.min(end + 1 + raw[1].length, text.length));
+      add('text', text.slice(at + raw[0].length, end), Math.min(end + 1 + nth(raw, 1).length, text.length));
       continue;
     }
     const said = on(TEXT) ?? on(LETTER);
     if (said) {
-      add('text', plain(said[1]), at + said[0].length);
+      add('text', plain(nth(said, 1)), at + said[0].length);
       continue;
     }
     const word = on(WORD);
@@ -97,7 +99,7 @@ export function tokensOf(text: string): Token[] {
       add('number', number[0], at + number[0].length);
       continue;
     }
-    const mark = MARKS.find(one => text.startsWith(one, at)) ?? text[at];
+    const mark = MARKS.find(one => text.startsWith(one, at)) ?? nth(text, at);
     add('mark', mark, at + mark.length);
   }
   return found;

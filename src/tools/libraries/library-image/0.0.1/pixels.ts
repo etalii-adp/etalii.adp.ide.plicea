@@ -2,6 +2,7 @@
    colours and making them fewer. The agent edits a picture with these wherever it runs, as a page does with its canvas;
    the colours are changed as the filters of Fabric.js change them, so that both make the same picture. Nothing here
    changes the pixels it is given, except where it says so. */
+import { nth } from '../../../../core/platform/present';
 
 /** The pixels of a picture from its top left, each in four bytes: red, green, blue, and how much it covers. */
 export interface Pixels {
@@ -23,7 +24,7 @@ function taken(of: Pixels, width: number, height: number, from: (x: number, y: n
   const target = new Uint32Array(made.data.buffer);
   for (let y = 0, to = 0; y < height; y++) {
     for (let x = 0; x < width; x++, to++) {
-      target[to] = source[from(x, y)];
+      target[to] = nth(source, from(x, y));
     }
   }
   return made;
@@ -68,16 +69,16 @@ export function colourPixels({ data }: Pixels, { brightness, contrast, saturatio
   const duller = -saturation / 100;
   const pixel = new Uint8ClampedArray(3);
   for (let at = 0; at < data.length; at += 4) {
-    pixel[0] = made[data[at]];
-    pixel[1] = made[data[at + 1]];
-    pixel[2] = made[data[at + 2]];
+    pixel[0] = nth(made, nth(data, at));
+    pixel[1] = nth(made, nth(data, at + 1));
+    pixel[2] = nth(made, nth(data, at + 2));
     if (duller) {
-      const most = Math.max(pixel[0], pixel[1], pixel[2]);
-      pixel[0] += (most - pixel[0]) * duller;
-      pixel[1] += (most - pixel[1]) * duller;
-      pixel[2] += (most - pixel[2]) * duller;
+      const most = Math.max(nth(pixel, 0), nth(pixel, 1), pixel[2]);
+      pixel[0] = nth(pixel, 0) + (most - nth(pixel, 0)) * duller;
+      pixel[1] = nth(pixel, 1) + (most - nth(pixel, 1)) * duller;
+      pixel[2] = nth(pixel, 2) + (most - nth(pixel, 2)) * duller;
     }
-    const [red, green, blue] = pixel;
+    const [red, green, blue] = [nth(pixel, 0), nth(pixel, 1), nth(pixel, 2)];
     if (effect === 'greyscale') {
       pixel.fill((red + green + blue) / 3);
     } else if (effect === 'sepia') {
@@ -89,9 +90,9 @@ export function colourPixels({ data }: Pixels, { brightness, contrast, saturatio
       pixel[1] = 255 - green;
       pixel[2] = 255 - blue;
     }
-    data[at] = pixel[0];
-    data[at + 1] = pixel[1];
-    data[at + 2] = pixel[2];
+    data[at] = nth(pixel, 0);
+    data[at + 1] = nth(pixel, 1);
+    data[at + 2] = nth(pixel, 2);
   }
 }
 
@@ -105,17 +106,17 @@ export function smallerPixels(of: Pixels, width: number, height: number): Pixels
       const sum = [0, 0, 0, 0];
       for (let row = top; row < bottom; row++) {
         for (let at = (row * of.width + left) * 4; at < (row * of.width + right) * 4; at += 4) {
-          const covers = of.data[at + 3];
-          sum[0] += of.data[at] * covers;
-          sum[1] += of.data[at + 1] * covers;
-          sum[2] += of.data[at + 2] * covers;
-          sum[3] += covers;
+          const covers = nth(of.data, at + 3);
+          sum[0] = nth(sum, 0) + nth(of.data, at) * covers;
+          sum[1] = nth(sum, 1) + nth(of.data, at + 1) * covers;
+          sum[2] = nth(sum, 2) + nth(of.data, at + 2) * covers;
+          sum[3] = nth(sum, 3) + covers;
         }
       }
       if (sum[3]) {
-        made.data[to] = sum[0] / sum[3];
-        made.data[to + 1] = sum[1] / sum[3];
-        made.data[to + 2] = sum[2] / sum[3];
+        made.data[to] = nth(sum, 0) / sum[3];
+        made.data[to + 1] = nth(sum, 1) / sum[3];
+        made.data[to + 2] = nth(sum, 2) / sum[3];
         made.data[to + 3] = sum[3] / ((bottom - top) * (right - left));
       }
     }
@@ -127,11 +128,11 @@ export function smallerPixels(of: Pixels, width: number, height: number): Pixels
 export function onWhite(of: Pixels): Pixels {
   let made: Pixels | undefined;
   for (let at = 0; at < of.data.length; at += 4) {
-    const covers = of.data[at + 3];
+    const covers = nth(of.data, at + 3);
     if (covers < 255) {
       made ??= { ...of, data: of.data.slice() };
       for (let part = at; part < at + 3; part++) {
-        made.data[part] = (of.data[part] * covers + 255 * (255 - covers)) / 255;
+        made.data[part] = (nth(of.data, part) * covers + 255 * (255 - covers)) / 255;
       }
       made.data[at + 3] = 255;
     }

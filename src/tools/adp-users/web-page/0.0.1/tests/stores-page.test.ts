@@ -6,7 +6,7 @@ import type { Item, ProjectStorage } from '../../../../../core/storage';
 import type { PageDocument } from '../document';
 import { sectionIdOf } from '../document';
 import { named, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
   const { storage, project } = await storesPage();
@@ -143,16 +143,19 @@ test('a web page shows as its three files, written from its document, and a chan
   const lines = (text: string): string[] => text.split('\n');
   const now = await filesOfPage(project, home);
   /* page.html has one line more, the element of the section, after the first section */
-  const at = lines(start['page.html']).findIndex(line => line.startsWith('<section ')) + 1;
+  const at =
+    lines(present(start['page.html'], "start['page.html']")).findIndex(line => line.startsWith('<section ')) + 1;
   assert.deepEqual(
-    lines(now['page.html']),
-    lines(start['page.html']).flatMap((line, i) => (i === at ? [element, line] : [line])),
+    lines(present(now['page.html'], "now['page.html']")),
+    lines(present(start['page.html'], "start['page.html']")).flatMap((line, i) =>
+      i === at ? [element, line] : [line],
+    ),
   );
   /* its .adp has one line more, the line of the section, at the same place among the lines */
-  const first = lines(start['.adp']).indexOf('sections:') + 2;
+  const first = lines(present(start['.adp'], "start['.adp']")).indexOf('sections:') + 2;
   assert.deepEqual(
-    lines(now['.adp']),
-    lines(start['.adp']).flatMap((line, i) =>
+    lines(present(now['.adp'], "now['.adp']")),
+    lines(present(start['.adp'], "start['.adp']")).flatMap((line, i) =>
       i === first
         ? [`  - { id: ${id}, name: "Card grid", type: drop, binding: "Static", refresh: "On load" }`, line]
         : [line],
@@ -182,7 +185,7 @@ test('a web page shows as its three files, written from its document, and a chan
   const bound = structuredClone(
     present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)'),
   ) as PageDocument;
-  bound.sections[0].refresh = 'Every 60 s';
+  nth(bound.sections, 0).refresh = 'Every 60 s';
   await project.content.write(home, bound);
   await storesUntil(() => changedOf(project, home).length === 1, 'one file of the page does not show as changed');
   assert.deepEqual(changedOf(project, home), ['.adp']);

@@ -13,7 +13,7 @@ import { Hostings } from '../client/hostings';
 import { sharesPath } from '../client/documents';
 import { sharedFormOf, sharedKinds } from '../service/forms';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import { commit, realOpened, realUntil as until, Room, write } from '../../../../../../test/support/for-tools';
 import { pageOn, shared } from './collaborate-shared';
 
@@ -47,11 +47,11 @@ test('a Wardley map the host opens as text is a map for the guest, and what each
   };
   const before = JSON.parse(await at.real.onDisk(file)) as typeof doc;
   assert.deepEqual(doc, before);
-  doc.components[1].evolution = 0.123;
+  nth(doc.components, 1).evolution = 0.123;
   await at.project.content.write(map, doc);
   await at.onDisk(file, now => now.includes('0.123'));
   const now = JSON.parse(await at.real.onDisk(file)) as typeof doc;
-  before.components[1].evolution = 0.123;
+  nth(before.components, 1).evolution = 0.123;
   assert.deepEqual(now, before, 'nothing else changed');
   assert.deepEqual(at.refused, []);
 });
@@ -91,7 +91,7 @@ test('a knowledge graph is shared with the views and queries under it', async ()
   const graph = await at.item(root.name);
   await until('the graph', () => !!at.project.content.doc(graph));
   const doc = structuredClone(at.project.content.doc(graph)) as { nodes: Array<{ id: string; name: string }> };
-  doc.nodes[0].name = 'Renamed by Ana';
+  nth(doc.nodes, 0).name = 'Renamed by Ana';
   await at.project.content.write(graph, doc);
   await at.onDisk('ontology/grid-knowledge-graph/graph.adp', now => now.includes('Renamed by Ana'));
   const query = await at.real.item('ontology/grid-knowledge-graph/large-transformers.gql');
@@ -142,7 +142,7 @@ test('a map that is shared by itself is written as the text of its file', async 
   await until('the welcome', () => !!held?.trends.length);
   const was = await real.onDisk(file);
   const doc = structuredClone(held) as NonNullable<typeof held>;
-  doc.trends[0].at = 12.5;
+  nth(doc.trends, 0).at = 12.5;
   ana.changed(doc, 'Move');
   await until('the change on disk', async () => (await real.onDisk(file)) !== was);
   const [before, now] = [was.split('\n'), (await real.onDisk(file)).split('\n')];
@@ -156,7 +156,7 @@ test('the canvas of an application, a project, a component and a link is shared,
     ['service', 'application-service', 'Dispatch service'],
     ['srcproject', 'application-project', 'Planner source'],
     ['tscomponent', 'component-tscript', 'Outage panel'],
-  ];
+  ] as const;
   const at = await shared('field-service-app', '', async real => {
     for (const [name, type, called] of levels) {
       await mkdir(join(real.clone.folder, name));
@@ -177,11 +177,12 @@ test('the canvas of an application, a project, a component and a link is shared,
       'components/design-system/.adp',
     ]);
   });
-  for (const [kind, name] of [
+  for (const found of [
     ...levels.map(([one, , called]) => [one, called]),
     ['mobileapp', 'Technician app'],
     ['tscomponent', 'Design system'],
   ]) {
+    const [kind, name] = leading(found, 2);
     const level = await at.item(name);
     assert.equal(level.kind, kind);
     await until(`the canvas of ${name}`, async () => {

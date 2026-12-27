@@ -24,8 +24,10 @@ interface Entry {
 const KEPT = 50;
 
 /* the one file a command writes and nothing else, where it is such a command */
-const onlyWrite = (done: Done): Extract<Step, { do: 'write' }> | undefined =>
-  done.steps.length === 1 && done.steps[0].do === 'write' ? done.steps[0] : undefined;
+const onlyWrite = (done: Done): Extract<Step, { do: 'write' }> | undefined => {
+  const [step, ...more] = done.steps;
+  return step?.do === 'write' && !more.length ? step : undefined;
+};
 
 /* The commands each account carried out, as its history to undo and redo them. */
 export class Commands implements CommandHistory {
@@ -60,7 +62,7 @@ export class Commands implements CommandHistory {
   }
 
   /* the last command that was not taken back, and the first that was */
-  private next(accountId: string): { undo?: Entry; redo?: Entry } {
+  private next(accountId: string): { undo?: Entry | undefined; redo?: Entry | undefined } {
     const entries = this.of(accountId);
     return { undo: entries.findLast(entry => !entry.undone), redo: entries.find(entry => entry.undone) };
   }

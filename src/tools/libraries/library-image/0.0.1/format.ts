@@ -2,6 +2,7 @@
    whether it moves. A JPEG file may say that it is to be shown turned (its Exif orientation), which every browser
    does, so its size here is the size it is seen at. */
 
+import { nth } from '../../../../core/platform/present';
 export type ImageFormat = 'png' | 'jpeg' | 'gif' | 'bmp';
 
 export interface ImageInfo {
@@ -69,7 +70,7 @@ function bmpInfo(view: DataView): ImageInfo {
 function afterBlocks(bytes: Uint8Array, from: number): number {
   let at = from;
   while (at < bytes.length && bytes[at]) {
-    at += bytes[at] + 1;
+    at += nth(bytes, at) + 1;
   }
   return at + 1;
 }
@@ -77,13 +78,13 @@ function afterBlocks(bytes: Uint8Array, from: number): number {
 const tableOf = (flags: number): number => (flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0);
 function gifInfo(bytes: Uint8Array, view: DataView): ImageInfo {
   let pictures = 0;
-  let at = 13 + tableOf(bytes[10]);
+  let at = 13 + tableOf(bytes[10] ?? 0);
   while (at < bytes.length && pictures < 2) {
     if (bytes[at] === 0x21) {
       at = afterBlocks(bytes, at + 2);
     } else if (bytes[at] === 0x2c) {
       pictures++;
-      at = afterBlocks(bytes, at + 11 + tableOf(bytes[at + 9]));
+      at = afterBlocks(bytes, at + 11 + tableOf(bytes[at + 9] ?? 0));
     } else {
       break;
     }
@@ -128,7 +129,7 @@ export function* jpegParts(bytes: Uint8Array): Generator<{ mark: number; at: num
     if (bytes[at] !== 0xff) {
       return;
     }
-    const mark = bytes[at + 1];
+    const mark = nth(bytes, at + 1);
     if (mark === 0xff) {
       at++;
       continue;

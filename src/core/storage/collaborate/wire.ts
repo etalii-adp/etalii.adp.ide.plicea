@@ -1,6 +1,7 @@
 /* What a collaboration's pages go by when they connect, without the connection itself (channel.ts), which a page loads
    only once it joins a room: the name the rooms are under, the servers it connects through, and the Wire a session
    speaks through (spec 102, research R1, R2, R11). */
+import { nth } from '../../platform/present';
 
 /* the one name every collaboration's rooms are under */
 export const APP_ID = 'plicea.net/collaborate';
@@ -115,7 +116,7 @@ export function sharedViewFor(view: string, connecting: Connecting): string {
   const url = new URL(view);
   url.search = '';
   if (connecting.ownRelays?.length) {
-    url.searchParams.set(RELAY_PARAMETER, connecting.ownRelays[0]);
+    url.searchParams.set(RELAY_PARAMETER, nth(connecting.ownRelays, 0));
   } else if (connecting.relays?.length) {
     url.searchParams.set(RELAYS_PARAMETER, connecting.relays.join(','));
   }

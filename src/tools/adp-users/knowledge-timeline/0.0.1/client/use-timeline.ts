@@ -50,6 +50,7 @@ import {
 } from './operations';
 import { type Finding, NOTHING_TO_ARRANGE, arrange, findingsOf } from './arrange-and-check';
 import { DAY, hasClock, readTime, textLike } from './times';
+import { nth } from '../../../../../core/platform/present';
 
 /* what Timeline shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useTimeline(
@@ -111,7 +112,7 @@ export function useTimeline(
         ? {
             by: (doc, dx, dy) => {
               doc.elements[Number(element.slice(2))] &&
-                moveBy(doc.elements[Number(element.slice(2))], dx / laid.per, Math.round(dy / GRID.row));
+                moveBy(nth(doc.elements, Number(element.slice(2))), dx / laid.per, Math.round(dy / GRID.row));
             },
           }
         : undefined,
@@ -244,7 +245,7 @@ export function useTimeline(
     if (locked || was === undefined || label === was) {
       return;
     }
-    void change(d => void (d.elements[at].label = label));
+    void change(d => void (nth(d.elements, at).label = label));
   };
   drawnNow.current = { doc, run, placeOf };
   /* Draws a connection from an element to the pointer (from its begin: from the pointer to it), and once it is let go
@@ -266,7 +267,9 @@ export function useTimeline(
         }
         moved = true;
         const pointer = onIt(now.clientX, now.clientY);
-        drawBand(backwards ? connectionPath(pointer, into(boxes[at])) : connectionPath(outOf(boxes[at]), pointer));
+        drawBand(
+          backwards ? connectionPath(pointer, into(nth(boxes, at))) : connectionPath(outOf(nth(boxes, at)), pointer),
+        );
       },
       up: now => {
         drawBand(null);
@@ -361,13 +364,13 @@ export function useTimeline(
     const begin = readTime(element.begin);
     return `${begin === undefined ? element.begin : textLike(begin, hasClock(element.begin) ? element.begin : undefined)} · row ${element.row}`;
   };
-  const lone = selecting.ids.length === 1 ? elementAt(doc, selecting.ids[0]) : -1;
+  const lone = selecting.ids.length === 1 ? elementAt(doc, nth(selecting.ids, 0)) : -1;
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const at = placeOfId(doc, id);
     if (at < 0) {
       return undefined;
     }
-    const box = boxes[at];
+    const box = nth(boxes, at);
     return { x: box.left - 4, y: box.middle - GRID.box / 2 - 4, width: box.right - box.left + 8, height: GRID.box + 8 };
   };
   const others = shared?.others ?? [];
@@ -379,13 +382,13 @@ export function useTimeline(
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.dlg #tl-ask')?.select());
   };
   const giveEnd = (at: number): void => {
-    ask('Give it an end', 'End', doc.elements[at].begin, 'Set', end => {
-      const why = whyNotEnd(doc.elements[at], end);
+    ask('Give it an end', 'End', nth(doc.elements, at).begin, 'Set', end => {
+      const why = whyNotEnd(nth(doc.elements, at), end);
       if (why) {
         host.shell.toast(why);
       } else {
         run(d => {
-          d.elements[at].end = end;
+          nth(d.elements, at).end = end;
           return elementKey(at);
         });
       }
@@ -453,7 +456,7 @@ export function useTimeline(
     if (at < 0) {
       return [];
     }
-    const element = doc.elements[at];
+    const element = nth(doc.elements, at);
     const count = connectionsOf(doc, at).length;
     return [
       {
@@ -477,7 +480,7 @@ export function useTimeline(
             disabled: no,
             action: () => {
               run(d => {
-                delete d.elements[at].end;
+                delete nth(d.elements, at).end;
                 return key;
               });
             },

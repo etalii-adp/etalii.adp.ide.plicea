@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import { PRODUCT_CODE, folderOf, manifests } from '../../scripts/winget.mjs';
+import { nth, present } from '../../src/core/platform/present';
 
 const SHA = 'ab'.repeat(32);
 /* what the test reads of a manifest */
@@ -52,15 +53,24 @@ test('every file names its package, its version as text and the schema', () => {
       assert.equal(manifest.ManifestVersion, '1.10.0', name);
     }
   }
-  assert.equal(read('service', '1.0.0')['EtAlii.Adp.Plicea.Service.yaml'].PackageVersion, '1.0.0');
+  assert.equal(
+    present(
+      read('service', '1.0.0')['EtAlii.Adp.Plicea.Service.yaml'],
+      "read('service', '1.0.0')['EtAlii.Adp.Plicea.Service.yaml']",
+    ).PackageVersion,
+    '1.0.0',
+  );
 });
 
 test('the desktop installer is the release asset, silent for the person or with /allusers for everyone', () => {
-  const installer = read('desktop', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Desktop.Preview.installer.yaml'];
+  const installer = present(
+    read('desktop', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Desktop.Preview.installer.yaml'],
+    "read('desktop', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Desktop.Preview.installer.yaml']",
+  );
   assert.equal(installer.InstallerType, 'nullsoft');
   assert.equal(installer.ProductCode, PRODUCT_CODE);
   assert.equal(installer.ReleaseDate, '2026-12-08');
-  assert.equal(installer.Dependencies.PackageDependencies[0].PackageIdentifier, 'Git.Git');
+  assert.equal(nth(installer.Dependencies.PackageDependencies, 0).PackageIdentifier, 'Git.Git');
   assert.deepEqual(
     installer.Installers.map(one => [one.Scope, one.InstallerSwitches.Custom]),
     [
@@ -78,11 +88,14 @@ test('the desktop installer is the release asset, silent for the person or with 
 });
 
 test('the service is one executable, put on the PATH as plicea-service', () => {
-  const installer = read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.installer.yaml'];
+  const installer = present(
+    read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.installer.yaml'],
+    "read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.installer.yaml']",
+  );
   assert.equal(installer.InstallerType, 'portable');
   assert.deepEqual(installer.Commands, ['plicea-service']);
   assert.equal(installer.ProductCode, undefined);
-  assert.equal(installer.Dependencies.PackageDependencies[0].PackageIdentifier, 'Git.Git');
+  assert.equal(nth(installer.Dependencies.PackageDependencies, 0).PackageIdentifier, 'Git.Git');
   assert.deepEqual(installer.Installers, [
     {
       Architecture: 'x64',
@@ -94,9 +107,24 @@ test('the service is one executable, put on the PATH as plicea-service', () => {
 });
 
 test('only a release package has a moniker, and a preview says it is one', () => {
-  assert.equal(read('desktop', '0.2.0')['EtAlii.Adp.Plicea.Desktop.locale.en-US.yaml'].Moniker, 'plicea');
-  assert.equal(read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.locale.en-US.yaml'].Moniker, 'plicea-service');
-  const preview = read('service', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Service.Preview.locale.en-US.yaml'];
+  assert.equal(
+    present(
+      read('desktop', '0.2.0')['EtAlii.Adp.Plicea.Desktop.locale.en-US.yaml'],
+      "read('desktop', '0.2.0')['EtAlii.Adp.Plicea.Desktop.locale.en-US.yaml']",
+    ).Moniker,
+    'plicea',
+  );
+  assert.equal(
+    present(
+      read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.locale.en-US.yaml'],
+      "read('service', '0.2.0')['EtAlii.Adp.Plicea.Service.locale.en-US.yaml']",
+    ).Moniker,
+    'plicea-service',
+  );
+  const preview = present(
+    read('service', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Service.Preview.locale.en-US.yaml'],
+    "read('service', '0.1.3-preview.6')['EtAlii.Adp.Plicea.Service.Preview.locale.en-US.yaml']",
+  );
   assert.equal(preview.Moniker, undefined);
   assert.equal(preview.PackageName, 'Plicea Service Preview');
   assert.equal(preview.License, 'Apache-2.0');

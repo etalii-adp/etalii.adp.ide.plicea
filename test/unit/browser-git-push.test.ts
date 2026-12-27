@@ -145,7 +145,7 @@ test('a push reaches a stand-in of each listed hosting service through the relay
     ['dev.azure.com', '/contoso/Harbour/_git/tides', 'azure'],
     ['gitlab.com', '/dana/shop.git', 'oauth2'],
     ['bitbucket.org', '/dana/shop.git', 'x-token-auth'],
-  ]) {
+  ] as const) {
     const standIn = await startHostingStandIn({ path, token: TOKEN });
     const passage = await relayedHost(standIn.url, host);
     const credentials = new Credentials(memoryTokens());

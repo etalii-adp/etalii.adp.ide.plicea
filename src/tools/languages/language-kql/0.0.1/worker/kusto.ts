@@ -42,7 +42,19 @@ interface Kusto {
   };
   readonly Editor: {
     readonly CodeScript: { From$1: (text: string, globals: KustoGlobals) => KustoScript };
-    readonly CompletionKind: Readonly<Record<string, number>>;
+    readonly CompletionKind: Readonly<
+      Record<
+        | 'Column'
+        | 'Table'
+        | 'BuiltInFunction'
+        | 'LocalFunction'
+        | 'DatabaseFunction'
+        | 'AggregateFunction'
+        | 'Parameter'
+        | 'Variable',
+        number
+      >
+    >;
   };
 }
 

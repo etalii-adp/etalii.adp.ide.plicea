@@ -30,7 +30,7 @@ export const Markdown = ({
   tick,
 }: {
   lines: readonly Line[];
-  tick?: (box: number, checked: boolean) => void;
+  tick?: ((box: number, checked: boolean) => void) | undefined;
 }): VNode => (
   <>
     {lines.map(line => {

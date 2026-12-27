@@ -13,6 +13,7 @@ import {
 import { type Document, type LineCounter, type Node, type Pair, isMap, isScalar, isSeq } from 'yaml';
 import { type Path, isPlainMap } from './splice';
 import { eventOf } from './events';
+import { nth } from '../../../../../../core/platform/present';
 
 const JOB_KEYS = [
   'name',
@@ -302,7 +303,9 @@ export function checkJob(checked: Checked, workflow: Workflow, job: Job, value: 
     checkStep(checked, job, step, (value.steps as unknown[])[step.at], ids);
   });
   /* what a job reads of another it does not wait for is empty */
-  const spoken = new Set([...JSON.stringify(value).matchAll(/\bneeds\.([A-Za-z_][\w-]*)/g)].map(match => match[1]));
+  const spoken = new Set(
+    [...JSON.stringify(value).matchAll(/\bneeds\.([A-Za-z_][\w-]*)/g)].map(match => nth(match, 1)),
+  );
   for (const read of spoken) {
     if (!job.needs.includes(read)) {
       checked.say(

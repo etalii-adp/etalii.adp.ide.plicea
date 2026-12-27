@@ -15,6 +15,7 @@ import { Agent as HttpAgent, type IncomingMessage, request as httpRequest } from
 import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib';
 import { Agent as HttpsAgent, request as httpsRequest } from 'node:https';
 import type { HttpAnswered, HttpAsked } from '../../../../../core/platform/service/tool-service';
+import { leading, nth } from '../../../../../core/platform/present';
 
 export type Pairs = Array<readonly [string, string]>;
 
@@ -28,13 +29,13 @@ const OWN_NETS = {
 const OWN = new BlockList();
 for (const family of ['ipv4', 'ipv6'] as const) {
   for (const net of OWN_NETS[family].split(' ')) {
-    const [address, bits] = net.split('/');
+    const [address, bits] = leading(net.split('/'), 2);
     OWN.addSubnet(address, Number(bits), family);
   }
 }
 /** Whether an address is one of a network of one's own, and no public one. */
 export const isOwnAddress = (address: string): boolean =>
-  OWN.check(address.split('%')[0], isIP(address) === 6 ? 'ipv6' : 'ipv4');
+  OWN.check(nth(address.split('%'), 0), isIP(address) === 6 ? 'ipv6' : 'ipv4');
 
 export const bare = (host: string): string => host.replace(/^\[|\]$/g, '');
 const refusedAs = (host: string): Error =>

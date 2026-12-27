@@ -14,7 +14,7 @@ import { Status } from '../titlebar.tsx';
 import { levelOf } from '../open';
 import { menuAt } from '../../popups';
 import { toggle } from '../docks';
-import { nonEmpty } from '../../../../platform/present';
+import { nonEmpty, present } from '../../../../platform/present';
 
 /* the errors the status bar counted when it was drawn last, and how many times they grew in number since the page
    started: each time, the button that opens the Problems draws the eye again */
@@ -37,7 +37,11 @@ export function renderStatus(): void {
   const { branch, behind, ahead, fetched: when } = openedProject().git;
   const note = storageNote();
   const tab = tabOf(item);
-  const code = tab ? false : item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
+  const code = tab
+    ? false
+    : item.pseudo
+      ? !item.entries && !binary(item)
+      : present(KINDS[item.kind], 'KINDS[item.kind]').tool === 'code';
   /* the language of a file whose text shows: one of a tool of text, or one another tool shows as its text now */
   const asText = code || (!tab && !item.pseudo && viewOf(item) === 'text');
   const language = (asText && !tab && languagePart()?.status(pathIn(item))) || null;

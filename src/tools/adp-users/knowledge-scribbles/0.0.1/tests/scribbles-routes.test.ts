@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LINE_ENDS, ROUTES } from '../document';
 import { distanceTo, markOf, middleOf, routed, type RouteEnd, STUB, type Vector } from '../client/routes';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const RIGHT: Vector = [1, 0];
 const LEFT: Vector = [-1, 0];
@@ -18,7 +19,7 @@ const commands = (d: string): string => d.replace(/[^A-Za-z]/g, '');
 const steps = (points: readonly number[]): Array<[number, number]> => {
   const all: Array<[number, number]> = [];
   for (let i = 0; i + 3 < points.length; i += 2) {
-    all.push([points[i + 2] - points[i], points[i + 3] - points[i + 1]]);
+    all.push([nth(points, i + 2) - nth(points, i), nth(points, i + 3) - nth(points, i + 1)]);
   }
   return all;
 };
@@ -44,7 +45,7 @@ test('a straight line is one line from end to end, whatever its ends leave in, a
 test('a curve is one cubic Bézier curve whose handles leave each end in the direction of its anchor', () => {
   const route = routed('curve', at(0, 0, RIGHT), at(100, 50, LEFT));
   assert.equal(commands(route.d), 'MC');
-  const [x0, y0, ax, ay, bx, by, x1, y1] = numbers(route.d);
+  const [x0, y0, ax, ay, bx, by, x1, y1] = leading(numbers(route.d), 8);
   assert.deepEqual([x0, y0, x1, y1], [0, 0, 100, 50]);
   assert.ok(ay === 0 && ax > 0, 'the first handle lies to the right of the begin');
   assert.ok(by === 50 && bx < 100, 'the second handle lies to the left of the end');
@@ -61,7 +62,10 @@ test('a curve is one cubic Bézier curve whose handles leave each end in the dir
 test('a curve between two loose ends is straight, and one end that is attached bends it', () => {
   const loose = routed('curve', at(0, 0), at(100, 40));
   for (let i = 0; i < loose.points.length; i += 2) {
-    assert.ok(near(loose.points[i + 1], loose.points[i] * 0.4, 0.01), 'a point beside the line between the ends');
+    assert.ok(
+      near(nth(loose.points, i + 1), nth(loose.points, i) * 0.4, 0.01),
+      'a point beside the line between the ends',
+    );
   }
   const half = routed('curve', at(0, 0, DOWN), at(100, 0));
   assert.ok(half.middle[1] > 5, 'a curve that leaves downwards lies under the line between its ends');
@@ -136,7 +140,7 @@ test('an angled line is right angles wherever its ends are and whatever they lea
         [300, 0],
         [0, -300],
         [5, 5],
-      ]) {
+      ] as const) {
         const { points } = routed('angled', at(0, 0, leaves), at(x, y, comes));
         const said = `from 0,0 ${JSON.stringify(leaves)} to ${x},${y} ${JSON.stringify(comes)}: ${points.join(' ')}`;
         assert.deepEqual(
@@ -154,9 +158,9 @@ test('an angled line is right angles wherever its ends are and whatever they lea
         }
         /* it leaves the begin in its direction, and comes to the end against the direction of the end */
         if (leaves) {
-          assert.deepEqual([Math.sign(parts[0][0]) || 0, Math.sign(parts[0][1]) || 0], [...leaves], said);
+          assert.deepEqual([Math.sign(nth(parts, 0)[0]) || 0, Math.sign(nth(parts, 0)[1]) || 0], [...leaves], said);
         }
-        const last = parts[parts.length - 1];
+        const last = nth(parts, parts.length - 1);
         if (comes) {
           assert.deepEqual([Math.sign(last[0]) || 0, Math.sign(last[1]) || 0], [-comes[0] || 0, -comes[1] || 0], said);
         }
@@ -191,8 +195,11 @@ test('a line is drawn short of an end by what its mark needs, and still points t
     const short = routed(route, at(0, 0, RIGHT), at(200, 100, LEFT), { backBegin: 10, backEnd: 12 });
     assert.deepEqual(short.points, whole.points, `${route}: the route is as long as it was`);
     const [is, was] = [numbers(short.d), numbers(whole.d)];
-    assert.ok(near(Math.hypot(is[0] - was[0], is[1] - was[1]), 10, 0.2), `${route}: the begin, ${short.d}`);
-    const [ix, iy, wx, wy] = [...is.slice(-2), ...was.slice(-2)];
+    assert.ok(
+      near(Math.hypot(nth(is, 0) - nth(was, 0), nth(is, 1) - nth(was, 1)), 10, 0.2),
+      `${route}: the begin, ${short.d}`,
+    );
+    const [ix, iy, wx, wy] = leading([...is.slice(-2), ...was.slice(-2)], 4);
     assert.ok(near(Math.hypot(ix - wx, iy - wy), 12, 0.2), `${route}: the end, ${short.d}`);
     assert.deepEqual([short.begin.x, short.begin.y, short.end.x, short.end.y], [0, 0, 200, 100], route);
     assert.equal(commands(short.d), commands(whole.d), route);

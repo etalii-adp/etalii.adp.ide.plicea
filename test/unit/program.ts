@@ -43,7 +43,7 @@ export const SILENT: Watcher = () => () => undefined;
 export async function program(
   given: {
     watching?: Workspace['watching'];
-    says?: (text: string) => void;
+    says?: ((text: string) => void) | undefined;
     started?: Workspace['started'];
     /* true for a program that is set up: it has a data folder, in which every account gets its folder (spec 101) */
     dataFolder?: boolean;

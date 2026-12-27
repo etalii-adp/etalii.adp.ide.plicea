@@ -10,7 +10,7 @@ import { addMark, addSlur, removeMarks, setDuration, toRests, transpose } from '
 import { durationText, type Edited, type Texts } from '../format/settled';
 import { readLily } from '../format/syntax';
 import { ownerOf, scoreOf, showAhead } from './shared';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* a file beside the score that a change rewrites: the level whose folder it is in, its path from there, its new text
    and the version it was read as */
@@ -87,8 +87,8 @@ function writtenSince(id: string, kept: string): string {
   const edits = lastWritten.get(id) ?? [];
   let text = kept;
   for (let at = edits.findIndex(one => one.from === text); at >= 0 && at < edits.length; at++) {
-    if (edits[at].from === text) {
-      text = edits[at].to;
+    if (nth(edits, at).from === text) {
+      text = nth(edits, at).to;
     }
   }
   return text;

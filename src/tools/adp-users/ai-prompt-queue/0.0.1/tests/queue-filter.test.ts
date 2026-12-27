@@ -16,6 +16,7 @@ import {
 } from '../client/filter';
 import { readQueue } from '../client/queue';
 import { EXAMPLE } from './queue-example';
+import { nth } from '../../../../../core/platform/present';
 
 const queue = readQueue(EXAMPLE);
 const shown = (filter: Partial<QueueFilter>, kept?: ReadonlySet<string>): string[] =>
@@ -45,7 +46,7 @@ test('the search finds the type and the prompt, ignoring case, within the tab', 
 });
 
 test('an entry added while a tab or a search leaves entries out stays in sight', () => {
-  const kept = new Set([queue.entries[0].key]);
+  const kept = new Set([nth(queue.entries, 0).key]);
   assert.deepEqual(shown({ tab: 'prepared' }, kept), ['Fix', 'Feature', '(none)']);
 });
 
@@ -60,7 +61,7 @@ test('what the browser kept is read again, and what is not a filter is none', ()
     filterOf({ match: 'any', search: 'x', conditions: [{ on: 'status', operator: 'is', values: ['prepared'] }] }),
     { tab: 'all', search: 'x', sort: 'none' },
   );
-  assert.equal(keeps(NO_FILTER, queue.entries[0]), true);
+  assert.equal(keeps(NO_FILTER, nth(queue.entries, 0)), true);
 });
 
 test('a width of the Type column kept in the browser is read again within its bounds', () => {

@@ -4,7 +4,7 @@
    folder. A tool the pages show has a client/ folder too, with its view, its styles and the language of its files,
    and the shape of what it keeps beside them. These tests hold the folders to the catalogue and to the files the example writes. One schema
    holds every other, made from them (all-schemas.ts), as no committed file names every tool (etalii.adp spec 110). */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import Ajv2020 from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import assert from 'node:assert/strict';
@@ -86,7 +86,7 @@ interface Schema {
 }
 /* what they read and change of a settings file; what a change makes wrong is left open */
 interface SettingsFile {
-  id?: string;
+  id?: string | undefined;
   name?: string;
   kind?: string;
   shape?: string;
@@ -347,7 +347,7 @@ const importedIn = (folder: string): readonly string[] =>
     .map(path => path.replaceAll('\\', '/'))
     .filter(path => /\.tsx?$/.test(path) && !path.startsWith('tests/'))
     .flatMap(path =>
-      [...readFileSync(`${at(folder)}/${path}`, 'utf8').matchAll(/\bfrom '(\.[^']*)'/g)].map(([, named]) =>
+      [...readFileSync(`${at(folder)}/${path}`, 'utf8').matchAll(/\bfrom '(\.[^']*)'/g)].map(([, named = '']) =>
         posix.join(posix.dirname(path), named).replace(/\.tsx?$/, ''),
       ),
     );
@@ -459,7 +459,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
         continue;
       }
       assert.deepEqual(
-        strays(folder, capability, CAPABILITIES[name]),
+        strays(folder, capability, present(CAPABILITIES[name], 'CAPABILITIES[name]')),
         [],
         `${folder}/${capability} holds a file no tool has there`,
       );
@@ -655,7 +655,7 @@ const NAMED_COLOURS =
 export const coloursAndFontsIn = (css: string): string[] => {
   const found: string[] = [];
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [, property, value] of plain.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
+  for (const [, property = '', value = ''] of plain.matchAll(/(?:^|[;{])\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
     const said = `${property}: ${value.trim()}`;
     if (/#[0-9a-f]{3,8}\b/i.test(value) || /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i.test(value)) {
       found.push(said);
@@ -778,12 +778,15 @@ test('a settings schema is of the kind the catalogue names, and the common parts
   const parts = present(common.$defs, 'common.$defs');
   /* which tools there are is what the build has: no committed schema lists them */
   for (const tool of TOOLS) {
-    assert.match(tool, new RegExp(present(parts.tool.pattern, 'its pattern')));
+    assert.match(tool, new RegExp(present(present(parts.tool, 'parts.tool').pattern, 'its pattern')));
   }
-  assert.ok(!('enum' in parts.tool));
-  assert.deepEqual(parts.noteColour.enum, OPTIONS['note-colours']);
+  assert.ok(!('enum' in present(parts.tool, 'parts.tool')));
+  assert.deepEqual(present(parts.noteColour, 'parts.noteColour').enum, OPTIONS['note-colours']);
   for (const kind of KINDS) {
-    assert.match(present(kind.type, 'kind.type'), new RegExp(present(parts.kind.pattern, 'its pattern')));
+    assert.match(
+      present(kind.type, 'kind.type'),
+      new RegExp(present(present(parts.kind, 'parts.kind').pattern, 'its pattern')),
+    );
   }
 });
 
@@ -943,12 +946,17 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     [
       'a note in a colour nobody knows',
       'area',
-      file => (notesOf(file)[0].colour = 'pink'),
+      file => (nth(notesOf(file), 0).colour = 'pink'),
       file => notesOf(file).length > 0,
     ],
-    ['a note that is too narrow', 'area', file => (notesOf(file)[0].box.width = 100), file => notesOf(file).length > 0],
-    ['a note without a moment', 'area', file => delete notesOf(file)[0].at, file => notesOf(file).length > 0],
-    ['a note without an id', 'area', file => delete notesOf(file)[0].note, file => notesOf(file).length > 0],
+    [
+      'a note that is too narrow',
+      'area',
+      file => (nth(notesOf(file), 0).box.width = 100),
+      file => notesOf(file).length > 0,
+    ],
+    ['a note without a moment', 'area', file => delete nth(notesOf(file), 0).at, file => notesOf(file).length > 0],
+    ['a note without an id', 'area', file => delete nth(notesOf(file), 0).note, file => notesOf(file).length > 0],
     ['an arrow to nothing', 'group', file => onCanvas(file).push({ from: id })],
     ['a link in an area', 'area', file => (file.link = { repository: 'https://example.org/a.git', ref: 'main' })],
     [
@@ -1061,7 +1069,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
   };
   const group: Settings = {
     ...base,
-    id: ids[0],
+    id: nth(ids, 0),
     name: 'Data',
     kind: 'adp/structure-group@0.0.1',
     icon: 'database',
@@ -1070,9 +1078,9 @@ test('what is written for a folder on disk is what the schema of its kind allows
     showAllFiles: true,
     accepts: ['adp/data-query-sql', 'adp/structure-link'],
     children: [
-      { id: ids[1], folder: 'meter-readings' },
+      { id: nth(ids, 1), folder: 'meter-readings' },
       {
-        id: ids[2],
+        id: nth(ids, 2),
         file: 'outage-report.sql',
         name: 'Outage report',
         kind: 'adp/data-query-sql@0.0.1',
@@ -1081,10 +1089,10 @@ test('what is written for a folder on disk is what the schema of its kind allows
       },
     ],
     canvas: [
-      { place: ids[1], x: 10, y: 20.5 },
-      { from: ids[1], to: ids[2] },
+      { place: nth(ids, 1), x: 10, y: 20.5 },
+      { from: nth(ids, 1), to: nth(ids, 2) },
       {
-        note: ids[0],
+        note: nth(ids, 0),
         by: 'A person',
         at: '2026-12-01T20:00:00Z',
         colour: 'yellow',
@@ -1098,7 +1106,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
   const link = settingsOf(toolNamed('link'));
   const own: Settings = {
     ...base,
-    id: ids[0],
+    id: nth(ids, 0),
     name: 'Design system',
     kind: 'adp/structure-link@0.0.1',
     link: { repository: '.' },
@@ -1118,7 +1126,7 @@ test('what is written for a folder on disk is what the schema of its kind allows
 });
 
 test("what is placed in what is the system's rules among the system tools, and otherwise what a level accepts", () => {
-  const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
+  const [solution, area, group, file, link] = leading(['solution', 'area', 'group', 'file', 'link'].map(toolNamed), 5);
   const holdsFiles = SAID.filter(kind => kind.holdsFiles).map(kind => `adp/${kind.called}`);
   const holdsGroups = SAID.filter(kind => kind.holdsGroups).map(kind => `adp/${kind.called}`);
   assert.equal(holdsFiles.length, 20);
@@ -1199,7 +1207,7 @@ test("the system's rules allow what the catalogue, the example and the recipes o
   pair('solution', 'area', 'a new project');
   assert.ok(pairs.size > 80, 'fewer pairs were found than there are');
   for (const [key, from] of pairs) {
-    const [parent, child] = key.split(' > ');
+    const [parent, child] = leading(key.split(' > '), 2);
     assert.ok(placedIn(parent, child), `${key} is against the system's rules, and ${from} has it`);
   }
 });

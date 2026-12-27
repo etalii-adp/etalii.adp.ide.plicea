@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { annotationsOf } from './tools/agent-tools';
 import type { AgentTools } from './tools';
 import { base64Of } from '../../../platform/base64';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 import { asText } from '../../../platform/as-text';
 
 /* the versions of MCP this server speaks, the latest first */
@@ -29,8 +29,8 @@ interface Message {
 
 /* The MCP server through which an outside agent uses the agent functions of the tools of a project. */
 export class McpServer {
-  private server?: Server;
-  private port?: Promise<number>;
+  private server?: Server | undefined;
+  private port?: Promise<number> | undefined;
   private readonly bound = new Map<string, AgentTools>();
   /* the streams the clients of a session keep open to be told on, by the session's secret */
   private readonly streams = new Map<string, Set<ServerResponse>>();
@@ -104,7 +104,7 @@ export class McpServer {
       send(403);
       return;
     }
-    const token = /^\/mcp\/([0-9a-f]{48})$/.exec((request.url ?? '').split('?')[0])?.[1];
+    const token = /^\/mcp\/([0-9a-f]{48})$/.exec(nth((request.url ?? '').split('?'), 0))?.[1];
     const tools = token ? this.bound.get(token) : undefined;
     if (!tools) {
       send(404);

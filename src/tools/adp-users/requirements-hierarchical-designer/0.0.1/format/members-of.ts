@@ -1,6 +1,7 @@
 /* What an operation on the requirements is given, and the items and requirements it may name. */
 import { type Body, type Word, lowerAscii } from './body';
 import { COLOURS, INITIAL, type Registration, blockOf } from './registration';
+import { present } from '../../../../../core/platform/present';
 
 export interface Texts {
   body: string;
@@ -15,8 +16,8 @@ export interface Texts {
 
 export interface Applied {
   /* the texts that changed; absent where they did not */
-  body?: string;
-  registration?: string;
+  body?: string | undefined;
+  registration?: string | undefined;
   /* why nothing was changed, or absent */
   refusal?: string;
   /* what the change is called in Undo */
@@ -87,7 +88,7 @@ export function membersOf(body: Body, registration: Registration, block: List['b
       implicit,
     });
   };
-  for (const [name, colour] of stored ?? INITIAL[block]) {
+  for (const [name, colour] of stored ?? present(INITIAL[block], 'INITIAL[block]')) {
     add(name, colour, false);
   }
   for (const entry of body.entries) {

@@ -15,7 +15,7 @@ export interface BranchLine {
   current?: boolean;
   icon?: string;
   /* how many commits it has to take in and to push */
-  hint?: string;
+  hint?: string | undefined;
   actions?: MenuEntry[];
 }
 

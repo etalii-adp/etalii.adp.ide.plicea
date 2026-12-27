@@ -4,6 +4,7 @@
 import kept from './letters.json';
 import type { Pixels } from './pixels';
 import { knownAs } from '../../../../core/platform/fields';
+import { leading, nth } from '../../../../core/platform/present';
 
 export type Place = readonly [x: number, y: number];
 export type Outline = readonly Place[];
@@ -19,7 +20,7 @@ export function fill({ width, height, data }: Pixels, outlines: readonly Outline
   const edges: Array<{ top: number; bottom: number; x: number; slope: number; way: 1 | -1 }> = [];
   for (const outline of outlines) {
     for (const [at, [x, y]] of outline.entries()) {
-      const [toX, toY] = outline[(at + 1) % outline.length];
+      const [toX, toY] = nth(outline, (at + 1) % outline.length);
       if (y !== toY) {
         const down = y < toY;
         edges.push({
@@ -41,21 +42,21 @@ export function fill({ width, height, data }: Pixels, outlines: readonly Outline
     }
     const [first, last] = [Math.floor(left), Math.floor(right)];
     if (first === last) {
-      covers[first] += right - left;
+      covers[first] = nth(covers, first) + (right - left);
       return;
     }
-    covers[first] += first + 1 - left;
+    covers[first] = nth(covers, first) + (first + 1 - left);
     for (let x = first + 1; x < last; x++) {
-      covers[x]++;
+      covers[x] = nth(covers, x) + 1;
     }
-    covers[last] += right - last;
+    covers[last] = nth(covers, last) + (right - last);
   };
   const bottom = Math.min(height, Math.ceil(edges.reduce((most, edge) => Math.max(most, edge.bottom), 0)));
   let next = 0;
   let active: typeof edges = [];
   for (let row = Math.max(0, Math.floor(edges[0]?.top ?? 0)); row < bottom; row++) {
-    while (next < edges.length && edges[next].top < row + 1) {
-      active.push(edges[next++]);
+    while (next < edges.length && nth(edges, next).top < row + 1) {
+      active.push(nth(edges, next++));
     }
     active = active.filter(edge => edge.bottom > row);
     if (!active.length) {
@@ -77,7 +78,7 @@ export function fill({ width, height, data }: Pixels, outlines: readonly Outline
       }
     }
     for (let x = 0; x < width; x++) {
-      const share = Math.min(1, covers[x] / LINES);
+      const share = Math.min(1, nth(covers, x) / LINES);
       if (share > 0) {
         blend(data, (row * width + x) * 4, paint, share);
       }
@@ -86,10 +87,10 @@ export function fill({ width, height, data }: Pixels, outlines: readonly Outline
 }
 /* puts a colour over a pixel, which it covers for a share */
 function blend(data: Uint8ClampedArray, at: number, paint: readonly number[], share: number): void {
-  const under = (data[at + 3] / 255) * (1 - share);
+  const under = (nth(data, at + 3) / 255) * (1 - share);
   const all = share + under;
   for (let part = 0; part < 3; part++) {
-    data[at + part] = (paint[part] * share + data[at + part] * under) / all;
+    data[at + part] = (nth(paint, part) * share + nth(data, at + part) * under) / all;
   }
   data[at + 3] = all * 255;
 }
@@ -108,8 +109,8 @@ export function stroke(places: readonly Place[], thick: number, closed = false):
   const made: Outline[] = places.map(([x, y]) => ellipse(x, y, half, half));
   const ends = closed ? places.length : places.length - 1;
   for (let at = 0; at < ends; at++) {
-    const [x, y] = places[at];
-    const [toX, toY] = places[(at + 1) % places.length];
+    const [x, y] = nth(places, at);
+    const [toX, toY] = nth(places, (at + 1) % places.length);
     const length = Math.hypot(toX - x, toY - y);
     if (length) {
       const [across, down] = [((toY - y) / length) * half, ((x - toX) / length) * half];
@@ -166,9 +167,10 @@ export function textOutlines(line: string, x: number, y: number, size: number): 
   for (const letter of line) {
     const [advance, outline] = LETTERS[letter] ?? [0, ''];
     let last: Place = [0, 0];
-    for (const [, how, given] of outline.matchAll(/([MLQ])([^MLQ]*)/g)) {
+    for (const found of outline.matchAll(/([MLQ])([^MLQ]*)/g)) {
+      const [, how, given] = leading(found, 3);
       const at = given.split(' ').map(Number);
-      const place = (nth: number): Place => [across + at[nth] * scale, foot + at[nth + 1] * scale];
+      const place = (from: number): Place => [across + nth(at, from) * scale, foot + nth(at, from + 1) * scale];
       if (how === 'M') {
         made.push([]);
       }

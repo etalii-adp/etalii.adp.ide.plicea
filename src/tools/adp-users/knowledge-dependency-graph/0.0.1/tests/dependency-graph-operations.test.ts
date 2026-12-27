@@ -24,7 +24,7 @@ import {
 import { dependencyCurve, laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { newExampleFile } from '../disk/starter';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
@@ -50,9 +50,9 @@ test('a height is on the row nearest it, halves away from 0, and never -0', () =
 test('a node moves across freely and onto the row nearest to where it went', () => {
   const doc = graph();
   moveNode(doc, 0, 33.4, 31);
-  assert.deepEqual([doc.elements[0].x, doc.elements[0].row], [33.4, 1]);
+  assert.deepEqual([nth(doc.elements, 0).x, nth(doc.elements, 0).row], [33.4, 1]);
   moveNode(doc, 0, 0, -100);
-  assert.equal(doc.elements[0].row, -1);
+  assert.equal(nth(doc.elements, 0).row, -1);
 });
 
 test('Tab adds a node 240 to the right on its row, and Enter one at its x a row down', () => {
@@ -60,7 +60,9 @@ test('Tab adds a node 240 to the right on its row, and Enter one at its x a row 
   const right = addRight(doc, 1);
   const below = addBelow(doc, 1);
   assert.deepEqual(
-    [right, below].map(element => doc.elements[Number(element.slice(2))]).map(node => [node.label, node.x, node.row]),
+    [right, below]
+      .map(element => nth(doc.elements, Number(element.slice(2))))
+      .map(node => [node.label, node.x, node.row]),
     [
       ['New node', 480, 0],
       ['New node', 240, 1],
@@ -77,19 +79,19 @@ test('a dependency is made once between two nodes, never of a node on itself, an
   assert.equal(whyNotDependency(doc, 'api', 'ghost'), 'Both ends of a dependency must be nodes of this graph.');
   assert.equal(addDependency(doc, 2, 2), '');
   assert.equal(addDependency(doc, 2, 0), 'd.2');
-  assert.deepEqual(doc.relations[2].from, 'db');
+  assert.deepEqual(nth(doc.relations, 2).from, 'db');
   turn(doc, 2);
-  assert.deepEqual([doc.relations[2].from, doc.relations[2].to], ['api', 'db']);
+  assert.deepEqual([nth(doc.relations, 2).from, nth(doc.relations, 2).to], ['api', 'db']);
 });
 
 test('a dependency let go on the empty canvas makes the node there too: from the right anchor what it depends on, from the left what depends on it', () => {
   const doc = graph();
   const made = addDependencyToNew(doc, 0, true, { x: 700, y: 125 });
-  const node = doc.elements[Number(made.slice(2))];
+  const node = nth(doc.elements, Number(made.slice(2)));
   assert.deepEqual([node.label, node.x, node.row], ['New node', 700, 2]);
   assert.deepEqual(present(doc.relations.at(-1), 'doc.relations.at(-1)').from, 'api');
   assert.deepEqual(present(doc.relations.at(-1), 'doc.relations.at(-1)').to, node.id);
-  const other = doc.elements[Number(addDependencyToNew(doc, 0, false, { x: -300, y: 0 }).slice(2))];
+  const other = nth(doc.elements, Number(addDependencyToNew(doc, 0, false, { x: -300, y: 0 }).slice(2)));
   assert.deepEqual(
     [
       present(doc.relations.at(-1), 'doc.relations.at(-1)').from,
@@ -114,10 +116,10 @@ test('a node is taken away with every dependency attached to it, and a label typ
     [],
   );
   relabel(again, 'n.0', '  ');
-  assert.equal(again.elements[0].label, 'New node');
+  assert.equal(nth(again.elements, 0).label, 'New node');
   const labelled = graph();
   relabel(labelled, 'd.0', '');
-  assert.equal(labelled.relations[0].label, undefined);
+  assert.equal(nth(labelled.relations, 0).label, undefined);
 });
 
 test('what is wrong with a graph is found as ADP finds it, ids first, then each dependency', () => {
@@ -144,7 +146,10 @@ test('what is wrong with a graph is found as ADP finds it, ids first, then each 
       ['dependencies.self-dependency', 'd.1'],
     ],
   );
-  assert.equal(findingsOf(doc)[3].message, "A dependency names 'ghost', and no node with that id is in this graph.");
+  assert.equal(
+    nth(findingsOf(doc), 3).message,
+    "A dependency names 'ghost', and no node with that id is in this graph.",
+  );
   assert.deepEqual(findingsOf(graph()), []);
 });
 
@@ -187,11 +192,11 @@ test('a graph from before is read as one of now: what it needs to its right, on 
   assert.deepEqual(
     now.relations.map(relation => [relation.from, relation.to]),
     [
-      [now.elements[1].id, now.elements[0].id],
-      [now.elements[2].id, now.elements[1].id],
+      [nth(now.elements, 1).id, nth(now.elements, 0).id],
+      [nth(now.elements, 2).id, nth(now.elements, 1).id],
     ],
   );
-  assert.equal(READS.depgraph(earlier), undefined, 'the tool reads a graph from before');
+  assert.equal(present(READS.depgraph, 'READS.depgraph')(earlier), undefined, 'the tool reads a graph from before');
   assert.equal(current(graph()).elements.length, 3);
   const held = standIn<DependencyDocument>(structuredClone(earlier));
   upgrade(held);
@@ -199,6 +204,6 @@ test('a graph from before is read as one of now: what it needs to its right, on 
 });
 
 test('what a new graph starts with is read by its tool and has nothing wrong with it', () => {
-  assert.equal(READS.depgraph(newExampleFile()), undefined);
+  assert.equal(present(READS.depgraph, 'READS.depgraph')(newExampleFile()), undefined);
   assert.deepEqual(findingsOf(newExampleFile()), []);
 });

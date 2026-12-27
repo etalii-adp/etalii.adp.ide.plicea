@@ -75,11 +75,12 @@ async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWind
         ids.set(item.name, item.id);
       }
     }
-    if (named.tabs.every(name => ids.has(name)) && ids.has(named.selected) && ids.has(named.document)) {
+    const [selectedId, documentId] = [ids.get(named.selected), ids.get(named.document)];
+    if (named.tabs.every(name => ids.has(name)) && selectedId !== undefined && documentId !== undefined) {
       const known = (names: readonly string[]): string[] => names.flatMap(name => ids.get(name) ?? []);
       return create(WorkbenchSnapshotSchema, {
-        selectedId: ids.get(named.selected),
-        documentId: ids.get(named.document),
+        selectedId,
+        documentId,
         tabIds: known(named.tabs),
         expandedIds: known(named.expanded),
       });

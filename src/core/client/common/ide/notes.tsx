@@ -6,7 +6,7 @@ import { StickyNote } from '../tool/shared/note.tsx';
 import type { Format } from '../tool/shared/note';
 import { iconColour, KINDS } from './kinds';
 import type { NoteView, NoteActions } from './notes/free-place';
-import { nonEmpty } from '../../../platform/present';
+import { nonEmpty, present } from '../../../platform/present';
 
 export type { Format };
 
@@ -32,12 +32,19 @@ export const NoteCard = ({
         ...(item
           ? {
               head: {
-                shows: ico(nonEmpty(item.icon) ?? KINDS[item.kind].icon, 'c-' + iconColour(item)),
+                shows: ico(
+                  nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon,
+                  'c-' + iconColour(item),
+                ),
                 title: `${item.name}: its text is its own file`,
                 name: item.name,
               },
               /* a note of an item is not deleted: the item shows as its card again */
-              removal: { do: 'card', title: 'Show as Card', icon: ico(KINDS[item.kind].icon) },
+              removal: {
+                do: 'card',
+                title: 'Show as Card',
+                icon: ico(present(KINDS[item.kind], 'KINDS[item.kind]').icon),
+              },
               /* a note of an item is where arrows to that item end: it is found by its place, as the item's card is */
               data: { i: view.place, of: item.id },
             }

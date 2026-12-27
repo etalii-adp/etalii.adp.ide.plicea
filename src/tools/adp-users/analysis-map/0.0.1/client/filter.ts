@@ -13,7 +13,7 @@ import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { GeoFeature, GeoValue } from '../../../../libraries/library-geo/0.0.1/public';
 import { isWithin, kmFrom } from '../../../../libraries/library-geo/0.0.1/public';
 import { compare, QueryError, reader, trees, word } from '../../../../libraries/library-graph-query/0.0.1/public';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const GRAMMAR = String.raw`
 start: cond
@@ -78,13 +78,13 @@ const operandOf = (tree: Tree): Operand => {
 const filterOf = (tree: Tree): Filter => {
   const parts = trees(tree);
   if (tree.data === 'all') {
-    return { all: [filterOf(parts[0]), filterOf(parts[1])] };
+    return { all: [filterOf(nth(parts, 0)), filterOf(nth(parts, 1))] };
   }
   if (tree.data === 'any') {
-    return { any: [filterOf(parts[0]), filterOf(parts[1])] };
+    return { any: [filterOf(nth(parts, 0)), filterOf(nth(parts, 1))] };
   }
   if (tree.data === 'none') {
-    return { none: filterOf(parts[0]) };
+    return { none: filterOf(nth(parts, 0)) };
   }
   if (tree.data === 'within') {
     return { within: quoted(word(tree.children[0])) };
@@ -95,12 +95,12 @@ const filterOf = (tree: Tree): Filter => {
   return {
     test: tree.data as 'compare' | 'contains' | 'starts',
     sign: tree.children.map(word).find(Boolean) ?? '',
-    left: operandOf(parts[0]),
-    right: operandOf(parts[1]),
+    left: operandOf(nth(parts, 0)),
+    right: operandOf(nth(parts, 1)),
   };
 };
 /* Reads a filter. What is wrong with its text is thrown as a QueryError that says where. */
-export const parse = (text: string): Filter => filterOf(trees(language.read(text))[0]);
+export const parse = (text: string): Filter => filterOf(nth(trees(language.read(text)), 0));
 
 /* what a feature says for a property: its id and the kind of its geometry are properties as well */
 export const valueOf = (feature: Feature, field: string): GeoValue | undefined =>

@@ -6,6 +6,7 @@ import { committedWith, addToGit, commit, rollback } from '../../../../ide/ide-g
 import { ownerOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
+import { nth } from '../../../../../core/platform/present';
 
 /* Has the server answer the calls of git about committing: the changes of a changelist committed, with their
    message. */
@@ -110,13 +111,13 @@ export function serveCommit(context: GitContext): void {
         return {
           message:
             files.length === 1
-              ? `Deleted ${files[0].path.slice(files[0].path.lastIndexOf('/') + 1)}`
+              ? `Deleted ${nth(files, 0).path.slice(nth(files, 0).path.lastIndexOf('/') + 1)}`
               : `Deleted ${plural(files.length, 'file')}`,
         };
       }
       return {
         message:
-          owners.size === 1
+          only && owners.size === 1
             ? `Rolled back local changes in ${only.found.name}`
             : `Rolled back local changes in ${plural(files.length, 'file')}`,
       };

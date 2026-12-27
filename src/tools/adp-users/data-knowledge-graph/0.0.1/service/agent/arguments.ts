@@ -3,7 +3,7 @@ import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../docume
 import { COLOURS } from '../../client/operations';
 import { namedIn, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { drop } from '../../../../../../core/platform/drop';
-import { nonEmpty } from '../../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../../core/platform/present';
 
 export type Doc = KnowledgeGraphDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -101,8 +101,11 @@ export function setValues(doc: Doc, node: GraphNode, given: unknown): void {
 }
 /* a relation between two nodes as asked: of a relation type that leads from the type of the one to that of the other */
 export function edgeOf(doc: Doc, args: Args): [string, string, string] {
-  const [from, to] = [doc.nodes[nodeAt(doc, textArg(args, 'from'))], doc.nodes[nodeAt(doc, textArg(args, 'to'))]];
-  const relation = doc.relations[relationAt(doc, textArg(args, 'relation'))];
+  const [from, to] = [
+    nth(doc.nodes, nodeAt(doc, textArg(args, 'from'))),
+    nth(doc.nodes, nodeAt(doc, textArg(args, 'to'))),
+  ];
+  const relation = nth(doc.relations, relationAt(doc, textArg(args, 'relation')));
   if (from.type !== relation.from || to.type !== relation.to) {
     throw new Error(
       `"${relation.name}" leads from a ${relation.from} to a ${relation.to}, not from a ${from.type} to a ${to.type}.`,

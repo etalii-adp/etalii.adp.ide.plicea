@@ -83,7 +83,7 @@ export type DrawnMindMap =
       locked: boolean;
       together: Together | undefined;
       shared: Presence | null;
-      dragging: { path: string; to: number; of: object; onto?: string } | null;
+      dragging: { path: string; to: number; of: object; onto?: string | undefined } | null;
       renaming: string | null;
       rename: (element: string | null) => void;
       renamingNow: RefObject<string | null>;

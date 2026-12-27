@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { SankeyDocument } from '../document';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const DOC: SankeyDocument = {
   sankey: 1,
@@ -40,7 +40,7 @@ test('a node that takes a new id takes it in the flows that name it too', () => 
     updated.flows.map(flow => flow.from),
     ['revenue', 'revenue'],
   );
-  assert.equal(DOC.flows[0].from, 'income');
+  assert.equal(nth(DOC.flows, 0).from, 'income');
   assert.equal(items.update(DOC, { key: 'none', name: 'X' }), undefined);
   assert.ok(!items.accepts('has space'));
 });

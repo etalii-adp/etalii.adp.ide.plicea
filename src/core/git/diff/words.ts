@@ -3,7 +3,7 @@
    GitHub marks the words of a changed line. The lines of a change are compared as one text, so a word that moved to
    the next line is no change. Nothing here knows a page. */
 import { stepsWithin } from './lines';
-import { present } from '../../platform/present';
+import { nth, present } from '../../platform/present';
 
 /* a piece of a line: its text, and whether it is in this side alone */
 export interface Piece {
@@ -34,8 +34,13 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Array<
   const end = (): void => {
     /* space between two changed words is changed too, so a change of a few words is one piece */
     for (let at = 1; at < line.length - 1; at++) {
-      if (!line[at].changed && blank(line[at].text) && line[at - 1].changed && line[at + 1].changed) {
-        line[at].changed = true;
+      if (
+        !nth(line, at).changed &&
+        blank(nth(line, at).text) &&
+        nth(line, at - 1).changed &&
+        nth(line, at + 1).changed
+      ) {
+        nth(line, at).changed = true;
       }
     }
     /* space alone that changed, with no changed word beside it, is where a line was broken or joined, or spaces
@@ -61,7 +66,7 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Array<
     if (word === BREAK) {
       end();
     } else {
-      line.push({ text: word, changed: changed[at] });
+      line.push({ text: word, changed: nth(changed, at) });
     }
   });
   end();

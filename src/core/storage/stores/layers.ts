@@ -49,14 +49,14 @@ export class LayersStore {
       /* the tools the version depends on (src/core/platform/kind.ts, ToolNeed) */
       readonly needs: readonly ToolNeed[];
       /* what its code for the pages takes of what Plicea lends, where its package says so */
-      readonly clientImports?: LentImports;
+      readonly clientImports?: LentImports | undefined;
       /* why the project does not run it though a level chose it, where that is so */
-      readonly refused?: string;
+      readonly refused?: string | undefined;
       /* what its package holds, as a hash of its files, where the program read it */
-      readonly hash?: string;
+      readonly hash?: string | undefined;
       /* what Settings > Tools call a tool without a kind, and the name the levels say it by */
-      readonly label?: string;
-      readonly name?: string;
+      readonly label?: string | undefined;
+      readonly name?: string | undefined;
     }
   > = [];
   /* the tools the project runs none of, by their folders, where the program says so (layers.proto, tools_off): switched

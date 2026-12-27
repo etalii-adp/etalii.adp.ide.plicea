@@ -53,12 +53,14 @@ export interface Workspace {
   name: string;
   /* how a collaboration connects where a person set nothing, and the address of the shared view its links open
      (spec 102, R11): from the deployment */
-  collaborate?: {
-    relays: readonly string[];
-    stun: readonly string[];
-    turn?: { url: string; username: string; credential: string; secret?: string };
-  };
-  sharedView?: string;
+  collaborate?:
+    | {
+        relays: readonly string[];
+        stun: readonly string[];
+        turn?: { url: string; username: string; credential: string; secret?: string };
+      }
+    | undefined;
+  sharedView?: string | undefined;
   clock: Clock;
   /* the kinds of item as a real workspace has them (research R8) */
   catalogue: CatalogueSnapshot;
@@ -76,20 +78,20 @@ export interface Workspace {
   /* the online version in a browser (etalii.adp spec 105, amendment 1, research R12): accounts are made without the start
      code and kept in this browser only, and a password is not reset, since no mail reaches anybody from here. adopts
      gives the first account made where the former visitor of the online version worked that visitor's account (R14) */
-  inBrowser?: { adopts?: (name: string, email: string, password: string) => Promise<Account | undefined> };
+  inBrowser?: { adopts?: (name: string, email: string, password: string) => Promise<Account | undefined> } | undefined;
   /* the workspace "Examples" of the online version (spec 105, amendment 2, research R16): the clone, listed for every account
      beside the workspaces of the data folder and never one of them; its projects are the project the program was
      started on and those of also */
   examples?: { folder: string; also: Placed[] };
   /* the project the program was started on, where it was started on one (contracts/workspace-service.md) */
-  started?: Placed;
+  started?: Placed | undefined;
   /* how a project's folder is watched, where a test says so: the system's own watching and its usual times otherwise */
-  watching?: { watcher?: Watcher; timing?: Timing };
+  watching?: { watcher?: Watcher; timing?: Timing | undefined } | undefined;
   /* writes a line of the program's own output; never a password, a sign-in or a file's content */
   says: (text: string) => void;
   /* whether the user portal is open: false until the administration portal is set up (spec 101, FR-010). A program
      that is given nothing to ask is open */
-  open?: () => boolean;
+  open?: (() => boolean) | undefined;
   /* who a commit of an account is by, where the program says so and not git: the administrator's, at the
      administration portal (spec 101, FR-048) */
   commitsAs?: (
@@ -98,7 +100,7 @@ export interface Workspace {
   /* what its projects are where they are no solutions: the data folder, at the administration portal (spec 101) */
   form?: ProjectForm;
   /* the users of the data folder, held together with the accounts, where the program has a data folder (spec 101) */
-  users?: Users;
+  users?: Users | undefined;
   /* tells the windows an account is signed in on that it is signed out, and takes the sign-in off their connections:
      set by who answers Identity, for who ends sign-ins from elsewhere (the administrator, spec 101) */
   signedOut?: (account: Account) => void;
@@ -111,19 +113,21 @@ export interface Workspace {
   touched?: (projectId: string) => Promise<void>;
   /* what is connected to the workspace besides its files (etalii.adp spec 109, research R9): an environment things are
      started on, and an agent that answers. Without one, the store that would ask it says that nothing is connected */
-  parts?: {
-    environment?: EnvironmentPart;
-    agent?: AgentPart;
-    /* every kind that keeps a document opens in its own tool, which reads the file as it is and writes what it
+  parts?:
+    | {
+        environment?: EnvironmentPart;
+        agent?: AgentPart;
+        /* every kind that keeps a document opens in its own tool, which reads the file as it is and writes what it
        writes, where the files are examples: a kind whose tool was not made for real files is not held to them */
-    ownTools?: boolean;
-    /* the window a project whose items have these names opens with the first time, by the names of its items: the
+        ownTools?: boolean;
+        /* the window a project whose items have these names opens with the first time, by the names of its items: the
        online version's examples and every copy of them (its tabs, what is selected and shows, and the levels that are open) */
-    firstWindow?: NamedWindow;
-    /* projects that are listed and do not open, as the online version lists the other projects of its example workspace:
+        firstWindow?: NamedWindow;
+        /* projects that are listed and do not open, as the online version lists the other projects of its example workspace:
        right after the one named, and refused in the words given when one is opened */
-    others?: OtherProjects;
-  };
+        others?: OtherProjects;
+      }
+    | undefined;
 }
 
 /** Projects a list shows that do not open. */

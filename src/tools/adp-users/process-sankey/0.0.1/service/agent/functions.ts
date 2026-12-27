@@ -16,6 +16,7 @@ import { agentFunction, copyOf, numberArg, textArg } from '../../../../../../cor
 import { addFlow, formatted, labelOf, whyNotArrange, whyNotFlow } from '../../client/operations';
 import { THICKEST, THINNEST, arrange } from '../../client/thickness-and-findings';
 import { nodes } from './node-functions';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 const flows: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
@@ -34,11 +35,11 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
       if (value === undefined) {
         throw new Error('value is a number from 0.');
       }
-      const why = whyNotFlow(doc, doc.nodes[from].id, doc.nodes[to].id);
+      const why = whyNotFlow(doc, nth(doc.nodes, from).id, nth(doc.nodes, to).id);
       if (why) {
         throw new Error(why);
       }
-      const flow = doc.flows[Number(addFlow(doc, from, to, value).slice(2))];
+      const flow = nth(doc.flows, Number(addFlow(doc, from, to, value).slice(2)));
       setNumbers(flow, { step: args.step });
       setTexts(flow, args, FLOW_TEXTS);
       return {
@@ -63,12 +64,12 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = flowNamed(doc, args);
-      const flow = doc.flows[at];
+      const flow = nth(doc.flows, at);
       const said = [...setNumbers(flow, args), ...setTexts(flow, args, FLOW_TEXTS)];
       const [newFrom, newTo] = [textArg(args, 'new_from', true), textArg(args, 'new_to', true)];
       if (newFrom || newTo) {
-        const from = newFrom ? doc.nodes[nodeNamed(doc, newFrom)].id : flow.from;
-        const to = newTo ? doc.nodes[nodeNamed(doc, newTo)].id : flow.to;
+        const from = newFrom ? nth(doc.nodes, nodeNamed(doc, newFrom)).id : flow.from;
+        const to = newTo ? nth(doc.nodes, nodeNamed(doc, newTo)).id : flow.to;
         const why = whyNotFlow({ ...doc, flows: doc.flows.filter(one => one !== flow) }, from, to);
         if (why) {
           throw new Error(why);
@@ -93,7 +94,7 @@ const flows: ReadonlyArray<AgentFunction<Doc>> = [
     [],
     (before, args) => {
       const doc = copyOf(before);
-      const [flow] = doc.flows.splice(flowNamed(doc, args), 1);
+      const [flow] = leading(doc.flows.splice(flowNamed(doc, args), 1), 1);
       return {
         document: doc,
         said: `The flow from "${nameOf(doc, flow.from)}" to "${nameOf(doc, flow.to)}" is gone.`,

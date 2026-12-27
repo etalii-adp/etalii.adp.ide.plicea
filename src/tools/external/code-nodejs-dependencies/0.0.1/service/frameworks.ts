@@ -15,14 +15,17 @@ import {
   type TypeAt,
   type Value,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
+import { nth } from '../../../../../core/platform/present';
 
 /* what something is registered under: a type, or a token by its text or its name */
-const serviceOf = (value: Value): string =>
-  value.is === 'type'
-    ? value.at.id
-    : value.is === 'text' || value.is === 'case'
-      ? value.text
-      : codeOf(value).replace(/^Symbol(?:\.for)?\("([^"]*)"\)$/, '$1');
+const serviceOf = (value: Value | undefined): string =>
+  value === undefined
+    ? ''
+    : value.is === 'type'
+      ? value.at.id
+      : value.is === 'text' || value.is === 'case'
+        ? value.text
+        : codeOf(value).replace(/^Symbol(?:\.for)?\("([^"]*)"\)$/, '$1');
 const entry = (value: Value | undefined, name: string): Value | undefined =>
   value?.is === 'object' ? value.entries.get(name) : undefined;
 const itemsOf = (value: Value | undefined): readonly Value[] =>
@@ -141,20 +144,23 @@ const LIFECYCLES: Readonly<Record<string, Life>> = {
 /* what the program itself asks for, which is then what the container has for it */
 function asks(run: Run, args: readonly Handed[], place: Place, many = false): Value {
   const [of] = args;
-  const service = serviceOf(of.value);
+  const service = serviceOf(of?.value);
   const last = service.split(/[.:/]/).at(-1) ?? service;
-  const name = last ? last[0].toLowerCase() + last.slice(1) : service;
+  const name = last ? nth(last, 0).toLowerCase() + last.slice(1) : service;
   run.asked.push({ name, type: service, by: 'asked', line: place.line, ...(many ? { many } : {}) });
   return contained(service);
 }
 function tsyringe(run: Run, does: string, args: readonly Handed[], place: Place, chain: Value): Value | undefined {
   const [token, as, options] = args.map(one => one.value);
+  if (!token) {
+    return undefined;
+  }
   switch (does) {
     case 'register': {
       const said = entry(options, 'lifecycle');
       const life = said ? (LIFECYCLES[codeOf(said).split('.').at(-1) ?? ''] ?? 'unknown') : 'transient';
       const service = serviceOf(token);
-      const type = as.is === 'type' ? as : entry(as, 'useClass');
+      const type = as?.is === 'type' ? as : entry(as, 'useClass');
       const same = entry(as, 'useToken');
       const value = entry(as, 'useValue');
       const factory = entry(as, 'useFactory');
@@ -171,7 +177,7 @@ function tsyringe(run: Run, does: string, args: readonly Handed[], place: Place,
     }
     case 'registerType':
       run.registered.push(
-        as.is === 'type'
+        as?.is === 'type'
           ? { service: serviceOf(token), type: as.at, life: 'transient', how: 'type', place }
           : { service: serviceOf(token), life: 'transient', how: 'type', same: serviceOf(as), place },
       );
@@ -190,7 +196,7 @@ function tsyringe(run: Run, does: string, args: readonly Handed[], place: Place,
     case 'registerInstance':
       run.registered.push({
         service: serviceOf(token),
-        ...run.answerOf(as),
+        ...(as ? run.answerOf(as) : {}),
         life: 'singleton',
         how: 'instance',
         place,
@@ -241,7 +247,13 @@ function inversify(run: Run, path: string, args: readonly Handed[], place: Place
   }
   const [, does] = /^inversify\.Container\(\)\.(\w+)$/.exec(path) ?? [];
   if (does === 'bind' || does === 'rebind') {
-    return { is: 'unread', code: serviceOf(args[0].value), path: BINDING, steady: false, holds: [args[0].value] };
+    return {
+      is: 'unread',
+      code: serviceOf(nth(args, 0).value),
+      path: BINDING,
+      steady: false,
+      holds: [nth(args, 0).value],
+    };
   }
   if (does === 'get' || does === 'getAsync' || does === 'getAll') {
     return asks(run, args, place, does === 'getAll');
@@ -280,7 +292,7 @@ const INJECTS = /^(@nestjs\/common\.Inject|tsyringe\.(inject|injectAll)|inversif
 export const frameworks: Frameworks = {
   called(run, path, args, place, of) {
     if (/^@nestjs\/core\.NestFactory\.create\w*$/.test(path) && args.length) {
-      nestModule(run, args[0].value, new Set());
+      nestModule(run, nth(args, 0).value, new Set());
       return undefined;
     }
     const [, does] = /^tsyringe\.container(?:\.createChildContainer\(\))?\.(\w+)$/.exec(path) ?? [];

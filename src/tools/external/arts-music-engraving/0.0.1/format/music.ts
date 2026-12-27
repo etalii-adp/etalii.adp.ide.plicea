@@ -13,10 +13,10 @@ export interface EventDraft {
   readonly duration?: Duration;
   /* how long it lasts, where it has a length and no duration (a rest of whole bars with *n) */
   readonly length?: Rational;
-  notes?: Note[];
+  notes?: Note[] | undefined;
   readonly marks: Mark[];
   readonly value?: string;
-  readonly bars?: number;
+  readonly bars?: number | undefined;
   /* q, which repeats the chord before it as it sounds */
   readonly repeated?: boolean;
   /* written in \drummode */
@@ -28,7 +28,7 @@ export interface SyllableDraft {
   readonly text: string;
   hyphen: boolean;
   extender: boolean;
-  readonly duration?: Duration;
+  readonly duration?: Duration | undefined;
   readonly from: From;
 }
 
@@ -55,7 +55,7 @@ export type Music =
   | {
       readonly t: 'context';
       readonly type: string;
-      readonly id?: string;
+      readonly id?: string | undefined;
       readonly create: boolean;
       readonly with: ContextWith;
       readonly music: Music;
@@ -241,7 +241,7 @@ export function makeRelative(music: Music, start: Pitch): Music {
         if (part.event.repeated) {
           notes.forEach((note, index) => {
             if (chord[index]) {
-              notes[index] = { ...note, pitch: present(chord[index], 'chord[index]') };
+              notes[index] = { ...note, pitch: chord[index] };
             }
           });
           return;

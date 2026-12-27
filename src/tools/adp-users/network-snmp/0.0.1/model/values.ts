@@ -2,6 +2,7 @@
    object it is of (mib.ts), as 1 is up of an interface. */
 import type { Held, MibObject, SettableForm, ValueForm } from '../document';
 import { oidOf } from './oid';
+import { leading } from '../../../../../core/platform/present';
 
 export type Value = Pick<Held, 'type' | 'value'>;
 const NUMBERS: ReadonlySet<ValueForm> = new Set(['integer', 'counter', 'gauge', 'ticks', 'counter64']);
@@ -49,7 +50,10 @@ export function momentSaid(hex: string): string | undefined {
     return undefined;
   }
   const year = byteAt(hex, 0) * 256 + byteAt(hex, 1);
-  const [month, day, hour, minute, second] = [2, 3, 4, 5, 6].map(at => byteAt(hex, at));
+  const [month, day, hour, minute, second] = leading(
+    [2, 3, 4, 5, 6].map(at => byteAt(hex, at)),
+    5,
+  );
   return month < 1 || month > 12 || day < 1 || day > 31
     ? undefined
     : `${year}-${two(month)}-${two(day)} ${two(hour)}:${two(minute)}:${two(second)}`;

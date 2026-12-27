@@ -84,7 +84,7 @@ const isWholeName = (stored: string): boolean => /^[^.@]/.test(stored) && !store
 /* why a level takes no more of a kind kept as a file of one whole name: an item of a kind kept as that file is in it
    already, and a level holds one file of a name */
 function wholeTaken(level: Item, kind: KindName): string | null {
-  const stored = KINDS[kind].stored;
+  const stored = present(KINDS[kind], 'KINDS[kind]').stored;
   if (typeof stored !== 'string' || !isWholeName(stored)) {
     return null;
   }
@@ -96,8 +96,8 @@ function wholeTaken(level: Item, kind: KindName): string | null {
 /* the kinds of item a level takes, as the entries of a menu, each of which adds one to it */
 export const newEntries = (level: Item): MenuEntry[] =>
   acceptsOf(level).map(kind => ({
-    label: KINDS[kind].label,
-    icon: KINDS[kind].icon,
+    label: present(KINDS[kind], 'KINDS[kind]').label,
+    icon: present(KINDS[kind], 'KINDS[kind]').icon,
     disabled: notHereWhy(kind) ?? wholeTaken(level, kind),
     action: () => void add(level, kind),
   }));
@@ -156,7 +156,7 @@ export function noteEntries(item: Item): MenuEntry[] {
     ? [
         {
           label: 'Show as Card',
-          icon: KINDS[item.kind].icon,
+          icon: present(KINDS[item.kind], 'KINDS[item.kind]').icon,
           disabled: why,
           action: () => void showAsCard(item),
         },
@@ -265,7 +265,7 @@ export function adoptEntries(file: Item): MenuEntry[] {
     return [];
   }
   const name = diskName(file);
-  const endingIn = (kind: { stored?: unknown; also?: readonly string[] }): number =>
+  const endingIn = (kind: { stored?: unknown; also?: readonly string[] | undefined }): number =>
     typeof kind.stored === 'string'
       ? Math.max(
           0,

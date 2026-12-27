@@ -12,6 +12,7 @@ import { Projects } from '../../../../../core/storage/gen/adp/storage/v1/project
 import { cloneOfExamples, program, SILENT } from '../../../../../../test/support/for-tools';
 import { account } from '../../../../../../test/unit/program';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { nth } from '../../../../../core/platform/present';
 
 test('the agent saves the visualization beside the diagram, and one Undo takes it away', async () => {
   const { folder } = await cloneOfExamples('atlas-platform');
@@ -32,9 +33,9 @@ test('the agent saves the visualization beside the diagram, and one Undo takes i
     assert.ok(!answer.failed, answer.said);
     const made = (await readdir(beside)).filter(one => !was.includes(one));
     assert.equal(made.length, 1);
-    assert.match(made[0], /^.+ \{\d{4}-\d\d-\d\d \d\d\.\d\d\}\.html$/);
-    assert.match(await readFile(join(beside, made[0]), 'utf8'), /^<!doctype html>/i);
-    assert.ok(opened.disk.at(join(DIAGRAM, '..', made[0])), 'the page is an item of the project');
+    assert.match(nth(made, 0), /^.+ \{\d{4}-\d\d-\d\d \d\d\.\d\d\}\.html$/);
+    assert.match(await readFile(join(beside, nth(made, 0)), 'utf8'), /^<!doctype html>/i);
+    assert.ok(opened.disk.at(join(DIAGRAM, '..', nth(made, 0))), 'the page is an item of the project');
 
     const other = await tools.run('causalloopvisualization_generate', { item: opened.disk.root.id });
     assert.match(other.said, /is no Causal loop diagram/i);

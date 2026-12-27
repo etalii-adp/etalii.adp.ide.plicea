@@ -2,6 +2,7 @@
    105, research R2): `node:fs` and `node:fs/promises` of the worker answer from it, and its `watch` hears what was
    written through it, which is all that is ever written there. */
 import type { BrowserFs } from '../fs';
+import { nth } from '../../../platform/present';
 
 let used: BrowserFs | undefined;
 
@@ -34,7 +35,7 @@ export function written(path: string, gone: boolean): void {
       continue;
     }
     const below = path.slice(folder.length + 1);
-    const name = watcher.recursive ? below : below.split('/')[0];
+    const name = watcher.recursive ? below : nth(below.split('/'), 0);
     setTimeout(() => {
       if (watching.has(watcher)) {
         watcher.listener(gone || name !== below ? 'rename' : 'change', name);

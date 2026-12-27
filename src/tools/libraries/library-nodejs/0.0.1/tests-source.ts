@@ -5,6 +5,7 @@
    is the name its result is read back under (results.ts), so that a result finds its test. Vitest, Jest and Mocha write
    tests in the same words, so their tests are found too. This is a reading of the text, not of the code that runs: a
    test whose name is made while it runs shows once it ran. */
+import { nonEmpty, nth } from '../../../../core/platform/present';
 
 /** One test as the source says it. */
 export interface SourceTest {
@@ -71,15 +72,19 @@ export function testsInSource(text: string): SourceTest[] {
   const suites: Suite[] = [];
   const found: SourceTest[] = [];
   for (let match = CALL.exec(code); match; match = CALL.exec(code)) {
-    const [whole, word, modifier, , quoted, templated] = match;
+    const [whole, word = '', modifier, , quoted, templated] = match;
     const name = (quoted ?? templated ?? '').replace(/\\(.)/g, '$1');
     const open = code.indexOf('(', match.index + word.length);
     const end = closeOf(code, open);
     /* { skip: true } or { skip: 'why' }, { todo } after the name */
     const options = /^\s*,\s*\{([^}]*)\}/.exec(code.slice(match.index + whole.length));
-    const optioned = options && /\b(skip|todo)\s*:\s*(?:(["'])((?:\\.|(?!\2).)*)\2|true)/.exec(options[1]);
+    const optioned = options && /\b(skip|todo)\s*:\s*(?:(["'])((?:\\.|(?!\2).)*)\2|true)/.exec(nth(options, 1));
     const own =
-      modifier === 'skip' || modifier === 'todo' ? modifier : optioned ? optioned[3] || optioned[1] : undefined;
+      modifier === 'skip' || modifier === 'todo'
+        ? modifier
+        : optioned
+          ? (nonEmpty(optioned[3]) ?? optioned[1])
+          : undefined;
     const around = suites.filter(suite => suite.start < match.index && match.index < suite.end);
     const skip = own ?? around.find(suite => suite.skip)?.skip;
     if (word === 'describe' || word === 'suite') {

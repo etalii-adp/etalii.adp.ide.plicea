@@ -13,6 +13,7 @@ import {
   text,
   type Fault,
 } from '../../../../../core/platform/client/reading';
+import { present } from '../../../../../core/platform/present';
 
 const SHAPES: Record<string, (value: unknown, path: string) => Fault | undefined> = {
   Point: place,
@@ -21,7 +22,10 @@ const SHAPES: Record<string, (value: unknown, path: string) => Fault | undefined
 };
 const geometry = object((members, at) => {
   const kind = needed(members.type, `${at}.type`, oneOf(...Object.keys(SHAPES)));
-  return kind ?? needed(members.coordinates, `${at}.coordinates`, SHAPES[members.type as string]);
+  return (
+    kind ??
+    needed(members.coordinates, `${at}.coordinates`, present(SHAPES[members.type as string], 'the reader of the shape'))
+  );
 });
 const properties = (value: unknown, path: string): Fault | undefined => {
   if (!isObject(value)) {

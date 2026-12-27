@@ -2,7 +2,7 @@
    on disk, on a clone and on the examples. A backend is handed in as a subject: a connection with the
    Atlas example open, and a way for somebody else to give an item another name. What the two cannot have in common is
    in the tests of each. */
-import { present } from '../../../src/core/platform/present';
+import { leading, nth, present } from '../../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import type { Backend } from '../../../src/core/storage/backend';
 import {
@@ -55,7 +55,7 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
       async () => {
         const { call, projectId, all, close } = await subject();
         const read = await call(Solution.method.read, { projectId });
-        const [root, ...children] = read.items;
+        const [root, ...children] = leading(read.items, 1);
         assert.equal(root.id, read.rootId);
         assert.ok(children.length > 5 && children.length < all.length / 4, 'more than the first level was sent');
         assert.deepEqual(
@@ -150,8 +150,8 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
           [id('Atlas Platform'), id('Ingestion'), id('Pipelines'), id('Ontology')],
         );
         assert.ok(
-          sentNames(revealed.levels[2]).includes('Customer sync') &&
-            sentNames(revealed.levels[3]).includes('Asset model'),
+          sentNames(nth(revealed.levels, 2)).includes('Customer sync') &&
+            sentNames(nth(revealed.levels, 3)).includes('Asset model'),
         );
         await rename(id('Customer sync'), 'Customer feed');
         assert.deepEqual(
@@ -160,7 +160,7 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
         );
 
         const place = present(
-          revealed.levels[2].items.find(item => item.name === 'Telemetry stream'),
+          nth(revealed.levels, 2).items.find(item => item.name === 'Telemetry stream'),
           'the one asked of revealed',
         ).path;
         assert.match(place, /^ingestion\/pipelines\/telemetry-stream/);
@@ -196,7 +196,7 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
         );
         assert.ok(found.itemIds.every(itemId => sent.has(itemId)));
         /* a level comes after the level its item is in */
-        const seen = new Set([found.levels[0].itemId]);
+        const seen = new Set([nth(found.levels, 0).itemId]);
         for (const level of found.levels) {
           assert.ok(seen.has(level.itemId), 'a level was sent before the level its item is in');
           for (const item of level.items) {

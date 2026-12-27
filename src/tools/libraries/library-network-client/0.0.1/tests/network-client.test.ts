@@ -14,6 +14,7 @@ import { judgingOf } from '../backend/judging';
 import { bodyOf } from '../backend/sockets';
 import { one } from './client-host';
 import { asText } from '../../../../../core/platform/as-text';
+import { nth } from '../../../../../core/platform/present';
 
 /* a protocol as small as one can be */
 const protocol: Protocol = {
@@ -44,7 +45,7 @@ const answered: Exchanged = {
   log: [],
 };
 const holds = (rule: Omit<Rule, 'id'>, judging = own): boolean =>
-  judged([{ id: 'x', ...rule }], answered, 'its status is good', judging)[0].ok;
+  nth(judged([{ id: 'x', ...rule }], answered, 'its status is good', judging), 0).ok;
 
 test('an answer is valid where every check holds', () => {
   assert.ok(holds({ of: 'status', is: 'equals', value: '200' }));
@@ -99,12 +100,12 @@ test('a variable stands for its value, one in another too, and a secret is never
       ],
     },
   );
-  const request = filled(doc, doc.requests[0], { v3: 'hush-hush' });
+  const request = filled(doc, nth(doc.requests, 0), { v3: 'hush-hush' });
   assert.equal(request.url, 'https://example.org/x');
   assert.deepEqual(request.headers, [{ name: 'Key', value: 'hush-hush' }]);
   assert.ok(!withoutSecrets('Key: hush-hush', { v3: 'hush-hush' }).includes('hush'));
-  assert.throws(() => filled(doc, doc.requests[0], {}), /key/);
-  assert.throws(() => filled(one({ url: '{{nothing}}' }), one({ url: '{{nothing}}' }).requests[0], {}), /nothing/);
+  assert.throws(() => filled(doc, nth(doc.requests, 0), {}), /key/);
+  assert.throws(() => filled(one({ url: '{{nothing}}' }), nth(one({ url: '{{nothing}}' }).requests, 0), {}), /nothing/);
 });
 test('variables that name each other are refused', () => {
   const doc = one(
@@ -116,7 +117,7 @@ test('variables that name each other are refused', () => {
       ],
     },
   );
-  assert.throws(() => filled(doc, doc.requests[0], {}));
+  assert.throws(() => filled(doc, nth(doc.requests, 0), {}));
 });
 test('what is wrong with a document is found', () => {
   const said = (request: Record<string, unknown>, more = {}): string =>
@@ -143,7 +144,7 @@ test('requests are added, copied and moved, and a secret keeps no value in the d
   assert.equal(doc.requests.length, 3);
   assert.notEqual(copied?.id, 'r');
   moveRequest(doc, added.id, 0);
-  assert.equal(doc.requests[0].id, added.id);
+  assert.equal(nth(doc.requests, 0).id, added.id);
   setVariable(doc, 'key', 'hush', true);
   assert.equal(JSON.stringify(doc).includes('hush'), false);
 });

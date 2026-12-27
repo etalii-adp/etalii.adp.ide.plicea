@@ -17,6 +17,7 @@ import { told } from './program';
 import { refused } from './support';
 
 import { lines, opened, shop, until } from './real-shop';
+import { leading, nth } from '../../src/core/platform/present';
 
 interface Named {
   itemId?: string;
@@ -67,7 +68,7 @@ test('a merge that stopped at a conflict has the sides of each file, which is re
       .filter(problem => problem.code === 'conflict')
       .map(problem => `${problem.paths.join()} ${problem.disables}`)
       .sort();
-  const operation = async (): Promise<Operation> => (await read()).roots[0].operation;
+  const operation = async (): Promise<Operation> => nth((await read()).roots, 0).operation;
 
   /* nothing is in conflict, and nothing is in the middle of anything */
   assert.equal((await refused(call(Git.method.conflict, { projectId, file: notes }))).code, 'gone');
@@ -195,7 +196,7 @@ test('in a rebase yours is the commit that is rebased, a cherry-pick is aborted,
   const { call, projectId, id, read, close } = await opened(folder);
   const notes = { itemId: id('Notes') };
   const text = (path: string): Promise<string> => readFile(join(repository, path), 'utf8');
-  const operation = async (): Promise<Operation> => (await read()).roots[0].operation;
+  const operation = async (): Promise<Operation> => nth((await read()).roots, 0).operation;
   const sides = async (file: Named) => {
     const found = await call(Git.method.conflict, { projectId, file });
     return [found.yours, found.base, found.theirs];
@@ -238,7 +239,7 @@ test('in a rebase yours is the commit that is rebased, a cherry-pick is aborted,
   await call(Git.method.shelve, { projectId, name: 'Nine', files: [notes] });
   await write(repository, { 'notes.md': lines('one of main', 'nine of a terminal') });
   git('commit', '--quiet', '-am', 'Nine of a terminal');
-  const [shelved] = (await call(Git.method.readShelf, { projectId })).shelved;
+  const [shelved] = leading((await call(Git.method.readShelf, { projectId })).shelved, 1);
   assert.match((await call(Git.method.unshelve, { projectId, id: shelved.id })).message, /conflict/);
   assert.equal(await operation(), Operation.UNSPECIFIED);
   assert.deepEqual(await sides(notes), [

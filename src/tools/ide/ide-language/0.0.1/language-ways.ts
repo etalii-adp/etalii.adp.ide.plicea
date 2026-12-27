@@ -100,7 +100,12 @@ export async function languageAsk(
   host: LanguageHost,
   offer: LanguageOffer,
   method: string,
-  place: { readonly file: string; readonly line: number; readonly column: number; readonly version?: number },
+  place: {
+    readonly file: string;
+    readonly line: number;
+    readonly column: number;
+    readonly version?: number | undefined;
+  },
   more: Readonly<Record<string, unknown>> = {},
   timeoutMs?: number,
 ): Promise<{ readonly answer: unknown; readonly address: (uri: string) => string | undefined } | undefined> {
@@ -144,7 +149,12 @@ export async function languageAsk(
 export async function languageWays(
   said: LanguageSaid,
   host: LanguageHost,
-  place: { readonly file: string; readonly line: number; readonly column: number; readonly version?: number },
+  place: {
+    readonly file: string;
+    readonly line: number;
+    readonly column: number;
+    readonly version?: number | undefined;
+  },
 ): Promise<
   | {
       readonly ways: readonly unknown[];

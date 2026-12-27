@@ -37,6 +37,7 @@ import { failed } from './failed';
 import { onSettingsChanged } from './layered/apply-layered';
 import { PAGES } from './layered/setting';
 import { openSettings } from './settings/open-settings';
+import { present } from '../../../platform/present';
 
 const reach: PageReach = {
   state: state satisfies PartState,
@@ -106,7 +107,7 @@ const reach: PageReach = {
     of: KINDS,
     all: () => Object.values(pageStorage().catalogue.kinds),
     colour: iconColour,
-    word: tool => WORD[tool],
+    word: tool => present(WORD[tool], 'WORD[tool]'),
   },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, closePopup, dialog, notice, closeNotice, toast, copy, MenuLine },

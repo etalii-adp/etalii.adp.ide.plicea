@@ -57,7 +57,7 @@ export function changeForAgent<T>(
     text: string,
     file: string,
     beside?: string,
-  ) => { text?: string; beside?: string; label?: string; answer: T },
+  ) => { text?: string | undefined; beside?: string | undefined; label?: string | undefined; answer: T },
   besideOf?: (file: string) => string,
 ): Promise<T> {
   return inTurn(opened, async () => {

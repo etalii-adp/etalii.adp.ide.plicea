@@ -161,7 +161,10 @@ export function gathered(member: Member, where: Where): Where[] {
       ),
     );
   }
-  return found.map((one, at) => ({ ...one, ...(found[at - 1] ? { before: found[at - 1]?.rows } : {}) }));
+  return found.map((one, at) => {
+    const before = found[at - 1];
+    return { ...one, ...(before ? { before: before.rows } : {}) };
+  });
 }
 /** Whether something is hidden where it is worked out. */
 export const isHidden = (said: string | undefined, where: Where): boolean => !!said && isTrue(comesTo(said, where));

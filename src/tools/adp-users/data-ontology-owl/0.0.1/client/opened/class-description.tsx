@@ -47,7 +47,7 @@ const Adder = (props: {
             key={index}
             class="in"
             aria-label={field.label}
-            ref={index === 0 ? element => void (first.current = element) : undefined}
+            ref={index === 0 ? element => void (first.current = element) : null}
             value={shown[index]}
             onChange={event => {
               setAt(index, (event.target as HTMLSelectElement).value);
@@ -67,7 +67,7 @@ const Adder = (props: {
             class="in"
             aria-label={field.label}
             placeholder={field.text}
-            ref={index === 0 ? element => void (first.current = element) : undefined}
+            ref={index === 0 ? element => void (first.current = element) : null}
             value={values[index]}
             onInput={event => {
               setAt(index, (event.target as HTMLInputElement).value);
@@ -89,7 +89,7 @@ const Adder = (props: {
 export const Section = (props: {
   title: string;
   fields?: readonly Field[];
-  add?: (values: readonly string[]) => void;
+  add?: ((values: readonly string[]) => void) | undefined;
   children?: ComponentChildren;
 }): VNode => {
   const { adding, setAdding, empty, title, fields, add, children } = useSection(props);
@@ -136,8 +136,8 @@ export const Line = ({
   remove,
 }: {
   children: ComponentChildren;
-  go?: () => void;
-  remove?: () => void;
+  go?: (() => void) | undefined;
+  remove?: (() => void) | undefined;
 }): VNode => (
   <li>
     {go ? (

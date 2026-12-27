@@ -125,14 +125,14 @@ export function Reading(props: {
 }
 
 /* a file shown as its text, highlighted, with a line marked */
-export function Source(props: { text: string; line?: number; highlight: (text: string) => string }): VNode {
+export function Source(props: { text: string; line?: number | undefined; highlight: (text: string) => string }): VNode {
   return (
     <pre class="sk-source">
       {props.text.split('\n').map((line, at) => (
         <div
           key={at}
           class={at === props.line ? 'sk-line on' : 'sk-line'}
-          ref={at === props.line ? one => one?.scrollIntoView({ block: 'center' }) : undefined}
+          ref={at === props.line ? one => one?.scrollIntoView({ block: 'center' }) : null}
           dangerouslySetInnerHTML={{ __html: props.highlight(line.replace(/\r$/, '')) || ' ' }}
         />
       ))}

@@ -5,6 +5,7 @@ import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../../core
 import type { OrgDocument } from '../../document';
 import { above } from '../../client/operations';
 import { agent } from '../agent/agent';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = OrgDocument;
 /* what an id of a unit may be, as the chart's collaboration reads it */
@@ -20,7 +21,7 @@ export const items: ItemsForm<Doc> = {
       name: unit.name,
       path: above(doc, at)
         .reverse()
-        .map(up => doc.units[up].name),
+        .map(up => nth(doc.units, up).name),
     })),
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);

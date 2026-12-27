@@ -7,6 +7,7 @@ import { compareOids, isUnder } from '../../model/oid';
 import { encoded, integer, joined, octets, Reader, TAG } from './ber';
 import { ASK, errorSaid, pduOf, pduRead, type Answered, type Asked } from './pdu';
 import { cryptoOfNode, type Crypto, hidden, keyOf, shown, signatureSize, signed } from './usm';
+import { nth } from '../../../../../../core/platform/present';
 
 /** What a device is spoken to with. */
 export interface Speaking {
@@ -14,13 +15,13 @@ export interface Speaking {
   readonly version: Device['version'];
   readonly community: string;
   /** what the community is called where it is not the one the device is read with */
-  readonly calledCommunity?: string;
-  readonly user?: string;
-  readonly auth?: Auth;
-  readonly authPassword?: string;
-  readonly privacy?: Privacy;
-  readonly privacyPassword?: string;
-  readonly context?: string;
+  readonly calledCommunity?: string | undefined;
+  readonly user?: string | undefined;
+  readonly auth?: Auth | undefined;
+  readonly authPassword?: string | undefined;
+  readonly privacy?: Privacy | undefined;
+  readonly privacyPassword?: string | undefined;
+  readonly context?: string | undefined;
   /** how long an answer is waited for before the request is sent again, and how often it is sent */
   readonly timeoutMs: number;
   readonly tries?: number;
@@ -31,7 +32,7 @@ export class NoAnswer extends Error {}
 /** The device answered with an error, of the object with this number where it says of which. */
 export class Refused extends Error {
   readonly error: number;
-  readonly oid?: string;
+  readonly oid?: string | undefined;
   constructor(error: number, oid?: string) {
     super(errorSaid(error));
     this.error = error;
@@ -65,7 +66,7 @@ const OUTSIDE_TIME = '1.3.6.1.6.3.15.1.1.2';
 const isAlike = (a: Uint8Array, b: Uint8Array): boolean => {
   let differs = a.length ^ b.length;
   for (let at = 0; at < Math.min(a.length, b.length); at++) {
-    differs |= a[at] ^ b[at];
+    differs |= nth(a, at) ^ nth(b, at);
   }
   return differs === 0;
 };
@@ -77,7 +78,7 @@ export class Session {
   private ended: ((why: string) => void) | undefined;
   private engine: Engine | undefined;
   private crypto: Crypto | undefined;
-  private last = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] & 0x3fffffff;
+  private last = nth(globalThis.crypto.getRandomValues(new Uint32Array(1)), 0) & 0x3fffffff;
   private readonly open: Open;
   private readonly by: Speaking;
   constructor(open: Open, by: Speaking) {
@@ -109,7 +110,7 @@ export class Session {
       return [...(await this.some(oids.slice(0, half))), ...(await this.some(oids.slice(half)))];
     }
     if (error === NO_SUCH_NAME) {
-      return [{ oid: oids[0], type: 'none', value: '' }];
+      return [{ oid: nth(oids, 0), type: 'none', value: '' }];
     }
     throw new Refused(error, oids[index - 1]);
   }
@@ -202,7 +203,7 @@ export class Session {
       const said = answer.values[0]?.oid ?? '';
       const why = Object.entries(REPORTS).find(([oid]) => isUnder(said, oid))?.[1];
       throw new Error(
-        why ? `${why[0].toUpperCase()}${why.slice(1)}.` : `The device did not take the message (${said}).`,
+        why ? `${nth(why, 0).toUpperCase()}${why.slice(1)}.` : `The device did not take the message (${said}).`,
       );
     }
     return answer;

@@ -10,6 +10,7 @@ import type { DeepReadonly, Point } from '../../../../../core/client/common/tool
 import type { CascadingDocument, CascadingRoute } from '../document';
 import { routed, type RouteEnd, type Vector } from '../../../knowledge-scribbles/0.0.1/client/public';
 import { BOX, elementAt } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* the margin around the graph */
 const MARGIN = 40;
@@ -96,7 +97,7 @@ export function routedLine(from: Placed, to: Placed, bend: number, route: Cascad
   const line = routed(route, start, end);
   const points: Point[] = [];
   for (let i = 0; i + 1 < line.points.length; i += 2) {
-    points.push({ x: line.points[i], y: line.points[i + 1] });
+    points.push({ x: nth(line.points, i), y: nth(line.points, i + 1) });
   }
   return {
     d: line.d,
@@ -135,7 +136,7 @@ export function laidOut(doc: DeepReadonly<CascadingDocument>): {
     if (from < 0 || to < 0 || from === to) {
       return null;
     }
-    return routedLine(boxes[from], boxes[to], pairs.has(`${one.to}\u0000${one.from}`) ? BEND : 0, one.route);
+    return routedLine(nth(boxes, from), nth(boxes, to), pairs.has(`${one.to}\u0000${one.from}`) ? BEND : 0, one.route);
   });
   return { boxes, lines, moved, width: right - left + MARGIN * 2, height: bottom - top + MARGIN * 2 };
 }

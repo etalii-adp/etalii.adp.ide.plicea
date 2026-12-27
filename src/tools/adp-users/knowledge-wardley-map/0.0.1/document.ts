@@ -7,10 +7,10 @@ export interface WardleyComponent {
   visibility: number;
   evolution: number;
   /* the user the chain starts with */
-  user?: boolean;
+  user?: boolean | undefined;
   /* where it is evolving to */
-  evolving?: number;
-  link?: string;
+  evolving?: number | undefined;
+  link?: string | undefined;
 }
 export interface WardleyDocument {
   components: WardleyComponent[];

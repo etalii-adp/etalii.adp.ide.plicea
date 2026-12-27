@@ -33,7 +33,7 @@ import {
 } from './session';
 import { sharedFormOf } from '../service/forms';
 import { answered } from './asks';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* One collaboration of a hierarchy: an area or a group, the canvas of it and of each area and group under it, and every
    item under it whose tool collaborates, with the items above them, which a guest sees and cannot open. An item that
@@ -141,7 +141,7 @@ export class ScopeHosting {
     for (let at = this.root.parent; at; at = at.parent) {
       above.unshift(at);
     }
-    above.forEach((item, at) => items.push(shared(item, at ? above[at - 1].id : '', false)));
+    above.forEach((item, at) => items.push(shared(item, at ? nth(above, at - 1).id : '', false)));
     /* an item and what is under it, where any of it is shared: answers whether it is */
     const walk = (item: Item, parent: string): boolean => {
       /* of the source files, as many as are shared: the ones past them are not */
@@ -200,7 +200,7 @@ export class ScopeHosting {
         if (!path.includes(companion)) {
           /* listed already, above the item that is shared: it opens now */
           const at = items.findIndex(one => one.id === id);
-          items[at] = { ...items[at], open: true };
+          items[at] = { ...nth(items, at), open: true };
           open.set(id, companion);
         }
       }

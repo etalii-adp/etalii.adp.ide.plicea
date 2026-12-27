@@ -154,12 +154,12 @@ const READS = new Set(['readFile', 'readdir', 'stat', 'lstat', 'readlink', 'real
  */
 export function browserFs(
   name: string,
-  { written, db, working }: { written?: Written; db?: unknown; working?: Working } = {},
+  { written, db, working }: { written?: Written | undefined; db?: unknown; working?: Working | undefined } = {},
 ): BrowserFs {
   /* the browser's database, in the store lightning-fs names itself, with writes that can be gathered */
   const kept: Gathering | undefined = db ? undefined : gathering(idbBackend(name, `${name}_files`));
   const backend = (db ?? kept) as LightningFS.Options['db'];
-  const lightning = new LightningFS(name, { db: backend }).promises;
+  const lightning = new LightningFS(name, backend ? { db: backend } : {}).promises;
   /* a start that fails is told by the first call */
   numberedOnce(lightning).catch(() => undefined);
   const told = (path: string, gone = false) => written?.(path, gone);

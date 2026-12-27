@@ -13,6 +13,7 @@ import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/p
 import { textOrder } from '../../../../../../core/platform/order';
 import { drop } from '../../../../../../core/platform/drop';
 import { knownAs } from '../../../../../../core/platform/fields';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = Record<string, unknown>;
@@ -62,7 +63,7 @@ function holdsValue(value: Members, beside: readonly string[], needed: boolean):
     return false;
   }
   const [key] = held;
-  const one = value[key];
+  const one = key && value[key];
   switch (key) {
     case undefined:
       return true;
@@ -355,7 +356,7 @@ export function tableSharedOf(
     const kept = list.filter(one => isId(one.id) && !seen.has(one.id) && !!seen.add(one.id));
     const ids = kept.map(one => PREFIX[t] + one.id);
     const orders = ordersOf(ids, was);
-    kept.forEach((one, at) => objects.push({ id: ids[at], t, order: orders[at], ...members(one) }));
+    kept.forEach((one, at) => objects.push({ id: nth(ids, at), t, order: nth(orders, at), ...members(one) }));
   };
   const strip = (one: { id: string }): Members => {
     const { id: _id, ...rest } = one as Members;

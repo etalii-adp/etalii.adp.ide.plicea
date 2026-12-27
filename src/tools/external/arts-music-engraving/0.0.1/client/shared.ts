@@ -9,7 +9,7 @@ import { placeScore } from '../model/place-score';
 import type { Book, Score, ScoreMusic, StaffGroup } from '../model/types';
 import { engrave } from './engrave/engrave-score';
 import type { Engraved, EngravedSystem } from './engrave/engrave';
-import { present } from '../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../core/platform/present';
 
 /* a note, chord or rest of the drawing, by where it is written: the file, and where it starts and ends there; a space
    of a file's name is written %20, since a space parts the ids of a selection */
@@ -227,7 +227,11 @@ function filesOfScore(score: ScoreMusic): Set<string> {
    (its kind and number) with the tempo its music starts in */
 export function bookName(book: Book): string {
   const first = book.scores[0];
-  const named = book.headers.title || book.headers.piece || first?.headers.piece || first?.headers.title;
+  const named =
+    nonEmpty(book.headers.title) ??
+    nonEmpty(book.headers.piece) ??
+    nonEmpty(first?.headers.piece) ??
+    first?.headers.title;
   if (named) {
     return named;
   }

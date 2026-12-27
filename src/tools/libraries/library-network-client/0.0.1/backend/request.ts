@@ -6,6 +6,7 @@ import type { ToolServiceHost } from '../../../../../core/platform/service/tool-
 import type { TextForm } from '../../../../../core/platform/disk';
 import { isNetDocument, type NetDocument, type NetRequest } from '../document';
 import type { Protocol } from '../model/protocol';
+import { nth } from '../../../../../core/platform/present';
 
 /** What is kept of a request is kept by person, item and request. */
 export const keyOf = (host: ToolServiceHost, request: string): string => `${host.account}|${host.item}|${request}`;
@@ -54,15 +55,16 @@ export const documentsOf =
   };
 /** The request of a document that is named, by its id or its name. */
 export const requestIn = (doc: NetDocument, named: string): NetRequest =>
-  doc.requests[
+  nth(
+    doc.requests,
     namedIn(
       doc.requests,
       named,
       'request',
       one => one.id,
       one => one.name,
-    )
-  ];
+    ),
+  );
 /** The id of the request that is named, where something is kept of it or the document has it; what was named otherwise,
     of which nothing is kept. */
 export async function idIn(

@@ -14,7 +14,7 @@ import {
   newLoopsId,
 } from './loops-of-line';
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 /* The objects that are in the diagram: a link whose variable another took away while it was added is in it no more,
    at the host and at every guest alike; a scenario's overwrite of a variable that is gone goes with it, and only the
@@ -138,7 +138,7 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
     }
     const same = unclaimed.findIndex(object => object.t === t && object.name === one.name && !taken.has(object.id));
     if (same >= 0) {
-      return unclaimed.splice(same, 1)[0].id;
+      return nth(unclaimed.splice(same, 1), 0).id;
     }
     let id = newLoopsId();
     while (taken.has(id) || was.has(id)) {

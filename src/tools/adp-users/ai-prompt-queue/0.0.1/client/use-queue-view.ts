@@ -24,6 +24,7 @@ import {
   follow,
   pressed,
 } from '../../../../../core/client/common/tool/kit';
+import { leading } from '../../../../../core/platform/present';
 
 /* what QueueView shows and what its events do, worked out before it is drawn */
 export function useQueueView(page: QueuePage): DrawnQueueView {
@@ -195,7 +196,10 @@ export function useQueueView(page: QueuePage): DrawnQueueView {
   const click = (entry: Entry, event: MouseEvent): void => {
     const keys = shown.map(one => one.key);
     if (event.shiftKey && anchor.current && keys.includes(anchor.current)) {
-      const [a, b] = [keys.indexOf(anchor.current), keys.indexOf(entry.key)].sort((x, y) => x - y);
+      const [a, b] = leading(
+        [keys.indexOf(anchor.current), keys.indexOf(entry.key)].sort((x, y) => x - y),
+        2,
+      );
       select(keys.slice(a, b + 1));
       return;
     }

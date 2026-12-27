@@ -22,7 +22,7 @@ import {
   whyNotUnder,
 } from '../client/operations';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -52,9 +52,9 @@ test('a branch goes under a node, or right after it, and is the node that is mar
   /* the central topic has no siblings: it gets a branch */
   assert.equal(addSibling(doc, 'r', 'D'), 'r.3');
   /* a folded node is unfolded to show what was added under it */
-  present(doc.root.children, 'doc.root.children')[1].folded = true;
+  nth(present(doc.root.children, 'doc.root.children'), 1).folded = true;
   addChild(doc, 'r.1', 'B2');
-  assert.equal(present(doc.root.children, 'doc.root.children')[1].folded, undefined);
+  assert.equal(nth(present(doc.root.children, 'doc.root.children'), 1).folded, undefined);
 });
 
 test('a node moves among its siblings with what is under it, no further than the first or the last', () => {
@@ -83,7 +83,7 @@ test('a node goes under another node with everything under it, and the node it g
   assert.deepEqual(texts(doc, 'r.1.0'), ['A1', 'A2', 'A3']);
   assert.equal(nodeAt(doc, 'r.1.0.1'), a2, 'the node itself moved, not a copy of it');
   /* at a place among the branches of the node it goes under; one beyond the last is the last */
-  present(doc.root.children, 'doc.root.children')[0].folded = true;
+  nth(present(doc.root.children, 'doc.root.children'), 0).folded = true;
   assert.equal(moveUnder(doc, 'r.1.0.2', 'r.0', 0), 'r.0.0');
   assert.deepEqual(texts(doc, 'r.0'), ['A3', 'B1']);
   assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, undefined);
@@ -143,7 +143,7 @@ test('a node with branches folds and unfolds, one at a time or all at once, and 
   const doc = map();
   toggleFold(doc, 'r.0');
   assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, true);
-  assert.equal(READS.mindmap(doc), undefined);
+  assert.equal(present(READS.mindmap, 'READS.mindmap')(doc), undefined);
   toggleFold(doc, 'r.0');
   assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, undefined);
   /* a node with no branches has nothing to fold */
@@ -169,6 +169,6 @@ test('a node without a colour of its own has the colour of its branch, which a c
   assert.equal(inherited(doc, 'r.0.1'), 'blue');
   assert.equal(inherited(doc, 'r.1'), 'green');
   assert.equal(inherited(doc, 'r.1.0'), 'red');
-  present(doc.root.children, 'doc.root.children')[0].colour = '#123abc';
+  nth(present(doc.root.children, 'doc.root.children'), 0).colour = '#123abc';
   assert.equal(inherited(doc, 'r.0.2'), '#123abc');
 });

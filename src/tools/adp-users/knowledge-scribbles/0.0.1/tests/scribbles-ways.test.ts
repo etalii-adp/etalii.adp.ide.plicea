@@ -33,7 +33,7 @@ import {
   WAY_KEYS,
   WAYS,
 } from '../client/ways';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 test('the ways are Select, the five pens and the two erasers in one group, a connection line of each route in another and a label and a memo in a third, each with a name and an icon', () => {
   assert.deepEqual(
@@ -83,7 +83,7 @@ test('the ways are Select, the five pens and the two erasers in one group, a con
   /* a line of every route is a way, by its route, and nothing else is one */
   assert.deepEqual(
     ROUTES.map(route => lineWay(route)),
-    WAYS[1].entries.map(entry => entry.id),
+    nth(WAYS, 1).entries.map(entry => entry.id),
   );
   for (const route of ROUTES) {
     assert.equal(routeOfWay(lineWay(route)), route);

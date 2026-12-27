@@ -70,7 +70,7 @@ export interface GitLog {
 export interface ToolProblem {
   readonly severity: Severity;
   readonly message: string;
-  readonly select?: () => void;
+  readonly select?: (() => void) | undefined;
 }
 /** A problem as the Problems list it: what the storage found wrong with the project's files, or what a tool reported,
     which selects what it is about when it is picked. */
@@ -106,13 +106,13 @@ export interface PropField {
   /* what is typed into it where it is no text: a number (within min and max, by step), or a date and a time; set is
      told what was typed, '' where it was emptied */
   input?: 'number' | 'datetime-local';
-  min?: number;
-  max?: number;
-  step?: number;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
   /* what an empty field says it takes */
-  hint?: string;
+  hint?: string | undefined;
   /* what a number is counted in, said at the end of its field (km/h) */
-  unit?: string;
+  unit?: string | undefined;
 }
 /* several things a part of a tool has, each of which can be taken away, and the ones that can be added */
 export interface PropMany {
@@ -143,7 +143,7 @@ export interface PropSliderValue {
   step: number;
   set: (value: number) => void;
   /* what it is counted in, said after the number it holds (°) */
-  unit?: string;
+  unit?: string | undefined;
   /* nothing is set yet: the slider stands at its least and says so */
   unset?: boolean;
 }
@@ -158,7 +158,7 @@ export interface PropStepper {
   stepper: string;
   among: readonly string[];
   set: (value: string) => void;
-  say?: string;
+  say?: string | undefined;
   lock?: boolean;
 }
 /* something that is done to a part of a tool, as taking it away */
@@ -182,12 +182,17 @@ export type PropControl =
   | PropAction;
 /* a row: its label, its text or control, whether the text is said in red, and what takes its value back to what it was
    before it was changed, as a button at its end (as a scenario's change is taken back to what the diagram says) */
-export type PropRow = [label: string, value: string | PropControl, red?: boolean | number, back?: () => void];
+export type PropRow = [
+  label: string,
+  value: string | PropControl,
+  red?: boolean | number | undefined,
+  back?: (() => void) | undefined,
+];
 export type PropGroup = [title: string, rows: PropRow[]];
 export type Falsy = false | null | undefined | '' | 0;
 export interface PropSheet {
   icon: string;
-  colour?: string;
+  colour?: string | undefined;
   title: string;
   subtitle: string;
   groups: Array<PropGroup | Falsy>;
@@ -261,7 +266,7 @@ export interface ToolboxEntry {
   readonly colour?: string;
   readonly square?: boolean;
   readonly drawing?: VNode;
-  readonly key?: string;
+  readonly key?: string | undefined;
   /* how a way is worked with, where its gestures are not to be seen: said with its name where the pointer rests */
   readonly hint?: string;
   /* an entry that is also drawn on what the tool shows: a click chooses it as a way to work (it stays pressed), and
@@ -318,9 +323,9 @@ export interface Offer {
   /* onto what an entry is dragged, as the Toolbox says it: the canvas, the diagram, the page */
   readonly onto: string;
   readonly add: (entry: string, at?: Point) => void | Promise<void>;
-  readonly ways?: Ways;
+  readonly ways?: Ways | undefined;
   /* what a field that searches the entries says it searches, as "Search shapes": without it there is no field */
-  readonly search?: string;
+  readonly search?: string | undefined;
 }
 
 /* what the controls of a sheet ask for (PageProperties.on); the name and the icon get their element, for what was typed and for where the

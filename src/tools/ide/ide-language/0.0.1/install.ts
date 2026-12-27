@@ -21,7 +21,7 @@ export interface InstallFile {
   readonly most?: number;
   /* in hexadecimal: the SHA-256, or the SHA-512 where that is what its publisher states; both absent only where the
      publisher gives none, which the button's words say */
-  readonly sha256?: string;
+  readonly sha256?: string | undefined;
   readonly sha512?: string;
   readonly unpack: Unpack;
   /* the program's path inside what was unpacked, with forward slashes */

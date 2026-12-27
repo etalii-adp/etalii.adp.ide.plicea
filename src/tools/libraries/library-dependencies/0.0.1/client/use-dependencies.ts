@@ -27,6 +27,7 @@ import { laidOut } from '../layout/laid-out';
 import type { Analysis } from '../analysis';
 import { cardSheet } from './card-sheet';
 import { placedIn } from '../layout/order';
+import { nth } from '../../../../../core/platform/present';
 
 /** The view of the dependencies of an item, for as long as it shows. */
 export function useDependencies({
@@ -306,7 +307,7 @@ export function useDependencies({
         label: 'Open Registration',
         icon: 'code',
         action: () => {
-          openAt(card.registrations[0].file, card.registrations[0].line);
+          openAt(nth(card.registrations, 0).file, nth(card.registrations, 0).line);
         },
       },
       card && '-',

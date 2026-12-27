@@ -35,6 +35,7 @@ import type { GraphNode } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { form } from '../../disk/disk';
 import { meta } from './meta';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 const edgeAt = (doc: Doc, [from, relation, to]: readonly [string, string, string]): number =>
   doc.edges.findIndex(edge => edge[0] === from && edge[1] === relation && edge[2] === to);
@@ -95,7 +96,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const link = textArg(args, 'link', true);
       doc.types.push({
         name,
-        colour: textArg(args, 'colour', true) || COLOURS[doc.types.length % COLOURS.length],
+        colour: textArg(args, 'colour', true) || nth(COLOURS, doc.types.length % COLOURS.length),
         properties: [...new Set(textsArg(args, 'properties').filter(Boolean))],
         ...(link ? { link } : {}),
       });
@@ -116,7 +117,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = typeAt(doc, textArg(args, 'type'));
-      const type = doc.types[at];
+      const type = nth(doc.types, at);
       const name = textArg(args, 'name', true);
       if (name && name !== type.name) {
         free(doc.types, name, 'node type');
@@ -140,7 +141,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = typeAt(doc, textArg(args, 'type'));
-      const { name } = doc.types[at];
+      const { name } = nth(doc.types, at);
       const used = doc.nodes.filter(node => node.type === name).length;
       if (used) {
         throw new Error(`${many(used, 'node')} of the type "${name}" are there: a type that nodes are of stays.`);
@@ -162,7 +163,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const name = textArg(args, 'name').replace(/\s+/g, '');
       free(doc.relations, name, 'relation type');
-      const [from, to] = ['from', 'to'].map(key => doc.types[typeAt(doc, textArg(args, key))].name);
+      const [from, to] = leading(
+        ['from', 'to'].map(key => nth(doc.types, typeAt(doc, textArg(args, key))).name),
+        2,
+      );
       doc.relations.push({ name, from, to });
       return { document: doc, said: `Added the relation type "${name}".`, label: `Add ${name}` };
     },
@@ -180,10 +184,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = relationAt(doc, textArg(args, 'relation'));
-      const relation = doc.relations[at];
+      const relation = nth(doc.relations, at);
       for (const key of ['from', 'to'] as const) {
         const named = textArg(args, key, true);
-        const type = named ? doc.types[typeAt(doc, named)].name : relation[key];
+        const type = named ? nth(doc.types, typeAt(doc, named)).name : relation[key];
         if (type !== relation[key] && doc.edges.some(edge => edge[1] === relation.name)) {
           throw new Error(`Relations of "${relation.name}" are there: what it leads from and to stays.`);
         }
@@ -205,7 +209,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = relationAt(doc, textArg(args, 'relation'));
-      const { name } = doc.relations[at];
+      const { name } = nth(doc.relations, at);
       const used = doc.edges.filter(edge => edge[1] === name).length;
       if (used) {
         throw new Error(`${many(used, 'relation')} of "${name}" are there: a relation type that is used stays.`);
@@ -236,7 +240,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const ids = doc.nodes.map(node => node.id);
       const made: string[] = [];
       const { taken, refused } = importEach(args, 'nodes', given => {
-        const type = doc.types[typeAt(doc, textArg(given, 'type'))].name;
+        const type = nth(doc.types, typeAt(doc, textArg(given, 'type'))).name;
         const node: GraphNode = { id: newShortGuidBeside(ids), type, name: textArg(given, 'name') };
         setValues(doc, node, given.values);
         doc.nodes.push(node);
@@ -257,11 +261,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['node'],
     (before, args) => {
       const doc = copyOf(before);
-      const node = doc.nodes[nodeAt(doc, textArg(args, 'node'))];
+      const node = nth(doc.nodes, nodeAt(doc, textArg(args, 'node')));
       node.name = textArg(args, 'name', true) || node.name;
       const type = textArg(args, 'type', true);
       if (type) {
-        node.type = doc.types[typeAt(doc, type)].name;
+        node.type = nth(doc.types, typeAt(doc, type)).name;
       }
       setValues(doc, node, args.values);
       return { document: doc, said: `Changed "${node.name}".`, label: `Change ${node.name}` };
@@ -269,7 +273,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn('remove_node', 'Takes a node away, with its relations.', { node: NODE }, ['node'], (before, args) => {
     const doc = copyOf(before);
-    const { id, name } = doc.nodes[nodeAt(doc, textArg(args, 'node'))];
+    const { id, name } = nth(doc.nodes, nodeAt(doc, textArg(args, 'node')));
     removeNode(doc, id);
     return { document: doc, said: `Removed "${name}".`, label: `Remove ${name}` };
   }),
@@ -317,7 +321,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['from', 'relation', 'to'],
     (before, args) => {
       const doc = copyOf(before);
-      const [from, to] = ['from', 'to'].map(key => doc.nodes[nodeAt(doc, textArg(args, key))].id);
+      const [from, to] = leading(
+        ['from', 'to'].map(key => nth(doc.nodes, nodeAt(doc, textArg(args, key))).id),
+        2,
+      );
       const at = edgeAt(doc, [from, textArg(args, 'relation'), to]);
       if (at < 0) {
         throw new Error('There is no such relation between them.');

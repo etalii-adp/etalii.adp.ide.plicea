@@ -12,6 +12,7 @@ import { isMerge } from './tools/merge';
 import { edit, showsBy } from './tools/shared';
 import type { DocMode, Item } from './types';
 import { drop } from '../../../platform/drop';
+import { nth, present } from '../../../platform/present';
 
 /* a way an item shows in: editor is none, it stands for the one an item opens in */
 export type View = Exclude<DocMode, 'editor'>;
@@ -63,7 +64,7 @@ export function viewsOf(item: Item): readonly View[] {
   if (item.pseudo) {
     return ['text'];
   }
-  const kind = KINDS[item.kind];
+  const kind = present(KINDS[item.kind], 'KINDS[item.kind]');
   if (!kind.tool) {
     return item.children ? levelViews(item) : storedAsFiles(item) ? ['table'] : [];
   }
@@ -142,5 +143,5 @@ export function next(): void {
   if (views.length < 2 || !now) {
     return;
   }
-  choose(views[(views.indexOf(now) + views.length - 1) % views.length]);
+  choose(nth(views, (views.indexOf(now) + views.length - 1) % views.length));
 }

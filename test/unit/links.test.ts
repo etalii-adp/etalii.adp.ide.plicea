@@ -11,6 +11,7 @@ import { gitStarts } from '../../src/core/git/program/run';
 import { Links } from '../../src/core/service/workspace/links/links-class';
 import { NotFollowed, type Followed, type Place } from '../../src/core/service/workspace/links';
 import { commit, gitIn, tempFolder, write } from './on-disk';
+import { leading } from '../../src/core/platform/present';
 
 const WIDGET = 'id: widg0000\nname: "Widget"\nkind: adp/structure-group@0.0.1\n';
 const FILES: Record<string, string> = {
@@ -111,7 +112,7 @@ test('a branch or a tag of the own repository is read from a clone in the data f
   assert.notEqual(tagged.tree, onMain.tree);
   assert.equal(tagged.commit, first);
   assert.equal(await read(tagged, 'notes.md'), '# As committed\n');
-  const [kept] = await readdir(data);
+  const [kept] = leading(await readdir(data), 1);
   assert.deepEqual(await readdir(data), [kept], 'There is more than one clone of one repository.');
   assert.deepEqual((await readdir(join(data, kept))).sort(), ['repository', 'trees']);
   assert.deepEqual((await readdir(join(data, kept, 'trees'))).sort(), ['main', 'v1']);

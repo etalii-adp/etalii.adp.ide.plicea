@@ -11,6 +11,7 @@ import { setSetting } from '../model/edits';
 import { calls } from '../service/calls/calls';
 import type { Reading } from '../service/calls/reading';
 import { snmpDevice, switchOf, type SnmpDevice } from './snmp-device';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const NAME = '1.3.6.1.2.1.1.5.0';
 const CONTACT = '1.3.6.1.2.1.1.4.0';
@@ -118,7 +119,7 @@ test('settings are compared, applied, taken back and made again, each with what 
     assert.deepEqual(pushed, ['changed']);
     assert.deepEqual(await make('apply'), [], 'a device that is as it should be is changed again');
 
-    const [change] = await make<Change[]>('journal');
+    const [change] = leading(await make<Change[]>('journal'), 1);
     await make('take_back', { change: change.id });
     assert.equal(device.values.get(NAME)?.value, 'switch-1');
     await assert.rejects(make('take_back', { change: change.id }), /taken back already/);
@@ -139,7 +140,7 @@ test('a setting that is undone in the document is left on the device, until Appl
     setSetting(doc, 'd1', NAME, 'core-1');
     await make('apply');
     doc.settings = [];
-    const [left] = await make<Compared[]>('compare');
+    const [left] = leading(await make<Compared[]>('compare'), 1);
     assert.deepEqual([left.standing, left.now?.value, left.wanted.value], ['left', 'core-1', 'switch-1']);
     await make('apply');
     assert.equal(device.values.get(NAME)?.value, 'switch-1');
@@ -172,7 +173,7 @@ test('one object a device refuses keeps none of the others from it, and is said'
         ['sysName.0', true],
       ],
     );
-    assert.ok(applied[0].why);
+    assert.ok(nth(applied, 0).why);
     assert.equal((await make<Change[]>('journal')).length, 1);
   } finally {
     device.close();
@@ -209,10 +210,10 @@ test('a secret community is used in the place of that of the document, and is ne
     assert.deepEqual(await make('set_secret', { device: 'd1', secret: 'community', value: 'public' }), [
       'd1.community',
     ]);
-    assert.equal((await make<Reading>('read', { objects: ['sysName'] })).values[0].value, 'switch-1');
+    assert.equal(nth((await make<Reading>('read', { objects: ['sysName'] })).values, 0).value, 'switch-1');
     assert.doesNotMatch(JSON.stringify(await make('state')), /public/);
     /* the address stands in the document, which others change: the secret does not go to another one */
-    doc.devices[0].host = 'localhost';
+    nth(doc.devices, 0).host = 'localhost';
     await assert.rejects(make('read', { objects: ['sysName'] }), /were set for 127\.0\.0\.1/);
   } finally {
     device.close();

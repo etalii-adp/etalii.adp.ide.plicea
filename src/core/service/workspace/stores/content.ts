@@ -24,6 +24,7 @@ import { folderReaderOf } from '../../../loader/readers';
 import { readSettings } from '../../../disk/write-settings';
 import { nodeOf } from './node-of';
 import { besidePath } from '../../../storage/pictures';
+import { nth } from '../../../platform/present';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
 interface Answered {
@@ -166,7 +167,7 @@ export async function folderAt(
   const none = (why: string): Answered => ({ text: '', notText: why, ...shown });
   const a = inSentence(kind.label);
   for (const [at, file] of files.entries()) {
-    const path = join(node.path, names[at]);
+    const path = join(node.path, nth(names, at));
     if (!file) {
       return none(`"${node.found.name}" is a ${a} and its file, ${path}, is not there.`);
     }
@@ -238,7 +239,7 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
     return undefined;
   }
   /* the document of a folder made before its file had another name is read under the name it had (ToolKind.also) */
-  const name = keptName(kind.storedFiles[0], disk.calledOf(node));
+  const name = keptName(nth(kind.storedFiles, 0), disk.calledOf(node));
   const there = node.held?.files;
   const before = there?.includes(name) ? undefined : kind.alsoSuffixes.find(older => there?.includes(older));
   return join(node.path, before ?? name);

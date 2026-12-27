@@ -61,7 +61,7 @@ export function useFlow({
   up,
 }: {
   host: ToolHost;
-  label?: NameLabel;
+  label?: NameLabel | undefined;
   item: Item;
   /* what an item of its kind is called */
   called: string;

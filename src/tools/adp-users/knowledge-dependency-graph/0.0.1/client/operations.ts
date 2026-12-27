@@ -7,7 +7,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { DependencyDocument, DependencyRelation, DependencyState, EarlierDependencyDocument } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { fieldsOf } from '../../../../../core/platform/fields';
 
 /* How a graph is drawn, as every ADP host draws it: a row is 60 high, a node 160 by 36 with its top left corner at (x,
@@ -187,13 +187,13 @@ export function relabel(doc: DependencyDocument, element: string, text: string):
   const [what, place] = element.split('.');
   const label = text.trim();
   if (what === 'n' && doc.elements[Number(place)]) {
-    doc.elements[Number(place)].label = label || NEW_NODE;
+    nth(doc.elements, Number(place)).label = label || NEW_NODE;
   }
   if (what === 'd' && doc.relations[Number(place)]) {
     if (label) {
-      doc.relations[Number(place)].label = label;
+      nth(doc.relations, Number(place)).label = label;
     } else {
-      delete doc.relations[Number(place)].label;
+      delete nth(doc.relations, Number(place)).label;
     }
   }
 }
@@ -309,9 +309,9 @@ export function fromEarlier(earlier: DeepReadonly<EarlierDependencyDocument>): D
   const rows = new Map<number, number>();
   const doc: DependencyDocument = { elements: [], relations: [] };
   nodes.forEach((node, at) => {
-    const column = most - depths[at];
+    const column = most - nth(depths, at);
     const row =
-      rows.get(column) ?? Math.floor((fullest - present(counts.get(depths[at]), 'counts.get(depths[at])')) / 2);
+      rows.get(column) ?? Math.floor((fullest - present(counts.get(nth(depths, at)), 'counts.get(depths[at])')) / 2);
     rows.set(column, row + 1);
     doc.elements.push({
       id: freeId(doc),

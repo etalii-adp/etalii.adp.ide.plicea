@@ -77,7 +77,7 @@ export type EventKind =
 /* a note of a chord: its pitch, and how its accidental is asked for (! forced, ? cautionary) */
 export interface Note {
   readonly pitch: Pitch;
-  readonly accidental?: 'forced' | 'cautionary';
+  readonly accidental?: 'forced' | 'cautionary' | undefined;
   readonly tie: boolean;
   /* the drum it is, as \drummode names it (bd, sn, hh), drawn at its place on a staff of drums */
   readonly drum?: string;
@@ -90,18 +90,18 @@ export interface MusicEvent {
   /* when it starts, as a fraction of a whole note from the start of the music, and how long it lasts */
   readonly at: Rational;
   readonly length: Rational;
-  readonly duration?: Duration;
-  readonly notes?: readonly Note[];
+  readonly duration?: Duration | undefined;
+  readonly notes?: readonly Note[] | undefined;
   readonly marks: readonly Mark[];
   readonly grace: boolean;
   /* what a clef, key, time, bar, mark, tempo, chord name or figure says, and the name of a construct of a gap */
-  readonly value?: string;
+  readonly value?: string | undefined;
   /* how many bars a rest of whole bars lasts */
-  bars?: number;
+  bars?: number | undefined;
   /* the bar it starts in: 1 for the first whole bar, 0 for an upbeat before it */
   bar: number;
   /* written in \drummode, where notes are drums */
-  readonly drums?: boolean;
+  readonly drums?: boolean | undefined;
   readonly from: From;
 }
 
@@ -111,7 +111,7 @@ export interface Voice {
   /* which of the voices of a staff it is (1 and 3 stems up, 2 and 4 down), 0 where it is the only one */
   role: number;
   /* a voice that is not drawn (NullVoice), which lyrics follow */
-  readonly hidden?: boolean;
+  readonly hidden?: boolean | undefined;
   /* one of two parts \partCombine sets on one staff, whose rests LilyPond shows by rules of its own */
   combined?: boolean;
   /* the variable or the file it is written in, where it is not the score's own file */
@@ -124,12 +124,12 @@ export interface Syllable {
   readonly hyphen: boolean;
   readonly extender: boolean;
   /* a syllable with a duration of its own, as lyrics without \lyricsto have */
-  readonly length?: Rational;
+  readonly length?: Rational | undefined;
   readonly from: From;
 }
 export interface Lyrics {
   /* the voice it follows, where it follows one; else its syllables have lengths of their own */
-  readonly voice?: string;
+  readonly voice?: string | undefined;
   readonly syllables: Syllable[];
   stanza?: string;
   /* where its first syllable starts */
@@ -142,25 +142,25 @@ export interface Staff {
   readonly type: 'staff';
   readonly id: string;
   readonly kind: StaffKind;
-  instrument?: string;
-  shortInstrument?: string;
+  instrument?: string | undefined;
+  shortInstrument?: string | undefined;
   /* the instrument of General MIDI the score asks it to sound as (midiInstrument) */
-  midi?: string;
+  midi?: string | undefined;
   /* the semitones its written music sounds away from where it is written (\transposition) */
   transpose?: number;
   readonly voices: Voice[];
   readonly lyrics: Lyrics[];
   readonly from: From;
   /* where the music of the staff ends, where it is written right after \new Staff, in the same file */
-  readonly ends?: number;
+  readonly ends?: number | undefined;
 }
 export type GroupKind = 'StaffGroup' | 'PianoStaff' | 'GrandStaff' | 'ChoirStaff' | 'none';
 export interface StaffGroup {
   readonly type: 'group';
   readonly kind: GroupKind;
-  instrument?: string;
-  shortInstrument?: string;
-  midi?: string;
+  instrument?: string | undefined;
+  shortInstrument?: string | undefined;
+  midi?: string | undefined;
   transpose?: number;
   readonly children: Array<StaffGroup | Staff>;
   readonly from: From;
@@ -168,9 +168,9 @@ export interface StaffGroup {
 
 export type Headers = Record<string, string>;
 export interface Paper {
-  size?: string;
-  landscape?: boolean;
-  staffSize?: number;
+  size?: string | undefined;
+  landscape?: boolean | undefined;
+  staffSize?: number | undefined;
   readonly values: Record<string, string>;
 }
 
@@ -236,7 +236,7 @@ export interface Variable {
 export interface Score {
   /* the paths of the opened file ('') and every file it includes, in the order they are included */
   readonly files: string[];
-  version?: string;
+  version?: string | undefined;
   language: string;
   readonly headers: Headers;
   readonly paper: Paper;

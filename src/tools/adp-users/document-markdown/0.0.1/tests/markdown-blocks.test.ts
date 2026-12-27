@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blocksOf, blocksWithin, shownOfBlock, treeOf, textOf, writeBlock, type Shown } from '../client/blocks';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const CORPUS = [
   '---',
@@ -48,7 +48,7 @@ const CORPUS = [
 const all = (nodes: readonly Shown[]): Shown[] => nodes.flatMap(node => [node, ...all(node.children)]);
 /* the text after the shown form of block `at` was changed by `change` */
 function changed(text: string, at: number, change: (shown: Shown[]) => void): string {
-  const block = blocksOf(text)[at];
+  const block = nth(blocksOf(text), at);
   const shown = structuredClone(shownOfBlock(block, text));
   change(shown);
   return writeBlock(text, block, shown);
@@ -65,9 +65,14 @@ function differing(before: string, after: string): number[] {
   }
   return lines;
 }
-const indexOf = (text: string, type: string, nth = 0) => {
+const indexOf = (text: string, type: string, place = 0) => {
   const blocks = blocksOf(text);
-  return blocks.indexOf(blocks.filter(block => block.type === type)[nth]);
+  return blocks.indexOf(
+    nth(
+      blocks.filter(block => block.type === type),
+      place,
+    ),
+  );
 };
 
 test('the blocks of a text cover it byte for byte, also with CRLF and without a last line end', () => {
@@ -76,7 +81,7 @@ test('the blocks of a text cover it byte for byte, also with CRLF and without a 
     assert.equal(blocks.map(block => text.slice(block.from, block.to)).join(''), text);
     for (const [at, block] of blocks.entries()) {
       if (at) {
-        assert.equal(block.from, blocks[at - 1].to);
+        assert.equal(block.from, nth(blocks, at - 1).to);
       }
     }
   }
@@ -124,7 +129,7 @@ test('typing in a paragraph changes the lines of that paragraph alone, and keeps
       all(shown).find(node => node.tag === 'span' && textOf(node).startsWith('A ')),
       "all(shown).find(node => node.tag === 'span' && textOf(nod...",
     );
-    span.children[0].text = 'One ';
+    nth(span.children, 0).text = 'One ';
   });
   assert.match(
     after,
@@ -136,7 +141,7 @@ test('typing in a paragraph changes the lines of that paragraph alone, and keeps
 test('a word made bold is written as **word**, and the rest of the block as it was', () => {
   const at = indexOf(CORPUS, 'paragraph');
   const after = changed(CORPUS, at, shown => {
-    const paragraph = shown[0];
+    const paragraph = nth(shown, 0);
     const span = present(
       paragraph.children.find(node => node.tag === 'span' && textOf(node).includes('paragraph with')),
       "paragraph.children.find(node => node.tag === 'span' && te...",
@@ -157,7 +162,7 @@ test('a word made bold is written as **word**, and the rest of the block as it w
 test('a new item of a list is numbered, and a check box ticked is [x]', () => {
   const ordered = indexOf(CORPUS, 'list');
   const added = changed(CORPUS, ordered, shown => {
-    const list = shown[0];
+    const list = nth(shown, 0);
     list.children.push({
       tag: 'li',
       attrs: {},
@@ -167,7 +172,7 @@ test('a new item of a list is numbered, and a check box ticked is [x]', () => {
   assert.match(added, /^1\. Check the monitor\.\n2\. Open the pipeline\.\n3\. Re-run on Staging\.\n\n\* \[ \]/m);
   const tasks = indexOf(CORPUS, 'list', 1);
   const ticked = changed(CORPUS, tasks, shown => {
-    shown[0].children[0].attrs['data-c'] = 'x';
+    nth(nth(shown, 0).children, 0).attrs['data-c'] = 'x';
   });
   assert.match(ticked, /^\* \[x\] not done\n\* \[x\] done$/m);
   assert.deepEqual(differing(CORPUS, ticked), [12]);
@@ -183,11 +188,14 @@ test('a heading, a code block and a table cell are written in their own form', (
   assert.deepEqual(differing(CORPUS, heading), [4]);
   assert.match(heading, /^# Portal outage, again$/m);
   const code = changed(CORPUS, indexOf(CORPUS, 'code'), shown => {
-    shown[0].children[0].text = 'const a = 2;\nconst b = 3;';
+    nth(nth(shown, 0).children, 0).text = 'const a = 2;\nconst b = 3;';
   });
   assert.match(code, /^```ts\nconst a = 2;\nconst b = 3;\n```$/m);
   const table = changed(CORPUS, indexOf(CORPUS, 'table'), shown => {
-    const cell = all(shown).filter(node => node.tag === 'td')[1];
+    const cell = nth(
+      all(shown).filter(node => node.tag === 'td'),
+      1,
+    );
     cell.children = [{ tag: '#text', text: 'all day | night', attrs: {}, children: [] }];
   });
   assert.match(table, /^\| Who \| When \|\n\|:----\|-----:\|\n\| Grid team \| all day \\\| night \|$/m);
@@ -230,7 +238,7 @@ test('text that would read as Markdown is escaped where a person typed it', () =
 test('a CRLF text keeps CRLF in a block that changed', () => {
   const text = CORPUS.replace(/\n/g, '\r\n');
   const after = changed(text, indexOf(text, 'list'), shown => {
-    shown[0].children.push({
+    nth(shown, 0).children.push({
       tag: 'li',
       attrs: {},
       children: [{ tag: '#text', text: 'Third', attrs: {}, children: [] }],
@@ -264,7 +272,7 @@ test('a large text read in parts has the blocks it has read whole, also after a 
     const whole = blocksOf(text, treeOf(text));
     assert.deepEqual(shape(parts), shape(whole));
     for (const at of [0, 7, Math.floor(parts.length / 2), parts.length - 1]) {
-      assert.deepEqual(shownOfBlock(parts[at], text), shownOfBlock(whole[at], text), `block ${at}`);
+      assert.deepEqual(shownOfBlock(nth(parts, at), text), shownOfBlock(nth(whole, at), text), `block ${at}`);
     }
     /* a change in the middle, and one at the start, as typing makes them */
     const middle = Math.floor(text.length / 2);

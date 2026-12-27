@@ -20,8 +20,12 @@ import { Room, settle } from './collaborate-wires';
 import { guestServer } from './example-server';
 import { soon } from './support';
 import { standIn } from '../support/stand-in';
+import { leading, nth } from '../../src/core/platform/present';
 
-const [ROOT, AREA, OTHER] = ['root', 'area', 'othr'].map(name => name + '0'.repeat(21));
+const [ROOT, AREA, OTHER] = leading(
+  ['root', 'area', 'othr'].map(name => name + '0'.repeat(21)),
+  3,
+);
 const itemOf = (id: string): Item => ({ id, name: id, kind: 'area', parent: null });
 const problem = (id: string, message: string, more: Partial<Problem> = {}): Problem => ({
   severity: 'error',
@@ -70,7 +74,7 @@ test('what is found is told of a shared item alone, with a file of its own folde
   assert.ok(hostMessage({ v: 1, t: 'findings', ...found }));
   /* more than a message holds is left out, and so is the end of a text that is too long */
   const many = told(Array.from({ length: MOST_FINDINGS + 5 }, () => problem(AREA, 'é'.repeat(LONGEST_FINDING * 2))));
-  assert.deepEqual([many.findings.length, many.findings[0].message.length], [MOST_FINDINGS, LONGEST_FINDING]);
+  assert.deepEqual([many.findings.length, nth(many.findings, 0).message.length], [MOST_FINDINGS, LONGEST_FINDING]);
   assert.ok(hostMessage({ v: 1, t: 'findings', ...many }), 'the most that is told is no message');
 });
 
@@ -150,7 +154,7 @@ test('the page of a guest lists what the host found, and how far each check is',
   const storage = new Storage(backend);
   await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
   const project = await storage.open(backend.projectId);
-  const [area] = await project.solution.reveal([AREA]);
+  const [area] = leading(await project.solution.reveal([AREA]), 1);
   const now = () => project.status.problems.map(one => [one.item.id, one.message, one.paths.join(), one.line]);
   const until = async (count: number): Promise<void> => {
     for (let tries = 0; tries < 600 && now().length !== count; tries++) {

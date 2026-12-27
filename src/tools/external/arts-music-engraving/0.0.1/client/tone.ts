@@ -48,8 +48,8 @@ export function quartersOf(mark: string): number | undefined {
    staff of, whose pedal holds the notes of both */
 export interface Played {
   readonly staff: Staff;
-  readonly instrument?: string;
-  readonly midi?: string;
+  readonly instrument?: string | undefined;
+  readonly midi?: string | undefined;
   readonly transpose: number;
-  readonly piano?: StaffGroup;
+  readonly piano?: StaffGroup | undefined;
 }

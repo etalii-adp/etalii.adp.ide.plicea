@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
 import { browserGit } from '../../src/core/git/browser';
 import { installLocks } from './locks';
+import { leading } from '../../src/core/platform/present';
 
 process.env.TZ = 'UTC';
 installLocks();
@@ -68,7 +69,7 @@ test("the browser's git makes a repository and commits in memory", async () => {
   await fs.promises.writeFile('/message.txt', 'First\n');
   await git.add('/shop', ['notes.md']);
   await git.commit('/shop', '/message.txt', false, ['notes.md']);
-  const [commit] = await git.log('/shop', 10, 0, '', '');
+  const [commit] = leading(await git.log('/shop', 10, 0, '', ''), 1);
   assert.equal(commit.message, 'First');
   assert.equal(commit.author, 'A Visitor');
   assert.equal(await git.headBranch('/shop'), 'develop');

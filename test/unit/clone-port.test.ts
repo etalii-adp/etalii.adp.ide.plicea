@@ -2,7 +2,7 @@
    worker with the same envelopes as over a WebSocket. A call, a refusal and a change cross it as they cross the
    loopback's connection; the page's side opens only when the worker says so, with the visitor's token; a connection the
    worker closes is made again; and one the worker cannot serve says why. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { Refused } from '../../src/core/storage';
@@ -68,7 +68,7 @@ test('calls, refusals and changes cross a port, and the page’s side opens with
   assert.ok(no instanceof Refused);
 
   /* the worker lets a connection go: the page makes another, and goes on */
-  sockets[0].close();
+  nth(sockets, 0).close();
   await wait(30);
   assert.equal((await wire.call(Projects.method.read, {})).lastOpenedId, projects.lastOpenedId);
   assert.ok(sockets.length >= 2);

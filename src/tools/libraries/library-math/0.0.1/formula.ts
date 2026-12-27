@@ -8,7 +8,7 @@
    invisible function application (U+2061) is a function's name, and an empty mrow is an empty slot (a placeholder). */
 import { APPLY, type Attributes, type Box, type Item, type Row, TAGS, type Token, tableRows } from './items-of';
 import { escaped } from './xml';
-import { present } from '../../../../core/platform/present';
+import { nth, present } from '../../../../core/platform/present';
 
 /* --------------------------------------------------------------------------------------------- writing MathML */
 
@@ -65,7 +65,7 @@ export const rowItemsXml = (row: Row): string => row.map(itemXml).join('');
 /** A row as one element of MathML, for a slot that takes one: the item where it is one, else an mrow. */
 export function slotXml(row: Row): string {
   if (row.length === 1 && !(row[0]?.kind === 'token' && row[0].fn)) {
-    return itemXml(row[0]);
+    return itemXml(nth(row, 0));
   }
   return row.length ? `<mrow>${rowItemsXml(row)}</mrow>` : '<mrow/>';
 }
@@ -117,7 +117,8 @@ export function boxOf(root: Row, path: Path): { box: Box; step: PathStep; parent
 
 /** Whether two paths are one. */
 export const samePath = (one: Path, other: Path): boolean =>
-  one.length === other.length && one.every((step, at) => step[0] === other[at][0] && step[1] === other[at][1]);
+  one.length === other.length &&
+  one.every((step, at) => step[0] === nth(other, at)[0] && step[1] === nth(other, at)[1]);
 
 /** A path as text, as the drawing names a row by it. */
 export const pathKey = (path: Path): string => path.map(([item, slot]) => `${item}.${slot}`).join('/');
@@ -221,17 +222,16 @@ export function tokensOf(root: Row, path: Path = []): Array<{ token: Token; path
 
 /* the signs of the large operators */
 export const LARGE_SIGNS = new Set(['∑', '∏', '∐', '⋃', '⋂', '⋀', '⋁', '∫', '∬', '∭', '∮']);
+/* the text of the one token in the first slot of a box, where that is all it holds */
+const signIn = (box: Box): string | undefined => {
+  const [sign, ...more] = box.slots[0] ?? [];
+  return sign?.kind === 'token' && !more.length ? sign.text : undefined;
+};
 /** Whether an item is a large operator with its limits: a sum, a product, an integral. */
 export const isLarge = (item: Item | undefined): boolean =>
   item?.kind === 'box' &&
   (item.shape === 'underover' || item.shape === 'subsup' || item.shape === 'under' || item.shape === 'sub') &&
-  item.slots[0]?.length === 1 &&
-  item.slots[0][0].kind === 'token' &&
-  LARGE_SIGNS.has(item.slots[0][0].text);
+  LARGE_SIGNS.has(signIn(item) ?? '');
 /** Whether an item is a limit, lim with what goes under it. */
 export const isLimit = (item: Item | undefined): boolean =>
-  item?.kind === 'box' &&
-  item.shape === 'under' &&
-  item.slots[0]?.length === 1 &&
-  item.slots[0][0].kind === 'token' &&
-  item.slots[0][0].text === 'lim';
+  item?.kind === 'box' && item.shape === 'under' && signIn(item) === 'lim';

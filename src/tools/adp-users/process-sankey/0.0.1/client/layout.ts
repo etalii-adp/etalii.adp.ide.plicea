@@ -16,7 +16,7 @@
    - 24 passes, each weaker than the one before, move each node towards where its bands would run level, right to left
      and then left to right, keeping each column in its order and never closer than the gap. */
 import { type Band, type Bar, type Flow, GEOMETRY, type Node, PASSES, type Read } from './geometry';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export interface Laid {
   bars: Bar[];
@@ -44,7 +44,7 @@ export const statedColumn = (node: Node): number | undefined =>
 export function drawnOf(doc: Read): { nodes: number[]; flows: number[] } {
   const taken = new Set<string>();
   const nodes = doc.nodes.flatMap((node, at) => (node.id && !taken.has(node.id) ? (taken.add(node.id), [at]) : []));
-  const ids = new Set(nodes.map(at => doc.nodes[at].id));
+  const ids = new Set(nodes.map(at => nth(doc.nodes, at).id));
   const flows = doc.flows.flatMap((flow, at) =>
     ids.has(flow.from) && ids.has(flow.to) && flow.from !== flow.to && flow.id && !taken.has(flow.id)
       ? (taken.add(flow.id), [at])
@@ -55,10 +55,10 @@ export function drawnOf(doc: Read): { nodes: number[]; flows: number[] } {
 
 /* The column of each node that is drawn, by its id: as it states, or one past the furthest node that flows into it. */
 function columnsOf(doc: Read, nodes: readonly number[], flows: readonly number[]): Map<string, number> {
-  const ids = nodes.map(at => doc.nodes[at].id);
+  const ids = nodes.map(at => nth(doc.nodes, at).id);
   const outgoing = new Map(ids.map(id => [id, [] as string[]]));
   for (const at of flows) {
-    present(outgoing.get(doc.flows[at].from), 'outgoing.get(doc.flows[at].from)').push(doc.flows[at].to);
+    present(outgoing.get(nth(doc.flows, at).from), 'outgoing.get(doc.flows[at].from)').push(nth(doc.flows, at).to);
   }
   /* the flows that close no loop: a walk in the order of the document, leaving out each that reaches the walk */
   const state = new Map<string, number>();
@@ -84,9 +84,9 @@ function columnsOf(doc: Read, nodes: readonly number[], flows: readonly number[]
   }
   const stated = new Map<string, number>();
   for (const at of nodes) {
-    const column = statedColumn(doc.nodes[at]);
+    const column = statedColumn(nth(doc.nodes, at));
     if (column !== undefined) {
-      stated.set(doc.nodes[at].id, column);
+      stated.set(nth(doc.nodes, at).id, column);
     }
   }
   /* the longest path over those flows, in an order in which each node comes after every node that flows into it; a
@@ -135,24 +135,24 @@ export const columnAt = (x: number): number =>
 /* Every bar and band of a diagram as it is drawn, and how large its plane is. */
 export function laidOut(doc: Read): Laid {
   const { nodes, flows } = drawnOf(doc);
-  const placeOf = new Map(nodes.map(at => [doc.nodes[at].id, at]));
+  const placeOf = new Map(nodes.map(at => [nth(doc.nodes, at).id, at]));
   const value = new Map<string, number>();
   const inflow = new Map<string, number>();
   const outflow = new Map<string, number>();
   for (const at of flows) {
-    const flow = doc.flows[at];
+    const flow = nth(doc.flows, at);
     outflow.set(flow.from, (outflow.get(flow.from) ?? 0) + valueOf(flow));
     inflow.set(flow.to, (inflow.get(flow.to) ?? 0) + valueOf(flow));
   }
   for (const at of nodes) {
-    const id = doc.nodes[at].id;
+    const id = nth(doc.nodes, at).id;
     value.set(id, Math.max(inflow.get(id) ?? 0, outflow.get(id) ?? 0));
   }
   const column = columnsOf(doc, nodes, flows);
   const count = nodes.length ? Math.max(...column.values()) + 1 : 0;
   const order: string[][] = Array.from({ length: count }, () => []);
   for (const at of nodes) {
-    order[present(column.get(doc.nodes[at].id), 'column.get(doc.nodes[at].id)')].push(doc.nodes[at].id);
+    nth(order, present(column.get(nth(doc.nodes, at).id), 'column.get(doc.nodes[at].id)')).push(nth(doc.nodes, at).id);
   }
   const sum = (ids: readonly string[], of: (id: string) => number): number => ids.reduce((all, id) => all + of(id), 0);
   const fullest = Math.max(0, ...order.map(ids => sum(ids, id => present(value.get(id), 'value.get(id)'))));
@@ -161,12 +161,12 @@ export function laidOut(doc: Read): Laid {
   const tall = (ids: readonly string[]): number =>
     sum(ids, id => present(height.get(id), 'height.get(id)')) + Math.max(0, ids.length - 1) * GEOMETRY.gap;
   const extent = Math.max(0, ...order.map(tall));
-  const thick = (at: number): number => valueOf(doc.flows[at]) * scale;
-  const outgoing = new Map(nodes.map(at => [doc.nodes[at].id, [] as number[]]));
-  const incoming = new Map(nodes.map(at => [doc.nodes[at].id, [] as number[]]));
+  const thick = (at: number): number => valueOf(nth(doc.flows, at)) * scale;
+  const outgoing = new Map(nodes.map(at => [nth(doc.nodes, at).id, [] as number[]]));
+  const incoming = new Map(nodes.map(at => [nth(doc.nodes, at).id, [] as number[]]));
   for (const at of flows) {
-    present(outgoing.get(doc.flows[at].from), 'outgoing.get(doc.flows[at].from)').push(at);
-    present(incoming.get(doc.flows[at].to), 'incoming.get(doc.flows[at].to)').push(at);
+    present(outgoing.get(nth(doc.flows, at).from), 'outgoing.get(doc.flows[at].from)').push(at);
+    present(incoming.get(nth(doc.flows, at).to), 'incoming.get(doc.flows[at].to)').push(at);
   }
   /* every column stacked from the top, centred on the tallest */
   const top = new Map<string, number>();
@@ -181,7 +181,7 @@ export function laidOut(doc: Read): Laid {
     present(top.get(id), 'top.get(id)') + present(height.get(id), 'height.get(id)') / 2;
   /* the bands at a bar, in the order of the middles of the nodes at their other ends, and where each starts on it */
   const sorted = (list: readonly number[], end: 'from' | 'to'): number[] =>
-    [...list].sort((a, b) => centre(doc.flows[a][end]) - centre(doc.flows[b][end]) || a - b);
+    [...list].sort((a, b) => centre(nth(doc.flows, a)[end]) - centre(nth(doc.flows, b)[end]) || a - b);
   const offset = (list: readonly number[], end: 'from' | 'to', at: number): number => {
     let above = 0;
     for (const one of sorted(list, end)) {
@@ -193,71 +193,71 @@ export function laidOut(doc: Read): Laid {
     return above;
   };
   const offsetOut = (at: number): number =>
-    offset(present(outgoing.get(doc.flows[at].from), 'outgoing.get(doc.flows[at].from)'), 'to', at);
+    offset(present(outgoing.get(nth(doc.flows, at).from), 'outgoing.get(doc.flows[at].from)'), 'to', at);
   const offsetIn = (at: number): number =>
-    offset(present(incoming.get(doc.flows[at].to), 'incoming.get(doc.flows[at].to)'), 'from', at);
+    offset(present(incoming.get(nth(doc.flows, at).to), 'incoming.get(doc.flows[at].to)'), 'from', at);
   /* within the extent, in order, never closer than the gap */
   const resolve = (ids: readonly string[]): void => {
     const floor = (i: number): number =>
       i === 0
         ? 0
-        : present(top.get(ids[i - 1]), 'top.get(ids[i - 1])') +
-          present(height.get(ids[i - 1]), 'height.get(ids[i - 1])') +
+        : present(top.get(nth(ids, i - 1)), 'top.get(ids[i - 1])') +
+          present(height.get(nth(ids, i - 1)), 'height.get(ids[i - 1])') +
           GEOMETRY.gap;
     for (let i = 0; i < ids.length; i++) {
-      top.set(ids[i], Math.max(present(top.get(ids[i]), 'top.get(ids[i])'), floor(i)));
+      top.set(nth(ids, i), Math.max(present(top.get(nth(ids, i)), 'top.get(ids[i])'), floor(i)));
     }
     for (let i = ids.length - 1; i >= 0; i--) {
       const ceiling =
-        i === ids.length - 1 ? extent : present(top.get(ids[i + 1]), 'top.get(ids[i + 1])') - GEOMETRY.gap;
+        i === ids.length - 1 ? extent : present(top.get(nth(ids, i + 1)), 'top.get(ids[i + 1])') - GEOMETRY.gap;
       top.set(
-        ids[i],
+        nth(ids, i),
         Math.min(
-          present(top.get(ids[i]), 'top.get(ids[i])'),
-          ceiling - present(height.get(ids[i]), 'height.get(ids[i])'),
+          present(top.get(nth(ids, i)), 'top.get(ids[i])'),
+          ceiling - present(height.get(nth(ids, i)), 'height.get(ids[i])'),
         ),
       );
     }
     for (let i = 0; i < ids.length; i++) {
-      top.set(ids[i], Math.max(present(top.get(ids[i]), 'top.get(ids[i])'), floor(i)));
+      top.set(nth(ids, i), Math.max(present(top.get(nth(ids, i)), 'top.get(ids[i])'), floor(i)));
     }
   };
   const forward = flows.filter(
     at =>
-      present(column.get(doc.flows[at].to), 'column.get(doc.flows[at].to)') >
-      present(column.get(doc.flows[at].from), 'column.get(doc.flows[at].from)'),
+      present(column.get(nth(doc.flows, at).to), 'column.get(doc.flows[at].to)') >
+      present(column.get(nth(doc.flows, at).from), 'column.get(doc.flows[at].from)'),
   );
   const pull = (id: string, along: readonly number[], level: (at: number) => number, alpha: number): void => {
-    const weight = along.reduce((all, at) => all + valueOf(doc.flows[at]), 0);
+    const weight = along.reduce((all, at) => all + valueOf(nth(doc.flows, at)), 0);
     if (weight <= 0) {
       return;
     }
-    const wanted = along.reduce((all, at) => all + level(at) * valueOf(doc.flows[at]), 0) / weight;
+    const wanted = along.reduce((all, at) => all + level(at) * valueOf(nth(doc.flows, at)), 0) / weight;
     top.set(id, present(top.get(id), 'top.get(id)') + (wanted - present(top.get(id), 'top.get(id)')) * alpha);
   };
   for (let pass = 0; pass < PASSES; pass++) {
     const alpha = Math.pow(0.99, pass);
     for (let c = count - 2; c >= 0; c--) {
-      for (const id of order[c]) {
+      for (const id of nth(order, c)) {
         pull(
           id,
-          forward.filter(at => doc.flows[at].from === id),
-          at => present(top.get(doc.flows[at].to), 'top.get(doc.flows[at].to)') + offsetIn(at) - offsetOut(at),
+          forward.filter(at => nth(doc.flows, at).from === id),
+          at => present(top.get(nth(doc.flows, at).to), 'top.get(doc.flows[at].to)') + offsetIn(at) - offsetOut(at),
           alpha,
         );
       }
-      resolve(order[c]);
+      resolve(nth(order, c));
     }
     for (let c = 1; c < count; c++) {
-      for (const id of order[c]) {
+      for (const id of nth(order, c)) {
         pull(
           id,
-          forward.filter(at => doc.flows[at].to === id),
-          at => present(top.get(doc.flows[at].from), 'top.get(doc.flows[at].from)') + offsetOut(at) - offsetIn(at),
+          forward.filter(at => nth(doc.flows, at).to === id),
+          at => present(top.get(nth(doc.flows, at).from), 'top.get(doc.flows[at].from)') + offsetOut(at) - offsetIn(at),
           alpha,
         );
       }
-      resolve(order[c]);
+      resolve(nth(order, c));
     }
   }
   for (const ids of order) {
@@ -265,7 +265,7 @@ export function laidOut(doc: Read): Laid {
   }
   const round = (n: number): number => Math.round(n * 100) / 100;
   const bars: Bar[] = nodes.map(at => {
-    const id = doc.nodes[at].id;
+    const id = nth(doc.nodes, at).id;
     return {
       at,
       id,
@@ -283,7 +283,7 @@ export function laidOut(doc: Read): Laid {
       "byNode.get(present(placeOf.get(id), 'placeOf.get(id)'))",
     );
   const bands: Band[] = flows.map(at => {
-    const flow = doc.flows[at];
+    const flow = nth(doc.flows, at);
     const [from, to] = [barOf(flow.from), barOf(flow.to)];
     const raw = thick(at);
     const thickness = round(Math.max(GEOMETRY.thinnest, raw));

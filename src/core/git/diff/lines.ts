@@ -2,6 +2,7 @@
    place Plicea compares two texts line by line. What prints a difference as `git diff` does (patch.ts), what shows one
    to a person (difference.ts), what merges three texts (three-way.ts) and what says which line of a file was which
    (linesWere, for the program's text files) are all made of these steps. Nothing here knows where it runs. */
+import { nth, present } from '../../platform/present';
 
 /** The lines of a text, and whether its last line ends in a line break. */
 export function linesOf(text: string): { lines: string[]; ended: boolean } {
@@ -38,7 +39,9 @@ function kindsOf(a: readonly string[], b: readonly string[], farthest: number): 
     trace.push(v.slice(offset - d - 1, offset + d + 2));
     for (let k = -d; k <= d; k += 2) {
       let x =
-        k === -d || (k !== d && v[offset + k - 1] < v[offset + k + 1]) ? v[offset + k + 1] : v[offset + k - 1] + 1;
+        k === -d || (k !== d && nth(v, offset + k - 1) < nth(v, offset + k + 1))
+          ? nth(v, offset + k + 1)
+          : nth(v, offset + k - 1) + 1;
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) {
         x++;
@@ -59,9 +62,9 @@ function kindsOf(a: readonly string[], b: readonly string[], farthest: number): 
   let x = n;
   let y = m;
   for (let d = found; d > 0; d--) {
-    const before = trace[d];
+    const before = nth(trace, d);
     /* the part kept of round d starts at the diagonal -d - 1 */
-    const at = (k: number): number => before[k + d + 1];
+    const at = (k: number): number => present(before[k + d + 1], 'before[k + d + 1]');
     const k = x - y;
     const down = k === -d || (k !== d && at(k - 1) < at(k + 1));
     const previousK = down ? k + 1 : k - 1;
@@ -120,7 +123,7 @@ export function stepsWithin(a: readonly string[], b: readonly string[], farthest
   const out: Step[] = [];
   let i = 0;
   let j = 0;
-  const same = (): void => void out.push({ kind: ' ', line: a[i], before: i++, after: j++ });
+  const same = (): void => void out.push({ kind: ' ', line: nth(a, i), before: i++, after: j++ });
   while (i < start) {
     same();
   }
@@ -128,9 +131,9 @@ export function stepsWithin(a: readonly string[], b: readonly string[], farthest
     if (kind === ' ') {
       same();
     } else if (kind === '-') {
-      out.push({ kind, line: a[i], before: i++, after: j });
+      out.push({ kind, line: nth(a, i), before: i++, after: j });
     } else {
-      out.push({ kind, line: b[j], before: i, after: j++ });
+      out.push({ kind, line: nth(b, j), before: i, after: j++ });
     }
   }
   while (i < a.length) {

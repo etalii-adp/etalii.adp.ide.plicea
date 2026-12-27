@@ -7,6 +7,7 @@ import { afterEach, test } from 'node:test';
 import type { MenuEntry, MenuItem } from '../../src/core/client/common/popups';
 import type { UpdateState } from '../../src/core/client/common/ide/app';
 import { updateLabel, updateMenu } from '../../src/core/client/common/ide/app-update-menu';
+import { nth } from '../../src/core/platform/present';
 
 const holder = globalThis as { window?: { pliceaApp?: unknown } };
 const ran: string[] = [];
@@ -46,44 +47,64 @@ test('its menu starts with what is done with the new version, from the version o
     menu.map(line => line.label),
     ['Download Update', "What's New", 'Options', 'Remind Me Later'],
   );
-  assert.equal(menu[0].sub, '0.1.3-preview.5 → 0.1.3-preview.6');
-  assert.equal(menu[0].primary, true);
+  assert.equal(nth(menu, 0).sub, '0.1.3-preview.5 → 0.1.3-preview.6');
+  assert.equal(nth(menu, 0).primary, true);
   assert.ok(
     menu.every(line => !line.label.endsWith('…')),
     'a line of the menu ends in an ellipsis',
   );
-  menu[0].action?.();
-  menu[1].action?.();
+  nth(menu, 0).action?.();
+  nth(menu, 1).action?.();
   assert.deepEqual(ran, ['installUpdate', 'whatsNew']);
-  const options = lines(menu[2].submenu ?? []);
+  const options = lines(nth(menu, 2).submenu ?? []);
   assert.deepEqual(
     options.map(line => line.label),
     ['Skip This Update', 'Configure Updates'],
   );
-  options[1].action?.();
+  nth(options, 1).action?.();
   assert.deepEqual(settings, ['updates']);
   const skipped: string[] = [];
-  lines(
+  nth(
     lines(
-      updateMenu(state({}), { settings: () => undefined, later: () => undefined, skip: () => skipped.push('skip') }),
-    )[2].submenu ?? [],
-  )[0].action?.();
+      nth(
+        lines(
+          updateMenu(state({}), {
+            settings: () => undefined,
+            later: () => undefined,
+            skip: () => skipped.push('skip'),
+          }),
+        ),
+        2,
+      ).submenu ?? [],
+    ),
+    0,
+  ).action?.();
   assert.deepEqual(skipped, ['skip']);
 });
 
 test('while it is downloaded the first line says how far, and once it is in it restarts to put it in place', () => {
-  const downloading = lines(
-    updateMenu(state({ state: 'downloading', percent: 30 }), {
-      settings: () => undefined,
-      later: () => undefined,
-      skip: () => undefined,
-    }),
-  )[0];
+  const downloading = nth(
+    lines(
+      updateMenu(state({ state: 'downloading', percent: 30 }), {
+        settings: () => undefined,
+        later: () => undefined,
+        skip: () => undefined,
+      }),
+    ),
+    0,
+  );
   assert.equal(downloading.label, 'Downloading Update');
   assert.ok(downloading.disabled);
-  const ready = lines(
-    updateMenu(state({ state: 'ready' }), { settings: () => undefined, later: () => undefined, skip: () => undefined }),
-  )[0];
+  const ready = nth(
+    lines(
+      updateMenu(state({ state: 'ready' }), {
+        settings: () => undefined,
+        later: () => undefined,
+        skip: () => undefined,
+      }),
+    ),
+    0,
+  );
   assert.equal(ready.label, 'Restart to Update');
   assert.equal(ready.primary, true);
 });

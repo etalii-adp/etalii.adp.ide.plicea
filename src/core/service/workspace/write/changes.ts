@@ -28,6 +28,7 @@ import { renameSoon } from '../rename';
 import { inFolder, readBytes, readText } from '../../../files';
 import { versionOf } from '../text';
 import { ignored, log } from '../../../log';
+import { nth } from '../../../platform/present';
 
 /* The changes the program makes to a project's files, written through journals so that a change is whole or not at
    all. */
@@ -39,11 +40,11 @@ export class Changes {
   /* where a path from the project's root really is; refused where it leads out of the project */
   private readonly resolve: (path: string) => Promise<string>;
   /* called before each step with its number, by a test that makes one fail */
-  private readonly fault?: (step: number) => void;
+  private readonly fault?: ((step: number) => void) | undefined;
   /* the run of the program this is, where a test is another run than the one before it */
   private readonly run: string;
   /* throws for a path that is never written, whatever its folder is: one that is read through a link */
-  private readonly refuse?: (path: string) => void;
+  private readonly refuse?: ((path: string) => void) | undefined;
   /* the folder an entry is in, where that is not what its folder's own path is: a path directly under a link is in
      the folder the link leads to, and the link has a folder of its own */
   private readonly holding: (path: string) => Promise<string>;
@@ -245,14 +246,14 @@ export class Changes {
     try {
       for (; at < steps.length; at++) {
         this.fault?.(at);
-        await this.carry(steps[at], join(folder, `kept-${at}`));
+        await this.carry(nth(steps, at), join(folder, `kept-${at}`));
       }
     } catch (error) {
       if (error instanceof Stopped) {
         throw error;
       }
       for (let back = Math.min(at, steps.length - 1); back >= 0; back--) {
-        await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
+        await this.revert(nth(journal.steps, back), join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
       }
       await rm(folder, { recursive: true, force: true });
       const why = error instanceof Error ? error.message : String(error);
@@ -276,7 +277,7 @@ export class Changes {
       }
     }
     for (let back = journal.steps.length - 1; back >= 0; back--) {
-      await this.revert(journal.steps[back], join(done.journal, `kept-${back}`));
+      await this.revert(nth(journal.steps, back), join(done.journal, `kept-${back}`));
     }
     await rm(done.journal, { recursive: true, force: true });
   }
@@ -306,7 +307,7 @@ export class Changes {
      is taken back is both, to the file as it was before the first. */
   async absorb(earlier: Done, later: Done): Promise<Done> {
     const [first, second] = [earlier.steps[0], later.steps[0]];
-    if (first.do !== 'write' || second.do !== 'write' || first.path !== second.path) {
+    if (first?.do !== 'write' || second?.do !== 'write' || first.path !== second.path) {
       return later;
     }
     const journal = JSON.parse(await readText(inFolder(later.journal, 'journal.json'))) as Journal;
@@ -347,7 +348,7 @@ export class Changes {
           await first?.();
         }
         for (let back = journal.steps.length - 1; back >= 0; back--) {
-          await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
+          await this.revert(nth(journal.steps, back), join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
         }
         taken.push(journal.label);
       }

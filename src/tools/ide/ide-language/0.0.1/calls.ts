@@ -6,6 +6,7 @@
 import type { Place } from './call-shapes';
 import type { LanguageAction, LanguageMark, LanguageSaid } from './served';
 import { asText } from '../../../../core/platform/as-text';
+import { nth } from '../../../../core/platform/present';
 
 /** A place in a file of the project. */
 export interface LanguagePlace {
@@ -212,7 +213,7 @@ export function edited(file: string, text: string, edits: readonly TextEdit[]): 
     starts.push(at + 1);
   }
   const offset = ({ line, character }: Position): number =>
-    line >= starts.length ? text.length : Math.min(starts[line] + character, starts[line + 1] ?? text.length);
+    line >= starts.length ? text.length : Math.min(nth(starts, line) + character, starts[line + 1] ?? text.length);
   const placed = edits
     .map(one => {
       if (!isRange(one.range) || typeof one.newText !== 'string') {

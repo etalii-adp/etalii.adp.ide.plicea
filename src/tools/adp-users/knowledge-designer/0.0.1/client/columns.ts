@@ -20,7 +20,7 @@ import type { Of, TableShown } from './parts';
 import { useState, useEffect } from 'preact/hooks';
 import type { Linked } from './linked';
 import { rollupSources, rollupShows, rollupCalculations } from './rollup';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -185,7 +185,7 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
   let width = Math.round(from);
   const back = (): void => {
     cells.forEach((cell, i) => {
-      const style = was[i];
+      const style = nth(was, i);
       if (style === null) {
         cell.removeAttribute('style');
       } else {
@@ -274,7 +274,7 @@ export function useNewProperty({ shown }: { shown: TableShown }): {
   setType: Dispatch<StateUpdater<TablePropertyKind>>;
   shown: TableShown;
 } {
-  const [type, setType] = useState<TablePropertyKind>(EVERY_TYPE[0]);
+  const [type, setType] = useState<TablePropertyKind>(nth(EVERY_TYPE, 0));
   return { type, setType, shown };
 }
 
@@ -311,7 +311,7 @@ export function useHeaders({
   open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
   /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
-  all?: { on: boolean; select: (on: boolean) => void };
+  all?: { on: boolean; select: (on: boolean) => void } | undefined;
 }): DrawnHeaders {
   const { picked, pick, locked, act } = shown;
   const of: Of = { shown, doc, view };

@@ -154,7 +154,7 @@ export function attempted(
   host: ToolHost,
   doc: Doc,
   by: (table: KnowledgeTableDocument) => Outcome,
-): { after?: KnowledgeTableDocument; refused: boolean } {
+): { after?: KnowledgeTableDocument | undefined; refused: boolean } {
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
   if (outcome.refused) {

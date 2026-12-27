@@ -21,6 +21,7 @@ import { calledAs, mibOf, numbered } from '../model/mib';
 import { liveOids, PORT, portsOf, trafficOf, type Sample } from '../model/ports';
 import { docOf, lines, needsIds, sharedOf } from '../model/sharing';
 import { fits, isSame, rateOf, ROW_STATUS, said, valueFrom } from '../model/values';
+import { nth } from '../../../../../core/platform/present';
 
 /* the orders Collaborate gives, where nothing was shared before */
 const ordersOf = (ids: readonly string[]): number[] => ids.map((_, at) => at + 1);
@@ -141,7 +142,7 @@ test('the interfaces are made of both tables, with the wide counters where there
     ['1', '1', '1'],
     ['2', '1', '2'],
     ['10', '2', '2'],
-  ]) {
+  ] as const) {
     put(`${PORT.descr}.${index}`, 'text', `eth${index}`);
     put(`${PORT.type}.${index}`, 'integer', '6');
     put(`${PORT.admin}.${index}`, 'integer', admin);
@@ -158,7 +159,7 @@ test('the interfaces are made of both tables, with the wide counters where there
       ['10', 'eth10', 'off'],
     ],
   );
-  assert.equal(ports[0].speed, 1e10);
+  assert.equal(nth(ports, 0).speed, 1e10);
   assert.ok(liveOids(values, ports).every(oid => values.has(oid)));
   const samples = new Map<string, Sample[]>([
     [`${PORT.inOctets}.1`, [0, 1].map(at => ({ at: at * 1000, value: { type: 'counter', value: '7' } }))],
@@ -182,7 +183,7 @@ test('the file says only what does not hold anyway, and a device goes with all t
   setSetting(doc, device.id, 'sysName', 'one');
   setSetting(doc, device.id, 'sysName', 'two');
   assert.equal(doc.settings?.length, 1);
-  assert.equal(doc.settings[0].value, 'two');
+  assert.equal(nth(doc.settings, 0).value, 'two');
   const watch = addWatch(doc, device.id, 'ifHCInOctets.1', { name: 'In' });
   assert.equal(watch.as, 'rate', 'how high a counter stands says nothing');
   setWatch(watch, { name: '', as: 'value' });
@@ -193,7 +194,7 @@ test('the file says only what does not hold anyway, and a device goes with all t
     '2026-12-26T12:00:00Z',
     Array.from({ length: MOST_RECORDED + 5 }, (_, at) => ({ oid: `1.3.${at}`, type: 'integer', value: '1' })),
   );
-  assert.equal(doc.recorded?.[0].values.length, MOST_RECORDED);
+  assert.equal(doc.recorded?.[0]?.values.length, MOST_RECORDED);
   removeDevice(doc, device.id);
   assert.deepEqual(doc, { snmp: 1, devices: [] });
 });
@@ -211,7 +212,7 @@ test('what a setting that is gone left on a device is what was there before the 
     ...more,
   });
   const two = [change('1', 'a', 'b'), change('2', 'b', 'c')];
-  assert.equal(leftOf(two, [])[0].before.value, 'a');
+  assert.equal(nth(leftOf(two, []), 0).before.value, 'a');
   assert.deepEqual(leftOf(two, [{ id: 's', device: 'd', oid: '1.3.6.1.2.1.1.5.0', type: 'text', value: 'c' }]), []);
   assert.deepEqual(leftOf([change('1', 'a', 'b', { state: 'undone' })], []), []);
   assert.deepEqual(leftOf([change('1', 'a', 'b', { left: true })], []), []);

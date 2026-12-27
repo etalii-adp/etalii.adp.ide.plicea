@@ -2,7 +2,7 @@
    stores of a project answer for it, with the kinds of the administration portal; a repository shows as its file and
    nothing below its folder is read or answered; a name is changed without its folder moving; and the user portal
    still opens no data folder as a project. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, realpath } from 'node:fs/promises';
@@ -99,7 +99,7 @@ async function portal() {
 /* the data folder as the administration portal lists it, opened, and every item of it by its name */
 async function opened(wire: Wire) {
   const read = await wire.call(Projects.method.read, {});
-  const [project] = read.projects;
+  const [project] = leading(read.projects, 1);
   await wire.call(Projects.method.open, { projectId: project.id });
   const projectId = project.id;
   const solution = await wire.call(Solution.method.read, { projectId });
@@ -147,7 +147,7 @@ test('the administration portal lists the data folder as its one project, with i
   assert.ok((await wire.call(Levels.method.read, { projectId })).revision >= 1);
   assert.ok((await wire.call(History.method.read, { projectId })).revision >= 1);
   const git = await wire.call(Git.method.read, { projectId });
-  assert.equal(git.roots[0].branch, 'main');
+  assert.equal(nth(git.roots, 0).branch, 'main');
   /* a user's .adp reads as text */
   const user = named('Dana Lee');
   const text = (await wire.call(Content.method.readFile, { projectId, ownerId: user.id, path: '.adp' })).text;
@@ -261,7 +261,7 @@ test('a change of the data folder is committed in the administrator’s name, wh
 
   /* a commit of a user, in a repository of its own, is by who git says that person is: the program names nobody */
   const mine = await dana.wire.call(Projects.method.read, {});
-  const shopId = mine.projects[0].id;
+  const shopId = nth(mine.projects, 0).id;
   await dana.wire.call(Projects.method.open, { projectId: shopId });
   const shop = await dana.wire.call(Solution.method.read, { projectId: shopId });
   gitIn(repository)('config', 'user.name', 'Dana at her desk');

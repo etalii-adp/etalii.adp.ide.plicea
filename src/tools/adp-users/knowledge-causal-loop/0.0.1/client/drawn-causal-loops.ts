@@ -82,8 +82,8 @@ export type DrawnCausalLoops =
             readonly from: number;
             readonly to: number;
             readonly sign: '-' | '+';
-            readonly delay?: boolean;
-            readonly flipped?: boolean;
+            readonly delay?: boolean | undefined;
+            readonly flipped?: boolean | undefined;
           }
         | undefined;
       loneDrawn: {

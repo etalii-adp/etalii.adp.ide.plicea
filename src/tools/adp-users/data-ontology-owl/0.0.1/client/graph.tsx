@@ -20,6 +20,7 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { NODE } from './layout';
 import { COLOUR_OF, elementOf, type OwlBox } from './shared';
 import { PEOPLE, HAS, HEAD, SAYS, useOwlGraph } from './graph';
+import { nth } from '../../../../../core/platform/present';
 
 /* the arrowheads: hollow for subClassOf and a type, as UML draws what something is; filled for the object properties */
 const Heads = (): VNode => (
@@ -127,7 +128,7 @@ export const OwlGraph = (
       {/* every linked entity that is not drawn is there to be found by Link (REVEAL), and shows in the Properties */}
       <div class="owl-linked" hidden>
         {linked.map(one => (
-          <span key={one.iri} data-item={one.id} data-el={elementOf([...one.sorts][0], one.iri)}></span>
+          <span key={one.iri} data-item={one.id} data-el={elementOf(nth([...one.sorts], 0), one.iri)}></span>
         ))}
       </div>
       {graph.nodes.length ? (

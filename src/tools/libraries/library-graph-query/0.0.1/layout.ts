@@ -2,6 +2,7 @@
    rings around what leads to everything else; and as a web, where what is related pulls together and everything else
    pushes apart. Each gives the same places for the same graph, every time. */
 import type { GraphLayout } from './graph';
+import { nth } from '../../../../core/platform/present';
 
 export interface Placed {
   at: Map<string, { x: number; y: number }>;
@@ -57,8 +58,8 @@ function layers(ids: readonly string[], edges: Edges): Map<string, { x: number; 
       return x;
     });
     /* the row as a whole is where its nodes wish to be on average */
-    const shift = y ? sorted.reduce((sum, id, i) => sum + wish(id) - xs[i], 0) / sorted.length : 0;
-    sorted.forEach((id, i) => at.set(id, { x: xs[i] + shift, y: y * SPACE.row }));
+    const shift = y ? sorted.reduce((sum, id, i) => sum + wish(id) - nth(xs, i), 0) / sorted.length : 0;
+    sorted.forEach((id, i) => at.set(id, { x: nth(xs, i) + shift, y: y * SPACE.row }));
   });
   return at;
 }
@@ -130,35 +131,35 @@ function web(ids: readonly string[], edges: Edges): Map<string, { x: number; y: 
     const dy = new Array<number>(count).fill(0);
     for (let a = 0; a < count; a++) {
       for (let b = a + 1; b < count; b++) {
-        const x = xs[a] - xs[b] || 0.01;
-        const y = ys[a] - ys[b] || 0.01;
+        const x = nth(xs, a) - nth(xs, b) || 0.01;
+        const y = nth(ys, a) - nth(ys, b) || 0.01;
         const far = Math.max(1, Math.hypot(x, y));
         const push = (ideal * ideal) / far;
-        dx[a] += (x / far) * push;
-        dy[a] += (y / far) * push;
-        dx[b] -= (x / far) * push;
-        dy[b] -= (y / far) * push;
+        dx[a] = nth(dx, a) + (x / far) * push;
+        dy[a] = nth(dy, a) + (y / far) * push;
+        dx[b] = nth(dx, b) - (x / far) * push;
+        dy[b] = nth(dy, b) - (y / far) * push;
       }
     }
     for (const [a, b] of pairs) {
-      const x = xs[a] - xs[b];
-      const y = ys[a] - ys[b];
+      const x = nth(xs, a) - nth(xs, b);
+      const y = nth(ys, a) - nth(ys, b);
       const far = Math.max(1, Math.hypot(x, y));
       const pull = (far * far) / ideal;
-      dx[a] -= (x / far) * pull;
-      dy[a] -= (y / far) * pull;
-      dx[b] += (x / far) * pull;
-      dy[b] += (y / far) * pull;
+      dx[a] = nth(dx, a) - (x / far) * pull;
+      dy[a] = nth(dy, a) - (y / far) * pull;
+      dx[b] = nth(dx, b) + (x / far) * pull;
+      dy[b] = nth(dy, b) + (y / far) * pull;
     }
     for (let i = 0; i < count; i++) {
-      dx[i] -= xs[i] * inward;
-      dy[i] -= ys[i] * inward;
-      const far = Math.max(1, Math.hypot(dx[i], dy[i]));
-      xs[i] += (dx[i] / far) * Math.min(far, most);
-      ys[i] += (dy[i] / far) * Math.min(far, most);
+      dx[i] = nth(dx, i) - nth(xs, i) * inward;
+      dy[i] = nth(dy, i) - nth(ys, i) * inward;
+      const far = Math.max(1, Math.hypot(nth(dx, i), nth(dy, i)));
+      xs[i] = nth(xs, i) + (nth(dx, i) / far) * Math.min(far, most);
+      ys[i] = nth(ys, i) + (nth(dy, i) / far) * Math.min(far, most);
     }
   }
-  return new Map(ids.map((id, i) => [id, { x: xs[i], y: ys[i] }]));
+  return new Map(ids.map((id, i) => [id, { x: nth(xs, i), y: nth(ys, i) }]));
 }
 
 const WAYS = { layers, rings, web } as const;
@@ -189,7 +190,7 @@ export function place(
   const left = Math.min(...raw.map(point => point.x)) - SPACE.margin;
   const top = Math.min(...raw.map(point => point.y)) - SPACE.margin;
   const at = new Map(
-    ids.map((id, i) => [id, moved[id] ?? { x: Math.round(raw[i].x - left), y: Math.round(raw[i].y - top) }]),
+    ids.map((id, i) => [id, moved[id] ?? { x: Math.round(nth(raw, i).x - left), y: Math.round(nth(raw, i).y - top) }]),
   );
   const points = [...at.values()];
   return {

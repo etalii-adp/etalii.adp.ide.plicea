@@ -21,7 +21,7 @@ import { readSettings, readUserSettings } from '../../../disk/write-settings';
 import { isFlow, isNote, isPlace, type CanvasLine, type PlaceLine } from '../../../platform/adp-file';
 import { asFolder, partOf, type Given } from '../../common/given';
 import { catalogue } from '../../common/catalogue';
-import { present } from '../../../platform/present';
+import { leading, present } from '../../../platform/present';
 
 /** The worker a guest's page has: the program's service in it, and the files the page writes into it. */
 export interface GuestServer {
@@ -350,7 +350,10 @@ export class GuestProject {
   canvasNow(id: string): Promise<CanvasDocument> {
     return this.next(async () => {
       const path = this.paths.get(id) ?? '';
-      const [shared, own] = await this.server.read([`${path}/${SETTINGS_FILE}`, `${path}/${USER_SETTINGS_FILE}`]);
+      const [shared, own] = leading(
+        await this.server.read([`${path}/${SETTINGS_FILE}`, `${path}/${USER_SETTINGS_FILE}`]),
+        2,
+      );
       const read = readSettings(shared ?? '');
       const lines = 'settings' in read ? read.settings.canvas : [];
       const user = own === null ? undefined : readUserSettings(own);

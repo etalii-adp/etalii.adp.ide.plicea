@@ -12,6 +12,7 @@ import { bmpOf, bmpPixels } from './bmp';
 import { imageInfo, jpegParts, orientationIn, type ImageFormat } from './format';
 import { gifencOf, gifOf } from './gif';
 import { mirroredPixels, newPixels, onWhite, turnedPixels, type Pixels } from './pixels';
+import { leading, nth } from '../../../../core/platform/present';
 
 /** How much of a JPEG file's picture is kept, of 1: hardly anything of it is seen to be gone. */
 export const QUALITY = 0.92;
@@ -26,12 +27,12 @@ function pngPixels(bytes: Uint8Array): Pixels {
   const made = newPixels(width, height);
   const row = Math.ceil((width * channels * depth) / 8);
   const most = 2 ** depth - 1;
-  const sample = (y: number, nth: number): number =>
+  const sample = (y: number, x: number): number =>
     depth === 16
-      ? data[y * width * channels + nth]
+      ? nth(data, y * width * channels + x)
       : depth === 8
-        ? data[y * row + nth]
-        : (data[y * row + ((nth * depth) >> 3)] >> (8 - depth - ((nth * depth) & 7))) & most;
+        ? nth(data, y * row + x)
+        : (nth(data, y * row + ((x * depth) >> 3)) >> (8 - depth - ((x * depth) & 7))) & most;
   const coloured = channels > 2;
   const shows = channels === 2 || channels === 4;
   for (let y = 0, to = 0; y < height; y++) {
@@ -39,7 +40,7 @@ function pngPixels(bytes: Uint8Array): Pixels {
       const at = x * channels;
       const first = sample(y, at);
       if (palette) {
-        const [red, green, blue, covers = 255] = palette[first] ?? [0, 0, 0];
+        const [red, green, blue, covers = 255] = leading(palette[first] ?? [0, 0, 0], 3);
         made.data[to] = red;
         made.data[to + 1] = green;
         made.data[to + 2] = blue;
@@ -139,16 +140,16 @@ function pngOf(of: Pixels): Uint8Array {
   const { width, height, data } = of;
   let clear = false;
   for (let at = 3; at < data.length && !clear; at += 4) {
-    clear = data[at] < 255;
+    clear = nth(data, at) < 255;
   }
   if (clear) {
     return encodePng({ width, height, data, channels: 4, depth: 8 }, { zlib: { level: 6 } });
   }
   const opaque = new Uint8Array(width * height * 3);
   for (let from = 0, to = 0; from < data.length; from += 4) {
-    opaque[to++] = data[from];
-    opaque[to++] = data[from + 1];
-    opaque[to++] = data[from + 2];
+    opaque[to++] = nth(data, from);
+    opaque[to++] = nth(data, from + 1);
+    opaque[to++] = nth(data, from + 2);
   }
   return encodePng({ width, height, data: opaque, channels: 3, depth: 8 }, { zlib: { level: 6 } });
 }

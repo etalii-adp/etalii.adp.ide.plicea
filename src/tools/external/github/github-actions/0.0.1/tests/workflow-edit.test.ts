@@ -19,6 +19,7 @@ import {
   withLinks,
 } from '../format/jobs-and-steps';
 import { readWorkflow } from '../format/read-workflow';
+import { nth } from '../../../../../../core/platform/present';
 
 const FOLDER = '.github/workflows';
 const FILES = readdirSync(FOLDER).map(name => [name, readFileSync(`${FOLDER}/${name}`, 'utf8')] as const);
@@ -64,7 +65,7 @@ test('every step of every workflow is moved to every place of its job and back, 
           const moved = moveStep(before, job.id, step.at, job.id, place);
           const landed = place ? job.steps.length - 1 : 0;
           const there = readWorkflow(text(moved)).byId.get(job.id)?.steps ?? [];
-          assert.equal(there[landed].title, step.title, `${name} ${job.id} ${step.at}`);
+          assert.equal(nth(there, landed).title, step.title, `${name} ${job.id} ${step.at}`);
           assert.deepEqual(comments(text(moved)), comments(before), `${name} ${job.id} ${step.at}`);
           const back = moveStep(text(moved), job.id, landed, job.id, step.at > landed ? step.at + 1 : step.at);
           assert.equal(text(back), before, `${name} ${job.id} ${step.at} to ${place}`);
@@ -104,7 +105,7 @@ test('a step of one job goes to another, with its comments, as deep as the steps
     after,
     /https:\/\/api\.github\.com[\s\S]*# the browser is kept between runs[^\n]*\n[^\n]*\n {6}- uses: actions\/cache@v6/,
   );
-  assert.equal(readWorkflow(after).byId.get('publish')?.steps[1].uses, 'actions/cache@v6');
+  assert.equal(readWorkflow(after).byId.get('publish')?.steps[1]?.uses, 'actions/cache@v6');
   /* a list at another depth, and one with no steps yet */
   const deep = `jobs:
   one:
@@ -155,7 +156,7 @@ test('commands of several lines become a block, and one line again', () => {
   assert.match(several, / {6}- run: \|\n {10}npm ci\n {10}npm test # all of them\n$/);
   assert.equal(text(setStep(several, 'build', 0, 'run', 'npm ci')), SMALL);
   const indented = text(setStep(SMALL, 'build', 0, 'run', '  echo one\necho two'));
-  assert.equal(readWorkflow(indented).jobs[0].steps[0].run, '  echo one\necho two\n');
+  assert.equal(nth(nth(readWorkflow(indented).jobs, 0).steps, 0).run, '  echo one\necho two\n');
 });
 
 test('a value keeps what it is: a version stays a text, true is true, and an expression is left as it is', () => {
@@ -187,7 +188,7 @@ test('what starts a workflow is added, filtered and taken away, however on: is w
     );
   }
   const times = text(setFilter(text(addTrigger(SMALL, 'schedule')), 'schedule', 'cron', ['0 6 * * 1', '30 5 * * 1-5']));
-  assert.deepEqual(readWorkflow(times).triggers[1].crons, ['0 6 * * 1', '30 5 * * 1-5']);
+  assert.deepEqual(nth(readWorkflow(times).triggers, 1).crons, ['0 6 * * 1', '30 5 * * 1-5']);
   assert.match(refusal(setFilter(times, 'schedule', 'cron', ['every day'])), /is no time GitHub reads/);
   assert.match(refusal(addTrigger(SMALL, 'push')), /already/);
   assert.match(refusal(addTrigger(SMALL, 'pushed')), /no event pushed/);

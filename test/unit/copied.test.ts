@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { copied } from '../../src/core/storage/local/session-kept';
 import { standIn } from '../support/stand-in';
+import { leading } from '../../src/core/platform/present';
 
 /* a local storage as a browser has one, and one that refuses */
 const store = (): Storage & { kept: Map<string, string> } => {
@@ -60,7 +61,7 @@ test('another tab of the browser reads what this one copied: it is in the local 
   copied.set({ of: 'scribbles', from: 'doc1', lines: ['one'] });
   assert.equal(kept.kept.size, 1);
   /* another tab copied since */
-  const [key] = [...kept.kept.keys()];
+  const [key] = leading([...kept.kept.keys()], 1);
   kept.kept.set(key, JSON.stringify({ of: 'scribbles', from: 'doc9', lines: ['other'] }));
   assert.deepEqual(copied.get('scribbles'), { of: 'scribbles', from: 'doc9', lines: ['other'] });
 });
@@ -77,7 +78,7 @@ test('a browser that keeps nothing, or keeps what is no such thing, changes noth
   const kept = store();
   browser.localStorage = kept;
   copied.set({ of: 'scribbles', from: 'doc1', lines: ['three'] });
-  const [key] = [...kept.kept.keys()];
+  const [key] = leading([...kept.kept.keys()], 1);
   for (const other of ['{', 'null', '7', '{"of":"scribbles"}', '{"of":"scribbles","from":"a","lines":[1]}', '[]']) {
     kept.kept.set(key, other);
     assert.deepEqual(copied.get('scribbles'), { of: 'scribbles', from: 'doc1', lines: ['three'] }, other);

@@ -28,30 +28,33 @@ import {
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import { boxed, tenth } from '../geometry/traced';
 import { primitiveOf } from '../primitives';
+import { nth } from '../../../../../../core/platform/present';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
    and how a text is written, where the colour of a label and a memo is its colour and a shape's and a line's own
    text has a colour apart from the one of its line */
 export interface Look {
-  pen?: ScribblesPen;
-  dash?: ScribblesDash;
-  size?: number;
-  colour?: string;
+  pen?: ScribblesPen | undefined;
+  dash?: ScribblesDash | undefined;
+  size?: number | undefined;
+  colour?: string | undefined;
   fill?: string;
-  route?: ScribblesRoute;
-  begin?: ScribblesLineEnd;
-  end?: ScribblesLineEnd;
-  font?: ScribblesFont;
+  route?: ScribblesRoute | undefined;
+  begin?: ScribblesLineEnd | undefined;
+  end?: ScribblesLineEnd | undefined;
+  font?: ScribblesFont | undefined;
   textSize?: number;
-  weight?: ScribblesWeight;
+  weight?: ScribblesWeight | undefined;
   italic?: boolean;
-  align?: ScribblesAlign;
+  align?: ScribblesAlign | undefined;
   textColour?: string;
 }
 /* how a text is written */
 export type TextLook = Pick<Look, 'font' | 'textSize' | 'weight' | 'italic' | 'align' | 'colour' | 'fill'>;
 /* what a connection line is drawn with */
+/* a look of which every member is chosen */
+export type Whole<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
 export type LineLook = Pick<Look, 'route' | 'begin' | 'end' | 'dash' | 'size' | 'colour'>;
 /* what a pen drew: the places it was at on the surface, x, y, x, y and so on, and for a brush how wide it was at
    each, as a part of its size */
@@ -204,11 +207,11 @@ export function addStroke(doc: ScribblesDocument, drawn: Drawn, make?: () => str
     if (i && box.points[i] === places[last] && box.points[i + 1] === places[last + 1]) {
       continue;
     }
-    places.push(box.points[i], box.points[i + 1]);
+    places.push(nth(box.points, i), nth(box.points, i + 1));
     if (!brushed) {
       continue;
     }
-    const width = Number.isFinite(brushed[i / 2]) ? brushed[i / 2] : 1;
+    const width = Number.isFinite(brushed[i / 2]) ? nth(brushed, i / 2) : 1;
     widths.push(tenth(Math.min(WIDTH_RANGE[1], Math.max(WIDTH_RANGE[0], width))));
   }
   const stroke = strokeOf(

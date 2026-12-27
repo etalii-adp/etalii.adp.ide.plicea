@@ -15,7 +15,7 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/clie
 import { linkOf } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { changeOf } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const canvas = (): CanvasDocument => ({
@@ -56,19 +56,19 @@ test("an area's canvas is its objects and back, and a moved card is the only obj
   assert.equal(canvasOfLine('{"id":"f.a.a","t":"f","from":"a","to":"a"}'), undefined);
   /* a note that shows an item names it, and keeps no text of its own */
   const shown = canvas();
-  shown.notes.push({ ...shown.notes[0], id: 'note2', of: 'loop000000', text: '' });
+  shown.notes.push({ ...nth(shown.notes, 0), id: 'note2', of: 'loop000000', text: '' });
   const withShown = canvasSharedOf(shown);
   assert.deepEqual(canvasDocOf(withShown), shown);
   for (const object of withShown.objects) {
     assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
   }
-  assert.equal(CANVAS_LINES.lineOf(withShown.objects[3]).includes('"of"'), false);
+  assert.equal(CANVAS_LINES.lineOf(nth(withShown.objects, 3)).includes('"of"'), false);
   assert.equal(
-    canvasOfLine(CANVAS_LINES.lineOf(withShown.objects[4]).replace('"of":"loop000000"', '"of":"no such id!"')),
+    canvasOfLine(CANVAS_LINES.lineOf(nth(withShown.objects, 4)).replace('"of":"loop000000"', '"of":"no such id!"')),
     undefined,
   );
   const moved = canvas();
-  moved.places[1].x = 400;
+  nth(moved.places, 1).x = 400;
   assert.deepEqual(
     changeOf(shared, canvasSharedOf(moved), CANVAS_LINES).set.map(object => object.id),
     ['p.loop000000'],
@@ -211,7 +211,7 @@ test('an area is shared with what is under it: its items, its canvas and its doc
 
   /* Ana moves a card on the area's canvas: the host writes it, as the place of that card */
   const moved = canvas();
-  moved.places[0].x = 120;
+  nth(moved.places, 0).x = 120;
   ana.collaboration.changed(moved, 'Move', 'area000000');
   await settle();
   assert.deepEqual(at.canvases.get('area000000')?.places[0], { item: 'map0000000', x: 120, y: 0 });
@@ -225,7 +225,7 @@ test('an area is shared with what is under it: its items, its canvas and its doc
   ana.collaboration.undo(false, 'loop000000');
   await settle();
   assert.equal((at.docs.get('loop000000') as { objects: unknown[] }).objects.length, 1);
-  assert.equal(at.canvases.get('area000000')?.places[0].x, 120);
+  assert.equal(at.canvases.get('area000000')?.places[0]?.x, 120);
 
   /* the host adds a test note under the area: Ana is sent it, with its document */
   const sketch = item('skch000000', 'Sketch', 'testnote', area);

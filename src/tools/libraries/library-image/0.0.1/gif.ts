@@ -1,6 +1,7 @@
 /* A picture as a GIF file, which no browser writes: gifenc (MIT) chooses its colours, 256 at most, and writes it. The
    packages are handed in, since a page loads them only once it writes such a file. */
 import type { Pixels } from './pixels';
+import { nth } from '../../../../core/platform/present';
 
 /* what is used of gifenc, which has no types of its own */
 type Colour = readonly number[];
@@ -36,7 +37,7 @@ export function gifOf(
 ): Uint8Array {
   let clear = false;
   for (let at = 3; at < pixels.length; at += 4) {
-    if (pixels[at] < OPAQUE) {
+    if (nth(pixels, at) < OPAQUE) {
       clear = true;
       break;
     }

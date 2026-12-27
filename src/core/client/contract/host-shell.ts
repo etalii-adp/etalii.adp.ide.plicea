@@ -307,6 +307,9 @@ export interface HostDebug {
 export interface PageDebug {
   /* whether a file, by its address from the project's root, takes breakpoints: its ending is one a tool debugs */
   takes: (address: string) => boolean;
-  marks: (address: string) => { readonly breakpoints: readonly DebugBreakpoint[]; readonly stopped?: number };
+  marks: (address: string) => {
+    readonly breakpoints: readonly DebugBreakpoint[];
+    readonly stopped?: number | undefined;
+  };
   toggle: (address: string, line: number) => void;
 }

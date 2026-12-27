@@ -1,5 +1,6 @@
 /* What an agent behavior model is read into, and the words its lines begin with. */
 import { type KindId, fromKeyword } from './kinds';
+import { nth } from '../../../../../core/platform/present';
 
 export interface AbmNode {
   /* its place in the tree: 1, 1.2, 1.2.1 */
@@ -123,8 +124,8 @@ export function readText(text: string): {
 } {
   const lead = BOLD_LEAD.exec(text);
   if (lead) {
-    let keyword = lead[1].trim();
-    let label = lead[2];
+    let keyword = nth(lead, 1).trim();
+    let label = nth(lead, 2);
     if (keyword.endsWith(':')) {
       keyword = keyword.slice(0, -1).trimEnd();
     } else if (label.startsWith(':')) {
@@ -142,11 +143,11 @@ export function readText(text: string): {
 export function readLinks(lines: readonly string[]): { links: Map<string, string>; line: number } {
   const links = new Map<string, string>();
   for (let at = lines.length - 1; at >= 0; at--) {
-    const found = LINKS_LINE.exec(lines[at].trim());
+    const found = LINKS_LINE.exec(nth(lines, at).trim());
     if (!found) {
       continue;
     }
-    for (const pair of found[1].trim().split(/\s+/)) {
+    for (const pair of nth(found, 1).trim().split(/\s+/)) {
       const [place, id] = pair.split('=');
       if (place && id && /^\d+(\.\d+)*$/.test(place)) {
         links.set(place, id);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { OrgDocument } from '../document';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const DOC: OrgDocument = {
   units: [
@@ -32,9 +32,9 @@ test('a unit that takes a new id takes it in the units under it and in its lines
     "items.update(DOC, { key: 'eng', newId: 'engineering', nam...",
   );
   assert.deepEqual(updated.units[1], { id: 'engineering', name: 'R&D', type: 'department', parent: 'acme' });
-  assert.equal(updated.units[2].parent, 'engineering');
-  assert.equal(updated.lines[0].to, 'engineering');
-  assert.equal(DOC.units[2].parent, 'eng');
+  assert.equal(nth(updated.units, 2).parent, 'engineering');
+  assert.equal(nth(updated.lines, 0).to, 'engineering');
+  assert.equal(nth(DOC.units, 2).parent, 'eng');
   assert.equal(items.update(DOC, { key: 'none', name: 'X' }), undefined);
   assert.ok(!items.accepts('has space'));
 });

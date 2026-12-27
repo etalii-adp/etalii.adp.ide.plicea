@@ -21,13 +21,13 @@ export interface Settings {
   /** Whether a caller of this key may make one more request now; every caller may where it is left out. */
   limit?: (key: string) => Promise<boolean>;
   /** The caller's address, the key of the limit. */
-  caller?: string;
+  caller?: string | undefined;
   /** How the relay reaches the upstream; the platform's own fetch where it is left out. */
   fetch?: typeof fetch;
   /** The hosting services of the second passage, separated by commas; HOSTS where it is left out. */
   hosts?: string;
   /** The largest push of the second passage, in bytes; MOST_PUSH where it is left out. */
-  mostPush?: number;
+  mostPush?: number | undefined;
   /** Where a request of the second passage goes for a host, `https://{host}` but in the tests. */
   upstreamOf?: (host: string) => string;
 }
@@ -71,7 +71,7 @@ function ownPassage(url: URL): Own | undefined {
   if (parts.length < 4) {
     return undefined;
   }
-  const [host, ...rest] = parts;
+  const [host = '', ...rest] = parts;
   let which: Own['which'];
   let service: string;
   if (rest.at(-2) === 'info' && rest.at(-1) === 'refs') {
@@ -182,7 +182,7 @@ export async function relay(request: Request, settings: Settings): Promise<Respo
     answer = await (settings.fetch ?? fetch)(`${settings.upstream}${url.pathname}${url.search}`, {
       method,
       headers,
-      body,
+      ...(body ? { body } : {}),
       redirect: 'manual',
     });
   } catch {
@@ -263,7 +263,7 @@ async function passOwn(request: Request, url: URL, own: Own, settings: Settings)
       {
         method,
         headers,
-        body,
+        ...(body ? { body } : {}),
         redirect: 'manual',
       },
     );

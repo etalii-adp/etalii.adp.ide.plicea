@@ -5,6 +5,7 @@ import { Picture } from '../canvas.tsx';
 import type { Item, Point } from '../types';
 import { crumbsOf } from '../model/shown-items';
 import { layoutOf } from '../card-places';
+import { nth } from '../../../../platform/present';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of
@@ -104,7 +105,7 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
   }
   const fromBranch = fromPath[i];
   const toBranch = toPath[i];
-  const sharedLevel = fromPath[i - 1];
+  const sharedLevel = nth(fromPath, i - 1);
   if (!fromBranch) {
     /* deeper: into the card of the item, or of the item on the way to it */
     const card = toBranch ? cardOf(toBranch.id, area) : null;

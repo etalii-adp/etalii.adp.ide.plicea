@@ -30,6 +30,7 @@ import {
 
 import type { asideSteps } from './steps-aside';
 import type { Account, Call, Opened } from './host';
+import { nth } from '../../../../../core/platform/present';
 
 /* what updateSteps gives */
 export interface UpdateStepsMade {
@@ -75,7 +76,7 @@ export function updateSteps(
       for (const [tree, links] of trees) {
         const names = listed(links.map(one => one.link.found.name));
         try {
-          const { before, after, ref, paths } = await disk.update(links[0].link);
+          const { before, after, ref, paths } = await disk.update(nth(links, 0).link);
           for (const path of paths) {
             changed.add(path);
           }

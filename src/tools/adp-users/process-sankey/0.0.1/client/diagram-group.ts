@@ -12,6 +12,7 @@ import {
 import type { SankeyDocument } from '../document';
 import { drop } from '../../../../../core/platform/drop';
 import { COLOURS, DEFAULT_COLOUR, PALETTE, flowColourOf, isHex } from './operations';
+import { nth, present } from '../../../../../core/platform/present';
 
 export type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
@@ -34,8 +35,12 @@ export function setText<K extends string>(one: Partial<Record<K, string>>, key: 
 }
 /* the swatches of the palette, the first of which is none: what a node or a flow is drawn in where it states none */
 export const swatchesOf = (none: string): Swatch[] => [
-  ['', none, PALETTE[DEFAULT_COLOUR]],
-  ...COLOURS.map((word): Swatch => [word, word[0].toUpperCase() + word.slice(1), PALETTE[word]]),
+  ['', none, present(PALETTE[DEFAULT_COLOUR], 'PALETTE[DEFAULT_COLOUR]')],
+  ...COLOURS.map((word): Swatch => [
+    word,
+    nth(word, 0).toUpperCase() + word.slice(1),
+    present(PALETTE[word], 'PALETTE[word]'),
+  ]),
 ];
 /* the rows of a colour: a word of the palette to pick, and a colour of its own to type, both kept in color */
 export function colourRows(

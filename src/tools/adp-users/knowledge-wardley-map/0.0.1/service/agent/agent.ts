@@ -17,6 +17,7 @@ import {
 import type { WardleyComponent, WardleyDocument } from '../../document';
 import { removeComponent, stageOf } from '../../client/operations';
 import { meta } from './meta';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = WardleyDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -100,11 +101,11 @@ function need(doc: Doc, from: string, to: string): void {
 export function describe(doc: Doc): string {
   const order = doc.components
     .map((_, at) => at)
-    .sort((a, b) => doc.components[b].visibility - doc.components[a].visibility);
+    .sort((a, b) => nth(doc.components, b).visibility - nth(doc.components, a).visibility);
   return [
     `Components (${doc.components.length}), the most visible first:`,
     ...order.map(at => {
-      const one = doc.components[at];
+      const one = nth(doc.components, at);
       const needs = doc.needs.filter(([from]) => from === at).map(([, to]) => to);
       return [
         `- "${one.name}"${one.id ? ` (id ${one.id})` : ''}${one.user ? ', a user' : ''}: visibility ${one.visibility}, evolution ${one.evolution} (${stageOf(one.evolution)})`,
@@ -197,7 +198,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = placeOf(doc, textArg(args, 'component'));
-      const component = doc.components[at];
+      const component = nth(doc.components, at);
       const name = textArg(args, 'name', true);
       if (name) {
         free(doc, name, at);
@@ -215,7 +216,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = placeOf(doc, textArg(args, 'component'));
-      const { name } = doc.components[at];
+      const { name } = nth(doc.components, at);
       removeComponent(doc, at);
       return { document: doc, said: `Removed "${name}".`, label: `Remove ${name}` };
     },
@@ -244,7 +245,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const [one, other] = [placeOf(doc, textArg(args, 'component')), placeOf(doc, textArg(args, 'needs'))];
       const left = doc.needs.filter(([a, b]) => !(a === one && b === other));
       if (left.length === doc.needs.length) {
-        throw new Error(`"${doc.components[one].name}" does not need "${doc.components[other].name}".`);
+        throw new Error(`"${nth(doc.components, one).name}" does not need "${nth(doc.components, other).name}".`);
       }
       doc.needs = left;
       return { document: doc, said: 'It needs it no longer.', label: 'Remove need' };

@@ -26,25 +26,26 @@ export interface HierarchySurfaceBoxProps {
   onToggle: () => void;
   onSelect: () => void;
   /** Makes this node the left edge of the page; absent for an entry. */
-  onFocus?: () => void;
+  onFocus?: (() => void) | undefined;
   /** Shows the levels below this one that the page does not show; absent for an entry. */
-  onShowHidden?: () => void;
+  onShowHidden?: (() => void) | undefined;
   /** Asks to delete this node, with everything in it; absent when the document cannot be changed. */
-  onDelete?: () => void;
+  onDelete?: (() => void) | undefined;
   /** Its title and description typed in place; absent when the document cannot be changed. */
-  editing?: EntryEditing;
+  editing?: EntryEditing | undefined;
   /** The wiring of the grip it is dragged by; absent when the document cannot be changed. */
-  grip?: PointerPressWiring;
+  grip?: PointerPressWiring | undefined;
   /** The node of an id, for the boxes of the references in its description. */
   nodeOf: (id: string) => SurfaceNode | undefined;
   /** Shows the node a reference box names (FR-018). */
   onReveal: (id: string) => void;
   /** Where a node dragged over this box would go, or absent. */
-  dropHint?: 'into' | 'after' | 'before';
+  dropHint?: 'into' | 'after' | 'before' | undefined;
   /** Every node of the page, which a label's list counts the carriers of a member among. */
   nodes: readonly SurfaceNode[];
   /** Sends a gesture of a label's field or list; absent when the document cannot be changed. */
-  onLabelGesture?: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
+  onLabelGesture?:
+    ((operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown) | undefined;
 }
 
 /** The class of a label's look: its own, or a tag for a label of many values and a badge for one of one. */

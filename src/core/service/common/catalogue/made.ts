@@ -126,7 +126,7 @@ export const made = once(() => {
   ];
 
   const all: string[] = [];
-  const options = (...rows: Array<[id: string, label: string, about: string]>): Question['options'] =>
+  const options = (...rows: Array<[id: string, label: string, about: string]>): NonNullable<Question['options']> =>
     rows.map(([id, label, about]) => ({ id, label, about }));
 
   /* the languages of the tools in the build, in their order */
@@ -135,7 +135,7 @@ export const made = once(() => {
   );
   /* the options of a question that the tools in the build bring, in their order */
   const OPTIONS: readonly WizardOption[] = WIZARD.flatMap(part => part.options ?? []);
-  const brought = (question: string): Question['options'] =>
+  const brought = (question: string): NonNullable<Question['options']> =>
     options(
       ...OPTIONS.filter(option => option.question === question)
         .sort((a, b) => a.at - b.at)
@@ -442,7 +442,7 @@ export const made = once(() => {
     if (toolRecipes.some(recipe => recipe.area === name) && !AREAS.some(area => area.name === name)) {
       AREAS.push({
         name,
-        icon: field.icon,
+        ...(field.icon === undefined ? {} : { icon: field.icon }),
         accepts: accepting(
           name,
           ...TOOLS.filter(tool => tool.field === field.id).map(tool => present(tool.kind, 'tool.kind')),

@@ -4,7 +4,7 @@
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* A new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts), as a new mind map's nodes get (disk/starter.ts). Every
    node has one from when it is made, by which the changes of several people are told apart while the mind map is
@@ -89,7 +89,7 @@ export function moveTo(doc: MindMapDocument, path: string, to: number): string {
   }
   const from = placeOf(path);
   const place = Math.max(0, Math.min(parent.children.length - 1, to));
-  const [node] = parent.children.splice(from, 1);
+  const [node] = leading(parent.children.splice(from, 1), 1);
   parent.children.splice(place, 0, node);
   return `${parentOf(path)}.${place}`;
 }
@@ -136,7 +136,7 @@ export function moveUnder(doc: MindMapDocument, path: string, under: string, pla
   }
   const target = present(nodeAt(doc, under), 'nodeAt(doc, under)');
   const parent = present(nodeAt(doc, parentOf(path)), 'nodeAt(doc, parentOf(path))');
-  const [node] = present(parent.children, 'parent.children').splice(placeOf(path), 1);
+  const [node] = leading(present(parent.children, 'parent.children').splice(placeOf(path), 1), 1);
   if (!present(parent.children, 'parent.children').length) {
     delete parent.children;
   }
@@ -247,7 +247,7 @@ export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): str
   if (!places.length) {
     return '';
   }
-  let colour: string = COLOURS[places[0] % COLOURS.length];
+  let colour: string = nth(COLOURS, nth(places, 0) % COLOURS.length);
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const [depth, place] of places.entries()) {
     node = node?.children?.[place];
@@ -318,7 +318,14 @@ export const noteOf = <T extends MindMapDocument | DeepReadonly<MindMapDocument>
 export function addNote(
   doc: MindMapDocument,
   at: { x: number; y: number },
-  made: { text?: string; colour?: string; author?: string; width?: number; height?: number; addedAt?: Date } = {},
+  made: {
+    text?: string;
+    colour?: string;
+    author?: string;
+    width?: number | undefined;
+    height?: number | undefined;
+    addedAt?: Date;
+  } = {},
 ): string {
   const id = newShortGuid();
   doc.notes ??= [];

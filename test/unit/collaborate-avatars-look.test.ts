@@ -1,7 +1,7 @@
 /* The avatars as they are drawn (spec 102, FR-037): every colour of an avatar is a token both themes give a value of
    their own, each stands out from the surface of a drawing as a line of it must, so that a pointer and a frame are
    seen in either theme, and every figure has a drawing. */
-import { present } from '../../src/core/platform/present';
+import { leading, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -14,7 +14,9 @@ function tokensOf(selector: string): Map<string, string> {
   const from = css.indexOf(selector + ' {');
   assert.notEqual(from, -1);
   const rule = css.slice(from, css.indexOf('\n}', from));
-  return new Map([...rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)].map(([, name, value]) => [name, value.trim()]));
+  return new Map(
+    [...rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)].map(([, name = '', value = '']) => [name, value.trim()]),
+  );
 }
 const dark = tokensOf(':root');
 const own = tokensOf(":root[data-theme='light']");
@@ -23,14 +25,20 @@ function lightness(given: string): number {
   const value = /^#[0-9a-f]{3}$/i.test(given) ? given.replaceAll(/[0-9a-f]/gi, '$&$&') : given;
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
   assert.ok(hex, `${value} is not a colour of six digits`);
-  const [r, g, b] = hex
-    .slice(1)
-    .map(part => Number.parseInt(part, 16) / 255)
-    .map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+  const [r, g, b] = leading(
+    hex
+      .slice(1)
+      .map(part => Number.parseInt(part, 16) / 255)
+      .map(part => (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)),
+    3,
+  );
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 const apart = (a: string, b: string): number => {
-  const [more, less] = [lightness(a), lightness(b)].sort((x, y) => y - x);
+  const [more, less] = leading(
+    [lightness(a), lightness(b)].sort((x, y) => y - x),
+    2,
+  );
   return (more + 0.05) / (less + 0.05);
 };
 

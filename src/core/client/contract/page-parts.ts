@@ -255,7 +255,7 @@ export interface RunConfiguration {
   /* where it can be started to be debugged */
   readonly debug?: () => void;
   /* while what it started runs: how it is stopped */
-  readonly stop?: () => void;
+  readonly stop?: (() => void) | undefined;
 }
 /* the views of a tool set (src/core/loader/client/page-views.ts) */
 export interface ToolViews {

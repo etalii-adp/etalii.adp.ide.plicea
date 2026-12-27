@@ -9,6 +9,7 @@ import type { DiskForm, FormRead, TextForm } from '../platform/disk';
 import type { DocumentIdentity } from '../platform/adp-file';
 import { kindKnown } from './entry-keys';
 import { toolOf } from '../platform/kind';
+import { present } from '../platform/present';
 
 export type { DocumentIdentity } from '../platform/adp-file';
 /* what such a file holds beside what identifies it: the document of the tool whose form reads it, which only that tool
@@ -89,7 +90,7 @@ const UNKNOWN: Form = {
 const formOf = (kind: string): Form => {
   const type = toolOf(kind);
   if (Object.hasOwn(FORMS(), type)) {
-    return FORMS()[type];
+    return present(FORMS()[type], 'FORMS()[type]');
   }
   /* a file that names no kind is of the kind the tool set names for such files. One that names a kind no tool here
      knows is read for what identifies it; where the tools did not say which kinds they know, or the form of a kind
@@ -105,7 +106,7 @@ export const formsReady = (kinds: readonly string[]): Promise<void> | undefined 
    whose tool reads its file another way, and on a page before the tool's form is there (formsReady) */
 export const textFormOf = (kind: string): TextForm<AdpDocument> | undefined => {
   const type = toolOf(kind);
-  return Object.hasOwn(FORMS(), type) ? FORMS()[type].text : undefined;
+  return Object.hasOwn(FORMS(), type) ? present(FORMS()[type], 'FORMS()[type]').text : undefined;
 };
 /* what a document's file holds, from its text */
 export const readDocument = (source: string): DocumentRead => formOf(KIND.exec(source)?.[1] ?? '').read(source);

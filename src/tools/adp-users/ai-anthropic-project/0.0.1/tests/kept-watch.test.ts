@@ -10,6 +10,7 @@ import { after, test } from 'node:test';
 import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { calls, keptOf, stopWatching } from '../service/calls/calls';
 import { FIXTURES, fixtureIo, type Answers } from './fixture-io';
+import { present } from '../../../../../core/platform/present';
 
 const SESSION = '11111111-aaaa-4bbb-8ccc-000000000001';
 const PROJECT = '-home-me-shop';
@@ -83,17 +84,17 @@ test('two viewers of one item share one watch, which is let go once', async () =
     },
   };
   const { host } = hostOf(counted, { source: 'local', claudeFolder: claudeCopy() });
-  await calls.watch.run({ project: PROJECT, chosen: SESSION }, host);
+  await present(calls.watch, 'calls.watch').run({ project: PROJECT, chosen: SESSION }, host);
   /* a project watches its folders and the folder of projects, as a worktree's folder may come */
   await new Promise(done => setTimeout(done, 100));
   const one = watches;
   assert.ok(one >= 1);
-  await calls.watch.run({ project: PROJECT, chosen: SESSION }, host);
+  await present(calls.watch, 'calls.watch').run({ project: PROJECT, chosen: SESSION }, host);
   await new Promise(done => setTimeout(done, 100));
   assert.equal(watches, one);
-  assert.deepEqual(await calls.unwatch.run({ project: PROJECT }, host), { stopped: true });
+  assert.deepEqual(await present(calls.unwatch, 'calls.unwatch').run({ project: PROJECT }, host), { stopped: true });
   assert.equal(stops, one);
-  assert.deepEqual(await calls.unwatch.run({ project: PROJECT }, host), { stopped: false });
+  assert.deepEqual(await present(calls.unwatch, 'calls.unwatch').run({ project: PROJECT }, host), { stopped: false });
 });
 
 test('a session file that grew is read on from where it was read last, and kept with what was kept before', async () => {
@@ -111,7 +112,7 @@ test('a session file that grew is read on from where it was read last, and kept 
     },
   };
   const { host } = hostOf(told, { source: 'local', claudeFolder: folder });
-  const first = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as {
+  const first = (await present(calls.messages, 'calls.messages').run({ project: PROJECT, thread: SESSION }, host)) as {
     items: Array<{ id: string }>;
   };
   assert.equal(first.items.length, 4);
@@ -121,7 +122,7 @@ test('a session file that grew is read on from where it was read last, and kept 
     file,
     JSON.stringify({ type: 'user', uuid: 'a5', message: { role: 'user', content: 'Thanks, add a test too' } }) + '\n',
   );
-  const again = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as {
+  const again = (await present(calls.messages, 'calls.messages').run({ project: PROJECT, thread: SESSION }, host)) as {
     items: Array<{ id: string }>;
   };
   assert.deepEqual(from, [0, size]);
@@ -132,7 +133,10 @@ test('a session file that grew is read on from where it was read last, and kept 
   const kept = await keptOf(host, 'local', PROJECT);
   assert.equal(kept.messages[SESSION]?.read, String(readFileSync(file).length));
   /* a page that read on from its own place gets only what is new */
-  const fresh = (await calls.messages.run({ project: PROJECT, thread: SESSION, after: String(size) }, host)) as {
+  const fresh = (await present(calls.messages, 'calls.messages').run(
+    { project: PROJECT, thread: SESSION, after: String(size) },
+    host,
+  )) as {
     items: Array<{ id: string }>;
     fresh: boolean;
   };
@@ -146,7 +150,7 @@ test('a session file that grew is read on from where it was read last, and kept 
 test('a local session that changes reaches the page within 10 seconds', async () => {
   const folder = claudeCopy();
   const { host, pushed } = hostOf(fixtureIo(), { source: 'local', claudeFolder: folder });
-  await calls.watch.run({ project: PROJECT, chosen: SESSION }, host);
+  await present(calls.watch, 'calls.watch').run({ project: PROJECT, chosen: SESSION }, host);
   appendFileSync(
     `${folder}/projects/${PROJECT}/${SESSION}.jsonl`,
     JSON.stringify({ type: 'user', uuid: 'a6', message: { role: 'user', content: 'One more' } }) + '\n',
@@ -156,18 +160,18 @@ test('a local session that changes reaches the page within 10 seconds', async ()
     10_000,
   );
   assert.ok(took < 10_000);
-  await calls.unwatch.run({ project: PROJECT }, host);
+  await present(calls.unwatch, 'calls.unwatch').run({ project: PROJECT }, host);
 });
 
 test('a Managed Agents session that tells of a change reaches the page within 10 seconds', async () => {
   const answers = JSON.parse(readFileSync(`${FIXTURES}/managed.json`, 'utf8')) as Answers;
   const stream = readFileSync(`${FIXTURES}/managed-stream.txt`, 'utf8');
   const { host, pushed } = hostOf(fixtureIo(answers, stream), { source: 'managed' }, { apiKey: 'sk-ant-test' });
-  await calls.watch.run({ project: 'agent_01', chosen: 'sesn_01' }, host);
+  await present(calls.watch, 'calls.watch').run({ project: 'agent_01', chosen: 'sesn_01' }, host);
   const took = await until(
     () => pushed.some(one => (one.body as { what?: string }).what === 'messages:sesn_01'),
     10_000,
   );
   assert.ok(took < 10_000);
-  await calls.unwatch.run({ project: 'agent_01' }, host);
+  await present(calls.unwatch, 'calls.unwatch').run({ project: 'agent_01' }, host);
 });

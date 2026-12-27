@@ -13,7 +13,7 @@ import { HostCollaboration, MOST_GUESTS } from '../../../../ide/ide-collaboratio
 import type { Participant, RefusedCode } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const IDENTITY: DocumentIdentity = {
   header: [],
@@ -106,7 +106,7 @@ test('a guest that joins by a link gets the drawing, the breadcrumb and the othe
     ],
   );
   assert.equal(host.roster().length, 2);
-  assert.notDeepEqual(host.roster()[0].avatar, host.roster()[1].avatar);
+  assert.notDeepEqual(nth(host.roster(), 0).avatar, nth(host.roster(), 1).avatar);
 });
 
 test("a guest's change is carried out at the host, written, and sent to everyone; the host's change reaches the guests", async () => {
@@ -201,7 +201,7 @@ test('a guest that may only look has its changes and its Undo refused at the hos
     ['look', 'look'],
   );
   /* access given, and taken again */
-  host.setAccess(host.roster()[1].id, 'edit');
+  host.setAccess(nth(host.roster(), 1).id, 'edit');
   await settle();
   ana.collaboration.changed({ objects: [] }, 'Delete');
   await settle();
@@ -248,7 +248,7 @@ test('a link past its time, an ended link and a wrong code get the same answer, 
   const ended = guest(room, host, second.code, 'Ended');
   const wrong = guest(room, host, 'AAAAAAAAAAAAAAAAAAAAAA', 'Wrong');
   await settle();
-  assert.equal(ended.told.refused[0].message, wrong.told.refused[0].message);
+  assert.equal(nth(ended.told.refused, 0).message, nth(wrong.told.refused, 0).message);
   /* the same key that tries again waits longer */
   const again = guest(room, host, 'BBBBBBBBBBBBBBBBBBBBBB', 'Wrong', wrong.wire.me.user);
   await settle();
@@ -263,7 +263,7 @@ test('a disconnected guest is told why, forgets the drawing, and cannot come bac
   const link = host.addLink();
   const ana = guest(room, host, link.code);
   await settle();
-  host.disconnect(host.roster()[1].id);
+  host.disconnect(nth(host.roster(), 1).id);
   await settle();
   assert.deepEqual(ana.told.ended, ['disconnected']);
   assert.equal(ana.collaboration.shown(), undefined);
@@ -305,7 +305,7 @@ test('with ten guests, one that is away gives its place to one that comes', asyn
   const link = host.addLink();
   const guests = Array.from({ length: MOST_GUESTS }, (_, i) => guest(room, host, link.code, `Guest ${i + 1}`));
   await settle();
-  await guests[3].wire.close();
+  await nth(guests, 3).wire.close();
   await settle();
   const late = guest(room, host, link.code, 'Late');
   await settle();
@@ -320,14 +320,14 @@ test('a guest that leaves is away, then gone after a minute; one that comes back
   const link = host.addLink();
   const ana = guest(room, host, link.code);
   await settle();
-  const before = host.roster()[1];
+  const before = nth(host.roster(), 1);
   await ana.wire.close();
   await settle();
-  assert.equal(host.roster()[1].state, 'away');
+  assert.equal(nth(host.roster(), 1).state, 'away');
   const back = guest(room, host, link.code, 'Ana', ana.wire.me.user);
   await settle();
-  assert.equal(host.roster()[1].state, 'here');
-  assert.deepEqual(host.roster()[1].avatar, before.avatar);
+  assert.equal(nth(host.roster(), 1).state, 'here');
+  assert.deepEqual(nth(host.roster(), 1).avatar, before.avatar);
   await back.wire.close();
   await settle();
   later(61_000);
@@ -392,7 +392,7 @@ test('a guest whose page has the version of the tool the host runs takes part, a
     other.told.refused.map(one => one.code),
     ['version'],
   );
-  assert.match(other.told.refused[0].message, /version 0\.0\.2 of the .* tool, and this page has version 0\.0\.1/);
+  assert.match(nth(other.told.refused, 0).message, /version 0\.0\.2 of the .* tool, and this page has version 0\.0\.1/);
   /* the one that left is no participant: the host and the two that stayed */
   assert.equal(host.roster().filter(one => one.state !== 'gone').length, 3);
 });

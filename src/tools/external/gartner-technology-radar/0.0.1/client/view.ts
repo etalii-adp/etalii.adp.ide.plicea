@@ -15,6 +15,7 @@ import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../document';
 import { PHASES, phaseOf, PLATEAUS } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 export { PHASES, phaseOf, PLATEAUS };
 
@@ -60,7 +61,11 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
               [
                 [
                   'Name',
-                  typed(trend.name, name => void change(doc => void (doc.trends[at].name = name || 'Trend')), locked),
+                  typed(
+                    trend.name,
+                    name => void change(doc => void (nth(doc.trends, at).name = name || 'Trend')),
+                    locked,
+                  ),
                 ],
                 ['Phase', phaseOf(trend.at)],
                 [
@@ -71,7 +76,7 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
                       const along = Number(value);
                       void change(doc => {
                         if (Number.isFinite(along)) {
-                          doc.trends[at].at = Math.min(100, Math.max(0, Math.round(along)));
+                          nth(doc.trends, at).at = Math.min(100, Math.max(0, Math.round(along)));
                         }
                       });
                     },
@@ -83,7 +88,7 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
                   choice(
                     trend.plateau,
                     PLATEAUS.map(([plateau]) => plateau),
-                    plateau => void change(doc => void (doc.trends[at].plateau = plateau as Plateau)),
+                    plateau => void change(doc => void (nth(doc.trends, at).plateau = plateau as Plateau)),
                     locked,
                   ),
                 ],
@@ -97,14 +102,14 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
                   'Note',
                   typed(
                     trend.note ?? '',
-                    note => void change(doc => void (doc.trends[at].note = note || undefined)),
+                    note => void change(doc => void (nth(doc.trends, at).note = note || undefined)),
                     locked,
                     true,
                   ),
                 ],
               ],
             ],
-            host.properties.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
+            host.properties.leads(trend.link, sheets, (doc, link) => void (nth(doc.trends, at).link = link)),
             removes('trend', () => void change(doc => void doc.trends.splice(at, 1), ''), locked),
           ],
         };
@@ -152,8 +157,8 @@ export type DrawnHypeCycle =
           readonly name: string;
           readonly at: number;
           readonly plateau: Plateau;
-          readonly note?: string;
-          readonly link?: string;
+          readonly note?: string | undefined;
+          readonly link?: string | undefined;
         }>;
       };
       flat: number[];
@@ -202,7 +207,7 @@ export function useHypeCycle({
       const to = (dx: number): number => alongAt(x(trend.at) + dx);
       return {
         within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],
-        by: (doc, dx) => void (doc.trends[Number(element)].at = to(dx)),
+        by: (doc, dx) => void (nth(doc.trends, Number(element)).at = to(dx)),
       };
     },
     { live },

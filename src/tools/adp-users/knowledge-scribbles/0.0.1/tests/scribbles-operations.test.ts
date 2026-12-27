@@ -34,7 +34,7 @@ import {
 import { addLine, setBend, setEnd, setEnds, setLook, setRoute, sharedLook } from '../client/operations/looks-and-lines';
 import { addShape, addStroke, objectId } from '../client/operations/shapes';
 import { backward, copied, cut, duplicate, forward, paste, toBack, toFront } from '../client/operations';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const EMPTY: ScribblesDocument = { objects: [] };
@@ -52,7 +52,7 @@ const written = (doc: ScribblesDocument): ScribblesDocument => {
 test('a stroke that is drawn is kept as the smallest box around it and its points counted from that box', () => {
   const doc = addStroke(EMPTY, { points: [92, 154.12, 114.5, 150, 153, 159.2, 223.5, 155.5] });
   assert.equal(doc.objects.length, 1);
-  const [stroke] = strokes(doc);
+  const [stroke] = leading(strokes(doc), 1);
   assert.equal(stroke.type, 'stroke');
   assert.deepEqual(
     { x: stroke.x, y: stroke.y, width: stroke.width, height: stroke.height },
@@ -80,9 +80,9 @@ test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the
   /* an id the document has is not given again, however often it is made */
   const made = ['aaaaaaaaaa', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc'];
   const taken = addStroke(EMPTY, { points: [0, 0, 1, 1] }, () => present(made.shift(), 'made.shift()'));
-  assert.equal(taken.objects[0].id, 'aaaaaaaaaa');
+  assert.equal(nth(taken.objects, 0).id, 'aaaaaaaaaa');
   const next = addStroke(taken, { points: [0, 0, 1, 1] }, () => present(made.shift(), 'made.shift()'));
-  assert.equal(next.objects[1].id, 'bbbbbbbbbb');
+  assert.equal(nth(next.objects, 1).id, 'bbbbbbbbbb');
   assert.deepEqual(made, ['cccccccccc']);
   /* one that is made is the end of an item's id, where it differs most */
   assert.match(objectId([]), /^[0-9a-z]{25}$/);
@@ -91,17 +91,17 @@ test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the
 
 test('a stroke lies over all others, and a highlighter stroke under them', () => {
   const first = addStroke(EMPTY, { points: [0, 0, 5, 5] });
-  assert.equal(first.objects[0].order, 1);
+  assert.equal(nth(first.objects, 0).order, 1);
   const second = addStroke(first, { points: [0, 0, 5, 5], pen: 'marker' });
-  assert.equal(second.objects[1].order, 2);
+  assert.equal(nth(second.objects, 1).order, 2);
   const under = addStroke(second, { points: [0, 0, 5, 5], pen: 'highlighter' });
-  assert.equal(under.objects[2].order, 0);
+  assert.equal(nth(under.objects, 2).order, 0);
   const lower = addStroke(under, { points: [0, 0, 5, 5], pen: 'highlighter' });
-  assert.equal(lower.objects[3].order, -1);
+  assert.equal(nth(lower.objects, 3).order, -1);
   const over = addStroke(lower, { points: [0, 0, 5, 5], pen: 'pencil' });
-  assert.equal(over.objects[4].order, 3);
+  assert.equal(nth(over.objects, 4).order, 3);
   /* the first of a document under nothing */
-  assert.equal(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'highlighter' }).objects[0].order, -1);
+  assert.equal(nth(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'highlighter' }).objects, 0).order, -1);
   /* the objects there were are the same objects, in the places they had */
   for (let i = 0; i < 4; i++) {
     assert.equal(over.objects[i], lower.objects[i]);
@@ -110,13 +110,13 @@ test('a stroke lies over all others, and a highlighter stroke under them', () =>
 
 test('a stroke says the pen type, stroke type, size and colour it was drawn with where they are not the default', () => {
   const doc = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'marker', dash: 'dashed', size: 6, colour: '#ff00aa' });
-  const [stroke] = strokes(doc);
+  const [stroke] = leading(strokes(doc), 1);
   assert.deepEqual(
     { pen: stroke.pen, dash: stroke.dash, size: stroke.size, colour: stroke.colour },
     { pen: 'marker', dash: 'dashed', size: 6, colour: '#ff00aa' },
   );
   const plain = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
-  assert.deepEqual(Object.keys(plain.objects[0]).sort(), [
+  assert.deepEqual(Object.keys(nth(plain.objects, 0)).sort(), [
     'height',
     'id',
     'order',
@@ -130,25 +130,25 @@ test('a stroke says the pen type, stroke type, size and colour it was drawn with
 
 test('a brush alone keeps the width at each of its points, each a tenth between 0.2 and 2', () => {
   const widths = [1.6, 1.234, 0.05, 3];
-  const brush = strokes(addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9, 20, 4], pen: 'brush', widths }))[0];
+  const brush = nth(strokes(addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9, 20, 4], pen: 'brush', widths })), 0);
   assert.deepEqual(brush.widths, [1.6, 1.2, 0.2, 2]);
-  const pen = strokes(addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9, 20, 4], pen: 'pencil', widths }))[0];
+  const pen = nth(strokes(addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9, 20, 4], pen: 'pencil', widths })), 0);
   assert.ok(!('widths' in pen));
   /* a brush nobody timed, and one whose widths are not one a point, is drawn at its size throughout */
-  assert.ok(!('widths' in strokes(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'brush' }))[0]));
-  assert.ok(!('widths' in strokes(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'brush', widths: [1] }))[0]));
+  assert.ok(!('widths' in nth(strokes(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'brush' })), 0)));
+  assert.ok(!('widths' in nth(strokes(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'brush', widths: [1] })), 0)));
 });
 
 test('a stroke of one point is a dot: a box without a width and a height', () => {
-  const [dot] = strokes(addStroke(EMPTY, { points: [40.26, 12] }));
+  const [dot] = leading(strokes(addStroke(EMPTY, { points: [40.26, 12] })), 1);
   assert.deepEqual(
     { x: dot.x, y: dot.y, width: dot.width, height: dot.height, points: dot.points },
     { x: 40.3, y: 12, width: 0, height: 0, points: [0, 0] },
   );
   /* a pointer that did not move is a dot as well */
-  const [still] = strokes(addStroke(EMPTY, { points: [7, 7, 7, 7, 7.01, 7] }));
+  const [still] = leading(strokes(addStroke(EMPTY, { points: [7, 7, 7, 7, 7.01, 7] })), 1);
   assert.deepEqual(still.points, [0, 0]);
-  const [brushed] = strokes(addStroke(EMPTY, { points: [7, 7, 7, 7], pen: 'brush', widths: [1.4, 1.4] }));
+  const [brushed] = leading(strokes(addStroke(EMPTY, { points: [7, 7, 7, 7], pen: 'brush', widths: [1.4, 1.4] })), 1);
   assert.deepEqual([brushed.points, brushed.widths], [[0, 0], [1.4]]);
 });
 
@@ -169,9 +169,9 @@ test('what a stroke is drawn as is what its file gives back', () => {
 test('the look of a stroke is changed, and its points, its box and its place in the order are left', () => {
   let doc = addStroke(EMPTY, { points: [0, 0, 5, 5, 20, 3] });
   doc = addStroke(doc, { points: [9, 9, 12, 30] });
-  const [first, second] = strokes(doc);
+  const [first, second] = leading(strokes(doc), 2);
   const looked = setLook(doc, [first.id], { pen: 'marker', dash: 'dash-dot', size: 12, colour: 'teal' });
-  const [now, other] = strokes(looked);
+  const [now, other] = leading(strokes(looked), 2);
   assert.deepEqual(
     { pen: now.pen, dash: now.dash, size: now.size, colour: now.colour },
     { pen: 'marker', dash: 'dash-dot', size: 12, colour: 'teal' },
@@ -182,8 +182,9 @@ test('the look of a stroke is changed, and its points, its box and its place in 
   assert.ok(!('pen' in first), 'the stroke that was handed is changed');
   /* one key leaves the others, and a default is not said */
   const coloured = setLook(looked, [first.id], { colour: 'ink' });
+  const [stroke] = coloured.objects;
   assert.deepEqual(
-    { pen: coloured.objects[0].type === 'stroke' && coloured.objects[0].pen, has: 'colour' in coloured.objects[0] },
+    { pen: stroke?.type === 'stroke' && stroke.pen, has: stroke && 'colour' in stroke },
     { pen: 'marker', has: false },
   );
   assert.deepEqual(written(coloured), coloured);
@@ -197,16 +198,16 @@ test('the look of a stroke is changed, and its points, its box and its place in 
 
 test('a brush keeps its widths while it is a brush, and another pen has none', () => {
   const doc = addStroke(EMPTY, { points: [0, 0, 5, 5, 9, 9], pen: 'brush', widths: [1.6, 1, 0.4] });
-  const { id } = doc.objects[0];
-  assert.deepEqual(strokes(setLook(doc, [id], { colour: 'red' }))[0].widths, [1.6, 1, 0.4]);
-  const pencil = strokes(setLook(doc, [id], { pen: 'pencil' }))[0];
+  const { id } = nth(doc.objects, 0);
+  assert.deepEqual(nth(strokes(setLook(doc, [id], { colour: 'red' })), 0).widths, [1.6, 1, 0.4]);
+  const pencil = nth(strokes(setLook(doc, [id], { pen: 'pencil' })), 0);
   assert.ok(!('widths' in pencil));
   assert.deepEqual(written({ objects: [pencil] }), { objects: [pencil] });
 });
 
 test('a look that changes nothing gives the drawing it was given', () => {
   const doc = addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'marker', size: 6 });
-  const { id } = doc.objects[0];
+  const { id } = nth(doc.objects, 0);
   assert.equal(setLook(doc, [id], {}), doc);
   assert.equal(setLook(doc, [id], { pen: 'marker', size: 6 }), doc);
   assert.equal(setLook(doc, [id], { dash: 'solid', colour: 'ink' }), doc);
@@ -450,7 +451,10 @@ test('a paste makes new objects of what was copied, sixteen units right of and u
 test('a paste goes a step further each time, or about a place that is given; a line that is copied without its shape has that end loose', () => {
   const lines = copied(MIXED, ['line000001', 'memo000001'], AS);
   const twice = paste(MIXED, lines, AS, { step: 2 }, making('copy000001', 'copy000002'));
-  const [line, memo] = twice.ids.map(id => byId(twice.doc, id));
+  const [line, memo] = leading(
+    twice.ids.map(id => byId(twice.doc, id)),
+    2,
+  );
   assert.deepEqual((line as Line).from, { x: 182, y: 202 });
   assert.deepEqual((line as Line).to, { x: 332, y: 332 });
   assert.deepEqual([memo.order, (memo as ScribblesStroke).x, (memo as ScribblesStroke).y], [7, 432, 132]);
@@ -482,7 +486,7 @@ test('a paste gives every copy an id no object of the document has, and nothing 
     assert.match(id, /^[0-9a-z]{25}$/);
   }
   /* nothing, and what is not what a file holds, change nothing */
-  for (const none of [[], ['  - { id: short, type: stroke }'], ['hello'], [lines[0], 'objects:']]) {
+  for (const none of [[], ['  - { id: short, type: stroke }'], ['hello'], [nth(lines, 0), 'objects:']]) {
     const pasted = paste(MIXED, none, AS);
     assert.equal(pasted.doc, MIXED);
     assert.deepEqual(pasted.ids, []);
@@ -713,17 +717,17 @@ test('a shape of a primitive is added with its middle at a place, at the size th
   assert.deepEqual(over.ids, ['b000000002']);
   assert.deepEqual(over.doc.objects.slice(0, 2), drawn.objects);
   assert.equal(over.doc.objects[0], drawn.objects[0]);
-  const [heart] = shapes(over.doc);
+  const [heart] = leading(shapes(over.doc), 1);
   assert.equal(heart.order, Math.max(...drawn.objects.map(object => object.order)) + 1);
   /* a heart is dropped at 90 by 80, and a place is kept in tenths */
   assert.deepEqual([heart.x, heart.y, heart.width, heart.height], [-34.7, -19.8, 90, 80]);
   /* an id of its own where none is handed */
-  assert.match(addShape(EMPTY, 'basic/star', [0, 0]).ids[0], /^[0-9a-z]{25}$/);
+  assert.match(nth(addShape(EMPTY, 'basic/star', [0, 0]).ids, 0), /^[0-9a-z]{25}$/);
 });
 
 test('a shape is added at the size its primitive is dropped at divided by the zoom that shows, so it is as large on the screen at every zoom', () => {
   const sized = (zoom: number): number[] => {
-    const [shape] = shapes(addShape(EMPTY, 'basic/rectangle', [300, 200], zoom).doc);
+    const [shape] = leading(shapes(addShape(EMPTY, 'basic/rectangle', [300, 200], zoom).doc), 1);
     return [shape.x, shape.y, shape.width, shape.height];
   };
   assert.deepEqual(sized(2), [270, 180, 60, 40]);
@@ -900,7 +904,7 @@ test('an end of a line is on an anchor point of a shape or loose: never on a str
       { x: Number.NaN, y: 0 },
       { x: 1, y: 1 },
     ],
-  ]) {
+  ] as const) {
     assert.deepEqual(addLine(BOXES, from, to), { doc: BOXES, ids: [] });
   }
 });
@@ -1235,7 +1239,10 @@ test('what the area eraser leaves of a stroke that is turned is turned as it was
       [153, 153, 94, 0, 90],
     ],
   );
-  const [first, second] = ['brush00001', 'part000002'].map(id => byId(cut, id) as ScribblesStroke);
+  const [first, second] = leading(
+    ['brush00001', 'part000002'].map(id => byId(cut, id) as ScribblesStroke),
+    2,
+  );
   assert.deepEqual(
     [first.points, first.widths],
     [
@@ -1339,7 +1346,7 @@ test('a label is added at a place and a memo in a box, over all others: each say
     colour: 'ink',
     fill: 'none',
   } as const;
-  assert.deepEqual(Object.keys(addLabel(EMPTY, [0, 0], 'Quiet', plain).doc.objects[0]).sort(), [
+  assert.deepEqual(Object.keys(nth(addLabel(EMPTY, [0, 0], 'Quiet', plain).doc.objects, 0)).sort(), [
     'id',
     'order',
     'text',
@@ -1347,14 +1354,17 @@ test('a label is added at a place and a memo in a box, over all others: each say
     'x',
     'y',
   ]);
-  assert.equal('fill' in addMemo(EMPTY, { x: 0, y: 0, width: 9, height: 9 }, 'Quiet', plain).doc.objects[0], false);
+  assert.equal(
+    'fill' in nth(addMemo(EMPTY, { x: 0, y: 0, width: 9, height: 9 }, 'Quiet', plain).doc.objects, 0),
+    false,
+  );
   for (const doc of [memo.doc, { objects: [said] }, { objects: [note] }]) {
     assert.deepEqual(written(doc), doc);
   }
 });
 
 test('what is typed is kept as plain lines, without what trails it; a text that says nothing, a place that is none and a box without a size add nothing', () => {
-  const [typed] = texts(addLabel(EMPTY, [0, 0], '  one\r\ntwo\rthree \n\n  ').doc);
+  const [typed] = leading(texts(addLabel(EMPTY, [0, 0], '  one\r\ntwo\rthree \n\n  ').doc), 1);
   assert.equal(typed.text, '  one\ntwo\nthree');
   for (const nothing of ['', '   ', '\n \n', '\t']) {
     assert.equal(addLabel(MIXED, [0, 0], nothing).doc, MIXED);
@@ -1378,21 +1388,21 @@ test('what is typed is kept as plain lines, without what trails it; a text that 
 test('a memo is as high as what it says needs, measured by what the caller hands: never lower than it was drawn, and higher where its text wraps over more lines', () => {
   /* 40 wide holds five letters of 16 a line; a line is 19.2 high */
   const made = (text: string, height: number): ScribblesText =>
-    texts(addMemo(EMPTY, { x: 10, y: 10, width: 40, height }, text, {}, undefined, MEASURE).doc)[0];
+    nth(texts(addMemo(EMPTY, { x: 10, y: 10, width: 40, height }, text, {}, undefined, MEASURE).doc), 0);
   assert.equal(made('abcde', 60).height, 60);
   assert.equal(made('abcdefghijkl', 20).height, 57.6);
   assert.equal(made('abcdefghijkl', 100).height, 100);
   /* without a measure it is as it was drawn */
-  assert.equal(texts(addMemo(EMPTY, { x: 0, y: 0, width: 40, height: 20 }, 'abcdefghijkl').doc)[0].height, 20);
+  assert.equal(nth(texts(addMemo(EMPTY, { x: 0, y: 0, width: 40, height: 20 }, 'abcdefghijkl').doc), 0).height, 20);
   /* what is typed into it later makes it higher, and its corner stays where it is; less text leaves it as high */
   const doc = { objects: [made('abcde', 20)] };
-  const more = texts(setText(doc, doc.objects[0].id, 'abcdefghijklmnop', MEASURE))[0];
+  const more = nth(texts(setText(doc, nth(doc.objects, 0).id, 'abcdefghijklmnop', MEASURE)), 0);
   assert.deepEqual([more.x, more.y, more.width, more.height], [10, 10, 40, 76.8]);
-  const less = texts(setText({ objects: [more] }, more.id, 'ab', MEASURE))[0];
+  const less = nth(texts(setText({ objects: [more] }, more.id, 'ab', MEASURE)), 0);
   assert.deepEqual([less.x, less.y, less.width, less.height, less.text], [10, 10, 40, 76.8, 'ab']);
   /* a memo that is turned grows away from its upper side, which stays where it is drawn: turned a quarter, to its left */
   const turned = { objects: [standIn<ScribblesText>({ ...made('abcde', 20), rotation: 90 })] };
-  const grown = texts(setText(turned, turned.objects[0].id, 'abcdefghij', MEASURE))[0];
+  const grown = nth(texts(setText(turned, nth(turned.objects, 0).id, 'abcdefghij', MEASURE)), 0);
   assert.deepEqual([grown.x, grown.y, grown.width, grown.height, grown.rotation], [0.8, 0.8, 40, 38.4, 90]);
 });
 
@@ -1605,46 +1615,49 @@ test('a label is turned about the middle of what it measures, and with others ab
 
 test('a memo whose letters get larger or whose box gets narrower is as high as its text needs afterwards, by what the caller measures with, and without a measure it is the box it was', () => {
   const doc = addMemo(EMPTY, { x: 0, y: 0, width: 40, height: 40 }, 'abcde', {}, () => 'memo000009', MEASURE).doc;
-  assert.deepEqual(boxed(texts(doc)[0]), [0, 0, 40, 40]);
+  assert.deepEqual(boxed(nth(texts(doc), 0)), [0, 0, 40, 40]);
   /* twice as large letters: two fit on a line, so there are three lines of 38.4 */
-  const larger = texts(setLook(doc, ['memo000009'], { textSize: 32 }, MEASURE))[0];
+  const larger = nth(texts(setLook(doc, ['memo000009'], { textSize: 32 }, MEASURE)), 0);
   assert.deepEqual([larger.textSize, ...boxed(larger)], [32, 0, 0, 40, 115.2]);
-  assert.deepEqual(boxed(texts(setLook(doc, ['memo000009'], { textSize: 32 }))[0]), [0, 0, 40, 40]);
+  assert.deepEqual(boxed(nth(texts(setLook(doc, ['memo000009'], { textSize: 32 })), 0)), [0, 0, 40, 40]);
   /* what leaves its lines as they are leaves its box */
   assert.deepEqual(
-    boxed(texts(setLook(doc, ['memo000009'], { colour: 'red', weight: 'bold' }, MEASURE))[0]),
+    boxed(nth(texts(setLook(doc, ['memo000009'], { colour: 'red', weight: 'bold' }, MEASURE)), 0)),
     [0, 0, 40, 40],
   );
   /* half as wide: two letters fit on a line, so there are three lines of 19.2 */
   const narrow = { across: 0.5, down: 1, about: [0, 0] as [number, number], turn: 0 };
-  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], narrow, MEASURE))[0]), [0, 0, 20, 57.6]);
-  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], narrow))[0]), [0, 0, 20, 40]);
+  assert.deepEqual(boxed(nth(texts(scale(doc, ['memo000009'], narrow, MEASURE)), 0)), [0, 0, 20, 57.6]);
+  assert.deepEqual(boxed(nth(texts(scale(doc, ['memo000009'], narrow)), 0)), [0, 0, 20, 40]);
   /* and never lower than its text: a memo that is made lower than its one line is as high as that */
   const low = { across: 1, down: 0.25, about: [0, 0] as [number, number], turn: 0 };
-  assert.deepEqual(boxed(texts(scale(doc, ['memo000009'], low, MEASURE))[0]), [0, 0, 40, 19.2]);
+  assert.deepEqual(boxed(nth(texts(scale(doc, ['memo000009'], low, MEASURE)), 0)), [0, 0, 40, 19.2]);
 });
 
 test('a label that is turned keeps the corner its first line starts at where it is drawn when it says more or is written larger, and one that is not turned its place', () => {
   const upright = addLabel(EMPTY, [0, 0], 'ab', {}, () => 'label00009').doc;
-  assert.deepEqual(boxed(texts(setText(upright, 'label00009', 'abcd', MEASURE))[0]).slice(0, 2), [0, 0]);
-  assert.deepEqual(boxed(texts(setLook(upright, ['label00009'], { textSize: 32 }, MEASURE))[0]).slice(0, 2), [0, 0]);
+  assert.deepEqual(boxed(nth(texts(setText(upright, 'label00009', 'abcd', MEASURE)), 0)).slice(0, 2), [0, 0]);
+  assert.deepEqual(
+    boxed(nth(texts(setLook(upright, ['label00009'], { textSize: 32 }, MEASURE)), 0)).slice(0, 2),
+    [0, 0],
+  );
   /* turned a quarter about the middle of its 16 by 19.2: its corner is drawn at 17.6, 1.6 */
-  const turned: ScribblesDocument = { objects: [{ ...texts(upright)[0], rotation: 90 }] };
-  const more = texts(setText(turned, 'label00009', 'abcd', MEASURE))[0];
+  const turned: ScribblesDocument = { objects: [{ ...nth(texts(upright), 0), rotation: 90 }] };
+  const more = nth(texts(setText(turned, 'label00009', 'abcd', MEASURE)), 0);
   assert.deepEqual([more.text, more.x, more.y, more.rotation], ['abcd', -8, 8, 90]);
   assert.ok(!('width' in more) && !('height' in more));
-  const larger = texts(setLook(turned, ['label00009'], { textSize: 32 }, MEASURE))[0];
+  const larger = nth(texts(setLook(turned, ['label00009'], { textSize: 32 }, MEASURE)), 0);
   assert.deepEqual([larger.textSize, larger.x, larger.y, larger.rotation], [32, -17.6, -1.6, 90]);
   /* without a measure nobody knows how large it is, and it stays where it says */
   assert.deepEqual(
-    [texts(setText(turned, 'label00009', 'abcd'))[0].x, texts(setText(turned, 'label00009', 'abcd'))[0].y],
+    [nth(texts(setText(turned, 'label00009', 'abcd')), 0).x, nth(texts(setText(turned, 'label00009', 'abcd')), 0).y],
     [0, 0],
   );
   /* what leaves its size leaves its place */
   assert.deepEqual(
     [
-      texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE))[0].x,
-      texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE))[0].y,
+      nth(texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE)), 0).x,
+      nth(texts(setLook(turned, ['label00009'], { colour: 'red' }, MEASURE)), 0).y,
     ],
     [0, 0],
   );

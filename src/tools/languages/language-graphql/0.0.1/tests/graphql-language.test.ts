@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { nth } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -46,7 +47,7 @@ test('a query is checked for its form, and against the schema where there is one
   const query = 'query {\n  feeder(code: "A") { code wrong }\n}\n';
   assert.deepEqual(await ask.found(query), []);
   assert.deepEqual(await ask.found(query, { schema }), ['2:28 Cannot query field "wrong" on type "Feeder".']);
-  assert.match((await ask.found('query { feeder( { code } }'))[0], /^1:\d+ Expected Name/);
+  assert.match(nth(await ask.found('query { feeder( { code } }'), 0), /^1:\d+ Expected Name/);
   assert.deepEqual(await ask.found('# nothing yet\n', { schema }), []);
 });
 
@@ -72,7 +73,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   });
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.graphql' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /Cannot query field "cod"/);
+  assert.match(nth(marks, 0).message, /Cannot query field "cod"/);
 });
 
 test('what it does not know is refused', async () => {

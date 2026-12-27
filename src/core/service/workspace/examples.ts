@@ -14,7 +14,7 @@ import { ProjectExampleSchema, type ProjectExample } from '../../storage/gen/adp
 import { SETTINGS_FILE, slug } from '../../storage/rules/names-and-paths';
 import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
-import { perhaps, present } from '../../platform/present';
+import { leading, nth, perhaps, present } from '../../platform/present';
 import { read } from './text';
 import { knownAs } from '../../platform/fields';
 
@@ -240,7 +240,7 @@ export async function exampleCopy(
   const root = linksOut ? slug(name) || example.folder : '';
   const under = (path: string): string => (root ? root + '/' + path : path);
   const linkTo = (path: string): { repository: string; root?: string } => {
-    const [first, ...rest] = path.split('/');
+    const [first, ...rest] = leading(path.split('/'), 1);
     const beside = apart.get(first);
     return beside
       ? { repository: `../${beside.folder}`, ...(rest.length ? { root: rest.join('/') } : {}) }
@@ -248,10 +248,10 @@ export async function exampleCopy(
   };
   const copy: Files = new Map();
   for (const [path, bytes] of every) {
-    if (!folders.has(path.split('/')[0]) || !path.includes('/')) {
+    if (!folders.has(nth(path.split('/'), 0)) || !path.includes('/')) {
       continue;
     }
-    const beside = apart.get(path.split('/')[0]);
+    const beside = apart.get(nth(path.split('/'), 0));
     const into = beside?.files ?? copy;
     const at = beside ? path.slice(path.indexOf('/') + 1) : path.startsWith(own) ? under(path.slice(own.length)) : path;
     /* a picture of the example is written as the bytes it is (spec 107), and so is every other file that is no text:

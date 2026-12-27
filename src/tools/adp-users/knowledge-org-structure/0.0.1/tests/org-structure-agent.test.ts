@@ -8,7 +8,7 @@ import type { OrgDocument } from '../document';
 import { findingsOf } from '../client/folds-lines-and-findings';
 import { unitOf } from '../client/operations';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const run = (doc: OrgDocument, name: string, args: Record<string, unknown>) => {
@@ -42,9 +42,9 @@ test('the agent adds a unit under another, and the chart it was given stays', ()
   const done = run(before, 'add_unit', { name: 'Grace', type: 'person', under: 'Engineering', role: 'Engineer' });
   assert.deepEqual(before, START);
   const doc = present(done.document, 'done.document');
-  const grace = doc.units[unitOf(doc, doc.units[2].id)];
+  const grace = nth(doc.units, unitOf(doc, nth(doc.units, 2).id));
   assert.deepEqual([grace.name, grace.type, grace.parent, grace.role], ['Grace', 'person', 'eng', 'Engineer']);
-  assert.equal(READS.orgchart(doc), undefined);
+  assert.equal(present(READS.orgchart, 'READS.orgchart')(doc), undefined);
   assert.throws(() => run(START, 'add_unit', { name: 'X', type: 'boss' }), /type is one of/);
   assert.throws(() => run(START, 'add_unit', { name: 'X', type: 'team', under: 'Nobody' }), /No unit is called/);
 });
@@ -91,7 +91,7 @@ test('the agent changes, moves and takes away units, and draws, changes and take
     run(doc, 'change_unit', { unit: 'Ops', name: 'Operations', lead: 'Bo', folded: false }).document,
     "run(doc, 'change_unit', { unit: 'Ops', name: 'Operations'...",
   );
-  assert.equal(doc.units[2].lead, 'Bo');
+  assert.equal(nth(doc.units, 2).lead, 'Bo');
   doc = present(
     run(doc, 'move_unit', { unit: 'Operations', place: 0 }).document,
     "run(doc, 'move_unit', { unit: 'Operations', place: 0 }).d...",
@@ -121,7 +121,10 @@ test('the agent changes, moves and takes away units, and draws, changes and take
     run(doc, 'change_line', { from: 'Operations', to: 'Engineering', type: 'dotted', turned: true }).document,
     "run(doc, 'change_line', { from: 'Operations', to: 'Engine...",
   );
-  assert.deepEqual([doc.lines[0].type, doc.units[unitOf(doc, doc.lines[0].from)].name], ['dotted', 'Engineering']);
+  assert.deepEqual(
+    [nth(doc.lines, 0).type, nth(doc.units, unitOf(doc, nth(doc.lines, 0).from)).name],
+    ['dotted', 'Engineering'],
+  );
   doc = present(
     run(doc, 'remove_unit', { unit: 'acme', keep_units_under: true }).document,
     "run(doc, 'remove_unit', { unit: 'acme', keep_units_under:...",
@@ -134,7 +137,7 @@ test('the agent changes, moves and takes away units, and draws, changes and take
     undefined,
   );
   doc = present(
-    run(doc, 'remove_line', { line: doc.lines[0].id }).document,
+    run(doc, 'remove_line', { line: nth(doc.lines, 0).id }).document,
     "run(doc, 'remove_line', { line: doc.lines[0].id }).document",
   );
   assert.deepEqual(doc.lines, []);

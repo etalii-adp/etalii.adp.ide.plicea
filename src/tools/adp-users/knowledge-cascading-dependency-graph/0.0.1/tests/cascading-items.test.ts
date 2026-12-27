@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
+import { nth } from '../../../../../core/platform/present';
 
 const FILE =
   'id: 5v0e2a6k1m9q3s7u4w8y0b2d4\nname: "Power grid"\nkind: adp/knowledge-cascading-dependency-graph@0.0.1\n' +
@@ -30,7 +31,7 @@ test('an element that takes a new id takes it in its dependencies too, and is wr
   const updated = items.update(doc, { key: 'power', newId: 'k3m9x0a2b1', name: 'Grid power' });
   assert.ok(updated);
   assert.deepEqual(updated.graph.dependencies[0], { id: 'd1', from: 'k3m9x0a2b1', to: 'dc' });
-  assert.equal(doc.graph.dependencies[0].from, 'power');
+  assert.equal(nth(doc.graph.dependencies, 0).from, 'power');
   const again = items.items(items.read(items.write(updated)));
   assert.deepEqual(
     again.map(one => [one.key, one.name]),

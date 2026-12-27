@@ -241,7 +241,7 @@ test('the graph of the example is whole, and each of its views and queries finds
   await close();
   const [name] = Object.keys(graphs);
   assert.ok(name, 'the example has no knowledge graph');
-  const example = graphs[name];
+  const example = present(graphs[name], 'graphs[name]');
   const types = new Map(example.types.map(type => [type.name, type]));
   const nodes = new Map(example.nodes.map(node => [node.id, node]));
   assert.equal(nodes.size, example.nodes.length, 'two nodes have the same id');

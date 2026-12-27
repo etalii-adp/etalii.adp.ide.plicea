@@ -11,6 +11,7 @@ import { AcceptsPicker } from './accepts.tsx';
 import { acceptsOf, inSentence, WORD } from './kinds';
 import { openedProject, act, pageStorage } from './storage';
 import type { Item, KindInfo } from './types';
+import { nonEmpty } from '../../../platform/present';
 
 /* the kinds a person may choose for a level, in the order of the catalogue: none of a system tool */
 export const choosable = (): KindInfo[] =>
@@ -20,7 +21,7 @@ export const choosable = (): KindInfo[] =>
 const grouped = (kinds: readonly KindInfo[]): Array<[string, KindInfo[]]> => {
   const groups = new Map<string, KindInfo[]>();
   for (const kind of kinds) {
-    const title = kind.tool ? `${WORD[kind.tool] || 'Other'}s` : 'Containers';
+    const title = kind.tool ? `${nonEmpty(WORD[kind.tool]) ?? 'Other'}s` : 'Containers';
     groups.set(title, [...(groups.get(title) ?? []), kind]);
   }
   return [...groups].sort(([one], [other]) => (one === 'Containers' ? -1 : other === 'Containers' ? 1 : 0));

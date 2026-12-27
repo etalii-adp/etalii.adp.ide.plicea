@@ -19,7 +19,7 @@ export interface IconLibrary {
 }
 export interface GivenSymbols {
   readonly colours: readonly string[];
-  readonly library?: IconLibrary;
+  readonly library?: IconLibrary | undefined;
 }
 
 let given: GivenSymbols | undefined;

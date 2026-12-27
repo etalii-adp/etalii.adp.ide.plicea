@@ -1,6 +1,6 @@
 /* The example agent on the program's service (etalii.adp spec 109, T027, T036): the conversations that are over,
    asking, the answer that arrives later, and what a conversation is kept apart from. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
@@ -77,18 +77,18 @@ test('the conversations that are over are listed newest first, and what was said
   const { project, changed } = await page();
   const list = project.agent.conversations;
   assert.ok(list.length >= 5);
-  assert.equal(list[0].day, 'Today');
+  assert.equal(nth(list, 0).day, 'Today');
   assert.ok(list.every(c => c.title && c.time && c.last && c.messages >= 2 && !c.answering));
-  assert.equal(project.agent.messages(list[1].id), undefined, 'what was said is not read before it is asked for');
+  assert.equal(project.agent.messages(nth(list, 1).id), undefined, 'what was said is not read before it is asked for');
   const before = changed();
-  const messages = await said(project, list[1].id);
+  const messages = await said(project, nth(list, 1).id);
   assert.ok(changed() > before, 'the part that shows it is told when it is there');
-  assert.equal(messages.length, list[1].messages);
-  assert.ok(messages[0].mine && !messages[1].mine);
+  assert.equal(messages.length, nth(list, 1).messages);
+  assert.ok(nth(messages, 0).mine && !nth(messages, 1).mine);
   assert.ok(
-    messages[1].steps.length > 0 &&
-      messages[1].items.length > 0 &&
-      messages[1].items.every(x => project.solution.has(x)),
+    nth(messages, 1).steps.length > 0 &&
+      nth(messages, 1).items.length > 0 &&
+      nth(messages, 1).items.every(x => project.solution.has(x)),
   );
   assert.equal(project.agent.messages('no-such-conversation'), undefined);
 });
@@ -104,22 +104,22 @@ test('a question starts a conversation, and the answer arrives later as a change
   const toldBefore = told() + other.told();
   const id = await project.agent.ask('  What is wrong in this project?  ');
   assert.equal(project.agent.conversations.length, count + 1);
-  assert.equal(project.agent.conversations[0].id, id);
-  assert.equal(project.agent.conversations[0].title, 'What is wrong in this project?');
-  assert.ok(project.agent.conversations[0].answering);
+  assert.equal(nth(project.agent.conversations, 0).id, id);
+  assert.equal(nth(project.agent.conversations, 0).title, 'What is wrong in this project?');
+  assert.ok(nth(project.agent.conversations, 0).answering);
   assert.deepEqual(
     (await said(project, id)).map(m => m.mine),
     [true],
   );
   assert.equal((await refused(project.agent.ask('And now?', id))).code, 'busy');
   const messages = await said(project, id, 2);
-  const answer = messages[1];
+  const answer = nth(messages, 1);
   assert.equal(messages.length, 2);
-  assert.ok(!project.agent.conversations[0].answering);
+  assert.ok(!nth(project.agent.conversations, 0).answering);
   assert.match(answer.text, /^Validation finds 2 errors, 3 warnings and 3 notes in /);
   assert.ok(answer.items.length > 0 && answer.steps.length === 2);
   /* another window of the same person has the conversation as well, and neither page was told to draw everything again */
-  assert.equal(other.project.agent.conversations[0].id, id);
+  assert.equal(nth(other.project.agent.conversations, 0).id, id);
   assert.equal((await said(other.project, id, 2)).length, 2);
   assert.ok(other.changed() >= 2);
   assert.equal(told() + other.told(), toldBefore);
@@ -181,7 +181,7 @@ test('a conversation is renamed and deleted, and is told to the other window', a
   const server = await served();
   const { project } = await page(server);
   const other = await page(server);
-  const first = project.agent.conversations[0];
+  const first = nth(project.agent.conversations, 0);
   const count = project.agent.conversations.length;
   await project.agent.rename(first.id, '  The pipeline and the model  ');
   assert.equal(
@@ -216,7 +216,7 @@ test('taking a change back leaves the conversations as they are', async () => {
   /* read again, so it is what the service holds and not what this page remembers */
   await project.agent.load();
   assert.equal(project.agent.conversations.length, count + 1);
-  assert.match((await said(project, id, 2))[1].text, /^Start is a web page/);
+  assert.match(nth(await said(project, id, 2), 1).text, /^Start is a web page/);
   await project.history.redo();
   await project.agent.load();
   assert.equal(project.agent.conversations.length, count + 1);
@@ -228,7 +228,7 @@ test('a question the agent was still answering when its part stopped is answered
   const { project } = await page(first);
   const asked = Date.now();
   const id = await project.agent.ask('What is wrong in this project?');
-  assert.ok(project.agent.conversations[0].answering);
+  assert.ok(nth(project.agent.conversations, 0).answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
   const kept = join(first.folder, 'settings', 'data', 'agent');
   const until = Date.now() + 5_000;
@@ -248,10 +248,10 @@ test('a question the agent was still answering when its part stopped is answered
     const storage = new PageStorage(other.wire);
     await Promise.all([storage.catalogue.load(), storage.identity.load(), storage.projects.load()]);
     const reopened = await opened(storage, storage.projects.lastOpenedId);
-    assert.equal(reopened.agent.conversations[0].id, id);
+    assert.equal(nth(reopened.agent.conversations, 0).id, id);
     const messages = await said(reopened, id, 2);
     assert.equal(messages.length, 2, 'the agent answered the question nobody was left to answer');
-    assert.ok(!reopened.agent.conversations[0].answering);
+    assert.ok(!nth(reopened.agent.conversations, 0).answering);
   } finally {
     other.close();
     await again.close();

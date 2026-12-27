@@ -8,6 +8,7 @@ import { Refused } from '../../../storage/backend';
 import { queuedRuns } from '../../common/catalogue/kinds';
 import type { DiskProject } from '../project';
 import type { EnvironmentPart } from '../stores/shared';
+import { stated } from '../../../platform/fields';
 
 export interface EnvironmentWords {
   /* the environment things are started on */
@@ -39,7 +40,9 @@ export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
         /* of the items that are there: one that was removed or renamed has nothing said of it */
         problems: words.problems.flatMap(problem => {
           const about = items.find(item => item.name === problem.item);
-          return about ? [{ severity: SEVERITY[problem.severity], message: problem.message, itemId: about.id }] : [];
+          return about
+            ? [stated({ severity: SEVERITY[problem.severity], message: problem.message, itemId: about.id })]
+            : [];
         }),
         environments: words.environments,
         runs: started.get(disk.id) ?? [],

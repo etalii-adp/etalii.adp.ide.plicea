@@ -7,7 +7,7 @@ import type { KnowledgeTableDocument } from '../document';
 import { stampDocument as stampTable } from '../../../../../core/loader/documents';
 import { readTable, writeTable } from '../disk/disk';
 import type { TableIdentity } from '../disk/table-parts';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const ID = 'cj8pkwig2c0z648oyjl1ljawa';
 const KIND = 'adp/knowledge-designer@0.0.1';
@@ -69,12 +69,12 @@ test("a table's file reads as what identifies the table and everything in it, ea
     ],
   );
   assert.deepEqual(table.properties[0], { id: 'name', name: 'Name', type: 'text', title: true });
-  assert.deepEqual(table.properties[1].options, [
+  assert.deepEqual(nth(table.properties, 1).options, [
     { id: 'high', name: 'High', colour: 'red' },
     { id: 'medium', name: 'Medium', colour: 'orange' },
     { id: 'low', name: 'Low' },
   ]);
-  assert.equal(table.properties[3].target, '6ya0hsyna514n8p8mr5y4ljwy');
+  assert.equal(nth(table.properties, 3).target, '6ya0hsyna514n8p8mr5y4ljwy');
   assert.deepEqual(table.views, [
     { id: 'all', name: 'All risks' },
     {
@@ -139,11 +139,11 @@ rows:
     /colour is "pink", and is one of blue, green, red, yellow, purple, orange, teal, muted\./,
   );
   assert.equal(table.activeView, 'late');
-  assert.equal(table.rows[0].cells?.[0].text, 'A "quoted" text\nover two lines');
+  assert.equal(nth(table.rows, 0).cells?.[0]?.text, 'A "quoted" text\nover two lines');
   assert.deepEqual(table.rows[1], { id: 'two' });
   /* gray, brown and pink are the definition's, and are kept as written */
-  assert.equal(table.properties[1].options?.[1].colour, 'gray');
-  assert.equal(table.properties[6].backlinkName, 'Risks');
+  assert.equal(nth(table.properties, 1).options?.[1]?.colour, 'gray');
+  assert.equal(nth(table.properties, 6).backlinkName, 'Risks');
 });
 
 test('a key that has its default is read as one that is not there, and is not written', () => {
@@ -399,7 +399,7 @@ test('a change is the lines of what changed: a changed entry is its line, an add
   const before = linesOf(EXAMPLE);
   /* a cell of a row */
   const changed = structuredClone(table);
-  present(changed.rows[0].cells, 'changed.rows[0].cells')[2].number = 3;
+  nth(present(nth(changed.rows, 0).cells, 'changed.rows[0].cells'), 2).number = 3;
   const after = linesOf(writeTable(identity, changed));
   assert.equal(after.length, before.length);
   assert.deepEqual(

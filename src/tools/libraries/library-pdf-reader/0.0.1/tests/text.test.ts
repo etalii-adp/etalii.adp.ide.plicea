@@ -17,7 +17,7 @@ import {
   type PdfPage,
   type PdfRange,
 } from '../public';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* a page of lines of ten-point letters, each five wide, one under the other from the top; an empty line is a gap */
 const line = (text: string, x: number, base: number, size = 10): PdfGiven => ({
@@ -68,7 +68,7 @@ test('an abbreviation ends no sentence', () => {
 
 test('a passage has a box for each of its lines, and a place in it is in its sentence', () => {
   const one = page(lines(['The first sentence runs over the end of', 'the line. The second does not.']));
-  const [first] = one.sentences;
+  const [first] = leading(one.sentences, 1);
   assert.equal(boxesOf(one, first).length, 2);
   assert.deepEqual(rangeAt(one.sentences, first.from + 3), first);
   assert.equal(rangeAt(one.sentences, 10_000), undefined);
@@ -76,7 +76,7 @@ test('a passage has a box for each of its lines, and a place in it is in its sen
 
 test('a passage is found again where the page around it changed, also on another page, and not where it is gone', () => {
   const was = page(lines(['Checks run each hour. A batch that fails is held back.']));
-  const quote = quoteOf(was, was.sentences[1]);
+  const quote = quoteOf(was, nth(was.sentences, 1));
   assert.equal(quote.quote, 'A batch that fails is held back.');
   const moved = page(
     lines(['A new line comes first.', '', 'Checks run each day. A batch that', 'fails is held back.']),
@@ -105,7 +105,7 @@ test('words are found whatever their capitals and wherever a line ends between t
 test('a PDF file is read page by page, its two columns one after the other', async () => {
   const { pages } = await readPdf(await readFile('examples/atlas-platform/documentation/data-quality-policy.pdf'));
   assert.equal(pages.length, 3);
-  const [first, , last] = pages;
+  const [first, , last] = leading(pages, 3);
   assert.ok(said(first, first.paragraphs).includes('Data quality policy'));
   assert.ok(
     said(last, last.paragraphs).some(

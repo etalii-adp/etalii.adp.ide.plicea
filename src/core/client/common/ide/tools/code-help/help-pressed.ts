@@ -30,6 +30,7 @@ import { failed } from '../../failed';
 import { reason } from '../../../reason';
 import { pressed } from '../../../keys';
 import { pathIn } from '../../model';
+import { nth } from '../../../../../platform/present';
 
 /* the text that had the focus last: what the commands of the Navigate menu are about */
 let last: Editing | undefined;
@@ -231,7 +232,7 @@ async function complete(one: Editing): Promise<void> {
     return;
   }
   /* a language service may answer everything that fits the place: what shows is what begins as was typed */
-  const items = narrowed(answer.items, text.slice(Math.min(offsetOf(text, answer.items[0].from), offset), offset));
+  const items = narrowed(answer.items, text.slice(Math.min(offsetOf(text, nth(answer.items, 0).from), offset), offset));
   if (!items.length) {
     if (open(listed?.popup) && listed?.tab) {
       closeHelp();
@@ -243,7 +244,7 @@ async function complete(one: Editing): Promise<void> {
     true,
     items.length,
     index => {
-      put(field, items[index]);
+      put(field, nth(items, index));
     },
     () => h(HelpOffered, { items, chosen: 0, more: answer.more, choose: index => listed?.choose(index) }),
   );
@@ -266,7 +267,7 @@ export async function places(one: Editing, at: At, what: 'definition' | 'uses'):
   }
   if (what === 'definition' && found.length === 1) {
     closeHelp();
-    go(one, found[0]);
+    go(one, nth(found, 0));
     return;
   }
   const title = what === 'definition' ? 'Definitions' : `Usages (${found.length})`;
@@ -275,7 +276,7 @@ export async function places(one: Editing, at: At, what: 'definition' | 'uses'):
     false,
     found.length,
     index => {
-      go(one, found[index]);
+      go(one, nth(found, index));
     },
     () => h(HelpPlaces, { title, places: found, chosen: 0, open: index => listed?.choose(index) }),
   );

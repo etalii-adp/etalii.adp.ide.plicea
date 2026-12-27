@@ -157,7 +157,10 @@ export function rustOf(host: ToolHost, item: Item, type: string): RustRuns {
     };
   };
   /* a build or a check, which say what they did in the output and what is wrong in the Problems */
-  const made = async (doing: 'build' | 'check', given: { readonly profile?: Profile }): Promise<boolean> => {
+  const made = async (
+    doing: 'build' | 'check',
+    given: { readonly profile?: Profile | undefined },
+  ): Promise<boolean> => {
     set(id, { doing });
     const output = shown({
       key: doing,

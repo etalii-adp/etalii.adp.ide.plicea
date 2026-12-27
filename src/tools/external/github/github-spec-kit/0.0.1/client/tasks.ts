@@ -1,6 +1,7 @@
 /* The tasks of a feature's tasks.md, a tick of one of them, and the prompt that hands tasks to an agent (etalii.adp
    spec 112, contracts/spec-kit-reading.md, sections 4 and 5). Nothing here reads or writes a file. */
 
+import { leading, nth } from '../../../../../../core/platform/present';
 export interface Task {
   /* its line in the file, from 0 */
   readonly line: number;
@@ -46,9 +47,9 @@ export function readTasks(text: string): TaskFile {
     if (!phases.length) {
       phases.push({ title: '', line: -1 });
     }
-    const [, , box, , id, rest] = found;
+    const [, , box, , id, rest] = leading(found, 6);
     const story = /\[(US\d+)\]/.exec(rest)?.[1];
-    const files = [...rest.matchAll(/`([^`\s]+)`/g)].map(one => one[1]).filter(one => /[/.]/.test(one));
+    const files = [...rest.matchAll(/`([^`\s]+)`/g)].map(one => nth(one, 1)).filter(one => /[/.]/.test(one));
     tasks.push({
       line,
       id,
@@ -73,8 +74,9 @@ export function ticked(text: string, lines: readonly number[], done: boolean): s
     if (!found) {
       continue;
     }
-    const at = found[1].length;
-    all[line] = all[line].slice(0, at) + (done ? (found[2] === ' ' ? 'x' : found[2]) : ' ') + all[line].slice(at + 1);
+    const at = nth(found, 1).length;
+    all[line] =
+      nth(all, line).slice(0, at) + (done ? (found[2] === ' ' ? 'x' : found[2]) : ' ') + nth(all, line).slice(at + 1);
   }
   return all.join('\n');
 }
@@ -86,7 +88,7 @@ const listed = (ids: readonly string[]): string =>
 /* The prompt that hands tasks of a feature to an agent (contract, section 5), in the order of the file. */
 export function promptOf(folder: string, tasks: readonly Task[]): string {
   const ordered = [...tasks].sort((a, b) => a.line - b.line);
-  const which = ordered.length === 1 ? `task ${ordered[0].id}` : `tasks ${listed(ordered.map(one => one.id))}`;
+  const which = ordered.length === 1 ? `task ${nth(ordered, 0).id}` : `tasks ${listed(ordered.map(one => one.id))}`;
   return `Implement ${which} of the Spec Kit feature ${folder}/ (see its tasks.md, spec and plan):\n\n${ordered
     .map(one => one.written)
     .join('\n')}\n`;

@@ -19,7 +19,7 @@ import { present } from '../../platform/present';
 export interface Call {
   id: string;
   user: string;
-  connection?: Connection;
+  connection?: Connection | undefined;
 }
 
 interface Handler {

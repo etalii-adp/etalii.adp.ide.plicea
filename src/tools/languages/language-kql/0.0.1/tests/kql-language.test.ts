@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { nth } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -43,9 +44,9 @@ const schema = '.create table Readings (at: datetime, feeder: string, load: real
 test('a table nobody described is no mistake, and one the schema does not have is', async () => {
   assert.deepEqual(await ask.found('Readings\n| where load > 3\n| take 5\n'), []);
   assert.deepEqual(await ask.found('Readings | where load > 3', { schema }), []);
-  assert.match((await ask.found('Reading | take 1', { schema }))[0], /^1:1 The name 'Reading' does not refer/);
-  assert.match((await ask.found('Readings\n| where lod > 3', { schema }))[0], /^2:9 The name 'lod' does not refer/);
-  assert.match((await ask.found('Readings | wher load > 3'))[0], /^1:12 Query operator expected/);
+  assert.match(nth(await ask.found('Reading | take 1', { schema }), 0), /^1:1 The name 'Reading' does not refer/);
+  assert.match(nth(await ask.found('Readings\n| where lod > 3', { schema }), 0), /^2:9 The name 'lod' does not refer/);
+  assert.match(nth(await ask.found('Readings | wher load > 3'), 0), /^1:12 Query operator expected/);
   assert.deepEqual(await ask.found(schema), []);
   assert.deepEqual(await ask.found('// nothing yet\n'), []);
 });
@@ -70,7 +71,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   });
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.kql' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /'Reading' does not refer/);
+  assert.match(nth(marks, 0).message, /'Reading' does not refer/);
 });
 
 test('what it does not know is refused', async () => {

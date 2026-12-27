@@ -14,6 +14,7 @@ import { Difference } from './diff.tsx';
 import type { DiffLine, DiffRow } from './diff-shared';
 import type { Pieces } from '../../../../git/diff/words';
 import type { PageTool } from './shared';
+import { nth } from '../../../../platform/present';
 
 /* what the file as it is on disk is called beside a commit */
 export const CURRENT = 'Current version';
@@ -77,7 +78,12 @@ export function diffOfCommit(
   openDiff({
     file,
     name,
-    between: { from, to: commit.hash, ...(was ? { was } : {}), ...(root ? { root } : {}) },
+    between: {
+      ...(from === undefined ? {} : { from }),
+      to: commit.hash,
+      ...(was ? { was } : {}),
+      ...(root ? { root } : {}),
+    },
     before: from ? short(from) : '',
     after: short(commit.hash),
     first: !from,
@@ -105,20 +111,20 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
   const rows: DiffRow[] = [];
   let [left, right, count] = [0, 0, 0];
   for (let at = 0; at < marked.length;) {
-    if (marked[at].mark === ' ') {
+    if (nth(marked, at).mark === ' ') {
       rows.push({
         kind: '',
         at: count,
-        before: { number: ++left, text: marked[at].text },
-        after: { number: ++right, text: marked[at].text },
+        before: { number: ++left, text: nth(marked, at).text },
+        after: { number: ++right, text: nth(marked, at).text },
       });
       at++;
       continue;
     }
     const gone: string[] = [];
     const come: string[] = [];
-    for (; at < marked.length && marked[at].mark !== ' '; at++) {
-      (marked[at].mark === '-' ? gone : come).push(marked[at].text);
+    for (; at < marked.length && nth(marked, at).mark !== ' '; at++) {
+      (nth(marked, at).mark === '-' ? gone : come).push(nth(marked, at).text);
     }
     const kind = gone.length && come.length ? 'changed' : gone.length ? 'deleted' : 'added';
     /* what changed within the lines of the difference, word by word */
@@ -137,8 +143,8 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
         rows.push({
           kind: line < gone.length && line < come.length ? kind : line < gone.length ? 'deleted' : 'added',
           at: count,
-          ...(line < gone.length ? { before: lineOf(++left, gone[line], within.gone[line]) } : {}),
-          ...(line < come.length ? { after: lineOf(++right, come[line], within.come[line]) } : {}),
+          ...(line < gone.length ? { before: lineOf(++left, nth(gone, line), within.gone[line]) } : {}),
+          ...(line < come.length ? { after: lineOf(++right, nth(come, line), within.come[line]) } : {}),
         });
       }
     }
@@ -172,7 +178,8 @@ export const diffTool: PageTool = (area, item) => {
           if (shown.asked !== asked) {
             return;
           }
-          [shown.found, shown.refused] = [found, undefined];
+          shown.found = found;
+          delete shown.refused;
           again();
         },
         (error: unknown) => {

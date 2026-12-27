@@ -26,7 +26,7 @@ export interface Known {
   when?: string;
   took?: number;
   /** why it could not be asked the last time */
-  error?: string;
+  error?: string | undefined;
   /** whether its interfaces were read whole */
   hasPorts?: boolean;
 }

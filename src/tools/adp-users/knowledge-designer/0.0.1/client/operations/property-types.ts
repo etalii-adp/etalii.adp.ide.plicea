@@ -11,6 +11,7 @@ import { type Compared, DONE, type Outcome, freshId, gone, isGroup } from './vie
 import { keep, option, optionIn, propertyIn, same } from './properties';
 import { SLOTS } from './groups-and-columns';
 import { KEYS, type Named, held, relatedName } from '../query';
+import { nth } from '../../../../../../core/platform/present';
 
 /* what names an option without it: nothing where it was the one value or the last of several */
 function lacking<T extends TableCell>(cell: T, property: string, id: string): T | undefined {
@@ -103,7 +104,7 @@ function fromText(text: string, to: TablePropertyKind, option: (name: string) =>
       return isDay(typed) ? { date: typed } : undefined;
     case 'dateTime': {
       const moment = MOMENT.exec(typed);
-      return moment && isDay(moment[1]) ? { dateTime: typed } : undefined;
+      return moment && isDay(nth(moment, 1)) ? { dateTime: typed } : undefined;
     }
     case 'time':
       return TIME.test(typed) ? { time: typed } : undefined;
@@ -184,7 +185,7 @@ export function changePropertyType(
           : from === 'selection' && type === 'multipleSelection'
             ? { options: [{ option: cell.option ?? '' }] }
             : from === 'multipleSelection' && type === 'selection' && cell.options?.length === 1
-              ? { option: cell.options[0].option }
+              ? { option: nth(cell.options, 0).option }
               : undefined;
     if (to === undefined) {
       continue;
@@ -299,7 +300,7 @@ function groupCell(doc: KnowledgeTableDocument, property: TableProperty, key: st
    under one. It answers the id of the row. */
 export function addRow(
   doc: KnowledgeTableDocument,
-  to: { after?: string; group?: { property: string; key: string } } = {},
+  to: { after?: string | undefined; group?: { property: string; key: string } | undefined } = {},
 ): Outcome {
   const after = to.after === undefined ? doc.rows.length - 1 : doc.rows.findIndex(one => one.id === to.after);
   if (to.after !== undefined && after < 0) {

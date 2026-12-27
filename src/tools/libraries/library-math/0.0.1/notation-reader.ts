@@ -28,8 +28,9 @@ import {
 import { type Piece, type Reading, keptOm, pairsOf, rowsOfTable, splitOn, splitOnFirst, unsigned } from './split-on';
 import { type Box, type Item, type Row, type Token, box } from './items-of';
 import { type OMS, type Om, oma, omattr, ombind, ome, omf, omi, oms, omstr, omv } from './meaning';
-import { isLarge } from './formula';
+import { isLarge, isLimit } from './formula';
 import { bare } from './om-paths';
+import { nth } from '../../../../core/platform/present';
 
 /* Reads a row of a formula as an OpenMath object. */
 export class Reader {
@@ -66,19 +67,13 @@ export class Reader {
   private pieces(row: Row): Piece[] {
     const pieces: Piece[] = [];
     for (let at = 0; at < row.length; at++) {
-      const item = row[at];
+      const item = nth(row, at);
       if (item.kind === 'raw') {
         pieces.push({ kind: 'operand', om: ome(oms('moreerrors', 'unexpected'), omstr(item.name)), item });
         continue;
       }
       if (item.kind === 'box') {
-        if (
-          isLarge(item) ||
-          (item.shape === 'under' &&
-            item.slots[0]?.length === 1 &&
-            item.slots[0][0].kind === 'token' &&
-            item.slots[0][0].text === 'lim')
-        ) {
+        if (isLarge(item) || isLimit(item)) {
           pieces.push({ kind: 'large', item });
           continue;
         }
@@ -183,7 +178,7 @@ export class Reader {
   private box(item: Box): Om {
     const id = item.attributes[OM_ID];
     if (id !== undefined) {
-      return { ...this.row(item.slots[0]), id };
+      return { ...this.row(nth(item.slots, 0)), id };
     }
     const symbol =
       item.attributes[CD] !== undefined ? oms(item.attributes[CD], item.attributes[NAME] ?? '') : undefined;
@@ -204,15 +199,15 @@ export class Reader {
         return oma(symbol ?? POWER, slot(0), slot(1));
       case 'sub': {
         /* x_i: a variable named with its index, where both are plain */
-        const base = item.slots[0];
-        const index = item.slots[1];
+        const base = nth(item.slots, 0);
+        const index = nth(item.slots, 1);
         if (base.length === 1 && base[0]?.kind === 'token' && index.every(one => one.kind === 'token')) {
           return omv(`${base[0].text}_${index.map(one => one.text).join('')}`);
         }
         return oma(oms('linalg1', 'vector_selector'), slot(1), slot(0));
       }
       case 'subsup':
-        return oma(POWER, this.box(box('sub', [item.slots[0], item.slots[1]])), slot(2));
+        return oma(POWER, this.box(box('sub', [nth(item.slots, 0), nth(item.slots, 1)])), slot(2));
       case 'sqrt':
         return oma(symbol ?? ROOT, slot(0), omi(2));
       case 'root':
@@ -230,7 +225,7 @@ export class Reader {
   }
 
   private fence(item: Box, symbol: OMS | undefined): Om {
-    const inside = item.slots[0];
+    const inside = nth(item.slots, 0);
     const form = symbol ? this.notations.form(symbol) : undefined;
     /* a matrix or cases inside brackets */
     if (inside.length === 1 && inside[0]?.kind === 'box' && inside[0].shape === 'table') {
@@ -389,7 +384,7 @@ export class Reader {
           next = state.pieces[state.at]
         ) {
           state.at++;
-          const inside = next.item.slots[0];
+          const inside = nth(next.item.slots, 0);
           om = oma(om, ...(inside.length ? splitOn(inside, ',').map(one => this.row(one)) : []));
         }
         return om;
@@ -415,10 +410,10 @@ export class Reader {
           next.item.open === '('
         ) {
           state.at++;
-          const args = splitOn(next.item.slots[0], ',').map(one => this.row(one));
+          const args = splitOn(nth(next.item.slots, 0), ',').map(one => this.row(one));
           return oma(
             piece.symbol,
-            ...(args.length === 1 && isEmptyPlace(args[0]) && !next.item.slots[0].length ? [] : args),
+            ...(args.length === 1 && isEmptyPlace(nth(args, 0)) && !nth(next.item.slots, 0).length ? [] : args),
           );
         }
         /* sin x: the function of what follows, as tightly as a product */
@@ -428,7 +423,7 @@ export class Reader {
         /* ∀x, y. body */
         const vars: Om[] = [];
         while (state.at < state.pieces.length) {
-          const next = state.pieces[state.at];
+          const next = nth(state.pieces, state.at);
           if (next.kind === 'operator' && (next.sign === '.' || next.sign === ':')) {
             state.at++;
             break;
@@ -450,11 +445,12 @@ export class Reader {
 
   /* ∑, ∏ under k = a over b; ∫ with or without its limits, up to d x; lim under x → a */
   private large(item: Box | Token, state: { pieces: Piece[]; at: number }): Om {
-    const sign = item.kind === 'token' ? item.text : item.slots[0][0].kind === 'token' ? item.slots[0][0].text : '';
-    const signToken = item.kind === 'token' ? item : (item.slots[0][0] as Token);
-    const given = symbolOfToken(signToken);
+    const first = item.kind === 'token' ? item : nth(item.slots, 0)[0];
+    const signToken = first?.kind === 'token' ? first : undefined;
+    const sign = signToken?.text ?? '';
+    const given = signToken && symbolOfToken(signToken);
     if (sign === 'lim') {
-      const under = item.kind === 'box' ? item.slots[1] : [];
+      const under = item.kind === 'box' ? nth(item.slots, 1) : [];
       const [before, after] = splitOnFirst(under, ['→', '->']);
       const name = before.length === 1 && before[0]?.kind === 'token' ? before[0].text : 'x';
       const body = this.expression(state, 40);
@@ -469,7 +465,7 @@ export class Reader {
       const bodyPieces: Piece[] = [];
       let variable: string | undefined;
       while (state.at < state.pieces.length) {
-        const next = state.pieces[state.at];
+        const next = nth(state.pieces, state.at);
         const after = state.pieces[state.at + 1];
         if (
           next.kind === 'operand' &&
@@ -497,16 +493,20 @@ export class Reader {
       }
       const lambda = ombind(LAMBDA, [omv(variable ?? 'x')], body);
       if (item.kind === 'box' && item.slots.length === 3) {
-        const other = signToken.attributes[OTHER];
-        const range = other ? oms(other.split('.')[0], other.split('.')[1]) : INTERVAL;
-        return oma(oms('calculus1', 'defint'), oma(range, this.row(item.slots[1]), this.row(item.slots[2])), lambda);
+        const other = signToken?.attributes[OTHER];
+        const range = other ? oms(nth(other.split('.'), 0), nth(other.split('.'), 1)) : INTERVAL;
+        return oma(
+          oms('calculus1', 'defint'),
+          oma(range, this.row(nth(item.slots, 1)), this.row(nth(item.slots, 2))),
+          lambda,
+        );
       }
       return oma(given?.name === 'int' ? given : oms('calculus1', 'int'), lambda);
     }
     /* a sum or a product */
     const symbol = given ?? (sign === '∏' ? oms('arith1', 'product') : oms('arith1', 'sum'));
-    const under = item.kind === 'box' ? item.slots[1] : [];
-    const over = item.kind === 'box' && item.slots.length === 3 ? item.slots[2] : [];
+    const under = item.kind === 'box' ? nth(item.slots, 1) : [];
+    const over = item.kind === 'box' && item.slots.length === 3 ? nth(item.slots, 2) : [];
     const [before, after] = splitOnFirst(under, ['=']);
     const name = before.length === 1 && before[0]?.kind === 'token' ? before[0].text : 'k';
     const body = this.expression(state, 40);

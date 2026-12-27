@@ -69,8 +69,8 @@ function looked<T>(key: string, ask: () => Promise<T>, redraw: () => void): T | 
 
 export interface SymbolRowsOf {
   /* the scheme and code of the symbol, as the element has it; none where it has none */
-  readonly scheme?: string;
-  readonly code?: string;
+  readonly scheme?: string | undefined;
+  readonly code?: string | undefined;
   /* the symbol set of the document: the scheme every symbol written into it is in */
   readonly set: string;
   readonly locked: boolean;
@@ -80,7 +80,7 @@ export interface SymbolRowsOf {
   readonly refuse: (message: string) => void;
   readonly redraw: () => void;
   /* what mil-sym-ts said the symbol stands for, where it came already */
-  readonly standsFor?: string;
+  readonly standsFor?: string | undefined;
 }
 
 /* the code an element without a symbol starts from, where a part of it is chosen: a friend on the ground, present */
@@ -204,15 +204,15 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
     lists them, and each it has already, typed as what it holds (a text, a number, a date and a time, one of a list);
     every other modifier it has on a row of its own as text. set writes them all as name:value;name:value. */
 export function modifierRows(of: {
-  readonly scheme?: string;
-  readonly code?: string;
+  readonly scheme?: string | undefined;
+  readonly code?: string | undefined;
   readonly modifiers: Readonly<Record<string, string>>;
   readonly locked: boolean;
   readonly set: (modifiers: string) => void;
   readonly refuse: (message: string) => void;
   readonly redraw: () => void;
   /* the modifiers the element says otherwise, as a circle its radius (AM), which are not shown */
-  readonly besides?: readonly string[];
+  readonly besides?: readonly string[] | undefined;
 }): PropRow[] {
   const { modifiers, locked, refuse, redraw } = of;
   const info =

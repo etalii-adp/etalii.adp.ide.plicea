@@ -47,7 +47,7 @@ function treeOf(
     const [from, to] = rangeOf(node, at);
     const one: Writable<ObjectASTNode> = {
       type: 'object',
-      parent,
+      ...(parent ? { parent } : {}),
       offset: from,
       length: to - from,
       properties: [],
@@ -89,7 +89,14 @@ function treeOf(
   if (isSeq(node)) {
     const [from, to] = rangeOf(node, at);
     const items: ASTNode[] = [];
-    const one = { type: 'array' as const, parent, offset: from, length: to - from, items, children: items };
+    const one = {
+      type: 'array' as const,
+      ...(parent ? { parent } : {}),
+      offset: from,
+      length: to - from,
+      items,
+      children: items,
+    };
     for (const item of node.items) {
       const made = treeOf(item, one, document, from, depth + 1);
       if (made) {
@@ -100,7 +107,7 @@ function treeOf(
   }
   if (isScalar(node)) {
     const [from, to] = rangeOf(node, at);
-    const base = { parent, offset: from, length: to - from };
+    const base = { ...(parent ? { parent } : {}), offset: from, length: to - from };
     const value: unknown = node.value;
     if (value === null || value === undefined) {
       return { ...base, type: 'null', value: null };

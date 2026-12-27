@@ -207,7 +207,7 @@ export function useSection({
 }: {
   title: string;
   fields?: readonly Field[];
-  add?: (values: readonly string[]) => void;
+  add?: ((values: readonly string[]) => void) | undefined;
   children?: ComponentChildren;
 }): {
   adding: boolean;

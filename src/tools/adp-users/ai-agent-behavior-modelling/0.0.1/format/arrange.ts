@@ -11,16 +11,16 @@ import { readBehavior } from './body';
 import { moveNode } from './move-node';
 import { arranged, dropOf, siblingsOf, type Corner } from './layout';
 import { readRegistration, writeRegistration } from './registration';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what an edit of the registration made: the texts it changed, and the node it is about; or why it was refused */
 export type Arranged =
   | {
-      body?: string;
+      body?: string | undefined;
       registration: string;
       id: string;
       /* where the edit put every node it gave another place, from its place before */
-      places?: Map<string, string>;
+      places?: Map<string, string> | undefined;
       refused?: undefined;
     }
   | { refused: string };
@@ -65,7 +65,7 @@ export function dropNode(body: string, registration: string | undefined, id: str
     order.splice(drop.to, 0, drop.from);
     const placed = (key: string): string => {
       for (let index = 0; index < order.length; index++) {
-        const old = placeOf(node.parent, order[index]);
+        const old = placeOf(node.parent, nth(order, index));
         if (within(key, old)) {
           return placeOf(node.parent, index) + key.slice(old.length);
         }

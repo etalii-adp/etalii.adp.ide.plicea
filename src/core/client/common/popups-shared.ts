@@ -83,7 +83,7 @@ export interface DrawnDialog {
   cancel: () => void;
   confirm: () => void;
   other: { label: string; act: () => void } | undefined;
-  more: ReadonlyArray<{ label: string; why?: string; act: () => void }> | undefined;
+  more: ReadonlyArray<{ label: string; why?: string | undefined; act: () => void }> | undefined;
   disabled: boolean | undefined;
   wide: boolean | undefined;
   sizeKept: KeptSize | undefined;
@@ -111,15 +111,15 @@ export function useDialog({
   cancel: () => void;
   confirm: () => void;
   /* another way out of it, where it has one: a button apart from the two */
-  other?: { label: string; act: () => void };
+  other?: { label: string; act: () => void } | undefined;
   /* what is under the arrow beside the button that confirms, where it has more than one way to */
-  more?: ReadonlyArray<{ label: string; why?: string; act: () => void }>;
+  more?: ReadonlyArray<{ label: string; why?: string | undefined; act: () => void }> | undefined;
   /* there is nothing to confirm */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /* a dialog with two parts beside each other */
-  wide?: boolean;
+  wide?: boolean | undefined;
   /* the dialog can be resized, from its size as it opens as the least, and the size chosen is kept in this browser under this name */
-  sizeKept?: KeptSize;
+  sizeKept?: KeptSize | undefined;
 }): DrawnDialog {
   const [open, setOpen] = useState(false);
   const form = useRef<HTMLFormElement>(null);

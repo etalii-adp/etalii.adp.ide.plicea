@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { joinedTypes, typesInSource } from '../model/source';
+import { leading } from '../../../../../core/platform/present';
 
 const said = (text: string) => typesInSource(text).map(one => `${one.form} ${one.fullName}`);
 
@@ -54,7 +55,7 @@ public delegate bool Trips(Reading reading, double limit);
       ['delegate', 'Atlas.Grid.Switching.Trips', 34],
     ],
   );
-  const [breaker, switches, state, reading, event, span] = types;
+  const [breaker, switches, state, reading, event, span] = leading(types, 6);
   assert.deepEqual(breaker.bases, ['ISwitch', 'IEquatable<Breaker>']);
   assert.deepEqual(breaker.modifiers, ['sealed']);
   assert.deepEqual(breaker.members, [
@@ -99,10 +100,13 @@ class Raw { }
 });
 
 test('the parts of a partial type are one', () => {
-  const [one, ...others] = joinedTypes([
-    ...typesInSource('partial class Window : Base { public void A() { } }'),
-    ...typesInSource('sealed partial class Window : IDisposable { internal int B; }'),
-  ]);
+  const [one, ...others] = leading(
+    joinedTypes([
+      ...typesInSource('partial class Window : Base { public void A() { } }'),
+      ...typesInSource('sealed partial class Window : IDisposable { internal int B; }'),
+    ]),
+    1,
+  );
   assert.equal(others.length, 0);
   assert.deepEqual(one.bases, ['Base', 'IDisposable']);
   assert.deepEqual(one.members, ['A()', 'B']);

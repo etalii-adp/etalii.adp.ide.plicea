@@ -8,6 +8,7 @@ import { readWorkflow } from './read-workflow';
 import { removeAt, setAt, setList } from './set-at';
 import { COMMON, eventLabel, eventOf } from './events';
 import { JOB_ID, isCron } from './check-job';
+import { nth } from '../../../../../../core/platform/present';
 
 /** The text after a change with the element it is about, or why the change was refused. */
 export type Edited = { text: string; element: string; refused?: undefined } | { refused: string };
@@ -90,7 +91,7 @@ export function permissionsTyped(value: string): Plain {
         `"${one.trim()}" is no permission: write read-all, write-all, none, or scopes as contents: read, packages: write.`,
       );
     }
-    scopes[match[1]] = match[2];
+    scopes[nth(match, 1)] = nth(match, 2);
   }
   return scopes;
 }
@@ -198,7 +199,7 @@ function setSchedule(text: string, crons: readonly string[]): string {
 export interface JobMade {
   id?: string;
   name?: string;
-  runsOn?: string;
+  runsOn?: string | undefined;
   needs?: readonly string[];
   if?: string;
   uses?: string;
@@ -211,8 +212,8 @@ export interface StepMade {
   if?: string;
   uses?: string;
   run?: string;
-  with?: PlainMap;
-  env?: PlainMap;
+  with?: PlainMap | undefined;
+  env?: PlainMap | undefined;
   shell?: string;
   directory?: string;
 }

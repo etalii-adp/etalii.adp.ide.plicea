@@ -1,6 +1,7 @@
 /* What is wrong with how a program is put together: a service nobody registers, and two that need each other. */
 import { type Analysis, type Life, type Switch, type Take, bare } from '../analysis';
 import { type Card, type Composition, type Link, type Pick, composed, compositionsOf, rowOf } from '../composition';
+import { nth } from '../../../../../core/platform/present';
 
 /* ---- what goes wrong ------------------------------------------------------------------------------------------- */
 
@@ -102,7 +103,10 @@ function circles(
     const on = path.indexOf(id);
     if (on >= 0) {
       const circle = path.slice(on);
-      const first = [...circle].sort((a, b) => a.localeCompare(b))[0];
+      const first = nth(
+        [...circle].sort((a, b) => a.localeCompare(b)),
+        0,
+      );
       const start = circle.indexOf(first);
       const round = [...circle.slice(start), ...circle.slice(0, start), first].map(one => cards.get(one)?.label ?? one);
       const card = cards.get(first);
@@ -194,7 +198,7 @@ export function conditionsSaid(
   compositions: ReadonlyArray<{ readonly pick: Pick }>,
   at: readonly number[],
 ): string {
-  const picks = at.map(index => compositions[index].pick);
+  const picks = at.map(index => nth(compositions, index).pick);
   const parts = switches.flatMap(one => {
     const values = one.values.filter(value => picks.some(pick => pick[one.id] === value.id));
     return values.length && values.length < one.values.length

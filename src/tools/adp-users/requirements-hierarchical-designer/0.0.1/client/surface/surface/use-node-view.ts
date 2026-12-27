@@ -31,12 +31,12 @@ export interface NodeViewProps {
   onFocus: (id: string) => void;
   onShowHidden: (id: string) => void;
   /** Asks to delete a node by the control on its box; absent when the document cannot be changed. */
-  onDelete?: (node: SurfaceNode) => void;
+  onDelete?: ((node: SurfaceNode) => void) | undefined;
   editingOf: (node: SurfaceNode) => EntryEditing | undefined;
   /** Adds into a level by one of its controls; absent when the document cannot be changed. */
-  onAdd?: (levelId: string, what: HierarchySurfaceAdd) => void;
+  onAdd?: ((levelId: string, what: HierarchySurfaceAdd) => void) | undefined;
   /** Dragging a node by its grip; absent when the document cannot be changed. */
-  drag?: DragEntry;
+  drag?: DragEntry | undefined;
   /** The node whose list of notes is open, or empty. */
   openNotes: string;
   onToggleNotes: (id: string) => void;

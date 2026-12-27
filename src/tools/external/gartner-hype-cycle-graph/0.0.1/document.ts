@@ -11,12 +11,12 @@ export interface HypeGraphTrend {
   /* how many of the four phases it shows, from the peak on */
   phases: number;
   /* where the first three phases end; without them the phases are equally long */
-  peakEnd?: string;
-  troughEnd?: string;
-  slopeEnd?: string;
-  tags?: string[];
-  description?: string;
-  link?: string;
+  peakEnd?: string | undefined;
+  troughEnd?: string | undefined;
+  slopeEnd?: string | undefined;
+  tags?: string[] | undefined;
+  description?: string | undefined;
+  link?: string | undefined;
 }
 export interface HypeGraphTrigger {
   /* the id Link gives it, where it is linked with an item of another document */
@@ -24,12 +24,12 @@ export interface HypeGraphTrigger {
   name: string;
   at: string;
   row: number;
-  link?: string;
+  link?: string | undefined;
 }
 export interface HypeGraphInfluence {
   /* what it comes from: a trend or a trigger */
-  trend?: number;
-  trigger?: number;
+  trend?: number | undefined;
+  trigger?: number | undefined;
   to: number;
 }
 export interface HypeGraphDocument {

@@ -25,7 +25,7 @@ type Command =
 export interface UpdateState {
   state: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'failed';
   current: string;
-  version?: string;
+  version?: string | undefined;
   url?: string;
   preview?: boolean;
   installs?: boolean;

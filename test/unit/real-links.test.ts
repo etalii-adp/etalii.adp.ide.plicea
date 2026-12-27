@@ -6,7 +6,7 @@
    clone the program keeps is a root of its own (FR-041): with its branch, its log, its commits and their differences,
    and Update, and with nothing else. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
@@ -223,7 +223,7 @@ test('a link shows as the element it leads to, with what that holds under it, an
   /* the branch is read from a clone in the data folder; the project's own repository has nothing of it */
   const kept = await readdir(join(home, 'data', 'links'));
   assert.equal(kept.length, 1);
-  assert.deepEqual(await readdir(join(home, 'data', 'links', kept[0], 'trees')), ['main']);
+  assert.deepEqual(await readdir(join(home, 'data', 'links', nth(kept, 0), 'trees')), ['main']);
   assert.equal(git('status', '--porcelain'), '');
   assert.equal(git('worktree', 'list').trim().split('\n').length, 1);
 });
@@ -231,7 +231,7 @@ test('a link shows as the element it leads to, with what that holds under it, an
 test("every write under a link that follows a branch is refused as read-only, and the link itself is the project's own", async () => {
   const { repository, folder, git, call, projectId, items, page } = await shop({
     ...FILES,
-    'parts/gadget/.adp': FILES['parts/gadget/.adp'].replace(
+    'parts/gadget/.adp': present(FILES['parts/gadget/.adp'], "FILES['parts/gadget/.adp']").replace(
       'items:\n',
       'items:\n  - { id: ginn0000, folder: inner }\n',
     ),
@@ -249,7 +249,7 @@ test("every write under a link that follows a branch is refused as read-only, an
   const version = async (itemId: string): Promise<string> =>
     (await call(Content.method.read, { projectId, itemId })).version;
   /* the part has a level under it too */
-  for (const [link, child, level, from] of [['lgad0000', 'gman0000', 'ginn0000', 'Gadget @ main']]) {
+  for (const [link, child, level, from] of [['lgad0000', 'gman0000', 'ginn0000', 'Gadget @ main']] as const) {
     await no(call(Solution.method.add, { projectId, parentId: link, kind: 'doc' }), from, 'adding to the link');
     await no(call(Solution.method.rename, { projectId, itemId: child, name: 'Other' }), from, 'renaming');
     await no(
@@ -454,7 +454,7 @@ test('a link that cannot be followed is an error with nothing under it, and leav
   );
   assert.equal(told(page.events.slice(from), 'Status').length, 1);
   /* the error is about the link, names its own file, and that file opens as text to be put right */
-  const [problem] = (await call(Status.method.read, { projectId })).problems;
+  const [problem] = leading((await call(Status.method.read, { projectId })).problems, 1);
   assert.deepEqual(
     [problem.itemId, problem.paths, problem.disables, problem.action?.label, problem.action?.path],
     ['lwid0000', ['widget/.adp'], true, 'Open as Text', 'widget/.adp'],
@@ -773,7 +773,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
 
   /* the project's own repository is the first, and the link that follows a branch is one beside it, which is only
      read; the folder a link reads as it is checked out is one too, and is changed here */
-  const [own, ...beside] = await roots();
+  const [own, ...beside] = leading(await roots(), 1);
   assert.deepEqual([own.id, own.at, own.readOnly], ['', 'main', false]);
   assert.deepEqual(beside, [
     { id: root, name: 'Gadget', at: 'main', readOnly: true, refs: [`main ${first.slice(0, 7)}`] },
@@ -821,7 +821,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
     files.map(({ path, state, itemId }) => ({ path, state, itemId }));
   assert.deepEqual(filesOf(updated.files), added);
   await until(() => told(page.events.slice(from), 'Git').length > 0, 'No window was told that the root is another.');
-  assert.deepEqual((await roots())[1].refs, [`main ${second.slice(0, 7)}`, `tag v1 ${first.slice(0, 7)}`]);
+  assert.deepEqual(nth(await roots(), 1).refs, [`main ${second.slice(0, 7)}`, `tag v1 ${first.slice(0, 7)}`]);
   assert.deepEqual(await log(), [`${second.slice(0, 7)} More of the gadget`, `${first.slice(0, 7)} As it was written`]);
   /* kept to an item under the link, and to a text */
   assert.deepEqual(await log({ file: { itemId: 'gmor0000' } }), [`${second.slice(0, 7)} More of the gadget`]);
@@ -900,7 +900,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
   /* a link that follows a tag is at that tag and on no branch; the files of the project are as they were but for
      what the link's own file says */
   await call(Solution.method.setRef, { projectId, itemId: root, ref: 'v1' });
-  await until(async () => (await roots())[1].at === '(v1)', 'The root does not say the tag its link follows now.');
+  await until(async () => nth(await roots(), 1).at === '(v1)', 'The root does not say the tag its link follows now.');
   assert.deepEqual(await log(), [`${first.slice(0, 7)} As it was written`]);
   assert.equal(git('status', '--porcelain'), ' M shop/gadget/.adp\n');
 

@@ -9,6 +9,7 @@ import { emptyDocument, isNetDocument, type NetDocument, type NetRequest, type V
 import { readsOf } from './findings';
 import type { Protocol } from './protocol';
 import { knownAs } from '../../../../../core/platform/fields';
+import { nth } from '../../../../../core/platform/present';
 
 export type NetObject =
   | ({ id: string; t: 'r'; order: number } & Omit<NetRequest, 'id'>)
@@ -58,7 +59,7 @@ export function sharedOf(ordersOf: SharingKit['ordersOf'], doc: NetDocument, bef
       return `${t}.${id}`;
     });
     const orders = ordersOf(ids, was);
-    return list.map((one, at) => ({ ...one, id: ids[at], t, order: orders[at] }));
+    return list.map((one, at) => ({ ...one, id: nth(ids, at), t, order: nth(orders, at) }));
   };
   return {
     objects: [

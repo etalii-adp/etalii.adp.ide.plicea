@@ -268,7 +268,7 @@ let wentBefore:
 function closeWhatGoes(
   kinds: ReadonlySet<string>,
   tools: ReadonlySet<string>,
-  running: ReadonlyArray<{ tool: string; version: string; hash?: string }>,
+  running: ReadonlyArray<{ tool: string; version: string; hash?: string | undefined }>,
 ): void {
   const ran = new Map(running.map(one => [one.tool, `${one.version}#${one.hash ?? ''}`]));
   const before = wentBefore;

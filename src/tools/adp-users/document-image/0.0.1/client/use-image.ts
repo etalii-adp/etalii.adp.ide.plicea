@@ -38,6 +38,7 @@ import {
 import { fileOf } from './drawn';
 import { base64Of } from '../../../../../core/platform/base64';
 import type { EarlierImage } from '../format/earlier';
+import { nth } from '../../../../../core/platform/present';
 
 /* what ImageView shows and what its events do, worked out before it is drawn */
 export function useImage(props: ImageShown): DrawnImage {
@@ -305,7 +306,7 @@ export function useImage(props: ImageShown): DrawnImage {
         icon: 'text',
         shortcut: KEYS.rename,
         disabled: no,
-        action: () => stage?.write(ids[0]),
+        action: () => stage?.write(nth(ids, 0)),
       },
       {
         label: 'To Front',
@@ -440,12 +441,12 @@ export function useImage(props: ImageShown): DrawnImage {
           return true;
         }
         if (pressed(event, KEYS.rename) && doc.marks.find(mark => mark.id === selected[0])?.kind === 'text') {
-          stage?.write(selected[0]);
+          stage?.write(nth(selected, 0));
           return true;
         }
         const nudge = event.ctrlKey || event.metaKey || event.altKey ? undefined : NUDGES[event.key];
         if (nudge) {
-          const [dx, dy] = nudge.map(by => by * (event.shiftKey ? FAR : 1));
+          const [dx = 0, dy = 0] = nudge.map(by => by * (event.shiftKey ? FAR : 1));
           edit(to => {
             for (const mark of to.marks) {
               if (selected.includes(mark.id)) {

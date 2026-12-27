@@ -18,7 +18,7 @@ import {
   textOf,
 } from './answers';
 import type { Dialect } from '../model';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 import { asText } from '../../../../platform/as-text';
 import type { AgentToolAnswer } from '../tools';
 
@@ -491,8 +491,8 @@ export class Gathered {
           content: calls.map((call, at) => ({
             type: 'tool_result',
             tool_use_id: call.id,
-            content: anthropicContent(answers[at]),
-            ...(answers[at].failed ? { is_error: true } : {}),
+            content: anthropicContent(nth(answers, at)),
+            ...(nth(answers, at).failed ? { is_error: true } : {}),
           })),
         },
       ];
@@ -506,8 +506,8 @@ export class Gathered {
             functionResponse: {
               name: call.name,
               ...(call.id.startsWith('call') ? {} : { id: call.id }),
-              response: answers[at].failed ? { error: answers[at].said } : { result: answers[at].said },
-              ...geminiParts(answers[at].file),
+              response: nth(answers, at).failed ? { error: nth(answers, at).said } : { result: nth(answers, at).said },
+              ...geminiParts(nth(answers, at).file),
             },
           })),
         },
@@ -519,7 +519,7 @@ export class Gathered {
         ...calls.map((call, at) => ({
           type: 'function_call_output',
           call_id: call.id,
-          output: responsesOutput(answers[at]),
+          output: responsesOutput(nth(answers, at)),
         })),
       ];
     }
@@ -533,7 +533,7 @@ export class Gathered {
           function: { name: call.name, arguments: JSON.stringify(call.args) },
         })),
       },
-      ...calls.map((call, at) => ({ role: 'tool', tool_call_id: call.id, content: answers[at].said })),
+      ...calls.map((call, at) => ({ role: 'tool', tool_call_id: call.id, content: nth(answers, at).said })),
     ];
   }
 }

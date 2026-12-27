@@ -34,6 +34,7 @@ import {
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { laidOut } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* how the document is changed */
 type Change = Sheets<DependencyDocument>['change'];
@@ -141,9 +142,9 @@ export const viewWith = ({
                       label =>
                         void change(doc => {
                           if (label.trim()) {
-                            doc.relations[at].label = label.trim();
+                            nth(doc.relations, at).label = label.trim();
                           } else {
-                            delete doc.relations[at].label;
+                            delete nth(doc.relations, at).label;
                           }
                         }),
                       locked,
@@ -193,7 +194,7 @@ export const viewWith = ({
                   'Label',
                   typed(
                     node.label,
-                    label => void change(doc => void (doc.elements[at].label = label.trim() || 'New node')),
+                    label => void change(doc => void (nth(doc.elements, at).label = label.trim() || 'New node')),
                     locked,
                   ),
                 ],
@@ -202,7 +203,7 @@ export const viewWith = ({
                   choice(
                     node.state ?? 'todo',
                     Object.entries(STATES).map(([state, said]): Choice => [state, said.label]),
-                    state => void change(doc => void (doc.elements[at].state = state as DependencyState)),
+                    state => void change(doc => void (nth(doc.elements, at).state = state as DependencyState)),
                     locked,
                   ),
                 ],
@@ -213,9 +214,9 @@ export const viewWith = ({
                     owner =>
                       void change(doc => {
                         if (owner.trim()) {
-                          doc.elements[at].owner = owner.trim();
+                          nth(doc.elements, at).owner = owner.trim();
                         } else {
-                          delete doc.elements[at].owner;
+                          delete nth(doc.elements, at).owner;
                         }
                       }),
                     locked,
@@ -234,7 +235,7 @@ export const viewWith = ({
                     text => {
                       const x = numberOf(text, false);
                       if (x !== undefined) {
-                        void change(doc => void (doc.elements[at].x = x));
+                        void change(doc => void (nth(doc.elements, at).x = x));
                       }
                     },
                     locked,
@@ -247,7 +248,7 @@ export const viewWith = ({
                     text => {
                       const row = numberOf(text, true);
                       if (row !== undefined) {
-                        void change(doc => void (doc.elements[at].row = row));
+                        void change(doc => void (nth(doc.elements, at).row = row));
                       }
                     },
                     locked,
@@ -290,7 +291,7 @@ export const viewWith = ({
                 ],
               ],
             ],
-            host.properties.leads(node.link, sheets, (doc, link) => void (doc.elements[at].link = link)),
+            host.properties.leads(node.link, sheets, (doc, link) => void (nth(doc.elements, at).link = link)),
             removes(
               going ? `node and its ${going === 1 ? 'dependency' : `${going} dependencies`}` : 'node',
               () => void change(doc => void removeElements(doc, [element]), ''),

@@ -29,7 +29,7 @@ import {
   whyNotBegin,
   whyNotEnd,
 } from './operations';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth, present } from '../../../../../core/platform/present';
 import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { GRID, type Laid, type Placed, placeAt } from './layout';
@@ -48,10 +48,10 @@ function connectionSheet(
   at: number,
   { change, locked }: Sheets<TimelineDocument>,
 ): PropSheet {
-  const one = present(doc.connections, 'doc.connections')[at];
+  const one = nth(present(doc.connections, 'doc.connections'), at);
   const named = (id: string): string => {
     const place = placeOfId(doc, id);
-    return place < 0 ? `${id} (no element)` : shownLabel(doc.elements[place]);
+    return place < 0 ? `${id} (no element)` : shownLabel(nth(doc.elements, place));
   };
   return {
     icon: 'relation',
@@ -152,7 +152,7 @@ export const viewWith = ({
         if (at < 0) {
           return null;
         }
-        const shown = doc.elements[at];
+        const shown = nth(doc.elements, at);
         const { change, locked } = sheets;
         const what = shown.end === undefined ? 'Moment' : 'Element';
         /* a time typed in: taken where it can be, and otherwise why not is told */
@@ -162,7 +162,7 @@ export const viewWith = ({
           if (why) {
             host.shell.toast(why);
           } else {
-            void change(doc => void (doc.elements[at][edge] = text));
+            void change(doc => void (nth(doc.elements, at)[edge] = text));
           }
         };
         const count = connectionsOf(doc, at).length;
@@ -178,7 +178,7 @@ export const viewWith = ({
                   'Label',
                   typed(
                     shown.label,
-                    label => void change(doc => void (doc.elements[at].label = label.trim() || what)),
+                    label => void change(doc => void (nth(doc.elements, at).label = label.trim() || what)),
                     locked,
                   ),
                 ],
@@ -225,7 +225,7 @@ export const viewWith = ({
                     value => {
                       const row = Number(value.trim());
                       if (value.trim() && Number.isInteger(row)) {
-                        void change(doc => void (doc.elements[at].row = row));
+                        void change(doc => void (nth(doc.elements, at).row = row));
                       } else {
                         host.shell.toast(`'${value}' is not a whole number.`);
                       }
@@ -236,7 +236,7 @@ export const viewWith = ({
                 ['Relations', count ? String(count) : 'None'],
               ],
             ],
-            host.properties.leads(shown.link, sheets, (doc, link) => void (doc.elements[at].link = link)),
+            host.properties.leads(shown.link, sheets, (doc, link) => void (nth(doc.elements, at).link = link)),
             removes(what.toLowerCase(), () => void change(doc => removeAll(doc, [element]), ''), locked),
           ],
         };
@@ -265,9 +265,9 @@ const ROUND = 6;
 /* A line through points that are level with or straight above each other, with its corners rounded as far as the
    stretches on both sides of each leave room for. */
 function cornered(points: readonly Point[]): string {
-  let d = `M${points[0].x} ${points[0].y}`;
+  let d = `M${nth(points, 0).x} ${nth(points, 0).y}`;
   for (let at = 1; at < points.length - 1; at++) {
-    const [before, corner, after] = [points[at - 1], points[at], points[at + 1]];
+    const [before, corner, after] = [nth(points, at - 1), nth(points, at), nth(points, at + 1)];
     const [back, on] = [
       Math.abs(corner.x - before.x) + Math.abs(corner.y - before.y),
       Math.abs(after.x - corner.x) + Math.abs(after.y - corner.y),
@@ -316,12 +316,13 @@ export function connectionMiddle(from: Point, to: Point): Point & { 'text-anchor
   const points = route(from, to);
   let [best, length] = [0, -1];
   for (let at = 0; at < points.length - 1; at++) {
-    const here = Math.abs(points[at + 1].x - points[at].x) + Math.abs(points[at + 1].y - points[at].y);
+    const here =
+      Math.abs(nth(points, at + 1).x - nth(points, at).x) + Math.abs(nth(points, at + 1).y - nth(points, at).y);
     if (here > length) {
       [best, length] = [at, here];
     }
   }
-  const [a, b] = [points[best], points[best + 1]];
+  const [a, b] = [nth(points, best), nth(points, best + 1)];
   return a.y === b.y
     ? { x: (a.x + b.x) / 2, y: a.y - 6, 'text-anchor': 'middle' }
     : { x: a.x + 6, y: (a.y + b.y) / 2 + 4, 'text-anchor': 'start' };

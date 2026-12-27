@@ -31,9 +31,9 @@ export interface StoreNode {
   path: string;
   found: { name: string; folder: boolean };
   /* of a link: where it leads, once it was followed */
-  linked?: { followed?: { editable: boolean } };
+  linked?: { followed?: { editable: boolean } } | undefined;
   /* the link an element is read through, for one that is in a linked project */
-  via?: StoreNode;
+  via?: StoreNode | undefined;
 }
 /* where a link of a project leads: the repository, the commit and the folder in it that are read, the work tree they
    are in, and the branch or tag it follows */

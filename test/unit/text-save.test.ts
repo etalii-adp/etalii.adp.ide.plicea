@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import * as text from '../../src/core/service/workspace/text';
 import { cloneOfExample } from './on-disk';
+import { nth } from '../../src/core/platform/present';
 
 const bytesOf = (...parts: Array<string | number[]>): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
@@ -164,7 +165,10 @@ test('every text file of the examples is the same byte for byte when it is saved
 test('one edit in a file with Windows endings is that edit alone to git (SC-004)', async () => {
   const { folder, git } = await cloneOfExample('atlas-platform');
   /* a document of the example, committed with Windows endings as a clone on Windows may have it */
-  const path = (await filesUnder(folder)).filter(file => file.endsWith('.md') && !file.startsWith('.git/'))[0];
+  const path = nth(
+    (await filesUnder(folder)).filter(file => file.endsWith('.md') && !file.startsWith('.git/')),
+    0,
+  );
   const file = join(folder, path);
   const windows = Buffer.from((await readFile(file, 'utf8')).replace(/\r?\n/g, '\r\n') + 'last\r\nlines\r\n');
   await writeFile(file, windows);

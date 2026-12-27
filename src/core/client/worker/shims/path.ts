@@ -1,6 +1,7 @@
 /* `node:path` in the worker of the online version (etalii.adp spec 105, research R2): POSIX, because the browser's file system
    is. The working folder is the root. */
 
+import { nth } from '../../../platform/present';
 export const sep = '/';
 export const delimiter = ':';
 
@@ -42,7 +43,7 @@ export function resolve(...paths: string[]): string {
   let resolved = '';
   for (let i = paths.length - 1; i >= 0 && !isAbsolute(resolved); i--) {
     if (paths[i]) {
-      resolved = resolved ? `${paths[i]}/${resolved}` : paths[i];
+      resolved = resolved ? `${paths[i]}/${resolved}` : nth(paths, i);
     }
   }
   const normal = normalize('/' + resolved);

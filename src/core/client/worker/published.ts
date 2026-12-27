@@ -11,7 +11,7 @@
 
    git's work is done by the browser's git (cherry-pick, reset, patch and apply), so the replay is what the
    program would do with git; only the clone and the fetch by a commit's id are isomorphic-git's calls of their own. */
-import { perhaps } from '../../platform/present';
+import { nth, perhaps } from '../../platform/present';
 import { ignored } from '../../log';
 import git from 'isomorphic-git';
 import type { Git } from '../../git/port';
@@ -122,7 +122,7 @@ async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   for (const [path, value] of [
     ['user.name', VISITOR.name],
     ['user.email', VISITOR.email],
-  ]) {
+  ] as const) {
     await git.setConfig({ fs: p.fs, dir: p.dir, path, value });
   }
   await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: commit, force: true });
@@ -143,7 +143,7 @@ async function visitorsCommits(p: Published, published: string): Promise<string[
     if (!commit.parent.length) {
       break;
     }
-    at = commit.parent[0];
+    at = nth(commit.parent, 0);
   }
   return mine.reverse();
 }
@@ -228,7 +228,7 @@ export async function deepen(p: Published, record: CloneRecord, more: number): P
     if (!commit.parent.length) {
       break;
     }
-    const parent = commit.parent[0];
+    const parent = nth(commit.parent, 0);
     const held = await git.readCommit({ fs: p.fs, dir: p.dir, oid: parent }).then(
       () => true,
       () => false,

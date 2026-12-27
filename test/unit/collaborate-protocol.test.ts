@@ -1,6 +1,6 @@
 /* The messages of a collaboration (spec 102, contracts/protocol.md): the checks refuse what is not a message of the
    protocol, and their fields are the contract's tables, field for field (FR-036, FR-047). */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { fromEtaliiAdp } from './etalii-adp';
 import { test } from 'node:test';
@@ -19,12 +19,15 @@ const CONTRACT = fromEtaliiAdp('specs/102-hosted-scribbles-collaborate/contracts
 /* the rows of a table of the contract under a heading: each type with the fields its row names, leaving aside what is
    between brackets, which says more of a field */
 function table(heading: string): Map<string, string[]> {
-  const part = CONTRACT.split(`## ${heading}`)[1].split('\n## ')[0];
+  const part = nth(nth(CONTRACT.split(`## ${heading}`), 1).split('\n## '), 0);
   const rows = new Map<string, string[]>();
   for (const line of part.split('\n').filter(l => l.startsWith('| `') && !l.startsWith('| `t` |'))) {
-    const [, types, fields] = line.split('|').map(cell => cell.trim());
+    const [, types, fields] = leading(
+      line.split('|').map(cell => cell.trim()),
+      3,
+    );
     const names = (text: string): string[] =>
-      [...text.replace(/\([^)]*\)/g, '').matchAll(/`([a-z]+)`/g)].map(m => m[1]);
+      [...text.replace(/\([^)]*\)/g, '').matchAll(/`([a-z]+)`/g)].map(m => nth(m, 1));
     for (const type of names(types)) {
       rows.set(type, names(fields));
     }

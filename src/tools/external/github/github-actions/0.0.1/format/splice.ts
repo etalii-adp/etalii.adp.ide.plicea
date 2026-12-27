@@ -17,6 +17,7 @@ import {
   stringify,
   visit,
 } from 'yaml';
+import { nth } from '../../../../../../core/platform/present';
 
 // oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type Plain = string | number | boolean | null | Plain[] | { [key: string]: Plain };
@@ -86,7 +87,7 @@ export function endOf(text: string, node: Node): number {
     return isMap(node) ? endOfPair(text, last as Pair) : endOf(text, last as Node);
   }
   let end = node.range?.[1] ?? 0;
-  while (end > startOf(node) && /\s/.test(text[end - 1])) {
+  while (end > startOf(node) && /\s/.test(nth(text, end - 1))) {
     end--;
   }
   return end;
@@ -270,7 +271,7 @@ export function changedData(
   const data = (JSON.parse(JSON.stringify(dataOf(text))) as Plain) ?? {};
   let at: Plain = data;
   for (const step of path.slice(0, -1)) {
-    at = (at as PlainMap)[step];
+    at = (at as PlainMap)[step] ?? null;
   }
   const last = path.at(-1);
   if (last === undefined || !at || typeof at !== 'object') {

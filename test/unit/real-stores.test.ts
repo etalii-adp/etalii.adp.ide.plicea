@@ -2,7 +2,7 @@
    R19): the errors of a project's files with the files each disables, the settings of the levels as the files hold
    them, the window's state per account and project on this computer, and what is not connected, refused in words. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -78,7 +78,7 @@ test('every error of a project’s files is a problem with the files it touches,
     /* it is about an item of the level it was made in, or of one under it */
     const item = all.find(one => one.id === problem.itemId);
     assert.ok(item, `${fault.says}: it names no item`);
-    assert.ok(item.path.startsWith(fault.touches[0].split('/')[0]), `${fault.says}: it names ${item.path}`);
+    assert.ok(item.path.startsWith(nth(nth(fault.touches, 0).split('/'), 0)), `${fault.says}: it names ${item.path}`);
     assert.deepEqual(
       problem.action ? [problem.action.label, problem.action.path, problem.action.method] : null,
       fault.asText ? ['Open as Text', problem.paths[0], ''] : null,
@@ -168,8 +168,8 @@ test('every error of a project’s files is a problem with the files it touches,
     left = left.filter(one => one !== fault);
     const told = statusTold(page, from);
     assert.equal(told.length, 1, `${fault.says}: the page was told ${told.length} times that it is repaired`);
-    assert.deepEqual(of(told[0], fault), [], `${fault.says}: it is still told`);
-    assert.equal(told[0].length, left.length);
+    assert.deepEqual(of(nth(told, 0), fault), [], `${fault.says}: it is still told`);
+    assert.equal(nth(told, 0).length, left.length);
     const now = await read();
     assert.equal(now.length, left.length, `${fault.says}: ${now.map(problem => problem.message).join('\n')}`);
     assert.deepEqual(
@@ -187,7 +187,7 @@ test('every error of a project’s files is a problem with the files it touches,
   await workspace.opened.changed(projectId, ['.gitattributes']);
   await soon();
   const [lacking] = statusTold(page, from);
-  assert.ok(lacking?.length >= 1, 'A root folder without .gitattributes is not told.');
+  assert.ok(lacking?.length, 'A root folder without .gitattributes is not told.');
   for (const warning of lacking) {
     assert.deepEqual(
       [warning.severity, warning.disables, warning.paths, warning.code],
@@ -909,7 +909,14 @@ test('the window’s state is a person’s own, kept per project in the data fol
       'A message that is being typed',
     ],
   );
-  assert.deepEqual([kept.views.docs0000.x, kept.views.docs0000.y, kept.views.docs0000.k], [1, 2, 1.5]);
+  assert.deepEqual(
+    [
+      present(kept.views.docs0000, 'kept.views.docs0000').x,
+      present(kept.views.docs0000, 'kept.views.docs0000').y,
+      present(kept.views.docs0000, 'kept.views.docs0000').k,
+    ],
+    [1, 2, 1.5],
+  );
 
   /* it is in the data folder, by the account and the project, as a file somebody can read */
   const dana = present(workspace.accounts.who(page.token), 'workspace.accounts.who(page.token)');
@@ -949,7 +956,12 @@ test('what a real workspace does not have is refused in the words an IDE has for
 
   const read = await call(Git.method.read, { projectId });
   assert.deepEqual(
-    [read.roots.map(root => root.branch), read.people, read.roots[0].changes, read.changelists.map(list => list.name)],
+    [
+      read.roots.map(root => root.branch),
+      read.people,
+      nth(read.roots, 0).changes,
+      read.changelists.map(list => list.name),
+    ],
     [['feature/one'], ['Dana Lee'], [], ['Changes']],
   );
   const checked = await refused(call(Git.method.setIgnored, { projectId, ownerId: 'x', path: 'y', ignored: true }));

@@ -14,6 +14,7 @@ import { filled, readFilled, type Clock, type Whole } from '../../src/core/servi
 import { cloneOfExamples, tempFolder } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
 import { soon } from './support';
+import { nth } from '../../src/core/platform/present';
 
 const TIMING = { settleMs: 100, longestMs: 1000 };
 /* a clock a test moves: waiting is the time going on */
@@ -35,7 +36,7 @@ const looks = <T>(
   ...seen: Array<{ size: number; changedMs: number; read: T }>
 ): (() => Promise<(typeof seen)[number]>) => {
   let at = 0;
-  return () => Promise.resolve(seen[Math.min(at++, seen.length - 1)]);
+  return () => Promise.resolve(nth(seen, Math.min(at++, seen.length - 1)));
 };
 
 test('a file that holds something is taken as it is, however short ago it changed', async () => {

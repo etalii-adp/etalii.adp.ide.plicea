@@ -17,7 +17,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
 const diagram = (): CausalLoopDocument => ({
@@ -46,14 +46,14 @@ test('a causal loop diagram is its objects and back, and a variable or loop with
   }
   assert.equal(loopsNeedIds(diagram()), false);
   const bare = diagram();
-  delete bare.variables[1].id;
-  delete bare.loops[0].id;
+  delete nth(bare.variables, 1).id;
+  delete nth(bare.loops, 0).id;
   assert.equal(loopsNeedIds(bare), true);
   const given = loopsDocOf(loopsSharedOf(bare));
   assert.equal(loopsNeedIds(given), false);
   assert.deepEqual(given.links, diagram().links);
   /* a variable whose id was lost in the text is known again by its name */
-  assert.equal(loopsDocOf(loopsSharedOf(bare, shared)).variables[1].id, 'b');
+  assert.equal(nth(loopsDocOf(loopsSharedOf(bare, shared)).variables, 1).id, 'b');
   /* a link whose id is not the variables it joins is no object */
   assert.equal(loopsOfLine('{"id":"x.y","t":"l","from":"a","to":"b","sign":"+"}'), undefined);
   assert.equal(loopsOfLine('{"id":"a","t":"o","name":"Growth","loop":"Q","x":0,"y":0}'), undefined);
@@ -62,7 +62,7 @@ test('a causal loop diagram is its objects and back, and a variable or loop with
 test('a moved variable is the only object that changes, and a link to a variable another took away is gone', () => {
   const before = loopsSharedOf(diagram());
   const moved = diagram();
-  moved.variables[2].x = 300;
+  nth(moved.variables, 2).x = 300;
   assert.deepEqual(
     changeOf(before, loopsSharedOf(moved, before), LOOPS_LINES).set.map(object => object.id),
     ['c'],
@@ -87,13 +87,13 @@ test("Undo of a loop's type puts the type back", () => {
   const steps = new Steps(() => 'Ana', LOOPS_LINES);
   const before = loopsSharedOf(diagram());
   const turned = diagram();
-  turned.loops[0].type = 'B';
+  nth(turned.loops, 0).type = 'B';
   const change = changeOf(before, loopsSharedOf(turned, before), LOOPS_LINES);
   steps.did('ana', 'Change', before, change);
   const after = applied(before, change, LOOPS_LINES);
   const taken = steps.undo('ana', after);
   assert.ok('change' in taken);
-  assert.equal(loopsDocOf(applied(after, taken.change, LOOPS_LINES)).loops[0].type, 'R');
+  assert.equal(nth(loopsDocOf(applied(after, taken.change, LOOPS_LINES)).loops, 0).type, 'R');
 });
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
@@ -157,14 +157,14 @@ test('a causal loop diagram is shared: Collaborate is offered on it, its variabl
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Demand while Bo adds a variable linked from Quality and the host turns the loop round */
   const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
-  renamed.variables[0].name = 'Customers';
+  nth(renamed.variables, 0).name = 'Customers';
   ana.collaboration.changed(renamed, 'Change');
   const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.variables.push({ id: 'n1', name: 'Price', x: 0, y: 200 });
   grown.links.push({ from: 2, to: 3, sign: '-' });
   bo.collaboration.changed(grown, 'Change');
   const turned = structuredClone(host.doc());
-  turned.loops[0].type = 'B';
+  nth(turned.loops, 0).type = 'B';
   await present(host.hostings.of(LOOPS), 'host.hostings.of(LOOPS)').collaboration.hostChanged(turned, 'Change');
   await settle();
   assert.deepEqual(
@@ -172,7 +172,7 @@ test('a causal loop diagram is shared: Collaborate is offered on it, its variabl
     ['Customers', 'Revenue', 'Quality', 'Price'],
   );
   assert.deepEqual(host.doc().links.at(-1), { from: 2, to: 3, sign: '-' });
-  assert.equal(host.doc().loops[0].type, 'B');
+  assert.equal(nth(host.doc().loops, 0).type, 'B');
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   assert.deepEqual(plain(bo.told.doc), plain(host.doc()));
   /* Bo takes back his own step, and Ana's rename stays */
@@ -216,10 +216,10 @@ test("a scenario's changes of the diagram are shared with it, and a value of a v
     assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
   }
   const back = loopsDocOf(shared);
-  assert.deepEqual(back.scenarios?.[0].values, [{ variable: 'n', pressure: 0.2 }]);
-  assert.deepEqual(back.scenarios[0].variables, present(doc.scenarios, 'doc.scenarios')[0].variables);
-  assert.deepEqual(back.scenarios[0].links, present(doc.scenarios, 'doc.scenarios')[0].links);
-  assert.deepEqual(back.scenarios[0].loops, present(doc.scenarios, 'doc.scenarios')[0].loops);
+  assert.deepEqual(back.scenarios?.[0]?.values, [{ variable: 'n', pressure: 0.2 }]);
+  assert.deepEqual(back.scenarios[0].variables, nth(present(doc.scenarios, 'doc.scenarios'), 0).variables);
+  assert.deepEqual(back.scenarios[0].links, nth(present(doc.scenarios, 'doc.scenarios'), 0).links);
+  assert.deepEqual(back.scenarios[0].loops, nth(present(doc.scenarios, 'doc.scenarios'), 0).loops);
   assert.equal(
     loopsOfLine('{"id":"s","t":"s","name":"S","links":[{"from":"a","to":"b","sign":"x"}]}'),
     undefined,

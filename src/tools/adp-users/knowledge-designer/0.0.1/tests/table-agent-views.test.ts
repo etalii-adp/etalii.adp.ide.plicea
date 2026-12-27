@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import { rowsIn, titleOf } from '../client/query';
+import { nth } from '../../../../../core/platform/present';
 
 const SOURCE = `id: cj8pkwig2c0z648oyjl1ljawa
 name: "Risks"
@@ -63,7 +64,7 @@ test('a view is filtered by conditions of every kind, nested in groups, and show
   const done = call(start, 'set_view_filter', { conditions: [cost, high] });
   assert.match(done.said, /shows rows where "Cost" at-least 7 and "Severity" is High/);
   assert.ok(done.document);
-  assert.equal(run(done.document, 'set_view_filter', { conditions: [] }).table.views[0].filter, undefined);
+  assert.equal(nth(run(done.document, 'set_view_filter', { conditions: [] }).table.views, 0).filter, undefined);
 });
 
 test('a condition that does not suit its property is refused, and makes no option', () => {
@@ -109,12 +110,12 @@ test('a view is grouped, its groups ordered, hidden and folded, and its rows nes
     /grouped by "Severity"; hides empty groups; groups in the order "Low", "High"; hides the groups "none"; folds "High"/,
   );
   doc = run(doc, 'set_view_grouping', { folded: [] });
-  assert.equal(doc.table.views[0].collapsed, undefined);
-  assert.equal(doc.table.views[0].groupOrder?.length, 2);
+  assert.equal(nth(doc.table.views, 0).collapsed, undefined);
+  assert.equal(nth(doc.table.views, 0).groupOrder?.length, 2);
   assert.throws(() => call(doc, 'set_view_grouping', { hidden: ['Medium'] }), /No group is called "Medium"/);
   assert.throws(() => call(doc, 'set_view_grouping', { property: 'Cost' }), /no view is grouped by/);
   doc = run(doc, 'set_view_grouping', { property: '' });
-  assert.equal(doc.table.views[0].groupBy, undefined);
+  assert.equal(nth(doc.table.views, 0).groupBy, undefined);
   assert.throws(() => call(doc, 'set_view_grouping', { folded: ['High'] }), /is not grouped/);
   doc = run(doc, 'set_parent_relation', { property: 'Under' });
   doc = run(doc, 'set_cell', { rows: ['Outage'], property: 'Under', value: 'Meters' });
@@ -145,7 +146,7 @@ test('views are copied, moved, opened and taken away, but the last one', () => {
   let doc = table();
   doc = run(doc, 'set_view_sorts', { sorts: [{ property: 'Cost' }] });
   doc = run(doc, 'duplicate_view', { view: 'All risks' });
-  assert.deepEqual(doc.table.views[1].sorts, doc.table.views[0].sorts);
+  assert.deepEqual(nth(doc.table.views, 1).sorts, nth(doc.table.views, 0).sorts);
   doc = run(doc, 'open_view', { view: 'All risks copy' });
   doc = run(doc, 'move_view', { view: 'All risks', after: 'All risks copy' });
   assert.deepEqual(

@@ -3,6 +3,7 @@ import { type Cap, type Card, type Link, type Pick, composed, compositionsOf, ro
 import { CLEAR, SIZES, type Spot, TRACK } from '../layout';
 import type { Analysis } from '../analysis';
 import type { Level, Placed } from '../kept';
+import { nth } from '../../../../../core/platform/present';
 
 /* a card alone, or a frame with its cards, which is placed as one */
 export interface Unit {
@@ -17,7 +18,7 @@ export interface Unit {
   x: number;
   y: number;
   /* where a person put it */
-  moved?: Spot;
+  moved?: Spot | undefined;
 }
 
 /* what is linked in the whole of a program: every link of any of its compositions, with what is never used; or, by a
@@ -226,10 +227,10 @@ function settle(column: readonly Slot[], wants: (slot: Slot) => number): void {
 const tenth = (value: number): number => Math.round(value * 10) / 10;
 /* a line along its points with its corners rounded */
 export function rounded(points: readonly Spot[], radius = 7): string {
-  const way = points.filter((one, at) => !at || one.x !== points[at - 1].x || one.y !== points[at - 1].y);
-  let d = `M${way[0].x} ${way[0].y}`;
+  const way = points.filter((one, at) => !at || one.x !== nth(points, at - 1).x || one.y !== nth(points, at - 1).y);
+  let d = `M${nth(way, 0).x} ${nth(way, 0).y}`;
   for (let at = 1; at < way.length - 1; at++) {
-    const [before, here, after] = [way[at - 1], way[at], way[at + 1]];
+    const [before, here, after] = [nth(way, at - 1), nth(way, at), nth(way, at + 1)];
     const inward = Math.hypot(here.x - before.x, here.y - before.y);
     const outward = Math.hypot(after.x - here.x, after.y - here.y);
     const r = Math.min(radius, inward / 2, outward / 2);
@@ -237,7 +238,7 @@ export function rounded(points: readonly Spot[], radius = 7): string {
       `${tenth(here.x + ((to.x - here.x) * r) / length)} ${tenth(here.y + ((to.y - here.y) * r) / length)}`;
     d += `L${near(before, inward)}Q${here.x} ${here.y} ${near(after, outward)}`;
   }
-  const last = way[way.length - 1];
+  const last = nth(way, way.length - 1);
   return `${d}L${last.x} ${last.y}`;
 }
 /* where a line turns: at x, to go on at y */
@@ -258,7 +259,7 @@ export function along(from: Spot, to: Spot, turns: readonly Turn[], back: number
   const points = [from];
   between.forEach((turn, at) => {
     const y = at === between.length - 1 ? to.y : turn.y;
-    points.push({ x: turn.x, y: points[points.length - 1].y }, { x: turn.x, y });
+    points.push({ x: turn.x, y: nth(points, points.length - 1).y }, { x: turn.x, y });
   });
   return [...points, to];
 }

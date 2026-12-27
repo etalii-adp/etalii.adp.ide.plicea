@@ -11,7 +11,7 @@ import {
   topsOf,
   unitOf,
 } from '../../client/operations';
-import { perhaps } from '../../../../../../core/platform/present';
+import { leading, nth, perhaps } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
 import { findingsOf } from '../../client/folds-lines-and-findings';
 
@@ -82,7 +82,7 @@ export function lineNamed(doc: Doc, args: Args): number {
   if (!from || !to) {
     throw new Error('Name a line by its id (line), or by its two units (from and to).');
   }
-  const [one, other] = [doc.units[unitNamed(doc, from)].id, doc.units[unitNamed(doc, to)].id];
+  const [one, other] = [nth(doc.units, unitNamed(doc, from)).id, nth(doc.units, unitNamed(doc, to)).id];
   const type = lineTypeArg(args);
   const found = doc.lines.flatMap((line, at) =>
     line.from === one && line.to === other && (!type || line.type === type) ? [at] : [],
@@ -93,12 +93,12 @@ export function lineNamed(doc: Doc, args: Args): number {
   if (found.length > 1) {
     throw new Error('Several lines join those two: name one by its id, or give its type.');
   }
-  return found[0];
+  return nth(found, 0);
 }
 
 /* sets what a unit says besides its name and type, as given: an empty text takes it away */
 export function setDetails(doc: Doc, at: number, args: Args): string[] {
-  const unit = doc.units[at];
+  const unit = nth(doc.units, at);
   const said: string[] = [];
   for (const key of ['lead', 'role', 'about', 'link'] as const) {
     const value = args[key];
@@ -127,7 +127,7 @@ export function describe(doc: Doc): string {
     lines.push('- none yet');
   }
   const say = (at: number, depth: number): void => {
-    const unit = doc.units[at];
+    const unit = nth(doc.units, at);
     const bits = [
       `id ${unit.id}`,
       unit.type,
@@ -188,7 +188,7 @@ export function placeAmong(doc: Doc, at: number, place: number): number {
   const parent = parentOf(doc, at);
   const siblings = (parent < 0 ? topsOf(doc) : childrenOf(doc, parent)).filter(one => one !== at);
   const before = siblings[Math.max(0, Math.min(place, siblings.length))];
-  const [unit] = doc.units.splice(at, 1);
+  const [unit] = leading(doc.units.splice(at, 1), 1);
   if (before === undefined) {
     return doc.units.push(unit) - 1;
   }

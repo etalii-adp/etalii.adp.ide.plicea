@@ -47,10 +47,10 @@ export const PageTree = ({
 }: {
   pages: readonly string[];
   /* the page that has a page for each category below it, always in sight, and those categories */
-  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] };
+  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] } | undefined;
   /* the page that is shown, or nothing while the field searches, and the category of it that is */
   chosen: string;
-  category?: string;
+  category?: string | undefined;
   choose: (page: string, category?: string) => void;
 }): VNode => (
   <div class="st-tree" role="tree" aria-label="Pages">

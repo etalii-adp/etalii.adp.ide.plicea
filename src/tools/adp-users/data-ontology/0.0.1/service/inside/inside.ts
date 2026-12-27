@@ -4,6 +4,7 @@
 import type { EntityContent, OntologyDocument } from '../../document';
 import type { Item, Relation } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { InsideForm } from '../../../../../../core/platform/service/inside';
+import { present } from '../../../../../../core/platform/present';
 
 /* an entity type as the file of its model holds it */
 type KeptEntity = EntityContent & { name: string };
@@ -54,7 +55,11 @@ export const form: InsideForm<OntologyDocument, Item> = {
               0,
               ...placed
                 .filter(other => !other.fresh)
-                .map(other => (doc.entities[other.id].y ?? 0) + height(doc.entities[other.id])),
+                .map(
+                  other =>
+                    (present(doc.entities[other.id], 'doc.entities[other.id]').y ?? 0) +
+                    height(present(doc.entities[other.id], 'doc.entities[other.id]')),
+                ),
             ) + 40,
         },
       },

@@ -5,6 +5,7 @@ import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { inFolder, readBytes, readText } from '../../files';
 import { Roots } from './paths';
+import { nth } from '../../platform/present';
 
 /* a file as text, or nothing where it cannot be read */
 export const textOf = async (file: string): Promise<string | null> => {
@@ -30,7 +31,7 @@ export async function repositoryOf(folder: string): Promise<string | null> {
 async function gitFolderOf(repository: string): Promise<string> {
   const git = onDisk(repository, '.git');
   const pointer = (await stat(git).catch(() => null))?.isFile() ? await textOf(git) : null;
-  const elsewhere = pointer?.match(/^gitdir: (.+)$/m)?.[1].trim();
+  const elsewhere = pointer?.match(/^gitdir: (.+)$/m)?.[1]?.trim();
   return elsewhere ? resolve(repository, elsewhere) : git;
 }
 /* the commit an object that is a tag with a message names; nothing where the object is no such tag, or is packed */
@@ -50,13 +51,13 @@ async function tagsOf(git: string): Promise<Map<string, string>> {
   for (const line of packed.split('\n')) {
     const named = /^([0-9a-f]{40,64}) refs\/tags\/(.+)$/.exec(line);
     if (named) {
-      byCommit.set(named[1], (last = named[2]));
+      byCommit.set(nth(named, 1), (last = nth(named, 2)));
       continue;
     }
     /* the line after a tag with a message says the commit it names */
     const commit = /^\^([0-9a-f]{40,64})$/.exec(line);
     if (commit && last) {
-      byCommit.set(commit[1], last);
+      byCommit.set(nth(commit, 1), last);
     }
     last = '';
   }

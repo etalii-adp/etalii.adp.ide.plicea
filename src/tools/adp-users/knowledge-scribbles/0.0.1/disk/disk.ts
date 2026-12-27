@@ -28,6 +28,7 @@ import {
 } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
 import { COLOUR_VALUE, DEFAULTS } from './values';
 import type { DiskForm } from '../../../../../core/platform/disk';
+import { nth } from '../../../../../core/platform/present';
 
 /* the streams of a line in the writer's form, and the line without them */
 const STREAM = /, (points|widths): \[([^\][{}]*)\]/g;
@@ -52,7 +53,7 @@ function lineOf(line: string, at: number): ScribblesObject {
     });
   const document = parseDocument(rest, { uniqueKeys: false, schema: 'core', version: '1.2' });
   if (document.errors.length) {
-    fail(`${what} is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    fail(`${what} is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}`);
   }
   const object = Object.freeze(objectOf(pairsOf(document.contents, what), what, streams));
   keep(line, object);
@@ -124,7 +125,7 @@ function whole(source: string): ScribblesRead {
   const lines = new LineCounter();
   const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
   if (document.errors.length) {
-    fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    fail(`It is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}`);
   }
   const root = document.contents as Node | null;
   if (root == null) {
@@ -171,7 +172,7 @@ const boxText = (object: {
   y: number;
   width?: number;
   height?: number;
-  rotation?: number;
+  rotation?: number | undefined;
 }): Array<string | false> => [
   `x: ${num(object.x)}`,
   `y: ${num(object.y)}`,
@@ -179,7 +180,11 @@ const boxText = (object: {
   object.height !== undefined && `height: ${num(object.height)}`,
   !!object.rotation && tenth(object.rotation) !== 0 && `rotation: ${num(object.rotation)}`,
 ];
-const lookText = (object: { size?: number; dash?: string; colour?: string }): Array<string | false> => [
+const lookText = (object: {
+  size?: number | undefined;
+  dash?: string | undefined;
+  colour?: string | undefined;
+}): Array<string | false> => [
   object.size !== undefined && object.size !== DEFAULTS.size && `size: ${num(object.size)}`,
   !!object.dash && object.dash !== DEFAULTS.dash && `dash: ${object.dash}`,
   !!object.colour && object.colour !== DEFAULTS.colour && `colour: ${colour(object.colour)}`,

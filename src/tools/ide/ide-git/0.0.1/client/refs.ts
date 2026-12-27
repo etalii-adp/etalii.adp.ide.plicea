@@ -2,6 +2,7 @@
    far it is from the branch it follows. */
 import type { GitRef } from '../../../../../core/client/common/tool/kit';
 import { project } from './reach';
+import { nth } from '../../../../../core/platform/present';
 
 /* The branches of a list under the folders their names have: in the order of their names, so that what is in a
    folder is together, with the folder of the branch that is checked out first. A folder is given once, before what
@@ -13,7 +14,7 @@ export function inFolders<T>(
   folder: (key: string, label: string, depth: number) => T,
 ): T[] {
   const git = project.git;
-  const top = (name: string): string => name.split('/')[0];
+  const top = (name: string): string => nth(name.split('/'), 0);
   const leads = (ref: GitRef): number => Number(ref.kind !== 'local' || top(ref.name) !== top(git.branch));
   const lines: T[] = [];
   const folders = new Set<string>();
@@ -25,9 +26,9 @@ export function inFolders<T>(
         continue;
       }
       folders.add(key);
-      lines.push(folder(key, parts[depth], depth));
+      lines.push(folder(key, nth(parts, depth), depth));
     }
-    lines.push(line(ref, parts.length - 1, parts[parts.length - 1]));
+    lines.push(line(ref, parts.length - 1, nth(parts, parts.length - 1)));
   }
   return lines;
 }

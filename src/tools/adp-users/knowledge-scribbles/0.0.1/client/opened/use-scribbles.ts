@@ -53,7 +53,7 @@ import { type Handle, drawnAnew, frameOf, inFrame, touched } from '../geometry/t
 import { addLabel, addMemo, eraseArea, move as moveBy, setText } from '../operations/move-and-erase';
 import { addLine, setBend, setEnd } from '../operations/looks-and-lines';
 import { coalescedOf } from './words-of-scribbles';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 /* what Scribbles shows and what its events do, worked out before it is drawn */
 export function useScribbles({
@@ -129,7 +129,7 @@ export function useScribbles({
      made of (until): the document that holds the change draws them where they are. */
   const [lift, lifting] = useState<{
     ids: ReadonlySet<string>;
-    anew?: ReadonlySet<string>;
+    anew?: ReadonlySet<string> | undefined;
     until?: ScribblesDocument['objects'];
   } | null>(null);
   const placing = useRef('');
@@ -151,13 +151,13 @@ export function useScribbles({
      change was made of (until). */
   const [erasing, erase] = useState<{
     objects: ScribblesObject[];
-    marks?: ReadonlySet<string>;
+    marks?: ReadonlySet<string> | undefined;
     until?: ScribblesDocument['objects'];
   } | null>(null);
   /* The text that is typed in place (FR-034): the object it is the text of, as it is drawn meanwhile, which for a
      label or a memo that is new is one the document does not hold and is written with the look it was started with;
      and what the element that is typed in is told. */
-  const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
+  const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook | undefined; typed: Typed } | null>(null);
   /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, as on every canvas
      (common/tool/shared/select.ts); a gesture that is going on when Shift is let go ends first */
   const shift = useHeldSelect(() => ({
@@ -393,7 +393,8 @@ export function useScribbles({
   }, [current, chosen]);
   const ids = useMemo(() => marked.map(object => object.id), [marked]);
   /* a line that is selected alone: it has handles of its own */
-  const lone = marked.length === 1 && marked[0].type === 'line' ? marked[0] : null;
+  const [only, ...others] = marked;
+  const lone = only?.type === 'line' && !others.length ? only : null;
   /* the layer there is now: none once the document is another than the one its change was made of */
   const up = lift && (!lift.until || lift.until === objects) ? lift : null;
   useEffect(() => {
@@ -489,7 +490,7 @@ export function useScribbles({
     }
     const radius = eraser.size / 2 / at.current.k;
     const to = onPlane(where.x, where.y);
-    const run = doing.runs[doing.runs.length - 1];
+    const run = nth(doing.runs, doing.runs.length - 1);
     const from = first ? to : (run.path.slice(-2) as [number, number]);
     doing.at = where;
     if (first) {
@@ -661,7 +662,7 @@ export function useScribbles({
       return;
     }
     const now = after.objects.find(one => one.id === id);
-    retell({ id, object: now ? sizedBy([now], measure)[0] : null, until: objects });
+    retell({ id, object: now ? nth(sizedBy([now], measure), 0) : null, until: objects });
     const back = (): void => {
       retell(null);
     };
@@ -1138,10 +1139,10 @@ export function useScribbles({
         }
       } else if (locked) {
         return false;
-      } else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke')
+      } else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && nth(marked, 0).type !== 'stroke')
       /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
       {
-        typeInto(marked[0]);
+        typeInto(nth(marked, 0));
       } else if (arrow && ids.length && way === SELECT) {
         const far = event.shiftKey ? NUDGE_FAR : NUDGE;
         void did('move', ids, doc => moveBy(doc, ids, arrow[0] * far, arrow[1] * far));

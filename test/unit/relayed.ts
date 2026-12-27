@@ -28,9 +28,9 @@ async function requestOf(message: IncomingMessage): Promise<Request> {
   }
   const bodied = message.method !== 'GET' && message.method !== 'HEAD' && message.method !== 'OPTIONS';
   return new Request(`http://${message.headers.host}${message.url}`, {
-    method: message.method,
+    method: message.method ?? 'GET',
     headers,
-    body: bodied ? Buffer.concat(chunks) : undefined,
+    ...(bodied ? { body: Buffer.concat(chunks) } : {}),
   });
 }
 

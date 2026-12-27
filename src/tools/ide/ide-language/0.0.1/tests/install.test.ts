@@ -18,6 +18,7 @@ import type { ToolCallIo } from '../../../../../core/platform/service/tool-servi
 import { programOf, putProgram, removeProgram } from '../../../../../core/service/workspace/tool-programs';
 import { installed, installOffer, unpacked, type Installable, type InstallFile, type Unpack } from '../public';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { present } from '../../../../../core/platform/present';
 
 /* ---- archives made by the test ---------------------------------------------------------------------------------- */
 
@@ -303,7 +304,7 @@ test('what is offered names the program, its publisher, version, licence and siz
 });
 
 test('an archive is read as what it holds', () => {
-  const files = unpacked(ARCHIVES['good.tar.gz'], 'tar.gz', 'sample/bin/sample');
+  const files = unpacked(present(ARCHIVES['good.tar.gz'], "ARCHIVES['good.tar.gz']"), 'tar.gz', 'sample/bin/sample');
   assert.deepEqual(
     files.map(file => [file.path, !!file.runs]),
     [
@@ -317,7 +318,7 @@ test('an archive is read as what it holds', () => {
 });
 
 test('a download whose publisher states a SHA-512 and no size is held to that, and to the most it may be', async () => {
-  const bytes = ARCHIVES['good.tar.gz'];
+  const bytes = present(ARCHIVES['good.tar.gz'], "ARCHIVES['good.tar.gz']");
   const sha512 = createHash('sha512').update(bytes).digest('hex');
   const unsized = (more: Partial<InstallFile>): InstallFile => {
     const { bytes: _stated, sha256: _sum, ...file } = fileOf('good.tar.gz', 'tar.gz');

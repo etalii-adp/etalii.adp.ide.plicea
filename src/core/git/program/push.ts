@@ -18,6 +18,7 @@ import type { RootRead } from './status';
 import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';
 import { git } from './answers';
 import type { Within } from './within';
+import { nth } from '../../platform/present';
 
 /* the tree with no file in it, as every git has it: what a commit without a parent is compared with */
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
@@ -82,7 +83,7 @@ export async function outgoing(repository: string, state: RootRead, target: Targ
       .slice(0, COMPARED);
     if (others.length) {
       const left = await Promise.all(others.map(other => commitsOf(repository, other, state.branch)));
-      commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest), left[0]);
+      commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest), nth(left, 0));
     } else {
       commits = await git().log(repository, MOST, 0, state.branch, '');
     }

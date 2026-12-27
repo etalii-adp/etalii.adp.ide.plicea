@@ -27,7 +27,7 @@ import {
   until,
   write,
 } from '../../../../../../test/support/for-tools';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -146,7 +146,7 @@ test('what the table tool writes is the lines that changed in the file of the ta
   const table = await doc(risks);
   /* a cell that is changed is the line of its row */
   present(
-    present(present(table.rows, 'table.rows')[0], "present(table.rows, 'table.rows')[0]").cells,
+    present(table.rows[0], "present(table.rows, 'table.rows')[0]").cells,
     "present(present(table.rows, 'table.rows')[0], 'present(ta...",
   )[0] = { property: 'name', text: 'First' };
   await project.content.write(risks, structuredClone(table));
@@ -159,7 +159,7 @@ test('what the table tool writes is the lines that changed in the file of the ta
   assert.deepEqual(project.content.doc(risks), table);
   assert.equal(project.content.text(risks), await onDisk(PATH));
   /* a row that is added is one line, after the rows that are there */
-  present(table.rows, 'table.rows').push({ id: 'r3', cells: [{ property: 'name', text: 'Three' }] });
+  table.rows.push({ id: 'r3', cells: [{ property: 'name', text: 'Three' }] });
   await project.content.write(risks, structuredClone(table));
   const row = '+  - { id: r3, cells: [{ property: name, text: "Three" }] }';
   assert.deepEqual(lines(PATH).sort(), [...cell, row].sort());
@@ -224,7 +224,7 @@ test('a table of two thousand rows is read, a cell of it is changed and it is wr
   assert.equal(table.rows.length, ROWS);
   /* a cell of a row far down is changed: the file is written whole, and differs in the line of that row */
   present(
-    present(present(table.rows, 'table.rows')[1499], "present(table.rows, 'table.rows')[1499]").cells,
+    present(table.rows[1499], "present(table.rows, 'table.rows')[1499]").cells,
     "present(present(table.rows, 'table.rows')[1499], 'present...",
   )[0] = { property: 'name', text: 'Changed' };
   started = Date.now();
@@ -236,7 +236,7 @@ test('a table of two thousand rows is read, a cell of it is changed and it is wr
   assert.equal(await onDisk(PATH), LARGE.replace('"Row 1500"', '"Changed"'));
   assert.equal(git('status', '--porcelain'), ` M ${PATH}\n`);
   /* and a row that is added at its end is one line more */
-  present(table.rows, 'table.rows').push({ id: 'r2001', cells: [{ property: 'name', text: 'One more' }] });
+  table.rows.push({ id: 'r2001', cells: [{ property: 'name', text: 'One more' }] });
   await project.content.write(large, structuredClone(table));
   assert.equal(lines(PATH).length, 3);
   t.diagnostic(`a table of ${ROWS} rows was read in ${read} ms, and written with one cell changed in ${wrote} ms`);
@@ -257,7 +257,7 @@ test('a table that changed on disk shows the change, a write on the table as it 
   const four = three + '  - { id: r4, cells: [{ property: name, text: "Four" }] }\n';
   await writeFile(join(folder, PATH), four);
   present(
-    present(present(table.rows, 'table.rows')[0], "present(table.rows, 'table.rows')[0]").cells,
+    present(table.rows[0], "present(table.rows, 'table.rows')[0]").cells,
     "present(present(table.rows, 'table.rows')[0], 'present(ta...",
   )[0] = { property: 'name', text: 'First' };
   const no = await refused(project.content.write(risks, structuredClone(table)));
@@ -272,18 +272,18 @@ test('a table that changed on disk shows the change, a write on the table as it 
   const theirs = await other.item(PATH);
   const seen = await other.doc(theirs);
   assert.equal(seen.rows.length, 4);
-  present(seen.rows, 'seen.rows').push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
+  seen.rows.push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
   await other.project.content.write(theirs, structuredClone(seen));
   await until('The row of the second window', () => rows() === 5);
   const mine = await doc(risks);
-  mine.rows = present(mine.rows, 'mine.rows').filter(row => row.id !== 'r1');
+  mine.rows = mine.rows.filter(row => row.id !== 'r1');
   await project.content.write(risks, structuredClone(mine));
   await until(
     'The row that the first window took out',
     () => other.project.content.doc<KnowledgeTableDocument>(theirs)?.rows.length === 4,
   );
   assert.deepEqual(
-    present((await other.doc(theirs)).rows, '(await other.doc(theirs)).rows').map(row => row.id),
+    (await other.doc(theirs)).rows.map(row => row.id),
     ['r2', 'r3', 'r4', 'r5'],
   );
 });
@@ -296,9 +296,9 @@ test('two tables written as one are a line each in their own file and one comman
     project.content.doc<KnowledgeTableDocument>(of)?.rows.map(row => row.id);
   /* a row is made in the one table and a cell of the other names it, as a row made from a relation cell is */
   const [risk, mile] = [await doc(risks), await doc(milestones)];
-  present(mile.rows, 'mile.rows').push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
+  mile.rows.push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
   present(
-    present(present(risk.rows, 'risk.rows')[0], "present(risk.rows, 'risk.rows')[0]").cells,
+    present(risk.rows[0], "present(risk.rows, 'risk.rows')[0]").cells,
     "present(present(risk.rows, 'risk.rows')[0], 'present(risk...",
   )[0] = { property: 'name', text: 'One, before Launch' };
   const other = await second();
@@ -326,8 +326,9 @@ test('two tables written as one are a line each in their own file and one comman
   await until(
     'The two tables in the second window',
     () =>
-      other.project.content.doc<KnowledgeTableDocument>(theirs[1])?.rows.length === 3 &&
-      other.project.content.doc<KnowledgeTableDocument>(theirs[0])?.rows[0]?.cells?.[0]?.text === 'One, before Launch',
+      other.project.content.doc<KnowledgeTableDocument>(nth(theirs, 1))?.rows.length === 3 &&
+      other.project.content.doc<KnowledgeTableDocument>(nth(theirs, 0))?.rows[0]?.cells?.[0]?.text ===
+        'One, before Launch',
   );
   /* it is one command in the words it was given, and one Undo leaves the clone as it was */
   assert.equal(project.history.undoLabel, 'Add Launch to Milestones');
@@ -390,7 +391,7 @@ test('a table whose file is read-only on disk is read, and what its tool writes 
     project.status.problems.filter(problem => problem.paths.includes(PATH)),
     [],
   );
-  present(table.rows, 'table.rows').pop();
+  table.rows.pop();
   const no = await refused(project.content.write(milestones, structuredClone(table)));
   assert.deepEqual([no.code, no.message], ['read-only', `${PATH} is read-only on disk. Nothing was written.`]);
   assert.equal(await onDisk(PATH), table0('mile0000', 'Milestones', 'flag'));
@@ -425,7 +426,7 @@ test('a table whose file is read-only on disk is read, and what its tool writes 
   const glossary = await linked.item('shared/glossary.adp');
   const brought = await linked.doc(glossary);
   assert.equal(brought.rows.length, 2);
-  present(brought.rows, 'brought.rows').pop();
+  brought.rows.pop();
   /* the link follows no branch, so what it leads to is written where it is */
   await linked.project.content.write(glossary, structuredClone(brought));
   assert.notEqual(await readFile(join(root, 'parts/glossary.adp'), 'utf8'), table0('glos0000', 'Glossary'));
@@ -534,7 +535,7 @@ test('a table that was renamed, given an icon or moved while it is open takes th
       async () => project.content.text(at) === (await onDisk(path)),
     );
     const table = await doc(at);
-    present(table.rows, 'table.rows').push({ id, cells: [{ property: 'name', text: id }] });
+    table.rows.push({ id, cells: [{ property: 'name', text: id }] });
     await project.content.write(at, structuredClone(table));
     assert.ok(
       (await onDisk(path)).endsWith(`  - { id: ${id}, cells: [{ property: name, text: "${id}" }] }\n`),
@@ -555,7 +556,7 @@ test('a table that was renamed, given an icon or moved while it is open takes th
     async () => other.project.content.text(theirs) === (await onDisk('side/open-risks.adp')),
   );
   const table = await other.doc(theirs);
-  present(table.rows, 'table.rows').push({ id: 'r10', cells: [{ property: 'name', text: 'Ten' }] });
+  table.rows.push({ id: 'r10', cells: [{ property: 'name', text: 'Ten' }] });
   await other.project.content.write(theirs, structuredClone(table));
   assert.ok(
     (await onDisk('side/open-risks.adp')).endsWith('  - { id: r10, cells: [{ property: name, text: "Ten" }] }\n'),

@@ -1,5 +1,6 @@
 /* What the service of the Git History tool tells its page: the course of the history, a part of its commits, and the
    files there were at a moment. Moments are seconds since 1970. */
+import { nth } from '../../../../../core/platform/present';
 
 /** The course of a history: how many commits it has, when it began and when it was last changed, and how it is spread
     over that time, which is cut in equal parts. */
@@ -78,7 +79,7 @@ export function courseOf(head: string, commits: readonly Moment[]): Course {
   let index = 0;
   for (let part = 0; part < parts; part++) {
     const from = first + ((last - first) * part) / parts;
-    while (index < commits.length && commits[index].at < from) {
+    while (index < commits.length && nth(commits, index).at < from) {
       index++;
     }
     starts.push(index);

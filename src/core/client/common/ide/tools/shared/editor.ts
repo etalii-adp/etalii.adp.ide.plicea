@@ -25,7 +25,7 @@ import { state, toolChanged } from '../../state';
 import { inspect, uninspect } from '../../open';
 import { takesEdits } from '../../edits';
 import { $maybe, draw } from '../../../dom';
-import { present, nonEmpty } from '../../../../../platform/present';
+import { nonEmpty, nth, present } from '../../../../../platform/present';
 import { toolboxPart } from '../../given-parts';
 
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
@@ -124,7 +124,7 @@ export function editor<T>(tool: {
         if (elements.length > 1) {
           return several(elements, area, item);
         }
-        return elements.length ? tool.sheet(now, elements[0], sheets(area, item)) : null;
+        return elements.length ? tool.sheet(now, nth(elements, 0), sheets(area, item)) : null;
       }
       return tool.sheet(now, view.picked, sheets(area, item));
     };

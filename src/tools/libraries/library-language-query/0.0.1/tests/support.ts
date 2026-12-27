@@ -13,6 +13,7 @@ import type { WorkAnswered, WorkAsked } from '../../../../../core/platform/servi
 import { heard, hostOf, type Heard } from '../../../../ide/ide-language/0.0.1/tests/support';
 
 import type { QueryAsked, QueryPosition } from '../public';
+import { nth } from '../../../../../core/platform/present';
 
 export { heard, type Heard };
 
@@ -106,9 +107,9 @@ export const asking = (ask: AskWork): Asking => {
       const offered = (await asked('complete', text, { position, ...more })) as Offered[];
       return new Map(
         offered.map(({ label, textEdit: { range, newText } }) => {
-          const line = text.split('\n')[range.start.line];
+          const line = nth(text.split('\n'), range.start.line);
           const after = `${line.slice(0, range.start.character)}${newText}${line.slice(range.end.character)}`;
-          return [label, after.split('\n')[0]];
+          return [label, nth(after.split('\n'), 0)];
         }),
       );
     },
@@ -140,7 +141,7 @@ export function placed(marked: string): { readonly text: string; readonly positi
   const before = marked.slice(0, at).split('\n');
   return {
     text: marked.slice(0, at) + marked.slice(at + 1),
-    position: { line: before.length - 1, character: before[before.length - 1].length },
+    position: { line: before.length - 1, character: nth(before, before.length - 1).length },
   };
 }
 

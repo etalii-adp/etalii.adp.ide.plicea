@@ -41,6 +41,7 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, connectionMiddle, connectionPath, outOf, into, titleOf, useTimeGrid } from './opened';
 import { useTimeRuler } from './drawn-timeline';
 import { useTimeline } from './use-timeline';
+import { nth } from '../../../../../core/platform/present';
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
    for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
@@ -258,7 +259,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                 if (from < 0 || to < 0) {
                   return '';
                 }
-                const [a, b] = [outOf(boxes[from]), into(boxes[to])];
+                const [a, b] = [outOf(nth(boxes, from)), into(nth(boxes, to))];
                 const on = selecting.on(connectionKey(i));
                 return (
                   <>
@@ -282,14 +283,14 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                   <path
                     class="hit"
                     data-link={connectionKey(i)}
-                    d={connectionPath(outOf(boxes[from]), into(boxes[to]))}
+                    d={connectionPath(outOf(nth(boxes, from)), into(nth(boxes, to)))}
                     onPointerDown={selecting.press(connectionKey(i))}
                   />
                 );
               })}
             </svg>
             {doc.elements.map((element, i) => {
-              const box = boxes[i];
+              const box = nth(boxes, i);
               const key = elementKey(i);
               const finding = findingOf.get(key);
               const on = selecting.on(key);

@@ -35,8 +35,8 @@ test('the line of a shape is as wide at every size, and its corners are as round
   const small = shapeLook(shape('basic/rounded-rectangle', { size: 3, width: 20, height: 10 }));
   const large = shapeLook(shape('basic/rounded-rectangle', { size: 3, width: 2000, height: 1000 }));
   assert.deepEqual([small?.width, large?.width], [3, 3]);
-  assert.deepEqual(small?.forms[0].form, { is: 'rect', x: 0, y: 0, width: 20, height: 10, rx: 1.8 });
-  assert.deepEqual(large?.forms[0].form, { is: 'rect', x: 0, y: 0, width: 2000, height: 1000, rx: 180 });
+  assert.deepEqual(small?.forms[0]?.form, { is: 'rect', x: 0, y: 0, width: 20, height: 10, rx: 1.8 });
+  assert.deepEqual(large?.forms[0]?.form, { is: 'rect', x: 0, y: 0, width: 2000, height: 1000, rx: 180 });
 });
 
 test('a shape has its fill, of the palette or a value, its line colour, its size and its stroke type', () => {
@@ -48,8 +48,8 @@ test('a shape has its fill, of the palette or a value, its line colour, its size
     forms: [{ form: { is: 'ellipse', cx: 100, cy: 50, rx: 100, ry: 50 }, fill: 'var(--yellow)' }],
   });
   assert.ok(look.dashes);
-  assert.equal(shapeLook(shape('basic/ellipse', { fill: '#12ab34' }))?.forms[0].fill, '#12ab34');
-  assert.equal(shapeLook(shape('basic/ellipse', { fill: 'none' }))?.forms[0].fill, 'none');
+  assert.equal(shapeLook(shape('basic/ellipse', { fill: '#12ab34' }))?.forms[0]?.fill, '#12ab34');
+  assert.equal(shapeLook(shape('basic/ellipse', { fill: 'none' }))?.forms[0]?.fill, 'none');
   assert.equal(shapeLook(shape('basic/ellipse', { dash: 'dotted', size: 4 }))?.dashes, dashesOf('dotted', 4, 'round'));
 });
 

@@ -6,12 +6,13 @@ import type { Access, MibObject } from '../document';
 import { mibParser } from './mib-grammar';
 import type { Mib } from './mib';
 import { ROW_STATUS } from './values';
+import { nth, present } from '../../../../../core/platform/present';
 
 export interface MibRead {
   readonly module: string;
   readonly objects: MibObject[];
   /** the names whose numbers are not known, with the modules they come from */
-  readonly missing: ReadonlyArray<{ readonly name: string; readonly module?: string }>;
+  readonly missing: ReadonlyArray<{ readonly name: string; readonly module?: string | undefined }>;
 }
 /** The most objects that are taken from one file. */
 export const MOST_OBJECTS = 5000;
@@ -20,7 +21,7 @@ const MOST_ABOUT = 240;
 type One = Token | Tree;
 interface Known {
   readonly is: string;
-  readonly values?: string;
+  readonly values?: string | undefined;
 }
 const TRUTH = 'true=1, false=2';
 /* the types and the textual conventions nearly every module uses */
@@ -134,7 +135,7 @@ function syntaxAt(parts: readonly One[], from: number, types: ReadonlyMap<string
   const isTwo = (first === 'OCTET' && second === 'STRING') || (first === 'OBJECT' && second === 'IDENTIFIER');
   const name = isTwo ? `${first} ${second}` : first;
   at += isTwo ? 2 : 1;
-  const known = types.get(name) ?? (Object.hasOwn(TYPES, name) ? TYPES[name] : { is: 'value' });
+  const known = types.get(name) ?? (Object.hasOwn(TYPES, name) ? present(TYPES[name], 'TYPES[name]') : { is: 'value' });
   const next = parts[at];
   if (next instanceof Tree) {
     const values = isBraces(next) && known.is === 'integer' ? valuesIn(next) : '';
@@ -221,7 +222,7 @@ function numberOf(braces: Tree, known: (name: string) => string | undefined): { 
   let oid = '';
   const parts = inside(braces);
   for (let at = 0; at < parts.length; at++) {
-    const one = parts[at];
+    const one = nth(parts, at);
     if (one instanceof Tree) {
       continue;
     }

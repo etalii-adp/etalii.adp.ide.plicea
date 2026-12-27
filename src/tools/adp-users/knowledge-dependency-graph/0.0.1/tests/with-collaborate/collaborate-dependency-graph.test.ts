@@ -20,7 +20,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
 const graph = (): DependencyDocument => ({
@@ -52,14 +52,14 @@ test('a dependency graph is its objects and back, and one whose ids cannot be sh
   /* a node whose id is held twice, or has a space in it, gets a new one, and what named it by the one with the space
      names it by its new one */
   const odd = graph();
-  odd.elements[1].id = 'identity service';
-  odd.relations[0].to = 'identity service';
-  odd.elements[2].id = 'api';
+  nth(odd.elements, 1).id = 'identity service';
+  nth(odd.relations, 0).to = 'identity service';
+  nth(odd.elements, 2).id = 'api';
   assert.equal(dependenciesNeedIds(odd), true);
   const given = dependencyDocOf(sharedOf(odd));
   assert.equal(dependenciesNeedIds(given), false);
-  assert.equal(given.relations[0].to, given.elements[1].id);
-  assert.notEqual(given.elements[2].id, 'api');
+  assert.equal(nth(given.relations, 0).to, nth(given.elements, 1).id);
+  assert.notEqual(nth(given.elements, 2).id, 'api');
   /* what a graph cannot hold is no object */
   assert.equal(dependencyOfLine('{"id":"n.a","t":"n","order":0,"label":"A","x":0,"row":0.5}'), undefined);
   assert.equal(dependencyOfLine('{"id":"n.a","t":"n","order":0,"label":"A","x":0,"row":0,"state":"late"}'), undefined);
@@ -103,7 +103,7 @@ test('Undo of a move puts the node back where it was', () => {
   const after = applied(before, change, DEPENDENCY_LINES);
   const taken = steps.undo('ana', after);
   assert.ok('change' in taken);
-  const back = dependencyDocOf(applied(after, taken.change, DEPENDENCY_LINES)).elements[0];
+  const back = nth(dependencyDocOf(applied(after, taken.change, DEPENDENCY_LINES)).elements, 0);
   assert.deepEqual([back.x, back.row], [0, 0]);
 });
 
@@ -170,14 +170,14 @@ test('a dependency graph from before is shared: it is written once as one of now
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames the goal while Bo adds a node the design depends on and the host moves the design a row down */
   const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
-  renamed.elements[0].label = 'Agree on the goal';
+  nth(renamed.elements, 0).label = 'Agree on the goal';
   ana.collaboration.changed(renamed, 'Change');
   const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.elements.push({ id: 'research', label: 'Research', x: 480, row: 1 });
-  grown.relations.push({ id: 'r9', from: grown.elements[1].id, to: 'research' });
+  grown.relations.push({ id: 'r9', from: nth(grown.elements, 1).id, to: 'research' });
   bo.collaboration.changed(grown, 'Change');
   const moved = structuredClone(host.doc());
-  moved.elements[1].row = 1;
+  nth(moved.elements, 1).row = 1;
   await present(host.hostings.of(GRAPH), 'host.hostings.of(GRAPH)').collaboration.hostChanged(moved, 'Change');
   await settle();
   assert.deepEqual(

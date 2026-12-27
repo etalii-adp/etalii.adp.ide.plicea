@@ -3,6 +3,7 @@ import { LineCounter, type Node, Pair, Scalar, YAMLMap, YAMLSeq, isMap, parseDoc
 import type { KeptSettings } from '../platform/adp-file';
 import { type Read, Unreadable, fail, pairsOf } from './pairs-of';
 import { scalar } from './settings';
+import { nth } from '../platform/present';
 
 /* The settings of a file, as they are kept. */
 export function keptSettingsOf(node: Node | null | undefined): KeptSettings {
@@ -204,7 +205,7 @@ function rootOf(source: string, lines: LineCounter): Node | null {
   }
   const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
   if (document.errors.length) {
-    fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    fail(`It is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}`);
   }
   return document.contents;
 }
