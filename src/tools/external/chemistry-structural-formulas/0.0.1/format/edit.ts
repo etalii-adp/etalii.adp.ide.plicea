@@ -22,7 +22,6 @@ import {
   sproutAngle,
 } from './place-missing';
 import {
-  atomIn,
   bondBetween,
   bondIn,
   bondLengthOf,
@@ -648,8 +647,10 @@ export function atomOfKey(structure: Structure, key: string): { molecule: Molecu
   if (parts?.what !== 'atom') {
     return undefined;
   }
-  const found = atomIn(structure, parts.id);
-  return found && found.molecule.id === parts.molecule ? found : undefined;
+  /* an atom without an id is called by its place in its molecule, as one of every other is */
+  const molecule = structure.molecules.find(one => one.id === parts.molecule);
+  const atom = molecule?.atoms.find(one => one.id === parts.id);
+  return molecule && atom ? { molecule, atom } : undefined;
 }
 /** The bond of an element of the designer, where it names one. */
 export function bondOfKey(structure: Structure, key: string): { molecule: Molecule; bond: Bond } | undefined {

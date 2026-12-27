@@ -3,7 +3,13 @@ import { type PrimGroup, groupOf, labelOf } from '../../usd/schema';
 import { type UsdLayer, type UsdPrim, assetsOf, metaOf, numbersOf, propertyOf, textsOf } from '../../usd/read';
 import { type Box, type Moment, type Row, shown, typedNumber, why } from '../adapter';
 import { eachPrim, parentPath, readUsd } from '../../usd/read-usd';
-import { type PropGroup, type PropRow, type Sheets, numbered } from '../../../../../../core/client/common/tool/kit';
+import {
+  type Named,
+  type PropGroup,
+  type PropRow,
+  type Sheets,
+  numbered,
+} from '../../../../../../core/client/common/tool/kit';
 import { type Edited, addPrim, freeName, numberSaid } from '../../usd/prims';
 import { setProperty } from '../../usd/materials';
 import { placePrim, referTo } from '../../usd/edit';
@@ -63,14 +69,14 @@ export const flat = (layer: UsdLayer, takes: (prim: UsdPrim) => boolean): Row[] 
 /* a change of the text of the layer by one of the edits, which says in the Problems why it cannot be made */
 export function edit(
   sheets: Pick<Sheets<Box>, 'change' | 'host' | 'item'>,
-  by: (text: string) => Edited,
+  by: (text: string, named: Named) => Edited,
   pick = true,
 ): void {
   let picked: string | undefined;
   void sheets
     .change(
-      box => {
-        const edited = by(box.text);
+      (box, where) => {
+        const edited = by(box.text, where);
         box.text = edited.text;
         picked = edited.paths[0];
       },
@@ -79,6 +85,15 @@ export function edit(
     .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, why(error));
     });
+}
+
+/** The same of one prim, by the path it has now. */
+export function editPrim(
+  sheets: Pick<Sheets<Box>, 'change' | 'host' | 'item'>,
+  prim: UsdPrim,
+  by: (text: string, path: string, named: Named) => Edited,
+): void {
+  edit(sheets, (text, named) => by(text, named.one(prim.path), named));
 }
 
 /* the lines a new prim of the Toolbox starts with, by its entry */
@@ -271,7 +286,7 @@ export function placing(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean, cod
     return ['Place', [['', 'Its place is written in a way of its own: it is changed in the text of the file.']]];
   }
   const to = (part: keyof Simple) => (values: [number, number, number]) => {
-    edit(sheets, text => placePrim(text, prim.path, { [part]: values }, times.length ? code : undefined));
+    editPrim(sheets, prim, (text, path) => placePrim(text, path, { [part]: values }, times.length ? code : undefined));
   };
   return [
     times.length ? `Place at time code ${numberSaid(code)}` : 'Place',

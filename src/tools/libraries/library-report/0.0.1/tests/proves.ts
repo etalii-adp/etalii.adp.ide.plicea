@@ -4,6 +4,7 @@
    them for their own format, and run each as a test. */
 import assert from 'node:assert/strict';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
+import { followItems, inList } from '../client/follow';
 import { present } from '../../../../../core/platform/present';
 import {
   asKind,
@@ -92,6 +93,33 @@ export function proofsOf({
     const kinds = [...format.read(example).items.values()].map(one => one.kind);
     assert.ok(kinds.includes('chart') && kinds.includes('table') && kinds.includes('text'));
   });
+
+  proofs.set(
+    'an item without a name is found again when somebody else took another away, and a list by what it holds',
+    () => {
+      /* as a program that names nothing writes it */
+      const text = example.replace(/ (?:uuid|(?<=<(?:Textbox|Chart|Tablix|Line|Image|Rectangle) )Name)="[^"]*"/g, '');
+      const items = (of: string) => format.read(of).items;
+      const says = (of: string, key: string | undefined): string => {
+        const { kind, box } = present(items(of).get(key ?? ''), key ?? 'an item');
+        return JSON.stringify({ kind, box });
+      };
+      const keys = [...items(text).keys()];
+      assert.ok(keys.length > 2 && keys.every(key => key.includes('@')), keys.join(' '));
+      const [first, ...others] = keys;
+      const now = write.remove(text, [present(first, 'an item')]);
+      const { at } = followItems(format)({ text }, { text: now });
+      assert.equal(at(present(first, 'an item')), undefined);
+      assert.deepEqual(
+        others.map(key => says(now, at(key))),
+        others.map(key => says(text, key)),
+      );
+      const without = (all: string[], place: number): string[] => all.filter((_one, index) => index !== place);
+      assert.deepEqual(inList(['a', 'b', 'c'], ['new', 'a', 'b', 'c'], 1, without), ['new', 'a', 'c']);
+      assert.deepEqual(inList(['a', 'b', 'c'], ['a', 'c'], 1, without), ['a', 'c']);
+      assert.deepEqual(inList(['a', 'b', 'c'], ['a', 'B', 'c'], 1, without), ['a', 'c']);
+    },
+  );
 
   proofs.set('a file that is no XML is said with its line, and never thrown', async () => {
     const [said] = await checked({ text: '<Report>\n<Body></Report>' });

@@ -13,13 +13,14 @@ import {
 } from '../../../tool/parts';
 import { type VNode, h } from 'preact';
 import type { Choice, DeepReadonly, Edits, Falsy, Item, PropGroup, PropSheet, ToolboxGroup } from '../../types';
-import { followMarks, meantFor, placed } from './followed';
+import { followMarks, namedBy, placed, unlessGone } from './followed';
+import { documentsOf } from './documents';
 import { SELECT, idsOf, pickedOf } from '../../../tool/shared/select/held-select';
 import type { ToolHost } from '../../../../contract/host-shell';
 import type { Followed } from '../../../../contract/contract';
 import { byId, everyItem, lockedWhy, unwritable } from '../../model';
 import { openedProject } from '../../storage';
-import { edit, editSeveral, higher, led, openNow, shownAs, unread, unreadable, waiting } from '../shared';
+import { higher, led, openNow, shownAs, unread, unreadable, waiting } from '../shared';
 import { state, toolChanged } from '../../state';
 import { inspect, uninspect } from '../../open';
 import { takesEdits } from '../../edits';
@@ -43,6 +44,7 @@ export function editor<T>(tool: {
   empty: () => T;
   /* where the elements went when the document changed, for a tool that names them by their place in it */
   follow?: Followed<T>;
+  asks?: boolean;
   /* the document is the text of the file, as NATO Vector Graphics data is (KINDS' text): the tool reads and changes it
      as { text }, and a change is written as the text it made, merged with what reached the file meanwhile */
   text?: boolean;
@@ -80,46 +82,11 @@ export function editor<T>(tool: {
     host: null as unknown as ToolHost,
   }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
-  /* the document of an item as the tool reads it: a text as { text }, the same object for as long as the text is */
-  const boxed = new Map<string, { text: string; box: T }>();
-  const docOf = (item: Item): DeepReadonly<T> | null | undefined => {
-    if (!tool.text) {
-      return openedProject().content.doc<T>(item);
-    }
-    const text = openedProject().content.doc<unknown>(item);
-    if (text === undefined || text === null) {
-      return text;
-    }
-    const said = typeof text === 'string' ? text : '';
-    let kept = boxed.get(item.id);
-    if (kept?.text !== said) {
-      const box: object = { text: said };
-      kept = { text: said, box: box as T };
-      boxed.set(item.id, kept);
-    }
-    return kept.box as DeepReadonly<T>;
-  };
+  const { docOf, follow, changed } = documentsOf<T>(tool);
   type Doc = DeepReadonly<T>;
   /* what a view marked is of the document as it is now */
   const followed = (view: ReturnType<typeof views>, item: Item): void => {
-    followMarks<T>(view, docOf(item), tool.follow);
-  };
-  /* Changes the document, as a change meant for the one the tool was drawn with: a text as the text the tool made of
-     it, merged with what reached it since. */
-  const changed = (item: Item, drawn: Doc | null | undefined, by: (doc: T) => void): Promise<unknown> => {
-    const earlier = meantFor(drawn, tool.follow);
-    if (!tool.text) {
-      return edit(item, tool.empty(), by, item, earlier);
-    }
-    return editSeveral(() => {
-      const now = docOf(item);
-      const was = now ? (earlier(now) as { text: string } | undefined) : undefined;
-      const from = was ? was.text : openedProject().content.doc<unknown>(item);
-      const before = typeof from === 'string' ? from : (tool.empty() as { text: string }).text;
-      const box = { text: before };
-      by(box as T);
-      return box.text === before ? undefined : [{ item, doc: box.text, from: before }];
-    }, 'Change');
+    followMarks<T>(view, docOf(item), follow);
   };
   /* the elements that are selected, of those the document still has */
   const selectedIn = (now: DeepReadonly<T>, item: Item, area: HTMLElement): string[] =>
@@ -137,7 +104,7 @@ export function editor<T>(tool: {
         ...(now && tool.selection?.several ? tool.selection.several(now, elements, given) : []),
         removes(
           `the ${elements.length} selected`,
-          () => void changes(doc => tool.selection?.remove(doc, elements), ''),
+          () => void changes((doc, named) => tool.selection?.remove(doc, named.all(elements)), ''),
           locked,
         ),
       ],
@@ -182,8 +149,10 @@ export function editor<T>(tool: {
     (area: HTMLElement, item: Item, drawn: Doc | null | undefined): Change<T> =>
     (by, pick, name) => {
       let made: Doc | null | undefined;
-      return changed(item, drawn, doc => {
-        by(doc);
+      let marks = typeof pick === 'string' ? pick : undefined;
+      return changed(item, drawn, (doc, at) => {
+        marks = marks && pickedOf(idsOf(marks).flatMap(element => at(element) ?? []));
+        by(doc, namedBy(at));
         made = doc as DeepReadonly<T>;
       }).then(() => {
         const view = views(area);
@@ -191,9 +160,9 @@ export function editor<T>(tool: {
           return;
         }
         followed(view, item);
-        const to = typeof pick === 'function' ? pick() : pick;
+        const to = typeof pick === 'function' ? pick() : marks;
         if (to !== undefined) {
-          view.picked = placed(to, made, docOf(item), tool.follow);
+          view.picked = placed(to, made, docOf(item), follow);
         }
         inspectPicked(area, item);
         paint(area, item);
@@ -204,7 +173,7 @@ export function editor<T>(tool: {
           view.renaming = view.picked;
           paint(area, item);
         }
-      });
+      }, unlessGone);
     };
   const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
     host: views(area).host,
@@ -248,14 +217,14 @@ export function editor<T>(tool: {
         up: higher(item),
         pick: element => {
           followed(view, item);
-          view.picked = placed(element, doc, docOf(item), tool.follow);
+          view.picked = placed(element, doc, docOf(item), follow);
           inspectPicked(area, item);
           paint(area, item);
         },
         renaming: () => (view.shows === item.id && view.renaming) || null,
         rename: element => {
           followed(view, item);
-          view.renaming = element ? placed(element, doc, docOf(item), tool.follow) : '';
+          view.renaming = element ? placed(element, doc, docOf(item), follow) : '';
         },
       }),
     );
@@ -285,7 +254,7 @@ export function editor<T>(tool: {
     const elements = now ? selectedIn(now, item, area) : [];
     const select = (to: readonly string[]): void => {
       followed(views(area), item);
-      views(area).picked = placed(pickedOf(to), now, docOf(item), tool.follow);
+      views(area).picked = placed(pickedOf(to), now, docOf(item), follow);
       inspectPicked(area, item);
       paint(area, item);
     };
@@ -299,7 +268,7 @@ export function editor<T>(tool: {
       remove:
         why ||
         (elements.length
-          ? () => void change(area, item, now)(doc => tool.selection?.remove(doc, elements), '')
+          ? () => void change(area, item, now)((doc, named) => tool.selection?.remove(doc, named.all(elements)), '')
           : 'Nothing is selected'),
     };
   };

@@ -122,8 +122,8 @@ jobs:
             tests: npm run test:workspace:3
           # the walks of the pages on every backend, and the rest of test/e2e/run.mjs, in four parts; the walks on the
           # browser, the wire and a WebSocket only where they can find something (E2E_SKIP_WALKS, below); after them, in
-          # part 1 the menus, the dialogs and the prompt queue, and in part 3 the documents of text and pictures
-          # and the reports
+          # part 1 the menus, the dialogs and the prompt queue, in part 2 two people in one file of another program, and
+          # in part 3 the documents of text and pictures and the reports
           - part: pages 1
             tests: >-
               E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=1/4 node test/e2e/run.mjs &&
@@ -136,7 +136,9 @@ jobs:
               node test/e2e/prompt-queue.mjs &&
               node test/e2e/prompt-queue-collaborate.mjs
           - part: pages 2
-            tests: E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs
+            tests: >-
+              E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=2/4 node test/e2e/run.mjs &&
+              node test/e2e/files-collaborate.mjs
           - part: pages 3
             tests: >-
               E2E_SKIP="online clone:$E2E_SKIP_WALKS" E2E_SHARD=3/4 node test/e2e/run.mjs &&

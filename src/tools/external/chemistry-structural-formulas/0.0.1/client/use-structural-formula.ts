@@ -9,6 +9,7 @@ import {
 } from './opened';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
+  type DeepReadonly,
   KEYS,
   type KeyScope,
   type MenuEntry,
@@ -24,10 +25,14 @@ import {
   take,
   thingAt,
   toggled,
+  useFollowed,
   useHeldSelect,
   wayOfKey,
 } from '../../../../../core/client/common/tool/kit';
-import { edited, readOf, saidOf } from './shared';
+import type { CmlBox } from '../document';
+import { changesOf } from './changes';
+import { followElements, targetNow } from './follow';
+import { readOf } from './shared';
 import { perhaps, present, nonEmpty } from '../../../../../core/platform/present';
 import { type Drawing, drawingOf, fromPlane, snapped } from './geometry';
 import { ERASE, WAYS, type WayOf, elementOfKey, wayOf } from './toolbox';
@@ -75,10 +80,13 @@ export function useStructuralFormula({
   );
   const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
-  const [moving, move] = useState<Moving | null>(null);
+  const [moving, move] = useFollowed<CmlBox, Moving | null>(
+    { doc, follow: followElements, first: null },
+    (was, at) => was && { ...was, keys: was.keys.flatMap(key => at(key) ?? []) },
+  );
   const [band, drawBand] = useState<Band | null>(null);
   /* the atom or bond the pointer is over, which the keys work on */
-  const hovered = useRef<string | null>(null);
+  const hovered = useRef<{ key: string; of: DeepReadonly<CmlBox> } | null>(null);
   const held = useHeldSelect(() => ({
     way: way ?? SELECT,
     locked,
@@ -148,23 +156,7 @@ export function useStructuralFormula({
   const chosen: WayOf = (!locked && wayOf(way)) || { what: 'select' };
   const no = locked ? 'The structural formula cannot be changed.' : null;
 
-  /* changes the formula by an operation on its structure, as one step of Undo; what it answers is selected */
-  const run = (operation: (structure: Structure) => unknown, keep?: string): void => {
-    if (locked) {
-      return;
-    }
-    let made: unknown;
-    void change(
-      box => {
-        const done = edited(box.text, operation);
-        made = done.made;
-        box.text = done.text;
-      },
-      () => (typeof made === 'string' ? made : (keep ?? picked)),
-    ).catch((error: unknown) => {
-      host.problems.failed(item, saidOf(error));
-    });
-  };
+  const run = changesOf({ change, host, item, locked, picked });
   const surfaceOf = (): HTMLElement | null => plane.current;
   const pointOf = (event: { clientX: number; clientY: number }): Point =>
     onPlane(present(surfaceOf(), 'surfaceOf()'), { x: event.clientX, y: event.clientY });
@@ -207,8 +199,8 @@ export function useStructuralFormula({
             if (went) {
               swallowClick();
               const [dx, dy] = went;
-              run(structure => {
-                for (const { atom } of atomsOfKeys(structure, keys)) {
+              run((structure, named) => {
+                for (const { atom } of atomsOfKeys(structure, named.all(keys))) {
                   atom.x += dx / base.scale;
                   atom.y -= dy / base.scale;
                 }
@@ -221,7 +213,9 @@ export function useStructuralFormula({
               }
               return;
             }
-            run(structure => usedOn(structure, chosen, isAtom ? { atom: key } : { bond: key }));
+            run((structure, named) =>
+              usedOn(structure, chosen, targetNow(isAtom ? { atom: key } : { bond: key }, named)),
+            );
           },
           cancel: () => {
             move(null);
@@ -251,10 +245,12 @@ export function useStructuralFormula({
           const was = target;
           if (was) {
             swallowClick();
-            run(structure => drawnFrom(structure, chosen, key, was));
+            run((structure, named) =>
+              drawnFrom(structure, chosen, named.one(key), 'atom' in was ? { atom: named.one(was.atom) } : was),
+            );
             return;
           }
-          run(structure => usedOn(structure, chosen, { atom: key }));
+          run((structure, named) => usedOn(structure, chosen, { atom: named.one(key) }));
         },
         cancel: () => {
           drawBand(null);
@@ -299,7 +295,7 @@ export function useStructuralFormula({
     });
   };
   const over = (key: string | null): void => {
-    hovered.current = key;
+    hovered.current = key === null ? null : { key, of: doc };
   };
 
   /* the keys: over an atom or a bond they work on it; else a way by its key, and Escape selects nothing */
@@ -309,14 +305,14 @@ export function useStructuralFormula({
     commands: () => (selecting.ids.length ? actions(selecting.ids) : []),
     keys: event => {
       const control = event.ctrlKey || event.metaKey || event.altKey;
-      const on = hovered.current;
+      const on = hovered.current && followElements(hovered.current.of, doc).at(hovered.current.key);
       if (on && !control && !locked && event.key.length === 1) {
         const parts = partsOf(on);
         const element = parts?.what === 'atom' ? elementOfKey(event.key) : undefined;
         const known = nonEmpty(element) ?? /^[123+=-]$/.test(event.key);
         if (parts && parts.what !== 'molecule' && known) {
           const target = parts.what === 'atom' ? { atom: on } : { bond: on };
-          run(structure => keyedOn(structure, event.key, target, element));
+          run((structure, named) => keyedOn(structure, event.key, targetNow(target, named), element));
           return true;
         }
       }
@@ -370,8 +366,8 @@ export function useStructuralFormula({
     const doing =
       <More extends unknown[]>(work: Work<More>, ...more: More) =>
       () => {
-        run(structure => {
-          work(structure, keys, ...more);
+        run((structure, named) => {
+          work(structure, named.all(keys), ...more);
         }, pickedOf(keys));
       };
     return [
@@ -393,9 +389,9 @@ export function useStructuralFormula({
         icon: 'check',
         disabled: no,
         action: () => {
-          run(structure => {
-            for (const id of molecules) {
-              cleanUp(structure, id);
+          run((structure, named) => {
+            for (const key of named.all(molecules.map(moleculeKey))) {
+              cleanUp(structure, present(partsOf(key), 'the molecule').molecule);
             }
           }, pickedOf(keys));
         },
@@ -431,7 +427,7 @@ export function useStructuralFormula({
         icon: 'unfold',
         disabled: no,
         action: () => {
-          run(structure => void showHydrogens(structure, keys), pickedOf(keys));
+          run((structure, named) => void showHydrogens(structure, named.all(keys)), pickedOf(keys));
         },
       },
       {
@@ -455,8 +451,8 @@ export function useStructuralFormula({
         icon: 'trash',
         disabled: no,
         action: () => {
-          run(structure => {
-            removeParts(structure, keys);
+          run((structure, named) => {
+            removeParts(structure, named.all(keys));
           }, '');
         },
       },

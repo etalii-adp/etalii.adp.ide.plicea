@@ -3,7 +3,14 @@
    which way round it is; of a molecule its title and what a chemist reads from it (molecular formula, molar mass, exact
    mass, rings, degree of unsaturation and its SMILES), and Clean Up, the hydrogens drawn or folded in, flipping and
    turning it; of several selected the same changes for all of them. */
-import type { Choice, PropGroup, Sheets } from '../../../../../core/client/common/tool/kit';
+import {
+  type Choice,
+  type Named,
+  type PropGroup,
+  type Sheets,
+  idsOf,
+  pickedOf,
+} from '../../../../../core/client/common/tool/kit';
 import { SYMBOLS } from '../format/elements';
 import type { CmlBox } from '../document';
 import type { Structure } from '../format/model';
@@ -37,18 +44,20 @@ export const ELEMENT_CHOICES: readonly Choice[] = SYMBOLS.map((symbol): Choice =
     Problems. */
 export function changeBy(
   sheets: Pick<Sheets<CmlBox>, 'host' | 'item' | 'change'>,
-  operation: (structure: Structure) => unknown,
+  operation: (structure: Structure, named: Named) => unknown,
   pick?: string,
 ): Promise<void> {
   let made: unknown;
+  let kept = '';
   return sheets
     .change(
-      box => {
-        const done = edited(box.text, operation);
+      (box, named) => {
+        const done = edited(box.text, structure => operation(structure, named));
         made = done.made;
+        kept = pickedOf(idsOf(pick ?? '').flatMap(key => named.at(key) ?? []));
         box.text = done.text;
       },
-      () => (typeof made === 'string' ? made : (pick ?? '')),
+      () => (typeof made === 'string' ? made : kept),
     )
     .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));
@@ -61,7 +70,7 @@ export const fixed = (value: number, places = 2): string => value.toFixed(places
 /* the rows that change the shape of what is selected: Clean Up, the hydrogens, flipping and turning */
 export function shapeGroups(
   keys: readonly string[],
-  run: (operation: (structure: Structure) => unknown, pick?: string) => void,
+  run: (operation: (structure: Structure, named: Named) => unknown, pick?: string) => void,
   locked: boolean,
 ): Array<PropGroup | Falsy> {
   const picked = keys.join(' ');
@@ -75,8 +84,13 @@ export function shapeGroups(
             action: 'Clean up',
             icon: 'check',
             run: () => {
-              run(now => {
-                for (const id of new Set(keys.map(key => partsOf(key)?.molecule).filter(Boolean))) {
+              run((now, named) => {
+                for (const id of new Set(
+                  named
+                    .all(keys)
+                    .map(key => partsOf(key)?.molecule)
+                    .filter(Boolean),
+                )) {
                   cleanUp(now, present(id, 'id'));
                 }
               }, picked);
@@ -89,8 +103,8 @@ export function shapeGroups(
             action: 'Flip left to right',
             icon: 'relation',
             run: () => {
-              run(now => {
-                flipParts(now, keys, true);
+              run((now, named) => {
+                flipParts(now, named.all(keys), true);
               }, picked);
             },
           },
@@ -101,8 +115,8 @@ export function shapeGroups(
             action: 'Flip top to bottom',
             icon: 'relation',
             run: () => {
-              run(now => {
-                flipParts(now, keys, false);
+              run((now, named) => {
+                flipParts(now, named.all(keys), false);
               }, picked);
             },
           },
@@ -113,8 +127,8 @@ export function shapeGroups(
             action: 'Turn 30° left',
             icon: 'up',
             run: () => {
-              run(now => {
-                rotateParts(now, keys, 30);
+              run((now, named) => {
+                rotateParts(now, named.all(keys), 30);
               }, picked);
             },
           },
@@ -125,8 +139,8 @@ export function shapeGroups(
             action: 'Turn 30° right',
             icon: 'up',
             run: () => {
-              run(now => {
-                rotateParts(now, keys, -30);
+              run((now, named) => {
+                rotateParts(now, named.all(keys), -30);
               }, picked);
             },
           },
@@ -137,7 +151,7 @@ export function shapeGroups(
             action: 'Draw the hydrogens',
             icon: 'plus',
             run: () => {
-              run(now => void showHydrogens(now, keys), picked);
+              run((now, named) => void showHydrogens(now, named.all(keys)), picked);
             },
           },
         ],
@@ -147,8 +161,8 @@ export function shapeGroups(
             action: 'Fold in the hydrogens',
             icon: 'minus',
             run: () => {
-              run(now => {
-                hideHydrogens(now, keys);
+              run((now, named) => {
+                hideHydrogens(now, named.all(keys));
               }, picked);
             },
           },

@@ -35,7 +35,7 @@ export class Viewport {
   private mode: HandleMode = 'select';
   private asked = false;
   private gone = false;
-  private dragging = false;
+  dragging = false;
   /* runs before a frame is drawn while something plays */
   private ticking: ((seconds: number) => void) | null = null;
   private last = 0;

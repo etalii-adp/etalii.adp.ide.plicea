@@ -101,6 +101,9 @@ export interface HostShell {
     empty: () => T;
     /* where the elements went when the document changed, for a tool that names them by their place in it (followIds) */
     follow?: Followed<T>;
+    /* its changes ask what their elements are called by now (Named), so each is made of the document as it is, and none
+       of the one the tool was drawn with */
+    asks?: boolean;
     /* the document is the text of the file, which the tool reads and changes as { text } */
     text?: boolean;
     onto?: string;

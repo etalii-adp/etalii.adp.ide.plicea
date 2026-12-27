@@ -18,6 +18,7 @@ import {
   type HeldSelect,
   type KeyScope,
   type MenuEntry,
+  type Named,
   type Presence,
   type Shown,
   type Tool,
@@ -37,6 +38,7 @@ import { shapeAt } from './primitives';
 import { addedShape } from '../format/edit';
 import { without } from '../format/elements';
 import { severalOf, sheetOf } from './sheet-of';
+import { followElements, movedKey } from './follow';
 import type { Segment } from '../format/path';
 import type { Placed } from './paper';
 import { type Handle, handleAt, handlesOf } from './operations';
@@ -112,6 +114,8 @@ export const viewWith = ({
           return picked;
         }
       },
+      follow: followElements,
+      asks: true,
       selection: {
         all: doc => topKeys(readOf(doc.text).document),
         remove: (box, elements) => {
@@ -300,3 +304,12 @@ export type DrawnSvgDrawing =
       follow: (id: string | null) => void;
       pageBox: (key: string) => Box | undefined;
     };
+
+/** What is dragged, by where that is now. */
+export function movedLive(was: Live | null, at: Named['at']): Live | null {
+  if (was && 'keys' in was) {
+    const keys = was.keys.flatMap(key => at(key) ?? []);
+    return keys.length ? { ...was, keys } : null;
+  }
+  return was && movedKey(was, at);
+}

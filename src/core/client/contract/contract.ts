@@ -62,8 +62,21 @@ export interface KeptView<T> {
    named, or that pick answers once the change is made, none for '', and the one that was marked when nothing is
    said; with name, typing its name starts. by names the elements as the document the tool was drawn with has them: where
    another changed it since and they went elsewhere, by is given that document, and what changed since is kept beside
-   what it made. */
-export type Change<T> = (by: (doc: T) => void, pick?: string | (() => string), name?: boolean) => Promise<void>;
+   what it made. Of a tool that asks where its elements are (asks), by is given the document as it is and what its
+   elements are called in it (Named), and pick is named by where they are too. */
+export type Change<T> = (
+  by: (doc: T, named: Named) => void,
+  pick?: string | (() => string | undefined),
+  name?: boolean,
+) => Promise<void>;
+/* What the elements a change is about are called in the document it is made of: one, or several of which those that are
+   gone are left out. Where the one, or every one of the several, is gone, the change is not made. */
+export interface Named {
+  readonly one: (element: string) => string;
+  readonly all: (elements: readonly string[]) => string[];
+  /* the same of one, and nothing where it is gone */
+  readonly at: Moves['at'];
+}
 /* Where the elements of a document are in a later one: whether each is still where it was, and where one is now, which
    is nowhere for one that is gone. */
 export interface Moves {

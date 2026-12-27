@@ -43,9 +43,9 @@ const upgrading =
   (change: Change): Change =>
   (by, pick, name) =>
     change(
-      doc => {
+      (doc, named) => {
         upgrade(doc);
-        by(doc);
+        by(doc, named);
       },
       pick,
       name,

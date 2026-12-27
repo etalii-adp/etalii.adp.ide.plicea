@@ -4,6 +4,7 @@
    of the plane it shows. */
 import {
   type Choice,
+  type Named,
   type PropGroup,
   type PropRow,
   type PropSwatches,
@@ -65,10 +66,14 @@ const FONTS: readonly Choice[] = [
 
 type Changes = Pick<Sheets<SvgBox>, 'host' | 'item' | 'change'>;
 /** Changes a drawing by an operation on its text, as one step of Undo; what refuses it is said in the Problems. */
-export function changeBy(sheets: Changes, operation: (text: string) => string, pick?: string): Promise<void> {
+export function changeBy(
+  sheets: Changes,
+  operation: (text: string, named: Named) => string,
+  pick?: string,
+): Promise<void> {
   return sheets
-    .change(box => {
-      box.text = operation(box.text);
+    .change((box, named) => {
+      box.text = operation(box.text, named);
     }, pick)
     .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));
@@ -131,16 +136,16 @@ export function lookGroups(
   const pick = keys.join(' ');
   const of = (property: string): { value: string; differs: boolean } =>
     shared(nodes.map(node => valueOf(document, node, property)));
-  const run = (operation: (text: string) => string): void => void changeBy(sheets, operation, pick);
+  const run = (operation: (text: string, named: Named) => string): void => void changeBy(sheets, operation, pick);
   const set = (property: string, value: string | null): void => {
-    run(text => setStyle(text, keys, { [property]: value }));
+    run((text, named) => setStyle(text, named.all(keys), { [property]: value }));
   };
   const setPaint = (property: string, value: string | null): void => {
-    run(text => {
+    run((text, named) => {
       if (value !== null && !isPaint(value)) {
         throw new Error(`"${value}" is no colour. Type a name, as teal, or a value, as #0d9488.`);
       }
-      return setStyle(text, keys, { [property]: value });
+      return setStyle(text, named.all(keys), { [property]: value });
     });
   };
   const width = of('stroke-width');
@@ -221,7 +226,7 @@ export function textGroup(document: SvgDocument, node: SvgNode, sheets: Sheets<S
   const { locked } = sheets;
   const of = (property: string): string => valueOf(document, node, property);
   const set = (property: string, value: string | null): void =>
-    void changeBy(sheets, text => setStyle(text, [node.key], { [property]: value }), node.key);
+    void changeBy(sheets, (text, named) => setStyle(text, [named.one(node.key)], { [property]: value }), node.key);
   const font = of('font-family');
   const bold = of('font-weight') === 'bold' || Number(of('font-weight')) >= 600;
   return [
@@ -231,7 +236,7 @@ export function textGroup(document: SvgDocument, node: SvgNode, sheets: Sheets<S
         'Text',
         typed(
           linesOf(node).join('\n'),
-          value => void changeBy(sheets, text => setText(text, node.key, value), node.key),
+          value => void changeBy(sheets, (text, named) => setText(text, named.one(node.key), value), node.key),
           locked,
           true,
         ),
