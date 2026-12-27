@@ -22,8 +22,8 @@ import {
 } from '../../../../libraries/library-math/0.0.1/public';
 import { carriedIndex, SUBJECT_ORDER, type SymbolEntry } from '../format/dictionaries';
 import { SHEET_CD } from '../format/sheet';
+import { CARD_WAY } from '../../../../libraries/library-math/0.0.1/client/public';
 
-export const CARD_WAY = 'card';
 const SYMBOL = 'om:';
 
 /* how the ways are worked with on the plane, said with their names where the pointer rests */

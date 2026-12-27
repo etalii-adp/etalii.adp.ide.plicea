@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { readText, writeText } from './files.mjs';
-import { checkBoundary, versionless } from './checks.mjs';
+import { checkBoundary } from './checks.mjs';
 import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
@@ -15,7 +15,7 @@ import { runProgram } from './programs.mjs';
 import { steps } from './steps.mjs';
 import { writeToolIndex } from './tool-index.mjs';
 import { LOADABLE } from './tool-modules.mjs';
-import { versionOf } from './tool-needs.mjs';
+import { versionOf, versionless } from './tool-needs.mjs';
 import { toolSources } from './tools.mjs';
 import { textOrder } from './order.mjs';
 

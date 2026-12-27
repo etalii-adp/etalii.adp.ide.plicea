@@ -61,8 +61,6 @@
   "src/tools/external/reporting-jrxml/format/filler.ts": 450,
   "src/tools/external/reporting-rdl/format/layout.ts": 500,
   "src/tools/external/science-computation-jupyter-notebook/client/use-notebook.ts": 700,
-  "src/tools/external/science-math-mathml/client/use-math-sheet.ts": 1100,
-  "src/tools/external/science-math-openmath/client/use-open-math-sheet.ts": 1150,
   "src/tools/external/science-math-openmath/service/agent/functions.ts": 450,
   "src/tools/ide/ide-commit/client/render-commit.ts": 550,
   "src/tools/ide/ide-debug/sessions.ts": 950,
