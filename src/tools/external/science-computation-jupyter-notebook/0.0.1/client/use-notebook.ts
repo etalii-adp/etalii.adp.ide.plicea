@@ -34,12 +34,14 @@ import {
   splitCell,
 } from '../format/edit';
 import { givenIds, upgraded } from '../format/upgrade';
+import { runningOf, useSession } from './run-cells';
 
 /* what was cut or copied: the cells' JSON as they are written, kept in this page */
 let copied: readonly string[] = [];
 
 /** What Notebook shows and what its events do, worked out before it is drawn. */
-export function useNotebook({ host, item, doc, picked, pick, locked, change, up }: NotebookShown): DrawnNotebook {
+export function useNotebook(shown: NotebookShown): DrawnNotebook {
+  const { host, item, doc, picked, pick, locked, change, up } = shown;
   /* the cell typed in (edit mode), and what is typed in it that is not written yet */
   const [editing, edit] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ key: string; text: string } | null>(null);
@@ -49,6 +51,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const column = useRef<HTMLDivElement>(null);
   /* where what is being dragged would land, while it is dragged over the cells: a line is drawn there */
   const [landing, land] = useState<number | null>(null);
+  /* the running of the notebook's cells (run-cells.ts), drawn again whenever it changes */
+  const session = useSession(item.id);
   /* an entry dragged from the Toolbox follows the pointer, and the document area is marked while it is over it; a drag
      ended with Escape leaves the area unmarked, so the next move of the pointer takes the line away */
   useEffect(() => {
@@ -346,12 +350,34 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     });
   };
 
+  const running = runningOf(session, {
+    shown,
+    notebook,
+    chosen,
+    chosenKeys,
+    editing,
+    no,
+    writeDraft,
+    sourceOf,
+    leaveTyped: () => {
+      edit(null);
+      column.current?.focus();
+    },
+    run,
+    insertBelow: () => {
+      insert('below');
+    },
+    keyAt,
+  });
+
   /* what can be done to the chosen cells, for their context menu and their keys */
   const cellActions = (): MenuEntry[] => {
     const one = chosen.length === 1 ? notebook.cells[present(chosen[0], 'chosen[0]')] : undefined;
     const codes = chosen.some(index => notebook.cells[index]?.type === 'code');
     const link = one ? host.links.entry(item, cellKey(one), no) : null;
     return [
+      ...running.cellEntries(codes),
+      '-',
       {
         label: 'Insert Cell Above',
         icon: 'plus',
@@ -483,6 +509,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const older = (notebook.major ?? 4) < 4 || (notebook.minor ?? 0) < 5;
     const idless = findings.some(finding => finding.fix === 'give-ids' || finding.fix === 'new-ids');
     return [
+      ...running.actions(),
+      '-',
       {
         label: 'Insert Cell Below',
         icon: 'plus',
@@ -544,6 +572,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     keys: event => {
       const typing = event.target instanceof HTMLTextAreaElement;
       if (typing) {
+        if (running.typedKeys(event)) {
+          return true;
+        }
         if (pressed(event, KEYS.leaveCell)) {
           leave();
           return true;
@@ -557,6 +588,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
           return true;
         }
         return false;
+      }
+      if (running.chosenKeys(event, chord.current)) {
+        return true;
       }
       if (twice(event, KEYS.deleteCells, chord.current)) {
         if (!locked) {
@@ -643,6 +677,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     column,
     landing,
     land,
+    running: session.now,
+    runActions: running.actions,
     menu,
     click,
     enter,

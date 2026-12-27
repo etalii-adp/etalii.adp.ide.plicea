@@ -11,6 +11,7 @@
    written a moment after the typing stops, or when the cell is left. */
 import {
   type KeyScope,
+  type MenuEntry,
   type Shown,
   type Tool,
   type ToolboxGroup,
@@ -29,6 +30,7 @@ import { sheetOf } from './properties';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { applied, insertedInto, layoutOf } from '../format/write';
 import { givenIds } from '../format/upgrade';
+import type { RunState } from './running';
 
 /* the props the template is drawn with */
 export type NotebookShown = Shown<NotebookBox> & { groups: readonly ToolboxGroup[] };
@@ -134,6 +136,8 @@ export type DrawnNotebook =
       column: RefObject<HTMLDivElement | null>;
       landing: number | null;
       land: Dispatch<StateUpdater<number | null>>;
+      running: RunState;
+      runActions: () => MenuEntry[];
       menu: (event: MouseEvent, cell?: Cell) => void;
       click: (event: MouseEvent, cell: Cell) => void;
       enter: (key: string) => void;

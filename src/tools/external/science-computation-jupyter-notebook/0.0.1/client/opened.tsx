@@ -8,7 +8,9 @@ import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/common/
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
-import { kernelOf, languageOf, type Cell } from '../format/model';
+import { kernelOf, languageOf, outputsOf, type Cell } from '../format/model';
+import { timeSaid } from './running';
+import { RunBar } from './run-bar';
 import { OutputShown, type Formula } from './outputs';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
@@ -112,6 +114,11 @@ export const Notebook = (props: NotebookShown): VNode => {
     const source = f.sourceOf(cell);
     const problem = problems.get(cell.index);
     const code = cell.type === 'code';
+    /* a cell that waits or runs shows [*], and while it runs the outputs that came so far */
+    const now = f.running.current?.key === key ? f.running.current : undefined;
+    const queued = Boolean(now) || f.running.waiting.includes(key);
+    const outputs = now ? outputsOf(now.running.outputs) : cell.outputs;
+    const timed = f.running.timed[key];
     return (
       <div
         key={key}
@@ -154,7 +161,12 @@ export const Notebook = (props: NotebookShown): VNode => {
           >
             {ico('grip')}
           </span>
-          <span class="jn-prompt">{code ? `[${cell.count ?? ' '}]:` : TYPES[cell.type]}</span>
+          <span
+            class={'jn-prompt' + (queued ? ' jn-queued' : '')}
+            title={queued ? (now ? 'Running' : 'Waiting to run') : undefined}
+          >
+            {code ? `[${queued ? '*' : (cell.count ?? ' ')}]:` : TYPES[cell.type]}
+          </span>
           <button
             type="button"
             class="jn-fold"
@@ -220,7 +232,7 @@ export const Notebook = (props: NotebookShown): VNode => {
               )}
             </div>
           )}
-          {code && cell.outputs.length ? (
+          {code && outputs.length ? (
             <div class="jn-outputs">
               <button
                 type="button"
@@ -236,15 +248,20 @@ export const Notebook = (props: NotebookShown): VNode => {
               </button>
               {outputsHidden ? (
                 <div class="jn-collapsed">
-                  {cell.outputs.length} output{cell.outputs.length === 1 ? '' : 's'} hidden
+                  {outputs.length} output{outputs.length === 1 ? '' : 's'} hidden
                 </div>
               ) : (
                 <div class={'jn-output-list' + (cell.metadata.scrolled === true ? ' jn-scrolled' : '')}>
-                  {cell.outputs.map((output, at) => (
+                  {outputs.map((output, at) => (
                     <OutputShown key={at} output={output} formula={formula} dark={dark} />
                   ))}
                 </div>
               )}
+            </div>
+          ) : null}
+          {code && timed && !queued ? (
+            <div class={'jn-timed' + (timed.status === 'ok' ? '' : ' jn-timed-failed')}>
+              {timed.status === 'aborted' ? 'Interrupted after' : 'Ran in'} {timeSaid(timed.ms)}
             </div>
           ) : null}
         </div>
@@ -264,9 +281,7 @@ export const Notebook = (props: NotebookShown): VNode => {
           <span class="jn-dim">
             nbformat {notebook.major ?? '?'}.{notebook.minor ?? '?'}
           </span>
-          <span class="jn-status" title="Outputs show as the notebook keeps them; nothing runs when it opens">
-            Not running
-          </span>
+          <RunBar running={f.running} runActions={f.runActions} locked={f.locked} />
         </div>
         {read.notebook.fault ? (
           <div class="jn-broken">

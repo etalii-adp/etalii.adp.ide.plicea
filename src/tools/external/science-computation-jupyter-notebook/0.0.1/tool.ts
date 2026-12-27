@@ -25,12 +25,15 @@ export const at = 462;
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-jupyter', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

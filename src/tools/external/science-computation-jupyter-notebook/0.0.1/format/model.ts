@@ -164,6 +164,12 @@ function cellOf(node: JValue, index: number): Cell {
   };
 }
 
+/** Outputs as a kernel's run makes them (nbformat's JSON), read as the outputs a cell keeps are, while it runs. */
+export function outputsOf(outputs: readonly unknown[]): Output[] {
+  const root = parseJson(JSON.stringify(outputs)).root;
+  return root?.kind === 'array' ? root.items.map(outputOf) : [];
+}
+
 /** A notebook read from its text. */
 export function readNotebook(text: string): Notebook {
   const parsed = parseJson(text);

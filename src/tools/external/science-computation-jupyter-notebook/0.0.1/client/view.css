@@ -20,12 +20,44 @@
 .jn-dim {
   color: var(--muted);
 }
-.jn-status {
+/* the kernel: Run All, Interrupt and Restart, and its status as Jupyter marks it, an empty circle while it is not
+   started or idle, a full one while it runs */
+.jn-run {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.jn-run-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+.jn-run-button svg {
+  width: 14px;
+  height: 14px;
+}
+.jn-run-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.jn-run-button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+.jn-status {
+  margin-left: 8px;
   color: var(--muted);
 }
-.jn-status::before {
-  content: '';
+.jn-status-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -33,6 +65,29 @@
   border-radius: 50%;
   border: 1px solid var(--muted);
   vertical-align: -1px;
+}
+.jn-status-busy .jn-status-dot,
+.jn-status-starting .jn-status-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.jn-status-dead {
+  color: var(--red);
+}
+.jn-status-dead .jn-status-dot {
+  border-color: var(--red);
+}
+.jn-queued {
+  color: var(--accent);
+}
+/* how long a cell took, under it, as JupyterLab shows it */
+.jn-timed {
+  padding: 2px 0 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.jn-timed-failed {
+  color: var(--red);
 }
 .jn-broken {
   padding: 16px;
