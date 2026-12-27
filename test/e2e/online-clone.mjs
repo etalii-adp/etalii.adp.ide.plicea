@@ -299,6 +299,25 @@ export async function onlineRefused(newContext, newPage, stand) {
       await often.page.locator('#createForm:visible').waitFor({ timeout: 30000 });
       await often.context.close();
     }
+    /* the page's own scripts: without main.js, or a chunk it imports, nothing of the page runs */
+    const html = await (await fetch(site.url + 'ide/index.html')).text();
+    const main = await (await fetch(site.url + 'ide/main.js')).text();
+    const chunk = /chunks\/[A-Z0-9]+\.js/.exec(main)?.[0];
+    const style = /common\/css\/base\.css/.exec(html)?.[0];
+    assert(chunk && style, 'the IDE page names no chunk or no style sheet');
+    for (const path of [chunk, style, 'ide/main.js']) {
+      const blank = await opened(path, 1);
+      await blank.page.locator('#createForm:visible').waitFor({ timeout: 30000 });
+      equal(blank.left(), 0, `the refusals left of ${path}`);
+      await blank.context.close();
+    }
+    const kept = await opened(chunk, 1000);
+    const notice = kept.page.locator('.veil .dlg', { hasText: 'This page could not be loaded' });
+    await notice.waitFor({ timeout: 30000 });
+    site.refuse(chunk, 0);
+    await notice.locator('button', { hasText: 'Try Again' }).click();
+    await kept.page.locator('#createForm:visible').waitFor({ timeout: 30000 });
+    await kept.context.close();
   } finally {
     await site.close();
   }

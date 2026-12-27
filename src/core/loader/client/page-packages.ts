@@ -12,6 +12,7 @@ import type { Language } from '../../platform/client/language';
 import type { PageTool, Reads } from './page-tools';
 import type { ToolClient } from '../../client/contract/statement';
 import type { PagePart } from '../../client/contract/page-parts';
+import { repeated } from '../../platform/repeated';
 
 /* a language as the index writes it, its comment as the source and flags of its pattern */
 export type LanguageSaid = Omit<Language, 'comment'> & { readonly comment: { source: string; flags: string } };
@@ -119,7 +120,7 @@ export function packagedPageTools(
           throw new Error(message);
         }
         const [made] = await Promise.all([
-          import(/* @vite-ignore */ new URL(page.client, base).href) as Promise<PageSide>,
+          repeated(() => import(/* @vite-ignore */ new URL(page.client, base).href) as Promise<PageSide>),
           page.style ? styled(new URL(page.style, base).href, entry.tool) : undefined,
         ]);
         return made;

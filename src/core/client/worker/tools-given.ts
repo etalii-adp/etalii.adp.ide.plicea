@@ -5,7 +5,7 @@
    answer, but what the tools do that run on a person's own computer alone (src/core/platform/kind.ts, ToolPlace):
    main.ts imports this first, and serves once toolsGiven is done. */
 import { packagedTools, PACKAGES } from '../../service/workspace/tools-packaged';
-import { repeated } from './patient';
+import { repeated } from '../../platform/repeated';
 
 const given = new URL(self.location.href).searchParams;
 /* done once the sets are given: the modules of the packages, as the site serves them beside the worker's folder, each

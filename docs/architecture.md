@@ -318,7 +318,7 @@ Tenancy (the architecture review's recommendation 9): the online version runs on
 
 GitHub now and then refuses or fails the relay for a moment, since the relay reaches it from addresses it shares with others. `src/core/client/worker/patient.ts` asks for the clone again a few times, and gives up an answer that falls silent, before the page says that the repository cannot be read. Behind that notice the worker goes on asking for about four minutes, and the page opens by itself once the clone is there.
 
-The worker also loads files of Plicea itself, the packages of the tools among them, and one that is refused is asked for again a few times. Where one keeps failing, or the worker's own script does not load, the page says so (`gone` in `CloneState`) and loads again by itself up to four times (`src/core/service/backends/worker/index.ts`).
+The worker also loads files of Plicea itself, the packages of the tools among them, and one that is refused is asked for again a few times. Where one keeps failing, or the worker's own script does not load, the page says so (`gone` in `CloneState`) and loads again by itself up to four times (`src/core/service/backends/worker/index.ts`). A page does the same for its own scripts and style sheets, from its head (`src/core/client/common/refused.ts`), and asks for the packages of the tools again (`src/core/platform/repeated.ts`).
 
 ### A call over the wire
 
