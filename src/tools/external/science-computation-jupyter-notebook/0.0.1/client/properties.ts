@@ -23,7 +23,7 @@ import {
 } from '../format/edit';
 import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellKind } from '../format/model';
 import { idsOf } from '../../../../../core/client/common/tool/kit';
-import { indexOfKey, readOf, saidOf } from './shared';
+import { guarded, indexOfKey, readOf, saidOf } from './shared';
 import { present } from '../../../../../core/platform/present';
 
 type Falsy = false | null | undefined | '' | 0;
@@ -45,7 +45,7 @@ const otherRows = (
 const changeBy = (sheets: Sheets<NotebookBox>, how: (text: string) => string, pick?: string): void =>
   void sheets
     .change(box => {
-      box.text = how(box.text);
+      box.text = guarded(box.text, how(box.text));
     }, pick)
     .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));

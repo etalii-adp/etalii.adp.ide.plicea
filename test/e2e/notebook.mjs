@@ -18,7 +18,8 @@ const assert = (ok, message) => {
   }
 };
 
-async function test(name, body) {
+/* a walk may name the console errors it expects: the browser saying it blocked what an output tried */
+async function test(name, body, expected) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   const page = await context.newPage();
@@ -26,7 +27,8 @@ async function test(name, body) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await body(page);
-    assert(!errors.length, errors.join('\n'));
+    const left = errors.filter(one => !expected?.test(one));
+    assert(!left.length, left.join('\n'));
     console.log(`ok - ${name}`);
   } catch (error) {
     failed++;
@@ -263,6 +265,197 @@ await test('a cell typed in runs with Shift+Enter, and an error stops Run All', 
   const after = (await prompts(page)).slice(1);
   assert(after.join(' ') === '[2]: [3]: [4]: [1]: [ ]:', `the cells after the error kept their counts: ${after}`);
 });
+
+/* SC-004, T033: every kind of edit leaves a notebook the format accepts. After each, the file's text is read and held
+   to what nbformat asks of cells, and the Problems, which the tool's checks fill whenever the file changes, list no
+   finding of it; that they would is shown at the end, by an output whose output_type is taken away in the Text view */
+const NAME = 'Forecast error analysis';
+const KINDS = new Set(['code', 'markdown', 'raw']);
+const problemsOf = async page => {
+  if (!(await page.locator('[data-panel="problems"]').isVisible())) {
+    await page.locator('[data-tw="problems"]').first().click();
+  }
+  await page.waitForTimeout(700);
+  return page.locator('[data-panel="problems"] .prb', { hasText: NAME }).allTextContents();
+};
+const formed = text => {
+  const notebook = JSON.parse(text);
+  assert(notebook.nbformat === 4, 'nbformat 4');
+  const ids = notebook.cells.map(cell => cell.id);
+  assert(new Set(ids).size === ids.length, `the ids are not unique: ${ids}`);
+  for (const cell of notebook.cells) {
+    assert(KINDS.has(cell.cell_type), `a cell of type ${cell.cell_type}`);
+    assert(/^[a-zA-Z0-9_-]{1,64}$/.test(cell.id), `the id ${cell.id}`);
+    assert(Array.isArray(cell.source) || typeof cell.source === 'string', 'a source');
+    if (cell.cell_type === 'code') {
+      assert(Array.isArray(cell.outputs) && 'execution_count' in cell, `code cell ${cell.id} has outputs and a count`);
+    } else {
+      assert(!('outputs' in cell) && !('execution_count' in cell), `${cell.cell_type} cell ${cell.id} has no outputs`);
+    }
+  }
+  return notebook;
+};
+const checked = async (page, what) => {
+  await page.waitForTimeout(400);
+  const notebook = formed(await textOf(page));
+  const found = await problemsOf(page);
+  assert(!found.length, `after ${what} the Problems list: ${found}`);
+  return notebook;
+};
+/* a line of the context menu of a cell */
+const chosen = async (page, at, ...labels) => {
+  await cells(page).nth(at).locator('.jn-prompt').click({ button: 'right' });
+  for (const label of labels) {
+    await page
+      .locator('body > .menu .mi', { has: page.locator(`:scope > span:text-is("${label}")`) })
+      .first()
+      .click();
+  }
+};
+
+await test('notebook: edit', async page => {
+  await opened(page);
+  await counted(page, 6);
+  await checked(page, 'opening');
+
+  await cells(page).nth(0).locator('.jn-prompt').click();
+  await page.keyboard.press('b');
+  await counted(page, 7);
+  await page.keyboard.press('Enter');
+  await page.locator('#doc textarea.jn-typed').waitFor();
+  await page.keyboard.type('scale = 2');
+  await page.keyboard.press('Escape');
+  await page.locator('#doc textarea.jn-typed').waitFor({ state: 'detached' });
+  let notebook = await checked(page, 'adding and typing a cell');
+  assert(notebook.cells.length === 7, 'the cell is in the file');
+
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('m');
+  await page.waitForFunction(() => document.querySelectorAll('#doc .jn-cell')[1]?.querySelector('.jn-md'));
+  notebook = await checked(page, 'making it Markdown');
+  assert(notebook.cells[1].cell_type === 'markdown', 'Markdown in the file');
+
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('r');
+  await page.waitForTimeout(300);
+  notebook = await checked(page, 'making it raw');
+  assert(notebook.cells[1].cell_type === 'raw', 'raw in the file');
+
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('y');
+  await page.waitForTimeout(300);
+  notebook = await checked(page, 'making it code again');
+  assert(notebook.cells[1].cell_type === 'code', 'code in the file');
+
+  await chosen(page, 1, 'Move Down');
+  notebook = await checked(page, 'moving it down');
+  assert(notebook.cells[2].source.join?.('') === 'scale = 2' || notebook.cells[2].source === 'scale = 2', 'it moved');
+
+  const withOutputs = notebook.cells.findIndex(cell => cell.cell_type === 'code' && cell.outputs.length);
+  assert(withOutputs >= 0, 'a cell with outputs');
+  await chosen(page, withOutputs, 'Clear Outputs');
+  notebook = await checked(page, 'clearing outputs');
+  assert(!notebook.cells[withOutputs].outputs.length, 'its outputs are gone');
+
+  await cells(page).nth(2).locator('.jn-prompt').click();
+  await page.keyboard.press('d');
+  await page.keyboard.press('d');
+  await counted(page, 6);
+  await page.keyboard.press('z');
+  await counted(page, 7);
+  notebook = await checked(page, 'deleting it and bringing it back');
+  await cells(page).nth(2).locator('.jn-prompt').click();
+  await page.keyboard.press('d');
+  await page.keyboard.press('d');
+  await counted(page, 6);
+  await checked(page, 'deleting it');
+  await cells(page).nth(1).locator('.jn-prompt').click();
+  await page.keyboard.press('ControlOrMeta+z');
+  await counted(page, 7);
+  notebook = await checked(page, 'taking the deletion back with Undo');
+
+  await cells(page).nth(2).locator('.jn-prompt').click();
+  await page.keyboard.press('Shift+ArrowDown');
+  await chosen(page, 2, 'Merge Cells');
+  await counted(page, 6);
+  notebook = await checked(page, 'merging two cells');
+
+  /* the check the steps above relied on: an output without its output_type is found, and its cell marked */
+  await page.locator('#dm button[data-dm="text"]').click();
+  await page.locator('#doc .code').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  const broken = structuredClone(notebook);
+  const at = broken.cells.findIndex(cell => cell.cell_type === 'code' && cell.outputs.length);
+  delete broken.cells[at].outputs[0].output_type;
+  await page.keyboard.insertText(JSON.stringify(broken, null, 1));
+  await page.waitForTimeout(1000);
+  await page.locator('#dm button[data-dm="designer"]').click();
+  await page.locator('#doc .jn-column').waitFor();
+  const found = await problemsOf(page);
+  assert(found.length >= 1, 'the Problems list the output without its output_type');
+  await cells(page).nth(at).and(page.locator('.jn-wrong')).waitFor();
+});
+
+/* FR-025, T019: what an output holds never runs and reaches nothing. A cell that shows HTML with a script and a picture
+   from the network, an SVG with a script, JavaScript and a widget: the HTML is drawn in a frame that runs no script and
+   asks the network nothing, the SVG is a picture, and JavaScript and the widget are their text with a line that says
+   why, and nothing touched the page */
+await test(
+  'notebook: sandbox',
+  async page => {
+    const asked = [];
+    await page.route('https://example.org/**', route => {
+      asked.push(route.request().url());
+      return route.abort();
+    });
+    await opened(page);
+    await counted(page, 6);
+    const title = await page.title();
+    await cells(page).nth(5).locator('.jn-prompt').click();
+    await page.keyboard.press('b');
+    await counted(page, 7);
+    await page.keyboard.press('Enter');
+    await page.locator('#doc textarea.jn-typed').waitFor();
+    for (const line of [
+      'from IPython.display import HTML, SVG, Javascript, display',
+      `display(HTML('<p id="kept">kept</p><script>parent.document.title = "ran"</script><img src="https://example.org/a.png" onerror="parent.document.title = \\'ran\\'">'))`,
+      `display(SVG('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><script>parent.document.title = "ran"</script><rect width="20" height="20" fill="red"/></svg>'))`,
+      `display(Javascript('parent.document.title = "ran"'))`,
+      `display({'application/vnd.jupyter.widget-view+json': {'model_id': 'a1', 'version_major': 2, 'version_minor': 0}, 'text/plain': 'IntSlider(value=3)'}, raw=True)`,
+    ]) {
+      await page.keyboard.type(line);
+      await page.keyboard.press('Enter');
+    }
+    await page.keyboard.press('Shift+Enter');
+    const outputs = cells(page).nth(6).locator('.jn-outputs');
+    await outputs.locator('iframe').waitFor({ timeout: 30_000 });
+    await outputs
+      .locator('.jn-kind', { hasText: 'application/vnd.jupyter.widget-view+json' })
+      .waitFor({ timeout: 30_000 });
+    /* JavaScript and a widget show as their text; shown as what they are, a line says why they do not run */
+    await outputs.locator('.jn-kind', { hasText: 'application/javascript' }).click();
+    await outputs.locator('.jn-kind', { hasText: 'application/vnd.jupyter.widget-view+json' }).click();
+    await page.waitForFunction(
+      () => document.querySelectorAll('#doc .jn-cell')[6]?.querySelectorAll('.jn-why').length === 2,
+    );
+    await page.waitForTimeout(500);
+    const frame = outputs.locator('iframe');
+    assert(!(await frame.getAttribute('sandbox')).includes('allow-scripts'), 'the frame runs no script');
+    assert(
+      (await frame.evaluate(one => one.contentDocument?.getElementById('kept')?.textContent)) === 'kept',
+      'the HTML is drawn',
+    );
+    assert(
+      (await outputs.locator('img.jn-picture').getAttribute('src')).startsWith('data:image/svg+xml'),
+      'the SVG is a picture',
+    );
+    const why = await outputs.locator('.jn-why').allTextContents();
+    assert(why.some(one => one.includes('script')) && why.some(one => one.includes('widget')), `the lines: ${why}`);
+    assert((await page.title()) === title, `the page was touched: ${await page.title()}`);
+    assert(!asked.length, `the network was asked: ${asked}`);
+  },
+  /Blocked script execution in 'about:srcdoc'|violates the following Content Security Policy directive: "img-src data:"/,
+);
 
 /* FR-063, SC-005: a person new to Plicea opens the Science area's notebook in the online version, runs it with nothing
    installed and gets what it saved (FR-066), changes a cell and runs it, follows its link to a sheet of the area, and
