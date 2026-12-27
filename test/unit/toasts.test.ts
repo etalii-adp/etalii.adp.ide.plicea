@@ -105,11 +105,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'a Python program started, and the exit code it ended with (confirmations)',
   },
-  'src/tools/external/science-math-mathml/0.0.1/client/use-math-sheet.ts': {
-    calls: 1,
-    why: 'the formula that was copied (confirmation)',
-  },
-  'src/tools/external/science-math-openmath/0.0.1/client/use-open-math-sheet.ts': {
+  'src/tools/libraries/library-math/0.0.1/client/sheet/menus.ts': {
     calls: 1,
     why: 'the formula that was copied (confirmation)',
   },

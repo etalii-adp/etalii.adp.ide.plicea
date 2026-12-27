@@ -109,6 +109,7 @@ before(async () => {
       'examples/the-ai-wave',
       'examples/ai-act-check',
       'examples/one-ocean',
+      'examples/future-generations',
       'examples/shared-wheels',
     ],
     commit: published,

@@ -6484,10 +6484,10 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Shared wheels`,
-    'the wizard does not offer its eight examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Shared wheels`,
+    'the wizard does not offer its nine examples',
   );
-  /* all eight fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
+  /* all nine fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert(
