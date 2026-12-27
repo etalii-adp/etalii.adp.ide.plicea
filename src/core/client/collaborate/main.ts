@@ -42,6 +42,7 @@ const {
   besideOf,
   settingsOf,
   namedTools,
+  looks,
 } = viewsOf(PAGE_TOOLS, true);
 import type { GuestPresenceOf } from '../contract/page-parts';
 import { present } from '../../platform/present';
@@ -222,6 +223,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
       besideOf,
       settingsOf,
       namedTools,
+      looks,
     },
     properties: propertiesOf(PAGE_TOOLS),
     languages: PAGE_TOOLS.languages,

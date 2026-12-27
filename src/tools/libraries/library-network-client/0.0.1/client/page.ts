@@ -19,7 +19,6 @@ import type { MessageForm, NetDocument, NetRequest, Rule } from '../document';
 import type { Field, Protocol, Suggestion } from '../model/protocol';
 import type { Answer, AnswerBrief, Said, Talk } from '../model/answer';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { newShortGuid } from '../../../../../core/platform/ids';
 
 export type ClientShown = Shown<NetDocument> & { readonly protocol: Protocol };
 /** What is chosen at the left where it is no request: the variables. */
@@ -247,18 +246,31 @@ export function useTalk(
     reading.current.set(request, done);
     return done;
   };
-  useEffect(
-    () =>
-      protocol.talks
-        ? host.service.on(protocol.type, 'said', body => {
-            const told = body as { item: string; request: string };
-            if (told.item === item.id) {
-              void read(told.request);
-            }
-          })
-        : undefined,
-    [item.id],
-  );
+  useEffect(() => {
+    if (!protocol.talks) {
+      return undefined;
+    }
+    const on = (topic: string, run: (request: string) => void) =>
+      host.service.on(protocol.type, topic, body => {
+        const told = body as { item: string; request: string };
+        if (told.item === item.id) {
+          run(told.request);
+        }
+      });
+    /* the agent connects too: what was said over the connection before is let go, after what is being read */
+    const connected = on('connected', request => {
+      const before = reading.current.get(request) ?? Promise.resolve();
+      reading.current.set(
+        request,
+        before.then(() => void lines.current.set(request, [])),
+      );
+    });
+    const said = on('said', request => void read(request));
+    return () => {
+      connected();
+      said();
+    };
+  }, [item.id]);
   useEffect(() => {
     if (isRequest) {
       void read(picked);
@@ -285,76 +297,4 @@ export function useTalk(
       doing(() => host.service.call(item, 'say', { request: picked, message, as })),
     hangUp: () => doing(() => host.service.call(item, 'hang_up', { request: picked })),
   };
-}
-
-/* what the field that suggests may hold for the request that is chosen, asked again where what it is asked by changed */
-export function useSuggestions(
-  host: ToolHost,
-  item: Item,
-  request: NetRequest | undefined,
-  asks: string,
-): { suggestions: readonly Suggestion[]; suggest: () => Promise<void> } {
-  const [found, setFound] = useState<{ of: string; suggestions: readonly Suggestion[] }>({ of: '', suggestions: [] });
-  const isAsked = useRef('');
-  return {
-    suggestions: found.of === asks ? found.suggestions : [],
-    suggest: async (): Promise<void> => {
-      if (!request || isAsked.current === asks) {
-        return;
-      }
-      isAsked.current = asks;
-      try {
-        const suggestions = await host.service.call<Suggestion[]>(item, 'suggest', { request: request.id });
-        setFound({ of: asks, suggestions });
-      } catch (error) {
-        isAsked.current = '';
-        host.problems.failed(item, worded(error));
-      }
-    },
-  };
-}
-
-/* the secrets this person set, by the ids of their variables */
-export function useSecrets(
-  host: ToolHost,
-  item: Item,
-): { isSet: (id: string) => boolean; setSecret: (variable: string, value: string) => void } {
-  const [set, setSet] = useState<readonly string[]>([]);
-  useEffect(() => {
-    host.service.call<string[]>(item, 'secrets').then(setSet, () => {
-      setSet([]);
-    });
-  }, [item.id]);
-  return {
-    isSet: (id: string) => set.includes(id),
-    setSecret: (variable: string, value: string): void => {
-      host.service.call<string[]>(item, 'set_secret', { variable, value }).then(setSet, (error: unknown) => {
-        host.problems.failed(item, worded(error));
-      });
-    },
-  };
-}
-
-/* checks made of what an answer is: its status, and what kind of thing it holds */
-export function rulesOf(protocol: Protocol, answer: Answer): Rule[] {
-  const type = answer.headers?.find(([name]) => name.toLowerCase() === 'content-type')?.[1].split(';')[0];
-  const [first] = answer.received;
-  return [
-    ...(protocol.measures.includes('status') && answer.status
-      ? [{ id: newShortGuid(), of: 'status', is: 'equals', value: answer.status } as const]
-      : []),
-    ...(protocol.measures.includes('header') && type
-      ? [{ id: newShortGuid(), of: 'header', at: 'Content-Type', is: 'contains', value: type } as const]
-      : []),
-    ...(!protocol.measures.includes('status') && first?.text
-      ? [
-          {
-            id: newShortGuid(),
-            of: 'text',
-            is: 'contains',
-            value: first.text.trim().split('\n')[0].slice(0, 80),
-          } as const,
-        ]
-      : []),
-  ];
 }

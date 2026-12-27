@@ -4,7 +4,13 @@
    (useRustProject); the bar, the fields, the dependencies and the output are library-rust's, which the Rust Solution
    shows too. */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import {
+  AddButton,
+  CodeDesigner,
+  Note,
+  RemoveButton,
+  Listing,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import {
   DependenciesPage,
   FieldsPage,
@@ -19,87 +25,84 @@ const Features = ({ s }: { s: RustProjectView }): VNode => {
   return (
     <>
       <h3>Features</h3>
-      {s.features.length ? (
-        <table class="grid rust-grid">
-          <thead>
-            <tr>
-              <th>Feature</th>
-              <th>Turns on</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.features.map(one => {
-              const enables = one.enables.join(', ');
-              return (
-                <tr key={one.name}>
-                  <td>{one.name}</td>
-                  <td>
-                    <input
-                      class="in"
-                      aria-label={`What ${one.name} turns on`}
-                      value={enables}
-                      disabled={locked}
-                      onChange={event => {
-                        if (event.currentTarget.value.trim() !== enables) {
-                          s.setFeature(one.name, event.currentTarget.value);
-                        }
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      class="btn"
-                      disabled={locked}
-                      onClick={() => {
-                        s.removeFeature(one.name);
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      ) : (
-        <p class="rust-none">It has no features.</p>
-      )}
-      <form
-        class="rust-add"
-        onSubmit={event => {
-          event.preventDefault();
-          s.setFeature(typed.name, typed.enables);
-          typed.setName('');
-          typed.setEnables('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Name of the new feature"
-          placeholder="As default"
-          value={typed.name}
-          disabled={locked}
-          onInput={event => {
-            typed.setName(event.currentTarget.value);
+      <Listing columns={['name', 'value', 'act']}>
+        {s.features.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Turns on</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {s.features.map(one => {
+                const enables = one.enables.join(', ');
+                return (
+                  <tr key={one.name}>
+                    <td>{one.name}</td>
+                    <td>
+                      <input
+                        class="in"
+                        aria-label={`What ${one.name} turns on`}
+                        value={enables}
+                        disabled={locked}
+                        onChange={event => {
+                          if (event.currentTarget.value.trim() !== enables) {
+                            s.setFeature(one.name, event.currentTarget.value);
+                          }
+                        }}
+                      />
+                    </td>
+                    <td>
+                      <RemoveButton
+                        name={one.name}
+                        disabled={locked}
+                        remove={() => {
+                          s.removeFeature(one.name);
+                        }}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : (
+          <Note>It has no features.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            s.setFeature(typed.name, typed.enables);
+            typed.setName('');
+            typed.setEnables('');
           }}
-        />
-        <input
-          class="in"
-          aria-label="What the new feature turns on"
-          placeholder="As text, dep:serde"
-          value={typed.enables}
-          disabled={locked}
-          onInput={event => {
-            typed.setEnables(event.currentTarget.value);
-          }}
-        />
-        <button type="submit" class="btn" disabled={locked || !typed.name.trim()}>
-          Add Feature
-        </button>
-      </form>
+        >
+          <input
+            class="in"
+            aria-label="Name of the new feature"
+            placeholder="As default"
+            value={typed.name}
+            disabled={locked}
+            onInput={event => {
+              typed.setName(event.currentTarget.value);
+            }}
+          />
+          <input
+            class="in"
+            aria-label="What the new feature turns on"
+            placeholder="As text, dep:serde"
+            value={typed.enables}
+            disabled={locked}
+            onInput={event => {
+              typed.setEnables(event.currentTarget.value);
+            }}
+          />
+          <AddButton what="feature" disabled={locked || !typed.name.trim()} />
+        </form>
+      </Listing>
     </>
   );
 };
@@ -108,43 +111,26 @@ export const RustProject = (props: RustProjectShown): VNode => {
   const s = useRustProject(props);
   const { d, m } = s;
   if (!m.read) {
-    return <div class="tool rust"></div>;
+    return <div class="tool cd rust"></div>;
   }
   return (
-    <div class="tool rust">
-      <RunBar d={d} />
-      <TabStrip label="Crate">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={d.page === page}
-            choose={() => {
-              d.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {m.unreadable ? (
-            <p class="rust-none">{m.unreadable} Open it as text to put it right.</p>
-          ) : d.page === 'Package' ? (
-            <FieldsPage
-              m={m}
-              owner="package"
-              fields={m.read.package?.fields ?? {}}
-              inherited={m.read.package?.inherited}
-            />
-          ) : d.page === 'Dependencies' ? (
-            <DependenciesPage m={m} owner="package" dependencies={m.read.dependencies} />
-          ) : (
-            <Features s={s} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="rust"
+      bar={<RunBar d={d} />}
+      label="Crate"
+      pages={PAGES}
+      page={d.page}
+      choosePage={d.choosePage}
+      unreadable={m.unreadable}
+    >
+      {d.page === 'Package' ? (
+        <FieldsPage m={m} owner="package" fields={m.read.package?.fields ?? {}} inherited={m.read.package?.inherited} />
+      ) : d.page === 'Dependencies' ? (
+        <DependenciesPage m={m} owner="package" dependencies={m.read.dependencies} />
+      ) : (
+        <Features s={s} />
+      )}
+    </CodeDesigner>
   );
 };
 

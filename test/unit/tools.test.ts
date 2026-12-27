@@ -343,7 +343,7 @@ const CAPABILITIES: Record<string, string[]> = {
   agent: ['agent.ts', 'meta.ts', 'parts.ts', 'views.ts', 'changes.ts'],
   /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
      answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage; and what the answers
-     were, kept for the agent (kept.ts, the package management's); and how a network client sends a request and hears the
+     were, kept for the agent (kept.ts, the package management's) and said to it in words (said.ts); and how a network client sends a request and hears the
      answer (exchange.ts), with the call and the reflection of gRPC */
   calls: [
     'calls.ts',
@@ -356,6 +356,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'sse.ts',
     'usage.ts',
     'kept.ts',
+    'said.ts',
     'exchange.ts',
     'call.ts',
     'reflection.ts',
@@ -521,14 +522,21 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
     if (tool) {
-      /* it may add ways to show the items a person adds it to, which its calls are then answered for */
+      /* it may add ways to show the items a person adds it to, which its calls are then answered for; a tool that serves
+         files by their endings says how they look in the text editor */
       assert.deepEqual(
         Object.keys(tool).sort(),
-        [...(tool.adds ? ['adds'] : []), ...(tool.settings ? ['named', 'settings'] : [])],
-        `${folder} shows nothing but its settings and what it adds`,
+        [
+          ...(tool.adds ? ['adds'] : []),
+          ...(tool.look ? ['look'] : []),
+          ...(tool.settings ? ['named', 'settings'] : []),
+        ],
+        `${folder} shows nothing but its settings, the look of its files and what it adds`,
       );
       for (const added of tool.adds ?? []) {
-        assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);
+        /* or to every item of a kind, whose items its calls are answered for (ToolNamed.answers) */
+        const answered = shared.named.answers?.includes((byName.get(added.kind)?.type ?? '').replace(/@.*$/, ''));
+        assert.ok(added.added ?? answered, `${folder} is called by a name of its own, so a person adds its ways`);
         if (added.kind === REPOSITORY) {
           continue;
         }
@@ -1005,14 +1013,14 @@ test('what is written for a folder on disk is what the schema of its kind allows
     colour: 'teal',
     view: 'files',
     showAllFiles: true,
-    accepts: ['adp/analysis-query', 'adp/structure-link'],
+    accepts: ['adp/data-query-sql', 'adp/structure-link'],
     children: [
       { id: ids[1], folder: 'meter-readings' },
       {
         id: ids[2],
         file: 'outage-report.sql',
         name: 'Outage report',
-        kind: 'adp/analysis-query@0.0.1',
+        kind: 'adp/data-query-sql@0.0.1',
         icon: 'chart',
         colour: 'red',
       },

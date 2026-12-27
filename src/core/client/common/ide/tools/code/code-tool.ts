@@ -6,6 +6,7 @@ import { binary, fileOf } from '../../model/shown-items';
 import { openedProject } from '../../storage';
 import { disk, ownerOf, pathIn } from '../../model';
 import { PAUSE, beside, blameOf, cursorIn, highlight, itemOfTyped, languageOf, save, typedIn, typing } from '../code';
+import { lookOf, lookedAs } from '../../looks';
 import { state as shownNow } from '../../state';
 import { draw } from '../../../dom';
 import { h } from 'preact';
@@ -57,7 +58,14 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
   const kept = isBinary ? '' : item.pseudo ? file?.text : openedProject().content.text(item);
   const text = laid && kept && !state?.version ? laidOut(kept) : kept;
   const why = isBinary ? '' : state?.notText;
-  const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
+  /* the colors of a language are those of its tool, by the endings of its files, also where the tool of the item names
+     the language */
+  const language = item.pseudo
+    ? languageOf(item.name, file?.syntax)
+    : of
+      ? (lookedAs(disk(item), of.endings) ?? of)
+      : languageOf(disk(item));
+  const look = lookOf(language);
   /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
   for (const [id, other] of typing) {
     if (id !== item.id && !other.timer && !other.saving && !other.onDisk) {
@@ -83,6 +91,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
         key: item.id,
         text: typed.text,
         lines: highlight(typed.text || ' ', language),
+        look,
         blame: blameOf(item, typed.text),
         marks: underlinesOf(typed.text, foundIn(item)),
         menu: (event: MouseEvent) => {
@@ -156,6 +165,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
           ? `${item.pseudo ? item.name : disk(item)} is not opened. ${why}`
           : null,
       lines: isBinary || why || text === undefined ? undefined : highlight(text || ' ', language),
+      look,
       blame: isBinary || why ? null : blameOf(item, text),
       menu: (event: MouseEvent) => {
         beside(item, event);

@@ -48,6 +48,14 @@ export function toolSetting(kind: string, key: string): string | boolean | undef
     settingOf(`${TOOL_SECRET_PREFIX}${kind}.${key}`);
   return setting ? resolved(setting).value : undefined;
 }
+/* What holds of the settings the tools have of their own, by the key each is kept by, worked out at once for whoever
+   reads many of them. */
+export const toolSettingsHeld = (): ReadonlyMap<string, string | boolean> =>
+  new Map(
+    toolSettings()
+      .filter(setting => setting.kind !== 'secret')
+      .map(setting => [setting.key, resolved(setting).value]),
+  );
 /* The key a tool's own setting has among the tool's, of the key it is kept by; undefined for a setting of another tool,
    one of no tool, and a secret, which is never read back. */
 export const ownKeyOf = (tool: string, key: string): string | undefined =>

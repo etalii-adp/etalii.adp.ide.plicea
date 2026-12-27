@@ -3,7 +3,7 @@
    Everything this draws is worked out in opened.ts (usePythonProject); the bar and the pages are
    library-python's, some of which the Python Solution shows too. */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import { CodeDesigner } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import {
   DependenciesPage,
   FieldsPage,
@@ -15,38 +15,26 @@ import { PAGES, usePythonProject, viewWith, type PythonProjectShown } from './op
 export const PythonProject = (props: PythonProjectShown): VNode => {
   const { d, m } = usePythonProject(props);
   if (!m.read) {
-    return <div class="tool python"></div>;
+    return <div class="tool cd python"></div>;
   }
   return (
-    <div class="tool python">
-      <RunBar d={d} />
-      <TabStrip label="Project">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={d.page === page}
-            choose={() => {
-              d.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {m.unreadable ? (
-            <p class="python-none">{m.unreadable} Open it as text to put it right.</p>
-          ) : d.page === 'Project' ? (
-            <FieldsPage m={m} fields={m.read.fields ?? {}} />
-          ) : d.page === 'Dependencies' ? (
-            <DependenciesPage m={m} />
-          ) : (
-            <ProgramsPage m={m} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="python"
+      bar={<RunBar d={d} />}
+      label="Project"
+      pages={PAGES}
+      page={d.page}
+      choosePage={d.choosePage}
+      unreadable={m.unreadable}
+    >
+      {d.page === 'Project' ? (
+        <FieldsPage m={m} fields={m.read.fields ?? {}} />
+      ) : d.page === 'Dependencies' ? (
+        <DependenciesPage m={m} />
+      ) : (
+        <ProgramsPage m={m} />
+      )}
+    </CodeDesigner>
   );
 };
 

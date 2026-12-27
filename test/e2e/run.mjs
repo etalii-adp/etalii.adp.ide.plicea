@@ -29,6 +29,7 @@ import {
   onlineBack,
   onlineBlocked,
   onlineNewer,
+  onlineRefused,
   onlineAccounts,
   onlineWorkspaces,
   onlineClone,
@@ -5626,7 +5627,8 @@ await test('components: a component of the project shows the TypeScript files it
   }
   /* a source file opens as its text, in its language */
   const text = () => page.locator('#doc .code').innerText();
-  const keyword = word => page.locator('#doc .code .kw', { hasText: word }).count();
+  /* the class of an element of a color scheme (elementClass of src/core/platform/client/language.ts) */
+  const keyword = word => page.locator('#doc .code .x-TS_KEYWORD', { hasText: word }).count();
   await row(page, 'OutageMap.tsx').click();
   await page.locator('#doc .code').waitFor();
   assert(
@@ -10328,6 +10330,14 @@ await test('online clone: GitHub out of reach with nothing kept is said, with Tr
 });
 await test('online clone: a page that could not reach GitHub opens by itself once GitHub answers', async (context, errors) => {
   await onlineBack(context, site.url, one => newPage(one, []), await standing());
+  errors.length = 0;
+});
+await test('online clone: a file of Plicea that is refused is asked for again, and is said where it stays refused', async (_, errors) => {
+  await onlineRefused(
+    () => browser.newContext(),
+    one => newPage(one, []),
+    await standing(),
+  );
   errors.length = 0;
 });
 /* the whole walk on the clone (etalii.adp spec 105, T030): every step works but those the clone refuses, each with its

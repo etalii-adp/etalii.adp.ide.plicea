@@ -10,11 +10,12 @@ It is a tool you add where you want to see it: choose Add Tool > .NET C# Depende
 
 - See the hierarchy from the start of the program down: each arrow says whether something is taken by a constructor, a property or a field.
 - Look at it by Interfaces, by Classes, or by Both, where each interface stands around the classes that answer for it.
-- Choose what the program itself chooses: where its composition depends on a condition, such as a `switch` over a setting or the environment it runs in, that condition is one of the options in the header beside the levels, and what is not in use with your choice is dimmed. A condition is offered only where the code itself names every value it compares with.
+- Choose what the program itself chooses: where its composition depends on a condition, such as a `switch` over a setting or the environment it runs in, that condition is one of the options in the header beside the levels, and what is not in use with your choice is dimmed. A condition is offered only where the code itself names every value it compares with. A condition of several parts, such as `live && debug` with its `else`, gives an option for each part, and each combination shows what the program makes then.
 - Read how long each class lives: Singleton, Scoped, Transient, or Unknown where the code does not say it.
 - Find what does not fit in the Problems window: something that is taken and registered nowhere, a singleton that holds on to something scoped, and classes that need each other in a circle, each with the choices it goes wrong in.
 - Press Refresh, at the right end of the bar above the diagram, to read the code again after you changed it.
 - Double-click a class or an interface to open the file it is written in, and move a card to where it reads best.
+- Ask the agent how the program is composed, or to move the cards, to arrange them automatically or to refresh the diagram. It works on a diagram that was opened once.
 
 It follows the container of Microsoft (`IServiceCollection`), Autofac, and programs that make their classes by hand in `Program.cs` or `Main`.
 

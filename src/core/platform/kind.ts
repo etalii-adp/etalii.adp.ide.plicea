@@ -316,6 +316,9 @@ export interface ToolNamed {
      call's `file` by its address from the project's root, and those that name no file, without the tool having been
      added to an item */
   readonly serves?: readonly string[];
+  /* the kinds it adds a way to on every item, each by its type, as adp/structure-group: its service answers the agent's
+     calls for an item of one without the tool having been added to it */
+  readonly answers?: readonly string[];
 }
 
 /* Whether an address from a project's root is a file a tool serves by its endings: a plain path of forward slashes

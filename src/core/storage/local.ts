@@ -37,7 +37,16 @@ export interface Personal {
 
 /* what a visit remembers from one page to the next */
 export type VisitKey =
-  'from' | 'transition' | 'backend' | 'service' | 'project' | 'made' | 'git-relay' | 'git-commit' | 'signed-out';
+  | 'from'
+  | 'transition'
+  | 'backend'
+  | 'service'
+  | 'project'
+  | 'made'
+  | 'git-relay'
+  | 'git-commit'
+  | 'signed-out'
+  | 'started-again';
 
 /* every name this browser keeps something of Plicea under begins so */
 export const KEPT_UNDER = 'plicea-';

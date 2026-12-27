@@ -2,7 +2,7 @@
    which of them, and what each is given, as the diagram keeps it (analysis.ts). A choice is one only where it changes
    that, and only with the values the source names; a value the program ends with an error on is none. */
 import type { Picked, TypeAt } from './follow';
-import type { Analysis, Condition, Given, Registration, Root, Switch, Take, TypeRead } from './analysis';
+import type { Analysis, Chosen, Given, Registration, Root, Switch, Take, TypeRead } from './analysis';
 import type { ProgramSeen } from './program';
 import { Run, type Words } from './follow/run';
 import { type Fact, MOST, PROGRAM, wayOf } from './choices/way-of';
@@ -16,14 +16,14 @@ function conditionsOf(
   within: readonly number[],
   picks: readonly Picked[],
   switches: readonly Switch[],
-): Condition[][] {
+): Chosen[][] {
   const inside = within.filter(one => so.has(one));
   if (!inside.length) {
     return [];
   }
   const valuesOf = (of: Switch, at: readonly number[]): string[] =>
     of.values.map(one => one.id).filter(value => at.some(one => picks[one][of.id] === value));
-  const told = switches.flatMap((one): Condition[] => {
+  const told = switches.flatMap((one): Chosen[] => {
     const values = valuesOf(one, inside);
     return values.length === valuesOf(one, within).length ? [] : [{ switch: one.id, values }];
   });
@@ -35,7 +35,7 @@ function conditionsOf(
   if (!split) {
     return [[]];
   }
-  const ways = new Map<string, { values: string[]; way: Condition[] }>();
+  const ways = new Map<string, { values: string[]; way: Chosen[] }>();
   for (const value of valuesOf(split, within)) {
     const at = within.filter(one => picks[one][split.id] === value);
     for (const way of conditionsOf(
@@ -122,7 +122,7 @@ export function analysisBy(seen: ProgramSeen, words: Words, only?: (file: string
     });
   });
   const every = picks.map((_, at) => at);
-  const under = (so: ReadonlySet<number>, within = every): Array<{ when?: Condition[] }> =>
+  const under = (so: ReadonlySet<number>, within = every): Array<{ when?: Chosen[] }> =>
     conditionsOf(so, within, picks, shownOf).map(when => (when.length ? { when } : {}));
 
   const all = [...facts.values()];

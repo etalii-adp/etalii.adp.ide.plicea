@@ -9,6 +9,7 @@ import {
   type LevelChoice,
   type SettingRow,
   type SettingsActions,
+  type ToolGroup,
   useActionButton,
   useFetch,
   useFound,
@@ -38,29 +39,60 @@ export const SearchField = ({ sought, seek }: { sought: string; seek: (text: str
 
 export const PageTree = ({
   pages,
+  structured,
   chosen,
+  category,
   choose,
 }: {
   pages: readonly string[];
-  /* the page that is shown, or nothing while the field searches */
+  /* the page that has a page for each category below it, always in sight, and those categories */
+  structured?: { readonly page: string; readonly categories: readonly ToolGroup[] };
+  /* the page that is shown, or nothing while the field searches, and the category of it that is */
   chosen: string;
-  choose: (page: string) => void;
+  category?: string;
+  choose: (page: string, category?: string) => void;
 }): VNode => (
   <div class="st-tree" role="tree" aria-label="Pages">
-    {pages.map(page => (
-      <button
-        type="button"
-        role="treeitem"
-        class={'st-page' + (page === chosen ? ' on' : '')}
-        aria-selected={page === chosen}
-        data-page={page}
-        onClick={() => {
-          choose(page);
-        }}
-      >
-        {page}
-      </button>
-    ))}
+    {pages.map(page => {
+      const below = page === structured?.page ? structured.categories : [];
+      const on = page === chosen && !category;
+      return (
+        <>
+          <button
+            type="button"
+            role="treeitem"
+            class={'st-page' + (on ? ' on' : '')}
+            aria-level={1}
+            aria-selected={on}
+            aria-expanded={below.length ? true : undefined}
+            data-page={page}
+            onClick={() => {
+              choose(page);
+            }}
+          >
+            {page}
+          </button>
+          {below.map(({ id, name }) => {
+            const shown = page === chosen && id === category;
+            return (
+              <button
+                type="button"
+                role="treeitem"
+                class={'st-page st-subpage' + (shown ? ' on' : '')}
+                aria-level={2}
+                aria-selected={shown}
+                data-category={id}
+                onClick={() => {
+                  choose(page, id);
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </>
+      );
+    })}
   </div>
 );
 
@@ -174,6 +206,9 @@ export const Found = (props: {
 export const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'entries' ? (
     <EntriesAdd row={row} on={on} off={off} />
+  ) : row.kind === 'drawn' ? (
+    /* what its tool draws of it is below its row, as wide as that */
+    <span />
   ) : row.kind === 'button' ? (
     <ActionButton row={row} on={on} off={off} />
   ) : row.kind === 'secret' ? (

@@ -10,8 +10,9 @@
    copied in. */
 import { packageTexts } from './package-texts.mjs';
 import { build } from 'esbuild';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readTextNow, writeTextNow } from './files.mjs';
@@ -201,32 +202,60 @@ export function sideEntry(folder, side, root = ROOT) {
 /* Writes worker.js, the tool's work with what serves it in a worker (src/core/platform/service/tool-work-served.ts), as
    one script that asks nothing of Plicea and imports nothing: the program runs its text in a thread, and a page starts
    a worker from it, where Plicea lends no module. So it may import its own files, types and packages of npm alone. */
-async function packageWork(folder, into) {
-  const own = resolve(folder) + sep;
-  const served = join(ROOT, WORK_SERVED);
+function packageWork(folder, into) {
+  const served = JSON.stringify(join(ROOT, WORK_SERVED).split(sep).join('/'));
+  const serves = `import { work } from './${WORK.replace(/\.ts$/, '')}';
+import { serveWork } from ${served};
+serveWork(work);`;
   return build({
+    ...workOptions(folder, serves),
+    format: 'iife',
+    minify: true,
+    outfile: join(into, 'worker.js'),
+    metafile: true,
+  });
+}
+
+/* The work itself, for a unit test that does it in its own thread: made of the tool's folder as the package is, since a
+   package of npm may be written for a bundler alone, whose modules Node.js cannot load as they are. */
+export async function workOf(folder) {
+  const into = mkdtempSync(join(tmpdir(), 'plicea-work-'));
+  try {
+    const outfile = join(into, 'work.mjs');
+    await build({
+      ...workOptions(folder, `export { work } from './${WORK.replace(/\.ts$/, '')}';`),
+      format: 'esm',
+      outfile,
+    });
+    return (await import(pathToFileURL(outfile).href)).work;
+  } finally {
+    rmSync(into, { recursive: true, force: true });
+  }
+}
+
+/* how the code of a worker is bundled, from an entry that takes the tool's work */
+function workOptions(folder, contents) {
+  const own = resolve(folder) + sep;
+  return {
     /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     stdin: {
-      contents: `import { work } from './${WORK.replace(/\.ts$/, '')}';
-import { serveWork } from ${JSON.stringify(served.split(sep).join('/'))};
-serveWork(work);`,
+      contents,
       resolveDir: folder,
       loader: 'ts',
       sourcefile: 'worker.ts',
     },
     bundle: true,
-    format: 'iife',
     platform: 'browser',
     target: 'es2022',
-    minify: true,
     legalComments: 'none',
     logLevel: 'silent',
     /* it runs in a thread of the program and in a worker of a browser alike, and reaches no file in either: a package
-       that asks which of both it is in is told that it is in a browser */
-    define: { 'process.browser': 'true' },
-    outfile: join(into, 'worker.js'),
-    metafile: true,
+       that asks which of both it is in is told that it is in a browser, whose global scope is globalThis */
+    define: { 'process.browser': 'true', global: 'globalThis' },
+    /* a package that asks Node for its files only after it found that it runs in Node, as Bridge.NET does, keeps that ask:
+       a worker never comes there */
+    external: ['fs'],
     plugins: [
       packageTexts({ root: ROOT }),
       {
@@ -244,7 +273,7 @@ serveWork(work);`,
         },
       },
     ],
-  });
+  };
 }
 
 /* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone

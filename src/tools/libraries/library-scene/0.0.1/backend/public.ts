@@ -14,3 +14,15 @@ export {
   wholeGlb,
 } from './sharing';
 export { packedAgent, packedChecks, packedSharing } from './packed';
+export {
+  describeStory,
+  sceneKnown,
+  STORY_LINES,
+  storyAgent,
+  storyChecks,
+  storyDocOf,
+  storyNeedsIds,
+  storySharedOf,
+  storySharing,
+  type StoryText,
+} from './story';

@@ -3,7 +3,13 @@
    opened.ts (usePythonSolution); the bar, the dependencies and the output are library-python's, which the Python Project
    shows too. */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import {
+  AddButton,
+  CodeDesigner,
+  Note,
+  RemoveButton,
+  Listing,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { DependenciesPage, RunBar } from '../../../../libraries/library-python/0.0.1/client/public';
 import {
   PAGES,
@@ -19,111 +25,106 @@ const Members = ({ s }: { s: PythonSolutionView }): VNode => {
   return (
     <>
       <h3>Members</h3>
-      {s.members.length ? (
-        <table class="grid python-grid">
-          <thead>
-            <tr>
-              <th>Folder</th>
-              <th>Projects</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.members.map(row => (
-              <tr key={row.path}>
-                <td>{row.path}</td>
-                <td class="python-projects">
-                  {row.projects.length
-                    ? row.projects.map(one => (
-                        <button
-                          key={one.path}
-                          type="button"
-                          class="lnk"
-                          title={one.path}
-                          disabled={!one.item}
-                          onClick={() => {
-                            if (one.item) {
-                              s.open(one.item);
-                            }
-                          }}
-                        >
-                          {one.name}
-                          {one.read.fields?.version ? ` ${one.read.fields.version}` : ''}
-                        </button>
-                      ))
-                    : 'No project of the hierarchy'}
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={s.m.locked}
-                    onClick={() => {
-                      s.removeMember(row.path);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+      <Listing columns={['name', 'value', 'act']}>
+        {s.members.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Folder</th>
+                <th>Projects</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="python-none">
-          No members yet: add a project of the hierarchy, or a folder such as packages/*, below.
-        </p>
-      )}
-      <form
-        class="python-add"
-        onSubmit={event => {
-          event.preventDefault();
-          s.addMember(typed.chosen);
-          typed.choose('');
-        }}
-      >
-        <select
-          class="in"
-          aria-label="Project to add"
-          value={typed.chosen}
-          disabled={s.m.locked || !s.addable.length}
-          onChange={event => {
-            typed.choose(event.currentTarget.value);
+            </thead>
+            <tbody>
+              {s.members.map(row => (
+                <tr key={row.path}>
+                  <td>{row.path}</td>
+                  <td class="cd-links">
+                    {row.projects.length
+                      ? row.projects.map(one => (
+                          <button
+                            key={one.path}
+                            type="button"
+                            class="lnk"
+                            title={one.path}
+                            disabled={!one.item}
+                            onClick={() => {
+                              if (one.item) {
+                                s.open(one.item);
+                              }
+                            }}
+                          >
+                            {one.name}
+                            {one.read.fields?.version ? ` ${one.read.fields.version}` : ''}
+                          </button>
+                        ))
+                      : 'No project of the hierarchy'}
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={row.path}
+                      disabled={s.m.locked}
+                      remove={() => {
+                        s.removeMember(row.path);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>No members yet: add a project of the hierarchy, or a folder such as packages/*, below.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            s.addMember(typed.chosen);
+            typed.choose('');
           }}
         >
-          <option value="">{s.addable.length ? 'Choose a project' : 'Every project of the hierarchy is in it'}</option>
-          {s.addable.map(one => (
-            <option key={one.item.id} value={one.folder}>
-              {one.item.name} ({one.folder})
+          <select
+            class="in cd-wide"
+            aria-label="Project to add"
+            value={typed.chosen}
+            disabled={s.m.locked || !s.addable.length}
+            onChange={event => {
+              typed.choose(event.currentTarget.value);
+            }}
+          >
+            <option value="">
+              {s.addable.length ? 'Choose a project' : 'Every project of the hierarchy is in it'}
             </option>
-          ))}
-        </select>
-        <button type="submit" class="btn" disabled={s.m.locked || !typed.chosen}>
-          Add Project
-        </button>
-      </form>
-      <form
-        class="python-add"
-        onSubmit={event => {
-          event.preventDefault();
-          s.addMember(typed.path);
-          typed.setPath('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Folder of the new member"
-          placeholder="As packages/* or tools/import"
-          value={typed.path}
-          disabled={s.m.locked}
-          onInput={event => {
-            typed.setPath(event.currentTarget.value);
+            {s.addable.map(one => (
+              <option key={one.item.id} value={one.folder}>
+                {one.item.name} ({one.folder})
+              </option>
+            ))}
+          </select>
+          <AddButton what="project" disabled={s.m.locked || !typed.chosen} />
+        </form>
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            s.addMember(typed.path);
+            typed.setPath('');
           }}
-        />
-        <button type="submit" class="btn" disabled={s.m.locked || !typed.path.trim()}>
-          Add Folder
-        </button>
-      </form>
+        >
+          <input
+            class="in cd-wide"
+            aria-label="Folder of the new member"
+            placeholder="As packages/* or tools/import"
+            value={typed.path}
+            disabled={s.m.locked}
+            onInput={event => {
+              typed.setPath(event.currentTarget.value);
+            }}
+          />
+          <AddButton what="folder" disabled={s.m.locked || !typed.path.trim()} />
+        </form>
+      </Listing>
     </>
   );
 };
@@ -132,36 +133,20 @@ export const PythonSolution = (props: PythonSolutionShown): VNode => {
   const s = usePythonSolution(props);
   const { d, m } = s;
   if (!m.read) {
-    return <div class="tool python"></div>;
+    return <div class="tool cd python"></div>;
   }
   return (
-    <div class="tool python">
-      <RunBar d={d} />
-      <TabStrip label="Solution">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={d.page === page}
-            choose={() => {
-              d.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {m.unreadable ? (
-            <p class="python-none">{m.unreadable} Open it as text to put it right.</p>
-          ) : d.page === 'Members' ? (
-            <Members s={s} />
-          ) : (
-            <DependenciesPage m={m} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="python"
+      bar={<RunBar d={d} />}
+      label="Solution"
+      pages={PAGES}
+      page={d.page}
+      choosePage={d.choosePage}
+      unreadable={m.unreadable}
+    >
+      {d.page === 'Members' ? <Members s={s} /> : <DependenciesPage m={m} />}
+    </CodeDesigner>
   );
 };
 

@@ -1,6 +1,6 @@
 /* What the template dialog.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { LevelChoice, SettingRow, SettingsActions, SettingsSection, SettingsShown } from './use-fetch';
+import type { LevelChoice, SettingRow, SettingsActions, SettingsSection, SettingsShown, ToolGroup } from './use-fetch';
 import { toolFound } from './tool-words';
 import { found } from './search';
 import { useState } from 'preact/hooks';
@@ -53,7 +53,10 @@ export interface DrawnSettingsDialog {
   toggle: (key: string) => void;
   sections: SettingsSection[];
   own: boolean;
-  structured: boolean;
+  /* the category that is shown, where the page of one is */
+  category: ToolGroup | undefined;
+  /* whether the structured page itself is shown, which keeps what is no category's */
+  places: boolean;
   shown: SettingsShown;
   on: SettingsActions;
 }
@@ -65,11 +68,15 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
      finds, and that of the one row it finds */
   const [opened, open] = useState<ReadonlySet<string>>(new Set());
+  /* what the dialog's own field finds is listed as on every page */
+  const structured = !seeking && shown.page === shown.structured?.page ? shown.structured : undefined;
+  const category = structured?.categories.find(one => one.id === shown.category);
+  const places = !!structured && !category;
   const rows = seeking
     ? shown.rows.filter(
         row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
       )
-    : shown.rows.filter(row => row.page === shown.page);
+    : shown.rows.filter(row => row.page === shown.page && !(places && row.foundBy));
   /* a row with no panel has no button before its name, so its name starts where the button of a row with one does */
   const foldOf = (row: SettingRow): Fold =>
     !row.panel?.length
@@ -92,9 +99,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   );
   /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
   const own = sections.length > 0 && !rows.length;
-  /* the Tools in the Structured view; what the dialog's own field finds is listed as on every page */
-  const structured = !seeking && !!shown.structured && shown.page === shown.structured;
-  return { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on };
+  return { level, seeking, rows, foldOf, toggle, sections, own, category, places, shown, on };
 }
 
 /* what SettingRowShown is drawn with (useSettingRowShown) */

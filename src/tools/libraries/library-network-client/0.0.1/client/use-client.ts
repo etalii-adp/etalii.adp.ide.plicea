@@ -12,15 +12,13 @@ import {
   lookOf,
   plain,
   resized,
-  rulesOf,
   useAnswers,
-  useSecrets,
-  useSuggestions,
   useTalk,
   worded,
 } from './page';
 import { type NetDocument, type NetRequest, type Rule, emptyDocument } from '../document';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { rulesOf, useSecrets, useSuggestions } from './rules-of';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { addRequest, copyRequest, moveRequest, setField } from '../model/edits';
 import { COMPARISONS, tabsOf } from '../model/protocol';

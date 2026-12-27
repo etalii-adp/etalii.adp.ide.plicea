@@ -12,7 +12,7 @@ A designer for Rust projects: the `Cargo.toml` of one crate, a library, a progra
 - Build and check it, in the Debug or Release profile, run its programs and stop what runs from the bar at the top or from the run configurations in the title bar, and read what it wrote in the Console window. This needs Plicea on your own computer with [Rust](https://rustup.rs) installed.
 - See what the Cargo.toml says wrong, and a dependency whose folder has no Cargo.toml, in the Problems panel.
 - Edit the file as text whenever you like: the designer changes only what you change and keeps the comments, the order and the line endings of the rest.
-- Let the agent read the crate and change its fields, dependencies and features, build, check, test and run it, and work on it together with others through Collaborate.
+- Let the agent read the crate and change its fields, dependencies and features, build, check and run it, list and run its tests, and work on it together with others through Collaborate.
 
 ## Where it got its ideas
 

@@ -4,6 +4,7 @@
 import type { Language } from '../../../../platform/client/language';
 import { pagePortal } from '../portal';
 import { escapeHtml } from '../../dom';
+import { lookedAs } from '../looks';
 import { type FileNamed, type FileState, type Item, type LineBy, Refused, mergedText } from '../../../../storage';
 import { disk, ownerOf } from '../model';
 import { fileOf } from '../model/shown-items';
@@ -34,6 +35,7 @@ export const languageOf = (name: string, said = ''): Language | undefined => {
     .languagesReady?.()
     ?.catch(() => undefined);
   return (
+    lookedAs(name) ??
     pagePortal().languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
     (said === 'settings' ? SETTINGS : undefined)
   );

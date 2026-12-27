@@ -218,7 +218,7 @@ const FEATURES: readonly Setting[] = [
     page: PAGES.features,
     label: 'Tools view',
     about:
-      'How Settings > Tools shows the tools. Standard is one list of every tool, by name. Structured groups them by what you want to do, says what each is for, and finds them by keywords, by kind and by the files they work with.',
+      'How Settings > Tools shows the tools. Standard is one list of every tool, by name. Structured has a page below Tools for each thing you want to do, says what each tool is for, and finds them by keywords, by kind and by the files they work with.',
     kind: 'choice',
     options: [
       ['standard', 'Standard'],

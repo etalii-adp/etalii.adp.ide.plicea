@@ -43,6 +43,24 @@ test('a tool runs a command it declares, with its arguments as a list, in a fold
   assert.equal(quoted.out, 'a; echo b');
 });
 
+test(
+  'what is written to a command that no longer listens is lost, and Plicea runs on',
+  { skip: process.platform === 'win32' },
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), 'adp-io-write-'));
+    const code = await new Promise<number>((ended, failed) => {
+      const started = processesOf(DECLARING).start(
+        'node',
+        ['-e', "require('node:fs').closeSync(0); console.log('deaf'); setTimeout(() => {}, 300)"],
+        { root, input: true },
+        { out: () => void started.then(({ write }) => write?.('nobody reads this')), exit: ended },
+      );
+      started.catch(failed);
+    });
+    assert.equal(code, 0);
+  },
+);
+
 test('a command a tool does not declare, a folder outside its root and a host that offers none are refused', async () => {
   const root = await mkdtemp(join(tmpdir(), 'adp-io-root-'));
   await assert.rejects(processesOf(DECLARING).run('git', ['--version'], { root }), /does not declare/);

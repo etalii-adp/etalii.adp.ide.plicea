@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { smallOf, SMALL_WIDTH, toolPictures } from '../../scripts/small-pictures.mjs';
-import { chipsOf, namesOf, toolGroups } from '../../src/core/client/common/settings/structured';
+import { categoriesOf, chipsOf, toolGroups } from '../../src/core/client/common/settings/structured';
 import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
 import type { SettingRow } from '../../src/core/client/common/settings/use-fetch';
 import { rowFound } from '../../src/core/client/common/settings/dialog';
@@ -92,6 +92,19 @@ test('the tools are grouped by what they are for, one that says nothing Plicea k
   );
 });
 
+test('every purpose a tool says has a page below Tools, named by the purpose, and what is no tool is in none', () => {
+  const { foundBy, ...places } = row('Tool locations', {});
+  assert.ok(foundBy);
+  const one = Object.keys(PURPOSES).map(purpose => row(`For ${purpose}`, { purpose }));
+  const categories = categoriesOf([places, ...one]);
+  assert.deepEqual(
+    new Map(categories.map(({ id, name }) => [id, name])),
+    new Map(Object.entries(PURPOSES).map(([id, { name }]) => [id, name])),
+  );
+  assert.ok(categories.every(({ rows }) => rows.length === 1));
+  assert.deepEqual(categoriesOf([places]), []);
+});
+
 test('a tool is found by its name, keywords, kind, files, sentence, group and settings, the best fit first', () => {
   assert.deepEqual(shape('feedback'), { think: ['Causal loop diagram'] });
   assert.deepEqual(shape('.CLD'), { think: ['Causal loop diagram'] });
@@ -115,9 +128,7 @@ test('the filters keep the kinds that are chosen, the tools with settings and th
   assert.deepEqual(shape('', 'Editor'), {});
 });
 
-test('a folded group names its first tools, and the words of a tool say which was found', () => {
-  assert.equal(namesOf(ROWS), 'Causal loop diagram, Cooking, Geo library, Map view, Overpass and 1 more');
-  assert.equal(namesOf(ROWS.slice(0, 2)), 'Causal loop diagram, Cooking');
+test('the words of a tool say which was found', () => {
   assert.deepEqual(chipsOf({ purpose: '', about: '', word: 'Diagram', ending: '.cld', keywords: ['loops'] }, 'LOOP'), [
     { word: 'Diagram', hit: false },
     { word: '.cld', hit: false },

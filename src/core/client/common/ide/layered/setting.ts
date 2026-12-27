@@ -1,7 +1,7 @@
 /* What a setting is, and the levels and pages it stands on. */
 import type { Tag } from '../../settings/use-fetch';
 import type { FoundBy } from '../../settings/tool-words';
-import type { EntryColumn } from '../../../contract/types';
+import type { EntryColumn, ToolSetting } from '../../../contract/types';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
 /* the levels, from the least specific to the most */
@@ -29,7 +29,7 @@ export interface Setting {
   /* what the row's tool is found by, which the Structured view of Tools shows */
   readonly foundBy?: FoundBy;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button' | 'drawn';
   readonly options?: ReadonlyArray<readonly [string, string]>;
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -37,6 +37,10 @@ export interface Setting {
      secret columns is kept by for an entry (toolSecrets.<kind>.) */
   readonly columns?: readonly EntryColumn[];
   readonly secretsAs?: string;
+  /* what a setting the tool draws itself is drawn by, and whether it can be set while the tool is off
+     (ToolSetting.draws, whileOff) */
+  readonly draws?: ToolSetting['draws'];
+  readonly whileOff?: true;
   /* the tool and the key its service says what it comes to by (ToolSetting.found) */
   readonly found?: { readonly tool: string; readonly key: string };
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */

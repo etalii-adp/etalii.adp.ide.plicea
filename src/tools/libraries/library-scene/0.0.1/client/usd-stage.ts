@@ -8,8 +8,8 @@
 import type { ThreeKit } from './three';
 import { type UsdLayer, metaOf, textsOf } from '../usd/read';
 import type { Files } from './gltf-stage';
-import type { Stage } from './chosen';
-import { Builder } from './builder';
+import type { Stage } from './usd-stage/chosen';
+import { Builder } from './usd-stage/builder';
 import { animated, valueAt } from '../usd/xform';
 
 /** The objects of a layer. redraw is told whenever something arrived later: a model, a layer, a picture. */

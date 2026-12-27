@@ -265,6 +265,8 @@ const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
     ...(one.options ? { options: one.options } : {}),
     ...(one.placeholder ? { placeholder: one.placeholder } : {}),
     ...(one.columns ? { columns: one.columns, secretsAs: `${TOOL_SECRET_PREFIX}${kind}.` } : {}),
+    ...(one.draws ? { draws: one.draws } : {}),
+    ...(one.whileOff ? { whileOff: one.whileOff } : {}),
     ...(one.found ? { found: { tool: kind, key: one.key } } : {}),
     fallback: one.fallback,
     ...(one.shownWhen

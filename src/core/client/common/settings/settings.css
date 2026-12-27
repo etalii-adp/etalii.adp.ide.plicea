@@ -68,10 +68,15 @@
   overflow: auto;
 }
 .st-page {
+  flex: none;
   height: var(--row, 24px);
   padding: 0 10px;
   text-align: left;
   border-radius: 4px;
+}
+/* the page of a category, below Tools */
+.st-subpage {
+  padding-left: 24px;
 }
 .st-page:hover {
   background: var(--hover);
@@ -346,6 +351,12 @@
   gap: 4px;
   height: 24px;
 }
+.st-drawn {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0 0 6px;
+  padding: 0 0 0 var(--st-fold);
+}
 .st-entries {
   grid-column: 1 / -1;
   display: flex;
@@ -396,8 +407,8 @@
   cursor: wait;
 }
 
-/* the Structured view of Tools (structured.tsx): a field that asks what a person wants to do, the filters, and the tools in
-   groups that fold, each tool with what it does and its keywords under its name */
+/* the Structured view of Tools (structured.tsx): the page of a category, with what it is about, a field that finds its tools,
+   the filters, and the tools, each with what it does and its keywords under its name */
 .st-structured {
   display: flex;
   flex-direction: column;
@@ -428,8 +439,7 @@
   background: var(--sel);
   color: var(--fg);
 }
-.st-chip:focus-visible,
-.st-group-head:focus-visible {
+.st-chip:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -442,48 +452,20 @@
   color: var(--muted);
   font-size: 11px;
 }
-.st-group {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.st-group-head {
-  display: grid;
-  grid-template-columns: 16px auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2px 8px;
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 6px;
-  text-align: left;
-}
-.st-group-head:hover {
-  background: var(--hover);
-}
-.st-group-name,
-.st-group-title {
-  font-size: inherit;
-  font-weight: 600;
-}
-.st-group-title {
-  margin: 0;
-  padding: 8px 10px 0;
-}
-.st-group-about,
-.st-group-count,
-.st-group-tools {
+.st-category {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--muted);
   font-size: 12px;
 }
-.st-group-tools {
-  grid-column: 2 / -1;
+.st-category-count {
+  flex: none;
 }
-.st-group-rows,
-.st-group-title ~ * {
-  padding: 0 10px;
-}
-.st-group-rows > :last-child,
-.st-group-rows > :last-child > .st-row {
-  border-bottom: 0;
+.st-places-title {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
 }
 .st-icon {
   display: inline-flex;

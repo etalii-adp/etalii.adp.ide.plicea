@@ -1,20 +1,20 @@
 /* What the page of a network client asks its service, whatever its protocol, and what of it the agent may ask too: to send
    a request, which reads the request from the document, fills in its variables, exchanges it and holds the answer to its
    checks; the last answers; the secrets of this person, which are set and never answered; and, where the protocol talks,
-   a connection that is kept open. What was answered is kept in the memory of the program for the person who sent it, and
-   the pages are told only that there is something new. */
-import type { NetDocument, NetRequest } from '../document';
-import type {
-  SocketAsked,
-  SocketOpened,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../../core/platform/service/tool-service';
-import type { Answer, Exchanged, Said } from '../model/answer';
-import type { Protocol, Suggestion } from '../model/protocol';
+   a connection that is kept open (talks.ts). What was answered is kept in the memory of the program for the person who
+   sent it, and the pages are told only that there is something new. */
+import type { SocketAsked, ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
 import type { TextForm } from '../../../../../core/platform/disk';
-import type { AgentParameters } from '../../../../../core/platform/service/agent';
-import { dumped, fromBase64, sizeSaid, timeSaid } from '../model/bytes';
+import type { Answer, AnswerBrief, Exchanged } from '../model/answer';
+import type { NetDocument, NetRequest } from '../document';
+import type { Protocol, Suggestion } from '../model/protocol';
+import { judged } from '../model/rules';
+import { filled, withoutSecrets } from '../model/variables';
+import { judgingOf } from './judging';
+import { args, documentsOf, idIn, keyOf, REQUEST, requestIn, secretsFile, secretsOf, tell, worded } from './request';
+import { answerSaid, briefsSaid } from './said';
+import { talkCalls } from './talks';
 
 /** How a protocol exchanges a request whose variables are filled in. What cannot be sent, or is not answered, is
     refused. */
@@ -33,11 +33,9 @@ export interface ClientService {
 }
 
 /* the last answers, by person, item and request; the oldest is forgotten where there are many */
-export const answers = new Map<string, Answer>();
+const answers = new Map<string, Answer>();
 const MOST_ANSWERS = 200;
-export const keyOf = (host: ToolServiceHost, request: string): string => `${host.account}|${host.item}|${request}`;
-/* Keeps an answer, and lets go of the oldest. */
-export function keepAnswer(key: string, answer: Answer): void {
+function keepAnswer(key: string, answer: Answer): void {
   answers.delete(key);
   answers.set(key, answer);
   for (const oldest of answers.keys()) {
@@ -48,79 +46,172 @@ export function keepAnswer(key: string, answer: Answer): void {
   }
 }
 
-/* the connections that are open, by person, item and request; each is closed when nobody used it for a while */
-export interface Line {
-  readonly socket: SocketOpened;
-  readonly lines: Said[];
-  readonly started: number;
-  open: boolean;
-  idle?: ReturnType<typeof setTimeout>;
-}
-export const talks = new Map<string, Line>();
-export const IDLE_MS = 10 * 60_000;
-export const MOST_LINES = 2000;
-export const MOST_TALKS = 50;
+/** The calls of the service of a network client: its service/calls. */
+export function clientCalls({ protocol, tool, form, exchange, connects, suggest }: ClientService): ToolCalls {
+  const document = documentsOf(protocol, form);
+  const send: ToolCall<{ request: string }, Answer> = {
+    title: 'Send a request',
+    arguments: args({ request: REQUEST }, ['request']),
+    async run({ request }, host) {
+      const doc = await document(host);
+      const found = requestIn(doc, request);
+      const secrets = await secretsOf(host);
+      const started = performance.now();
+      const when = new Date().toISOString();
+      let exchanged: Exchanged;
+      let error: string | undefined;
+      let ready = found;
+      try {
+        ready = filled(doc, found, secrets);
+        exchanged = await exchange(ready, host);
+      } catch (failed) {
+        error = withoutSecrets(worded(failed), secrets);
+        exchanged = {
+          good: false,
+          address: protocol.address(found),
+          received: [],
+          log: [],
+          took: { all: Math.round(performance.now() - started) },
+        };
+      }
+      const holds =
+        error === undefined
+          ? judged(ready.checks ?? [], exchanged, protocol.usually, judgingOf(host.offered))
+          : [{ ok: false, said: protocol.usually, found: error }];
+      /* what was sent is told without the secrets in it, and so is what a check compared with */
+      const said = (text: string): string => withoutSecrets(text, secrets);
+      const answer: Answer = {
+        ...exchanged,
+        address: said(exchanged.address),
+        log: exchanged.log.map(one =>
+          one.way === 'heard' || one.body.text === undefined
+            ? one
+            : { ...one, body: { ...one.body, text: said(one.body.text) } },
+        ),
+        ...(error === undefined ? {} : { error }),
+        judged: holds.map(({ said: words, found: instead, ok }, at) => ({
+          ok,
+          said: said(words),
+          ...(found.checks?.[at] && error === undefined ? { rule: found.checks[at] } : {}),
+          ...(instead === undefined ? {} : { found: said(instead) }),
+        })),
+        valid: holds.every(one => one.ok),
+        when,
+      };
+      keepAnswer(keyOf(host, found.id), answer);
+      tell(host, 'answered', found.id);
+      return answer;
+    },
+    agent: {
+      openWorld: true,
+      description: `Sends a saved request of the ${protocol.label} as it is, and answers what came back: its status, how long it took, whether it is valid by the checks of the request, and what was received. It reaches the service for real, so a request that changes something there changes it. Values of secrets are never shown.`,
+      meta: { title: 'Send a request', effect: { does: 'changes', repeatable: false } },
+      said: answerSaid,
+      /* a service may send back what it was sent */
+      saidWith: async (answer, _, host) => withoutSecrets(answerSaid(answer), await secretsOf(host)),
+    },
+  };
 
-/** Closes every connection, as when the tool is unloaded. */
-export function closeTalks(): void {
-  for (const talk of talks.values()) {
-    clearTimeout(talk.idle);
-    talk.socket.close();
-  }
-  talks.clear();
-}
-
-export const secretsFile = (host: ToolServiceHost): string => `${host.item}.json`;
-/* The secrets a request names. */
-export async function secretsOf(host: ToolServiceHost): Promise<Record<string, string>> {
-  try {
-    const read: unknown = JSON.parse((await host.kept(secretsFile(host))) ?? '{}');
-    return typeof read === 'object' && read !== null ? (read as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-}
-
-export const args = (properties: AgentParameters['properties'], required: readonly string[] = []): AgentParameters => ({
-  type: 'object',
-  properties,
-  required,
-});
-export const REQUEST = {
-  type: 'string',
-  minLength: 1,
-  maxLength: 200,
-  description: 'The request: its id, or its name where no other request has that name.',
-} as const;
-export const worded = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
-/* the most of what was received that the agent reads */
-const MOST_SAID = 12_000;
-/** An answer in words, for the agent. */
-export function answerSaid(answer: Answer): string {
-  if (answer.error !== undefined) {
-    return `It was not answered: ${answer.error}`;
-  }
-  const size = answer.received.reduce((sum, body) => sum + body.size, 0);
-  const lines = [
-    `${answer.valid ? 'Valid' : 'Not valid'}. ${[answer.status, answer.reason].filter(Boolean).join(' ')} from ${answer.address} in ${timeSaid(answer.took.all)}, ${sizeSaid(size)}.`,
-    ...answer.judged.map(
-      one => `- ${one.ok ? 'holds' : 'does not hold'}: ${one.said}${one.found ? ` (it is ${one.found})` : ''}`,
+  const last: ToolCall<{ request: string }, Answer | null> = {
+    title: 'Read the last answer',
+    arguments: args({ request: REQUEST }, ['request']),
+    run: async ({ request }, host) => answers.get(keyOf(host, await idIn(document, host, request, answers))) ?? null,
+    agent: {
+      description: `Tells what a request of the ${protocol.label} was answered when it was last sent, by the person or by you, without sending it again. An answer is kept until Plicea stops.`,
+      meta: { title: 'Read the last answer', effect: { does: 'reads' } },
+      said: answer => (answer ? answerSaid(answer) : 'It was not sent since Plicea started.'),
+      saidWith: async (answer, { request }, host) => {
+        if (answer) {
+          return withoutSecrets(answerSaid(answer), await secretsOf(host));
+        }
+        /* a request that is not there is refused with the names there are */
+        const { name } = requestIn(await document(host), request);
+        return `"${name}" was not sent since Plicea started.`;
+      },
+    },
+  };
+  const lasts: ToolCall<Record<string, never>, AnswerBrief[]> = {
+    title: 'Read how the last answers came out',
+    arguments: args({}),
+    run: (_, host) => {
+      const start = keyOf(host, '');
+      return [...answers].flatMap(([key, one]) =>
+        key.startsWith(start)
+          ? [
+              {
+                request: key.slice(start.length),
+                valid: one.valid,
+                status: one.error ? 'failed' : (one.status ?? ''),
+                wrong: one.judged.flatMap(each => (each.ok ? [] : [`${each.said}: ${each.found ?? 'no'}`])),
+              },
+            ]
+          : [],
+      );
+    },
+    agent: {
+      description: `Lists which requests of the ${protocol.label} were sent since Plicea started, and whether the last answer of each is valid by its checks.`,
+      meta: { title: 'List how the last answers came out', effect: { does: 'reads' } },
+      said: found => briefsSaid(found, []),
+      saidWith: async (found, _, host) =>
+        withoutSecrets(briefsSaid(found, (await document(host)).requests), await secretsOf(host)),
+    },
+  };
+  const secrets: ToolCall<Record<string, never>, string[]> = {
+    title: 'Read which secrets are set',
+    arguments: args({}),
+    run: async (_, host) => Object.keys(await secretsOf(host)),
+  };
+  const setSecret: ToolCall<{ variable: string; value: string }, string[]> = {
+    title: 'Set a secret',
+    arguments: args(
+      {
+        variable: { type: 'string', minLength: 1, maxLength: 60, description: 'The variable, by its id.' },
+        value: { type: 'string', maxLength: 20_000, description: 'Its value; empty forgets it.' },
+      },
+      ['variable', 'value'],
     ),
-    ...(answer.notes ?? []),
-  ];
-  const headers = [...(answer.headers ?? []), ...(answer.trailers ?? [])];
-  if (headers.length) {
-    lines.push('', 'Headers:', ...headers.map(([name, value]) => `${name}: ${value}`));
-  }
-  let left = MOST_SAID;
-  answer.received.forEach((body, at) => {
-    const text = body.text ?? dumped(fromBase64(body.base64 ?? '').subarray(0, 1024));
-    lines.push('', answer.received.length > 1 ? `Message ${at + 1} (${sizeSaid(body.size)}):` : 'Received:');
-    lines.push(
-      text.slice(0, left) + (text.length > left ? `\n(${text.length - left} more characters are left out)` : ''),
-    );
-    left = Math.max(0, left - text.length);
-  });
-  return lines.join('\n');
+    async run({ variable, value }, host) {
+      const { [variable]: _, ...others } = await secretsOf(host);
+      const now = value ? { ...others, [variable]: value } : others;
+      if (Object.keys(now).length) {
+        await host.keep(secretsFile(host), JSON.stringify(now));
+      } else {
+        await host.forget(secretsFile(host));
+      }
+      return Object.keys(now);
+    },
+  };
+  const suggests: ToolCall<{ request: string }, Suggestion[]> = {
+    title: 'Ask what can be called',
+    arguments: args({ request: REQUEST }, ['request']),
+    async run({ request }, host) {
+      const doc = await document(host);
+      const known = await secretsOf(host);
+      try {
+        return suggest ? await suggest(filled(doc, requestIn(doc, request), known), host) : [];
+      } catch (error) {
+        throw new Error(withoutSecrets(worded(error), known), { cause: error });
+      }
+    },
+    agent: {
+      openWorld: true,
+      description: `Lists what a request of the ${protocol.label} can call at its address, with a message to fill in for each. The request needs its address, and may name any method for now.`,
+      meta: { title: 'List what can be called', effect: { does: 'reads' } },
+      said: found =>
+        found.length
+          ? found
+              .map(one => `- ${one.value} (${one.label})${one.sets ? `: ${JSON.stringify(one.sets)}` : ''}`)
+              .join('\n')
+          : 'It has nothing that can be called.',
+    },
+  };
+  const calls: ToolCalls = {
+    ...(suggest ? { suggest: suggests } : {}),
+    send,
+    last,
+    lasts,
+    secrets,
+    set_secret: setSecret,
+  };
+  return connects ? { ...calls, ...talkCalls(document, tool, connects) } : calls;
 }

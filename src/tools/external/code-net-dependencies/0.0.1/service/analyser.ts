@@ -142,12 +142,21 @@ public sealed class SwitchValue
     public string Label { get; set; } = "";
 }
 
+// some values of a switch; or, where Any is there, nothing but that: any of several ways, each of conditions that hold
+// together
 public sealed class Condition
 {
-    public string Switch { get; set; } = "";
-    public List<string> Values { get; set; } = [];
+    public string Switch { get; set; } = null!;
+    public List<string> Values { get; set; } = null!;
+    public List<List<Condition>>? Any { get; set; }
     [JsonIgnore]
     public bool Not { get; set; }
+
+    public static List<Condition> Flat(IEnumerable<Condition>? conditions) =>
+        (conditions ?? []).SelectMany(one => one.Any is null ? [one] : one.Any.SelectMany(Flat)).ToList();
+
+    public static string Key(IEnumerable<Condition>? conditions) =>
+        string.Join("&", (conditions ?? []).Select(one => one.Any is null ? one.Switch + one.Not + string.Join("|", one.Values) : "(" + string.Join(" or ", one.Any.Select(Key)) + ")"));
 }
 
 public sealed class Note
@@ -704,6 +713,10 @@ public sealed class Reader(Sources sources)
     private Place Sections(SwitchStatementSyntax chosen, Place place)
     {
         Walk(chosen.Expression, place);
+        if (chosen.Sections.SelectMany(one => one.Labels).Any(one => one is CasePatternSwitchLabelSyntax { WhenClause: not null }))
+        {
+            return Guarded(chosen, place);
+        }
         var after = place;
         var before = new List<string>();
         foreach (var section in chosen.Sections)
@@ -741,19 +754,79 @@ public sealed class Reader(Sources sources)
         return after;
     }
 
+    // a switch with a case that has a when: the first case that fits is the one, and the default is what none of them is
+    private Place Guarded(SwitchStatementSyntax chosen, Place place)
+    {
+        IReadOnlyList<Condition>? none = [];
+        var holds = new Dictionary<SwitchSectionSyntax, IReadOnlyList<Condition>?>();
+        foreach (var section in chosen.Sections)
+        {
+            var first = none;
+            IReadOnlyList<Condition>? any = null;
+            var read = true;
+            foreach (var label in section.Labels.Where(one => one is not DefaultSwitchLabelSyntax))
+            {
+                var own = label switch
+                {
+                    CaseSwitchLabelSyntax one => Constant(one.Value, place) is { } value ? On(chosen.Expression, [value], false, place) : null,
+                    CasePatternSwitchLabelSyntax one => Fits(chosen.Expression, one.Pattern, one.WhenClause, place),
+                    _ => null,
+                };
+                read = read && own is not null;
+                any = any is null ? own : Either(any, own);
+                none = Both(none, Negated(own));
+            }
+            holds[section] = read ? Both(first, any) : null;
+        }
+        var after = place;
+        foreach (var section in chosen.Sections)
+        {
+            var under = section.Labels.Any(one => one is DefaultSwitchLabelSyntax)
+                ? chosen.Sections.Where(one => one != section).Aggregate((IReadOnlyList<Condition>?)[], (all, one) => Both(all, Negated(holds[one])))
+                : holds[section];
+            foreach (var statement in section.Statements)
+            {
+                Walk(statement, place.Under(under));
+            }
+            if (section.Statements.LastOrDefault() is { } last && Ends(last))
+            {
+                after = after.Under(Negated(under));
+            }
+        }
+        return after;
+    }
+
+    // what holds where a subject fits the pattern of a case and its when
+    private IReadOnlyList<Condition>? Fits(ExpressionSyntax subject, PatternSyntax pattern, WhenClauseSyntax? when, Place place)
+    {
+        var fits = pattern is DiscardPatternSyntax ? [] : Values(pattern, place) is { } values ? On(subject, values, false, place) : null;
+        return when is null ? fits : Both(fits, Conditions(when.Condition, true, place));
+    }
+
     private IEnumerable<(ExpressionSyntax Arm, Place Under)> Arms(SwitchExpressionSyntax chosen, Place place)
     {
+        if (chosen.Arms.Any(one => one.WhenClause is not null))
+        {
+            IReadOnlyList<Condition>? none = [];
+            foreach (var arm in chosen.Arms)
+            {
+                var own = Fits(chosen.GoverningExpression, arm.Pattern, arm.WhenClause, place);
+                yield return (arm.Expression, place.Under(Both(none, own)));
+                none = Both(none, Negated(own));
+            }
+            yield break;
+        }
         var before = new List<string>();
         foreach (var arm in chosen.Arms)
         {
-            if (arm.WhenClause is null && Values(arm.Pattern, place) is { } values)
+            if (Values(arm.Pattern, place) is { } values)
             {
                 before.AddRange(values);
                 yield return (arm.Expression, place.Under(On(chosen.GoverningExpression, values, false, place)));
             }
             else
             {
-                yield return (arm.Expression, place.Under(arm.WhenClause is null && arm.Pattern is DiscardPatternSyntax ? On(chosen.GoverningExpression, [.. before], true, place) : null));
+                yield return (arm.Expression, place.Under(arm.Pattern is DiscardPatternSyntax ? On(chosen.GoverningExpression, [.. before], true, place) : null));
             }
         }
     }
@@ -778,7 +851,7 @@ public sealed class Reader(Sources sources)
             case PrefixUnaryExpressionSyntax negation when negation.IsKind(SyntaxKind.LogicalNotExpression):
                 return Conditions(negation.Operand, !truth, place);
             case BinaryExpressionSyntax both when both.IsKind(truth ? SyntaxKind.LogicalAndExpression : SyntaxKind.LogicalOrExpression):
-                return Conditions(both.Left, truth, place) is { } left && Conditions(both.Right, truth, place) is { } right ? [.. left, .. right] : null;
+                return Both(Conditions(both.Left, truth, place), Conditions(both.Right, truth, place));
             case BinaryExpressionSyntax either when either.IsKind(truth ? SyntaxKind.LogicalOrExpression : SyntaxKind.LogicalAndExpression):
                 return Either(Conditions(either.Left, truth, place), Conditions(either.Right, truth, place));
             case BinaryExpressionSyntax equal when equal.IsKind(SyntaxKind.EqualsExpression) || equal.IsKind(SyntaxKind.NotEqualsExpression):
@@ -806,11 +879,28 @@ public sealed class Reader(Sources sources)
         }
     }
 
-    // one of two alternatives: read only where both are about one switch
+    private static IReadOnlyList<Condition>? Both(IReadOnlyList<Condition>? left, IReadOnlyList<Condition>? right) =>
+        left is null || right is null ? null : [.. left, .. right];
+
+    // one of two alternatives: other values where both are about one switch, and else any of the two; what always holds
+    // needs no alternative
     private static IReadOnlyList<Condition>? Either(IReadOnlyList<Condition>? left, IReadOnlyList<Condition>? right) =>
-        left is [var one] && right is [var other] && one.Switch == other.Switch && one.Not == other.Not
+        left is null || right is null ? null
+            : left.Count == 0 || right.Count == 0 ? []
+            : left is [{ Any: null } one] && right is [{ Any: null } other] && one.Switch == other.Switch && one.Not == other.Not
             ? [new Condition { Switch = one.Switch, Not = one.Not, Values = one.Not ? one.Values.Intersect(other.Values).ToList() : one.Values.Union(other.Values).ToList() }]
-            : null;
+            : [new Condition { Any = [.. Ways(left), .. Ways(right)] }];
+
+    private static List<List<Condition>> Ways(IReadOnlyList<Condition> one) => one is [{ Any: { } ways }] ? ways : [[.. one]];
+
+    // what holds where conditions do not hold together; nothing where they always do, or cannot be read
+    private static IReadOnlyList<Condition>? Negated(IReadOnlyList<Condition>? conditions) =>
+        conditions is null or [] ? null : conditions.Select(Negated).Aggregate(Either);
+
+    private static IReadOnlyList<Condition>? Negated(Condition one) =>
+        one.Any is null
+            ? [new Condition { Switch = one.Switch, Values = one.Values, Not = !one.Not }]
+            : one.Any.Select(way => Negated(way)).Aggregate(Both);
 
     private static (ExpressionSyntax Subject, ExpressionSyntax Against)? Compared(InvocationExpressionSyntax call)
     {
@@ -965,7 +1055,7 @@ public sealed class Reader(Sources sources)
     private IReadOnlyList<Condition> Named(IReadOnlyList<Condition> known, string name, ExpressionSyntax behind)
     {
         // a condition a variable stands for is called as the variable is, where it is one condition
-        if (known is [var one] && _switches.TryGetValue(one.Switch, out var held) && held.Values is ["Yes", "No"] && behind is not IdentifierNameSyntax)
+        if (known is [{ Any: null } one] && _switches.TryGetValue(one.Switch, out var held) && held.Values is ["Yes", "No"] && behind is not IdentifierNameSyntax)
         {
             held.Of.Label = Words(name);
         }
@@ -1586,7 +1676,7 @@ public sealed class Reader(Sources sources)
         if (_asked.Count > 0 && !focused)
         {
             _answer.Types.Add(new TypeRead { Name = "Program", Label = "Program", Form = "program", File = _began?.File, Line = _began?.Line ?? 0 });
-            _answer.Types[0].Takes.AddRange(_asked.DistinctBy(one => (one.Type, one.Key, string.Join("&", (one.When ?? []).Select(each => each.Switch + each.Not + string.Join("|", each.Values))))));
+            _answer.Types[0].Takes.AddRange(_asked.DistinctBy(one => (one.Type, one.Key, Condition.Key(one.When))));
             _answer.Roots.Insert(0, new Root { Type = "Program", Note = _asked.Any(one => one.By == "made") ? "Makes its classes itself" : "Where the program begins" });
         }
         foreach (var type in Declared())
@@ -1790,8 +1880,8 @@ public sealed class Reader(Sources sources)
     // values under which they hold
     private void Settle()
     {
-        var conditions = _answer.Registrations.SelectMany(one => one.When ?? []).Concat(_answer.Roots.SelectMany(one => one.When ?? []))
-            .Concat(_answer.Types.SelectMany(one => one.Takes).SelectMany(one => one.When ?? [])).ToHashSet();
+        var conditions = _answer.Registrations.SelectMany(one => Condition.Flat(one.When)).Concat(_answer.Roots.SelectMany(one => Condition.Flat(one.When)))
+            .Concat(_answer.Types.SelectMany(one => one.Takes).SelectMany(one => Condition.Flat(one.When))).ToHashSet();
         foreach (var (id, (one, values)) in _switches)
         {
             var theirs = conditions.Where(each => each.Switch == id).ToList();

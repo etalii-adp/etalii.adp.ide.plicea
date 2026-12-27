@@ -5,7 +5,7 @@ import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { Control, Found, LevelPicker, PageTree, SearchField } from './dialog.tsx';
-import { StructuredTools, ToolSaid } from './structured.tsx';
+import { CategoryTools, ToolPlaces, ToolSaid } from './structured.tsx';
 import { Entries } from './entries.tsx';
 
 export const SettingRowShown = (props: {
@@ -110,6 +110,20 @@ export const SettingRowShown = (props: {
       )}
       {row.foundBy ? <ToolSaid by={row.foundBy} sought={props.sought ?? ''} seek={props.seek ?? on.seek} /> : ''}
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
+      {row.draws ? (
+        <div class="st-drawn">
+          <row.draws
+            value={String(row.value)}
+            label={row.label}
+            locked={off || !!row.locked}
+            change={value => {
+              on.change(row.key, value);
+            }}
+          />
+        </div>
+      ) : (
+        ''
+      )}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.found ? <Found row={row} asked={row.found} on={on} off={off} /> : ''}
@@ -138,7 +152,14 @@ export const SettingRowShown = (props: {
       >
         {fold === 'open'
           ? shownInPanel.map(one => (
-              <SettingRowShown row={one} on={on} levelName={levelName} order={order} off={off || switchedOff} quiet />
+              <SettingRowShown
+                row={one}
+                on={on}
+                levelName={levelName}
+                order={order}
+                off={off || (switchedOff && !one.whileOff)}
+                quiet
+              />
             ))
           : ''}
       </div>
@@ -147,7 +168,7 @@ export const SettingRowShown = (props: {
 };
 
 export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsActions }): VNode => {
-  const { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on } = useSettingsDialog(props);
+  const { level, seeking, rows, foldOf, toggle, sections, own, category, places, shown, on } = useSettingsDialog(props);
   const drawn = (row: SettingRow, sought: string, seek?: (word: string) => void): VNode => (
     <SettingRowShown
       key={row.key}
@@ -168,11 +189,17 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
     <div class="st-dialog" id="settings">
       <div class="st-side">
         <SearchField sought={shown.sought} seek={on.seek} />
-        <PageTree pages={shown.pages} chosen={seeking ? '' : shown.page} choose={on.page} />
+        <PageTree
+          pages={shown.pages}
+          structured={shown.structured}
+          chosen={seeking ? '' : shown.page}
+          category={category?.id}
+          choose={on.page}
+        />
       </div>
       <div class="st-main">
         <div class="st-crumb">
-          {seeking ? `Settings with "${shown.sought}"` : shown.page}
+          {seeking ? `Settings with "${shown.sought}"` : category ? `${shown.page} › ${category.name}` : shown.page}
           {/* what the page is about: its own, or, where it is a page of its own, the section's */}
           {seeking ? (
             ''
@@ -186,8 +213,10 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
         </div>
         {own ? '' : <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />}
         <div class="st-rows" hidden={own}>
-          {structured ? (
-            <StructuredTools rows={rows} draw={drawn} />
+          {category ? (
+            <CategoryTools key={category.id} category={category} draw={drawn} />
+          ) : places ? (
+            <ToolPlaces rows={rows} draw={row => drawn(row, '')} />
           ) : rows.length ? (
             rows.map(row => drawn(row, shown.sought))
           ) : (

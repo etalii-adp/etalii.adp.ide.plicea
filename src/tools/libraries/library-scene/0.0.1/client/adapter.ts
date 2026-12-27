@@ -60,6 +60,33 @@ export interface Playing {
   readonly at: (clip: string, seconds: number) => void;
   /* what a moment is called, as a time code of USD; seconds where it is not given */
   readonly said?: (clip: string, seconds: number) => string;
+  /* the camera a moment is seen through, by its key, where what plays says so: '' for the viewport's own point */
+  readonly through?: (clip: string, seconds: number) => string | undefined;
+  /* what is said under the picture at a moment */
+  readonly caption?: (clip: string, seconds: number) => string;
+}
+/* what a click on something in the viewport does where it selects nothing: it goes to a moment, or says a text */
+export interface Pressed {
+  readonly moment?: Moment;
+  readonly says?: string;
+}
+/* a document that is held as something else than the text of its file, as the data of a YAML file: how its text is
+   taken from it and put into it, and what a new one holds */
+export interface Holds {
+  readonly text: (held: Box) => string;
+  readonly put: (held: Box, text: string) => void;
+  readonly empty: () => Box;
+}
+/** The text of a document as its adapter holds it. */
+export const textIn = (adapter: { readonly holds?: Holds }, held: Box): string =>
+  adapter.holds ? adapter.holds.text(held) : held.text;
+/** Puts the text of a document into what holds it. */
+export function putIn(adapter: { readonly holds?: Holds }, held: Box, text: string): void {
+  if (adapter.holds) {
+    adapter.holds.put(held, text);
+  } else {
+    held.text = text;
+  }
 }
 export interface Built {
   readonly root: Three.Object3D;
@@ -85,6 +112,8 @@ export interface Working {
   readonly through: (camera: string) => void;
   /* the moment that shows */
   readonly moment: Moment;
+  /* shows another moment */
+  readonly go: (moment: Moment) => void;
 }
 /* the keys of a format that keeps what moves as values at times a person sets */
 export interface Keys<P> {
@@ -101,6 +130,10 @@ export interface Adapter<P> {
   readonly word: string;
   /* a format that is looked at and not changed: the Toolbox offers no way to move, turn or scale */
   readonly viewOnly?: boolean;
+  /* how the document is held, where that is not as the text of its file */
+  readonly holds?: Holds;
+  /* what a click on something in the viewport does in place of selecting it, where it does something */
+  readonly pressed?: (parsed: P, key: string) => Pressed | undefined;
   readonly empty: () => string;
   /* the document read; it never throws */
   readonly read: (text: string) => P;

@@ -12,6 +12,7 @@ import { type ComponentChild, h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { present } from '../../../../platform/present';
 import { SettingsDialog } from '../../settings/settings-dialog.tsx';
+import { categoriesOf } from '../../settings/structured';
 import { CollaborationSettings } from '../settings.tsx';
 import { keyOf } from '../../keys/default-keys';
 import { pageStorage, projectIfOpen } from '../storage';
@@ -88,6 +89,7 @@ const Body = ({
 }): ComponentChild => {
   const { pages, levels } = shownHere();
   const [page, setPage] = useState(pages.includes(first) ? first : present(pages[0], 'pages[0]'));
+  const [category, setCategory] = useState<string>();
   const [sought, seek] = useState(words);
   const [level, setLevel] = useState<LevelName>(
     levels.length === 1
@@ -111,12 +113,13 @@ const Body = ({
     shown: {
       pages,
       page,
+      category,
       about: sought ? '' : (PAGE_ABOUT[page] ?? ''),
       sought,
       levels: levels.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
       rows,
-      ...(rows.some(row => row.foundBy) ? { structured: PAGES.tools } : {}),
+      ...(rows.some(row => row.foundBy) ? { structured: { page: PAGES.tools, categories: categoriesOf(rows) } } : {}),
       sections: pages.includes(PAGES.collaboration)
         ? [
             {
@@ -131,11 +134,13 @@ const Body = ({
         : own.map(one => one.section),
     },
     on: {
-      page: one => {
+      page: (one, below) => {
         seek('');
         setPage(one);
-        /* the tools are the project's: their page keeps its changes there, where the project can be written */
-        if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
+        setCategory(below);
+        /* the tools are the project's: their page keeps its changes there, where the project can be written; from one
+           category of them to the next the level that was chosen stays */
+        if (one === PAGES.tools && page !== PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
           setLevel('project');
         }
         /* how a person works with Plicea is theirs, unless they choose to set it for more */

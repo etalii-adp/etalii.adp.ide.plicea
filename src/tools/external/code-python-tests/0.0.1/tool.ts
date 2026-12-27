@@ -11,6 +11,7 @@ export const needs = [
   { tool: 'code-python-project', range: '>=0.0.1 <1.0.0' },
   { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
   { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-python', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },

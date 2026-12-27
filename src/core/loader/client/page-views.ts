@@ -3,7 +3,7 @@
    its properties, what a link says of itself, the languages of the files, and what brings the tools of kinds. A source
    says its tools from their packages, so nothing here names a tool. */
 import type { KeptView } from '../../client/contract/contract';
-import type { RunConfiguration } from '../../client/contract/page-parts';
+import type { RunConfiguration, ServedLook } from '../../client/contract/page-parts';
 import type { ToolSetting } from '../../client/contract/types';
 import type { MenuEntry } from '../../client/contract/popups';
 import type { VNode } from 'preact';
@@ -19,6 +19,7 @@ const isRepository = (item: Item): boolean => !item.pseudo && (!item.parent || !
 
 /* what viewsOf gives */
 export interface ViewsOfMade {
+  looks: () => ServedLook[];
   viewOf: (kind: string) => Tool | undefined;
   showsOf: (
     kind: string,
@@ -147,6 +148,12 @@ export function viewsOf(tools: PageTools, guest = false): ViewsOfMade {
           ? [{ tool: `adp/${by}`, name: tool.named.name, label: tool.named.label, serves: tool.named.serves }]
           : [];
       }),
+    /* what the files of the tools without a kind look like, as far as those tools came: in the version the project runs
+       of each, and of those it runs none of as well, since a text shows whether or not its tool runs */
+    looks: () =>
+      [...shown.addingNow(), ...shown.addingOff()].flatMap(({ named, look }) =>
+        named?.serves?.length && look ? [{ name: named.name, serves: named.serves, look }] : [],
+      ),
     /* the run configurations the items of a kind offer the title bar, where its tool offers any */
     runsOf: (kind: string): ToolClient['runs'] => {
       const own = of(kind)?.runs;
