@@ -35,6 +35,7 @@ import {
   EVERYONE_IS_RIGHT,
   ONE_SUBSTATION,
   DO_NOT_TOUCH,
+  ONE_WALL,
   typeOf,
   under,
 } from '../support/examples';
@@ -68,6 +69,7 @@ test('every example is a project that reads without an error, with the files a r
       ONE_SUBSTATION,
       RED_CURTAIN,
       DO_NOT_TOUCH,
+      ONE_WALL,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

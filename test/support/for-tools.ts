@@ -25,6 +25,7 @@ export {
   SHARED_WHEELS,
   EVERYONE_IS_RIGHT,
   ONE_SUBSTATION,
+  ONE_WALL,
   typeOf,
 } from './examples';
 export { fresh, page as storesPage, until as storesUntil, type Server } from './stores';

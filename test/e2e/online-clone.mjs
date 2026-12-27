@@ -379,6 +379,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'One substation',
       'The red curtain',
       'Do not touch',
+      'Just one wall',
     ],
     'the examples offered',
   );

@@ -20,6 +20,7 @@ import {
   RED_CURTAIN,
   SHARED_WHEELS,
   ONE_SUBSTATION,
+  ONE_WALL,
   typeOf,
 } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
@@ -59,6 +60,7 @@ test('the examples hold their thirty-one knowledge tables, each an element of it
     [ONE_SUBSTATION, 'north-hyde/who-lost-the-power.adp', 'Who lost the power'],
     [ONE_SUBSTATION, 'north-hyde/who-knew-what.adp', 'Who knew what'],
     [RED_CURTAIN, 'understanding/why-is-this-file-here.adp', 'Why is this file here'],
+    [ONE_WALL, 'one-wall/does-it-still-hold.adp', 'Does it still hold'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

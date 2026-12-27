@@ -45,6 +45,7 @@ export const [
   ONE_SUBSTATION,
   RED_CURTAIN,
   DO_NOT_TOUCH,
+  ONE_WALL,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -61,6 +62,7 @@ export const [
   folderOf('one-substation'),
   folderOf('the-red-curtain'),
   folderOf('do-not-touch'),
+  folderOf('just-one-wall'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
