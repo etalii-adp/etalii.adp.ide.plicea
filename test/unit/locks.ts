@@ -14,13 +14,13 @@ export function installLocks(): void {
      keep the test's process alive after its tests are done */
   const set = globalThis.setTimeout;
   globalThis.setTimeout = ((run: () => void, ms?: number, ...rest: unknown[]) => {
-    const timer = set(run, ms, ...rest);
+    const timer: unknown = set(run, ms, ...rest);
     if ((ms ?? 0) >= 60_000) {
-      (timer as unknown as { unref(): void }).unref();
+      (timer as { unref: () => void }).unref();
     }
     return timer;
   }) as typeof setTimeout;
-  const scope = globalThis as unknown as { navigator?: { locks?: unknown } };
+  const scope = globalThis as { navigator?: { locks?: unknown } };
   if (scope.navigator?.locks) {
     return;
   }

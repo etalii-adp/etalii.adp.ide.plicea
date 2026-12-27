@@ -11,8 +11,9 @@ import type {
 } from '../../../../../core/client/common/tool/kit';
 import { debugItem } from '../client/public';
 import { reachOf } from '../client/reach';
+import { standIn } from '../../../../../../test/support/stand-in';
 
-const item = { id: 'cli', name: 'cli', kind: 'pyproj', parent: null } as unknown as Item;
+const item = standIn<Item>({ id: 'cli', name: 'cli', kind: 'pyproj', parent: null });
 
 /* what the window is told of a step, where the program stops before the step is answered, or after */
 async function toldOfStep(stopsFirst: boolean): Promise<string[]> {
@@ -21,7 +22,7 @@ async function toldOfStep(stopsFirst: boolean): Promise<string[]> {
   const stop = (): void => {
     push({ session: 's', event: 'stopped', body: { threadId: 1, reason: 'step' } });
   };
-  const host = {
+  const host = standIn<ToolHost>({
     problems: { failed: (_: Item, why: string) => assert.fail(why) },
     debug: {
       debugging: () => false,
@@ -42,7 +43,7 @@ async function toldOfStep(stopsFirst: boolean): Promise<string[]> {
         return Promise.resolve({ session: 's' });
       },
     },
-  } as unknown as ToolHost;
+  });
   await debugItem(host, item, 'adp/code-python-project', ['.py']);
   assert.ok(connection);
   const told: DebugEvent[] = [];
@@ -64,18 +65,20 @@ test('a step that takes a while runs until it stops', async () => {
 test('a program that cannot be debugged says why in the Problems, which are shown', async () => {
   const said: string[] = [];
   const shown: string[] = [];
-  reachOf({
-    own: () => ({ read: () => undefined, changed: () => undefined }),
-    windows: { offered: (id: string) => id === 'problems', show: (id: string) => void shown.push(id) },
-  } as unknown as PageReach);
-  const host = {
+  reachOf(
+    standIn<PageReach>({
+      own: () => ({ read: () => undefined, changed: () => undefined }),
+      windows: { offered: (id: string) => id === 'problems', show: (id: string) => void shown.push(id) },
+    }),
+  );
+  const host = standIn<ToolHost>({
     problems: { failed: (_: Item, why: string) => void said.push(why) },
     debug: { debugging: () => false, start: () => assert.fail('nothing is debugged') },
     service: {
       on: () => () => undefined,
       call: () => Promise.reject(new Error('netcoredbg cannot be found')),
     },
-  } as unknown as ToolHost;
+  });
   await debugItem(host, item, 'adp/code-net-project', ['.cs']);
   assert.deepEqual(said, ['netcoredbg cannot be found']);
   assert.deepEqual(shown, ['problems']);

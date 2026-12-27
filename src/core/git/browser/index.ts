@@ -18,6 +18,7 @@ import { remotes } from './remotes';
 import { shelf } from './shelf';
 import { work } from './work';
 import git from 'isomorphic-git';
+import { namesIn } from '../../platform/fields';
 
 export type { BrowserGitSettings } from './repository';
 export type { RunnerFs } from './file-system';
@@ -49,5 +50,5 @@ export function browserGit(settings: BrowserGitSettings): Git {
       }
       return row(within, values);
     }) as Git[N];
-  return Object.fromEntries((Object.keys(rows) as GitRow[]).map(name => [name, asked(name)])) as unknown as Git;
+  return Object.fromEntries(namesIn(rows).map(name => [name, asked(name)])) as Git;
 }

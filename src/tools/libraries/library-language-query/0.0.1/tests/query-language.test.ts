@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LanguageAsking } from '../../../../ide/ide-language/0.0.1/public';
 import { queryLanguage, schemaNear, type QueryAsked } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const hostOn = (files: Readonly<Record<string, string>>, settings: Readonly<Record<string, string>> = {}) =>
-  ({
+  standIn<LanguageAsking>({
     text: (address: string) => Promise.resolve(files[address]),
     names: (folder: string) =>
       Promise.resolve(
@@ -14,7 +15,7 @@ const hostOn = (files: Readonly<Record<string, string>>, settings: Readonly<Reco
           .map(one => one.slice(one.lastIndexOf('/') + 1)),
       ),
     setting: (key: string) => Promise.resolve(settings[key]),
-  }) as unknown as LanguageAsking;
+  });
 
 test('the nearest schema above a query is the one it is held against', async () => {
   const host = hostOn({ 'schema.sql': 'top', 'a/b/schema.sql': 'near', 'a/b/c/q.sql': '', 'a/q.sql': '' });

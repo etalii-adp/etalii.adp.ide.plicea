@@ -16,7 +16,7 @@ import { standIn } from '../../../../../../test/support/stand-in';
 function levelOf(files: Record<string, string>) {
   let here = false;
   const asked: string[] = [];
-  const host = {
+  const host = standIn<ToolHost>({
     hierarchy: {
       file: (_owner: Item, path: string) => {
         asked.push(path);
@@ -29,8 +29,8 @@ function levelOf(files: Record<string, string>) {
           : { text, holds: '', syntax: '', version: '1' };
       },
     },
-  } as unknown as ToolHost;
-  const level = { id: 'level', name: 'Arts', kind: 'structure-group', parent: null } as unknown as Item;
+  });
+  const level = standIn<Item>({ id: 'level', name: 'Arts', kind: 'structure-group', parent: null });
   let count = 0;
   const item = (): Item =>
     standIn<Item>({ id: `score-${count++}`, name: 'score', kind: 'music-engraving', parent: level });
@@ -102,7 +102,7 @@ test('the Properties of a marked note say what it is, where it is written, and e
       "present(read.score.books[0], 'read.score.books[0]').score...",
     ).music,
   );
-  const sheets = { host: level.host, item } as unknown as Sheets<{ text: string }>;
+  const sheets = standIn<Sheets<{ text: string }>>({ host: level.host, item });
   const sheetOf = (index: number) =>
     signSheet({ text: SCORE }, signOf(fromText(present(events[index], 'events[index]'))), sheets);
   const note = present(
@@ -158,9 +158,9 @@ test('the Properties of a marked note say what it is, where it is written, and e
 });
 
 test('a file of parts says which scores of its level include it', () => {
-  const level = { id: 'level', name: 'Arts', kind: 'structure-group', parent: null } as unknown as Item;
+  const level = standIn<Item>({ id: 'level', name: 'Arts', kind: 'structure-group', parent: null });
   const of = (name: string, file: string, text: string) => ({
-    item: { id: name, name, kind: 'music-engraving', parent: level, file } as unknown as Item,
+    item: standIn<Item>({ id: name, name, kind: 'music-engraving', parent: level, file }),
     text,
   });
   const part = of('Viola', 'viola.ily', 'viola = { c1 }');
@@ -170,7 +170,7 @@ test('a file of parts says which scores of its level include it', () => {
     of('Part', 'part.ly', '\\include "parts/viola.ily"\n\\score { \\viola }'),
     of('Other', 'other.ly', '\\score { { c1 } }'),
   ];
-  const host = {
+  const host = standIn<ToolHost>({
     hierarchy: {
       everyItem: () => all.map(one => one.item),
       doc: (item: Item) => ({
@@ -180,7 +180,7 @@ test('a file of parts says which scores of its level include it', () => {
         ).text,
       }),
     },
-  } as unknown as ToolHost;
+  });
   assert.equal(isPart(part.item, part.text), true);
   assert.equal(isPart(present(all[1], 'all[1]').item, present(all[1], 'all[1]').text), false);
   assert.deepEqual(includersOf(host, part.item), ['Score', 'Part']);

@@ -17,11 +17,11 @@ const LAYERS = [
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
-     and a value of no known type as a text (src/core/platform/present.ts, as-text.ts, drop.ts), and the asking again for a file (repeated.ts), which every part may use, and the reading and writing of files by a path that
+     and a value of no known type as a text (src/core/platform/present.ts, as-text.ts, drop.ts, fields.ts), and the asking again for a file (repeated.ts), which every part may use, and the reading and writing of files by a path that
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|fields|adp-file|git-state)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],

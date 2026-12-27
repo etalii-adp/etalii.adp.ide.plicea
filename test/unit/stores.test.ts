@@ -12,6 +12,7 @@ import type { Commit, Note } from '../../src/core/storage/views';
 import { named, opened, refused, soon } from './support';
 import { fresh, NOTES, page, until, withNotes } from '../support/stores';
 import type { TestNoteDocument } from '../support/tools/test-note/0.0.1/document';
+import { insideOf } from '../support/stand-in';
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
   const { storage, project } = await page();
@@ -40,7 +41,7 @@ test('a project opens with its hierarchy, and every store says something about i
 /* a page whose storage answers what git says only once it is let, or refuses it */
 async function heldGit() {
   const { storage } = await (await fresh()).storage();
-  const { backend } = (storage as unknown as { link: { backend: Backend } }).link;
+  const { backend } = insideOf<{ link: { backend: Backend } }>(storage).link;
   const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
   let answer!: (how: 'let' | 'refuse') => void;
   const held = new Promise<'let' | 'refuse'>(done => (answer = done));
@@ -81,7 +82,7 @@ test('a git that answers soon has answered when the project is open, so that the
   const said = new Map<string, unknown>();
   const paged = async () => {
     const { storage } = await world.storage();
-    const { backend } = (storage as unknown as { link: { backend: Backend } }).link;
+    const { backend } = insideOf<{ link: { backend: Backend } }>(storage).link;
     const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
     backend.call = (async (...given: unknown[]) => {
       const { name, parent } = given[0] as { name: string; parent: { name: string } };
@@ -188,7 +189,7 @@ test('a document that changes while it is first read shows as it is after the ch
   await until(() => !!one.project.content.doc(notes), 'the note was not read');
 
   /* the answer of the second page's first read, from before the change, comes after the change was told */
-  const { backend } = (two.storage as unknown as { link: { backend: Backend } }).link;
+  const { backend } = insideOf<{ link: { backend: Backend } }>(two.storage).link;
   const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
   let answer!: () => void;
   const held = new Promise<void>(done => (answer = done));

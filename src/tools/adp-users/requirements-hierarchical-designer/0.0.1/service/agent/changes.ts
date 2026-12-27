@@ -9,6 +9,7 @@ import { sameName } from '../../format/body';
 import { apply, FILTER_ID } from '../../format/operations';
 import { LISTS, membersOf, type Member, type Params } from '../../format/members-of';
 import { blockOf, COLOURS, readRegistration, type Registration } from '../../format/registration';
+import { namesIn } from '../../../../../../core/platform/fields';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -104,7 +105,7 @@ export const changeFunctions: ReadonlyArray<AgentFunction<Doc>> = [
     {},
     [],
     (document, _args, context) => {
-      const lists = (Object.keys(NAMED) as ListName[]).map(list => {
+      const lists = namesIn(NAMED).map(list => {
         const members = membersNow(document, context, list).map(one => `${one.name} (${one.colour})`);
         return `${NAMED[list].block}: ${members.join(', ') || 'none'}`;
       });

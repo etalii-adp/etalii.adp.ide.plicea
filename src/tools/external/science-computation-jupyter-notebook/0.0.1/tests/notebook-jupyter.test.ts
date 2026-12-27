@@ -19,6 +19,7 @@ import { endAll } from '../service/calls/kernels';
 import { stopLocals } from '../service/calls/servers';
 import { readNotebook } from '../format/model';
 import { tool } from '../tool';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* where Jupyter is, if it is installed */
 function jupyterFound(): string | undefined {
@@ -68,15 +69,15 @@ async function asRoot(): Promise<void> {
 
 /* the service of a notebook in a project's folder, with the settings given */
 function hostOf(folder: string, settings: Record<string, unknown>): ToolServiceHost {
-  const io = {
+  const io = standIn<ToolCallIo>({
     home: tmpdir(),
     files,
     ...processesOf(tool),
     ...networkOf(tool),
     ...loopbackOf(tool),
-  } as unknown as ToolCallIo;
+  });
   const address = 'sums.ipynb';
-  return {
+  return standIn<ToolServiceHost>({
     item: 'sums',
     project: folder,
     account: 'person',
@@ -93,7 +94,7 @@ function hostOf(folder: string, settings: Record<string, unknown>): ToolServiceH
         await writeFile(join(folder, path), text);
       }
     },
-  } as unknown as ToolServiceHost;
+  });
 }
 
 after(() => {

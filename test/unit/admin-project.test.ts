@@ -30,6 +30,7 @@ import { makeWorkspace } from '../../src/core/service/workspace/service';
 import { adp, gitIn, write } from './on-disk';
 import { account, clock, CODE, PATIENT, SILENT } from './program';
 import { ADMIN } from './set-up';
+import { standIn } from '../support/stand-in';
 
 const refused = async (run: Promise<unknown>, code: string): Promise<Refused> => {
   let caught: unknown;
@@ -56,7 +57,7 @@ async function portal() {
     watching: { watcher: SILENT },
   });
   const window = (token = ''): { wire: Wire; token: string } => {
-    const held = { wire: undefined as never as Wire, token };
+    const held = { wire: standIn<Wire>(), token };
     held.wire = new Wire(
       'test',
       () => {

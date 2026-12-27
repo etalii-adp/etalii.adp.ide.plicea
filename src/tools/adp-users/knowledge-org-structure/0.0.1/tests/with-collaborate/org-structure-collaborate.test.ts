@@ -15,6 +15,7 @@ import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public
 import { applied, changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { present } from '../../../../../../core/platform/present';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const chart = (): OrgDocument => ({
   units: [
@@ -71,8 +72,8 @@ test('a unit moved under another is the only object that changes, and a line to 
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const CHART = { id: 'orgs000000', name: 'Organization', kind: 'orgchart', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const CHART = standIn<Item>({ id: 'orgs000000', name: 'Organization', kind: 'orgchart', parent: ROOT });
 
 function page(start: unknown) {
   const room = new Room();

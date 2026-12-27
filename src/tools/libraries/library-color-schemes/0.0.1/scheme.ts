@@ -2,6 +2,7 @@
    colors that are of no text (the caret, what is selected, the line numbers), and the scheme it builds on. What holds
    of a key is worked out as IntelliJ IDEA works it out (EditorColorsSchemeImpl, AbstractColorsScheme): what the scheme or one it builds on says
    of the key itself, else what they say of the key it falls back to, and of that one's, and else the default text. */
+import { namesIn } from '../../../../core/platform/fields';
 import { DEFAULT_FALLBACKS, type Fallbacks } from './defaults';
 
 /* the effects of a text, by the number an .icls writes each as */
@@ -29,7 +30,7 @@ export const EDITOR_COLORS = {
   LINE_NUMBERS_COLOR: 'Line numbers',
 } as const;
 export type EditorColor = keyof typeof EDITOR_COLORS;
-export const EDITOR_COLOR_KEYS = Object.keys(EDITOR_COLORS) as EditorColor[];
+export const EDITOR_COLOR_KEYS = namesIn(EDITOR_COLORS);
 /* the key of the default text, whose background is that of the editor */
 export const TEXT = 'TEXT';
 

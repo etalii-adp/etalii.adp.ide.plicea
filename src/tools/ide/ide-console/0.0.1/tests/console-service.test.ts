@@ -5,9 +5,10 @@ import { test } from 'node:test';
 import type { ToolCall } from '../../../../../core/platform/service/tool-call';
 import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { consoleCalls, consoled, consoledOn, outputSaid, stopConsoled, type ConsoleTold } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* a computer whose commands write their words, line by line, and end with 0; `forever` runs until it is stopped */
-const io = {
+const io = standIn<ToolCallIo>({
   start: (
     command: string,
     args: readonly string[],
@@ -29,15 +30,15 @@ const io = {
         }),
     });
   },
-} as unknown as ToolCallIo;
+});
 function hostOf(item: string) {
   const told: ConsoleTold[] = [];
-  const host = {
+  const host = standIn<ToolServiceHost>({
     item,
     project: 'p',
     where: { root: '/r', file: '/r/a' },
     push: (_: string, body: unknown) => void told.push(body as ConsoleTold),
-  } as unknown as ToolServiceHost;
+  });
   return { host, told, lines: () => told.flatMap(one => one.lines.map(line => line.text)) };
 }
 const within = { root: '/r' };

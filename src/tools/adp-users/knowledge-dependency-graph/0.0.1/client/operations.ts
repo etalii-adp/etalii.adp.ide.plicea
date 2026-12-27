@@ -8,6 +8,7 @@ import type { DeepReadonly, Point } from '../../../../../core/client/common/tool
 import type { DependencyDocument, DependencyRelation, DependencyState, EarlierDependencyDocument } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
+import { fieldsOf } from '../../../../../core/platform/fields';
 
 /* How a graph is drawn, as every ADP host draws it: a row is 60 high, a node 160 by 36 with its top left corner at (x,
    row × 60), which leaves 24 between rows; a node added to the right of another is 240 further. */
@@ -339,7 +340,7 @@ export function upgrade(doc: DependencyDocument | EarlierDependencyDocument): De
     return doc;
   }
   const now = fromEarlier(doc);
-  const held = doc as unknown as Record<string, unknown>;
+  const held = fieldsOf(doc);
   delete held.nodes;
   delete held.edges;
   return Object.assign(held, now) as DependencyDocument;

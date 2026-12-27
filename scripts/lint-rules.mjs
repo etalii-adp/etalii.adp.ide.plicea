@@ -337,6 +337,7 @@ const documentedExports = {
   },
 };
 
+// oxlint-disable-next-line import/no-default-export -- Oxlint takes a plugin as the default of its module
 export default {
   meta: { name: 'plicea' },
   rules: {

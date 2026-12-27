@@ -14,7 +14,7 @@ const shell = (): Record<string, MenuEntry[]> => ({
 });
 const labels = (entries: MenuEntry[]): string[] =>
   entries.map(entry => (entry === '-' ? '-' : entry && 'label' in entry ? entry.label : '?'));
-const holder = globalThis as unknown as { window?: { pliceaApp?: unknown } };
+const holder = globalThis as { window?: { pliceaApp?: unknown } };
 const ran: string[] = [];
 const inTheApp = (): void => {
   holder.window = { pliceaApp: { platform: 'win32', run: (command: string) => ran.push(command) } };

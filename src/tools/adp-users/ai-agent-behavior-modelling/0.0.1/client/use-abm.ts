@@ -37,11 +37,12 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { type Edited, addNode, setKind, setLabel, setNotes } from '../format/edit';
 import { type Arranged, arrange, dropNode } from '../format/arrange';
-import { type Family, KINDS, counted, familyOf } from '../format/kinds';
+import { KINDS, counted, familyOf } from '../format/kinds';
 import { followElements } from './follow';
 import { h } from 'preact';
 import { present } from '../../../../../core/platform/present';
 import { kindsFor, moveAmong, moveNode, whyNotUnder } from '../format/move-node';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* What the behavior tree of an agent's model shows and does: the tree read from its file, its layout, and the
    changes of each gesture. */
@@ -255,7 +256,7 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
   /* a submenu of the eleven kinds, each adding one as made says, disabled where it cannot be added */
   /* the kinds to add, by family; where a key is given, the Do answers it, so that a key adds the commonest node */
   const kindsMenu = (made: (kind: string) => (text: string) => Edited, shortcut?: string): MenuEntry[] =>
-    (Object.keys(FAMILIES) as Family[]).flatMap((family, i) => [
+    namesIn(FAMILIES).flatMap((family, i) => [
       ...(i ? ['-' as const] : []),
       ...KINDS.filter(one => one.family === family).map(one => ({
         label: one.menu,

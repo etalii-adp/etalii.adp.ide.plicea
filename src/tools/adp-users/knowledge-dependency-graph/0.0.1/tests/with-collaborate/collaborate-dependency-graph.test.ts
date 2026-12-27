@@ -21,6 +21,7 @@ import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { present } from '../../../../../../core/platform/present';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const graph = (): DependencyDocument => ({
   elements: [
@@ -108,8 +109,8 @@ test('Undo of a move puts the node back where it was', () => {
 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const GRAPH = { id: 'deps000000', name: 'Dependencies', kind: 'depgraph', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const GRAPH = standIn<Item>({ id: 'deps000000', name: 'Dependencies', kind: 'depgraph', parent: ROOT });
 
 function page(start: unknown) {
   const room = new Room();

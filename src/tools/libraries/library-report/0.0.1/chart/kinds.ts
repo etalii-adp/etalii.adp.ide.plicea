@@ -1,5 +1,6 @@
 /* The kinds of chart a report shows, whatever format it is kept in: what each is called and is for, and which values a
    series of it takes. A format says which of them it can write (model/format.ts). */
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the values a point of a series is made of */
 export const SLOTS = {
@@ -226,7 +227,7 @@ export const CHARTS = {
   },
 } as const satisfies Readonly<Record<string, KindSaid>>;
 export type ChartKind = keyof typeof CHARTS;
-export const CHART_KINDS = Object.keys(CHARTS) as readonly ChartKind[];
+export const CHART_KINDS = namesIn(CHARTS);
 export const isChartKind = (name: string): name is ChartKind => Object.hasOwn(CHARTS, name);
 /** What is said of a kind of chart. */
 export const kindSaid = (kind: ChartKind): KindSaid => CHARTS[kind];

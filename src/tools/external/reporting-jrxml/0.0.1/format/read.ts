@@ -22,6 +22,7 @@ import { attributeAt, chartPaths, dataForm } from './dialect';
 import { MAIN } from './data';
 import { kindFor, withoutDay } from './charts';
 import { nonEmpty } from '../../../../../core/platform/present';
+import { membersIn } from '../../../../../core/platform/fields';
 
 /** What a text of the report says, as a person reads and types it. */
 export function textIn(element: XmlElement): string {
@@ -151,7 +152,7 @@ export function chartIn(element: XmlElement): ChartSaid {
     group,
     series: all.map((one, at): SeriesSaid => {
       const values: Partial<Record<Slot, string>> = {};
-      for (const [slot, name] of Object.entries(form.values) as Array<[Slot, string]>) {
+      for (const [slot, name] of membersIn(form.values)) {
         const value = said(one, name);
         if (value) {
           values[slot] = value;

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { kindByEnding, type KindOnDisk } from '../../../../../core/disk/level';
 import { kinds as kindsOf } from '../../../../../core/service/common/catalogue/kinds';
 
-const CATALOGUE = kindsOf() as unknown as KindOnDisk[];
+const CATALOGUE = kindsOf() as KindOnDisk[];
 const TAKES = ['adp/ai-prompt-queue', 'adp/ai-prompt', 'adp/document-markdown'];
 
 test('a .prompts.md is a prompt queue, a .prompt.md a prompt and a .md a Markdown document', () => {

@@ -25,7 +25,7 @@ afterEach(() => {
   unbindState();
 });
 
-const item = (id: string): Item => ({ id, name: id }) as unknown as Item;
+const item = (id: string): Item => standIn<Item>({ id, name: id });
 function open(): void {
   const root = item('root');
   fillState(

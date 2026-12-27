@@ -22,6 +22,7 @@ import { hexOf } from '../markup';
 import { elementNamed, itemsOf } from '../read-items';
 import { textIn } from '../read';
 import { nonEmpty } from '../../../../../../core/platform/present';
+import { membersIn } from '../../../../../../core/platform/fields';
 
 /* ---- what is measured ------------------------------------------------------------------------------------------------------ */
 
@@ -262,7 +263,7 @@ export function set(text: string, keys: readonly string[], change: ItemChange): 
       setWords(report, key, words);
       patterned(report, one => one === key);
     }
-    for (const [look, value] of Object.entries(looks) as Array<[LookName, string | null]>) {
+    for (const [look, value] of membersIn(looks)) {
       setLook(report, key, look, value);
     }
     if (source !== undefined) {

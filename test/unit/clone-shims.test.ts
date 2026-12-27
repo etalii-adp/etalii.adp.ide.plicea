@@ -16,6 +16,7 @@ import { isIP } from '../../src/core/client/worker/shims/net';
 import { inflateSync } from '../../src/core/client/worker/shims/zlib';
 import { deflateSync } from 'node:zlib';
 import { installLocks } from './locks';
+import { insideOf } from '../support/stand-in';
 
 installLocks();
 const posix = nodePath.posix;
@@ -128,7 +129,7 @@ test('the hashes, the keys of a password and the random bytes are Node’s', asy
 test('the files of node:fs/promises are the browser’s, and watch hears what is written through them', async () => {
   const fs = browserFs('shims', {
     written,
-    db: new (LightningFS as unknown as { MemoryBackend: new () => unknown }).MemoryBackend(),
+    db: new (insideOf<{ MemoryBackend: new () => unknown }>(LightningFS).MemoryBackend)(),
   });
   useFs(fs);
   const heard: string[] = [];

@@ -7,6 +7,7 @@
 import type { Patch } from './protocol';
 import type { Lines, Shared, SharedForm, SharedObject } from '../../platform/service/sharing';
 import { drop } from '../../platform/drop';
+import { fieldsOf, knownAs } from '../../platform/fields';
 
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
@@ -59,8 +60,9 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
 /* What a page changed of an object, on the object as another left it meanwhile: each of its values the page changed is as
    the page has it, and each other as it is now. */
 function carried<O extends SharedObject>(now: O, before: O, object: O): O {
-  const [was, mine] = [before, object] as unknown as ReadonlyArray<Record<string, unknown>>;
-  const next = { ...now } as unknown as Record<string, unknown>;
+  const was = fieldsOf(before);
+  const mine = fieldsOf(object);
+  const next = fieldsOf({ ...now });
   for (const key of new Set([...Object.keys(was), ...Object.keys(mine)])) {
     if (same(was[key], mine[key])) {
       continue;
@@ -71,7 +73,7 @@ function carried<O extends SharedObject>(now: O, before: O, object: O): O {
       next[key] = mine[key];
     }
   }
-  return next as unknown as O;
+  return knownAs(next);
 }
 
 /* What a page changed, from the document it changed (base) to what it made of it (after), as a change of the document as
@@ -201,10 +203,7 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
     if (key === 'id' || key === 'type') {
       continue;
     }
-    const [was, will] = [
-      (from as unknown as Record<string, unknown>)[key],
-      (to as unknown as Record<string, unknown>)[key],
-    ];
+    const [was, will] = [fieldsOf(from)[key], fieldsOf(to)[key]];
     if (!same(next[key], was)) {
       continue;
     }
@@ -214,7 +213,7 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
       next[key] = will;
     }
   }
-  return next as unknown as SharedObject;
+  return knownAs(next);
 }
 
 /* The change that takes a document from what a step left (from) to what was before it (to), object by object; or,

@@ -6,6 +6,7 @@ import { inFull, plural, whenOf } from '../../../../../../core/storage/text';
 import { UpdateInfo } from '../git.tsx';
 import type { Commit } from '../../../../../../core/client/common/tool/kit';
 import { inFolders } from '../refs';
+import { fieldsOf } from '../../../../../../core/platform/fields';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
    so a handler that was drawn before another change still writes to what the state is. */
@@ -13,7 +14,7 @@ import { inFolders } from '../refs';
 export const filters = new Proxy({} as State['git'], {
   get: (_, key) => state.git[key as keyof State['git']],
   set: (_, key, value) => {
-    updateState('git', kept => void ((kept as unknown as Record<string, unknown>)[key as string] = value));
+    updateState('git', kept => void (fieldsOf(kept)[key as string] = value));
     return true;
   },
 });

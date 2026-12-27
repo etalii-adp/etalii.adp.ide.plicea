@@ -6,7 +6,7 @@ import { yamlRead } from './yaml';
 
 /* The package is CommonJS where Node.js loads it by itself, as in the unit tests, which hands all of it over as its
    default; bundled, it is the package's own modules, with each name exported. */
-const { getLanguageService, TextDocument } = (packaged as unknown as { default?: typeof packaged }).default ?? packaged;
+const { getLanguageService, TextDocument } = (packaged as { default?: typeof packaged }).default ?? packaged;
 
 /* the schemas the service was handed, by their $id, as the text each was */
 const known = new Map<string, string>();

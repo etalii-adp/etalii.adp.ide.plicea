@@ -1,5 +1,6 @@
 /* Which chart of JasperReports each kind of chart is, and which way it lies. */
 import type { ChartKind } from '../../../../libraries/library-report/0.0.1/public';
+import { namesIn } from '../../../../../core/platform/fields';
 
 const TYPES = {
   column: ['bar', 'Vertical'],
@@ -21,7 +22,7 @@ const TYPES = {
   gauge: ['meter'],
   thermometer: ['thermometer'],
 } as const satisfies Partial<Record<ChartKind, readonly [string, string?]>>;
-export const WRITES = Object.keys(TYPES) as ChartKind[];
+export const WRITES = namesIn(TYPES);
 /** The chart a kind is written as: its type, and the way it lies where the type can lie either way. */
 export function typeFor(kind: ChartKind): readonly [type: string, orientation?: string] {
   if (!Object.hasOwn(TYPES, kind)) {

@@ -6,6 +6,7 @@ import { drawSystem } from './draw-system';
 import type { DrawnSystem } from './draw';
 import { measuringCanvas } from './measure';
 import { bravuraOf, type Bravura, type BravuraMetadata } from './metrics';
+import { fieldsOf, knownAs } from '../../../../../core/platform/fields';
 
 export * from '../public';
 export type { Bravura, GlyphBox } from './metrics';
@@ -27,11 +28,11 @@ export const engraving = (): Promise<Engraving> => (loading ??= load());
 async function load(): Promise<Engraving> {
   const [vf, metadata] = await Promise.all([
     import('vexflow/bravura'),
-    import('@vexflow-fonts/bravura/metadata.json', { with: { type: 'json' } }).then(
-      module => module.default as unknown as BravuraMetadata,
+    import('@vexflow-fonts/bravura/metadata.json', { with: { type: 'json' } }).then(module =>
+      knownAs<BravuraMetadata>(module.default),
     ),
   ]);
   const bravura = bravuraOf(metadata, vf.VexFlow.Glyphs);
-  (vf.Element as unknown as { txtCanvas: unknown }).txtCanvas = measuringCanvas(bravura);
+  fieldsOf(vf.Element).txtCanvas = measuringCanvas(bravura);
   return { bravura, draw: (target, system) => drawSystem(vf, target, system) };
 }

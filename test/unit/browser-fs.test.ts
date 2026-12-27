@@ -7,13 +7,14 @@ import LightningFS from '@isomorphic-git/lightning-fs';
 import git from 'isomorphic-git';
 import { browserFs, normal, type Written } from '../../src/core/client/worker/fs';
 import { installLocks } from './locks';
+import { insideOf } from '../support/stand-in';
 
 installLocks();
 let made = 0;
 function fresh(written?: Written) {
   return browserFs(`test-${made++}`, {
     written,
-    db: new (LightningFS as unknown as { MemoryBackend: new () => unknown }).MemoryBackend(),
+    db: new (insideOf<{ MemoryBackend: new () => unknown }>(LightningFS).MemoryBackend)(),
   }).promises;
 }
 const code = (error: unknown) => (error as { code?: string }).code;
@@ -168,7 +169,7 @@ test('isomorphic-git works on it, and what it writes is told too', async () => {
 test('it is told while the files are worked on, and once they were left alone for a moment', async () => {
   const told: boolean[] = [];
   const fs = browserFs(`test-${made++}`, {
-    db: new (LightningFS as unknown as { MemoryBackend: new () => unknown }).MemoryBackend(),
+    db: new (insideOf<{ MemoryBackend: new () => unknown }>(LightningFS).MemoryBackend)(),
     working: now => void told.push(now),
   }).promises;
   await fs.mkdir('/a');
@@ -184,7 +185,7 @@ test('it is told while the files are worked on, and once they were left alone fo
 
 test('a new file is numbered without looking at every file there is, and no two have one number', async () => {
   // @ts-expect-error lightning-fs has no types for its parts
-  const { default: CacheFS } = (await import('@isomorphic-git/lightning-fs/src/CacheFS.js')) as unknown as {
+  const { default: CacheFS } = (await import('@isomorphic-git/lightning-fs/src/CacheFS.js')) as {
     default: { prototype: { autoinc: () => number } };
   };
   const { autoinc } = CacheFS.prototype;

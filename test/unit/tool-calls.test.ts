@@ -11,6 +11,7 @@ import { ToolsStore } from '../../src/core/storage/stores/tools';
 import { keptNameRefused } from '../../src/core/platform/service/tool-call';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
+import { standIn } from '../support/stand-in';
 
 test('a call of a tool is answered for an item of its kind, keeps data and tells the pages', async () => {
   const { project } = await page(await withNotes());
@@ -54,7 +55,7 @@ test('kept data is named by plain parts of a path, never one that leads out', ()
 
 test('a call that builds or tests for minutes is waited for, not given up after a few seconds', async () => {
   const limits: Array<{ method: string; limitMs: number | undefined }> = [];
-  const link = {
+  const link = standIn<Link>({
     listen: () => undefined,
     of:
       (_projectId: string, _reading = false, limitMs?: number) =>
@@ -62,7 +63,7 @@ test('a call that builds or tests for minutes is waited for, not given up after 
         limits.push({ method: method.name, limitMs });
         return Promise.resolve({ answer: '{}' });
       },
-  } as unknown as Link;
+  });
   await new ToolsStore(link, 'project').call('item', 'build', {});
   assert.deepEqual(limits, [{ method: Tools.method.call.name, limitMs: REMOTE_LIMIT_MS }]);
 });

@@ -380,6 +380,6 @@ export function browserFs(
         return (run as (...all: unknown[]) => Promise<unknown>)(...given).finally(ended);
       },
     ]),
-  ) as unknown as BrowserFs['promises'];
+  ) as BrowserFs['promises'];
   return { promises: counted };
 }

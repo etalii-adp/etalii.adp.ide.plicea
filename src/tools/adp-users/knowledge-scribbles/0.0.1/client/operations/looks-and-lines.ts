@@ -15,6 +15,7 @@ import { type Measure, cornered, heightened, isLabel } from '../geometry/erased'
 import { type Among, amongOf, anchorUnder } from '../geometry';
 import { drop } from '../../../../../../core/platform/drop';
 import { type Box, tenth } from '../geometry/traced';
+import { knownAs } from '../../../../../../core/platform/fields';
 
 /* A drawing with its named objects as by makes them. The objects by leaves are the objects they were, and where it
    leaves all of them the drawing is the one that was handed. */
@@ -143,16 +144,16 @@ export function setLook(
       }
     }
     if (object.type === 'text') {
-      return rewritten(object, next as unknown as ScribblesText, measure);
+      return rewritten(object, knownAs(next), measure);
     }
     if (object.type !== 'line') {
-      return next as unknown as ScribblesObject;
+      return knownAs(next);
     }
     /* a line that is no curve any more has no bend, and a line that is written says where its ends are now */
     if ((next.route ?? DEFAULTS.route) !== 'curve') {
       delete next.bend;
     }
-    return lineOf(settled(next as unknown as ScribblesLine, (among ??= amongOf(doc.objects))));
+    return lineOf(settled(knownAs<ScribblesLine>(next), (among ??= amongOf(doc.objects))));
   });
 }
 

@@ -3,6 +3,7 @@
    takes as much room. */
 import kept from './letters.json';
 import type { Pixels } from './pixels';
+import { knownAs } from '../../../../core/platform/fields';
 
 export type Place = readonly [x: number, y: number];
 export type Outline = readonly Place[];
@@ -126,7 +127,7 @@ export function stroke(places: readonly Place[], thick: number, closed = false):
 
 /* ---- letters ---- */
 
-const LETTERS = kept.letters as unknown as Readonly<Record<string, readonly [advance: number, outline: string]>>;
+const LETTERS = knownAs<Readonly<Record<string, readonly [advance: number, outline: string]>>>(kept.letters);
 /* how high the foot of the first line of a text is under its top, in the height of its letters, as a browser puts it */
 const FOOT = 0.928;
 /* how many straight pieces a bend of a letter is made of */

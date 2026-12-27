@@ -260,7 +260,7 @@ test('the agent says where the cards stand, moves them, arranges them again and 
   const program = JSON.parse(JSON.stringify(PROGRAM)) as DependenciesDocument;
   const files: Record<string, string> = { 'app/.dependencies.adp': writeDependencies(program) };
   const labels: string[] = [];
-  const host = {
+  const host = standIn<ToolServiceHost>({
     keeps: 'app/.dependencies.adp',
     where: { root: '/', file: '/app' },
     offered: { processes: true },
@@ -270,7 +270,7 @@ test('the agent says where the cards stand, moves them, arranges them again and 
       Object.assign(files, texts);
       return Promise.resolve();
     },
-  } as unknown as ToolServiceHost;
+  });
   const { language: _, read: _read, places: _places, ...source } = program;
   const calls = dependenciesCalls(language, () => Promise.resolve(source));
   const run = async (name: string, args: Record<string, unknown> = {}, on = host): Promise<string> =>

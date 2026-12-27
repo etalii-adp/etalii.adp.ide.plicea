@@ -29,7 +29,7 @@ interface Pickers {
   showSaveFilePicker?: (options: { suggestedName: string }) => Promise<FileHandle>;
   showDirectoryPicker?: (options: { mode: 'readwrite'; id?: string }) => Promise<FolderHandle>;
 }
-const pickers = (): Pickers => window as unknown as Pickers;
+const pickers = (): Pickers => window as Pickers;
 
 /* whether the page offers Save As: in a browser, and not in the desktop app */
 export const offersSaveAs = (): boolean => !inApp();

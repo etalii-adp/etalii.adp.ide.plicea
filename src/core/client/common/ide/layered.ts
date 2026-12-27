@@ -26,7 +26,8 @@ import {
   CANVAS_WHEEL,
 } from '../../../storage/rules';
 import { DEFAULT_GESTURES } from '../tool/shared/gestures';
-import { COMMAND_NAMES, type Command, DEFAULT_KEYS } from '../keys/default-keys';
+import { COMMAND_NAMES, DEFAULT_KEYS } from '../keys/default-keys';
+import { namesIn } from '../../../platform/fields';
 
 /* the feature that says how Settings > Tools shows the tools (Peter, 2026-12-22), and its Structured view */
 export const TOOLS_VIEW = 'features.toolsView';
@@ -307,7 +308,7 @@ export const FIXED: readonly Setting[] = [
   },
   ...CANVAS,
   ...FEATURES,
-  ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
+  ...namesIn(DEFAULT_KEYS).map((command): Setting => ({
     key: 'keymap.' + command,
     page: PAGES.keymap,
     label: COMMAND_NAMES[command],

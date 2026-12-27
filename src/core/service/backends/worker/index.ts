@@ -26,6 +26,7 @@ export type { CloneState } from './port-socket';
 import { lendWorkers } from './lending';
 import { workerPort } from './tabs';
 import { present } from '../../../platform/present';
+import { knownAs } from '../../../platform/fields';
 
 /* what the build of the published website writes in (research R9); a build that names none leaves them out */
 declare const PLICEA_COMMIT: string | undefined;
@@ -205,7 +206,7 @@ export class CloneWire extends Wire {
     }
     /* the list of the projects, as it is read and as a change of it answers */
     if (this.others && method.output.typeName === ProjectsSnapshotSchema.typeName) {
-      withOthers(answer as unknown as { projects: Array<{ id: string; name: string }> });
+      withOthers(knownAs(answer));
     }
     return answer;
   }
