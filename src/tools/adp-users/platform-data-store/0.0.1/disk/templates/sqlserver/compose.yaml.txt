@@ -1,0 +1,29 @@
+name: tasks-sqlserver
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: Local-only-1
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -C -U sa -P Local-only-1 -Q "select 1"
+      interval: 5s
+      retries: 20
+
+  # makes the database, and stops
+  database:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: [/opt/mssql-tools18/bin/sqlcmd, -C, -S, sqlserver, -U, sa, -P, Local-only-1]
+    command: [-Q, "if db_id('tasks') is null create database tasks"]
+
+volumes:
+  data:

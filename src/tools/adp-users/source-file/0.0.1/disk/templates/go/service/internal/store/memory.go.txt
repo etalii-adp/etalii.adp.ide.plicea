@@ -1,0 +1,54 @@
+package store
+
+import (
+	"context"
+	"maps"
+	"slices"
+	"sync"
+
+	"example.com/tasks/internal/task"
+)
+
+// memory keeps the tasks as long as the service runs.
+type memory struct {
+	one   sync.Mutex
+	tasks map[string]task.Task
+}
+
+func newMemory() *memory { return &memory{tasks: map[string]task.Task{}} }
+
+func (*memory) Name() string { return "memory" }
+
+func (kept *memory) List(context.Context) ([]task.Task, error) {
+	kept.one.Lock()
+	defer kept.one.Unlock()
+	tasks := slices.AppendSeq([]task.Task{}, maps.Values(kept.tasks))
+	task.Sort(tasks)
+	return tasks, nil
+}
+
+func (kept *memory) Find(_ context.Context, id string) (task.Task, error) {
+	kept.one.Lock()
+	defer kept.one.Unlock()
+	if one, found := kept.tasks[id]; found {
+		return one, nil
+	}
+	return task.Task{}, ErrNoTask
+}
+
+func (kept *memory) Save(_ context.Context, one task.Task) error {
+	kept.one.Lock()
+	defer kept.one.Unlock()
+	kept.tasks[one.ID] = one
+	return nil
+}
+
+func (kept *memory) Remove(_ context.Context, id string) error {
+	kept.one.Lock()
+	defer kept.one.Unlock()
+	if _, found := kept.tasks[id]; !found {
+		return ErrNoTask
+	}
+	delete(kept.tasks, id)
+	return nil
+}

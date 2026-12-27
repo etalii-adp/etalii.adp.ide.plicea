@@ -1,0 +1,105 @@
+/// What a task is, and the calls to the Tasks service.
+library;
+
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// A day, as 2030-05-01.
+String dayOf(DateTime moment) =>
+    '${moment.year}-${'${moment.month}'.padLeft(2, '0')}-${'${moment.day}'.padLeft(2, '0')}';
+
+/// Something that has to be done, perhaps by a day.
+class Task {
+  const Task({
+    required this.id,
+    required this.title,
+    this.due,
+    this.done = false,
+  });
+
+  Task.fromJson(Map<String, dynamic> json)
+    : id = json['id'] as String,
+      title = json['title'] as String,
+      due = switch (json['due']) {
+        final String day => DateTime.parse(day),
+        _ => null,
+      },
+      done = json['done'] as bool;
+
+  final String id;
+  final String title;
+  final DateTime? due;
+  final bool done;
+
+  /// A task is late once its day has passed and it is not done.
+  bool isLate(DateTime now) =>
+      !done && due != null && dayOf(due!).compareTo(dayOf(now)) < 0;
+}
+
+/// The service does not do what was asked; the message says why.
+class TasksProblem implements Exception {
+  const TasksProblem(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Asks the Tasks service at an address.
+class TasksClient {
+  TasksClient(this.service, {http.Client? client})
+    : _client = client ?? http.Client();
+
+  final Uri service;
+  final http.Client _client;
+
+  Future<List<Task>> list() async {
+    final tasks = jsonDecode(await _ask('GET', '')) as List<dynamic>;
+    return [
+      for (final task in tasks) Task.fromJson(task as Map<String, dynamic>),
+    ];
+  }
+
+  Future<void> add(String title, DateTime? due) => _ask('POST', '', {
+    'title': title,
+    'due': due == null ? null : dayOf(due),
+  });
+
+  Future<void> finish(String id) => _ask('POST', '/$id/finish');
+
+  Future<void> remove(String id) => _ask('DELETE', '/$id');
+
+  Future<String> _ask(String method, String path, [Object? body]) async {
+    final request = http.Request(method, service.resolve('/api/tasks$path'));
+    if (body != null) {
+      request.headers['content-type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+    final http.Response answer;
+    try {
+      answer = await http.Response.fromStream(await _client.send(request));
+    } on http.ClientException {
+      throw TasksProblem(
+        'The Tasks service does not answer at $service. Is it running?',
+      );
+    }
+    if (answer.statusCode >= 400) {
+      throw TasksProblem(_refusal(answer));
+    }
+    return utf8.decode(answer.bodyBytes);
+  }
+
+  static String _refusal(http.Response answer) {
+    try {
+      final said = jsonDecode(utf8.decode(answer.bodyBytes));
+      if (said case {'error': final String error}) {
+        return error;
+      }
+    } on FormatException {
+      // it says nothing that can be read
+    }
+    return 'The Tasks service answers ${answer.statusCode}.';
+  }
+}

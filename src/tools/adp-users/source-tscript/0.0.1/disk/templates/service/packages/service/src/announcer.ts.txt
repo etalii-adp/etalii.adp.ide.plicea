@@ -1,0 +1,43 @@
+import type { Task } from '@tasks/domain';
+
+/** Tells the other parts of the solution what happened to a task. */
+export interface Announcer {
+  say(happened: 'TaskAdded' | 'TaskFinished', task: Task): Promise<void>;
+}
+
+/** Chooses how that is told, by the address of the messaging (MESSAGING_URL); nobody is told without one. */
+export async function announcerAt(address: string | undefined): Promise<Announcer> {
+  if (!address) {
+    return { say: async () => {} };
+  }
+{{#kafka}}
+  if (address.startsWith('kafka://')) {
+    const { Kafka, Partitioners } = (await import('kafkajs')).default;
+    const producer = new Kafka({ clientId: 'tasks', brokers: [address.slice('kafka://'.length)] }).producer({
+      createPartitioner: Partitioners.DefaultPartitioner,
+      allowAutoTopicCreation: true,
+    });
+    await producer.connect();
+    return {
+      /* the topic "tasks", in order for each task */
+      say: async (type, task) => {
+        await producer.send({ topic: 'tasks', messages: [{ key: task.id, value: JSON.stringify({ type, task }) }] });
+      },
+    };
+  }
+{{/}}
+{{#rabbitmq}}
+  if (address.startsWith('amqp')) {
+    const { connect } = await import('amqplib');
+    const channel = await (await connect(address)).createChannel();
+    /* the exchange "tasks" hands every queue bound to it a copy */
+    await channel.assertExchange('tasks', 'fanout', { durable: true });
+    return {
+      say: async (type, task) => {
+        channel.publish('tasks', '', Buffer.from(JSON.stringify({ type, task })));
+      },
+    };
+  }
+{{/}}
+  throw new Error('MESSAGING_URL names messaging this service cannot use.');
+}

@@ -1,0 +1,134 @@
+// Package commands holds the commands of the tool.
+package commands
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+	"time"
+
+	"example.com/task-tool/internal/tasks"
+)
+
+// asked is what was typed: the words after the command, and the options.
+type asked struct {
+	words     []string
+	file, due string
+	out       io.Writer
+}
+
+type command struct {
+	usage, about string
+	run          func(asked) error
+}
+
+func all() map[string]command {
+	return map[string]command{
+		"add":  {"add <title> [-due yyyy-mm-dd]", "adds a task", add},
+		"list": {"list", "shows the tasks", list},
+		"done": {"done <number>", "finishes a task", finish},
+	}
+}
+
+// Run runs what was typed, and writes what it did.
+func Run(args []string, out io.Writer) error {
+	if len(args) == 0 {
+		return help(out)
+	}
+	command, found := all()[args[0]]
+	if !found {
+		if err := help(out); err != nil || args[0] == "help" {
+			return err
+		}
+		return fmt.Errorf("There is no command %s.", args[0])
+	}
+	asked := asked{out: out}
+	options := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	options.StringVar(&asked.file, "file", "tasks.json", "the file of the tasks")
+	options.StringVar(&asked.due, "due", "", "the day a new task is due, as 2030-05-01")
+	// options may stand before, between and after the words
+	for rest := args[1:]; len(rest) > 0; {
+		if err := options.Parse(rest); err != nil {
+			return err
+		}
+		if rest = options.Args(); len(rest) > 0 {
+			asked.words, rest = append(asked.words, rest[0]), rest[1:]
+		}
+	}
+	return command.run(asked)
+}
+
+func help(out io.Writer) error {
+	fmt.Fprintln(out, "Keeps a list of tasks.")
+	for _, name := range []string{"add", "list", "done"} {
+		fmt.Fprintf(out, "  %-34s %s\n", all()[name].usage, all()[name].about)
+	}
+	_, err := fmt.Fprintln(out, "  -file <path>                       names the file of the tasks (tasks.json)")
+	return err
+}
+
+func line(task tasks.Task) string {
+	mark, by := " ", ""
+	if task.Done {
+		mark = "x"
+	}
+	if task.Due != "" {
+		by = " (by " + task.Due + ")"
+	}
+	return fmt.Sprintf("%3d [%s] %s%s", task.ID, mark, task.Title, by)
+}
+
+func add(asked asked) error {
+	if asked.due != "" {
+		if _, err := time.Parse(time.DateOnly, asked.due); err != nil {
+			return fmt.Errorf("%q is not a day: write one as 2030-05-01.", asked.due)
+		}
+	}
+	list, err := tasks.Read(asked.file)
+	if err != nil {
+		return err
+	}
+	added, err := list.Add(strings.Join(asked.words, " "), asked.due)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(asked.out, "Added", line(added))
+	return list.Write(asked.file)
+}
+
+func list(asked asked) error {
+	list, err := tasks.Read(asked.file)
+	if err != nil {
+		return err
+	}
+	if len(list) == 0 {
+		fmt.Fprintln(asked.out, "Nothing to do. Add a task with: add <title>")
+	}
+	for _, task := range list.InOrder() {
+		fmt.Fprintln(asked.out, line(task))
+	}
+	return nil
+}
+
+func finish(asked asked) error {
+	if len(asked.words) != 1 {
+		return errors.New("Name one task by its number, as in: done 1")
+	}
+	id, err := strconv.Atoi(asked.words[0])
+	if err != nil {
+		return fmt.Errorf("%q is not the number of a task.", asked.words[0])
+	}
+	list, err := tasks.Read(asked.file)
+	if err != nil {
+		return err
+	}
+	finished, err := list.Finish(id)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(asked.out, "Finished", line(finished))
+	return list.Write(asked.file)
+}

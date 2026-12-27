@@ -1,0 +1,11 @@
+package com.example.tasks.core
+
+import java.time.LocalDate
+import kotlinx.serialization.Serializable
+
+/** Something that has to be done, perhaps by a day, which is written as 2030-05-01. */
+@Serializable
+data class Task(val id: String, val title: String, val due: String? = null, val done: Boolean = false) {
+    /** A task is late once its day has passed and it is not done. */
+    fun isLate(today: LocalDate = LocalDate.now()): Boolean = !done && due != null && LocalDate.parse(due) < today
+}

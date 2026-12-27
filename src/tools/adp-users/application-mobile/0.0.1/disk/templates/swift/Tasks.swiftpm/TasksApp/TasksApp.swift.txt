@@ -1,0 +1,14 @@
+import SwiftUI
+import TasksCore
+
+@main
+struct TasksApp: App {
+    /// Where the Tasks service is: this computer, which the simulator calls localhost.
+    @State private var tasks = TasksModel(client: TasksClient(service: URL(string: "http://localhost:{{api}}")!))
+
+    var body: some Scene {
+        WindowGroup {
+            TasksView(model: tasks)
+        }
+    }
+}

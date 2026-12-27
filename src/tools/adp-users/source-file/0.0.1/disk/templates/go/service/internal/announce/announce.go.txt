@@ -1,0 +1,123 @@
+// Package announce tells the other parts of the solution what happened to a task.
+package announce
+
+import (
+	"context"
+{{#kafka|rabbitmq}}
+	"encoding/json"
+{{/}}
+	"errors"
+{{#kafka|rabbitmq}}
+	"strings"
+{{/}}
+{{#rabbitmq}}
+	"sync"
+{{/}}
+{{#kafka}}
+	"time"
+{{/}}
+
+	"example.com/tasks/internal/task"
+{{#rabbitmq}}
+	amqp "github.com/rabbitmq/amqp091-go"
+{{/}}
+{{#kafka}}
+	"github.com/segmentio/kafka-go"
+{{/}}
+)
+
+// What can happen to a task.
+const (
+	TaskAdded    = "TaskAdded"
+	TaskFinished = "TaskFinished"
+)
+
+// Announcer tells what happened to a task.
+type Announcer interface {
+	Say(ctx context.Context, happened string, one task.Task) error
+}
+
+// At chooses how that is told, by the address of the messaging (MESSAGING_URL).
+func At(address string) (Announcer, error) {
+	if address == "" {
+		return silent{}, nil
+	}
+{{#kafka}}
+	if servers, found := strings.CutPrefix(address, "kafka://"); found {
+		return toKafka{&kafka.Writer{
+			Addr:                   kafka.TCP(servers),
+			Topic:                  "tasks",
+			Balancer:               &kafka.Hash{},
+			BatchTimeout:           10 * time.Millisecond,
+			AllowAutoTopicCreation: true,
+		}}, nil
+	}
+{{/}}
+{{#rabbitmq}}
+	if strings.HasPrefix(address, "amqp") {
+		return &toRabbit{address: address}, nil
+	}
+{{/}}
+	return nil, errors.New("MESSAGING_URL names messaging this service cannot use")
+}
+
+// silent tells nobody, where there is no messaging.
+type silent struct{}
+
+func (silent) Say(context.Context, string, task.Task) error { return nil }
+{{#kafka|rabbitmq}}
+
+type message struct {
+	Type string    `json:"type"`
+	Task task.Task `json:"task"`
+}
+{{/}}
+{{#kafka}}
+
+// toKafka writes what happened to the topic "tasks" of Kafka, in order for each task.
+type toKafka struct{ writer *kafka.Writer }
+
+func (to toKafka) Say(ctx context.Context, happened string, one task.Task) error {
+	said, err := json.Marshal(message{happened, one})
+	if err != nil {
+		return err
+	}
+	return to.writer.WriteMessages(ctx, kafka.Message{Key: []byte(one.ID), Value: said})
+}
+{{/}}
+{{#rabbitmq}}
+
+// toRabbit sends what happened to the exchange "tasks" of RabbitMQ, which hands every queue bound to it a copy.
+type toRabbit struct {
+	address string
+	one     sync.Mutex
+	channel *amqp.Channel
+}
+
+func (to *toRabbit) Say(ctx context.Context, happened string, one task.Task) error {
+	said, err := json.Marshal(message{happened, one})
+	if err != nil {
+		return err
+	}
+	to.one.Lock()
+	defer to.one.Unlock()
+	if to.channel == nil || to.channel.IsClosed() {
+		if err := to.connect(); err != nil {
+			return err
+		}
+	}
+	return to.channel.PublishWithContext(ctx, "tasks", "", false, false,
+		amqp.Publishing{ContentType: "application/json", Body: said})
+}
+
+func (to *toRabbit) connect() error {
+	connection, err := amqp.Dial(to.address)
+	if err != nil {
+		return err
+	}
+	if to.channel, err = connection.Channel(); err != nil {
+		return err
+	}
+	return to.channel.ExchangeDeclare("tasks", amqp.ExchangeFanout, true, false, false, false, nil)
+}
+{{/}}

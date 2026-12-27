@@ -1,0 +1,79 @@
+package com.example.reminders;
+
+{{#rabbitmq}}
+import com.rabbitmq.client.BuiltinExchangeType;
+import com.rabbitmq.client.ConnectionFactory;
+{{/}}
+{{#kafka}}
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+{{/}}
+import java.util.function.Consumer;
+{{#kafka}}
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.serialization.ByteArrayDeserializer;
+import org.apache.kafka.common.serialization.StringDeserializer;
+{{/}}
+import tools.jackson.databind.json.JsonMapper;
+
+/** Hears what happened to a task, where there is messaging (MESSAGING_URL). */
+final class Messages {
+    /** What happened (TaskAdded or TaskFinished), and the task it happened to. */
+    record Message(String type, Task task) {}
+
+    private Messages() {}
+
+    /** Hands every message to what hears it, beside what else runs. */
+    static void listen(String address, JsonMapper json, Consumer<Message> heard) throws Exception {
+        if (address.isEmpty()) {
+            return;
+        }
+{{#kafka}}
+        if (address.startsWith("kafka://")) {
+            var servers = address.substring("kafka://".length());
+            Thread.ofVirtual().name("kafka").start(() -> fromKafka(servers, json, heard));
+            return;
+        }
+{{/}}
+{{#rabbitmq}}
+        if (address.startsWith("amqp")) {
+            fromRabbit(address, json, heard);
+            return;
+        }
+{{/}}
+        throw new IllegalArgumentException("MESSAGING_URL names messaging this worker cannot use.");
+    }
+{{#kafka}}
+
+    private static void fromKafka(String servers, JsonMapper json, Consumer<Message> heard) {
+        Map<String, Object> settings = Map.of(
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, servers,
+                ConsumerConfig.GROUP_ID_CONFIG, "reminders",
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        try (var consumer = new KafkaConsumer<>(settings, new StringDeserializer(), new ByteArrayDeserializer())) {
+            consumer.subscribe(List.of("tasks"));
+            while (true) {
+                consumer.poll(Duration.ofSeconds(1))
+                        .forEach(message -> heard.accept(json.readValue(message.value(), Message.class)));
+            }
+        }
+    }
+{{/}}
+{{#rabbitmq}}
+
+    private static void fromRabbit(String address, JsonMapper json, Consumer<Message> heard) throws Exception {
+        var factory = new ConnectionFactory();
+        factory.setUri(address);
+        var channel = factory.newConnection("reminders").createChannel();
+        channel.exchangeDeclare("tasks", BuiltinExchangeType.FANOUT, true);
+        channel.queueDeclare("reminders", true, false, false, null);
+        channel.queueBind("reminders", "tasks", "");
+        channel.basicConsume("reminders", false, (consumer, message) -> {
+            heard.accept(json.readValue(message.getBody(), Message.class));
+            channel.basicAck(message.getEnvelope().getDeliveryTag(), false);
+        }, consumer -> {});
+    }
+{{/}}
+}

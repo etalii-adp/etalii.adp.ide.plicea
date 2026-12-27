@@ -1,0 +1,15 @@
+"""Reads and writes the tasks as JSON. A file that is not there yet holds none."""
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+from .task_list import Task, TaskList
+
+
+def read_tasks(path: Path) -> TaskList:
+    return TaskList(Task(**one) for one in json.loads(path.read_text("utf-8"))) if path.exists() else TaskList()
+
+
+def write_tasks(path: Path, tasks: TaskList) -> None:
+    path.write_text(json.dumps([asdict(task) for task in tasks.all], indent=2, ensure_ascii=False) + "\n", "utf-8")

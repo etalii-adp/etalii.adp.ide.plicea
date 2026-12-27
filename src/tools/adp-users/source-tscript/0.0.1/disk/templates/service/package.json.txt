@@ -1,0 +1,28 @@
+{
+  "name": "tasks",
+  "version": "0.1.0",
+  "description": "A service that keeps tasks: a library with what a task is, the service itself, and their tests.",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test \"packages/*/src/**/*.test.ts\"",
+    "start": "npm run start --workspace @tasks/service"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+{{#postgres}}
+    "@types/pg": "^8.11.0",
+{{/}}
+{{#sqlserver}}
+    "@types/mssql": "^9.1.0",
+{{/}}
+{{#rabbitmq}}
+    "@types/amqplib": "^0.10.0",
+{{/}}
+    "typescript": "^5.9.0"
+  }
+}

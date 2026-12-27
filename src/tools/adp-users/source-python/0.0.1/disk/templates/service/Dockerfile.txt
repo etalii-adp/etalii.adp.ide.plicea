@@ -1,0 +1,10 @@
+# Build from the folder of the workspace: docker build -t tasks-service .
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+WORKDIR /app
+COPY pyproject.toml uv.lock* ./
+COPY packages packages
+RUN uv sync --no-dev --package tasks-service
+ENV PORT=8080 HOST=0.0.0.0
+EXPOSE 8080
+USER nobody
+CMD ["/app/.venv/bin/tasks-service"]

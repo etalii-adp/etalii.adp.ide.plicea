@@ -1,0 +1,11 @@
+from reminders.late import Task, late_of
+
+
+def test_only_what_is_past_its_day_and_not_done_is_late() -> None:
+    tasks = [
+        Task("1", "yesterday", "2026-04-30", False),
+        Task("2", "today", "2026-05-01", False),
+        Task("3", "yesterday and done", "2026-04-30", True),
+        Task("4", "some day", None, False),
+    ]
+    assert [task.title for task in late_of(tasks, "2026-05-01")] == ["yesterday"]

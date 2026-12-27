@@ -1,0 +1,45 @@
+//! Which tasks are late.
+
+use serde::Deserialize;
+
+/// A task as the Tasks service says it; its day is written as 2030-05-01.
+#[derive(Clone, Debug, Default, Deserialize)]
+pub struct Task {
+    pub id: String,
+    pub title: String,
+    pub due: Option<String>,
+    pub done: bool,
+}
+
+/// The tasks that are past their day and not done, each with that day.
+pub fn of<'a>(tasks: &'a [Task], today: &str) -> Vec<(&'a str, &'a Task)> {
+    tasks
+        .iter()
+        .filter(|task| !task.done)
+        .filter_map(|task| Some((task.due.as_deref()?, task)))
+        .filter(|(due, _)| *due < today)
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_what_is_past_its_day_and_not_done_is_late() {
+        let task = |title: &str, due: Option<&str>, done| Task {
+            title: title.to_owned(),
+            due: due.map(str::to_owned),
+            done,
+            ..Task::default()
+        };
+        let tasks = [
+            task("yesterday", Some("2026-04-30"), false),
+            task("today", Some("2026-05-01"), false),
+            task("yesterday and done", Some("2026-04-30"), true),
+            task("some day", None, false),
+        ];
+        let late: Vec<_> = of(&tasks, "2026-05-01").iter().map(|(_, task)| task.title.as_str()).collect();
+        assert_eq!(late, ["yesterday"]);
+    }
+}

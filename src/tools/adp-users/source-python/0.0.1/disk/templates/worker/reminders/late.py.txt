@@ -1,0 +1,19 @@
+"""Which tasks are late."""
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Task:
+    """A task as the Tasks service says it; its day is written as 2030-05-01."""
+
+    id: str
+    title: str
+    due: str | None
+    done: bool
+
+
+def late_of(tasks: Iterable[Task], today: str) -> list[Task]:
+    """The tasks that are past their day and not done."""
+    return [task for task in tasks if not task.done and task.due and task.due < today]

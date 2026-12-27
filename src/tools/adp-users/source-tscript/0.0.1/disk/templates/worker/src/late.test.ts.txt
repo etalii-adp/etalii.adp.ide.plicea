@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { lateOf } from './late.ts';
+
+test('only what is past its day and not done is late', () => {
+  const item = (title: string, due: string | null, done = false) => ({ id: title, title, due, done });
+  const late = lateOf(
+    [
+      item('yesterday', '2026-04-30'),
+      item('today', '2026-05-01'),
+      item('yesterday and done', '2026-04-30', true),
+      item('some day', null),
+    ],
+    '2026-05-01',
+  );
+  assert.deepEqual(
+    late.map(task => task.title),
+    ['yesterday'],
+  );
+});

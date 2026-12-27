@@ -1,0 +1,8 @@
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+/* the page asks the address it came from, and the calls to the service are passed on */
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { '/api': process.env['API_URL'] ?? 'http://localhost:{{api}}' } },
+});

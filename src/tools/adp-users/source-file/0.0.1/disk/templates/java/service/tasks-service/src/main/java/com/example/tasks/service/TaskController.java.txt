@@ -1,0 +1,92 @@
+package com.example.tasks.service;
+
+import com.example.tasks.domain.Task;
+import com.example.tasks.domain.TaskAlreadyDoneException;
+import com.example.tasks.domain.TaskRefusedException;
+import com.example.tasks.domain.TaskStore;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/** The endpoints of the service. */
+@RestController
+class TaskController {
+    /** What a new task is made of. */
+    record NewTask(String title, LocalDate due) {}
+
+    private final TaskStore store;
+    private final Announcer announcer;
+
+    TaskController(TaskStore store, Announcer announcer) {
+        this.store = store;
+        this.announcer = announcer;
+    }
+
+    @GetMapping("/health")
+    Map<String, String> health() {
+        return Map.of("status", "ok", "keeps", store.name());
+    }
+
+    @GetMapping("/api/tasks")
+    List<Task> list() {
+        return store.list();
+    }
+
+    @PostMapping("/api/tasks")
+    @ResponseStatus(HttpStatus.CREATED)
+    Task add(@RequestBody NewTask asked) {
+        var task = Task.create(asked.title(), asked.due());
+        store.save(task);
+        announcer.say("TaskAdded", task);
+        return task;
+    }
+
+    @PostMapping("/api/tasks/{id}/finish")
+    Task finish(@PathVariable UUID id) {
+        var task = store.find(id).orElseThrow().finish();
+        store.save(task);
+        announcer.say("TaskFinished", task);
+        return task;
+    }
+
+    @DeleteMapping("/api/tasks/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void remove(@PathVariable UUID id) {
+        if (!store.remove(id)) {
+            throw new NoSuchElementException();
+        }
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Map<String, String>> refused(TaskRefusedException refused) {
+        var done = refused instanceof TaskAlreadyDoneException;
+        return error(done ? HttpStatus.CONFLICT : HttpStatus.BAD_REQUEST, refused.getMessage());
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Map<String, String>> noSuchTask(NoSuchElementException missing) {
+        return error(HttpStatus.NOT_FOUND, "There is no such task.");
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Map<String, String>> notUnderstood(HttpMessageNotReadableException unread) {
+        return error(HttpStatus.BAD_REQUEST, "The task is not understood. Write its day as 2030-05-01.");
+    }
+
+    private static ResponseEntity<Map<String, String>> error(HttpStatus status, String error) {
+        return ResponseEntity.status(status).body(Map.of("error", error));
+    }
+}

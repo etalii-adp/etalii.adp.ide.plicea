@@ -1,0 +1,76 @@
+"""Hears what happened to a task, where there is messaging (MESSAGING_URL)."""
+
+{{#kafka|rabbitmq}}
+import json
+{{/}}
+from collections.abc import Callable
+{{#kafka|rabbitmq}}
+from threading import Thread
+{{/}}
+
+from .late import Task
+
+Heard = Callable[[str, Task], None]
+"""What is done with a message: its kind (TaskAdded or TaskFinished) and the task."""
+
+
+def listen(address: str | None, heard: Heard) -> None:
+    """Hands every message to heard, in a thread of its own."""
+    if not address:
+        return
+{{#kafka}}
+    if address.startswith("kafka://"):
+        Thread(target=_from_kafka, args=(address, heard), daemon=True).start()
+        return
+{{/}}
+{{#rabbitmq}}
+    if address.startswith("amqp"):
+        Thread(target=_from_rabbit, args=(address, heard), daemon=True).start()
+        return
+{{/}}
+    raise ValueError("MESSAGING_URL names messaging this worker cannot use.")
+{{#kafka|rabbitmq}}
+
+
+def _hand(body: bytes, heard: Heard) -> None:
+    message = json.loads(body)
+    heard(message["type"], Task(**message["task"]))
+{{/}}
+{{#kafka}}
+
+
+def _from_kafka(address: str, heard: Heard) -> None:
+    from confluent_kafka import Consumer
+
+    consumer = Consumer(
+        {
+            "bootstrap.servers": address.removeprefix("kafka://"),
+            "group.id": "reminders",
+            "auto.offset.reset": "earliest",
+            "allow.auto.create.topics": True,
+        }
+    )
+    consumer.subscribe(["tasks"])
+    while True:
+        message = consumer.poll(1)
+        if message is None:
+            continue
+        if message.error():
+            print(f"Kafka: {message.error()}", flush=True)
+        else:
+            _hand(message.value(), heard)
+{{/}}
+{{#rabbitmq}}
+
+
+def _from_rabbit(address: str, heard: Heard) -> None:
+    import pika
+
+    channel = pika.BlockingConnection(pika.URLParameters(address)).channel()
+    channel.exchange_declare("tasks", "fanout", durable=True)
+    channel.queue_declare("reminders", durable=True)
+    channel.queue_bind("reminders", "tasks")
+    for method, _properties, body in channel.consume("reminders"):
+        _hand(body, heard)
+        channel.basic_ack(method.delivery_tag)
+{{/}}

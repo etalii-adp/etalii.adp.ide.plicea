@@ -1,0 +1,10 @@
+# The database of the Data area on your own computer: no password you use anywhere else belongs in this file.
+{{#postgres}}
+tasks.database=jdbc:postgresql://localhost:5432/tasks?user=tasks&password=tasks
+{{/}}
+{{#sqlserver}}
+tasks.database=jdbc:sqlserver://localhost:1433;databaseName=tasks;user=sa;password=Local-only-1;encrypt=false
+{{/}}
+{{#mongodb}}
+tasks.database=mongodb://localhost:27017/tasks
+{{/}}

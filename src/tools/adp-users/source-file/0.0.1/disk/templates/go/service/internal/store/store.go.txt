@@ -1,0 +1,52 @@
+// Package store keeps the tasks: in memory, or in the database that was chosen.
+package store
+
+import (
+	"context"
+	"errors"
+{{#postgres|sqlserver|mongodb}}
+	"strings"
+{{/}}
+
+	"example.com/tasks/internal/task"
+)
+
+// ErrNoTask says that there is no task of that id.
+var ErrNoTask = errors.New("There is no such task.")
+
+// Store is where the tasks are kept. It has its database ready once it is made.
+type Store interface {
+	// Name is what it is called where the service says how it is.
+	Name() string
+	// List gives every task: first what is still to be done, by its day.
+	List(ctx context.Context) ([]task.Task, error)
+	// Find gives a task, or ErrNoTask.
+	Find(ctx context.Context, id string) (task.Task, error)
+	// Save keeps a new task, or the changes of one that is there.
+	Save(ctx context.Context, one task.Task) error
+	// Remove takes a task away, or gives ErrNoTask.
+	Remove(ctx context.Context, id string) error
+}
+
+// At chooses where the tasks are kept, by the address of the database (DATABASE_URL).
+func At(ctx context.Context, address string) (Store, error) {
+	if address == "" {
+		return newMemory(), nil
+	}
+{{#postgres}}
+	if strings.HasPrefix(address, "postgres") {
+		return newPostgres(ctx, address)
+	}
+{{/}}
+{{#sqlserver}}
+	if strings.HasPrefix(address, "sqlserver:") {
+		return newSQLServer(ctx, address)
+	}
+{{/}}
+{{#mongodb}}
+	if strings.HasPrefix(address, "mongodb") {
+		return newMongo(address)
+	}
+{{/}}
+	return nil, errors.New("DATABASE_URL names a database this service has no store for")
+}

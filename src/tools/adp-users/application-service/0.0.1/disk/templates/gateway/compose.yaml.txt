@@ -1,0 +1,12 @@
+name: tasks-gateway
+
+services:
+  gateway:
+    image: nginx:1.29-alpine
+    ports:
+      - "127.0.0.1:5080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    # this computer, where the services run while you work on them
+    extra_hosts:
+      - host.docker.internal:host-gateway

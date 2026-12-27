@@ -1,0 +1,83 @@
+"""Tells the other parts of the solution what happened to a task."""
+
+{{#kafka|rabbitmq}}
+import json
+{{/}}
+{{#rabbitmq}}
+from threading import Lock
+{{/}}
+from typing import Protocol
+
+from tasks_domain import Task
+
+
+class Announcer(Protocol):
+    def say(self, happened: str, task: Task) -> None:
+        """Tells that a task was added (TaskAdded) or finished (TaskFinished)."""
+        ...
+
+
+def announcer_at(address: str | None) -> Announcer:
+    """Chooses how that is told, by the address of the messaging (MESSAGING_URL)."""
+    if not address:
+        return SilentAnnouncer()
+{{#kafka}}
+    if address.startswith("kafka://"):
+        return KafkaAnnouncer(address)
+{{/}}
+{{#rabbitmq}}
+    if address.startswith("amqp"):
+        return RabbitAnnouncer(address)
+{{/}}
+    raise ValueError("MESSAGING_URL names messaging this service cannot use.")
+
+
+class SilentAnnouncer:
+    """Tells nobody, where there is no messaging."""
+
+    def say(self, happened: str, task: Task) -> None:
+        pass
+{{#kafka|rabbitmq}}
+
+
+def message_of(happened: str, task: Task) -> bytes:
+    due = task.due.isoformat() if task.due else None
+    said = {"id": str(task.id), "title": task.title, "due": due, "done": task.done}
+    return json.dumps({"type": happened, "task": said}).encode()
+{{/}}
+{{#kafka}}
+
+
+class KafkaAnnouncer:
+    """Writes what happened to the topic "tasks" of Kafka, in order for each task."""
+
+    def __init__(self, address: str) -> None:
+        from confluent_kafka import Producer
+
+        self._producer = Producer({"bootstrap.servers": address.removeprefix("kafka://")})
+
+    def say(self, happened: str, task: Task) -> None:
+        self._producer.produce("tasks", key=str(task.id), value=message_of(happened, task))
+        self._producer.flush(10)
+{{/}}
+{{#rabbitmq}}
+
+
+class RabbitAnnouncer:
+    """Sends what happened to the exchange "tasks" of RabbitMQ, which hands every queue bound to it a copy."""
+
+    def __init__(self, address: str) -> None:
+        import pika
+
+        self._at = pika.URLParameters(address)
+        self._one = Lock()
+
+    def say(self, happened: str, task: Task) -> None:
+        import pika
+
+        # a connection of its own for each message: pika's are used by one thread, and need tending while they rest
+        with self._one, pika.BlockingConnection(self._at) as connection:
+            channel = connection.channel()
+            channel.exchange_declare("tasks", "fanout", durable=True)
+            channel.basic_publish("tasks", "", message_of(happened, task))
+{{/}}

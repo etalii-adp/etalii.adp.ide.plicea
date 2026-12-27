@@ -1,0 +1,14 @@
+# The workspace of the Tasks service: a library with what a task is, and the service itself.
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "httpx>=0.28", "tasks-domain", "tasks-service"]
+
+[tool.uv.sources]
+tasks-domain = { workspace = true }
+tasks-service = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages"]
+addopts = "--import-mode=importlib"

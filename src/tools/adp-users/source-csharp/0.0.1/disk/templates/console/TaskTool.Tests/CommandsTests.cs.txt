@@ -1,0 +1,40 @@
+using TaskTool.Cli;
+
+namespace TaskTool.Tests;
+
+public sealed class CommandsTests : IDisposable
+{
+    private readonly string _file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.json");
+
+    public void Dispose() => File.Delete(_file);
+
+    private (int Code, string Output, string Errors) Run(params string[] args)
+    {
+        using var output = new StringWriter();
+        using var errors = new StringWriter();
+        var code = Commands.Run([.. args, "--file", _file], output, errors);
+        return (code, output.ToString(), errors.ToString());
+    }
+
+    [Fact]
+    public void ATaskIsAddedListedAndFinished()
+    {
+        Assert.Equal(0, Run("add", "Call", "the", "plumber", "--due", "2030-05-01").Code);
+        Assert.Contains("[ ] Call the plumber (by 2030-05-01)", Run("list").Output);
+        Assert.Equal(0, Run("done", "1").Code);
+        Assert.Contains("[x] Call the plumber", Run("list").Output);
+        Assert.Equal((1, "", $"Task 1 is done already.{Environment.NewLine}"), Run("done", "1"));
+    }
+
+    [Theory]
+    [InlineData("add")]
+    [InlineData("done", "9")]
+    [InlineData("add", "Paint", "--due", "tomorrow")]
+    [InlineData("dance")]
+    public void WhatCannotBeDoneIsRefusedInWords(params string[] args)
+    {
+        var (code, _, errors) = Run(args);
+        Assert.Equal(1, code);
+        Assert.NotEmpty(errors);
+    }
+}

@@ -1,0 +1,101 @@
+:root {
+  color-scheme: light dark;
+  --accent: light-dark(#1f6feb, #6ea8fe);
+  --late: light-dark(#b42318, #ff9b8f);
+  --line: light-dark(#d9dde3, #3a4048);
+  --quiet: light-dark(#5b6470, #a3adba);
+  --surface: light-dark(#ffffff, #20242a);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  background: light-dark(#f4f6f8, #16191d);
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.new-task {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1.5rem;
+}
+
+.new-task label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.new-task label:first-child {
+  flex: 1 1 14rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+button {
+  cursor: pointer;
+}
+
+.new-task button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: light-dark(#ffffff, #10151c);
+}
+
+.tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.tasks li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+
+.tasks li + li {
+  border-top: 1px solid var(--line);
+}
+
+.tasks .title {
+  flex: 1;
+}
+
+.tasks .due {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.tasks .late .due {
+  color: var(--late);
+  font-weight: 600;
+}
+
+.tasks .done .title {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.problem {
+  color: var(--late);
+}

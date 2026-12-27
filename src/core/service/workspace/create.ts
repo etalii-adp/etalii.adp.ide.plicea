@@ -17,6 +17,9 @@ export interface NewProject {
   files: Map<string, string>;
 }
 
+/* what the builds of an element and of all it holds leave behind */
+const ignoredIn = (planned: Planned): string[] => [...(planned.ignores ?? []), ...planned.children.flatMap(ignoredIn)];
+
 /* the files of a project the wizard makes, of the kinds a real workspace has */
 export function newProject(
   wizard: ProjectWizard,
@@ -40,10 +43,17 @@ export function newProject(
     disk: planned.file,
     accepts: planned.accepts,
     document: planned.document,
+    tools: planned.tools,
     children: planned.children.map(given),
   });
   const root = partOf(given(plan.root), '', kinds);
-  present(root.folder, 'root.folder').beside.set(IGNORE_FILE, newIgnoreFile());
+  /* what the builds of the code leave behind is ignored in the area of that code alone: an item elsewhere may well be
+     called Build */
+  const ignored = plan.root.children.flatMap((area, at) => {
+    const disk = present(root.folder, 'root.folder').parts[at].disk;
+    return [...new Set(ignoredIn(area))].map(pattern => `/${disk}/**/${pattern}`);
+  });
+  present(root.folder, 'root.folder').beside.set(IGNORE_FILE, newIgnoreFile(ignored));
   present(root.folder, 'root.folder').beside.set(ATTRIBUTES_FILE, newAttributesFile());
   return { plan, files: writeProject(root) };
 }

@@ -1,0 +1,63 @@
+using System.Net.Http.Json;
+
+namespace Tasks.Mobile.Core;
+
+/// <summary>A task, as the Tasks service says it.</summary>
+public sealed record TaskItem(Guid Id, string Title, DateOnly? Due, bool Done)
+{
+    /// <summary>A task is late once its day has passed and it is not done.</summary>
+    public bool IsLate(DateOnly today) => !Done && Due < today;
+}
+
+/// <summary>The service does not do what was asked; the message says why.</summary>
+public sealed class TasksException(string message, Exception? inner = null) : Exception(message, inner);
+
+/// <summary>Asks the Tasks service.</summary>
+public sealed class TasksClient(HttpClient http)
+{
+    private sealed record Refusal(string? Error);
+
+    public async Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        using var answer = await SendAsync(HttpMethod.Get, "api/tasks", null, cancellationToken);
+        return await answer.Content.ReadFromJsonAsync<List<TaskItem>>(cancellationToken) ?? [];
+    }
+
+    public async Task AddAsync(string title, DateOnly? due, CancellationToken cancellationToken = default) =>
+        (await SendAsync(HttpMethod.Post, "api/tasks", new { title, due }, cancellationToken)).Dispose();
+
+    public async Task FinishAsync(Guid id, CancellationToken cancellationToken = default) =>
+        (await SendAsync(HttpMethod.Post, $"api/tasks/{id}/finish", null, cancellationToken)).Dispose();
+
+    public async Task RemoveAsync(Guid id, CancellationToken cancellationToken = default) =>
+        (await SendAsync(HttpMethod.Delete, $"api/tasks/{id}", null, cancellationToken)).Dispose();
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpMethod method, string path, object? body, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        request.Content = body is null ? null : JsonContent.Create(body);
+        HttpResponseMessage answer;
+        try
+        {
+            answer = await http.SendAsync(request, cancellationToken);
+        }
+        catch (HttpRequestException error)
+        {
+            throw new TasksException("The Tasks service does not answer. Is it running?", error);
+        }
+
+        if (answer.IsSuccessStatusCode)
+        {
+            return answer;
+        }
+
+        using (answer)
+        {
+            var refusal = answer.Content.Headers.ContentType?.MediaType == "application/json"
+                ? await answer.Content.ReadFromJsonAsync<Refusal>(cancellationToken)
+                : null;
+            throw new TasksException(refusal?.Error ?? $"The Tasks service answers {(int)answer.StatusCode}.");
+        }
+    }
+}

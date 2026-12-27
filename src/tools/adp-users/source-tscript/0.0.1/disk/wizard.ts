@@ -1,6 +1,14 @@
 /* What TypeScript brings to the New Project wizard: the language, how its projects and files are named, and which
    kinds they are of. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { texts } from 'folder-texts:./templates';
+
+/* the packages of a workspace are its projects, and its own package.json is its solution, beside them */
+const WORKSPACE = { '': 'group', 'package.json': 'nodesln' };
+const TESTS = ['adp/code-nodejs-tests'];
+
+/* what its builds leave behind */
+const BUILT = ['node_modules/', 'dist/'];
 
 export const wizard = {
   languages: [
@@ -14,6 +22,27 @@ export const wizard = {
       file: 'srcfile',
       main: 'main.ts',
       named: word => word.toLowerCase().replace(/ /g, '-') + '.ts',
+      port: 5082,
+      texts,
+      templates: {
+        console: {
+          from: 'console',
+          name: 'TypeScript task tool',
+          folder: 'task-tool-node',
+          ignores: BUILT,
+          kinds: WORKSPACE,
+          tools: { 'packages/cli': TESTS, 'packages/core': TESTS },
+        },
+        service: {
+          from: 'service',
+          name: 'Tasks',
+          folder: 'tasks-node',
+          ignores: BUILT,
+          kinds: WORKSPACE,
+          tools: { 'packages/domain': TESTS, 'packages/service': TESTS },
+        },
+        worker: { from: 'worker', name: 'Reminders', folder: 'reminders-node', ignores: BUILT, tools: { '': TESTS } },
+      },
       at: 1,
     },
   ],

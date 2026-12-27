@@ -1,0 +1,20 @@
+using Tasks.Mobile.Core;
+
+namespace Tasks.Mobile;
+
+public sealed partial class TasksPage : ContentPage
+{
+    private readonly TasksViewModel _tasks;
+
+    public TasksPage(TasksViewModel tasks)
+    {
+        InitializeComponent();
+        BindingContext = _tasks = tasks;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _tasks.RefreshCommand.Execute(null);
+    }
+}

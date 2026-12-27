@@ -1,0 +1,22 @@
+using Reminders.Worker;
+
+namespace Reminders.Tests;
+
+public class TaskReminderTests
+{
+    [Fact]
+    public void OnlyWhatIsPastItsDayAndNotDoneIsLate()
+    {
+        var today = new DateOnly(2026, 5, 1);
+        TaskItem Item(string title, DateOnly? due, bool done = false) => new(Guid.NewGuid(), title, due, done);
+        var late = TaskReminder.LateOf(
+            [
+                Item("yesterday", today.AddDays(-1)),
+                Item("today", today),
+                Item("yesterday and done", today.AddDays(-1), done: true),
+                Item("some day", null),
+            ],
+            today);
+        Assert.Equal(["yesterday"], late.Select(task => task.Title));
+    }
+}

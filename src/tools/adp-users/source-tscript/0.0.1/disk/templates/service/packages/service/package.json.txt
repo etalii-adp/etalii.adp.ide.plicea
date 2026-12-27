@@ -1,0 +1,33 @@
+{
+  "name": "@tasks/service",
+  "version": "0.1.0",
+  "description": "Answers for the tasks over HTTP, and keeps them.",
+  "private": true,
+  "type": "module",
+  "exports": "./src/server.ts",
+  "scripts": {
+    "build": "tsc -b",
+{{#postgres|sqlserver|mongodb}}
+    "start:database": "node --env-file=database.env src/main.ts",
+{{/}}
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+{{#rabbitmq}}
+    "amqplib": "^0.10.0",
+{{/}}
+{{#kafka}}
+    "kafkajs": "^2.2.0",
+{{/}}
+{{#mongodb}}
+    "mongodb": "^6.12.0",
+{{/}}
+{{#sqlserver}}
+    "mssql": "^11.0.0",
+{{/}}
+{{#postgres}}
+    "pg": "^8.13.0",
+{{/}}
+    "@tasks/domain": "*"
+  }
+}

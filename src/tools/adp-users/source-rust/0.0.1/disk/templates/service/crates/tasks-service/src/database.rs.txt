@@ -1,0 +1,248 @@
+//! The stores that keep the tasks in the database that was chosen.
+
+use std::sync::Arc;
+
+{{#postgres|sqlserver|mongodb}}
+use anyhow::{Result, bail};
+use async_trait::async_trait;
+{{/}}
+{{^postgres|sqlserver|mongodb}}
+use anyhow::{Result, bail};
+{{/}}
+{{#sqlserver}}
+use chrono::NaiveDate;
+{{/}}
+{{#mongodb}}
+use futures_util::TryStreamExt;
+use mongodb::bson::{Document, doc};
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+use tasks_domain::{Task, in_order};
+{{/}}
+{{#sqlserver}}
+use tokio_util::compat::{Compat, TokioAsyncWriteCompatExt};
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+use uuid::Uuid;
+{{/}}
+
+use crate::store::Store;
+
+/// The store of a database, by its address.
+pub async fn at(address: &str) -> Result<Arc<dyn Store>> {
+{{#postgres}}
+    if address.starts_with("postgres") {
+        return Ok(Arc::new(PostgresStore::at(address).await?));
+    }
+{{/}}
+{{#sqlserver}}
+    if address.starts_with("sqlserver:") {
+        return Ok(Arc::new(SqlServerStore::at(address).await?));
+    }
+{{/}}
+{{#mongodb}}
+    if address.starts_with("mongodb") {
+        return Ok(Arc::new(MongoStore::at(address).await?));
+    }
+{{/}}
+    bail!("DATABASE_URL is {address}, a database this service has no store for")
+}
+{{#postgres}}
+
+/// Keeps the tasks in a table of PostgreSQL.
+struct PostgresStore {
+    database: tokio_postgres::Client,
+}
+
+impl PostgresStore {
+    async fn at(address: &str) -> Result<Self> {
+        let (database, connection) = tokio_postgres::connect(address, tokio_postgres::NoTls).await?;
+        tokio::spawn(async move {
+            if let Err(error) = connection.await {
+                // it is run again by what hosts it, with a connection that works
+                eprintln!("PostgreSQL is gone: {error}");
+                std::process::exit(1);
+            }
+        });
+        database
+            .batch_execute(
+                "CREATE TABLE IF NOT EXISTS tasks (
+                    id uuid PRIMARY KEY,
+                    title varchar(200) NOT NULL,
+                    due date,
+                    done boolean NOT NULL DEFAULT false
+                )",
+            )
+            .await?;
+        Ok(Self { database })
+    }
+
+    fn read(row: &tokio_postgres::Row) -> Result<Task> {
+        Ok(Task { id: row.try_get(0)?, title: row.try_get(1)?, due: row.try_get(2)?, done: row.try_get(3)? })
+    }
+}
+
+#[async_trait]
+impl Store for PostgresStore {
+    fn name(&self) -> &'static str {
+        "PostgreSQL"
+    }
+
+    async fn list(&self) -> Result<Vec<Task>> {
+        let rows = self.database.query("SELECT id, title, due, done FROM tasks", &[]).await?;
+        Ok(in_order(rows.iter().map(Self::read).collect::<Result<_>>()?))
+    }
+
+    async fn find(&self, id: Uuid) -> Result<Option<Task>> {
+        let row = self.database.query_opt("SELECT id, title, due, done FROM tasks WHERE id = $1", &[&id]).await?;
+        row.as_ref().map(Self::read).transpose()
+    }
+
+    async fn save(&self, task: &Task) -> Result<()> {
+        self.database
+            .execute(
+                "INSERT INTO tasks (id, title, due, done) VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (id) DO UPDATE SET title = excluded.title, due = excluded.due, done = excluded.done",
+                &[&task.id, &task.title, &task.due, &task.done],
+            )
+            .await?;
+        Ok(())
+    }
+
+    async fn remove(&self, id: Uuid) -> Result<bool> {
+        Ok(self.database.execute("DELETE FROM tasks WHERE id = $1", &[&id]).await? > 0)
+    }
+}
+{{/}}
+{{#sqlserver}}
+
+/// Keeps the tasks in a table of SQL Server.
+struct SqlServerStore {
+    config: tiberius::Config,
+}
+
+type SqlServer = tiberius::Client<Compat<tokio::net::TcpStream>>;
+
+impl SqlServerStore {
+    async fn at(address: &str) -> Result<Self> {
+        let store = Self { config: tiberius::Config::from_jdbc_string(&format!("jdbc:{address}"))? };
+        store
+            .connect()
+            .await?
+            .execute(
+                "IF OBJECT_ID('tasks') IS NULL
+                    CREATE TABLE tasks (
+                        id uniqueidentifier PRIMARY KEY,
+                        title nvarchar(200) NOT NULL,
+                        due date,
+                        done bit NOT NULL DEFAULT 0
+                    )",
+                &[],
+            )
+            .await?;
+        Ok(store)
+    }
+
+    /// A connection of its own for each question; keep a pool of them where there are many.
+    async fn connect(&self) -> Result<SqlServer> {
+        let stream = tokio::net::TcpStream::connect(self.config.get_addr()).await?;
+        stream.set_nodelay(true)?;
+        Ok(tiberius::Client::connect(self.config.clone(), stream.compat_write()).await?)
+    }
+
+    fn read(row: &tiberius::Row) -> Result<Task> {
+        Ok(Task {
+            id: row.try_get(0)?.unwrap_or_default(),
+            title: row.try_get::<&str, _>(1)?.unwrap_or_default().to_owned(),
+            due: row.try_get::<NaiveDate, _>(2)?,
+            done: row.try_get(3)?.unwrap_or_default(),
+        })
+    }
+}
+
+#[async_trait]
+impl Store for SqlServerStore {
+    fn name(&self) -> &'static str {
+        "SQL Server"
+    }
+
+    async fn list(&self) -> Result<Vec<Task>> {
+        let mut database = self.connect().await?;
+        let rows = database.query("SELECT id, title, due, done FROM tasks", &[]).await?.into_first_result().await?;
+        Ok(in_order(rows.iter().map(Self::read).collect::<Result<_>>()?))
+    }
+
+    async fn find(&self, id: Uuid) -> Result<Option<Task>> {
+        let mut database = self.connect().await?;
+        let found = database.query("SELECT id, title, due, done FROM tasks WHERE id = @P1", &[&id]).await?;
+        found.into_row().await?.as_ref().map(Self::read).transpose()
+    }
+
+    async fn save(&self, task: &Task) -> Result<()> {
+        self.connect()
+            .await?
+            .execute(
+                "UPDATE tasks SET title = @P2, due = @P3, done = @P4 WHERE id = @P1;
+                 IF @@ROWCOUNT = 0 INSERT INTO tasks (id, title, due, done) VALUES (@P1, @P2, @P3, @P4)",
+                &[&task.id, &task.title.as_str(), &task.due, &task.done],
+            )
+            .await?;
+        Ok(())
+    }
+
+    async fn remove(&self, id: Uuid) -> Result<bool> {
+        Ok(self.connect().await?.execute("DELETE FROM tasks WHERE id = @P1", &[&id]).await?.total() > 0)
+    }
+}
+{{/}}
+{{#mongodb}}
+
+/// Keeps the tasks in a collection of MongoDB.
+struct MongoStore {
+    tasks: mongodb::Collection<Document>,
+}
+
+impl MongoStore {
+    async fn at(address: &str) -> Result<Self> {
+        let client = mongodb::Client::with_uri_str(address).await?;
+        let database = client.default_database().unwrap_or_else(|| client.database("tasks"));
+        Ok(Self { tasks: database.collection("tasks") })
+    }
+
+    fn read(kept: &Document) -> Result<Task> {
+        Ok(Task {
+            id: kept.get_str("_id")?.parse()?,
+            title: kept.get_str("title")?.to_owned(),
+            due: kept.get_str("due").ok().map(str::parse).transpose()?,
+            done: kept.get_bool("done")?,
+        })
+    }
+}
+
+#[async_trait]
+impl Store for MongoStore {
+    fn name(&self) -> &'static str {
+        "MongoDB"
+    }
+
+    async fn list(&self) -> Result<Vec<Task>> {
+        let kept: Vec<Document> = self.tasks.find(doc! {}).await?.try_collect().await?;
+        Ok(in_order(kept.iter().map(Self::read).collect::<Result<_>>()?))
+    }
+
+    async fn find(&self, id: Uuid) -> Result<Option<Task>> {
+        self.tasks.find_one(doc! { "_id": id.to_string() }).await?.as_ref().map(Self::read).transpose()
+    }
+
+    async fn save(&self, task: &Task) -> Result<()> {
+        let due = task.due.map(|day| day.to_string());
+        let kept = doc! { "title": &task.title, "due": due, "done": task.done };
+        self.tasks.replace_one(doc! { "_id": task.id.to_string() }, kept).upsert(true).await?;
+        Ok(())
+    }
+
+    async fn remove(&self, id: Uuid) -> Result<bool> {
+        Ok(self.tasks.delete_one(doc! { "_id": id.to_string() }).await?.deleted_count > 0)
+    }
+}
+{{/}}

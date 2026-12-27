@@ -1,0 +1,34 @@
+import 'package:tasks_client/tasks_client.dart';
+import 'package:tasks_client/testing.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('the tasks are read, and which are late is known', () async {
+    final client = clientOf(
+      (_) => (
+        200,
+        [
+          {'id': '1', 'title': 'Paint', 'due': '2026-05-01', 'done': false},
+        ],
+      ),
+    );
+    final task = (await client.list()).single;
+    expect(task.title, 'Paint');
+    expect(task.isLate(DateTime(2026, 5)), isFalse);
+    expect(task.isLate(DateTime(2026, 5, 2)), isTrue);
+  });
+
+  test('what the service refuses is said in its words', () {
+    final client = clientOf((_) => (400, {'error': 'A task needs a title.'}));
+    expect(
+      client.add('', null),
+      throwsA(
+        isA<TasksProblem>().having(
+          (problem) => problem.message,
+          'message',
+          'A task needs a title.',
+        ),
+      ),
+    );
+  });
+}

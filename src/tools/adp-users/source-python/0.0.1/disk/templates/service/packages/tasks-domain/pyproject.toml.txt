@@ -1,0 +1,10 @@
+[project]
+name = "tasks-domain"
+version = "0.1.0"
+description = "What a task is, the rules it keeps, and what a store of tasks does"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

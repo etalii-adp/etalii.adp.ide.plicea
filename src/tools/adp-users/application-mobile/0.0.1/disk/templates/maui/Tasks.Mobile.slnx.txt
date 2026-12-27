@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Tasks.Mobile/Tasks.Mobile.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="Tasks.Mobile.Core/Tasks.Mobile.Core.csproj" />
+  <Project Path="Tasks.Mobile.Tests/Tasks.Mobile.Tests.csproj" />
+</Solution>

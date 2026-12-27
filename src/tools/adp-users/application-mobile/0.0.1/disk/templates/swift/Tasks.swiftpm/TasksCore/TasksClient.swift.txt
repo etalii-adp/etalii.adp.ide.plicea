@@ -1,0 +1,72 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// The service does not do what was asked, and why.
+public struct TasksProblem: LocalizedError, Equatable {
+    public let errorDescription: String?
+
+    public init(_ words: String) {
+        errorDescription = words
+    }
+}
+
+/// Asks the Tasks service at an address.
+public struct TasksClient: Sendable {
+    /// How a request is sent, which a test gives an answer of its own.
+    public typealias Send = @Sendable (URLRequest) async throws -> (Data, URLResponse)
+
+    private struct NewTask: Encodable {
+        let title: String
+        let due: String?
+    }
+
+    private struct Refusal: Decodable {
+        let error: String
+    }
+
+    private let service: URL
+    private let send: Send
+
+    public init(service: URL, send: @escaping Send = { try await URLSession.shared.data(for: $0) }) {
+        self.service = service
+        self.send = send
+    }
+
+    public func list() async throws -> [TaskItem] {
+        try JSONDecoder().decode([TaskItem].self, from: await ask("GET", "api/tasks"))
+    }
+
+    public func add(title: String, due: String?) async throws {
+        _ = try await ask("POST", "api/tasks", body: JSONEncoder().encode(NewTask(title: title, due: due)))
+    }
+
+    public func finish(_ task: TaskItem) async throws {
+        _ = try await ask("POST", "api/tasks/\(task.id.uuidString.lowercased())/finish")
+    }
+
+    public func remove(_ task: TaskItem) async throws {
+        _ = try await ask("DELETE", "api/tasks/\(task.id.uuidString.lowercased())")
+    }
+
+    private func ask(_ method: String, _ path: String, body: Data? = nil) async throws -> Data {
+        var request = URLRequest(url: service.appending(path: path))
+        request.httpMethod = method
+        request.httpBody = body
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let data: Data
+        let answer: URLResponse
+        do {
+            (data, answer) = try await send(request)
+        } catch is URLError {
+            throw TasksProblem("The Tasks service does not answer at \(service). Is it running?")
+        }
+        let status = (answer as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let refusal = try? JSONDecoder().decode(Refusal.self, from: data)
+            throw TasksProblem(refusal?.error ?? "The Tasks service answers \(status).")
+        }
+        return data
+    }
+}

@@ -1,6 +1,7 @@
 /* What a Markdown document brings to the New Project wizard: the documentation a newcomer reads first, and runbooks,
    in the Documentation area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { texts } from 'folder-texts:./templates';
 
 export const wizard = {
   options: [
@@ -12,15 +13,37 @@ export const wizard = {
       at: 3,
     },
   ],
-  recipes: ({ all, large, item, group }) => [
+  recipes: ({ backed, large, begun, group }) => [
+    {
+      id: 'docs-console',
+      name: 'Documentation',
+      area: 'Documentation',
+      sizes: ['console'],
+      needs: ['docs'],
+      about: 'What a newcomer reads first: how the tool is put together, and how to run it.',
+      elements: [
+        begun('Architecture', 'doc', texts['console/architecture.md']),
+        begun('Getting started', 'doc', texts['console/getting-started.md']),
+        group('Decisions', ['doc']),
+      ],
+      at: 60,
+    },
     {
       id: 'docs',
       name: 'Documentation',
       area: 'Documentation',
-      sizes: all,
+      sizes: backed,
       needs: ['docs'],
       about: 'What a newcomer reads first, and why things are as they are.',
-      elements: [item('Architecture', 'doc'), item('Getting started', 'doc'), group('Decisions', ['doc'])],
+      elements: [
+        begun('Architecture', 'doc', texts['docs/architecture.md']),
+        begun('Getting started', 'doc', texts['docs/getting-started.md']),
+        group(
+          'Decisions',
+          ['doc'],
+          [begun('The rules are apart from HTTP and the database', 'doc', texts['docs/rules-apart.md'])],
+        ),
+      ],
       at: 60,
     },
     {
@@ -30,7 +53,9 @@ export const wizard = {
       sizes: large,
       needs: ['docs'],
       about: 'What to do when something fails in production.',
-      elements: [group('Runbooks', ['doc'])],
+      elements: [
+        group('Runbooks', ['doc'], [begun('The service does not answer', 'doc', texts['docs/service-down.md'])]),
+      ],
       at: 61,
     },
   ],

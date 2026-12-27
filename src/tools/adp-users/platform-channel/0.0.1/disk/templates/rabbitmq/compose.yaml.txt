@@ -1,0 +1,16 @@
+name: tasks-rabbitmq
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: tasks
+      RABBITMQ_DEFAULT_PASS: tasks
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - data:/var/lib/rabbitmq
+
+volumes:
+  data:

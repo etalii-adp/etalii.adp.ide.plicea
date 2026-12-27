@@ -1,0 +1,13 @@
+name: tasks-storage
+
+services:
+  storage:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --location /data
+    ports:
+      - "127.0.0.1:10000:10000"
+    volumes:
+      - data:/data
+
+volumes:
+  data:

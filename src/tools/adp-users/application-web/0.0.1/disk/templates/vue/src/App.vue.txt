@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import NewTask from './components/NewTask.vue';
+import TaskList from './components/TaskList.vue';
+import { type Task, addTask, finishTask, listTasks, removeTask } from './tasks';
+
+const tasks = ref<Task[]>([]);
+const problem = ref('');
+const title = ref('');
+const due = ref('');
+
+/* does something, and shows the tasks as they are then */
+async function run(does?: () => Promise<unknown>): Promise<void> {
+  try {
+    await does?.();
+    tasks.value = await listTasks();
+    problem.value = '';
+  } catch (error) {
+    problem.value = error instanceof Error ? error.message : String(error);
+  }
+}
+
+const add = () =>
+  run(async () => {
+    await addTask(title.value, due.value);
+    title.value = '';
+    due.value = '';
+  });
+
+onMounted(() => run());
+</script>
+
+<template>
+  <main>
+    <h1>Tasks</h1>
+    <NewTask v-model:title="title" v-model:due="due" @add="add" />
+    <p v-if="problem" class="problem" role="alert">{{ problem }}</p>
+    <TaskList
+      :tasks="tasks"
+      @finish="task => run(() => finishTask(task.id))"
+      @remove="task => run(() => removeTask(task.id))"
+    />
+  </main>
+</template>

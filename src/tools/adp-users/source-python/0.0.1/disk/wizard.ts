@@ -1,6 +1,18 @@
 /* What Python brings to the New Project wizard: the language, how its projects and files are named, and which kinds
    they are of. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { texts } from 'folder-texts:./templates';
+
+/* a pyproject.toml is kept by a solution and by a project alike, so a template says which each folder is */
+const workspaceOf = (...packages: string[]): Record<string, string> => ({
+  '': 'pysln',
+  ...Object.fromEntries(packages.map(name => [`packages/${name}`, 'pyproj'])),
+});
+const PROJECT = { '': 'pyproj' };
+const TESTS = ['adp/code-python-tests'];
+
+/* what its builds leave behind */
+const BUILT = ['.venv/', '__pycache__/', '.pytest_cache/'];
 
 export const wizard = {
   languages: [
@@ -14,6 +26,34 @@ export const wizard = {
       file: 'python',
       main: '__main__.py',
       named: word => word.toLowerCase().replace(/ /g, '_') + '.py',
+      port: 5083,
+      texts,
+      templates: {
+        console: {
+          from: 'console',
+          name: 'Python task tool',
+          folder: 'task-tool-python',
+          ignores: BUILT,
+          kinds: workspaceOf('task-tool-core', 'task-tool'),
+          tools: { 'packages/task-tool-core': TESTS, 'packages/task-tool': TESTS },
+        },
+        service: {
+          from: 'service',
+          name: 'Tasks',
+          folder: 'tasks-python',
+          ignores: BUILT,
+          kinds: workspaceOf('tasks-domain', 'tasks-service'),
+          tools: { 'packages/tasks-domain': TESTS, 'packages/tasks-service': TESTS },
+        },
+        worker: {
+          from: 'worker',
+          name: 'Reminders',
+          folder: 'reminders-python',
+          ignores: BUILT,
+          kinds: PROJECT,
+          tools: { '': TESTS },
+        },
+      },
       at: 2,
     },
   ],

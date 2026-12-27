@@ -1,0 +1,34 @@
+package com.example.tasks.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.LocalDate;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class TaskTest {
+    @Test
+    void aTaskNeedsATitle() {
+        assertThrows(TaskRefusedException.class, () -> Task.create(null, null));
+        assertThrows(TaskRefusedException.class, () -> Task.create("   ", null));
+    }
+
+    @Test
+    void aTaskIsFinishedOnce() {
+        var done = Task.create("Call the plumber", null).finish();
+        assertTrue(done.done());
+        assertThrows(TaskAlreadyDoneException.class, done::finish);
+    }
+
+    @Test
+    void whatIsStillToBeDoneComesFirstByItsDay() {
+        var tasks = Stream.of(
+                Task.create("done", null).finish(),
+                Task.create("some day", null),
+                Task.create("late", LocalDate.of(2020, 1, 1)));
+        assertEquals("late, some day, done",
+                String.join(", ", tasks.sorted(Task.ORDER).map(Task::title).toList()));
+    }
+}

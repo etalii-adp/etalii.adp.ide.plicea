@@ -1,0 +1,29 @@
+import Foundation
+
+/// Something that has to be done, perhaps by a day.
+public struct TaskItem: Codable, Identifiable, Equatable, Sendable {
+    public let id: UUID
+    public let title: String
+    /// The day it is due, as 2030-05-01.
+    public let due: String?
+    public let done: Bool
+
+    public init(id: UUID = UUID(), title: String, due: String? = nil, done: Bool = false) {
+        self.id = id
+        self.title = title
+        self.due = due
+        self.done = done
+    }
+
+    /// A task is late once its day has passed and it is not done.
+    public func isLate(today: String = day(of: .now)) -> Bool {
+        guard let due else { return false }
+        return !done && due < today
+    }
+}
+
+/// The day of a moment, as 2030-05-01.
+public func day(of moment: Date) -> String {
+    let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: moment)
+    return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+}

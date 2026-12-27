@@ -1,0 +1,19 @@
+//! Reads and writes the tasks as JSON.
+
+use std::io::{self, ErrorKind};
+use std::path::Path;
+
+use crate::TaskList;
+
+/// The tasks of a file. One that is not there yet holds none.
+pub fn read(path: &Path) -> io::Result<TaskList> {
+    match std::fs::read(path) {
+        Ok(text) => Ok(serde_json::from_slice(&text)?),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(TaskList::default()),
+        Err(error) => Err(error),
+    }
+}
+
+pub fn write(path: &Path, tasks: &TaskList) -> io::Result<()> {
+    std::fs::write(path, serde_json::to_string_pretty(tasks)? + "\n")
+}

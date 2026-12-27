@@ -1,0 +1,11 @@
+[package]
+name = "tasks-domain"
+description = "What a task is, and the rules it keeps"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+uuid.workspace = true

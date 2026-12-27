@@ -1,0 +1,65 @@
+using Tasks.Domain;
+
+namespace Tasks.Api;
+
+/// <summary>What a new task is made of.</summary>
+public sealed record NewTask(string? Title, DateOnly? Due);
+
+/// <summary>Why something was not done.</summary>
+public sealed record Refusal(string Error);
+
+/// <summary>The endpoints of the service.</summary>
+public static class TaskEndpoints
+{
+    public static void MapTasks(this WebApplication app)
+    {
+        app.MapGet("/health", (ITaskStore store) => new { status = "ok", keeps = store.Name });
+
+        var tasks = app.MapGroup("/api/tasks");
+        tasks.MapGet("/", (ITaskStore store, CancellationToken cancel) => store.ListAsync(cancel));
+        tasks.MapPost("/", AddAsync);
+        tasks.MapPost("/{id:guid}/finish", FinishAsync);
+        tasks.MapDelete("/{id:guid}", RemoveAsync);
+    }
+
+    private static async Task<IResult> AddAsync(
+        NewTask asked, ITaskStore store, IAnnouncer announcer, CancellationToken cancel)
+    {
+        try
+        {
+            var task = TaskItem.Create(asked.Title, asked.Due);
+            await store.SaveAsync(task, cancel);
+            await announcer.SayAsync("TaskAdded", task, cancel);
+            return Results.Created($"/api/tasks/{task.Id}", task);
+        }
+        catch (TaskRefused refused)
+        {
+            return Results.BadRequest(new Refusal(refused.Message));
+        }
+    }
+
+    private static async Task<IResult> FinishAsync(
+        Guid id, ITaskStore store, IAnnouncer announcer, CancellationToken cancel)
+    {
+        if (await store.FindAsync(id, cancel) is not { } task)
+        {
+            return NoSuchTask();
+        }
+        try
+        {
+            var done = task.Finish();
+            await store.SaveAsync(done, cancel);
+            await announcer.SayAsync("TaskFinished", done, cancel);
+            return Results.Ok(done);
+        }
+        catch (TaskAlreadyDone refused)
+        {
+            return Results.Conflict(new Refusal(refused.Message));
+        }
+    }
+
+    private static async Task<IResult> RemoveAsync(Guid id, ITaskStore store, CancellationToken cancel) =>
+        await store.RemoveAsync(id, cancel) ? Results.NoContent() : NoSuchTask();
+
+    private static IResult NoSuchTask() => Results.NotFound(new Refusal("There is no such task."));
+}

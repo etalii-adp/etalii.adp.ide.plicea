@@ -1423,7 +1423,14 @@ await test('wizard: a web application is asked what it is built with, and the hi
     }
     await closed.first().click();
   }
-  const tree = await lines(page, '#tree .row');
+  /* a project of code shows every file of its folder (modeOf of ide/model.ts), so also the .adp of each folder and the
+     package.json the project itself is */
+  const tree = [];
+  for (const line of await lines(page, '#tree .row')) {
+    if (line === shown[tree.length] || !/^\d+ (\.adp|package\.json)$/.test(line)) {
+      tree.push(line);
+    }
+  }
   assert(
     tree.join('\n') === shown.join('\n'),
     `the Explorer shows another hierarchy than the wizard did, from line ${tree.findIndex((l, i) => l !== shown[i])}: ${tree.find((l, i) => l !== shown[i])} where the wizard showed ${shown[tree.findIndex((l, i) => l !== shown[i])]} (${tree.length} lines and ${shown.length})`,

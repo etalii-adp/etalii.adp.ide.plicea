@@ -1,0 +1,24 @@
+import { announcerAt } from './announcer.ts';
+import { addSamples } from './samples.ts';
+import { serverOf } from './server.ts';
+import { storeAt } from './stores.ts';
+
+/* The service. PORT is where it listens, DATABASE_URL where the tasks are kept (in memory without it), MESSAGING_URL
+   where it tells what happened to a task (nowhere without it), and CORS_ORIGIN the page that may call it from a
+   browser at another address. */
+const port = Number(process.env.PORT ?? {{port-typescript}});
+const store = await storeAt(process.env.DATABASE_URL);
+const announcer = await announcerAt(process.env.MESSAGING_URL);
+await store.prepare();
+await addSamples(store);
+
+const server = serverOf(store, announcer, process.env.CORS_ORIGIN ?? 'http://localhost:8081');
+server.listen(port, () => {
+  console.log(`Tasks at http://localhost:${port}/api/tasks, kept in ${store.name}`);
+});
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    server.close(() => process.exit(0));
+    server.closeIdleConnections();
+  });
+}

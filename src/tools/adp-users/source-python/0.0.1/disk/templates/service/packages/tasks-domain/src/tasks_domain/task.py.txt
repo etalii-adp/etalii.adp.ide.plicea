@@ -1,0 +1,47 @@
+"""A task and its rules."""
+
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
+from datetime import date
+from uuid import UUID, uuid4
+
+LONGEST_TITLE = 200
+
+
+class TaskRefused(Exception):
+    """What was asked breaks a rule of a task; the message says which."""
+
+
+class TaskAlreadyDone(TaskRefused):
+    """The task was finished before."""
+
+
+@dataclass(frozen=True)
+class Task:
+    """Something that has to be done, perhaps by a day."""
+
+    id: UUID
+    title: str
+    due: date | None = None
+    done: bool = False
+
+    @classmethod
+    def create(cls, title: str | None, due: date | None = None) -> "Task":
+        """A new task, which is not done yet. It needs a title."""
+        said = (title or "").strip()
+        if not said:
+            raise TaskRefused("A task needs a title.")
+        if len(said) > LONGEST_TITLE:
+            raise TaskRefused(f"A title has at most {LONGEST_TITLE} characters.")
+        return cls(uuid4(), said, due)
+
+    def finish(self) -> "Task":
+        """The same task, done. A task is finished once."""
+        if self.done:
+            raise TaskAlreadyDone(f'"{self.title}" is done already.')
+        return replace(self, done=True)
+
+
+def in_order(tasks: Iterable[Task]) -> list[Task]:
+    """What is still to be done comes first, by its day."""
+    return sorted(tasks, key=lambda task: (task.done, task.due or date.max, task.title))

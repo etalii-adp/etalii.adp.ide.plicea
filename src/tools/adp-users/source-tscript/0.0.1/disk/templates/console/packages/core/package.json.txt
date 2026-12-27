@@ -1,0 +1,11 @@
+{
+  "name": "@task-tool/core",
+  "version": "0.1.0",
+  "description": "The list of tasks, its rules, and the file it is kept in.",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

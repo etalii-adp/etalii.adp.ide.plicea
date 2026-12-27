@@ -1,0 +1,226 @@
+# Getting started
+
+Everything in this project runs as it is. It keeps tasks: what has to be done, by when, and whether it is done. Get it running first, and then make it about what you are building.
+
+The commands are the same in PowerShell and in a shell of macOS or Linux, and start from the folder of the project. What keeps running, such as a service, gets a terminal of its own.
+
+{{#postgres|sqlserver|mongodb|redis|blob|kafka|rabbitmq}}
+## Start what runs beside it
+
+It needs [Docker Desktop](https://www.docker.com/products/docker-desktop) or another Docker.
+
+```
+{{/}}
+{{#postgres}}
+docker compose -f data/postgres/compose.yaml up -d
+{{/}}
+{{#sqlserver}}
+docker compose -f data/sqlserver/compose.yaml up -d
+{{/}}
+{{#mongodb}}
+docker compose -f data/mongodb/compose.yaml up -d
+{{/}}
+{{#redis}}
+docker compose -f data/redis/compose.yaml up -d
+{{/}}
+{{#blob}}
+docker compose -f data/storage/compose.yaml up -d
+{{/}}
+{{#kafka}}
+docker compose -f messaging/kafka/compose.yaml up -d
+{{/}}
+{{#rabbitmq}}
+docker compose -f messaging/rabbitmq/compose.yaml up -d
+{{/}}
+{{#postgres|sqlserver|mongodb|redis|blob|kafka|rabbitmq}}
+```
+
+{{/}}
+{{#csharp|typescript|python|java|go|rust}}
+## Start the service
+
+{{/}}
+{{#postgres|sqlserver|mongodb}}
+Its README also says how it keeps the tasks in the database; as below, it keeps them in memory, so they are gone when it stops.
+
+{{/}}
+{{#csharp}}
+In C# it needs the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```
+cd services/c-service/Tasks
+dotnet run --project Tasks.Api
+```
+
+It answers at http://localhost:{{port-csharp}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#typescript}}
+In TypeScript it needs [Node.js](https://nodejs.org) 22.18 or later:
+
+```
+cd services/typescript-service/tasks-node
+npm install
+npm start
+```
+
+It answers at http://localhost:{{port-typescript}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#python}}
+In Python it needs [uv](https://docs.astral.sh/uv), which brings Python where it is not there:
+
+```
+cd services/python-service/tasks-python
+uv run tasks-service
+```
+
+It answers at http://localhost:{{port-python}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#java}}
+In Java it needs a [JDK](https://adoptium.net) 21 or later and [Maven](https://maven.apache.org/download.cgi) 3.9 or later:
+
+```
+cd services/java-service/tasks-java
+mvn package
+java -jar tasks-service/target/tasks-service.jar
+```
+
+It answers at http://localhost:{{port-java}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#go}}
+In Go it needs [Go](https://go.dev/dl) 1.25 or later:
+
+```
+cd services/go-service/tasks-go
+go mod tidy
+go run ./cmd/tasks
+```
+
+It answers at http://localhost:{{port-go}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#rust}}
+In Rust it needs [Rust](https://rustup.rs) 1.88 or later:
+
+```
+cd services/rust-service/tasks-rust
+cargo run
+```
+
+It answers at http://localhost:{{port-rust}}/api/tasks. Open **Try the API** beside it in Plicea to send it requests and check its answers.
+
+{{/}}
+{{#react|angular|vue|blazor|served}}
+## Start the web client
+
+{{/}}
+{{#react}}
+React needs [Node.js](https://nodejs.org) 22 or later:
+
+```
+cd web/react-client/tasks-web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173, add a task and finish it.
+
+{{/}}
+{{#angular}}
+Angular needs [Node.js](https://nodejs.org) 22.22 or later:
+
+```
+cd web/angular-client/tasks-web
+npm install
+npm run dev
+```
+
+Open http://localhost:4200, add a task and finish it.
+
+{{/}}
+{{#vue}}
+Vue needs [Node.js](https://nodejs.org) 22 or later:
+
+```
+cd web/vue-client/tasks-web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173, add a task and finish it.
+
+{{/}}
+{{#blazor}}
+Blazor needs the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```
+cd web/blazor-client/Tasks.Web
+dotnet run --project Tasks.Web
+```
+
+Open http://localhost:5173, add a task and finish it.
+
+{{/}}
+{{#served}}
+Server-rendered pages needs [Node.js](https://nodejs.org) 22.18 or later:
+
+```
+cd web/server-rendered-pages-client/tasks-web
+npm start
+```
+
+Open http://localhost:5173, add a task and finish it.
+
+{{/}}
+{{#reactnative|flutter|maui|swift|kotlin}}
+## Start the app
+
+{{/}}
+{{#reactnative}}
+React Native needs [Node.js](https://nodejs.org) 22 or later. Press `w` to see the app in the browser, which needs nothing else, or `a` or `i` for an emulator or a simulator:
+
+```
+cd mobile/react-native-app/tasks-app
+npm install
+npm start
+```
+
+{{/}}
+{{#flutter}}
+[Flutter](https://docs.flutter.dev/get-started) makes the projects of the platforms itself; the second line does that, and is needed once:
+
+```
+cd mobile/flutter-app/tasks_app
+flutter create . --project-name tasks_app --org com.example --platforms=android,ios,web
+flutter run -d chrome --web-port 8081
+```
+
+{{/}}
+{{#maui}}
+.NET MAUI needs the [.NET 10 SDK](https://dotnet.microsoft.com/download) and an Android emulator, or a Mac with Xcode:
+
+```
+cd mobile/net-maui-app/Tasks.Mobile
+dotnet workload install maui
+dotnet build Tasks.Mobile -t:Run -f net10.0-android
+```
+
+{{/}}
+{{#swift}}
+For iOS, open `mobile/swift-app/tasks-ios/Tasks.swiftpm` in Xcode, choose a simulator and press Run.
+
+{{/}}
+{{#kotlin}}
+For Android, open `mobile/kotlin-app/tasks-android` in Android Studio, choose an emulator and press Run.
+
+{{/}}
+An API gateway and a worker, where the project has one, say in their own README how they start.
+
+## Make it yours
+
+1. Decide what your project is about, and write it at the top of **Project brief**.
+2. Rename the task to that, first where the rules are and in the tests that hold them. The README beside the code says where.
+3. Change one thing people can see, all the way from the store to the screen. That shows you where everything is.

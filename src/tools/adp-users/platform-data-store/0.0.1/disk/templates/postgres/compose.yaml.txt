@@ -1,0 +1,19 @@
+name: tasks-postgresql
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: tasks
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: tasks
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U tasks
+      interval: 5s
+
+volumes:
+  data:

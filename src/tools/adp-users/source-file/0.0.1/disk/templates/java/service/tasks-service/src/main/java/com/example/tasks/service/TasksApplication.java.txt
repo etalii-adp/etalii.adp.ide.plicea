@@ -1,0 +1,55 @@
+package com.example.tasks.service;
+
+import com.example.tasks.domain.Task;
+import com.example.tasks.domain.TaskStore;
+import java.time.LocalDate;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import tools.jackson.databind.json.JsonMapper;
+
+@SpringBootApplication
+public class TasksApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(TasksApplication.class, args);
+    }
+
+    @Bean
+    TaskStore store(@Value("${tasks.database}") String address) {
+        return Stores.at(address);
+    }
+
+    @Bean
+    Announcer announcer(@Value("${tasks.messaging}") String address, JsonMapper json) {
+        return Announcers.at(address, json);
+    }
+
+    @Bean
+    WebMvcConfigurer page(@Value("${tasks.origin}") String origin) {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/**").allowedOrigins(origin).allowedMethods("GET", "POST", "DELETE");
+            }
+        };
+    }
+
+    /** Adds a few tasks to look at the first time. Remove it once you have your own. */
+    @Bean
+    ApplicationRunner samples(TaskStore store) {
+        return started -> {
+            LoggerFactory.getLogger(TasksApplication.class).info("The tasks are kept in {}", store.name());
+            if (store.list().isEmpty()) {
+                var today = LocalDate.now();
+                store.save(Task.create("Send the offer to the new customer", today.plusDays(1)));
+                store.save(Task.create("Pay the invoice of the printer", today.minusDays(1)));
+                store.save(Task.create("Book the room for the team day", null).finish());
+            }
+        };
+    }
+}

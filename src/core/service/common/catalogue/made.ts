@@ -13,10 +13,21 @@ import {
   fieldOf,
 } from '../../../platform/kind';
 import { GROUP } from '../../../loader/system';
+import { elementsOf } from './templates';
 import type { Area, Element, Field, Question, Recipe, Size, Tool } from './wizard-shapes';
 import { present } from '../../../platform/present';
 import { log } from '../../../log';
 import { PACKAGES } from '../../../loader/packaged';
+
+/* what an element of a recipe starts with: the text of its file, as its template has it, and the tools added to it */
+export interface ElementStart {
+  readonly text: string | undefined;
+  readonly tools: readonly string[];
+  /* what its builds leave behind, as git's patterns */
+  readonly ignores: readonly string[];
+}
+/** Where an element of a recipe is: the recipe's id, and the names of the elements it is in and its own. */
+export const startPlace = (at: string, name: string): string => `${at}\n${name}`;
 
 /* What the wizard offers, made of the user portal's tools the first time it is asked for, never while the module loads
    (modularity analysis F5). */
@@ -271,7 +282,8 @@ export const made = once(() => {
   const level = (name: string, kind: string, accepts: string[], children: Element[]): Element => ({
     name,
     kind,
-    accepts,
+    /* it takes what it holds, whatever else it takes */
+    accepts: [...new Set([...accepts, ...children.map(child => present(child.kind, 'child.kind'))])],
     children,
   });
   const source = (language: WizardLanguage, name: string, file = language.named(name)): Element =>
@@ -296,6 +308,10 @@ export const made = once(() => {
     );
     return question ? among.filter(size => !question.sizes?.length || question.sizes.includes(size)) : among;
   };
+  /* the kind of a file of a template whose ending no kind of its own has */
+  const OTHER = WIZARD.find(part => part.otherFile)?.otherFile ?? '';
+  /* what the elements of the recipes start with, by where each is (startPlace) */
+  const STARTS = new Map<string, ElementStart>();
   const MAKING: WizardMaking = {
     all,
     backed: BACKED,
@@ -304,11 +320,17 @@ export const made = once(() => {
     label,
     askedOf,
     item: item as WizardMaking['item'],
+    begun: (name, kind, document) => ({
+      name,
+      kind,
+      text: typeof document === 'string' ? document : JSON.stringify(document),
+    }),
     group: group as WizardMaking['group'],
     level: level as WizardMaking['level'],
     source: source as WizardMaking['source'],
     sources: sources as WizardMaking['sources'],
     code: code as WizardMaking['code'],
+    template: (texts, template) => elementsOf(KINDS, OTHER, texts, template),
   };
 
   /* A recipe as the build has it: where it names a kind whose tool is not in the build, that element is left out, with
@@ -320,11 +342,15 @@ export const made = once(() => {
   );
   function inBuild(recipe: WizardRecipe): Recipe | undefined {
     const left: string[] = [];
-    const keep = (elements: readonly WizardElement[]): Element[] =>
+    const keep = (elements: readonly WizardElement[], at: string): Element[] =>
       elements.flatMap(element => {
+        const place = startPlace(at, element.name);
         if (!KIND_NAMES.has(element.kind) && element.kind !== GROUP) {
           left.push(element.kind);
           return [];
+        }
+        if (element.text !== undefined || element.tools || element.ignores) {
+          STARTS.set(place, { text: element.text, tools: element.tools ?? [], ignores: element.ignores ?? [] });
         }
         return [
           {
@@ -335,14 +361,14 @@ export const made = once(() => {
             ...(element.accepts
               ? { accepts: element.accepts.filter(kind => KIND_NAMES.has(kind) || kind === GROUP) }
               : {}),
-            ...(element.children ? { children: keep(element.children) } : {}),
+            ...(element.children ? { children: keep(element.children, place) } : {}),
           },
         ];
       });
     if (recipe.needs.some(need => !OFFERED_IDS.has(need))) {
       return undefined;
     }
-    const elements = keep(recipe.elements);
+    const elements = keep(recipe.elements, recipe.id);
     if (left.length) {
       log.info('wizard', `The recipe ${recipe.id} leaves out ${[...new Set(left)].join(', ')}: no tool here is of it`);
     }
@@ -452,6 +478,13 @@ export const made = once(() => {
   }
 
   const RECIPES: Recipe[] = [...BROUGHT, ...knowledge, ...toolRecipes];
+  /* an area takes more of what its recipes put there */
+  for (const area of AREAS) {
+    const put = RECIPES.filter(recipe => recipe.area === area.name).flatMap(recipe => recipe.elements ?? []);
+    area.accepts = [
+      ...new Set([...(area.accepts ?? []), ...put.map(element => present(element.kind, 'element.kind'))]),
+    ];
+  }
 
-  return { SIZES, QUESTIONS, AREAS, RECIPES, FIELDS, TOOLS };
+  return { SIZES, QUESTIONS, AREAS, RECIPES, FIELDS, TOOLS, STARTS, LANGUAGE_PARTS };
 });

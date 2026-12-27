@@ -6,8 +6,9 @@ import { Refused } from '../../storage/backend';
 import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { answersOf, fits, projectNameOf, projectNameRefusal } from '../../storage/rules/names-and-paths';
 import { markdownText } from '../../storage/text';
-import { keptStarterOf } from './starters';
+import { begunAs, keptStarterOf } from './starters';
 import { briefKind, defaultAccepts } from './catalogue/kinds';
+import { startOf, startPlace } from './catalogue/wizard';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
 
@@ -27,6 +28,10 @@ export interface Planned {
   level: boolean;
   /* the text its tool reads, where it starts with one */
   document?: string;
+  /* the tools that are added to it, by their types without a version */
+  tools?: readonly string[];
+  /* what its builds leave behind in it, as git's patterns */
+  ignores?: readonly string[];
   /* false for the brief, which is written already */
   fresh: boolean;
   children: Planned[];
@@ -52,6 +57,21 @@ export function projectName(given: string): string {
     throw new Refused('invalid', refusal);
   }
   return projectNameOf(given);
+}
+
+/* what is started before the rest, by its area: a service asks its database, and a client asks the service */
+const FIRST: readonly string[] = ['Data', 'Messaging', 'Services'];
+/* the places of the documents that say how a part of the project is started, the first to start first */
+function guidesIn(root: Planned): string[] {
+  const within = (planned: Planned, path: readonly string[]): string[] =>
+    planned.children.flatMap(child =>
+      child.file === 'README.md' ? [path.join(' › ')] : within(child, [...path, child.name]),
+    );
+  const areas = [
+    ...FIRST.flatMap(name => root.children.filter(area => area.name === name)),
+    ...root.children.filter(area => !FIRST.includes(area.name)),
+  ];
+  return areas.flatMap(area => within(area, [area.name]));
 }
 
 /* kindOf gives what a kind takes, by its name, and nothing for a kind the backend does not have: an element of such a
@@ -132,7 +152,8 @@ export function planOf(
     parent?.children.push(made);
     return made;
   };
-  const put = (parent: Planned, element: RecipeElement): void => {
+  const put = (parent: Planned, element: RecipeElement, at: string): void => {
+    const place = startPlace(at, element.name);
     const kind = kindOf(element.kind);
     /* a recipe that asks for a kind whose tool is not in the build leaves it out, and says so (spec 110, FR-009) */
     if (!kind) {
@@ -155,13 +176,22 @@ export function planOf(
     if (same) {
       made.accepts = [...new Set([...made.accepts, ...accepts])];
     }
-    /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
-    const starter = same ? undefined : keptStarterOf(kind.name, made.name);
+    /* it starts with what its recipe says, and else with what its tool starts a new item with, as one that is added in
+       the Explorer does */
+    const start = same ? undefined : startOf(place, chosen);
+    if (start?.tools.length) {
+      made.tools = start.tools;
+    }
+    if (start?.ignores.length) {
+      made.ignores = start.ignores;
+    }
+    const begun = start?.text === undefined ? undefined : begunAs(kind.name, made.name, start.text);
+    const starter = same ? undefined : (begun ?? keptStarterOf(kind.name, made.name));
     if (starter !== undefined) {
       made.document = starter;
     }
     for (const child of element.children) {
-      put(made, child);
+      put(made, child, place);
     }
   };
 
@@ -174,7 +204,7 @@ export function planOf(
     const level = make(root, { name: area.name, kind: AREA, icon: area.icon, accepts: area.accepts, level: true });
     for (const recipe of mine) {
       for (const element of recipe.elements) {
-        put(level, element);
+        put(level, element, recipe.id);
       }
     }
   }
@@ -186,9 +216,17 @@ export function planOf(
     brief.fresh = false;
   }
   if (brief) {
+    const guides = guidesIn(root);
     brief.document = [
       `# ${markdownText(name)}`,
       `${markdownText(name)} was started as ${markdownText(started)}.${size ? ` ${markdownText(size.about)}` : ''}`,
+      ...(guides.length
+        ? [
+            '## Start it',
+            'Everything in it runs as it is. Each part has a README that says how; take them in this order:',
+            guides.map((guide, at) => `${at + 1}. ${markdownText(guide)}`).join('\n'),
+          ]
+        : []),
       ...(answers.length
         ? [
             '## What it is built with',

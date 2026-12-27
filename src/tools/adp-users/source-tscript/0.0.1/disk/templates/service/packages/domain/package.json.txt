@@ -1,0 +1,11 @@
+{
+  "name": "@tasks/domain",
+  "version": "0.1.0",
+  "description": "What a task is, the rules it keeps, and what a store of tasks does.",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

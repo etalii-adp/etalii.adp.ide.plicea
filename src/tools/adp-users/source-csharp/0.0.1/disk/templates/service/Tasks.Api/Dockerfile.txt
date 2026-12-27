@@ -1,0 +1,14 @@
+# Build from the folder of the solution: docker build -f Tasks.Api/Dockerfile -t tasks-api .
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /source
+COPY Tasks.Domain Tasks.Domain
+COPY Tasks.Api Tasks.Api
+RUN dotnet publish Tasks.Api -c Release -o /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Tasks.Api.dll"]

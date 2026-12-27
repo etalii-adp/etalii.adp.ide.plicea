@@ -1,0 +1,6 @@
+package com.example.reminders;
+
+import java.time.LocalDate;
+
+/** A task as the Tasks service says it. */
+record Task(String id, String title, LocalDate due, boolean done) {}

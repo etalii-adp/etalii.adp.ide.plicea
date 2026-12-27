@@ -1,0 +1,47 @@
+/** Something that has to be done, perhaps by a day (2030-05-01). */
+export interface Task {
+  readonly id: number;
+  readonly title: string;
+  readonly due: string | null;
+  readonly done: boolean;
+}
+
+/** What was asked cannot be done; the message says why. */
+export class TaskRefused extends Error {}
+
+/** The tasks, and the rules they keep. */
+export class TaskList {
+  #tasks: Task[];
+
+  constructor(tasks: readonly Task[] = []) {
+    this.#tasks = [...tasks];
+  }
+  /** What is still to be done comes first, by its day. */
+  get all(): Task[] {
+    return [...this.#tasks].sort(
+      (a, b) =>
+        Number(a.done) - Number(b.done) || (a.due ?? '9999').localeCompare(b.due ?? '9999') || a.id - b.id,
+    );
+  }
+  add(title: string, due: string | null = null): Task {
+    if (!title.trim()) {
+      throw new TaskRefused('A task needs a title.');
+    }
+    const id = Math.max(0, ...this.#tasks.map(task => task.id)) + 1;
+    const task = { id, title: title.trim(), due, done: false };
+    this.#tasks.push(task);
+    return task;
+  }
+  finish(id: number): Task {
+    const task = this.#tasks.find(one => one.id === id);
+    if (!task) {
+      throw new TaskRefused(`There is no task ${id}.`);
+    }
+    if (task.done) {
+      throw new TaskRefused(`Task ${id} is done already.`);
+    }
+    const done = { ...task, done: true };
+    this.#tasks = this.#tasks.map(one => (one === task ? done : one));
+    return done;
+  }
+}

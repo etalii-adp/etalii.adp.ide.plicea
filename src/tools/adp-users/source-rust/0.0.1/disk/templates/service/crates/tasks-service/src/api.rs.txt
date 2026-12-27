@@ -1,0 +1,170 @@
+//! The endpoints of the service.
+
+use std::sync::Arc;
+
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{Path, State};
+use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{delete, get, post};
+use axum::{Json, Router};
+use chrono::NaiveDate;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use tasks_domain::{Refused, Task};
+use tower_http::cors::CorsLayer;
+use uuid::Uuid;
+
+use crate::announcer::Announcer;
+use crate::store::Store;
+
+#[derive(Clone)]
+struct Service {
+    store: Arc<dyn Store>,
+    announcer: Arc<dyn Announcer>,
+}
+
+/// What a new task is made of.
+#[derive(Deserialize)]
+struct NewTask {
+    #[serde(default)]
+    title: String,
+    due: Option<NaiveDate>,
+}
+
+/// Why the service does not do what was asked.
+enum Problem {
+    NoSuchTask,
+    Refused(Refused),
+    NotUnderstood(String),
+    Failed(anyhow::Error),
+}
+
+impl From<Refused> for Problem {
+    fn from(refused: Refused) -> Self {
+        Self::Refused(refused)
+    }
+}
+
+impl From<JsonRejection> for Problem {
+    fn from(rejection: JsonRejection) -> Self {
+        Self::NotUnderstood(rejection.body_text())
+    }
+}
+
+impl From<anyhow::Error> for Problem {
+    fn from(error: anyhow::Error) -> Self {
+        Self::Failed(error)
+    }
+}
+
+impl IntoResponse for Problem {
+    fn into_response(self) -> Response {
+        let (status, error) = match self {
+            Self::NoSuchTask => (StatusCode::NOT_FOUND, "There is no such task.".to_owned()),
+            Self::Refused(refused @ Refused::AlreadyDone) => (StatusCode::CONFLICT, refused.to_string()),
+            Self::Refused(refused) => (StatusCode::BAD_REQUEST, refused.to_string()),
+            Self::NotUnderstood(why) => (StatusCode::BAD_REQUEST, why),
+            Self::Failed(error) => {
+                eprintln!("{error:?}");
+                (StatusCode::INTERNAL_SERVER_ERROR, "The service could not do this.".to_owned())
+            }
+        };
+        (status, Json(json!({ "error": error }))).into_response()
+    }
+}
+
+/// The endpoints on a store, which a page at the origin may call as well.
+pub fn routes(store: Arc<dyn Store>, announcer: Arc<dyn Announcer>, origin: &str) -> anyhow::Result<Router> {
+    let page = CorsLayer::new()
+        .allow_origin(origin.parse::<HeaderValue>()?)
+        .allow_methods([Method::GET, Method::POST, Method::DELETE])
+        .allow_headers([header::CONTENT_TYPE]);
+    Ok(Router::new()
+        .route("/health", get(health))
+        .route("/api/tasks", get(list).post(add))
+        .route("/api/tasks/{id}", delete(remove))
+        .route("/api/tasks/{id}/finish", post(finish))
+        .layer(page)
+        .with_state(Service { store, announcer }))
+}
+
+async fn health(State(service): State<Service>) -> Json<Value> {
+    Json(json!({ "status": "ok", "keeps": service.store.name() }))
+}
+
+async fn list(State(service): State<Service>) -> Result<Json<Vec<Task>>, Problem> {
+    Ok(Json(service.store.list().await?))
+}
+
+async fn add(
+    State(service): State<Service>,
+    asked: Result<Json<NewTask>, JsonRejection>,
+) -> Result<(StatusCode, Json<Task>), Problem> {
+    let Json(asked) = asked?;
+    let task = Task::new(&asked.title, asked.due)?;
+    service.store.save(&task).await?;
+    service.announcer.say("TaskAdded", &task).await?;
+    Ok((StatusCode::CREATED, Json(task)))
+}
+
+async fn finish(State(service): State<Service>, Path(id): Path<Uuid>) -> Result<Json<Task>, Problem> {
+    let task = service.store.find(id).await?.ok_or(Problem::NoSuchTask)?.finish()?;
+    service.store.save(&task).await?;
+    service.announcer.say("TaskFinished", &task).await?;
+    Ok(Json(task))
+}
+
+async fn remove(State(service): State<Service>, Path(id): Path<Uuid>) -> Result<StatusCode, Problem> {
+    if service.store.remove(id).await? { Ok(StatusCode::NO_CONTENT) } else { Err(Problem::NoSuchTask) }
+}
+
+#[cfg(test)]
+mod tests {
+    use axum::body::Body;
+    use axum::http::Request;
+    use http_body_util::BodyExt;
+    use tower::ServiceExt;
+
+    use super::*;
+
+    async fn service() -> anyhow::Result<Router> {
+        routes(crate::store::at(None).await?, crate::announcer::at(None).await?, "http://localhost")
+    }
+
+    /// Asks the service, with the tasks in memory, and reads its answer.
+    async fn call(service: &Router, method: Method, path: &str, body: Value) -> anyhow::Result<(StatusCode, Value)> {
+        let asked = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))?;
+        let answer = service.clone().oneshot(asked).await?;
+        let status = answer.status();
+        let said = answer.into_body().collect().await?.to_bytes();
+        Ok((status, serde_json::from_slice(&said).unwrap_or(Value::Null)))
+    }
+
+    #[tokio::test]
+    async fn a_task_is_added_finished_and_removed() -> anyhow::Result<()> {
+        let service = service().await?;
+        let new = json!({ "title": "Water the plants", "due": "2030-05-01" });
+        let (status, task) = call(&service, Method::POST, "/api/tasks", new).await?;
+        assert_eq!(status, StatusCode::CREATED);
+        assert_eq!(call(&service, Method::GET, "/api/tasks", Value::Null).await?.1, json!([task]));
+        let path = format!("/api/tasks/{}", task["id"].as_str().unwrap_or_default());
+        let finish = format!("{path}/finish");
+        assert_eq!(call(&service, Method::POST, &finish, Value::Null).await?.0, StatusCode::OK);
+        assert_eq!(call(&service, Method::POST, &finish, Value::Null).await?.0, StatusCode::CONFLICT);
+        assert_eq!(call(&service, Method::DELETE, &path, Value::Null).await?.0, StatusCode::NO_CONTENT);
+        assert_eq!(call(&service, Method::DELETE, &path, Value::Null).await?.0, StatusCode::NOT_FOUND);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_task_without_a_title_is_refused_in_words() -> anyhow::Result<()> {
+        let refused = call(&service().await?, Method::POST, "/api/tasks", json!({ "title": "" })).await?;
+        assert_eq!(refused, (StatusCode::BAD_REQUEST, json!({ "error": "A task needs a title." })));
+        Ok(())
+    }
+}

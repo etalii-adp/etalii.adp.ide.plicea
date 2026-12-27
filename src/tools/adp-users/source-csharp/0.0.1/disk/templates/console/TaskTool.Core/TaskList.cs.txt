@@ -1,0 +1,42 @@
+namespace TaskTool.Core;
+
+/// <summary>Something that has to be done, perhaps by a day.</summary>
+public sealed record TaskItem(int Id, string Title, DateOnly? Due, bool Done);
+
+/// <summary>What was asked cannot be done; the message says why.</summary>
+public sealed class TaskRefused(string message) : Exception(message);
+
+/// <summary>The tasks, and the rules they keep.</summary>
+public sealed class TaskList(IEnumerable<TaskItem> tasks)
+{
+    private readonly List<TaskItem> _tasks = [.. tasks];
+
+    /// <summary>What is still to be done comes first, by its day.</summary>
+    public IReadOnlyList<TaskItem> All =>
+        [.. _tasks.OrderBy(task => task.Done).ThenBy(task => task.Due ?? DateOnly.MaxValue).ThenBy(task => task.Id)];
+
+    public TaskItem Add(string title, DateOnly? due)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new TaskRefused("A task needs a title.");
+        }
+        var task = new TaskItem(_tasks.Select(one => one.Id).DefaultIfEmpty(0).Max() + 1, title.Trim(), due, Done: false);
+        _tasks.Add(task);
+        return task;
+    }
+
+    public TaskItem Finish(int id)
+    {
+        var at = _tasks.FindIndex(task => task.Id == id);
+        if (at < 0)
+        {
+            throw new TaskRefused($"There is no task {id}.");
+        }
+        if (_tasks[at].Done)
+        {
+            throw new TaskRefused($"Task {id} is done already.");
+        }
+        return _tasks[at] = _tasks[at] with { Done = true };
+    }
+}

@@ -1,9 +1,11 @@
 /* What a service brings to the New Project wizard: a service with an API and a worker in each language, and the API
    gateway of a large solution, in the Services area. */
 import type { WizardPart } from '../../../../../core/platform/kind';
+import { texts } from 'folder-texts:./templates';
+import { calls, NEW_TASK, TASK } from './contract';
 
 export const wizard = {
-  recipes: ({ languages, large, backed, item, group, level, code, source, sources }) => [
+  recipes: ({ languages, large, backed, group, level, begun, template }) => [
     ...languages.flatMap(language => [
       {
         id: 'service-' + language.id,
@@ -11,20 +13,17 @@ export const wizard = {
         area: 'Services',
         sizes: backed,
         needs: [language.id],
-        about: 'A service: where it starts, its endpoints, what it knows of its domain, and the contracts of its API.',
+        about:
+          'A service that keeps tasks: its API, what it knows of its domain, their tests, and the contracts of its API.',
         elements: [
           level(
             `${language.short} service`,
             'service',
             ['group', language.project, 'schema'],
             [
-              code(language, 'Host', language.project, [
-                source(language, 'Main', language.main),
-                sources(language, 'Endpoints', ['Health endpoint']),
-                sources(language, 'Domain'),
-                sources(language, 'Tests', ['Endpoint tests']),
-              ]),
-              group('Contracts', ['schema'], [item('Request', 'schema'), item('Response', 'schema')]),
+              template(language.texts, language.templates.service),
+              begun('Try the API', 'netrest', calls(`{{port-${language.id}}}`)),
+              group('Contracts', ['schema'], [begun('Task', 'schema', TASK), begun('New task', 'schema', NEW_TASK)]),
             ],
           ),
         ],
@@ -36,18 +35,14 @@ export const wizard = {
         area: 'Services',
         sizes: large,
         needs: [language.id],
-        about: 'A service without an API of its own: it takes messages and jobs and handles them.',
+        about:
+          'A service without an API of its own: it hears what happened to a task, and reminds of the ones that are late.',
         elements: [
           level(
             `${language.short} worker`,
             'service',
             ['group', language.project, 'schema'],
-            [
-              code(language, 'Host', language.project, [
-                source(language, 'Main', language.main),
-                sources(language, 'Handlers', ['Message handler']),
-              ]),
-            ],
+            [template(language.texts, language.templates.worker)],
           ),
         ],
         at: languages.indexOf(language) * 3 + 2,
@@ -65,7 +60,7 @@ export const wizard = {
           'API gateway',
           'service',
           ['group', 'schema'],
-          [group('Routes', ['schema'], [item('Public API', 'schema')])],
+          [template(texts, { from: 'gateway', name: 'Gateway', folder: 'gateway' })],
         ),
       ],
       at: 52,

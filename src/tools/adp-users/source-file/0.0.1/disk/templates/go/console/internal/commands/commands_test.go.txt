@@ -1,0 +1,36 @@
+package commands
+
+import (
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestATaskIsAddedListedAndFinished(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "tasks.json")
+	run := func(args ...string) string {
+		t.Helper()
+		var out strings.Builder
+		if err := Run(append(args, "-file", file), &out); err != nil {
+			t.Fatal(err)
+		}
+		return out.String()
+	}
+	run("add", "Call", "the", "plumber", "-due", "2030-05-01")
+	if said := run("list"); !strings.Contains(said, "[ ] Call the plumber (by 2030-05-01)") {
+		t.Errorf("list says %s", said)
+	}
+	run("done", "1")
+	if said := run("list"); !strings.Contains(said, "[x] Call the plumber") {
+		t.Errorf("list says %s", said)
+	}
+	if err := Run([]string{"done", "1", "-file", file}, &strings.Builder{}); err == nil {
+		t.Error("a task is finished twice")
+	}
+}
+
+func TestADayThatIsNoneIsRefused(t *testing.T) {
+	if err := Run([]string{"add", "Paint", "-due", "tomorrow"}, &strings.Builder{}); err == nil {
+		t.Error("tomorrow is taken for a day")
+	}
+}

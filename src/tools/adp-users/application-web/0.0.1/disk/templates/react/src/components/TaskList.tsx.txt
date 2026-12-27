@@ -1,0 +1,31 @@
+import { type Task, dayInWords, isLate } from '../tasks';
+
+interface Props {
+  tasks: readonly Task[];
+  onFinish: (task: Task) => void;
+  onRemove: (task: Task) => void;
+}
+
+export function TaskList({ tasks, onFinish, onRemove }: Props) {
+  if (!tasks.length) {
+    return <p>Nothing to do.</p>;
+  }
+  return (
+    <ul className="tasks">
+      {tasks.map(task => (
+        <li key={task.id} className={task.done ? 'done' : isLate(task) ? 'late' : ''}>
+          <span className="title">{task.title}</span>
+          {task.due && <span className="due">by {dayInWords(task.due)}</span>}
+          {!task.done && (
+            <button type="button" aria-label={`Finish ${task.title}`} onClick={() => onFinish(task)}>
+              Done
+            </button>
+          )}
+          <button type="button" aria-label={`Remove ${task.title}`} onClick={() => onRemove(task)}>
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}

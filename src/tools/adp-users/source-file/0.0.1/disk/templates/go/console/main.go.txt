@@ -1,0 +1,16 @@
+// The task tool: it keeps a list of tasks from the command line.
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"example.com/task-tool/internal/commands"
+)
+
+func main() {
+	if err := commands.Run(os.Args[1:], os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}

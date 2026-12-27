@@ -1,0 +1,58 @@
+// A worker beside the Tasks service. It asks the service every ten seconds which tasks are late, and reminds of each
+// once a day. TASKS_URL is where the service is, MESSAGING_URL where it hears what happened to a task.
+package main
+
+import (
+	"cmp"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	"example.com/reminders/internal/late"
+	"example.com/reminders/internal/messages"
+)
+
+func main() {
+	service := cmp.Or(os.Getenv("TASKS_URL"), "http://localhost:{{api}}")
+	log.Printf("Reminding of the late tasks of %s", service)
+	err := messages.Listen(os.Getenv("MESSAGING_URL"), func(kind string, task late.Task) {
+		log.Printf("%s: %s", kind, task.Title)
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	reminded := map[string]bool{}
+	for ; ; time.Sleep(10 * time.Second) {
+		tasks, err := tasksOf(service)
+		if err != nil {
+			log.Printf("The Tasks service does not answer: %v", err)
+			continue
+		}
+		today := time.Now().UTC().Format(time.DateOnly)
+		for _, task := range late.Of(tasks, today) {
+			if !reminded[task.ID+today] {
+				reminded[task.ID+today] = true
+				// send a mail where this writes a line
+				log.Printf("Late since %s: %s", *task.Due, task.Title)
+			}
+		}
+	}
+}
+
+var client = http.Client{Timeout: 10 * time.Second}
+
+func tasksOf(service string) ([]late.Task, error) {
+	answer, err := client.Get(service + "/api/tasks")
+	if err != nil {
+		return nil, err
+	}
+	defer answer.Body.Close()
+	if answer.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("it says %s", answer.Status)
+	}
+	var tasks []late.Task
+	return tasks, json.NewDecoder(answer.Body).Decode(&tasks)
+}

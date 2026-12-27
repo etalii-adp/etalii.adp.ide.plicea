@@ -1,0 +1,19 @@
+/// A client for tests, whose service is a function.
+library;
+
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'tasks_client.dart';
+
+/// The client of a service that answers as said: a status, and what is sent as JSON.
+TasksClient clientOf((int, Object) Function(http.Request request) answers) =>
+    TasksClient(
+      Uri.parse('http://service'),
+      client: MockClient((request) async {
+        final (status, body) = answers(request);
+        return http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+      }),
+    );

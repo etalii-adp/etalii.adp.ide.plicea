@@ -1,0 +1,91 @@
+{{#kafka|rabbitmq}}
+using System.Text.Json;
+{{/}}
+{{#kafka}}
+using Confluent.Kafka;
+{{/}}
+{{#rabbitmq}}
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+{{/}}
+
+namespace Reminders.Worker;
+
+/// <summary>What the Tasks service tells of a task: TaskAdded or TaskFinished, and the task.</summary>
+public sealed record TaskMessage(string Type, TaskItem Task);
+{{#kafka|rabbitmq}}
+
+/// <summary>Hears what happened to a task, and writes it down. Do here what has to follow from it.</summary>
+public sealed class MessageListener(string address, ILogger<MessageListener> log) : BackgroundService
+{
+    protected override Task ExecuteAsync(CancellationToken cancel) =>
+{{/}}
+{{#rabbitmq}}
+        address.StartsWith("amqp", StringComparison.OrdinalIgnoreCase) ? FromRabbitAsync(cancel) :
+{{/}}
+{{#kafka}}
+        address.StartsWith("kafka://", StringComparison.OrdinalIgnoreCase) ? Task.Run(() => FromKafka(cancel), cancel) :
+{{/}}
+{{#kafka|rabbitmq}}
+        throw new InvalidOperationException("MESSAGING_URL names messaging this worker cannot use.");
+
+    private void Heard(ReadOnlySpan<byte> body)
+    {
+        if (JsonSerializer.Deserialize<TaskMessage>(body, JsonSerializerOptions.Web) is { } message)
+        {
+            log.LogInformation("{Type}: {Title}", message.Type, message.Task.Title);
+        }
+    }
+{{/}}
+{{#kafka}}
+
+    private void FromKafka(CancellationToken cancel)
+    {
+        using var consumer = new ConsumerBuilder<string, byte[]>(new ConsumerConfig
+        {
+            BootstrapServers = address["kafka://".Length..],
+            GroupId = "reminders",
+            AutoOffsetReset = AutoOffsetReset.Earliest,
+            AllowAutoCreateTopics = true,
+        }).Build();
+        consumer.Subscribe("tasks");
+        while (!cancel.IsCancellationRequested)
+        {
+            try
+            {
+                Heard(consumer.Consume(cancel).Message.Value);
+            }
+            catch (ConsumeException error)
+            {
+                log.LogWarning("Kafka: {Reason}", error.Error.Reason);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+        consumer.Close();
+    }
+{{/}}
+{{#rabbitmq}}
+
+    private async Task FromRabbitAsync(CancellationToken cancel)
+    {
+        await using var connection = await new ConnectionFactory { Uri = new Uri(address) }.CreateConnectionAsync(cancel);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: cancel);
+        await channel.ExchangeDeclareAsync("tasks", "fanout", durable: true, cancellationToken: cancel);
+        await channel.QueueDeclareAsync("reminders", durable: true, exclusive: false, autoDelete: false, cancellationToken: cancel);
+        await channel.QueueBindAsync("reminders", "tasks", "", cancellationToken: cancel);
+        var consumer = new AsyncEventingBasicConsumer(channel);
+        consumer.ReceivedAsync += async (_, message) =>
+        {
+            Heard(message.Body.Span);
+            await channel.BasicAckAsync(message.DeliveryTag, multiple: false, cancel);
+        };
+        await channel.BasicConsumeAsync("reminders", autoAck: false, consumer, cancel);
+        await Task.Delay(Timeout.Infinite, cancel);
+    }
+{{/}}
+{{#kafka|rabbitmq}}
+}
+{{/}}

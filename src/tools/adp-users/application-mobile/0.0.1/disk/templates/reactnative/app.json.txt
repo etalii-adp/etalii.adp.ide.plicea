@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Tasks",
+    "slug": "tasks-app",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.example.tasks",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.tasks"
+    }
+  }
+}

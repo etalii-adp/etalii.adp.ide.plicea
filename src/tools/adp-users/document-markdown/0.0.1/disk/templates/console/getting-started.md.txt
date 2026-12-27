@@ -1,0 +1,103 @@
+# Getting started
+
+This project runs as it is. It is a command-line tool that keeps a list of tasks in a file. Get it running first, and then make it about what you are building.
+
+The commands are the same in PowerShell and in a shell of macOS or Linux, and start from the folder of the project.
+
+{{#csharp}}
+## Run it in C#
+
+It needs the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```
+cd applications/TaskTool
+dotnet run --project TaskTool.Cli -- add "Call the plumber"
+dotnet run --project TaskTool.Cli -- list
+dotnet run --project TaskTool.Cli -- done 1
+```
+
+Test it with `dotnet test`.
+
+{{/}}
+{{#typescript}}
+## Run it in TypeScript
+
+It needs [Node.js](https://nodejs.org) 22.18 or later:
+
+```
+cd applications/task-tool-node
+npm install
+node packages/cli/src/main.ts add "Call the plumber"
+node packages/cli/src/main.ts list
+node packages/cli/src/main.ts done 1
+```
+
+Test it with `npm test`.
+
+{{/}}
+{{#python}}
+## Run it in Python
+
+It needs [uv](https://docs.astral.sh/uv), which brings Python where it is not there:
+
+```
+cd applications/task-tool-python
+uv run task-tool add "Call the plumber"
+uv run task-tool list
+uv run task-tool done 1
+```
+
+Test it with `uv run pytest`.
+
+{{/}}
+{{#java}}
+## Run it in Java
+
+It needs a [JDK](https://adoptium.net) 21 or later and [Maven](https://maven.apache.org/download.cgi) 3.9 or later:
+
+```
+cd applications/task-tool-java
+mvn package
+java -jar task-tool/target/task-tool.jar add "Call the plumber"
+java -jar task-tool/target/task-tool.jar list
+java -jar task-tool/target/task-tool.jar done 1
+```
+
+Test it with `mvn test`.
+
+{{/}}
+{{#go}}
+## Run it in Go
+
+It needs [Go](https://go.dev/dl) 1.25 or later:
+
+```
+cd applications/task-tool-go
+go run . add "Call the plumber"
+go run . list
+go run . done 1
+```
+
+Test it with `go test ./...`.
+
+{{/}}
+{{#rust}}
+## Run it in Rust
+
+It needs [Rust](https://rustup.rs) 1.88 or later:
+
+```
+cd applications/task-tool-rust
+cargo run -- add "Call the plumber"
+cargo run -- list
+cargo run -- done 1
+```
+
+Test it with `cargo test`.
+
+{{/}}
+## Make it yours
+
+1. Decide what your tool is for, and write it at the top of **Project brief**.
+2. Rename the task to that, first where the rules are and in the tests that hold them.
+3. Add a command. The README beside the code says in which file.

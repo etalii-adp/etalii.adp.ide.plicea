@@ -12,7 +12,7 @@ export const wizard = {
       at: 1,
     },
   ],
-  recipes: ({ all, item, group }) => [
+  recipes: ({ all, item, begun, group }) => [
     {
       id: 'ai-ml',
       name: 'Machine learning models',
@@ -21,8 +21,44 @@ export const wizard = {
       needs: ['ml'],
       about: 'Models, what they are evaluated with, and notebooks to explore in.',
       elements: [
-        group('Models', ['model'], [item('First model', 'model')]),
-        group('Evaluations', ['evalset'], [item('Backtest', 'evalset')]),
+        group(
+          'Models',
+          ['model'],
+          [
+            begun('First model', 'model', {
+              sections: [
+                [
+                  'Model',
+                  [
+                    ['Predicts', 'text', 'Whether a task will be late'],
+                    ['Learns from', 'text', 'The tasks that are done, with the day each was due'],
+                    ['Kind', 'sel', 'Classification'],
+                  ],
+                ],
+                [
+                  'Evaluation',
+                  [
+                    ['Has to do better than', 'text', 'Saying that no task will be late'],
+                    ['Measured by', 'text', 'The late tasks it found, and the ones it called late and were not'],
+                  ],
+                ],
+              ],
+            }),
+          ],
+        ),
+        group(
+          'Evaluations',
+          ['evalset'],
+          [
+            begun('Backtest', 'evalset', {
+              rows: [
+                ['The last month, learned from the months before', 'Not run', 'Data science'],
+                ['Tasks without a day', 'Not run', 'Data science'],
+              ],
+              lastRun: 'not run yet',
+            }),
+          ],
+        ),
         group('Notebooks', ['jupyter-notebook'], [item('Exploration', 'jupyter-notebook')]),
       ],
       at: 54,

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TaskTool.Cli/TaskTool.Cli.csproj" />
+  <Project Path="TaskTool.Core/TaskTool.Core.csproj" />
+  <Project Path="TaskTool.Tests/TaskTool.Tests.csproj" />
+</Solution>

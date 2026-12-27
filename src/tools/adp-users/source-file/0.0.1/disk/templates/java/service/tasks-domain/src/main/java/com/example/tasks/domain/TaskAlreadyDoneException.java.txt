@@ -1,0 +1,8 @@
+package com.example.tasks.domain;
+
+/** The task was finished before. */
+public class TaskAlreadyDoneException extends TaskRefusedException {
+    public TaskAlreadyDoneException(String title) {
+        super("\"" + title + "\" is done already.");
+    }
+}

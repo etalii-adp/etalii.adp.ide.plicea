@@ -1,0 +1,22 @@
+from datetime import date
+
+import pytest
+from tasks_domain import Task, TaskAlreadyDone, TaskRefused, in_order
+
+
+@pytest.mark.parametrize("title", [None, "", "   "])
+def test_a_task_needs_a_title(title: str | None) -> None:
+    with pytest.raises(TaskRefused):
+        Task.create(title)
+
+
+def test_a_task_is_finished_once() -> None:
+    done = Task.create("Call the plumber").finish()
+    assert done.done
+    with pytest.raises(TaskAlreadyDone):
+        done.finish()
+
+
+def test_what_is_still_to_be_done_comes_first_by_its_day() -> None:
+    tasks = [Task.create("done").finish(), Task.create("some day"), Task.create("late", date(2020, 1, 1))]
+    assert [task.title for task in in_order(tasks)] == ["late", "some day", "done"]

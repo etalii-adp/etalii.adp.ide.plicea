@@ -1,0 +1,16 @@
+//! A few tasks to look at the first time. Remove this module once you have your own.
+
+use chrono::{Days, Local};
+use tasks_domain::Task;
+
+use crate::store::Store;
+
+pub async fn add(store: &dyn Store) -> anyhow::Result<()> {
+    if !store.list().await?.is_empty() {
+        return Ok(());
+    }
+    let today = Local::now().date_naive();
+    store.save(&Task::new("Send the offer to the new customer", Some(today + Days::new(1)))?).await?;
+    store.save(&Task::new("Pay the invoice of the printer", Some(today - Days::new(1)))?).await?;
+    store.save(&Task::new("Book the room for the team day", None)?.finish()?).await
+}

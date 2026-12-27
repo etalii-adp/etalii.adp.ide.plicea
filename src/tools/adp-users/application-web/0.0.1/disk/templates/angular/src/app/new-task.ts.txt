@@ -1,0 +1,25 @@
+import { Component, model, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  selector: 'app-new-task',
+  imports: [FormsModule],
+  template: `
+    <form class="new-task" (ngSubmit)="add.emit()">
+      <label>
+        What has to be done
+        <input name="title" [(ngModel)]="title" />
+      </label>
+      <label>
+        By
+        <input name="due" type="date" [(ngModel)]="due" />
+      </label>
+      <button type="submit">Add</button>
+    </form>
+  `,
+})
+export class NewTask {
+  readonly title = model.required<string>();
+  readonly due = model.required<string>();
+  readonly add = output();
+}

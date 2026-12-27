@@ -1,0 +1,9 @@
+/* Starts the site: PORT is where it listens, API_URL where the Tasks service is. */
+import { siteOf } from './server.ts';
+import { tasksAt } from './tasks.ts';
+
+const service = process.env['API_URL'] ?? 'http://localhost:{{api}}';
+const port = Number(process.env['PORT'] ?? 5173);
+siteOf(tasksAt(service)).listen(port, () => {
+  console.log(`The tasks of ${service} are shown at http://localhost:${port}`);
+});

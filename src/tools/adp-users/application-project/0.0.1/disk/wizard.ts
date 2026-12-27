@@ -3,7 +3,7 @@
 import type { WizardPart } from '../../../../../core/platform/kind';
 
 export const wizard = {
-  recipes: ({ languages, code, source, sources }) =>
+  recipes: ({ languages, template }) =>
     languages
       .filter(language => language.console === 'srcproject')
       .map(language => ({
@@ -12,14 +12,9 @@ export const wizard = {
         area: 'Applications',
         sizes: ['console'],
         needs: [language.id],
-        about: 'One application that runs from the command line, with its commands apart from where it starts.',
-        elements: [
-          code(language, 'Console application', language.console, [
-            source(language, 'Main', language.main),
-            sources(language, 'Commands', ['Command', 'Help command']),
-            sources(language, 'Tests', ['Command tests']),
-          ]),
-        ],
+        about:
+          'A tool that keeps a list of tasks from the command line: its commands, what they work on, and their tests.',
+        elements: [template(language.texts, language.templates.console)],
         at: languages.indexOf(language) * 3,
       })),
 } satisfies WizardPart;

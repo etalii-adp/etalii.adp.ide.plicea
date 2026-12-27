@@ -1,0 +1,91 @@
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import { finished, newTask, TaskAlreadyDone, TaskRefused, type TaskStore } from '@tasks/domain';
+import type { Announcer } from './announcer.ts';
+
+interface Answer {
+  readonly status: number;
+  readonly body?: unknown;
+}
+const refusal = (status: number, error: string): Answer => ({ status, body: { error } });
+const noSuchTask = refusal(404, 'There is no such task.');
+const LARGEST_BODY = 100_000;
+
+async function bodyOf(request: IncomingMessage): Promise<Record<string, unknown>> {
+  let text = '';
+  request.setEncoding('utf8');
+  for await (const part of request) {
+    text += part;
+    if (text.length > LARGEST_BODY) {
+      throw new TaskRefused('That is too much to read.');
+    }
+  }
+  try {
+    const body: unknown = JSON.parse(text);
+    if (body && typeof body === 'object') {
+      return body as Record<string, unknown>;
+    }
+  } catch {
+    /* said below */
+  }
+  throw new TaskRefused('Send a task as JSON.');
+}
+
+/** The service on a store. It listens nowhere yet, so that a test can start it on a port of its own. */
+export function serverOf(store: TaskStore, announcer: Announcer, origin: string): Server {
+  /* the endpoints */
+  const answer = async (request: IncomingMessage): Promise<Answer> => {
+    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    if (request.method === 'GET' && pathname === '/health') {
+      return { status: 200, body: { status: 'ok', keeps: store.name } };
+    }
+    if (request.method === 'GET' && pathname === '/api/tasks') {
+      return { status: 200, body: await store.list() };
+    }
+    if (request.method === 'POST' && pathname === '/api/tasks') {
+      const { title, due } = await bodyOf(request);
+      const task = newTask(title, due ?? null);
+      await store.save(task);
+      await announcer.say('TaskAdded', task);
+      return { status: 201, body: task };
+    }
+    const [, id = '', finish] = /^\/api\/tasks\/([0-9a-f-]{36})(\/finish)?$/i.exec(pathname) ?? [];
+    if (id && finish && request.method === 'POST') {
+      const task = await store.find(id);
+      if (!task) {
+        return noSuchTask;
+      }
+      const done = finished(task);
+      await store.save(done);
+      await announcer.say('TaskFinished', done);
+      return { status: 200, body: done };
+    }
+    if (id && !finish && request.method === 'DELETE') {
+      return (await store.remove(id)) ? { status: 204 } : noSuchTask;
+    }
+    return refusal(404, 'There is nothing at this address.');
+  };
+
+  return createServer((request, response) => {
+    const send = ({ status, body }: Answer): void => {
+      response.writeHead(status, {
+        'access-control-allow-origin': origin,
+        ...(body === undefined ? {} : { 'content-type': 'application/json; charset=utf-8' }),
+      });
+      response.end(body === undefined ? undefined : JSON.stringify(body));
+    };
+    if (request.method === 'OPTIONS') {
+      response.setHeader('access-control-allow-methods', 'GET, POST, DELETE');
+      response.setHeader('access-control-allow-headers', 'content-type');
+      send({ status: 204 });
+      return;
+    }
+    answer(request).then(send, (error: unknown) => {
+      if (error instanceof TaskRefused) {
+        send(refusal(error instanceof TaskAlreadyDone ? 409 : 400, error.message));
+        return;
+      }
+      console.error(error);
+      send(refusal(500, 'Something went wrong.'));
+    });
+  });
+}

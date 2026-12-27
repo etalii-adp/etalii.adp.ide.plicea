@@ -1,0 +1,74 @@
+import SwiftUI
+import TasksCore
+
+struct TasksView: View {
+    @Bindable var model: TasksModel
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    TextField("What has to be done", text: $model.title)
+                        .onSubmit(add)
+                    Toggle("It has a day", isOn: $model.hasDay)
+                    if model.hasDay {
+                        DatePicker("By", selection: $model.due, displayedComponents: .date)
+                    }
+                    Button("Add", action: add)
+                } footer: {
+                    if let problem = model.problem {
+                        Text(problem).foregroundStyle(.red)
+                    }
+                }
+                Section {
+                    if model.tasks.isEmpty {
+                        Text("Nothing to do.").foregroundStyle(.secondary)
+                    }
+                    ForEach(model.tasks) { task in
+                        TaskRow(task: task) {
+                            Task { await model.finish(task) }
+                        }
+                        .swipeActions {
+                            Button("Remove", role: .destructive) {
+                                Task { await model.remove(task) }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Tasks")
+            .refreshable { await model.refresh() }
+            .task { await model.refresh() }
+        }
+    }
+
+    private func add() {
+        Task { await model.add() }
+    }
+}
+
+struct TaskRow: View {
+    let task: TaskItem
+    let finish: () -> Void
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(task.title)
+                    .strikethrough(task.done)
+                    .foregroundStyle(task.done ? .secondary : .primary)
+                if let due = task.due {
+                    Text("by \(due)")
+                        .font(.caption)
+                        .foregroundStyle(task.isLate() ? Color.red : Color.secondary)
+                }
+            }
+            Spacer()
+            if !task.done {
+                Button("Done", action: finish)
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel("Finish \(task.title)")
+            }
+        }
+    }
+}

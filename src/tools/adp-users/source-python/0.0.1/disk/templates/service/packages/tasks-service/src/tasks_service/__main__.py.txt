@@ -1,0 +1,32 @@
+"""Runs the service.
+
+HOST and PORT are where it listens, DATABASE_URL where the tasks are kept (in memory without it), MESSAGING_URL where it
+tells what happened to a task (nowhere without it), and CORS_ORIGIN the page that may call it from a browser at another
+address.
+"""
+
+import os
+
+import uvicorn
+
+from .announcer import announcer_at
+from .api import api_of
+from .samples import add_samples
+from .stores import store_at
+
+
+def main() -> None:
+    store = store_at(os.environ.get("DATABASE_URL"))
+    add_samples(store)
+    api = api_of(
+        store,
+        announcer_at(os.environ.get("MESSAGING_URL")),
+        os.environ.get("CORS_ORIGIN", "http://localhost:8081"),
+    )
+    port = int(os.environ.get("PORT", "{{port-python}}"))
+    print(f"Tasks at http://localhost:{port}/api/tasks, kept in {store.name}", flush=True)
+    uvicorn.run(api, host=os.environ.get("HOST", "127.0.0.1"), port=port, log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

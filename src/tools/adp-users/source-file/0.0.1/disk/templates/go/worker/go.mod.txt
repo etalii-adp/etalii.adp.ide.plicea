@@ -1,0 +1,16 @@
+module example.com/reminders
+
+go 1.25
+
+{{#kafka|rabbitmq}}
+require (
+{{/}}
+{{#rabbitmq}}
+	github.com/rabbitmq/amqp091-go v1.17.0
+{{/}}
+{{#kafka}}
+	github.com/segmentio/kafka-go v0.4.51
+{{/}}
+{{#kafka|rabbitmq}}
+)
+{{/}}

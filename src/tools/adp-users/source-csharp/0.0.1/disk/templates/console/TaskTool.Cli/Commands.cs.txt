@@ -1,0 +1,82 @@
+using System.Globalization;
+using TaskTool.Core;
+
+namespace TaskTool.Cli;
+
+/// <summary>The commands of the tool. Each writes what it did, and what it ends with is 0 where that went well.</summary>
+public static class Commands
+{
+    private const string Help = """
+        Keeps a list of tasks.
+
+          add <title> [--due yyyy-mm-dd]   adds a task
+          list                             shows the tasks
+          done <number>                    finishes a task
+          help                             shows this
+
+          --file <path>                    the file of the tasks (tasks.json)
+        """;
+
+    public static int Run(IReadOnlyList<string> args, TextWriter output, TextWriter errors)
+    {
+        try
+        {
+            var words = new List<string>(args);
+            var file = new TaskFile(Option(words, "--file") ?? "tasks.json");
+            var due = Option(words, "--due");
+            var tasks = file.Read();
+            switch (words.FirstOrDefault())
+            {
+                case "add":
+                    var added = tasks.Add(string.Join(' ', words.Skip(1)), due is null ? null : Day(due));
+                    file.Write(tasks);
+                    output.WriteLine($"Added {Line(added)}");
+                    return 0;
+                case "list":
+                    output.WriteLine(tasks.All.Count == 0
+                        ? "Nothing to do. Add a task with: add <title>"
+                        : string.Join(Environment.NewLine, tasks.All.Select(Line)));
+                    return 0;
+                case "done":
+                    var finished = tasks.Finish(Number(words.ElementAtOrDefault(1)));
+                    file.Write(tasks);
+                    output.WriteLine($"Finished {Line(finished)}");
+                    return 0;
+                case null or "help":
+                    output.WriteLine(Help);
+                    return 0;
+                default:
+                    throw new TaskRefused($"There is no command {words[0]}. Try: help");
+            }
+        }
+        catch (TaskRefused refused)
+        {
+            errors.WriteLine(refused.Message);
+            return 1;
+        }
+    }
+
+    private static string Line(TaskItem task) =>
+        $"{task.Id,3} [{(task.Done ? 'x' : ' ')}] {task.Title}{(task.Due is { } due ? $" (by {due:yyyy-MM-dd})" : "")}";
+
+    /* takes an option and what follows it out of the words */
+    private static string? Option(List<string> words, string name)
+    {
+        var at = words.IndexOf(name);
+        if (at < 0)
+        {
+            return null;
+        }
+        var value = words.ElementAtOrDefault(at + 1) ?? throw new TaskRefused($"{name} needs a value.");
+        words.RemoveRange(at, 2);
+        return value;
+    }
+
+    private static DateOnly Day(string said) =>
+        DateOnly.TryParseExact(said, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            ? day
+            : throw new TaskRefused($"{said} is no day like 2030-05-01.");
+
+    private static int Number(string? said) =>
+        int.TryParse(said, out var number) ? number : throw new TaskRefused("Say the number of the task, as list shows it.");
+}

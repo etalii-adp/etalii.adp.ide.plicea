@@ -1,0 +1,36 @@
+package main
+
+import (
+	"context"
+	"time"
+
+	"example.com/tasks/internal/store"
+	"example.com/tasks/internal/task"
+)
+
+// addSamples adds a few tasks to look at the first time. Remove it once you have your own.
+func addSamples(ctx context.Context, tasks store.Store) error {
+	if there, err := tasks.List(ctx); err != nil || len(there) > 0 {
+		return err
+	}
+	tomorrow, yesterday := task.DayOf(time.Now().AddDate(0, 0, 1)), task.DayOf(time.Now().AddDate(0, 0, -1))
+	for _, sample := range []struct {
+		title string
+		due   *task.Day
+		done  bool
+	}{
+		{"Send the offer to the new customer", &tomorrow, false},
+		{"Pay the invoice of the printer", &yesterday, false},
+		{"Book the room for the team day", nil, true},
+	} {
+		one, err := task.New(sample.title, sample.due)
+		if err != nil {
+			return err
+		}
+		one.Done = sample.done
+		if err := tasks.Save(ctx, one); err != nil {
+			return err
+		}
+	}
+	return nil
+}

@@ -1,0 +1,11 @@
+# Build from this folder: docker build -t tasks-service .
+FROM golang:1.26 AS build
+WORKDIR /source
+COPY . .
+RUN go mod tidy && CGO_ENABLED=0 go build -o /tasks ./cmd/tasks
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /tasks /tasks
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/tasks"]

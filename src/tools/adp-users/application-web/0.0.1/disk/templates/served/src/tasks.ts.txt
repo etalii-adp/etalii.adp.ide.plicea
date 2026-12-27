@@ -1,0 +1,43 @@
+/* What a task is, and how the Tasks service is asked. */
+export interface Task {
+  id: string;
+  title: string;
+  /* the day it is due, as 2030-05-01 */
+  due: string | null;
+  done: boolean;
+}
+
+export interface Tasks {
+  list: () => Promise<Task[]>;
+  add: (title: string, due: string) => Promise<void>;
+  finish: (id: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}
+
+/* The tasks of the service at an address. What it refuses is thrown, in its words. */
+export function tasksAt(service: string): Tasks {
+  const ask = async (method: string, path: string, body?: object): Promise<Response> => {
+    const answer = await fetch(`${service}/api/tasks${path}`, {
+      method,
+      ...(body ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => {
+      throw new Error('The Tasks service does not answer. Is it running?');
+    });
+    if (!answer.ok) {
+      const said = (await answer.json().catch(() => ({}))) as { error?: string };
+      throw new Error(said.error ?? `The Tasks service answers ${answer.status}.`);
+    }
+    return answer;
+  };
+  return {
+    list: async () => (await (await ask('GET', '')).json()) as Task[],
+    add: async (title, due) => void (await ask('POST', '', { title, due: due || null })),
+    finish: async id => void (await ask('POST', `/${encodeURIComponent(id)}/finish`)),
+    remove: async id => void (await ask('DELETE', `/${encodeURIComponent(id)}`)),
+  };
+}
+
+/* A task is late once its day has passed and it is not done. */
+export const isLate = (task: Task, today = new Date().toISOString().slice(0, 10)): boolean =>
+  !task.done && task.due !== null && task.due < today;

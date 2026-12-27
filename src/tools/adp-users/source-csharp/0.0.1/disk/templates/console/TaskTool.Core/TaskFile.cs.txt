@@ -1,0 +1,14 @@
+using System.Text.Json;
+
+namespace TaskTool.Core;
+
+/// <summary>Reads and writes the tasks as JSON. A file that is not there yet holds none.</summary>
+public sealed class TaskFile(string path)
+{
+    private static readonly JsonSerializerOptions Form = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    public TaskList Read() =>
+        new(File.Exists(path) ? JsonSerializer.Deserialize<List<TaskItem>>(File.ReadAllText(path), Form) ?? [] : []);
+
+    public void Write(TaskList tasks) => File.WriteAllText(path, JsonSerializer.Serialize(tasks.All, Form));
+}

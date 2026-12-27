@@ -1,0 +1,15 @@
+name: tasks_client
+description: What a task is, and the calls to the Tasks service.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  http: ^1.5.0
+
+dev_dependencies:
+  test: ^1.26.0

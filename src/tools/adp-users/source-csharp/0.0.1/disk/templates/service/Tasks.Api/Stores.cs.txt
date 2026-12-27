@@ -1,0 +1,231 @@
+using System.Collections.Concurrent;
+{{#mongodb}}
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization.Attributes;
+using MongoDB.Driver;
+{{/}}
+{{#sqlserver}}
+using Microsoft.Data.SqlClient;
+{{/}}
+{{#postgres}}
+using Npgsql;
+{{/}}
+using Tasks.Domain;
+
+namespace Tasks.Api;
+
+/// <summary>Chooses where the tasks are kept, by the address of the database (DATABASE_URL).</summary>
+public static class Stores
+{
+    public static ITaskStore From(string? address) => address switch
+    {
+        null or "" => new MemoryTaskStore(),
+{{#postgres}}
+        _ when address.StartsWith("Host=", StringComparison.OrdinalIgnoreCase) => new PostgresTaskStore(address),
+{{/}}
+{{#sqlserver}}
+        _ when address.StartsWith("Server=", StringComparison.OrdinalIgnoreCase) => new SqlServerTaskStore(address),
+{{/}}
+{{#mongodb}}
+        _ when address.StartsWith("mongodb", StringComparison.OrdinalIgnoreCase) => new MongoTaskStore(address),
+{{/}}
+        _ => throw new InvalidOperationException("DATABASE_URL names a database this service has no store for."),
+    };
+
+    /// <summary>What is still to be done comes first, by its day.</summary>
+    internal static IReadOnlyList<TaskItem> InOrder(IEnumerable<TaskItem> tasks) =>
+        [.. tasks.OrderBy(task => task.Done).ThenBy(task => task.Due ?? DateOnly.MaxValue).ThenBy(task => task.Title)];
+}
+
+/// <summary>Keeps the tasks as long as the service runs.</summary>
+public sealed class MemoryTaskStore : ITaskStore
+{
+    private readonly ConcurrentDictionary<Guid, TaskItem> _tasks = new();
+
+    public string Name => "memory";
+    public Task PrepareAsync(CancellationToken cancel) => Task.CompletedTask;
+    public Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancel) =>
+        Task.FromResult(Stores.InOrder(_tasks.Values));
+    public Task<TaskItem?> FindAsync(Guid id, CancellationToken cancel) =>
+        Task.FromResult(_tasks.GetValueOrDefault(id));
+    public Task SaveAsync(TaskItem task, CancellationToken cancel)
+    {
+        _tasks[task.Id] = task;
+        return Task.CompletedTask;
+    }
+    public Task<bool> RemoveAsync(Guid id, CancellationToken cancel) => Task.FromResult(_tasks.TryRemove(id, out _));
+}
+{{#postgres}}
+
+/// <summary>Keeps the tasks in a table of PostgreSQL.</summary>
+public sealed class PostgresTaskStore(string address) : ITaskStore, IAsyncDisposable
+{
+    private readonly NpgsqlDataSource _database = NpgsqlDataSource.Create(address);
+
+    public string Name => "PostgreSQL";
+
+    public async Task PrepareAsync(CancellationToken cancel)
+    {
+        await using var command = _database.CreateCommand("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id uuid PRIMARY KEY,
+                title varchar(200) NOT NULL,
+                due date,
+                done boolean NOT NULL DEFAULT false)
+            """);
+        await command.ExecuteNonQueryAsync(cancel);
+    }
+
+    public async Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancel)
+    {
+        await using var command = _database.CreateCommand("SELECT id, title, due, done FROM tasks");
+        return Stores.InOrder(await ReadAsync(command, cancel));
+    }
+
+    public async Task<TaskItem?> FindAsync(Guid id, CancellationToken cancel)
+    {
+        await using var command = _database.CreateCommand("SELECT id, title, due, done FROM tasks WHERE id = $1");
+        command.Parameters.AddWithValue(id);
+        return (await ReadAsync(command, cancel)).SingleOrDefault();
+    }
+
+    public async Task SaveAsync(TaskItem task, CancellationToken cancel)
+    {
+        await using var command = _database.CreateCommand("""
+            INSERT INTO tasks (id, title, due, done) VALUES ($1, $2, $3, $4)
+            ON CONFLICT (id) DO UPDATE SET title = excluded.title, due = excluded.due, done = excluded.done
+            """);
+        command.Parameters.AddWithValue(task.Id);
+        command.Parameters.AddWithValue(task.Title);
+        command.Parameters.Add(new NpgsqlParameter { Value = (object?)task.Due ?? DBNull.Value, DataTypeName = "date" });
+        command.Parameters.AddWithValue(task.Done);
+        await command.ExecuteNonQueryAsync(cancel);
+    }
+
+    public async Task<bool> RemoveAsync(Guid id, CancellationToken cancel)
+    {
+        await using var command = _database.CreateCommand("DELETE FROM tasks WHERE id = $1");
+        command.Parameters.AddWithValue(id);
+        return await command.ExecuteNonQueryAsync(cancel) > 0;
+    }
+
+    public ValueTask DisposeAsync() => _database.DisposeAsync();
+
+    private static async Task<List<TaskItem>> ReadAsync(NpgsqlCommand command, CancellationToken cancel)
+    {
+        var tasks = new List<TaskItem>();
+        await using var row = await command.ExecuteReaderAsync(cancel);
+        while (await row.ReadAsync(cancel))
+        {
+            var due = await row.IsDBNullAsync(2, cancel) ? (DateOnly?)null : row.GetFieldValue<DateOnly>(2);
+            tasks.Add(new TaskItem(row.GetGuid(0), row.GetString(1), due, row.GetBoolean(3)));
+        }
+        return tasks;
+    }
+}
+{{/}}
+{{#sqlserver}}
+
+/// <summary>Keeps the tasks in a table of SQL Server.</summary>
+public sealed class SqlServerTaskStore(string address) : ITaskStore
+{
+    public string Name => "SQL Server";
+
+    public Task PrepareAsync(CancellationToken cancel) => ExecuteAsync("""
+        IF OBJECT_ID('tasks') IS NULL
+            CREATE TABLE tasks (
+                id uniqueidentifier PRIMARY KEY,
+                title nvarchar(200) NOT NULL,
+                due date,
+                done bit NOT NULL DEFAULT 0)
+        """, null, cancel);
+
+    public async Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancel) =>
+        Stores.InOrder(await ReadAsync("SELECT id, title, due, done FROM tasks", null, cancel));
+
+    public async Task<TaskItem?> FindAsync(Guid id, CancellationToken cancel) =>
+        (await ReadAsync("SELECT id, title, due, done FROM tasks WHERE id = @id", id, cancel)).SingleOrDefault();
+
+    public Task SaveAsync(TaskItem task, CancellationToken cancel) => ExecuteAsync("""
+        UPDATE tasks SET title = @title, due = @due, done = @done WHERE id = @id;
+        IF @@ROWCOUNT = 0
+            INSERT INTO tasks (id, title, due, done) VALUES (@id, @title, @due, @done);
+        """, command =>
+        {
+            command.Parameters.AddWithValue("@id", task.Id);
+            command.Parameters.AddWithValue("@title", task.Title);
+            command.Parameters.AddWithValue("@due", (object?)task.Due ?? DBNull.Value);
+            command.Parameters.AddWithValue("@done", task.Done);
+        }, cancel);
+
+    public async Task<bool> RemoveAsync(Guid id, CancellationToken cancel) =>
+        await ExecuteAsync(
+            "DELETE FROM tasks WHERE id = @id", command => command.Parameters.AddWithValue("@id", id), cancel) > 0;
+
+    private async Task<int> ExecuteAsync(string sql, Action<SqlCommand>? fill, CancellationToken cancel)
+    {
+        await using var connection = new SqlConnection(address);
+        await connection.OpenAsync(cancel);
+        await using var command = new SqlCommand(sql, connection);
+        fill?.Invoke(command);
+        return await command.ExecuteNonQueryAsync(cancel);
+    }
+
+    private async Task<List<TaskItem>> ReadAsync(string sql, Guid? id, CancellationToken cancel)
+    {
+        await using var connection = new SqlConnection(address);
+        await connection.OpenAsync(cancel);
+        await using var command = new SqlCommand(sql, connection);
+        if (id is { } one)
+        {
+            command.Parameters.AddWithValue("@id", one);
+        }
+        var tasks = new List<TaskItem>();
+        await using var row = await command.ExecuteReaderAsync(cancel);
+        while (await row.ReadAsync(cancel))
+        {
+            var due = await row.IsDBNullAsync(2, cancel) ? (DateOnly?)null : row.GetFieldValue<DateOnly>(2);
+            tasks.Add(new TaskItem(row.GetGuid(0), row.GetString(1), due, row.GetBoolean(3)));
+        }
+        return tasks;
+    }
+}
+{{/}}
+{{#mongodb}}
+
+/// <summary>Keeps the tasks in a collection of MongoDB.</summary>
+public sealed class MongoTaskStore(string address) : ITaskStore
+{
+    private readonly IMongoCollection<Kept> _tasks = new MongoClient(address)
+        .GetDatabase(MongoUrl.Create(address).DatabaseName ?? "tasks")
+        .GetCollection<Kept>("tasks");
+
+    public string Name => "MongoDB";
+
+    public Task PrepareAsync(CancellationToken cancel) => Task.CompletedTask;
+
+    public async Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancel) =>
+        Stores.InOrder((await _tasks.Find(FilterDefinition<Kept>.Empty).ToListAsync(cancel)).Select(kept => kept.AsTask()));
+
+    public async Task<TaskItem?> FindAsync(Guid id, CancellationToken cancel) =>
+        (await _tasks.Find(kept => kept.Id == id.ToString()).SingleOrDefaultAsync(cancel))?.AsTask();
+
+    public Task SaveAsync(TaskItem task, CancellationToken cancel) => _tasks.ReplaceOneAsync(
+        kept => kept.Id == task.Id.ToString(), Kept.From(task), new ReplaceOptions { IsUpsert = true }, cancel);
+
+    public async Task<bool> RemoveAsync(Guid id, CancellationToken cancel) =>
+        (await _tasks.DeleteOneAsync(kept => kept.Id == id.ToString(), cancel)).DeletedCount > 0;
+
+    /// <summary>A task as a document: its id and its day as text, which every language reads the same.</summary>
+    private sealed record Kept(
+        [property: BsonId, BsonRepresentation(BsonType.String)] string Id,
+        [property: BsonElement("title")] string Title,
+        [property: BsonElement("due")] string? Due,
+        [property: BsonElement("done")] bool Done)
+    {
+        public static Kept From(TaskItem task) =>
+            new(task.Id.ToString(), task.Title, task.Due?.ToString("yyyy-MM-dd"), task.Done);
+        public TaskItem AsTask() => new(Guid.Parse(Id), Title, Due is null ? null : DateOnly.Parse(Due), Done);
+    }
+}
+{{/}}

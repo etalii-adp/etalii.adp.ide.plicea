@@ -1,0 +1,10 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { TaskList, type Task } from './task-list.ts';
+
+/** The tasks of a file, as JSON. A file that is not there yet holds none. */
+export const readTasks = (path: string): TaskList =>
+  new TaskList(existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Task[]) : []);
+
+export function writeTasks(path: string, tasks: TaskList): void {
+  writeFileSync(path, `${JSON.stringify(tasks.all, null, 2)}\n`);
+}

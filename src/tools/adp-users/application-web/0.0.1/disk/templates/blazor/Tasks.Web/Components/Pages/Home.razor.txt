@@ -1,0 +1,80 @@
+@page "/"
+@inject TasksClient Tasks
+
+<main>
+    <h1>Tasks</h1>
+    <form class="new-task" @onsubmit="AddAsync">
+        <label>
+            What has to be done
+            <input @bind="_title" />
+        </label>
+        <label>
+            By
+            <input type="date" @bind="_due" />
+        </label>
+        <button type="submit">Add</button>
+    </form>
+    @if (_problem is not null)
+    {
+        <p class="problem" role="alert">@_problem</p>
+    }
+    @if (_tasks.Count == 0)
+    {
+        <p>Nothing to do.</p>
+    }
+    else
+    {
+        <ul class="tasks">
+            @foreach (var task in _tasks)
+            {
+                <li @key="task.Id" class="@(task.Done ? "done" : task.IsLate(Today) ? "late" : "")">
+                    <span class="title">@task.Title</span>
+                    @if (task.Due is { } due)
+                    {
+                        <span class="due">by @due.ToString("d MMMM yyyy")</span>
+                    }
+                    @if (!task.Done)
+                    {
+                        <button type="button" aria-label="Finish @task.Title"
+                                @onclick="() => RunAsync(() => Tasks.FinishAsync(task.Id))">Done</button>
+                    }
+                    <button type="button" aria-label="Remove @task.Title"
+                            @onclick="() => RunAsync(() => Tasks.RemoveAsync(task.Id))">Remove</button>
+                </li>
+            }
+        </ul>
+    }
+</main>
+
+@code {
+    private IReadOnlyList<TaskItem> _tasks = [];
+    private string? _problem;
+    private string _title = "";
+    private DateOnly? _due;
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    protected override Task OnInitializedAsync() => RunAsync(() => Task.CompletedTask);
+
+    private Task AddAsync() => RunAsync(async () =>
+    {
+        await Tasks.AddAsync(_title, _due);
+        _title = "";
+        _due = null;
+    });
+
+    /* does something, and shows the tasks as they are then */
+    private async Task RunAsync(Func<Task> does)
+    {
+        try
+        {
+            await does();
+            _tasks = await Tasks.ListAsync();
+            _problem = null;
+        }
+        catch (TasksException error)
+        {
+            _problem = error.Message;
+        }
+    }
+}

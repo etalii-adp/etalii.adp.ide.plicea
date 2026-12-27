@@ -1,0 +1,22 @@
+namespace Tasks.Domain;
+
+/// <summary>Where the tasks are kept.</summary>
+public interface ITaskStore
+{
+    /// <summary>What it is called where the service says how it is.</summary>
+    string Name { get; }
+
+    /// <summary>Makes what it keeps the tasks in, where that is not there yet.</summary>
+    Task PrepareAsync(CancellationToken cancel);
+
+    /// <summary>Every task: first what is still to be done, by its day.</summary>
+    Task<IReadOnlyList<TaskItem>> ListAsync(CancellationToken cancel);
+
+    Task<TaskItem?> FindAsync(Guid id, CancellationToken cancel);
+
+    /// <summary>Keeps a new task, or the changes of one that is there.</summary>
+    Task SaveAsync(TaskItem task, CancellationToken cancel);
+
+    /// <summary>Whether there was such a task to remove.</summary>
+    Task<bool> RemoveAsync(Guid id, CancellationToken cancel);
+}

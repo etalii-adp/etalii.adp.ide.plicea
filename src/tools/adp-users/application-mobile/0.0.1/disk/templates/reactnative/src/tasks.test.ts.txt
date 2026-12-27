@@ -1,0 +1,18 @@
+import { expect, test, vi } from 'vitest';
+import { addTask, isLate } from './tasks';
+
+vi.mock('./service', () => ({ SERVICE: 'http://service' }));
+
+const task = { id: '1', title: 'Call the plumber', due: '2026-05-01', done: false };
+
+test('a task is late once its day has passed and it is not done', () => {
+  expect(isLate(task, '2026-05-01')).toBe(false);
+  expect(isLate(task, '2026-05-02')).toBe(true);
+  expect(isLate({ ...task, done: true }, '2026-05-02')).toBe(false);
+  expect(isLate({ ...task, due: null }, '2026-05-02')).toBe(false);
+});
+
+test('what the service refuses is said in its words', async () => {
+  vi.stubGlobal('fetch', async () => Response.json({ error: 'A task needs a title.' }, { status: 400 }));
+  await expect(addTask('', '')).rejects.toThrow('A task needs a title.');
+});

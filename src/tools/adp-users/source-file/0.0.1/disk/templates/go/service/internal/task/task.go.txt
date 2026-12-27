@@ -1,0 +1,92 @@
+// Package task holds what a task is and the rules it keeps.
+package task
+
+import (
+	"cmp"
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+)
+
+const longestTitle = 200
+
+// What a task refuses.
+var (
+	ErrNoTitle     = errors.New("A task needs a title.")
+	ErrLongTitle   = fmt.Errorf("A title has at most %d characters.", longestTitle)
+	ErrAlreadyDone = errors.New("This task is done already.")
+)
+
+// Day is a day without a time, written as 2030-05-01.
+type Day string
+
+// DayOf is the day of a moment.
+func DayOf(moment time.Time) Day { return Day(moment.Format(time.DateOnly)) }
+
+// UnmarshalText reads a day, and refuses what is none.
+func (day *Day) UnmarshalText(text []byte) error {
+	if _, err := time.Parse(time.DateOnly, string(text)); err != nil {
+		return fmt.Errorf("%q is not a day: write one as 2030-05-01.", text)
+	}
+	*day = Day(text)
+	return nil
+}
+
+// Task is something that has to be done, perhaps by a day.
+type Task struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	Due   *Day   `json:"due"`
+	Done  bool   `json:"done"`
+}
+
+// New makes a task, which is not done yet. It needs a title.
+func New(title string, due *Day) (Task, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return Task{}, ErrNoTitle
+	}
+	if utf8.RuneCountInString(title) > longestTitle {
+		return Task{}, ErrLongTitle
+	}
+	return Task{ID: newID(), Title: title, Due: due}, nil
+}
+
+// Finish gives the same task, done. A task is finished once.
+func (task Task) Finish() (Task, error) {
+	if task.Done {
+		return task, ErrAlreadyDone
+	}
+	task.Done = true
+	return task, nil
+}
+
+// Sort puts what is still to be done first, by its day.
+func Sort(tasks []Task) {
+	slices.SortFunc(tasks, func(a, b Task) int {
+		return cmp.Or(cmp.Compare(order(a), order(b)), cmp.Compare(a.Title, b.Title))
+	})
+}
+
+func order(task Task) string {
+	done, due := "0", "9999"
+	if task.Done {
+		done = "1"
+	}
+	if task.Due != nil {
+		due = string(*task.Due)
+	}
+	return done + due
+}
+
+// newID makes a random UUID.
+func newID() string {
+	var id [16]byte
+	rand.Read(id[:])
+	id[6], id[8] = id[6]&0x0f|0x40, id[8]&0x3f|0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", id[:4], id[4:6], id[6:8], id[8:10], id[10:])
+}

@@ -1,0 +1,22 @@
+package com.example.tasktool.core;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Reads and writes the tasks as JSON. A file that is not there yet holds none. */
+public final class TaskFile {
+    private static final JsonMapper JSON = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
+
+    private TaskFile() {}
+
+    public static TaskList read(Path file) {
+        return new TaskList(Files.exists(file) ? List.of(JSON.readValue(file, Task[].class)) : List.of());
+    }
+
+    public static void write(Path file, TaskList tasks) {
+        JSON.writeValue(file, tasks.inOrder());
+    }
+}

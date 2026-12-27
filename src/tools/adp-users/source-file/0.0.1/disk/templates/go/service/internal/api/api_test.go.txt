@@ -1,0 +1,60 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"example.com/tasks/internal/announce"
+	"example.com/tasks/internal/store"
+	"example.com/tasks/internal/task"
+)
+
+// call asks the service, with the tasks in memory, and reads its answer.
+func call(t *testing.T, service http.Handler, method, path, body string, status int) string {
+	t.Helper()
+	answer := httptest.NewRecorder()
+	service.ServeHTTP(answer, httptest.NewRequest(method, path, strings.NewReader(body)))
+	if answer.Code != status {
+		t.Fatalf("%s %s answers %d %s", method, path, answer.Code, answer.Body)
+	}
+	return answer.Body.String()
+}
+
+func service(t *testing.T) http.Handler {
+	t.Helper()
+	tasks, err := store.At(t.Context(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	announcer, err := announce.At("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return New(tasks, announcer, "*")
+}
+
+func TestATaskIsAddedFinishedAndRemoved(t *testing.T) {
+	service := service(t)
+	var added task.Task
+	body := call(t, service, "POST", "/api/tasks", `{"title":"Water the plants","due":"2030-05-01"}`, http.StatusCreated)
+	if err := json.Unmarshal([]byte(body), &added); err != nil {
+		t.Fatal(err)
+	}
+	if list := call(t, service, "GET", "/api/tasks", "", http.StatusOK); !strings.Contains(list, added.ID) {
+		t.Errorf("the task is not in %s", list)
+	}
+	call(t, service, "POST", "/api/tasks/"+added.ID+"/finish", "", http.StatusOK)
+	call(t, service, "POST", "/api/tasks/"+added.ID+"/finish", "", http.StatusConflict)
+	call(t, service, "DELETE", "/api/tasks/"+added.ID, "", http.StatusNoContent)
+	call(t, service, "DELETE", "/api/tasks/"+added.ID, "", http.StatusNotFound)
+}
+
+func TestATaskWithoutATitleIsRefusedInWords(t *testing.T) {
+	body := call(t, service(t), "POST", "/api/tasks", `{"title":""}`, http.StatusBadRequest)
+	if strings.TrimSpace(body) != `{"error":"A task needs a title."}` {
+		t.Errorf("it says %s", body)
+	}
+}

@@ -11,7 +11,7 @@ export const wizard = {
       at: 4,
     },
   ],
-  recipes: ({ all, item, group }) => [
+  recipes: ({ all, begun, group }) => [
     {
       id: 'quality-validation',
       name: 'Sign-off procedures',
@@ -19,7 +19,24 @@ export const wizard = {
       sizes: all,
       needs: ['validation'],
       about: 'Checks a person carries out and signs off before a release.',
-      elements: [group('Procedures', ['procedure'], [item('Release checklist', 'procedure')])],
+      elements: [
+        group(
+          'Procedures',
+          ['procedure'],
+          [
+            begun('Release checklist', 'procedure', {
+              rows: [
+                ['Every test passes on what is released', 'Not run', 'Development'],
+                ['The API answers as its REST client expects, on staging', 'Not run', 'QA'],
+                ['The database has a backup of today', 'Not run', 'Operations'],
+                ['The way back to the version before is known', 'Not run', 'Operations'],
+                ['Sign off', 'Not run', 'Release manager'],
+              ],
+              lastRun: 'not run yet',
+            }),
+          ],
+        ),
+      ],
       at: 59,
     },
   ],

@@ -1,6 +1,7 @@
 /* What a mobile app brings to the New Project wizard: the technologies of a mobile app, and an app of each, in the
    Mobile area. */
-import type { WizardElement, WizardMaking, WizardPart } from '../../../../../core/platform/kind';
+import type { WizardPart, WizardTemplate } from '../../../../../core/platform/kind';
+import { texts } from 'folder-texts:./templates';
 
 const MOBILE = [
   ['reactnative', 'React Native', 'One app for iOS and Android, in TypeScript'],
@@ -9,23 +10,52 @@ const MOBILE = [
   ['swift', 'Swift', 'An app for iOS'],
   ['kotlin', 'Kotlin', 'An app for Android'],
 ] as const;
-const screens = ({ item, group }: WizardMaking): WizardElement[] => [
-  group('Screens', ['page'], [item('Home', 'page'), item('Sign in', 'page'), item('Settings', 'page')]),
-  group('Components', ['component'], [item('Header', 'component'), item('Footer', 'component')]),
-  item('Theme', 'theme'),
-];
+/* what each is made in, for the tools of its projects */
+const PROJECTS = {
+  reactnative: {
+    name: 'Tasks',
+    folder: 'tasks-app',
+    tools: { '': ['adp/code-nodejs-tests'] },
+    ignores: ['node_modules/', '.expo/', 'dist/', '.env.local'],
+  },
+  flutter: {
+    name: 'Tasks',
+    folder: 'tasks_app',
+    ignores: ['.dart_tool/', 'build/', '.idea/', '.flutter-plugins-dependencies'],
+  },
+  maui: {
+    name: 'Tasks',
+    folder: 'Tasks.Mobile',
+    tools: { 'Tasks.Mobile.Tests': ['adp/code-net-tests-xunit'] },
+    ignores: ['bin/', 'obj/', '.vs/', '*.user'],
+  },
+  swift: { name: 'Tasks', folder: 'tasks-ios', ignores: ['.build/', '.swiftpm/', 'xcuserdata/'] },
+  kotlin: {
+    name: 'Tasks',
+    folder: 'tasks-android',
+    ignores: ['.gradle/', '.kotlin/', '.idea/', 'build/', 'local.properties'],
+  },
+} as const satisfies Record<(typeof MOBILE)[number][0], Omit<WizardTemplate, 'from'>>;
 
 export const wizard = {
   options: MOBILE.map(([id, label, about], at) => ({ question: 'mobile', id, label, about, at })),
-  recipes: making =>
+  recipes: ({ level, template }) =>
     MOBILE.map(([id, label], at) => ({
       id: 'mobile-' + id,
       name: `${label} app`,
       area: 'Mobile',
       sizes: ['mobile', 'platform'],
       needs: [id],
-      about: 'A mobile app: its screens, the components they are made of, and its theme.',
-      elements: [making.level(`${label} app`, 'mobileapp', ['group', 'page', 'component', 'theme'], screens(making))],
+      about:
+        'A mobile app that shows the tasks of the service, adds one, finishes one and removes one, with its tests.',
+      elements: [
+        level(
+          `${label} app`,
+          'mobileapp',
+          ['group', 'page', 'component', 'theme'],
+          [template(texts, { from: id, ...PROJECTS[id] })],
+        ),
+      ],
       at: 23 + at,
     })),
 } satisfies WizardPart;

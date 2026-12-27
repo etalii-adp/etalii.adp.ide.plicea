@@ -1,0 +1,9 @@
+# The service does not answer
+
+What to do when `GET /health` gives no answer, or another than 200.
+
+1. **See whether it runs.** Look at its last lines of output. It stops at once when `DATABASE_URL` or `MESSAGING_URL` names something it cannot use, and says which.
+2. **See whether what it needs runs.** On your own computer that is `docker compose ps` in the folder of the database and of the messaging.
+3. **See what changed.** When it went wrong just after a release, go back to the version before first, and look for the reason after that.
+4. **Start it again**, one copy at a time, and wait for `GET /health` of each.
+5. **Write down what it was**, and change this page where it did not help.

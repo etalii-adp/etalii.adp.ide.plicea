@@ -1,0 +1,78 @@
+"""The endpoints of the service."""
+
+from datetime import date
+from uuid import UUID
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from tasks_domain import Task, TaskAlreadyDone, TaskRefused, TaskStore
+
+from .announcer import Announcer
+
+
+class NewTask(BaseModel):
+    """What a new task is made of."""
+
+    title: str | None = None
+    due: date | None = None
+
+
+class NoSuchTask(Exception):
+    """There is no task of that id."""
+
+
+def refusal(status: int, error: str) -> JSONResponse:
+    return JSONResponse({"error": error}, status)
+
+
+def api_of(store: TaskStore, announcer: Announcer, origin: str) -> FastAPI:
+    """The service on a store."""
+    api = FastAPI(title="Tasks")
+    api.add_middleware(CORSMiddleware, allow_origins=[origin], allow_methods=["*"], allow_headers=["*"])
+
+    @api.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "keeps": store.name}
+
+    @api.get("/api/tasks")
+    def list_tasks() -> list[Task]:
+        return store.list()
+
+    @api.post("/api/tasks", status_code=201)
+    def add_task(asked: NewTask) -> Task:
+        task = Task.create(asked.title, asked.due)
+        store.save(task)
+        announcer.say("TaskAdded", task)
+        return task
+
+    @api.post("/api/tasks/{id}/finish")
+    def finish_task(id: UUID) -> Task:
+        task = store.find(id)
+        if task is None:
+            raise NoSuchTask
+        done = task.finish()
+        store.save(done)
+        announcer.say("TaskFinished", done)
+        return done
+
+    @api.delete("/api/tasks/{id}", status_code=204)
+    def remove_task(id: UUID) -> None:
+        if not store.remove(id):
+            raise NoSuchTask
+
+    @api.exception_handler(TaskRefused)
+    def refused(_request: Request, error: TaskRefused) -> JSONResponse:
+        return refusal(409 if isinstance(error, TaskAlreadyDone) else 400, str(error))
+
+    @api.exception_handler(NoSuchTask)
+    def no_such_task(_request: Request, _error: NoSuchTask) -> JSONResponse:
+        return refusal(404, "There is no such task.")
+
+    @api.exception_handler(RequestValidationError)
+    def not_understood(_request: Request, error: RequestValidationError) -> JSONResponse:
+        return refusal(400, "; ".join(one["msg"] for one in error.errors()))
+
+    return api

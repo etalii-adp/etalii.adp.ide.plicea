@@ -1,0 +1,11 @@
+# Build from this folder: docker build -t tasks-service .
+FROM rust:1-slim AS build
+WORKDIR /source
+COPY . .
+RUN cargo build --release
+
+FROM gcr.io/distroless/cc-debian13:nonroot
+COPY --from=build /source/target/release/tasks-service /tasks-service
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["/tasks-service"]

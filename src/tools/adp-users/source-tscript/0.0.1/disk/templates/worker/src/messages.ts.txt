@@ -1,0 +1,50 @@
+import type { Task } from './late.ts';
+
+/** What the Tasks service tells of a task. */
+export interface TaskMessage {
+  readonly type: 'TaskAdded' | 'TaskFinished';
+  readonly task: Task;
+}
+
+/** Hears what happened to a task, where there is messaging (MESSAGING_URL). Do in heard what has to follow from it. */
+export async function listen(address: string | undefined, heard: (message: TaskMessage) => void): Promise<void> {
+  if (!address) {
+    return;
+  }
+{{#kafka}}
+  if (address.startsWith('kafka://')) {
+    const { Kafka } = (await import('kafkajs')).default;
+    const kafka = new Kafka({ clientId: 'reminders', brokers: [address.slice('kafka://'.length)] });
+    const admin = kafka.admin();
+    await admin.connect();
+    await admin.createTopics({ topics: [{ topic: 'tasks' }] });
+    await admin.disconnect();
+    const consumer = kafka.consumer({ groupId: 'reminders' });
+    await consumer.connect();
+    await consumer.subscribe({ topic: 'tasks', fromBeginning: true });
+    await consumer.run({
+      eachMessage: async ({ message }) => {
+        heard(JSON.parse(String(message.value)) as TaskMessage);
+      },
+    });
+    return;
+  }
+{{/}}
+{{#rabbitmq}}
+  if (address.startsWith('amqp')) {
+    const { connect } = await import('amqplib');
+    const channel = await (await connect(address)).createChannel();
+    await channel.assertExchange('tasks', 'fanout', { durable: true });
+    await channel.assertQueue('reminders', { durable: true });
+    await channel.bindQueue('reminders', 'tasks', '');
+    await channel.consume('reminders', message => {
+      if (message) {
+        heard(JSON.parse(message.content.toString()) as TaskMessage);
+        channel.ack(message);
+      }
+    });
+    return;
+  }
+{{/}}
+  throw new Error('MESSAGING_URL names messaging this worker cannot use.');
+}

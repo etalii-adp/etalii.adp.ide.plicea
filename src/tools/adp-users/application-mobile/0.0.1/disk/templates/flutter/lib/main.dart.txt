@@ -1,0 +1,36 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tasks_client/tasks_client.dart';
+
+import 'tasks_screen.dart';
+
+const _named = String.fromEnvironment('TASKS_URL');
+
+/// Where the Tasks service is. An Android emulator calls the computer it runs on 10.0.2.2.
+Uri get _service {
+  final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  return Uri.parse(
+    _named.isNotEmpty
+        ? _named
+        : 'http://${android ? '10.0.2.2' : 'localhost'}:{{api}}',
+  );
+}
+
+void main() => runApp(TasksApp(client: TasksClient(_service)));
+
+class TasksApp extends StatelessWidget {
+  const TasksApp({super.key, required this.client});
+
+  final TasksClient client;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Tasks',
+    theme: ThemeData(colorSchemeSeed: const Color(0xFF1F6FEB)),
+    darkTheme: ThemeData(
+      colorSchemeSeed: const Color(0xFF1F6FEB),
+      brightness: Brightness.dark,
+    ),
+    home: TasksScreen(client: client),
+  );
+}

@@ -1,0 +1,20 @@
+<script setup lang="ts">
+import { type Task, dayInWords, isLate } from '../tasks';
+
+defineProps<{ tasks: readonly Task[] }>();
+defineEmits<{ finish: [task: Task]; remove: [task: Task] }>();
+</script>
+
+<template>
+  <p v-if="!tasks.length">Nothing to do.</p>
+  <ul v-else class="tasks">
+    <li v-for="task in tasks" :key="task.id" :class="{ done: task.done, late: isLate(task) }">
+      <span class="title">{{ task.title }}</span>
+      <span v-if="task.due" class="due">by {{ dayInWords(task.due) }}</span>
+      <button v-if="!task.done" type="button" :aria-label="`Finish ${task.title}`" @click="$emit('finish', task)">
+        Done
+      </button>
+      <button type="button" :aria-label="`Remove ${task.title}`" @click="$emit('remove', task)">Remove</button>
+    </li>
+  </ul>
+</template>

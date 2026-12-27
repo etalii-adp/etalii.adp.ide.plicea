@@ -1,0 +1,7 @@
+# Where the Tasks service is, and where the worker hears what happened to a task (nowhere without an address).
+reminders.service=${TASKS_URL:http://localhost:{{api}}}
+reminders.messaging=${MESSAGING_URL:}
+spring.main.banner-mode=off
+{{#kafka}}
+logging.level.org.apache.kafka=warn
+{{/}}

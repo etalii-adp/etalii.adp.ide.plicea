@@ -1,0 +1,66 @@
+/* The addresses of the site: the page of the tasks, and what its forms send. */
+import { readFile } from 'node:fs/promises';
+import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
+import { text } from 'node:stream/consumers';
+import { type Asked, pageOf } from './page.ts';
+import type { Tasks } from './tasks.ts';
+
+const NOTHING: Asked = { title: '', due: '' };
+
+export function siteOf(tasks: Tasks): Server {
+  const show = async (answer: ServerResponse, asked = NOTHING, problem = ''): Promise<void> => {
+    let list: Awaited<ReturnType<Tasks['list']>> = [];
+    try {
+      list = await tasks.list();
+    } catch (error) {
+      problem ||= wordsOf(error);
+    }
+    answer.writeHead(problem ? 422 : 200, { 'content-type': 'text/html; charset=utf-8' });
+    answer.end(pageOf(list, asked, problem));
+  };
+
+  /* what a form sends, by its address; the page is asked again after it, so that a reload sends nothing twice */
+  const does = async (request: IncomingMessage, answer: ServerResponse): Promise<void> => {
+    const form = new URLSearchParams(await text(request));
+    const said = (name: string): string => form.get(name) ?? '';
+    try {
+      if (request.url === '/add') {
+        await tasks.add(said('title'), said('due'));
+      } else if (request.url === '/finish') {
+        await tasks.finish(said('id'));
+      } else if (request.url === '/remove') {
+        await tasks.remove(said('id'));
+      }
+      answer.writeHead(303, { location: '/' }).end();
+    } catch (error) {
+      await show(answer, { title: said('title'), due: said('due') }, wordsOf(error));
+    }
+  };
+
+  const route = async (request: IncomingMessage, answer: ServerResponse): Promise<void> => {
+    if (request.method === 'POST') {
+      /* a form of another site may not change the tasks of who visits it */
+      if (request.headers['sec-fetch-site'] === 'cross-site') {
+        answer.writeHead(403).end();
+        return;
+      }
+      await does(request, answer);
+    } else if (request.url === '/styles.css') {
+      const styles = await readFile(new URL('../public/styles.css', import.meta.url));
+      answer.writeHead(200, { 'content-type': 'text/css; charset=utf-8' }).end(styles);
+    } else if (request.url === '/') {
+      await show(answer);
+    } else {
+      answer.writeHead(404, { 'content-type': 'text/plain' }).end('There is no such page.');
+    }
+  };
+
+  return createServer((request, answer) => {
+    route(request, answer).catch((error: unknown) => {
+      console.error(error);
+      answer.writeHead(500, { 'content-type': 'text/plain' }).end('The page could not be made.');
+    });
+  });
+}
+
+const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
