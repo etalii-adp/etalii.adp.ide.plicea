@@ -1,0 +1,44 @@
+@page "/"
+@inject IShelf Shelf
+@inject BookingForm Form
+@inject INotices Notices
+
+<main>
+    <h1>Shared wheels</h1>
+    <p>Three cargo bikes, one neighbourhood. Take one for an hour.</p>
+    @foreach (var notice in Notices.All)
+    {
+        <p class="notice">@notice</p>
+    }
+    <div class="bikes">
+        @foreach (var bike in _bikes)
+        {
+            <form class="bike" method="post" @formname="@bike.Id" @onsubmit="BookAsync">
+                <AntiforgeryToken />
+                <svg viewBox="0 0 150 70" class="@bike.Id">
+                    <circle cx="26" cy="50" r="16" /><circle cx="122" cy="50" r="16" />
+                    <path d="M44 48h34l-6-26H36zM78 48h22l22 2-18-30M100 48l6-28M94 18h20M72 22l-6-12h-8" />
+                </svg>
+                <h2>@bike.Name</h2>
+                <div>@bike.Street, €@bike.PricePerHour.ToString("0.00") an hour</div>
+                <input type="hidden" name="BikeId" value="@bike.Id" />
+                <input name="Neighbour" placeholder="Your name" required />
+                <button>Book for an hour</button>
+            </form>
+        }
+    </div>
+</main>
+
+@code {
+    private IReadOnlyList<Bike> _bikes = [];
+
+    [SupplyParameterFromForm]
+    private string? BikeId { get; set; }
+
+    [SupplyParameterFromForm]
+    private string? Neighbour { get; set; }
+
+    protected override async Task OnInitializedAsync() => _bikes = await Shelf.BikesAsync(CancellationToken.None);
+
+    private Task BookAsync() => Form.BookAsync(BikeId ?? "", Neighbour ?? "", 1, CancellationToken.None);
+}

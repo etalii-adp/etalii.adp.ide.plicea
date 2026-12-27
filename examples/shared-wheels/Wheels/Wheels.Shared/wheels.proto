@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package wheels;
+
+option csharp_namespace = "Wheels.Shared.Grpc";
+
+import "google/protobuf/timestamp.proto";
+
+service WheelsService {
+  rpc ListBikes (ListBikesRequest) returns (ListBikesReply);
+  rpc Book (BookRequest) returns (BookReply);
+  // Asked by the lock on the bike itself.
+  rpc OpenLock (OpenLockRequest) returns (OpenLockReply);
+}
+
+message ListBikesRequest {}
+
+message BikeMessage {
+  string id = 1;
+  string name = 2;
+  string street = 3;
+  double price_per_hour = 4;
+}
+
+message ListBikesReply {
+  repeated BikeMessage bikes = 1;
+}
+
+message BookRequest {
+  string bike_id = 1;
+  string neighbour = 2;
+  google.protobuf.Timestamp from = 3;
+  google.protobuf.Timestamp until = 4;
+}
+
+message BookReply {
+  string booking_id = 1;
+  double price = 2;
+  string refused = 3;
+}
+
+message OpenLockRequest {
+  string bike_id = 1;
+  string neighbour = 2;
+}
+
+message OpenLockReply {
+  bool opened = 1;
+  string reason = 2;
+}

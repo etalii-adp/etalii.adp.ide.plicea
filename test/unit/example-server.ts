@@ -111,6 +111,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/the-ai-wave',
       'examples/ai-act-check',
       'examples/one-ocean',
+      'examples/shared-wheels',
     ],
     commit: '',
     userPortal: '../',

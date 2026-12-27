@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Shared wheels</title>
+    <style>
+        body { margin: 0; font: 20px/1.5 system-ui, sans-serif; background: #f4f1ea; color: #22302b; }
+        main { max-width: 1040px; margin: 0 auto; padding: 48px 32px; }
+        h1 { font-size: 52px; margin: 0; }
+        .bikes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0; }
+        .bike { background: white; border-radius: 16px; padding: 24px; }
+        .bike h2 { margin: 0; }
+        svg { width: 100%; fill: none; stroke: #7a5c1f; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+        .big-blue { stroke: #2766b8; }
+        .old-red { stroke: #b8392b; }
+        input, button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid #b9c2bb; box-sizing: border-box; width: 100%; margin-top: 12px; }
+        button { background: #1f7a4d; color: white; border: 0; }
+        .notice { background: #ffe9a8; border-radius: 12px; padding: 16px 24px; }
+    </style>
+</head>
+<body>
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="route"><RouteView RouteData="route" /></Found>
+    </Router>
+</body>
+</html>

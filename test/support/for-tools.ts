@@ -19,6 +19,7 @@ export {
   ONE_OCEAN,
   OPENS,
   read,
+  SHARED_WHEELS,
   typeOf,
 } from './examples';
 export { fresh, page as storesPage, until as storesUntil, type Server } from './stores';
