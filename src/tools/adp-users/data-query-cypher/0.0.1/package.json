@@ -1,0 +1,41 @@
+{
+  "name": "@etalii/adp-plicea-tool-data-query-cypher",
+  "version": "0.0.1",
+  "description": "An editor for one or more Cypher statements of a solution, checked and completed as you type.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "adp-users"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/adp-users/data-query-cypher/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/adp-users/data-query-cypher/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-designers": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
+  }
+}

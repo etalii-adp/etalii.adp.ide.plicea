@@ -24,7 +24,7 @@ import {
   addInteraction,
   addShot,
   DOES,
-  EFFECT_LABELS,
+  effectLabel,
   EFFECTS,
   emptyStory,
   findingsOf,
@@ -47,7 +47,7 @@ import {
   type Shot,
   type StoryDocument,
 } from '../story/document';
-import { eachPrim, readUsd } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
 import { timingOf } from '../usd/xform';
 import { storyMeta } from './meta';
 
@@ -236,7 +236,7 @@ export function describeStory(doc: Doc): string {
     ...(doc.effects.length ? [] : ['- none yet']),
     ...doc.effects.map(
       one =>
-        `- "${one.name}" (id ${one.id}): ${EFFECT_LABELS[one.kind] ?? one.kind} at ${one.on || 'nothing yet'}${one.color ? `, colour ${one.color}` : ''}${one.size !== undefined ? `, size ${one.size}` : ''}, ${one.shots?.length ? `in the shots ${one.shots.map(id => sayShot(doc, id)).join(', ')}` : 'in every shot'}`,
+        `- "${one.name}" (id ${one.id}): ${effectLabel(one.kind)} at ${one.on || 'nothing yet'}${one.color ? `, colour ${one.color}` : ''}${one.size !== undefined ? `, size ${one.size}` : ''}, ${one.shots?.length ? `in the shots ${one.shots.map(id => sayShot(doc, id)).join(', ')}` : 'in every shot'}`,
     ),
   ];
   const wrong = findingsOf(doc);

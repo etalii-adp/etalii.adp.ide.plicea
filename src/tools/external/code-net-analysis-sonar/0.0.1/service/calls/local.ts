@@ -113,13 +113,13 @@ export class Runner {
     this.io = output.io(io, { hides: token });
   }
 
-  get isStopped(): boolean {
+  isStopped(): boolean {
     return this.output.stopped();
   }
   /** Runs one command to its end; what it says is told as it says it. */
   async run(command: string, words: readonly string[], within: ToolRunIn): Promise<Ended> {
     const lines: string[] = [];
-    if (this.isStopped) {
+    if (this.isStopped()) {
       return { code: 1, lines };
     }
     const say = (line: string): void => {

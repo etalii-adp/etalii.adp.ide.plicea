@@ -1,9 +1,11 @@
 /* What the template toolbox.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import { type Texts, type Edited, startOfEmpty, addMark, addAfter, scoreOfTexts } from '../format/edit';
+import { type Texts, type Edited, scoreOfTexts } from '../format/settled';
+import { startOfEmpty, addAfter } from '../format/edit';
+import { addMark } from '../format/pitches-and-durations';
 import { selectedFroms } from './shared';
 import type { Pitch } from '../model/types';
-import { eventsOf } from '../model/place';
+import { eventsOf } from '../model/place-score';
 
 /* what the Toolbox says of an entry it adds: which, what is selected, and where on the page it was dropped */
 interface Adding {

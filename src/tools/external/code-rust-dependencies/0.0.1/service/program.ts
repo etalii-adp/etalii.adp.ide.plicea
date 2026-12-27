@@ -13,7 +13,8 @@ import {
   type TypeSeen,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { crateNameOf, readCargoToml } from '../../../../libraries/library-rust/0.0.1/public';
-import { readRust, type Impl, type RustModule, type RustDeclaration } from './parser';
+import { readRust } from './read-rust';
+import type { Impl, RustModule, RustDeclaration } from './parser';
 
 /* the files that say what a program is, and those with source */
 export const LOOKED = {

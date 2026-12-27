@@ -84,7 +84,7 @@ test('a text is held to the schema of the project it names, with the schemas tha
   assert.equal(held.names, '../schemas/meter.schema.json');
   assert.equal(held.schemas?.schema, 'https://project.plicea.invalid/schemas/meter.schema.json');
   assert.deepEqual(
-    held.schemas?.all.map(schema => (schema as { $id: string }).$id),
+    held.schemas.all.map(schema => (schema as { $id: string }).$id),
     [
       'https://project.plicea.invalid/schemas/meter.schema.json',
       'https://project.plicea.invalid/schemas/parts/phase.schema.json',
@@ -128,7 +128,7 @@ test('where the schema cannot be had the text is checked for its form only, and 
 test('one that comes with Plicea, a draft of JSON Schema and one fetched from the internet are each held to', async () => {
   const known = await heldTo('json', 'a.json', '{ "$schema": "https://plicea.net/schemas/one.json" }', reach());
   assert.equal(known.schemas?.schema, 'https://plicea.net/schemas/one.json');
-  assert.equal(known.schemas?.all.length, 2);
+  assert.equal(known.schemas.all.length, 2);
   const draft = await heldTo('json', 'a.json', '{ "$schema": "http://json-schema.org/draft-07/schema#" }', reach());
   assert.deepEqual(draft, { schemas: { schema: 'http://json-schema.org/draft-07/schema#', all: [] } });
   const asked: string[] = [];

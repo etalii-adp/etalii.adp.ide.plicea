@@ -139,7 +139,7 @@ test('a file its tool cannot read is an error that names it, shows as no documen
     "project.content.file(level, 'loaded-transformers.gmap')",
   );
   assert.deepEqual([file.text, file.editable], [was.slice(0, 120), true]);
-  await project.content.save(map, was, file.version ?? '', { owner: level, path: 'loaded-transformers.gmap' });
+  await project.content.save(map, was, file.version, { owner: level, path: 'loaded-transformers.gmap' });
   assert.equal(await onDisk(MAP), was);
   await until('The error to be gone', () => errors().length === 0);
   await until('The document again', () => colours(project, map) === 'red,muted,orange,purple');

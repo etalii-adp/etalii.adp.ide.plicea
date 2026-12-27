@@ -2,24 +2,7 @@
    document is asked for when a tool first needs it and kept until the backend says it changed. The documents of the
    ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places
    of the entity types. */
-import { ignored, log } from '../../log';
-import { fromBinary } from '@bufbuild/protobuf';
-import { Refused } from '../backend';
-import {
-  formsReady,
-  readDocument,
-  textFormOf,
-  writeDocument,
-  type AdpDocument,
-  type DocumentIdentity,
-} from '../../loader/documents';
-import type { TextForm } from '../../platform/disk';
-import { insideFormOf } from '../../loader/service/insides';
-import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
-import type { Event } from '../gen/adp/storage/v1/envelope_pb';
-import type { Link, ProjectCall } from '../link';
-import { Listeners } from '../listeners';
-import { SETTINGS_FILE } from '../rules';
+import { type Form, type Held, hold, unread } from './hold';
 import type {
   DeepReadonly,
   Done,
@@ -30,75 +13,20 @@ import type {
   LinkableDocument,
   Writable,
 } from '../views';
+import { Listeners } from '../listeners';
+import type { Link, ProjectCall } from '../link';
+import type { SolutionStore } from './solution';
 import type { CatalogueStore } from './catalogue';
-import type { Query, SolutionStore } from './solution';
+import { Refused } from '../backend';
+import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
+import { type AdpDocument, formsReady, textFormOf, writeDocument } from '../../loader/documents';
 import { present } from '../../platform/present';
-
-/* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
-   of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
-/* how a document is held: JSON its tool reads, a text the code editor shows, an .adp of its own, or a text its tool
-   reads as it is (a kind that says `text` of itself); or, where the file is YAML of what its tool reads, the form that
-   reads and writes that text (src/core/disk/yaml-document.ts) */
-type Form = 'json' | 'text' | 'adp' | 'plain' | TextForm<AdpDocument>;
-interface Held extends FileState {
-  revision: number;
-  text: string;
-  /* the form the text was read as */
-  form: Form;
-  parsed: unknown;
-  /* what an .adp of its own says the item is: what the tool writes is put under it */
-  identity?: DocumentIdentity;
-}
-/* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
-const unread = (error: unknown): FileState => ({
-  notText: error instanceof Error ? error.message : String(error),
-  readOnly: true,
-  version: '',
-  editable: false,
-});
-
-const hold = (doc: { revision: number; text: string } & Partial<FileState>, form: Form): Held => {
-  let parsed: unknown = null;
-  let identity: DocumentIdentity | undefined;
-  if (form === 'json' && doc.text) {
-    try {
-      parsed = JSON.parse(doc.text);
-    } catch (error) {
-      /* not a document a tool can read: it shows as empty */
-      log.debug('storage/stores/content', 'An error was let go', error);
-    }
-  }
-  if (typeof form === 'object' && doc.text.trim()) {
-    try {
-      parsed = form.read(doc.text);
-    } catch (error) {
-      /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
-      log.debug('storage/stores/content', 'An error was let go', error);
-    }
-  }
-  if (form === 'plain') {
-    parsed = doc.text;
-  }
-  if (form === 'adp') {
-    /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
-    const read = readDocument(doc.text);
-    if (!('error' in read)) {
-      ({ identity, document: parsed } = read);
-    }
-  }
-  return {
-    revision: doc.revision,
-    text: doc.text,
-    form,
-    parsed,
-    identity,
-    notText: doc.notText ?? '',
-    readOnly: doc.readOnly ?? false,
-    version: doc.version ?? '',
-    editable: doc.editable ?? false,
-    notWritten: doc.notWritten ?? '',
-  };
-};
+import { SETTINGS_FILE } from '../rules/names-and-paths';
+import type { Query } from './search';
+import { insideFormOf } from '../../loader/service/insides';
+import { ignored } from '../../log';
+import type { Event } from '../gen/adp/storage/v1/envelope_pb';
+import { fromBinary } from '@bufbuild/protobuf';
 
 /* What the items of a project hold: their documents and the texts of their files, read when asked for and changed by
    commands. */

@@ -39,6 +39,7 @@
    them, and takes away what an earlier tools.mjs wrote into src/tools/, which a checkout that is not new still holds. */
 import { existsSync, readdirSync, rmdirSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readTextNow } from './files.mjs';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { packageTexts } from './package-texts.mjs';
@@ -209,6 +210,7 @@ const named = path => JSON.stringify(path.split(sep).join('/'));
 /* the set a tool's folder is in, as its folder below src/tools/ (src/core/loader/packaged.ts) */
 const setOf = one => one.of.replace(/^src\/tools\//, '');
 
+const PACKAGING = named(fileURLToPath(new URL('tool-package.mjs', import.meta.url)));
 /* the tools of these sets as the unit tests take them (src/core/loader/packaged.ts, SourceTool) */
 function sourcesText(root, sets) {
   const lines = [];
@@ -225,9 +227,9 @@ function sourcesText(root, sets) {
       `set: ${JSON.stringify(setOf(one))}`,
       `side: side_${at}`,
       ...(one.serve ? [`serve: serve_${at}`] : []),
-      /* its work beside the service, loaded when a test first asks for it */
+      /* its work beside the service, made of its folder when a test first asks for it (tool-package.mjs) */
       ...(existsSync(join(one.path, 'worker', 'worker.ts'))
-        ? [`work: async () => (await import(${named(join(one.path, 'worker', 'worker'))})).work`]
+        ? [`work: async () => (await import(${PACKAGING})).workOf(${named(one.path)})`]
         : []),
       ...(one.settings ? [`settingsSchema: schema_${at}`] : []),
     ];

@@ -7,9 +7,9 @@ import { appendFile, mkdir, readFile, realpath, writeFile } from 'node:fs/promis
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { Refused } from '../../../../../core/storage';
-import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest';
+import { GuestCollaboration } from '../../../../../core/storage/collaborate/guest/guest-collaboration';
 import { linkOf } from '../../../../../core/storage/collaborate/link';
-import { Hostings } from '../client/session';
+import { Hostings } from '../client/hostings';
 import { sharesPath } from '../client/documents';
 import { sharedFormOf, sharedKinds } from '../service/forms';
 import { newShortGuid } from '../../../../../core/platform/ids';

@@ -2,7 +2,7 @@
    holds only what is drawn. */
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { GeoFeature, BaseLayer } from '../../../../libraries/library-geo/0.0.1/public';
-import { type NvgDocument, allOf } from '../format/read';
+import { type NvgDocument, allOf } from '../format/read-nvg';
 import type { MapEdit, MapTogether, MapAt } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { useState, useEffect, useMemo } from 'preact/hooks';
 import { drawSymbols, markedFeatures } from './layers';

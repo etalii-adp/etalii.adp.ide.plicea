@@ -3,12 +3,8 @@
    back on the device or make it again. A device is changed only where a person allowed it for that device (writes), and
    after every change it is read again, since some devices say yes and keep what they had. */
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
-import type {
-  ToolCall,
-  ToolCallAgent,
-  ToolCalls,
-  ToolServiceHost,
-} from '../../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCallAgent, ToolCalls } from '../../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import { newShortGuid } from '../../../../../../core/platform/ids';
 import {
   addressOf,

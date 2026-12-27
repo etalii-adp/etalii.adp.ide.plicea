@@ -7,7 +7,7 @@ import { dirname, join, sep } from 'node:path';
 import { readBytes } from '../../files';
 import { Refused } from '../../storage/backend';
 import { logPart, type LogRead } from './log';
-import { path as inRepository } from './run';
+import { path as inRepository } from './run/arguments';
 import { git } from './answers';
 import type { LineRead } from '../port';
 

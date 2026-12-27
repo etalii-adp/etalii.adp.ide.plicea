@@ -2,7 +2,8 @@
    other, the curves of a diagram, dragging an element on a plane, and the rows of a sheet. The page has them
    from here as well (src/core/client/common/ide/tools/shared.ts re-exports them); a tool takes them from kit.ts. */
 import { $maybe, draw } from '../dom';
-import type { Adding, Change, KeptView, Sheets, Shown, Tool, ToolHost } from '../../contract/contract';
+import type { Adding, Change, KeptView } from '../../contract/contract';
+import type { Sheets, Shown, Tool, ToolHost } from '../../contract/host-shell';
 /* the shapes a tool and the page hand each other are the contract's (contract.ts); they are named here as well, where
    the tool kit has always taken them from */
 export type { Adding, Change, KeptView, Sheets, Shown, Tool };

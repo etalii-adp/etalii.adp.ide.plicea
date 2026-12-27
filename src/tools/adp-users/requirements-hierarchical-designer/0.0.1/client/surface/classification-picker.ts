@@ -35,7 +35,7 @@ export interface DrawnClassificationPicker {
   };
   params: { value: string; name: string; colour: string; after: string };
   words: { list: string; value: string; clear: string };
-  value: string;
+  value: string | undefined;
   member: SurfaceOption | undefined;
   open: boolean;
   setOpen: Dispatch<StateUpdater<boolean>>;
@@ -60,7 +60,7 @@ export function useClassificationPicker(props: ClassificationPickerProps): Drawn
     if (!open) {
       return;
     }
-    ref.current?.querySelector(`.${PICKER_LIST}`)?.scrollIntoView?.({ block: 'nearest' });
+    ref.current?.querySelector(`.${PICKER_LIST}`)?.scrollIntoView({ block: 'nearest' });
     ref.current?.querySelector<HTMLInputElement>(`.${PICKER_LIST} input`)?.focus();
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && ref.current !== null && !ref.current.contains(event.target)) {

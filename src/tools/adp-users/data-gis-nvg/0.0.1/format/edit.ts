@@ -2,7 +2,8 @@
    spec 117, FR-028): each a text made of the text before by splices (write.ts), so that the rest of the file, its
    comments and what NVG does not know of, stays as it was. A place is a longitude and a latitude in degrees. Every
    element that is added gets a uri, which NVG needs of every element it draws. Nothing here draws or reads a disk. */
-import { readNvg, type NvgDocument, type NvgElement, type NvgKind } from './read';
+import { readNvg, type NvgDocument } from './read-nvg';
+import type { NvgElement, NvgKind } from './read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from './write';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';

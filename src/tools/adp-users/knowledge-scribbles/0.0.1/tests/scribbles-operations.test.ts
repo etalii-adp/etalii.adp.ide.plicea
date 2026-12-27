@@ -18,36 +18,22 @@ import { test } from 'node:test';
 import { objectLines, objectsOf, readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesObject, ScribblesShape, ScribblesStroke, ScribblesText } from '../document';
 import { primitives, spelled } from '../client/primitives';
-import { amongOf, endAt, routeOf, type Measure } from '../client/geometry';
+import { amongOf, endAt, routeOf } from '../client/geometry';
+import type { Measure } from '../client/geometry/erased';
 import {
   addLabel,
-  addLine,
   addMemo,
-  addShape,
-  addStroke,
-  backward,
-  copied,
-  cut,
-  duplicate,
   eraseArea,
   eraseStrokes,
-  forward,
   move,
-  objectId,
-  paste,
   remove,
   scale,
-  setBend,
-  setEnd,
-  setEnds,
-  setLook,
-  setRoute,
   setText,
-  sharedLook,
-  toBack,
-  toFront,
   turn,
-} from '../client/operations';
+} from '../client/operations/move-and-erase';
+import { addLine, setBend, setEnd, setEnds, setLook, setRoute, sharedLook } from '../client/operations/looks-and-lines';
+import { addShape, addStroke, objectId } from '../client/operations/shapes';
+import { backward, copied, cut, duplicate, forward, paste, toBack, toFront } from '../client/operations';
 import { present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 

@@ -5,7 +5,8 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ToolCall, ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { files, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
 import { cargoCalls } from '../public';
 

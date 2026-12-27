@@ -6,7 +6,8 @@ import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { collaborateOf } from '../client/presence';
-import { Hostings, trailOf, type Page } from '../client/session';
+import { Hostings } from '../client/hostings';
+import { trailOf, type Page } from '../client/session';
 import type { Item } from '../../../../../core/client/common/ide/types';
 import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { linkOf } from '../../../../ide/ide-collaboration/0.0.1/client/public';
@@ -190,7 +191,7 @@ test("the host's change is a step of the host's that the guests see, written for
     ['aaaaaaaaaa'],
   );
   assert.deepEqual(
-    ana.told.drawing?.objects.map(object => object.id),
+    ana.told.drawing.objects.map(object => object.id),
     ['aaaaaaaaaa'],
   );
   await hostings.stopAll();

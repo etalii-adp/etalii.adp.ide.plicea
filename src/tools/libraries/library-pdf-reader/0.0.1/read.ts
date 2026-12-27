@@ -1,7 +1,8 @@
 /* Reads the text of a whole PDF file, for the checks and the agent. PDF.js reads it where the code runs, in the program or
    in the online version of Plicea, with no worker of its own, and draws nothing here. */
 import type * as PdfJs from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { pageOf, pieceOf, refusalOf, type PdfItem, type PdfPage } from './text';
+import { pageOf, type PdfPage } from './text';
+import { pieceOf, refusalOf, type PdfItem } from './locate';
 
 /* PDF.js, taken the first time a file is read, so that a program that reads none starts without it. It is given the part
    that reads a file, which it would start a worker for otherwise. */

@@ -3,11 +3,12 @@
    on its paper. A score is read again only when one of its texts is another, and a book engraved again only then. */
 import { idsOf, type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { Bravura } from '../../../../libraries/library-vexflow/0.0.1/client/public';
-import { keptScoreOf } from '../format/edit';
-import { readScore } from '../format/read';
-import { placeScore } from '../model/place';
+import { keptScoreOf } from '../format/settled';
+import { readScore } from '../format/read-score';
+import { placeScore } from '../model/place-score';
 import type { Book, Score, ScoreMusic, StaffGroup } from '../model/types';
-import { engrave, type Engraved, type EngravedSystem } from './engrave/engrave';
+import { engrave } from './engrave/engrave-score';
+import type { Engraved, EngravedSystem } from './engrave/engrave';
 import { present } from '../../../../../core/platform/present';
 
 /* a note, chord or rest of the drawing, by where it is written: the file, and where it starts and ends there; a space

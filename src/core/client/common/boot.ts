@@ -1,6 +1,7 @@
 /* Runs in the head of every page, before the first paint. It applies the theme, font size and density chosen in the
    IDE's settings, and works out how this page was reached, so the style sheets can turn the page in from the right
    side. */
+import { perhaps } from '../../platform/present';
 import { visit } from '../../storage/local';
 import { here, pageOf, pages, type PageName } from './pages';
 import { applyPrefs } from './prefs';
@@ -13,7 +14,7 @@ let from = (visit.get('from') || null) as PageName | null;
 visit.set('from', '');
 /* true when this page was reached from another of these pages */
 const came = !!from;
-const leftUrl = window.navigation?.activation?.from?.url;
+const leftUrl = perhaps(window.navigation)?.activation?.from?.url;
 if (leftUrl) {
   from = pageOf(leftUrl);
 }

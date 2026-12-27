@@ -26,16 +26,8 @@ import {
   ownOrigin,
   type Page,
 } from '../../src/service/http';
-import {
-  banner,
-  firstAddress,
-  opener,
-  parse,
-  portalsOf,
-  setUpAddress,
-  setUpBanner,
-  start,
-} from '../../src/service/main';
+import { banner, parse } from '../../src/service/parse';
+import { firstAddress, opener, portalsOf, setUpAddress, setUpBanner, start } from '../../src/service/main';
 import { setUpIn } from './set-up';
 import { startedOn } from '../../src/core/service/workspace/stores/projects';
 import { adp, commit, tempFolder, write } from './on-disk';

@@ -302,6 +302,9 @@ export function processesOf(tool: Declaring): ProcessesOfMade {
         const bytes = told.bytes;
         child.stdout?.on('data', bytes ? (chunk: Buffer) => bytes(new Uint8Array(chunk)) : lines(false));
         child.stderr?.on('data', lines(true));
+        /* a command that ended, or closed its input, before it read all of it says so by its exit: without this the
+           error of the write ended Plicea */
+        child.stdin?.on('error', () => undefined);
         child.once('error', error => {
           refuse(new Error(`${command} cannot be started: ${error.message}`));
         });

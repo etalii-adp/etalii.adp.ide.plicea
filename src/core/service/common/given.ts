@@ -8,10 +8,10 @@ import { folderOf } from './project';
 import { starterOf } from './starters';
 import { newDiskName } from '../../disk/names';
 import type { Folder, Part } from '../../disk/project';
-import { SHARED_HEADER } from '../../disk/settings';
+import { SHARED_HEADER } from '../../disk/pairs-of';
 import type { Settings } from '../../platform/adp-file';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { isOwnAdp, keptName } from '../../storage/rules';
+import { isOwnAdp, keptName } from '../../storage/rules/names-and-paths';
 import { toolOf as typeOf } from '../../platform/kind';
 import { present } from '../../platform/present';
 

@@ -22,6 +22,7 @@ import {
   DOES_LABELS,
   drawnIn,
   EFFECT_LABELS,
+  effectLabel,
   EFFECTS,
   emptyStory,
   entryOf,
@@ -45,7 +46,7 @@ import {
   type Shot,
   type StoryDocument,
 } from '../story/document';
-import { eachPrim, readUsd } from '../usd/read';
+import { eachPrim, readUsd } from '../usd/read-usd';
 import { shown, typedNumber, why, type Adapter, type Box, type Working } from './adapter';
 import { effectOf, type Drawn } from './effects';
 import type { Files } from './gltf-stage';
@@ -683,7 +684,7 @@ export const storyAdapter: Adapter<Read> = {
         key: keyOf('effects', one.id),
         name: one.name || one.id,
         icon: 'sparkle',
-        note: `${EFFECT_LABELS[one.kind] ?? one.kind}${one.on ? ` at ${last(one.on)}` : ''}`,
+        note: `${effectLabel(one.kind)}${one.on ? ` at ${last(one.on)}` : ''}`,
         depth: 0,
       })),
       none: 'Nothing is drawn on the scene beside what it holds.',

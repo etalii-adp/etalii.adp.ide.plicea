@@ -157,11 +157,12 @@ test('on the page a click on a prim does what its interaction says, and the outl
   addEffect(doc, { kind: 'pulse', on: '/World/Pump' });
   const read = storyAdapter.read(JSON.stringify(doc));
   assert.equal(storyAdapter.unreadable(read), undefined);
-  assert.deepEqual(storyAdapter.pressed?.(read, '/World/Pump/Housing'), { moment: { clip: STORYLINE, seconds: 4 } });
-  assert.deepEqual(storyAdapter.pressed?.(read, '/World/Overview'), { says: 'The camera at the gate.' });
+  const clicked = present(storyAdapter.pressed, 'pressed');
+  assert.deepEqual(clicked(read, '/World/Pump/Housing'), { moment: { clip: STORYLINE, seconds: 4 } });
+  assert.deepEqual(clicked(read, '/World/Overview'), { says: 'The camera at the gate.' });
   /* a click on what has no interaction selects nothing, and a row of the outline is selected as ever */
-  assert.deepEqual(storyAdapter.pressed?.(read, '/World'), {});
-  assert.equal(storyAdapter.pressed?.(read, `shots/${pump}`), undefined);
+  assert.deepEqual(clicked(read, '/World'), {});
+  assert.equal(clicked(read, `shots/${pump}`), undefined);
   assert.deepEqual(
     storyAdapter.sections(read).map(section => [section.label, section.rows.map(row => `${row.name} (${row.note})`)]),
     [

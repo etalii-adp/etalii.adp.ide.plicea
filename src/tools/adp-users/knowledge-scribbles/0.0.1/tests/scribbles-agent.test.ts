@@ -60,8 +60,8 @@ test('the agent draws two shapes, a line between them that follows, and a memo',
     doc.drawing.objects.find(object => object.type === 'line'),
     "doc.drawing.objects.find(object => object.type === 'line')",
   );
-  assert.equal(drawn.type === 'line' && drawn.from.anchor, 'right');
-  assert.equal(drawn.type === 'line' && drawn.to.anchor, 'left');
+  assert.equal(drawn.from.anchor, 'right');
+  assert.equal(drawn.to.anchor, 'left');
   const shape = present(
     doc.drawing.objects.find(object => object.id === a),
     'doc.drawing.objects.find(object => object.id === a)',
@@ -77,7 +77,7 @@ test('the agent draws two shapes, a line between them that follows, and a memo',
     moved.drawing.objects.find(object => object.type === 'line'),
     "moved.drawing.objects.find(object => object.type === 'line')",
   );
-  assert.equal(after.type === 'line' && after.to.object, b);
+  assert.equal(after.to.object, b);
   const box = present(
     moved.drawing.objects.find(object => object.id === b),
     'moved.drawing.objects.find(object => object.id === b)',

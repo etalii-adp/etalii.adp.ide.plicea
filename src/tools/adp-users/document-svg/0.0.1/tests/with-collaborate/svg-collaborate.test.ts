@@ -11,7 +11,7 @@ import {
   type Shared,
 } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { newExampleFile } from '../../disk/starter';
-import { setStyle } from '../../format/edit';
+import { setStyle } from '../../format/elements';
 import { each, transformed } from '../../format/transform';
 import { moved } from '../../format/matrix';
 import { readSvg } from '../../format/read';

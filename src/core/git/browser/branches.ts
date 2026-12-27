@@ -1,6 +1,7 @@
 /* The questions that make, switch, rename and delete branches, and move one to another commit. */
 import { ignored as letGo } from '../../log';
-import { refuse, type Answering, type Repository } from './repository';
+import { refuse, type Answering } from './repository';
+import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 import { asText } from '../../platform/as-text';

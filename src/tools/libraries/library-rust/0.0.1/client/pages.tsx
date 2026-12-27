@@ -13,19 +13,21 @@ import {
 import {
   EDITIONS,
   FIELDS,
-  inheritField,
-  moveDependency,
-  removeDependency,
-  setDependency,
-  setField,
   SHARED_FIELDS,
   USES,
   type CargoDependency,
   type CargoField,
   type CargoFields,
+  type CargoUse,
+} from '../cargo-fields';
+import {
+  inheritField,
+  moveDependency,
+  removeDependency,
+  setDependency,
+  setField,
   type CargoOwner,
   type CargoPlace,
-  type CargoUse,
   type DependencyChange,
 } from '../cargo-toml';
 import { useTypedDependency, wordsOf, type ManifestView, type Source } from './manifest';

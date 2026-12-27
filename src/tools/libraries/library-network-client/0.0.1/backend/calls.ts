@@ -3,13 +3,8 @@
    checks; the last answers; the secrets of this person, which are set and never answered; and, where the protocol talks,
    a connection that is kept open (talks.ts). What was answered is kept in the memory of the program for the person who
    sent it, and the pages are told only that there is something new. */
-import type {
-  SocketAsked,
-  ToolCall,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../../core/platform/service/tool-service';
+import type { SocketAsked, ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
 import type { TextForm } from '../../../../../core/platform/disk';
 import type { Answer, AnswerBrief, Exchanged } from '../model/answer';
 import type { NetDocument, NetRequest } from '../document';

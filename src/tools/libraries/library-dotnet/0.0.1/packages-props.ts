@@ -19,7 +19,8 @@ import {
   type XmlDocument,
   type XmlElement,
 } from '../../library-xml/0.0.1/public';
-import { PACKAGE, setProperty, VERSION, type MsFinding, type MsProject } from './csproj';
+import { PACKAGE, setProperty, VERSION } from './edit-csproj';
+import type { MsFinding, MsProject } from './csproj';
 import { emptyTag, withAttribute, withItem, withoutItem, withText } from './edit';
 import { present } from '../../../../core/platform/present';
 

@@ -3,7 +3,8 @@
    it is shown one way (opened.tsx), and becomes a shape of the file when it ends. */
 import type { NewShape } from '../format/edit';
 import type { Point } from '../format/matrix';
-import { smoothed, writeSegments, type Segment } from '../format/path';
+import { smoothed } from '../format/path-points';
+import { writeSegments, type Segment } from '../format/path';
 import { boxTo } from './operations';
 import { boxedShape, cornersLook, isBoxed, straightened } from './primitives';
 

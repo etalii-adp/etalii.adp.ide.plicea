@@ -68,6 +68,9 @@ export const EFFECT_LABELS: Readonly<Record<EffectKind, string>> = {
   glow: 'Glow',
   pulse: 'Pulse',
 };
+/** What an effect is called; a kind no story knows, as a file somebody wrote may hold, by its own word. */
+export const effectLabel = (kind: string): string =>
+  (EFFECT_LABELS as Readonly<Partial<Record<string, string>>>)[kind] ?? kind;
 /** What a click does, in words. */
 export const DOES_LABELS: Readonly<Record<Does, string>> = { go: 'Goes to a shot', say: 'Says a text' };
 

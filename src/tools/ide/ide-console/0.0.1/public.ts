@@ -7,13 +7,8 @@
    How a command is started stays the tool's: `io` hands it the same commands as ide-io's, which write to the console
    too. */
 import { newShortGuid } from '../../../../core/platform/ids';
-import type {
-  ToolCall,
-  ToolCallIo,
-  ToolCalls,
-  ToolRunIn,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolCallIo, ToolRunIn, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 
 /** A line that was written, to the output or to the errors. */
 export interface ConsoleLine {

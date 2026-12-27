@@ -11,18 +11,10 @@ import {
 } from '../../../../../../core/platform/service/items';
 import type { OwlText } from '../../document';
 import { iri } from '../../format/turtle';
-import {
-  LABEL,
-  SORTS,
-  keyOfEntity,
-  SORT_NAMES,
-  entitiesOf,
-  ontologyOfText,
-  pathOf,
-  shownName,
-  type Ontology,
-} from '../../model/owl';
-import { Editing, setAnnotation, setItemId } from '../../model/edit';
+import { LABEL, SORTS, SORT_NAMES, ontologyOfText, type Ontology } from '../../model/owl';
+import { keyOfEntity, entitiesOf, pathOf, shownName } from '../../model/ontology-parts';
+import { Editing, setAnnotation } from '../../model/entities';
+import { setItemId } from '../../model/edit';
 
 /* the IRI of the entity a key names, where the ontology has it */
 function entityOfKey(ontology: Ontology, key: string): string | undefined {

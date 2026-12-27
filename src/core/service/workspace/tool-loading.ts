@@ -378,7 +378,7 @@ export class ProjectTools implements ToolsRun {
     }
     clearTimeout(this.due);
     this.due = setTimeout(() => void this.reload().catch(() => undefined), WATCH_QUIET);
-    this.due.unref?.();
+    (this.due as { unref?: () => void }).unref?.();
   }
   private async addFound(): Promise<void> {
     const { folders } = this.given;

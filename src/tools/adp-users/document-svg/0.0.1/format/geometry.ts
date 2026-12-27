@@ -14,7 +14,8 @@ import {
   type SvgDocument,
   type SvgNode,
 } from './read';
-import { boxOfPath, readPath, segmentsOf } from './path';
+import { boxOfPath } from './path-points';
+import { readPath, segmentsOf } from './path';
 import { lengthOf } from './style';
 
 const number = (node: SvgNode, name: string): number => lengthOf(attribute(node, name)) ?? 0;

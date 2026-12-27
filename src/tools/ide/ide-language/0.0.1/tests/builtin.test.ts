@@ -7,7 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import {
   clock,
   languageCalls,

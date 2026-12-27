@@ -9,8 +9,8 @@
 import { isElement, symbolOf } from './elements';
 import { implicitHydrogens, neighboursOf } from './chemistry';
 import { readSmiles } from './smiles';
+import { anglesFor, ringOnBond, type Point } from './layout';
 import {
-  anglesFor,
   centroidOf,
   directionOf,
   laidOutAgain,
@@ -18,11 +18,9 @@ import {
   pointAlong,
   ringAround,
   ringFromAtom,
-  ringOnBond,
   sideOfLine,
   sproutAngle,
-  type Point,
-} from './layout';
+} from './place-missing';
 import {
   atomIn,
   bondBetween,

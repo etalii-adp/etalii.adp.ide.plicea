@@ -1,6 +1,7 @@
 /* A link of a text document (spec 107, FR-006, FR-016): its address asked when one is made, and what Ctrl-click does
    with it: a file of the project opens, any other address is offered to be copied, and nothing is followed. The page's
    dialog, menu and items are handed in by the tool, from its host. */
+import { perhaps } from '../../../../platform/present';
 import { h, type ComponentChild } from 'preact';
 import type { Item } from '../../../contract/types';
 
@@ -38,7 +39,7 @@ export const richLinks = (
       return;
     }
     of.menu(
-      [{ label: 'Copy address', icon: 'copy', action: () => void navigator.clipboard?.writeText(address) }],
+      [{ label: 'Copy address', icon: 'copy', action: () => void perhaps(navigator.clipboard)?.writeText(address) }],
       at.x,
       at.y,
     );

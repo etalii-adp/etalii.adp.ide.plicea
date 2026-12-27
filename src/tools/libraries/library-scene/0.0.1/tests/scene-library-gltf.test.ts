@@ -2,30 +2,12 @@
    leads to them, the look of a material is set, and what is wrong is said with where it is. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  addMaterial,
-  addNode,
-  assignMaterial,
-  duplicateNode,
-  moveNode,
-  placeNode,
-  removeNodes,
-  rename,
-  setLook,
-} from '../gltf/edit';
-import { assetFindings, glbFindings, gltfFindings } from '../gltf/findings';
-import {
-  countsOf,
-  degreesOf,
-  glbOf,
-  glbParts,
-  gltfOf,
-  gltfText,
-  isGlb,
-  outlineOf,
-  placedOf,
-  quaternionOf,
-} from '../gltf/read';
+import { addMaterial, addNode, duplicateNode, moveNode, placeNode, removeNodes, rename, setLook } from '../gltf/nodes';
+import { assignMaterial } from '../gltf/edit';
+import { assetFindings } from '../gltf/asset-findings';
+import { glbFindings, gltfFindings } from '../gltf/findings';
+import { countsOf, degreesOf, placedOf, quaternionOf } from '../gltf/placed-of';
+import { glbOf, glbParts, gltfOf, gltfText, isGlb, outlineOf } from '../gltf/read';
 import { triangle, triangleBuffer, triangleGlb, triangleGltf } from './samples';
 
 test('a .glb file is its JSON and its binary buffer, and is put together again byte for byte', () => {
@@ -78,11 +60,11 @@ test('a node is placed, added, copied, moved and removed, and what leads to the 
   assert.deepEqual(json.scenes?.[0]?.nodes, [0, 3]);
   removeNodes(json, ['nodes/1']);
   assert.deepEqual(
-    json.nodes?.map(node => node.name),
+    json.nodes.map(node => node.name),
     ['Base', 'Pole', 'Flag copy'],
   );
-  assert.deepEqual(json.nodes?.[0]?.children, [1]);
-  assert.deepEqual(json.scenes?.[0]?.nodes, [0, 2]);
+  assert.deepEqual(json.nodes[0].children, [1]);
+  assert.deepEqual(json.scenes[0].nodes, [0, 2]);
   assert.deepEqual(assetFindings(json, true, 44), []);
   assert.throws(() => moveNode(json, 'nodes/0', 'nodes/1'), /under itself/);
   assert.throws(() => placeNode(json, 'nodes/9', {}), /no node/);
@@ -95,12 +77,12 @@ test('the look of a material is set, a material is added and given to a node, an
     baseColorFactor: [0, 0.5, 1, 1],
     roughnessFactor: 0.3,
   });
-  assert.equal(json.materials?.[0]?.alphaMode, 'BLEND');
+  assert.equal(json.materials[0].alphaMode, 'BLEND');
   assert.deepEqual(addMaterial(json, 'Blue', { baseColor: [0, 0, 1, 1] }), ['materials/1']);
   assignMaterial(json, 'nodes/1', 'materials/1');
   assert.equal(json.meshes?.[0]?.primitives?.[0]?.material, 1);
   rename(json, 'meshes/0', 'Pennant');
-  assert.equal(json.meshes?.[0]?.name, 'Pennant');
+  assert.equal(json.meshes[0].name, 'Pennant');
   assert.deepEqual(assetFindings(json, true, 44), []);
 });
 
@@ -116,13 +98,13 @@ test('what is wrong in a model is said with where it is: no JSON, an index to no
   assert.deepEqual(await glbFindings(triangleGlb()), []);
   const noJson = await gltfFindings('{ "asset": ');
   assert.equal(noJson[0]?.severity, 'error');
-  assert.match(noJson[0]?.message ?? '', /no JSON/);
+  assert.match(noJson[0].message, /no JSON/);
   const wrong = gltfOf(triangleGltf());
   (wrong.nodes?.[1] ?? {}).mesh = 4;
   const found = await gltfFindings(JSON.stringify(wrong, null, 2));
   assert.equal(found.length, 1);
   assert.equal(found[0]?.pointer, '/nodes/1/mesh');
-  assert.equal(found[0]?.line, 23);
+  assert.equal(found[0].line, 23);
   assert.ok(
     (await glbFindings(glbOf(JSON.stringify(triangle()), triangleBuffer().subarray(0, 20)))).some(
       one => one.severity === 'error',

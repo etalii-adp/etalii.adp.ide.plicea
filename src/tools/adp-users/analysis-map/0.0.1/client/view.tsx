@@ -17,7 +17,8 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { GEOMETRY, linkOf, nameOf, says } from '../../../../libraries/library-geo/0.0.1/public';
 import { MapPlane, DRAW_WAYS } from '../../../../libraries/library-geo/0.0.1/client/public';
-import { viewWith, LAYERS_WIDE, type MapShown, useMapView } from './view';
+import { viewWith, LAYERS_WIDE, useMapView } from './view';
+import type { MapShown } from './edit-of';
 import { present } from '../../../../../core/platform/present';
 
 export const MapView = (props: MapShown): VNode => {

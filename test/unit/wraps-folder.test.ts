@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readLevel, type KindOnDisk } from '../../src/core/disk/level';
 import type { Settings } from '../../src/core/platform/adp-file';
-import { keptName, keptNames, wrapsFolder } from '../../src/core/storage/rules';
+import { keptName, keptNames, wrapsFolder } from '../../src/core/storage/rules/names-and-paths';
 
 const PROJECT: KindOnDisk = {
   name: 'netproj',

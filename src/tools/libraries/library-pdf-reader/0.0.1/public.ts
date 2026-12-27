@@ -2,4 +2,17 @@
    and reading the text of a whole file (read.ts), which the checks and the agent do wherever they run: in the program,
    and in the browser for the online version of Plicea. A page draws a file with client/public.ts. */
 export * from './read';
-export * from './text';
+export {
+  type PdfGiven,
+  type PdfPiece,
+  type PdfRange,
+  type PdfPage,
+  type PdfBox,
+  type PdfQuote,
+  sentencesIn,
+  trimmed,
+  pageOf,
+  rangeAt,
+  boxesOf,
+} from './text';
+export { locate, quoteOf, findIn, PdfRefused, refusalOf, type PdfItem, pieceOf } from './locate';

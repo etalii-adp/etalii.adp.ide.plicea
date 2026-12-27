@@ -107,7 +107,7 @@ test('what a USD package does not allow is said: a file that is compressed, one 
   const askew = readPacked(zip([['yard.usda', layer]], 1));
   assert.equal(askew.findings.length, 1);
   assert.equal(askew.findings[0]?.severity, 'warning');
-  assert.match(askew.findings[0]?.message ?? '', /multiple of 64 bytes, and "yard.usda" does not/);
+  assert.match(askew.findings[0].message, /multiple of 64 bytes, and "yard.usda" does not/);
   assert.equal(askew.prims.length, 6);
   const noLayer = readPacked(
     zip([

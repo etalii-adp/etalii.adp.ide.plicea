@@ -13,7 +13,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { readText, readTextNow, writeText } from './files.mjs';
 import { textOrder } from './order.mjs';
 import { packageTool } from './tool-package.mjs';
-import { LOADABLE, packagedTools } from './tool-modules.mjs';
+import { LOADABLE, lentModules, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
 /* what a tool's tool.ts says, read by running it: its kind and its place */
@@ -103,6 +103,8 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   /* the small pictures of the tools, in a folder among the packages that is none */
   const pictures = join(out, 'pictures');
   const tools = [];
+  /* found once for all of them: it reads the code of every tool, which took most of the time when each found it anew */
+  const lent = lentModules(resolve('.'));
   for (const folder of packagedTools(root)) {
     const said = await kindOf(folder);
     if (!said) {
@@ -117,6 +119,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const made = await packageTool(folder, version, join(out, '.making'), {
       plicea,
       metafiles,
+      lent,
     });
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');

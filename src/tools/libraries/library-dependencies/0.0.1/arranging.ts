@@ -1,12 +1,15 @@
 /* What the agent does with the diagram a person looks at, which is kept beside the item (kept.ts): saying where its cards
    stand, moving them, laying them out by itself again, and reading the source into it again. Each is a change of that
    file, as the same change on the page is, so one Undo takes it back. */
-import type { ToolCall, ToolCalls, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import type { Analysis } from './analysis';
 import { cardsOf, composed, compositionsOf, type Pick } from './composition';
 import { LEVELS, readAgain, readDependencies, writeDependencies, type DependenciesDocument, type Level } from './kept';
 import type { DependenciesLanguage } from './language';
-import { laidOut, placedIn, type Laid } from './layout';
+import { laidOut } from './layout/laid-out';
+import { placedIn } from './layout/order';
+import type { Laid } from './layout';
 import { pickOf } from './said';
 
 /* the most a card is moved off, either way */

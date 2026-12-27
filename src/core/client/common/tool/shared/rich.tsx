@@ -28,8 +28,8 @@ import {
   typing,
   drawnOf,
   BAR,
-  useRichText,
 } from './rich';
+import { useRichText } from './rich/use-rich-text';
 import { present } from '../../../../platform/present';
 
 /* the elements a shown node is drawn as */

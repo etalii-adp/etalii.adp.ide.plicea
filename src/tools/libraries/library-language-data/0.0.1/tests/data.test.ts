@@ -82,8 +82,8 @@ test('a YAML text whose form is broken is told that, where it is, and is not hel
   assert.equal(found.length, 1);
   assert.equal(found[0]?.code, 'form');
   /* a quote that is not closed is noticed where the text ends */
-  assert.equal(found[0]?.range.start.line, 3);
-  assert.match(found[0]?.message ?? '', /quote|Missing closing/i);
+  assert.equal(found[0].range.start.line, 3);
+  assert.match(found[0].message, /quote|Missing closing/i);
   /* a key written twice is a mistake of the form too */
   const twice = await checked({ as: 'yaml', text: 'kind: thing\nname: a\nname: b\n', schemas });
   assert.match(twice[0]?.message ?? '', /unique/i);
@@ -111,8 +111,8 @@ test('a place of a YAML text is offered the keys its mapping lacks, as text of t
   );
   const colour = offered[0];
   assert.equal(colour?.kind, 10);
-  assert.equal(colour?.documentation, 'The colour it is drawn in.');
-  assert.deepEqual(colour?.textEdit, {
+  assert.equal(colour.documentation, 'The colour it is drawn in.');
+  assert.deepEqual(colour.textEdit, {
     range: { start: { line: 2, character: 0 }, end: { line: 2, character: 0 } },
     newText: 'colour: ',
   });
@@ -229,7 +229,7 @@ test('a JSON text is offered keys and values in its own writing, as plain text',
 test('a key answers what its schema says it is for, in YAML and in JSON', async () => {
   const yaml = await described({ as: 'yaml', text: YAML_GOOD, schemas, position: { line: 1, character: 1 } });
   assert.equal(yaml?.contents.value, 'What a person calls it.');
-  assert.deepEqual(yaml?.range, { start: { line: 1, character: 0 }, end: { line: 1, character: 4 } });
+  assert.deepEqual(yaml.range, { start: { line: 1, character: 0 }, end: { line: 1, character: 4 } });
   const referred = await described({ as: 'yaml', text: YAML_GOOD, schemas, position: { line: 2, character: 2 } });
   assert.equal(referred?.contents.value, 'The colour it is drawn in.');
   const json = await described({

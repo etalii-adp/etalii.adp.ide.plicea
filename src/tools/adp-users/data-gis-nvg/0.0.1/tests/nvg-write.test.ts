@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { readNvg } from '../format/read';
+import { readNvg } from '../format/read-nvg';
 import { applied, attributeSet, inserted, removed, replaced, type Splice } from '../format/write';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');

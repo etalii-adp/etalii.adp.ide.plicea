@@ -88,7 +88,9 @@ function linked(text: string, style: string | undefined): Piece[] {
     }
   };
   for (const found of text.matchAll(PLACE)) {
-    const [whole, ...places] = found;
+    const [whole] = found;
+    /* a place is written in one of a few forms, so the groups of the others hold nothing */
+    const places: ReadonlyArray<string | undefined> = found.slice(1);
     const [line, column] = places.filter(one => one !== undefined).map(Number);
     const at = startOf(text, found.index, least);
     const path = text.slice(at, found.index);

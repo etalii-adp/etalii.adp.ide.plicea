@@ -4,7 +4,8 @@
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import { useMemo, useState } from 'preact/hooks';
 import type { Shown } from '../../../../../core/client/common/tool/kit';
-import { readCargoToml, type CargoBox, type CargoToml } from '../cargo-toml';
+import { readCargoToml, type CargoToml } from '../read-cargo-toml';
+import type { CargoBox } from '../cargo-fields';
 
 /** What the pages of a Cargo.toml draw, worked out of its file. */
 export interface ManifestView {

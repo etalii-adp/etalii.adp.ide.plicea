@@ -13,17 +13,12 @@ import {
   addFlow,
   addNode,
   addNodeAt,
-  arrange,
   COLOURS,
   DEFAULT_COLOUR,
-  elementOfId,
-  elementsOf,
-  findingsOf,
   flowColourOf,
   flowPaint,
   flowsOf,
   formatted,
-  idOfElement,
   isHex,
   labelOf,
   moveAmong,
@@ -32,10 +27,8 @@ import {
   PALETTE,
   paintOf,
   placeInColumn,
-  relabel,
   removalSaid,
   removeElements,
-  scaleThickness,
   stepOf,
   stepValue,
   throughOf,
@@ -43,9 +36,18 @@ import {
   whyNotArrange,
   whyNotFlow,
   whyNotLess,
+} from './operations';
+import {
+  arrange,
+  elementOfId,
+  elementsOf,
+  findingsOf,
+  idOfElement,
+  relabel,
+  scaleThickness,
   whyNotThicker,
   type Finding,
-} from './operations';
+} from './thickness-and-findings';
 import {
   choice,
   numbered,
@@ -81,7 +83,8 @@ import {
   type Marked,
   idsOf,
 } from '../../../../../core/client/common/tool/kit';
-import { GEOMETRY, laidOut, type Bar } from './layout';
+import { GEOMETRY, type Bar } from './geometry';
+import { laidOut } from './layout';
 import { present } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';
 

@@ -13,5 +13,5 @@ test('a scene is shared as its text, and a guest may ask for the files it names'
     '\n\ndef Xform "Pump" (\n    prepend references = @./models/pump.glb@\n)\n{\n}\n';
   assert.equal(form.docOf(form.sharedOf(text)), text);
   assert.deepEqual(form.bytes?.(text), ['models/pump.glb']);
-  assert.deepEqual(form.bytes?.(text.replace('./models/pump.glb', '../../pump.glb')), []);
+  assert.deepEqual(form.bytes(text.replace('./models/pump.glb', '../../pump.glb')), []);
 });

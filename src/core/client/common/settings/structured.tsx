@@ -4,7 +4,7 @@
    themselves are the dialog's (dialog.tsx, SettingRowShown), so a tool can do here all it can in the Standard view. What it
    works out is structured.ts. */
 import type { VNode } from 'preact';
-import type { SettingRow, ToolGroup } from './dialog';
+import type { SettingRow, ToolGroup } from './use-fetch';
 import { chipsOf, KIND_FILTERS, OTHER_FILTERS, useCategoryTools } from './structured';
 import type { FoundBy } from './tool-words';
 

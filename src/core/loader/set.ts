@@ -20,7 +20,7 @@ import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
 import type { AgentForm } from '../platform/service/agent';
-import type { ToolCalls, ToolFound } from '../platform/service/tool-service';
+import type { ToolCalls, ToolFound } from '../platform/service/tool-call';
 import type { DocumentChecks, FindingChecks, FolderChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
 import type { WorkerSource } from '../platform/service/tool-work';

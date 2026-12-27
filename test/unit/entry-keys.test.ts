@@ -6,7 +6,7 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { entryKeysFrom, entryKeysOf, kindsKnownFrom } from '../../src/core/loader/entry-keys';
-import { plainOf, readSettings, writeSettings } from '../../src/core/disk/settings';
+import { plainOf, readSettings, writeSettings } from '../../src/core/disk/write-settings';
 import type { Settings } from '../../src/core/platform/adp-file';
 
 const SCHEMAS = [

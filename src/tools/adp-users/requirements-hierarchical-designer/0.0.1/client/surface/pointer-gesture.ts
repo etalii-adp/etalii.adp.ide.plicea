@@ -100,7 +100,7 @@ export function usePointerGesture<Target>(callbacks: PointerGestureCallbacks<Tar
       // enclosing target (a node press bubbling into a background pan).
       event.stopPropagation();
       const capture = event.currentTarget as Element;
-      capture.setPointerCapture?.(event.pointerId);
+      capture.setPointerCapture(event.pointerId);
       active.current = {
         target,
         pointerId: event.pointerId,
@@ -136,7 +136,7 @@ export function usePointerGesture<Target>(callbacks: PointerGestureCallbacks<Tar
       // Idle before the verdict's callback runs: the implicit lostpointercapture that
       // follows a pointerup must find nothing to abandon.
       active.current = null;
-      gesture.capture.releasePointerCapture?.(gesture.pointerId);
+      gesture.capture.releasePointerCapture(gesture.pointerId);
 
       if (gesture.moved) {
         callbacksRef.current.onDragEnd?.(
@@ -184,7 +184,7 @@ export function usePointerGesture<Target>(callbacks: PointerGestureCallbacks<Tar
           return;
         }
         active.current = null;
-        gesture.capture.releasePointerCapture?.(gesture.pointerId);
+        gesture.capture.releasePointerCapture(gesture.pointerId);
         callbacksRef.current.onDragAbandon?.(gesture.target);
       },
     };

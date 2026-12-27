@@ -85,7 +85,7 @@ export const Debug = ({
             data-step={what}
             title={label}
             aria-label={label}
-            disabled={when === 'stopped' ? !stopped : when === 'running' ? !live || stopped : !live}
+            disabled={when === 'stopped' ? !stopped : !live || stopped}
             onClick={() => step(what)}
           >
             {ico(icon, what === 'resume' && stopped ? 'c-green' : '')}

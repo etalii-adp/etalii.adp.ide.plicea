@@ -78,10 +78,10 @@ Every line of the file is whole by itself: a key with its value, a key that star
 id: 0a1b2c3d4e5f6a7b8c9d0e1f2
 name: "Data"
 kind: adp/structure-area@0.0.1
-accepts: [adp/data-pipeline, adp/analysis-query]
+accepts: [adp/data-pipeline, adp/data-query-sql]
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
-  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }
 canvas:
   - { place: 0c5f1d3e8a9b47d2a6e0f1b2c, x: 0, y: 95 }
   - { from: 0c5f1d3e8a9b47d2a6e0f1b2c, to: 0b7e2a4c9d1f43e8b5a6c7d8e }
@@ -95,7 +95,7 @@ A YAML list in block style, each entry one line in flow style. There are three f
 ```yaml
 children:
   - { id: 0c5f1d3e8a9b47d2a6e0f1b2c, folder: meter-readings }
-  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/analysis-query@0.0.1 }
+  - { id: 0b7e2a4c9d1f43e8b5a6c7d8e, file: outage-report.sql, name: "Outage report", kind: adp/data-query-sql@0.0.1 }
   - { id: 0a1b2c3d4e5f6a7b8c9d0e1f2, file: setup.sql, name: "setup.sql", kind: adp/structure-file@0.0.1 }
   - { id: cj8pkwig2c0z648oyjl1ljawa, file: risks.adp }
 ```

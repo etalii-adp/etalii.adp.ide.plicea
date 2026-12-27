@@ -28,7 +28,7 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { GEOMETRY } from './layout';
+import { GEOMETRY } from './geometry';
 import { bandLook, lookOf, useSankey, viewWith, type Together } from './opened';
 import { present } from '../../../../../core/platform/present';
 

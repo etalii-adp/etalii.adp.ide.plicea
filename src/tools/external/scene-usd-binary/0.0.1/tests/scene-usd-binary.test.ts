@@ -14,7 +14,7 @@ test('a new scene is a package whose layer is a crate file, read with its prims 
   assert.equal(newEmptyFile(), newExampleFile());
   const [layer] = entriesOf(file);
   assert.equal(layer?.name, 'crate.usdc');
-  assert.ok(isCrate(file.subarray(layer?.offset ?? 0)));
+  assert.ok(isCrate(file.subarray(layer.offset)));
   const read = readPacked(file);
   assert.equal(read.form, 'package');
   assert.equal(read.unreadable, undefined);

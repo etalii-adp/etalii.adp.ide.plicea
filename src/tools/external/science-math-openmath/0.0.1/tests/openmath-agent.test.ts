@@ -7,7 +7,7 @@ import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { notationsOf } from '../format/notations';
 import { readSheet, stepMeaning } from '../format/sheet';
-import { popcornOf } from '../format/popcorn';
+import { popcornOf } from '../format/popcorn-of';
 import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
@@ -25,7 +25,7 @@ test('every function says what it does and asks for typed values, never a text o
   assert.equal(agent.functions.length, 18);
   for (const one of agent.functions) {
     assert.ok(one.meta?.title && one.meta.effect, one.name);
-    for (const [name, parameter] of Object.entries(one.parameters.properties ?? {})) {
+    for (const [name, parameter] of Object.entries(one.parameters.properties)) {
       assert.notEqual(name, 'item', one.name);
       assert.notEqual((parameter as { type?: string }).type, 'object', `${one.name}.${name}`);
     }

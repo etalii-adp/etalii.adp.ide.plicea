@@ -29,6 +29,7 @@ async function test(name, body, setUp = () => delete window.showSaveFilePicker &
     acceptDownloads: true,
   });
   await context.addInitScript(setUp);
+  await context.addInitScript(keepsToasts);
   const errors = [];
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
@@ -69,15 +70,20 @@ const saveAs = async (page, name) => {
   await menuItem(page, 'Save As').click();
 };
 
-/* the toast with a text, asked for before the click it answers: it is gone after 3.6 s, which a busy runner can let go
-   by between the click and the next look at the page */
+/* a toast with this text was shown, as the page itself wrote down (keepsToasts): a toast is gone after 3.6 s, which a busy
+   runner of the merge queue let go by between two looks at the page, however long it went on looking */
 const toasted = (page, text) =>
-  page
-    .locator('.toast, [data-panel="problems"] .prb > button', { hasText: text })
-    .first()
-    /* longer than a step of the page may take: on a busy runner of the merge queue it ended after 8 s, and with this
-       a click that stalls fails as the click */
-    .waitFor({ state: 'attached', timeout: 30_000 });
+  page.waitForFunction(said => window.toasts.some(toast => toast.includes(said)), text, { timeout: 30_000 });
+/* runs in the page before its own scripts: keeps the text of every toast it shows */
+function keepsToasts() {
+  window.toasts = [];
+  new MutationObserver(() => {
+    const shown = document.querySelector('.toast')?.textContent;
+    if (shown && shown !== window.toasts.at(-1)) {
+      window.toasts.push(shown);
+    }
+  }).observe(document, { childList: true, subtree: true, characterData: true });
+}
 
 /* the entries of a ZIP archive as its central directory names them, with their bytes */
 function entriesOf(zip) {

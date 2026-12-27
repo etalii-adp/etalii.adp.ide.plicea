@@ -3,7 +3,7 @@
    committing and rolling back the files that are named. What a terminal's git did shows by itself: git's own folder
    is watched. A file is named by the element it is of and its path there, as the page lists it; here it is a path of
    the project's root folder, and nothing outside that folder can be named. */
-import { gitContext } from './context';
+import { gitContext } from './context/git-context';
 import { gitSteps } from './steps';
 import { serveRead } from './read';
 import { serveFile } from './file';

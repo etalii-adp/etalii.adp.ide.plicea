@@ -12,7 +12,8 @@ import { kernelOf, languageOf, type Cell } from '../format/model';
 import { OutputShown, type Formula } from './outputs';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
-import { landingIn, useNotebook, viewWith, type NotebookShown } from './opened';
+import { landingIn, viewWith, type NotebookShown } from './opened';
+import { useNotebook } from './use-notebook';
 
 /* A formula, drawn as the LaTeX it is written in, set apart as math, until the math tools' library draws it
    (library-math, spec 121). */

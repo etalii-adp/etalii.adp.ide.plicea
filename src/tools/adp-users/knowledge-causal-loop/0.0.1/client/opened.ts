@@ -74,17 +74,9 @@ import {
   invertSign,
   setEnd,
 } from './operations';
-import {
-  changeInScenario,
-  deltasOf,
-  deltaText,
-  revertDelta,
-  setScenarioImpact,
-  setScenarioLink,
-  setScenarioPressure,
-  shownOf,
-  type ScenarioDelta,
-} from './scenarios';
+import { changeInScenario, deltasOf, deltaText, revertDelta, type ScenarioDelta } from './scenario-deltas';
+import { setScenarioImpact, setScenarioLink, setScenarioPressure } from './scenario-edits';
+import { shownOf } from './scenarios';
 import { cycleKey, cycleName, cyclesOf, idsOfCycle, findingsOf, type Finding, loopState } from './loops';
 import { laidOut, arrow, BOX } from './layout';
 import { useState, useEffect, useRef, useLayoutEffect } from 'preact/hooks';

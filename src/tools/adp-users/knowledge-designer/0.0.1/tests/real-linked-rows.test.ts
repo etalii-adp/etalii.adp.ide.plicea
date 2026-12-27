@@ -26,7 +26,7 @@ test('a row linked with a node of a mind map shares one id with it, and is liste
     rows.find(one => one.name === 'Every car starts charging at midnight'),
     "rows.find(one => one.name === 'Every car starts charging ...",
   );
-  assert.ok(row?.id, 'a row is known by its id');
+  assert.ok(row.id, 'a row is known by its id');
   assert.match(row.id, SHORT_GUID);
   assert.equal(row.key, row.id);
   const node = present(
