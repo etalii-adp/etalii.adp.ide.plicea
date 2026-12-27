@@ -9,8 +9,8 @@ import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/comm
 import { SELECT } from '../../../../../core/client/common/tool/kit';
 import { COMMANDS, PALETTES, type Command } from '../../../../libraries/library-math/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
+import { CARD_WAY } from '../../../../libraries/library-math/0.0.1/client/public';
 
-export const CARD_WAY = 'card';
 const COMMAND = 'cmd:';
 
 /* how the ways are worked with on the plane, said with their names where the pointer rests */

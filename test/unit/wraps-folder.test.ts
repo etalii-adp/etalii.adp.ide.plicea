@@ -3,7 +3,8 @@
    folder of its solution file (Peter, 2026-12-22). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readLevel, type KindOnDisk } from '../../src/core/disk/level';
+import type { KindOnDisk } from '../../src/core/disk/level';
+import { readLevel } from '../../src/core/disk/level-reading';
 import type { Settings } from '../../src/core/platform/adp-file';
 import { keptName, keptNames, wrapsFolder } from '../../src/core/storage/rules/names-and-paths';
 

@@ -1,4 +1,7 @@
-/* The properties of an item of a formula. */
+/* What the Properties say of an item of a formula, selected while typing (etalii.adp spec 121, FR-036, FR-037): its text
+   and the presentation MathML gives it: its variant, colour, background, size, for an operator its form, stretchiness,
+   spacing and limits, for a fraction its line, for a table its alignment and lines, and its intent. Every change is one
+   step of Undo, and a property left at its default is not written. */
 import {
   type Choice,
   type PropGroup,
@@ -18,16 +21,11 @@ import {
   stepOf,
   withFormula,
 } from '../../../../libraries/library-math/0.0.1/public';
-import { edited, withAttribute } from '../format/edit';
-import { saidOf } from './shared';
+import { type ItemPlace, changeBy } from '../../../../libraries/library-math/0.0.1/client/public';
+import { withAttribute } from '../format/edit';
+import { editedSheet } from './shared';
 import { present } from '../../../../../core/platform/present';
 
-export type Falsy = false | null | undefined | '' | 0;
-
-export const YES_NO: readonly Choice[] = [
-  ['', 'No'],
-  ['yes', 'Yes'],
-];
 const VARIANTS: readonly Choice[] = [
   ['', 'As usual'],
   ['normal', 'Upright'],
@@ -64,21 +62,6 @@ const LINES: readonly Choice[] = [
   ['dashed', 'Dashed'],
 ];
 
-/** Changes a sheet by an operation, as one step of Undo; what refuses it is said in the Problems. */
-export function changeBy(
-  sheets: Pick<Sheets<MmlBox>, 'host' | 'item' | 'change'>,
-  operation: (sheet: Sheet) => Sheet,
-  pick?: string,
-): Promise<void> {
-  return sheets
-    .change(box => {
-      box.text = edited(box.text, sheet => ({ sheet: operation(sheet) })).text;
-    }, pick)
-    .catch((error: unknown) => {
-      sheets.host.problems.failed(sheets.item, saidOf(error));
-    });
-}
-
 /* what an item is, in words */
 const itemSaid = (item: Item): string =>
   item.kind === 'token'
@@ -88,11 +71,7 @@ const itemSaid = (item: Item): string =>
       : `${present(item.shape[0], 'item.shape[0]').toUpperCase()}${item.shape.slice(1)}`;
 
 /* the sheet of one item of a formula: what MathML lets be said of how it looks */
-export function itemSheet(
-  sheet: Sheet,
-  part: { step: string; path: string; at: number },
-  sheets: Sheets<MmlBox>,
-): PropSheet | null {
+export function itemSheet(sheet: Sheet, part: ItemPlace, sheets: Sheets<MmlBox>): PropSheet | null {
   const found = stepOf(sheet, part.step);
   if (!found) {
     return null;
@@ -105,6 +84,7 @@ export function itemSheet(
   const { locked } = sheets;
   const set = (name: string) => (value: string) =>
     void changeBy(
+      { edited: editedSheet },
       sheets,
       now => {
         const there = stepOf(now, part.step);
@@ -124,7 +104,7 @@ export function itemSheet(
     ['Display style', choice(value('displaystyle'), TRUTH, set('displaystyle'), locked)],
     ['Intent', typed(value('intent'), set('intent'), locked)],
   ];
-  const groups: Array<PropGroup | Falsy> = [['Look', rows]];
+  const groups: PropGroup[] = [['Look', rows]];
   if (item.kind === 'token' && item.tag === 'mo') {
     groups.push([
       'Operator',

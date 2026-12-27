@@ -6,8 +6,15 @@
    it cannot be placed in the hierarchy (etalii.adp spec 113, FR-007). The tools that use it depend on it as on any tool. */
 import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
-/* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML it reads MathML and OpenMath with */
-export const needs = [{ tool: 'library-xml', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
+/* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML it reads MathML and OpenMath
+   with, and what its sheet reaches of the IDE */
+export const needs = [
+  { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
 
 /* what Settings > Tools call it */
 export const label = 'Math library';

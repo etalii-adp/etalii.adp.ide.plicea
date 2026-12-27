@@ -51,7 +51,7 @@ await build({
       "export * from './src/core/disk/root-files';",
       "export * from './src/tools/adp-users/knowledge-designer/0.0.1/disk/disk';",
       "export { readScribbles, writeScribbles } from './src/tools/adp-users/knowledge-scribbles/0.0.1/disk/disk';",
-      "export { readLevel } from './src/core/disk/level';",
+      "export { readLevel } from './src/core/disk/level-reading';",
       "export { hasConflictMarkers } from './src/core/disk/errors';",
       "export { newShortGuid } from './src/core/storage/ids';",
     ].join('\n'),

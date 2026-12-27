@@ -1,42 +1,53 @@
-/* What an OpenMath sheet looks like: its cards on a plane (library-math's SheetPlane), each a chain of steps aligned on
-   their relation sign with their reasons beside them, branch lines and frames; a card shown as Popcorn or as its
-   OpenMath where it is asked to; the caret, the selection and the completions of a \ typed over the formula being
-   typed in. What is selected is marked in the accent's colour, what is wrong underlined in red, and the definition and
-   the uses of the name at the caret are marked.
+/* What a sheet of mathematics looks like: its cards on a plane (SheetPlane), each a chain of steps aligned on their
+   relation sign with their reasons beside them, branch lines and frames; a card shown as a text where it is asked to;
+   the caret, the selection and the completions of a \ typed over the formula being typed in. What is selected is marked
+   in the accent's colour, what is wrong underlined in red, and the definition and the uses of the name at the caret are
+   marked.
 
    While the sheet is shared with others (spec 102), their pointers and what they selected show on it, with the row of
-   who takes part at the bottom. Everything this draws is worked out in opened.ts (useOpenMathSheet). */
+   who takes part at the bottom. Everything this draws is worked out in use-sheet.ts. */
 import type { VNode } from 'preact';
+import type { SheetForm, SheetShown } from './form';
+import { useSheet } from './use-sheet';
+import { SheetPlane } from '../sheet.tsx';
+import type { Step } from '../../public';
 import {
-  keyScope,
   LevelHead,
   PointerMark,
   PresenceRow,
   SelectionFrame,
   Surface,
-} from '../../../../../core/client/common/tool/kit';
-import { omXml } from '../../../../libraries/library-math/0.0.1/public';
-import { SheetPlane } from '../../../../libraries/library-math/0.0.1/client/public';
-import { popcornOf } from '../format/popcorn-of';
-import { stepMeaning } from '../format/sheet';
-import { notationsNow } from './shared';
-import { toolboxGroups } from './toolbox.tsx';
-import { useOpenMathSheet } from './use-open-math-sheet';
-import { viewWith, type OpenMathShown } from './opened';
+  type Tool,
+  type ToolboxGroup,
+  keyScope,
+} from '../../../../../../core/client/common/tool/kit';
+import { sheetTool } from './editor';
 
-export const OpenMathSheet = (props: OpenMathShown): VNode => {
-  const { item, locked, up } = props;
-  const f = useOpenMathSheet(props);
+/** What a form gives the drawing of its sheets. */
+export interface SheetLook {
+  /* the class of its tool, which its own classes start with */
+  readonly name: string;
+  /* what an empty sheet says */
+  readonly hint: string;
+  /* the text of a step in one of the form's views */
+  readonly textOf: (step: Step, view: string) => string;
+}
+
+/* a sheet as it is drawn, with the words and the names a form gives it */
+const DrawnSheetView = ({ form, look, ...shown }: SheetShown & { form: SheetForm; look: SheetLook }): VNode => {
+  const { item, locked, up } = shown;
+  const { name } = look;
+  const f = useSheet(form, shown);
   if (f.stop === 0) {
-    return <div class="tool omt"></div>;
+    return <div class={`tool ${name}`}></div>;
   }
   const { sheet, origin, shared, others } = f;
   const { width, height } = origin;
-  /* the cards shown as Popcorn or as their OpenMath are drawn as such: their steps as code */
+  /* the cards shown as one of the views of the form are drawn as such: their steps as code */
   const asText = sheet.cards.filter(card => f.viewOf(card.id) !== 'notation');
   return (
     <div
-      class="tool omt"
+      class={`tool ${name}`}
       tabIndex={-1}
       ref={keyScope(f.keys)}
       onPointerEnter={() => {
@@ -50,7 +61,7 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
         <LevelHead up={up} />
         <Surface of={item.id} unpick={f.unpick} band={locked ? undefined : f.band} menu={f.menu}>
           <div
-            class={'dg omt-plane' + (f.adding ? ' relating' : '') + (f.moving ? ' omt-moving' : '')}
+            class={`dg ${name}-plane` + (f.adding ? ' relating' : '') + (f.moving ? ` ${name}-moving` : '')}
             ref={f.plane}
             style={`width:${width}px;height:${height}px`}
             onPointerDown={f.clicked}
@@ -74,7 +85,7 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
             {asText.map(card => (
               <div
                 key={card.id}
-                class={'mm-card omt-text' + (f.selecting.on(card.id) ? ' picked' : '')}
+                class={`mm-card ${name}-text` + (f.selecting.on(card.id) ? ' picked' : '')}
                 data-el={card.id}
                 data-card={card.id}
                 style={`left:${card.x - origin.left}px;top:${card.y - origin.top}px`}
@@ -87,23 +98,15 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
               >
                 {card.steps.map(step => (
                   <pre key={step.id} data-el={step.id} data-step={step.id}>
-                    {f.viewOf(card.id) === 'popcorn'
-                      ? (popcornOf(stepMeaning(step, notationsNow()).om) ?? '')
-                      : omXml(stepMeaning(step, notationsNow()).om, { indent: '', step: '  ', eol: '\n' })}
+                    {look.textOf(step, f.viewOf(card.id))}
                   </pre>
                 ))}
                 {f.labels.get(card.id) ? <div class="mm-label">{f.labels.get(card.id)}</div> : null}
               </div>
             ))}
-            {f.empty ? (
-              <div class="mm-hint">
-                Choose Card in the Toolbox and click here, then type a formula: / makes a fraction, ^ a power, \ a
-                symbol of the content dictionaries by name, and Enter the next step. Or ask the agent to write a
-                derivation.
-              </div>
-            ) : null}
+            {f.empty ? <div class="mm-hint">{look.hint}</div> : null}
             {shared ? (
-              <svg class="omt-others" id="co-others">
+              <svg class={`${name}-others`} id="co-others">
                 {others.map(who => {
                   const box = who.selection.map(f.boxOf).find(found => found);
                   return box ? <SelectionFrame who={who} box={box} k={1} /> : null;
@@ -121,5 +124,10 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
   );
 };
 
-/* the tool, drawn with this template */
-export const view = viewWith({ OpenMathSheet, toolboxGroups });
+/** A designer of sheets of one form as a tool of the page, with the groups its Toolbox offers and what the search of the
+    Toolbox says it looks for. */
+export const sheetDesigner = (
+  form: SheetForm,
+  look: SheetLook,
+  toolbox: { groups: () => readonly ToolboxGroup[]; search: string },
+): Tool => sheetTool(form, { Sheet: shown => <DrawnSheetView {...shown} form={form} look={look} />, ...toolbox });

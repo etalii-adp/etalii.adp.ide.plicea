@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DiskProject } from '../../src/core/service/workspace/project';
+import { Findings } from '../../src/core/service/workspace/project/findings';
 import { problemsOf } from '../../src/core/service/workspace/stores/status';
 import { Severity } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { findingsOf } from '../../src/core/storage/collaborate/findings';
@@ -15,10 +16,12 @@ function projectWith(messages: readonly unknown[]): DiskProject {
   const disk = Object.create(DiskProject.prototype) as DiskProject;
   const root = { id: 'root0000' };
   const item = { id: 'item0000' };
+  const findings = new Findings(() => undefined);
+  Object.assign(findings, { found: new Map([['map/area.nvg', { itemId: item.id, messages }]]) });
   Object.assign(disk, {
     lacking: [],
     notices: [],
-    found: new Map([['map/area.nvg', { itemId: item.id, messages }]]),
+    checks: { findings },
     byId: new Map([
       [root.id, root],
       [item.id, item],
