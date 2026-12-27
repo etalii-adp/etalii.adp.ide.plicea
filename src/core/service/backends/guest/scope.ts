@@ -248,7 +248,9 @@ export class ScopeGuestBackend extends GuestWire {
         .catch(ignored('backends/guest/scope'))
         .finally(arrived);
     }
-    const text = form.pageText(identity, drawing);
+    /* the name the item has now: the identity is the one the document was first sent with, and the item may have been
+       renamed since */
+    const text = form.pageText({ ...identity, name: this.sharedItems.get(id)?.name ?? identity.name }, drawing);
     if (this.project.text(id) === text) {
       arrived();
       return;
