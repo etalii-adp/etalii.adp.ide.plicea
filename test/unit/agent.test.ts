@@ -38,15 +38,20 @@ async function page(
 }
 /* long enough for an answer that was asked for to have arrived */
 const later = (ms = 40): Promise<void> => wait(ms);
-/* waits until a page has heard what git says of its project and was told nothing more for a while: on a busy computer
-   that takes longer than a fixed wait allows for */
+/* whether the check of the project's code that starts when it opens is over: the page is told of its result by itself */
+function checksOver(project: ProjectStorage): boolean {
+  const checks = [...project.solution.all()].flatMap(item => project.status.checked(item) ?? []);
+  return checks.length > 0 && checks.every(check => check.state !== 'waiting' && check.state !== 'checking');
+}
+/* waits until a page has heard what git says of its project and what the check of its code found, and was told nothing
+   more for a while: on a busy computer that takes longer than a fixed wait allows for */
 async function quiet(project: ProjectStorage, told: () => number): Promise<void> {
-  const by = Date.now() + 10_000;
+  const by = Date.now() + 30_000;
   let last = told();
   let since = Date.now();
   while (Date.now() < by) {
     await wait(20);
-    if (told() !== last || !project.git.commits.length || !project.git.refs.length) {
+    if (told() !== last || !project.git.commits.length || !project.git.refs.length || !checksOver(project)) {
       last = told();
       since = Date.now();
     } else if (Date.now() - since >= 300) {
