@@ -40,21 +40,12 @@ import {
   userSettingsPath,
 } from '../../disk/errors';
 import { type GivingWay, quiet } from '../common/activity';
-import {
-  type CheckFound,
-  LOOKED_AT,
-  LOOKED_AT_ONCE,
-  type Looked,
-  MOST_FOUND,
-  OWN,
-  SHORT,
-  SIDE_BY_SIDE,
-  UNSEARCHED,
-  VIEW,
-  keptEndings,
-  keptOf,
-} from './project/looked';
-import { type Settles, type Whole, filled, readFilled } from './filled';
+import { LOOKED_AT_ONCE, MOST_FOUND, OWN, SIDE_BY_SIDE, UNSEARCHED, keptEndings } from './project/looked';
+import { FileChecks } from './project/file-checks';
+import type { Warning } from './project/findings';
+import { itemOf, levelOf } from './project/item';
+import { Refresh, type Refreshed } from './project/refresh';
+import { type Settles, type Whole, readFilled } from './filled';
 import { type Where, textOf, whereOf } from './where';
 import type { Links } from './links/links-class';
 import { toolOf as typeOf } from '../../platform/kind';
@@ -62,35 +53,36 @@ import { Refused } from '../../storage/backend';
 import {
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
-  diskOf,
-  inSentence,
   isAdpDocument,
   isRegistration,
   keptNames,
-  wrapsFolder,
 } from '../../storage/rules/names-and-paths';
 import { ignored } from '../../log';
 import { type Followed, NotFollowed, type Place } from './links';
-import { type KeptLink, type Settings, type UserSettings, isFlow, isNote, isPlace } from '../../platform/adp-file';
+import type { KeptLink, Settings, UserSettings } from '../../platform/adp-file';
 import { basename, join as onDisk, sep } from 'node:path';
 import { readSettings, readUserSettings } from '../../disk/write-settings';
 import { readdir, realpath, stat } from 'node:fs/promises';
 import { textOrder } from '../../platform/order';
 import type { Read } from '../../disk/pairs-of';
 import { settingsFindings } from './settings-checks';
-import { type DocumentRead, readDocument, textFormOf } from '../../loader/documents';
+import { type DocumentRead, readDocument } from '../../loader/documents';
 import { present } from '../../platform/present';
-import { userTools } from '../../loader/set';
 import { takenBy } from '../../disk/project';
 import { shortGuidOf } from '../../storage/ids';
 import type { Stats } from 'node:fs';
-import { openToRead, readBytes, readText } from '../../files';
+import { readBytes, readText } from '../../files';
 import { folderOf } from '../common/project';
-import { folderReaderOf } from '../../loader/readers';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
-import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
 import '../common/catalogue/entry-keys';
+
+/* whether what a link shows is not what it leads to now: one that reads the same commit is read anew all the same where
+   the repository has other branches now */
+const outdated = ({ linked }: Node, now: Followed): boolean =>
+  linked?.followed?.commit !== now.commit ||
+  JSON.stringify(linked.followed.heads) !== JSON.stringify(now.heads) ||
+  !!linked.error;
 
 /* A project as it is on disk: its folders, the links it follows, and the items its files hold for each kind. */
 export class DiskProject {
@@ -120,20 +112,13 @@ export class DiskProject {
   private awaited = false;
   private levelsOnce?: Promise<void>;
   private known = '';
-  /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
-     (src/core/platform/service/statement.ts, DocumentChecks): warnings, by the path of the file, with the element it is of */
-  private readonly found = new Map<string, { itemId: string; messages: readonly CheckFound[] }>();
-  /* the files beside the elements that the checks of elements read, each with the paths of the elements that read it,
-     which are checked again when it changes (etalii.adp spec 120) */
-  private readonly readers = new Map<string, Set<string>>();
+  /* what is wrong with the files of its elements, and what the checks of the tools find in them */
+  private readonly checks: FileChecks;
   /* the files whose entry was read again with other keys, which are checked again once their level is read */
   private readonly rekeyed = new Set<Node>();
-  /* the settings of each kind's tool (toolSettings.<kind>.<key>) as the project's, the workspace's and the host
-     instance's levels say them, the most specific holding, which its checks are given: by kind, by key */
-  private toolSettings = new Map<string, Readonly<Record<string, unknown>>>();
   /** The settings of a kind's tool as the project's, the workspace's and the host's levels say them (useToolSettings). */
   toolSettingsOf(kind: string): Readonly<Record<string, unknown>> | undefined {
-    return this.toolSettings.get(kind);
+    return this.checks.findings.settingsOf(kind);
   }
   /* when each file of the project changed that was found holding something: a file that is being emptied is told by
      it from one that was left empty (filled.ts) */
@@ -155,6 +140,7 @@ export class DiskProject {
     readonly as: ProjectForm = {},
   ) {
     this.roots = roots;
+    this.checks = new FileChecks(this);
     this.kinds = catalogue.kinds;
     this.byType = new Map(catalogue.kinds.map(kind => [typeOf(kind.type), kind]));
     this.byName = new Map(catalogue.kinds.map(kind => [kind.name, kind]));
@@ -384,16 +370,10 @@ export class DiskProject {
       const { before, commit, tree, ref } = led.followed;
       const paths: string[] = [];
       for (const other of this.byId.values()) {
-        if (!other.linked || (other !== node && other.linked.followed?.tree !== tree)) {
-          continue;
+        if (other.linked && (other === node || other.linked.followed?.tree === tree) && outdated(other, led.followed)) {
+          other.linked.stale = true;
+          paths.push(settingsPath(other.path));
         }
-        /* one that reads the same commit is read anew all the same where the repository has other branches now */
-        const same = JSON.stringify(other.linked.followed?.heads) === JSON.stringify(led.followed.heads);
-        if (other.linked.followed?.commit === commit && same && !other.linked.error) {
-          continue;
-        }
-        other.linked.stale = true;
-        paths.push(settingsPath(other.path));
       }
       return { before, after: commit, ref, paths };
     });
@@ -474,20 +454,24 @@ export class DiskProject {
       }
       return { error: error instanceof Refused ? error.message : `It cannot be opened (${code ?? 'unknown'}).` };
     }
+    this.marks(path, read);
+    const settings = readSettings(read);
+    /* what the schema of its kind's settings does not allow is a warning of the element; the .adp is used as it reads */
+    if ('error' in settings) {
+      this.checks.findings.clear(path);
+    } else {
+      const { id, kind } = settings.settings;
+      this.checks.findings.say(path, id, settingsFindings(kind, settings.plain));
+    }
+    return settings;
+  }
+  /* remembers whether a file holds the markers of a conflict */
+  private marks(path: string, read: string): void {
     if (hasConflictMarkers(read)) {
       this.conflicted.add(path);
     } else {
       this.conflicted.delete(path);
     }
-    const settings = readSettings(read);
-    /* what the schema of its kind's settings does not allow is a warning of the element; the .adp is used as it reads */
-    const findings = 'error' in settings ? [] : settingsFindings(settings.settings.kind, settings.plain);
-    if (findings.length && 'settings' in settings) {
-      this.found.set(path, { itemId: settings.settings.id, messages: findings });
-    } else {
-      this.found.delete(path);
-    }
-    return settings;
   }
   /* a file that is an .adp of its own as it reads: the document of its kind, with what identifies it */
   private async documentAt(path: string): Promise<DocumentRead | undefined> {
@@ -502,11 +486,7 @@ export class DiskProject {
     if ('notText' in read) {
       return { error: read.notText };
     }
-    if (hasConflictMarkers(read.text)) {
-      this.conflicted.add(path);
-    } else {
-      this.conflicted.delete(path);
-    }
+    this.marks(path, read.text);
     /* a registration is the file of the tool it names, beside the elements: no document of its own */
     if (isRegistration(read.text)) {
       return undefined;
@@ -520,70 +500,8 @@ export class DiskProject {
     const settings = node.linked?.settings ?? present(node.found.own, 'node.found.own');
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
-    /* the files a kind keeps its folder's document in, as the graph.adp of a knowledge graph, are none of its elements */
-    const own = new Set(keptNames(this.kind(node)?.storedFiles ?? [], this.calledOf(node)));
-    const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
     const loose: string[] = [];
-    const listing: Listed[] = [];
-    for (const entry of entries.sort((a, b) => textOrder(a.name, b.name))) {
-      /* git's own is never part of a project */
-      if (entry.name === '.git') {
-        continue;
-      }
-      /* nor is a folder the project is closed to: it is no element, and its files are no files of this level */
-      if (entry.folder && this.as.closed?.(join(node.path, entry.name), true)) {
-        continue;
-      }
-      if (!entry.folder) {
-        /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
-        /* one a tool keeps of an item is none: it is a file beside the elements, checked with the item (checkKept) */
-        if (isAdpDocument(entry.name) && !own.has(entry.name) && !keptEndings().some(end => entry.name.endsWith(end))) {
-          const path = join(node.path, entry.name);
-          const document = await this.documentAt(path);
-          if (!document) {
-            listing.push({ name: entry.name, folder: false });
-            continue;
-          }
-          listing.push({ name: entry.name, folder: false, document });
-          /* one whose file is YAML of its tool's document is looked at with the other files (check) */
-          if ('identity' in document && textFormOf(document.identity.kind)) {
-            continue;
-          }
-          /* a document its file reads as and its tool does not read whole is an error of its own: it is named by
-             what identifies it, and repaired as text */
-          const fault =
-            'error' in document
-              ? undefined
-              : userTools().reads[this.byType.get(typeOf(document.identity.kind))?.name ?? '']?.(document.document);
-          if (fault && !('error' in document)) {
-            errors.push({
-              code: 'unreadable-document',
-              message: `${path} cannot be read by its tool. It is not what its tool reads: ${fault}.`,
-              paths: [path],
-              itemId: document.identity.id,
-              asText: true,
-            });
-          }
-          /* and what its tool finds wrong in one it reads is a warning of its own */
-          if ('error' in document || fault) {
-            this.found.delete(path);
-          } else {
-            await this.findingsOf(path, document.identity.id, this.byType.get(typeOf(document.identity.kind))?.name, {
-              document: document.document,
-            });
-          }
-        } else {
-          listing.push({ name: entry.name, folder: false });
-        }
-        continue;
-      }
-      const theirs = await this.settingsAt(join(node.path, entry.name));
-      listing.push(theirs ? { name: entry.name, folder: true, own: theirs } : { name: entry.name, folder: true });
-      /* a folder that is no element: its files are files beside the elements of this level */
-      if (!theirs) {
-        await this.loose(join(node.path, entry.name), entry.name, loose);
-      }
-    }
+    const listing = await this.listing(node, entries, loose, errors);
     const level = readLevel(
       node.path,
       settings,
@@ -593,65 +511,14 @@ export class DiskProject {
       this.calledOf(node),
     );
     errors.push(...level.errors);
-
-    let user: UserSettings | undefined;
-    const userPath = userSettingsPath(node.path);
-    /* what a person set for themselves on a link is beside the link's own file, in the project */
-    const kept =
-      node.linked || entries.some(entry => entry.name === USER_SETTINGS_FILE && !entry.folder && !entry.leadsOut)
-        ? await textOf(await this.absolute(userPath))
-        : null;
-    if (kept !== null) {
-      const read = readUserSettings(kept);
-      if (hasConflictMarkers(kept)) {
-        errors.push(conflictError(userPath));
-      } else if ('error' in read) {
-        errors.push({
-          code: 'unreadable-settings',
-          message: `${userPath} cannot be read. ${read.error}`,
-          paths: [userPath],
-        });
-      } else {
-        user = read.settings;
-      }
-    }
-
+    const user = await this.userSettings(node, entries, errors);
+    const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
     const before = new Map((was?.children ?? []).map(child => [child.path, child]));
     const children: Node[] = [];
     for (const found of level.items) {
-      if (isPlainFile(found)) {
-        continue;
+      if (!isPlainFile(found)) {
+        children.push(await this.childOf(node, found, before, out.has(found.disk)));
       }
-      const path = join(node.path, found.disk);
-      /* An id that another element carries already is an error, and this one goes by an id made from its path. An
-         element that is no longer where it was has been moved here, and keeps its id. */
-      let taken = this.byId.get(found.id);
-      if (taken && taken.path !== path && !(await this.there(taken.path))) {
-        this.forget(taken);
-        taken = undefined;
-      }
-      const id = taken && taken.path !== path ? shortGuidOf('twice\n' + path) : found.id;
-      const same = before.get(path);
-      const child: Node = same?.id === id ? same : { id, path, found };
-      child.parent = node;
-      /* a file whose entry's keys are others, as the version of NVG it is read as, is checked again at once */
-      if (same === child && JSON.stringify(same.found.keys ?? {}) !== JSON.stringify(found.keys ?? {})) {
-        child.seen = undefined;
-        this.rekeyed.add(child);
-      }
-      child.found = found;
-      child.via = node.linked ? node : node.via;
-      child.out = out.has(found.disk);
-      if (child.out) {
-        child.wrong = {
-          code: 'unreadable-document',
-          message: `${path} is a link in the file system that leads out of the project, and is not read.`,
-          paths: [path],
-          itemId: id,
-        };
-      }
-      this.byId.set(id, child);
-      children.push(child);
     }
     const plain = level.items.filter(isPlainFile).map(found => found.disk);
     return {
@@ -662,6 +529,121 @@ export class DiskProject {
       errors,
       carried: level.carried,
     };
+  }
+  /* What the folder of an element holds, each folder and each document with what its own .adp reads as. The files of a
+     folder that is no element are put in loose, and what is wrong with a document in errors. */
+  private async listing(
+    node: Node,
+    entries: readonly Entry[],
+    loose: string[],
+    errors: DiskError[],
+  ): Promise<Listed[]> {
+    /* the files a kind keeps its folder's document in, as the graph.adp of a knowledge graph, are none of its elements */
+    const own = new Set(keptNames(this.kind(node)?.storedFiles ?? [], this.calledOf(node)));
+    const listing: Listed[] = [];
+    for (const { name, folder } of [...entries].sort((a, b) => textOrder(a.name, b.name))) {
+      const path = join(node.path, name);
+      /* git's own is never part of a project; nor is a folder the project is closed to: it is no element, and its files
+         are no files of this level */
+      if (name === '.git' || (folder && this.as.closed?.(path, true))) {
+        continue;
+      }
+      if (folder) {
+        listing.push(await this.listedFolder(path, name, loose));
+      } else if (isAdpDocument(name) && !own.has(name) && !keptEndings().some(end => name.endsWith(end))) {
+        /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does; one a tool keeps of an
+           item is none: it is a file beside the elements, checked with the item (checkKept) */
+        listing.push(await this.listedDocument(path, name, errors));
+      } else {
+        listing.push({ name, folder: false });
+      }
+    }
+    return listing;
+  }
+  private async listedFolder(path: string, name: string, loose: string[]): Promise<Listed> {
+    const own = await this.settingsAt(path);
+    if (own) {
+      return { name, folder: true, own };
+    }
+    /* a folder that is no element: its files are files beside the elements of this level */
+    await this.loose(path, name, loose);
+    return { name, folder: true };
+  }
+  private async listedDocument(path: string, name: string, errors: DiskError[]): Promise<Listed> {
+    const document = await this.documentAt(path);
+    if (!document) {
+      return { name, folder: false };
+    }
+    const wrong = await this.checks.checkDocument(path, document);
+    if (wrong) {
+      errors.push(wrong);
+    }
+    return { name, folder: false, document };
+  }
+  /* what a person set for themselves on a level; what is wrong with it is put in errors */
+  private async userSettings(
+    node: Node,
+    entries: readonly Entry[],
+    errors: DiskError[],
+  ): Promise<UserSettings | undefined> {
+    const path = userSettingsPath(node.path);
+    /* what a person set for themselves on a link is beside the link's own file, in the project */
+    const there =
+      node.linked ?? entries.some(entry => entry.name === USER_SETTINGS_FILE && !entry.folder && !entry.leadsOut);
+    const kept = there ? await textOf(await this.absolute(path)) : null;
+    if (kept === null) {
+      return undefined;
+    }
+    if (hasConflictMarkers(kept)) {
+      errors.push(conflictError(path));
+      return undefined;
+    }
+    const read = readUserSettings(kept);
+    if ('error' in read) {
+      errors.push({ code: 'unreadable-settings', message: `${path} cannot be read. ${read.error}`, paths: [path] });
+      return undefined;
+    }
+    return read.settings;
+  }
+  /* An element of a level as its files give it: the one there was at its path, where it is still that. out is true for
+     a link in the file system that leads out of the project. */
+  private async childOf(node: Node, found: Found, before: ReadonlyMap<string, Node>, out: boolean): Promise<Node> {
+    const path = join(node.path, found.disk);
+    const id = await this.idAt(path, found.id);
+    const same = before.get(path);
+    const child: Node = same?.id === id ? same : { id, path, found };
+    child.parent = node;
+    /* a file whose entry's keys are others, as the version of NVG it is read as, is checked again at once */
+    if (same === child && JSON.stringify(same.found.keys ?? {}) !== JSON.stringify(found.keys ?? {})) {
+      child.seen = undefined;
+      this.rekeyed.add(child);
+    }
+    child.found = found;
+    child.via = node.linked ? node : node.via;
+    child.out = out;
+    if (out) {
+      child.wrong = {
+        code: 'unreadable-document',
+        message: `${path} is a link in the file system that leads out of the project, and is not read.`,
+        paths: [path],
+        itemId: id,
+      };
+    }
+    this.byId.set(id, child);
+    return child;
+  }
+  /* The id an element at a path goes by. An id that another element carries already is an error, and this one goes by an
+     id made from its path. An element that is no longer where it was has been moved here, and keeps its id. */
+  private async idAt(path: string, id: string): Promise<string> {
+    const taken = this.byId.get(id);
+    if (!taken || taken.path === path) {
+      return id;
+    }
+    if (await this.there(taken.path)) {
+      return shortGuidOf('twice\n' + path);
+    }
+    this.forget(taken);
+    return id;
   }
   /* what the system says of a path from the project's root; nothing where it is not there, or is no path of a
      project */
@@ -827,286 +809,36 @@ export class DiskProject {
     const kind = this.kind(node);
     return !!kind && !!folderOf(kind);
   }
-  /* What is wrong with a web page (spec 099; project-format.md, section 12), which is three files of its folder: its
-     page.html or its page.css is not there, is empty, is no text, is larger than what is opened or holds a conflict;
-     its page.html ends inside something or has one id on two sections; or its .adp names a section its page.html
-     does not hold. The first that is found is said, with the file it is in: that file is repaired as text. */
-  private async checkPage(node: Node): Promise<void> {
-    const kind = this.kind(node);
-    const own = node.found.own;
-    if (node.out) {
-      return;
-    }
-    const form = kind && folderOf(kind);
-    const reader = kind && folderReaderOf(kind.type);
-    if (!form || !reader || !own) {
-      /* what was a page and is none now, as when its own .adp cannot be read, has nothing wrong as a page */
-      if (node.seen !== undefined) {
-        node.wrong = undefined;
-      }
-      node.seen = undefined;
-      return;
-    }
-    const paths = form.files.map(name => join(node.path, name));
-    const files = await Promise.all(
-      paths.map(async path => {
-        const file = await this.absolute(path).catch(ignored('workspace/project'));
-        const about = file === undefined ? null : await stat(file).catch(() => null);
-        return { path, file, about: about?.isFile() ? about : null };
-      }),
-    );
-    /* the page is looked at again when one of its two files is another, or its .adp says another thing of it */
-    const seen = [
-      ...files.map(({ about }) => (about ? `${about.size}/${about.mtimeMs}` : '')),
-      JSON.stringify(own.sections ?? []),
-    ].join(' ');
-    if (seen === node.seen) {
-      return;
-    }
-    node.seen = seen;
-    node.wrong = undefined;
-    const unread = (path: string, why: string, asText = true): DiskError => ({
-      code: 'unreadable-document',
-      message: `${path} cannot be read. ${why}`,
-      paths: [path],
-      itemId: node.id,
-      ...(asText ? { asText: true } : {}),
-    });
-    const texts: string[] = [];
-    for (const { path, file, about } of files) {
-      if (!file || !about) {
-        /* no file is there to open as text: the file is put back */
-        node.wrong = {
-          code: 'unreadable-document',
-          message: `"${node.found.name}" is a ${inSentence(kind.label)} and its file, ${path}, is not there.`,
-          paths: [path],
-          itemId: node.id,
-        };
-        return;
-      }
-      if (text.tooLarge(about.size)) {
-        node.wrong = unread(path, text.TOO_LARGE, false);
-        return;
-      }
-      /* a file of the page that is being written is read once it is filled (filled.ts) */
-      const bytes = await this.readFilled(file).catch(() => null);
-      const read = bytes ? text.read(bytes) : { notText: 'It is no longer there.' };
-      if ('notText' in read) {
-        node.wrong = unread(path, read.notText, false);
-      } else if (hasConflictMarkers(read.text)) {
-        node.wrong = conflictError(path, node.id);
-      } else if (!read.text.trim()) {
-        node.wrong = unread(path, 'It is empty.');
-      }
-      if (node.wrong || !('text' in read)) {
-        return;
-      }
-      texts.push(read.text);
-    }
-    const page = reader.read(node.path, own, Object.fromEntries(form.files.map((name, at) => [name, texts[at]])));
-    if ('unreadable' in page) {
-      node.wrong = unread(join(node.path, page.unreadable), page.why);
-    }
-    /* what is wrong between the files is put right in either: the line is taken out, or the section is put back */
-    else if ('error' in page) {
-      node.wrong = {
-        code: 'unreadable-document',
-        message: page.error,
-        paths: page.files.map(name => join(node.path, name)),
-        itemId: node.id,
-        asText: true,
-      };
-    }
-  }
-  /* The file an element is written in, which is looked at for what is wrong with it: its own, or, of one that wraps its
-     folder (a .NET, Node.js or Rust project), the document in that folder; none for any other folder. */
-  private writtenIn(node: Node): string | undefined {
-    if (!node.found.folder) {
-      return node.path;
-    }
-    const files = this.kind(node)?.storedFiles ?? [];
-    const [document] = wrapsFolder(files) ? keptNames(files, this.calledOf(node)) : [];
-    return document && (node.path ? `${node.path}/${document}` : document);
-  }
-  /* the element that is written in a file */
-  private writtenAt(path: string): Node | undefined {
-    const own = this.at(path);
-    const node = own ?? this.at(path.slice(0, Math.max(path.lastIndexOf('/'), 0)));
-    return node && this.writtenIn(node) === path ? node : undefined;
-  }
-  /* what is wrong with an element's own file: it holds a conflict, or it is not text; and what is wrong with a web
-     page, which is the files of its folder */
-  private async check(node: Node, folder?: string, again = false): Promise<void> {
-    const path = this.writtenIn(node);
-    if (path === undefined) {
-      return this.checkPage(node);
-    }
-    if (node.out) {
-      return;
-    }
-    let file: string;
-    try {
-      /* a file that was listed in a folder of the project and leads nowhere else is where its folder is */
-      file =
-        folder && !node.found.folder && !/[\\/]/.test(node.found.disk)
-          ? join(folder, node.found.disk)
-          : await this.absolute(path);
-    } catch {
-      return;
-    }
-    /* The file is opened once for what the system says of it and for what it holds. One that is being written is
-       looked at once it is filled (filled.ts); one that is not read for what is wrong with it is not waited for. */
-    const unasked = (seen: string): { size: number; changedMs: number; read: Looked } => ({
-      size: 1,
-      changedMs: 0,
-      read: { seen },
-    });
-    /* a file that is no text is looked at by its start alone, which says what it is */
-    const binary = !!this.kind(node)?.binary;
-    let looked: Looked;
-    try {
-      looked = await filled<Looked>(
-        async () => {
-          let gone = false as boolean;
-          const opened = await openToRead(file).catch((error: unknown) => {
-            gone = (error as NodeJS.ErrnoException).code === 'ENOENT';
-            return null;
-          });
-          try {
-            /* A file that was taken away after its folder was listed is no other file: that it is gone is told once, by
-               the next reading of the folder. */
-            if (gone && node.seen !== undefined && !again) {
-              return unasked(node.seen);
-            }
-            const about = await opened?.stat();
-            const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
-            /* what is wrong with a file that is an .adp of its own is said where its level is read, but for one that is
-               YAML of its tool's document */
-            if ((seen === node.seen && !again) || (node.found.adp && !textFormOf(node.found.kind))) {
-              return unasked(seen);
-            }
-            if (!opened || !about?.isFile() || (!binary && text.tooLarge(about.size))) {
-              return unasked(seen);
-            }
-            const most = binary ? Math.min(about.size, LOOKED_AT) : about.size;
-            const bytes = new Uint8Array(most);
-            const { bytesRead } = await opened.read(bytes, 0, most, 0);
-            /* a file the system said holds something, and that is empty when it is read, is being emptied */
-            if (about.size && !bytesRead) {
-              this.heldAt.set(file, about.mtimeMs);
-            }
-            return {
-              size: bytesRead,
-              changedMs: about.mtimeMs,
-              read: binary
-                ? { seen, start: bytes.subarray(0, bytesRead) }
-                : { seen, read: text.read(bytes.subarray(0, bytesRead)) },
-            };
-          } finally {
-            await opened?.close();
-          }
-        },
-        this.settles,
-        undefined,
-        { whole: this.heldAt, file },
-      );
-    } catch {
-      return;
-    }
-    if (looked.seen === node.seen && !again) {
-      return;
-    }
-    node.seen = looked.seen;
-    node.wrong = undefined;
-    /* what was found in it is found again, where it is still read */
-    this.found.delete(path);
-    const { read, start } = looked;
-    if (start) {
-      await this.findingsOf(path, node.id, this.kind(node)?.name, {
-        start,
-        ...(node.found.keys ? { keys: node.found.keys } : {}),
-      });
-    }
-    if (!read) {
-      return;
-    }
-    if ('notText' in read) {
-      node.wrong = {
-        code: 'unreadable-document',
-        message: `${path} cannot be read. ${read.notText}`,
-        paths: [path],
-        itemId: node.id,
-      };
-    } else if (hasConflictMarkers(read.text)) {
-      node.wrong = conflictError(path, node.id);
-    } else {
-      const why = this.unreadByTool(node, read.text);
-      if (!why) {
-        await this.findingsOf(path, node.id, this.kind(node)?.name, {
-          text: read.text,
-          ...(node.found.keys ? { keys: node.found.keys } : {}),
-          ...this.besideReader(path),
-        });
-      }
-      if (why) {
-        node.wrong = {
-          code: 'unreadable-document',
-          message: `${path} cannot be read by its tool. ${why}`,
-          paths: [path],
-          itemId: node.id,
-          asText: true,
-        };
-      }
-    }
-  }
-  /* What keeps the tool of an element from reading its file, where its tool reads real files and is not the text
-     editor: the file holds nothing, it is not JSON, or it is JSON and not what the tool reads, which the tool's own
-     folder says (client/reads.ts). Each is said in its own words. A tool that reads the text of its file as it is reads
-     any text. */
-  private unreadByTool(node: Node, read: string): string | undefined {
-    const kind = this.kind(node);
-    if (!kind?.files || !kind.tool || kind.tool === 'code' || kind.text) {
-      return undefined;
-    }
-    if (!read.trim()) {
-      return 'It is empty.';
-    }
-    const form = textFormOf(kind.type);
-    let document: unknown;
-    try {
-      document = form ? form.read(read) : JSON.parse(read);
-    } catch (error) {
-      const why = error instanceof Error ? error.message : String(error);
-      return form ? why : `It is not JSON: ${why}`;
-    }
-    const fault = userTools().reads[kind.name]?.(document);
-    return fault ? `It is not what its tool reads: ${fault}.` : undefined;
-  }
   /* Reads an element and everything under it. The files of a level are looked at side by side, a few at a time: each
      is a question or two to the system, and a folder of ten thousand of them is read in the time the system takes to
      answer, not in the time it takes to ask one after the other (SC-013). */
   private async deepFiles(node: Node): Promise<void> {
-    await this.alone(() => this.check(node));
+    await this.alone(() => this.checks.check(node));
     const children = node.held?.children ?? [];
-    if (node.found.folder && toolsAdded(node).length) {
-      await this.alone(() => this.checkKept(node));
-    }
-    for (const file of children.filter(child => !child.found.folder && toolsAdded(child).length)) {
-      await this.alone(() => this.checkKept(file));
-    }
     const files = children.filter(child => !child.found.folder);
+    for (const one of node.found.folder ? [node, ...files] : files) {
+      if (toolsAdded(one).length) {
+        await this.alone(() => this.checks.checkKept(one));
+      }
+    }
+    await this.checkFiles(node, files);
+    for (const child of children) {
+      if (child.found.folder) {
+        await this.deepFiles(child);
+      }
+    }
+  }
+  /* looks at the files of the level of an element */
+  private async checkFiles(node: Node, files: readonly Node[]): Promise<void> {
     const folder = files.length ? await this.holding(node.path).catch(ignored('workspace/project')) : undefined;
     for (let from = 0; from < files.length; from += SIDE_BY_SIDE) {
       /* nobody waits for the files of a large project yet: what a page asks for goes first (activity.ts) */
       if (this.givingWay && !this.awaited) {
         await quiet(this.givingWay);
       }
-      await this.alone(() => Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.check(file, folder))));
-    }
-    for (const child of children) {
-      if (child.found.folder) {
-        await this.deepFiles(child);
-      }
+      await this.alone(() =>
+        Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.checks.check(file, folder))),
+      );
     }
   }
   /* reads the level of an element and of every element under it */
@@ -1171,186 +903,11 @@ export class DiskProject {
   }
   /* What the root folder lacks for git: nothing is written for it, and nothing is disabled by it. Each is said of the
      file it is about. */
-  warnings(): Array<{ message: string; path: string; itemId?: string; error?: true; line?: number; column?: number }> {
+  warnings(): Warning[] {
     return [
       ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
-      ...[...this.found.entries()]
-        .filter(([, one]) => this.byId.has(one.itemId))
-        .sort(([a], [b]) => textOrder(a, b))
-        .flatMap(([path, one]) =>
-          one.messages.map(found =>
-            typeof found === 'string'
-              ? { message: found, path, itemId: one.itemId }
-              : {
-                  message: found.message,
-                  path,
-                  itemId: one.itemId,
-                  ...(found.severity === 'error' ? { error: true as const } : {}),
-                  ...(found.line ? { line: found.line } : {}),
-                  ...(found.column ? { column: found.column } : {}),
-                },
-          ),
-        ),
+      ...this.checks.findings.warnings(id => this.byId.has(id)),
     ];
-  }
-  /* What the check of the tool of a kind finds wrong in the file of one of its documents, kept as warnings of the
-     element: run whenever the file is another, whoever changed it. A check that fails says so, and stops nothing. */
-  private async findingsOf(
-    path: string,
-    itemId: string,
-    kind: string | undefined,
-    file: {
-      text?: string;
-      start?: Uint8Array;
-      document?: unknown;
-      keys?: Readonly<Record<string, string>>;
-      beside?: (path: string) => Promise<string | undefined>;
-      besideBytes?: (path: string) => Promise<Uint8Array | undefined>;
-    },
-  ): Promise<void> {
-    const checks = kind ? userTools().checks?.[kind] : undefined;
-    /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
-    if (!checks || (file.document === undefined && !file.start && !file.text?.trim())) {
-      this.found.delete(path);
-      return;
-    }
-    let messages: readonly CheckFound[];
-    try {
-      let document = file.document;
-      if (document === undefined && file.text !== undefined) {
-        try {
-          const form = textFormOf(this.kindNamed(present(kind, 'kind'))?.type ?? '');
-          document = form ? form.read(file.text) : JSON.parse(file.text);
-        } catch {
-          /* a file that is not JSON is read by the check itself, as its tool reads it */
-        }
-      }
-      messages = await checks({
-        text: file.text ?? '',
-        ...(file.start ? { start: file.start } : {}),
-        name: path.split('/').pop() ?? path,
-        ...(document !== undefined ? { document } : {}),
-        ...(file.keys ? { keys: file.keys } : {}),
-        ...(this.toolSettings.has(present(kind, 'kind'))
-          ? {
-              settings: present(
-                this.toolSettings.get(present(kind, 'kind')),
-                "this.toolSettings.get(present(kind, 'kind'))",
-              ),
-            }
-          : {}),
-        ...(file.beside ? { beside: file.beside } : {}),
-        ...(file.besideBytes ? { besideBytes: file.besideBytes } : {}),
-      });
-    } catch (error) {
-      messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
-    }
-    if (messages.length) {
-      this.found.set(path, { itemId, messages });
-    } else {
-      this.found.delete(path);
-    }
-  }
-  /* The files the tools without a kind keep of the items they were added to (ToolNamed.keeps): each checked by its tool,
-     as the document of a kind is, and what is wrong in it is a warning of the item. */
-  private async checkKept(node: Node): Promise<void> {
-    const added = node.out ? [] : toolsAdded(node);
-    const keepers = Object.entries(userTools().added ?? {});
-    for (const ending of keptEndings()) {
-      const path = keptOf(node, ending);
-      const own = keepers.filter(([type, { name, keeps }]) => {
-        return keeps === ending && added.includes(type) && userTools().checks?.[name];
-      });
-      const file = own.length ? await this.keptText(path) : undefined;
-      this.found.delete(path);
-      if (file !== undefined && hasConflictMarkers(file)) {
-        this.found.set(path, {
-          itemId: node.id,
-          messages: [{ message: conflictError(path, node.id).message, severity: 'error' }],
-        });
-      } else if (file !== undefined) {
-        /* tools that keep a file of one name each check it, and the one it is of finds what is wrong */
-        for (const [, { name }] of own) {
-          if (!this.found.has(path)) {
-            await this.findingsOf(path, node.id, name, { text: file });
-          }
-        }
-      }
-    }
-  }
-  private async keptText(path: string): Promise<string | undefined> {
-    try {
-      const bytes = await readBytes(await this.absolute(path));
-      const read = text.tooLarge(bytes.length) ? undefined : text.read(bytes);
-      return read && !('notText' in read) ? read.text : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-  /* the element a tool keeps a file of, by the path of that file */
-  private keptAt(path: string): Node | undefined {
-    const cut = path.lastIndexOf('/');
-    const level = this.at(cut < 0 ? '' : path.slice(0, cut));
-    return keptEndings()
-      .filter(ending => path.endsWith(ending))
-      .flatMap(ending =>
-        (level ? [level, ...(level.held?.children ?? [])] : []).filter(one => keptOf(one, ending) === path),
-      )
-      .at(0);
-  }
-  /* What a check of the element at a path reads of the files beside it (etalii.adp spec 120): a file by its path from
-     the folder the element's file is in, as text (beside) or as its bytes (besideBytes), or undefined where it is not
-     there, is no text where text is asked for, or would lie outside the project. Each file read is kept as one the element's findings follow: when it changes, the element is
-     checked again (readers). */
-  private besideReader(itemPath: string): {
-    beside: (path: string) => Promise<string | undefined>;
-    besideBytes: (path: string) => Promise<Uint8Array | undefined>;
-  } {
-    for (const readers of this.readers.values()) {
-      readers.delete(itemPath);
-    }
-    const cut = itemPath.lastIndexOf('/');
-    const folder = cut < 0 ? '' : itemPath.slice(0, cut);
-    const bytesOf = async (relative: string): Promise<Uint8Array | undefined> => {
-      const parts: string[] = folder ? folder.split('/') : [];
-      for (const part of relative.split(/[\\/]/)) {
-        if (!part || part === '.') {
-          continue;
-        }
-        if (part === '..') {
-          if (!parts.length) {
-            return undefined;
-          }
-          parts.pop();
-        } else {
-          parts.push(part);
-        }
-      }
-      const path = parts.join('/');
-      if (!path) {
-        return undefined;
-      }
-      if (!this.readers.has(path)) {
-        this.readers.set(path, new Set());
-      }
-      present(this.readers.get(path), 'this.readers.get(path)').add(itemPath);
-      try {
-        return await readBytes(await this.absolute(path));
-      } catch {
-        return undefined;
-      }
-    };
-    return {
-      beside: async relative => {
-        const bytes = await bytesOf(relative);
-        if (!bytes || text.tooLarge(bytes.length)) {
-          return undefined;
-        }
-        const read = text.read(bytes);
-        return 'notText' in read ? undefined : read.text;
-      },
-      besideBytes: bytesOf,
-    };
   }
   /* everything that is wrong, as one text: another whenever what is wrong is */
   private wrong(): string {
@@ -1421,61 +978,16 @@ export class DiskProject {
      sends it. Its level is read for it, since an item says how many children it has and which files are beside
      them. */
   private async make(node: Node): Promise<ItemInit> {
-    const { found } = node;
     const held = await this.heldOf(node);
-    const link = this.isLink(node) ? found.own?.link : undefined;
-    /* A link shows as the element it leads to: of its kind, taking what it takes. Its id and its name are its own,
-       and its icon and the colour of that where one was chosen for it. */
-    const led = node.linked?.settings;
     const kind = this.kind(node);
-    /* a kind no tool here knows shows as a file or as a group, and is an error of the element */
-    const shown = kind ?? this.byType.get(found.folder ? GROUP_TYPE : FILE_TYPE);
-    const element = {
-      name: found.name,
-      folder: found.folder && !!found.own,
-      kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [], inside: false },
-    };
-    /* the files it is kept as, by their names in its folder */
-    const kept = keptNames(kind?.storedFiles ?? [], this.calledOf(node));
-    const item: ItemInit = {
-      id: node.id,
-      name: found.name,
-      kind: shown?.name ?? '',
-      parentId: node.parent?.id ?? '',
-      /* a kind kept as the files of a folder holds what is under it, and one that wraps its folder (a .NET project)
-         holds it also while it is empty */
-      container: !!held && (!kind?.storedFiles.length || wrapsFolder(kind.storedFiles) || held.children.length > 0),
-      children: (held?.children ?? []).map(child => child.id),
-      childCount: held?.children.length ?? 0,
-      icon: found.icon ?? led?.icon ?? '',
-      colour: found.colour ?? led?.colour ?? '',
-      /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
-      ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
-      tools: toolsAdded(node),
-      accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
-      file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
-      files: (held?.files ?? []).filter(
-        name => !kept.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
-      ),
-      flows: (held?.settings.canvas ?? []).filter(isFlow).map(flow => ({ fromId: flow.from, toId: flow.to })),
-      path: node.path,
-      entered: found.entered,
-    };
-    if (link) {
-      const followed = node.linked?.followed;
-      item.link = {
-        repository: link.repository,
-        ref: link.ref ?? '',
-        root: link.root ?? '',
-        refs: followed?.refs ?? node.linked?.refs ?? [],
-        resolved: followed?.commit.slice(0, SHORT) ?? '',
-        editable: leadsToOwn(node),
-        called: node.linked?.called ?? '',
-      };
-    }
-    if (node.via) {
-      item.fromLink = node.via.id;
-    }
+    const shown = kind ?? this.byType.get(node.found.folder ? GROUP_TYPE : FILE_TYPE);
+    const item = itemOf(node, held, {
+      kind,
+      shown: shown?.name ?? '',
+      called: this.calledOf(node),
+      link: this.isLink(node) ? node.found.own?.link : undefined,
+      nameOf: type => this.kindOfType(type)?.name,
+    });
     node.made = JSON.stringify(item);
     return item;
   }
@@ -1491,41 +1003,7 @@ export class DiskProject {
 
   /* the settings of the levels that have one, as the files hold them; whole() has to be over */
   levels(): LevelInit[] {
-    const levels: LevelInit[] = [];
-    for (const node of this.all()) {
-      const held = node.held;
-      if (!held) {
-        continue;
-      }
-      const { settings, user } = held;
-      const view = user?.view ?? settings.view;
-      const showAll = user?.showAllFiles ?? settings.showAllFiles;
-      const layout = settings.canvas.filter(isPlace);
-      const notes = settings.canvas.filter(isNote);
-      if (!view && showAll === undefined && !layout.length && !notes.length && !user?.canvas.length) {
-        continue;
-      }
-      const level: LevelInit = {
-        itemId: node.id,
-        view: view ? VIEW[view] : ViewMode.UNSPECIFIED,
-        layout: layout.map(place => ({ itemId: place.place, x: place.x, y: place.y })),
-        ownLayout: (user?.canvas ?? []).map(place => ({ itemId: place.place, x: place.x, y: place.y })),
-        notes: notes.map(note => ({
-          id: note.note,
-          of: note.of ?? '',
-          box: note.box,
-          colour: note.colour,
-          text: note.text,
-          author: note.by,
-          addedAt: note.at,
-        })),
-      };
-      if (showAll !== undefined) {
-        level.showAll = showAll;
-      }
-      levels.push(level);
-    }
-    return levels;
+    return this.all().flatMap(node => levelOf(node) ?? []);
   }
 
   /* the ids that more than one element carries: an id is carried once in the project, and once in each project a link
@@ -1564,20 +1042,6 @@ export class DiskProject {
 
   /* ---- reading again --------------------------------------------------------------------------------------------- */
 
-  /* the deepest element whose level was read and whose folder holds a path */
-  private levelAt(path: string): Node {
-    let node = this.root;
-    const parts = path.split('/');
-    for (let depth = 1; depth < parts.length; depth++) {
-      const to = parts.slice(0, depth).join('/');
-      const next = node.held?.children.find(child => child.path === to && child.held);
-      if (!next) {
-        break;
-      }
-      node = next;
-    }
-    return node;
-  }
   /* The files there were and are gone. One of them that is there again is a file that was not there before to this
      reading, and is another file to whoever had it open: a page holds it as it was, or as a file that is not there. */
   private readonly left = new Set<string>();
@@ -1599,52 +1063,25 @@ export class DiskProject {
      whether the files of a kind whose settings are other ones now are to be checked again, as they are by the next
      refresh. */
   useToolSettings(values: Readonly<Record<string, string>>): boolean {
-    const now = new Map<string, Record<string, unknown>>();
-    for (const [key, text] of Object.entries(values)) {
-      const [, kind, name] = /^toolSettings\.([^.]+)\.(.+)$/.exec(key) ?? [];
-      if (!kind || !name) {
-        continue;
-      }
-      try {
-        now.set(kind, { ...now.get(kind), [name]: JSON.parse(text) as unknown });
-      } catch {
-        /* a value that is not JSON is set by no level */
-      }
-    }
-    const said = (settings: ReadonlyMap<string, Readonly<Record<string, unknown>>>, kind: string): string =>
-      JSON.stringify(settings.get(kind) ?? {});
-    const changed = new Set(
-      [...new Set([...now.keys(), ...this.toolSettings.keys()])].filter(
-        kind => said(now, kind) !== said(this.toolSettings, kind),
-      ),
-    );
-    this.toolSettings = now;
-    if (!changed.size) {
-      return false;
-    }
-    for (const node of this.byId.values()) {
-      const kind = this.kind(node)?.name;
-      if (!kind || !changed.has(kind) || node.found.folder) {
-        continue;
-      }
-      node.seen = undefined;
-      this.rekeyed.add(node);
-    }
-    return true;
+    const changed = this.checks.findings.useSettings(values);
+    this.checkAgain(changed);
+    return changed.size > 0;
   }
   /* The tools of these kinds are others now, as when the project runs another version of one, switched one off or on,
      or one was loaded anew: the documents of those kinds are read and checked again by the next refresh, with the tool
      that runs now. Answers whether there are any. */
   useTools(kinds: ReadonlySet<string>): boolean {
+    return this.checkAgain(kinds);
+  }
+  /* has the files of these kinds checked again by the next refresh, and answers whether there are any */
+  private checkAgain(kinds: ReadonlySet<string>): boolean {
     let any = false;
     for (const node of this.byId.values()) {
-      const kind = this.kind(node)?.name;
-      if (!kind || !kinds.has(kind) || node.found.folder) {
-        continue;
+      if (!node.found.folder && kinds.has(this.kind(node)?.name ?? '')) {
+        node.seen = undefined;
+        this.rekeyed.add(node);
+        any = true;
       }
-      node.seen = undefined;
-      this.rekeyed.add(node);
-      any = true;
     }
     return any;
   }
@@ -1652,321 +1089,17 @@ export class DiskProject {
      differs from what was read before. A path nothing was read of yet changes nothing that anybody was told. */
   refresh(paths: Iterable<string>): Promise<Differences> {
     return this.alone(async () => {
-      const differences: Differences = {
-        upserted: [],
-        removed: [],
-        stale: [],
-        files: false,
-        levels: false,
-        errors: false,
-      };
-      const again = new Set<Node>();
-      const touched = new Set<string>();
-      const folders = new Set<string>();
-      /* the elements there were before: one of them that is at another path afterwards was renamed or moved, and
-         whoever has it open holds its file as it was */
-      const known = new Set(this.byId.keys());
-      for (const given of paths) {
-        /* a folder that is named as a whole: nothing says which of its files changed */
-        const whole = given === '.' || given.endsWith('/.');
-        const path = whole ? given.slice(0, -1).replace(/\/$/, '') : given;
-        if (whole) {
-          folders.add(path);
-        } else {
-          touched.add(path);
-        }
-        const level = (whole ? this.at(path) : undefined) ?? this.levelAt(path);
-        again.add(level);
-        /* a folder says its own name and kind in its own .adp, and the level above reads that */
-        if (level.parent) {
-          again.add(level.parent);
-        }
-      }
-      /* nothing named and no file to check again with other keys or settings of its tool is nothing to read */
-      if (!again.size && !this.rekeyed.size) {
+      const again = new Refresh(this.refreshed(), paths);
+      const { differences } = again;
+      if (again.empty()) {
         return differences;
       }
-
-      /* the root's own .adp, which no level above it reads */
-      if (again.has(this.root)) {
-        const own = await this.settingsAt('');
-        if (own && !('error' in own)) {
-          this.root.found = { ...this.rootOf(own.settings).found, id: this.root.found.id };
-          this.rootErrors =
-            own.settings.id === this.root.id
-              ? []
-              : [
-                  {
-                    code: 'id-mismatch',
-                    message: `${SETTINGS_FILE} gave the project the id ${this.root.id} when it was opened, and gives it ${own.settings.id} now.`,
-                    paths: [SETTINGS_FILE],
-                    itemId: this.root.id,
-                  },
-                ];
-        } else {
-          this.rootErrors = [
-            {
-              code: 'unreadable-settings',
-              message: own ? `${SETTINGS_FILE} cannot be read. ${own.error}` : `The folder has no ${SETTINGS_FILE}.`,
-              paths: [SETTINGS_FILE],
-              itemId: this.root.id,
-            },
-          ];
-        }
+      if (again.ofRoot()) {
+        await this.readRoot();
       }
-
-      const candidates = new Set<Node>();
-      const fresh: Node[] = [];
-      /* the web pages whose own .adp reads as another than before */
-      const pages = new Set<Node>();
-      /* a level after the one above it, which may have read its settings anew */
-      const queue = [...again].sort((a, b) => a.path.length - b.path.length);
-      for (const node of queue) {
-        candidates.add(node);
-        if (this.byId.get(node.id) !== node) {
-          continue;
-        }
-        if (node.linked) {
-          /* A link that still leads where it led shows as the .adp there reads now. One that names another place, that
-             could not be followed, or whose folder is another by now is followed anew: what was under it is gone, and
-             what is under it now is new. */
-          const { followed, named, stale } = node.linked;
-          const same = this.isLink(node) && named === JSON.stringify(node.found.own?.link ?? null) && !stale;
-          const kept = same && followed ? await textOf(onDisk(followed.folder, SETTINGS_FILE)) : null;
-          const read = kept === null ? undefined : readSettings(kept);
-          if (read && !('error' in read) && typeOf(read.settings.kind) !== LINK) {
-            node.linked.settings = read.settings;
-          } else {
-            for (const child of node.held?.children ?? []) {
-              differences.removed.push(child);
-              this.forget(child);
-            }
-            node.held = undefined;
-            if (this.isLink(node)) {
-              await this.follow(node);
-              const now = await this.heldOf(node);
-              for (const child of now?.children ?? []) {
-                candidates.add(child);
-                fresh.push(child);
-              }
-            } else {
-              this.unlinked(node);
-            }
-            continue;
-          }
-        }
-        if (!node.held) {
-          continue;
-        }
-        if (!this.levelled(node)) {
-          /* it holds no level any more: its own .adp is gone, cannot be read, or is a link's now */
-          for (const child of node.held.children) {
-            differences.removed.push(child);
-            this.forget(child);
-          }
-          node.held = undefined;
-          continue;
-        }
-        const was = node.held;
-        const settings = new Map(was.children.map(child => [child, JSON.stringify(child.found.own ?? null)]));
-        const paged = new Set(was.children.filter(child => this.paged(child)));
-        const now = await this.read(node, was);
-        node.held = now;
-        const kept = new Set(now.children);
-        for (const child of was.children) {
-          if (!kept.has(child)) {
-            differences.removed.push(child);
-            this.forget(child);
-          }
-        }
-        /* an element that left one level and is in another under the id it had was moved, and is not gone */
-        for (const child of now.children) {
-          candidates.add(child);
-          /* a page whose own .adp reads as another, or is not read any more, and what is a page from now on */
-          if (
-            (paged.has(child) || this.paged(child)) &&
-            settings.has(child) &&
-            settings.get(child) !== JSON.stringify(child.found.own ?? null)
-          ) {
-            pages.add(child);
-          }
-          if (!settings.has(child)) {
-            fresh.push(child);
-          } else if (again.has(child)) {
-            continue;
-          } else if (child.held && settings.get(child) !== JSON.stringify(child.found.own ?? null)) {
-            queue.push(child);
-          }
-          /* a link that could not be followed is tried again when its own file is another, when it was said to be
-             followed anew, and when its folder is read again as a whole */
-          else if (
-            child.linked &&
-            !child.held &&
-            (child.linked.stale ||
-              settings.get(child) !== JSON.stringify(child.found.own ?? null) ||
-              folders.has(node.path))
-          ) {
-            queue.push(child);
-          }
-        }
-      }
-      /* where an element was: a path there that is no element now is of what is gone, and no file beside elements */
-      const left = differences.removed.map(node => node.path);
-      const gone = (path: string): boolean => left.some(was => path === was || path.startsWith(was + '/'));
-      differences.removed = differences.removed.filter(node => !this.byId.has(node.id));
-
-      /* a file that changed: an element's own, whose text may be another, or one beside the elements */
-      for (const path of touched) {
-        const node = this.at(path);
-        if (node && !node.found.folder) {
-          const seen = node.seen;
-          if (this.scanned) {
-            await this.check(node);
-          }
-          /* a file that was not there before is told as an item, and nobody has it open, unless it is an element
-             there was, under another name or in another level; one that is as it was when it was last looked at
-             holds the text it held */
-          if ((!fresh.includes(node) || known.has(node.id)) && (seen === undefined || node.seen !== seen)) {
-            differences.stale.push(node);
-          }
-        } else if (!node && !gone(path)) {
-          differences.files = true;
-          /* a kind that is kept as the files of a folder has its document in one of them */
-          const cut = path.lastIndexOf('/');
-          const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (
-            owner &&
-            keptNames(this.kind(owner)?.storedFiles ?? [], this.calledOf(owner)).includes(path.slice(cut + 1))
-          ) {
-            differences.stale.push(owner);
-            /* and what is wrong with it may be another: a web page is its files */
-            if (this.scanned) {
-              await this.check(owner);
-            }
-          }
-        }
-      }
-      /* an element whose check read a file that changed is checked again, though its own file is as it was */
-      if (this.scanned) {
-        /* and so is what a tool keeps of an element: where that file changed, or the .adp that says which tools it has */
-        for (const path of touched) {
-          const cut = path.lastIndexOf('/');
-          const own = path.slice(cut + 1) === SETTINGS_FILE ? this.at(path.slice(0, Math.max(cut, 0))) : undefined;
-          const kept = own ? [own, ...(own.held?.children ?? [])] : [this.keptAt(path)];
-          for (const node of kept) {
-            if (node) {
-              await this.checkKept(node);
-            }
-          }
-        }
-        for (const path of touched) {
-          for (const reader of [...(this.readers.get(path) ?? [])]) {
-            const node = this.writtenAt(reader);
-            if (node && !touched.has(reader)) {
-              await this.check(node, undefined, true);
-            }
-          }
-        }
-      }
-      /* a web page whose .adp says another thing of it is another page: a line of sections is a part of its document,
-         and one whose .adp cannot be read has none */
-      for (const page of pages) {
-        if (this.byId.get(page.id) !== page || fresh.includes(page)) {
-          continue;
-        }
-        if (this.scanned) {
-          await this.check(page);
-        }
-        if (!differences.stale.includes(page)) {
-          differences.stale.push(page);
-        }
-      }
-      /* of a folder that was read again as a whole, the files are looked at one by one */
-      for (const path of folders) {
-        const level = this.at(path);
-        if (!level?.held) {
-          continue;
-        }
-        for (const child of level.held.children) {
-          if (child.found.folder || fresh.includes(child)) {
-            continue;
-          }
-          const seen = child.seen;
-          await this.check(child);
-          if (seen !== undefined && child.seen !== seen) {
-            differences.stale.push(child);
-          }
-        }
-        /* and so is the document of one that wraps the folder */
-        if (this.writtenIn(level) !== undefined) {
-          const seen = level.seen;
-          await this.check(level);
-          if (seen !== undefined && level.seen !== seen && !differences.stale.includes(level)) {
-            differences.stale.push(level);
-          }
-        }
-        const beside = await this.beside(level);
-        if (level.held.beside !== undefined && level.held.beside !== beside) {
-          differences.files = true;
-        }
-        level.held.beside = beside;
-      }
-      /* a file whose entry has other keys now, as another version of NVG, or whose tool's settings are other ones, is
-         checked again, though its text is not another */
-      for (const node of [...this.rekeyed]) {
-        this.rekeyed.delete(node);
-        if (this.scanned && this.byId.get(node.id) === node && !fresh.includes(node)) {
-          await this.check(node);
-        }
-      }
-      /* An element there was that is at another path now was renamed or moved, and its own file may say another
-         thing than the one whoever has it open holds. It is told whichever of its paths was named here: what watches
-         the folder hears of a file in parts, and may name the path the element had before the one it has now, and by
-         then the folder is read as it is. */
-      /* So is an element that was gone and is there again, with the folder it is in or by itself: it is told as an
-         item, and whoever held its file, or held that there was none, is told that the file is another. */
-      const thereAgain = (node: Node): void => {
-        const back = this.left.delete(node.id);
-        if ((back || known.has(node.id)) && !node.found.folder && !differences.stale.includes(node)) {
-          differences.stale.push(node);
-        }
-      };
-      for (const node of fresh) {
-        thereAgain(node);
-      }
-      if (this.scanned) {
-        for (const node of fresh) {
-          await this.heldOf(node);
-          await this.check(node);
-          const under = [...(node.held?.children ?? [])];
-          for (const child of under) {
-            if (this.left.has(child.id)) {
-              thereAgain(child);
-            }
-            await this.heldOf(child);
-            await this.check(child);
-            under.push(...(child.held?.children ?? []));
-          }
-        }
-      }
-
-      for (const node of candidates) {
-        if (this.byId.get(node.id) !== node) {
-          continue;
-        }
-        const before = node.made;
-        /* an element nobody was sent is made when somebody asks for it */
-        if (before === undefined && !fresh.includes(node)) {
-          continue;
-        }
-        await this.make(node);
-        if (node.made !== before) {
-          differences.upserted.push(node);
-        }
-      }
-      differences.levels = true;
+      await again.run();
       await this.rooted();
-      if (this.scanned && again.has(this.root)) {
+      if (this.scanned && again.ofRoot()) {
         await this.lacks();
       } else if (this.levelsOnce) {
         this.lacked();
@@ -1976,5 +1109,61 @@ export class DiskProject {
       this.known = wrong;
       return differences;
     });
+  }
+  /* what reading folders again asks of this project (project/refresh.ts) */
+  private refreshed(): Refreshed {
+    return {
+      root: this.root,
+      checks: this.checks,
+      known: new Set(this.byId.keys()),
+      left: this.left,
+      rekeyed: this.rekeyed,
+      scanned: () => !!this.scanned,
+      node: id => this.node(id),
+      at: path => this.at(path),
+      kind: node => this.kind(node),
+      calledOf: node => this.calledOf(node),
+      isLink: node => this.isLink(node),
+      isLevel: node => this.levelled(node),
+      paged: node => this.paged(node),
+      heldOf: node => this.heldOf(node),
+      read: (node, was) => this.read(node, was),
+      beside: node => this.beside(node),
+      follow: link => this.follow(link),
+      unlinked: node => {
+        this.unlinked(node);
+      },
+      forget: node => {
+        this.forget(node);
+      },
+      make: node => this.make(node),
+    };
+  }
+  /* the root's own .adp as it is by now, and what is wrong with it */
+  private async readRoot(): Promise<void> {
+    const own = await this.settingsAt('');
+    const { id } = this.root;
+    const wrong = (code: DiskError['code'], message: string): DiskError => ({
+      code,
+      message,
+      paths: [SETTINGS_FILE],
+      itemId: id,
+    });
+    if (!own || 'error' in own) {
+      const why = own ? `${SETTINGS_FILE} cannot be read. ${own.error}` : `The folder has no ${SETTINGS_FILE}.`;
+      this.rootErrors = [wrong('unreadable-settings', why)];
+      return;
+    }
+    this.root.found = { ...this.rootOf(own.settings).found, id: this.root.found.id };
+    const now = own.settings.id;
+    this.rootErrors =
+      now === id
+        ? []
+        : [
+            wrong(
+              'id-mismatch',
+              `${SETTINGS_FILE} gave the project the id ${id} when it was opened, and gives it ${now} now.`,
+            ),
+          ];
   }
 }
