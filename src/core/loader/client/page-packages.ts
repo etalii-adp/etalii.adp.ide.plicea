@@ -6,7 +6,8 @@
    on the page; nothing is built anew for it. */
 import type { ToolShared } from '../../platform/kind';
 import type { ToolService } from '../../platform/service/statement';
-import { importsRefused, lendFor, lentNow, type LentImports } from '../loaded';
+import { importsRefused, lendFor, lentNow } from '../loaded';
+import type { LentImports } from '../package-said';
 import type { Language } from '../../platform/client/language';
 import type { PageTool, Reads } from './page-tools';
 import type { ToolClient } from '../../client/contract/statement';

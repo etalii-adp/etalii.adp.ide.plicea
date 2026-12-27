@@ -22,6 +22,18 @@ import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } fr
 import { provideTools, useToolScope, type GivenTools } from '../../loader/set';
 import {
   chosenVersion,
+  LATEST,
+  addedToWith,
+  discoveriesWith,
+  discoveryOf,
+  placesOf,
+  setWithLoaded,
+  setWithout,
+  type LoadedTool,
+  type Statements,
+  type ToolVersionThere,
+} from '../../loader/tool-sets';
+import {
   compareVersions,
   COMES_WITH,
   fits,
@@ -29,26 +41,13 @@ import {
   isPreview,
   isToolName,
   isVersion,
-  LATEST,
   needsGiven,
   PACKAGE_FILE,
   packageRefused,
-  addedToWith,
-  discoveriesWith,
-  discoveryOf,
-  placesOf,
-  importsRefused,
-  lendFor,
-  lentNow,
-  setWithLoaded,
-  setWithout,
   settleNeeds,
-  type LoadedTool,
-  type Statements,
   type ToolPackage,
-  type ToolVersionThere,
-  unlendFacesOf,
-} from '../../loader/loaded';
+} from '../../loader/package-said';
+import { importsRefused, lendFor, lentNow, unlendFacesOf } from '../../loader/loaded';
 import { LoadedRegistry, type Registered } from '../../loader/registry';
 import { endWorkersOf } from './tool-workers';
 import { EVERY_PLACE, type ToolKind, type ToolNeed } from '../../platform/kind';

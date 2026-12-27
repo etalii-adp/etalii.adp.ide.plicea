@@ -5,16 +5,8 @@
 import { provideTools } from '../../loader/set';
 import { addedBy, PAGE_TOOLS } from '../../loader/client/page-tools';
 import type { ToolClient } from '../contract/statement';
-import {
-  faceOwner,
-  importsRefused,
-  lendFor,
-  lentNow,
-  unlendFacesOf,
-  packageAddress,
-  sharedWithLoaded,
-  type LoadedTool,
-} from '../../loader/loaded';
+import { faceOwner, importsRefused, lendFor, lentNow, unlendFacesOf, packageAddress } from '../../loader/loaded';
+import { sharedWithLoaded, type LoadedTool } from '../../loader/tool-sets';
 import { LoadedRegistry } from '../../loader/registry';
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';

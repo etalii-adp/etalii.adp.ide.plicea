@@ -31,7 +31,7 @@ import { AcpSessions } from './acp-sessions';
 import type { Answerer, Answering } from './conversations';
 import { askModel } from './model/ask-model';
 import type { ModelApi, ServerTool } from './model';
-import { agentTools, mentionedIn } from './tools';
+import { agentTools, mentionedIn } from './tools/agent-tools';
 import { present } from '../../../platform/present';
 
 export const NOT_CONNECTED = 'not-connected';

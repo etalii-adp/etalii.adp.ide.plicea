@@ -3,23 +3,19 @@
 import { Catalogue, type RecipeElement } from '../gen/adp/storage/v1/catalogue_pb';
 import type { Link } from '../link';
 import { fits } from '../rules/names-and-paths';
+import type { IconGroup, KindInfo, KindName, ToolName, ToolWord } from '../views';
 import type {
-  IconGroup,
-  KindInfo,
-  KindName,
   HostingServiceInfo,
   ProjectExampleInfo,
   RecipeAreaInfo,
   RecipeElementInfo,
   RecipeInfo,
   SolutionSizeInfo,
-  ToolName,
-  ToolWord,
   WizardFieldInfo,
   WizardOptionInfo,
   WizardQuestionInfo,
   WizardToolInfo,
-} from '../views';
+} from '../views/wizard';
 import { drop } from '../../platform/drop';
 
 /* the wizard as it was read: its questions and recipes still say which answers they are for */

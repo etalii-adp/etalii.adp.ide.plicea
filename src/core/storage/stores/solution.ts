@@ -6,7 +6,8 @@
    backend tells what changes among them; when nobody holds a level any more the backend is told, and tells no more of
    it. An item another store or a document names is revealed: the levels down to it are read, and none of them is held
    open. The items of a kind, wherever they are, are found the same way. */
-import type { Done, Item } from '../views';
+import type { Done } from '../views/documents';
+import type { Item } from '../views';
 import { type Added, type Live, type Query, type Removed, type Search, depth, keyOf, within } from './search';
 import {
   type Children,

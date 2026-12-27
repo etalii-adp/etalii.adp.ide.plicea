@@ -21,7 +21,7 @@ import {
 import { addLine, findingsOf, foldAll, toggleFold, whyNotLine } from '../client/folds-lines-and-findings';
 import { BOX, laidOut } from '../client/layout';
 import { newExampleFile } from '../disk/starter';
-import { walked } from '../client/opened';
+import { walked } from '../client/drawn-org-chart';
 import { present } from '../../../../../core/platform/present';
 
 const chart = (): OrgDocument => ({

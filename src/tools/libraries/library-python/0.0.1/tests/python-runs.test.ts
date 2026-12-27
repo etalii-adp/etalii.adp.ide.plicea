@@ -13,7 +13,8 @@ import { after, before, test } from 'node:test';
 import type { ToolCall } from '../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { callsOf } from '../../../../ide/ide-io/0.0.1/service/calls-of';
-import { files, loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { loopbackOf, networkOf, processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { CONSOLE, type ConsoleTold } from '../../../../ide/ide-console/0.0.1/public';
 import { pythonCalls, type Built, type Discovered, type StartedRun, type Tested } from '../public';
 

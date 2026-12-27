@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isShortGuid } from '../../../../../core/platform/ids';
 import { present } from '../../../../../core/platform/present';
-import { sceneKnown } from '../backend/story';
-import { STORYLINE, storyAdapter } from '../client/story-adapter';
+import { sceneKnown } from '../backend/describe-story';
+import { STORYLINE } from '../client/story-adapter/story-sheets';
+import { storyAdapter } from '../client/story-adapter';
 import {
   addEffect,
   addInteraction,
@@ -14,7 +15,6 @@ import {
   drawnIn,
   emptyStory,
   entryOf,
-  findingsOf,
   interactionOn,
   keyed,
   lengthOf,
@@ -25,6 +25,7 @@ import {
   storyOf,
   type StoryDocument,
 } from '../story/document';
+import { findingsOf } from '../story/findings';
 
 const SCENE = `#usda 1.0
 (

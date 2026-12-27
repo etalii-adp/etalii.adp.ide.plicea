@@ -9,7 +9,8 @@
    a web page is refused. */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { annotationsOf, type AgentTools } from './tools';
+import { annotationsOf } from './tools/agent-tools';
+import type { AgentTools } from './tools';
 import { base64Of } from '../../../platform/base64';
 import { present } from '../../../platform/present';
 import { asText } from '../../../platform/as-text';

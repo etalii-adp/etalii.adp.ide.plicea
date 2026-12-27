@@ -9,7 +9,7 @@ import { askOverpass, QueryRefused, runtimeErrorIn } from '../service/agent/quer
 import { functions } from '../service/agent/functions';
 import { addressOf, DEFAULT_ENDPOINTS, endpointsIn, tokenKey } from '../endpoints';
 import { io } from '../tool';
-import { networkOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { networkOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { hostsNamedIn } from '../../../../../core/service/workspace/tool-io';
 import { wrongArgs } from '../../../../../core/service/workspace/agent/tools';
 import { present } from '../../../../../core/platform/present';

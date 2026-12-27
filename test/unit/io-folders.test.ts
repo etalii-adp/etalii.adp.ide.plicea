@@ -5,7 +5,8 @@ import { appendFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { files, offerIo, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { offerIo, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
 
 test('a folder is listed, a file read from a byte on, and a relative path or one with a step up refused', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'io-folders-'));

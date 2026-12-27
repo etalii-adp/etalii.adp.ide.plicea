@@ -10,7 +10,8 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { after, before, test } from 'node:test';
 import type { ToolCallIo, ToolChecked, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import { present } from '../../../../../core/platform/present';
-import { files, processesOf } from '../../../../ide/ide-io/0.0.1/service/public';
+import { files } from '../../../../ide/ide-io/0.0.1/service/public';
+import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { CONSOLE, type ConsoleTold } from '../../../../ide/ide-console/0.0.1/public';
 import { ENDED, STARTED, nodeCalls, type Built, type WorkStarted } from '../public';
 

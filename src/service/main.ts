@@ -6,12 +6,13 @@ import { ADMIN_STORAGE_PATH, type Listening, type Page, type Portal, STORAGE_PAT
 import { ADMIN, USAGE, banner, parse } from './parse';
 import { type Folders, foldersOf } from '../core/service/workspace/system';
 import type { GivenTools } from '../core/loader/set';
-import type { Statements } from '../core/loader/loaded';
+import type { Statements } from '../core/loader/tool-sets';
 import { resolve } from 'node:path';
 import { stat } from 'node:fs/promises';
 import { startedOn } from '../core/service/workspace/stores/projects';
 import { LOOPBACK, PUBLISHED_SHARED_VIEW, deploymentOf, reachable } from '../core/service/workspace/deployment';
-import { files, loopbackOf, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/public';
+import { files } from '../tools/ide/ide-io/0.0.1/service/public';
+import { loopbackOf, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/processes-of';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { homedir, hostname } from 'node:os';
 import { callsOf } from '../tools/ide/ide-io/0.0.1/service/calls-of';

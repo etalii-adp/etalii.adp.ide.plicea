@@ -2,15 +2,8 @@
    choices, their list and the one that is chosen, the files, the tests and the coverage. What they show is worked out
    in opened.ts and parts.ts. */
 import { FileMap, type Of, Outcome, Severity, type V } from './overview.tsx';
-import {
-  type AnalysisView,
-  type FileRow,
-  METRICS,
-  type Metric,
-  type TestRow,
-  metricSaid,
-  useUncovered,
-} from './opened';
+import { type AnalysisView, type FileRow, METRICS, type Metric, type TestRow, metricSaid } from './opened';
+import { useUncovered } from './use-analysis';
 import type { VNode } from 'preact';
 import {
   folderSaid,

@@ -3,16 +3,9 @@
    ontology models are read with the project, because the hierarchy shows what they hold: the attributes and the places
    of the entity types. */
 import { type Form, type Held, hold, unread } from './hold';
-import type {
-  DeepReadonly,
-  Done,
-  FileState,
-  FileText,
-  Item,
-  ItemInDocument,
-  LinkableDocument,
-  Writable,
-} from '../views';
+import type { DeepReadonly, Done, ItemInDocument, LinkableDocument } from '../views/documents';
+import type { FileState, FileText } from '../views/git';
+import type { Item, Writable } from '../views';
 import { Listeners } from '../listeners';
 import type { Link, ProjectCall } from '../link';
 import type { SolutionStore } from './solution';

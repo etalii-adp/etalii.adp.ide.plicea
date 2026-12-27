@@ -24,7 +24,8 @@ import { ProjectsStore } from './stores/projects';
 import { SolutionStore } from './stores/solution';
 import { StatusStore } from './stores/status';
 import { WorkbenchStore } from './stores/workbench';
-import type { Done, ProjectInfo } from './views';
+import type { Done } from './views/documents';
+import type { ProjectInfo } from './views';
 
 export { Refused, Unreachable } from './backend';
 export type { BackendState } from './backend';
@@ -34,7 +35,83 @@ export type { Copied } from './local/session-kept';
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from './changes';
 export { pictureType } from './pictures';
 export { mergedText } from './merge-text';
-export type * from './views';
+export type {
+  KindName,
+  ToolName,
+  ToolWord,
+  KindInfo,
+  Vcs,
+  ViewMode,
+  Severity,
+  Point,
+  RepoLink,
+  Relation,
+  Note,
+  NoteBox,
+  NoteChange,
+  Item,
+  Writable,
+  Problem,
+  ItemChecked,
+  IconChoice,
+  IconGroup,
+  UserInfo,
+  ProjectInfo,
+  WorkspaceInfo,
+  Commit,
+  LogFilter,
+  CommitDetails,
+  FileNamed,
+  FileDifference,
+  Conflict,
+  FileOf,
+  ShelvedFile,
+} from './views';
+export type {
+  Between,
+  LineBy,
+  ResetWay,
+  GitRef,
+  GitRemote,
+  LinkedRepository,
+  ChangedFile,
+  Change,
+  Changelist,
+  Shelved,
+  UpdateWay,
+  UpdateInfo,
+  Outgoing,
+  Compared,
+  CheckoutWay,
+  FileText,
+  FileState,
+} from './views/git';
+export type {
+  SolutionSizeInfo,
+  WizardOptionInfo,
+  WizardQuestionInfo,
+  RecipeElementInfo,
+  RecipeInfo,
+  RecipeAreaInfo,
+  ProjectExampleInfo,
+  WizardFieldInfo,
+  WizardToolInfo,
+  HostingServiceInfo,
+  ProjectAnswers,
+} from './views/wizard';
+export type {
+  AgentMessage,
+  ConversationInfo,
+  Done,
+  LinkableItem,
+  LinkableDocument,
+  ItemInDocument,
+  DocMode,
+  CanvasView,
+  EditorsKept,
+  WindowState,
+  DeepReadonly,
+} from './views/documents';
 export type { Icons } from './stores/catalogue';
 export type { Added, Query, Removed } from './stores/search';
 export type { NoteAdded } from './stores/levels';

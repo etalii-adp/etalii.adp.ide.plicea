@@ -983,7 +983,7 @@ const LAYERS = [
      does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|files\.|storage\/(rules[./]|(text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/((rules|views)[./]|(text|merge-text|ids|documents|remotes|changes|backend|listeners)\.)|platform\/(ids|present|as-text|drop|adp-file|git-state)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],

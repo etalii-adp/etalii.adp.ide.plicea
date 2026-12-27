@@ -6,7 +6,7 @@ import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Call } from '../../../../../core/service/common/core';
-import { agentTools } from '../../../../../core/service/workspace/agent/tools';
+import { agentTools } from '../../../../../core/service/workspace/agent/tools/agent-tools';
 import { History } from '../../../../../core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../../../../core/storage/gen/adp/storage/v1/projects_pb';
 import { cloneOfExamples, program, SILENT } from '../../../../../../test/support/for-tools';

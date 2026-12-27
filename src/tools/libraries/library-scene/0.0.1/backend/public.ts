@@ -14,15 +14,6 @@ export {
   wholeGlb,
 } from './sharing';
 export { packedAgent, packedChecks, packedSharing } from './packed';
-export {
-  describeStory,
-  sceneKnown,
-  STORY_LINES,
-  storyAgent,
-  storyChecks,
-  storyDocOf,
-  storyNeedsIds,
-  storySharedOf,
-  storySharing,
-  type StoryText,
-} from './story';
+export { describeStory, sceneKnown, storyChecks, type StoryText } from './describe-story';
+export { STORY_LINES, storyDocOf, storyNeedsIds, storySharedOf, storySharing } from './story';
+export { storyAgent } from './story-agent';

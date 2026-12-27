@@ -16,7 +16,7 @@ import {
   setMode,
 } from '../client/operations';
 import { sizeOf } from '../client/sizes';
-import { laidOut } from '../client/opened';
+import { laidOut } from '../client/laid-out';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 import { lineOfNode, MIND_LINES, nodeOfLine, treeOf } from '../service/collaborate/nodes';

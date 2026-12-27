@@ -8,7 +8,7 @@
    leads to is held to be a public one at the moment it is connected to, so that a name that leads elsewhere the second
    time it is asked changes nothing. */
 import { BlockList, type LookupFunction, type Socket, isIP } from 'node:net';
-import { ioOffered } from './public';
+import { ioOffered } from './processes-of';
 import { type LookupAddress, lookup } from 'node:dns';
 import type { Readable } from 'node:stream';
 import { Agent as HttpAgent, type IncomingMessage, request as httpRequest } from 'node:http';

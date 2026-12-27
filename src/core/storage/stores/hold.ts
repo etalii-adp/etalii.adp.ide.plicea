@@ -1,7 +1,7 @@
 /* The text of a document as a page holds it, and one that is not read yet. */
 import type { TextForm } from '../../platform/disk';
 import { type AdpDocument, type DocumentIdentity, readDocument } from '../../loader/documents';
-import type { FileState } from '../views';
+import type { FileState } from '../views/git';
 import { log } from '../../log';
 
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp

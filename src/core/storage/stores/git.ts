@@ -21,27 +21,29 @@ import type {
   Change,
   Changelist,
   CheckoutWay,
-  Commit,
-  CommitDetails,
   Compared,
-  Conflict,
-  Done,
-  FileDifference,
-  FileNamed,
-  FileOf,
   GitRef,
   GitRemote,
-  Item,
   LineBy,
   LinkedRepository,
-  LogFilter,
   Outgoing,
   ResetWay,
   Shelved,
   UpdateInfo,
   UpdateWay,
+} from '../views/git';
+import type {
+  Commit,
+  CommitDetails,
+  Conflict,
+  FileDifference,
+  FileNamed,
+  FileOf,
+  Item,
+  LogFilter,
   Writable,
 } from '../views';
+import type { Done } from '../views/documents';
 import { ChangeState, Git, type GitCommit, type GitSnapshot, GitSnapshotSchema } from '../gen/adp/storage/v1/git_pb';
 import type { Link, ProjectCall } from '../link';
 import type { SolutionStore } from './solution';

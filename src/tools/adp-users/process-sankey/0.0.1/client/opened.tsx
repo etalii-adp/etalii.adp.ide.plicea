@@ -29,7 +29,9 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { GEOMETRY } from './geometry';
-import { bandLook, lookOf, useSankey, viewWith, type Together } from './opened';
+import { bandLook, lookOf } from './look-of';
+import { useSankey } from './use-sankey';
+import { viewWith, type Together } from './opened';
 import { present } from '../../../../../core/platform/present';
 
 export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Together }): VNode => {

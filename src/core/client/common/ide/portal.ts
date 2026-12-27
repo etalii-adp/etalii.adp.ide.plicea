@@ -10,7 +10,7 @@ import type { Language } from '../../../platform/client/language';
 import type { MenuEntry } from '../popups';
 import type { SettingsSection } from '../settings/use-fetch';
 import type { Item, PanelId } from './types';
-import type { LentImports } from '../../../loader/loaded';
+import type { LentImports } from '../../../loader/package-said';
 
 /* a version of a tool the project runs that the page did not come with: its tool, its version, and the files of its
    package for the pages (layers.proto, ToolVersion) */

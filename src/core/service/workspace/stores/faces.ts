@@ -6,7 +6,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf';
 import type { WatchedRoot } from '../../../git/program/status/watched-root';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
-import type { ToolVersionThere } from '../../../loader/loaded';
+import type { ToolVersionThere } from '../../../loader/tool-sets';
 import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';

@@ -10,7 +10,8 @@ import { categoriesOf, chipsOf, toolGroups } from '../../src/core/client/common/
 import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
 import type { SettingRow } from '../../src/core/client/common/settings/use-fetch';
 import { rowFound } from '../../src/core/client/common/settings/dialog';
-import { discoveryOf, givenHere } from '../../src/core/loader/loaded';
+import { discoveryOf } from '../../src/core/loader/tool-sets';
+import { givenHere } from '../../src/core/loader/loaded';
 import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 import { standIn } from '../support/stand-in';

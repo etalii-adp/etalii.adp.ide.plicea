@@ -4,7 +4,7 @@ import { type Of, Severity, type V } from './overview.tsx';
 import { type AnalysisFinding, QUALITY_SAID, type RuleBlock, SEVERITY_SAID, minutesSaid } from '../model/report';
 import { useSeen } from './graph';
 import { type FindingOrder, ORDERS, fileNameOf } from '../model/query';
-import { useRule, useSource } from './opened';
+import { useRule, useSource } from './use-analysis';
 import { SEVERITY_MARK } from './parts';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { Sash } from '../../../../../core/client/common/tool/kit';

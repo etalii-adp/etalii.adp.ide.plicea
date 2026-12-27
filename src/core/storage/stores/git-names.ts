@@ -9,7 +9,8 @@ import {
   ResetMode,
   UpdateHow,
 } from '../gen/adp/storage/v1/git_pb';
-import type { FileNamed, FileOf, GitRef, Outgoing, ResetWay, UpdateWay, Vcs } from '../views';
+import type { FileNamed, FileOf, Vcs } from '../views';
+import type { GitRef, Outgoing, ResetWay, UpdateWay } from '../views/git';
 
 const VCS: Partial<Record<ChangeState, Vcs>> = {
   [ChangeState.MODIFIED]: 'M',

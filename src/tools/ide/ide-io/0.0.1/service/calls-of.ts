@@ -14,7 +14,7 @@ import { connect as connectHttp2, constants } from 'node:http2';
 import { connect as connectTls } from 'node:tls';
 import { connect as connectTcp, isIP } from 'node:net';
 import { createSocket } from 'node:dgram';
-import { ioOffered } from './public';
+import { ioOffered } from './processes-of';
 
 /* one request over HTTP/2, with its trailers, in which gRPC says how a call ended */
 function overHttp2(url: URL, asked: HttpAsked, stopped: AbortSignal): Promise<HttpAnswered> {

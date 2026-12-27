@@ -18,7 +18,8 @@ import {
   downloadKey,
   uncheckedOf,
 } from '../../src/core/service/workspace/agent/downloads';
-import { annotationsOf, wrongArgs } from '../../src/core/service/workspace/agent/tools';
+import { annotationsOf } from '../../src/core/service/workspace/agent/tools/agent-tools';
+import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 import { logsTo, type LogRecord } from '../../src/core/log';
 
 const bodies: Record<string, unknown>[] = [];

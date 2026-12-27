@@ -1,5 +1,6 @@
 /* Searches the hierarchy of a project. */
-import type { Done, Item, Writable } from '../views';
+import type { Done } from '../views/documents';
+import type { Item, Writable } from '../views';
 
 export type Live = Writable<Item>;
 export interface Added extends Done {
