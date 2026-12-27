@@ -19,6 +19,7 @@ import {
   typed,
 } from '../../../../../core/client/common/tool/kit';
 import type { LineKind, OrgDocument, UnitKind } from '../document';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { addLine, elementsOf, turnLine, whyNotLine } from './folds-lines-and-findings';
 import {
@@ -69,6 +70,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ units: [], lines: [] }),
+      follow: followElements,
       offers: OFFERS,
       ways: WAYS,
       /* several can be selected: everything by Select All, and Delete takes what is selected away */

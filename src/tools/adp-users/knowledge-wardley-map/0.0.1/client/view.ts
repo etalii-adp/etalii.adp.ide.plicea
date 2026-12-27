@@ -12,6 +12,8 @@ import {
   useLive,
   selectingOf,
 } from '../../../../../core/client/common/tool/kit';
+import { newShortGuid } from '../../../../../core/platform/ids';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
 import { removeComponent, STAGES, stageOf } from './operations';
@@ -29,6 +31,7 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
     host.shell.editor<WardleyDocument>({
       View: Wardley,
       empty: () => ({ components: [], needs: [] }),
+      follow: followElements,
       /* several can be selected: every component by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.components.map((_, at) => String(at)),
@@ -59,6 +62,8 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
               : { visibility: 0.5, evolution: 0.5 };
         const made =
           doc.components.push({
+            /* known by it while others add one of the same name */
+            id: newShortGuid(),
             name: entry === 'user' ? 'User' : 'New component',
             ...place,
             user: entry === 'user' || undefined,

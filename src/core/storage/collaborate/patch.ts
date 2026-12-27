@@ -5,7 +5,7 @@
    document is held as objects (forms.ts). The steps of each participant are kept at the host, and Undo of one takes
    back what that step changed and nothing another participant changed since. */
 import type { Patch } from './protocol';
-import type { Lines, Shared, SharedObject } from '../../platform/service/sharing';
+import type { Lines, Shared, SharedForm, SharedObject } from '../../platform/service/sharing';
 import { drop } from '../../platform/drop';
 import { fieldsOf, knownAs } from '../../platform/fields';
 
@@ -55,6 +55,66 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
   }
   const next = { ...document, objects };
   return lines.settled ? { ...next, objects: lines.settled(next).objects } : next;
+}
+
+/* What a page changed of an object, on the object as another left it meanwhile: each of its values the page changed is as
+   the page has it, and each other as it is now. */
+function carried<O extends SharedObject>(now: O, before: O, object: O): O {
+  const was = fieldsOf(before);
+  const mine = fieldsOf(object);
+  const next = fieldsOf({ ...now });
+  for (const key of new Set([...Object.keys(was), ...Object.keys(mine)])) {
+    if (same(was[key], mine[key])) {
+      continue;
+    }
+    if (mine[key] === undefined) {
+      drop(next, key);
+    } else {
+      next[key] = mine[key];
+    }
+  }
+  return knownAs(next);
+}
+
+/* What a page changed, from the document it changed (base) to what it made of it (after), as a change of the document as
+   it is by now, which another may have changed since: nothing the other added is taken away, and an object the other took
+   away stays gone. A kind that merges is sent what it merges from. */
+export function changeSince<O extends SharedObject>(
+  now: Shared<O>,
+  base: Shared<O>,
+  after: Shared<O>,
+  lines: Lines<O>,
+): Change<O> {
+  const change = changeOf(base, after, lines);
+  if (lines.merged) {
+    return sentChange(change, base, lines);
+  }
+  const was = byId(base);
+  const held = byId(now);
+  return {
+    ...change,
+    set: change.set.flatMap(object => {
+      const before = was.get(object.id);
+      const current = held.get(object.id);
+      if (!before) {
+        return [object];
+      }
+      if (!current) {
+        return [];
+      }
+      return [lines.lineOf(before) === lines.lineOf(current) ? object : carried(current, before, object)];
+    }),
+  };
+}
+
+/* The document a page made of an earlier one (from), with what changed since kept beside it: from is what the page
+   changed, now the document as it is, and after what the page made. */
+export function mergedDocument(form: SharedForm, from: unknown, now: unknown, after: unknown): unknown {
+  const { lines } = form;
+  const held = form.sharedOf(now);
+  const base = form.sharedOf(from, held);
+  const change = changeSince(held, base, form.sharedOf(after, base), lines);
+  return form.docOf(applied(held, mergedChange(held, change, lines), lines));
 }
 
 /* a change as a participant sends it: each object with what the kind keeps of it as it was before */

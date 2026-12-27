@@ -1,5 +1,6 @@
 /* What the canvas of a cascading dependency graph does: choosing, dragging and linking. */
 import {
+  type DeepReadonly,
   KEYS,
   type MenuEntry,
   type Point,
@@ -17,7 +18,10 @@ import {
   thingAt,
   useHeldSelect,
   useLive,
+  useRenaming,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements } from './follow';
 import type { CascadingDocument } from '../document';
 import { ARROWS, GREEN, type Together, WAYS } from './opened';
 import type { DrawnCascading } from './drawn-cascading';
@@ -56,6 +60,8 @@ export function useCascading({
   way,
   choose,
   together,
+  renaming: naming,
+  rename: name,
 }: Shown<CascadingDocument> & { together?: Together }): DrawnCascading {
   const [doc, live] = useLive<CascadingDocument>(kept);
   const [, again] = useState(0);
@@ -68,11 +74,14 @@ export function useCascading({
   );
   const shared = together?.presence() ?? null;
   /* the element whose name is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  const marked = useRef<{ id?: string; doc?: object }>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{
+    doc: DeepReadonly<CascadingDocument>;
+    run: (operation: (doc: CascadingDocument) => string, typing?: boolean) => void;
+    placeOf: (x: number, y: number) => Point;
+  } | null>(null);
   /* the dependency that is being drawn, from an element to the pointer */
   const [band, drawBand] = useState<string | null>(null);
   const [refused, refuse] = useState<string | null>(null);
@@ -102,28 +111,12 @@ export function useCascading({
       field.select();
     }
   });
-  const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
     if (shared) {
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const was = marked.current;
-    marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) {
-      return;
-    }
-    const element = elementOfId(doc, was.id);
-    if (element && element !== picked) {
-      marked.current = { id: was.id, doc };
-      pick(element);
-    }
-  });
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
@@ -173,11 +166,8 @@ export function useCascading({
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   const offered = (): MenuEntry[] => {
     const entry = together?.offer();
@@ -348,6 +338,7 @@ export function useCascading({
       return true;
     },
   });
+  drawnNow.current = { doc, run, placeOf };
   /* Draws a dependency from an element's side (out: what it is let go on depends on it; in: it depends on what it is
      let go on) to the pointer, and once it is let go makes it. */
   const connect = (event: PointerEvent, at: number, out: boolean): void => {
@@ -377,20 +368,26 @@ export function useCascading({
           pick(`e.${at}`);
           return;
         }
+        /* let go in the graph as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current ?? { doc, run, placeOf };
+        const own = placeNow(followElements, doc, drawn.doc, `e.${at}`);
+        if (own < 0) {
+          return;
+        }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-element');
-        if (target === String(at)) {
+        if (target === String(own)) {
           refuse('An element cannot depend on itself.');
           return;
         }
         refuse(null);
         if (target === null) {
-          const point = placeOf(now.clientX, now.clientY);
-          run(d => addDependencyToNew(d, at, out, point), true);
+          const point = drawn.placeOf(now.clientX, now.clientY);
+          drawn.run(d => addDependencyToNew(d, own, out, point), true);
           return;
         }
         const other = Number(target);
-        const [from, to] = out ? [at, other] : [other, at];
-        run(d => addDependency(d, from, to) || picked);
+        const [from, to] = out ? [own, other] : [other, own];
+        drawn.run(d => addDependency(d, from, to) || picked);
       },
       cancel: () => {
         drawBand(null);

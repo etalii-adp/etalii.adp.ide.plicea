@@ -2,6 +2,7 @@
    the project, as far as its filter keeps them. The layers are managed here: the Toolbox adds one, the box on the map
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
+import { followElements } from './follow';
 import { COLOURS, type MapShown, editOf, left, menuOf, setBase, togetherOf, zooms } from './edit-of';
 import { type VNode, h } from 'preact';
 import {
@@ -96,6 +97,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
         }) as VNode;
       },
       empty: () => ({ layers: [] }),
+      follow: followElements,
       onto: 'the map',
       /* the Toolbox draws features in the data of a layer, and moves, reshapes and takes away what it shows */
       ways: DRAW_WAYS,

@@ -25,6 +25,8 @@ import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
+import { mergedDocument } from '../../../../../../core/storage/collaborate/patch';
+import { followNodes } from '../../client/follow';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({
@@ -257,4 +259,17 @@ test('a mind map is shared: Collaborate is offered on it, its nodes get ids once
   assert.deepEqual(under(host.doc(), host.doc().root.id), ['A', 'Bee', 'C']);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   await host.hostings.stopAll();
+});
+
+test('a name typed in a mind map another changed meanwhile lands on the branch it was typed for, and keeps what the other did', () => {
+  const drawn = tree();
+  const now = tree();
+  present(now.root.children, 'now.root.children').splice(0, 2, { id: 'new', text: 'Of another' });
+  assert.equal(followNodes(drawn, now).still, false);
+  assert.equal(followNodes(drawn, now).at('r.2'), 'r.1');
+  assert.equal(followNodes(drawn, now).at('r.0.0'), undefined);
+  const after = structuredClone(drawn);
+  present(after.root.children, 'after.root.children')[2].text = 'Named';
+  const form = present(sharedFormOf('mindmap'), "sharedFormOf('mindmap')");
+  assert.deepEqual(under(mergedDocument(form, drawn, now, after) as MindTree), ['Of another', 'Named', 'D']);
 });

@@ -1,7 +1,7 @@
 /* What an open dependency graph shows and does, kept while it is open. */
 import {
+  type DeepReadonly,
   KEYS,
-  type Marked,
   type MenuEntry,
   type Point,
   RELATION,
@@ -9,8 +9,6 @@ import {
   addsToSelection,
   canvasKeys,
   follow,
-  idsOf,
-  markKept,
   middleOf,
   onPlane,
   selectingOf,
@@ -19,8 +17,11 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
   useLive,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements } from './follow';
 import type { DependencyDocument } from '../document';
 import { ARROWS, type Together, WAYS } from './opened';
 import type { DrawnDependencies } from './drawn-dependencies';
@@ -60,6 +61,8 @@ export function useDependencies({
   way,
   choose,
   together,
+  renaming: naming,
+  rename: name,
 }: Shown<DependencyDocument> & { together?: Together }): DrawnDependencies {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<DependencyDocument>(kept);
@@ -74,14 +77,14 @@ export function useDependencies({
   );
   const shared = together?.presence() ?? null;
   /* the node or dependency whose label is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
-     field that follows then names nothing, so that a label is not given twice, nor given at all after Escape */
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{
+    doc: DeepReadonly<DependencyDocument>;
+    run: (operation: (doc: DependencyDocument) => string, typing?: boolean) => void;
+    placeOf: (x: number, y: number) => Point;
+  } | null>(null);
   /* the dependency that is being drawn, from a node to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   /* what a drag that was let go was refused for, said on the canvas until the next one */
@@ -121,20 +124,6 @@ export function useDependencies({
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  /* what is marked stays marked where another's change gave it another place, as a node taken away before it */
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const now = markKept(marked.current, doc, picked, {
-      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
-      placeOf: elementOfId,
-    });
-    marked.current = now.marked;
-    if (now.pick) {
-      pick(now.pick);
-    }
-  });
   /* following another: the place it looks at comes to the middle of this page's surface */
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
@@ -188,11 +177,8 @@ export function useDependencies({
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   /* the entry Collaborate, where the page offers it */
   const offered = (): MenuEntry[] => {
@@ -365,6 +351,7 @@ export function useDependencies({
       return true;
     },
   });
+  drawnNow.current = { doc, run, placeOf };
   /* Draws a dependency from a node's side (right: it depends on what it is let go on; left: what it is let go on
      depends on it) to the pointer, and once it is let go makes it: on another node, the dependency; on the empty
      canvas, a new node there and the dependency, as one change; on the node itself, nothing. */
@@ -396,20 +383,26 @@ export function useDependencies({
           pick(`n.${at}`);
           return;
         }
+        /* let go in the graph as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current ?? { doc, run, placeOf };
+        const own = placeNow(followElements, doc, drawn.doc, `n.${at}`);
+        if (own < 0) {
+          return;
+        }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        if (target === String(at)) {
+        if (target === String(own)) {
           refuse('A node cannot depend on itself.');
           return;
         }
         refuse(null);
         if (target === null) {
-          const point = placeOf(now.clientX, now.clientY);
-          run(d => addDependencyToNew(d, at, right, point), true);
+          const point = drawn.placeOf(now.clientX, now.clientY);
+          drawn.run(d => addDependencyToNew(d, own, right, point), true);
           return;
         }
         const other = Number(target);
-        const [from, to] = right ? [at, other] : [other, at];
-        run(d => addDependency(d, from, to) || picked);
+        const [from, to] = right ? [own, other] : [other, own];
+        drawn.run(d => addDependency(d, from, to) || picked);
       },
       cancel: () => {
         drawBand(null);

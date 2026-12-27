@@ -166,6 +166,76 @@ await test("mind map: the host's move and rename show at the guest", async () =>
   await alike('after the host moved and renamed');
 });
 
+/* the field a page types a name in, once it is open on a node that says what is given */
+const fieldOf = page => page.locator('#doc .km-edit');
+
+await test('mind map: a branch the host is naming stays the one it names while the guest takes away one before it', async () => {
+  const branches = await branchesOf(host);
+  const [first, last] = [branches[0], branches.at(-1)];
+  await node(host, last).click();
+  await host.keyboard.press('F2');
+  await fieldOf(host).fill('Named by the host');
+  await node(ana, first).click();
+  await ana.keyboard.press('Delete');
+  await until(async () => !(await branchesOf(host)).includes(first), "the guest's delete does not show at the host");
+  const typed = await fieldOf(host).inputValue();
+  if (typed !== 'Named by the host') {
+    fail(`the field of the host says ${typed}`);
+  }
+  await host.keyboard.press('Enter');
+  const wanted = JSON.stringify([...branches.slice(1, -1), 'Named by the host']);
+  await until(
+    async () => JSON.stringify(await branchesOf(ana)) === wanted,
+    async () => `the branches are ${(await branchesOf(ana)).join(', ')}, not ${wanted}`,
+  );
+  /* both as they were, for what follows */
+  await host.keyboard.press('ControlOrMeta+z');
+  await ana.keyboard.press('ControlOrMeta+z');
+  await until(
+    async () => JSON.stringify(await branchesOf(host)) === JSON.stringify(branches),
+    async () => `Undo leaves ${(await branchesOf(host)).join(', ')}`,
+  );
+  await alike('after the host named a branch while the guest took one away');
+});
+
+await test('mind map: two people who add and name a branch at the same moment each name their own', async () => {
+  const branches = await branchesOf(host);
+  for (const round of [1, 2, 3]) {
+    const names = [`Host ${round}`, `Ana ${round}`];
+    await Promise.all(
+      [host, ana].map(async (page, i) => {
+        await page.locator('#doc .km-mind .kn[data-el="r"]').click();
+        await page.keyboard.press('Tab');
+        await fieldOf(page).waitFor();
+        await page.keyboard.type(names[i], { delay: 60 });
+        await page.keyboard.press('Enter');
+      }),
+    );
+    await until(
+      async () => {
+        const now = await branchesOf(host);
+        return names.every(name => now.filter(text => text === name).length === 1) && !now.includes('New branch');
+      },
+      async () => `round ${round}: the branches are ${(await branchesOf(host)).join(', ')}`,
+    );
+    await alike(`round ${round} of two branches named at once`);
+  }
+  const kept = (await branchesOf(host)).filter(text => !/^(Host|Ana) \d$/.test(text));
+  if (JSON.stringify(kept) !== JSON.stringify(branches)) {
+    fail(`the other branches are ${kept.join(', ')}, ${branches.join(', ')} before`);
+  }
+  for (const page of [host, ana]) {
+    for (let step = 0; step < 6; step++) {
+      await page.keyboard.press('ControlOrMeta+z');
+      await new Promise(done => setTimeout(done, 150));
+    }
+  }
+  await until(
+    async () => JSON.stringify(await branchesOf(host)) === JSON.stringify(branches),
+    async () => `Undo leaves ${(await branchesOf(host)).join(', ')}`,
+  );
+});
+
 await test("mind map: the guest's Undo takes back its own branch and keeps the host's work", async () => {
   /* adding the branch and naming it are two steps, as they are on a mind map that is not shared */
   await node(ana, 'Renamed by the host').click();

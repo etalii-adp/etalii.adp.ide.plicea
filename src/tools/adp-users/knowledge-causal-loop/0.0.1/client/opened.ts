@@ -14,6 +14,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { CausalLoopDocument, Inspection } from '../document';
 import { type Link, type Together, canvasOf, inScenario, placeAt, scenarioGroup, stepped } from './canvas-of';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { shownOf } from './scenarios';
 import {
@@ -67,6 +68,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ variables: [], links: [], loops: [] }),
+      follow: followElements,
       offers: [
         {
           title: 'Causal loops',

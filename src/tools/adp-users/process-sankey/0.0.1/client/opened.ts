@@ -18,6 +18,7 @@ import {
   typed,
 } from '../../../../../core/client/common/tool/kit';
 import type { SankeyDocument } from '../document';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { elementsOf } from './thickness-and-findings';
 import {
@@ -62,6 +63,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ sankey: 1, nodes: [], flows: [] }),
+      follow: followElements,
       offers: OFFERS,
       ways: WAYS,
       /* several can be selected: everything by Select All, and Delete takes what is selected away */

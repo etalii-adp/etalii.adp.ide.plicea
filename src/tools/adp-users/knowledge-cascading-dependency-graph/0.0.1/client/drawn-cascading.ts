@@ -37,7 +37,7 @@ export type DrawnCascading =
       doc: DeepReadonly<CascadingDocument>;
       shared: Presence | null;
       renaming: string | null;
-      rename: Dispatch<StateUpdater<string | null>>;
+      rename: (element: string | null) => void;
       renamingNow: RefObject<string | null>;
       plane: RefObject<HTMLDivElement | null>;
       band: string | null;

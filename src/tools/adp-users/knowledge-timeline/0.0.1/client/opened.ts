@@ -30,6 +30,7 @@ import {
   whyNotEnd,
 } from './operations';
 import { present, nonEmpty } from '../../../../../core/platform/present';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { GRID, type Laid, type Placed, placeAt } from './layout';
 import { DAY, lasting, readTime, timeName, today } from './times';
@@ -112,6 +113,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ timeline: 1, elements: [], connections: [] }),
+      follow: followElements,
       offers: [
         {
           title: 'Timeline',

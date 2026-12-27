@@ -23,7 +23,7 @@ import {
   isEmpty,
   mergedChange,
   patchOf,
-  sentChange,
+  changeSince,
 } from '../patch';
 import type { From, Wire } from '../wire';
 import { randomCode } from '../link';
@@ -243,9 +243,9 @@ export class HostCollaboration {
       }
       const { form } = found.side;
       /* the change the host's page made from the document it showed, which a guest's change may have reached since:
-         where the kind merges, both are kept */
-      const base = from === undefined || !form.lines.merged ? now.drawing : form.sharedOf(from, now.drawing);
-      const change = sentChange(changeOf(base, form.sharedOf(after, base), form.lines), base, form.lines);
+         both are kept */
+      const base = from === undefined ? now.drawing : form.sharedOf(from, now.drawing);
+      const change = changeSince(now.drawing, base, form.sharedOf(after, base), form.lines);
       await this.carryOut(this.me, label, found, now.drawing, change, true);
     });
   }

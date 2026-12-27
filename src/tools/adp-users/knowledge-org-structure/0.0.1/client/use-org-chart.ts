@@ -2,15 +2,13 @@
 import { type Dragging, type DrawnOrgChart, type OrgShown, STILL, lineEntries, walked } from './drawn-org-chart';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
+  type DeepReadonly,
   KEYS,
-  type Marked,
   type MenuEntry,
   RELATION,
   addsToSelection,
   canvasKeys,
   follow,
-  idsOf,
-  markKept,
   middleOf,
   onPlane,
   selectingOf,
@@ -19,7 +17,10 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements } from './follow';
 import {
   type Finding,
   addLine,
@@ -71,6 +72,8 @@ export function useOrgChart({
   way,
   choose,
   together,
+  renaming: naming,
+  rename: name,
 }: OrgShown): DrawnOrgChart {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
@@ -83,14 +86,13 @@ export function useOrgChart({
   );
   const shared = together?.presence() ?? null;
   /* the unit or line whose name is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
-     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{
+    doc: DeepReadonly<OrgDocument>;
+    run: (operation: (doc: OrgDocument) => string) => void;
+  } | null>(null);
   /* the line that is being drawn, from a unit to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   /* the unit that is dragged onto another */
@@ -121,20 +123,6 @@ export function useOrgChart({
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  /* what is marked stays marked where another's change gave it another place, as a unit taken away before it */
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const now = markKept(marked.current, doc, picked, {
-      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
-      placeOf: elementOfId,
-    });
-    marked.current = now.marked;
-    if (now.pick) {
-      pick(now.pick);
-    }
-  });
   /* following another: the place it looks at comes to the middle of this page's surface */
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
@@ -195,11 +183,8 @@ export function useOrgChart({
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   /* the entry Collaborate, where the page offers it */
   const offered = (): MenuEntry[] => {
@@ -496,6 +481,7 @@ export function useOrgChart({
     },
   });
   const laid = doc ? laidOut(doc) : null;
+  drawnNow.current = doc && { doc, run };
   /* Draws a line from a unit to the pointer, and once it is let go makes it: on another unit, a dotted line from the
      first to the second; on the unit itself or beside every unit, nothing. */
   const connect = (event: PointerEvent, at: number): void => {
@@ -524,18 +510,22 @@ export function useOrgChart({
           pick(`u.${at}`);
           return;
         }
+        /* let go in the chart as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current;
         const target = thingAt(surface, now.clientX, now.clientY, 'data-unit');
-        if (target === null) {
+        const own = doc && drawn ? placeNow(followElements, doc, drawn.doc, `u.${at}`) : -1;
+        if (target === null || !drawn || own < 0) {
           return;
         }
         const other = Number(target);
-        const why = doc?.units[other] ? whyNotLine(doc, doc.units[at].id, doc.units[other].id, 'dotted') : null;
+        const { units } = drawn.doc;
+        const why = units[other] ? whyNotLine(drawn.doc, units[own].id, units[other].id, 'dotted') : null;
         if (why) {
           refuse(why);
           return;
         }
         refuse(null);
-        run(d => addLine(d, at, other, 'dotted') || picked);
+        drawn.run(d => addLine(d, own, other, 'dotted') || picked);
       },
       cancel: () => {
         drawBand(null);
@@ -550,14 +540,24 @@ export function useOrgChart({
     }
     const [x, y] = [event.clientX, event.clientY];
     let going: Dragging | null = null;
+    let runs = run;
     const move = (now: PointerEvent): void => {
       if (!going && Math.hypot(now.clientX - x, now.clientY - y) < STILL) {
         return;
       }
+      /* over the chart as it is drawn by now, which somebody else may have changed since the press */
+      const drawn = drawnNow.current ?? { doc, run };
+      const own = placeNow(followElements, doc, drawn.doc, `u.${at}`);
+      if (own < 0) {
+        going = null;
+        drag(null);
+        return;
+      }
       const target = thingAt(surface, now.clientX, now.clientY, 'data-unit');
       const over = target === null ? -1 : Number(target);
-      const onto = over >= 0 && over !== parentOf(doc, at) && !whyNotUnder(doc, at, over) ? over : -1;
-      going = { at, point: onPlane(surface, { x: now.clientX, y: now.clientY }), onto };
+      const onto = over >= 0 && over !== parentOf(drawn.doc, own) && !whyNotUnder(drawn.doc, own, over) ? over : -1;
+      runs = drawn.run;
+      going = { at: own, point: onPlane(surface, { x: now.clientX, y: now.clientY }), onto };
       drag(going);
     };
     const end = (): void => {
@@ -582,7 +582,7 @@ export function useOrgChart({
         removeEventListener('click', swallow, true);
       }, 0);
       if (was.onto >= 0) {
-        run(d => moveUnder(d, at, was.onto));
+        runs(d => moveUnder(d, was.at, was.onto));
       }
     };
     addEventListener('pointermove', move, true);

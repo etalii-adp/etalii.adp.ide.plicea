@@ -33,10 +33,12 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
 } from '../../../../../core/client/common/tool/kit';
 import { type Edited, addNode, setKind, setLabel, setNotes } from '../format/edit';
 import { type Arranged, arrange, dropNode } from '../format/arrange';
 import { KINDS, counted, familyOf } from '../format/kinds';
+import { followElements } from './follow';
 import { h } from 'preact';
 import { present } from '../../../../../core/platform/present';
 import { kindsFor, moveAmong, moveNode, whyNotUnder } from '../format/move-node';
@@ -77,10 +79,12 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
     [item.id],
   );
   const shared = together?.presence() ?? null;
-  const [renaming, rename] = useState<string | null>(null);
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming(props);
   const plane = useRef<HTMLDivElement>(null);
+  /* the tree as it is drawn now, and what changes it, for a line that is drawn while somebody else changes it */
+  const drawnNow = useRef<{ text: string; behavior: Behavior; run: (made: (text: string) => Edited) => void } | null>(
+    null,
+  );
   const [band, drawBand] = useState<string | null>(null);
   const [dragging, drag] = useState<Dragging | null>(null);
   /* a drop that was let go, drawn where it lands until the files say so */
@@ -199,11 +203,8 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
         }
       },
       () => landed,
-    ).then(() => {
-      if (typing && landed) {
-        rename(landed);
-      }
-    });
+      typing,
+    );
   };
   /* An edit of the registration, and of the Markdown where it changes too, saved as one step of Undo. */
   const saveArranged = async (made: Arranged, label: string): Promise<void> => {
@@ -469,6 +470,7 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
           : laidOut(behavior, stored),
     [behavior, stored, dragging, landing],
   );
+  drawnNow.current = { text, behavior, run };
   /* Draws a line from a node to the pointer, and once it is let go on another node moves that one, with everything
      beneath it, under the first as its last child. */
   const connect = (event: PointerEvent, id: string): void => {
@@ -499,23 +501,26 @@ export function useAbm(props: AbmShown, NotesField: NotesField): DrawnAbm {
           pick(elementOf(id));
           return;
         }
+        /* let go in the tree as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current ?? { text, behavior, run };
+        const own = nodeIdOf(followElements({ text }, { text: drawn.text }).at(elementOf(id)) ?? '');
+        const parent = own ? drawn.behavior.byId.get(own) : undefined;
         const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        if (target === null || target === id) {
+        if (target === null || !own || !parent || target === own) {
           return;
         }
-        const parent = present(behavior.byId.get(id), 'behavior.byId.get(id)');
-        const child = behavior.byId.get(target);
+        const child = drawn.behavior.byId.get(target);
         const why = child
-          ? child.parent === id
+          ? child.parent === own
             ? 'That node is already there.'
-            : whyNotUnder(behavior, child, parent)
+            : whyNotUnder(drawn.behavior, child, parent)
           : null;
         if (why) {
           refuse(why);
           return;
         }
         refuse(null);
-        run(text => moveNode(text, target, id));
+        drawn.run(now => moveNode(now, target, own));
       },
       cancel: () => {
         drawBand(null);

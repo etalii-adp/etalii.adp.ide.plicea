@@ -3,6 +3,7 @@ import type { DeepReadonly, DocMode, Falsy, Item, PropGroup, PropSheet, ToolboxG
 import type {
   Adding,
   Change,
+  Followed,
   HostAdministration,
   HostClipboard,
   HostCollaborate,
@@ -38,6 +39,9 @@ export interface Shown<T> {
   shows: DocMode | undefined;
   picked: string;
   pick: (element: string) => void;
+  /* the element whose name is typed in place, as it is this moment, and starting or ending that (useRenaming) */
+  renaming: () => string | null;
+  rename: (element: string | null) => void;
   named: (link: string | undefined) => Item | undefined;
   open: (item: Item, element?: string) => void;
   locked: boolean;
@@ -95,6 +99,8 @@ export interface HostShell {
     View: (shown: Shown<T>) => VNode;
     sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
     empty: () => T;
+    /* where the elements went when the document changed, for a tool that names them by their place in it (followIds) */
+    follow?: Followed<T>;
     /* the document is the text of the file, which the tool reads and changes as { text } */
     text?: boolean;
     onto?: string;
