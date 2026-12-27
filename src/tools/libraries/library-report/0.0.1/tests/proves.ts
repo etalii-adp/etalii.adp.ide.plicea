@@ -1,9 +1,8 @@
 /* What every report format of the reporting tools is tried on, whichever it is: a new report reads and lays out without
    a complaint, every kind of chart can be made and turned into every other, each change is written and reads back, what
-   was written by hand around a change stays as it was, and the agent can make a whole report. The tests of a tool call
-   it with their own format. */
+   was written by hand around a change stays as it was, and the agent can make a whole report. The tests of a tool ask
+   them for their own format, and run each as a test. */
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import type { AgentForm } from '../../../../../core/platform/service/agent';
 import { present } from '../../../../../core/platform/present';
 import {
@@ -60,8 +59,16 @@ function sound(format: ReportFormat, text: string, what: string): void {
   assert.deepEqual(format.lay(report, NO_FILES).problems, [], what);
 }
 
-/* the tests of one format, which the test file of its tool calls once */
-export function provesFormat({ format, agent, empty, example, section, sum }: Proved): void {
+/* what one format is tried on: the name of each test, and what it runs */
+export function proofsOf({
+  format,
+  agent,
+  empty,
+  example,
+  section,
+  sum,
+}: Proved): ReadonlyMap<string, () => void | Promise<void>> {
+  const proofs = new Map<string, () => void | Promise<void>>();
   const { write } = format;
   const run = (doc: string, name: string, args: Record<string, unknown> = {}) =>
     present(
@@ -77,7 +84,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
   const checked = async (file: { text: string }) =>
     reportChecks(format)(file as Parameters<ReturnType<typeof reportChecks>>[0]);
 
-  test('a new report reads and lays out without a complaint', async () => {
+  proofs.set('a new report reads and lays out without a complaint', async () => {
     for (const text of [empty, example]) {
       sound(format, text, 'a new report');
       assert.deepEqual(await checked({ text }), []);
@@ -87,14 +94,14 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.ok(kinds.includes('chart') && kinds.includes('table') && kinds.includes('text'));
   });
 
-  test('a file that is no XML is said with its line, and never thrown', async () => {
+  proofs.set('a file that is no XML is said with its line, and never thrown', async () => {
     const [said] = await checked({ text: '<Report>\n<Body></Report>' });
     assert.ok(typeof said === 'object');
     assert.equal(said.severity, 'error');
     assert.equal(said.line, 2);
   });
 
-  test('every kind of chart can be added, shows the rows, and turns into every other', () => {
+  proofs.set('every kind of chart can be added, shows the rows, and turns into every other', () => {
     for (const from of format.charts) {
       const added = write.add(
         filled,
@@ -120,7 +127,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     }
   });
 
-  test('what a chart says is written and read back', () => {
+  proofs.set('what a chart says is written and read back', () => {
     const added = write.add(
       filled,
       section,
@@ -143,7 +150,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     sound(format, now, 'a chart that was set');
   });
 
-  test('a table is written with its columns, a total and its groups', () => {
+  proofs.set('a table is written with its columns, a total and its groups', () => {
     const table = newTable(format, data(filled), 400);
     const added = write.add(filled, section, { kind: 'table', table }, { x: 0, y: 0, width: 400, height: 54 });
     const { key } = itemOf(format, added);
@@ -161,7 +168,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     sound(format, totalled, 'a table with a total');
   });
 
-  test('moving an item changes its place alone, and leaves what stands around it as it was written', () => {
+  proofs.set('moving an item changes its place alone, and leaves what stands around it as it was written', () => {
     const text = example.replace(/(<\/?[A-Za-z][^>]*>\s*)$/, '<!-- kept   as it is -->\n$1');
     const report = format.read(text);
     const item = present(
@@ -180,7 +187,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.deepEqual(format.read(back).items.get(item.key)?.box, item.box);
   });
 
-  test('copied items are pasted beside the others, with their looks', () => {
+  proofs.set('copied items are pasted beside the others, with their looks', () => {
     const added = write.add(
       filled,
       section,
@@ -200,7 +207,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     sound(format, without, 'a copy');
   });
 
-  test('a field that gets another name keeps its name in every expression', () => {
+  proofs.set('a field that gets another name keeps its name in every expression', () => {
     const chart = newChart(format, data(filled), 'column');
     const added = write.add(filled, section, { kind: 'chart', chart }, { x: 0, y: 0, width: 240, height: 160 });
     const now = write.renameField(added.text, 'Loads', 'Load', 'Power');
@@ -208,7 +215,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.match(JSON.stringify(format.read(now).items.get(present(added.keys[0], 'key'))?.chart), /Power/);
   });
 
-  test('an expression that asks for a field that is not there is an error on its line', () => {
+  proofs.set('an expression that asks for a field that is not there is an error on its line', () => {
     const text = `=${format.expressions.field('Nowhere')}`;
     const added = write.add(filled, section, { kind: 'text', text }, { x: 0, y: 0, width: 90, height: 20 });
     const said = format.read(added.text).findings;
@@ -219,7 +226,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.ok(added.text.split('\n')[(said[0]?.line ?? 0) - 1]?.includes('Nowhere'));
   });
 
-  test('every function of the agent says what it does and asks for typed values', () => {
+  proofs.set('every function of the agent says what it does and asks for typed values', () => {
     assert.equal(agent.functions.length, 22);
     for (const one of agent.functions) {
       assert.ok(one.meta?.title && one.meta.effect, one.name);
@@ -227,7 +234,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     }
   });
 
-  test('the agent makes a report of rows, charts, a table and texts, and is told what it shows', () => {
+  proofs.set('the agent makes a report of rows, charts, a table and texts, and is told what it shows', () => {
     let doc = after(empty, 'add_data', {
       name: 'Sales',
       fields: [
@@ -260,10 +267,11 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.equal(format.read(doc).items.has(chart.key), false);
   });
 
-  test('the agent is told what it asked wrongly, and nothing changes', () => {
+  proofs.set('the agent is told what it asked wrongly, and nothing changes', () => {
     assert.throws(() => run(example, 'set_chart', { chart: 'nowhere', title: 'x' }), /nowhere/);
     assert.throws(() => run(example, 'add_chart', { kind: 'spiral' }), /column/);
     assert.throws(() => run(example, 'set_page', { left: 590 }), /no room/);
     assert.throws(() => run(example, 'set_parameter', { name: 'not a name' }), /letters/);
   });
+  return proofs;
 }

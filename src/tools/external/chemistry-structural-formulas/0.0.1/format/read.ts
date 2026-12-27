@@ -12,7 +12,7 @@
 import { present } from '../../../../../core/platform/present';
 
 /* the namespace of CML, which a file may or may not name */
-export const CML_NAMESPACE = 'http://www.xml-cml.org/schema';
+export const CML_NAMESPACE = 'http://www.xml-cml.org/schema'; // NOSONAR -- the name of a namespace, which is never opened
 
 /* where something is in the text, as offsets into it: from start, up to end */
 export interface Span {

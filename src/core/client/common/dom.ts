@@ -97,10 +97,10 @@ class Guarded extends Component<{ children?: ComponentChildren }, { round: numbe
 let drawing = false;
 const owed = new Map<Element, ComponentChild>();
 const drawOwed = (): void => {
-  for (const [target, holds] of owed) {
-    owed.delete(target);
-    draw(target, holds);
-    return;
+  const [first] = owed;
+  if (first) {
+    owed.delete(first[0]);
+    draw(...first);
   }
 };
 /* Draws what an element holds, as drawNow says. Nothing is drawn while something is being drawn: what an element is

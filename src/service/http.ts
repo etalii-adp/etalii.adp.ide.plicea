@@ -108,7 +108,7 @@ export const ownOrigin = (
 export function fileOf(url: string): string | null {
   let path: string;
   try {
-    path = decodeURIComponent(new URL(url, 'http://x').pathname);
+    path = decodeURIComponent(new URL(url, 'https://x').pathname);
   } catch {
     return null;
   }
@@ -201,7 +201,7 @@ export async function listen(given: {
       refuse('403 Forbidden');
       return;
     }
-    const asked = new URL(request.url ?? '/', 'http://x').pathname;
+    const asked = new URL(request.url ?? '/', 'https://x').pathname;
     const portal = portals.find(portal => portal.storage === asked);
     if (!portal) {
       refuse('404 Not Found');

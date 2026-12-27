@@ -18,6 +18,7 @@
   "rules": {
     "unicorn/prefer-number-properties": "error",
     "plicea/type-names": "error",
+    "plicea/holds-tests": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }],
     "typescript/explicit-module-boundary-types": "error",
     "typescript/no-base-to-string": "error",

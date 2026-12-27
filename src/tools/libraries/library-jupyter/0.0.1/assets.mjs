@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { programOf } from '../../../../../scripts/programs.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -91,7 +92,7 @@ async function cachedWheels(version, packages, cache) {
   }
   const into = join(cache, 'archive');
   mkdirSync(into, { recursive: true });
-  execFileSync('tar', ['-xjf', archive, '-C', into, ...left.map(one => `pyodide/${one.file_name}`)]);
+  execFileSync(programOf('tar').command, ['-xjf', archive, '-C', into, ...left.map(one => `pyodide/${one.file_name}`)]);
   for (const one of left) {
     const bytes = readFileSync(join(into, 'pyodide', one.file_name));
     if (sha256(bytes) !== one.sha256) {

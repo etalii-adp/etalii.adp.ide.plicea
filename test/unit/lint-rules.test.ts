@@ -8,10 +8,10 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 /* the rules that refuse a line of code, with the settings of the program or of its scripts */
-function refusedBy(config: string, lines: readonly string[]): string[][] {
+function refusedBy(config: string, lines: readonly string[], name = 'code.ts'): string[][] {
   const at = mkdtempSync(join(tmpdir(), 'plicea-lint-'));
   try {
-    const file = join(at, 'code.ts');
+    const file = join(at, name);
     writeFileSync(file, lines.join('\n') + '\n');
     let said: string;
     try {
@@ -60,6 +60,18 @@ const REFUSED = [
   ['export const aj = { x: 1 } as { x: number; y: number };', 'typescript(consistent-type-assertions)'],
   ['export const ag = (o: Record<string, number>, k: string) => delete o[k];', 'typescript(no-dynamic-delete)'],
   ['export type Told = string | void;', 'typescript(no-invalid-void-type)'],
+  ['export const ak = (l: number[]) => { for (const x of l) { return x; } };', 'eslint(no-unreachable-loop)'],
+  ['export const al = (fs: { chmod: (p: string, m: number) => 0 }) => fs.chmod("a", 0o755);', 'plicea(owners-mode)'],
+  ['export const am = "http://tiles.plicea.net/a";', 'plicea(no-plain-http)'],
+  ['export const an = new URL("/a", "http://x");', 'plicea(no-plain-http)'],
+  ['export const ao = (l: number) => { for (let i = 0; i < l; i++) { i = i * 2; } };', 'plicea(steady-counter)'],
+  ['export const ap = { sessionToken: Math.random() };', 'plicea(no-guessed-secret)'],
+  ['export const aq = (n: number) => n === 0.1 || n === 0.5;', 'plicea(no-equal-fraction)'],
+  ['export const ar = (n: number) => n !== -1.3;', 'plicea(no-equal-fraction)'],
+  ['export const as = /\\u001b(?:\\[|[()])/;', 'plicea(no-hidden-character)'],
+  ['export const at = /a\\x07/;', 'plicea(no-hidden-character)'],
+  ['import { execFileSync as run } from "node:child_process";', undefined],
+  ['export const au = () => run("git", ["status"]);', 'plicea(whole-program-path)'],
 ] as const;
 const LEFT = [
   'export interface Id { type: string }',
@@ -83,7 +95,43 @@ const LEFT = [
   'export const ae = (t: string) => t.replace(/^0(?<rest>\\d)$/, "$<rest>0");',
   'const one = (x: number) => x + 1;',
   'export const af = (l: number[]) => l.map(one).map(x => both(x, 1));',
+  'export const av = (fs: { chmod: (p: string, m: number) => 0 }) => fs.chmod("a", 0o700);',
+  'export const aw = ["http://www.w3.org/2000/svg", "http://localhost:1/", "http://example.org/a", "http://"];',
+  'export const ax = "http://tiles.plicea.net/a"; // NOSONAR -- a name, which is never opened',
+  'export const ay = (l: number) => { for (let i = 0; i < l; i++) { i += 2; } };',
+  'export const az = (n: number) => n === 0.5 || n === 1.0 || n < 0.1;',
+  'export const ba = /\\u001b\\[[0-9;]*m|[\\0-\\x1f\\x7f]|\\t/g;',
+  'export const bb = () => run("/usr/bin/git", ["status"]);',
+  'export const bc = (t: string) => /a/.exec(t);',
 ];
+
+/* a label names its field with htmlFor or holds it, and only what is worked with takes the focus: both of the pages */
+test('.oxlintrc.json refuses a label without a field, and the focus on what is only read', () => {
+  const lines = [
+    'const Tick = () => <input type="checkbox" />;',
+    'export const a = <label for="name">Name</label>;',
+    'export const b = <div role="log" tabIndex={0} />;',
+    'export const c = <label htmlFor="name">Name</label>;',
+    'export const d = <label><Tick />Name</label>;',
+    'export const e = <div role={REGION} tabIndex={0} />;',
+  ];
+  assert.deepEqual(refusedBy('.oxlintrc.json', lines, 'code.tsx'), [
+    [],
+    ['jsx-a11y(label-has-associated-control)'],
+    ['jsx-a11y(no-noninteractive-tabindex)'],
+    [],
+    [],
+    [],
+  ]);
+});
+
+/* the tests of a file are seen in it: a function elsewhere that makes them all may as well make none */
+test('test/.oxlintrc.json refuses a test file without a test of its own', () => {
+  const refused = [['plicea(holds-tests)']];
+  assert.deepEqual(refusedBy('test/.oxlintrc.json', ['provesFormat({});'], 'code.test.ts'), refused);
+  assert.deepEqual(refusedBy('test/.oxlintrc.json', ['test("a", () => {});'], 'code.test.ts'), [[]]);
+  assert.deepEqual(refusedBy('test/.oxlintrc.json', ['provesFormat({});'], 'proves.ts'), [[]]);
+});
 
 const UNTYPED = 'typescript(explicit-module-boundary-types)';
 

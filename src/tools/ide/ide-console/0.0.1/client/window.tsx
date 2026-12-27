@@ -2,7 +2,7 @@
    with a tab for every output, the bar of what can be done with the one that shows, and what it wrote, whose last line
    stays in view. */
 import { Component, type VNode } from 'preact';
-import { Tab, TabStrip, useFollowEnd } from '../../../../../core/client/common/tool/kit';
+import { REGION, Tab, TabStrip, useFollowEnd } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { addressIn, piecesOf, type FileLink } from './lines';
 import type { Block, Output, Pane } from './outputs';
@@ -128,7 +128,8 @@ const Shown = ({ output, does }: { output: Output; does: Shows }): VNode => {
       </div>
       <div
         class={'con-lines' + (does.wraps ? ' con-wraps' : '')}
-        role="log"
+        role={REGION}
+        aria-live="polite"
         aria-label={output.title}
         tabIndex={0}
         ref={end.ref}

@@ -1,0 +1,120 @@
+/* Our own lint rules (lint-rules.mjs) for what SonarQube calls a security hotspot: who may read a file, what goes over
+   the network as plain text, what can be guessed, and which program is started. */
+import { isSaid } from './lint-rules-shared.mjs';
+
+const CHMOD = new Set(['chmod', 'chmodSync', 'fchmod', 'fchmodSync', 'lchmod', 'lchmodSync']);
+
+/* A file is its owner's: nobody else on the computer is given a right to it (Sonar's S2612). */
+const ownersMode = {
+  create: context => ({
+    CallExpression(node) {
+      const { callee } = node;
+      const name = callee.type === 'MemberExpression' ? callee.property.name : callee.name;
+      if (!CHMOD.has(name)) {
+        return;
+      }
+      const mode = node.arguments[1];
+      if (mode?.type !== 'Literal') {
+        return;
+      }
+      const bits = typeof mode.value === 'string' ? Number.parseInt(mode.value, 8) : mode.value;
+      if (bits % 8 !== 0) {
+        context.report({ node: mode, message: 'Give rights to the owner of the file alone, as 0o700 or 0o600.' });
+      }
+    },
+  }),
+};
+
+/* The hosts whose http addresses are only names (namespaces and vocabularies), those kept for documentation, and this
+   computer. */
+const ONLY_A_NAME =
+  /^(?:localhost|127(?:\.\d+){3}|\[::1\]|(?:[\w-]+\.)*example\.(?:com|net|org)|(?:[\w-]+\.)*w3\.org|(?:[\w-]+\.)*(?:purl|xmlns|json-schema|schema|json-ld)\.(?:org|com)|schemas\.(?:openxmlformats\.org|microsoft\.com|xmlsoap\.org)|(?:[\w-]+\.)*(?:opengis\.net|topografix\.com|apache\.org))$/i;
+
+/* What is asked over http can be read and changed on its way (Sonar's S5332). An address that is only a name, as that
+   of a namespace, says NOSONAR and the reason in a comment on its line. */
+const noPlainHttp = {
+  create: context => ({
+    Literal(node) {
+      if (typeof node.value !== 'string') {
+        return;
+      }
+      const host = /^\s*(?:http|ftp|telnet):\/\/(\[[^\]]*\]|[^\s/:?#]+)/i.exec(node.value)?.[1];
+      if (host && !ONLY_A_NAME.test(host) && !isSaid(context, node)) {
+        context.report({ node, message: 'Use https, or say with NOSONAR that this address is never opened.' });
+      }
+    },
+  }),
+};
+
+/* the words that say a module keeps something secret or proves who somebody is */
+const SECRET =
+  /(?:^|_)(?:aes|auth|cipher|crypto|decrypt|encrypt|encryption|hmac|iv|nonce|password|salt|secret|security|signature|token)(?:_|$)/;
+const wordsOf = name => name.replaceAll(/(?<=[a-z\d])(?=[A-Z])/g, '_').toLowerCase();
+
+/* What Math.random gives can be worked out from what it gave before (Sonar's S2245). It is for what is only drawn, and
+   never in a module that deals with secrets. */
+const noGuessedSecret = {
+  create(context) {
+    const drawn = [];
+    let isSecret = false;
+    return {
+      Identifier(node) {
+        isSecret ||= SECRET.test(wordsOf(node.name));
+      },
+      'CallExpression[callee.object.name="Math"][callee.property.name="random"]'(node) {
+        drawn.push(node);
+      },
+      'Program:exit'() {
+        for (const node of isSecret ? drawn : []) {
+          context.report({ node, message: 'Take this from crypto.getRandomValues(): Math.random() can be guessed.' });
+        }
+      },
+    };
+  },
+};
+
+const STARTS = new Set(['exec', 'execSync', 'spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork']);
+
+/* A program started by its bare name is whichever one the PATH finds first (Sonar's S4036). */
+const wholeProgramPath = {
+  create(context) {
+    /* what the module calls the functions of node:child_process, and the module itself */
+    const functions = new Set();
+    const modules = new Set();
+    return {
+      ImportDeclaration(node) {
+        if (!/^(?:node:)?child_process$/.test(node.source.value)) {
+          return;
+        }
+        for (const one of node.specifiers) {
+          if (one.type !== 'ImportSpecifier') {
+            modules.add(one.local.name);
+          } else if (STARTS.has(one.imported.name)) {
+            functions.add(one.local.name);
+          }
+        }
+      },
+      CallExpression(node) {
+        const { callee } = node;
+        const isStart =
+          callee.type === 'MemberExpression'
+            ? modules.has(callee.object.name) && STARTS.has(callee.property.name)
+            : functions.has(callee.name);
+        const [program] = node.arguments;
+        if (isStart && typeof program?.value === 'string' && !/^(?:\.{0,2}[\\/]|[A-Za-z]:\\)/.test(program.value)) {
+          context.report({
+            node: program,
+            message: 'Start this by its whole path: programOf or runProgram of scripts/programs.mjs finds it.',
+          });
+        }
+      },
+    };
+  },
+};
+
+export const securityRules = {
+  'no-guessed-secret': noGuessedSecret,
+  'no-plain-http': noPlainHttp,
+  'owners-mode': ownersMode,
+  'whole-program-path': wholeProgramPath,
+};
