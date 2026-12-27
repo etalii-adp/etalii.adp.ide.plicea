@@ -12,7 +12,6 @@ import {
   shippedOfLock,
   textFileOf,
   websiteOf,
-  // @ts-expect-error the list is a script of the build, without types of its own
 } from '../../scripts/open-source.mjs';
 import { dayOf, runtimeOf } from '../../src/core/client/common/ide/runtime';
 

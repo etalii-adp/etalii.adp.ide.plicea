@@ -12,7 +12,7 @@ import type { AgentTool } from './function';
 const MOST_ITEMS = 200;
 
 const text = (args: Readonly<Record<string, unknown>>, name: string): string | undefined =>
-  typeof args[name] === 'string' && (args[name] as string).trim() ? (args[name] as string).trim() : undefined;
+  typeof args[name] === 'string' && args[name].trim() ? args[name].trim() : undefined;
 
 /** The functions of linked items, for the person whose call asked. */
 export function linkTools(workspace: Workspace, projectId: string, nextCall: () => Call): AgentTool[] {

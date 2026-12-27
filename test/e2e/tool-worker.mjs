@@ -54,7 +54,9 @@ try {
   });
   const opened = async () => {
     const page = await context.newPage();
-    page.on('pageerror', error => console.log(`  ${error.message}`));
+    page.on('pageerror', error => {
+      console.log(`  ${error.message}`);
+    });
     await page.goto(`${served.url}work/`);
     await page.waitForFunction(() => typeof globalThis.work === 'function');
     return page;

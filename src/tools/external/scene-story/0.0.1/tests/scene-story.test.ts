@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
-import type { Finding } from '../../../../../core/platform/service/statement';
 import { form } from '../disk/disk';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import type { StoryDocument } from '../document';
@@ -13,7 +12,7 @@ import { agent } from '../service/agent/agent';
 import { checks as checked } from '../service/checks/checks';
 
 const checks = async (file: Parameters<typeof checked>[0]): Promise<string[]> =>
-  (await checked(file)).map(one => (typeof one === 'string' ? one : (one as Finding).message));
+  (await checked(file)).map(one => (typeof one === 'string' ? one : one.message));
 const SCENE =
   '#usda 1.0\n\ndef Xform "World"\n{\n    def Cube "Pump"\n    {\n    }\n\n    def Camera "Overview"\n    {\n    }\n}\n';
 const run = (doc: StoryDocument, name: string, args: Record<string, unknown>): StoryDocument => {

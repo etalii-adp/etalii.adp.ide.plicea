@@ -19,6 +19,7 @@ import type { Pen } from './markup';
 import { type XmlElement, readXml } from '../../../../libraries/library-xml/0.0.1/public';
 import { lengthOf, pointsOf, unitOf } from './units';
 import { isExpression } from './expression';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const PLACE = ['Top', 'Left', 'Height', 'Width', 'ZIndex'];
 const ORDERS: Readonly<Record<string, readonly string[]>> = {
@@ -192,7 +193,7 @@ const ALIGNED: Readonly<Record<string, string>> = {
 /* what a look is written as: null where nothing of it is said any more */
 function writtenAs(look: LookName, value: string | null): string | null {
   if (value === null || value === '' || isExpression(value)) {
-    return value || null;
+    return nonEmpty(value) ?? null;
   }
   const on = ON[look];
   if (on) {

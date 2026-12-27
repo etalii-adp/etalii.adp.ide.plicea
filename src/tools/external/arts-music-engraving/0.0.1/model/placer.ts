@@ -31,10 +31,11 @@ export class Placer {
   /* the repeats played, as each staff writes them */
   readonly repeats: Repeat[] = [];
 
-  constructor(
-    from: From,
-    private readonly problems: Problem[],
-  ) {
+  private readonly problems: Problem[];
+
+  constructor(from: From, problems: Problem[]) {
+    this.problems = problems;
+
     this.root = { type: 'group', kind: 'none', children: [], from };
   }
 

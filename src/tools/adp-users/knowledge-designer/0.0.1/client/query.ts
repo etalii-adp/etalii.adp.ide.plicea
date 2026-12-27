@@ -14,6 +14,7 @@ import type {
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { isShortGuid } from '../../../../../core/platform/ids';
 import { PROJECT } from '../document';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -75,7 +76,7 @@ const isEmpty = (value: DeepReadonly<TableValue> | undefined): boolean =>
 export const titleIn = (doc: Doc): Property | undefined => doc.properties.find(property => property.title);
 export const titleOf = (doc: Doc, row: Row): string => {
   const title = titleIn(doc);
-  return (title && textOf(valueOf(row, title))) || 'Untitled';
+  return nonEmpty(title && textOf(valueOf(row, title))) ?? 'Untitled';
 };
 /* A row is linked with items of other documents (ide-links) by its id where that is a ShortGuid, as every row is given
    now (src/core/platform/ids.ts), or the id Link gave a row before ids were ShortGuids, ten of 0-9 and a-z, which Link

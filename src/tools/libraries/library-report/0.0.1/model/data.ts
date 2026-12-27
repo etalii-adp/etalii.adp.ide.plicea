@@ -1,4 +1,5 @@
 /* The data of a report: fields and rows, read from CSV, JSON or XML, and written as CSV. */
+import { asText } from '../../../../../core/platform/as-text';
 import { elementsOf, readXml, textOf, type XmlElement } from '../../../library-xml/0.0.1/public';
 import { typeOf, valueOf, type Value, type ValueKind } from './values';
 
@@ -95,12 +96,7 @@ export const csvOf = (sheet: Sheet): string => writeCsv([sheet.fields.map(field 
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-const said = (value: unknown): string =>
-  value === null || value === undefined
-    ? ''
-    : typeof value === 'object'
-      ? JSON.stringify(value)
-      : String(value as string);
+const said = (value: unknown): string => asText(value);
 /** The cells of a list of objects in a JSON text, under a path of names as data.rows; the first row names them. */
 export function readJson(text: string, path = ''): string[][] {
   let found: unknown = JSON.parse(text);

@@ -35,7 +35,7 @@ import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
 import { APPLICATIONS } from '../support/examples';
 import { allSchemas } from './all-schemas';
-import { exampleServer, opened, type LooseJson } from './support';
+import { exampleServer, opened } from './support';
 
 const RECIPES = recipesOf();
 const AREAS = areasOf();
@@ -73,10 +73,41 @@ const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
 const SETTINGS = 'settings-schema.json';
 
-type Json = Record<string, LooseJson>;
+/* what the tests read of a schema */
+interface Schema {
+  readonly $id: string;
+  readonly title: string;
+  readonly $defs?: Readonly<Record<string, { readonly pattern?: string; readonly enum?: readonly string[] }>>;
+  readonly properties: {
+    readonly kind: { readonly const: string };
+    readonly file?: { readonly pattern: string };
+    readonly accepts?: { readonly items: object };
+  };
+}
+/* what they read and change of a settings file; what a change makes wrong is left open */
+interface SettingsFile {
+  id?: string;
+  name?: string;
+  kind?: string;
+  shape?: string;
+  colour?: string;
+  view?: string;
+  icon?: string;
+  file?: string;
+  canvas?: unknown;
+  children?: unknown;
+  accepts?: string[];
+  link?: Record<string, unknown>;
+}
+interface Note {
+  note?: string;
+  at?: string;
+  colour?: string;
+  box: { width: number };
+}
 type Kind = (typeof KINDS)[number];
 
-const json = (path: string): Json => JSON.parse(readFileSync(`src/tools/${path}`, 'utf8'));
+const schemaIn = (path: string): Schema => JSON.parse(readFileSync(path, 'utf8')) as Schema;
 /* a tool is a kind by its type without the version, and its folder is named as what follows adp/ */
 const toolOf = (kind: Kind): string =>
   present(kind.type, 'kind.type').slice(0, present(kind.type, 'kind.type').indexOf('@'));
@@ -86,13 +117,11 @@ const toolNamed = (name: string): string => toolOf(present(byName.get(name), 'by
 /* the tool an .adp file is of is the one of the kind it names: a link shows as what it leads to, and its file is a
    link's */
 const toolSaid = (file: unknown, otherwise: string): string =>
-  String((file as Json | undefined)?.kind ?? '').replace(/@.*$/, '') || toolNamed(otherwise);
+  String((file as SettingsFile | undefined)?.kind ?? '').replace(/@.*$/, '') || toolNamed(otherwise);
 const TOOLS = KINDS.map(toolOf);
 
-const common = json(COMMON);
-const settings = new Map(
-  KINDS.map(kind => [toolOf(kind), JSON.parse(readFileSync(`${at(folderOf(kind))}/${SETTINGS}`, 'utf8'))]),
-);
+const common = schemaIn(`src/tools/${COMMON}`);
+const settings = new Map(KINDS.map(kind => [toolOf(kind), schemaIn(`${at(folderOf(kind))}/${SETTINGS}`)]));
 
 /* the schemas, each known by its $id as the others refer to it */
 const separate = new Ajv2020({ allErrors: true, strictTypes: true });
@@ -110,9 +139,11 @@ const userSettingsOf = (tool: string): ValidateFunction =>
   checkOf(`${tool.slice('adp/'.length)}/${SETTINGS}#/$defs/userSettings`);
 
 /* what a settings file has on its canvas, and the notes among it */
-const onCanvas = (file: Json): Json[] => (file.canvas ??= []);
-const notesOf = (file: Json): Json[] => ((file.canvas ?? []) as Json[]).filter(entry => 'note' in entry);
-const entered = (file: Json): Json[] => (file.children ??= []);
+const onCanvas = (file: SettingsFile): object[] => (file.canvas ??= []) as object[];
+const notesOf = (file: SettingsFile): Note[] =>
+  ((file.canvas ?? []) as object[]).filter((entry): entry is Note => 'note' in entry);
+const entered = (file: SettingsFile): object[] => (file.children ??= []) as object[];
+const linkOf = (file: SettingsFile): Record<string, unknown> => present(file.link, 'file.link');
 
 const said = (check: ValidateFunction): string =>
   (check.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; ');
@@ -312,7 +343,7 @@ const having = (file: string): string[] =>
 /* the modules a tool's own code imports, each by its path without its ending: a long file is written as several, so
    beside the files that are known by their names a folder holds the parts those files are made of (ADP-STRUCTURE-005) */
 const importedIn = (folder: string): readonly string[] =>
-  (readdirSync(at(folder), { recursive: true, encoding: 'utf8' }) as string[])
+  readdirSync(at(folder), { recursive: true, encoding: 'utf8' })
     .map(path => path.replaceAll('\\', '/'))
     .filter(path => /\.tsx?$/.test(path) && !path.startsWith('tests/'))
     .flatMap(path =>
@@ -570,7 +601,7 @@ test('a tool without a kind that is called by a name of its own has settings, ag
     }
     const functions = userTools().functions?.find(one => one.tool === folder);
     assert.ok(
-      tool?.settings?.length || tool?.adds?.length || functions?.functions.length,
+      Boolean(tool?.settings?.length || tool?.adds?.length || functions?.functions.length),
       `${folder} has no settings, adds no way and has no functions`,
     );
   }
@@ -680,14 +711,14 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
     KINDS.map(folderOf),
   );
   /* kinds that open in the same tool call it the same, and a kind that opens in none calls it nothing */
-  for (const said of SAID as readonly ToolKind[]) {
+  for (const said of SAID) {
     assert.equal(!!said.word, !!said.tool, `${said.called}: a tool and what it is called`);
     if (said.tool) {
       assert.equal(said.word, WORDS[said.tool], `${said.called} calls ${said.tool} another word`);
     }
   }
   /* a starter is of the kind of its folder, and so is a language */
-  const folderNamed = new Map(SAID.map(said => [said.name as string, said.called as string]));
+  const folderNamed = new Map(SAID.map(said => [said.name, said.called]));
   /* a kind that is a folder with files in it starts with those (newFolder), and has no document to start with */
   const startsFolder = FROM_FOLDERS.flatMap(({ side }) =>
     side.tool?.newFolder ? [present(side.tool.kind, 'side.tool.kind').called] : [],
@@ -735,23 +766,24 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     if (kind.storedSuffix) {
       /* an ending names any file that ends so; a whole name (package.json) names that file alone */
       const named = (/^[.@]/.test(kind.storedSuffix) ? 'a' : '') + kind.storedSuffix;
-      assert.ok(new RegExp(ending).test(named), `${kind.name}: ${ending}`);
+      assert.ok(new RegExp(ending ?? '').test(named), `${kind.name}: ${ending}`);
     }
     /* only what is kept as a folder has a .user.adp beside it */
     const folder =
       !kind.storedInside && !kind.storedSuffix && kind.name !== 'file' && !(kind.tool && !kind.storedFiles?.length);
     /* $defs/entry is the keys an entry of its file carries (etalii.adp spec 117), which is no setting of a person */
-    const personal = Object.keys((schema.$defs ?? {}) as object).some(name => name !== 'entry');
+    const personal = Object.keys(schema.$defs ?? {}).some(name => name !== 'entry');
     assert.equal(personal, folder, `${kind.name}: the settings of a person`);
   }
+  const parts = present(common.$defs, 'common.$defs');
   /* which tools there are is what the build has: no committed schema lists them */
   for (const tool of TOOLS) {
-    assert.match(tool, new RegExp(common.$defs.tool.pattern));
+    assert.match(tool, new RegExp(present(parts.tool.pattern, 'its pattern')));
   }
-  assert.ok(!('enum' in common.$defs.tool));
-  assert.deepEqual(common.$defs.noteColour.enum, OPTIONS['note-colours']);
+  assert.ok(!('enum' in parts.tool));
+  assert.deepEqual(parts.noteColour.enum, OPTIONS['note-colours']);
   for (const kind of KINDS) {
-    assert.match(present(kind.type, 'kind.type'), new RegExp(common.$defs.kind.pattern));
+    assert.match(present(kind.type, 'kind.type'), new RegExp(present(parts.kind.pattern, 'its pattern')));
   }
 });
 
@@ -765,14 +797,14 @@ function keptUnder(folder: string, into: Kept[] = []): Kept[] {
     if (entry.name !== '.adp') {
       continue;
     }
-    const shared = parse(readFileSync(join(folder, '.adp'), 'utf8'));
+    const shared = parse(readFileSync(join(folder, '.adp'), 'utf8')) as unknown;
     const own = join(folder, '.user.adp');
     into.push({
       name: folder,
       tool: toolSaid(shared, ''),
       shared,
       /* a .user.adp with nothing set holds nothing, and so does one that is not there */
-      own: (existsSync(own) ? parse(readFileSync(own, 'utf8')) : undefined) ?? {},
+      own: (existsSync(own) ? (parse(readFileSync(own, 'utf8')) as unknown) : undefined) ?? {},
     });
   }
   return into;
@@ -800,8 +832,8 @@ test('every .adp and .user.adp file of the example is what the schema of its too
     assert.ok(together(file.shared), `${file.name}, .adp by the file with all schemas: ${said(together)}`);
     const own = userSettingsOf(file.tool);
     assert.ok(own(file.own), `${file.name}, .user.adp: ${said(own)}`);
-    notes += notesOf(file.shared as Json).length;
-    linked += (file.shared as Json).link ? 1 : 0;
+    notes += notesOf(file.shared as SettingsFile).length;
+    linked += (file.shared as SettingsFile).link ? 1 : 0;
   }
   assert.ok(notes > 0, 'no file of the example has a note');
   assert.ok(linked > 0, 'no file of the example is of a linked repository');
@@ -839,7 +871,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
     }
     /* and so does a copy of each example */
-    assert.equal(storage.catalogue.examples.length, 4);
+    assert.equal(storage.catalogue.examples.length, 8);
     for (const one of storage.catalogue.examples) {
       const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
       const project = await storage.projects.create(answers);
@@ -853,17 +885,19 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
 test('a file that is not what its tool allows is refused, by its own schema and by the file with all schemas', () => {
   const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));
   const files = exampleFiles();
-  const first = (name: string, having: (file: Json) => boolean = () => true): Json => {
-    const found = files.find(file => file.tool === toolNamed(name) && having(file.shared as Json));
+  const first = (name: string, having: (file: SettingsFile) => boolean = () => true): SettingsFile => {
+    const found = files.find(file => file.tool === toolNamed(name) && having(file.shared as SettingsFile));
     assert.ok(found, `the example has no ${name} to change`);
-    return structuredClone(found.shared) as Json;
+    return structuredClone(found.shared) as SettingsFile;
   };
   const id = '0'.repeat(25);
   const DOC = 'adp/document-markdown@0.0.1';
-  const wrong: [what: string, of: string, change: (file: Json) => void, having?: (file: Json) => boolean][] = [
+  const wrong: Array<
+    [what: string, of: string, change: (file: SettingsFile) => void, having?: (file: SettingsFile) => boolean]
+  > = [
     ['no id', 'group', file => delete file.id],
-    ['an id that is too short', 'group', file => (file.id = file.id.slice(1))],
-    ['an id with a capital', 'group', file => (file.id = 'A' + file.id.slice(1))],
+    ['an id that is too short', 'group', file => (file.id = file.id?.slice(1))],
+    ['an id with a capital', 'group', file => (file.id = 'A' + (file.id ?? '').slice(1))],
     ['no name', 'area', file => delete file.name],
     ['a name with a slash', 'area', file => (file.name = 'Data/Platform')],
     ['no kind', 'area', file => delete file.kind],
@@ -872,7 +906,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       'the kind of a tool that holds no elements',
       'group',
       file => (file.kind = 'adp/data-pipeline@0.0.1'),
-      file => file.children.length,
+      file => Array.isArray(file.children) && file.children.length > 0,
     ],
     ['a kind nobody knows', 'area', file => (file.kind = 'adp/structure-shelf@0.0.1')],
     ['a property nobody knows', 'group', file => (file.shape = 'round')],
@@ -895,7 +929,7 @@ test('a file that is not what its tool allows is refused, by its own schema and 
     ['a file entry without a kind', 'group', file => entered(file).push({ id, file: 'a.md', name: 'A' })],
     ['a folder entry with a name', 'group', file => entered(file).push({ id, folder: 'a', name: 'A' })],
     ['an entry with a path', 'group', file => entered(file).push({ id, folder: 'a/b' })],
-    ['a link with a root that starts at the disk', 'link', file => (file.link.root = '/components/a')],
+    ['a link with a root that starts at the disk', 'link', file => (linkOf(file).root = '/components/a')],
     [
       'a group of a repository with a root that starts at the disk',
       'group',
@@ -940,7 +974,9 @@ test('a file that is not what its tool allows is refused, by its own schema and 
   }
 
   /* the kinds the example writes no .adp for: what one would hold is allowed, and what it would not is refused */
-  const kept: [of: string, right: Json, wrongs: [what: string, change: (file: Json) => void][]][] = [
+  const kept: Array<
+    [of: string, right: SettingsFile, wrongs: Array<[what: string, change: (file: SettingsFile) => void]>]
+  > = [
     [
       'source',
       { id, name: 'Orders', kind: 'adp/data-source@0.0.1', icon: 'database', file: 'orders.source.yaml' },
@@ -970,10 +1006,13 @@ test('a file that is not what its tool allows is refused, by its own schema and 
       },
       [
         ['no link', file => delete file.link],
-        ['another repository without a branch or a tag', file => (file.link.repository = 'https://example.org/a.git')],
-        ['no repository', file => delete file.link.repository],
-        ['a root with a backslash', file => (file.link.root = 'examples\\components')],
-        ['something nobody knows in its link', file => (file.link.depth = 1)],
+        [
+          'another repository without a branch or a tag',
+          file => (linkOf(file).repository = 'https://example.org/a.git'),
+        ],
+        ['no repository', file => delete linkOf(file).repository],
+        ['a root with a backslash', file => (linkOf(file).root = 'examples\\components')],
+        ['something nobody knows in its link', file => (linkOf(file).depth = 1)],
         ['elements', file => (file.children = [])],
         ['a canvas', file => (file.canvas = [])],
         ['what it takes', file => (file.accepts = ['adp/structure-group'])],
@@ -1075,8 +1114,8 @@ test('what is written for a folder on disk is what the schema of its kind allows
 
 test("what is placed in what is the system's rules among the system tools, and otherwise what a level accepts", () => {
   const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
-  const holdsFiles = SAID.filter(kind => (kind as ToolKind).holdsFiles).map(kind => `adp/${kind.called}`);
-  const holdsGroups = SAID.filter(kind => (kind as ToolKind).holdsGroups).map(kind => `adp/${kind.called}`);
+  const holdsFiles = SAID.filter(kind => kind.holdsFiles).map(kind => `adp/${kind.called}`);
+  const holdsGroups = SAID.filter(kind => kind.holdsGroups).map(kind => `adp/${kind.called}`);
   assert.equal(holdsFiles.length, 20);
   assert.equal(holdsGroups.length, 11);
   for (const parent of TOOLS) {
@@ -1140,7 +1179,7 @@ test("the system's rules allow what the catalogue, the example and the recipes o
     }
   };
   for (const recipe of RECIPES) {
-    walk('area', (recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
+    walk('area', recipe.elements ?? [], `the recipe ${recipe.id}`);
   }
   for (const area of AREAS) {
     for (const taken of area.accepts ?? []) {
@@ -1188,7 +1227,7 @@ test('a tool says it is a system tool where src/core/loader/system.ts names it, 
     /* a tool without a kind is made of the tools whose kinds it adds a way to show to, or is code several tools share,
        which says what it depends on too (test 'a tool of code several tools share') */
     for (const tool of said) {
-      assert.ok(tool.kind || tool.needs, 'a tool of a set has no kind and says no needs');
+      assert.ok(tool.kind ?? tool.needs, 'a tool of a set has no kind and says no needs');
     }
     for (const key of ['name', 'at'] as const) {
       const values: readonly unknown[] =

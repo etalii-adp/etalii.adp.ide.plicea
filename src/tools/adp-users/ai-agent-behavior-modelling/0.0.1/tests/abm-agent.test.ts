@@ -181,7 +181,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
       line: 27,
     },
   ]);
-  const other = await checks(beside('etalii/hierarchical-requirement\n') as never);
+  const other = await checks(beside('etalii/hierarchical-requirement\n'));
   assert.equal(other.length, 1);
   assert.match(
     (other[0] as { message: string }).message,

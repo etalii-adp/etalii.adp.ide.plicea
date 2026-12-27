@@ -21,7 +21,9 @@ before(() => {
   example = gitExample();
   browser = browserGit({ fs, address: example.origin, utc: utcOfGit() });
 });
-after(() => example.remove());
+after(() => {
+  example.remove();
+});
 
 type Asked = [GitRow, ...unknown[]];
 /* the questions that read, with what each is asked; `#name` is a commit of the example */

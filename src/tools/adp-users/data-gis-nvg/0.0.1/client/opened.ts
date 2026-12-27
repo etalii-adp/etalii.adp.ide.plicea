@@ -40,6 +40,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { anchorGuide, graphicFigure, scaleAt } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
 import { LABELS_LOOK } from './map';
 import { sizeSymbols, labelSymbols } from './layers';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
@@ -111,7 +112,7 @@ export const viewWith = ({
           base: baseFor(host, shown.item.entryKeys?.base),
           /* the menu beside the zoom chooses the base layer as GeoJSON data's does, kept in the entry */
           chooseBase: (x: number, y: number) => {
-            const chose = shown.item.entryKeys?.base || undefined;
+            const chose = nonEmpty(shown.item.entryKeys?.base);
             host.shell.menu(
               basesMenu(host, baseFor(host, chose), chose, id => {
                 chooseBase(host, shown.item, id);
@@ -147,7 +148,7 @@ export const viewWith = ({
       /* what is dropped on the map goes where it was let go; what is added otherwise, in the middle of the map where it
        shows, else of the data; a tactical graphic some 160 pixels of the map wide, so that it fits what is shown */
       add: (box, { entry, item, dropped }) => {
-        const on = (dropped && mapUnder(dropped.x, dropped.y)) || mapShown();
+        const on = (dropped && mapUnder(dropped.x, dropped.y)) ?? mapShown();
         const xml = entryXml(
           entry,
           symbolSetOf(host, item),
@@ -256,9 +257,11 @@ export function useNvgData({
     }
     let current = true;
     const colon = symbol.indexOf(':');
-    void anchorGuide(symbol.slice(0, colon), symbol.slice(colon + 1)).then(
-      text => current && guided(text ? { symbol, text } : null),
-    );
+    void anchorGuide(symbol.slice(0, colon), symbol.slice(colon + 1)).then(text => {
+      if (current) {
+        guided(text ? { symbol, text } : null);
+      }
+    });
     return () => void (current = false);
   }, [symbol, hints]);
   const chosen = useRef(way);
@@ -327,7 +330,7 @@ export function useNvgData({
             /* a graphic drawn by measures gets them in metres, of a size that fits the map as it shows */
             const measured = armed && measuredXml(armed, placesOf(geometry), sizeShown());
             void change(
-              box => void (made = added(host, item, box, measured || drawnXml(geometry, said))),
+              box => void (made = added(host, item, box, nonEmpty(measured) ?? drawnXml(geometry, said))),
               () => made,
             );
             if (armed) {

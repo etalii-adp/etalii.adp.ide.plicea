@@ -9,7 +9,7 @@
    has its place in two dimensions (x2, y2), or else in three (x3, y3), which are drawn seen from above; one with
    neither is placed by the designer. What CML holds beside atoms and bonds (names, properties, reactions, spectra,
    foreign elements) is kept in the text and never read, but for a molecule's name. */
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 /* the namespace of CML, which a file may or may not name */
 export const CML_NAMESPACE = 'http://www.xml-cml.org/schema'; // NOSONAR -- the name of a namespace, which is never opened
@@ -172,7 +172,7 @@ export const orderOf = (written: string | undefined): BondOrder | undefined =>
   written === undefined ? 1 : ORDERS[written.trim()];
 
 const numberOf = (said: string | undefined): number | undefined => {
-  if (said === undefined || !said.trim()) {
+  if (!said?.trim()) {
     return undefined;
   }
   const found = Number(said);
@@ -205,7 +205,7 @@ export function atomOf(
   const hydrogens = wholeOf(value('hydrogenCount'));
   const radical = wholeOf(value('spinMultiplicity'));
   return {
-    key: id || key,
+    key: nonEmpty(id) ?? key,
     ...(id ? { id } : {}),
     element: value('elementType')?.trim() ?? '',
     ...(x !== undefined && y !== undefined ? { x, y } : {}),
@@ -231,7 +231,7 @@ export function bondOf(
   const said = value('order');
   const order = orderOf(said);
   return {
-    key: id || key,
+    key: nonEmpty(id) ?? key,
     ...(id ? { id } : {}),
     from: refs[0] ?? '',
     to: refs[1] ?? '',

@@ -5,7 +5,7 @@
    carries the key of its element as its id, and what a layer of a map view may filter on as its properties. */
 import type { GeoFeature, GeoValue, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import type { NvgElement } from '../format/read';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 /* the mean radius of the earth, in metres */
 const EARTH = 6_371_008.8;
@@ -85,7 +85,7 @@ function propertiesOf(element: NvgElement): Record<string, GeoValue> {
   if (element.uri) {
     properties.uri = element.uri;
   }
-  const name = element.label || element.content;
+  const name = nonEmpty(element.label) ?? element.content;
   if (name) {
     properties.name = name;
   }

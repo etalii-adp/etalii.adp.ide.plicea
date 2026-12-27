@@ -3,6 +3,7 @@
 import { isIP } from 'node:net';
 import { RegExpParser, visitRegExpAST } from '@eslint-community/regexpp';
 import { analyse } from 'scslre';
+import { guideRules } from './lint-rules-guide.mjs';
 import { securityRules } from './lint-rules-security.mjs';
 import { expressionOf, isSaid } from './lint-rules-shared.mjs';
 import { slipRules } from './lint-rules-slips.mjs';
@@ -188,7 +189,9 @@ const callbackTakesItsOwn = {
     };
     const passed = [];
     return {
-      FunctionDeclaration: node => keep(node.id?.name, node.params),
+      FunctionDeclaration: node => {
+        keep(node.id?.name, node.params);
+      },
       VariableDeclarator(node) {
         if (node.init?.type === 'ArrowFunctionExpression' || node.init?.type === 'FunctionExpression') {
           keep(node.id.name, node.init.params);
@@ -248,7 +251,11 @@ const typeNames = {
     return {
       TSInterfaceDeclaration: look,
       TSTypeAliasDeclaration: look,
-      ClassDeclaration: node => node.id && look(node),
+      ClassDeclaration: node => {
+        if (node.id) {
+          look(node);
+        }
+      },
     };
   },
 };
@@ -318,6 +325,7 @@ const documentedExports = {
 export default {
   meta: { name: 'plicea' },
   rules: {
+    ...guideRules,
     ...securityRules,
     ...slipRules,
     'callback-takes-its-own': callbackTakesItsOwn,

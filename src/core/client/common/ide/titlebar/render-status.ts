@@ -14,6 +14,7 @@ import { Status } from '../titlebar.tsx';
 import { levelOf } from '../open';
 import { menuAt } from '../../popups';
 import { toggle } from '../docks';
+import { nonEmpty } from '../../../../platform/present';
 
 /* the errors the status bar counted when it was drawn last, and how many times they grew in number since the page
    started: each time, the button that opens the Problems draws the eye again */
@@ -53,13 +54,8 @@ export function renderStatus(): void {
       risen,
       view: item.entries
         ? 'Folder'
-        : tab
-          ? tab
-          : item.pseudo
-            ? 'File'
-            : modeOf(levelOf(item)) === 'files'
-              ? 'File System'
-              : 'Logical Structure',
+        : (nonEmpty(tab) ??
+          (item.pseudo ? 'File' : modeOf(levelOf(item)) === 'files' ? 'File System' : 'Logical Structure')),
       code,
       language: language && {
         text: language.text,

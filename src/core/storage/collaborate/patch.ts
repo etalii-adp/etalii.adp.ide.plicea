@@ -204,10 +204,13 @@ export class Steps {
   /* who removed an object last, so that an Undo that cannot be done says who */
   private readonly removedBy = new Map<string, string>();
 
-  constructor(
-    private readonly nameOf: (participant: string) => string,
-    private readonly lines: Lines,
-  ) {}
+  private readonly nameOf: (participant: string) => string;
+  private readonly lines: Lines;
+
+  constructor(nameOf: (participant: string) => string, lines: Lines) {
+    this.nameOf = nameOf;
+    this.lines = lines;
+  }
 
   private list(participant: string): Step[] {
     let steps = this.of.get(participant);

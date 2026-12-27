@@ -34,21 +34,35 @@ import { ignored, log } from '../../../log';
 export class Changes {
   private count = 0;
 
+  /* the folder the journals of this project are kept in */
+  private readonly journals: string;
+  /* where a path from the project's root really is; refused where it leads out of the project */
+  private readonly resolve: (path: string) => Promise<string>;
+  /* called before each step with its number, by a test that makes one fail */
+  private readonly fault?: (step: number) => void;
+  /* the run of the program this is, where a test is another run than the one before it */
+  private readonly run: string;
+  /* throws for a path that is never written, whatever its folder is: one that is read through a link */
+  private readonly refuse?: (path: string) => void;
+  /* the folder an entry is in, where that is not what its folder's own path is: a path directly under a link is in
+     the folder the link leads to, and the link has a folder of its own */
+  private readonly holding: (path: string) => Promise<string>;
+
   constructor(
-    /* the folder the journals of this project are kept in */
-    private readonly journals: string,
-    /* where a path from the project's root really is; refused where it leads out of the project */
-    private readonly resolve: (path: string) => Promise<string>,
-    /* called before each step with its number, by a test that makes one fail */
-    private readonly fault?: (step: number) => void,
-    /* the run of the program this is, where a test is another run than the one before it */
-    private readonly run: string = RUN,
-    /* throws for a path that is never written, whatever its folder is: one that is read through a link */
-    private readonly refuse?: (path: string) => void,
-    /* the folder an entry is in, where that is not what its folder's own path is: a path directly under a link is in
-       the folder the link leads to, and the link has a folder of its own */
-    private readonly holding: (path: string) => Promise<string> = path => resolve(parentOf(path)),
-  ) {}
+    journals: string,
+    resolve: (path: string) => Promise<string>,
+    fault?: (step: number) => void,
+    run: string = RUN,
+    refuse?: (path: string) => void,
+    holding: (path: string) => Promise<string> = path => resolve(parentOf(path)),
+  ) {
+    this.journals = journals;
+    this.resolve = resolve;
+    this.fault = fault;
+    this.run = run;
+    this.refuse = refuse;
+    this.holding = holding;
+  }
 
   /* where an entry of a folder is: the folder as it really is, and the entry itself, which is not followed where it is
      a link in the file system */

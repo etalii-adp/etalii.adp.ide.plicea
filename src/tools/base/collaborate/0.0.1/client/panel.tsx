@@ -83,7 +83,7 @@ export const Running = (props: {
           value={String(addTime)}
           aria-label="The new link can be used to join for"
           onChange={event => {
-            setAddTime(Number((event.currentTarget as HTMLSelectElement).value));
+            setAddTime(Number(event.currentTarget.value));
           }}
         >
           {times.map(time => (
@@ -96,7 +96,7 @@ export const Running = (props: {
           value={addAccess}
           aria-label="People who join by the new link"
           onChange={event => {
-            setAddAccess((event.currentTarget as HTMLSelectElement).value === 'look' ? 'look' : 'edit');
+            setAddAccess(event.currentTarget.value === 'look' ? 'look' : 'edit');
           }}
         >
           <option value="edit">{ACCESS_NAMES.edit}</option>
@@ -128,10 +128,7 @@ export const Running = (props: {
                   value={one.access}
                   aria-label={`What ${one.name} may do`}
                   onChange={event => {
-                    controls.setAccess(
-                      one.id,
-                      (event.currentTarget as HTMLSelectElement).value === 'look' ? 'look' : 'edit',
-                    );
+                    controls.setAccess(one.id, event.currentTarget.value === 'look' ? 'look' : 'edit');
                   }}
                 >
                   <option value="edit">{ACCESS_NAMES.edit}</option>

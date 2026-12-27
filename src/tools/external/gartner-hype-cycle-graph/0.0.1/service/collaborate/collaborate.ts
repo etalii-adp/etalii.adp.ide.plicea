@@ -4,12 +4,13 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as file } from '../../disk/disk';
 import type { HypeGraphDocument, HypeGraphInfluence, HypeGraphTrend, HypeGraphTrigger } from '../../document';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 /* what each thing of a list is known by: the second of a name is told from the first */
 function keysOf(list: ReadonlyArray<{ id?: string; name: string }>): string[] {
   const seen = new Map<string, number>();
   return list.map(one => {
-    const key = one.id || one.name;
+    const key = nonEmpty(one.id) ?? one.name;
     const times = (seen.get(key) ?? 0) + 1;
     seen.set(key, times);
     return times === 1 ? key : `${key}#${times}`;

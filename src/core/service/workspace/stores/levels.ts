@@ -251,7 +251,7 @@ export function serveLevels(workspace: Workspace): void {
   /* The child of a level that a note shows in the place of its card: one of the level's own elements, of a kind that
      can show as a note, which is not shown as one already. */
   async function shownOf(disk: DiskProject, sheet: Sheet, id: string, note?: string): Promise<Node> {
-    const child = (await nodeOf(disk, id).catch(() => null)) as Node | null;
+    const child: Node | null = await nodeOf(disk, id).catch(() => null);
     if (!child || child.parent !== sheet.node) {
       throw new Refused('invalid', `${sheet.node.found.name} holds no item ${id} to show as a note.`);
     }

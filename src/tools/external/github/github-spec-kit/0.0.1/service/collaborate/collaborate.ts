@@ -59,7 +59,7 @@ function objectOf(line: string): Part | undefined {
   if (part.text !== null && (typeof part.text !== 'string' || part.text.length > MOST_TEXT)) {
     return undefined;
   }
-  if (part.path && part.path.split('/').some(step => step === '..' || step === '')) {
+  if (part.path !== '' && part.path.split('/').some(step => step === '..' || step === '')) {
     return undefined;
   }
   if (part.was !== undefined && (typeof part.was !== 'string' || part.was.length > MOST_TEXT)) {
@@ -78,9 +78,9 @@ function objectOf(line: string): Part | undefined {
   return {
     id: part.id,
     path: part.path,
-    text: part.text as string | null,
+    text: part.text,
     ...(unwritable ? { unwritable: unwritable as string[] } : {}),
-    ...(part.was !== undefined ? { was: part.was as string } : {}),
+    ...(part.was !== undefined ? { was: part.was } : {}),
   };
 }
 const LINES: Lines<Part> = {

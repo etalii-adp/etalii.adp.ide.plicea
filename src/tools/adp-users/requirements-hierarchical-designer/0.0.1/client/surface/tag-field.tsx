@@ -48,7 +48,9 @@ export function TagField(props: TagFieldProps): VNode {
           role="dialog"
           aria-label={`${words.list} of ${node.number}`}
           onKeyDown={onKeyDown}
-          onClick={event => event.stopPropagation()}
+          onClick={event => {
+            event.stopPropagation();
+          }}
           onDblClick={event => event.stopPropagation()}
         >
           {values.length > 0 && (

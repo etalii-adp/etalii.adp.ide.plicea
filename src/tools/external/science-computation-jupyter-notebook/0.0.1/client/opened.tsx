@@ -221,9 +221,17 @@ export const Notebook = (props: NotebookShown): VNode => {
               {source.trim() ? (
                 <Markdown
                   tree={treeOf(source, { math: true })}
-                  follow={address =>
-                    address.startsWith('https://') ? window.open(address, '_blank', 'noopener') : undefined
-                  }
+                  follow={address => {
+                    /* an address of the web opens in the browser, one of a file of the project opens its item */
+                    if (address.startsWith('https://')) {
+                      window.open(address, '_blank', 'noopener');
+                      return;
+                    }
+                    const to = props.host.hierarchy.byPath(props.item, decodeURI(address.split('#')[0] ?? ''));
+                    if (to) {
+                      props.open(to);
+                    }
+                  }}
                   formula={formula}
                   picture={pictureOf(cell)}
                 />

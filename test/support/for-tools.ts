@@ -9,7 +9,19 @@ export { documentsOf, exampleProject, exampleServer, opened, refused, soon } fro
 export { Room, settle, type MemoryWire } from '../unit/collaborate-wires';
 export { guestServer } from '../unit/example-server';
 export { fromEtaliiAdp } from '../unit/etalii-adp';
-export { everyPart, examples, FIELD_SERVICE, KNOWLEDGE, OPENS, read, typeOf } from './examples';
+export {
+  AI_ACT,
+  AI_WAVE,
+  everyPart,
+  examples,
+  FIELD_SERVICE,
+  FUTURE_GENERATIONS,
+  KNOWLEDGE,
+  ONE_OCEAN,
+  OPENS,
+  read,
+  typeOf,
+} from './examples';
 export { fresh, page as storesPage, until as storesUntil, type Server } from './stores';
 export { named } from '../unit/support';
 export { Held, opened as realOpened, until as realUntil } from './real-files';

@@ -7,19 +7,48 @@ import assert from 'node:assert/strict';
 import { asText } from '../../src/core/platform/as-text';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
-import { exampleServer, opened, refused, soon, type LooseJson } from './support';
+import { exampleServer, opened, refused, soon } from './support';
 
-type Json = Record<string, LooseJson>;
+/* what the tests read of the documents of the tools of knowledge management, each of which has some of it */
+interface Named {
+  readonly id: string;
+}
+interface Between {
+  readonly from: string;
+  readonly to: string;
+}
+interface Cell {
+  readonly property: string;
+  readonly rows?: ReadonlyArray<{ readonly row: string }>;
+}
+interface Doc {
+  readonly root: { readonly text: string; readonly children: readonly unknown[] };
+  readonly variables: readonly unknown[];
+  readonly links: ReadonlyArray<{ readonly from: number; readonly to: number }>;
+  readonly elements: ReadonlyArray<Named & { readonly end?: unknown }>;
+  readonly relations: readonly Between[];
+  readonly connections: readonly Between[];
+  readonly components: readonly unknown[];
+  readonly needs: ReadonlyArray<readonly [component: number, needs: number]>;
+  readonly trends: readonly unknown[];
+  readonly triggers: readonly unknown[];
+  readonly influences: ReadonlyArray<{ readonly to: number; readonly trend: number; readonly trigger: number }>;
+  readonly properties: ReadonlyArray<
+    Named & { readonly name: string; readonly type: string; readonly target?: string; readonly title?: boolean }
+  >;
+  readonly views: readonly unknown[];
+  readonly rows: ReadonlyArray<Named & { readonly cells?: readonly Cell[] }>;
+}
 
 const server = await exampleServer();
 after(() => server.close());
 const page = async (): Promise<Storage> => (await server.storage('icons', 'wizard')).storage;
 /* a document, once it has arrived */
-async function read(project: ProjectStorage, item: Item): Promise<Json | null> {
+async function read(project: ProjectStorage, item: Item): Promise<Doc | null> {
   for (let i = 0; i < 200; i++) {
-    const doc = project.content.doc<Json>(item);
+    const doc = project.content.doc<Doc>(item);
     if (doc !== undefined) {
-      return doc as Json | null;
+      return doc;
     }
     await soon();
   }
@@ -33,31 +62,27 @@ const links = (doc: unknown): string[] =>
     ? doc.flatMap(links)
     : doc && typeof doc === 'object'
       ? 'views' in doc
-        ? tableLinks(doc as Json)
+        ? tableLinks(doc as Doc)
         : Object.entries(doc).flatMap(([key, value]) =>
             key === 'link' && typeof value === 'string' ? [value] : links(value),
           )
       : [];
 /* the items a knowledge table names: the tables its relations name rows of, and the items of the project its
    relations to the project name */
-const tableLinks = (doc: Json): string[] => {
-  const project: string[] = doc.properties
-    .filter((property: Json) => property.type === 'relation' && property.target === 'project')
-    .map((p: Json) => p.id);
+const tableLinks = (doc: Doc): string[] => {
+  const project = doc.properties
+    .filter(property => property.type === 'relation' && property.target === 'project')
+    .map(p => p.id);
   return [
-    ...doc.properties.flatMap((property: Json) =>
-      property.target && property.target !== 'project' ? [property.target as string] : [],
-    ),
-    ...doc.rows.flatMap((row: Json) =>
-      (row.cells ?? []).flatMap((cell: Json) =>
-        project.includes(cell.property) ? (cell.rows ?? []).map((one: Json) => one.row as string) : [],
-      ),
+    ...doc.properties.flatMap(property => (property.target && property.target !== 'project' ? [property.target] : [])),
+    ...doc.rows.flatMap(row =>
+      (row.cells ?? []).flatMap(cell => (project.includes(cell.property) ? (cell.rows ?? []).map(one => one.row) : [])),
     ),
   ];
 };
 
 /* the options of knowledge management, each with the kind of the item it brings and what its document holds */
-const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
+const TOOLS: Array<[option: string, name: string, kind: string, holds: string]> = [
   ['km-mindmap', 'Mind map', 'mindmap', 'root'],
   ['km-timeline', 'Timeline', 'timeline', 'elements'],
   ['km-dependencies', 'Dependency graph', 'depgraph', 'elements'],
@@ -107,7 +132,8 @@ test('the wizard asks about knowledge management for every kind of solution, and
     assert.ok(storage.catalogue.kinds[kind].tool, `${kind} has no tool`);
     const doc = await read(project, item);
     /* a document that is a text holds a heading, and every other one a list */
-    const held = typeof doc === 'string' ? (doc as string).includes(holds) : doc?.[holds];
+    const held =
+      typeof doc === 'string' ? (doc as string).includes(holds) : doc && Reflect.get(doc, holds) !== undefined;
     assert.ok(held, `${name} starts with no ${holds}`);
     assert.deepEqual(links(doc), [], `${name} starts with a link to an item that is not there`);
   }
@@ -116,7 +142,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   assert.equal(present(mind, 'mind').root.text, 'Mind map');
   assert.ok(present(mind, 'mind').root.children.length >= 3);
   /* the arrows and the edges of a starter are between elements that are there */
-  const started = (kind: string): Promise<Json | null> =>
+  const started = (kind: string): Promise<Doc | null> =>
     read(
       project,
       present(
@@ -129,7 +155,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
     assert.ok(present(loops, 'loops').variables[link.from] && present(loops, 'loops').variables[link.to]);
   }
   const graph = await started('depgraph');
-  const nodes = new Set(present(graph, 'graph').elements.map((node: Json) => node.id));
+  const nodes = new Set(present(graph, 'graph').elements.map(node => node.id));
   for (const relation of present(graph, 'graph').relations) {
     assert.ok(nodes.has(relation.from) && nodes.has(relation.to));
   }
@@ -139,10 +165,10 @@ test('the wizard asks about knowledge management for every kind of solution, and
   }
   const timeline = await started('timeline');
   assert.ok(
-    present(timeline, 'timeline').elements.some((element: Json) => !element.end),
+    present(timeline, 'timeline').elements.some(element => !element.end),
     'the timeline starts without a moment',
   );
-  const elementIds = new Set(present(timeline, 'timeline').elements.map((element: Json) => element.id));
+  const elementIds = new Set(present(timeline, 'timeline').elements.map(element => element.id));
   for (const connection of present(timeline, 'timeline').connections) {
     assert.ok(elementIds.has(connection.from) && elementIds.has(connection.to));
   }
@@ -157,11 +183,11 @@ test('the wizard asks about knowledge management for every kind of solution, and
   const table = await started('knowledgetable');
   assert.equal(present(table, 'table').properties[0].title, true);
   assert.ok(present(table, 'table').views.length >= 2);
-  const rows = new Set(present(table, 'table').rows.map((row: Json) => row.id));
+  const rows = new Set(present(table, 'table').rows.map(row => row.id));
   assert.equal(rows.size, present(table, 'table').rows.length);
-  const relation = present(table, 'table').properties.find((property: Json) => property.type === 'relation');
-  const related = present(table, 'table').rows.flatMap((row: Json) =>
-    (row.cells ?? []).flatMap((cell: Json) => (cell.property === relation.id ? (cell.rows ?? []) : [])),
+  const relation = present(table, 'table').properties.find(property => property.type === 'relation');
+  const related = present(table, 'table').rows.flatMap(row =>
+    (row.cells ?? []).flatMap(cell => (cell.property === relation?.id ? (cell.rows ?? []) : [])),
   );
   assert.ok(related.length);
   for (const one of related) {
@@ -169,7 +195,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   }
 });
 
-test('the wizard offers the project that opens, the knowledge management example, the field service app and the orchestral scores to make a copy of', async () => {
+test('the wizard offers the project that opens, the knowledge management example, the field service app, the orchestral scores and the projects of the videos to make a copy of', async () => {
   const storage = await page();
   const opens = present(
     storage.projects.list.find(project => project.name === 'Atlas Platform'),
@@ -182,6 +208,10 @@ test('the wizard offers the project that opens, the knowledge management example
       ['knowledge', 'Smart Charging Strategy'],
       ['field-service', 'Field Service App'],
       ['orchestral', 'Orchestral Scores'],
+      ['ai-wave', 'The AI wave'],
+      ['ai-act', 'AI Act check'],
+      ['one-ocean', 'One ocean'],
+      ['future-generations', 'Future generations'],
     ],
   );
   for (const one of storage.catalogue.examples) {
@@ -257,7 +287,7 @@ test('a copy of the knowledge management example has its nine tools in four area
       leads.set(tool.id, new Set());
       continue;
     }
-    assert.ok(doc && doc[holds], `${tool.name} has no ${holds}`);
+    assert.ok(doc && Reflect.get(doc, holds), `${tool.name} has no ${holds}`);
     const to = links(doc);
     assert.ok(to.length >= 1, `${tool.name} leads nowhere`);
     for (const id of to) {
@@ -292,14 +322,12 @@ test('a copy of the knowledge management example has its nine tools in four area
   for (const tool of present(present(root.children, 'root.children')[0].children, 'root.children[0].children')) {
     const table = present(await read(project, tool), '(await read(project, tool))');
     assert.ok(table.views.length >= 2, `${tool.name} has one view only`);
-    for (const property of table.properties.filter(
-      (one: Json) => one.type === 'relation' && one.target !== 'project',
-    )) {
-      const target = property.target ? ids.get(property.target as string) : tool;
+    for (const property of table.properties.filter(one => one.type === 'relation' && one.target !== 'project')) {
+      const target = property.target ? ids.get(property.target) : tool;
       assert.equal(target?.kind, 'knowledgetable', `${property.name} of ${tool.name} names rows of no table`);
       const there = new Set(
         present(await read(project, present(target, 'target')), '(await read(project, target))').rows.map(
-          (row: Json) => row.id,
+          row => row.id,
         ),
       );
       for (const row of table.rows) {

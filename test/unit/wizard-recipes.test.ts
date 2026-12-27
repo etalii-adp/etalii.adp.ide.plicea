@@ -41,7 +41,7 @@ test('every recipe names only kinds of the build and needs only options that are
     }
   };
   for (const recipe of RECIPES) {
-    walk((recipe.elements ?? []) as Element[], `the recipe ${recipe.id}`);
+    walk(recipe.elements ?? [], `the recipe ${recipe.id}`);
     for (const need of recipe.needs ?? []) {
       assert.ok(options.has(need), `${recipe.id} needs ${need}, which is not offered`);
     }

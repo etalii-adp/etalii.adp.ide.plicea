@@ -1,0 +1,34 @@
+variables:
+  - { name: "Investment in AI", x: 300, y: 0, id: 2ba9oet28zqd9fjnptzpcysia }
+  - { name: "Computing power", x: 640, y: 60, id: b0uko8bhxpfkl7if386cxb753 }
+  - { name: "What models can do", x: 640, y: 300, id: e4sjz8u1xdokjn3484urpf9kj }
+  - { name: "Use of AI", x: 300, y: 480, id: do4k2zlwtevo48u0mg4qpwuf4 }
+  - { name: "Revenue from AI", x: 0, y: 300, id: 5ktre0wxs82symlvchkew61x5 }
+  - { name: Expectations, x: 300, y: 180, id: 2wqi76hwp8921r2t0lyqhxgts }
+  - { name: Disappointment, x: 330, y: 330, id: d3ph8aery7p3zjovy70taaq27 }
+  - { name: "Electricity demand", x: 940, y: 60, id: 4e1vdd5cnw0p8efxe2qvdki84 }
+  - { name: "Power shortage", x: 940, y: 300, id: dhy6xcv26awk03w8hb8dsoder }
+  - { name: "Cheap capital", x: 0, y: 0, id: 9ka5yi6u4s95dxc8xuzenxeuq }
+  - { name: "Chip supply", x: 640, y: -110, id: bfozf1pcj3tg2o4lc7n2ah4kl }
+  - { name: "New power on the grid", x: 1180, y: 300, id: 42pcqci6bdx5b2xrxl9i1poue }
+links:
+  - { from: 0, to: 1, sign: "+", delay: true }
+  - { from: 1, to: 2, sign: "+", delay: true }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "+", delay: true }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 2, to: 5, sign: "+" }
+  - { from: 5, to: 0, sign: "+" }
+  - { from: 5, to: 6, sign: "+", delay: true }
+  - { from: 3, to: 6, sign: "-" }
+  - { from: 6, to: 5, sign: "-" }
+  - { from: 1, to: 7, sign: "+" }
+  - { from: 7, to: 8, sign: "+", delay: true }
+  - { from: 8, to: 1, sign: "-" }
+  - { from: 9, to: 0, sign: "+" }
+  - { from: 10, to: 1, sign: "+" }
+  - { from: 11, to: 8, sign: "-", delay: true }
+loops:
+  - { name: "The flywheel", type: R, x: 150, y: 390, members: [2ba9oet28zqd9fjnptzpcysia, b0uko8bhxpfkl7if386cxb753, e4sjz8u1xdokjn3484urpf9kj, do4k2zlwtevo48u0mg4qpwuf4, 5ktre0wxs82symlvchkew61x5], id: 2hvwv2ytzj91im4rs12tketd8 }
+  - { name: "The promise", type: R, x: 480, y: 130, members: [2ba9oet28zqd9fjnptzpcysia, b0uko8bhxpfkl7if386cxb753, e4sjz8u1xdokjn3484urpf9kj, 2wqi76hwp8921r2t0lyqhxgts], id: cq2zx31be69v91ix0a0qlvodq }
+  - { name: "The grid pushes back", type: B, x: 830, y: 190, members: [b0uko8bhxpfkl7if386cxb753, 4e1vdd5cnw0p8efxe2qvdki84, dhy6xcv26awk03w8hb8dsoder], id: 8l0usbzzyi90v479zp28qhaow }

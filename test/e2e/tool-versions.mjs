@@ -286,7 +286,7 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.waitForFunction(
       () =>
         ![...document.querySelectorAll('.st-row[data-key="tools.dotnet"] .st-tip')].some(one =>
-          one.textContent?.includes('.NET xUnit tests'),
+          one.textContent.includes('.NET xUnit tests'),
         ),
     );
     await page.locator('[id="st-tools.code-net-tests-xunit"]').check();

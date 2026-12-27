@@ -48,7 +48,11 @@ export class ProjectsStore {
   /* reads the list again */
   readonly load: () => Promise<void>;
 
-  constructor(private readonly link: Link) {
+  private readonly link: Link;
+
+  constructor(link: Link) {
+    this.link = link;
+
     /* a project that was made in another window, or by somebody else, is listed here as well */
     this.load = link.snapshots(
       'Projects',

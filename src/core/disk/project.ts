@@ -10,7 +10,8 @@ import {
   USER_SETTINGS_FILE,
 } from '../storage/rules/names-and-paths';
 import { duplicateIds, join, kindError, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
-import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
+import { kindsByEnding, type KindOnDisk, type Listed } from './level';
+import { readLevel } from './level-reading';
 import { readSettings, readUserSettings, writeSettings, writeUserSettings } from './write-settings';
 import type { Entry, Settings, UserSettings } from '../platform/adp-file';
 import { readDocument, stampDocument } from '../loader/documents';
@@ -94,7 +95,8 @@ function listings(files: Files): Map<string, Map<string, boolean>> {
   const within = (folder: string): Map<string, boolean> => {
     let names = folders.get(folder);
     if (!names) {
-      folders.set(folder, (names = new Map()));
+      names = new Map();
+      folders.set(folder, names);
     }
     return names;
   };

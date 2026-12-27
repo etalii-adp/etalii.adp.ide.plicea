@@ -123,7 +123,7 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
     const kind = gone.length && come.length ? 'changed' : gone.length ? 'deleted' : 'added';
     /* what changed within the lines of the difference, word by word */
     const within = changedWithin(gone, come);
-    const lineOf = (number: number, text: string, pieces: Pieces): DiffLine =>
+    const lineOf = (number: number, text: string, pieces: Pieces | undefined): DiffLine =>
       pieces ? { number, text, pieces } : { number, text };
     if (unified) {
       gone.forEach((text, line) =>

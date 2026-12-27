@@ -379,7 +379,7 @@ export function useOrgChart({
       {
         label: 'Move Left',
         shortcut: KEYS.moveLeft,
-        disabled: no || whyNotAmong(doc, at, -1),
+        disabled: no ?? whyNotAmong(doc, at, -1),
         action: () => {
           run(d => moveAmong(d, at, -1));
         },
@@ -387,7 +387,7 @@ export function useOrgChart({
       {
         label: 'Move Right',
         shortcut: KEYS.moveRight,
-        disabled: no || whyNotAmong(doc, at, 1),
+        disabled: no ?? whyNotAmong(doc, at, 1),
         action: () => {
           run(d => moveAmong(d, at, 1));
         },
@@ -528,7 +528,7 @@ export function useOrgChart({
           return;
         }
         const other = Number(target);
-        const why = doc && doc.units[other] ? whyNotLine(doc, doc.units[at].id, doc.units[other].id, 'dotted') : null;
+        const why = doc?.units[other] ? whyNotLine(doc, doc.units[at].id, doc.units[other].id, 'dotted') : null;
         if (why) {
           refuse(why);
           return;
@@ -664,7 +664,11 @@ export function useOrgChart({
     band,
     dragging,
     refused,
-    clearRefused: () => refused && refuse(null),
+    clearRefused: () => {
+      if (refused) {
+        refuse(null);
+      }
+    },
     relating,
     held,
     selecting,

@@ -51,7 +51,7 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
     return { refused: 'The score has no music to add an instrument to.' };
   }
   const staves = stavesOfGroup(one.music);
-  const staff = (near && staffOfEvent(score, near)) || staves.at(-1);
+  const staff = (near ? staffOfEvent(score, near) : undefined) ?? staves.at(-1);
   if (!staff) {
     return { refused: 'The score has no staff to add an instrument after.' };
   }
@@ -71,7 +71,7 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
   /* the key the first staff starts in, as it is written */
   const first = staves[0]?.voices[0]?.events ?? [];
   const key = first.find(event => event.kind === 'key' && event.bar <= 1);
-  const keyText = key && key.from.file === file ? text.slice(key.from.start, key.from.end) : '';
+  const keyText = key?.from.file === file ? text.slice(key.from.start, key.from.end) : '';
   /* a bar of empty time for each bar of the score */
   const bars = one.bars.length ? one.bars : [{ at: rational(0), time: '4/4', number: 1 }];
   const ends = [...bars.slice(1).map(bar => bar.at), one.length];

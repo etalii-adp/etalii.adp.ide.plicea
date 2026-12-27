@@ -64,8 +64,12 @@ export function ClassificationPicker(props: ClassificationPickerProps): VNode | 
           class={PICKER_LIST}
           role="dialog"
           aria-label={`${words.value} of ${node.number}`}
-          onKeyDown={event => event.stopPropagation()}
-          onClick={event => event.stopPropagation()}
+          onKeyDown={event => {
+            event.stopPropagation();
+          }}
+          onClick={event => {
+            event.stopPropagation();
+          }}
           onDblClick={event => event.stopPropagation()}
         >
           <SearchList

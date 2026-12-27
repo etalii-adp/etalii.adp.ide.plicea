@@ -46,11 +46,11 @@ export class LevelsStore {
   /* reads it again */
   readonly load: () => Promise<void>;
 
-  constructor(
-    link: Link,
-    projectId: string,
-    private readonly solution: SolutionStore,
-  ) {
+  private readonly solution: SolutionStore;
+
+  constructor(link: Link, projectId: string, solution: SolutionStore) {
+    this.solution = solution;
+
     this.call = link.of(projectId);
     this.load = link.snapshots(
       'Levels',
@@ -62,7 +62,11 @@ export class LevelsStore {
       },
     );
     /* what a level keeps is put on the levels that arrive later as well */
-    solution.onArrived(() => this.last && this.take(this.last));
+    solution.onArrived(() => {
+      if (this.last) {
+        this.take(this.last);
+      }
+    });
   }
 
   setView(item: Item, mode: ViewMode): Promise<Done> {
@@ -137,7 +141,7 @@ export class LevelsStore {
       item.notes = undefined;
     }
     for (const level of snapshot.levels) {
-      const live = this.solution.byId(level.itemId) as Writable<Item> | undefined;
+      const live: Writable<Item> | undefined = this.solution.byId(level.itemId);
       if (!live) {
         continue;
       }

@@ -54,10 +54,8 @@ export function addedEntity(host: ToolHost, item: Item, box: OwlBox, sort: Entit
   let made = '';
   remade(host, item, box, (editing: Editing) => {
     const value = addEntity(editing, sort, NEW_NAME[sort], {
-      ...(marked && marked.sort === sort && sort !== 'individual' && sort !== 'datatype'
-        ? { parent: marked.value }
-        : {}),
-      ...(marked && marked.sort === 'class' && sort === 'individual' ? { types: [marked.value] } : {}),
+      ...(marked?.sort === sort && sort !== 'individual' && sort !== 'datatype' ? { parent: marked.value } : {}),
+      ...(marked?.sort === 'class' && sort === 'individual' ? { types: [marked.value] } : {}),
     });
     made = elementOf(sort, value);
   });

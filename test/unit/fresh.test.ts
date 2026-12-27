@@ -5,10 +5,9 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-// @ts-expect-error a script of the program's start, without types of its own
 import { BUILT_FROM, PROGRAM, stale, WRITTEN } from '../../src/service/fresh.mjs';
 
-const whyStale = (root: string): string => stale(root) as string;
+const whyStale = (root: string): string => stale(root);
 /* a folder of the concept as far as the question goes: files written at moments, in seconds from a start */
 function folderOf(files: Record<string, number>): string {
   const root = mkdtempSync(join(tmpdir(), 'adp-fresh-'));

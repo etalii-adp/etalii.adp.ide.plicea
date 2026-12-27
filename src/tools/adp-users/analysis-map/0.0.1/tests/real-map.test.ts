@@ -281,7 +281,7 @@ test('a new map view and GeoJSON data each get a file with what the online versi
     moved.find(path => path.endsWith('/loaded.gmap')),
     moved.find(path => path.endsWith('/every-transformer.geojson')),
   ];
-  assert.ok(mapAt && mapAt.split('/').length === 4 && dataAt && dataAt.split('/').length === 4, moved.join());
+  assert.ok(mapAt?.split('/').length === 4 && dataAt?.split('/').length === 4, moved.join());
   await assert.rejects(onDisk('data-analysis/maps/loaded.gmap'), /ENOENT/);
   assert.equal(await onDisk(mapAt), was);
   assert.ok(!(await onDisk('data-analysis/maps/.adp')).includes(`id: ${map.id},`));

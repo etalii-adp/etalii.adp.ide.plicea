@@ -174,6 +174,7 @@ export const Field = ({ control, label }: { control: PropField; label: string })
 const Input = ({ control, label }: { control: PropField; label: string }): VNode => (
   <input
     class="in"
+    /* oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- Preact's types take one kind of field, never a choice of them; the rule cannot read those types */
     type={(control.input ?? 'text') as 'text'}
     min={control.min}
     max={control.max}

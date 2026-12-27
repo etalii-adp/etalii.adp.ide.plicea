@@ -301,7 +301,11 @@ export const Cell = (props: {
                   pickOption(shown, property, row, from);
                 })
           }
-          onClick={event => locked || pickOption(shown, property, row, event.currentTarget)}
+          onClick={event => {
+            if (!locked) {
+              pickOption(shown, property, row, event.currentTarget);
+            }
+          }}
         >
           {listOf(value).map(option => (
             <span class={'pill c-' + colourOf(property, option)}>{optionName(property, option)}</span>
@@ -323,7 +327,11 @@ export const Cell = (props: {
           aria-label={property.name}
           aria-disabled={locked}
           ref={locked ? undefined : opens(pick)}
-          onClick={event => locked || pick(event.currentTarget)}
+          onClick={event => {
+            if (!locked) {
+              pick(event.currentTarget);
+            }
+          }}
         >
           {related.kind === 'project' ? (
             listOf(value).map(id => <Leads host={shown.host} to={named(id)} open={open} />)

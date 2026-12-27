@@ -10,6 +10,7 @@ import type {
 } from '../../document';
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 import { drop } from '../../../../../../core/platform/drop';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 /* what an operation answers: why it is refused, or the id of what it made, where it made something */
 export interface Outcome {
@@ -70,7 +71,7 @@ export function addView(doc: KnowledgeTableDocument, name?: string): Outcome {
   doc.views.push({
     id,
     name:
-      name?.trim() ||
+      nonEmpty(name?.trim()) ??
       fresh(
         doc.views.map(one => one.name),
         'View ',

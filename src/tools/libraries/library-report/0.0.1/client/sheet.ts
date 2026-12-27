@@ -32,12 +32,17 @@ import { CHART_KINDS, type ChartKind, SLOTS, type Slot, kindSaid } from '../char
 /* Makes the groups of the Properties of an item. */
 export class Sheet {
   readonly locked: boolean;
-  constructor(
-    readonly format: ReportFormat,
-    readonly report: Report,
-    readonly sheets: Sheets<ReportBox>,
-    readonly pick: string,
-  ) {
+  readonly format: ReportFormat;
+  readonly report: Report;
+  readonly sheets: Sheets<ReportBox>;
+  readonly pick: string;
+
+  constructor(format: ReportFormat, report: Report, sheets: Sheets<ReportBox>, pick: string) {
+    this.format = format;
+    this.report = report;
+    this.sheets = sheets;
+    this.pick = pick;
+
     this.locked = sheets.locked;
   }
   run(operation: (text: string) => string): void {

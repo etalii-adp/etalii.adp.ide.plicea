@@ -14,7 +14,9 @@ const store = (): Storage & { kept: Map<string, string> } => {
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
     removeItem: (key: string) => void kept.delete(key),
-    clear: () => kept.clear(),
+    clear: () => {
+      kept.clear();
+    },
     key: () => null,
     length: 0,
   });

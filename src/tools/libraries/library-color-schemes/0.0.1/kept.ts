@@ -16,6 +16,7 @@ import {
   type Look,
   type Scheme,
 } from './scheme';
+import { joined } from '../../../../core/platform/joined';
 
 export interface Kept {
   readonly light: string;
@@ -178,7 +179,7 @@ export function toExport(kept: Kept, name: string): Scheme {
           ? 'Classic Light'
           : name,
     parent: root,
-    colors: Object.assign({}, ...above.map(one => one.colors)),
-    attributes: Object.assign({}, ...above.map(one => one.attributes)),
+    colors: joined(above.map(one => one.colors)),
+    attributes: joined(above.map(one => one.attributes)),
   };
 }

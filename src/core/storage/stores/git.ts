@@ -136,11 +136,13 @@ export class GitStore {
   readonly loadBeside: () => Promise<void>;
   private beside: Array<Promise<void>> | null = null;
 
-  constructor(
-    private readonly link: Link,
-    projectId: string,
-    private readonly solution: SolutionStore,
-  ) {
+  private readonly link: Link;
+  private readonly solution: SolutionStore;
+
+  constructor(link: Link, projectId: string, solution: SolutionStore) {
+    this.link = link;
+    this.solution = solution;
+
     this.call = link.of(projectId);
     this.reading = link.of(projectId, true);
     this.remote = link.of(projectId, false, REMOTE_LIMIT_MS);
@@ -174,7 +176,11 @@ export class GitStore {
       }
     };
     /* what git says of an item is said of the items that arrive later as well */
-    solution.onArrived(() => this.last && this.take(this.last));
+    solution.onArrived(() => {
+      if (this.last) {
+        this.take(this.last);
+      }
+    });
   }
 
   /* Whether it was said that git ignores a file beside the items, or not; undefined where nothing was said. A file in
@@ -617,7 +623,7 @@ export class GitStore {
       live.lastChange = undefined;
     }
     for (const tracked of snapshot.items) {
-      const live = this.solution.byId(tracked.itemId) as Writable<Item> | undefined;
+      const live: Writable<Item> | undefined = this.solution.byId(tracked.itemId);
       if (!live) {
         continue;
       }

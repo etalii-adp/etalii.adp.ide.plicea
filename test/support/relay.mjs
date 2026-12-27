@@ -11,7 +11,9 @@ const freePort = () =>
     probe.once('error', failed);
     probe.listen(0, '127.0.0.1', () => {
       const { port } = probe.address();
-      probe.close(() => done(port));
+      probe.close(() => {
+        done(port);
+      });
     });
   });
 

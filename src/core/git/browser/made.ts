@@ -181,7 +181,7 @@ export async function makeRepository(
       if ((await fs.promises.stat(source)).isDirectory()) {
         await copy(source, target);
       } else {
-        await fs.promises.writeFile(target, (await fs.promises.readFile(source)) as Bytes);
+        await fs.promises.writeFile(target, await fs.promises.readFile(source));
       }
     }
   };

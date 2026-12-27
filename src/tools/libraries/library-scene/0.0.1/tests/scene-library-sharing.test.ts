@@ -7,6 +7,7 @@ import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { gltfFiles, MOST_SHARED, sentGlb, sharedWithout, usdFiles, wholeGlb } from '../backend/sharing';
 import { glbOf, glbParts, gltfOf } from '../gltf/read';
 import { LAYER, triangle, triangleGlb } from './samples';
+import { present } from '../../../../../core/platform/present';
 
 test('a small model is sent whole', () => {
   const file = base64Of(triangleGlb());
@@ -29,7 +30,7 @@ test('a large model is sent as its JSON alone, and is whole again at the host wi
   assert.equal(wholeGlb(sent), file);
   /* a guest renames a node: the host's file has the name and its own buffer */
   const changed = gltfOf(guest.json);
-  (changed.nodes?.[1] ?? {}).name = 'Pennant';
+  present(changed.nodes, 'the nodes')[1].name = 'Pennant';
   const whole = glbParts(bytesOf(wholeGlb(base64Of(glbOf(JSON.stringify(changed))))));
   assert.equal(gltfOf(whole.json).nodes?.[1]?.name, 'Pennant');
   assert.equal(gltfOf(whole.json).extras, undefined);

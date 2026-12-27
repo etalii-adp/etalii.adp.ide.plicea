@@ -4,6 +4,7 @@
    and the program asks and tells in turn. Nothing here starts a process or knows a language: what writes to the program
    and what it wrote are handed in. */
 import { DapReader, dapFrame } from '../../ide-debug/0.0.1/public';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /** How long a request may wait for its answer where it says nothing itself. */
 export const ASK_MS = 5000;
@@ -35,10 +36,13 @@ const CANCELLED = 'cancelled';
 
 /** An ask that got no answer: it took too long, was ended, or the program went. */
 export class Unanswered extends Error {
-  constructor(readonly why: 'timeout' | typeof CANCELLED | 'ended') {
+  readonly why: 'timeout' | typeof CANCELLED | 'ended';
+
+  constructor(why: 'timeout' | typeof CANCELLED | 'ended') {
     super(
       why === 'timeout' ? 'The language service did not answer in time.' : 'The language service was not waited for.',
     );
+    this.why = why;
   }
 }
 
@@ -49,10 +53,13 @@ export class LspClient {
   private readonly reader = new DapReader();
   private over = false;
 
-  constructor(
-    private readonly write: (frame: Uint8Array) => void,
-    private readonly heard: LspHeard,
-  ) {}
+  private readonly write: (frame: Uint8Array) => void;
+  private readonly heard: LspHeard;
+
+  constructor(write: (frame: Uint8Array) => void, heard: LspHeard) {
+    this.write = write;
+    this.heard = heard;
+  }
 
   /** hands it what the program wrote */
   read(chunk: Uint8Array): void {
@@ -69,7 +76,7 @@ export class LspClient {
         const one = this.waiting.get(message.id);
         this.waiting.delete(message.id);
         if (message.error) {
-          one?.refuse(new Error(message.error.message || 'The language service refused a request.'));
+          one?.refuse(new Error(nonEmpty(message.error.message) ?? 'The language service refused a request.'));
         } else {
           one?.done(message.result);
         }

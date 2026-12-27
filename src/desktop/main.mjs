@@ -152,7 +152,7 @@ function startProgram(folder) {
 function stopProgram() {
   const child = program;
   program = null;
-  if (child && child.exitCode === null) {
+  if (child?.exitCode === null) {
     child.kill();
   }
 }

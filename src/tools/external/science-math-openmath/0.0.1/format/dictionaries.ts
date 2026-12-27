@@ -69,7 +69,7 @@ const ROLES = new Set<Role>(['application', 'binder', 'attribution', 'semantic-a
 export function readDictionary(text: string, signatures?: string, own = true): Dictionary | undefined {
   const document = readXml(text);
   const root = document.root;
-  if (!root || root.local !== 'CD') {
+  if (root?.local !== 'CD') {
     return undefined;
   }
   const name = said(root, 'CDName');
@@ -129,7 +129,7 @@ function aritiesOf(text: string): Map<string, Arity | 'constant'> {
     }
     const parts = type.local === 'OMA' ? elementsOf(type) : [];
     const head = parts[0];
-    if (!head || head.local !== 'OMS' || attributeOf(head, 'name') !== 'mapsto') {
+    if (head?.local !== 'OMS' || attributeOf(head, 'name') !== 'mapsto') {
       found.set(name, 'constant');
       continue;
     }

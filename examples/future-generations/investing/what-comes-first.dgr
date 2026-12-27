@@ -1,0 +1,26 @@
+elements:
+  - { id: eeh17sjkl7tde9bafyxrw79va, label: Trust, x: 1648, row: 2, state: doing }
+  - { id: 79zu163ezlb050shlk5baa7zn, label: "Honest numbers", x: 1442, row: 0, state: doing }
+  - { id: bt6d12y9hifzq1p8hwu5m7ctl, label: "Decide together", x: 1442, row: 4, state: todo }
+  - { id: adde5dgmk24avdgim1oacc3ro, label: "Money, 30 years", x: 1236, row: 2, state: todo }
+  - { id: 8ftd85vdavf9090q2qs1h4x5o, label: "Nets, vaccines", x: 1030, row: 0, state: todo }
+  - { id: a0a3sqzhjm75dt3ent4wjsb0u, label: "Healthy children", x: 824, row: 0, state: todo }
+  - { id: 5wsxy61ttpb9xg98olpl8t9eb, label: "Better teaching", x: 824, row: 3, state: todo }
+  - { id: 5a43lxrqnrsd1lhmc92opbkws, label: "Good education", x: 618, row: 2, state: todo }
+  - { id: 7z0ed5agpn7hq4a7han4lzdev, label: Research, x: 412, row: 1, state: todo }
+  - { id: btp2exfmp5ons33nulf52mp1g, label: "Clean energy", x: 206, row: 4, state: todo }
+  - { id: ecc2qpx5os22tkl0u08omexjj, label: "A stable climate", x: 0, row: 2, state: todo }
+relations:
+  - { id: 27fv11nvphfyvnjp1jn2nwaq2, from: 79zu163ezlb050shlk5baa7zn, to: eeh17sjkl7tde9bafyxrw79va }
+  - { id: 7wkwwrwa9kk4jvcanx2hu3ipn, from: bt6d12y9hifzq1p8hwu5m7ctl, to: eeh17sjkl7tde9bafyxrw79va }
+  - { id: af5mi32e05tsix58zr7lctj4u, from: adde5dgmk24avdgim1oacc3ro, to: 79zu163ezlb050shlk5baa7zn }
+  - { id: 5wu7f205ey9azx88lhvwrnqgj, from: adde5dgmk24avdgim1oacc3ro, to: bt6d12y9hifzq1p8hwu5m7ctl }
+  - { id: 85x0kkxcpvkz9kz9m14nmixgl, from: 8ftd85vdavf9090q2qs1h4x5o, to: adde5dgmk24avdgim1oacc3ro }
+  - { id: 9g4mta400ggbu5yho4fl3su8b, from: a0a3sqzhjm75dt3ent4wjsb0u, to: 8ftd85vdavf9090q2qs1h4x5o }
+  - { id: c09973gr1pu3obuodqvxj9vqu, from: 5wsxy61ttpb9xg98olpl8t9eb, to: adde5dgmk24avdgim1oacc3ro }
+  - { id: ai251zw18s22jyfn8u4nre2ka, from: 5a43lxrqnrsd1lhmc92opbkws, to: a0a3sqzhjm75dt3ent4wjsb0u }
+  - { id: f1ayf7ng40r492uo973cshzc3, from: 5a43lxrqnrsd1lhmc92opbkws, to: 5wsxy61ttpb9xg98olpl8t9eb }
+  - { id: 5f632ppm5pgkdeg39ot884t01, from: 7z0ed5agpn7hq4a7han4lzdev, to: 5a43lxrqnrsd1lhmc92opbkws }
+  - { id: 62421ajl6bbh838ouyaswi10o, from: btp2exfmp5ons33nulf52mp1g, to: 7z0ed5agpn7hq4a7han4lzdev }
+  - { id: 1buacbgnihj94ez6opfgqiybi, from: btp2exfmp5ons33nulf52mp1g, to: adde5dgmk24avdgim1oacc3ro }
+  - { id: a6j6t8459jk2uocybh60uo7wt, from: ecc2qpx5os22tkl0u08omexjj, to: btp2exfmp5ons33nulf52mp1g }

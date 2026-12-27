@@ -72,14 +72,14 @@ test('the pages have the views of the tools that can be taken away only once a k
   assert.ok(SHOWN.get('mindmap')?.view);
   /* each adds ways, or is called by a name of its own and brings only its settings, as OSM Overpass */
   assert.ok(
-    ADDING.some(tool => tool.adds?.length) && ADDING.every(tool => tool.adds?.length || tool.named),
+    ADDING.some(tool => tool.adds?.length) && ADDING.every(tool => Boolean(tool.adds?.length || tool.named)),
     'the tools that add ways did not come',
   );
 });
 
 test('a way a tool adds only where a person added it shows, offers its menu and its run configurations on those items alone, also on a level the page draws itself, and the tool is offered to add', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
-  const view = (): void => {};
+  const view = (): void => undefined;
   const tests = {
     adds: (['netproj', 'group'] as const).map(kind => ({
       kind,
@@ -87,9 +87,9 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
       view,
       added: '.NET XUnit Tests',
       tool: 'adp/code-net-tests-xunit',
-      menu: () => [{ label: 'Run Tests', action: () => {} }],
-      runs: (items: readonly { id: string; name: string }[]) =>
-        items.map(item => ({ id: item.id, label: `Tests in ${item.name}`, run: () => {} })),
+      menu: () => [{ label: 'Run Tests', action: () => undefined }],
+      runs: (items: ReadonlyArray<{ id: string; name: string }>) =>
+        items.map(item => ({ id: item.id, label: `Tests in ${item.name}`, run: () => undefined })),
     })),
   } as unknown as ToolClient;
   const shown = new ShownTools(
@@ -132,7 +132,7 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
       {
         kind: 'netproj',
         way: 'tests',
-        view: () => {},
+        view: () => undefined,
         added: 'Tests',
         tool: 'adp/code-net-tests-xunit',
         runs: () => [],
@@ -165,7 +165,7 @@ test('a version of a tool without a kind that a project runs shows in place of t
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
   const adds = (label: string) =>
     ({
-      adds: [{ kind: 'netproj', way: 'tests', view: () => {}, added: label, tool: 'adp/code-net-tests-xunit' }],
+      adds: [{ kind: 'netproj', way: 'tests', view: () => undefined, added: label, tool: 'adp/code-net-tests-xunit' }],
     }) as unknown as ToolClient;
   const bundled = adds('Tests');
   const shown = new ShownTools(
@@ -185,7 +185,7 @@ test('a version of a tool without a kind that a project runs shows in place of t
 });
 
 test('a tool of a kind may add ways to the kinds of others: the ways alone come with the tools that add them, and its view with its kind', async () => {
-  const view = (): void => {};
+  const view = (): void => undefined;
   const client: ToolClient = {
     view,
     shows: ['text', 'structure'],
@@ -199,7 +199,7 @@ test('a tool of a kind may add ways to the kinds of others: the ways alone come 
       adds: true,
       client: () => Promise.resolve(client),
     },
-  ] as unknown as Parameters<PageTools['say']>[0]);
+  ]);
   assert.equal(await tools.shown.want(['netstructure']), true);
   assert.equal(tools.shown.of('netstructure')?.view, view);
   assert.deepEqual(
@@ -210,7 +210,7 @@ test('a tool of a kind may add ways to the kinds of others: the ways alone come 
 
 test('a way a tool adds to every Git repository shows on the project and on a link a person added it to, whatever their kinds, and is offered on no other item', async () => {
   const { viewsOf } = await import('../../src/core/loader/client/page-views');
-  const view = (): void => {};
+  const view = (): void => undefined;
   const history = {
     adds: [{ kind: REPOSITORY, way: 'history' as const, view, added: 'Git History', tool: 'adp/code-git-history' }],
   } as unknown as ToolClient;

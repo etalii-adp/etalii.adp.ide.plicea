@@ -35,7 +35,7 @@ function hostOf(folder: string | undefined, settings: Record<string, string> = {
   } as unknown as ToolServiceHost;
 }
 const possible = async (host: ToolServiceHost) => {
-  const { install, build } = (await calls.possible.run({}, host)) as Awaited<ReturnType<typeof calls.possible.run>>;
+  const { install, build } = await calls.possible.run({}, host);
   return [install.why, build.why];
 };
 

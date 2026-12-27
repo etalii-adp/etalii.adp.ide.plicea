@@ -21,6 +21,7 @@ import { isExpression, javaIn, quoted, readJava, splitOf, spoken } from './expre
 import { attributeAt, chartPaths, dataForm } from './dialect';
 import { MAIN } from './data';
 import { kindFor, withoutDay } from './charts';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** What a text of the report says, as a person reads and types it. */
 export function textIn(element: XmlElement): string {
@@ -85,7 +86,7 @@ export function seriesIn(element: XmlElement): XmlElement[] {
   return data ? (paths.series ? childrenOf(data, paths.series) : [data]) : [];
 }
 /** The data set a chart runs: the report's own where it names none. */
-export const runOf = (run: XmlElement | undefined): string => (run && attributeOf(run, 'subDataset')) || MAIN;
+export const runOf = (run: XmlElement | undefined): string => nonEmpty(run && attributeOf(run, 'subDataset')) ?? MAIN;
 export const chartKindOf = (element: XmlElement): ChartKind => {
   if (kindOf(element) === 'spiderChart') {
     return 'radar';

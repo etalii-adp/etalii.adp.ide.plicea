@@ -19,6 +19,19 @@
     "unicorn/prefer-number-properties": "error",
     "plicea/type-names": "error",
     "plicea/holds-tests": "error",
+    "plicea/no-null-alias": "error",
+    "typescript/array-type": ["error", { "default": "array-simple" }],
+    "typescript/no-confusing-void-expression": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/parameter-properties": "error",
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "boolean": true }, "ignoreBooleanCoercion": true }],
+    "typescript/prefer-optional-chain": "error",
+    "no-empty-function": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }],
     "typescript/explicit-module-boundary-types": "error",
     "typescript/no-base-to-string": "error",
@@ -66,5 +79,17 @@
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["**/*.mjs", "**/*.cjs", "**/*.js"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
 }

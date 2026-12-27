@@ -92,7 +92,12 @@ function server(): { folder: string; refuse: (why: string) => void } {
   const hook = join(folder, 'hooks', 'pre-receive');
   writeFileSync(hook, '#!/bin/sh\nif [ -f "$GIT_DIR/refuse" ]; then cat "$GIT_DIR/refuse" >&2; exit 1; fi\n');
   chmodSync(hook, 0o755);
-  return { folder, refuse: why => writeFileSync(join(folder, 'refuse'), why) };
+  return {
+    folder,
+    refuse: why => {
+      writeFileSync(join(folder, 'refuse'), why);
+    },
+  };
 }
 
 test('a project the wizard made with a remote pushes through git, with no credential asked or kept, and a refusal quotes git', async () => {

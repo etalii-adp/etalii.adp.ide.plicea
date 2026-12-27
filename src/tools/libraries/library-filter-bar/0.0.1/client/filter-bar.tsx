@@ -86,7 +86,11 @@ export const FindBox = ({
           find('');
           seek(false);
         }}
-        onBlur={event => event.currentTarget.value || seek(false)}
+        onBlur={event => {
+          if (!event.currentTarget.value) {
+            seek(false);
+          }
+        }}
       />
     </label>
   ) : (

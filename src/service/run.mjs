@@ -13,7 +13,7 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 built(here);
 /* the folder a person names is one of where they are, not of the concept's folder */
 const started = spawnSync(process.execPath, [resolve(here, PROGRAM), ...process.argv.slice(2)], {
-  cwd: process.env.INIT_CWD || process.cwd(),
+  cwd: process.env.INIT_CWD ?? process.cwd(),
   stdio: 'inherit',
 });
 process.exit(started.status ?? 1);

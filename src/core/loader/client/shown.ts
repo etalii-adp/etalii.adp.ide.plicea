@@ -43,14 +43,20 @@ export class ShownTools {
   readonly adderOf = new WeakMap<ToolClient, string>();
   private addersComing: Promise<void> | undefined;
 
+  /* by kind, what brings the code of each other tool */
+  private readonly loads: ReadonlyMap<string, () => Promise<ToolClient>>;
+  /* what brings the tools without a kind, which come with the first tool that is asked for */
+  private readonly adders?: () => Promise<readonly ToolClient[]>;
+
   constructor(
     /* the tools that are always here: those every page needs before any kind is asked for */
     always: Iterable<readonly [string, ToolClient]>,
-    /* by kind, what brings the code of each other tool */
-    private readonly loads: ReadonlyMap<string, () => Promise<ToolClient>>,
-    /* what brings the tools without a kind, which come with the first tool that is asked for */
-    private readonly adders?: () => Promise<readonly ToolClient[]>,
+    loads: ReadonlyMap<string, () => Promise<ToolClient>>,
+    adders?: () => Promise<readonly ToolClient[]>,
   ) {
+    this.loads = loads;
+    this.adders = adders;
+
     for (const [kind, tool] of always) {
       this.bundled.set(kind, tool);
       this.shown.set(kind, tool);

@@ -22,7 +22,12 @@ const io = {
         told.exit(0);
       }
     });
-    return Promise.resolve({ stop: () => setImmediate(() => told.exit(1)) });
+    return Promise.resolve({
+      stop: () =>
+        setImmediate(() => {
+          told.exit(1);
+        }),
+    });
   },
 } as unknown as ToolCallIo;
 function hostOf(item: string) {
@@ -70,13 +75,16 @@ test('the same thing done twice at once has two outputs, and done again takes it
 });
 test('what is refused is written, and the agent reads the last lines of any output', async () => {
   const { host } = hostOf('reads');
-  await consoled(host, { key: 'build', label: 'Build' }, output => Promise.resolve(output.write('a\nb\nc')));
+  await consoled(host, { key: 'build', label: 'Build' }, output => {
+    output.write('a\nb\nc');
+    return Promise.resolve();
+  });
   await assert.rejects(
     consoled(host, { key: 'test', label: 'Tests' }, () => Promise.reject(new Error('no SDK'))),
     /no SDK/,
   );
   const { output } = consoleCalls('the project');
-  const all = (await (output as ToolCall<object, readonly ConsoleTold[]>).run({}, host)) as readonly ConsoleTold[];
+  const all = await (output as ToolCall<object, readonly ConsoleTold[]>).run({}, host);
   assert.equal(outputSaid(all, {}), 'Tests could not run. The console holds: build, test.\nIts last 1 lines:\nno SDK');
   assert.match(outputSaid(all, { output: 'build', lines: 2 }), /Its last 2 lines:\nb\nc$/);
   assert.match(outputSaid(all, { output: 'run' }), /holds no output called run/);

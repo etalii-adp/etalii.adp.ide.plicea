@@ -36,6 +36,7 @@ export interface UsdNumbers {
 export interface UsdDictionary {
   readonly dictionary: Readonly<Record<string, UsdValue>>;
 }
+// oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type UsdValue =
   number | string | boolean | null | UsdAsset | UsdPath | UsdTuple | UsdNumbers | UsdDictionary | readonly UsdValue[];
 
@@ -139,7 +140,7 @@ export function numbersOf(value: UsdValue | undefined): readonly number[] | unde
     return value.numbers;
   }
   if (isTuple(value)) {
-    return value.tuple.every(one => typeof one === 'number') ? (value.tuple as readonly number[]) : undefined;
+    return value.tuple.every(one => typeof one === 'number') ? value.tuple : undefined;
   }
   if (Array.isArray(value) && value.length === 0) {
     return [];
@@ -176,11 +177,11 @@ export const isPrimName = (name: string): boolean => NAME.test(name);
 
 /* Said where a USD layer cannot be read any further. */
 export class Failed extends Error {
-  constructor(
-    message: string,
-    readonly at: number,
-  ) {
+  readonly at: number;
+
+  constructor(message: string, at: number) {
     super(message);
+    this.at = at;
   }
 }
 export interface Body {

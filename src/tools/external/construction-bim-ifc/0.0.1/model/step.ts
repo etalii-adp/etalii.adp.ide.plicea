@@ -83,11 +83,11 @@ interface Argument {
   readonly end: number;
 }
 class StepFault extends Error {
-  constructor(
-    message: string,
-    readonly at: number,
-  ) {
+  readonly at: number;
+
+  constructor(message: string, at: number) {
     super(message);
+    this.at = at;
   }
 }
 const NUMBER = /[+-]?\d+(?:\.\d*)?(?:[Ee][+-]?\d+)?/y;
@@ -96,7 +96,11 @@ const SPACE = /(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*/y;
 /* reads the values of a statement, from a place in the text */
 export class Reader {
   at = 0;
-  constructor(readonly text: string) {}
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
   space(): void {
     const code = this.text.charCodeAt(this.at);
     if (code > 32 && code !== 47) {

@@ -170,8 +170,23 @@ export class ProjectTools implements ToolsRun {
   /* what went wrong when the folder of Plicea's own tools was built again last */
   private built: readonly ToolProblem[] = [];
 
+  private given: {
+    folders: Folders;
+    tools: GivenTools;
+    statements: Statements;
+    /* the folder an installed Plicea keeps the tools in that can be taken out of it (src/service/adp-workspace.ts,
+         --tools), which the program lists among the folders tools are found in */
+    own?: string;
+    /* the clone that folder is built from (npm run application), whose src/tools Reload builds it from again */
+    from?: string;
+  };
+  /* told of a project whose versions changed, so that its pages are told */
+  private readonly told: (projectId: string) => void;
+  /* told that the tools the program added for every project are others now: the catalogue is another */
+  private readonly changed: () => void;
+
   constructor(
-    private given: {
+    given: {
       folders: Folders;
       tools: GivenTools;
       statements: Statements;
@@ -181,11 +196,13 @@ export class ProjectTools implements ToolsRun {
       /* the clone that folder is built from (npm run application), whose src/tools Reload builds it from again */
       from?: string;
     },
-    /* told of a project whose versions changed, so that its pages are told */
-    private readonly told: (projectId: string) => void = () => undefined,
-    /* told that the tools the program added for every project are others now: the catalogue is another */
-    private readonly changed: () => void = () => undefined,
+    told: (projectId: string) => void = () => undefined,
+    changed: () => void = () => undefined,
   ) {
+    this.given = given;
+    this.told = told;
+    this.changed = changed;
+
     this.came = given.tools;
     useToolScope(() => {
       const projectId = this.scope.getStore();
@@ -313,8 +330,12 @@ export class ProjectTools implements ToolsRun {
         );
         child.stdout.on('data', (chunk: Buffer) => (said += chunk.toString('utf8')));
         child.stderr.on('data', (chunk: Buffer) => (said += chunk.toString('utf8')));
-        child.on('error', error => done({ code: 1, words: error.message }));
-        child.on('exit', exit => done({ code: exit, words: said }));
+        child.on('error', error => {
+          done({ code: 1, words: error.message });
+        });
+        child.on('exit', exit => {
+          done({ code: exit, words: said });
+        });
       });
       return code === 0
         ? []
@@ -644,7 +665,7 @@ export class ProjectTools implements ToolsRun {
           message: `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
         });
       }
-      chosen.set(tool, version as Found);
+      chosen.set(tool, version);
     }
     const bundledOf = (tool: string): Found =>
       present(

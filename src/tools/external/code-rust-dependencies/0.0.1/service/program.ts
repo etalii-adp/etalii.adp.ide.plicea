@@ -122,7 +122,11 @@ function absolute(from: Placed, { at, type }: { at: Placed; type: RustDeclaratio
 }
 
 class Names {
-  constructor(private readonly libraries: ReadonlyMap<string, Placed>) {}
+  private readonly libraries: ReadonlyMap<string, Placed>;
+
+  constructor(libraries: ReadonlyMap<string, Placed>) {
+    this.libraries = libraries;
+  }
   /* what a path leads to: a module, or something in one */
   leads(from: Placed, path: readonly string[]): { module: Placed; what?: string } | undefined {
     const [first, ...rest] = path;

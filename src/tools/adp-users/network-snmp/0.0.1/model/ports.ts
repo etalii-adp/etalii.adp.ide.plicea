@@ -4,6 +4,7 @@
 import type { Held } from '../document';
 import { after, compareOids, isUnder } from './oid';
 import { numberOf, rateOf, type Value } from './values';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const IF = '1.3.6.1.2.1.2.2.1';
 const IFX = '1.3.6.1.2.1.31.1.1.1';
@@ -86,7 +87,7 @@ export function portsOf(values: Values): Port[] {
     const descr = at('descr', index)?.value ?? '';
     return {
       index,
-      name: at('name', index)?.value || descr || `Interface ${index}`,
+      name: nonEmpty(at('name', index)?.value) ?? nonEmpty(descr) ?? `Interface ${index}`,
       descr,
       alias: at('alias', index)?.value,
       mac: at('mac', index)?.value,

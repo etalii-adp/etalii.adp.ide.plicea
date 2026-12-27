@@ -10,10 +10,11 @@ export type Kept = Readonly<Record<string, readonly number[]>>;
 export class Breakpoints {
   private held: Record<string, number[]>;
 
-  constructor(
-    kept: unknown,
-    private readonly keep: (kept: Kept | null) => void,
-  ) {
+  private readonly keep: (kept: Kept | null) => void;
+
+  constructor(kept: unknown, keep: (kept: Kept | null) => void) {
+    this.keep = keep;
+
     this.held = Breakpoints.read(kept);
   }
 

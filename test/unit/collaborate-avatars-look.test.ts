@@ -35,7 +35,7 @@ const apart = (a: string, b: string): number => {
 };
 
 test('every colour of an avatar is a token of its own in both themes, and stands out from the surface', () => {
-  assert.ok(AVATAR_COLOURS.length >= 12);
+  assert.ok((AVATAR_COLOURS.length as number) >= 12);
   for (const colour of AVATAR_COLOURS) {
     assert.equal(avatarColour(colour), `var(--${colour})`);
     assert.ok(own.has(colour), `the light theme takes --${colour} from the dark one`);
@@ -54,7 +54,7 @@ test('every colour of an avatar is a token of its own in both themes, and stands
 });
 
 test('every figure of an avatar has a drawing, and there are sixteen', () => {
-  assert.ok(FIGURES.length >= 16);
+  assert.ok((FIGURES.length as number) >= 16);
   for (const figure of FIGURES) {
     assert.ok(FIGURE_ICONS[figure], `${figure} has no drawing`);
   }

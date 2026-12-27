@@ -61,13 +61,13 @@ export class ScopeHosting {
      shared shows who takes part in it */
   onItems: () => void = () => undefined;
 
-  constructor(
-    private root: Item,
-    name: string,
-    private readonly page: Page,
-    wire: Wire,
-    room: string,
-  ) {
+  private root: Item;
+  private readonly page: Page;
+
+  constructor(root: Item, name: string, page: Page, wire: Wire, room: string) {
+    this.root = root;
+    this.page = page;
+
     this.documents = new SharedDocuments(page);
     const side: HostSide = {
       scope: { items: () => this.items(), doc: id => this.side(id) },

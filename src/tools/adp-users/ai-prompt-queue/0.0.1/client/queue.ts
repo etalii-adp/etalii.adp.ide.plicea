@@ -267,7 +267,7 @@ export function reordered(text: string, order: readonly number[]): string {
   if (order.length !== queue.entries.length || order.every((at, n) => at === n)) {
     return text;
   }
-  const own = (one: Entry): string[] => queue.lines.slice(one.from, one.end) as string[];
+  const own = (one: Entry): string[] => queue.lines.slice(one.from, one.end);
   return splicedAll(
     queue,
     queue.entries.map((slot, n) => ({ from: slot.from, to: slot.end, put: own(queue.entries[order[n]]) })),

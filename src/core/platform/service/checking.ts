@@ -136,7 +136,7 @@ export function outOfRange(
   what: string,
 ): void {
   (Array.isArray(list) ? list : []).forEach((entry: unknown, at) => {
-    const value = Array.isArray(entry) ? entry[member as number] : isObject(entry) ? entry[member] : undefined;
+    const value: unknown = Array.isArray(entry) ? entry[member as number] : isObject(entry) ? entry[member] : undefined;
     if (isNumber(value) && (!Number.isInteger(value) || value < 0 || value >= length)) {
       found.push(
         `${path}[${at}]${typeof member === 'number' ? `[${member}]` : `.${member}`} is no ${what}: there are ${length}`,

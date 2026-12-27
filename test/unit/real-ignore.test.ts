@@ -63,7 +63,7 @@ test('what git says it ignores is read from its own words, and the line for one 
 });
 
 /* what is ignored as lines: the item, and the path there */
-const ignoredOf = (items: { id: string; name: string }[], git: GitSnapshot): string[] =>
+const ignoredOf = (items: Array<{ id: string; name: string }>, git: GitSnapshot): string[] =>
   git.ignored.map(file => `${items.find(item => item.id === file.ownerId)?.name}: ${file.path}`);
 
 test('what git ignores is said of the file beside the elements; "Add to .gitignore" writes one line that Undo takes back, and git in a terminal ignores the file', async () => {

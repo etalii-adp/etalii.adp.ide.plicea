@@ -18,7 +18,9 @@ import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'local-remote-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 let time = Date.parse('2026-02-01T09:00:00Z') / 1000;
 const browser = browserGit({
   fs,

@@ -179,7 +179,7 @@ export function wayOf(start: Start, name: string | undefined, seen: ProgramSeen,
   const waiting: Array<{ code: string; value: string; under: Picked; sound: boolean }> = [];
   const meet = (said: Said, under: Picked): void => {
     for (const one of said.met.values()) {
-      const held = choices.get(one.code) ?? { ...one, tried: new Map() };
+      const held: Choice = choices.get(one.code) ?? { ...one, tried: new Map() };
       choices.set(one.code, held);
       for (const [value, label] of one.values) {
         const queued = waiting.find(each => each.code === one.code && each.value === value);

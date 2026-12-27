@@ -51,7 +51,7 @@ export function logUnchecked(urls: readonly string[]): void {
 
 /** The addresses one call of the check names: the one of "url" and those of "urls", each once, in the order given. */
 export function downloadsOf(args: Readonly<Record<string, unknown>>): string[] {
-  const given = [args.url, ...(Array.isArray(args.urls) ? args.urls : [])];
+  const given: unknown[] = [args.url, ...(Array.isArray(args.urls) ? (args.urls as unknown[]) : [])];
   const urls = given.filter((one): one is string => typeof one === 'string').map(one => one.trim());
   return [...new Set(urls.filter(Boolean))];
 }

@@ -78,7 +78,7 @@ async function component(name: string, script: string, held: Record<string, stri
   } as unknown as ToolServiceHost;
   const calls = nodeCalls(tool, { solution: false, folder: true });
   const call = async <T>(called: string, args: object = {}): Promise<T> =>
-    present(calls[called], called).run(args as never, host) as Promise<T>;
+    present(calls[called], called).run(args, host) as Promise<T>;
   const written = () => told.filter(one => one.topic === CONSOLE).map(one => one.body as ConsoleTold);
   const lines = () => written().flatMap(one => one.lines.map(line => line.text));
   /* what the pages of the item are told of the work, beside the console */

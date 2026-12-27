@@ -67,7 +67,7 @@ export function changes(r: Repository, w: Work): Answering {
       }
     }
     const committed = head
-      ? await filesOf(fs, dir, (await commitOf(dir, head, new Set())).tree, within)
+      ? await filesOf(at(dir), (await commitOf(dir, head, new Set())).tree, within)
       : new Map<string, Leaf>();
     const index = (await indexOf(fs, `${dir}/.git`)).filter(entry => inside(entry.path));
     const staged = new Map(index.filter(entry => entry.stage === 0).map(entry => [entry.path, entry]));
@@ -208,7 +208,7 @@ export function changes(r: Repository, w: Work): Answering {
       (await branchOf(dir)) ??
       (head
         ? undefined
-        : (await git.currentBranch({ ...at(dir), fullname: false }).catch(letGo('git/browser'))) || undefined);
+        : ((await git.currentBranch({ ...at(dir), fullname: false }).catch(letGo('git/browser'))) ?? undefined));
     const previous = head ? await commitOf(dir, head, await shallowOf(dir)) : undefined;
     if (amend && !previous) {
       return refuse('fatal: You have nothing to amend.');
@@ -246,7 +246,7 @@ export function changes(r: Repository, w: Work): Answering {
     }
     const tree = await writeTree(dir, files);
     const parents = amend ? (previous as Commit).parents : head ? [head] : [];
-    if (!amend && previous && tree === previous.tree) {
+    if (!amend && tree === previous?.tree) {
       return refuse('nothing to commit, working tree clean', 1);
     }
     const committer = await person(dir, as);

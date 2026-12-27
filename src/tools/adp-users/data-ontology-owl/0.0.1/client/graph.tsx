@@ -17,7 +17,6 @@ import type { VNode } from 'preact';
 import { Arrow, keyScope, Side, Surface, type Shown } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { EntitySort } from '../model/owl';
 import { NODE } from './layout';
 import { COLOUR_OF, elementOf, type OwlBox } from './shared';
 import { PEOPLE, HAS, HEAD, SAYS, useOwlGraph } from './graph';
@@ -128,7 +127,7 @@ export const OwlGraph = (
       {/* every linked entity that is not drawn is there to be found by Link (REVEAL), and shows in the Properties */}
       <div class="owl-linked" hidden>
         {linked.map(one => (
-          <span key={one.iri} data-item={one.id} data-el={elementOf([...one.sorts][0] as EntitySort, one.iri)}></span>
+          <span key={one.iri} data-item={one.id} data-el={elementOf([...one.sorts][0], one.iri)}></span>
         ))}
       </div>
       {graph.nodes.length ? (
@@ -171,7 +170,11 @@ export const OwlGraph = (
             class={'dg owl-g' + (relating ? ' relating' : '')}
             ref={plane}
             style={`width:${graph.width}px;height:${graph.height}px`}
-            onPointerDownCapture={() => refused && refuse(null)}
+            onPointerDownCapture={() => {
+              if (refused) {
+                refuse(null);
+              }
+            }}
           >
             <svg>
               <Arrow />
@@ -233,7 +236,9 @@ export const OwlGraph = (
                       class="owl-g-edit"
                       defaultValue={node.name}
                       aria-label="Name"
-                      onPointerDown={event => event.stopPropagation()}
+                      onPointerDown={event => {
+                        event.stopPropagation();
+                      }}
                       onKeyDown={event => {
                         event.stopPropagation();
                         if (event.key === 'Enter') {
@@ -256,7 +261,11 @@ export const OwlGraph = (
                       class={'kn' + (selecting.on(node.element) ? ' on' : '')}
                       data-el={node.element}
                       title={`${node.name}\n${node.value}`}
-                      onDblClick={() => !frozen && rename(node.element)}
+                      onDblClick={() => {
+                        if (!frozen) {
+                          rename(node.element);
+                        }
+                      }}
                     >
                       <i class={'sq c-' + COLOUR_OF[node.sort]}></i>
                       <ItemLabel host={host} item={item} linkKey={entity?.id} name={node.name} />

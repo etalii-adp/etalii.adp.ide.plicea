@@ -56,7 +56,7 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
   useEffect(() => {
     const move = (event: PointerEvent): void => {
       const own = column.current;
-      if (!own || !own.closest('.tx-over')) {
+      if (!own?.closest('.tx-over')) {
         land(null);
         return;
       }
@@ -579,7 +579,7 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
           return true;
         }
         if (pressed(event, KEYS.splitCell) && editing) {
-          const area = event.target as HTMLTextAreaElement;
+          const area = event.target;
           const line = area.value.slice(0, area.selectionStart).split('\n').length;
           if (line > 1) {
             split(editing, line);

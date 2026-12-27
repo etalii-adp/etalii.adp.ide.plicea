@@ -43,7 +43,9 @@ export function SearchList(props: SearchListProps): VNode {
                 class={`search-list-row search-list-create${isActive ? ' search-list-row-active' : ''}`}
                 role="option"
                 aria-selected="false"
-                onMouseDown={event => event.preventDefault()}
+                onMouseDown={event => {
+                  event.preventDefault();
+                }}
                 onClick={() => {
                   choose(row);
                 }}
@@ -64,7 +66,9 @@ export function SearchList(props: SearchListProps): VNode {
               role="option"
               aria-selected={chosen}
               // The field keeps the focus: a click that took it would end whatever the list is part of.
-              onMouseDown={event => event.preventDefault()}
+              onMouseDown={event => {
+                event.preventDefault();
+              }}
               onClick={() => {
                 choose(row);
               }}

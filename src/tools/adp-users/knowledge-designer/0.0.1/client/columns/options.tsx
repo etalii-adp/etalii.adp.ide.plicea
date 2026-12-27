@@ -97,7 +97,11 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
               aria-label="Name of the option"
               data-names={option.id}
               value={option.name}
-              onKeyDown={event => event.key === 'Enter' && event.currentTarget.blur()}
+              onKeyDown={event => {
+                if (event.key === 'Enter') {
+                  event.currentTarget.blur();
+                }
+              }}
               onChange={event => {
                 const field = event.currentTarget;
                 const name = field.value;

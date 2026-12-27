@@ -183,11 +183,11 @@ await test(
   },
   () => {
     window.pliceaApp = {
-      run: () => {},
+      run: () => undefined,
       platform: 'linux',
       update: () => Promise.resolve(),
-      onUpdate: () => {},
-      updateEvery: () => {},
+      onUpdate: () => undefined,
+      updateEvery: () => undefined,
     };
   },
 );

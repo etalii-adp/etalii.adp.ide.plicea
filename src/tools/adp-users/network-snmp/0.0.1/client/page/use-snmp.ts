@@ -48,7 +48,7 @@ export function useSnmp(shown: SnmpShown, dialogs: Dialogs): SnmpPage {
   const look = (host.shell.looked(name) as Look | undefined) ?? {};
   const room = (host.shell.looked(ROOM) as { list?: number } | undefined) ?? {};
   const kept = (more: Look): void => {
-    host.shell.look(name, { ...((host.shell.looked(name) as Look | undefined) ?? {}), ...more });
+    host.shell.look(name, { ...(host.shell.looked(name) ?? {}), ...more });
     host.shell.redraw({ view: true });
   };
   const device = doc.devices.find(one => one.id === look.device) ?? doc.devices[0];

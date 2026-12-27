@@ -64,14 +64,18 @@ export class Reader {
   private readonly imports: Import[] = [];
   private readonly all: string[] = [];
   private unnamed = 0;
+  private readonly id: string;
+  private readonly file: string;
+  private readonly source: string;
+  /* the module a path leads to, seen from this file */
+  private readonly leads: (from: string) => string | undefined;
 
-  constructor(
-    private readonly id: string,
-    private readonly file: string,
-    private readonly source: string,
-    /* the module a path leads to, seen from this file */
-    private readonly leads: (from: string) => string | undefined,
-  ) {}
+  constructor(id: string, file: string, source: string, leads: (from: string) => string | undefined) {
+    this.id = id;
+    this.file = file;
+    this.source = source;
+    this.leads = leads;
+  }
 
   read(): Module {
     const plugins: ParserOptions['plugins'] = ['decorators-legacy', 'decoratorAutoAccessors'];

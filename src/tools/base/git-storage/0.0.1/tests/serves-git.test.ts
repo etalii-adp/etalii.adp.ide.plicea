@@ -13,7 +13,7 @@ import { serve } from '../service/serve';
 test('git-storage answers every call of Git, and the fallback leaves every one of them to it', async () => {
   const { workspace } = await program();
   const server = new Server();
-  serve({ ...storeHost(workspace), server: server as never });
+  serve({ ...storeHost(workspace), server: server });
   const methods = Object.values(Git.method);
   for (const method of methods) {
     assert.ok(server.answers(method), `git-storage answers ${method.name}`);

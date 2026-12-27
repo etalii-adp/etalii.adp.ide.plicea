@@ -4,6 +4,7 @@ import { plain, type Entity, type Model } from './model';
 import { rooted } from './placing';
 import { kindOfValue } from './schema';
 import { isRef, isTyped, isWord, ref, valued, type Value } from './values';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export type Said = string | number | boolean;
 export interface Property {
@@ -96,7 +97,7 @@ export function setProperty(
 ): void {
   const holder = ownSet(model, object, set);
   const had = holder && model.many(holder, 'HasProperties').find(one => model.words(one, 'Name') === name);
-  if (had && had.type === 'IfcPropertySingleValue') {
+  if (had?.type === 'IfcPropertySingleValue') {
     const was = model.value(had, 'NominalValue');
     if (plain(was) !== value || (more.type && isTyped(was) && was.type !== more.type)) {
       model.set(had, 'NominalValue', typedAs(value, was, more.type));
@@ -111,7 +112,7 @@ export function setProperty(
   }
   const made = model.create('IfcPropertySingleValue', {
     Name: name,
-    Description: more.description ? more.description : null,
+    Description: nonEmpty(more.description) ?? null,
     NominalValue: typedAs(value, null, more.type),
   });
   if (holder) {

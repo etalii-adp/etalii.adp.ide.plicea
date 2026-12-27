@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { present } from '../../../../../core/platform/present';
-import type { AgentDone, AgentFunction } from '../../../../../core/platform/service/agent';
+import type { AgentFunction } from '../../../../../core/platform/service/agent';
 import { emptyModel, exampleModel } from '../document';
 import { elementsOf } from '../model/elements';
 import { modelOf } from '../model/file';
@@ -15,7 +15,7 @@ const run = (text: string, name: string, args: Args): { text: string; said: stri
   const done = present(
     agent.functions.find(one => one.name === name),
     name,
-  ).run(agent.read(text), args, {}) as AgentDone<string>;
+  ).run(agent.read(text), args, {});
   const { said } = done;
   return {
     text: done.document === undefined ? text : agent.write(done.document, text),

@@ -30,13 +30,18 @@ export class GuestCollaboration {
   labels = { undo: '', redo: '' };
   over = false;
 
-  constructor(
-    private readonly wire: Wire,
-    private readonly hostKey: string,
-    /* how each kind of item is shared: what collaborate hands the page (src/tools/base/collaborate/0.0.1/forms.ts) */
-    private readonly formOf: FormOf,
-    private readonly events: GuestEvents,
-  ) {
+  private readonly wire: Wire;
+  private readonly hostKey: string;
+  /* how each kind of item is shared: what collaborate hands the page (src/tools/base/collaborate/0.0.1/forms.ts) */
+  private readonly formOf: FormOf;
+  private readonly events: GuestEvents;
+
+  constructor(wire: Wire, hostKey: string, formOf: FormOf, events: GuestEvents) {
+    this.wire = wire;
+    this.hostKey = hostKey;
+    this.formOf = formOf;
+    this.events = events;
+
     wire.onMessage((message, from) => {
       this.heard(message, from);
     });

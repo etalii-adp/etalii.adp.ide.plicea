@@ -21,7 +21,7 @@ import { cloneOfExample } from './on-disk';
 import { account, program, SILENT } from './program';
 import { hierarchy, soon } from './support';
 
-const toldOf = (events: Event[]): (() => Promise<(SolutionChanges & { revision: number })[]>) => {
+const toldOf = (events: Event[]): (() => Promise<Array<SolutionChanges & { revision: number }>>) => {
   let read = 0;
   return async () => {
     await soon();

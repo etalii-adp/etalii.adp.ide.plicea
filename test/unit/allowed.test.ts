@@ -4,26 +4,10 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-// @ts-expect-error a script of the tests, without types of its own
-import { explained, forSystem } from '../e2e/allowed.mjs';
+import { explained, forSystem, type Rule } from '../e2e/allowed.mjs';
 
-type Rule = {
-  field?: string;
-  step?: string;
-  why: string;
-  both?: string;
-  from?: string;
-  to?: string;
-  either?: string;
-  added?: string;
-  near?: string;
-  by?: number;
-  recorded?: string;
-  item?: string;
-};
-type Found = { step: number; label: string; field?: string; a?: string; b?: string; side?: string; meant: Rule[] };
 const step = (label: string, fields: Record<string, unknown>): Record<string, unknown> => ({ label, ...fields });
-const found = (rules: Rule[], a: object[], b: object[]): Found[] => explained(rules, a, b) as Found[];
+const found = explained;
 
 test('two walks that are the same differ in nothing, and what no entry explains is a difference', () => {
   const walk = [step('open', { doc: '<p>a</p>', panels: { git: { html: 'develop' } } })];

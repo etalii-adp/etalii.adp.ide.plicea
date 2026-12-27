@@ -25,8 +25,6 @@ export const at = 459;
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-math', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },

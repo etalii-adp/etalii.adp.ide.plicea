@@ -59,7 +59,7 @@ test('the file of an ontology model names its entity types, which no file of the
   const names: Record<string, string> = { e1: 'Feeder', e2: 'Customer' };
   const model = { tool: 'onto', type: 'adp/data-ontology@1', storedSuffix: '' };
   const file = keptOf(model, text, id => names[id]);
-  const kept = JSON.parse(file);
+  const kept = JSON.parse(file) as { entities: Record<string, { name: string }> };
   assert.deepEqual(Object.keys(kept.entities.e1), ['name', 'x', 'y', 'attrs']);
   assert.equal(kept.entities.e2.name, 'Customer');
   assert.deepEqual(heldIn(model, file), [

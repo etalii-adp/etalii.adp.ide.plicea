@@ -71,7 +71,9 @@ async function agentOf(project: string, with_: Partial<ToolServiceHost> = {}, to
   };
   const onDisk = async (): Promise<Record<string, string>> =>
     Object.fromEntries(
-      await Promise.all(Object.keys(TEXTS).map(async name => [name, await readFile(join(root, name), 'utf8')])),
+      await Promise.all(
+        Object.keys(TEXTS).map(async name => [name, await readFile(join(root, name), 'utf8')] as const),
+      ),
     );
   return { tools, ask, shown, onDisk, rewritten, to };
 }

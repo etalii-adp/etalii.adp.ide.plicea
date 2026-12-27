@@ -56,8 +56,12 @@ async function debugpy(
     ['-m', 'debugpy.adapter'],
     { root, cwd: held.folder, input: true, ...python.within },
     {
-      bytes: chunk => dap.heard(chunk),
-      out: (line, err) => telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` }),
+      bytes: chunk => {
+        dap.heard(chunk);
+      },
+      out: (line, err) => {
+        telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` });
+      },
       exit: () => {
         dap.ended('The debugger ended.');
         telling.ended();
@@ -66,7 +70,9 @@ async function debugpy(
     },
   );
   write = data => started.write?.(data);
-  const stop = () => started.stop();
+  const stop = () => {
+    started.stop();
+  };
   await dap.ask('initialize', {
     clientID: 'plicea',
     clientName: 'Plicea',

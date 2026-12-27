@@ -152,7 +152,9 @@ function asWritten(file) {
 /* the scripts that many tests run, read once for a command: the pages, the packages and the program, which a command
    may build again */
 const kept = new Map();
-export const forget = () => kept.clear();
+export const forget = () => {
+  kept.clear();
+};
 function scriptAt(file) {
   if (kept.has(file)) {
     return kept.get(file);

@@ -173,7 +173,7 @@ export function usePages({
     if (!scroller || !holder.current) {
       return;
     }
-    (scroller.closest('.me') as HTMLElement | null)?.focus({ preventScroll: true });
+    scroller.closest<HTMLElement>('.me')?.focus({ preventScroll: true });
     const under = signAt(event.clientX, event.clientY);
     const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
     if (event.button === moveButton() || event.button === CONTEXT_BUTTON) {

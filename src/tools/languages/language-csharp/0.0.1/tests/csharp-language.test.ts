@@ -264,7 +264,7 @@ test(
     assert.equal(after.version, first);
     assert.equal(to.found.get('C#')?.get(''), undefined, 'it did not end by itself');
     /* a finding two rules make is told once each, and what is not needed says so */
-    const marks = () => to.pushed.findLast(one => one.file === 'Program.cs')?.marks ?? [];
+    const marks = () => to.pushed.filter(one => one.file === 'Program.cs').at(-1)?.marks ?? [];
     await until(() => marks().some(one => one.code === 'IDE0059'), 'what the rules of style find there', 60_000);
     assert.equal(marks().filter(one => one.code === 'CS0219').length, 1);
     assert.equal(marks().filter(one => one.code === 'IDE0059').length, 1);

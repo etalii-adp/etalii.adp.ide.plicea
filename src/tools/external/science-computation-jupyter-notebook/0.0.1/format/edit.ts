@@ -151,7 +151,11 @@ export function setType(text: string, index: number, type: CellKind): string {
 
 /** A part of JSON kept as the text it was written in, put into a value that is written anew. */
 class RawJson {
-  constructor(readonly text: string) {}
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
 }
 function dumpedRaw(value: Record<string, unknown>, layout: ReturnType<typeof layoutOf>, depth: number): string {
   const inner = layout.step.repeat(depth + 1);

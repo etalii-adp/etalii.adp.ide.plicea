@@ -89,13 +89,13 @@ export class Hosting {
   private readonly unchanged: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
-  private constructor(
-    private item: Item,
-    name: string,
-    private readonly page: Page,
-    wire: Wire,
-    room: string,
-  ) {
+  private item: Item;
+  private readonly page: Page;
+
+  private constructor(item: Item, name: string, page: Page, wire: Wire, room: string) {
+    this.item = item;
+    this.page = page;
+
     const form = sharedFormOf(item.kind);
     if (!form) {
       throw new Error(`A ${item.kind} is not shared by a collaboration.`);

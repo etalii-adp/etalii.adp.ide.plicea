@@ -179,8 +179,7 @@ export function engravedOf(item: Item, read: ScoreRead, index: number, bravura: 
     const files = filesOfScore(score);
     const was = scoresKept.get(key);
     if (
-      was &&
-      was.paper === paper &&
+      was?.paper === paper &&
       was.texts.size === files.size &&
       [...files].every(path => was.texts.has(path) && was.texts.get(path) === read.texts.get(path))
     ) {

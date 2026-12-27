@@ -48,7 +48,7 @@ export const items: ItemsForm<string> = {
       return undefined;
     }
     let now = text;
-    if (update.name !== undefined && update.name.trim() && update.name !== node.label) {
+    if (update.name?.trim() && update.name !== node.label) {
       const renamed = setLabel(now, node.id, update.name);
       if (renamed.refused === undefined) {
         now = renamed.text;

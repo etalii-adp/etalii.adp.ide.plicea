@@ -111,10 +111,11 @@ export class GuestProject {
   /* the writing of the project's files that waits for its turn: one for every canvas that came until then */
   private syncing: Promise<unknown> | undefined;
 
-  private constructor(
-    private readonly server: GuestServer,
-    items: readonly Held[],
-  ) {
+  private readonly server: GuestServer;
+
+  private constructor(server: GuestServer, items: readonly Held[]) {
+    this.server = server;
+
     this.held = items;
   }
   /** The project of the items a host shares, which is made at once: `ready` settles once it is there. */
@@ -262,10 +263,9 @@ export class GuestProject {
   write(id: string, text: string, options?: CallOptions): Promise<Written> {
     return this.next(async () => {
       const put = async (): Promise<Written> => {
-        let base = this.versions.get(id);
-        if (base === undefined) {
-          base = (await this.server.backend.call(Content.method.read, { projectId: this.id, itemId: id })).version;
-        }
+        const base =
+          this.versions.get(id) ??
+          (await this.server.backend.call(Content.method.read, { projectId: this.id, itemId: id })).version;
         return this.server.backend.call(
           Content.method.write,
           { projectId: this.id, itemId: id, text, baseVersion: base, collaborated: true },
@@ -284,7 +284,8 @@ export class GuestProject {
       this.texts.set(id, text);
       let at = this.textsAt.get(id);
       if (!at) {
-        this.textsAt.set(id, (at = new Map()));
+        at = new Map();
+        this.textsAt.set(id, at);
       }
       at.set(answer.version, text);
       while (at.size > KEPT_VERSIONS) {

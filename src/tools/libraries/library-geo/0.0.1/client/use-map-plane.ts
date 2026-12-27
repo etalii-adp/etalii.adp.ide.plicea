@@ -248,10 +248,15 @@ export function useMapPlane({
   const previewKey = drawing && edit.preview && ahead.length > 1 ? `${shown?.zoom}|${JSON.stringify(ahead)}` : '';
   useEffect(() => {
     if (!previewKey || !edit?.preview || !shown) {
-      return void preview([]);
+      preview([]);
+      return;
     }
     let current = true;
-    void edit.preview(ahead, shown.zoom).then(parts => current && preview(parts));
+    void edit.preview(ahead, shown.zoom).then(parts => {
+      if (current) {
+        preview(parts);
+      }
+    });
     return () => void (current = false);
   }, [previewKey]);
   const finish = (places: readonly Position[] = sketch): void => {
@@ -411,9 +416,7 @@ export function useMapPlane({
   const ids = idsOf(picked);
   const isLive = (element: string, feature: Feature): boolean => live?.element === element && live.of === feature;
   const drawnFeature = (layer: DrawnLayer, feature: Feature): Feature =>
-    live && isLive(`${layer.key}.${feature.id}`, feature)
-      ? { ...feature, geometry: live.geometry as Feature['geometry'] }
-      : feature;
+    live && isLive(`${layer.key}.${feature.id}`, feature) ? { ...feature, geometry: live.geometry } : feature;
   /* the one feature that is selected, where it can be reshaped: a line or an area of a layer that can be changed */
   const shaped = (() => {
     if (!edit || way !== SELECT || ids.length !== 1) {

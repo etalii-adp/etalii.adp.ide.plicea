@@ -1,24 +1,45 @@
 /* The lint rules of our own (scripts/lint-rules.mjs), as `npm run lint` runs them: each refuses what it is for, and
    leaves the way that is written instead. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
+/* the compiler's settings beside the code, for the rules that go by types */
+const TYPED = JSON.stringify({
+  compilerOptions: {
+    strict: true,
+    target: 'ES2022',
+    module: 'ESNext',
+    typeRoots: [resolve('node_modules/@types')],
+    types: ['node'],
+  },
+});
+
 /* the rules that refuse a line of code, with the settings of the program or of its scripts */
-function refusedBy(config: string, lines: readonly string[], name = 'code.ts'): string[][] {
+function refusedBy(
+  config: string,
+  lines: readonly string[],
+  name = 'code.ts',
+  more: readonly string[] = [],
+): string[][] {
   const at = mkdtempSync(join(tmpdir(), 'plicea-lint-'));
   try {
     const file = join(at, name);
     writeFileSync(file, lines.join('\n') + '\n');
+    writeFileSync(join(at, 'tsconfig.json'), TYPED);
     let said: string;
     try {
       const oxlint = resolve('node_modules/oxlint/bin/oxlint');
-      said = execFileSync(process.execPath, [oxlint, '--quiet', '--format=json', '-c', resolve(config), file], {
-        encoding: 'utf8',
-      });
+      said = execFileSync(
+        process.execPath,
+        [oxlint, '--quiet', '--format=json', ...more, '-c', resolve(config), file],
+        {
+          encoding: 'utf8',
+        },
+      );
     } catch (error) {
       said = (error as { stdout: string }).stdout;
     }
@@ -57,6 +78,11 @@ const REFUSED = [
   ],
   ['export interface IShape { x: number }', 'plicea(type-names)'],
   ['export type SideType = "left" | "right";', 'plicea(type-names)'],
+  ['export type Found = string | undefined;', 'plicea(no-null-alias)'],
+  ['type Picked = { x: number } | ("none" | null);', 'plicea(no-null-alias)'],
+  ['export const bd = (l: Array<number>) => l;', 'typescript(array-type)'],
+  ['class Shape { constructor(readonly name: string) {} }', 'typescript(parameter-properties)'],
+  ['export const be = () => {};', 'eslint(no-empty-function)'],
   ['export const aj = { x: 1 } as { x: number; y: number };', 'typescript(consistent-type-assertions)'],
   ['export const ag = (o: Record<string, number>, k: string) => delete o[k];', 'typescript(no-dynamic-delete)'],
   ['export type Told = string | void;', 'typescript(no-invalid-void-type)'],
@@ -103,6 +129,10 @@ const LEFT = [
   'export const ba = /\\u001b\\[[0-9;]*m|[\\0-\\x1f\\x7f]|\\t/g;',
   'export const bb = () => run("/usr/bin/git", ["status"]);',
   'export const bc = (t: string) => /a/.exec(t);',
+  'export type Child = object | string | false | null;',
+  'export type Find = (name: string) => object | undefined;',
+  'export const bf = (l: number[], m: Array<string | number>) => [l, m];',
+  'export const bg = () => undefined;',
 ];
 
 /* a label names its field with htmlFor or holds it, and only what is worked with takes the focus: both of the pages */
@@ -129,9 +159,43 @@ test('.oxlintrc.json refuses a label without a field, and the focus on what is o
 test('test/.oxlintrc.json refuses a test file without a test of its own', () => {
   const refused = [['plicea(holds-tests)']];
   assert.deepEqual(refusedBy('test/.oxlintrc.json', ['provesFormat({});'], 'code.test.ts'), refused);
-  assert.deepEqual(refusedBy('test/.oxlintrc.json', ['test("a", () => {});'], 'code.test.ts'), [[]]);
+  assert.deepEqual(refusedBy('test/.oxlintrc.json', ['test("a", () => undefined);'], 'code.test.ts'), [[]]);
   assert.deepEqual(refusedBy('test/.oxlintrc.json', ['provesFormat({});'], 'proves.ts'), [[]]);
 });
+
+/* what goes by types: the settings of the program, of its scripts and of its tests, each on a file of its own */
+const BY_TYPE = [
+  ['export const a = (t: string | undefined) => t || "none";', 'typescript(prefer-nullish-coalescing)'],
+  ['export const b = (o: { x: number } | undefined) => o && o.x;', 'typescript(prefer-optional-chain)'],
+  ['export const c = (t: string) => t as string;', 'typescript(no-unnecessary-type-assertion)'],
+  ['export const d = (l: number[]) => l.forEach(x => console.log(x));', 'typescript(no-confusing-void-expression)'],
+  ['export const e = (a: boolean, b: boolean) => a || b;', undefined],
+  ['export const f = (t: string | undefined) => Boolean(t || process.title);', undefined],
+  ['export const g = (o: { x: number } | undefined) => o?.x ?? 0;', undefined],
+  ['const read = JSON.parse("{}");', 'typescript(no-unsafe-assignment)'],
+  ['export const h = () => read;', 'typescript(no-unsafe-return)'],
+  ['export const i = (): string => String(read.name);', 'typescript(no-unsafe-member-access)'],
+  ['read();', 'typescript(no-unsafe-call)'],
+  ['process.chdir(read);', 'typescript(no-unsafe-argument)'],
+  ['export const j = JSON.parse("{}") as { x: number };', undefined],
+] as const;
+for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json', 'test/.oxlintrc.json']) {
+  test(`${config} refuses what the types show to be said wrongly`, () => {
+    /* a script is JavaScript, in which there is no type to say what a value is */
+    const rows = BY_TYPE.filter(([, by]) => !by?.includes('no-unsafe') || !config.startsWith('scripts'));
+    const said = refusedBy(
+      config,
+      rows.map(([line]) => line),
+      'code.ts',
+      ['--type-aware'],
+    );
+    const ours = new Set<string>(BY_TYPE.flatMap(([, by]) => by ?? []));
+    assert.deepEqual(
+      said.map(rules => [...new Set(rules.filter(rule => ours.has(rule)))]),
+      rows.map(([, by]) => (by ? [by] : [])),
+    );
+  });
+}
 
 const UNTYPED = 'typescript(explicit-module-boundary-types)';
 
@@ -196,3 +260,40 @@ for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
     assert.deepEqual(ours, SAID_BY);
   });
 }
+
+/* Sonar's S3403, in JavaScript: the compiler refuses such a comparison in TypeScript, and scripts/conditions.mjs here */
+test('scripts/conditions.mjs refuses a comparison in a script of what is never of one type', () => {
+  const lines = [
+    "export const a = 'text'.length === 'x';",
+    'export const b = 5n % 2n !== 0;',
+    'export const c = [1, 2].map(x => x === null);',
+    'const [, whole] = /^(a)/.exec(process.title) ?? [];',
+    'export const d = whole !== undefined;',
+    'export const e = process.argv[2] === undefined;',
+    "export const f = x => x === undefined || x === 'a';",
+    'export const g = 5n % 2n !== 0n;',
+    "const [, first, last = ''] = /^(a)(b)?/.exec(process.title) ?? [];",
+    'export const h = first !== undefined && last;',
+  ];
+  const at = mkdtempSync(join(tmpdir(), 'plicea-compared-'));
+  try {
+    for (const folder of ['src', 'scripts', 'test', '.github']) {
+      mkdirSync(join(at, folder));
+    }
+    symlinkSync(resolve('node_modules'), join(at, 'node_modules'), 'junction');
+    writeFileSync(join(at, 'scripts', 'code.mjs'), lines.join('\n') + '\n');
+    const { status, stderr } = spawnSync(process.execPath, [resolve('scripts/conditions.mjs'), '--quiet'], {
+      cwd: at,
+      encoding: 'utf8',
+    });
+    const refused = [...stderr.matchAll(/^S3403 scripts\/code\.mjs\((\d+),/gm)].map(([, line]) => Number(line));
+    assert.deepEqual(
+      refused.toSorted((x, y) => x - y),
+      [1, 2, 3, 5, 10],
+      stderr,
+    );
+    assert.equal(status, 1);
+  } finally {
+    rmSync(at, { recursive: true, force: true });
+  }
+});

@@ -343,7 +343,16 @@ export async function onlineWizard(context, site, newPage, stand) {
   await page.locator('.wz-ex').first().waitFor({ timeout: 30000 });
   equal(
     await page.locator('.wz-ex b').allInnerTexts(),
-    ['Atlas Platform', 'Smart Charging Strategy', 'Field Service App', 'Orchestral Scores'],
+    [
+      'Atlas Platform',
+      'Smart Charging Strategy',
+      'Field Service App',
+      'Orchestral Scores',
+      'The AI wave',
+      'AI Act check',
+      'One ocean',
+      'Future generations',
+    ],
     'the examples offered',
   );
   await page.locator('[data-example="knowledge"]').click();
@@ -464,7 +473,9 @@ export async function onlineAccounts(context, site, newPage, stand) {
   await page.evaluate(() => {
     const post = MessagePort.prototype.postMessage;
     MessagePort.prototype.postMessage = function (...message) {
-      setTimeout(() => post.apply(this, message), 1000);
+      setTimeout(() => {
+        post.apply(this, message);
+      }, 1000);
     };
   });
   await page.locator('#pj-me').click();

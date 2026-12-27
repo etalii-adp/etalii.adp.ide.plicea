@@ -142,7 +142,7 @@ export function pageKernel(notebook: { readonly folder: string; readonly files: 
     },
     interrupt: async () => {
       const one = await started?.catch(() => undefined);
-      if (!one || !one.runs.size) {
+      if (!one?.runs.size) {
         return;
       }
       if (one.interrupt) {
@@ -181,6 +181,8 @@ export const pageWays: Ways = {
   specs: way => Promise.resolve(way === 'page' ? [PAGE_PYTHON] : []),
   start: (spec: KernelSpec, notebook) =>
     spec.way === 'page'
-      ? new Promise<Kernel>(started => started(pageKernel(notebook)))
+      ? new Promise<Kernel>(started => {
+          started(pageKernel(notebook));
+        })
       : Promise.reject(new Error(`${spec.display} runs in a way this page does not offer`)),
 };

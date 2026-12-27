@@ -31,7 +31,7 @@ async function load(): Promise<Engraving> {
       module => module.default as unknown as BravuraMetadata,
     ),
   ]);
-  const bravura = bravuraOf(metadata, vf.VexFlow.Glyphs as unknown as Record<string, string>);
+  const bravura = bravuraOf(metadata, vf.VexFlow.Glyphs);
   (vf.Element as unknown as { txtCanvas: unknown }).txtCanvas = measuringCanvas(bravura);
   return { bravura, draw: (target, system) => drawSystem(vf, target, system) };
 }

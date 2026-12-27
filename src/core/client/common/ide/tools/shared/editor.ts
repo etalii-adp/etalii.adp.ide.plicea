@@ -22,7 +22,7 @@ import { state, toolChanged } from '../../state';
 import { inspect, uninspect } from '../../open';
 import { takesEdits } from '../../edits';
 import { $maybe, draw } from '../../../dom';
-import { present } from '../../../../../platform/present';
+import { present, nonEmpty } from '../../../../../platform/present';
 import { toolboxPart } from '../../given-parts';
 
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
@@ -243,7 +243,7 @@ export function editor<T>(tool: {
   /* What the Edit menu does to what is selected: Select All selects every element, and Delete takes the selected ones
      away, as one command. */
   const editsOf = (area: HTMLElement, item: Item): Edits => {
-    const why = lockedWhy(item) || unwritable(item) || '';
+    const why = nonEmpty(lockedWhy(item)) ?? nonEmpty(unwritable(item)) ?? '';
     const now = docOf(item);
     const elements = now ? selectedIn(now, item, area) : [];
     const select = (to: readonly string[]): void => {

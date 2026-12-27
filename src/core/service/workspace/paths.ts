@@ -66,7 +66,11 @@ export interface Entry {
 /* The folders the program reads and writes in: a project's root folder, the folder of a link it holds, the program's
    own folders of the system. */
 export class Roots {
-  private constructor(private readonly given: readonly string[]) {}
+  private readonly given: readonly string[];
+
+  private constructor(given: readonly string[]) {
+    this.given = given;
+  }
 
   /* the folders, each as it really is */
   static async of(...folders: string[]): Promise<Roots> {

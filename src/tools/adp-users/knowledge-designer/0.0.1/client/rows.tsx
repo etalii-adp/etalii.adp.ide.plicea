@@ -44,16 +44,17 @@ export const RowLead = (props: {
         class="ib km-grip km-handle"
         title={sorted ? SORTED : 'Drag to another place, or press for the menu'}
         aria-label="The menu of this row"
-        onPointerDown={event =>
-          sorted ||
-          dragAmong(event, event.currentTarget.closest('tr'), false, after => {
-            act(
-              /* dropped before the first row, it comes before that one in the table */
-              table => moveRow(table, view.id, row.id, after ?? (among[0] && beforeOf(doc, among[0].id))),
-              mine,
-            );
-          })
-        }
+        onPointerDown={event => {
+          if (!sorted) {
+            dragAmong(event, event.currentTarget.closest('tr'), false, after => {
+              act(
+                /* dropped before the first row, it comes before that one in the table */
+                table => moveRow(table, view.id, row.id, after ?? (among[0] && beforeOf(doc, among[0].id))),
+                mine,
+              );
+            });
+          }
+        }}
         onClick={event => {
           event.stopPropagation();
           if (!wasDragged()) {
@@ -68,7 +69,9 @@ export const RowLead = (props: {
         class="km-tick"
         aria-label="Select this row"
         checked={selected}
-        onClick={event => event.stopPropagation()}
+        onClick={event => {
+          event.stopPropagation();
+        }}
         onChange={event => {
           select(event.currentTarget.checked);
         }}
@@ -273,7 +276,11 @@ export const Sums = (props: {
             title={locked ? undefined : 'Choose what this line shows of the column'}
             tabIndex={locked ? undefined : 0}
             role={locked ? undefined : 'button'}
-            onClick={event => locked || menuUnder(shown.host, event.currentTarget, lines())}
+            onClick={event => {
+              if (!locked) {
+                menuUnder(shown.host, event.currentTarget, lines());
+              }
+            }}
             onKeyDown={event => {
               if (locked || (event.key !== 'Enter' && event.key !== ' ')) {
                 return;

@@ -38,15 +38,20 @@ async function page(
 }
 /* long enough for an answer that was asked for to have arrived */
 const later = (ms = 40): Promise<void> => wait(ms);
-/* waits until a page has heard what git says of its project and was told nothing more for a while: on a busy computer
-   that takes longer than a fixed wait allows for */
+/* whether the check of the project's code that starts when it opens is over: the page is told of its result by itself */
+function checksOver(project: ProjectStorage): boolean {
+  const checks = [...project.solution.all()].flatMap(item => project.status.checked(item) ?? []);
+  return checks.length > 0 && checks.every(check => check.state !== 'waiting' && check.state !== 'checking');
+}
+/* waits until a page has heard what git says of its project and what the check of its code found, and was told nothing
+   more for a while: on a busy computer that takes longer than a fixed wait allows for */
 async function quiet(project: ProjectStorage, told: () => number): Promise<void> {
-  const by = Date.now() + 10_000;
+  const by = Date.now() + 30_000;
   let last = told();
   let since = Date.now();
   while (Date.now() < by) {
     await wait(20);
-    if (told() !== last || !project.git.commits.length || !project.git.refs.length) {
+    if (told() !== last || !project.git.commits.length || !project.git.refs.length || !checksOver(project)) {
       last = told();
       since = Date.now();
     } else if (Date.now() - since >= 300) {
@@ -152,7 +157,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 536 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 537 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
@@ -226,10 +231,9 @@ test('a question the agent was still answering when its part stopped is answered
   assert.ok(project.agent.conversations[0].answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
   const kept = join(first.folder, 'settings', 'data', 'agent');
-  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10)) {
-    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
-      break;
-    }
+  const until = Date.now() + 5_000;
+  while (Date.now() < until && !(await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
+    await wait(10);
   }
   await first.shown.close();
   /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the

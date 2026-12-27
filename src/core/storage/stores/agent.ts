@@ -42,11 +42,11 @@ export class AgentStore {
   /* a call that reads: it waits for no other store */
   private readonly reads: ProjectCall;
 
-  constructor(
-    link: Link,
-    projectId: string,
-    private readonly solution: SolutionStore,
-  ) {
+  private readonly solution: SolutionStore;
+
+  constructor(link: Link, projectId: string, solution: SolutionStore) {
+    this.solution = solution;
+
     this.call = link.of(projectId);
     this.reads = link.of(projectId, true);
     /* only the Agent tool window shows a conversation, so the page as a whole is not told of a change in one */

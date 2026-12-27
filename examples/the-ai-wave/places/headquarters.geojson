@@ -1,0 +1,213 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "ao23t70a6vedzlbyn1ukjhv5r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.3893,
+          37.7625
+        ]
+      },
+      "properties": {
+        "name": "OpenAI",
+        "role": "Model lab",
+        "city": "San Francisco"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b8kt3yce2pe8j0ygewsfyktny",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.3992,
+          37.7897
+        ]
+      },
+      "properties": {
+        "name": "Anthropic",
+        "role": "Model lab",
+        "city": "San Francisco"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aqxkywittpkuttd95yyud782x",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1262,
+          51.5332
+        ]
+      },
+      "properties": {
+        "name": "Google DeepMind",
+        "role": "Model lab",
+        "city": "London"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2t92xbhocnk2c9clq014nwuuv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.1484,
+          37.4848
+        ]
+      },
+      "properties": {
+        "name": "Meta",
+        "role": "Model lab",
+        "city": "Menlo Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9zko7onz5vx7hiyz5ykxhacqp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -121.9649,
+          37.3708
+        ]
+      },
+      "properties": {
+        "name": "Nvidia",
+        "role": "Chips",
+        "city": "Santa Clara"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "98xgczvzoad1qwc5baoig2nzd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.0018,
+          24.7741
+        ]
+      },
+      "properties": {
+        "name": "TSMC",
+        "role": "Chips",
+        "city": "Hsinchu"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7mldwnui3wwwdebanclh9u5uj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          5.4042,
+          51.4052
+        ]
+      },
+      "properties": {
+        "name": "ASML",
+        "role": "Chips",
+        "city": "Veldhoven"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7pogu0w3qyrjcvew6rtqmqpio",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          127.4844,
+          37.2569
+        ]
+      },
+      "properties": {
+        "name": "SK Hynix",
+        "role": "Chips",
+        "city": "Icheon"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "23q0418jnviqorizk90l1dkdf",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.1283,
+          47.6423
+        ]
+      },
+      "properties": {
+        "name": "Microsoft",
+        "role": "Cloud",
+        "city": "Redmond"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "31wvofmamdu1zechprds6bsw0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.3387,
+          47.6154
+        ]
+      },
+      "properties": {
+        "name": "Amazon",
+        "role": "Cloud",
+        "city": "Seattle"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "0s93zx10dvtvo93yan9jv76kp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.0841,
+          37.422
+        ]
+      },
+      "properties": {
+        "name": "Alphabet",
+        "role": "Cloud",
+        "city": "Mountain View"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4zue5jh7to2g7hmhansvqtgby",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -97.7244,
+          30.2428
+        ]
+      },
+      "properties": {
+        "name": "Oracle",
+        "role": "Cloud",
+        "city": "Austin"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "b5a09xj4wqmsskkwq4eeunvez",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.315,
+          40.787
+        ]
+      },
+      "properties": {
+        "name": "CoreWeave",
+        "role": "Cloud",
+        "city": "Livingston"
+      }
+    }
+  ]
+}

@@ -168,7 +168,7 @@ test('what git ignores is read with the status, and is what git says it ignores 
 
 test('what only reads, and what the watcher of git’s own folder says, start git only where git’s own files changed', async () => {
   const { repository, git } = await shop('git-starts-seen', 'projects/shop');
-  const hints: (() => void)[] = [];
+  const hints: Array<() => void> = [];
   let told = 0;
   const root = new WatchedRoot(
     repository,
@@ -176,7 +176,9 @@ test('what only reads, and what the watcher of git’s own folder says, start gi
     () => told++,
     undefined,
     (_folder, hint) => {
-      hints.push(() => hint(null));
+      hints.push(() => {
+        hint(null);
+      });
       return () => undefined;
     },
   );
@@ -238,11 +240,11 @@ test('a commit that is asked for again by its whole hash is read once, and its b
   const [first, read] = await startsOf(() => readCommit(repository, hash, 'projects/shop'));
   assert.equal(first, 'containing diff show');
   assert.deepEqual(read?.files, [{ path: 'new.txt', state: ChangeState.ADDED }]);
-  assert.deepEqual(read?.branches, ['main']);
+  assert.deepEqual(read.branches, ['main']);
   git('branch', 'side');
   const [again, same] = await startsOf(() => readCommit(repository, hash, 'projects/shop'));
   assert.equal(again, 'containing');
-  assert.deepEqual([same?.commit, same?.files], [read?.commit, read?.files]);
+  assert.deepEqual([same?.commit, same?.files], [read.commit, read.files]);
   assert.deepEqual(same?.branches, ['main', 'side']);
   /* by a part of its hash it is whatever commit git says that is */
   assert.equal(

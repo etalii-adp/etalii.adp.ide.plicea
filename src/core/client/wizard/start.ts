@@ -42,7 +42,7 @@ import { SOFTWARE } from '../../platform/kind';
 import { NoRecipes, Questions, Recipes } from './recipes.tsx';
 import { Naming } from './naming.tsx';
 import { Left, Named, Summary, Wizard } from './wizard-steps.tsx';
-import { present } from '../../platform/present';
+import { present, nonEmpty } from '../../platform/present';
 import { go, pageReady } from '../common/nav';
 import { reason } from '../common/reason';
 import { FIRST, type Proposal, proposalsOf, proposalsOfAnswers, questionsOf } from './wizard-guide';
@@ -503,7 +503,13 @@ export async function start(): Promise<void> {
       creates: !stops().length,
       named:
         at.id === 'size'
-          ? h(Named, { name: answers.name, refused: nameRefused(), typed: value => typed('name', value) })
+          ? h(Named, {
+              name: answers.name,
+              refused: nameRefused(),
+              typed: value => {
+                typed('name', value);
+              },
+            })
           : null,
       summary: h(Summary, {
         name: answers.name.trim(),
@@ -752,7 +758,7 @@ export async function start(): Promise<void> {
         .join(', ');
     }
     return {
-      what: was?.name.trim() || 'A project without a name',
+      what: nonEmpty(was?.name.trim()) ?? 'A project without a name',
       where: `${of} · left at ${STEPS[waiting?.step ?? 0].label}, ${when}`,
     };
   }

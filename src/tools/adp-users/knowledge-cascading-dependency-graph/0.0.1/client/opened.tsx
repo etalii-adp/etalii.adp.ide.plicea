@@ -109,7 +109,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
       class="cdg-edit"
       defaultValue={name}
       aria-label="Name"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -194,7 +196,11 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
                 together?.report({ pointer: null });
               }
             }}
-            onPointerDownCapture={() => refused && refuse(null)}
+            onPointerDownCapture={() => {
+              if (refused) {
+                refuse(null);
+              }
+            }}
           >
             <svg>
               <Arrow />
@@ -255,14 +261,20 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
                     class={'kn cdg-box' + (selecting.on(`e.${i}`) ? ' on' : '')}
                     data-el={`e.${i}`}
                     title={`${element.name}\n${state.label}: ${why}`}
-                    onDblClick={() => !locked && rename(`e.${i}`)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        rename(`e.${i}`);
+                      }
+                    }}
                   >
                     <button
                       class={'cdg-state' + (element.critical ? ' critical' : '')}
                       data-state={worked.state}
                       aria-label={`${state.label}${element.critical ? ', critical' : ''}. ${locked ? '' : 'Press to make it '}${locked ? '' : element.critical ? 'not critical' : 'critical'}`}
                       title={`${state.label}: ${why}${locked ? '' : element.critical ? '\nPress to make it not critical' : '\nPress to make it critical'}`}
-                      onPointerDown={event => event.stopPropagation()}
+                      onPointerDown={event => {
+                        event.stopPropagation();
+                      }}
                       onDblClick={event => event.stopPropagation()}
                       onClick={event => {
                         event.stopPropagation();

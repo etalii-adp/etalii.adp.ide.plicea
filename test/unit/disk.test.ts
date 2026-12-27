@@ -11,7 +11,8 @@ import { test } from 'node:test';
 import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
 import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
-import { endingOf, kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
+import { endingOf, kindByEnding, type KindOnDisk, type Listed } from '../../src/core/disk/level';
+import { readLevel } from '../../src/core/disk/level-reading';
 import { newDiskName, refusedIn, refusedName, wholeName } from '../../src/core/disk/names';
 import { readSettings, readUserSettings, writeSettings, writeUserSettings } from '../../src/core/disk/write-settings';
 import { isNote, type NoteLine, type Settings, type UserSettings } from '../../src/core/platform/adp-file';
@@ -1136,7 +1137,7 @@ const projectFiles = (): Map<string, string> =>
     ['data/plan.md', '# Plan\n'],
     ['data/setup.sql', '-- before anything\n'],
   ]);
-const sorted = (files: ReadonlyMap<string, string>): [string, string][] =>
+const sorted = (files: ReadonlyMap<string, string>): Array<[string, string]> =>
   [...files].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
 test('a whole project is read from the text of its files: its folders, its files, what is beside them, and what one person set', () => {

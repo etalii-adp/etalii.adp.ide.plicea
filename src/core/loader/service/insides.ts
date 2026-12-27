@@ -3,10 +3,9 @@
 import { allShared, once } from '../set';
 import type { InsideForm } from '../../platform/service/inside';
 import { toolOf } from '../../platform/kind';
+import { joined } from '../../platform/joined';
 
-const INSIDE = once((): Readonly<Record<string, InsideForm<unknown>>> =>
-  Object.assign({}, ...allShared().map(set => set.insides)),
-);
+const INSIDE = once((): Readonly<Record<string, InsideForm<unknown>>> => joined(allShared().map(set => set.insides)));
 
 /* the form of a kind, by its type with or without a version; none for a kind whose document holds no items */
 export function insideFormOf(type: string | undefined): InsideForm<unknown> | undefined {

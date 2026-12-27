@@ -482,7 +482,7 @@ export function useImage(props: ImageShown): DrawnImage {
     }
   };
 
-  const box = shownBox(way === CROP ? {} : (doc as { crop?: Box }), whole);
+  const box = shownBox(way === CROP ? {} : doc, whole);
   return {
     ready,
     /* what the file is where it is no picture that can be shown */

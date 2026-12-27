@@ -257,5 +257,5 @@ await test('a guest sees the picture, and what the guest draws on it reaches the
 
 await browser.close();
 await site.close?.();
-await relay.close?.();
+await relay.close();
 process.exit(failed ? 1 : 0);

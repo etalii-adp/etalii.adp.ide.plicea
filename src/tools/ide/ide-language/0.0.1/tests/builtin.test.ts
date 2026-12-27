@@ -154,7 +154,7 @@ test('it answers what the language offers at a place, of the text as it is shown
     host,
   );
   assert.equal(described?.text, 'line 1 of folder/b.bl');
-  assert.equal(asked.findLast(one => one.what === 'describe')?.text, 'one\ntwo\n');
+  assert.equal(asked.filter(one => one.what === 'describe').at(-1)?.text, 'one\ntwo\n');
   const completed = await call<{ items: ReadonlyArray<{ label: string }> }>(
     said,
     'complete',

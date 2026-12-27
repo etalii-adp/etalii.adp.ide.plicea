@@ -45,7 +45,7 @@ const earlierNode = object((members, at) =>
     maybe(members.link, `${at}.link`, text),
   ),
 );
-const edge = (value: unknown, path: string): Fault =>
+const edge = (value: unknown, path: string): Fault | undefined =>
   Array.isArray(value) && value.length === 2 && value.every(one => Number.isInteger(one))
     ? undefined
     : `${path} is not two places of nodes`;

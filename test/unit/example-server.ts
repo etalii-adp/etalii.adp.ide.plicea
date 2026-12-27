@@ -9,7 +9,6 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import http from 'isomorphic-git/http/node';
-// @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../scripts/own-files.mjs';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
 import { online } from '../../src/core/client/worker/online-class';
@@ -50,7 +49,7 @@ export const exampleArchive = (): Promise<Uint8Array> =>
     const schema = JSON.parse(await readFile('examples/history.schema.json', 'utf8')) as object;
     const history = readHistory(await readFile('examples/history.yaml', 'utf8'), schema);
     const files = new Map<string, Uint8Array>();
-    for (const path of (await ownFiles('examples')) as string[]) {
+    for (const path of await ownFiles('examples')) {
       files.set(path, new Uint8Array(await readFile(join('examples', path))));
     }
     const memory = memoryFs() as unknown as RunnerFs;
@@ -105,7 +104,14 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
     dir: join(folder, REPOSITORY),
     settings: join(folder, 'settings'),
     opens: 'examples/atlas-platform',
-    examples: ['examples/smart-charging-strategy', 'examples/field-service-app'],
+    examples: [
+      'examples/smart-charging-strategy',
+      'examples/field-service-app',
+      'examples/the-ai-wave',
+      'examples/ai-act-check',
+      'examples/one-ocean',
+      'examples/future-generations',
+    ],
     commit: '',
     userPortal: '../',
     start,
@@ -178,7 +184,10 @@ export function pageOf(
       await wire.call(Identity.method.signOut, {});
       signedOut = true;
     },
-    close: () => (wire.close(), control.close()),
+    close: () => {
+      wire.close();
+      control.close();
+    },
   };
 }
 
@@ -202,7 +211,7 @@ export async function exampleServer(
 ): ExampleServerMade {
   const folder = await mkdtemp(join(tmpdir(), 'example-server-'));
   const shown = workerOn(folder, start, options);
-  const pages: ReturnType<typeof pageOf>[] = [];
+  const pages: Array<ReturnType<typeof pageOf>> = [];
   const page = (faults?: Faults, wire: Partial<WireOptions> = {}): ReturnType<typeof pageOf> => {
     const one = pageOf(shown, faults, wire);
     pages.push(one);
@@ -215,7 +224,7 @@ export async function exampleServer(
     repository: join(folder, REPOSITORY),
     page,
     /** a page's storage with what every page reads first, and how often it was told of a change it did not make */
-    async storage(...also: ('icons' | 'wizard')[]): Promise<{ storage: Storage; told: () => number }> {
+    async storage(...also: Array<'icons' | 'wizard'>): Promise<{ storage: Storage; told: () => number }> {
       const storage = new Storage(page().wire);
       let told = 0;
       storage.onForeign(() => {

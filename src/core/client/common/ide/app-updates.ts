@@ -94,7 +94,11 @@ export function followUpdates(settings: () => void): void {
     }
   };
   own.onUpdate(show);
-  void own.update().then(state => state && show(state));
+  void own.update().then(state => {
+    if (state) {
+      show(state);
+    }
+  });
 }
 
 /* how often the app looks for a newer version, in minutes (layered.ts, updates.every) */

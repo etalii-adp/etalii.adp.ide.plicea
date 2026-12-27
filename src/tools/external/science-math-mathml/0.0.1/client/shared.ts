@@ -3,7 +3,8 @@
    caret that moves, a hover, another's pointer) read it once. */
 import { findingsOf } from '../format/findings';
 import { readMml, type MmlFinding, type MmlRead } from '../format/read';
-import { present } from '../../../../../core/platform/present';
+import { edited } from '../format/edit';
+import type { Sheet } from '../../../../libraries/library-math/0.0.1/public';
 
 export interface Read {
   readonly text: string;
@@ -23,16 +24,6 @@ export function readOf(text: string): Read {
   return last;
 }
 
-/** What an error that refused something says. */
-export const saidOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
-/* The keys of what can be selected on a sheet: a card, a step or a frame by its id, and an item of a step's formula
-   by the step, the path to its row and its place there (s…@0.1#2). */
-export const itemKey = (step: string, path: string, at: number): string => `${step}@${path}#${at}`;
-/* The step, path and place a key of a MathML element names, or nothing where it is not one. */
-export function partsOfKey(key: string): { step: string; path: string; at: number } | undefined {
-  const found = /^([^@\s]+)@([^#\s]*)#(\d+)$/.exec(key);
-  return found
-    ? { step: present(found[1], 'found[1]'), path: present(found[2], 'found[2]'), at: Number(found[3]) }
-    : undefined;
-}
+/** The text of a file with its sheet changed by an operation. */
+export const editedSheet = (text: string, operation: (sheet: Sheet) => Sheet): string =>
+  edited(text, sheet => ({ sheet: operation(sheet) })).text;

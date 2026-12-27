@@ -4,6 +4,7 @@ import type { VNode } from 'preact';
 import { Add, Remove, Required, type Item, type Relation } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { viewWith, type Attribute, type EntityActions } from './view';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* types are the data types an attribute can have; locked says that nothing can be changed, and original is the entity
    type a reference stands for */
@@ -128,7 +129,7 @@ export const Entity = ({
                         on.open(entity);
                       }}
                     >
-                      {ico(entity.icon || 'shapes', 'c-purple')}
+                      {ico(nonEmpty(entity.icon) ?? 'shapes', 'c-purple')}
                       {entity.name}
                     </button>
                   </td>

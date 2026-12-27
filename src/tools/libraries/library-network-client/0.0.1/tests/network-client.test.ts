@@ -148,7 +148,7 @@ test('requests are added, copied and moved, and a secret keeps no value in the d
   assert.equal(JSON.stringify(doc).includes('hush'), false);
 });
 test('a message is written as text, hex or base64', () => {
-  assert.deepEqual([...(fromHex('2a 01, 0xff') as Uint8Array)], [0x2a, 1, 0xff]);
+  assert.deepEqual([...fromHex('2a 01, 0xff')], [0x2a, 1, 0xff]);
   assert.equal(new TextDecoder().decode(bytesOf({ value: 'aGk=', as: 'base64' }) as Uint8Array), 'hi');
   assert.throws(() => bytesOf({ value: '2g', as: 'hex' }));
   assert.match(dumped(new Uint8Array([0x68, 0x69, 0])), /68 69 00.*hi\./);

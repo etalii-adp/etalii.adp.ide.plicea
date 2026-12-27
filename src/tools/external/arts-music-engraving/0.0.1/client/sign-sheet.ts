@@ -322,7 +322,11 @@ function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: 
               hint: 'Choose a mark for all of them',
               options: MARKS.map(([one, label]) => [one, label] as const),
               lock: locked,
-              set: value => value && change('Add mark', texts => addMark(texts, froms, value)),
+              set: value => {
+                if (value) {
+                  change('Add mark', texts => addMark(texts, froms, value));
+                }
+              },
             },
           ],
           ...(locked

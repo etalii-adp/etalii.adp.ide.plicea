@@ -313,8 +313,7 @@ export const noteOf = <T extends MindMapDocument | DeepReadonly<MindMapDocument>
   doc: T,
   id: string,
 ): (T extends MindMapDocument ? MindNote : DeepReadonly<MindNote>) | undefined =>
-  doc.notes?.find(note => note.id === id) as
-    (T extends MindMapDocument ? MindNote : DeepReadonly<MindNote>) | undefined;
+  doc.notes?.find(note => note.id === id);
 /* Adds a note where its top left corner is, from the middle of the central topic, and answers its id. */
 export function addNote(
   doc: MindMapDocument,

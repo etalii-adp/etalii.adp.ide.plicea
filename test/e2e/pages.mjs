@@ -51,7 +51,7 @@ const HERO = '<section id="e8cprahihibawgc0u4ve50gny">';
 
 /* A program of its own, with the example open in a repository that holds the components and the applications beside it. change is what a
    test does to the files before they are committed. */
-async function atlas(another, errors, change = () => undefined) {
+async function atlas(another, errors, change = () => Promise.resolve()) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
   for (const name of ['atlas-platform', 'components', ...APPLICATIONS]) {

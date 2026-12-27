@@ -43,7 +43,7 @@ async function onExamples(): Promise<Subject> {
   return {
     call: (method, request, options) => page.wire.call(method, request, options),
     projectId,
-    told: async (): Promise<(SolutionChanges & { revision: number })[]> => {
+    told: async (): Promise<Array<SolutionChanges & { revision: number }>> => {
       for (let seen = -1, since = Date.now(); seen !== events.length && Date.now() - since < TOLD_WITHIN_MS;) {
         seen = events.length;
         await wait(QUIET_MS);

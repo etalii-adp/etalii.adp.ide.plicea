@@ -164,7 +164,10 @@ export const viewWith = ({
                   ],
                   ...colourRows(
                     flow.color,
-                    colour => change(doc => void setColour(doc.flows[at], colour)),
+                    colour =>
+                      change(doc => {
+                        setColour(doc.flows[at], colour);
+                      }),
                     locked,
                     'Of its node',
                   ),
@@ -172,7 +175,10 @@ export const viewWith = ({
                     'Description',
                     typed(
                       flow.description ?? '',
-                      text => void change(doc => void setText(doc.flows[at], 'description', text)),
+                      text =>
+                        void change(doc => {
+                          setText(doc.flows[at], 'description', text);
+                        }),
                       locked,
                       true,
                     ),
@@ -268,20 +274,33 @@ export const viewWith = ({
                 ],
                 ...colourRows(
                   node.color,
-                  colour => change(doc => void setColour(doc.nodes[at], colour)),
+                  colour =>
+                    change(doc => {
+                      setColour(doc.nodes[at], colour);
+                    }),
                   locked,
                   'Grey',
                 ),
                 [
                   'Note',
-                  typed(node.note ?? '', text => void change(doc => void setText(doc.nodes[at], 'note', text)), locked),
+                  typed(
+                    node.note ?? '',
+                    text =>
+                      void change(doc => {
+                        setText(doc.nodes[at], 'note', text);
+                      }),
+                    locked,
+                  ),
                 ],
                 [
                   'Format',
                   {
                     ...typed(
                       node.format ?? '',
-                      text => void change(doc => void setText(doc.nodes[at], 'format', text)),
+                      text =>
+                        void change(doc => {
+                          setText(doc.nodes[at], 'format', text);
+                        }),
                       locked,
                     ),
                     hint: doc.format ? `The diagram's: ${doc.format}` : '{value} stands for the number',
@@ -310,7 +329,10 @@ export const viewWith = ({
                   'Description',
                   typed(
                     node.description ?? '',
-                    text => void change(doc => void setText(doc.nodes[at], 'description', text)),
+                    text =>
+                      void change(doc => {
+                        setText(doc.nodes[at], 'description', text);
+                      }),
                     locked,
                     true,
                   ),

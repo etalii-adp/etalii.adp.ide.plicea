@@ -14,7 +14,9 @@ logsTo((record: LogRecord) => {
     errors.push(`[${record.where}] ${record.words}${record.about ? ` ${JSON.stringify(record.about)}` : ''}`);
   }
 }, 'warn');
-process.on('unhandledRejection', reason => errors.push(`unhandled: ${String((reason as Error)?.stack ?? reason)}`));
+process.on('unhandledRejection', reason =>
+  errors.push(`unhandled: ${String((reason as Error | undefined)?.stack ?? reason)}`),
+);
 
 async function walk(storage: Storage, projectId: string, what: string): Promise<number> {
   let project;
@@ -25,7 +27,7 @@ async function walk(storage: Storage, projectId: string, what: string): Promise<
     if ((e as { code?: string }).code === 'unavailable') {
       return 0;
     }
-    errors.push(`${what}: ${String((e as Error)?.stack ?? e)}`);
+    errors.push(`${what}: ${String((e as Error | undefined)?.stack ?? e)}`);
     return 0;
   }
   const holder = {};
@@ -49,7 +51,7 @@ async function walk(storage: Storage, projectId: string, what: string): Promise<
     await visit(root);
     await project.content.settled();
   } catch (e) {
-    errors.push(`${what}: ${String((e as Error)?.stack ?? e)}`);
+    errors.push(`${what}: ${String((e as Error | undefined)?.stack ?? e)}`);
   } finally {
     project.solution.release(holder);
   }
@@ -69,7 +71,7 @@ try {
       made++;
       items += await walk(storage, project.id, `the project of every recipe of ${size.label}`);
     } catch (e) {
-      errors.push(`the project of every recipe of ${size.label}: ${String((e as Error)?.stack ?? e)}`);
+      errors.push(`the project of every recipe of ${size.label}: ${String((e as Error | undefined)?.stack ?? e)}`);
     }
   }
   for (const one of storage.catalogue.examples) {
@@ -79,7 +81,7 @@ try {
       made++;
       items += await walk(storage, project.id, `a copy of the example ${one.name}`);
     } catch (e) {
-      errors.push(`a copy of the example ${one.name}: ${String((e as Error)?.stack ?? e)}`);
+      errors.push(`a copy of the example ${one.name}: ${String((e as Error | undefined)?.stack ?? e)}`);
     }
   }
   for (const project of storage.projects.list.filter(

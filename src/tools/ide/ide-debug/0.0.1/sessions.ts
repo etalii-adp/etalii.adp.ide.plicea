@@ -260,8 +260,12 @@ async function started(
   const early: Array<[string, unknown]> = [];
   let over = false as boolean;
   const telling: DebugTelling = {
-    told: (event, body) => (session ? heard(session, event, body) : void early.push([event, body])),
-    ended: () => (session ? endOf(session) : void (over = true)),
+    told: (event, body) => {
+      session ? heard(session, event, body) : void early.push([event, body]);
+    },
+    ended: () => {
+      session ? endOf(session) : void (over = true);
+    },
   };
   const launched = await launcher.start(given, host, telling);
   session = {

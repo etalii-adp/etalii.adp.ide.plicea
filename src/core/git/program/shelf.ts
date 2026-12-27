@@ -102,7 +102,11 @@ export function shelvedOf(shelf: Shelf, id: string): Shelved {
 export class KeptShelf {
   private readonly read = new Map<string, Promise<Shelf>>();
 
-  constructor(private readonly folder: (accountId: string) => string) {}
+  private readonly folder: (accountId: string) => string;
+
+  constructor(folder: (accountId: string) => string) {
+    this.folder = folder;
+  }
 
   /* where the patches of a shelved change are */
   patches(accountId: string, id: string): string {

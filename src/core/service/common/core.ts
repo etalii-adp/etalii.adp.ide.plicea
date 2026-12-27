@@ -63,7 +63,7 @@ export class Server {
     this.handlers.set(methodName(method), {
       input: method.input,
       output: method.output,
-      run: run as Handler['run'],
+      run: run,
       afresh,
     });
   }

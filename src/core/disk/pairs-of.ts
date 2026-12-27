@@ -1,5 +1,5 @@
 /* The keys and values a settings file begins with, and why one cannot be read. */
-import { type Node, type YAMLMap, isMap, isScalar } from 'yaml';
+import { type Node, isMap, isScalar } from 'yaml';
 
 /* the line of comment a settings file starts with when a program makes it */
 export const SHARED_HEADER = '# Shared settings of this folder. Committed with the project.';
@@ -39,7 +39,7 @@ export function pairsOf(node: unknown, what: string): Array<[key: string, value:
   if (!isMap(node)) {
     return fail(`${what} is not a set of keys.`);
   }
-  return (node as YAMLMap).items.map(pair => {
+  return node.items.map(pair => {
     if (!isScalar(pair.key) || typeof pair.key.value !== 'string') {
       return fail(`${what} has a key that is not a word.`);
     }

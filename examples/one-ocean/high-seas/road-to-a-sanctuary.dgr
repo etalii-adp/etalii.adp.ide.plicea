@@ -1,0 +1,42 @@
+elements:
+  - { id: aubbpz9l3f97aa7ljye8d8u8z, label: "30% by 2030", x: 0, row: 1, state: todo }
+  - { id: 6hd8iwx7xy6qekxahxp8ndq27, label: "Watch over it", x: 0, row: 5, state: todo }
+  - { id: 78d69p856hehqx593twljyy3s, label: "First protected area", x: 206, row: 2, state: todo }
+  - { id: 2l0ca3azt0fj7nbd9rtd5wnqu, label: Decision, x: 412, row: 2, state: todo }
+  - { id: bc3ie6q0knpwqykt1c033u2z8, label: "Scientists assess it", x: 618, row: 2, state: todo }
+  - { id: crvr9lcze73cba0p6fpt1lewh, label: Consultation, x: 824, row: 3, state: todo }
+  - { id: 2br6moox1njmgnd8ycqqau6mb, label: "Rules of procedure", x: 1030, row: 0, state: todo }
+  - { id: 9c4b8p7st90bxucvdhs0u4h3n, label: "Science body", x: 1030, row: 1, state: todo }
+  - { id: ax1s2bct04lkfyhl2bj4sy696, label: Secretariat, x: 1030, row: 2, state: todo }
+  - { id: 5dpbrxyws8a1yhwi9wld7nwxw, label: Proposal, x: 1030, row: 4, state: todo }
+  - { id: 2iczb9rfpz7kqy67xftml1dsw, label: Budget, x: 1030, row: 6, state: todo }
+  - { id: 3631ji1zohxpqaymh2m8bxh20, label: "First conference", x: 1236, row: 1, state: doing }
+  - { id: 0y81m3faeqeynz7gg9lxfcqiz, label: "Costa Rica Thermal Dome", x: 1442, row: 3, state: doing }
+  - { id: 1k9yye8cg7vns51n7ltrish9b, label: "Salas y Gómez and Nazca", x: 1442, row: 4, state: doing }
+  - { id: 94pa9ghu4bmtdr299ug4a3fzj, label: "Canary and Guinea Currents", x: 1442, row: 5, state: doing }
+  - { id: 9933yaps8gcoetmznm3zzhy8q, label: "Treaty is law", x: 1442, row: 1, state: done }
+  - { id: 2g8tzoea7pjr67oks1vbbu6i5, label: "60 countries join", x: 1648, row: 1, state: done }
+  - { id: 1dz00fakjjnk1o0qth9argjfu, label: "Protect them together?", x: 1236, row: 3, state: todo }
+relations:
+  - { id: 0ftny6b4vs5r5v64cqj6k8ley, from: aubbpz9l3f97aa7ljye8d8u8z, to: 78d69p856hehqx593twljyy3s }
+  - { id: 6hcygmp1yxq8qqiiv8cd2bgbi, from: 6hd8iwx7xy6qekxahxp8ndq27, to: 78d69p856hehqx593twljyy3s }
+  - { id: eai5yiba4fyrdgxyb15kbdc21, from: 6hd8iwx7xy6qekxahxp8ndq27, to: 2iczb9rfpz7kqy67xftml1dsw }
+  - { id: 7pybmm7cv5nf6fwnvktgwi7u1, from: 78d69p856hehqx593twljyy3s, to: 2l0ca3azt0fj7nbd9rtd5wnqu }
+  - { id: bocwipvcyk214xdzg6eqvrlyu, from: 2l0ca3azt0fj7nbd9rtd5wnqu, to: bc3ie6q0knpwqykt1c033u2z8 }
+  - { id: 91b426i2zcpvde79hzud581hi, from: 2l0ca3azt0fj7nbd9rtd5wnqu, to: 2br6moox1njmgnd8ycqqau6mb }
+  - { id: 0axwslf1dnyzu5m7bexpcwwcc, from: bc3ie6q0knpwqykt1c033u2z8, to: crvr9lcze73cba0p6fpt1lewh }
+  - { id: 5dnre65mr2a8x3yd8fkrwb6gu, from: bc3ie6q0knpwqykt1c033u2z8, to: 9c4b8p7st90bxucvdhs0u4h3n }
+  - { id: exy5km5mtfphyowpk919qfsja, from: crvr9lcze73cba0p6fpt1lewh, to: 5dpbrxyws8a1yhwi9wld7nwxw }
+  - { id: 3tspjsxw0qmxiwc3r64crdwvk, from: crvr9lcze73cba0p6fpt1lewh, to: ax1s2bct04lkfyhl2bj4sy696 }
+  - { id: 3va9b1mb7uhxzhgc8p2y9ekz6, from: 2br6moox1njmgnd8ycqqau6mb, to: 3631ji1zohxpqaymh2m8bxh20 }
+  - { id: 8yp4aea3785xfh3qf0vdhyzlm, from: 9c4b8p7st90bxucvdhs0u4h3n, to: 3631ji1zohxpqaymh2m8bxh20 }
+  - { id: 4l0sopior0jwzifb7ejq2fpdd, from: ax1s2bct04lkfyhl2bj4sy696, to: 3631ji1zohxpqaymh2m8bxh20 }
+  - { id: 2nja7xvulm1ktz387jssnu99v, from: 5dpbrxyws8a1yhwi9wld7nwxw, to: 0y81m3faeqeynz7gg9lxfcqiz }
+  - { id: 3dsvmjqcd9i0idxhpw29fz61j, from: 5dpbrxyws8a1yhwi9wld7nwxw, to: 1k9yye8cg7vns51n7ltrish9b }
+  - { id: 9byznqx2usdmhodq4a1wzufof, from: 5dpbrxyws8a1yhwi9wld7nwxw, to: 94pa9ghu4bmtdr299ug4a3fzj }
+  - { id: bodjwivicm9qv6x6xeq74o1og, from: 2iczb9rfpz7kqy67xftml1dsw, to: 3631ji1zohxpqaymh2m8bxh20 }
+  - { id: 4tr5dneemzk2quf3l22zlqpse, from: 3631ji1zohxpqaymh2m8bxh20, to: 9933yaps8gcoetmznm3zzhy8q }
+  - { id: 12flry4mj9avuu36t55bl01yt, from: 9933yaps8gcoetmznm3zzhy8q, to: 2g8tzoea7pjr67oks1vbbu6i5 }
+  - { id: 9xtgk1y2t5837ed9gsp14dg72, from: 1dz00fakjjnk1o0qth9argjfu, to: 0y81m3faeqeynz7gg9lxfcqiz }
+  - { id: aw0ioj1y1hulhppg4vme32fll, from: 1dz00fakjjnk1o0qth9argjfu, to: 1k9yye8cg7vns51n7ltrish9b }
+  - { id: ddbv3m4v8y1iyo1f69xtxr71n, from: 5dpbrxyws8a1yhwi9wld7nwxw, to: 1dz00fakjjnk1o0qth9argjfu }

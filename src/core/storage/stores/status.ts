@@ -48,11 +48,11 @@ export class StatusStore {
   /* reads it again */
   readonly load: () => Promise<void>;
 
-  constructor(
-    link: Link,
-    projectId: string,
-    private readonly solution: SolutionStore,
-  ) {
+  private readonly solution: SolutionStore;
+
+  constructor(link: Link, projectId: string, solution: SolutionStore) {
+    this.solution = solution;
+
     this.call = link.of(projectId);
     this.load = link.snapshots(
       'Status',
@@ -64,7 +64,11 @@ export class StatusStore {
       },
     );
     /* a problem names its item wherever it is: once the item arrived, the problem is there */
-    solution.onArrived(() => this.last && this.take(this.last));
+    solution.onArrived(() => {
+      if (this.last) {
+        this.take(this.last);
+      }
+    });
   }
 
   validate(): Promise<Done> {

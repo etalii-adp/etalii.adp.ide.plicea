@@ -455,7 +455,7 @@ test('what changes a repository is carried out one at a time, and another reposi
 });
 
 test('the program starts another program where it runs git, asks git its version, installs git, opens the browser, starts a coding agent and builds the tools of a clone, and never through a shell', async () => {
-  const sources: [string, string][] = [];
+  const sources: Array<[string, string]> = [];
   const read = async (folder: string): Promise<void> => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
       const at = folder + '/' + entry.name;

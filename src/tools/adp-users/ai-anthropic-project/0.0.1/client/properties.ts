@@ -11,6 +11,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { chosenOf, withChosen } from '../document';
 import { projectsOffered } from './live';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the text of an item's file as the page has it, or undefined while it is read */
 const textOf = (host: ToolHost, item: Item): string | undefined => {
@@ -30,7 +31,7 @@ export function choose(host: ToolHost, item: Item, id: string, name?: string): v
     host.problems.failed(item, 'A project id is one line.');
     return;
   }
-  const chosen = trimmed ? { id: trimmed, name: name?.trim() || trimmed } : null;
+  const chosen = trimmed ? { id: trimmed, name: nonEmpty(name?.trim()) ?? trimmed } : null;
   const doc = withChosen(text, chosen);
   if (doc === text) {
     return;

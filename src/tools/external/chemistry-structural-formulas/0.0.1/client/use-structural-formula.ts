@@ -28,7 +28,7 @@ import {
   wayOfKey,
 } from '../../../../../core/client/common/tool/kit';
 import { edited, readOf, saidOf } from './shared';
-import { perhaps, present } from '../../../../../core/platform/present';
+import { perhaps, present, nonEmpty } from '../../../../../core/platform/present';
 import { type Drawing, drawingOf, fromPlane, snapped } from './geometry';
 import { ERASE, WAYS, type WayOf, elementOfKey, wayOf } from './toolbox';
 import type { Structure } from '../format/model';
@@ -313,7 +313,7 @@ export function useStructuralFormula({
       if (on && !control && !locked && event.key.length === 1) {
         const parts = partsOf(on);
         const element = parts?.what === 'atom' ? elementOfKey(event.key) : undefined;
-        const known = element || /^[123+=-]$/.test(event.key);
+        const known = nonEmpty(element) ?? /^[123+=-]$/.test(event.key);
         if (parts && parts.what !== 'molecule' && known) {
           const target = parts.what === 'atom' ? { atom: on } : { bond: on };
           run(structure => keyedOn(structure, event.key, target, element));
@@ -365,6 +365,15 @@ export function useStructuralFormula({
     const molecules = [...new Set(keys.map(one => partsOf(one)?.molecule).filter((one): one is string => !!one))];
     const single = keys.length === 1 ? partsOf(first) : undefined;
     const linkKey = single?.what === 'molecule' ? single.molecule : single?.id;
+    /* an action that works on the parts and leaves them picked */
+    type Work<More extends unknown[]> = (structure: Structure, keys: readonly string[], ...more: More) => void;
+    const doing =
+      <More extends unknown[]>(work: Work<More>, ...more: More) =>
+      () => {
+        run(structure => {
+          work(structure, keys, ...more);
+        }, pickedOf(keys));
+      };
     return [
       ...(single?.what === 'atom' || single?.what === 'bond'
         ? [
@@ -399,16 +408,12 @@ export function useStructuralFormula({
           {
             label: 'Left to Right',
             icon: 'right',
-            action: () => {
-              run(structure => void flipParts(structure, keys, true), pickedOf(keys));
-            },
+            action: doing(flipParts, true),
           },
           {
             label: 'Top to Bottom',
             icon: 'down',
-            action: () => {
-              run(structure => void flipParts(structure, keys, false), pickedOf(keys));
-            },
+            action: doing(flipParts, false),
           },
         ],
       },
@@ -418,9 +423,7 @@ export function useStructuralFormula({
         disabled: no,
         submenu: [15, 30, 60, 90, 180, -15, -30, -60, -90].map(degrees => ({
           label: degrees > 0 ? `${degrees}° Left` : `${-degrees}° Right`,
-          action: () => {
-            run(structure => void rotateParts(structure, keys, degrees), pickedOf(keys));
-          },
+          action: doing(rotateParts, degrees),
         })),
       },
       {
@@ -435,9 +438,7 @@ export function useStructuralFormula({
         label: 'Fold In Hydrogens',
         icon: 'fold',
         disabled: no,
-        action: () => {
-          run(structure => void hideHydrogens(structure, keys), pickedOf(keys));
-        },
+        action: doing(hideHydrogens),
       },
       '-',
       {
@@ -454,7 +455,9 @@ export function useStructuralFormula({
         icon: 'trash',
         disabled: no,
         action: () => {
-          run(structure => void removeParts(structure, keys), '');
+          run(structure => {
+            removeParts(structure, keys);
+          }, '');
         },
       },
       ...offered(),
@@ -465,7 +468,7 @@ export function useStructuralFormula({
     {
       label: 'Clean Up All',
       icon: 'check',
-      disabled: no || (read.structure.molecules.length ? null : 'There is nothing to clean up.'),
+      disabled: no ?? (read.structure.molecules.length ? null : 'There is nothing to clean up.'),
       action: () => {
         run(structure => {
           for (const molecule of structure.molecules) {

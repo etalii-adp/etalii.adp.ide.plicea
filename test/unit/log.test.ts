@@ -31,7 +31,7 @@ test('a record goes where the records were said to go, from the level that is ke
 
 test('an error that is let go is written down at debug, and gives nothing back', async () => {
   const records = kept('debug');
-  const answer = await Promise.reject(new Error('gone')).catch(ignored('storage/link'));
+  const answer = await Promise.reject<string>(new Error('gone')).catch(ignored('storage/link'));
   assert.equal(answer, undefined);
   assert.equal(records.length, 1);
   assert.equal(records[0].level, 'debug');
@@ -47,7 +47,9 @@ test('a sink that fails stops nothing', () => {
   logsTo(() => {
     throw new Error('the output is closed');
   }, 'debug');
-  assert.doesNotThrow(() => log.error('here', 'said all the same'));
+  assert.doesNotThrow(() => {
+    log.error('here', 'said all the same');
+  });
 });
 
 test('what an error carries beside its message is written, and a value that is no error is written as it is', () => {

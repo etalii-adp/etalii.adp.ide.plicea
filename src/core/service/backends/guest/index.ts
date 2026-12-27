@@ -62,11 +62,10 @@ export class GuestBackend extends GuestWire {
   /* the labels of this guest's own Undo and Redo, as the host last said them */
   private said = { undo: '', redo: '' };
 
-  private constructor(
-    private readonly welcomed: Welcomed,
-    private readonly port: GuestPort,
-    server: GuestServer,
-  ) {
+  private readonly welcomed: Welcomed;
+  private readonly port: GuestPort;
+
+  private constructor(welcomed: Welcomed, port: GuestPort, server: GuestServer) {
     const items = itemsOf(welcomed);
     super(
       server,
@@ -75,6 +74,8 @@ export class GuestBackend extends GuestWire {
         expandedIds: items.slice(0, -1).map(one => one.id),
       }),
     );
+    this.welcomed = welcomed;
+    this.port = port;
   }
   /** The backend of a guest that was let in, whose project holds the drawing as the host sent it. */
   static open(welcomed: Welcomed, port: GuestPort, server: GuestServer): GuestBackend {

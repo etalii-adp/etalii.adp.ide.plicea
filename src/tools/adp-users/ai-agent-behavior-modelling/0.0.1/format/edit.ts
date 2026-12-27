@@ -51,10 +51,11 @@ export const prefixFor = (behavior: Behavior, sibling: AbmNode): string => prefi
    not touched are written back with the ending they had. */
 export class Lines {
   readonly raw: string[];
-  constructor(
-    behavior: Behavior,
-    private readonly eol: string,
-  ) {
+  private readonly eol: string;
+
+  constructor(behavior: Behavior, eol: string) {
+    this.eol = eol;
+
     this.raw = [...behavior.raw];
   }
   private written(line: string): string {

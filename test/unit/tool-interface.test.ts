@@ -95,7 +95,7 @@ const contractText = async (): Promise<string> =>
   ).join('\n');
 
 /* the groups of an interface of contract.ts that is made of groups, by name and the interface of each */
-function groupsOf(contract: string, of: 'ToolHost'): [group: string, type: string][] {
+function groupsOf(contract: string, of: 'ToolHost'): Array<[group: string, type: string]> {
   const text = contract.replace(/\/\*[\s\S]*?\*\//g, '');
   const body = (name: string): string =>
     present(/\{([\s\S]*?)\n\}/.exec(text.slice(text.indexOf(`export interface ${name} `))), 'the value')[1];

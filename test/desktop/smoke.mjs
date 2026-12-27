@@ -69,7 +69,7 @@ try {
     /* the set-up shows a form, not the IDE: a strip of the app's own along the top moves the window */
     const region = await window.evaluate(() => {
       const strip = document.querySelector('.plicea-drag');
-      if (!strip || !strip.getClientRects().length) {
+      if (!strip?.getClientRects().length) {
         return 'missing';
       }
       const style = getComputedStyle(strip);
@@ -116,7 +116,7 @@ try {
 } finally {
   /* an app that does not quit is let go of after ten seconds, so the test ends and says what failed */
   if (app) {
-    await Promise.race([app.close().catch(() => {}), new Promise(done => setTimeout(done, 10_000).unref())]);
+    await Promise.race([app.close().catch(() => undefined), new Promise(done => setTimeout(done, 10_000).unref())]);
   }
   await rm(scratch, { recursive: true, force: true });
 }

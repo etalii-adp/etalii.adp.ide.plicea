@@ -3,6 +3,7 @@
 import { inSentence as sentence } from '../../../storage/rules/names-and-paths';
 import { pageStorage } from './storage';
 import type { Item, KindInfo, KindName, ToolName } from './types';
+import { nonEmpty } from '../../../platform/present';
 
 /* The kinds whose tool is switched off for the project that is open (the "Tools" page of the Settings dialog): their
    tool is not loaded, and an item of such a kind shows as its text, as a kind of no tool here does. */
@@ -37,13 +38,16 @@ export const addable = (kinds: readonly KindName[]): readonly KindName[] => kind
 
 /* a kind by its name; a kind the catalogue does not know shows as a plain file, and one whose tool is switched off as
    a text */
-/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
-export const KINDS = new Proxy({} as Record<KindName, KindInfo>, {
-  get: (_kinds, name) => {
-    const kind = pageStorage().catalogue.kind(String(name));
-    return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
+/* every member is answered by the handler below; the target is never read */
+export const KINDS: Record<KindName, KindInfo> = new Proxy(
+  {},
+  {
+    get: (_kinds, name) => {
+      const kind = pageStorage().catalogue.kind(String(name));
+      return off.has(kind.name) && kind.tool && kind.tool !== 'code' ? { ...kind, tool: 'code', files: false } : kind;
+    },
   },
-});
+);
 /* the kinds an item of which can be started, in the order of the catalogue: the Run menu lists their items */
 export const startedKinds = (): readonly KindName[] =>
   Object.values(pageStorage().catalogue.kinds)
@@ -54,10 +58,13 @@ export const toolKinds = (): readonly KindInfo[] =>
   Object.values(pageStorage().catalogue.kinds)
     .filter(kind => kind.tool && kind.tool !== 'code')
     .sort((one, other) => one.label.localeCompare(other.label));
-/* oxlint-disable-next-line typescript/consistent-type-assertions -- every member is answered by the handler below; the target is never read */
-export const WORD = new Proxy({} as Record<ToolName, string>, {
-  get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
-});
+/* every member is answered by the handler below; the target is never read */
+export const WORD: Record<ToolName, string> = new Proxy(
+  {},
+  {
+    get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
+  },
+);
 
 /* the kinds a level takes: what it says itself, or what every level takes */
 export const acceptsOf = (level: { accepts?: readonly KindName[] }): readonly KindName[] =>
@@ -65,6 +72,6 @@ export const acceptsOf = (level: { accepts?: readonly KindName[] }): readonly Ki
 /* the colour the icon of an item is drawn in: the one that was chosen for it, or else the one of its kind. A file of
    the File System view is of no kind. */
 export const iconColour = (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string =>
-  item.pseudo ? 'muted' : item.colour || KINDS[item.kind].colour;
+  item.pseudo ? 'muted' : (nonEmpty(item.colour) ?? KINDS[item.kind].colour);
 /* a kind's label as it reads inside a sentence */
 export const inSentence = (kind: KindName): string => sentence(KINDS[kind].label);

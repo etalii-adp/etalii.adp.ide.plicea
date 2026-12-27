@@ -3,7 +3,6 @@
    is a page of the program, and nothing else. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error a CommonJS module of the desktop app, without types
 import { isBookmarkFrame, unframed, withoutFrameAncestors } from '../../src/desktop/framing.mjs';
 
 const window = { webContents: { id: 7 } };

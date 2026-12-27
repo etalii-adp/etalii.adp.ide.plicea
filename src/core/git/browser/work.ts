@@ -112,7 +112,7 @@ export function work(r: Repository): Work {
         .map(entry => [entry.path, { mode: entry.mode, oid: entry.oid }]),
     );
   const treeFiles = async (dir: string, commit?: string): Promise<Map<string, Leaf>> =>
-    commit ? filesOf(fs, dir, (await commitOf(dir, commit, new Set())).tree) : new Map<string, Leaf>();
+    commit ? filesOf(at(dir), (await commitOf(dir, commit, new Set())).tree) : new Map<string, Leaf>();
   const exists = (dir: string, path: string) =>
     fs.promises.lstat(`${dir}/${path}`).then(
       () => true,
@@ -177,10 +177,7 @@ export function work(r: Repository): Work {
         const changed =
           committed?.oid !== staged?.oid ||
           (there ? !committed || (await hashOf(dir, path)) !== committed.oid : !!committed);
-        if (
-          changed &&
-          !(after.get(path)?.oid === staged?.oid && there && staged && (await hashOf(dir, path)) === staged.oid)
-        ) {
+        if (changed && !(after.get(path)?.oid === staged?.oid && there && (await hashOf(dir, path)) === staged?.oid)) {
           blocked.push(path);
         }
       }

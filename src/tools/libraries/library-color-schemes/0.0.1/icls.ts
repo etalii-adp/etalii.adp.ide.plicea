@@ -3,6 +3,7 @@
    of it, and the rest is left. */
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
 import { EFFECTS, EDITOR_COLOR_KEYS, INHERITS, type EditorColor, type Held, type Look, type Scheme } from './scheme';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /* the version of the format IntelliJ IDEA writes today */
 const VERSION = '142';
@@ -71,7 +72,7 @@ export function schemeIn(root: XmlElement, wanted: (key: string) => boolean): Sc
   const original = meta && elementsOf(meta).find(one => attributeOf(one, 'name') === 'originalScheme');
   const name = (attributeOf(root, 'name') ?? '').trim();
   return {
-    name: name.startsWith('_@user_') ? (original && textOf(original).trim()) || name.slice(7) : name,
+    name: name.startsWith('_@user_') ? (nonEmpty(original && textOf(original).trim()) ?? name.slice(7)) : name,
     ...(parent ? { parent } : {}),
     colors,
     attributes: attributes ? attributesIn(attributes, wanted) : {},

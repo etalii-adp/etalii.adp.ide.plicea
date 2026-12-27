@@ -15,11 +15,11 @@ import { ENDED, OUTPUTS, STARTED, scriptOutput, type WorkEnded, type WorkStarted
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
 /** What is done to an item now. */
-export type Doing = 'install' | 'build' | 'test' | 'run' | null;
+export type Doing = 'install' | 'build' | 'test' | 'run';
 
 /** What a page knows of the runs of one item. */
 export interface NodeState {
-  readonly doing: Doing;
+  readonly doing: Doing | null;
   /* the script that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;

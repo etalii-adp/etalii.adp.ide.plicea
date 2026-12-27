@@ -15,7 +15,7 @@ import {
 } from '../format/turtle';
 import { readTurtle } from '../format/read-turtle';
 import { rewritten } from '../format/write';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { PARENT_OF, shortName, shownName } from './ontology-parts';
 
 /** An ontology while it is changed: the text it was read from, and its triples as they are now. */
@@ -26,7 +26,11 @@ export class Editing {
   readonly renamed = new Map<string, string>();
   private made = 0;
 
-  constructor(readonly before: string) {
+  readonly before: string;
+
+  constructor(before: string) {
+    this.before = before;
+
     this.ontology = ontologyOf(readTurtle(before));
     const fault = this.ontology.turtle.fault;
     if (fault) {
@@ -266,7 +270,7 @@ export function removeEntity(editing: Editing, value: string): void {
     }
     seen.add(node.v);
     const naming = editing.triples.find(one => one.o.t === 'blank' && one.o.v === node.v);
-    return naming && naming.s.t === 'blank' ? topOf(naming.s, seen) : node;
+    return naming?.s.t === 'blank' ? topOf(naming.s, seen) : node;
   };
   for (const one of editing.triples) {
     if (one.s.t === 'blank' && (sameTerm(one.o, term) || one.p === value)) {
@@ -311,7 +315,7 @@ export function setAnnotation(
   value: string,
   language?: string,
 ): void {
-  const lang = language?.trim().toLowerCase() || undefined;
+  const lang = nonEmpty(language?.trim().toLowerCase());
   const same = (term: Term): boolean => term.t === 'literal' && (term.lang ?? '') === (lang ?? '');
   const values = editing.triples.filter(one => one.p === property && sameTerm(one.s, subject));
   const replaced = values.some(one => same(one.o))

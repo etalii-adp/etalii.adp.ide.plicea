@@ -4,6 +4,7 @@
 import { escapeHtml } from '../../../../../core/client/common/tool/kit';
 import { elementClass, type Language, type TextGrammar } from '../../../../../core/platform/client/language';
 import { piecesOf } from './pieces';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the keywords of a language, as what marks them in a line that has its strings and numbers marked already */
 const keywordsOf = (language: Language): RegExp =>
@@ -55,7 +56,7 @@ export function highlight(source: string, language?: Language): string {
       if (keywords) {
         code = code.replace(
           keywords,
-          (_all, span?: string, word?: string) => span || `<span class="kw">${word}</span>`,
+          (_all, span?: string, word?: string) => nonEmpty(span) ?? `<span class="kw">${word}</span>`,
         );
       }
       return `<div>${code}${comment ? `<span class="cm">${escapeHtml(comment)}</span>` : ''}</div>`;

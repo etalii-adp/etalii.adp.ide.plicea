@@ -49,7 +49,7 @@ export const viewWith =
   }): Tool =>
   (area, entity, host) => {
     const model = present(entity.parent, 'entity.parent');
-    const siblings = model.children || [];
+    const siblings = model.children ?? [];
     const attributes = entity.attributes ?? [];
     const required = entity.required ?? attributes.map((_, i) => i < 2);
     /* the ontology it is defined in, by its name: an ontology is the tool this one is made of (needs, tool.ts) */
@@ -91,8 +91,8 @@ export const viewWith =
         }),
         types,
         locked: !!host.hierarchy.readOnlyBy(entity) || !!entity.definedIn,
-        original: definedIn && (definedIn.children || []).find(child => child.name === entity.name && !child.definedIn),
-        relations: (model.relations || []).filter(
+        original: definedIn && (definedIn.children ?? []).find(child => child.name === entity.name && !child.definedIn),
+        relations: (model.relations ?? []).filter(
           rel => (rel[0] === entity || rel[1] === entity) && siblings.includes(rel[0]) && siblings.includes(rel[1]),
         ),
         on: {

@@ -40,7 +40,7 @@ test('its menu starts with what is done with the new version, from the version o
   holder.window = { pliceaApp: { platform: 'win32', run: (command: string) => ran.push(command) } };
   const settings: string[] = [];
   const menu = lines(
-    updateMenu(state({}), { settings: () => settings.push('updates'), later: () => {}, skip: () => {} }),
+    updateMenu(state({}), { settings: () => settings.push('updates'), later: () => undefined, skip: () => undefined }),
   );
   assert.deepEqual(
     menu.map(line => line.label),
@@ -64,20 +64,25 @@ test('its menu starts with what is done with the new version, from the version o
   assert.deepEqual(settings, ['updates']);
   const skipped: string[] = [];
   lines(
-    lines(updateMenu(state({}), { settings: () => {}, later: () => {}, skip: () => skipped.push('skip') }))[2]
-      .submenu ?? [],
+    lines(
+      updateMenu(state({}), { settings: () => undefined, later: () => undefined, skip: () => skipped.push('skip') }),
+    )[2].submenu ?? [],
   )[0].action?.();
   assert.deepEqual(skipped, ['skip']);
 });
 
 test('while it is downloaded the first line says how far, and once it is in it restarts to put it in place', () => {
   const downloading = lines(
-    updateMenu(state({ state: 'downloading', percent: 30 }), { settings: () => {}, later: () => {}, skip: () => {} }),
+    updateMenu(state({ state: 'downloading', percent: 30 }), {
+      settings: () => undefined,
+      later: () => undefined,
+      skip: () => undefined,
+    }),
   )[0];
   assert.equal(downloading.label, 'Downloading Update');
   assert.ok(downloading.disabled);
   const ready = lines(
-    updateMenu(state({ state: 'ready' }), { settings: () => {}, later: () => {}, skip: () => {} }),
+    updateMenu(state({ state: 'ready' }), { settings: () => undefined, later: () => undefined, skip: () => undefined }),
   )[0];
   assert.equal(ready.label, 'Restart to Update');
   assert.equal(ready.primary, true);

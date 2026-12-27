@@ -81,11 +81,15 @@ export class Session {
   private writing = false;
   private readonly told = new Set<(refused: boolean) => void>();
 
-  constructor(
-    private host: ToolHost,
-    private item: Item,
-    private readonly making: Making,
-  ) {}
+  private host: ToolHost;
+  private item: Item;
+  private readonly making: Making;
+
+  constructor(host: ToolHost, item: Item, making: Making) {
+    this.host = host;
+    this.item = item;
+    this.making = making;
+  }
 
   /** Told whenever what shows is another; refused where that is because a change was not made. */
   watch(tell: (refused: boolean) => void): () => void {

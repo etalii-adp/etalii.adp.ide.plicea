@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import { Storage, type Problem } from '../../src/core/storage';
 import { userTools } from '../../src/core/loader/set';
 import type { FolderChecks } from '../../src/core/platform/service/statement';
-import { present } from '../../src/core/platform/present';
+import { present, nonEmpty } from '../../src/core/platform/present';
 import { until } from '../support/real-files';
 import { adp, commit, tempFolder, write } from './on-disk';
 import { CODE, page, PASSWORD, program, SILENT } from './program';
@@ -49,7 +49,7 @@ async function shop(more: Record<string, string> = {}) {
   const done = (what: string, is: () => boolean) => until(what, () => checked()?.state === 'checked' && is());
   const found = (): Problem[] =>
     project.status.problems.filter(
-      one => one.toolCode || /note is wrong|holds none|could not be checked/.test(one.message),
+      one => nonEmpty(one.toolCode) ?? /note is wrong|holds none|could not be checked/.test(one.message),
     );
   const changed = (...paths: string[]) => workspace.opened.changed(project.info.id, paths);
   const typed = async (path: string, text: string): Promise<void> => {
@@ -84,7 +84,7 @@ test('a finding is listed on the file it is in, at its place and with its code, 
     ['error', 'more.txt is not there.', 'NOTE1', ['notes/notes.txt'], 2, 5],
   );
   assert.deepEqual(missing?.action, { label: 'Open as Text', path: 'notes/notes.txt' });
-  assert.equal(missing?.disables, false);
+  assert.equal(missing.disables, false);
   assert.deepEqual([wrong?.severity, wrong?.line, wrong?.toolCode], ['warning', 3, undefined]);
   assert.deepEqual([none?.item.id, none?.paths, none?.action], [item.id, [], undefined]);
   assert.deepEqual(checked(), { state: 'checked', errors: 1, warnings: 2, missing: ['more.txt'], by: 'Notes 1.0' });

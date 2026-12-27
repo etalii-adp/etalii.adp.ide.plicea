@@ -22,8 +22,14 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
           }),
         ),
       watch: (folder, changed) => {
-        const watcher = watch(folder, (_event, name) => name && changed([String(name)]));
-        return () => watcher.close();
+        const watcher = watch(folder, (_event, name) => {
+          if (name) {
+            changed([String(name)]);
+          }
+        });
+        return () => {
+          watcher.close();
+        };
       },
     },
     run: () => Promise.resolve({ code: 0, out: '{}', err: '' }),

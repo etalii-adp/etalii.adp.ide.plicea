@@ -100,7 +100,7 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
       [look[key]] = values;
     }
   }
-  return { has, look: look as Look };
+  return { has, look: look };
 }
 /* The objects that are named get another pen type, stroke type, size, colour or fill, and a text another font, size
    of its letters, weight, alignment, or is italic or upright (FR-014, FR-017, FR-030, FR-033): each what it has of

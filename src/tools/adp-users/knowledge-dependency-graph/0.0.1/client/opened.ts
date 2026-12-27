@@ -47,8 +47,7 @@ const upgrading =
     }, pick);
 
 /* the document as it shows: the one of now */
-const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<DependencyDocument> =>
-  current(doc) as DeepReadonly<DependencyDocument>;
+const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<DependencyDocument> => current(doc);
 
 /* a number typed in a field: a number this graph can place a node at, or nothing */
 const numberOf = (text: string, whole: boolean): number | undefined => {

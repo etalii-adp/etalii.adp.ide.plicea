@@ -236,7 +236,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
        ide-properties, ide-problems and ide-console, whose tools say what of an output a guest may look at: the guest's page is given those parts alone */
     parts: PARTS.filter(
       one =>
-        one.toolbox || one.problems || one.drawn?.some(({ window }) => window === 'properties' || window === 'console'),
+        one.toolbox ?? one.problems ?? one.drawn?.some(({ window }) => window === 'properties' || window === 'console'),
     ),
     ...(scoped ? { itemMenu: () => [], opens: (item: Item) => scoped.opens(item.id) } : {}),
   };

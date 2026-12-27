@@ -303,7 +303,7 @@ export function drawBand(
     room.removeEventListener('pointermove', move);
     room.removeEventListener('pointerup', up);
     room.removeEventListener('pointercancel', cancel);
-    (frame as HTMLDivElement | null)?.remove();
+    frame?.remove();
   };
   const cancel = (): void => {
     stop();

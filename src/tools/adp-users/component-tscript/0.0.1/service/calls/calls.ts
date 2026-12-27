@@ -99,10 +99,10 @@ async function buildable(host: ToolServiceHost, doing: 'install' | 'build'): Pro
   if (!host.offered.processes) {
     return { why: 'Building needs Plicea on your own computer' };
   }
-  if (!host.where || host.where.fixed) {
+  const folder = host.where?.fixed ? undefined : host.where?.file;
+  if (folder === undefined) {
     return { why: 'It is linked at a fixed version and cannot be changed' };
   }
-  const { file: folder } = host.where;
   const io = host.io(declared);
   const text = await io.files.read(`${folder}${folder.includes('\\') ? '\\' : '/'}package.json`).then(
     bytes => new TextDecoder().decode(bytes),

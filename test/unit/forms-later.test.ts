@@ -37,10 +37,7 @@ test('a form and a reader come the first time a document of their kind is read',
     'withForm.find(one => one.type === type)',
   );
   const identity = { header: [], kind: `${type}@0.0.1`, id: 'a1', name: 'One' };
-  const text = present(brings.form, 'brings.form').write(
-    identity as never,
-    present(brings.form, 'brings.form').empty() as never,
-  );
+  const text = present(brings.form, 'brings.form').write(identity, present(brings.form, 'brings.form').empty());
   const before = readDocument(text);
 
   /* asking for one form brings the form of files that name no kind with it */

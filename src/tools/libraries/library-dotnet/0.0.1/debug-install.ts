@@ -9,6 +9,7 @@
 import { programNamed } from '../../../../core/platform/programs';
 import { ToolFetchable, type ToolFound, type ToolFoundHost } from '../../../../core/platform/service/tool-call';
 import type { ToolCallIo, ToolDeclaring } from '../../../../core/platform/service/tool-service';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /** Where netcoredbg's releases are, for a person who gets it themselves. */
 export const DEBUGGER_RELEASES = 'https://github.com/Samsung/netcoredbg/releases';
@@ -38,7 +39,7 @@ export const debuggerVersion = (written: string): string =>
   /debugger\s+(\S+)/i.exec(written.split(/\r?\n/)[0] ?? '')?.[1] ?? '';
 
 const said = (ran: { code: number; out: string; err: string }): string =>
-  (ran.err || ran.out).trim().split(/\r?\n/).pop() || `it ended with exit code ${ran.code}`;
+  nonEmpty((ran.err || ran.out).trim().split(/\r?\n/).pop()) ?? `it ended with exit code ${ran.code}`;
 
 /* downloads the release's file into the folder and unpacks it there; answers the program that was unpacked */
 async function fetched(io: ToolCallIo, folder: string, asset: string): Promise<string> {

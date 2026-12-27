@@ -223,7 +223,7 @@ await test('a map that is zoomed in and out, also again before the tiles of the 
     await page.unroute('https://tile.openstreetmap.org/**');
     await page.route('https://tile.openstreetmap.org/**', async route => {
       await new Promise(next => setTimeout(next, 500));
-      return route.fulfill({ contentType: 'image/png', body: PIXEL }).catch(() => {});
+      return route.fulfill({ contentType: 'image/png', body: PIXEL }).catch(() => undefined);
     });
     /* At every frame a grid of places on the map is looked at: each must lie on a tile that has come and shows. A tile
        that is drawn anew, or a level that goes before the next has come, leaves a place bare: the flicker. */
@@ -532,7 +532,9 @@ const layersDraw = (page, expected, within = 3000) =>
       expected,
       { timeout: within },
     )
-    .catch(async () => equal(await page.evaluate(perLayer), expected, 'how many features each layer draws'));
+    .catch(async () => {
+      equal(await page.evaluate(perLayer), expected, 'how many features each layer draws');
+    });
 const layerNames = async page => (await page.locator('#doc #gm-layers .gm-called').allInnerTexts()).join();
 const problems = page => page.locator('[data-panel="problems"] .prb > button');
 const GRID = 'data-analysis/maps/grid-map.gmap';

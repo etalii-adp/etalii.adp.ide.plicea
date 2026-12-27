@@ -420,7 +420,7 @@ await test('an element is added from the table and the Toolbox, changed in the P
           .filter(
             one =>
               (one.scrollTop || one.scrollLeft) &&
-              (one.closest('#doc') || one.contains(document.querySelector('#doc'))),
+              (one.closest('#doc') ?? one.contains(document.querySelector('#doc'))),
           )
           .map(one => one.className),
       ),

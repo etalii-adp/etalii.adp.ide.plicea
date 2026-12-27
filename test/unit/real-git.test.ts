@@ -1209,7 +1209,7 @@ test('an update fetches and then merges or rebases, with local changes set aside
   await pushed('projects/shop/docs/theirs.md', '# Theirs\n\nMore.\n', 'More of theirs');
   /* a window that reads meanwhile is told what is changed at that moment, which the change that is set aside is
      not: it is back in its changelist all the same */
-  let going = true;
+  let going = true as boolean;
   const rebasing = call(Git.method.update, { projectId, how: UpdateHow.REBASE }).finally(() => (going = false));
   while (going) {
     await read();
@@ -1322,7 +1322,7 @@ test('a push says what goes out before it goes, sends it, makes a new branch on 
   const { call, projectId, id, read, told, close } = await opened(folder);
   const there = gitIn(remote);
   const at = (where: Terminal, name: string): string => where('rev-parse', name).trim();
-  const far = async (): Promise<(string | number)[]> =>
+  const far = async (): Promise<Array<string | number>> =>
     (root => [root.branch, root.upstream, root.ahead, root.behind])((await read()).roots[0]);
   /* what would go out: the commits by the first line of their message, each with the files of the project it
      changed */

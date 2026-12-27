@@ -70,7 +70,9 @@ const breakpoints = (): Breakpoints | null => {
     const name = `debug-breakpoints-${root}`;
     held = {
       root,
-      breakpoints: new Breakpoints(reach.looks.get(name), (kept: Kept | null) => reach.looks.set(name, kept)),
+      breakpoints: new Breakpoints(reach.looks.get(name), (kept: Kept | null) => {
+        reach.looks.set(name, kept);
+      }),
     };
   }
   return held.breakpoints;
@@ -162,20 +164,28 @@ function heard(event: DebugEvent): void {
   switch (event.type) {
     case 'stopped':
       return void stopped(event.thread, event.reason, event.text);
-    case 'resumed':
-      return show({ state: 'running', reason: undefined, frames: [], frame: undefined, scopes: [], opened: new Map() });
-    case 'output':
-      return one.output.write(event.text, event.err);
+    case 'resumed': {
+      show({ state: 'running', reason: undefined, frames: [], frame: undefined, scopes: [], opened: new Map() });
+      return;
+    }
+    case 'output': {
+      one.output.write(event.text, event.err);
+      return;
+    }
     case 'breakpoint': {
       const lines = one.verified.get(event.address) ?? new Map<number, boolean>();
       lines.set(event.line, event.verified);
       one.verified.set(event.address, lines);
-      return marked();
+      marked();
+      return;
     }
     case 'ended':
       one.output.ended(event.code);
       one.off();
-      return show({ state: 'ended', frames: [], frame: undefined, scopes: [], opened: new Map(), threads: [] });
+      {
+        show({ state: 'ended', frames: [], frame: undefined, scopes: [], opened: new Map(), threads: [] });
+        return;
+      }
   }
 }
 
@@ -304,7 +314,8 @@ export async function toggleVariable(reference: number): Promise<void> {
   const opened = new Map(one.shown.opened);
   if (opened.has(reference)) {
     opened.delete(reference);
-    return show({ opened });
+    show({ opened });
+    return;
   }
   try {
     const variables = await one.connection.variables(reference);
@@ -330,7 +341,8 @@ export async function toggleScope(reference: number): Promise<void> {
   const scopes = [...one.shown.scopes];
   if (scope.variables) {
     scopes[at] = { scope: scope.scope };
-    return show({ scopes });
+    show({ scopes });
+    return;
   }
   try {
     const variables = await one.connection.variables(reference);

@@ -14,6 +14,7 @@ import { forgetKept, type Reading } from './live';
 import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
 import { viewWith, type ProjectProps, SOURCES, useConversation, useShown, usePrompt } from './opened';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: string) => void }): VNode =>
   part.kind === 'text' ? (
@@ -126,11 +127,10 @@ const Conversation = (props: { host: ToolHost; item: Item; reading: Reading }): 
       <div class="cp-msgs">
         {!thread ? (
           <p class="cp-hint">
-            {reading.missing
-              ? reading.missing
-              : reading.fresh
+            {nonEmpty(reading.missing) ??
+              (reading.fresh
                 ? 'This project has no threads yet.'
-                : (reading.problems.get('threads')?.message ?? 'Reading the threads')}
+                : (reading.problems.get('threads')?.message ?? 'Reading the threads'))}
           </p>
         ) : null}
         {thread && !said ? <p class="cp-hint">Reading the conversation</p> : null}

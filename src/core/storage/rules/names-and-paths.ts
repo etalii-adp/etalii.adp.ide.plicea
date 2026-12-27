@@ -1,5 +1,5 @@
 /* How an item is named on the disk, and the path a name gives. */
-import { present } from '../../platform/present';
+import { present, nonEmpty } from '../../platform/present';
 
 /* the files a folder has beside its elements: its settings, what a person set for themselves, and what a tool keeps to
    show it faster */
@@ -104,7 +104,7 @@ export const wrapsFolder = (files: readonly string[]): boolean =>
   !!files[0] && (files[0].startsWith('*') || files[0].startsWith('./'));
 /* the name an element has on disk: the one it was given, or one made from its name */
 export const diskOf = (element: Element): string =>
-  element.file ||
+  nonEmpty(element.file) ??
   (element.folder || element.kept.files.length ? slug(element.name) : slug(element.name) + element.kept.suffix);
 
 /* one form of an item, as a rule needs it: how its parent is found, how it reads as an element, where its root is,

@@ -111,8 +111,7 @@ test('the Properties of a marked note say what it is, where it is written, and e
   );
   assert.equal(note.title, 'Note');
   /* a row's value, whether it is shown as words or in a field that edits it */
-  const shown = (row: unknown): unknown =>
-    row && typeof row === 'object' && 'field' in row ? (row as { field: unknown }).field : row;
+  const shown = (row: unknown): unknown => (row && typeof row === 'object' && 'field' in row ? row.field : row);
   const rows = (sheet: typeof note): Record<string, unknown> =>
     Object.fromEntries(
       sheet.groups.flatMap(group => (group ? group[1] : [])).map(([label, row]) => [label, shown(row)]),

@@ -4,16 +4,16 @@ import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { Across } from './across.tsx';
 import { ChangedWords } from './changed-words.tsx';
-import { type DiffShown, type DiffActions, type Line, first, marked } from './diff-shared';
+import { type DiffShown, type DiffActions, type DiffLine, first, marked } from './diff-shared';
 import { present } from '../../../../platform/present';
 import { REGION } from '../../tool/kit';
 
-const LineNumber = ({ line, kind }: { line: Line; kind: string }): VNode => (
+const LineNumber = ({ line, kind }: { line: DiffLine | undefined; kind: string }): VNode => (
   <td class={'no' + (line ? ' ' + kind : ' none')}>{line?.number ?? ''}</td>
 );
 
 /* side by side a text is moved across by the scrollbar under its side, in a span of its own */
-const Text = ({ line, kind }: { line: Line; kind: string }): VNode => (
+const Text = ({ line, kind }: { line: DiffLine | undefined; kind: string }): VNode => (
   <td class={'tx' + (line ? ' ' + kind : ' none')}>
     {line ? (
       <span class="ac">

@@ -31,7 +31,7 @@ const MOST_FOUND = 500;
 /* what the compiler was handed last of each folder */
 const handed = new Map<string, { token: string; held: Map<string, string> }>();
 
-async function heldAt(folder: CheckedFolder, path: string): Promise<Held> {
+async function heldAt(folder: CheckedFolder, path: string): Promise<Held | null> {
   const text = await folder.read(path);
   if (text === undefined) {
     return null;
@@ -66,7 +66,7 @@ export async function checkTypeScript(folder: CheckedFolder): Promise<TypeScript
   const last = handed.get(folder.item);
   handed.delete(folder.item);
   /* what every path holds that this check read, and what the compiler was handed of it */
-  const now = new Map<string, Held>();
+  const now = new Map<string, Held | null>();
   const read = async (paths: Iterable<string>): Promise<void> => {
     await Promise.all(
       [...new Set(paths)].map(async path => {

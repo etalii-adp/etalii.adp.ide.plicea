@@ -75,12 +75,17 @@ export class SetUp {
      accounts of the user portal says it; it answers whether it wrote anything */
   fill: (data: DataFolder) => Promise<boolean> = () => Promise.resolve(false);
 
-  private constructor(
-    private readonly file: string,
-    readonly accounts: Accounts,
-    readonly offered: string,
-    private readonly newId: () => string,
-  ) {}
+  private readonly file: string;
+  readonly accounts: Accounts;
+  readonly offered: string;
+  private readonly newId: () => string;
+
+  private constructor(file: string, accounts: Accounts, offered: string, newId: () => string) {
+    this.file = file;
+    this.accounts = accounts;
+    this.offered = offered;
+    this.newId = newId;
+  }
 
   /* what the system's data folder says of the set-up; `passwordCost` as Accounts has it, smaller where nobody types
      the password (the online version) */

@@ -61,7 +61,9 @@ async function keyShown(page) {
         done(performance.now() - start);
       });
       watch.observe(at, { subtree: true, characterData: true, childList: true });
-      setTimeout(() => done(Infinity), 3000);
+      setTimeout(() => {
+        done(Infinity);
+      }, 3000);
     });
   });
   await page.keyboard.type('x');

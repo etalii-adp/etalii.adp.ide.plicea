@@ -100,7 +100,7 @@ interface RoslynSaid {
   readonly FixAllFlavors?: readonly string[];
 }
 const commandOf = (action: LanguageAction): { command?: string; arguments?: readonly RoslynSaid[] } =>
-  (action.command ?? {}) as { command?: string; arguments?: readonly RoslynSaid[] };
+  action.command ?? {};
 
 /** The ways a way of Roslyn stands for: those of a group, or the reaches of a way that puts all of a kind right. */
 export function nested(action: LanguageAction): readonly LanguageAction[] | undefined {
@@ -180,5 +180,7 @@ export const said: LanguageSaid = {
 export const tool = {
   calls: languageCalls(said),
   found: { [SETTING.program]: languageFound(program), [SETTING.dotnet]: languageFound(dotnet) },
-  dispose: () => languageDisposed(said),
+  dispose: () => {
+    languageDisposed(said);
+  },
 } satisfies ToolService;

@@ -224,7 +224,7 @@ function objectOfValue(value: unknown, was: boolean): TableObject | undefined {
     return withWas({
       id,
       t,
-      ...(members.activeView !== undefined ? { activeView: members.activeView as string } : {}),
+      ...(members.activeView !== undefined ? { activeView: members.activeView } : {}),
     });
   }
   if (t !== 'p' && t !== 'v' && t !== 'r') {
@@ -274,7 +274,7 @@ export const TABLE_LINES: Lines<TableObject> = {
   merged: (held, incoming) => {
     const { was, ...object } = incoming;
     if (!was || held === incoming) {
-      return object as TableObject;
+      return object;
     }
     const next: Members = { ...held };
     delete next.was;
@@ -340,7 +340,7 @@ export function tableSharedOf(
   before?: TableShared,
 ): TableShared {
   const was = new Map(
-    (before?.objects ?? []).flatMap(object => ('order' in object ? [[object.id, object.order as number]] : [])),
+    (before?.objects ?? []).flatMap(object => ('order' in object ? [[object.id, object.order]] : [])),
   );
   const objects: TableObject[] = [
     { id: TABLE_ID, t: 't', ...(doc.activeView !== undefined ? { activeView: doc.activeView } : {}) },

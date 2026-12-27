@@ -30,6 +30,7 @@ import {
   placesOf,
   wayOf,
 } from './calls';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /* ---- the calls -------------------------------------------------------------------------------------------------- */
 
@@ -39,7 +40,7 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
   /* how an answer is said to the agent: in its words, and where it holds nothing, why, where that is because the
      language service does not run (FR-042) */
   const orWhyNot = <R>(words: (answer: R) => string | undefined, nothing: string) => ({
-    said: (answer: R): string => words(answer) || nothing,
+    said: (answer: R): string => nonEmpty(words(answer)) ?? nothing,
     saidWith: async (answer: R, _: unknown, host: ToolServiceHost): Promise<string> => {
       const told = words(answer);
       if (told) {

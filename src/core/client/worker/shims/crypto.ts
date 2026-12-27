@@ -32,7 +32,7 @@ const hashing = (made: { update: (bytes: Uint8Array) => void; digest: () => Uint
     },
     digest: ((encoding?: 'hex' | 'base64' | 'base64url') => {
       const bytes = Buffer.from(made.digest());
-      return encoding ? bytes.toString(encoding as BufferEncoding) : bytes;
+      return encoding ? bytes.toString(encoding) : bytes;
     }) as Hashing['digest'],
   };
   return it;

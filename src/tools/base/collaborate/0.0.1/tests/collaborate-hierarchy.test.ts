@@ -129,7 +129,7 @@ function page(at: Tree) {
     },
     writeCanvas: (level, _before, after) => {
       written.push(after);
-      at.canvases.set(level.id, JSON.parse(JSON.stringify(after)));
+      at.canvases.set(level.id, JSON.parse(JSON.stringify(after)) as typeof after);
       return Promise.resolve();
     },
     /* one thing is wrong with every item that is asked for */

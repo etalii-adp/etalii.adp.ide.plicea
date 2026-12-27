@@ -5,7 +5,7 @@
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { JsonKind, SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 export type { JsonKind };
-import type { Lines, Shared, SharedObject } from '../../../../ide/ide-collaboration/0.0.1/public';
+import type { Shared, SharedObject } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 
 /* The shared form of a kind whose document is JSON, from what the kind says of it. */
@@ -16,7 +16,7 @@ export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): Share
     kind: kind.kind,
     fileKind: kind.fileKind,
     called: kind.called,
-    lines: kind.lines as unknown as Lines,
+    lines: kind.lines,
     sharedOf: (doc, before) => kind.sharedOf(documentOf(doc), before as Shared<O> | undefined),
     docOf: shared => kind.docOf(shared as Shared<O>),
     ...(kind.rewrite

@@ -96,7 +96,7 @@ export function setAt(text: string, path: Path, value: Plain, all = false): stri
     const at = startOf(item);
     return held(text, splice(text, at, endOf(text, item), entry(value, columnOf(text, at))), expected);
   }
-  const map = parent as YAMLMap;
+  const map = parent;
   const pair = pairOf(map, key);
   if (pair) {
     const name = pair.key as Node;
@@ -174,7 +174,7 @@ export function removeAt(text: string, path: Path): string {
     const [from, to] = linesOfEntry(text, parent, Number(key));
     return held(text, splice(text, from, to, ''), expected);
   }
-  const map = parent as YAMLMap;
+  const map = parent;
   const at = map.items.findIndex(pair => keyText(pair) === String(key));
   const pair = map.items[at];
   const start = startOf(pair.key as Node);

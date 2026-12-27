@@ -20,7 +20,8 @@ export function steps(here) {
   const npm = args => {
     const script = process.env.npm_execpath;
     if (script && /\.[cm]?js$/.test(script)) {
-      return node([script, ...args]);
+      node([script, ...args]);
+      return;
     }
     const ran = runProgram('npm', args, { cwd: here, stdio: 'inherit' });
     if (ran.error) {

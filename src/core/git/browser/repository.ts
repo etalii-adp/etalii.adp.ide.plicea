@@ -65,11 +65,16 @@ export interface Leaf {
 /* the tree with no file in it, as every git knows it without keeping it: what a commit without a parent is compared with */
 export const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
-/* The files of a commit's tree, by path, below a folder of it. */
-export async function filesOf(fs: RunnerFs, dir: string, oid: string, within = ''): Promise<Map<string, Leaf>> {
+/* The files of a commit's tree, by path, below a folder of it. The repository is handed over with its cache: without one
+   isomorphic-git reads and checks the whole packfile again for every folder. */
+export async function filesOf(
+  at: { fs: RunnerFs; dir: string; cache: object },
+  oid: string,
+  within = '',
+): Promise<Map<string, Leaf>> {
   const files = new Map<string, Leaf>();
   const walk = async (tree: string, prefix: string): Promise<void> => {
-    const { tree: entries } = await git.readTree({ fs, dir, oid: tree });
+    const { tree: entries } = await git.readTree({ ...at, oid: tree });
     for (const entry of entries) {
       const path = prefix + entry.path;
       if (entry.type === 'tree') {

@@ -16,7 +16,7 @@ if (behind(desktop)) {
   steps(here).npm(['ci', '--prefix', 'src/desktop']);
 }
 /* the folder a person names is one of where they are, not of this folder */
-const where = process.env.INIT_CWD || process.cwd();
+const where = process.env.INIT_CWD ?? process.cwd();
 const folders = process.argv.slice(2).map(argument => (argument.startsWith('-') ? argument : resolve(where, argument)));
 /* the path of Electron's own program, as its package gives it */
 const electron = createRequire(resolve(desktop, 'package.json'))('electron');

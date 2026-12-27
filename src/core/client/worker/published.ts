@@ -118,26 +118,26 @@ export async function startOver(p: Published, commit: string): Promise<CloneReco
 async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   await p.fs.promises.rm(p.dir, { recursive: true, force: true });
   await git.clone({ ...at(p, FIRST_VISIT), ref: commit, depth: 1, singleBranch: true, noCheckout: true });
-  await git.setConfig({ fs: p.fs as never, dir: p.dir, path: 'remote.origin.url', value: p.address });
+  await git.setConfig({ fs: p.fs, dir: p.dir, path: 'remote.origin.url', value: p.address });
   for (const [path, value] of [
     ['user.name', VISITOR.name],
     ['user.email', VISITOR.email],
   ]) {
-    await git.setConfig({ fs: p.fs as never, dir: p.dir, path, value });
+    await git.setConfig({ fs: p.fs, dir: p.dir, path, value });
   }
-  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: commit, force: true });
-  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
-  await git.checkout({ fs: p.fs as never, dir: p.dir, ref: BRANCH, force: true });
+  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: commit, force: true });
+  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
+  await git.checkout({ fs: p.fs, dir: p.dir, ref: BRANCH, force: true });
   return keep(p, { format: 1, published: commit, branch: BRANCH, deepest: commit });
 }
 
 /* the visitor's commits on their branch since the published one, the oldest first */
 async function visitorsCommits(p: Published, published: string): Promise<string[]> {
-  const head = await git.resolveRef({ fs: p.fs as never, dir: p.dir, ref: BRANCH });
+  const head = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: BRANCH });
   const mine: string[] = [];
   let at = head;
   while (at !== published) {
-    const { commit } = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: at });
+    const { commit } = await git.readCommit({ fs: p.fs, dir: p.dir, oid: at });
     mine.push(at);
     /* the visitor's own commits have one parent; a merge of theirs is replayed as its first line */
     if (!commit.parent.length) {
@@ -150,7 +150,7 @@ async function visitorsCommits(p: Published, published: string): Promise<string[
 
 /* the files git tracks that differ from the last commit, staged or not */
 async function uncommitted(p: Published): Promise<string[]> {
-  const matrix = await git.statusMatrix({ fs: p.fs as never, dir: p.dir });
+  const matrix = await git.statusMatrix({ fs: p.fs, dir: p.dir });
   return matrix.filter(([, head, work, stage]) => head === 1 && (work !== 1 || stage !== 1)).map(([path]) => path);
 }
 
@@ -160,7 +160,7 @@ async function replayOn(
   commit: string,
 ): Promise<{ outcome: Outcome; record: CloneRecord }> {
   await git.fetch({ ...at(p, LATER_VISIT), ref: commit, depth: 1, singleBranch: true, tags: false });
-  const head = await git.resolveRef({ fs: p.fs as never, dir: p.dir, ref: BRANCH });
+  const head = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: BRANCH });
   const mine = await visitorsCommits(p, record.published);
   /* what was not committed, set aside as a patch, as the program's shelf does */
   const changed = await uncommitted(p);
@@ -190,10 +190,10 @@ async function replayOn(
       return { outcome: 'differs', record: await keep(p, { ...record, differs: true }) };
     }
   }
-  const replayed = await git.resolveRef({ fs: p.fs as never, dir: p.dir, ref: 'HEAD' });
-  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: replayed, force: true });
+  const replayed = await git.resolveRef({ fs: p.fs, dir: p.dir, ref: 'HEAD' });
+  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: replayed, force: true });
   await git.writeRef({
-    fs: p.fs as never,
+    fs: p.fs,
     dir: p.dir,
     ref: 'HEAD',
     value: `refs/heads/${BRANCH}`,
@@ -201,7 +201,7 @@ async function replayOn(
     force: true,
   });
   await putBack();
-  await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
+  await git.writeRef({ fs: p.fs, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
   const next: CloneRecord = { format: 1, published: commit, branch: BRANCH, deepest: commit };
   return { outcome: 'updated', record: await keep(p, next) };
 }
@@ -210,7 +210,7 @@ async function replayOn(
 export async function deepen(p: Published, record: CloneRecord, more: number): Promise<CloneRecord> {
   let depth = 1;
   for (let at: string | undefined = record.published; at && at !== record.deepest; depth++) {
-    const { commit } = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: at });
+    const { commit } = await git.readCommit({ fs: p.fs, dir: p.dir, oid: at });
     at = commit.parent[0];
   }
   await git.fetch({
@@ -223,13 +223,13 @@ export async function deepen(p: Published, record: CloneRecord, more: number): P
   let deepest = record.published;
   for (let n = 1; n < depth + more; n++) {
     const { commit } = await git
-      .readCommit({ fs: p.fs as never, dir: p.dir, oid: deepest })
+      .readCommit({ fs: p.fs, dir: p.dir, oid: deepest })
       .catch(() => ({ commit: { parent: [] as string[] } }));
     if (!commit.parent.length) {
       break;
     }
     const parent = commit.parent[0];
-    const held = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: parent }).then(
+    const held = await git.readCommit({ fs: p.fs, dir: p.dir, oid: parent }).then(
       () => true,
       () => false,
     );

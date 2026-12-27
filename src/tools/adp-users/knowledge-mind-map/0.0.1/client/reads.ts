@@ -15,7 +15,7 @@ import {
   type Fault,
 } from '../../../../../core/platform/client/reading';
 
-const node = (value: unknown, path: string): Fault =>
+const node = (value: unknown, path: string): Fault | undefined =>
   object((members, at) =>
     first(
       maybe(members.id, `${at}.id`, text),
@@ -31,7 +31,7 @@ const node = (value: unknown, path: string): Fault =>
 
 const MODE = oneOf('compact', 'expanded', 'multiline');
 
-const note = (value: unknown, path: string): Fault =>
+const note = (value: unknown, path: string): Fault | undefined =>
   object((members, at) =>
     first(
       needed(members.id, `${at}.id`, text),

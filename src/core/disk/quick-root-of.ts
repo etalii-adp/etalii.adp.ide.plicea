@@ -206,7 +206,7 @@ function rootOf(source: string, lines: LineCounter): Node | null {
   if (document.errors.length) {
     fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
   }
-  return document.contents as Node | null;
+  return document.contents;
 }
 export const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> }): Read<T> => {
   try {

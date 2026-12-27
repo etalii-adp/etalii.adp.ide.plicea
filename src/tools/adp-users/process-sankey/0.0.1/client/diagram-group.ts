@@ -74,7 +74,10 @@ export function diagramGroup(doc: Read, { change, locked }: Sheets<SankeyDocumen
         {
           ...typed(
             doc.format ?? '',
-            text => void change(doc => void setText(doc as { format?: string }, 'format', text)),
+            text =>
+              void change(doc => {
+                setText(doc as { format?: string }, 'format', text);
+              }),
             locked,
           ),
           hint: '{value} stands for the number, as €{value}M',

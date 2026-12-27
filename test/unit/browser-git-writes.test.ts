@@ -18,7 +18,9 @@ import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'browser-writes-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const A = join(top, 'git');
 const B = join(top, 'browser');
 let time = Date.parse('2026-02-01T09:00:00Z') / 1000;
@@ -314,4 +316,32 @@ test('a shelved change comes back, merged with what changed meanwhile', async ()
   const clashed = await ask2('apply');
   assert.equal(clashed.refused, true);
   assert.match(String(clashed.answer), /with conflicts/);
+});
+
+/* What a question reads does not grow with the folders: read without the repository's cache, every folder of a commit
+   read and checked the whole packfile again, and the online version's commit took a second more with every example. */
+test('however many folders a commit has, its status reads the packfile once', async () => {
+  const dir = join(top, 'packed');
+  fs.mkdirSync(dir);
+  plain(dir, 'init', '--quiet', '--initial-branch=main');
+  for (let n = 0; n < 12; n++) {
+    fs.mkdirSync(join(dir, `folder-${n}`, 'below'), { recursive: true });
+    writeFileSync(join(dir, `folder-${n}`, 'below', 'notes.md'), `Notes ${n}\n`);
+  }
+  plain(dir, 'add', '.');
+  plain(dir, '-c', 'user.name=T', '-c', 'user.email=t@e.t', 'commit', '--quiet', '-m', 'Folders');
+  plain(dir, 'repack', '-a', '-d', '--quiet');
+  let packs = 0;
+  /* async, since isomorphic-git asks it without a path to see whether it answers with a promise */
+  const readFile = async (path: string, options?: 'utf8') => {
+    packs += path.endsWith('.pack') ? 1 : 0;
+    return fs.promises.readFile(path, options);
+  };
+  const counted = browserGit({
+    fs: { ...fs, promises: { ...fs.promises, readFile } },
+    address: 'https://example.test/repo.git',
+  });
+  const status = (await ask(counted, dir, 'status', ['.'])) as { changed: unknown[] };
+  assert.deepEqual(status.changed, []);
+  assert.equal(packs, 1);
 });
