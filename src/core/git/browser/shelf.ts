@@ -145,7 +145,7 @@ export function shelf(r: Repository, w: Work): Answering {
     patch: async (dir, [paths]) => {
       const head = await headOf(dir);
       const committed = head
-        ? await filesOf(fs, dir, (await commitOf(dir, head, new Set())).tree)
+        ? await filesOf(at(dir), (await commitOf(dir, head, new Set())).tree)
         : new Map<string, Leaf>();
       let out = '';
       for (const path of [...(paths as string[])].sort(textOrder)) {
