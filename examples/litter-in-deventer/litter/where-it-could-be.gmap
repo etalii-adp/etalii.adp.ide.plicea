@@ -1,0 +1,43 @@
+{
+  "layers": [
+    {
+      "id": "74flalhpsoexak02pfz9zwpqa",
+      "name": "No bin within 200 m",
+      "colour": "red",
+      "data": "cl8ow4x1jh99ec0mhtq26o2nn",
+      "labels": true,
+      "filter": "metres >= 200"
+    },
+    {
+      "id": "6075hf705ee2jfwlc3caq1s4p",
+      "name": "Snack bars",
+      "colour": "orange",
+      "data": "cl8ow4x1jh99ec0mhtq26o2nn",
+      "filter": "metres < 200"
+    },
+    {
+      "id": "d78etedvlx89bzt353sancuio",
+      "name": "Containers",
+      "colour": "yellow",
+      "data": "4oq51gmmjpmrz6nha2o1veptk"
+    },
+    {
+      "id": "7c2tdxog34zndwsmsgx4u7xwh",
+      "name": "Bins",
+      "colour": "teal",
+      "data": "d6q8ndhfvldg1ni9src0hq7uc"
+    },
+    {
+      "id": "bselayyayufm5n468eh54am4o",
+      "name": "To check",
+      "colour": "purple",
+      "data": "27g49nkw32vrydvtx4u63798u",
+      "labels": true
+    }
+  ],
+  "at": [
+    6.163,
+    52.2535
+  ],
+  "zoom": 15
+}

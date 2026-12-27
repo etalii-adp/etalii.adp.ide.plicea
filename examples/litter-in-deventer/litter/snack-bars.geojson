@@ -1,0 +1,860 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "e7gyn3m6iz12cah19rs4smsbw",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1649506,
+          52.2533914
+        ]
+      },
+      "properties": {
+        "name": "Paul van Gurp",
+        "metres": 21
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2equvugnfqxca1aab1wzfi70g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1494558,
+          52.2846457
+        ]
+      },
+      "properties": {
+        "name": "De Frietjes Van",
+        "metres": 185
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "48x16kzz0bs0w1f2g3l4w82j5",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1598183,
+          52.2537318
+        ]
+      },
+      "properties": {
+        "name": "'t Bijtje",
+        "metres": 80
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5oe5h9wqj419u0q582wf7l1oy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1600742,
+          52.2535108
+        ]
+      },
+      "properties": {
+        "name": "McDonald's",
+        "metres": 54
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "diivbk1oq37fzc88sg5hgemxq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1598758,
+          52.2537764
+        ]
+      },
+      "properties": {
+        "name": "AYF Döner",
+        "metres": 84
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c5zlo1dys2zbv8ih9agkcgto0",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1585018,
+          52.2541604
+        ]
+      },
+      "properties": {
+        "name": "City Snack",
+        "metres": 112
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cczvvi1jfohbkfv4q649kjzra",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2148103,
+          52.2478939
+        ]
+      },
+      "properties": {
+        "name": "Kipperij",
+        "metres": 264
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2y0j48grrsjeg903gyzjqxo1g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.187465,
+          52.2433053
+        ]
+      },
+      "properties": {
+        "name": "Family",
+        "metres": 639
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1qazsxe69948uve0ei0uiq7x3",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1781387,
+          52.2362048
+        ]
+      },
+      "properties": {
+        "name": "McDonald's",
+        "metres": 47
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4apqqkk7jxe7kmyb39fjhneht",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2069339,
+          52.2540453
+        ]
+      },
+      "properties": {
+        "name": "John & Michael's Snackcounter",
+        "metres": 25
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cp02ytqiaefl3fsxsuz3s77dj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2068182,
+          52.2541932
+        ]
+      },
+      "properties": {
+        "name": "New York Pizza",
+        "metres": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c8m07qt0r3nda6dv54vghi49v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2074018,
+          52.2542449
+        ]
+      },
+      "properties": {
+        "name": "Chinacity",
+        "metres": 36
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "66fpp0kwqw719qful5d7n5zll",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2209625,
+          52.2488913
+        ]
+      },
+      "properties": {
+        "name": "Paul van Gurp",
+        "metres": 226
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4gtmkysltbymtrv5mioa7dcvy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2251236,
+          52.2611035
+        ]
+      },
+      "properties": {
+        "name": "Paul van Gurp",
+        "metres": 70
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "c4orfb482h1l5f6dpf91ul59f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1645273,
+          52.2690219
+        ]
+      },
+      "properties": {
+        "name": "SHABU to go",
+        "metres": 158
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6tl97g7j7kgzvsi723pdqqug7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1639818,
+          52.2694262
+        ]
+      },
+      "properties": {
+        "name": "Faba",
+        "metres": 140
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "38ld8mwdlhpm90phgtg99ar74",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1592454,
+          52.2504221
+        ]
+      },
+      "properties": {
+        "name": "Sultan",
+        "metres": 108
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "19fq7wex19mr7ta0k59p39317",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1550871,
+          52.2538175
+        ]
+      },
+      "properties": {
+        "name": "De Ster",
+        "metres": 24
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "81rax3epf3v4becbftj741krv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1558477,
+          52.2559363
+        ]
+      },
+      "properties": {
+        "name": "Johnny's Burger",
+        "metres": 38
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "d5k5yiq6ndhzhncn8l1wn9dqn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1572576,
+          52.2548839
+        ]
+      },
+      "properties": {
+        "name": "Domino's",
+        "metres": 16
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "07sfusmmrate6ej36nph7rtdo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1583666,
+          52.2544584
+        ]
+      },
+      "properties": {
+        "name": "Subway",
+        "metres": 82
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "43xr7nixll80nxgbbwb6pf1dl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1583092,
+          52.2544848
+        ]
+      },
+      "properties": {
+        "name": "Frietmeester",
+        "metres": 77
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3mdusiobk6n6ee2d1hrsljr48",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1595292,
+          52.2521894
+        ]
+      },
+      "properties": {
+        "name": "Shalom",
+        "metres": 82
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "89qihmwzf9xqcphy2jm2he9zy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1598201,
+          52.2518236
+        ]
+      },
+      "properties": {
+        "name": "'t Brinkje",
+        "metres": 104
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8ebf8vss0q0mgfq0i7edd25of",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.153753,
+          52.255083
+        ]
+      },
+      "properties": {
+        "name": "Çiğköftem",
+        "metres": 74
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "1ojds1bgyqu00e8fx87nalhuj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1597897,
+          52.253045
+        ]
+      },
+      "properties": {
+        "name": "Dönerix",
+        "metres": 18
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "9ypzyxo3iilbb5gdfwc1a990h",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1429433,
+          52.2493557
+        ]
+      },
+      "properties": {
+        "name": "Cafetaria De Worp",
+        "metres": 105
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3i10u0a53mqrfipn53hm12f4u",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1946492,
+          52.2671167
+        ]
+      },
+      "properties": {
+        "name": "Snack Plaza",
+        "metres": 90
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dk94yyfqhxjc1p6063rkvzejg",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1758792,
+          52.2592227
+        ]
+      },
+      "properties": {
+        "name": "Cafetaria Johnny's",
+        "metres": 54
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3z37n0hwfhpzgjntx0m1nu7k9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1657452,
+          52.2570209
+        ]
+      },
+      "properties": {
+        "name": "Cafetaria Beestenmarkt",
+        "metres": 17
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2vmbundvqodyevgwttawr8qsd",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1543573,
+          52.2613117
+        ]
+      },
+      "properties": {
+        "name": "Rode Dorp",
+        "metres": 184
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8rhs1d0es4mtjt47qnhcbksqs",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1508049,
+          52.2603101
+        ]
+      },
+      "properties": {
+        "name": "Lahmacun Huis",
+        "metres": 64
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3y0mplqjx4g1qggn8ibsokf2l",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1487022,
+          52.2580181
+        ]
+      },
+      "properties": {
+        "name": "Grill Noorderplein",
+        "metres": 105
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "blwx1zf21nzg3pwvq97bpyz9c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1376002,
+          52.2629974
+        ]
+      },
+      "properties": {
+        "name": "Ricardo's Snackcorner",
+        "metres": 130
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "440v7l1dgbs121d73hra67ke6",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1505203,
+          52.2597896
+        ]
+      },
+      "properties": {
+        "name": "Pizza Express",
+        "metres": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3sal6vszservi54wdsu9i6ijt",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.0996012,
+          52.2829757
+        ]
+      },
+      "properties": {
+        "name": "Restaria De Zoete Inval",
+        "metres": 95
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cv03bnqy0cwb9y09zjqjx7dj7",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1021748,
+          52.237625
+        ]
+      },
+      "properties": {
+        "name": "Zaza",
+        "metres": 96
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "drez4edf7ivdhxmq41ye2ekkq",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1043657,
+          52.2368327
+        ]
+      },
+      "properties": {
+        "name": "Ziko",
+        "metres": 77
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a708ivst0hq9j13xt9ux3g45o",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1853331,
+          52.2557466
+        ]
+      },
+      "properties": {
+        "name": "'t Pleintje",
+        "metres": 265
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a7qg89d66x3l6n7v6xoa0gwtn",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1041154,
+          52.2369352
+        ]
+      },
+      "properties": {
+        "name": "Z&D",
+        "metres": 57
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "5snsd22wxxq0342tp6540lg5r",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.151495,
+          52.2734738
+        ]
+      },
+      "properties": {
+        "name": "Kwalitaria Borgele",
+        "metres": 488
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "61eldeav8u914d8emvt6ob4zj",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1024609,
+          52.2374127
+        ]
+      },
+      "properties": {
+        "name": "Napoli",
+        "metres": 68
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "7kgbb1zr6zab5omkcxy8qj3vl",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1041829,
+          52.236241
+        ]
+      },
+      "properties": {
+        "name": "Kwalitaria",
+        "metres": 113
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8cb1ksq9xm3cxin8snmeigs8v",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1643565,
+          52.2527277
+        ]
+      },
+      "properties": {
+        "name": "New York Pizza",
+        "metres": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "3du28jdac36frx5kgwj6trom9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1995686,
+          52.2478403
+        ]
+      },
+      "properties": {
+        "name": "Subway",
+        "metres": 550
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "31pv19rt9sv67r183jcg53cdi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1047414,
+          52.2364918
+        ]
+      },
+      "properties": {
+        "name": "Domino's",
+        "metres": 118
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "8h3r4nuscvdhpwjpp83p363io",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.224961,
+          52.2610416
+        ]
+      },
+      "properties": {
+        "name": "Domino's Pizza",
+        "metres": 61
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "04zlm0fl64lzyox2tmsmzkw51",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1652341,
+          52.2691537
+        ]
+      },
+      "properties": {
+        "name": "Domino's",
+        "metres": 208
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "a788ori1z3uuro70vycsw9bwv",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1650573,
+          52.2570277
+        ]
+      },
+      "properties": {
+        "name": "Het Javaanse smulpaleis",
+        "metres": 44
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ba5xbgpkp88rjz70o033n5cn4",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1613114,
+          52.2568472
+        ]
+      },
+      "properties": {
+        "name": "SushiPoint",
+        "metres": 10
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ctow3oo29hop4ugnbsugbyp7k",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1615511,
+          52.256747
+        ]
+      },
+      "properties": {
+        "name": "Plaza",
+        "metres": 9
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "f19f0e650rnfw14x4xs36cdrp",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.153536,
+          52.2552373
+        ]
+      },
+      "properties": {
+        "name": "Uludag",
+        "metres": 97
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "dobel25i1kytjs1gd49tw8qux",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2042835,
+          52.2496793
+        ]
+      },
+      "properties": {
+        "name": "McDonald's",
+        "metres": 258
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "6z6m39omk1zknqu64u5oxrd8s",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1640862,
+          52.2693984
+        ]
+      },
+      "properties": {
+        "name": "Oskars",
+        "metres": 144
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "4fnm42d4ntq13yil6x54lv3uy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1638952,
+          52.2694678
+        ]
+      },
+      "properties": {
+        "name": "Kwalitaria",
+        "metres": 137
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "05yaj1pcyjwu4kwzj3w519r1x",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.2108648,
+          52.2386436
+        ]
+      },
+      "properties": {
+        "name": "Bakker Bart",
+        "metres": 116
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bpxm1myyk0ep3rrsahjo3mqf9",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          6.1640147,
+          52.2534666
+        ]
+      },
+      "properties": {
+        "name": "Bizim Döner",
+        "metres": 48
+      }
+    }
+  ]
+}
