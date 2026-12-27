@@ -75,6 +75,10 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'dotnet_project_debug_start',
     'dotnet_project_debug_variables',
     'dotnet_solution_build',
+    'dotnet_solution_debug_start',
+    'dotnet_solution_discover',
+    'dotnet_packages_search',
+    'dotnet_packages_restore',
     'nodejs_project_test',
     'nodejs_project_debug_start',
     'nodejs_solution_debug_start',
@@ -84,13 +88,19 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'rust_project_run_program',
     'typescript_component_check',
     'typescript_component_build',
+    'typescript_component_install',
+    'rest_client_last',
+    'websocket_client_open',
+    'tcp_client_say',
+    'udp_client_heard',
+    'claudeproject_send',
+    'claudeproject_usage',
     'sonar_run',
     'sonar_findings',
     'githistory_summary',
   ]) {
     assert.ok(names.includes(expected), `${expected} is offered`);
   }
-  assert.ok(!names.includes('dotnet_solution_debug_start'), 'a .NET solution debugs through its projects');
   for (const { name, one } of offered) {
     const agent = one.agent;
     assert.ok(agent && /^[A-Za-z0-9_]+$/.test(name), `${name} is no name an API takes`);

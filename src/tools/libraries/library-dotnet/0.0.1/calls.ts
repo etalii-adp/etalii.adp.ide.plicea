@@ -30,6 +30,9 @@ import {
   ranSaid,
   testedSaid,
   type RanFor,
+  testsSaid,
+  TESTS_ASKED,
+  type TestsAsked,
 } from '../../../ide/ide-debug/0.0.1/public';
 import {
   consoleCalls,
@@ -93,6 +96,13 @@ const CONFIGURATION = {
     'The build type to build in, as Debug or Release; where none is given, the default of the .NET settings.',
   minLength: 1,
   maxLength: 60,
+} as const;
+
+const PROJECT = {
+  type: 'string',
+  description: 'The project to run, by the path of its project file as the solution names it.',
+  minLength: 1,
+  maxLength: 400,
 } as const;
 
 /* the words for what cannot be done here */
@@ -244,31 +254,43 @@ export function partsBelow(path: string): string[] {
   return parts;
 }
 
-/** The calls of a tool whose item is a solution or a project file: build, test, run and stop. */
-export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
+/** The calls of a tool whose item is a solution or a project file: build, test, run, stop and debug. A solution's says
+    whose setting names the debugger (debuggerOf), as it is a setting of the tool of a project. */
+export function dotnetCalls(
+  tool: ToolDeclaring,
+  options: { readonly solution: boolean; readonly debuggerOf?: string },
+): ToolCalls {
   const what = options.solution ? 'the solution' : 'the project';
+  const buildOf = async (
+    host: ToolServiceHost,
+    root: string,
+    file: string,
+    configuration: string | undefined,
+  ): Promise<Built> => {
+    const ran = await consoled(host, { key: 'build', label: 'Build' }, async output =>
+      dotnet(heard(await sdkOf(host, tool), output), root, folderOf(file), [
+        'build',
+        file,
+        '-c',
+        await configurationOf(host, configuration),
+        '-nologo',
+        '-clp:NoSummary',
+      ]),
+    );
+    const output = `${ran.out}\n${ran.err}`;
+    return {
+      ok: ran.code === 0,
+      code: ran.code,
+      diagnostics: relativeIn(folderOf(file), diagnosticsOf(output)),
+      tail: tailOf(output),
+    };
+  };
   const build: ToolCall<{ configuration?: string }, Built> = {
     title: options.solution ? 'Build the solution' : 'Build the project',
     arguments: args({ configuration: CONFIGURATION }),
-    async run({ configuration }, host) {
+    run({ configuration }, host) {
       const { root, file } = placeOf(host);
-      const ran = await consoled(host, { key: 'build', label: 'Build' }, async output =>
-        dotnet(heard(await sdkOf(host, tool), output), root, folderOf(file), [
-          'build',
-          file,
-          '-c',
-          await configurationOf(host, configuration),
-          '-nologo',
-          '-clp:NoSummary',
-        ]),
-      );
-      const output = `${ran.out}\n${ran.err}`;
-      return {
-        ok: ran.code === 0,
-        code: ran.code,
-        diagnostics: relativeIn(folderOf(file), diagnosticsOf(output)),
-        tail: tailOf(output),
-      };
+      return buildOf(host, root, file, configuration);
     },
     agent: {
       description: `Builds ${what} with the dotnet CLI, as dotnet build does, and says what the build found wrong, by file and line.`,
@@ -359,12 +381,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         },
         ...(options.solution
           ? {
-              project: {
-                type: 'string',
-                description: 'The project to run, by the path of its project file as the solution names it.',
-                minLength: 1,
-                maxLength: 400,
-              },
+              project: PROJECT,
             }
           : {}),
       },
@@ -418,12 +435,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         },
         ...(options.solution
           ? {
-              project: {
-                type: 'string',
-                description: 'The project to run, by the path of its project file as the solution names it.',
-                minLength: 1,
-                maxLength: 400,
-              },
+              project: PROJECT,
             }
           : {}),
       },
@@ -455,9 +467,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         ranSaid(ran, options.solution ? (given.project ?? 'The project') : 'The program', given.seconds ?? RUN_S),
     },
   };
-  const discover: ToolCall<Record<string, never>, Discovered> = {
+  const discover: ToolCall<TestsAsked, Discovered> = {
     title: options.solution ? 'Find the tests of the solution' : 'Find the tests of the project',
-    arguments: args({}),
+    arguments: args(TESTS_ASKED),
     async run(_, host) {
       const { file } = placeOf(host, false);
       const io = host.io(tool);
@@ -476,10 +488,27 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       }
       return { projects };
     },
+    agent: {
+      description: `Lists the xUnit tests of ${what} without running them, as the source says them, each by the name test takes, with its file and line and whether it is skipped.`,
+      meta: {
+        title: `List the tests of ${what}`,
+        effect: { does: 'reads' },
+        when: 'Use it to find the names of the tests to run, or whether something has a test at all.',
+      },
+      said: ({ projects }, asked) => testsSaid(projects, what, asked),
+    },
   };
   /* the agent's debugging builds the project in Debug first, as the page does */
-  const builtInDebug = async (host: ToolServiceHost): Promise<string | undefined> => {
-    const built = await build.run({ configuration: 'Debug' }, host);
+  const targetIn = (host: ToolServiceHost, project: unknown): { root: string; file: string } => {
+    const { root, file } = placeOf(host);
+    return {
+      root,
+      file: options.solution ? joined(folderOf(file), ...partsBelow(typeof project === 'string' ? project : '')) : file,
+    };
+  };
+  const builtInDebug = async (host: ToolServiceHost, project: unknown): Promise<string | undefined> => {
+    const { root, file } = targetIn(host, project);
+    const built = await buildOf(host, root, file, 'Debug');
     return built.ok ? undefined : builtSaid(built, 'The project');
   };
   return {
@@ -490,6 +519,11 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
     discover,
     run_program,
     ...consoleCalls(what),
-    ...(options.solution ? {} : dotnetDebugCalls(tool, builtInDebug)),
+    ...dotnetDebugCalls(tool, {
+      build: builtInDebug,
+      target: targetIn,
+      ...(options.solution ? { project: PROJECT } : {}),
+      ...(options.debuggerOf ? { debuggerOf: options.debuggerOf } : {}),
+    }),
   };
 }

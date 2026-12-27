@@ -42,6 +42,7 @@ export const needs = [
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'ide-console', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: nuget.org, which says the versions, the dependencies and the known
    vulnerabilities of a package and searches them, and the dotnet CLI, which restores them */

@@ -13,7 +13,7 @@ A designer for Node.js solutions: the root `package.json` of an npm workspace, w
 - Debug any script of the solution or of one of its packages from its line in the run configurations, with breakpoints in TypeScript and JavaScript files, in the Debug window.
 - See what the package.json says wrong, a workspace folder without a package.json, and what a build by tsc finds wrong, in the Problems panel; a build error opens its file.
 - Edit the file as text whenever you like: the designer writes each change as npm itself writes the file, keeping its indentation and line endings.
-- Let the agent read the solution and change its workspaces, scripts and dependencies, build it, run its tests and its scripts, and debug a script with breakpoints as you do, and work on a solution together with others through Collaborate.
+- Let the agent read the solution and change its workspaces, scripts and dependencies, install and build it, list and run its tests and its scripts, and debug a script with breakpoints as you do, and work on a solution together with others through Collaborate.
 
 ## Where it got its ideas
 

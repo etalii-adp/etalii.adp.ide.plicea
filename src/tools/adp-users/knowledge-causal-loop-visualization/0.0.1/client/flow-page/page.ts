@@ -20,8 +20,13 @@
    once; a state says of each, in the order of `v`, `l` and `o`, whether it is there (1 or 0), and of each arrow its
    sign (1, -1, or 0 where it is not there) and whether it comes late. A diagram without scenarios has no states. */
 import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
-import type { CausalLoopDocument } from '../../../../knowledge-causal-loop/0.0.1/public';
-import { effectiveOf, everythingOf, laidOut, loopState } from '../../../../knowledge-causal-loop/0.0.1/client/public';
+import {
+  effectiveOf,
+  everythingOf,
+  laidOut,
+  loopState,
+  type CausalLoopDocument,
+} from '../../../../knowledge-causal-loop/0.0.1/public';
 import { TEMPLATE } from './template';
 import { present } from '../../../../../../core/platform/present';
 
@@ -223,4 +228,14 @@ export function flowPage(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayo
     rest = rest.slice(at + marker.length);
   }
   return page + rest;
+}
+
+/* the flow page of a diagram, and the name it is saved by */
+export function visualization(
+  doc: DeepReadonly<CausalLoopDocument>,
+  name: string,
+  moment = new Date(),
+): { file: string; page: string } {
+  const page = flowPage(doc, flowLayout(doc), name);
+  return { file: pageName(name.replace(/\.cld$/i, ''), moment), page };
 }
