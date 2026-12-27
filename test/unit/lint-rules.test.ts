@@ -297,3 +297,18 @@ test('scripts/conditions.mjs refuses a comparison in a script of what is never o
     rmSync(at, { recursive: true, force: true });
   }
 });
+
+/* Sonar's S7727, in a script: nothing there says how many parameters a function that was handed in has */
+test('scripts/.oxlintrc.json refuses a function that was handed in where a list hands it more', () => {
+  const lines = [
+    'export const a = (list, shown) => list.map(shown);',
+    'export const b = (list, shown) => list.map(one => shown(one));',
+    'export const c = (list, shown = String) => list.filter(shown);',
+    'const own = one => one + 1;',
+    'export const d = list => list.map(own);',
+  ];
+  const refused = refusedBy('scripts/.oxlintrc.json', lines, 'code.mjs').map(rules =>
+    rules.includes('plicea(callback-takes-its-own)'),
+  );
+  assert.deepEqual(refused, [true, false, true, false, false]);
+});

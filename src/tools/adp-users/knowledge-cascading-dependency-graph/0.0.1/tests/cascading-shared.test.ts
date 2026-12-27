@@ -12,6 +12,8 @@ import {
 } from '../service/collaborate/objects';
 import { newExampleFile } from '../disk/starter';
 import type { CascadingDocument } from '../document';
+import { followElements } from '../client/follow';
+import { rename } from '../client/operations';
 
 /* the order of a list, as collaborate numbers it: what kept its id keeps its number, and what is new goes after */
 const ordersOf = (ids: readonly string[], was: ReadonlyMap<string, number>): number[] => {
@@ -59,4 +61,23 @@ test('a graph whose ids are held twice is given ids before it is shared', () => 
   const shared = cascadingDocOf(cascadingSharedOf(ordersOf, doc));
   assert.equal(new Set([...shared.elements, ...shared.dependencies].map(one => one.id)).size, 3);
   assert.ok(!cascadingNeedsIds(newExampleFile()));
+});
+
+const named = (...names: string[]): CascadingDocument => ({
+  elements: names.map(name => ({ id: `id-${name}`, name, x: 0, y: 0, knockout: 25 })),
+  dependencies: [],
+});
+
+test('an element that is being named is followed by its id when somebody else adds one or takes one away', () => {
+  const doc = named('A', 'New element');
+  const after = named('New one', 'A', 'New element');
+  const moves = followElements(doc, after);
+  assert.equal(moves.still, false);
+  assert.equal(moves.at('e.1'), 'e.2');
+  rename(after, Number(moves.at('e.1')?.slice(2)), 'Mine');
+  assert.deepEqual(
+    after.elements.map(one => one.name),
+    ['New one', 'A', 'Mine'],
+  );
+  assert.equal(followElements(doc, named('A')).at('e.1'), undefined);
 });

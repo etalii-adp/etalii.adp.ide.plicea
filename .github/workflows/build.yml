@@ -108,6 +108,7 @@ jobs:
               npm run test:workspace:2 &&
               node test/e2e/collaborate.mjs &&
               node test/e2e/mind-map-collaborate.mjs &&
+              node test/e2e/cascading-collaborate.mjs &&
               node test/e2e/causal-loop-collaborate.mjs &&
               node test/e2e/table-collaborate.mjs &&
               node test/e2e/hierarchy-collaborate.mjs &&

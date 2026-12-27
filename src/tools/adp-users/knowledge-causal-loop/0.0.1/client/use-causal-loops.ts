@@ -1,15 +1,13 @@
 /* What an open causal loop diagram shows and does, kept while it is open. */
 import {
+  type DeepReadonly,
   KEYS,
-  type Marked,
   type MenuEntry,
   type Point,
   RELATION,
   type Shown,
   addsToSelection,
   canvasKeys,
-  idsOf,
-  markKept,
   middleOf,
   onPlane,
   relate,
@@ -17,8 +15,11 @@ import {
   showMiddle,
   thingAt,
   useHeldSelect,
+  useRenaming,
   useLive,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followShown } from './follow';
 import type { CausalLoopDocument } from '../document';
 import type { Together } from './canvas-of';
 import type { DrawnCausalLoops } from './drawn-causal-loops';
@@ -27,7 +28,6 @@ import { CANVAS, WAYS } from './opened';
 import {
   addLoop,
   addVariable,
-  elementOfId,
   flipCurve,
   idOfElement,
   invertLink,
@@ -60,6 +60,8 @@ export function useCausalLoops({
   way,
   choose,
   together,
+  renaming: naming,
+  rename: name,
 }: Shown<CausalLoopDocument> & { together?: Together }): DrawnCausalLoops {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<CausalLoopDocument>(kept);
@@ -74,14 +76,10 @@ export function useCausalLoops({
   );
   const shared = together?.presence() ?? null;
   /* the variable or loop whose name is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
-     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{ doc: DeepReadonly<CausalLoopDocument>; change: typeof change } | null>(null);
   /* the arrow that is being drawn, from a variable to the pointer, as the svg draws it */
   const [band, drawBand] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
@@ -136,20 +134,6 @@ export function useCausalLoops({
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  /* what is marked stays marked where another's change gave it another place, as a variable taken away before it */
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const now = markKept(marked.current, doc, picked, {
-      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
-      placeOf: elementOfId,
-    });
-    marked.current = now.marked;
-    if (now.pick) {
-      pick(now.pick);
-    }
-  });
   /* following another: the place it looks at comes to the middle of this page's surface */
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
@@ -182,11 +166,8 @@ export function useCausalLoops({
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   /* the variables and loops that are linked with items of other documents, whose names the link icon follows
      (ide-links) */
@@ -524,6 +505,7 @@ export function useCausalLoops({
     const on = plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 };
     return { x: on.x - moved.x, y: on.y - moved.y };
   };
+  drawnNow.current = { doc, change };
   /* Draws an arrow from a variable (anchor) to the pointer, or from the pointer to it (towards), and once it is let go
      over another variable makes it: a new arrow, or the one that was (was) led there instead. */
   const relateFrom = (event: PointerEvent, anchor: number, towards: boolean, was?: number): void => {
@@ -552,11 +534,18 @@ export function useCausalLoops({
         }
       },
       done: target => {
+        /* let go in the diagram as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current ?? { doc, change };
+        const own = placeNow(followShown, doc, drawn.doc, `v.${anchor}`);
+        const link = was === undefined ? undefined : placeNow(followShown, doc, drawn.doc, `l.${was}`);
         const other = Number(target);
-        const [from, to] = towards ? [other, anchor] : [anchor, other];
+        if (own < 0 || own === other || (link !== undefined && link < 0)) {
+          return;
+        }
+        const [from, to] = towards ? [other, own] : [own, other];
         let at = -1;
-        void change(
-          d => void (at = setEnd(d, was, from, to)),
+        void drawn.change(
+          d => void (at = setEnd(d, link, from, to)),
           () => (at >= 0 ? `l.${at}` : picked),
         );
       },

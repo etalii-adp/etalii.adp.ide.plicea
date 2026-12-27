@@ -13,6 +13,8 @@ import {
   typed,
 } from '../../../../../core/client/common/tool/kit';
 import type { HypeGraphDocument } from '../document';
+import { newShortGuid } from '../../../../../core/platform/ids';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { without } from './operations';
 import { isMonth, monthName, monthOf, monthText } from './months';
@@ -24,6 +26,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
     host.shell.editor<HypeGraphDocument>({
       View: HypeGraph,
       empty: () => ({ trends: [], triggers: [], influences: [] }),
+      follow: followElements,
       /* several can be selected: every trend and trigger by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => [...doc.trends.map((_, at) => `t.${at}`), ...doc.triggers.map((_, at) => `g.${at}`)],
@@ -48,7 +51,8 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
         },
       ],
       /* What is dropped goes to the month and the row it was dropped at; otherwise it goes under everything, where the
-     graph begins, and a first one begins this year. */
+     graph begins, and a first one begins this year. Its id tells it from another of the same name that somebody else
+     adds. */
       add: (doc, { entry, at }) => {
         const all = [...doc.trends, ...doc.triggers];
         const place = at
@@ -63,10 +67,11 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
               }
             : { month: new Date().getFullYear() * 12, row: 0 };
         if (entry === 'trigger') {
-          return `g.${doc.triggers.push({ name: 'New trigger', at: monthText(place.month), row: place.row }) - 1}`;
+          return `g.${doc.triggers.push({ id: newShortGuid(), name: 'New trigger', at: monthText(place.month), row: place.row }) - 1}`;
         }
         return `t.${
           doc.trends.push({
+            id: newShortGuid(),
             name: 'New trend',
             start: monthText(place.month),
             stop: monthText(place.month + YEARS * 12 - 1),

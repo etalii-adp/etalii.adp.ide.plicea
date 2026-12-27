@@ -10,7 +10,6 @@ import type {
   StickyNotesOf,
   ToolHost,
 } from '../../../../../core/client/common/tool/kit';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { MindMapDocument } from '../document';
 
@@ -86,7 +85,7 @@ export type DrawnMindMap =
       shared: Presence | null;
       dragging: { path: string; to: number; of: object; onto?: string } | null;
       renaming: string | null;
-      rename: Dispatch<StateUpdater<string | null>>;
+      rename: (element: string | null) => void;
       renamingNow: RefObject<string | null>;
       focusing: RefObject<boolean>;
       plane: RefObject<HTMLDivElement | null>;

@@ -38,7 +38,7 @@ export type DrawnCausalLoops =
       doc: DeepReadonly<CausalLoopDocument>;
       shared: Presence | null;
       renaming: string | null;
-      rename: Dispatch<StateUpdater<string | null>>;
+      rename: (element: string | null) => void;
       renamingNow: RefObject<string | null>;
       plane: RefObject<HTMLDivElement | null>;
       band: string | null;

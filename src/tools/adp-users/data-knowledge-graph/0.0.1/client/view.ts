@@ -1,3 +1,4 @@
+import { followElements } from './follow';
 import type { ToolHost, Item } from '../../../../../core/client/common/tool/kit';
 import type { Dispatch, StateUpdater } from 'preact/hooks';
 import {
@@ -24,6 +25,7 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
     host.shell.editor<KnowledgeGraphDocument>({
       View: Manage,
       empty: () => ({ types: [], relations: [], nodes: [], edges: [] }),
+      follow: followElements,
       onto: 'the knowledge graph',
       offers: [
         { title: 'Graph', entries: [{ id: 'node', label: 'Node', icon: 'network', colour: 'purple' }] },

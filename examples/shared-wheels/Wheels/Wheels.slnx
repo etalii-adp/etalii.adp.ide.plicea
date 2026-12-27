@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Project Path="Wheels.Shared/Wheels.Shared.csproj" />
+  <Project Path="Wheels.Backend/Wheels.Backend.csproj" />
+  <Project Path="Wheels.Frontend/Wheels.Frontend.csproj" />
+  <Project Path="Wheels.Backend.Tests/Wheels.Backend.Tests.csproj" />
+  <Project Path="Wheels.Frontend.Tests/Wheels.Frontend.Tests.csproj" />
+</Solution>
+

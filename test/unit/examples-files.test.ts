@@ -29,6 +29,7 @@ import {
   read,
   ROOTS,
   SAID,
+  SHARED_WHEELS,
   typeOf,
   under,
 } from '../support/examples';
@@ -56,6 +57,7 @@ test('every example is a project that reads without an error, with the files a r
       ONE_OCEAN,
       FUTURE_GENERATIONS,
       LITTER,
+      SHARED_WHEELS,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

@@ -1,4 +1,5 @@
 /* The agent behavior model as the page opens it, its properties, and where a dragged node lands. */
+import { followElements } from './follow';
 import type { RefObject, VNode } from 'preact';
 import {
   type Choice,
@@ -43,7 +44,6 @@ import type { Arranged } from '../format/arrange';
 import { readRegistration } from '../format/registration';
 import type { Behavior, Finding } from '../format/abm-shapes';
 import { present } from '../../../../../core/platform/present';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({ AbmDiagram }: { AbmDiagram: (props: AbmShown) => VNode }): Tool =>
@@ -66,6 +66,7 @@ export const viewWith = ({ AbmDiagram }: { AbmDiagram: (props: AbmShown) => VNod
           },
         }),
       empty: () => ({ text: newEmptyFile('Agent') }),
+      follow: followElements,
       onto: 'the behavior model',
       offers: OFFERS,
       ways: WAYS,
@@ -300,7 +301,7 @@ export interface DrawnAbm {
   shared: Presence | null;
   others: readonly Collaborator[];
   renaming: string | null;
-  rename: Dispatch<StateUpdater<string | null>>;
+  rename: (element: string | null) => void;
   typedIn: (element: string, label: string) => void;
   stopTyping: () => void;
   renamingNow: RefObject<string | null>;

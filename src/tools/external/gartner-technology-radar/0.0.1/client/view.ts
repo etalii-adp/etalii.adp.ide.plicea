@@ -10,6 +10,8 @@ import {
   useLive,
   selectingOf,
 } from '../../../../../core/client/common/tool/kit';
+import { newShortGuid } from '../../../../../core/platform/ids';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { HypeCycleDocument, Plateau } from '../document';
 import { PHASES, phaseOf, PLATEAUS } from './operations';
@@ -25,6 +27,7 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
     host.shell.editor<HypeCycleDocument>({
       View: HypeCycle,
       empty: () => ({ trends: [] }),
+      follow: followElements,
       /* several can be selected: every trend by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.trends.map((_, at) => String(at)),
@@ -35,7 +38,10 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
       offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
       add: (doc, { at }) => {
         const along = at ? alongAt(at.x) : PEAK;
-        return String(doc.trends.push({ name: 'New trend', at: along, plateau: '5 to 10 years' }) - 1);
+        /* its id tells it from another of the same name that somebody else adds */
+        return String(
+          doc.trends.push({ id: newShortGuid(), name: 'New trend', at: along, plateau: '5 to 10 years' }) - 1,
+        );
       },
       sheet: (doc, element, sheets) => {
         const at = Number(element);

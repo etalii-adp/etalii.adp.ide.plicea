@@ -195,13 +195,13 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await expand(page, 'Views');
     await row(page, 'Data quality monitor').click();
     await page.locator('#doc .rp-chart', { hasText: 'Failed checks by source' }).waitFor();
-    /* its rows are in a file of their own, read beside the report's */
-    await page
-      .locator('#doc .rp-chart', { hasText: 'Smart meters' })
-      .waitFor()
-      .catch(() => {
-        throw new Error('No chart, or more than one, shows the rows of failed-checks.csv.');
-      });
+    /* the rows are in a file of their own, which is read after the report: its chart shows without them first */
+    await page.locator('#doc .rp-chart', { hasText: 'Smart meters' }).first().waitFor();
+    equal(
+      await page.locator('#doc .rp-chart', { hasText: 'Smart meters' }).count(),
+      1,
+      'the charts that show the rows of failed-checks.csv',
+    );
     await page.locator('#dm [data-dm="text"]').click();
     await page.locator('#doc .code').waitFor();
     equal(
