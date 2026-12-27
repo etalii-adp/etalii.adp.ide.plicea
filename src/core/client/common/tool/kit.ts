@@ -160,8 +160,9 @@ export {
   wayOfKey,
 } from './shared/select/held-select';
 export { besideEverything, canvasKeys, selectingOf } from './shared/select';
-/* what stays marked on a shared document that another changed */
-export { markKept, type Marked } from './shared/marked';
+/* where the elements of a document went when somebody else changed it, and the element whose name is typed in place */
+export { followIds, followWords, placeNow, type Followed } from './shared/places';
+export { useRenaming } from './shared/renaming';
 export { ArrowEnds } from './shared/relate.tsx';
 export { relate, thingAt } from './shared/relate';
 export { Leads } from './leads.tsx';

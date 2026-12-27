@@ -3,15 +3,13 @@ import { type SankeyShown, WAYS } from './opened';
 import { type Dragging, type DrawnSankey, slotOf, walked } from './drawn-sankey';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
+  type DeepReadonly,
   KEYS,
-  type Marked,
   type MenuEntry,
   RELATION,
   addsToSelection,
   canvasKeys,
   follow,
-  idsOf,
-  markKept,
   middleOf,
   onPlane,
   selectingOf,
@@ -20,7 +18,10 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
+  placeNow,
 } from '../../../../../core/client/common/tool/kit';
+import { followElements } from './follow';
 import {
   type Finding,
   arrange,
@@ -65,6 +66,8 @@ export function useSankey({
   way,
   choose,
   together,
+  renaming: naming,
+  rename: name,
 }: SankeyShown): DrawnSankey {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
@@ -77,14 +80,13 @@ export function useSankey({
   );
   const shared = together?.presence() ?? null;
   /* the node whose name is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
-     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   const plane = useRef<HTMLDivElement>(null);
-  /* the element that is marked, by its id, and the document it was marked in */
-  const marked = useRef<Marked<NonNullable<typeof doc>>>({});
+  /* the document as it is drawn now, and what changes it, for a gesture that goes on while somebody else changes it */
+  const drawnNow = useRef<{
+    doc: DeepReadonly<SankeyDocument>;
+    run: (operation: (doc: SankeyDocument) => string) => void;
+  } | null>(null);
   /* the flow that is being drawn, from a node to the pointer */
   const [band, drawBand] = useState<string | null>(null);
   /* the node that is dragged up or down its column */
@@ -115,20 +117,6 @@ export function useSankey({
       together?.report({ selection: markedAll });
     }
   }, [!!shared, markedAll.join(' ')]);
-  /* what is marked stays marked where another's change gave it another place, as a node taken away before it */
-  useLayoutEffect(() => {
-    if (!shared || !doc) {
-      return;
-    }
-    const now = markKept(marked.current, doc, picked, {
-      idAt: (of, at) => (idsOf(at).length === 1 ? idOfElement(of, idsOf(at)[0]) : undefined),
-      placeOf: elementOfId,
-    });
-    marked.current = now.marked;
-    if (now.pick) {
-      pick(now.pick);
-    }
-  });
   /* following another: the place it looks at comes to the middle of this page's surface */
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
@@ -191,11 +179,8 @@ export function useSankey({
     void change(
       doc => void (next = operation(doc)),
       () => next,
-    ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
-    });
+      typing,
+    );
   };
   /* the entry Collaborate, where the page offers it */
   const offered = (): MenuEntry[] => {
@@ -537,6 +522,7 @@ export function useSankey({
       return true;
     },
   });
+  drawnNow.current = doc && { doc, run };
   /* Draws a flow from a node to the pointer, and once it is let go makes it: on another node, a flow from the first to
      the second; on the node itself or beside every node, nothing. */
   const connect = (event: PointerEvent, at: number): void => {
@@ -567,18 +553,22 @@ export function useSankey({
           pick(`n.${at}`);
           return;
         }
+        /* let go in the diagram as it is drawn by now, which somebody else may have changed since the press */
+        const drawn = drawnNow.current;
         const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        if (target === null || !doc) {
+        const own = doc && drawn ? placeNow(followElements, doc, drawn.doc, `n.${at}`) : -1;
+        if (target === null || !drawn || own < 0) {
           return;
         }
         const other = Number(target);
-        const why = doc.nodes[other] ? whyNotFlow(doc, doc.nodes[at].id, doc.nodes[other].id) : null;
+        const { nodes } = drawn.doc;
+        const why = nodes[other] ? whyNotFlow(drawn.doc, nodes[own].id, nodes[other].id) : null;
         if (why) {
           refuse(why);
           return;
         }
         refuse(null);
-        run(d => addFlow(d, at, other) || picked);
+        drawn.run(d => addFlow(d, own, other) || picked);
       },
       cancel: () => {
         drawBand(null);

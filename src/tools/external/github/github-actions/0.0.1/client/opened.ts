@@ -31,8 +31,8 @@ import {
   stepElement,
   triggerElement,
 } from '../format/workflow';
+import { followElements } from './follow';
 import type { Laid } from './layout';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 
 /* ---- the editor of the page ------------------------------------------------------------------------------------- */
 
@@ -57,6 +57,7 @@ export const viewWith = ({ WorkflowCanvas }: { WorkflowCanvas: (props: WorkflowS
           },
         }),
       empty: () => ({ text: newEmptyFile('Workflow') }),
+      follow: followElements,
       onto: 'the workflow',
       offers: OFFERS,
       ways: WAYS,
@@ -132,7 +133,7 @@ export interface DrawnWorkflow {
   shared: Presence | null;
   others: readonly Collaborator[];
   renaming: string | null;
-  rename: Dispatch<StateUpdater<string | null>>;
+  rename: (element: string | null) => void;
   nameOf: (element: string) => string;
   typedIn: (element: string, name: string) => void;
   stopTyping: () => void;

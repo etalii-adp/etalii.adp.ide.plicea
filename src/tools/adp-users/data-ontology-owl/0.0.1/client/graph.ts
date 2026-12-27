@@ -92,7 +92,7 @@ export type DrawnOwlGraph =
       animated: boolean;
       animate: Dispatch<StateUpdater<boolean>>;
       renaming: string | null;
-      rename: Dispatch<StateUpdater<string | null>>;
+      rename: (element: string | null) => void;
       renamingNow: RefObject<string | null>;
       band: string | null;
       refused: string | null;

@@ -35,6 +35,7 @@ export type { Copied } from './local/session-kept';
 export { CHANGES, FILES_AT_ONCE, IN_THE_WAY, PUSH_ACTION, REJECTED } from './changes';
 export { pictureType } from './pictures';
 export { mergedText } from './merge-text';
+export { mergedDocument } from './collaborate/patch';
 export type {
   KindName,
   ToolName,

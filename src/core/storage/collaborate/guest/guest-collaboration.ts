@@ -11,7 +11,7 @@ import {
   otherVersion,
 } from '../protocol';
 import type { FormOf, Shared, SharedForm } from '../../../platform/service/sharing';
-import { applied, changeFrom, changeOf, isEmpty, mergedChange, patchOf, sentChange } from '../patch';
+import { applied, changeFrom, changeSince, isEmpty, mergedChange, patchOf } from '../patch';
 import { present } from '../../../platform/present';
 
 /* A guest's side of a collaboration: what the host shared, and the changes sent to it and taken from it. */
@@ -95,8 +95,8 @@ export class GuestCollaboration {
 
   /* This page changed a document to after, as the page holds it: the change goes to the host, and shows at once.
      from is the document the page changed, where the host's changes reached this page after the page last showed it:
-     where the kind merges, the change is made from it, so that the host keeps what it changed since rather than
-     having it taken away (the host's own changes are made so too, HostCollaboration.hostChanged). */
+     the change is made from it, so that the host keeps what it changed since rather than having it taken away (the
+     host's own changes are made so too, HostCollaboration.hostChanged). */
   changed(after: unknown, label: string, doc?: string, from?: unknown): void {
     const key = this.keyOf(doc);
     const held = this.held.get(key);
@@ -105,8 +105,8 @@ export class GuestCollaboration {
       return;
     }
     const { form } = held;
-    const before = from === undefined || !form.lines.merged ? shown : form.sharedOf(from, shown);
-    const change = sentChange(changeOf(before, form.sharedOf(after, before), form.lines), before, form.lines);
+    const before = from === undefined ? shown : form.sharedOf(from, shown);
+    const change = changeSince(shown, before, form.sharedOf(after, before), form.lines);
     if (isEmpty(change)) {
       return;
     }

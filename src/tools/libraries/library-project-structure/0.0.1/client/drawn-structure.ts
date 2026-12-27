@@ -15,7 +15,6 @@ import type { StructureDocument } from '../document';
 import type { FoundTypes } from './types';
 import type { RefObject } from 'preact';
 import type { Together } from './opened';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { Box, Curve } from './layout';
 import type { End } from '../operations';
 
@@ -51,7 +50,7 @@ export interface DrawnStructure {
   };
   renaming: string | null;
   renamingNow: RefObject<string | null>;
-  rename: Dispatch<StateUpdater<string | null>>;
+  rename: (element: string | null) => void;
   labelTyped: (id: string, text: string) => void;
   keys: KeyScope;
   laid: {

@@ -14,7 +14,6 @@ import { LINE_TYPES, LINE_TYPE_NAMES, childrenOf, linesOf, parentOf, topsOf } fr
 import { type Finding, addLine, whyNotLine } from './folds-lines-and-findings';
 import type { Together } from './opened';
 import type { Laid } from './layout';
-import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { RefObject } from 'preact';
 
 /* what can be done with a unit's lines, for its context menu: a line of each type to each other unit */
@@ -70,7 +69,7 @@ export interface DrawnOrgChart {
   shared: Presence | null;
   others: readonly Collaborator[];
   renaming: string | null;
-  rename: Dispatch<StateUpdater<string | null>>;
+  rename: (element: string | null) => void;
   typedIn: (element: string, text: string) => void;
   stopTyping: () => void;
   renamingNow: RefObject<string | null>;

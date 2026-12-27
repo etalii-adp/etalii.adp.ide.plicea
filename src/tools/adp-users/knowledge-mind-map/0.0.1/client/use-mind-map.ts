@@ -3,18 +3,18 @@ import {
   type DeepReadonly,
   KEYS,
   type KeyScope,
-  type Marked,
   type MenuEntry,
   type Shown,
-  markKept,
   middleOf,
   onPlane,
   showMiddle,
   still,
   take,
+  useRenaming,
 } from '../../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode } from '../document';
 import { type Placed, type Together, laidOut } from './laid-out';
+import { followNodes } from './follow';
 import { type DrawnMindMap, dropOn, walk } from './drawn-mind-map';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { noteMark, noteMarked, useNotes } from './notes';
@@ -33,7 +33,6 @@ import {
   movedCopy,
   nodeAt,
   parentOf,
-  pathOf,
   placeOf,
   placesFor,
   remove,
@@ -60,6 +59,8 @@ export function useMindMap({
   locked,
   change,
   together,
+  renaming: naming,
+  rename: name,
 }: Shown<MindMapDocument> & { together?: Together }): DrawnMindMap {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
@@ -71,21 +72,20 @@ export function useMindMap({
     [item.id],
   );
   const shared = together?.presence() ?? null;
-  /* the node that is marked, by its id, and the document it was marked in */
-  const marked = useRef<Marked<DeepReadonly<MindMapDocument>>>({});
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
      it goes under where it is let go now, by its path as the dragged map is drawn */
   const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
   /* the node whose text is typed in place */
-  const [renaming, rename] = useState<string | null>(null);
-  /* the same as it is this moment: Enter and Escape end a rename before the page is drawn again, and the blur of the
-     field that follows then names nothing, so that a name is not given twice, nor given at all after Escape */
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   /* the marked node takes the focus once it is drawn, after a key or the menu changed what is marked */
   const focusing = useRef(false);
   const plane = useRef<HTMLDivElement>(null);
   const laid = useRef<Placed[]>([]);
+  /* the map as it is drawn now, and what changes it, for a drag that goes on while somebody else changes it */
+  const drawnNow = useRef<{ doc: DeepReadonly<MindMapDocument>; change: typeof change }>({
+    doc: { root: { text: '' } },
+    change,
+  });
   useLayoutEffect(() => {
     const field = renaming ? plane.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>('.km-edit') : null;
     if (field && document.activeElement !== field) {
@@ -118,20 +118,6 @@ export function useMindMap({
       together?.report({ selection: markedNow ? [markedNow] : [] });
     }
   }, [!!shared, markedNow]);
-  /* a node that is marked stays marked where another's change gave it another path, as a branch added above it */
-  useLayoutEffect(() => {
-    if (!shared || !doc?.root) {
-      return;
-    }
-    const now = markKept(marked.current, doc, picked, {
-      idAt: (of, path) => nodeAt(of, path)?.id ?? noteMarked(path) ?? undefined,
-      placeOf: pathOf,
-    });
-    marked.current = now.marked;
-    if (now.pick) {
-      pick(now.pick);
-    }
-  });
   /* following another: the place it looks at comes to the middle of this page's surface (FR-027) */
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
@@ -190,10 +176,8 @@ export function useMindMap({
     void change(
       doc => void (next = operation(doc)),
       () => next,
+      typing,
     ).then(() => {
-      if (typing && next) {
-        rename(next);
-      }
       /* the marked node takes the focus once more where it is now: a node that moved to another parent is drawn anew,
          and the one that had the focus may be gone, with the keys that would have reached the map */
       focusing.current = true;
@@ -441,19 +425,42 @@ export function useMindMap({
       return true;
     },
   };
+  drawnNow.current = { doc, change };
   /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once, or onto
      another node, which it goes under once it is let go there */
-  const press = (event: PointerEvent, path: string): void => {
-    if (event.button || path === 'r' || locked || renaming) {
+  const press = (event: PointerEvent, pressed: string): void => {
+    if (event.button || pressed === 'r' || locked || renaming) {
       return;
     }
+    /* the map the node is dragged in, what changes it and the node's path there: those of now, also once somebody else
+       changed the map while it is dragged */
+    let of = drawnNow.current;
+    let path = pressed;
+    let gone = false;
+    const catchUp = (): void => {
+      const now = drawnNow.current;
+      if (now.doc === of.doc) {
+        return;
+      }
+      const at = followNodes(of.doc, now.doc).at(path);
+      gone ||= at === undefined;
+      path = at ?? path;
+      parent = parentOf(path);
+      to = to === null ? null : placeOf(path);
+      target = undefined;
+      of = now;
+    };
     /* the node is moved among its siblings, and the plane stays where it is */
     take(event);
     const [x, y] = [event.clientX, event.clientY];
-    const parent = parentOf(path);
+    let parent = parentOf(path);
     let to: number | null = null;
     let target: string | undefined;
     const move = (moved: PointerEvent): void => {
+      catchUp();
+      if (gone) {
+        return;
+      }
       if (to === null && still(moved.clientX - x, moved.clientY - y)) {
         return;
       }
@@ -492,14 +499,16 @@ export function useMindMap({
       const onto = over?.onto;
       if (to !== was || onto !== target) {
         target = onto;
-        drag({ path, to, of: doc, onto });
+        drag({ path, to, of: of.doc, onto });
       }
     };
     const end = (): void => {
       removeEventListener('pointermove', move, true);
       removeEventListener('pointerup', end, true);
       removeEventListener('pointercancel', end, true);
-      if (to === null) {
+      catchUp();
+      if (to === null || gone) {
+        drag(null);
         return;
       }
       /* the click that letting go gives is not one on the node */
@@ -516,16 +525,18 @@ export function useMindMap({
         const under = target;
         let next = '';
         focusing.current = true;
-        void change(
-          doc => {
-            moveTo(doc, path, place);
-            next = moveUnder(doc, `${parent}.${place}`, under);
-          },
-          () => next,
-        ).finally(() => {
-          focusing.current = true;
-          drag(null);
-        });
+        void of
+          .change(
+            doc => {
+              moveTo(doc, path, place);
+              next = moveUnder(doc, `${parent}.${place}`, under);
+            },
+            () => next,
+          )
+          .finally(() => {
+            focusing.current = true;
+            drag(null);
+          });
         return;
       }
       if (place === placeOf(path)) {
@@ -533,10 +544,12 @@ export function useMindMap({
         return;
       }
       focusing.current = true;
-      void change(doc => void moveTo(doc, path, place), `${parent}.${place}`).finally(() => {
-        focusing.current = true;
-        drag(null);
-      });
+      void of
+        .change(doc => void moveTo(doc, path, place), `${parent}.${place}`)
+        .finally(() => {
+          focusing.current = true;
+          drag(null);
+        });
     };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', end, true);

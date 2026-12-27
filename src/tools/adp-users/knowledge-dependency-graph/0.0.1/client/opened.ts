@@ -31,6 +31,7 @@ import {
   upgrade,
   whyNotDependency,
 } from './operations';
+import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { laidOut } from './layout';
 
@@ -88,6 +89,7 @@ export const viewWith = ({
           },
         }),
       empty: () => ({ elements: [], relations: [] }),
+      follow: followElements,
       offers: [
         { title: 'Dependency graph', entries: [{ id: 'node', label: 'Node', icon: 'depgraph', colour: 'teal' }] },
       ],

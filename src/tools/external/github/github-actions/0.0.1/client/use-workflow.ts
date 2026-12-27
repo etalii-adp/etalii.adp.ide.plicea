@@ -17,6 +17,7 @@ import {
   take,
   thingAt,
   useHeldSelect,
+  useRenaming,
 } from '../../../../../../core/client/common/tool/kit';
 import { type Finding, type Step, WORKFLOW, elementOf, jobElement, stepElement } from '../format/workflow';
 import { type Edited, addJob, addTrigger, newJobId, setWorkflow } from '../format/edit';
@@ -51,9 +52,7 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
     [item.id],
   );
   const shared = together?.presence() ?? null;
-  const [renaming, rename] = useState<string | null>(null);
-  const renamingNow = useRef<string | null>(null);
-  renamingNow.current = renaming;
+  const { renaming, rename, renamingNow } = useRenaming(props);
   const plane = useRef<HTMLDivElement>(null);
   const [band, drawBand] = useState<string | null>(null);
   const [dragging, drag] = useState<Dragging | null>(null);
@@ -149,11 +148,8 @@ export function useWorkflow(props: WorkflowShown): DrawnWorkflow {
         }
       },
       () => landed,
-    ).then(() => {
-      if (typing && landed) {
-        rename(landed);
-      }
-    });
+      typing,
+    );
   };
 
   /* ---- menus ---- */
