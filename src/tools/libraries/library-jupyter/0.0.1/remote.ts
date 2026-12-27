@@ -3,6 +3,7 @@
    channel named in each. The wire that carries them is handed in: in a notebook's page it is the tool's service, which
    holds the socket and the token; in the service it is the socket itself. What a run says comes back as the output
    messages of protocol.ts, and the run ends once the kernel replied to it and said it is idle again. */
+import { newShortGuid } from '../../../../core/platform/ids';
 import type { Kernel, KernelSpec, Ran, Status } from './kernel';
 import { messageOf, type OutputMessage } from './protocol';
 
@@ -57,7 +58,7 @@ export function made(
   return {
     channel,
     header: {
-      msg_id: crypto.randomUUID(),
+      msg_id: newShortGuid(),
       msg_type: type,
       session,
       username: 'plicea',
@@ -72,7 +73,7 @@ export function made(
 
 /** A kernel of a Jupyter server, over the wire that carries its messages. */
 export function remoteKernel(spec: KernelSpec, wire: KernelWire): Kernel {
-  const session = crypto.randomUUID();
+  const session = newShortGuid();
   const watchers = new Set<(status: Status) => void>();
   const pending = new Map<string, Pending>();
   let status: Status = 'idle';
