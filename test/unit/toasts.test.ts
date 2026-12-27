@@ -99,6 +99,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'the formula that was copied (confirmation)',
   },
+  'src/tools/external/construction-bim-ifc/0.0.1/client/menu.ts': {
+    calls: 1,
+    why: 'the file a model was saved as in its other form (confirmation)',
+  },
   'src/tools/external/github/github-spec-kit/0.0.1/client/opened.ts': {
     calls: 3,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',

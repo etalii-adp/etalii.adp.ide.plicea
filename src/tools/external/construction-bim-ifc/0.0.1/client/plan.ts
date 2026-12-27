@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   addsToSelection,
+  besideEverything,
   follow,
   framesOnEmpty,
   joined,
@@ -365,9 +366,6 @@ export function usePlan(props: PlanProps): PlanLooks {
         setBand(undefined);
         const end = to;
         if (!end) {
-          if (!adds) {
-            shown.pick('');
-          }
           return;
         }
         const least: Vec2 = [Math.min(from[0], end[0]), Math.min(from[1], end[1])];
@@ -481,16 +479,16 @@ export function usePlan(props: PlanProps): PlanLooks {
 
   const pressed = (event: PointerEvent): void => {
     element.current?.closest<HTMLElement>('.tool')?.focus({ preventScroll: true });
+    if (kind && points.length && event.button) {
+      /* a right click ends what is drawn, whichever button moves the canvas */
+      const menu = menuAfterPress(event);
+      setTimeout(() => {
+        menu(true);
+      }, 0);
+      finish(points);
+      return;
+    }
     if (movesFromAnywhere(event, spaceHeld())) {
-      if (kind && points.length && event.button === 2) {
-        /* a right click ends what is drawn */
-        const menu = menuAfterPress(event);
-        setTimeout(() => {
-          menu(true);
-        }, 0);
-        finish(points);
-        return;
-      }
       pan(event);
       return;
     }
@@ -531,10 +529,15 @@ export function usePlan(props: PlanProps): PlanLooks {
       reshapes(event, Number(handle.dataset.handle), handle.dataset.makes === 'true');
     } else if (id) {
       drags(event, id);
-    } else if (framesOnEmpty(event, spaceHeld())) {
-      frames(event);
     } else {
-      pan(event);
+      besideEverything(event, () => {
+        shown.pick('');
+      });
+      if (framesOnEmpty(event, spaceHeld())) {
+        frames(event);
+      } else {
+        pan(event);
+      }
     }
   };
 

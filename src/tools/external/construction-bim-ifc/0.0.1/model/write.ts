@@ -1,6 +1,7 @@
 /* Writing shapes and placements into a model. What an element had is changed where it stands as long as nothing else uses
    it, so that a wall that becomes higher changes one number of the file; otherwise new entities take its place, and what
    nothing uses any more goes. Everything is given in metres and written in the units of the file. */
+import { newShortGuid } from '../../../../../core/platform/ids';
 import { axesOf, outlinesOf } from './curves';
 import type { Entity, Model } from './model';
 import { bodyOf, placeOf, type Look } from './shapes';
@@ -13,7 +14,11 @@ import { dot, less, placedAt, times, type Placement, type Vec2, type Vec3 } from
 const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
 /** A new GlobalId: the 128 bits of a UUID in the 22 characters IFC writes them in. */
 export function globalId(): string {
-  let bits = BigInt(`0x${globalThis.crypto.randomUUID().replace(/-/g, '')}`);
+  /* made where every id is, so that an edit that is run again on what somebody else changed makes the same ones */
+  let bits = 0n;
+  for (const digit of newShortGuid()) {
+    bits = bits * 36n + BigInt(Number.parseInt(digit, 36));
+  }
   let said = '';
   for (let at = 0; at < 22; at++) {
     said = (DIGITS[Number(bits & 63n)] ?? '0') + said;
