@@ -10,7 +10,7 @@ import {
   pasted,
 } from './opened';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { cellKey, indexOfKey, readOf, saidOf } from './shared';
+import { cellKey, guarded, indexOfKey, readOf, saidOf } from './shared';
 import {
   KEYS,
   type KeyScope,
@@ -144,7 +144,7 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
       box => {
         const done = operation(box.text);
         made = done.pick;
-        box.text = done.text;
+        box.text = guarded(box.text, done.text);
       },
       () => made ?? keep ?? picked,
     ).catch((error: unknown) => {
@@ -641,15 +641,13 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
     const entries = cell ? cellActionsFor(cell) : notebookActions();
     host.shell.menu(entries, event.clientX, event.clientY);
   };
-  /* the actions of a cell right-clicked before the choice redraws: worked out with that cell chosen */
+  /* the actions of a cell right-clicked before the choice redraws: worked out, and run, with that cell chosen, as
+     menu() chooses it; this drawing's list of chosen cells is not kept back, or a line would act on the old choice */
   const cellActionsFor = (cell: Cell): MenuEntry[] => {
-    if (chosenKeys.includes(cellKey(cell))) {
-      return cellActions();
+    if (!chosenKeys.includes(cellKey(cell))) {
+      chosen.splice(0, chosen.length, cell.index);
     }
-    const was = chosen.splice(0, chosen.length, cell.index);
-    const entries = cellActions();
-    chosen.splice(0, chosen.length, ...was);
-    return entries;
+    return cellActions();
   };
 
   /* a click on a cell chooses it; with Shift the cells between, with Ctrl one more */

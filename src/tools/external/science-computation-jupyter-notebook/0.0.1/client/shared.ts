@@ -22,6 +22,22 @@ export function readOf(text: string): Read {
   return last;
 }
 
+/** The text an edit makes, unless the notebook format would refuse the notebook afterwards for something it did not
+    refuse before (etalii.adp spec 123, FR-013): then the edit is refused, with the format's reason, which the Problems
+    say. An edit of a notebook that is wrong already may leave it as wrong as it was, or less. */
+export function guarded(before: string, after: string): string {
+  if (after === before) {
+    return after;
+  }
+  const errors = (text: string): Finding[] => readOf(text).findings.filter(one => one.severity === 'error');
+  const had = new Set(errors(before).map(one => `${one.path} ${one.message}`));
+  const made = errors(after).find(one => !had.has(`${one.path} ${one.message}`));
+  if (made) {
+    throw new Error(`${made.message} The notebook format refuses that, so the change was not made.`);
+  }
+  return after;
+}
+
 /** What an error that refused something says. */
 export const saidOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
