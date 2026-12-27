@@ -255,6 +255,10 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['future-generations', 'Future generations', 'main'],
       ['litter-in-deventer', 'Litter in Deventer', 'main'],
       ['shared-wheels', 'Shared wheels', 'main'],
+      ['still-stuck', 'Still stuck', 'main'],
+      ['everyone-is-right', 'Everyone is right', 'main'],
+      ['one-substation', 'One substation', 'main'],
+      ['the-red-curtain', 'The red curtain', 'main'],
       ['do-not-touch', 'Do not touch', 'main'],
     ],
   );

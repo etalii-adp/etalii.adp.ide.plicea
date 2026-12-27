@@ -1,0 +1,26 @@
+variables:
+  - { id: 4fb6orgvhgit4z7bcxvqwut18, name: "Traffic jams", x: 470, y: 270 }
+  - { id: 0450da39sh5p6epgvuuzlec9p, name: Complaints, x: 250, y: 0 }
+  - { id: dt3w9xrh6xee9dlyfrxho8nea, name: Lanes, x: 0, y: 270 }
+  - { id: bg6mtmz0ijobvzdubzdzfh67e, name: "Driving is quick", x: 860, y: 60 }
+  - { id: dypkera9cllhavde54i4kjgad, name: "Cars on the road", x: 860, y: 480 }
+  - { id: 26t8lx41uy9e6ivodsh2490v2, name: "Homes further out", x: 1230, y: 270 }
+  - { id: 500j5sih4e4boejl3ugp19gcg, name: "One more lane", x: 0, y: 540 }
+  - { id: c0zevvnyi1z0wt40lrd9yfjer, name: "A price at busy hours", x: 430, y: 700 }
+  - { id: 1vqohj3ukztsaw3uktyqp9fo3, name: "Trains and buses", x: 860, y: 780 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "-" }
+  - { from: 0, to: 3, sign: "-" }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 3, to: 5, sign: "+", delay: true }
+  - { from: 5, to: 4, sign: "+" }
+  - { from: 6, to: 2, sign: "+" }
+  - { from: 7, to: 4, sign: "-" }
+  - { from: 7, to: 8, sign: "+" }
+  - { from: 8, to: 4, sign: "-" }
+loops:
+  - { id: a5amahkgy6be1fb22nvh1k1oi, name: "The lane fills up", type: B, x: 803, y: 285, members: [4fb6orgvhgit4z7bcxvqwut18, bg6mtmz0ijobvzdubzdzfh67e, dypkera9cllhavde54i4kjgad] }
+  - { id: biyjmcwet0ww4mc9fhys7vb37, name: "The long drive", type: B, x: 930, y: 285, members: [4fb6orgvhgit4z7bcxvqwut18, bg6mtmz0ijobvzdubzdzfh67e, 26t8lx41uy9e6ivodsh2490v2, dypkera9cllhavde54i4kjgad] }

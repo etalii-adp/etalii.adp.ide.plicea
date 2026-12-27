@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "549i6609v6elnjndjz971218g",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4614635,
+          51.5255502
+        ]
+      },
+      "properties": {
+        "name": "Hillingdon Hospital"
+      }
+    }
+  ]
+}

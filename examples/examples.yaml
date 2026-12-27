@@ -87,6 +87,38 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: still-stuck
+    field: think
+    folder: still-stuck
+    about: Why a wider road fills up again.
+    icon: bulb
+    parts: [ Causal loops, Timeline, Map view, Map data ]
+    summary: Knowledge management · 1 area, 5 items
+    branch: main
+  - id: everyone-is-right
+    field: think
+    folder: everyone-is-right
+    about: Housing, seen by four people who are all right.
+    icon: bulb
+    parts: [ Causal loops, Four views of one market, Knowledge tables, Scenarios in motion ]
+    summary: Knowledge management · 1 area, 7 items
+    branch: main
+  - id: one-substation
+    field: map
+    folder: one-substation
+    about: One failed, Heathrow closed. It had two more.
+    icon: pylon
+    parts: [ Map, Map data, Knowledge tables, Cascading dependencies ]
+    summary: Knowledge and maps · 1 area, 10 items
+    branch: main
+  - id: the-red-curtain
+    field: software
+    folder: the-red-curtain
+    about: Code an AI wrote for a theatre, and why it is there.
+    icon: ticket
+    parts: [ Feature specs, Requirements, Knowledge table, Scribbles, Node.js project, Node.js tests, Dependencies ]
+    summary: Application · 1 area, 1 Node.js project
+    branch: main
   - id: do-not-touch
     field: software
     folder: do-not-touch
