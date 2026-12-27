@@ -51,7 +51,9 @@ const Choices = ({ v }: V): VNode => (
         <Choice
           on={v.filter.onlyNew ?? false}
           count={v.report.findings.filter(one => one.isNew).length}
-          toggle={() => v.filterBy({ onlyNew: !v.filter.onlyNew })}
+          toggle={() => {
+            v.filterBy({ onlyNew: !v.filter.onlyNew });
+          }}
         >
           <span>New</span>
         </Choice>
@@ -64,7 +66,9 @@ const Choices = ({ v }: V): VNode => (
         on={v.filter.rules?.includes(one.rule) ?? false}
         count={one.count}
         title={`${one.name} (${one.rule})`}
-        toggle={() => v.toggleRule(one.rule)}
+        toggle={() => {
+          v.toggleRule(one.rule);
+        }}
       >
         <span>{one.name}</span>
       </Choice>
@@ -88,7 +92,9 @@ const FindingRow = ({ v, one }: V & { one: AnalysisFinding }): VNode => {
       role="option"
       tabindex={-1}
       aria-selected={on}
-      onClick={() => v.show({ finding: one.key })}
+      onClick={() => {
+        v.show({ finding: one.key });
+      }}
       onDblClick={() => {
         if (one.path) {
           v.openAt(one.path, one.line);
@@ -131,7 +137,13 @@ const FindingDetails = ({ v, one }: V & { one: AnalysisFinding }): VNode => {
       </p>
       <div class="sa-acts">
         {one.path ? (
-          <button type="button" class="btn pri" onClick={() => v.openAt(one.path, one.line)}>
+          <button
+            type="button"
+            class="btn pri"
+            onClick={() => {
+              v.openAt(one.path, one.line);
+            }}
+          >
             Open the code
           </button>
         ) : null}
@@ -139,7 +151,9 @@ const FindingDetails = ({ v, one }: V & { one: AnalysisFinding }): VNode => {
           type="button"
           class="btn"
           title="Copy this finding as text, to give it to an agent or a colleague"
-          onClick={() => v.copy([one])}
+          onClick={() => {
+            v.copy([one]);
+          }}
         >
           {ico('copy')}
           Copy
@@ -204,7 +218,13 @@ export const Halves = ({
 
 export const More = ({ v, of }: V & { of: number }): VNode | null =>
   of > v.many ? (
-    <button type="button" class="lnk sa-more" onClick={() => v.show({ many: v.many + 200 })}>
+    <button
+      type="button"
+      class="lnk sa-more"
+      onClick={() => {
+        v.show({ many: v.many + 200 });
+      }}
+    >
       Show {Math.min(200, of - v.many)} more of {of}
     </button>
   ) : null;
@@ -241,7 +261,9 @@ export const Findings = ({ v }: Of): VNode => (
               title="Copy these findings as text, to give them to an agent or a colleague"
               aria-label="Copy these findings"
               disabled={!v.findings.length}
-              onClick={() => v.copy(v.findings)}
+              onClick={() => {
+                v.copy(v.findings);
+              }}
             >
               {ico('copy')}
             </button>

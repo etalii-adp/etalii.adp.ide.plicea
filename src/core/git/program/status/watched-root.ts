@@ -24,6 +24,7 @@ import { ignored, log } from '../../../log';
 import { watch as watchFolder } from 'node:fs';
 import { join } from 'node:path';
 import { textOrder } from '../../../platform/order';
+import { nonEmpty } from '../../../platform/present';
 
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
    folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
@@ -93,7 +94,7 @@ export async function readRoot(repository: string, root: Within, now = new Date(
       refs,
       remotes,
       changed,
-      ignored: ignored.flatMap(path => within(path) || []),
+      ignored: ignored.flatMap(path => nonEmpty(within(path)) ?? []),
       unavailable: '',
     };
   } catch (error) {
@@ -139,17 +140,31 @@ export class WatchedRoot implements GitRoot {
   /* what is kept from one read to the next */
   private readonly kept: Kept = {};
 
+  readonly repository: string;
+  /* the project's root folder from the repository's, with / between its folders; empty where the two are one */
+  readonly root: string;
+  private readonly told: () => void;
+  private readonly timing: GitTiming;
+  private readonly watcher?: GitWatcher;
+  /* where that folder is from the project's root folder: at the link that leads to it, for one of another
+     repository */
+  readonly at: string;
+
   constructor(
-    readonly repository: string,
-    /* the project's root folder from the repository's, with / between its folders; empty where the two are one */
-    readonly root: string,
-    private readonly told: () => void,
-    private readonly timing: GitTiming = gitHost().timing,
-    private readonly watcher?: GitWatcher,
-    /* where that folder is from the project's root folder: at the link that leads to it, for one of another
-       repository */
-    readonly at = '',
-  ) {}
+    repository: string,
+    root: string,
+    told: () => void,
+    timing: GitTiming = gitHost().timing,
+    watcher?: GitWatcher,
+    at = '',
+  ) {
+    this.repository = repository;
+    this.root = root;
+    this.told = told;
+    this.timing = timing;
+    this.watcher = watcher;
+    this.at = at;
+  }
 
   get within(): Under {
     return { root: this.root, at: this.at };
@@ -295,8 +310,12 @@ export class WatchedRoot implements GitRoot {
             this.hint();
           }
         });
-        watching.on('error', () => watching.close());
-        this.stops.push(() => watching.close());
+        watching.on('error', () => {
+          watching.close();
+        });
+        this.stops.push(() => {
+          watching.close();
+        });
       } catch (error) {
         /* a folder that cannot be watched: the state is read again when a file of the project changes */
         log.debug('git/program/status', 'An error was let go', error);

@@ -13,7 +13,7 @@ import type { Settings } from '../../platform/adp-file';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { isOwnAdp, keptName } from '../../storage/rules/names-and-paths';
 import { toolOf as typeOf } from '../../platform/kind';
-import { present } from '../../platform/present';
+import { present, nonEmpty } from '../../platform/present';
 
 /* A kind with a tool and no files of its own is kept as one file; any other is a folder. */
 export const asFolder = (kind: Pick<Kind, 'storedSuffix' | 'storedFiles' | 'tool'>): boolean =>
@@ -41,7 +41,7 @@ export interface Started {
    the one its tool starts a new one with. The document is the first of the files; a kind whose tool provides a folder
    form (a web page) is the files that form writes and the keys of its .adp (project-format.md, section 12). */
 export function startedAs(kind: Pick<Kind, 'name' | 'storedFiles'>, name: string, document?: string): Started {
-  const starts = document || (starterOf(kind.name, name) ?? '');
+  const starts = nonEmpty(document) ?? starterOf(kind.name, name) ?? '';
   const of = toolKind(kind.name);
   const form = of && folderOf(of);
   if (form) {
@@ -124,7 +124,7 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   const taken = [...folder.beside.keys()];
   for (const child of given.children) {
     const of = present(kinds.get(child.kind), 'kinds.get(child.kind)');
-    const named = child.disk || newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);
+    const named = nonEmpty(child.disk) ?? newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);
     taken.push(named);
     folder.parts.push(partOf(child, named, kinds));
   }

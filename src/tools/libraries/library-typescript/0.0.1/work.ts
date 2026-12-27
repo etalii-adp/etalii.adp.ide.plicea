@@ -4,7 +4,7 @@
 
 /** What a path holds: a file's text, with where it really is where a link in the file system leads elsewhere; that it is
     a folder; or nothing. */
-export type Held = { readonly text: string; readonly real?: string } | 'folder' | null;
+export type Held = { readonly text: string; readonly real?: string } | 'folder';
 
 /** What is asked of the compiler. */
 export interface CheckAsked {
@@ -17,7 +17,7 @@ export interface CheckAsked {
   /** every file under the folder */
   readonly files: readonly string[];
   /** what the paths hold that are other than they were, or that it asked for */
-  readonly held: Readonly<Record<string, Held>>;
+  readonly held: Readonly<Record<string, Held | null>>;
 }
 
 /** One thing the compiler found, in a file by its path from the folder, or of the folder where that is empty. */

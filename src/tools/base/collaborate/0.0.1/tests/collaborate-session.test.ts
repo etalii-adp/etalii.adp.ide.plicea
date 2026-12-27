@@ -11,7 +11,7 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/clie
 import { form as noteForm } from '../../../../../../test/support/tools/test-note/0.0.1/service/collaborate/collaborate';
 import { HostCollaboration, MOST_GUESTS } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Participant, RefusedCode } from '../../../../ide/ide-collaboration/0.0.1/client/public';
-import { Room, settle, type MemoryWire } from '../../../../../../test/support/for-tools';
+import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
 import { present } from '../../../../../core/platform/present';
 
@@ -88,7 +88,7 @@ function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', 
     trail: trail => void (told.trail = trail.map(crumb => crumb.name)),
   });
   collaboration.join(link, name);
-  return { wire: wire as MemoryWire, collaboration, told };
+  return { wire: wire, collaboration, told };
 }
 
 test('a guest that joins by a link gets the drawing, the breadcrumb and the others, and the host sees it join', async () => {

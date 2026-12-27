@@ -29,12 +29,16 @@ export class ItemIndex {
   /* the refresh that is under way, which a second one waits for */
   private refreshing: Promise<void> | undefined;
 
-  constructor(
-    private readonly host: StoreLinks,
-    private readonly project: OpenedProject,
-    /* where the cache is kept in the program's data folder, outside the project; none keeps it nowhere */
-    private readonly file?: string,
-  ) {}
+  private readonly host: StoreLinks;
+  private readonly project: OpenedProject;
+  /* where the cache is kept in the program's data folder, outside the project; none keeps it nowhere */
+  private readonly file?: string;
+
+  constructor(host: StoreLinks, project: OpenedProject, file?: string) {
+    this.host = host;
+    this.project = project;
+    this.file = file;
+  }
 
   private loaded(): Promise<void> {
     return (this.loading ??= this.load());

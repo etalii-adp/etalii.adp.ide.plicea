@@ -30,7 +30,9 @@ const Variables = ({
             style={{ paddingLeft: `${8 + depth * 14}px` }}
             disabled={!variable.reference}
             aria-expanded={variable.reference ? !!inside : undefined}
-            onClick={() => open(variable.reference)}
+            onClick={() => {
+              open(variable.reference);
+            }}
           >
             <span class="dbg-twist">{variable.reference ? ico(inside ? 'down' : 'right') : null}</span>
             <span class="dbg-name">{variable.name}</span>
@@ -86,7 +88,9 @@ export const Debug = ({
             title={label}
             aria-label={label}
             disabled={when === 'stopped' ? !stopped : !live || stopped}
-            onClick={() => step(what)}
+            onClick={() => {
+              step(what);
+            }}
           >
             {ico(icon, what === 'resume' && stopped ? 'c-green' : '')}
           </button>
@@ -119,10 +123,20 @@ export const Debug = ({
         </span>
       </div>
       <TabStrip label="Debug">
-        <Tab on={shown === 'debugger'} choose={() => tab('debugger')}>
+        <Tab
+          on={shown === 'debugger'}
+          choose={() => {
+            tab('debugger');
+          }}
+        >
           Debugger
         </Tab>
-        <Tab on={shown === 'breakpoints'} choose={() => tab('breakpoints')}>
+        <Tab
+          on={shown === 'breakpoints'}
+          choose={() => {
+            tab('breakpoints');
+          }}
+        >
           Breakpoints <TabCount count={count} />
         </Tab>
       </TabStrip>
@@ -140,7 +154,9 @@ export const Debug = ({
                   <button
                     type="button"
                     class={'dbg-frame' + (one.id === debugged.frame ? ' on' : '')}
-                    onClick={() => frame(one.id)}
+                    onClick={() => {
+                      frame(one.id);
+                    }}
                   >
                     <span>{one.name}</span>
                     <small>{one.address ? `${one.address.split('/').pop()}:${one.line}` : ''}</small>
@@ -157,7 +173,9 @@ export const Debug = ({
                     type="button"
                     class="dbg-scope"
                     aria-expanded={!!one.variables}
-                    onClick={() => scope(one.scope.reference)}
+                    onClick={() => {
+                      scope(one.scope.reference);
+                    }}
                   >
                     <span class="dbg-twist">{ico(one.variables ? 'down' : 'right')}</span>
                     {one.scope.name}
@@ -176,7 +194,12 @@ export const Debug = ({
             breakpoints.flatMap(([address, lines]) =>
               lines.map(line => (
                 <div class="dbg-breakpoint">
-                  <button type="button" onClick={() => open(address, line)}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      open(address, line);
+                    }}
+                  >
                     <i class="dbg-dot" />
                     <span>{`${address.split('/').pop()}:${line}`}</span>
                     <small>{address}</small>
@@ -186,7 +209,9 @@ export const Debug = ({
                     class="ib"
                     title="Remove Breakpoint"
                     aria-label="Remove Breakpoint"
-                    onClick={() => remove(address, line)}
+                    onClick={() => {
+                      remove(address, line);
+                    }}
                   >
                     {ico('x')}
                   </button>

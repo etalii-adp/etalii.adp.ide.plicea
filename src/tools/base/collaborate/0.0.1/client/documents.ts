@@ -25,7 +25,11 @@ export class SharedDocuments {
   /* the document with its files, as last made */
   private readonly withFiles = new Map<string, { key: string; doc: WithFiles }>();
 
-  constructor(private readonly page: SharedPage) {}
+  private readonly page: SharedPage;
+
+  constructor(page: SharedPage) {
+    this.page = page;
+  }
 
   /** the document of an item: undefined while any of it is on its way, or where it cannot be read */
   read(item: Item, form: SharedForm): unknown {

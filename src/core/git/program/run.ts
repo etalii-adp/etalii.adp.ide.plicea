@@ -39,13 +39,16 @@ export interface Ran {
 }
 /* git refused, or is not there: its own words */
 export class GitRefused extends Error {
-  constructor(
-    readonly words: string,
-    readonly code: number | null,
-    /* true where there is no git to run */
-    readonly missing = false,
-  ) {
+  readonly words: string;
+  readonly code: number | null;
+  /* true where there is no git to run */
+  readonly missing: boolean;
+
+  constructor(words: string, code: number | null, missing = false) {
     super(words);
+    this.words = words;
+    this.code = code;
+    this.missing = missing;
   }
 }
 export { NO_GIT, tooOld } from './executable';

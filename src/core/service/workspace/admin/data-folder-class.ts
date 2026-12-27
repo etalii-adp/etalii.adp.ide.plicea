@@ -43,11 +43,15 @@ import { type RepositoryDocument, readRepository, writeRepository } from '../../
 
 /* The data folder of an administration: where it is, and what it holds of the users, the projects and the settings. */
 export class DataFolder {
-  private constructor(
-    readonly root: string,
-    private readonly newId: () => string,
-    private readonly now: () => string,
-  ) {}
+  readonly root: string;
+  private readonly newId: () => string;
+  private readonly now: () => string;
+
+  private constructor(root: string, newId: () => string, now: () => string) {
+    this.root = root;
+    this.newId = newId;
+    this.now = now;
+  }
 
   /* a data folder that is there, to read and to add to */
   static at(root: string, newId: () => string, now: () => string = () => new Date().toISOString()): DataFolder {

@@ -38,7 +38,7 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
         class="in"
         id="kp-table"
         onChange={event => {
-          setTarget((event.currentTarget as HTMLSelectElement).value);
+          setTarget(event.currentTarget.value);
         }}
       >
         <option value="" selected={!target}>
@@ -103,7 +103,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
         class="in"
         id="kp-via"
         onChange={event => {
-          const chosen = (event.currentTarget as HTMLSelectElement).value;
+          const chosen = event.currentTarget.value;
           setVia(chosen);
           /* of the row itself, its hierarchical name is what is most likely asked */
           setShowing(chosen === ITSELF ? HIERARCHICAL_NAME : '');
@@ -121,7 +121,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           class="in"
           id="kp-shows"
           onChange={event => {
-            setShowing((event.currentTarget as HTMLSelectElement).value);
+            setShowing(event.currentTarget.value);
           }}
         >
           {shows.map(([id, name]) => (
@@ -138,7 +138,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           placeholder="The name of a property they have"
           value={showing}
           onInput={event => {
-            setShowing((event.currentTarget as HTMLInputElement).value);
+            setShowing(event.currentTarget.value);
           }}
         />
       )}
@@ -184,7 +184,7 @@ const NewProperty = (props: { shown: TableShown }): VNode => {
         class="in"
         id="kp-type"
         onChange={event => {
-          setType((event.currentTarget as HTMLSelectElement).value as TablePropertyKind);
+          setType(event.currentTarget.value as TablePropertyKind);
         }}
       >
         {EVERY_TYPE.map(one => (

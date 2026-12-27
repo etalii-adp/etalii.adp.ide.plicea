@@ -3,6 +3,7 @@ import type { GraphNode, GraphValue, KnowledgeGraphDocument } from '../../docume
 import { COLOURS } from '../../client/operations';
 import { namedIn, textArg } from '../../../../../../core/platform/service/agent-kit';
 import { drop } from '../../../../../../core/platform/drop';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 export type Doc = KnowledgeGraphDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -86,7 +87,7 @@ export function setValues(doc: Doc, node: GraphNode, given: unknown): void {
   for (const { property, value } of given as ReadonlyArray<{ property: string; value?: string }>) {
     if (!type?.properties.includes(property)) {
       throw new Error(
-        `"${node.type}" has no property "${property}". Its properties are: ${type?.properties.join(', ') || 'none'}; change_type gives it more.`,
+        `"${node.type}" has no property "${property}". Its properties are: ${nonEmpty(type?.properties.join(', ')) ?? 'none'}; change_type gives it more.`,
       );
     }
     const values = (node.values ??= {});

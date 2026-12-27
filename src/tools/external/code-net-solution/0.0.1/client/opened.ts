@@ -43,6 +43,7 @@ import {
 import { kind } from '../tool';
 import type { SlnxBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** The type the service of the tool is called by, for what it tells of running programs. */
 export const TYPE = `adp/${kind.called}`;
@@ -136,7 +137,7 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     });
   };
   const unreadable =
-    solution && (!solution.document.root || solution.document.root.local !== 'Solution')
+    solution && solution.document.root?.local !== 'Solution'
       ? (solution.findings[0]?.message ?? 'The file is not a solution file.')
       : null;
   const rows: ProjectRow[] = (solution?.projects ?? []).map(project => {
@@ -145,7 +146,7 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     const read = found ? host.hierarchy.doc<unknown>(found) : undefined;
     return {
       project,
-      name: project.displayName || projectNameOf(project.path),
+      name: nonEmpty(project.displayName) ?? projectNameOf(project.path),
       item: found,
       runnable: typeof read === 'string' ? isRunnable(readCsproj(read)) : undefined,
     };

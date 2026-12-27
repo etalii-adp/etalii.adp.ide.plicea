@@ -55,7 +55,8 @@ function foundOf(types: readonly FoundDeclaration[], coming: boolean): FoundType
 function folderOf(host: ToolHost, canvas: Item): Folder {
   let kept = folders.get(host);
   if (!kept) {
-    folders.set(host, (kept = new Map()));
+    kept = new Map();
+    folders.set(host, kept);
   }
   let folder = kept.get(canvas.id);
   if (!folder) {

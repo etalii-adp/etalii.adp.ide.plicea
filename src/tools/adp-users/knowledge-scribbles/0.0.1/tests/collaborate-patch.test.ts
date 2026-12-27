@@ -57,7 +57,7 @@ test('a change is what was added, changed and removed, and travels as the lines 
   assert.deepEqual(change.remove, ['bbbbbbbbbb']);
   const back = changeFrom(patchOf(change, 'Move', LINES), LINES);
   assert.ok(!('wrong' in back));
-  assert.deepEqual(lines(applied(before, back as Change, LINES)), lines(after));
+  assert.deepEqual(lines(applied(before, back, LINES)), lines(after));
 });
 
 test('a line of a change that a file could not hold, or an object twice, is refused whole', () => {

@@ -47,7 +47,8 @@ const attributeOf = (attributes: string, name: string): string | undefined =>
   new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes)?.[1];
 
 const ENTITIES: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
-const entitiesOf = (text: string): string => text.replace(/&(lt|gt|amp|quot|apos);/g, (_all, name) => ENTITIES[name]);
+const entitiesOf = (text: string): string =>
+  text.replace(/&(lt|gt|amp|quot|apos);/g, (_all, name: string) => ENTITIES[name]);
 
 /* text with every tag and comment taken out, and its blank lines folded */
 const bare = (text: string): string =>

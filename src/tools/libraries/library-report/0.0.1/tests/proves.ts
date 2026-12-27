@@ -81,8 +81,7 @@ export function proofsOf({
   const data = (text: string) => format.read(text).data.find(one => one.name === 'Loads');
 
   /* what the service finds in a file of the format */
-  const checked = async (file: { text: string }) =>
-    reportChecks(format)(file as Parameters<ReturnType<typeof reportChecks>>[0]);
+  const checked = async (file: { text: string }) => reportChecks(format)(file);
 
   proofs.set('a new report reads and lays out without a complaint', async () => {
     for (const text of [empty, example]) {

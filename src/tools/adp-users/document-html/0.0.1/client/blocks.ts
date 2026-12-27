@@ -218,7 +218,11 @@ export function writeBlock(text: string, at: Block, shown: readonly Shown[]): st
   if (at.node && !at.editable) {
     return text;
   }
-  const writing: Writing = { text, nodes: at.node ? byRange(at.node, at.start) : new Map(), base: at.start };
+  const writing: Writing = {
+    text,
+    nodes: at.node ? byRange(at.node, at.start) : new Map<string, Node>(),
+    base: at.start,
+  };
   const lineEnd = text.includes('\r\n') ? '\r\n' : '\n';
   const indent = indentAt(text, at.start);
   const written = asBlocks(shown)

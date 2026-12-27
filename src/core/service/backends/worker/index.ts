@@ -110,18 +110,28 @@ export class CloneWire extends Wire {
   /** whether the worker is this page's own and gone with it: a sign-in it took is not known to the next page's */
   forgets = false;
   private readonly cloneListeners = new Set<(state: CloneState) => void>();
+  private readonly control: MessagePort;
+  private readonly portal: Portal;
+  private readonly asPerson: boolean;
+  /* whether the other projects of the example workspace are listed beside the one that opens */
+  private readonly others: boolean;
+
   constructor(
-    private readonly control: MessagePort,
+    control: MessagePort,
     options: Partial<WireOptions> = {},
-    private readonly portal: Portal = 'user',
+    portal: Portal = 'user',
     name = 'clone',
-    private readonly asPerson = false,
-    /* whether the other projects of the example workspace are listed beside the one that opens */
-    private readonly others = true,
+    asPerson = false,
+    others = true,
     /* what a connection to the worker is put in, where something stands between the page and the worker */
     around?: Around,
   ) {
     super(...wireOver(control, options, portal, name, asPerson, around));
+    this.control = control;
+    this.portal = portal;
+    this.asPerson = asPerson;
+    this.others = others;
+
     lendWorkers(control);
     this.onState(state => {
       if (state === 'ready') {
@@ -207,7 +217,7 @@ export class CloneWire extends Wire {
         return;
       }
       const told = fromBinary(ProjectsSnapshotSchema, event.changes);
-      withOthers(told as unknown as { projects: Array<{ id: string; name: string }> });
+      withOthers(told);
       listener({ ...event, changes: toBinary(ProjectsSnapshotSchema, told) });
     });
   }

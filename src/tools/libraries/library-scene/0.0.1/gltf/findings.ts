@@ -113,7 +113,7 @@ export async function gltfFindings(text: string, beside?: GltfBeside): Promise<G
     if (!isObject(read)) {
       return [{ severity: 'error', message: 'A glTF file is a JSON object', pointer: '', line: 1, column: 1 }];
     }
-    json = read as GltfJson;
+    json = read;
   } catch (error) {
     const said = error instanceof Error ? error.message : String(error);
     const line = /line (\d+) column (\d+)/.exec(said);

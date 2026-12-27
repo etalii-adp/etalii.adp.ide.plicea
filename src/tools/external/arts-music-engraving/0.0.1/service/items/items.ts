@@ -11,7 +11,7 @@ import {
 import { scoreOfTexts } from '../../format/settled';
 import { readLily } from '../../format/syntax';
 import type { Score, Staff, StaffGroup } from '../../model/types';
-import { present } from '../../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../../core/platform/present';
 
 const stavesOf = (group: StaffGroup): Staff[] =>
   group.children.flatMap(child => (child.type === 'group' ? stavesOf(child) : [child]));
@@ -36,7 +36,7 @@ export const items: ItemsForm<string> = {
       staves.forEach((staff, number) =>
         found.push({
           key: placedKey(`b.${at + 1}.s.${number + 1}`),
-          name: staff.instrument || `Staff ${number + 1}`,
+          name: nonEmpty(staff.instrument) ?? `Staff ${number + 1}`,
           path: [title],
           what: 'Staff',
         }),
@@ -49,7 +49,7 @@ export const items: ItemsForm<string> = {
     const score = place && update.name ? scoreOf(text) : undefined;
     const book = score?.books[Number(present(place, 'place')[1]) - 1];
     const staff = book?.scores.flatMap(music => stavesOf(music.music))[Number(present(place, 'place')[2]) - 1];
-    if (!staff || staff.from.file !== '') {
+    if (staff?.from.file !== '') {
       return undefined;
     }
     /* its name in the \with block of its \new, or set in its music */

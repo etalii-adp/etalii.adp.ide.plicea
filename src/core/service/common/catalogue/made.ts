@@ -5,7 +5,6 @@ import {
   type Purpose,
   SOFTWARE,
   SOFTWARE_FIELD,
-  type ToolKind,
   type WizardElement,
   type WizardLanguage,
   type WizardMaking,
@@ -30,7 +29,7 @@ export const made = once(() => {
   /* the kinds an area takes: those it names, and those whose tools say they go in it (tool.ts, areas), and groups */
   const accepting = (area: string, ...named: string[]): string[] => [
     ...named,
-    ...KINDS.filter(kind => (kind as ToolKind).areas?.includes(area)).map(kind => kind.name),
+    ...KINDS.filter(kind => kind.areas?.includes(area)).map(kind => kind.name),
     GROUP,
   ];
 
@@ -381,7 +380,7 @@ export const made = once(() => {
       : (Object.entries(PURPOSES).find(([purpose]) => fieldOf(purpose as Purpose) === field)?.[1].name ?? field);
   const TOOLS: Tool[] = [];
   const toolRecipes: Recipe[] = [];
-  for (const kind of KINDS as readonly ToolKind[]) {
+  for (const kind of KINDS) {
     const discovery = Object.hasOwn(DISCOVERIES, kind.called) ? DISCOVERIES[kind.called] : undefined;
     const field = discovery ? fieldOf(discovery.purpose) : undefined;
     if (!discovery || !field || kind.stored === '@') {

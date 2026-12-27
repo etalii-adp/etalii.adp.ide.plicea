@@ -39,12 +39,14 @@ export class Model {
   private counted = false;
   private users: Map<string, Set<string>> | undefined;
   private readonly types = new Map<string, string[]>();
-  constructor(
-    readonly form: FileForm,
-    schema: SchemaName,
-    /** the text it was read from */
-    readonly text: string,
-  ) {
+  readonly form: FileForm;
+  /** the text it was read from */
+  readonly text: string;
+
+  constructor(form: FileForm, schema: SchemaName, text: string) {
+    this.form = form;
+    this.text = text;
+
     this.schema = schemaOf(schema);
   }
 

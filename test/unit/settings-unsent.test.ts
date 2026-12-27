@@ -16,7 +16,9 @@ const store = (): Storage => {
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
     removeItem: (key: string) => void kept.delete(key),
-    clear: () => kept.clear(),
+    clear: () => {
+      kept.clear();
+    },
     key: (at: number) => [...kept.keys()][at] ?? null,
     get length() {
       return kept.size;
@@ -43,7 +45,7 @@ function storage(answers: boolean) {
       }
       sent.push(request.settings);
       if (!answers) {
-        return new Promise(() => {});
+        return new Promise(() => undefined);
       }
       kept = request.settings;
       const settings = create(SettingsSchema, request.settings);
@@ -100,7 +102,11 @@ test('two changes right after each other: what the storage tells of the first do
     call: (method: { name: string }) =>
       method.name === 'Read'
         ? Promise.resolve({ signedIn: true, providers: [], ways: [], accounts: [], settings: OLD })
-        : new Promise<object>(done => answers.push(() => done({}))),
+        : new Promise<object>(done =>
+            answers.push(() => {
+              done({});
+            }),
+          ),
   } as unknown as Link;
   const tells = (theme: string): void => {
     const settings = create(SettingsSchema, { ...OLD, theme });

@@ -111,11 +111,11 @@ export const ESCAPES: Readonly<Record<string, string>> = {
 
 /* Said where a Turtle document cannot be read any further. */
 export class Broken extends Error {
-  constructor(
-    message: string,
-    readonly at: number,
-  ) {
+  readonly at: number;
+
+  constructor(message: string, at: number) {
     super(message);
+    this.at = at;
   }
 }
 

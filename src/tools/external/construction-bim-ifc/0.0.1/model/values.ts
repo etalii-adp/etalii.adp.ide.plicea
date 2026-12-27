@@ -20,6 +20,7 @@ export interface Bytes {
 export interface Derived {
   readonly derived: true;
 }
+// oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type Value = null | string | number | boolean | Ref | Word | Typed | Bytes | Derived | readonly Value[];
 
 const isObject = (value: Value | undefined): value is Ref | Word | Typed | Bytes | Derived =>

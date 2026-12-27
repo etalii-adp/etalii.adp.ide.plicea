@@ -18,7 +18,9 @@ import { utcOfGit } from './git-utc';
 
 process.env.TZ = 'UTC';
 const top = mkdtempSync(join(tmpdir(), 'browser-writes-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const A = join(top, 'git');
 const B = join(top, 'browser');
 let time = Date.parse('2026-02-01T09:00:00Z') / 1000;
@@ -336,7 +338,7 @@ test('however many folders a commit has, its status reads the packfile once', as
     return fs.promises.readFile(path, options);
   };
   const counted = browserGit({
-    fs: { ...fs, promises: { ...fs.promises, readFile } } as unknown as Parameters<typeof browserGit>[0]['fs'],
+    fs: { ...fs, promises: { ...fs.promises, readFile } },
     address: 'https://example.test/repo.git',
   });
   const status = (await ask(counted, dir, 'status', ['.'])) as { changed: unknown[] };

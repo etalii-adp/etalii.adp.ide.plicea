@@ -21,6 +21,7 @@ import { STYLE_PROPERTY, imagePath, kindOf, penPath, propertiesOf, slotIn, textP
 import { hexOf } from '../markup';
 import { elementNamed, itemsOf } from '../read-items';
 import { textIn } from '../read';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 /* ---- what is measured ------------------------------------------------------------------------------------------------------ */
 
@@ -85,7 +86,7 @@ const IN_ITEM: Readonly<Partial<Record<LookName, string>>> = {
 export function setLook(report: Markup, key: string, look: LookName, asked: string | null): void {
   const element = report.find(named(key));
   const kind = kindOf(element) ?? '';
-  const value = asked || null;
+  const value = nonEmpty(asked) ?? null;
   if (look === 'lineColour' || look === 'lineWidth') {
     if (kind === 'table' || kind === 'spiderChart' || kind === 'component') {
       throw new Error('JasperReports draws no line around a table or a radar: put it on a rectangle.');

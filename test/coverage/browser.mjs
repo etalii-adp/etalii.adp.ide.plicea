@@ -34,7 +34,9 @@ const WORKER_WITHIN = 5000;
 const within = (limit, promise) => {
   let timer;
   const late = new Promise(done => (timer = setTimeout(done, limit)));
-  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, late]).finally(() => {
+    clearTimeout(timer);
+  });
 };
 
 /* Measures workers as cdp hears of them: the workers of a page from a session of the page, each from before its first
@@ -89,7 +91,9 @@ async function measureWorkers(cdp, { shared = false } = {}) {
       }
     }
   };
-  cdp.on('Target.detachedFromTarget', ({ sessionId }) => gone(sessionId));
+  cdp.on('Target.detachedFromTarget', ({ sessionId }) => {
+    gone(sessionId);
+  });
   if (shared) {
     cdp.on('Target.targetCreated', ({ targetInfo: { type, targetId } }) => {
       if (type === 'shared_worker') {

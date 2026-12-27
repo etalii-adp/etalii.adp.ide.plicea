@@ -80,11 +80,14 @@ export class Links {
      data folder, a link reads no folder of another account's (spec 101, FR-018; service.ts says it) */
   confine: ((folder: string, project: string) => string | undefined) | undefined;
 
-  constructor(
-    /* the folder of the clones, in the data folder of the system */
-    private readonly folder: string,
-    private readonly now: () => number = Date.now,
-  ) {}
+  /* the folder of the clones, in the data folder of the system */
+  private readonly folder: string;
+  private readonly now: () => number;
+
+  constructor(folder: string, now: () => number = Date.now) {
+    this.folder = folder;
+    this.now = now;
+  }
 
   /* the clones whose remote was asked in the update that is going on */
   private asked?: Set<string>;

@@ -1266,7 +1266,9 @@ for (const key of [...new Set(images.map(contextOf))]) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   if (process.env.CAPTURE_DEBUG) {
-    page.on('console', message => console.log('  console:', message.type(), message.text().slice(0, 300)));
+    page.on('console', message => {
+      console.log('  console:', message.type(), message.text().slice(0, 300));
+    });
   }
   if (first.url) {
     await page.goto(site.url + first.url);

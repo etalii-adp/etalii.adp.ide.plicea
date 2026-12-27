@@ -72,7 +72,7 @@ const before = (): Record<string, string | null> => ({
   part: null,
   'part/deep': null,
 });
-const sorted = (files: Record<string, string | null>): [string, string | null][] =>
+const sorted = (files: Record<string, string | null>): Array<[string, string | null]> =>
   Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1));
 
 async function project(fault?: (step: number) => void, run?: string) {
@@ -114,7 +114,7 @@ test('a command is carried out as a whole, in a fixed order whatever order its s
 });
 
 test('every step is checked before anything is changed, and a command that cannot be carried out changes nothing', async () => {
-  const cases: [code: string, steps: Step[]][] = [
+  const cases: Array<[code: string, steps: Step[]]> = [
     /* a file that is another version than the one the step was worked out from */
     [
       'conflict',
@@ -232,7 +232,7 @@ test('a command that was carried out is taken back as a whole', async () => {
 });
 
 test('a command is not taken back when a file it touched changed since, and says which', async () => {
-  const since: [what: string, change: (folder: string) => Promise<unknown>, names: string][] = [
+  const since: Array<[what: string, change: (folder: string) => Promise<unknown>, names: string]> = [
     ['a file it wrote was edited', folder => writeFile(join(folder, 'docs/new.md'), '# Edited\n'), 'docs/new.md'],
     ['a file it changed was edited', folder => writeFile(join(folder, '.adp'), 'id: other000\n'), '.adp'],
     ['a file it removed is there again', folder => writeFile(join(folder, 'old.md'), '# Again\n'), 'old.md'],

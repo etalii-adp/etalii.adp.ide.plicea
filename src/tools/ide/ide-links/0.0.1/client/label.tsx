@@ -39,7 +39,7 @@ export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTML
     onClick={event => {
       event.stopPropagation();
       event.preventDefault();
-      go(event.currentTarget as HTMLElement);
+      go(event.currentTarget);
     }}
     onKeyDown={pressKeys(go)}
   >

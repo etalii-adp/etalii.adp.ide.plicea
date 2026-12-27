@@ -45,12 +45,15 @@ export class ContentStore {
   private readonly call: ProjectCall;
   private readonly ask: ProjectCall;
 
-  constructor(
-    private readonly link: Link,
-    projectId: string,
-    private readonly solution: SolutionStore,
-    private readonly catalogue: CatalogueStore,
-  ) {
+  private readonly link: Link;
+  private readonly solution: SolutionStore;
+  private readonly catalogue: CatalogueStore;
+
+  constructor(link: Link, projectId: string, solution: SolutionStore, catalogue: CatalogueStore) {
+    this.link = link;
+    this.solution = solution;
+    this.catalogue = catalogue;
+
     this.call = link.of(projectId);
     this.ask = link.of(projectId, true);
     link.listen(
@@ -271,13 +274,13 @@ export class ContentStore {
         if ('item' in one) {
           const held = this.docs.get(one.item.id);
           if (held) {
-            this.docs.set(one.item.id, { ...(held as Held), text: one.text, version });
+            this.docs.set(one.item.id, { ...held, text: one.text, version });
           }
         } else {
           const key = one.owner.id + '/' + one.path;
           const held = this.files.get(key);
           if (held) {
-            this.files.set(key, { ...(held as FileText), text: one.text, version });
+            this.files.set(key, { ...held, text: one.text, version });
             this.filesRead.set(key, this.filesChanged);
           }
         }

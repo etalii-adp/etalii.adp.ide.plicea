@@ -39,7 +39,7 @@ export const sounding = (): ReadonlySet<string> => soundingNow;
 /* the synthesizer of the page, made once at the rate of the page's sound */
 let made: Promise<Synth | undefined> | undefined;
 const synthAt = (rate: number): Promise<Synth | undefined> =>
-  (made ??= synthOf(rate).catch(() => undefined)).then(synth => (synth && synth.rate === rate ? synth : undefined));
+  (made ??= synthOf(rate).catch(() => undefined)).then(synth => (synth?.rate === rate ? synth : undefined));
 
 /* how far ahead of what is heard the sound is made, and in pieces of how many frames */
 const AHEAD = 1.5;

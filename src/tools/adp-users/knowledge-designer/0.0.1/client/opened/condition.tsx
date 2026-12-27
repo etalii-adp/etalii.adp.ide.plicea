@@ -58,12 +58,13 @@ export const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name:
               class={'km-view' + (picked === `v.${i}` ? ' pk' : '')}
               data-el={`v.${i}`}
               data-key={one.id}
-              onPointerDown={event =>
-                locked ||
-                dragAmong(event, event.currentTarget, true, after => {
-                  act(table => moveView(table, one.id, after), tabOf(one.id));
-                })
-              }
+              onPointerDown={event => {
+                if (!locked) {
+                  dragAmong(event, event.currentTarget, true, after => {
+                    act(table => moveView(table, one.id, after), tabOf(one.id));
+                  });
+                }
+              }}
               choose={event => {
                 if (wasDragged()) {
                   return;

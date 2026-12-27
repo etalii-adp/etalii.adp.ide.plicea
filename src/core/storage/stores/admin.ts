@@ -116,7 +116,11 @@ export class AdminStore {
   dataFolder = '';
   userPortal = '';
 
-  constructor(private readonly link: Link) {
+  private readonly link: Link;
+
+  constructor(link: Link) {
+    this.link = link;
+
     /* what changed of the users, whoever changed it: taken once the users were read, and read again after a gap */
     link.listen(
       'Admin',

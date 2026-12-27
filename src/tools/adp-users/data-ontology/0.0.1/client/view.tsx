@@ -10,6 +10,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { viewWith, margin, heightOf, useLine, useOntology } from './view';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the line of a relation, from the side of one box to the side of the other, with its label in the middle */
 const Line = (props: { relation: Relation; at: (entity: Item) => Point }): VNode => {
@@ -68,10 +69,10 @@ export const Ontology = (props: {
                   }}
                 >
                   <b>
-                    {ico(entity.icon || 'shapes', 'c-purple')}
+                    {ico(nonEmpty(entity.icon) ?? 'shapes', 'c-purple')}
                     {entity.name}
                   </b>
-                  {(entity.attributes || []).map(attr => (
+                  {(entity.attributes ?? []).map(attr => (
                     <i>{attr}</i>
                   ))}
                 </button>

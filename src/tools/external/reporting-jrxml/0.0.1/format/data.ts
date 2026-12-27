@@ -19,6 +19,7 @@ import {
   typeOf,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { NOWHERE, comesTo } from './evaluate';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* what the data set of the report itself is called: it has no name in the file */
 export const MAIN = 'Main';
@@ -81,7 +82,7 @@ const fieldsIn = (held: XmlElement): Array<Field & { readonly from: string }> =>
       propertyOf(one, `${PREFIX}xpath.field.expression`) ??
       saidAt(one, 'fieldDescription') ??
       saidAt(one, 'description');
-    return { name, type: typeOfClass(attributeOf(one, 'class')), from: from || name };
+    return { name, type: typeOfClass(attributeOf(one, 'class')), from: nonEmpty(from) ?? name };
   });
 
 /* the sheet of the fields of a data set, out of cells whose first row names them */
@@ -120,7 +121,7 @@ export function dataSetOf(held: XmlElement, name: string): DataSet {
   const text = query ? textOf(query).trim() : '';
   const base = { name, line: held.line, fields: fields.map((one): Field => ({ name: one.name, type: one.type })) };
   const form = FORMS[language.toLowerCase() as keyof typeof FORMS] as 'csv' | 'json' | 'xml' | undefined;
-  const separator = escapes(propertyOf(held, `${PREFIX}csv.field.delimiter`)) || ',';
+  const separator = nonEmpty(escapes(propertyOf(held, `${PREFIX}csv.field.delimiter`))) ?? ',';
   if (form === 'csv') {
     const rows = kept(held);
     if (rows !== undefined) {

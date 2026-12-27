@@ -45,7 +45,11 @@ export class Link {
   private readonly work = new Set<Promise<unknown>>();
   private later = false;
 
-  constructor(readonly backend: Backend) {
+  readonly backend: Backend;
+
+  constructor(backend: Backend) {
+    this.backend = backend;
+
     backend.watch(event => {
       this.route(event);
     });

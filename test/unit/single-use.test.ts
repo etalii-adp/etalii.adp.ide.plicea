@@ -2,12 +2,9 @@
    with its reason. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error the checks are a script of the build, without types of their own
 import { singleUsesIn, usedByOneTool } from '../../scripts/checks-single.mjs';
 
-const single = (texts: Record<string, string>): Array<[string, string]> => [
-  ...(usedByOneTool(texts) as Map<string, string>),
-];
+const single = (texts: Record<string, string>): Array<[string, string]> => [...usedByOneTool(texts)];
 const PARTS = 'src/core/client/common/tool/parts.ts';
 const KIT = 'src/core/client/common/tool/kit.ts';
 const ONE = 'src/tools/adp-users/one/client/view.ts';
@@ -75,7 +72,7 @@ test('a module that is taken whole or loaded later counts as a use of all it has
 
 test('it is refused unless it is listed for that tool, and a line that no longer holds is said', () => {
   const texts = { [PARTS]: 'export const mine = 1;\n', [ONE]: `import { mine } from '${TO_CORE}/parts';\n` };
-  const refused = (allowed: object): string[] => singleUsesIn(texts, allowed) as string[];
+  const refused = (allowed: object): string[] => singleUsesIn(texts, allowed);
   const refusal = `${PARTS}: only the tool src/tools/adp-users/one uses mine; it belongs in the folder of that tool, or in checks.single.json with the reason it is shared`;
   assert.deepEqual(refused({}), [refusal]);
   assert.deepEqual(refused({ a: { tool: 'adp-users/one', reason: 'x', exports: [`${PARTS}#mine`] } }), []);

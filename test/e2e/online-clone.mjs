@@ -473,7 +473,9 @@ export async function onlineAccounts(context, site, newPage, stand) {
   await page.evaluate(() => {
     const post = MessagePort.prototype.postMessage;
     MessagePort.prototype.postMessage = function (...message) {
-      setTimeout(() => post.apply(this, message), 1000);
+      setTimeout(() => {
+        post.apply(this, message);
+      }, 1000);
     };
   });
   await page.locator('#pj-me').click();

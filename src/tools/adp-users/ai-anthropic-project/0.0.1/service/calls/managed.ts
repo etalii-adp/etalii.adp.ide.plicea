@@ -20,6 +20,7 @@ import {
   type Thread,
   type ThreadState,
 } from '../../format/read';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 export const MANAGED_BETA = 'managed-agents-2026-04-01';
 const PAGES = 50;
@@ -96,11 +97,15 @@ export class ManagedSource implements Source {
   readonly sends = true;
   readonly #models = new Map<string, string>();
 
-  constructor(
-    readonly ask: Ask,
-    readonly key: string,
-    readonly showArchived: boolean,
-  ) {}
+  readonly ask: Ask;
+  readonly key: string;
+  readonly showArchived: boolean;
+
+  constructor(ask: Ask, key: string, showArchived: boolean) {
+    this.ask = ask;
+    this.key = key;
+    this.showArchived = showArchived;
+  }
 
   get #headers(): Record<string, string> {
     return { 'x-api-key': this.key, 'anthropic-version': '2023-06-01', 'anthropic-beta': MANAGED_BETA };
@@ -161,7 +166,7 @@ export class ManagedSource implements Source {
       }
       threads.push({
         id,
-        title: textOf(session.title) || id,
+        title: nonEmpty(textOf(session.title)) ?? id,
         state: stateOf(session.status),
         ...(textOf(session.updated_at) ? { updated: textOf(session.updated_at) } : {}),
         ...(this.#models.get(project) ? { model: this.#models.get(project) } : {}),

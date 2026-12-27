@@ -203,7 +203,11 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                     onClick={() => {
                       pick(path);
                     }}
-                    onDblClick={() => !locked && rename(path)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        rename(path);
+                      }
+                    }}
                     onPointerDown={event => {
                       press(event, path);
                     }}

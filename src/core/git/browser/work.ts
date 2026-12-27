@@ -177,10 +177,7 @@ export function work(r: Repository): Work {
         const changed =
           committed?.oid !== staged?.oid ||
           (there ? !committed || (await hashOf(dir, path)) !== committed.oid : !!committed);
-        if (
-          changed &&
-          !(after.get(path)?.oid === staged?.oid && there && staged && (await hashOf(dir, path)) === staged.oid)
-        ) {
+        if (changed && !(after.get(path)?.oid === staged?.oid && there && (await hashOf(dir, path)) === staged?.oid)) {
           blocked.push(path);
         }
       }

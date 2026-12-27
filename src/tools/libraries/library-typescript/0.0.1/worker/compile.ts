@@ -58,7 +58,7 @@ interface Kept {
 /** The compiler over one folder, and what it was handed of it. */
 export class FolderCompiler {
   token = '';
-  private readonly held = new Map<string, Held>();
+  private readonly held = new Map<string, Held | null>();
   private files = new Set<string>();
   private folders = new Set<string>();
   private lacks = new Set<string>();
@@ -68,10 +68,13 @@ export class FolderCompiler {
   /* a file came, went or is another package.json since the programs were made: what a name leads to may be another */
   private moved = true;
 
-  constructor(
-    private readonly ts: TypeScript,
-    private readonly declarations: Declarations,
-  ) {}
+  private readonly ts: TypeScript;
+  private readonly declarations: Declarations;
+
+  constructor(ts: TypeScript, declarations: Declarations) {
+    this.ts = ts;
+    this.declarations = declarations;
+  }
 
   /** Checks the folder with what was handed now and before, or says what it lacks. */
   check(asked: CheckAsked): CheckAnswer {
@@ -123,7 +126,7 @@ export class FolderCompiler {
   /* ---- what the compiler reads ----------------------------------------------------------------------------------- */
 
   /* what a path holds; one nobody handed over yet is asked for, and holds nothing for now */
-  private at(asked: string): Held {
+  private at(asked: string): Held | null {
     const path = asked.length > 1 && asked.endsWith('/') ? asked.slice(0, -1) : asked;
     if (path.startsWith(`${LANGUAGE}/`)) {
       const text = this.declarations.language[path.slice(LANGUAGE.length + 1)];
@@ -150,7 +153,7 @@ export class FolderCompiler {
     this.lacks.add(fromRoot(path));
     return null;
   }
-  private packaged(path: string): Held {
+  private packaged(path: string): Held | null {
     for (const [name, files] of Object.entries(this.declarations.packages)) {
       const folder = `${PACKAGES}/${name}`;
       if (path === folder || folder.startsWith(`${path}/`)) {

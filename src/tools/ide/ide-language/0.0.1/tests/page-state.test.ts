@@ -58,7 +58,9 @@ function pageOf(state: LanguageStateOf) {
     drawn: () => drawn,
     settings: () => settings,
     /* the settings were kept */
-    kept: () => kept(),
+    kept: () => {
+      kept();
+    },
   };
 }
 

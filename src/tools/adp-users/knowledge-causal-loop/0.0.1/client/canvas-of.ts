@@ -51,7 +51,9 @@ type Change = Sheets<CausalLoopDocument>['change'];
 export const inScenario =
   (change: Change): Change =>
   (by, pick) =>
-    change(doc => void changeInScenario(doc, by), pick);
+    change(doc => {
+      changeInScenario(doc, by);
+    }, pick);
 
 /* the rows of a scenario's changes of the diagram, each changed where it can be and taken back to what None says by
    the button at its end */

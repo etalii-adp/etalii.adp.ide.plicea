@@ -13,7 +13,9 @@ function kept() {
     readFile: inode => (counted.read++, files.get(inode)),
     writeFile: (inode, data) => void (counted.single++, files.set(inode, data)),
     unlink: inode => void (counted.single++, files.delete(inode)),
-    wipe: () => files.clear(),
+    wipe: () => {
+      files.clear();
+    },
     close: () => undefined,
     writeAll(changes) {
       counted.many++;

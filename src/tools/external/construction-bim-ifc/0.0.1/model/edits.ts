@@ -111,7 +111,7 @@ export class Edit extends EditPlaces {
         continue;
       }
       const [solid] = solidsOf(this.model, entity) ?? [];
-      if (!solid || solid.outer.length !== 4) {
+      if (solid?.outer.length !== 4) {
         continue;
       }
       const outline = square(at);

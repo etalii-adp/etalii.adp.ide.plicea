@@ -17,6 +17,7 @@ import {
   type Source,
   type Thread,
 } from '../../format/read';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 /* the version of the API the viewer was written against */
 export const COMPLIANCE_VERSION = '2026-10-21';
@@ -73,12 +74,17 @@ export class ComplianceSource implements Source {
   readonly sends = false;
   readonly #known = new Map<string, Known>();
 
-  constructor(
-    readonly ask: Ask,
-    readonly key: string,
-    readonly organization: string | undefined,
-    readonly checkEveryMs: number,
-  ) {}
+  readonly ask: Ask;
+  readonly key: string;
+  readonly organization: string | undefined;
+  readonly checkEveryMs: number;
+
+  constructor(ask: Ask, key: string, organization: string | undefined, checkEveryMs: number) {
+    this.ask = ask;
+    this.key = key;
+    this.organization = organization;
+    this.checkEveryMs = checkEveryMs;
+  }
 
   get #headers(): Record<string, string> {
     return { authorization: `Bearer ${this.key}`, 'anthropic-version': COMPLIANCE_VERSION };
@@ -152,7 +158,7 @@ export class ComplianceSource implements Source {
         }
         threads.push({
           id,
-          title: textOf(one.name) || 'Untitled chat',
+          title: nonEmpty(textOf(one.name)) ?? 'Untitled chat',
           state: 'ended',
           ...(textOf(one.updated_at) ? { updated: textOf(one.updated_at) } : {}),
           ...(textOf(one.href) ? { href: textOf(one.href) } : {}),
@@ -172,7 +178,7 @@ export class ComplianceSource implements Source {
       throw new Error(`${thread} is no chat of the Compliance API.`);
     }
     const items: Message[] = [];
-    let from = after || undefined;
+    let from = nonEmpty(after);
     let cursor = after ?? '';
     for (let read = 0; read < PAGES; read++) {
       const said = readOf(

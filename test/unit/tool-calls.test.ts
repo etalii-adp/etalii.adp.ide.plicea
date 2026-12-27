@@ -55,7 +55,7 @@ test('kept data is named by plain parts of a path, never one that leads out', ()
 test('a call that builds or tests for minutes is waited for, not given up after a few seconds', async () => {
   const limits: Array<{ method: string; limitMs: number | undefined }> = [];
   const link = {
-    listen: () => {},
+    listen: () => undefined,
     of:
       (_projectId: string, _reading = false, limitMs?: number) =>
       (method: { name: string }) => {

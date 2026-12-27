@@ -5,7 +5,7 @@ import { changedWithin, type Pieces } from '../../src/core/git/diff/words';
 import { difference } from '../../src/core/git/diff/difference';
 
 /* a line as its pieces: what changed stands in brackets */
-const shown = (pieces: Pieces): string | undefined =>
+const shown = (pieces: Pieces | undefined): string | undefined =>
   pieces?.map(piece => (piece.changed ? `[${piece.text}]` : piece.text)).join('');
 
 test('a word that changed is marked on both sides, and the rest of the line is not', () => {

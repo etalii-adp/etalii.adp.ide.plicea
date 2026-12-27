@@ -47,7 +47,9 @@ const get = (path, host, method = 'GET') =>
     const asked = request({ host: '127.0.0.1', port, path, method, headers: { Host: host }, agent: false }, answer => {
       let body = '';
       answer.setEncoding('utf8').on('data', chunk => (body += chunk));
-      answer.on('end', () => done({ status: answer.statusCode, headers: answer.headers, body }));
+      answer.on('end', () => {
+        done({ status: answer.statusCode, headers: answer.headers, body });
+      });
     });
     asked.on('error', failed);
     asked.end();
@@ -58,7 +60,9 @@ const raw = text =>
     const socket = connect(port, '127.0.0.1', () => socket.write(text));
     let answer = '';
     socket.setEncoding('utf8').on('data', chunk => (answer += chunk));
-    socket.on('close', () => done(answer.split('\r\n')[0]));
+    socket.on('close', () => {
+      done(answer.split('\r\n')[0]);
+    });
     socket.on('error', failed);
     setTimeout(() => socket.destroy(), 3000).unref();
   });
@@ -75,7 +79,9 @@ const socket = (path, headers) =>
       answer.resume();
       done(answer.statusCode);
     });
-    ws.on('error', error => done('error: ' + error.message));
+    ws.on('error', error => {
+      done('error: ' + error.message);
+    });
   });
 /* whether anything answers on an address of this computer at the program's port */
 const answers = address =>
@@ -89,7 +95,9 @@ const answers = address =>
       tried.destroy();
       done(false);
     });
-    tried.on('error', () => done(false));
+    tried.on('error', () => {
+      done(false);
+    });
   });
 
 await probe('a page is given to a request that names the program itself, and no other site may frame it', async () => {

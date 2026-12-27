@@ -38,9 +38,13 @@ export function NoteList(props: NoteListProps): VNode {
           aria-label={`${words.list} of ${number}`}
           style={place === null ? { visibility: 'hidden' } : { left: `${place.left}px`, top: `${place.top}px` }}
           onKeyDown={onKeyDown}
-          onClick={event => event.stopPropagation()}
+          onClick={event => {
+            event.stopPropagation();
+          }}
           onDblClick={event => event.stopPropagation()}
-          onPointerDown={event => event.stopPropagation()}
+          onPointerDown={event => {
+            event.stopPropagation();
+          }}
         >
           <ul class="hs-notes">
             {notes.map(note => {

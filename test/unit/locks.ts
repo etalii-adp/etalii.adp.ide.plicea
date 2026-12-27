@@ -21,7 +21,7 @@ export function installLocks(): void {
     return timer;
   }) as typeof setTimeout;
   const scope = globalThis as unknown as { navigator?: { locks?: unknown } };
-  if ((scope.navigator as { locks?: unknown } | undefined)?.locks) {
+  if (scope.navigator?.locks) {
     return;
   }
   const held = new Map<string, Promise<unknown>>();
@@ -32,7 +32,9 @@ export function installLocks(): void {
     if (before && options.ifAvailable && !options.steal) {
       return Promise.resolve(grant(null));
     }
-    const turn = (before && !options.steal ? before.catch(() => {}) : Promise.resolve()).then(() => grant({ name }));
+    const turn = (before && !options.steal ? before.catch(() => undefined) : Promise.resolve()).then(() =>
+      grant({ name }),
+    );
     const settled = turn.finally(() => {
       if (held.get(name) === settled) {
         held.delete(name);

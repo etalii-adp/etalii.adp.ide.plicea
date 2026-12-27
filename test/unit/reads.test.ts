@@ -9,7 +9,7 @@ import { userTools } from '../../src/core/loader/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules/names-and-paths';
 import { textFormOf, type AdpDocument } from '../../src/core/loader/documents';
 import type { ToolKind } from '../../src/core/platform/kind';
-import type { LooseJson } from './support';
+import { having, without, type Change } from '../support/changes';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
@@ -18,7 +18,7 @@ const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
    not written as the others are (yaml-document.ts); nor is a
    web page, which is the files of a folder that the program reads as one (real-page.test.ts), nor a kind whose file is
    no text, as a picture is none. */
-const REAL = (KINDS as readonly ToolKind[]).filter(
+const REAL = KINDS.filter(
   kind =>
     kind.files &&
     !kind.text &&
@@ -59,7 +59,7 @@ test('every kind whose tool reads real files that are JSON or YAML says what its
     assert.ok(Object.hasOwn(READS, kind), kind);
   }
   for (const name of Object.keys(READS).filter(name => !real.has(name))) {
-    assert.equal((KINDS as readonly ToolKind[]).find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
+    assert.equal(KINDS.find(kind => kind.name === name)?.stored, SETTINGS_FILE, name);
   }
 });
 
@@ -89,11 +89,7 @@ test('what a new document of such a kind starts with is read by its tool, the ex
 });
 
 /* a document that is right, and what each change to it is refused for */
-const refusals = (
-  name: string,
-  right: unknown,
-  wrong: [change: (document: LooseJson) => void, fault: string][],
-): void => {
+const refusals = (name: string, right: unknown, wrong: Array<[change: Change, fault: string]>): void => {
   assert.equal(READS[name](right), undefined, `${name}: the document that is right`);
   for (const [change, fault] of wrong) {
     const document = structuredClone(right);
@@ -112,17 +108,17 @@ test('a mind map is a central topic with a text, and branches that are nodes', (
     'mindmap',
     { root: { text: 'Topic', note: 'A note', children: [{ text: 'One' }, { text: 'Two', children: [] }] } },
     [
-      [doc => delete doc.root, 'root is missing'],
-      [doc => (doc.root = 'Topic'), 'root is not an object'],
-      [doc => delete doc.root.text, 'root.text is missing'],
-      [doc => (doc.root.note = 3), 'root.note is not a text'],
-      [doc => (doc.root.link = {}), 'root.link is not a text'],
-      [doc => (doc.root.colour = 3), 'root.colour is not a text'],
-      [doc => (doc.root.folded = 'yes'), 'root.folded is not true or false'],
-      [doc => (doc.root.children = {}), 'root.children is not a list'],
-      [doc => (doc.root.children[1] = 'Two'), 'root.children[1] is not an object'],
+      [without('root'), 'root is missing'],
+      [having('root', 'Topic'), 'root is not an object'],
+      [without('root.text'), 'root.text is missing'],
+      [having('root.note', 3), 'root.note is not a text'],
+      [having('root.link', {}), 'root.link is not a text'],
+      [having('root.colour', 3), 'root.colour is not a text'],
+      [having('root.folded', 'yes'), 'root.folded is not true or false'],
+      [having('root.children', {}), 'root.children is not a list'],
+      [having('root.children[1]', 'Two'), 'root.children[1] is not an object'],
       [
-        doc => (doc.root.children[1].children = [{ text: 'Deep' }, { note: 'no text' }]),
+        having('root.children[1].children', [{ text: 'Deep' }, { note: 'no text' }]),
         'root.children[1].children[1].text is missing',
       ],
     ],
@@ -140,14 +136,14 @@ test('a dependency graph is nodes placed on rows and the dependencies between th
       relations: [{ id: 'r', from: 'a', to: 'b', label: 'needs' }],
     },
     [
-      [doc => delete doc.elements, 'elements is missing'],
-      [doc => delete doc.relations, 'relations is missing'],
-      [doc => delete doc.elements[0].id, 'elements[0].id is missing'],
-      [doc => (doc.elements[1].label = 2), 'elements[1].label is not a text'],
-      [doc => (doc.elements[1].row = 0.5), 'elements[1].row is not a whole number'],
-      [doc => (doc.elements[0].state = 'late'), 'elements[0].state is not "done" or "doing" or "blocked" or "todo"'],
-      [doc => delete doc.relations[0].to, 'relations[0].to is missing'],
-      [doc => (doc.relations[0].label = {}), 'relations[0].label is not a text'],
+      [without('elements'), 'elements is missing'],
+      [without('relations'), 'relations is missing'],
+      [without('elements[0].id'), 'elements[0].id is missing'],
+      [having('elements[1].label', 2), 'elements[1].label is not a text'],
+      [having('elements[1].row', 0.5), 'elements[1].row is not a whole number'],
+      [having('elements[0].state', 'late'), 'elements[0].state is not "done" or "doing" or "blocked" or "todo"'],
+      [without('relations[0].to'), 'relations[0].to is missing'],
+      [having('relations[0].label', {}), 'relations[0].label is not a text'],
     ],
   );
 });
@@ -163,13 +159,13 @@ test('an organization structure is units, each maybe under another, and the line
       lines: [{ id: 'l', from: 'b', to: 'a', type: 'dotted', label: 'advises' }],
     },
     [
-      [doc => delete doc.units, 'units is missing'],
-      [doc => delete doc.lines, 'lines is missing'],
-      [doc => delete doc.units[0].id, 'units[0].id is missing'],
-      [doc => (doc.units[1].name = 2), 'units[1].name is not a text'],
-      [doc => (doc.units[1].folded = 'yes'), 'units[1].folded is not true or false'],
-      [doc => (doc.lines[0].type = 'boss'), 'lines[0].type is not "dotted" or "member" or "works-with"'],
-      [doc => delete doc.lines[0].to, 'lines[0].to is missing'],
+      [without('units'), 'units is missing'],
+      [without('lines'), 'lines is missing'],
+      [without('units[0].id'), 'units[0].id is missing'],
+      [having('units[1].name', 2), 'units[1].name is not a text'],
+      [having('units[1].folded', 'yes'), 'units[1].folded is not true or false'],
+      [having('lines[0].type', 'boss'), 'lines[0].type is not "dotted" or "member" or "works-with"'],
+      [without('lines[0].to'), 'lines[0].to is missing'],
     ],
   );
 });
@@ -189,14 +185,14 @@ test('a Sankey diagram is its version, nodes by their ids and the flows between 
       flows: [{ id: 'f', from: 'a', to: 'b', value: 4200, step: 100, color: '#336699', description: 'Power' }],
     },
     [
-      [doc => delete doc.sankey, 'sankey is missing'],
-      [doc => delete doc.nodes, 'nodes is missing'],
-      [doc => delete doc.flows, 'flows is missing'],
-      [doc => delete doc.nodes[0].id, 'nodes[0].id is missing'],
-      [doc => (doc.nodes[1].name = 2), 'nodes[1].name is not a text'],
-      [doc => (doc.nodes[0].column = 'first'), 'nodes[0].column is not a number'],
-      [doc => (doc.flows[0].value = 'much'), 'flows[0].value is not a number'],
-      [doc => delete doc.flows[0].to, 'flows[0].to is missing'],
+      [without('sankey'), 'sankey is missing'],
+      [without('nodes'), 'nodes is missing'],
+      [without('flows'), 'flows is missing'],
+      [without('nodes[0].id'), 'nodes[0].id is missing'],
+      [having('nodes[1].name', 2), 'nodes[1].name is not a text'],
+      [having('nodes[0].column', 'first'), 'nodes[0].column is not a number'],
+      [having('flows[0].value', 'much'), 'flows[0].value is not a number'],
+      [without('flows[0].to'), 'flows[0].to is missing'],
     ],
   );
 });
@@ -213,13 +209,13 @@ test('a causal loop diagram is variables, the links between them and loops', () 
       loops: [{ name: 'Growth', type: 'R', x: 50, y: 25 }],
     },
     [
-      [doc => delete doc.variables, 'variables is missing'],
-      [doc => delete doc.variables[1].x, 'variables[1].x is missing'],
-      [doc => (doc.variables[0].name = 7), 'variables[0].name is not a text'],
-      [doc => (doc.links[0].sign = 'up'), 'links[0].sign is not "+" or "-"'],
-      [doc => (doc.links[0].to = 2), 'links[0] names a variable that is not there'],
-      [doc => (doc.loops[0].type = 'X'), 'loops[0].type is not "R" or "B"'],
-      [doc => delete doc.loops, 'loops is missing'],
+      [without('variables'), 'variables is missing'],
+      [without('variables[1].x'), 'variables[1].x is missing'],
+      [having('variables[0].name', 7), 'variables[0].name is not a text'],
+      [having('links[0].sign', 'up'), 'links[0].sign is not "+" or "-"'],
+      [having('links[0].to', 2), 'links[0] names a variable that is not there'],
+      [having('loops[0].type', 'X'), 'loops[0].type is not "R" or "B"'],
+      [without('loops'), 'loops is missing'],
     ],
   );
 });
@@ -232,18 +228,18 @@ test('a map view is layers with a name and a colour', () => {
     shows: 'map',
   };
   refusals('geomap', right, [
-    [doc => delete doc.layers, 'layers is missing'],
-    [doc => (doc.layers = {}), 'layers is not a list'],
-    [doc => (doc.layers[0] = 'Feeders'), 'layers[0] is not an object'],
-    [doc => delete doc.layers[0].name, 'layers[0].name is missing'],
-    [doc => delete doc.layers[0].colour, 'layers[0].colour is missing'],
-    [doc => (doc.layers[0].data = 7), 'layers[0].data is not a text'],
-    [doc => (doc.layers[0].filter = []), 'layers[0].filter is not a text'],
-    [doc => (doc.layers[0].hidden = 'no'), 'layers[0].hidden is not true or false'],
-    [doc => (doc.layers[0].labels = 1), 'layers[0].labels is not true or false'],
-    [doc => (doc.at = [5.1]), 'at is not a place, a longitude and a latitude'],
-    [doc => (doc.zoom = 'near'), 'zoom is not a number'],
-    [doc => (doc.shows = 'list'), 'shows is not "map" or "table"'],
+    [without('layers'), 'layers is missing'],
+    [having('layers', {}), 'layers is not a list'],
+    [having('layers[0]', 'Feeders'), 'layers[0] is not an object'],
+    [without('layers[0].name'), 'layers[0].name is missing'],
+    [without('layers[0].colour'), 'layers[0].colour is missing'],
+    [having('layers[0].data', 7), 'layers[0].data is not a text'],
+    [having('layers[0].filter', []), 'layers[0].filter is not a text'],
+    [having('layers[0].hidden', 'no'), 'layers[0].hidden is not true or false'],
+    [having('layers[0].labels', 1), 'layers[0].labels is not true or false'],
+    [having('at', [5.1]), 'at is not a place, a longitude and a latitude'],
+    [having('zoom', 'near'), 'zoom is not a number'],
+    [having('shows', 'list'), 'shows is not "map" or "table"'],
   ]);
   assert.equal(READS.geomap({ layers: [] }), undefined);
 });
@@ -289,32 +285,32 @@ test('GeoJSON data is a collection of features with an id, a geometry and proper
     ],
   };
   refusals('geodata', right, [
-    [doc => delete doc.type, 'type is missing'],
-    [doc => (doc.type = 'Feature'), 'type is not "FeatureCollection"'],
-    [doc => delete doc.features, 'features is missing'],
-    [doc => (doc.features[0].type = 'Point'), 'features[0].type is not "Feature"'],
-    [doc => delete doc.features[1].id, 'features[1].id is missing'],
-    [doc => delete doc.features[0].geometry, 'features[0].geometry is missing'],
+    [without('type'), 'type is missing'],
+    [having('type', 'Feature'), 'type is not "FeatureCollection"'],
+    [without('features'), 'features is missing'],
+    [having('features[0].type', 'Point'), 'features[0].type is not "Feature"'],
+    [without('features[1].id'), 'features[1].id is missing'],
+    [without('features[0].geometry'), 'features[0].geometry is missing'],
     [
-      doc => (doc.features[0].geometry.type = 'MultiPoint'),
+      having('features[0].geometry.type', 'MultiPoint'),
       'features[0].geometry.type is not "Point" or "LineString" or "Polygon"',
     ],
     [
-      doc => (doc.features[0].geometry.coordinates = [5.1, '52.1']),
+      having('features[0].geometry.coordinates', [5.1, '52.1']),
       'features[0].geometry.coordinates is not a place, a longitude and a latitude',
     ],
     [
-      doc => (doc.features[1].geometry.coordinates = [5.1, 52.1]),
+      having('features[1].geometry.coordinates', [5.1, 52.1]),
       'features[1].geometry.coordinates[0] is not a place, a longitude and a latitude',
     ],
     [
-      doc => (doc.features[2].geometry.coordinates = [[5.1, 52.1]]),
+      having('features[2].geometry.coordinates', [[5.1, 52.1]]),
       'features[2].geometry.coordinates[0][0] is not a place, a longitude and a latitude',
     ],
-    [doc => delete doc.features[2].geometry.coordinates, 'features[2].geometry.coordinates is missing'],
-    [doc => delete doc.features[0].properties, 'features[0].properties is missing'],
+    [without('features[2].geometry.coordinates'), 'features[2].geometry.coordinates is missing'],
+    [without('features[0].properties'), 'features[0].properties is missing'],
     [
-      doc => (doc.features[0].properties.name = { en: 'A' }),
+      having('features[0].properties.name', { en: 'A' }),
       'features[0].properties.name is not a text, a number, true or false',
     ],
   ]);

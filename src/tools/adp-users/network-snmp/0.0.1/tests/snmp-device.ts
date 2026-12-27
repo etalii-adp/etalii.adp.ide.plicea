@@ -2,7 +2,6 @@
    It is written apart from the tool's own protocol, so that a mistake there is not made here too, and it imports
    nothing of the project, so that the browser tests run it as it is. */
 import { createSocket } from 'node:dgram';
-import type { AddressInfo } from 'node:net';
 
 /** A value of the device: its tag of SNMP, and what it is. */
 export interface DeviceValue {
@@ -213,7 +212,7 @@ export async function snmpDevice(given: Readonly<Record<string, DeviceValue>>, p
     socket.bind(port, '127.0.0.1', ready);
   });
   return {
-    port: (socket.address() as AddressInfo).port,
+    port: socket.address().port,
     values,
     sets: () => sets,
     close: () => {

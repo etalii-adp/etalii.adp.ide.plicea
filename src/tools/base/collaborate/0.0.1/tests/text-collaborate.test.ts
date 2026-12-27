@@ -11,7 +11,6 @@ import {
   sentChange,
   Steps,
   type Change,
-  type Lines,
 } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { blocksIn, mergedText } from '../../../../../core/storage/merge-text';
 import { sharedOfText, TEXT_LINES, textForm, textOfShared, type TextBlock, type TextShared } from '../service/text';
@@ -122,7 +121,7 @@ test("the host's own change, made from the text its page showed, keeps a guest's
 });
 
 test("Undo of a participant's typing takes back only those words, where another typed in the same block since", () => {
-  const steps = new Steps(() => 'Ana', TEXT_LINES as Lines);
+  const steps = new Steps(() => 'Ana', TEXT_LINES);
   const start = sharedOfText('# Notes\n\nWe meet on Monday.\n');
   /* Ana types at the end of the paragraph */
   const ana = sharedOfText('# Notes\n\nWe meet on Monday at ten.\n', start);

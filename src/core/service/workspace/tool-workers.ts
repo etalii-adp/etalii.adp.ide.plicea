@@ -36,7 +36,9 @@ const here: StartWorker = async (source, heard) => {
   return {
     post: ({ id, request }) => {
       /* what refuses the request, a copy that cannot be made included, is an answer that failed */
-      void new Promise(done => done(work.run(structuredClone(request)))).then(
+      void new Promise(done => {
+        done(work.run(structuredClone(request)));
+      }).then(
         answer => {
           told({ id, answer: structuredClone(answer) });
         },
@@ -85,10 +87,13 @@ class Line {
   /* raised with every worker that ends, so that what is still heard of one that ended is not taken for the next's */
   private turn = 0;
 
-  constructor(
-    private readonly source: WorkerSource,
-    private readonly gone: () => void,
-  ) {}
+  private readonly source: WorkerSource;
+  private readonly gone: () => void;
+
+  constructor(source: WorkerSource, gone: () => void) {
+    this.source = source;
+    this.gone = gone;
+  }
 
   ask(request: unknown, { signal, timeoutMs = WORK_LIMIT_MS }: ToolAskOptions): Promise<unknown> {
     return new Promise((done, failed) => {

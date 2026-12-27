@@ -5,7 +5,7 @@
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { readBytes } from '../../files';
-import type { OpenedProject, StoreHost, StoreLinks, StoreNode, StoreServer } from '../../platform/service/store-host';
+import type { OpenedProject, StoreHost, StoreLinks, StoreNode } from '../../platform/service/store-host';
 import { userTools } from '../../loader/set';
 import type { ItemsForm } from '../../platform/service/items';
 import type { Node } from './nodes';
@@ -103,7 +103,7 @@ function linksHost(workspace: Workspace): StoreLinks {
 /* What the stores of the tools are given of a workspace: its server, links and opened projects. */
 export function storeHost(workspace: Workspace): StoreHost {
   return {
-    server: workspace.server as unknown as StoreServer,
+    server: workspace.server,
     links: linksHost(workspace),
     opened: {
       of: async (call, projectId) => (await workspace.opened.of(call, projectId)) as unknown as OpenedProject,

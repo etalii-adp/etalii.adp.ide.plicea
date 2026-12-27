@@ -31,7 +31,7 @@ export function noteOfLine(line: string): TestNote | undefined {
   }
   try {
     const document = parseDocument(line.slice(4), { schema: 'core', version: '1.2' });
-    return document.errors.length ? undefined : noteOf(document.contents as Node, 'The note');
+    return document.errors.length ? undefined : noteOf(document.contents, 'The note');
   } catch {
     return undefined;
   }

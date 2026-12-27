@@ -4,6 +4,7 @@
 
    Plicea adds one line, and only where a job was linked with an item of another document: a comment at the end of the
    file (# links: build=<id>), which GitHub does not read. */
+import { asText } from '../../../../../../core/platform/as-text';
 import { isPlainMap } from './splice';
 
 /** What is wrong in a workflow, where, and the element of the canvas it is about. */
@@ -111,12 +112,7 @@ export function elementOf(element: string): Element | undefined {
 
 /* ---- values in words ------------------------------------------------------------------------------------------- */
 
-export const textOf = (value: unknown): string =>
-  value === null || value === undefined
-    ? ''
-    : typeof value === 'object'
-      ? JSON.stringify(value)
-      : String(value as string | number | boolean);
+export const textOf = (value: unknown): string => asText(value);
 export const listOf = (value: unknown): string[] =>
   Array.isArray(value) ? value.map(textOf) : value === null || value === undefined ? [] : [textOf(value)];
 export const namedOf = (value: unknown): Named =>

@@ -18,6 +18,7 @@ import {
 import type { XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
 import { kindOf, lookBy, penPath, slotIn } from './dialect-items';
 import { comesTo, type Where } from './evaluate';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the attributes a style says a look with, in either form and in older files */
 const IN_STYLE: Readonly<Partial<Record<LookName | 'mode', readonly string[]>>> = {
@@ -54,7 +55,7 @@ export function stylesOf(root: XmlElement, name: string | undefined, where?: Whe
   const found: XmlElement[] = [];
   const seen = new Set<string>();
   const main = all.find(one => (attributeOf(one, 'isDefault') ?? attributeOf(one, 'default')) === 'true');
-  let next = name || undefined;
+  let next = nonEmpty(name);
   while (next && !seen.has(next)) {
     seen.add(next);
     const own = next;

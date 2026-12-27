@@ -159,9 +159,9 @@ export function useMindMap({
   if (!doc?.root) {
     return { stop: 0 as const, up };
   }
-  const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
-  const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
-  const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
+  const drawn = dragging?.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
+  const moving = dragging?.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
+  const onto = dragging?.of === doc ? (dragging.onto ?? '') : '';
   const { nodes, notes: placedNotes, origin, width, height } = laidOut(drawn, linked);
   laid.current = nodes;
   /* the others' marked nodes, where they show */
@@ -288,7 +288,7 @@ export function useMindMap({
       !root && {
         label: 'Move Up',
         shortcut: KEYS.moveUp,
-        disabled: no || (placeOf(path) === 0 ? 'It is the first.' : null),
+        disabled: no ?? (placeOf(path) === 0 ? 'It is the first.' : null),
         action: () => {
           run(d => moveTo(d, path, placeOf(path) - 1));
         },
@@ -296,7 +296,7 @@ export function useMindMap({
       !root && {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
-        disabled: no || (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
+        disabled: no ?? (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
         action: () => {
           run(d => moveTo(d, path, placeOf(path) + 1));
         },
@@ -305,7 +305,7 @@ export function useMindMap({
         label: 'Move In',
         sub: 'Under the branch before it',
         shortcut: sideOf(path) < 0 ? KEYS.moveLeft : KEYS.moveRight,
-        disabled: no || whyNotIn(doc, path),
+        disabled: no ?? whyNotIn(doc, path),
         action: () => {
           run(d => moveIn(d, path));
         },
@@ -314,7 +314,7 @@ export function useMindMap({
         label: 'Move Out',
         sub: 'Next to the node it is under',
         shortcut: sideOf(path) < 0 ? KEYS.moveRight : KEYS.moveLeft,
-        disabled: no || whyNotOut(doc, path),
+        disabled: no ?? whyNotOut(doc, path),
         action: () => {
           run(d => moveOut(d, path));
         },
@@ -484,8 +484,8 @@ export function useMindMap({
             [best, nearest] = [far, one];
           }
         }
-        const middle = nearest && nearest.y + nearest.height / 2;
-        if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle)) {
+        const middle = nearest ? nearest.y + nearest.height / 2 : 0;
+        if (own && nearest && (own.y < nearest.y ? at.y > middle : at.y < middle)) {
           to = placeOf(nearest.path);
         }
       }

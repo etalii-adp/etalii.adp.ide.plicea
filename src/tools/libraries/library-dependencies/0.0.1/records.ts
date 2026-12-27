@@ -3,9 +3,9 @@ import type { Field, Module, Param, TypeSaid, TypeSeen } from './program';
 
 /* what the reader of a language says of a type: that it holds values whoever takes it, that it does something with them
    as well and is taken for that by what is no record, or nothing, where it is no record */
-export type RecordSaid = 'values' | 'works' | undefined;
+export type RecordSaid = 'values' | 'works';
 export interface RecordWords {
-  readonly saidOf: (module: Module, type: TypeSeen) => RecordSaid;
+  readonly saidOf: (module: Module, type: TypeSeen) => RecordSaid | undefined;
   /* what it holds */
   readonly holds: (type: TypeSeen) => ReadonlyArray<Pick<Param | Field, 'type'>>;
   /* a value by its type, beside those the reader says are one */
@@ -15,7 +15,7 @@ export interface RecordWords {
 /** The modules with every record of values said to be data. A record is one while all it holds are values or other
     records; one that works with them is none where something that is no record takes it, as what a program writes with. */
 export function withRecords(modules: readonly Module[], words: RecordWords): Module[] {
-  const said = new Map<TypeSeen, RecordSaid>();
+  const said = new Map<TypeSeen, RecordSaid | undefined>();
   const own = new Map<string, TypeSeen>();
   const moduleBy = new Map(modules.map(one => [one.id, one]));
   for (const module of modules) {

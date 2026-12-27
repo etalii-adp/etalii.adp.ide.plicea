@@ -248,11 +248,13 @@ export const ClassDescription = (props: { describing: Describing }): VNode => {
         fields={[{ options: classes, label: 'Class' }]}
         add={
           edit &&
-          (([other]) =>
-            other &&
-            edit(editing => {
-              setLinked(editing, value, DISJOINT_WITH, other, true);
-            }))
+          (([other]) => {
+            if (other) {
+              edit(editing => {
+                setLinked(editing, value, DISJOINT_WITH, other, true);
+              });
+            }
+          })
         }
       >
         {linesOf(describing, subject, DISJOINT_WITH)}
@@ -272,11 +274,13 @@ export const ClassDescription = (props: { describing: Describing }): VNode => {
         fields={[{ options: optionsOf(ontology, 'individual'), label: 'Individual' }]}
         add={
           edit &&
-          (([one]) =>
-            one &&
-            edit(editing => {
-              setLinked(editing, one, RDF_TYPE, value, true);
-            }))
+          (([one]) => {
+            if (one) {
+              edit(editing => {
+                setLinked(editing, one, RDF_TYPE, value, true);
+              });
+            }
+          })
         }
       >
         {instancesOf(ontology, value).map(one => (

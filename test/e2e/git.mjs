@@ -26,7 +26,7 @@ const NOTE = 'documentation/release-notes.md';
 
 /* a program of its own with a clone of the example open in the IDE and the Commit part showing; the clone says who
    commits, as the git of a person does. before is what was done in the clone before the IDE opened it. */
-async function atlas(another, errors, before = () => undefined) {
+async function atlas(another, errors, before = () => Promise.resolve()) {
   const program = await startProgram();
   const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
   clone.git('config', 'user.name', 'Dana Lee');
@@ -853,7 +853,9 @@ await test('"Push Commits" shows what goes out before it goes, a push that is re
   const { program, clone, page } = await atlas(another, errors);
   try {
     const { there, pushed } = followed(program, clone);
-    const same = (branch, what) => equal(there('rev-parse', branch), clone.git('rev-parse', branch), what);
+    const same = (branch, what) => {
+      equal(there('rev-parse', branch), clone.git('rev-parse', branch), what);
+    };
     const ahead = count => page.locator('#w-push', { hasText: String(count) }).waitFor();
 
     /* nothing to push: the dialog says where a push would go, and there is nothing to confirm */
@@ -1073,7 +1075,8 @@ const lists = async (page, expected, what) => {
       return;
     }
     if (Date.now() > deadline) {
-      return equal(now, expected, what);
+      equal(now, expected, what);
+      return;
     }
     await page.waitForTimeout(50);
     /* the popup is drawn when it opens: it is opened again to see what is there now */
@@ -2583,7 +2586,9 @@ await test('a long log that is kept to a text is read on, through thousands of c
   another,
   errors,
 }) => {
-  const { program, clone, page } = await atlas(another, errors, clone => manyCommits(clone, 5200));
+  const { program, clone, page } = await atlas(another, errors, clone => {
+    manyCommits(clone, 5200);
+  });
   try {
     equal(commits(clone), 5201, 'the commits of the long history');
     await part(page, 'git');
@@ -3205,7 +3210,9 @@ await test('after each of twenty-one actions of the IDE, of seventeen kinds, git
     const toast = words => said(page).filter({ hasText: words }).waitFor();
     const branch = name => page.locator('#w-branch', { hasText: name }).waitFor();
     const edit = async (path, from, to) => clone.write(path, (await clone.text(path)).replace(from, to));
-    const same = what => equal(remote('rev-parse', 'main'), clone.git('rev-parse', 'main'), what);
+    const same = what => {
+      equal(remote('rev-parse', 'main'), clone.git('rev-parse', 'main'), what);
+    };
     const tip = () => clone.git('log', '-1', '--format=%s|%p').trim().split('|');
     await agrees(page, clone, 'of a clone as it is opened');
 

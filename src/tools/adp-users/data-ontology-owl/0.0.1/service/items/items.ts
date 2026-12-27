@@ -65,7 +65,7 @@ export const items: ItemsForm<OwlText> = {
     if (update.newId) {
       setItemId(editing, value, update.newId);
     }
-    if (update.name !== undefined && update.name.trim() && update.name !== shownName(ontology, value)) {
+    if (update.name?.trim() && update.name !== shownName(ontology, value)) {
       setAnnotation(editing, iri(value), LABEL, update.name, 'en');
     }
     return editing.text();

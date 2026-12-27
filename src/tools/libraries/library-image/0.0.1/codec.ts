@@ -162,7 +162,9 @@ export function jpegOf(of: Pixels, quality = QUALITY, comments: readonly string[
     page.Buffer = Uint8Array;
   }
   try {
-    const { data } = jpeg.encode({ ...onWhite(of), comments: [...comments] }, Math.round(quality * 100));
+    const { data } = jpeg.encode({ ...onWhite(of), comments: [...comments] }, Math.round(quality * 100)) as {
+      data: Uint8Array;
+    };
     return new Uint8Array(data.buffer, data.byteOffset, data.length);
   } finally {
     if (lent) {

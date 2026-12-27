@@ -179,7 +179,7 @@ function stepOf(name: string, n: readonly number[]): Matrix {
 }
 /** The matrix of a transform as it is written; none where it cannot be read. */
 export function readTransform(text: string | undefined): Matrix | undefined {
-  if (text === undefined || !text.trim() || text.trim() === 'none') {
+  if (!text?.trim() || text.trim() === 'none') {
     return IDENTITY;
   }
   let at = 0;

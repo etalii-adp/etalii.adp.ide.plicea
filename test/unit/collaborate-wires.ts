@@ -24,7 +24,9 @@ export class Room {
     const json = JSON.stringify(message);
     for (const wire of this.wires.values()) {
       if (wire.me.peer !== from.peer && (to === undefined || to === wire.me.peer)) {
-        queueMicrotask(() => wire.heard(JSON.parse(json), from));
+        queueMicrotask(() => {
+          wire.heard(JSON.parse(json), from);
+        });
       }
     }
   }
@@ -39,15 +41,18 @@ export class Room {
 /* A page's wire in a room in memory, which keeps every message it sent for a test to look at. */
 export class MemoryWire implements Wire {
   /* every message this page sent, for a test to look at */
-  readonly sent: { message: unknown; to?: string }[] = [];
-  private readonly messages: Handler<[unknown, From]>[] = [];
-  private readonly joins: Handler<[From]>[] = [];
-  private readonly leaves: Handler<[From]>[] = [];
+  readonly sent: Array<{ message: unknown; to?: string }> = [];
+  private readonly messages: Array<Handler<[unknown, From]>> = [];
+  private readonly joins: Array<Handler<[From]>> = [];
+  private readonly leaves: Array<Handler<[From]>> = [];
   private readonly present: From[] = [];
-  constructor(
-    private readonly room: Room,
-    readonly me: From,
-  ) {}
+  private readonly room: Room;
+  readonly me: From;
+
+  constructor(room: Room, me: From) {
+    this.room = room;
+    this.me = me;
+  }
   self = (): Promise<From> => Promise.resolve(this.me);
   send(message: unknown, to?: string): void {
     this.sent.push({ message, to });
@@ -65,7 +70,9 @@ export class MemoryWire implements Wire {
   onLeave(handler: Handler<[From]>): void {
     this.leaves.push(handler);
   }
-  onTrouble(): void {}
+  onTrouble(): void {
+    /* this room of a test has no trouble to tell of */
+  }
   close(): Promise<void> {
     this.room.leave(this);
     return Promise.resolve();

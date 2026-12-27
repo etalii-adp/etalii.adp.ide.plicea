@@ -15,11 +15,11 @@ import { defaultBuildType } from './build-type';
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
 /** What is done to an item now. */
-export type Doing = 'build' | 'test' | 'run' | 'restore' | null;
+export type Doing = 'build' | 'test' | 'run' | 'restore';
 
 /** What a page knows of the runs of one item. */
 export interface DotnetState {
-  readonly doing: Doing;
+  readonly doing: Doing | null;
   /* the program that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;

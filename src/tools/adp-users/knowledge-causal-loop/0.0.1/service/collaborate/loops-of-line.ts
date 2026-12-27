@@ -55,7 +55,7 @@ const isListOf = (
   Array.isArray(value) &&
   value.length <= MOST_MEMBERS &&
   value.every(
-    one =>
+    (one: unknown) =>
       typeof one === 'object' &&
       one !== null &&
       !Array.isArray(one) &&

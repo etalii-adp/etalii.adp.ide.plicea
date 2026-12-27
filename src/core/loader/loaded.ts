@@ -143,7 +143,7 @@ function namedOf(module: object): object {
   if (keys.length !== 1 || keys[0] !== 'default' || !whole || typeof whole !== 'object') {
     return module;
   }
-  return { ...(whole as object), default: whole };
+  return { ...whole, default: whole };
 }
 /* Brings the modules lent later that code taking these takes, and lends them: done once they are lent. Code that does
    not say what it takes is lent every one of them, since what it takes is not known. */

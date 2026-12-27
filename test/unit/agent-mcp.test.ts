@@ -8,7 +8,9 @@ import { McpServer } from '../../src/core/service/workspace/agent/mcp';
 import type { AgentTools } from '../../src/core/service/workspace/agent/tools';
 
 const mcp = new McpServer();
-after(() => mcp.stop());
+after(() => {
+  mcp.stop();
+});
 const tools: AgentTools = {
   context: 'You can change diagrams.',
   tools: [
@@ -53,7 +55,7 @@ test('a session’s address answers initialize, tools/list and tools/call, and a
   assert.deepEqual([init.result.protocolVersion, init.result.instructions], ['2025-03-26', 'You can change diagrams.']);
   assert.equal((await post(url, { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
   const listed = (await (await post(url, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as {
-    result: { tools: { name: string; inputSchema: unknown }[] };
+    result: { tools: Array<{ name: string; inputSchema: unknown }> };
   };
   assert.deepEqual(listed.result.tools, [
     { name: 'list_documents', description: 'Lists them.', inputSchema: { type: 'object', properties: {} } },
@@ -77,7 +79,7 @@ test('a session’s address answers initialize, tools/list and tools/call, and a
       { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_documents', arguments: { a: 1 } } },
       { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'nothing' } },
     ])
-  ).json()) as { id: number; result: { content: { text: string }[]; isError: boolean } }[];
+  ).json()) as Array<{ id: number; result: { content: Array<{ text: string }>; isError: boolean } }>;
   assert.deepEqual(
     both.map(one => [one.id, present(one.result.content[0], 'one.result.content[0]').text, one.result.isError]),
     [
@@ -138,7 +140,7 @@ test('a client that listens is told when the functions of its session are others
   await hear(/list_changed/);
   assert.equal(heard.match(/notifications\/tools\/list_changed/g)?.length, 1);
   const listed = (await (await post(url, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as {
-    result: { tools: { name: string }[] };
+    result: { tools: Array<{ name: string }> };
   };
   assert.deepEqual(
     listed.result.tools.map(tool => tool.name),

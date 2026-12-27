@@ -15,7 +15,9 @@ export function ReferenceLookup(props: ReferenceLookupProps): VNode {
       ref={ref}
       class={REFERENCE_LOOKUP}
       role="presentation"
-      onClick={event => event.stopPropagation()}
+      onClick={event => {
+        event.stopPropagation();
+      }}
       onDblClick={event => event.stopPropagation()}
       onFocusOut={event => {
         if (!(event.relatedTarget instanceof Node && ref.current?.contains(event.relatedTarget))) {

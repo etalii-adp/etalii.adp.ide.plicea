@@ -18,7 +18,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ASYNC-005 | `typescript/return-await` | error |  |
 | ADP-CLASS-002 | `typescript/prefer-readonly` | error |  |
 | ADP-CLASS-003 | `typescript/explicit-member-accessibility` | error |  |
-| ADP-CLASS-005 | `typescript/parameter-properties` | warn | 134 |
+| ADP-CLASS-005 | `typescript/parameter-properties` | error |  |
 | ADP-CLASS-006 | `no-useless-constructor` | error |  |
 | ADP-CLASS-009 | `typescript/class-literal-property-style` | error |  |
 | ADP-COLLECTION-001 | `guard-for-in` | error |  |
@@ -57,7 +57,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FUNC-008 | `typescript/unified-signatures` | error |  |
 | ADP-FUNC-009 | `typescript/adjacent-overload-signatures` | error |  |
 | ADP-FUNC-014 | `typescript/no-invalid-void-type` | error |  |
-| ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
+| ADP-FUNC-015 | `typescript/no-confusing-void-expression` | error |  |
 | ADP-FUNC-016 | `no-empty-function` | error |  |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
 | ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | error |  |
@@ -74,19 +74,20 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-MODULE-009 | `import/no-cycle` | error |  |
 | ADP-NAMING-006 | `plicea/type-names` | error |  |
 | ADP-NAMING-007 | `no-underscore-dangle` | error |  |
-| ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | warn | 185 |
-| ADP-NULL-008 | `typescript/prefer-optional-chain` | warn | 53 |
+| ADP-NULL-005 | `plicea/no-null-alias` | error |  |
+| ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | error | A logical "or" of booleans is no default and is left |
+| ADP-NULL-008 | `typescript/prefer-optional-chain` | error |  |
 | ADP-SAFETY-001 | `typescript/no-explicit-any` | error |  |
 | ADP-SAFETY-006 | `typescript/no-extra-non-null-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-non-null-asserted-optional-chain` | warn | 1 |
 | ADP-SAFETY-006 | `typescript/no-non-null-assertion` | error |  |
-| ADP-SAFETY-007 | `typescript/no-unnecessary-type-assertion` | warn | 1369 |
+| ADP-SAFETY-007 | `typescript/no-unnecessary-type-assertion` | error |  |
 | ADP-SAFETY-008 | `typescript/ban-ts-comment` | error |  |
-| ADP-SAFETY-009 | `typescript/no-unsafe-argument` | warn | 47 |
-| ADP-SAFETY-009 | `typescript/no-unsafe-assignment` | warn | 105 |
-| ADP-SAFETY-009 | `typescript/no-unsafe-call` | warn | 186 |
-| ADP-SAFETY-009 | `typescript/no-unsafe-member-access` | warn | 141 |
-| ADP-SAFETY-009 | `typescript/no-unsafe-return` | warn | 27 |
+| ADP-SAFETY-009 | `typescript/no-unsafe-argument` | error | TypeScript without JSX |
+| ADP-SAFETY-009 | `typescript/no-unsafe-assignment` | error | TypeScript without JSX |
+| ADP-SAFETY-009 | `typescript/no-unsafe-call` | error | TypeScript without JSX |
+| ADP-SAFETY-009 | `typescript/no-unsafe-member-access` | error | TypeScript without JSX |
+| ADP-SAFETY-009 | `typescript/no-unsafe-return` | error | TypeScript without JSX |
 | ADP-SECURITY-003 | `no-eval` | error |  |
 | ADP-SECURITY-003 | `no-implied-eval` | error |  |
 | ADP-SECURITY-003 | `no-new-func` | error |  |
@@ -118,6 +119,12 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 
 `typescript/no-unnecessary-condition` (ADP-FLOW-005) is run by a script of its own, `scripts/conditions.mjs`, as the last part of `npm run lint` (Peter, 2026-12-26). The compiler gives an entry of a list or a record the type of what it holds, also where there may be none, so the rule would refuse the guards such a read needs. The script runs it with `noUncheckedIndexedAccess` on a copy of the sources, where an entry may be missing, and with every file named: a `page.tsx` beside a `page.ts` is in no pattern of a `tsconfig.json`, and Oxlint reads it without its types. Where a type says that something is there and it may be missing after all, as the clipboard of a browser or what is read from a file, the code says so with `perhaps` (`src/core/platform/present.ts`); a switch that a callback turns is made with `false as boolean`, since the compiler holds it to be false otherwise; and a signal is asked again after an await with `isAborted` (`src/core/platform/aborted.ts`).
 
+Eight rules of the guide were cleared and made errors on 27 December 2026 (Peter), in `src/`, `scripts/` and `test/` alike: ADP-SAFETY-007, ADP-SAFETY-009, ADP-NULL-005, ADP-NULL-008, ADP-FUNC-015, ADP-FUNC-016, ADP-CLASS-005 and ADP-TYPE-006. Three of them leave something:
+
+- `typescript/no-unsafe-*` (ADP-SAFETY-009) does not read `.tsx` files and JavaScript: Oxlint takes the elements of Preact for `any`, and JavaScript has no types to go by. A script that a test imports has a declaration file beside it (`scripts/frame.d.mts`), and what `JSON.parse` gives is said once, with `as`, where it is read.
+- `plicea/no-null-alias` (ADP-NULL-005, `scripts/lint-rules-guide.mjs`) refuses a type by a name that also stands for `null` or `undefined`. It leaves a union that holds `false` too, which is what a list leaves out, and five types whose `null` is a value that a file writes, as JSON does; each says so in a comment above it.
+- `typescript/prefer-nullish-coalescing` (ADP-NULL-008) leaves `a || b` between booleans. Where an empty text or a zero counts as nothing too, the code says so with a helper below.
+
 Where one of these rules refuses what the code means, a helper says it once:
 
 | Instead of | Write |
@@ -125,6 +132,8 @@ Where one of these rules refuses what the code means, a helper says it once:
 | `String(value)` of a value of no known type | `asText(value)` of `src/core/platform/as-text.ts`: a text as it is, anything else as JSON, and nothing for a value that is not there |
 | `delete table[key]` with a key that is worked out | `drop(table, key)` of `src/core/platform/drop.ts`, or a `Map` where the table is never written to a file |
 | `{ ... } as Item` | A type on the variable or on what the function returns; in a test, `standIn<Item>({ ... })` of `test/support/stand-in.ts` for an object that holds only what the test needs |
+| `text \|\| other`, where an empty text counts as nothing | `nonEmpty(text) ?? other` of `src/core/platform/present.ts`, and `nonZero(number) ?? other` for a zero |
+| `Object.assign({}, ...records)` | `joined(records)` of `src/core/platform/joined.ts`, which keeps their type |
 | `require()` | `import`; only the preload script of the desktop app is CommonJS, as Electron runs it as nothing else |
 
 Three rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum), ADP-DOC-002 (no type in a `@param`) and ADP-DEPEND-002 of the architecture principles (`twoWayIn`: no two folders import each other; a shape both use goes in a folder below them, as `src/core/platform/`).

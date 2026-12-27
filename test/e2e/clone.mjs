@@ -655,7 +655,8 @@ await test('while git clones the dialog says so and can be closed: the clone goe
 }) => {
   /* a git that takes its time over a clone, as one over a network does: the program finds it before the real one */
   if (process.platform === 'win32') {
-    return console.log('      (not on Windows: the slow git of this test is a shell script)');
+    console.log('      (not on Windows: the slow git of this test is a shell script)');
+    return;
   }
   const real = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
   const home = await newHome();

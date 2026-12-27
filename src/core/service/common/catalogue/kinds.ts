@@ -73,11 +73,7 @@ export const kinds = once((): KindInit[] => TOOLS().map(kindOf));
 
 /* what each tool is called: a diagram, a designer or an editor, as the kinds that open in it say */
 export const words = once((): Record<string, string> =>
-  Object.fromEntries(
-    TOOLS()
-      .filter(tool => tool.tool && tool.word)
-      .map(tool => [tool.tool, tool.word]),
-  ),
+  Object.fromEntries(TOOLS().flatMap(({ tool, word }) => (tool && word ? [[tool, word] as const] : []))),
 );
 
 /* the lists a tool offers a choice from, as the tools have them, and what every canvas offers */

@@ -67,7 +67,10 @@ function pageOf(of: Online, portal: 'user' | 'admin' = 'user') {
     wire,
     states,
     control,
-    close: () => (wire.close(), control.close()),
+    close: () => {
+      wire.close();
+      control.close();
+    },
     /* makes an account and is signed in with it, as the sign-in page does: no start code */
     create: async (name: string, email: string, password = 'a password of theirs') =>
       signed(await wire.call(Identity.method.createAccount, { name, email, password, keep: true })),

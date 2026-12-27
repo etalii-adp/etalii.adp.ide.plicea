@@ -148,11 +148,13 @@ export class ProjectStorage {
   gitRead: Promise<void> = Promise.resolve();
   private again: Promise<void> | null = null;
 
-  constructor(
-    private readonly link: Link,
-    readonly info: ProjectInfo,
-    catalogue: CatalogueStore,
-  ) {
+  private readonly link: Link;
+  readonly info: ProjectInfo;
+
+  constructor(link: Link, info: ProjectInfo, catalogue: CatalogueStore) {
+    this.link = link;
+    this.info = info;
+
     const id = info.id;
     this.solution = new SolutionStore(link, id, () => {
       this.resync();

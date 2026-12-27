@@ -29,7 +29,7 @@ import {
   whyNotBegin,
   whyNotEnd,
 } from './operations';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import type { VNode } from 'preact';
 import { GRID, type Laid, type Placed, placeAt } from './layout';
 import { DAY, lasting, readTime, timeName, today } from './times';
@@ -54,7 +54,7 @@ function connectionSheet(
   };
   return {
     icon: 'relation',
-    title: one.label || `${named(one.from)} to ${named(one.to)}`,
+    title: nonEmpty(one.label) ?? `${named(one.from)} to ${named(one.to)}`,
     subtitle: 'Relation',
     groups: [
       [

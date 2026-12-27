@@ -6,6 +6,7 @@ import type { Repository } from './repository/repository-class';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
 import { asText } from '../../platform/as-text';
+import { nonEmpty } from '../../platform/present';
 
 /* How the browser's git answers the rows about remotes: add and remove them, fetch, pull and push. */
 export function remotes(r: Repository): Answering {
@@ -26,7 +27,7 @@ export function remotes(r: Repository): Answering {
     const parsed = /^https:\/\/([^/@:]+)(\/[^?#]+)$/i.exec(address);
     const host = parsed?.[1].toLowerCase();
     const service = host && hosting.find(one => new URL(one.address.replace(/\{\w+\}/g, 'x')).host === host);
-    return parsed && service ? { host: host as string, path: parsed[2], service } : undefined;
+    return parsed && service ? { host: host, path: parsed[2], service } : undefined;
   };
   const onlineAddress = (address: string): void => {
     if (settings.credentials && !serviceOf(address)) {
@@ -47,7 +48,7 @@ export function remotes(r: Repository): Answering {
     if (await examplesClone(dir)) {
       return refuse(SENDS_NOTHING, 1);
     }
-    const address = await git.getConfig({ ...at(dir), path: `remote.${to}.url` });
+    const address = (await git.getConfig({ ...at(dir), path: `remote.${to}.url` })) as string | undefined;
     /* a repository in this file system is pushed to as git pushes to a folder: nothing leaves the browser */
     if (typeof address === 'string' && address.startsWith('/')) {
       return pushFolder(dir, address, to, branch, as, force, follow);
@@ -103,7 +104,7 @@ export function remotes(r: Repository): Answering {
         );
       }
       const data = (error as { data?: { statusCode?: number; response?: string } }).data;
-      const said = data?.response?.trim() || (error as Error).message;
+      const said = nonEmpty(data?.response?.trim()) ?? (error as Error).message;
       return refuse(`fatal: unable to access '${address}': ${said}`, 128);
     } finally {
       credentials.done();
@@ -240,7 +241,7 @@ export function remotes(r: Repository): Answering {
         return;
       }
       const remote = asText(from || 'origin');
-      const url = await git.getConfig({ ...at(dir), path: `remote.${remote}.url` });
+      const url = (await git.getConfig({ ...at(dir), path: `remote.${remote}.url` })) as string | undefined;
       if (typeof url === 'string' && url.startsWith('/')) {
         if (!(await isRepository(url))) {
           return refuse(`fatal: '${url}' does not appear to be a git repository`);

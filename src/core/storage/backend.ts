@@ -7,24 +7,28 @@ import { Listeners } from './listeners';
 
 /* a command that was understood and not carried out; the message is for the user */
 export class Refused extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly actionLabel = '',
-    readonly actionMethod = '',
-  ) {
+  readonly code: string;
+  readonly actionLabel: string;
+  readonly actionMethod: string;
+
+  constructor(code: string, message: string, actionLabel = '', actionMethod = '') {
     super(message);
+    this.code = code;
+    this.actionLabel = actionLabel;
+    this.actionMethod = actionMethod;
+
     this.name = 'Refused';
   }
 }
 /* the backend did not answer: it is not reachable, or took too long */
 export class Unreachable extends Error {
+  readonly back?: Promise<void>;
+
   /* `back` is done once the storage answers after all, where whoever failed goes on asking for it by itself */
-  constructor(
-    message = 'The storage does not answer.',
-    readonly back?: Promise<void>,
-  ) {
+  constructor(message = 'The storage does not answer.', back?: Promise<void>) {
     super(message);
+    this.back = back;
+
     this.name = 'Unreachable';
   }
 }

@@ -73,10 +73,14 @@ try {
     }),
   );
   const oxlint = resolve('node_modules', 'oxlint', 'bin', 'oxlint');
-  const run = spawnSync(process.execPath, [oxlint, '--type-aware', ...process.argv.slice(2), ...READ], {
-    cwd: copy,
-    stdio: 'inherit',
-  });
+  const run = spawnSync(
+    process.execPath,
+    [oxlint, '--type-aware', '--disable-nested-config', ...process.argv.slice(2), ...READ],
+    {
+      cwd: copy,
+      stdio: 'inherit',
+    },
+  );
   process.exitCode = run.status ?? 1;
 
   /* the comparisons in JavaScript */

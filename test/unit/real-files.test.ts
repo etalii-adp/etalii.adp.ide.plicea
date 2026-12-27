@@ -27,7 +27,7 @@ import { hierarchy, refused } from './support';
 
 const SHOWN_FROM_TEXT = shownFromTextOf();
 
-const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
+const bytesOf = (...parts: Array<string | number[]>): Uint8Array =>
   Buffer.concat(parts.map(part => (typeof part === 'string' ? Buffer.from(part, 'utf8') : Buffer.from(part))));
 const utf16 = (written: string, highFirst = false): Uint8Array => {
   const low = Buffer.from(written, 'utf16le');

@@ -7,7 +7,7 @@ import { openedProject, pageStorage } from './storage';
 import { awaited } from './parts';
 import type { Query } from '../../../storage';
 import { KINDS, switchedOff } from './kinds';
-import { present } from '../../../platform/present';
+import { present, nonEmpty } from '../../../platform/present';
 import { pagePortal } from './portal';
 
 /* the root of the project that is open */
@@ -223,7 +223,7 @@ export const lockedWhy = (item: Item): string | null => {
 export const unwritable = (item: Item): string | null => {
   const held = openedProject().content.held(item);
   return held?.version && (held.readOnly || held.notWritten) && !readOnlyBy(item) && !disabledBy(item)
-    ? held.notWritten || 'Read-only on disk'
+    ? (nonEmpty(held.notWritten) ?? 'Read-only on disk')
     : null;
 };
 /* why the storage shows the document of an item and does not change it, where it gave a reason */
@@ -237,7 +237,7 @@ export const modeOf = (item: Item): ViewMode =>
   rules.inherited(
     item,
     parentOf,
-    one => one.mode || (wrapsFolder(one) && !linkedIn(one) && !pagePortal().guest ? 'files' : undefined),
+    one => one.mode ?? (wrapsFolder(one) && !linkedIn(one) && !pagePortal().guest ? 'files' : undefined),
     'logical',
   );
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);

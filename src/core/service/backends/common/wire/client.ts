@@ -80,11 +80,13 @@ export class Wire implements Backend {
   private ping: ReturnType<typeof setInterval> | undefined;
   private pong: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(
-    readonly name: string,
-    private readonly connect: () => Socket,
-    options: Partial<WireOptions> = {},
-  ) {
+  readonly name: string;
+  private readonly connect: () => Socket;
+
+  constructor(name: string, connect: () => Socket, options: Partial<WireOptions> = {}) {
+    this.name = name;
+    this.connect = connect;
+
     this.options = { ...wireDefaults, ...options };
     this.open();
   }

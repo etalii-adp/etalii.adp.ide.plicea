@@ -109,9 +109,11 @@ test('the hashes, the keys of a password and the random bytes are Node’s', asy
   );
   const options = { N: 1024, r: 8, p: 1, maxmem: 256 * 1024 * 8 };
   const salt = Buffer.from('salt of the account');
-  const ours = await new Promise<Buffer>((done, failed) =>
-    crypto.scrypt('pässword', salt, 32, options, (e, key) => (e ? failed(e) : done(key))),
-  );
+  const ours = await new Promise<Buffer>((done, failed) => {
+    crypto.scrypt('pässword', salt, 32, options, (e, key) => {
+      e ? failed(e) : done(key);
+    });
+  });
   assert.equal(ours.toString('hex'), nodeCrypto.scryptSync('pässword', salt, 32, options).toString('hex'));
   assert.equal(crypto.randomBytes(12).length, 12);
   assert.match(crypto.randomUUID(), /^[0-9a-f-]{36}$/);

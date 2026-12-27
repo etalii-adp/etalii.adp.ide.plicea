@@ -44,7 +44,11 @@ after(async () => {
 class Heard implements Backend {
   readonly calls: string[] = [];
   deaf = false;
-  constructor(private readonly inner: Backend) {}
+  private readonly inner: Backend;
+
+  constructor(inner: Backend) {
+    this.inner = inner;
+  }
   get name(): string {
     return this.inner.name;
   }
@@ -91,7 +95,7 @@ class Heard implements Backend {
 async function connection(given?: Server): Promise<{
   backend: Heard;
   projectId: string;
-  told: () => (SolutionChanges & { revision: number })[];
+  told: () => Array<SolutionChanges & { revision: number }>;
   id: (name: string) => string;
 }> {
   const server = given ?? (await fresh());

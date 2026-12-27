@@ -8,7 +8,7 @@ import {
   type PackageWorkspace,
   type Placed,
 } from './package-shapes';
-import { present } from '../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../core/platform/present';
 
 /* the line and column of an offset, from 1 */
 function placeOf(text: string, offset: number): { line: number; column: number } {
@@ -322,9 +322,11 @@ export function readPackageJson(text: string): PackageJson {
 
 /** The name a package goes by: its own, or else the folder its file is in. */
 export const packageNameOf = (read: Pick<PackageJson, 'name'>, path: string): string =>
-  read.name ||
-  path
-    .replace(/[\\/]?package\.json$/i, '')
-    .split(/[\\/]/)
-    .pop() ||
+  nonEmpty(read.name) ??
+  nonEmpty(
+    path
+      .replace(/[\\/]?package\.json$/i, '')
+      .split(/[\\/]/)
+      .pop(),
+  ) ??
   'package';

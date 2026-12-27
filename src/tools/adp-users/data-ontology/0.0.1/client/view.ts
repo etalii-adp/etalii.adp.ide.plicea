@@ -50,20 +50,17 @@ const views = perView(() => ({ marked: null as string | null }));
    workspace shows such a model from its text, read-only, and its entity types are only in that text. */
 function fromText(host: ToolHost, item: Item): { entities: Item[]; relations: Relation[] } {
   const doc = host.hierarchy.doc<OntologyDocument>(item);
-  const entities = Object.entries(doc?.entities ?? {}).map(
-    ([id, content]): Item =>
-      ({
-        id,
-        name: (content as { name?: string }).name ?? id,
-        kind: 'entity',
-        parent: item,
-        attributes: content.attrs,
-        required: content.req ?? content.attrs.map((_, i) => i < 2),
-        definedIn: content.ext,
-        diagramX: content.x,
-        diagramY: content.y,
-      }) as unknown as Item,
-  );
+  const entities = Object.entries(doc?.entities ?? {}).map(([id, content]): Item => ({
+    id,
+    name: (content as { name?: string }).name ?? id,
+    kind: 'entity',
+    parent: item,
+    attributes: content.attrs,
+    required: content.req ?? content.attrs.map((_, i) => i < 2),
+    definedIn: content.ext,
+    diagramX: content.x,
+    diagramY: content.y,
+  }));
   const byId = new Map(entities.map(entity => [entity.id, entity]));
   const relations = (doc?.relations ?? []).flatMap(([from, to, label]): Relation[] => {
     const [a, b] = [byId.get(from), byId.get(to)];
@@ -173,7 +170,7 @@ let Ontology: OntologyView;
 export const viewWith = (handed: { Ontology: OntologyView }): Tool => {
   Ontology = handed.Ontology;
   return (area, item, host) => {
-    views(area).marked = (item.children || []).find(child => host.hierarchy.selected() === child)?.id ?? null;
+    views(area).marked = (item.children ?? []).find(child => host.hierarchy.selected() === child)?.id ?? null;
     host.toolbox.offers(
       item,
       'the diagram',

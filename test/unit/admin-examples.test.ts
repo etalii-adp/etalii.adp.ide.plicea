@@ -5,7 +5,6 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-// @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../scripts/own-files.mjs';
 import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
 import { readProject, writeProject, type Folder, type Part } from '../../src/core/disk/project';
@@ -14,10 +13,7 @@ import { ATTRIBUTES, IGNORED } from '../../src/core/service/workspace/admin/data
 
 const FOLDER = 'examples/administration/';
 const files: Record<string, string> = Object.fromEntries(
-  ((await ownFiles(FOLDER)) as string[]).map(path => [
-    path,
-    readFileSync(FOLDER + path, 'utf8').replace(/\r\n/g, '\n'),
-  ]),
+  (await ownFiles(FOLDER)).map(path => [path, readFileSync(FOLDER + path, 'utf8').replace(/\r\n/g, '\n')]),
 );
 const KINDS = adminCatalogue().kinds;
 const read = (): Part => {

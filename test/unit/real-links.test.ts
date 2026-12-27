@@ -405,7 +405,9 @@ test('a path under a link that follows a branch is none the project writes, whoe
   await disk.ready();
   for (const path of ['gadget/manual.md', 'gadget/new.md', 'gadget/inner/.adp', 'gadget/./.adp']) {
     assert.throws(
-      () => disk.writable(path),
+      () => {
+        disk.writable(path);
+      },
       (error: unknown) => error instanceof Refused && error.code === 'read-only',
       path,
     );
@@ -815,7 +817,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
     { path: 'gadget/.adp', state: ChangeState.MODIFIED, itemId: root },
     { path: 'gadget/more.md', state: ChangeState.ADDED, itemId: 'gmor0000' },
   ];
-  const filesOf = (files: { path: string; state: ChangeState; itemId: string }[]) =>
+  const filesOf = (files: Array<{ path: string; state: ChangeState; itemId: string }>) =>
     files.map(({ path, state, itemId }) => ({ path, state, itemId }));
   assert.deepEqual(filesOf(updated.files), added);
   await until(() => told(page.events.slice(from), 'Git').length > 0, 'No window was told that the root is another.');

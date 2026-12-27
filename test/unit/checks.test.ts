@@ -18,11 +18,10 @@ import {
   outsideToolsIn,
   generatedIn,
   guideIn,
-  // @ts-expect-error the checks are a script of the build, without types of their own
 } from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
 
-const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names) as string[];
+const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names);
 
 test('what a browser keeps and every way to a network belong to the storage', () => {
   for (const use of [
@@ -135,7 +134,7 @@ test('a name of the example data is found outside its YAML files, as a whole nam
 });
 
 test('the names of the example data are those of its projects, its people and the items of its examples', async () => {
-  const names = (await exampleNames()) as string[];
+  const names = await exampleNames();
   for (const name of [
     /* a project and a person of the YAML files */
     'Atlas Platform',
@@ -233,7 +232,7 @@ test('no file of the tools is generated: what is made of their folders is made w
     'test/support/tools/tools-statements.generated.ts',
   ]) {
     assert.ok(
-      (generatedIn([file]) as string[]).some(f => f.startsWith(`${file}:`) && f.includes(refused)),
+      generatedIn([file]).some(f => f.startsWith(`${file}:`) && f.includes(refused)),
       file,
     );
   }
@@ -249,7 +248,7 @@ test('no file of the tools is generated: what is made of their folders is made w
 
 test('an enum and a type in a @param are refused, a union and a plain @param are not (ADP-ENUM-001, ADP-DOC-002)', () => {
   const file = 'src/core/client/ide/part.ts';
-  const refused = (text: string): string[] => guideIn({ [file]: text }) as string[];
+  const refused = (text: string): string[] => guideIn({ [file]: text });
   assert.match(
     refused('const a = 1;\nexport enum Side {\n  Left,\n}\n')[0] ?? '',
     /^src\/core\/client\/ide\/part\.ts:2: an enum/,
@@ -383,12 +382,9 @@ test('the administration portal imports no page of the user portal: what both us
 test('no file of the administration portal is a copy of a file of the user portal', () => {
   const text = 'export const part = (a: number): number => {\n  return a + 1;\n};\n'.repeat(4);
   const copy = '/* the same, said for the administration portal */\n' + text.replaceAll('\n', '\n\n');
-  assert.deepEqual(
-    copiesIn({ 'src/core/client/ide/part.ts': text, 'src/core/client/admin/part.ts': copy }) as string[],
-    [
-      'src/core/client/admin/part.ts: the text of src/core/client/ide/part.ts, comments aside; what both portals use is in a common folder',
-    ],
-  );
+  assert.deepEqual(copiesIn({ 'src/core/client/ide/part.ts': text, 'src/core/client/admin/part.ts': copy }), [
+    'src/core/client/admin/part.ts: the text of src/core/client/ide/part.ts, comments aside; what both portals use is in a common folder',
+  ]);
   assert.deepEqual(
     copiesIn({ 'src/core/client/ide/part.ts': text, 'src/core/client/admin/part.ts': text + 'export const b = 2;\n' }),
     [],
@@ -488,13 +484,13 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
   texts['src/core/client/common/dom.ts'] = "import { state } from './ide/state';\n";
   assert.deepEqual(toolSideIn(texts).length, 2, 'kit and parts reach the state through dom');
   assert.match(
-    toolSideIn(texts)[0] as string,
+    toolSideIn(texts)[0],
     /src\/core\/client\/common\/tool\/kit\.ts > src\/core\/client\/common\/tool\/parts\.ts > src\/core\/client\/common\/dom\.ts > src\/core\/client\/common\/ide\/state\.ts/,
   );
   texts['src/core/client/common/dom.ts'] = '';
   texts['src/core/client/contract/contract.ts'] = "import { byId } from '../common/ide/model';\n";
   assert.match(
-    toolSideIn(texts)[0] as string,
+    toolSideIn(texts)[0],
     /^src\/core\/client\/contract\/contract\.ts: imports \.\.\/common\/ide\/model; it imports types alone/,
   );
 });
@@ -525,7 +521,7 @@ test("the code that is no one tool's names no tool that can be taken away", () =
     { name: 'page', folder: 'web-page', type: 'adp/web-page' },
   ];
   const names = (file: string, text: string, allowed = {}): string[] =>
-    (kindNamesIn({ [file]: text }, named, allowed) as string[]).map(one => one.replace(/, of the tool.*$/, ''));
+    kindNamesIn({ [file]: text }, named, allowed).map(one => one.replace(/, of the tool.*$/, ''));
   assert.deepEqual(names('src/core/service/workspace/project.ts', "const a = 'datastore';\n"), [
     'src/core/service/workspace/project.ts:1: names datastore',
   ]);
@@ -928,7 +924,7 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
   const down = "import { log } from '../log';\n";
   const pair = 'src/core/storage/text.ts -> src/core/client/contract/contract';
   const contract = { 'src/core/client/contract/contract.ts': '' };
-  const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {}) as string[];
+  const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {});
   assert.equal(refused.length, 1);
   assert.match(refused[0], /shared imports src\/core\/client\/contract\/contract, of tool-contract, a layer above it/);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up, ...contract }, { one: { imports: [pair] } }), []);
@@ -938,12 +934,8 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
   ]);
   /* a tool sits above its foundations, and below the storage */
   assert.equal(
-    (
-      layersIn(
-        { 'src/tools/adp-users/x/client/a.ts': "import { Storage } from '../../../../core/storage/index';\n" },
-        {},
-      ) as string[]
-    ).length,
+    layersIn({ 'src/tools/adp-users/x/client/a.ts': "import { Storage } from '../../../../core/storage/index';\n" }, {})
+      .length,
     1,
   );
 });
@@ -1014,7 +1006,7 @@ test('files that import each other, through a type as well, are refused, and the
     'src/core/b.ts': "import { c } from './c';\nexport type B = string;\n",
     'src/core/c.ts': "import type { A } from './a';\nexport const c = 1;\n",
   };
-  const refused = cyclesIn(texts) as string[];
+  const refused = cyclesIn(texts);
   assert.equal(refused.length, 1);
   assert.match(
     refused[0],
@@ -1040,7 +1032,7 @@ test('two folders that import each other are refused, in the direction with the 
     'src/core/loader/d.ts': "import { b } from './b';\nimport { log } from '../log';\nexport const d = [b, log];\n",
     'src/core/log.ts': 'export const log = 1;\n',
   };
-  const refused = twoWayIn(texts) as string[];
+  const refused = twoWayIn(texts);
   assert.equal(refused.length, 1);
   assert.match(refused[0], /^src\/core\/disk\/a\.ts:1: src\/core\/disk imports src\/core\/loader\/b\.ts, and /);
   assert.deepEqual(twoWayIn({ ...texts, 'src/core/disk/a.ts': 'export const a = 1;\n' }), []);
@@ -1050,11 +1042,7 @@ test('two folders that import each other are refused, in the direction with the 
     ['src/core/client/ide/one.ts', 'src/core/client/common/other.ts', '../ide/one'],
   ]) {
     const to = one.includes('/tools/') ? '../other/public' : '../common/other';
-    assert.equal(
-      (twoWayIn({ [one]: `export * from '${to}';\n`, [other]: `import '${back}';\n` }) as string[]).length,
-      1,
-      one,
-    );
+    assert.equal(twoWayIn({ [one]: `export * from '${to}';\n`, [other]: `import '${back}';\n` }).length, 1, one);
   }
 });
 

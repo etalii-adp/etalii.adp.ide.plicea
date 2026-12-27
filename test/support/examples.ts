@@ -7,7 +7,6 @@ import { parse } from 'yaml';
 import { catalogue } from '../../src/core/service/common/catalogue';
 import { pictureType } from '../../src/core/storage';
 import { readProject, type Part } from '../../src/core/disk/project';
-// @ts-expect-error a script of the build, without types of its own
 import { ownFiles } from '../../scripts/own-files.mjs';
 
 export const CATALOGUE = catalogue();
@@ -23,7 +22,7 @@ export const TAKEN = CATALOGUE.defaultAccepts.map(name =>
 /* what examples/examples.yaml says of them: the folder they are in their repository, and the folder of each */
 export const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
   inRepository: string;
-  examples: { id: string; folder: string; branch: string; repositories?: string[] }[];
+  examples: Array<{ id: string; folder: string; branch: string; repositories?: string[] }>;
 };
 export const folderOf = (id: string): string =>
   present(
@@ -53,7 +52,7 @@ export const APPLICATIONS = present(
    what is said around them (source/). A picture is the base64 of its bytes, as its document is, and so is any other
    file that is no text, as a 3D model (.glb) and the buffer of one (.bin) */
 export const examples: Record<string, string> = Object.fromEntries(
-  ((await ownFiles('examples')) as string[])
+  (await ownFiles('examples'))
     .filter(
       path =>
         path.includes('/') &&
@@ -90,5 +89,7 @@ export const read = (folder: string): Part => {
 };
 export const everyPart = (part: Part, each: (part: Part) => void): void => {
   each(part);
-  part.folder?.parts.forEach(child => everyPart(child, each));
+  part.folder?.parts.forEach(child => {
+    everyPart(child, each);
+  });
 };

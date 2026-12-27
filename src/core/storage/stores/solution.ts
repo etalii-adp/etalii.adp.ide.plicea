@@ -67,11 +67,13 @@ export class SolutionStore {
   private readonly call: ProjectCall;
   private readonly ask: ProjectCall;
 
-  constructor(
-    private readonly link: Link,
-    projectId: string,
-    private readonly resync: () => void,
-  ) {
+  private readonly link: Link;
+  private readonly resync: () => void;
+
+  constructor(link: Link, projectId: string, resync: () => void) {
+    this.link = link;
+    this.resync = resync;
+
     this.call = link.of(projectId);
     this.ask = link.of(projectId, true);
     link.listen(
@@ -96,7 +98,7 @@ export class SolutionStore {
     this.take(snapshot.items);
     this.root = this.must(snapshot.rootId);
     this.listed(
-      this.root as Live,
+      this.root,
       snapshot.items.filter(item => item.id !== snapshot.rootId).map(item => item.id),
     );
     this.path = snapshot.path;
@@ -241,7 +243,7 @@ export class SolutionStore {
       await reading;
       return !!reading;
     }
-    await this.read(level as Live);
+    await this.read(level);
     this.settle();
     return true;
   }
@@ -625,8 +627,8 @@ export class SolutionStore {
       live.childCount = item.container ? item.childCount : undefined;
       if (!item.container) {
         live.children = undefined;
-      } else if (!live.children) {
-        live.children = [];
+      } else {
+        live.children ??= [];
       }
       this.flows.set(item.id, item.flows);
     }

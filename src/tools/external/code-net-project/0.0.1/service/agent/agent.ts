@@ -50,7 +50,7 @@ const PROJECT: AgentParameter = {
 /** The project in words, as the agent reads it. */
 export function describe(doc: Doc): string {
   const project = readCsproj(doc);
-  if (!project.document.root || project.document.root.local !== 'Project') {
+  if (project.document.root?.local !== 'Project') {
     return `The file cannot be read as a project file: ${project.findings[0]?.message ?? ''} Change it as text first.`;
   }
   const lines = [

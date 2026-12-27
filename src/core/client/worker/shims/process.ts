@@ -4,10 +4,11 @@
 import { Buffer } from 'buffer';
 
 /* the package buffer knows no base64url, which the program writes a token in */
-const toString = Buffer.prototype.toString;
-Buffer.prototype.toString = function (this: Buffer, encoding?: string, start?: number, end?: number): string {
+const written = Buffer.prototype as { toString: (encoding?: string, start?: number, end?: number) => string };
+const toString = written.toString;
+written.toString = function (this: Buffer, encoding?: string, start?: number, end?: number): string {
   if (encoding !== 'base64url') {
-    return (toString as (...values: unknown[]) => string).call(this, encoding, start, end);
+    return toString.call(this, encoding, start, end);
   }
   return toString
     .call(this, 'base64', start, end)

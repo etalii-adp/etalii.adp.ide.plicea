@@ -30,7 +30,7 @@ import {
   BAR,
 } from './rich';
 import { useRichText } from './rich/use-rich-text';
-import { present } from '../../../../platform/present';
+import { present, nonZero } from '../../../../platform/present';
 
 /* the elements a shown node is drawn as */
 function drawn(node: ShownNode): ComponentChild {
@@ -117,7 +117,7 @@ export function useBlock({ index, source, nodes, editable, type, picture, extra,
       pictured(at, picture);
     }
     drawnFrom.current = source;
-    drawnAgain.current = again || drawnAgain.current;
+    drawnAgain.current = nonZero(again) ?? drawnAgain.current;
     drawnOf.set(at, source);
     if (caret) {
       putCaret(at, caret.from, caret.to);
@@ -186,7 +186,9 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
                 class={'rich-button rich-' + (button.mark ?? button.form)}
                 title={`${button.label} (${button.keys})`}
                 aria-label={button.label}
-                onMouseDown={event => event.preventDefault()}
+                onMouseDown={event => {
+                  event.preventDefault();
+                }}
                 onClick={() => {
                   button.mark ? mark(button.mark) : form(present(button.form, 'button.form'));
                 }}

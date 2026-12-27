@@ -43,7 +43,9 @@ const Runs = ({ v }: V): VNode => (
         type="checkbox"
         checked={v.with.tests}
         disabled={!!v.state.progress}
-        onChange={event => v.setTests(event.currentTarget.checked)}
+        onChange={event => {
+          v.setTests(event.currentTarget.checked);
+        }}
       />
       Tests
     </label>
@@ -52,7 +54,9 @@ const Runs = ({ v }: V): VNode => (
         type="checkbox"
         checked={v.with.coverage}
         disabled={!!v.state.progress}
-        onChange={event => v.setCoverage(event.currentTarget.checked)}
+        onChange={event => {
+          v.setCoverage(event.currentTarget.checked);
+        }}
       />
       Coverage
     </label>
@@ -222,10 +226,45 @@ const Chips = ({ v }: V): VNode | null => {
   const chips: Array<readonly [says: string, remove: () => void]> = [
     ...v.severities.filter(one => one.on).map(one => [SEVERITY_SAID[one.key], one.toggle] as const),
     ...v.qualities.filter(one => one.on).map(one => [QUALITY_SAID[one.key], one.toggle] as const),
-    ...(filter.rules ?? []).map(rule => [names.get(rule) ?? rule, () => v.toggleRule(rule)] as const),
-    ...(filter.path ? [[filter.path, () => v.filterBy({ path: undefined })] as const] : []),
-    ...(filter.tag ? [[filter.tag, () => v.filterBy({ tag: undefined })] as const] : []),
-    ...(filter.onlyNew ? [['New', () => v.filterBy({ onlyNew: undefined })] as const] : []),
+    ...(filter.rules ?? []).map(
+      rule =>
+        [
+          names.get(rule) ?? rule,
+          () => {
+            v.toggleRule(rule);
+          },
+        ] as const,
+    ),
+    ...(filter.path
+      ? [
+          [
+            filter.path,
+            () => {
+              v.filterBy({ path: undefined });
+            },
+          ] as const,
+        ]
+      : []),
+    ...(filter.tag
+      ? [
+          [
+            filter.tag,
+            () => {
+              v.filterBy({ tag: undefined });
+            },
+          ] as const,
+        ]
+      : []),
+    ...(filter.onlyNew
+      ? [
+          [
+            'New',
+            () => {
+              v.filterBy({ onlyNew: undefined });
+            },
+          ] as const,
+        ]
+      : []),
   ];
   return chips.length && v.page === 'Findings' ? (
     <div class="sa-chips">
@@ -260,7 +299,13 @@ const Analysis = ({ item, host }: { item: Item; host: ToolHost }): VNode => {
         <div class="sa-head">
           <TabStrip label="Analysis" inline>
             {v.pages.map(one => (
-              <Tab key={one.page} on={v.page === one.page} choose={() => v.show({ page: one.page, many: 200 })}>
+              <Tab
+                key={one.page}
+                on={v.page === one.page}
+                choose={() => {
+                  v.show({ page: one.page, many: 200 });
+                }}
+              >
                 {one.page}
                 {one.count === undefined ? null : <TabCount count={one.count} />}
               </Tab>

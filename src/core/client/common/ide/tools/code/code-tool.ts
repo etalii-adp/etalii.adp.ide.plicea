@@ -191,7 +191,7 @@ function languageOfShown(item: Item, text: string): void {
 /* what the language service of a file found in it, where the page was given the part: what the editor underlines */
 const foundIn = (item: Item): ReturnType<PageLanguage['marks']> => {
   const address = pathIn(item);
-  return (address && languagePart()?.marks(address)) || [];
+  return address ? (languagePart()?.marks(address) ?? []) : [];
 };
 
 /* ---- breakpoints (ide-debug) ------------------------------------------------------------------------------------- */
@@ -223,7 +223,9 @@ function breakpointsIn(area: HTMLElement, item: Item): void {
   shownIn.set(area, item);
   if (!area.dataset.breakpoints) {
     area.dataset.breakpoints = 'on';
-    area.addEventListener('click', event => clickedBeside(area, event));
+    area.addEventListener('click', event => {
+      clickedBeside(area, event);
+    });
   }
   const marks = takes ? debug.marks(address) : { breakpoints: [] };
   const on = new Map(marks.breakpoints.map(one => [one.line, one.verified]));

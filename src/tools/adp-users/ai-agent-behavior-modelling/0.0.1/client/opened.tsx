@@ -141,7 +141,9 @@ export const AbmDiagram = (props: AbmShown): VNode => {
                          another person changes something */
                       defaultValue={node.label}
                       aria-label="Label"
-                      onPointerDown={event => event.stopPropagation()}
+                      onPointerDown={event => {
+                        event.stopPropagation();
+                      }}
                       onKeyDown={event => {
                         if (event.key === 'Enter') {
                           event.preventDefault();
@@ -166,7 +168,11 @@ export const AbmDiagram = (props: AbmShown): VNode => {
                       class={'kn abm-card' + (on ? ' on' : '')}
                       data-el={element}
                       aria-label={spokenOf(node)}
-                      onDblClick={() => !locked && diagram.rename(element)}
+                      onDblClick={() => {
+                        if (!locked) {
+                          diagram.rename(element);
+                        }
+                      }}
                     >
                       <span class="abm-keyword">{keywordOfNode(node)}</span>
                       <span class="abm-label">

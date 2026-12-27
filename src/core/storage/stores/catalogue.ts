@@ -55,7 +55,11 @@ export class CatalogueStore {
   icons: Icons = { drawings: {}, general: [], byDomain: [], all: [], count: 0 };
   private wizard: Wizard | null = null;
 
-  constructor(private readonly link: Link) {}
+  private readonly link: Link;
+
+  constructor(link: Link) {
+    this.link = link;
+  }
 
   async load(): Promise<void> {
     const snapshot = await this.link.call(Catalogue.method.read, {});
@@ -82,7 +86,7 @@ export class CatalogueStore {
         colour: kind.colour,
         ...(kind.type ? { type: kind.type } : {}),
         stored: kind.storedInside ? '@' : kind.storedFiles.length ? kind.storedFiles : kind.storedSuffix || undefined,
-        tool: (kind.tool || undefined) as ToolName | undefined,
+        tool: kind.tool || undefined,
         ...(kind.files ? { files: true } : {}),
         ...(kind.text ? { text: true } : {}),
         ...(kind.binary ? { binary: true } : {}),
@@ -108,7 +112,7 @@ export class CatalogueStore {
       }
     }
     for (const [tool, word] of Object.entries(snapshot.words)) {
-      this.words[tool as ToolName] = word as ToolWord;
+      this.words[tool] = word as ToolWord;
     }
     for (const option of snapshot.options) {
       this.lists.set(option.name, option.options);

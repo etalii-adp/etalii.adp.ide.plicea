@@ -33,10 +33,13 @@ import { bare } from './om-paths';
 
 /* Reads a row of a formula as an OpenMath object. */
 export class Reader {
-  constructor(
-    private readonly notations: Notations,
-    private readonly readings: Reading[],
-  ) {}
+  private readonly notations: Notations;
+  private readonly readings: Reading[];
+
+  constructor(notations: Notations, readings: Reading[]) {
+    this.notations = notations;
+    this.readings = readings;
+  }
 
   row(row: Row): Om {
     const pieces = this.pieces(row);
@@ -498,7 +501,7 @@ export class Reader {
         const range = other ? oms(other.split('.')[0], other.split('.')[1]) : INTERVAL;
         return oma(oms('calculus1', 'defint'), oma(range, this.row(item.slots[1]), this.row(item.slots[2])), lambda);
       }
-      return oma(given && given.name === 'int' ? given : oms('calculus1', 'int'), lambda);
+      return oma(given?.name === 'int' ? given : oms('calculus1', 'int'), lambda);
     }
     /* a sum or a product */
     const symbol = given ?? (sign === '∏' ? oms('arith1', 'product') : oms('arith1', 'sum'));

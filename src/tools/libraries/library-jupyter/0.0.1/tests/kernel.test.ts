@@ -20,6 +20,14 @@ before(async () => {
   WHEELS = (await ensureWheels(ROOT)).cache;
 });
 
+/* what the tests use of Pyodide, whose own types leave it open */
+interface Files {
+  mkdirTree: (folder: string) => void;
+  writeFile: (file: string, text: string, how: { encoding: 'utf8' }) => void;
+}
+const named = (python: PyodideAPI, name: string): unknown =>
+  (python.globals as unknown as { get: (name: string) => unknown }).get(name);
+
 class Kernel {
   private readonly python: PyodideAPI;
 
@@ -35,11 +43,12 @@ class Kernel {
     const folder = '/home/pyodide/project/notes';
     for (const [path, text] of Object.entries(files)) {
       const file = `${folder}/${path}`;
-      python.FS.mkdirTree(file.slice(0, file.lastIndexOf('/')));
-      python.FS.writeFile(file, text, { encoding: 'utf8' });
+      const disk = python.FS as Files;
+      disk.mkdirTree(file.slice(0, file.lastIndexOf('/')));
+      disk.writeFile(file, text, { encoding: 'utf8' });
     }
     python.runPython(await readFile(KERNEL, 'utf8'));
-    (python.globals.get('start') as (folder: string) => void)(folder);
+    (named(python, 'start') as (folder: string) => void)(folder);
     return new Kernel(python);
   }
 
@@ -49,7 +58,7 @@ class Kernel {
   ): Promise<{ messages: OutputMessage[]; outputs: readonly CellOutput[]; status: string; count: number }> {
     const messages: OutputMessage[] = [];
     await this.python.loadPackagesFromImports(code, { messageCallback: () => undefined });
-    const run = this.python.globals.get('run') as (code: string, emit: (json: string) => void) => Promise<string>;
+    const run = named(this.python, 'run') as (code: string, emit: (json: string) => void) => Promise<string>;
     const ran = JSON.parse(
       await run(code, json => {
         const { type, ...content } = JSON.parse(json) as { type: string } & Record<string, unknown>;

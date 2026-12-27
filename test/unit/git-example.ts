@@ -99,5 +99,14 @@ export function gitExample(): GitExample {
   write('app.log', 'log\n');
   write('docs/x.log', 'log\n');
 
-  return { top, repo, origin, ids, git, remove: () => rmSync(top, { recursive: true, force: true }) };
+  return {
+    top,
+    repo,
+    origin,
+    ids,
+    git,
+    remove: () => {
+      rmSync(top, { recursive: true, force: true });
+    },
+  };
 }

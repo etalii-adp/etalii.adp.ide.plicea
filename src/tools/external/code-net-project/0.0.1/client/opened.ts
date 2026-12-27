@@ -174,7 +174,7 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     });
   };
   const unreadable =
-    project && (!project.document.root || project.document.root.local !== 'Project')
+    project && project.document.root?.local !== 'Project'
       ? (project.findings[0]?.message ?? 'The file is not a project file.')
       : null;
   const value = (name: string): string => (project ? (propertyOf(project, name) ?? '') : '');

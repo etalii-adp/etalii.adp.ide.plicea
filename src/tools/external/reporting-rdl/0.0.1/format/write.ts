@@ -21,6 +21,7 @@ import { readRdl } from './read-rdl';
 import { PROVIDERS, SAMPLE } from './read-items';
 import { add, copied, order, page, pasted, placeOne, remove, section, set } from './write-items';
 import { chart, table } from './write-regions';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const TYPES = { text: 'String', number: 'Decimal', date: 'Date', boolean: 'Boolean' } as const;
 const CLR = {
@@ -119,7 +120,7 @@ function rows(text: string, name: string, sheet: Sheet): string {
       tag(
         'Query',
         {},
-        said('DataSourceName', (source && attributeOf(source, 'Name')) || SOURCE),
+        said('DataSourceName', nonEmpty(source && attributeOf(source, 'Name')) ?? SOURCE),
         said('CommandText', ''),
       ),
       fields,

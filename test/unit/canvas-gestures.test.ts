@@ -31,7 +31,9 @@ const press = (button: number, held: Partial<typeof keys> = {}): PointerEvent =>
 const wheel = (deltaY: number, held: Partial<typeof keys> = {}, deltaX = 0): WheelEvent =>
   ({ ...keys, ...held, deltaY, deltaX, deltaMode: 0 }) as unknown as WheelEvent;
 
-afterEach(() => applyGestures({}));
+afterEach(() => {
+  applyGestures({});
+});
 
 test('the defaults: a left drag frames, the right button moves, Shift or Ctrl adds, the wheel zooms', () => {
   applyGestures({});
@@ -135,7 +137,7 @@ test('a click on the ground of a canvas selects nothing; a press that moves, add
     const Element = (globalThis as { Element?: unknown }).Element;
     (globalThis as { Element?: unknown }).Element ??= class {};
     const ElementOf = (globalThis as unknown as { Element: { prototype: object } }).Element;
-    const on = (target: object): object => Object.setPrototypeOf({ ...target }, ElementOf.prototype);
+    const on = (target: object): object => Object.assign(Object.create(ElementOf.prototype) as object, target);
     const pressed = (target: object, held: Partial<typeof keys> = {}, button = 0): PointerEvent =>
       ({
         ...keys,

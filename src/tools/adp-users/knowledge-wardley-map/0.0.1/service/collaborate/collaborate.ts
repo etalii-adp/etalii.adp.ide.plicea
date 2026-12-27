@@ -3,8 +3,9 @@
    one takes away while another draws a need leaves the needs of the others where they are. */
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { WardleyComponent, WardleyDocument } from '../../document';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
-const keyOf = (one: WardleyComponent): string => one.id || one.name;
+const keyOf = (one: WardleyComponent): string => nonEmpty(one.id) ?? one.name;
 /* what each component is known by: the second of a name is told from the first */
 function keysOf(components: readonly WardleyComponent[]): string[] {
   const seen = new Map<string, number>();

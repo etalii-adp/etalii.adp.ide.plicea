@@ -86,9 +86,9 @@ export const isDay = (text: string): boolean => {
 };
 /* what a value is under the key of another type, nothing where the cell goes, and undefined where it has no meaning
    there and stays as it is */
-type Converted = Omit<TableCell, 'property'> | null | undefined;
+type Converted = Omit<TableCell, 'property'>;
 /* A text as a value of another type: parsed. An option is the one of that name, which is made where there is none. */
-function fromText(text: string, to: TablePropertyKind, option: (name: string) => string): Converted {
+function fromText(text: string, to: TablePropertyKind, option: (name: string) => string): Converted | null | undefined {
   const typed = text.trim();
   if (!typed) {
     return undefined;
@@ -117,8 +117,13 @@ function fromText(text: string, to: TablePropertyKind, option: (name: string) =>
 }
 /* A value as a text: its written form, an option by its name, a related row by its title and an item by its name.
    Nothing where one of them is gone, so that the value stays. */
-function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: TableCell, named: Named): Converted {
-  const said = (names: ReadonlyArray<string | undefined>): Converted =>
+function asText(
+  doc: KnowledgeTableDocument,
+  property: TableProperty,
+  cell: TableCell,
+  named: Named,
+): Converted | null | undefined {
+  const said = (names: ReadonlyArray<string | undefined>): Converted | null | undefined =>
     names.length && names.every(name => name !== undefined) ? { text: names.join(', ') } : undefined;
   const optionName = (id: string): string | undefined => property.options?.find(one => one.id === id)?.name;
   switch (property.type) {
@@ -171,7 +176,7 @@ export function changePropertyType(
     if (!row.cells || !cell || held(cell, from) === undefined) {
       continue;
     }
-    const to: Converted =
+    const to: Converted | null | undefined =
       from === 'text'
         ? fromText(cell.text ?? '', type, optionOf)
         : type === 'text'
@@ -203,10 +208,9 @@ export function changePropertyType(
 export const OTHER_TYPE = 'The property holds another type of value.';
 export const SORTED = 'The sort of the view gives the order of its rows.';
 /* what a cell holds beside the property it is of; nothing where the row has no cell for the property */
-type Content = Compared | null;
 /* the cell of a row for a property is what it is given, in the place it had or after the others of the row; a row
    that is left without a cell has no list of them */
-export function write(row: TableRow, property: string, content: Content): void {
+export function write(row: TableRow, property: string, content: Compared | null): void {
   const cells = row.cells ?? [];
   const at = cells.findIndex(one => one.property === property);
   if (content) {
@@ -237,7 +241,7 @@ export function put(
   ids: readonly string[],
   id: string,
   types: readonly TablePropertyKind[] | undefined,
-  content: (cell: TableCell | undefined, property: TableProperty) => Content,
+  content: (cell: TableCell | undefined, property: TableProperty) => Compared | null,
 ): Outcome {
   const rows = rowsOf(doc, ids);
   const property = propertyIn(doc, id);
@@ -273,7 +277,7 @@ export const isProperty = (found: TableProperty | Outcome): found is TableProper
 /* The value that puts a row in a group of a view: by the key of the group, which is an option's id, a related row's
    id, true or false, or none for the rows without a value. Nothing where the group is the one without a value, and
    undefined where the table has no such group. */
-function groupCell(doc: KnowledgeTableDocument, property: TableProperty, key: string): Content | undefined {
+function groupCell(doc: KnowledgeTableDocument, property: TableProperty, key: string): Compared | null | undefined {
   const option = (): boolean => !!property.options?.some(one => one.id === key);
   if (key === 'none') {
     return null;

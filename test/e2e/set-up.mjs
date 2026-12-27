@@ -195,7 +195,9 @@ await test('a second start asks the administrator to sign in, and a new password
   assert(!(await shown(page, '#v-ide')), 'The data folder shows to somebody who is not signed in.');
   /* a sign-in the program no longer takes, as one kept from before, shows the sign-in of this page: the login page is
      the user portal's */
-  await page.evaluate(() => localStorage.setItem('plicea-admin-session', 'a token of another day'));
+  await page.evaluate(() => {
+    localStorage.setItem('plicea-admin-session', 'a token of another day');
+  });
   await page.reload();
   await onPage(page, 'admin');
   await page.waitForSelector('#loginForm');
@@ -234,7 +236,9 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
     [0, 1].map(
       () =>
         new Promise(found => {
-          const server = createServer().listen(0, '127.0.0.1', () => found(server));
+          const server = createServer().listen(0, '127.0.0.1', () => {
+            found(server);
+          });
         }),
     ),
   );
@@ -287,7 +291,7 @@ await test('on two ports each portal answers its own alone, and a sign-in of one
     () => null,
     error => String(error),
   );
-  assert(taken && taken.includes('is in use on this computer'), 'A port that is in use is not said: ' + taken);
+  assert(taken?.includes('is in use on this computer'), 'A port that is in use is not said: ' + taken);
 });
 
 await test('from an empty computer to an open project, by what the console and the pages say alone, in under three minutes', async ({

@@ -34,6 +34,19 @@ interface Scope {
   postMessage: (said: WorkerSaid) => void;
 }
 const scope = globalThis as unknown as Scope;
+/* what is used of Pyodide's file system, which is Emscripten's and has no types of its own */
+interface PythonFiles {
+  mkdirTree: (path: string) => void;
+  writeFile: (path: string, text: string, how: { readonly encoding: 'utf8' }) => void;
+  readdir: (path: string) => string[];
+  stat: (path: string) => { readonly mode: number };
+  isDir: (mode: number) => boolean;
+  readFile: (path: string) => Uint8Array;
+}
+const filesOf = (loaded: PyodideAPI): PythonFiles => loaded.FS as PythonFiles;
+/* a function of the kernel (kernel.py), by its name */
+const kernelOf = (loaded: PyodideAPI, name: string): unknown =>
+  (loaded.globals as unknown as { get: (name: string) => unknown }).get(name);
 
 let python: PyodideAPI | undefined;
 let folder = HOME;
@@ -50,14 +63,15 @@ async function start(asked: Extract<WorkerAsked, { do: 'start' }>): Promise<void
     loaded.setInterruptBuffer(new Int32Array(asked.interrupt));
   }
   folder = pathIn(HOME, asked.folder);
+  const files = filesOf(loaded);
   given = asked.files;
   for (const [path, text] of Object.entries(asked.files)) {
     const file = pathIn(folder, path);
-    loaded.FS.mkdirTree(file.slice(0, file.lastIndexOf('/')) || '/');
-    loaded.FS.writeFile(file, text, { encoding: 'utf8' });
+    files.mkdirTree(file.slice(0, file.lastIndexOf('/')) || '/');
+    files.writeFile(file, text, { encoding: 'utf8' });
   }
   loaded.runPython(KERNEL as string);
-  (loaded.globals.get('start') as (folder: string) => void)(folder);
+  (kernelOf(loaded, 'start') as (folder: string) => void)(folder);
   python = loaded;
 }
 
@@ -75,10 +89,8 @@ async function run(id: number, code: string): Promise<void> {
   } catch {
     /* a package the build does not hold: the import itself says so */
   }
-  const ran = (loaded.globals.get('run') as (code: string, emit: (content: string) => void) => Promise<string>)(
-    code,
-    emit,
-  );
+  const start = kernelOf(loaded, 'run') as (code: string, emit: (content: string) => void) => Promise<string>;
+  const ran = start(code, emit);
   scope.postMessage({ id, ran: await ran });
 }
 
@@ -89,21 +101,22 @@ function written(): Record<string, string> {
   if (!loaded) {
     return found;
   }
+  const files = filesOf(loaded);
   const walk = (at: string, from: string): void => {
-    for (const name of loaded.FS.readdir(at) as string[]) {
+    for (const name of files.readdir(at)) {
       if (name === '.' || name === '..' || name === '__pycache__') {
         continue;
       }
       const path = `${at}/${name}`;
       const relative = from ? `${from}/${name}` : name;
-      const kind = loaded.FS.stat(path) as { mode: number };
-      if (loaded.FS.isDir(kind.mode)) {
+      const kind = files.stat(path);
+      if (files.isDir(kind.mode)) {
         walk(path, relative);
         continue;
       }
       let text: string;
       try {
-        text = new TextDecoder('utf-8', { fatal: true }).decode(loaded.FS.readFile(path) as Uint8Array);
+        text = new TextDecoder('utf-8', { fatal: true }).decode(files.readFile(path));
       } catch {
         continue;
       }

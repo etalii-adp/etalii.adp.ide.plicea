@@ -15,7 +15,7 @@ const NAMED = USER_STATEMENTS.named ?? {};
 test('every tool says where it can run, and one runs where each tool it cannot run without does', () => {
   assert.ok(Object.keys(NAMED).length > 100);
   for (const [tool, said] of Object.entries(NAMED)) {
-    assert.ok(said.runsOn?.length, `${tool} says nowhere it runs (runsOn of its tool.ts)`);
+    assert.ok(said.runsOn.length, `${tool} says nowhere it runs (runsOn of its tool.ts)`);
     assert.ok(
       said.runsOn.every(place => EVERY_PLACE.includes(place)),
       `${tool} runs on ${said.runsOn.join(', ')}`,
@@ -72,7 +72,7 @@ test('in the online version the tools that run on a computer alone are off, and 
     'language-tscript',
   ]);
   assert.deepEqual(web.places?.['data-gis-osm-overpass'], ['local']);
-  assert.deepEqual(web.places?.['knowledge-mind-map'], ['web', 'local']);
+  assert.deepEqual(web.places['knowledge-mind-map'], ['web', 'local']);
   const VIEWER = 'adp/ai-anthropic-project';
   assert.ok(GIVEN.user.calls?.[VIEWER]);
   assert.equal(web.user.calls?.[VIEWER], undefined);

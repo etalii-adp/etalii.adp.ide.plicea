@@ -10,8 +10,9 @@ import { readNvg } from '../format/read-nvg';
 import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');
-const near = (a: number, b: number, within: number, what: string): void =>
+const near = (a: number, b: number, within: number, what: string): void => {
   assert.ok(Math.abs(a - b) <= within, `${what}: ${a} is not within ${within} of ${b}`);
+};
 
 test('a place a distance away in a direction is that far, that way', () => {
   const from: [number, number] = [5, 52];

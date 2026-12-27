@@ -11,14 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
-import type { RunnerFs } from '../../src/core/git/browser/file-system';
 import { installLocks } from './locks';
 import { makeRepository, type Made, type MadeCommit } from '../../src/core/git/browser/made';
 
 process.env.TZ = 'UTC';
 installLocks();
 const top = mkdtempSync(join(tmpdir(), 'made-repository-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const plain = (dir: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
@@ -57,7 +58,7 @@ function made(remoteFolder: string): Made {
 
 test('git reads the repository that was made, and its remote', async () => {
   const [repo, remote] = [join(top, 'one', 'repo'), join(top, 'one', 'remote.git')];
-  const ids = await makeRepository(fs as unknown as RunnerFs, repo, made(remote));
+  const ids = await makeRepository(fs, repo, made(remote));
 
   assert.equal(plain(repo, 'fsck', '--strict', '--no-dangling'), '');
   assert.equal(plain(remote, 'fsck', '--strict', '--no-dangling'), '');
@@ -92,14 +93,10 @@ test('git reads the repository that was made, and its remote', async () => {
 });
 
 test('the same commits give the same ids, on disk and in memory', async () => {
-  const again = await makeRepository(
-    fs as unknown as RunnerFs,
-    join(top, 'two', 'repo'),
-    made(join(top, 'two', 'remote.git')),
-  );
+  const again = await makeRepository(fs, join(top, 'two', 'repo'), made(join(top, 'two', 'remote.git')));
   const first = { ...again };
   const memory = memoryFs();
-  const inMemory = await makeRepository(memory as unknown as RunnerFs, '/plicea', made('/remotes/atlas.git'));
+  const inMemory = await makeRepository(memory, '/plicea', made('/remotes/atlas.git'));
   assert.deepEqual(inMemory, first);
   assert.equal(plain(join(top, 'one', 'repo'), 'rev-parse', 'HEAD'), first.mine);
   /* and the index has the same bytes wherever it was written */
@@ -111,8 +108,5 @@ test('the same commits give the same ids, on disk and in memory', async () => {
 test('a commit that follows one not given before it is refused', async () => {
   const wrong = made(join(top, 'three', 'remote.git'));
   wrong.commits.reverse();
-  await assert.rejects(
-    makeRepository(fs as unknown as RunnerFs, join(top, 'three', 'repo'), wrong),
-    /not given before it/,
-  );
+  await assert.rejects(makeRepository(fs, join(top, 'three', 'repo'), wrong), /not given before it/);
 });

@@ -15,11 +15,11 @@ import type { GivenProgram } from '../programs';
 import { runOf as countsOf, type CodeDiagnostic, type TestResult, type TestRun } from '../results';
 
 /** What is done to an item now. */
-export type Doing = 'install' | 'compile' | 'test' | 'run' | null;
+export type Doing = 'install' | 'compile' | 'test' | 'run';
 
 /** What a page knows of the runs of one item. */
 export interface PythonState {
-  readonly doing: Doing;
+  readonly doing: Doing | null;
   /* the program that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;

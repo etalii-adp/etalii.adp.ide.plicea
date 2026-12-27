@@ -104,7 +104,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
          or changes something, and a value would put back the name the person is typing over */
       defaultValue={name}
       aria-label="Name"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -269,7 +271,11 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                   <button
                     class={'kn' + (selecting.on(`v.${i}`) ? ' on' : '')}
                     data-el={`v.${i}`}
-                    onDblClick={() => !locked && rename(`v.${i}`)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        rename(`v.${i}`);
+                      }
+                    }}
                   >
                     <ItemLabel host={host} item={item} linkKey={variable.id} name={variable.name} />
                   </button>
@@ -302,7 +308,11 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                   }
                   selecting.press(`o.${i}`)(event);
                 }}
-                onDblClick={() => !locked && rename(`o.${i}`)}
+                onDblClick={() => {
+                  if (!locked) {
+                    rename(`o.${i}`);
+                  }
+                }}
               >
                 <b>{loop.type}</b>
                 {renaming === `o.${i}` ? (

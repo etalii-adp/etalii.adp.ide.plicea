@@ -12,7 +12,7 @@ import { pathToFileURL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 
 /* written maps the examples' repository before a page reaches the service: it is handed the folder of that repository */
-export async function startService(written = async () => {}) {
+export async function startService(written = () => Promise.resolve()) {
   const out = 'test/out/e2e/service.mjs';
   await build({
     stdin: {
@@ -92,8 +92,8 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     connections: 0,
     url: '',
     port: 0,
-    stop: async () => {},
-    start: async () => {},
+    stop: () => Promise.resolve(),
+    start: () => Promise.resolve(),
   };
   let server = null;
   service.start = () =>
@@ -123,7 +123,9 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
             ws.send(data);
           }
         };
-        socket.onclose = () => ws.close();
+        socket.onclose = () => {
+          ws.close();
+        };
         ws.on('message', data => (open ? pass(data) : early.push(data)));
         ws.on('close', () => socket.close());
       });
@@ -133,7 +135,9 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
       for (const ws of server.clients) {
         ws.terminate();
       }
-      server.close(() => done());
+      server.close(() => {
+        done();
+      });
     });
   /* stops it for good: the worker and its folder go */
   service.end = async () => {

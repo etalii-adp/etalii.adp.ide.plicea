@@ -17,7 +17,7 @@ import {
 import type { Item } from '../../src/core/client/common/ide/types';
 import { standIn } from '../support/stand-in';
 
-const stops: (() => void)[] = [];
+const stops: Array<() => void> = [];
 afterEach(() => {
   for (const stop of stops.splice(0)) {
     stop();

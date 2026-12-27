@@ -83,12 +83,12 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
         { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'A map of bounded contexts.' }] },
       ],
     },
-    key: one => one.headers.authorization as string,
+    key: one => one.headers.authorization,
   },
   'openai-compatible': {
     path: '/v1/chat/completions',
     body: { choices: [{ message: { content: 'A map of bounded contexts.' } }] },
-    key: one => one.headers.authorization as string,
+    key: one => one.headers.authorization,
   },
   gemini: {
     path: '/v1beta/models/m-1:streamGenerateContent?alt=sse',
@@ -97,7 +97,7 @@ const answers: Record<ModelApi, { path: string; body: unknown; key: (seen: Seen)
   },
 };
 
-for (const [api, expected] of Object.entries(answers) as [ModelApi, (typeof answers)[ModelApi]][]) {
+for (const [api, expected] of Object.entries(answers) as Array<[ModelApi, (typeof answers)[ModelApi]]>) {
   test(`${api}: the whole conversation goes to the address that was set, with the key, and the answer is the model's`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: expected.body });
@@ -145,13 +145,13 @@ test('a refusal of the server is said in its words, without the key', async () =
 
 test('a server that does not answer in time, or cannot be reached, is said so', async () => {
   reply = () => ({ status: 200, body: answers.openai.body });
-  const slow = createServer(() => {});
+  const slow = createServer(() => undefined);
   await new Promise<void>(done => slow.listen(0, '127.0.0.1', done));
   const answer = await askModel(
     { api: 'openai', endpoint: `http://127.0.0.1:${(slow.address() as AddressInfo).port}`, model: 'm-1', key: KEY },
     's',
     conversation,
-    () => {},
+    () => undefined,
     200,
   );
   slow.closeAllConnections();
@@ -206,7 +206,7 @@ const streams: Record<ModelApi, { path: string; events: unknown[] }> = {
   },
 };
 
-for (const [api, expected] of Object.entries(streams) as [ModelApi, (typeof streams)[ModelApi]][]) {
+for (const [api, expected] of Object.entries(streams) as Array<[ModelApi, (typeof streams)[ModelApi]]>) {
   test(`${api}: a streamed answer is told as it comes, and is whole at the end`, async () => {
     seen.length = 0;
     reply = () => ({ status: 200, body: {}, events: expected.events });
@@ -250,7 +250,7 @@ const offered = {
       },
     },
   ],
-  ran: [] as { name: string; args: Readonly<Record<string, unknown>> }[],
+  ran: [] as Array<{ name: string; args: Readonly<Record<string, unknown>> }>,
   run(name: string, args: Readonly<Record<string, unknown>>) {
     this.ran.push({ name, args });
     return Promise.resolve({
@@ -290,7 +290,7 @@ const calling: Record<
       ],
     },
     second: [{ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Done.' } }],
-    result: body => present((body.messages as { content: unknown }[]).at(-1), 'the value').content,
+    result: body => present((body.messages as Array<{ content: unknown }>).at(-1), 'the value').content,
   },
   openai: {
     /* OpenAI's Responses API: reasoning, then a call whose arguments come in parts */
@@ -422,7 +422,7 @@ const results: Record<Calling, unknown> = {
   ],
 };
 
-for (const [one, expected] of Object.entries(calling) as [Calling, (typeof calling)[Calling]][]) {
+for (const [one, expected] of Object.entries(calling) as Array<[Calling, (typeof calling)[Calling]]>) {
   test(`${one}: a function the model calls is run, and the model is asked again with what it answered`, async () => {
     seen.length = 0;
     offered.ran.length = 0;
@@ -479,7 +479,7 @@ const files: Record<Calling, unknown> = {
   'openai-compatible': undefined,
   'openai-compatible-streamed': undefined,
 };
-for (const [one, file] of Object.entries(files) as [Calling, unknown][]) {
+for (const [one, file] of Object.entries(files) as Array<[Calling, unknown]>) {
   test(`${one}: a file a function shows is ${file ? 'sent to the model' : 'said not to be shown'}`, async () => {
     const showing = { ...offered, run: () => Promise.resolve({ said: 'Three pages.', file: PDF }) };
     const { first, second, result } = calling[one];
@@ -490,7 +490,7 @@ for (const [one, file] of Object.entries(files) as [Calling, unknown][]) {
           ? { status: 200, body: first.body ?? {}, events: first.events }
           : { status: 200, body: {}, events: second };
       const settings = { api: apiOf(one), endpoint: base, model, key: KEY };
-      await askModel(settings, 's', conversation, () => {}, undefined, showing);
+      await askModel(settings, 's', conversation, () => undefined, undefined, showing);
       return JSON.stringify(result(present(seen[1], 'seen[1]').body));
     };
     const said = await sent('gemini-3-pro');
@@ -516,7 +516,7 @@ test('a model that keeps calling functions is stopped', async () => {
     { api: 'openai-compatible', endpoint: base, model: 'm-1', key: '' },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
@@ -560,14 +560,14 @@ test('anthropic: its thinking is given back unchanged with what the functions an
     { api: 'anthropic', endpoint: base, model: 'm-1', key: KEY },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
   assert.equal(answer.text, 'Done.');
   assert.equal(present(seen[0], 'seen[0]').body.max_tokens, MAX_TOKENS);
   assert.deepEqual(
-    present((present(seen[1], 'seen[1]').body.messages as { content: unknown }[]).at(-2), 'the value').content,
+    present((present(seen[1], 'seen[1]').body.messages as Array<{ content: unknown }>).at(-2), 'the value').content,
     [
       { type: 'thinking', thinking: 'Add it.', signature: 'sig-1' },
       { type: 'tool_use', id: 'toolu_1', name: 'causal_loop_add_variable', input: { item: 'cld1', name: 'Profit' } },
@@ -630,7 +630,7 @@ test('anthropic: the answer growing in the conversation is not sent back, so its
   assert.equal(answer.text, 'Adding it.\n\nDone.');
   assert.equal(seen.length, 2);
   const first = present(seen[0], 'seen[0]').body.messages as unknown[];
-  const second = present(seen[1], 'seen[1]').body.messages as { role: string; content: unknown }[];
+  const second = present(seen[1], 'seen[1]').body.messages as Array<{ role: string; content: unknown }>;
   /* the second request is the first with what was said and answered after it, and nothing between */
   assert.deepEqual(second.slice(0, first.length), first);
   assert.equal(second.length, first.length + 2);
@@ -679,13 +679,15 @@ test('anthropic: a call cut off at the length allowed is not run, and the model 
     { api: 'anthropic', endpoint: base, model: 'm-1', key: KEY },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
   assert.deepEqual(offered.ran, [{ name: 'causal_loop_add_variable', args: { item: 'cld1', name: 'Profit' } }]);
   const results = present(
-    (present(seen[1], 'seen[1]').body.messages as { content: { is_error?: boolean; content: string }[] }[]).at(-1),
+    (
+      present(seen[1], 'seen[1]').body.messages as Array<{ content: Array<{ is_error?: boolean; content: string }> }>
+    ).at(-1),
     'the value',
   ).content;
   assert.equal(results.length, 2);
@@ -715,7 +717,7 @@ for (const api of ['anthropic', 'openai', 'openai-compatible'] as const) {
       { api, endpoint: base, model: 'm-1', key: KEY },
       's',
       conversation,
-      () => {},
+      () => undefined,
       undefined,
       offered,
     );
@@ -786,7 +788,7 @@ test('openai: a model that refuses to give its reasoning is asked again without,
     { api: 'openai', endpoint: base, model: 'gpt-4o', key: KEY },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
@@ -869,7 +871,7 @@ test('the server tools that are switched on are offered to Claude, at the versio
   /* beside the functions of Plicea, and with no other API */
   const settings = { api: 'anthropic' as const, endpoint: base, model: 'claude-opus-5-5', key: KEY };
   const anthropic = requestOf({ ...settings, serverTools: ['web_search'] }, 's', conversation, true, offered.tools)
-    .body as { tools: { name: string; type?: string }[] };
+    .body as { tools: Array<{ name: string; type?: string }> };
   assert.deepEqual(
     anthropic.tools.map(tool => tool.type ?? tool.name),
     ['causal_loop_add_variable', 'web_search_20260318'],
@@ -965,12 +967,12 @@ test('anthropic: an answer paused while its server tools work goes on, with what
     { api: 'anthropic', endpoint: base, model: 'claude-opus-5-5', key: KEY, serverTools: ['web_search'] },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
   assert.equal(seen.length, 2);
-  const messages = present(seen[1], 'seen[1]').body.messages as { role: string; content: unknown }[];
+  const messages = present(seen[1], 'seen[1]').body.messages as Array<{ role: string; content: unknown }>;
   /* no word is added: the call of the server tool goes back whole, as the last part of the conversation */
   assert.deepEqual(messages.at(-1), {
     role: 'assistant',
@@ -1011,13 +1013,13 @@ test('anthropic: what a server tool answered goes back with what the functions a
     { api: 'anthropic', endpoint: base, model: 'claude-opus-5-5', key: KEY, serverTools: ['web_fetch'] },
     's',
     conversation,
-    () => {},
+    () => undefined,
     undefined,
     offered,
   );
   assert.equal(answer.text, 'Done.');
   assert.deepEqual(
-    present((present(seen[1], 'seen[1]').body.messages as { content: unknown }[]).at(-2), 'the value').content,
+    present((present(seen[1], 'seen[1]').body.messages as Array<{ content: unknown }>).at(-2), 'the value').content,
     [
       { type: 'server_tool_use', id: 'srvtoolu_2', name: 'web_fetch', input: { url: 'https://example.org/a' } },
       {
@@ -1049,7 +1051,7 @@ test('other tools’ functions are deferred to tool search with Anthropic alone,
   const body = (one: Parameters<typeof requestOf>[0]) =>
     requestOf(one, 's', conversation, true, tools).body as {
       system: string;
-      tools: { name: string; type?: string; defer_loading?: boolean }[];
+      tools: Array<{ name: string; type?: string; defer_loading?: boolean }>;
     };
   const deferred = body(settings);
   assert.deepEqual(

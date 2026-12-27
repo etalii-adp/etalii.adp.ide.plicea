@@ -131,11 +131,13 @@ export async function walk(page, base, { backend, through, refused = [], rested 
             timer = setTimeout(() => {
               const root = document.documentElement;
               if (root.hasAttribute('data-tools-loading') || root.hasAttribute('data-tools-coming')) {
-                return quiet();
+                quiet();
+                return;
               }
               const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
               if (works && Date.now() - from < longest) {
-                return quiet();
+                quiet();
+                return;
               }
               watch.disconnect();
               done();
@@ -187,7 +189,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
       if (expected) {
         await page
           .waitForFunction(() => !document.querySelector('body > .toast'), null, { timeout: TOAST_MS })
-          .catch(() => {});
+          .catch(() => undefined);
       }
       problems.push(`step "${label}" failed: ${e.message.split('\n')[0]}`);
       trace.push({ label, failed: true });

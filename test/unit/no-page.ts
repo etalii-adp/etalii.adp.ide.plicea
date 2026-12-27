@@ -3,14 +3,19 @@
 const element = (): Record<string, unknown> => ({
   dataset: {},
   style: {},
-  classList: { add() {}, remove() {}, toggle() {} },
+  classList: { add: () => undefined, remove: () => undefined, toggle: () => undefined },
 });
 const store = new Map<string, string>();
 Object.assign(globalThis, {
-  document: { documentElement: element(), body: element(), addEventListener() {}, querySelector: () => null },
+  document: {
+    documentElement: element(),
+    body: element(),
+    addEventListener: () => undefined,
+    querySelector: () => null,
+  },
   window: globalThis,
-  addEventListener() {},
-  matchMedia: () => ({ matches: false, addEventListener() {} }),
+  addEventListener: () => undefined,
+  matchMedia: () => ({ matches: false, addEventListener: () => undefined }),
   localStorage: {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => void store.set(key, value),

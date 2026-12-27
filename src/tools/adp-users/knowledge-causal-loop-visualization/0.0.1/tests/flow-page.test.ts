@@ -219,5 +219,5 @@ test('the frame of the Visualize view is the flow page as two files, its script 
     data: unknown;
     title: string;
   };
-  assert.deepEqual(read, { data: JSON.parse(data), title: 'Growth & limits' });
+  assert.deepEqual(read, { data: JSON.parse(data) as unknown, title: 'Growth & limits' });
 });

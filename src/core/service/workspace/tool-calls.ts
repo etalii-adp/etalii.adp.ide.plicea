@@ -57,13 +57,13 @@ function addedCall(
     Object.hasOwn(served, name) &&
     (file === undefined || servesFile(serving.serves, file))
   ) {
-    return { call: served[name], tool: { called: asked.replace(/^adp\//, ''), name: serving.name } };
+    return { call: served[name] as ToolCall, tool: { called: asked.replace(/^adp\//, ''), name: serving.name } };
   }
   for (const type of toolsAdded(node)) {
     const called = added?.[type];
     const of = calls?.[type];
     if ((!asked || asked === type) && called && of && Object.hasOwn(of, name)) {
-      return { call: of[name], tool: { called: type.replace(/^adp\//, ''), name: called.name } };
+      return { call: of[name] as ToolCall, tool: { called: type.replace(/^adp\//, ''), name: called.name } };
     }
   }
   return undefined;
@@ -122,7 +122,7 @@ export function serveToolCalls(workspace: Workspace): void {
       }
 
       const host = await toolServiceHost(workspace, account, project, node, tool, true, call);
-      const answer = await one.run(args as Record<string, unknown>, host);
+      const answer: unknown = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
     },
     true,

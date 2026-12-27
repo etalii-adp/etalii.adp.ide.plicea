@@ -100,7 +100,7 @@ function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLo
     if (one?.removed) {
       continue;
     }
-    const delay = one?.delay !== undefined ? one.delay : !!link.delay;
+    const delay = one?.delay ?? !!link.delay;
     links.push({
       from: at,
       to: too,

@@ -18,8 +18,12 @@ import { soon } from '../unit/support';
    file held when the program read it, and it arrives when the test lets it. */
 export class Held implements Backend {
   readonly name: string;
-  private waiting: (() => void)[] | undefined;
-  constructor(private readonly inner: Backend) {
+  private waiting: Array<() => void> | undefined;
+  private readonly inner: Backend;
+
+  constructor(inner: Backend) {
+    this.inner = inner;
+
     this.name = inner.name;
   }
   hold(): void {

@@ -113,7 +113,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
          or changes something, and a value would put back the label the person is typing over */
       defaultValue={label}
       aria-label="Label"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -199,7 +201,11 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                 together?.report({ pointer: null });
               }
             }}
-            onPointerDownCapture={() => refused && refuse(null)}
+            onPointerDownCapture={() => {
+              if (refused) {
+                refuse(null);
+              }
+            }}
           >
             <svg>
               <Arrow />
@@ -247,7 +253,11 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                     data-link={`d.${i}`}
                     d={curve.d}
                     onPointerDown={selecting.press(`d.${i}`)}
-                    onDblClick={() => !locked && rename(`d.${i}`)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        rename(`d.${i}`);
+                      }
+                    }}
                   >
                     <title>{findingOf.get(`d.${i}`)?.message ?? relation.label ?? 'Depends on'}</title>
                   </path>
@@ -278,7 +288,11 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                       class={'kn' + (selecting.on(`n.${i}`) ? ' on' : '')}
                       data-el={`n.${i}`}
                       title={`${node.label}\n${state.label}${node.owner ? ` · ${node.owner}` : ''}`}
-                      onDblClick={() => !locked && rename(`n.${i}`)}
+                      onDblClick={() => {
+                        if (!locked) {
+                          rename(`n.${i}`);
+                        }
+                      }}
                     >
                       <i class="km-state" aria-label={state.label}></i>
                       <ItemLabel host={host} item={item} linkKey={node.id} name={node.label || node.id} />

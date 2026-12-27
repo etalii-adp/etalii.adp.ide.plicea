@@ -226,7 +226,9 @@ function openTcp(asked: SocketAsked, url: URL, told: SocketTold): Promise<Socket
     socket.on('data', (data: Buffer) => {
       told.heard(new Uint8Array(data));
     });
-    socket.once('error', error => (wrong = error));
+    socket.once('error', error => {
+      wrong = error;
+    });
     socket.once('close', () => {
       ended('', wrong);
     });

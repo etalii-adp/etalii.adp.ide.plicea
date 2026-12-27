@@ -29,7 +29,7 @@ test('every item the example parts and the first window name is one item of the 
   for (const item of items) {
     named.set(item.name, (named.get(item.name) ?? 0) + 1);
   }
-  const uses: [where: string, name: string][] = [
+  const uses: Array<[where: string, name: string]> = [
     ...parts.problems.map((p): [string, string] => ['status.yaml problems', p.item]),
     ['status.yaml defaultRun', parts.defaultRun],
     ['workbench.yaml selected', FIRST_WINDOW.selected],
@@ -78,7 +78,7 @@ test('every kind is called a media type with a semantic version, which no other 
     assert.match(type ?? '', /^adp\/[a-z]+(-[a-z]+)+@\d+\.\d+\.\d+$/, `${name} is called ${type}`);
   }
   assert.equal(new Set(types.values()).size, KINDS.length, 'two kinds are called the same');
-  const called = (...names: string[]): (string | undefined)[] => names.map(name => types.get(name));
+  const called = (...names: string[]): Array<string | undefined> => names.map(name => types.get(name));
   assert.deepEqual(
     called('group', 'area', 'solution', 'tscomponent', 'netproj', 'pipeline', 'ontology', 'schema', 'release'),
     [

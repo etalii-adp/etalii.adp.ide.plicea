@@ -61,7 +61,7 @@ test('the lines of a note are text, bullets, numbers, checkboxes and headings, e
   );
   const checks = lines.filter(l => l.kind === 'check');
   assert.deepEqual(
-    checks.map(l => l.kind === 'check' && [l.box, l.checked]),
+    checks.map(l => [l.box, l.checked]),
     [
       [0, false],
       [1, true],
@@ -84,7 +84,7 @@ test('a checkbox of the text is ticked and cleared by its place among the checkb
   assert.deepEqual(
     read(tick(text, 2, true))
       .filter(l => l.kind === 'check')
-      .map(l => l.kind === 'check' && l.checked),
+      .map(l => l.checked),
     [false, true, true],
   );
 });

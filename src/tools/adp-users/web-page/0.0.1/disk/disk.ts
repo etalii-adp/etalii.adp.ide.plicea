@@ -8,6 +8,7 @@
 import type { PageDocument, PageSection } from '../document';
 import type { SectionLine, Settings } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import type { FolderForm } from '../../../../../core/platform/disk';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* a section as `page.html` has it: the `id` of its element where it has one, the element's name, the element as the
    source has it, and the line of the file it starts on */
@@ -25,7 +26,7 @@ export const PAGE_HTML = 'page.html';
 export const PAGE_CSS = 'page.css';
 
 /* what a section is called when no line says: its id, or else its element */
-const unnamed = (id: string | undefined, tag: string): string => id || `<${tag}>`;
+const unnamed = (id: string | undefined, tag: string): string => nonEmpty(id) ?? `<${tag}>`;
 /* the name of the element a section is, from its source */
 const tagOf = (html: string): string => /^<([A-Za-z][^\s/>]*)/.exec(html)?.[1].toLowerCase() ?? 'section';
 

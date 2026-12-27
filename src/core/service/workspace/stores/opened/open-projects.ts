@@ -31,7 +31,11 @@ export class OpenProjects implements OpenedProjects {
   /* told when what git says of a project is another, and no call of the program made it so */
   gitChanged: (opened: Opened) => void = () => undefined;
 
-  constructor(private readonly workspace: Workspace) {}
+  private readonly workspace: Workspace;
+
+  constructor(workspace: Workspace) {
+    this.workspace = workspace;
+  }
 
   /* a project that is open or being opened, by its id, without a call: undefined where it is not */
   known(projectId: string): Promise<Opened> | undefined {

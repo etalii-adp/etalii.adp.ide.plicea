@@ -8,6 +8,7 @@ import type { ToolDeclaring } from '../../../../core/platform/service/tool-servi
 import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { installOffer, type Installable } from './install';
 import type { LanguageFinding } from './served';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /** The program of a language service, as its tool says it. */
 export interface ProgramSaid {
@@ -40,7 +41,7 @@ export const programFound =
   };
 
 const lastLine = (ran: { code: number; out: string; err: string }): string =>
-  (ran.err || ran.out).trim().split(/\r?\n/).pop() || `it ended with exit code ${ran.code}`;
+  nonEmpty((ran.err || ran.out).trim().split(/\r?\n/).pop()) ?? `it ended with exit code ${ran.code}`;
 
 /** What the setting of the program comes to: the program it names, or the one on the PATH, with its version; where
     there is none, the offer to download and install it where its tool states one. */

@@ -29,11 +29,11 @@ export const NOT_AGAIN_MS = 30_000;
 /* a link that cannot be followed: why, in words, and the branches and the tags of its repository where they were
    read before it failed, so that another one can be chosen */
 export class NotFollowed extends Error {
-  constructor(
-    why: string,
-    readonly refs: string[] = [],
-  ) {
+  readonly refs: string[];
+
+  constructor(why: string, refs: string[] = []) {
     super(why);
+    this.refs = refs;
   }
 }
 

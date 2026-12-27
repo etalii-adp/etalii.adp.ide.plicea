@@ -10,7 +10,9 @@ import { AcpSessions } from '../../src/core/service/workspace/agent/acp-sessions
 
 const AGENT = resolve('test/support/acp-agent.mjs');
 const sessions = new AcpSessions();
-after(() => sessions.stopAll());
+after(() => {
+  sessions.stopAll();
+});
 const folder = process.cwd();
 const settings = { command: process.execPath, arguments: `${AGENT}\n` };
 

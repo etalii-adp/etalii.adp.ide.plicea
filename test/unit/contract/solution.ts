@@ -20,7 +20,7 @@ export interface Subject {
   call: Backend['call'];
   projectId: string;
   /* what the connection was told of the hierarchy since this was last asked */
-  told: () => Promise<(SolutionChanges & { revision: number })[]>;
+  told: () => Promise<Array<SolutionChanges & { revision: number }>>;
   /* every item as the backend has it, in the order they were made */
   everything: () => Promise<Sent[]>;
   /* gives an item another name, as somebody else does: over another connection, or in the item's own files */

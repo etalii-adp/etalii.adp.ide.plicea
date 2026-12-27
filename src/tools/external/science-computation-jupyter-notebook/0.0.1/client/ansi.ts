@@ -90,7 +90,7 @@ export function piecesOf(text: string): Piece[] {
         i += 4;
       }
     }
-    look = next as Omit<Piece, 'text'>;
+    look = next;
   }
   push(text.length);
   return pieces;

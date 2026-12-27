@@ -16,8 +16,9 @@ import { refused } from './support';
 
 /* the program as it runs on a person's own computer (service/main.ts) */
 const OWN: ToolOffer = { ownComputer: true, online: false, processes: true, network: true };
-const offer = (offered: ToolOffer): void =>
+const offer = (offered: ToolOffer): void => {
   offerToolCalls(offered, tool => ({ home: tmpdir(), files, ...processesOf(tool) }) as unknown as ToolCallIo);
+};
 
 const WINDOWS = process.platform === 'win32';
 /* the systems the test of the download runs on, by what a release of netcoredbg calls each (library-dotnet's
@@ -83,7 +84,9 @@ test('what a tool starts is given its variables, and the folder of its program f
     processesOf(NODE)
       .start('node', ['-e', say], within, {
         out: text => (said += text),
-        exit: () => ended(),
+        exit: () => {
+          ended();
+        },
       })
       .catch(failed);
   });

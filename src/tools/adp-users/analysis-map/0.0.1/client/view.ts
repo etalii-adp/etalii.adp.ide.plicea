@@ -82,7 +82,10 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
                 host,
                 baseFor(host, doc?.base),
                 doc?.base,
-                id => void shown.change(doc => void setBase(doc, id)),
+                id =>
+                  void shown.change(doc => {
+                    setBase(doc, id);
+                  }),
               ),
               x,
               y,

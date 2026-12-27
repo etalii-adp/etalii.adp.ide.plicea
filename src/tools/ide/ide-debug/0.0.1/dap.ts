@@ -2,6 +2,7 @@
    https://github.com/Samsung/netcoredbg): each message a header that says how many bytes its JSON has, an empty line,
    and the JSON. A request is answered by a response with its sequence number; events come when the debugger has
    something to say. Nothing here starts a process: what writes to the debugger and what it wrote are handed in. */
+import { nonEmpty } from '../../../../core/platform/present';
 
 /** A message of the protocol, as far as the tools read it. */
 export interface DapMessage {
@@ -83,10 +84,13 @@ export class DapClient {
   private readonly waiting = new Map<number, { done: (body: unknown) => void; refuse: (error: Error) => void }>();
   private readonly reader = new DapReader();
 
-  constructor(
-    private readonly write: (frame: Uint8Array) => void,
-    private readonly told: (event: string, body: unknown) => void,
-  ) {}
+  private readonly write: (frame: Uint8Array) => void;
+  private readonly told: (event: string, body: unknown) => void;
+
+  constructor(write: (frame: Uint8Array) => void, told: (event: string, body: unknown) => void) {
+    this.write = write;
+    this.told = told;
+  }
 
   /** hands it what the debugger wrote */
   heard(chunk: Uint8Array): void {
@@ -102,7 +106,7 @@ export class DapClient {
         if (message.success) {
           one.done(message.body);
         } else {
-          one.refuse(new Error(message.message || `The debugger refused ${message.command ?? 'a request'}.`));
+          one.refuse(new Error(nonEmpty(message.message) ?? `The debugger refused ${message.command ?? 'a request'}.`));
         }
       } else if (message.type === 'request' && message.command) {
         /* a request of the debugger's own, as to run a program in a terminal, is answered as done: the program is
@@ -124,7 +128,12 @@ export class DapClient {
   ask<T = unknown>(command: string, args?: object): Promise<T> {
     const seq = this.seq++;
     return new Promise<T>((done, refuse) => {
-      this.waiting.set(seq, { done: body => done(body as T), refuse });
+      this.waiting.set(seq, {
+        done: body => {
+          done(body as T);
+        },
+        refuse,
+      });
       this.write(dapFrame({ seq, type: 'request', command, ...(args ? { arguments: args } : {}) }));
     });
   }

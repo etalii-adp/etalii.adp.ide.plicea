@@ -50,7 +50,7 @@ export const setJob = (text: string, id: string, field: JobField, value: string)
     return { text: put(text, ['jobs', id, field], field === 'timeout-minutes' ? countOf(said) : said), element };
   });
 const environmentOf = (text: string, id: string): Plain | undefined =>
-  ((parsed(text).toJS() as { jobs: Record<string, PlainMap> }).jobs[id] ?? {}).environment;
+  (parsed(text).toJS() as { jobs: Record<string, PlainMap> }).jobs[id]?.environment;
 
 /* another id for a job: every job that needs it and every expression that reads it follows, and so does its link */
 export const renameJob = (text: string, id: string, to: string): Edited =>

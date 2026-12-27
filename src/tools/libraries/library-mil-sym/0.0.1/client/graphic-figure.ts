@@ -2,6 +2,7 @@
 import { OBSTACLE_GREEN, type SymbolPicture, courseOf, graphicColour, idOf, keysOf, loaded } from './draw';
 import { drawnCode, schemeOf } from '../symbols';
 import type { FigurePart, Position } from '../../../library-geo/0.0.1/public';
+import { nonEmpty, nonZero } from '../../../../../core/platform/present';
 
 /** The arrow of a course as mil-sym-ts draws that of a land unit (ModifierRenderer.createDOMArrowPoints and
     createDOMArrowHead): a staff from the middle of the bottom of the symbol's frame, as long as 0.7 of its height,
@@ -168,7 +169,7 @@ function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>)
   if (geometry.type === 'Point') {
     const at = geometry.coordinates as Position;
     const offset = { dx: counted(properties.anchorOffsetX) ?? 0, dy: counted(properties.anchorOffsetY) ?? 0 };
-    const angle = counted(properties.rotation) || undefined;
+    const angle = nonZero(counted(properties.rotation));
     const href = said(properties.image);
     if (href) {
       const size = pictureSize(href);
@@ -202,7 +203,7 @@ function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>)
     geometry: shape,
     stroke: said(properties.strokeColor),
     width: counted(properties.strokeWidth),
-    dash: dashes || undefined,
+    dash: nonEmpty(dashes),
     fill: fill && filled !== undefined && filled < 1 ? hexWithAlpha(fill, filled) : fill,
     opacity: counted(properties.lineOpacity),
   }));
@@ -265,7 +266,7 @@ export async function graphicFigure(
   }
   let read: { features?: Array<{ geometry?: Their; properties?: Record<string, unknown> }> };
   try {
-    read = JSON.parse(made);
+    read = JSON.parse(made) as typeof read;
   } catch {
     return [];
   }
@@ -280,7 +281,7 @@ export async function graphicFigure(
 /* a part drawn in one colour (with or without its opacity) drawn in another instead */
 function recoloured(part: FigurePart, from: string, to: string): FigurePart {
   const swap = (colour: string | undefined): string | undefined =>
-    colour && colour.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
+    colour?.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
   if (part.kind === 'shape') {
     return { ...part, stroke: swap(part.stroke), fill: swap(part.fill) };
   }

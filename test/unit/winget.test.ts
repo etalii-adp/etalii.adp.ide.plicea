@@ -4,15 +4,33 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-// @ts-expect-error a script of the build, without types
 import { PRODUCT_CODE, folderOf, manifests } from '../../scripts/winget.mjs';
 
 const SHA = 'ab'.repeat(32);
-const read = (product: string, version: string) =>
+/* what the test reads of a manifest */
+interface Manifest {
+  PackageIdentifier: string;
+  PackageVersion: string;
+  ManifestVersion: string;
+  InstallerType: string;
+  ProductCode?: string;
+  ReleaseDate: string;
+  Commands: string[];
+  Dependencies: { PackageDependencies: Array<{ PackageIdentifier: string }> };
+  Installers: Array<{
+    Scope: string;
+    InstallerSwitches: { Custom: string };
+    InstallerUrl: string;
+    InstallerSha256: string;
+  }>;
+  [other: string]: unknown;
+}
+const read = (product: string, version: string): Record<string, Manifest> =>
   Object.fromEntries(
-    Object.entries(manifests({ product, version, sha256: SHA, date: '2026-12-08' }) as Record<string, string>).map(
-      ([name, text]) => [name, parse(text)],
-    ),
+    Object.entries(manifests({ product, version, sha256: SHA, date: '2026-12-08' })).map(([name, text]) => [
+      name,
+      parse(text) as Manifest,
+    ]),
   );
 const files = (id: string) => [`${id}.installer.yaml`, `${id}.locale.en-US.yaml`, `${id}.yaml`];
 
@@ -44,10 +62,7 @@ test('the desktop installer is the release asset, silent for the person or with 
   assert.equal(installer.ReleaseDate, '2026-12-08');
   assert.equal(installer.Dependencies.PackageDependencies[0].PackageIdentifier, 'Git.Git');
   assert.deepEqual(
-    installer.Installers.map((one: { Scope: string; InstallerSwitches: { Custom: string } }) => [
-      one.Scope,
-      one.InstallerSwitches.Custom,
-    ]),
+    installer.Installers.map(one => [one.Scope, one.InstallerSwitches.Custom]),
     [
       ['user', '/currentuser'],
       ['machine', '/allusers'],

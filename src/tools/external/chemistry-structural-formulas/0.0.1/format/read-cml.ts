@@ -15,6 +15,7 @@ import {
   placeOf,
 } from './read';
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /** What a CML file holds, from its text. A text that is not well-formed is a fault, with what was read before it. */
 export function readCml(text: string): CmlDocument {
@@ -146,7 +147,7 @@ export function readCml(text: string): CmlDocument {
       const id = value('id');
       const title = value('title');
       molecules.push({
-        key: id || molecule.key,
+        key: nonEmpty(id) ?? molecule.key,
         ...(id ? { id } : {}),
         ...(title !== undefined ? { title } : {}),
         ...(molecule.name !== undefined ? { name: molecule.name } : {}),

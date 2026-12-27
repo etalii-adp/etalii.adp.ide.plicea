@@ -16,14 +16,22 @@ export class RemoteSetup {
   /* why the address cannot be written, once that was asked */
   refused = '';
 
+  readonly services: readonly HostingServiceInfo[];
+  /* the name of the project, which the repository is named after until another name is typed */
+  private readonly projectName: () => string;
+  /* whether the page visits a clone of a published repository, which pushes only to the same service */
+  private readonly visitsClone: () => boolean;
+
   constructor(
-    readonly services: readonly HostingServiceInfo[],
-    /* the name of the project, which the repository is named after until another name is typed */
-    private readonly projectName: () => string,
+    services: readonly HostingServiceInfo[],
+    projectName: () => string,
     host = 'none',
-    /* whether the page visits a clone of a published repository, which pushes only to the same service */
-    private readonly visitsClone: () => boolean = () => false,
+    visitsClone: () => boolean = () => false,
   ) {
+    this.services = services;
+    this.projectName = projectName;
+    this.visitsClone = visitsClone;
+
     this.host = host;
     if (host === 'other') {
       this.typed = '';

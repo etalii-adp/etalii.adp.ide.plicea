@@ -32,7 +32,9 @@ const program = spawn(command, [...before, scratch, '--no-open'], {
 });
 let output = '';
 const setUp = await new Promise((done, failed) => {
-  const timer = setTimeout(() => failed(new Error(`the program said no set-up within 30 seconds:\n${output}`)), 30_000);
+  const timer = setTimeout(() => {
+    failed(new Error(`the program said no set-up within 30 seconds:\n${output}`));
+  }, 30_000);
   program.stdout.on('data', chunk => {
     output += chunk;
     const found = /^\s+Set up\s+(\S+)/m.exec(output);
@@ -41,7 +43,9 @@ const setUp = await new Promise((done, failed) => {
       done(found[1]);
     }
   });
-  program.on('exit', code => failed(new Error(`the program stopped (${code}):\n${output}`)));
+  program.on('exit', code => {
+    failed(new Error(`the program stopped (${code}):\n${output}`));
+  });
 }).catch(error => {
   console.error(`FAIL ${error.message}`);
   return undefined;

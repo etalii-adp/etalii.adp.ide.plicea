@@ -150,7 +150,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
     }),
   );
   assert.ok(faulty.some(finding => (finding as { message: string }).message.includes('stands in no item')));
-  const other = await checks(beside('nonsense\n\tx') as never);
+  const other = await checks(beside('nonsense\n\tx'));
   assert.equal(other.length, 1);
   assert.match((other[0] as { message: string }).message, /web-shop\.adp is not the registration of this document/);
   assert.ok(userTools().checks?.requirements);

@@ -159,7 +159,9 @@ export function useCondition({
   const { act } = shown;
   const key = at.join('.');
   const property = doc.properties.find(one => one.id === condition.property);
-  const remove = (): void => void act(table => removeCondition(table, view.id, at));
+  const remove = (): void => {
+    act(table => removeCondition(table, view.id, at));
+  };
   if (!property) {
     return { stop: 0 as const, key, remove };
   }

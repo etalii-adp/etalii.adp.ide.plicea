@@ -1,6 +1,6 @@
 /* What a new chart or table of a report starts with, and what a chart becomes when its kind changes: chosen from the
    fields of the data, so that it shows something at once. The designer, the agent and a new report use the same. */
-import { perhaps } from '../../../../../core/platform/present';
+import { perhaps, nonEmpty } from '../../../../../core/platform/present';
 import { kindSaid, type ChartKind, type Slot } from '../chart/kinds';
 import type { Field, Sheet } from './data';
 import { columnFor, titled, type Edited, type NewItem, type ReportFormat } from './format';
@@ -152,13 +152,15 @@ export function asKind(format: ReportFormat, report: Report, chart: ChartSaid, k
     values: Object.fromEntries(
       slots.map(slot => [
         slot,
-        kept(slot, one.values[slot]) ||
-          (slot === 'value'
-            ? Object.values(one.values)
-                .map(said => kept(slot, said))
-                .find(Boolean)
-            : undefined) ||
-          fresh.series[0]?.values[slot] ||
+        nonEmpty(kept(slot, one.values[slot])) ??
+          nonEmpty(
+            slot === 'value'
+              ? Object.values(one.values)
+                  .map(said => kept(slot, said))
+                  .find(Boolean)
+              : undefined,
+          ) ??
+          nonEmpty(fresh.series[0]?.values[slot]) ??
           '',
       ]),
     ),

@@ -74,13 +74,13 @@ export class ScopeGuestBackend extends GuestWire {
   /* who waits for a document that has not arrived yet */
   private readonly waiting = new Map<string, Array<() => void>>();
 
-  constructor(
-    items: readonly SharedItem[],
-    private readonly port: ScopePort,
-    server: GuestServer,
-  ) {
+  private readonly port: ScopePort;
+
+  constructor(items: readonly SharedItem[], port: ScopePort, server: GuestServer) {
     const opens = opensOf(items);
     super(server, GuestProject.open(server, items, opens));
+    this.port = port;
+
     this.sharedItems = new Map(items.map(one => [one.id, one]));
     this.current = opens.documentId;
   }

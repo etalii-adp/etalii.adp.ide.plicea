@@ -24,6 +24,7 @@ import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { type Stretched, type Form, primitiveOf, stretched, type Primitive } from './primitives';
 import { type Tip, markOf } from './routes';
 import { useRef, useLayoutEffect, useMemo } from 'preact/hooks';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* the colours of the palette that are a colour the concept has under another name */
 const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
@@ -100,7 +101,7 @@ export const measure: Measure = (words, wrap) => {
   ruler.dataset.font = font;
   ruler.style.cssText = wrap === undefined ? letters : `${letters};width:${said(wrap)}px`;
   /* a text that says nothing is as high as a line of it */
-  ruler.textContent = words.text || '\u200b';
+  ruler.textContent = nonEmpty(words.text) ?? '\u200b';
   const box = ruler.getBoundingClientRect();
   const is = [words.text ? box.width : 0, box.height] as const;
   if (MEASURED.size >= MOST_MEASURED) {
@@ -198,7 +199,7 @@ export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | unde
     width,
     dashes: dashesOf(shape.dash ?? DEFAULTS.dash, width, 'round'),
     forms: primitive.forms.map(form => ({
-      form: stretched(form as Form, shape.width, shape.height),
+      form: stretched(form, shape.width, shape.height),
       fill: filled(form, fill, colour),
     })),
   };

@@ -145,7 +145,7 @@ test('Not Now is an answer too, and the trust can be given later and taken back,
   assert.deepEqual(pids('Changed'), []);
   await until(() => {
     try {
-      process.kill(pid as number, 0);
+      process.kill(pid, 0);
       return false;
     } catch {
       return true;

@@ -9,6 +9,7 @@ import { readBody } from './read-body';
 import { inserted, settled, start, structure } from './structure';
 import { clearWord, detailLines, listEdit, registrationText, setDescription, setTitle, setWord } from './entries';
 import { blockFor, copyOf, entryOf, readRegistration } from './registration';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const kindOf = (typed: string | undefined): string | undefined =>
   ASSESSMENT_KINDS.find(kind => sameName(kind, typed ?? ''));
@@ -131,7 +132,9 @@ function kept(texts: Texts, operation: string, targetId: string, params: Params)
     const block = blockFor(registration, 'collapsed', () => []);
     const numbers = new Set(body.entries.map(entry => entry.number));
     const held = !!entryOf(block, target.number);
-    block.entries = block.entries.filter(entry => entry.raw || (numbers.has(entry.key) && entry.key !== target.number));
+    block.entries = block.entries.filter(
+      entry => nonEmpty(entry.raw) ?? (numbers.has(entry.key) && entry.key !== target.number),
+    );
     if (!held) {
       block.entries.push({ key: target.number, value: 'yes' });
     }

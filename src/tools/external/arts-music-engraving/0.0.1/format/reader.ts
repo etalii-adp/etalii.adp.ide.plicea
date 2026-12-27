@@ -93,7 +93,7 @@ export class Reader {
       });
     }
     const first = staves[0];
-    if (!first || first.t !== 'context') {
+    if (first?.t !== 'context') {
       return;
     }
     this.read.books.push({
@@ -107,7 +107,11 @@ export class Reader {
   /* the duration a note without one has: the one written before it */
   private lastDuration: Duration = { log: 2, dots: 0, factor: rational(1) };
 
-  constructor(private readonly filesOf: FilesOf) {}
+  private readonly filesOf: FilesOf;
+
+  constructor(filesOf: FilesOf) {
+    this.filesOf = filesOf;
+  }
 
   problem(message: string, from: From, severity: Problem['severity'] = 'warning'): void {
     this.read.problems.push({ message, severity, from });

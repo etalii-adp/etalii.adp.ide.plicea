@@ -15,6 +15,7 @@ import {
 import { notationsOf } from '../../format/notations';
 import { popcornOf } from '../../format/popcorn-of';
 import { readSheet, sheetText, stepMeaning } from '../../format/sheet';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 const ID = /^[A-Za-z_][\w.-]{0,63}$/;
 const short = (text: string | undefined, fallback: string): string =>
@@ -34,7 +35,7 @@ export const items: ItemsForm<string> = {
     const seen = new Set<string>();
     for (const card of read.sheet.cards) {
       const steps = card.steps.map(step => ({ step, om: stepMeaning(step, notations).om }));
-      const name = card.label || short(steps[0] ? popcornOf(steps[0].om) : undefined, card.id);
+      const name = nonEmpty(card.label) ?? short(steps[0] ? popcornOf(steps[0].om) : undefined, card.id);
       if (read.form === 'sheet') {
         found.push({ key: card.id, ...(ID.test(card.id) ? { id: card.id } : {}), name, path: [], what: 'Card' });
         seen.add(card.id);

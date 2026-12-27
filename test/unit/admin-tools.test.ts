@@ -20,10 +20,11 @@ const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
 const folderOf = (type: string): string => toolOf(type).slice('adp/'.length);
 
+const schemaIn = (path: string): object => JSON.parse(readFileSync(path, 'utf8')) as object;
 const schemas = new Ajv2020({ allErrors: true, strictTypes: true });
-schemas.addSchema(JSON.parse(readFileSync('src/tools/tools-settings-common-schema.json', 'utf8')));
+schemas.addSchema(schemaIn('src/tools/tools-settings-common-schema.json'));
 for (const kind of KINDS) {
-  schemas.addSchema(JSON.parse(readFileSync(`${declared(folderOf(kind.type))}/settings-schema.json`, 'utf8')));
+  schemas.addSchema(schemaIn(`${declared(folderOf(kind.type))}/settings-schema.json`));
 }
 const wrong = (folder: string, value: unknown): string => {
   const check = schemas.getSchema(`${BASE}${folder}/settings-schema.json`);

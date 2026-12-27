@@ -43,7 +43,7 @@ import { localOf, removeEntity, renameEntity, setAnnotation, type Editing } from
 import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
 import { partsOfEdge, tripleOfEdge } from './layout';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 
 /* the literal of an annotation in English, else in no language, else the first */
 function annotationOf(ontology: Ontology, subject: Term | undefined, property: string): string {
@@ -324,7 +324,7 @@ function headerSheet(ontology: Ontology, frozen: boolean, edit: (make: (editing:
   };
   return {
     icon: 'graph',
-    title: annotationOf(ontology, header.subject, LABEL) || header.iri || 'Ontology',
+    title: nonEmpty(annotationOf(ontology, header.subject, LABEL)) ?? nonEmpty(header.iri) ?? 'Ontology',
     subtitle: 'OWL 2 ontology',
     groups: [
       [

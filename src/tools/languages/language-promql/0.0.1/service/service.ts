@@ -16,5 +16,7 @@ export const said = queryLanguage({
 
 export const tool = {
   calls: languageCalls(said),
-  dispose: () => languageDisposed(said),
+  dispose: () => {
+    languageDisposed(said);
+  },
 } satisfies ToolService;

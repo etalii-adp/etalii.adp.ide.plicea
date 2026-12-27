@@ -24,6 +24,7 @@ import {
   type Ways,
 } from '../../../../../core/client/common/tool/kit';
 import { Ghost, Toolbox } from './window.tsx';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* what the Toolbox reaches of the page: handed to the part when the page starts it (PageReach) */
 let reach: PageReach | undefined;
@@ -83,7 +84,7 @@ export const offerFor = (
   ways?: Ways,
   search?: string,
 ): Offer => ({
-  icon: item.pseudo ? (item.entries ? 'folder' : 'file') : item.icon || page().kinds.of[item.kind].icon,
+  icon: item.pseudo ? (item.entries ? 'folder' : 'file') : (nonEmpty(item.icon) ?? page().kinds.of[item.kind].icon),
   colour: page().kinds.colour(item),
   name: item.name,
   what,
@@ -126,7 +127,7 @@ const add = (entry: string, at?: Point): void => {
   }
   void offer.add(entry, at);
   /* what was chosen to be placed is placed now: Select is chosen again */
-  if (offer.ways && offer.ways.chosen === entry) {
+  if (offer.ways?.chosen === entry) {
     offer.ways.choose(SELECT);
   }
 };

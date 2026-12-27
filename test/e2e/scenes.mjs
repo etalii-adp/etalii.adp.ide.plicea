@@ -76,7 +76,7 @@ async function test(name, body, { late = false } = {}) {
             /* where each copy of the view is, from the document area down, and what the Problems and a toast say */
             [...document.querySelectorAll('#doc .scene-main')].map(main => {
               const path = [];
-              for (let one = main; one && one.id !== 'editors' && one !== document.body; one = one.parentElement) {
+              for (let one = main; one.id !== 'editors' && one !== document.body; one = one.parentElement) {
                 path.unshift(`${one.tagName.toLowerCase()}${one.id ? `#${one.id}` : ''}.${one.className}`);
               }
               return `at ${path.join(' > ')}`;
@@ -84,7 +84,7 @@ async function test(name, body, { late = false } = {}) {
             `documents ${document.querySelectorAll('#editors .doc').length}`,
             `draw failures: ${
               [...document.querySelectorAll('body > .toast, [data-panel="problems"] .prb')]
-                .map(one => one.textContent ?? '')
+                .map(one => one.textContent)
                 .filter(text => text.includes('failed to draw'))
                 .join(' / ') || 'no part failed to draw'
             }`,

@@ -22,7 +22,7 @@ import { annotationsOf } from '../../src/core/service/workspace/agent/tools/agen
 import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 import { logsTo, type LogRecord } from '../../src/core/log';
 
-const bodies: Record<string, unknown>[] = [];
+const bodies: Array<Record<string, unknown>> = [];
 let reply: (at: number) => unknown = () => ({});
 const server = createServer((request, response) => {
   let text = '';
@@ -117,7 +117,7 @@ test('a check that names no address is refused', async () => {
 
 test('the check is shown to the model even where other functions are left to tool search', () => {
   const body = requestOf(settings, 's', conversation, true, tools.tools).body as {
-    tools: { name: string; defer_loading?: boolean }[];
+    tools: Array<{ name: string; defer_loading?: boolean }>;
   };
   const shown = body.tools.find(one => one.name === DOWNLOAD_CHECK);
   assert.ok(shown);
@@ -150,10 +150,10 @@ test('a model that stops with a download unchecked is told to check it, once, an
             ],
           }
         : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Checked.' }] };
-  const answer = await askModel(settings, 's', conversation, () => {}, undefined, tools);
+  const answer = await askModel(settings, 's', conversation, () => undefined, undefined, tools);
   assert.equal(bodies.length, 3);
   const told = present(
-    (present(bodies[1], 'bodies[1]').messages as { role: string; content: { text?: string }[] }[]).at(-1),
+    (present(bodies[1], 'bodies[1]').messages as Array<{ role: string; content: Array<{ text?: string }> }>).at(-1),
     'the value',
   );
   assert.equal(told.role, 'user');
@@ -181,7 +181,7 @@ test('a model that checks what it read is not told anything', async () => {
           ],
         }
       : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'It says hello.' }] };
-  const answer = await askModel(settings, 's', conversation, () => {}, undefined, tools);
+  const answer = await askModel(settings, 's', conversation, () => undefined, undefined, tools);
   assert.equal(bodies.length, 2);
   assert.equal(answer.text, 'It says hello.');
 });
@@ -193,7 +193,7 @@ test('what stays unchecked after the reminder is written down as a warning and n
     at === 1
       ? { stop_reason: 'end_turn', content: [...FETCHED, { type: 'text', text: 'It says hello.' }] }
       : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Fine.' }] };
-  const answer = await askModel(settings, 's', conversation, () => {}, undefined, tools);
+  const answer = await askModel(settings, 's', conversation, () => undefined, undefined, tools);
   assert.equal(bodies.length, 2);
   assert.ok(answer.steps.includes('Not checked: https://example.org/a'), answer.steps.join(' | '));
   assert.ok(records.some(one => one.level === 'warn' && one.words.includes('without checking')));
@@ -202,7 +202,7 @@ test('what stays unchecked after the reminder is written down as a warning and n
 test('without the check offered, a page read is not followed up', async () => {
   bodies.length = 0;
   reply = () => ({ stop_reason: 'end_turn', content: [...FETCHED, { type: 'text', text: 'It says hello.' }] });
-  const answer = await askModel(settings, 's', conversation, () => {}, undefined, {
+  const answer = await askModel(settings, 's', conversation, () => undefined, undefined, {
     tools: tools.tools.slice(1),
     run: tools.run,
   });

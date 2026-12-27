@@ -11,7 +11,6 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-// @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../scripts/own-files.mjs';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
 import type { RunnerFs } from '../../src/core/git/browser/file-system';
@@ -32,7 +31,9 @@ import { installLocks } from './locks';
 process.env.TZ = 'UTC';
 installLocks();
 const top = mkdtempSync(join(tmpdir(), 'examples-archive-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const plain = (dir: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trimEnd();
 
@@ -40,7 +41,7 @@ const schema = JSON.parse(readFileSync('examples/history.schema.json', 'utf8')) 
 const history = (): History => readHistory(readFileSync('examples/history.yaml', 'utf8'), schema);
 /* the files of the examples; what is said around them (source/) is given too, and is no example */
 const given = new Map<string, Uint8Array>();
-for (const path of (await ownFiles('examples')) as string[]) {
+for (const path of await ownFiles('examples')) {
   given.set(path, new Uint8Array(readFileSync(join('examples', path))));
 }
 const files = new Map([...given].filter(([path]) => !path.startsWith(SOURCE + '/')));
@@ -65,7 +66,7 @@ test('git reads what the archive holds as the history says it', async () => {
       mkdir: (path: string, options?: fs.MakeDirectoryOptions) => fs.promises.mkdir(join(top, path), options),
       writeFile: (path: string, data: Uint8Array) => fs.promises.writeFile(join(top, path), data),
     },
-  } as unknown as RunnerFs);
+  });
   assert.ok(written > files.size);
   const [repo, remote] = [join(top, REPOSITORY), join(top, REMOTES, 'atlas-platform.git')];
   const { ids } = first;
@@ -217,7 +218,7 @@ test('each rule of the history is held', () => {
 
 test('made on a disk, as the build makes it, the archive has the same bytes', async () => {
   const disk = join(top, 'made');
-  const ids = await makeExamples(fs as unknown as RunnerFs, history(), files, disk);
+  const ids = await makeExamples(fs, history(), files, disk);
   assert.deepEqual(ids, first.ids);
   assert.ok(
     Buffer.from(await pack(fs as unknown as RunnerFs, [REPOSITORY, REMOTES], disk)).equals(Buffer.from(first.bytes)),
@@ -237,7 +238,9 @@ test('the New Project wizard’s examples are the working tree the archive holds
     assert.ok(Buffer.from(bytes).equals(Buffer.from(present(read.get(path), 'read.get(path)'))), path);
   }
   useExamples(examplesInArchive(first.bytes, `${REPOSITORY}/examples`));
-  after(() => useExamples(() => Promise.resolve(files)));
+  after(() => {
+    useExamples(() => Promise.resolve(files));
+  });
   const offers = await exampleOffers();
   assert.deepEqual(
     offers.map(offer => [offer.id, offer.name, offer.branch]),
