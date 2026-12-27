@@ -330,9 +330,10 @@ test('however many folders a commit has, its status reads the packfile once', as
   plain(dir, '-c', 'user.name=T', '-c', 'user.email=t@e.t', 'commit', '--quiet', '-m', 'Folders');
   plain(dir, 'repack', '-a', '-d', '--quiet');
   let packs = 0;
-  const readFile = (...args: Parameters<typeof fs.promises.readFile>) => {
-    packs += String(args[0]).endsWith('.pack') ? 1 : 0;
-    return fs.promises.readFile(...args);
+  /* async, since isomorphic-git asks it without a path to see whether it answers with a promise */
+  const readFile = async (path: string, options?: 'utf8') => {
+    packs += path.endsWith('.pack') ? 1 : 0;
+    return fs.promises.readFile(path, options);
   };
   const counted = browserGit({
     fs: { ...fs, promises: { ...fs.promises, readFile } } as unknown as Parameters<typeof browserGit>[0]['fs'],
