@@ -1979,7 +1979,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 8 &&
+    (await page.locator('.wz-ex').count()) === 9 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
