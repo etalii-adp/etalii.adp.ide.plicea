@@ -1,0 +1,32 @@
+"""
+What the Grid API answers, against which the GraphQL queries of this folder are checked
+"""
+type Query {
+  "The outages in a region, the newest first"
+  outages(region: String, state: OutageState): [Outage!]!
+  "One feeder, by its code"
+  feeder(code: String!): Feeder
+}
+
+enum OutageState {
+  OPEN
+  RESTORING
+  CLOSED
+}
+
+"A part of the grid that is without power"
+type Outage {
+  id: ID!
+  state: OutageState!
+  startedAt: String!
+  expectedRestoreAt: String
+  customersAffected: Int!
+  feeder: Feeder!
+}
+
+"A line that leaves a substation and serves its meters"
+type Feeder {
+  code: String!
+  substation: String!
+  loadKw: Float
+}

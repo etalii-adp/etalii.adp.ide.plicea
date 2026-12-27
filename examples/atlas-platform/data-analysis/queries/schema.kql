@@ -1,0 +1,4 @@
+// The tables the KQL queries of this folder read, from which their editor knows the columns
+.create table IngestionLog (Timestamp: datetime, Pipeline: string, Rows: long, DelaySeconds: real)
+
+.create table GatewayRequests (Timestamp: datetime, Route: string, Status: int, DurationMs: real)
