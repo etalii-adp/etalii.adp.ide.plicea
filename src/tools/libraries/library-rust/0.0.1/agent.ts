@@ -10,20 +10,14 @@ import type {
   AgentParameter,
 } from '../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, textsArg } from '../../../../core/platform/service/agent-kit';
+import { FIELDS, SHARED_FIELDS, USES, type CargoDependency, type CargoField, type CargoFields } from './cargo-fields';
+import { readCargoToml, type CargoToml } from './read-cargo-toml';
 import {
-  FIELDS,
-  readCargoToml,
   removeDependency,
   setDependency,
   setField,
-  SHARED_FIELDS,
-  USES,
-  type CargoDependency,
-  type CargoField,
-  type CargoFields,
   type CargoOwner,
   type CargoPlace,
-  type CargoToml,
   type DependencyChange,
 } from './cargo-toml';
 

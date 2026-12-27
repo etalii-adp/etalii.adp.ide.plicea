@@ -3,7 +3,7 @@
 import { create } from '@bufbuild/protobuf';
 import { type EditorLayout, Workbench, WorkbenchSnapshotSchema } from '../gen/adp/storage/v1/workbench_pb';
 import type { Link, ProjectCall } from '../link';
-import type { EditorsKept, WindowState } from '../views';
+import type { EditorsKept, WindowState } from '../views/documents';
 
 /* the groups of the document area as the window keeps them, from what was read */
 const editorsOf = (read: EditorLayout): EditorsKept => ({

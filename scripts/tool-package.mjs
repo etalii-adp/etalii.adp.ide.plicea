@@ -278,20 +278,20 @@ function workOptions(folder, contents) {
 
 /* writes the package of the tool in folder at version into out, and says where: of both sides, or of the service's alone
    for a tool whose code for the pages comes with them (the administration portal's and the base's, tool-index.mjs).
+   lent is what Plicea lends (tool-modules.mjs), given by who packages many tools: finding it reads the code of every tool.
    With npm, it is a package of npm as well: the tool's package.json at that version (tool-npm.mjs), its settings
    schema, its docs/ folder and its readme as README.md beside what Plicea loads, ready for npm pack. */
 export async function packageTool(
   given,
   version,
   out,
-  { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'], npm = false } = {},
+  { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'], npm = false, lent = lentModules(ROOT) } = {},
 ) {
   const source = toolSource(given, version);
   if (!source) {
     throw new Error(`${given} has no tool.ts: it is no folder of a tool.`);
   }
   const { tool, folder } = source;
-  const lent = lentModules(ROOT);
   const into = join(out, tool);
   mkdirSync(into, { recursive: true });
   const files = {};

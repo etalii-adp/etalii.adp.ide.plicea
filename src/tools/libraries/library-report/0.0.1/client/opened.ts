@@ -824,7 +824,9 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
         pointer: onPlane(present(plane.current, 'plane.current'), { x: event.clientX, y: event.clientY }),
       });
     }
-    const said = live ? undefined : (event.target as Element).closest?.('[data-tip]')?.getAttribute('data-tip');
+    const said = live
+      ? undefined
+      : (event.target instanceof Element ? event.target.closest('[data-tip]') : null)?.getAttribute('data-tip');
     if (said) {
       const at = placeOf(event);
       tell({ text: said, x: at.x * K, y: at.y * K });
@@ -1152,17 +1154,16 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
       .map((one, i) => ({ id: `${one.key}.${i}`, key: one.key, box: larger(one.box) })),
     frames: ids.flatMap(frame).slice(0, 400),
     box: box && larger(box),
-    handles:
-      canResize && box
-        ? HANDLES.filter(
-            handle =>
-              (only.box.height >= 1 || handle === 'e' || handle === 'w') &&
-              (only.box.width >= 1 || handle === 'n' || handle === 's'),
-          ).map(handle => {
-            const at = handlePoint(larger(box), handle);
-            return { handle, ...at };
-          })
-        : [],
+    handles: canResize
+      ? HANDLES.filter(
+          handle =>
+            (only.box.height >= 1 || handle === 'e' || handle === 'w') &&
+            (only.box.width >= 1 || handle === 'n' || handle === 's'),
+        ).map(handle => {
+          const at = handlePoint(larger(box), handle);
+          return { handle, ...at };
+        })
+      : [],
     drawing: live?.does === 'draws' ? larger(live.box) : undefined,
     edge: live?.does === 'section' ? live : undefined,
     pressEdge,

@@ -10,7 +10,7 @@ import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_p
 import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
 import { newShortGuid } from '../../src/core/storage/ids';
 import { StartCode, type Clock } from '../../src/core/service/workspace/accounts';
-import { DataFolder } from '../../src/core/service/workspace/admin/data-folder';
+import { DataFolder } from '../../src/core/service/workspace/admin/data-folder-class';
 import { attach, makeWorkspace } from '../../src/core/service/workspace/service';
 import type { Workspace } from '../../src/core/service/workspace/stores/shared';
 import type { Watcher } from '../../src/core/service/workspace/watch';

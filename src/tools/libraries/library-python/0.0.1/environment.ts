@@ -14,7 +14,8 @@ import type {
 } from '../../../../core/platform/service/tool-service';
 import type { ConsoleOutput } from '../../../ide/ide-console/0.0.1/public';
 import { folderOf, joined, slashed, textAt } from './paths';
-import { isGlob, readPyproject, workspaceHolds, type Pyproject } from './pyproject';
+import { isGlob, readPyproject, workspaceHolds } from './pyproject';
+import type { Pyproject } from './pyproject/reading';
 import { HAS } from './scripts';
 import { isOfWindows, settledFor, type Settled } from './settings';
 

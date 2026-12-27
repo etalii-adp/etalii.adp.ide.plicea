@@ -5,7 +5,8 @@
    Graphs, table 13 and 14); one that is no expression of OWL 2 is said by what is known of it. */
 import { RDF_FIRST, RDF_NIL, RDF_REST, RDF_TYPE, XSD, type Term } from '../format/turtle';
 import { literalText } from '../format/write';
-import { OWL, objectsOf, shownName, type Ontology } from './owl';
+import { OWL, type Ontology } from './owl';
+import { objectsOf, shownName } from './ontology-parts';
 
 /* the members of an rdf:List, in their order; none for one that is not a list */
 export function listOf(ontology: Ontology, start: Term): Term[] {

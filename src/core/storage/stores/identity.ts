@@ -11,7 +11,8 @@ import {
   type SignedIn,
 } from '../gen/adp/storage/v1/identity_pb';
 import type { Link } from '../link';
-import { personal, session, type Personal } from '../local';
+import { personal, type Personal } from '../local';
+import { session } from '../local/session-kept';
 import type { UserInfo } from '../views';
 
 /* a way to sign in, as a page asks for it */

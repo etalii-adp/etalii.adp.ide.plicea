@@ -3,7 +3,7 @@
    it, and the graph query what was found. */
 import type { VNode } from 'preact';
 import type { GraphLayout } from '../graph';
-import type { ReadGraph } from '../query';
+import type { ReadGraph } from '../find';
 import { Arrow, drag } from '../../../../../core/client/common/tool/kit';
 import { DOT, type Types, colourOf, usePlane } from './plane';
 

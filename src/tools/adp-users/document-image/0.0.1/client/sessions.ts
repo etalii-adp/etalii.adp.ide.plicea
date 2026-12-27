@@ -241,7 +241,7 @@ export class Session {
     if (text === before) {
       return undefined;
     }
-    let changed = false;
+    let changed = false as boolean;
     const written = await host.shell.editSeveral(() => {
       changed = (host.hierarchy.doc<string>(item) ?? '') !== before;
       return changed ? undefined : [{ item, doc: text }];

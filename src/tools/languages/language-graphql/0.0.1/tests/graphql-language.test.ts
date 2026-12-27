@@ -35,7 +35,7 @@ test('it serves GraphQL files wherever Plicea runs, with a language service of i
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-graphql');
-  assert.deepEqual([...(said.builtIn?.offers ?? [])].sort(), ['complete', 'describe']);
+  assert.deepEqual([...said.builtIn.offers].sort(), ['complete', 'describe']);
 });
 
 const schema = `type Query { feeder(code: String!): Feeder }

@@ -4,11 +4,10 @@
 import type {
   SocketAsked,
   SocketOpened,
-  ToolCall,
-  ToolCalls,
   ToolDeclaring,
   ToolServiceHost,
 } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall, ToolCalls } from '../../../../../core/platform/service/tool-call';
 import type { Body, Said, Talk } from '../model/answer';
 import { bytesOf } from '../model/bytes';
 import type { MessageForm, NetRequest } from '../document';

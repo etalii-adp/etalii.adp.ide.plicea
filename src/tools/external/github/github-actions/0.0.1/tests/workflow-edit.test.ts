@@ -3,27 +3,22 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { addJob, addTrigger, removeTrigger, setFilter, setWorkflow, type Edited } from '../format/edit';
 import {
-  addJob,
   addNeed,
   addStep,
-  addTrigger,
   moveStep,
   removeAll,
   removeJob,
   removeNeed,
   removeStep,
-  removeTrigger,
   renameJob,
-  setFilter,
   setJob,
   setStep,
   setValue,
-  setWorkflow,
   withLinks,
-  type Edited,
-} from '../format/edit';
-import { readWorkflow } from '../format/workflow';
+} from '../format/jobs-and-steps';
+import { readWorkflow } from '../format/read-workflow';
 
 const FOLDER = '.github/workflows';
 const FILES = readdirSync(FOLDER).map(name => [name, readFileSync(`${FOLDER}/${name}`, 'utf8')] as const);

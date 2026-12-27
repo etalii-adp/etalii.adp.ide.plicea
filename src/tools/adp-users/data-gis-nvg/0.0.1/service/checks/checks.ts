@@ -10,7 +10,8 @@ import type { Finding } from '../../../../../../core/platform/service/statement'
 import { checkXml } from '../../../../../libraries/library-xsd/0.0.1/public';
 import { drawnCode, isSymbolCode, schemeOf, SYMBOL_SETS } from '../../../../../libraries/library-mil-sym/0.0.1/public';
 import { setLabel, symbolSetFor } from '../../format/symbol-set';
-import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
+import { allOf, placeOf, readNvg } from '../../format/read-nvg';
+import { NVG_NAMESPACE, type NvgElement } from '../../format/read';
 import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 import { present } from '../../../../../../core/platform/present';

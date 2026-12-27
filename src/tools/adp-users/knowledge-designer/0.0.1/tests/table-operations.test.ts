@@ -838,7 +838,7 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
     doc.properties[1].options?.map(one => one.name),
     ['In doubt', 'Done'],
   );
-  assert.ok(doc.properties[1].options?.every(one => /^[0-9a-z]{25}$/.test(one.id)));
+  assert.ok(doc.properties[1].options.every(one => /^[0-9a-z]{25}$/.test(one.id)));
   /* a property that had options before keeps them, and an option that is there is not made again */
   const again = typed('selection', { a: { option: 'open' } });
   assert.deepEqual(on.changePropertyType(again, 'it', 'text', NAMED), {});
@@ -852,7 +852,7 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
     { id: 'open', name: 'Open', colour: 'orange' },
     { id: 'closed', name: 'Closed' },
   ]);
-  assert.equal(again.properties[1].options?.[2]?.name, 'Open!');
+  assert.equal(again.properties[1].options[2]?.name, 'Open!');
 });
 test('changePropertyType, text to multiple selection: "as selection, one item"', () => {
   const doc = typed('text', { a: { text: 'Grid' }, b: { text: 'grid' }, c: { text: 'Grid, tariff' } });
@@ -1049,7 +1049,7 @@ test('moveOption: after another option of its property, or first', () => {
   );
   assert.deepEqual(on.moveOption(doc, 'severity', 'low'), {});
   assert.deepEqual(
-    doc.properties[1].options?.map(one => one.id),
+    doc.properties[1].options.map(one => one.id),
     ['low', 'high', middle],
   );
   refused(doc => on.moveOption(doc, 'severity', 'gone'), GONE);
@@ -1325,7 +1325,7 @@ test('setOption and setNewOption: an option that is chosen, and one that is made
   assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: medium });
   /* a name an option has, ignoring case, is that option, and none is made */
   assert.deepEqual(on.setNewOption(doc, ['b'], 'severity', 'HIGH'), {});
-  assert.equal(doc.properties[7].options?.length, 3);
+  assert.equal(doc.properties[7].options.length, 3);
   assert.deepEqual(cellOf(doc, 'b', 'severity'), { property: 'severity', option: 'high' });
   /* of a multiple selection the new option is one more of the cell */
   const pilot = made(on.setNewOption(doc, ['b'], 'tags', 'Pilot'));

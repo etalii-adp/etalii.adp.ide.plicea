@@ -7,7 +7,7 @@ import type { Sharing } from './sharing';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';
-import type { ToolCalls, ToolFound } from './tool-service';
+import type { ToolCalls, ToolFound } from './tool-call';
 import type { ToolFunction } from './functions';
 import type { Finding, FolderChecks } from './findings';
 

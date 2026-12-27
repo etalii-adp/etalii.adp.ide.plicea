@@ -9,9 +9,11 @@ import {
   type Place,
 } from '../gen/adp/storage/v1/levels_pb';
 import type { Link, ProjectCall } from '../link';
-import type { Done, Item, Note, NoteBox, NoteChange, Point, ViewMode, Writable } from '../views';
+import type { Done } from '../views/documents';
+import type { Item, Note, NoteBox, NoteChange, Point, ViewMode, Writable } from '../views';
 import { newCallId } from '../ids';
-import type { Removed, SolutionStore } from './solution';
+import type { Removed } from './search';
+import type { SolutionStore } from './solution';
 
 const places = (list: Place[]): Map<string, Point> | undefined =>
   list.length ? new Map(list.map(place => [place.itemId, { x: place.x, y: place.y }])) : undefined;

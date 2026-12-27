@@ -73,8 +73,8 @@ const lockKeys = (): void => {
 export function fullScreen(): void {
   if (document.fullscreenElement) {
     void document.exitFullscreen();
-  } else {
-    document.documentElement.requestFullscreen?.().catch(() => {
+  } else if ('requestFullscreen' in document.documentElement) {
+    document.documentElement.requestFullscreen().catch(() => {
       /* the browser refused: the IDE stays in its window */
     });
   }

@@ -7,11 +7,11 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { inFolder, mayUse, readText } from '../../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
-import { readSettings } from '../../../disk/settings';
-import { SETTINGS_FILE } from '../../../storage/rules';
+import { readSettings } from '../../../disk/write-settings';
+import { SETTINGS_FILE } from '../../../storage/rules/names-and-paths';
 import { Accounts, type Account, type Clock, type SignInName } from '../accounts';
 import { readKept, writeKept, type Folders } from '../system';
-import { DataFolder } from './data-folder';
+import { DataFolder } from './data-folder-class';
 
 /* the kind of the root of a data folder (contracts/data-folder.md, section 1) */
 export const PORTAL = 'adp/admin-portal';

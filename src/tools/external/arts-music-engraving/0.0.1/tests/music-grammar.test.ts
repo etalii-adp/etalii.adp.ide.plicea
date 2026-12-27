@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Tree } from '@etalii/lark';
-import { lexLily } from '../format/lexer';
+import { lexLily } from '../format/lex-lily';
 import { parseLily } from '../format/grammar';
 import { present } from '../../../../../core/platform/present';
 

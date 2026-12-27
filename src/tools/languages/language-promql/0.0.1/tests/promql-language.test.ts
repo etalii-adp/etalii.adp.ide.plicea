@@ -35,7 +35,7 @@ test('it serves PromQL files wherever Plicea runs, with a language service of it
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-promql');
-  assert.deepEqual([...(said.builtIn?.offers ?? [])].sort(), ['complete', 'describe']);
+  assert.deepEqual([...said.builtIn.offers].sort(), ['complete', 'describe']);
 });
 
 test('what is wrong is said where it is, a query that ends too early included', async () => {

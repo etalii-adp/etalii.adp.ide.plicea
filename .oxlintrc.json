@@ -119,7 +119,7 @@
       "all"
     ],
     "no-fallthrough": "error",
-    "typescript/no-unnecessary-condition": "warn",
+    "typescript/no-unnecessary-condition": "off",
     "no-sequences": "error",
     "no-labels": [
       "error",

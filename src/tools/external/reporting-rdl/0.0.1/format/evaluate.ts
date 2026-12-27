@@ -149,7 +149,7 @@ const now = (): Date => {
 const today = (): Date => new Date(Math.floor(now().getTime() / DAY) * DAY);
 
 /* the functions of values alone */
-const FUNCTIONS: Readonly<Record<string, (...args: Value[]) => Value>> = {
+const FUNCTIONS: Readonly<Record<string, (...args: Array<Value | undefined>) => Value>> = {
   isnothing: value => value === null,
   isnumeric: value => typeof value === 'number' || readNumber(text(value)) !== undefined,
   isdate: value => value instanceof Date || !!readDate(text(value)),

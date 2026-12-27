@@ -1,7 +1,8 @@
 /* What the functions NATO Vector Graphics data offers the agent share (agent.ts, changes.ts): an element found by its key,
    and a place as an argument. */
 import type { NvgText } from '../../document';
-import { allOf, type NvgDocument, type NvgElement } from '../../format/read';
+import { allOf, type NvgDocument } from '../../format/read-nvg';
+import type { NvgElement } from '../../format/read';
 import { elementOf } from '../../format/write';
 
 export type Doc = NvgText;

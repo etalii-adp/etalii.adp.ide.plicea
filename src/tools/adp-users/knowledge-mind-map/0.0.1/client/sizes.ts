@@ -3,6 +3,7 @@
    wrapped to the width of a compact node, as many lines high as that takes. The text is measured in the page where
    there is one, by an element nobody sees that is written as a node's text is; without a page (the tests) it is counted
    by its letters. */
+import { perhaps } from '../../../../../core/platform/present';
 import type { TextMode } from '../document';
 
 /* how high a node of one line is, the central topic's, and how wide a compact node is at most */
@@ -25,7 +26,7 @@ function measured(text: string, root: boolean, wrap?: number): readonly [number,
     return was;
   }
   let size: readonly [number, number];
-  if (typeof document === 'undefined' || !document.body) {
+  if (typeof document === 'undefined' || !perhaps(document.body)) {
     /* counted: a letter as wide as a letter is on average, and the lines wrapped by that */
     const each = root ? 8 : 7.3;
     const lines = text.split('\n');

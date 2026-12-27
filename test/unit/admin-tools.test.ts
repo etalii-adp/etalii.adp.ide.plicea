@@ -9,7 +9,7 @@ import { versionOf } from '../../scripts/tool-needs.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
 import { catalogue } from '../../src/core/service/common/catalogue';
-import { readSettings } from '../../src/core/disk/settings';
+import { readSettings } from '../../src/core/disk/write-settings';
 import { placedIn } from '../../src/core/loader/relations';
 
 /* the folder of the set, with the folders of its tools */

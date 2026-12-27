@@ -33,7 +33,8 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, colourOf, useCascading } from './opened';
+import { viewWith, type Together, colourOf } from './opened';
+import { useCascading } from './use-cascading';
 
 /* the arrowheads of the dependencies, filled in the colour of their line */
 const Heads = (): VNode => (

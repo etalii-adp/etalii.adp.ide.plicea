@@ -74,9 +74,9 @@ test('a workspace and a crate are read, in every way their parts are written', (
       ['crates/service', 6],
     ],
   );
-  assert.equal(top.workspace?.resolver, '3');
-  assert.deepEqual(top.workspace?.fields, { version: '1.2.0', edition: '2024' });
-  assert.deepEqual(top.workspace?.dependencies[0]?.features, ['derive']);
+  assert.equal(top.workspace.resolver, '3');
+  assert.deepEqual(top.workspace.fields, { version: '1.2.0', edition: '2024' });
+  assert.deepEqual(top.workspace.dependencies[0]?.features, ['derive']);
   const crate = readCargoToml(CRATE);
   assert.deepEqual(crate.findings, []);
   assert.deepEqual(crate.package?.inherited, ['version']);
@@ -126,7 +126,7 @@ test('fields are set, taken away and taken from the workspace', () => {
   assert.equal(setField(CRATE, 'package', 'edition', '2021'), CRATE.replace('"2024"', '"2021"'));
   const own = readCargoToml(setField(CRATE, 'package', 'version', '2.0.0'));
   assert.equal(own.package?.fields.version, '2.0.0');
-  assert.deepEqual(own.package?.inherited, []);
+  assert.deepEqual(own.package.inherited, []);
   assert.equal(inheritField(CRATE, 'edition'), CRATE.replace('edition = "2024"', 'edition.workspace = true'));
   assert.deepEqual(readCargoToml(inheritField(CRATE, 'license')).package?.inherited, ['version', 'license']);
   assert.equal(readCargoToml(setField(CRATE, 'package', 'edition', '')).package?.fields.edition, undefined);
@@ -345,8 +345,8 @@ test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; 
   );
   const failed = run.results.find(one => one.outcome === 'failed');
   assert.equal(failed?.place, 'crates/readings/src/lib.rs:11:18');
-  assert.match(failed?.message ?? '', /left: 1\n right: 2$/);
-  assert.match(failed?.output ?? '', /^a line it wrote/);
+  assert.match(failed.message ?? '', /left: 1\n right: 2$/);
+  assert.match(failed.output ?? '', /^a line it wrote/);
 });
 
 test('what each program of tests wrote is told apart by the order cargo runs them in', () => {

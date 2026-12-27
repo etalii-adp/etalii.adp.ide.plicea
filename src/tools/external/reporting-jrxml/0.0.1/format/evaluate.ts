@@ -58,7 +58,7 @@ const added = (value: Value | undefined, months: number, days: number): Date => 
   return new Date(to.getTime() + (Math.min(from.getUTCDate(), last) - 1 + days) * DAY + (from.getTime() % DAY));
 };
 /* a text with its values put in as Java's String.format does it: %s, %d, %.1f, %,d, %% */
-function filled(pattern: string, values: readonly Value[]): string {
+function filled(pattern: string, values: ReadonlyArray<Value | undefined>): string {
   let next = 0;
   return pattern.replace(
     /%(?:(\d{1,3})\$)?([-,0+ ]{0,5})(\d{0,4})(?:\.(\d{1,3}))?([sdfn%])/g,
@@ -84,7 +84,7 @@ const rounded = (value: number, digits: number): number => {
 };
 
 /* the methods of a value */
-const METHODS: Readonly<Record<string, (on: Value, ...args: Value[]) => Value>> = {
+const METHODS: Readonly<Record<string, (on: Value, ...args: Array<Value | undefined>) => Value>> = {
   toString: text,
   equals: (on, to) => (on === null || to === null ? on === to : compared(on, to ?? null) === 0),
   equalsIgnoreCase: (on, to) => text(on).toLowerCase() === text(to).toLowerCase(),
@@ -131,7 +131,7 @@ const METHODS: Readonly<Record<string, (on: Value, ...args: Value[]) => Value>> 
   getMinute: on => dateOf(on).getUTCMinutes(),
 };
 /* the methods of the classes themselves, by their names without the package before them */
-const STATICS: Readonly<Record<string, (...args: Value[]) => Value>> = {
+const STATICS: Readonly<Record<string, (...args: Array<Value | undefined>) => Value>> = {
   'Math.round': value => Math.floor(number(value) + 0.5),
   'Math.floor': value => Math.floor(number(value)),
   'Math.ceil': value => Math.ceil(number(value)),
@@ -173,7 +173,7 @@ const CONSTANTS: Readonly<Record<string, Value>> = {
   'BigDecimal.TEN': 10,
 };
 /* what is made of a class; a pattern of dates or numbers stays the text it is, and format writes with it */
-const MADE: Readonly<Record<string, (...args: Value[]) => Value>> = {
+const MADE: Readonly<Record<string, (...args: Array<Value | undefined>) => Value>> = {
   'new Date': value => (value === undefined ? now() : dateOf(value)),
   'new Timestamp': value => dateOf(value),
   'new String': text,
@@ -187,7 +187,7 @@ const MADE: Readonly<Record<string, (...args: Value[]) => Value>> = {
   'new StringReader': text,
 };
 /* the functions JasperReports adds to Java, which are written without a class */
-const FUNCTIONS: Readonly<Record<string, (...args: Value[]) => Value>> = {
+const FUNCTIONS: Readonly<Record<string, (...args: Array<Value | undefined>) => Value>> = {
   msg: (pattern, ...values) =>
     text(pattern).replace(/\{(\d{1,3})[^{}]*\}/g, (_, at: string) => text(values[Number(at)] ?? null)),
   TEXT: (value, pattern) => formatted(value ?? null, text(pattern)),
@@ -224,8 +224,8 @@ const FUNCTIONS: Readonly<Record<string, (...args: Value[]) => Value>> = {
   SIGN: value => Math.sign(number(value)),
   SQRT: value => Math.sqrt(number(value)),
   SUM: (...values) => values.map(number).reduce((all, one) => all + one, 0),
-  AND: (...values) => values.every(isTrue),
-  OR: (...values) => values.some(isTrue),
+  AND: (...values) => values.every(one => isTrue(one ?? null)),
+  OR: (...values) => values.some(one => isTrue(one ?? null)),
   NOT: value => !isTrue(value ?? null),
   TRUE: () => true,
   FALSE: () => false,

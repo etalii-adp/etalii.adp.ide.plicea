@@ -50,7 +50,7 @@ export async function outline(drawing: SVGSVGElement): Promise<void> {
   const font = await bravuraFont();
   for (const text of Array.from(drawing.querySelectorAll('text'))) {
     const family = (inherited(text, 'font-family') ?? '').toLowerCase();
-    const letters = Array.from(text.textContent ?? '');
+    const letters = Array.from(text.textContent);
     const ofBravura =
       family.includes('bravura') && letters.length > 0 && letters.every(letter => font.charToGlyphIndex(letter) > 0);
     if (!ofBravura) {

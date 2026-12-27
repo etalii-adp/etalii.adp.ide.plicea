@@ -4,7 +4,9 @@
 import './tools-given';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { givenHere, notLookedAt, notRunningOn, packageRefused, placesOf } from '../../src/core/loader/loaded';
+import { givenHere, notLookedAt, notRunningOn } from '../../src/core/loader/loaded';
+import { packageRefused } from '../../src/core/loader/package-said';
+import { placesOf } from '../../src/core/loader/tool-sets';
 import { EVERY_PLACE } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
 

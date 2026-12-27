@@ -1,6 +1,7 @@
 /* A report definition (.rdl) read from its text into the report every tool of reports shows (library-report): the one
    format of SQL Server Reporting Services, Power BI's paginated reports and the programs that write for them. Of the
    schemas since 2008 what is the same is read alike, by the names of the elements. */
+import { perhaps } from '../../../../../core/platform/present';
 import {
   attributeOf,
   allOf,
@@ -549,7 +550,7 @@ function tableIn(table: XmlElement): TableSaid | undefined {
       const cell = box(main, at) ?? NOTHING;
       const [head, foot] = [box(parts.header, at), box(parts.total, at)];
       const look = lookOf(cell);
-      const align = ALIGNS[(look.align ?? '').toLowerCase() as keyof typeof ALIGNS];
+      const align = perhaps(ALIGNS[(look.align ?? '').toLowerCase() as keyof typeof ALIGNS]);
       const total = foot?.local === 'Textbox' ? textIn(foot) : '';
       return {
         header: head?.local === 'Textbox' ? textIn(head) : '',

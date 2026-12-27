@@ -21,7 +21,8 @@ import {
   type Om,
 } from '../../../../libraries/library-math/0.0.1/public';
 import { carriedDictionaries } from '../format/dictionaries';
-import { popcornOf, readPopcorn } from '../format/popcorn';
+import { popcornOf } from '../format/popcorn-of';
+import { readPopcorn } from '../format/popcorn';
 import { present } from '../../../../../core/platform/present';
 
 const read = (text: string): Om => {
@@ -78,7 +79,7 @@ test('what is wrong is said with where', () => {
   assert.match(present(readPopcorn('$x +').fault, "readPopcorn('$x +').fault").message, /ends before/);
   const wrong = readPopcorn('$x + + 1');
   assert.equal(wrong.fault?.line, 1);
-  assert.equal(wrong.fault?.column, 6);
+  assert.equal(wrong.fault.column, 6);
   assert.equal(popcornOf({ kind: 'OMB', text: 'AAAA' }), undefined);
 });
 

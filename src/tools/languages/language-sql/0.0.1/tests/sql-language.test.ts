@@ -35,7 +35,7 @@ test('it serves SQL files wherever Plicea runs, with a language service of its o
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-sql');
-  assert.deepEqual([...(said.builtIn?.offers ?? [])].sort(), ['complete', 'describe']);
+  assert.deepEqual([...said.builtIn.offers].sort(), ['complete', 'describe']);
 });
 
 const schema = `create table meters (id bigint primary key, feeder varchar(20), load numeric(8, 2));

@@ -20,7 +20,7 @@ import {
   words as wordsOf,
 } from '../../src/core/service/common/catalogue/kinds';
 import { recipes as recipesOf, areas as areasOf } from '../../src/core/service/common/catalogue/wizard';
-import { readSettings, writeSettings } from '../../src/core/disk/settings';
+import { readSettings, writeSettings } from '../../src/core/disk/write-settings';
 import type { Settings } from '../../src/core/platform/adp-file';
 import { TOOLS as FROM_FOLDERS } from 'plicea:tools';
 import { userTools } from '../../src/core/loader/set';
@@ -549,7 +549,7 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       }
       /* a library or a tool of settings alone keeps the files its work needs; one that shows something keeps to those */
       assert.deepEqual(
-        tool.adds ? readdirSync(client(folder)).filter(file => !OWN.includes(file)) : [],
+        tool.adds ? strays(folder, 'client', OWN) : [],
         [],
         `${folder} holds a file no folder of a tool has`,
       );

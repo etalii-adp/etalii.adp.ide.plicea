@@ -223,7 +223,7 @@ export function provesFormat({ format, agent, empty, example, section, sum }: Pr
     assert.equal(agent.functions.length, 22);
     for (const one of agent.functions) {
       assert.ok(one.meta?.title && one.meta.effect, one.name);
-      assert.ok(!('item' in (one.parameters.properties ?? {})), one.name);
+      assert.ok(!('item' in one.parameters.properties), one.name);
     }
   });
 

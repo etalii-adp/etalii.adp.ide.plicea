@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { packageTool } from '../../../../../../scripts/tool-package.mjs';
 import type { ToolService } from '../../../../../core/platform/service/statement';
-import type { ToolCall, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolServiceHost } from '../../../../../core/platform/service/tool-service';
 import type { WorkAnswered, WorkAsked } from '../../../../../core/platform/service/tool-work';
 import { heard, hostOf, type Heard } from '../../../../ide/ide-language/0.0.1/tests/support';
 

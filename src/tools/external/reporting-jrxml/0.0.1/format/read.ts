@@ -1,5 +1,6 @@
 /* A JasperReports report (.jrxml) read from its text into the report every tool of reports shows (library-report), in
    either form it is written in (dialect.ts). A length in it is a number of pixels, 72 to an inch, which is a point. */
+import { perhaps } from '../../../../../core/platform/present';
 import {
   attributeOf,
   childOf,
@@ -350,7 +351,7 @@ function tableIn(root: XmlElement, item: XmlElement): TableSaid | undefined {
       const cell = textOfCell(childOf(one, 'detailCell')) ?? NOTHING;
       const [head, foot] = [textOfCell(childOf(one, 'columnHeader')), textOfCell(childOf(one, 'columnFooter'))];
       const look = lookOf(root, cell);
-      const align = ALIGNS[(look.align ?? '').toLowerCase() as keyof typeof ALIGNS];
+      const align = perhaps(ALIGNS[(look.align ?? '').toLowerCase() as keyof typeof ALIGNS]);
       const total = foot ? textIn(foot) : '';
       return {
         header: head ? textIn(head) : '',

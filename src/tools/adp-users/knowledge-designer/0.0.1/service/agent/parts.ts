@@ -4,7 +4,7 @@
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
 import { copyOf, namedIn } from '../../../../../../core/platform/service/agent-kit';
 import { present } from '../../../../../../core/platform/present';
-import type { TableIdentity } from '../../disk/disk';
+import type { TableIdentity } from '../../disk/table-parts';
 import { PROJECT, type KnowledgeTableDocument, type TableProperty, type TableRow } from '../../document';
 import {
   addItem,
@@ -16,8 +16,8 @@ import {
   setNumber,
   setText,
   setTime,
-  type Outcome,
-} from '../../client/operations';
+} from '../../client/operations/rows';
+import type { Outcome } from '../../client/operations/views-and-filters';
 import { listOf, saidOf, titleOf, UNNAMED, valueOf } from '../../client/query';
 
 export interface Doc {

@@ -5,7 +5,8 @@
    lists nothing and takes no update. */
 import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../../core/platform/service/items';
 import type { NvgText } from '../../document';
-import { readNvg, type NvgElement } from '../../format/read';
+import { readNvg } from '../../format/read-nvg';
+import type { NvgElement } from '../../format/read';
 import { applied, attributeSet, elementOf } from '../../format/write';
 
 /* what a person reads an element by: its label, the T modifier of its symbol, the text it holds, or its type */

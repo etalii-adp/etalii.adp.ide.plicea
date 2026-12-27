@@ -4,7 +4,7 @@
    with. Nothing here keeps or writes a project: a backend makes its own of the plan. */
 import { Refused } from '../../storage/backend';
 import type { ProjectWizard, Recipe, RecipeElement, SolutionSize } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { answersOf, fits, projectNameOf, projectNameRefusal } from '../../storage/rules';
+import { answersOf, fits, projectNameOf, projectNameRefusal } from '../../storage/rules/names-and-paths';
 import { markdownText } from '../../storage/text';
 import { keptStarterOf } from './starters';
 import { briefKind, defaultAccepts } from './catalogue/kinds';

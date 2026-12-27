@@ -3,6 +3,7 @@
    program reads (recursive `mkdir` and `rm`, `cp`, entries with their types, the `Stats` it asks), and to tell of
    every write, since a browser has no watcher of a folder. isomorphic-git and the program use the same object, so a
    write of git's is told as one of the program's is. */
+import { perhaps } from '../../platform/present';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { gathering, idbBackend, type Gathering } from './gathered';
 import { textOrder } from '../../platform/order';
@@ -37,7 +38,7 @@ export interface Entry {
 export type Written = (path: string, gone: boolean) => void;
 
 type Data = string | Uint8Array;
-type Encoding = 'utf8' | { encoding?: 'utf8' | null } | undefined;
+type Encoding = 'utf8' | { encoding?: 'utf8' | null } | null | undefined;
 const textOf = (options: Encoding): boolean =>
   options === 'utf8' || (typeof options === 'object' && options?.encoding === 'utf8');
 
@@ -59,7 +60,7 @@ export function normal(path: string): string {
   return '/' + parts.join('/');
 }
 
-const codeOf = (error: unknown): string | undefined => (error as { code?: string })?.code;
+const codeOf = (error: unknown): string | undefined => (error as { code?: string } | undefined)?.code;
 function failed(code: string, call: string, path: string): Error {
   return Object.assign(new Error(`${code}: ${call} '${path}'`), { code, path, syscall: call });
 }
@@ -71,7 +72,7 @@ function statsOf(raw: Omit<Stats, 'mtime' | 'isFile' | 'isDirectory' | 'isSymbol
     size: raw.size,
     ino: raw.ino,
     mtimeMs: raw.mtimeMs,
-    ctimeMs: raw.ctimeMs ?? raw.mtimeMs,
+    ctimeMs: perhaps(raw.ctimeMs) ?? raw.mtimeMs,
     mtime: new Date(raw.mtimeMs),
     uid: raw.uid,
     gid: raw.gid,

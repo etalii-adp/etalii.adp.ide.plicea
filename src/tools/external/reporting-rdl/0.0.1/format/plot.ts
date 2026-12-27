@@ -103,7 +103,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
   const colourSaid = all.map(
     one => saidAt(under(one, 'ChartDataPoints/ChartDataPoint'), 'Style/Color') ?? saidAt(one, 'Style/Color'),
   );
-  let dates = false;
+  const seen = { dates: false };
   const pointsOf = (index: number, line: Leaf | undefined): Array<ChartPoint | undefined> => {
     const series = said.series[index];
     if (!series) {
@@ -126,7 +126,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
         const number = numberOf(come);
         if (number !== undefined && come !== null) {
           point[slot] = number;
-          dates ||= come instanceof Date;
+          seen.dates ||= come instanceof Date;
         }
       }
       const colour = colourSaid[index]?.startsWith('=') ? colourOf(wordsOf(colourSaid[index], here)) : undefined;
@@ -156,7 +156,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
     ...extent,
     categories: isPlane ? [] : categories.map(one => one.names.join(', ')),
     series: isPlane ? series.map(one => ({ ...one, points: one.points.filter(Boolean) })) : series,
-    ...(dates ? { dates: true } : {}),
+    ...(seen.dates ? { dates: true } : {}),
     ...(acrossFormat && isPlane ? { acrossFormat } : {}),
     ...(message ? { message: wordsOf(message, where) } : {}),
   };

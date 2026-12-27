@@ -35,7 +35,7 @@ test('it serves KQL files wherever Plicea runs, with a language service of its o
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-kql');
-  assert.deepEqual([...(said.builtIn?.offers ?? [])].sort(), ['complete', 'describe']);
+  assert.deepEqual([...said.builtIn.offers].sort(), ['complete', 'describe']);
 });
 
 const schema = '.create table Readings (at: datetime, feeder: string, load: real)\n';

@@ -35,7 +35,7 @@ test('it serves SPARQL files wherever Plicea runs, with a language service of it
   assert.deepEqual([...runsOn], ['web', 'local']);
   assert.equal(said.program, undefined);
   assert.equal(said.builtIn?.tool, 'language-sparql');
-  assert.deepEqual([...(said.builtIn?.offers ?? [])].sort(), ['complete', 'describe', 'rename', 'uses']);
+  assert.deepEqual([...said.builtIn.offers].sort(), ['complete', 'describe', 'rename', 'uses']);
 });
 
 const query = 'PREFIX a: <https://a.example/>\nSELECT ?m WHERE { ?m a a:Meter }\n';

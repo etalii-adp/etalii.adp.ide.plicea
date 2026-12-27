@@ -12,7 +12,8 @@ import http from 'isomorphic-git/http/node';
 // @ts-expect-error a script of the build, without types
 import { ownFiles } from '../../scripts/own-files.mjs';
 import { memoryFs } from '../../src/core/client/worker/memory-fs';
-import { online, type CloneState, type Online } from '../../src/core/client/worker/online';
+import { online } from '../../src/core/client/worker/online-class';
+import type { CloneState, Online } from '../../src/core/client/worker/online';
 import { browserGit } from '../../src/core/git/browser';
 import type { RunnerFs } from '../../src/core/git/browser/file-system';
 import { useGit } from '../../src/core/git/port';

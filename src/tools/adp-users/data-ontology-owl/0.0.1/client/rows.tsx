@@ -7,7 +7,8 @@ import type { VNode } from 'preact';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { shownName, typesOf, type EntitySort, type Ontology } from '../model/owl';
+import { shownName, typesOf } from '../model/ontology-parts';
+import type { EntitySort, Ontology } from '../model/owl';
 import { COLOUR_OF, elementOf } from './shared';
 import { NONE, useEntityList } from './rows';
 

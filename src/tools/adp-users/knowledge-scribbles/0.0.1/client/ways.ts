@@ -1,5 +1,5 @@
 import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from '../document';
-import { allowed, type LineLook, type Look, type TextLook } from './operations';
+import { allowed, type LineLook, type Look, type TextLook } from './operations/shapes';
 import { SELECT, selectEntry, type ToolboxGroup } from '../../../../../core/client/common/tool/kit';
 
 /* the way in which nothing is drawn: what is clicked is marked, as on every canvas */

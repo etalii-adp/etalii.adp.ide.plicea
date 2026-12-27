@@ -1,7 +1,8 @@
 /* The remotes of a repository, and what reaches one: a fetch and a clone of the published repository through the
    relay, a visitor's push of their own, and a repository of this browser cloned and fetched from its folder. */
 import { gitHost } from '../port';
-import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from './repository';
+import { refuse, NOT_HERE, SENDS_NOTHING, type Answering } from './repository';
+import type { Repository } from './repository/repository-class';
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
 import { asText } from '../../platform/as-text';
@@ -69,7 +70,7 @@ export function remotes(r: Repository): Answering {
         1,
       );
     }
-    let refusedAuth = false;
+    let refusedAuth = false as boolean;
     try {
       const pushed = await git.push({
         ...at(dir),
@@ -87,7 +88,7 @@ export function remotes(r: Repository): Answering {
         },
       });
       if (!pushed.ok) {
-        const why = Object.values(pushed.refs ?? {}).find(one => !one.ok)?.error ?? 'the remote refused the push';
+        const why = Object.values(pushed.refs).find(one => !one.ok)?.error ?? 'the remote refused the push';
         return refuse(
           `! [remote rejected] ${branch} -> ${as} (${why})\nerror: failed to push some refs to '${address}'`,
           1,

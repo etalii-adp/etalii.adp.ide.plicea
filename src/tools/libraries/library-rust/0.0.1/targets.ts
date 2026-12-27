@@ -2,7 +2,8 @@
    library (src/lib.rs), its programs (src/main.rs, src/bin/) and its integration tests (tests/), with those its
    Cargo.toml declares; and which target and module a file of it is, which its tests are named by. Worked out from the
    names of the files alone, so that a page does it as well as the service. */
-import { crateNameOf, type CargoToml } from './cargo-toml';
+import { crateNameOf } from './cargo-toml';
+import type { CargoToml } from './read-cargo-toml';
 
 /** A target of a crate: what it is, its name, and the file it starts in, from the crate's folder. */
 export interface CargoTarget {

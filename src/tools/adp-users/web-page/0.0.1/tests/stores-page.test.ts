@@ -103,7 +103,7 @@ async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<
   return Object.fromEntries(
     PAGE_FILES.map(file => [
       file,
-      whole(present(project.content.file(item, file), 'project.content.file(item, file)').text ?? ''),
+      whole(present(project.content.file(item, file), 'project.content.file(item, file)').text),
     ]),
   );
 }

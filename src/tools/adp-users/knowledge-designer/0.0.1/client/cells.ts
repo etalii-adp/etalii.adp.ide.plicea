@@ -4,7 +4,7 @@ import type { Dispatch, StateUpdater } from 'preact/hooks';
 import type { Doc } from './columns';
 import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
 import type { KnowledgeTableDocument } from '../document';
-import type { Outcome } from './operations';
+import type { Outcome } from './operations/views-and-filters';
 import type { TableValue } from './query';
 import { KEYS, pressed, type DeepReadonly, type Item } from '../../../../../core/client/common/tool/kit';
 import type { TableProperty, TableRow } from '../document';

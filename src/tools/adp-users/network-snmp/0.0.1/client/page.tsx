@@ -8,7 +8,9 @@ import { Browse } from './browse.tsx';
 import { Configuration, Connection, History } from './configuration.tsx';
 import { allow, apply, mib, set, watch } from './dialogs.tsx';
 import { Interfaces, Overview } from './overview.tsx';
-import { countOn, EVERY, placeSaid, statusOf, TABS, useSnmp, viewWith, type SnmpPage, type SnmpShown } from './page';
+import { countOn, placeSaid, statusOf, viewWith } from './page/page-said';
+import { EVERY, TABS, type SnmpPage, type SnmpShown } from './page';
+import { useSnmp } from './page/use-snmp';
 import { Act, Line } from './parts.tsx';
 
 const DeviceRow = ({ p, device }: { p: SnmpPage; device: Device }): VNode => {

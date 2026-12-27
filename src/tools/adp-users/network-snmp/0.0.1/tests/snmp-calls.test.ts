@@ -2,8 +2,9 @@
    takes back and makes again what it applied. The device is one of the test, on this computer (snmp-device.ts). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ToolCall, ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
-import { callsOf } from '../../../../ide/ide-io/0.0.1/service/net';
+import type { ToolCall } from '../../../../../core/platform/service/tool-call';
+import type { ToolDeclaring, ToolServiceHost } from '../../../../../core/platform/service/tool-service';
+import { callsOf } from '../../../../ide/ide-io/0.0.1/service/calls-of';
 import type { SnmpDocument } from '../document';
 import type { Applied, Change, Compared } from '../model/changes';
 import { setSetting } from '../model/edits';

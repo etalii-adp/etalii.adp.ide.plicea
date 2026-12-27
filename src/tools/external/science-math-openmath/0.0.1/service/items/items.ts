@@ -13,7 +13,7 @@ import {
   withCardMarks,
 } from '../../../../../libraries/library-math/0.0.1/public';
 import { notationsOf } from '../../format/notations';
-import { popcornOf } from '../../format/popcorn';
+import { popcornOf } from '../../format/popcorn-of';
 import { readSheet, sheetText, stepMeaning } from '../../format/sheet';
 
 const ID = /^[A-Za-z_][\w.-]{0,63}$/;

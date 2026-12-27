@@ -5,7 +5,7 @@
    warnings. Each is said on the line it is written in. */
 import type { FindingChecks } from '../../../../../../core/platform/service/statement';
 import { findingsOf } from '../../format/findings';
-import { readCml } from '../../format/read';
+import { readCml } from '../../format/read-cml';
 
 export const checks: FindingChecks = file =>
   findingsOf(readCml(file.text)).map(finding => ({

@@ -2,7 +2,8 @@
    not do. */
 import { ignored as letGo } from '../../log';
 import { indexOf } from './index-file';
-import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering, type Repository } from './repository';
+import { refuse, short, NOT_HERE, NOT_AVAILABLE, type Answering } from './repository';
+import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 

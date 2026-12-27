@@ -4,8 +4,8 @@
    of pages, which are measured. A reference is the JSON that make.mjs wrote with dump.ly. */
 import { readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { readScore } from '../../format/read';
-import { placeScore, voicesOf } from '../../model/place';
+import { readScore } from '../../format/read-score';
+import { placeScore, voicesOf } from '../../model/place-score';
 import { nameOf, marksOf } from '../../format/pitch';
 import { add, compare as order, mul, rational, sub, type Rational } from '../../model/rational';
 import type { Duration, MusicEvent, Staff, StaffGroup } from '../../model/types';

@@ -4,7 +4,9 @@
    alone, a megabyte at most: its JSON is read where it is all there, and the size of its binary buffer from the head of
    the chunk. */
 import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
-import { assetFindings, gltfFindings, type GltfBeside, type GltfFinding } from '../gltf/findings';
+import { assetFindings } from '../gltf/asset-findings';
+import { gltfFindings } from '../gltf/findings';
+import type { GltfBeside, GltfFinding } from '../gltf/places-of';
 import { gltfOf } from '../gltf/read';
 import { usdFindings } from '../usd/findings';
 

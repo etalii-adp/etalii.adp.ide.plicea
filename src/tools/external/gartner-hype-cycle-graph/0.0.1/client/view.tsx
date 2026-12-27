@@ -16,7 +16,9 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { monthName, monthOf } from './months';
 import { Ruler } from './ruler.tsx';
-import { viewWith, GRID, PHASES, phasesOf, bent, useHypeGraph } from './view';
+import { viewWith, GRID } from './view-with';
+import { PHASES, phasesOf } from './influences';
+import { bent, useHypeGraph } from './view';
 import { present } from '../../../../../core/platform/present';
 
 export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {

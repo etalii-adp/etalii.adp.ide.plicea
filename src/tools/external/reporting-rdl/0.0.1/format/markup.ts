@@ -1,5 +1,6 @@
 /* The elements of a report definition as they are written new: a text, a chart, a gauge, a table and the shapes, each
    as Report Builder writes it. Lengths are written in the unit of the file. */
+import { perhaps } from '../../../../../core/platform/present';
 import {
   said,
   tag,
@@ -156,7 +157,7 @@ export function chartData(chart: ChartSaid): string {
       {},
       ...chart.series.map((one, at) => {
         const kind = one.kind ?? chart.kind;
-        const [type, subtype] = TYPES[kind as keyof typeof TYPES] ?? TYPES.column;
+        const [type, subtype] = perhaps(TYPES[kind as keyof typeof TYPES]) ?? TYPES.column;
         const lines = type === 'Line' || kind === 'radar';
         return tag(
           'ChartSeries',

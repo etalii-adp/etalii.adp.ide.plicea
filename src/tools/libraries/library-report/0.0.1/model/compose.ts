@@ -1,5 +1,6 @@
 /* What a new chart or table of a report starts with, and what a chart becomes when its kind changes: chosen from the
    fields of the data, so that it shows something at once. The designer, the agent and a new report use the same. */
+import { perhaps } from '../../../../../core/platform/present';
 import { kindSaid, type ChartKind, type Slot } from '../chart/kinds';
 import type { Field, Sheet } from './data';
 import { columnFor, titled, type Edited, type NewItem, type ReportFormat } from './format';
@@ -83,7 +84,7 @@ export function newChart(format: ReportFormat, data: DataSet | undefined, kind: 
     }
     const at = plane && kind !== 'time' ? { value: 1, size: 2 }[slot as 'value' | 'size'] : 0;
     const one = numbers[at] ?? numbers.at(-1);
-    return measured(one, { low: 'Min', high: 'Max', open: 'First', close: 'Last' }[slot as 'low'] ?? 'Sum');
+    return measured(one, perhaps({ low: 'Min', high: 'Max', open: 'First', close: 'Last' }[slot as 'low']) ?? 'Sum');
   };
   const value = numbers[plane && kind !== 'time' ? 1 : 0] ?? numbers[0];
   const series: SeriesSaid = {

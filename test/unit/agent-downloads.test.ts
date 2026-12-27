@@ -9,7 +9,8 @@ import type { AddressInfo } from 'node:net';
 import { after, test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { AgentMessageSchema, Author, ConversationSchema } from '../../src/core/storage/gen/adp/storage/v1/agent_pb';
-import { askModel, requestOf } from '../../src/core/service/workspace/agent/model';
+import { askModel } from '../../src/core/service/workspace/agent/model/ask-model';
+import { requestOf } from '../../src/core/service/workspace/agent/model';
 import {
   DOWNLOAD_CHECK,
   downloadCheckTool,
@@ -17,7 +18,8 @@ import {
   downloadKey,
   uncheckedOf,
 } from '../../src/core/service/workspace/agent/downloads';
-import { annotationsOf, wrongArgs } from '../../src/core/service/workspace/agent/tools';
+import { annotationsOf } from '../../src/core/service/workspace/agent/tools/agent-tools';
+import { wrongArgs } from '../../src/core/service/workspace/agent/tools';
 import { logsTo, type LogRecord } from '../../src/core/log';
 
 const bodies: Record<string, unknown>[] = [];

@@ -11,16 +11,15 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { packageTool } from '../../scripts/tool-package.mjs';
+import { chosenVersion, type ToolVersionThere } from '../../src/core/loader/tool-sets';
 import {
-  chosenVersion,
   compareVersions,
   fits,
   isPreview,
   needsMissing,
   packageRefused,
   settleNeeds,
-  type ToolVersionThere,
-} from '../../src/core/loader/loaded';
+} from '../../src/core/loader/package-said';
 import type { ToolNeed } from '../../src/core/platform/kind';
 import {
   levelledValueRefused,

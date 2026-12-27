@@ -8,7 +8,7 @@ import { GuestPresence } from './guest';
 import { collaboratePanel } from './panel';
 import { collaborateOf, followingOf } from './presence';
 import { reachOf } from './reach';
-import { ScopeHosting } from './session';
+import { ScopeHosting } from './scope-hosting';
 import { sharedFormOf } from '../service/forms';
 
 /* the collaboration whose steps Undo takes back in a document: of a shared document, but not of the canvas of a shared

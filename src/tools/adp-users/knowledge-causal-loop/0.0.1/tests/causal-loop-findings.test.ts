@@ -7,7 +7,7 @@ import type { CausalLoopDocument } from '../document';
 import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../client/loops';
 import { flipCurve, invertLink, invertSign, removeVariable, setLoopCycle, unturnable } from '../client/operations';
 import { laidOut } from '../client/layout';
-import { loopsDocOf, loopsSharedOf } from '../service/collaborate/objects';
+import { loopsDocOf, loopsSharedOf } from '../service/collaborate/loops-shared-of';
 import { present } from '../../../../../core/platform/present';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */

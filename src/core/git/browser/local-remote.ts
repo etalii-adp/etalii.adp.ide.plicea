@@ -5,7 +5,8 @@
    other. */
 import { ignored as letGo } from '../../log';
 import type { Bytes } from './file-system';
-import { refuse, type Repository } from './repository';
+import { refuse } from './repository';
+import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
 
 /* what localRemote gives */

@@ -46,7 +46,7 @@ export function setDevice(device: Device, change: DeviceChange): void {
     throw new Error(`The privacy is one of ${PRIVACIES.join(', ')}.`);
   }
   const all = device as unknown as Record<string, unknown>;
-  for (const [key, value] of Object.entries(change)) {
+  for (const [key, value] of Object.entries<unknown>(change)) {
     if (value === undefined) {
       continue;
     }
@@ -169,7 +169,7 @@ export type WatchChange = { readonly [K in keyof Omit<Watch, 'id' | 'device' | '
 /** Sets what is given of something that is watched; what is empty is left out of the file. */
 export function setWatch(watch: Watch, change: WatchChange): void {
   const all = watch as unknown as Record<string, unknown>;
-  for (const [key, value] of Object.entries(change)) {
+  for (const [key, value] of Object.entries<string | number | undefined>(change)) {
     if (value === undefined) {
       continue;
     }

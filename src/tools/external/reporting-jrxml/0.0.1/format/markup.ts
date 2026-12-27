@@ -259,7 +259,7 @@ export function plotMarkup(form: Form, type: string, chart: ChartSaid): string {
       : type === 'thermometer'
         ? {
             valueLocation: 'bulb',
-            mercuryColor: hexOf(chart.series[0]?.colour ?? chart.palette[0] ?? PALETTE[0] ?? ''),
+            mercuryColor: hexOf(chart.series[0]?.colour ?? chart.palette[0] ?? PALETTE[0]),
           }
         : type === 'scatter'
           ? /* else JasperReports ties the points together */ { [form === 7 ? 'showLines' : 'isShowLines']: 'false' }

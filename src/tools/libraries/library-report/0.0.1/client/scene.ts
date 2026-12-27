@@ -1,6 +1,7 @@
 /* What the plane of the report designer shows, worked out from the text of the report: its pages with the data in them
    (Preview), or its sections one under another with each item once, as it is designed (Design). All of it is measured in
    points, from the corner of the plane; the template (opened.tsx) draws it larger. */
+import { perhaps } from '../../../../../core/platform/present';
 import { mainSectionOf } from '../model/compose';
 import type { ChartData } from '../chart/data';
 import { PLAIN, placedText, shifted, colourOf } from '../layout/dress';
@@ -41,7 +42,7 @@ const MOST = 40;
 const numberIn = (said: string | undefined): number | undefined => {
   const found = /^(-?[\d.]+)\s*(pt|px|in|cm|mm)?$/i.exec(said?.trim() ?? '');
   const by = { pt: 1, px: 1, in: 72, cm: 72 / 2.54, mm: 72 / 25.4 }[(found?.[2] ?? 'pt').toLowerCase() as 'pt'];
-  return found ? Number(found[1]) * (by ?? 1) : undefined;
+  return found ? Number(found[1]) * (perhaps(by) ?? 1) : undefined;
 };
 /** What a look comes to where nothing is worked out: the values it says, and what is usual where it holds expressions. */
 export function dressed(look: Look): Dressed {

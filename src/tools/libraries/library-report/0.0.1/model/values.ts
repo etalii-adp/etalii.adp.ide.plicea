@@ -1,5 +1,7 @@
 /* The values a report works with, and how they are read from a text and written in a format. A date is held without a
    time zone: what a file says is what the report shows, wherever it is looked at. */
+import { perhaps } from '../../../../../core/platform/present';
+
 export type Value = string | number | boolean | Date | null;
 export type ValueKind = 'text' | 'number' | 'date' | 'boolean';
 
@@ -10,7 +12,7 @@ export function readDate(text: string): Date | undefined {
   if (!found) {
     return undefined;
   }
-  const [year, month, day, hours, minutes, seconds] = found.slice(1).map(one => Number(one ?? 0));
+  const [year, month, day, hours, minutes, seconds] = found.slice(1).map(one => Number(perhaps(one) ?? 0));
   const date = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day, hours, minutes, seconds));
   return date.getUTCMonth() === (month ?? 1) - 1 ? date : undefined;
 }

@@ -3,7 +3,7 @@
    language, and what the setting of the program comes to is found, or offered to be installed, as ide-language does
    it for any program. rust-analyzer reads a project with Rust's own tools, so both say in one line where those are
    not on the computer and where they are found (FR-028). */
-import type { ToolFound } from '../../../../../core/platform/service/tool-service';
+import type { ToolFound } from '../../../../../core/platform/service/tool-call';
 import type { ToolService } from '../../../../../core/platform/service/statement';
 import {
   languageCalls,

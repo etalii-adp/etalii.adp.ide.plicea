@@ -47,6 +47,7 @@ await build({
     contents: [
       "import './test/unit/tools-given';",
       "export * from './src/core/disk/settings';",
+      "export * from './src/core/disk/write-settings';",
       "export * from './src/core/disk/root-files';",
       "export * from './src/tools/adp-users/knowledge-designer/0.0.1/disk/disk';",
       "export { readScribbles, writeScribbles } from './src/tools/adp-users/knowledge-scribbles/0.0.1/disk/disk';",

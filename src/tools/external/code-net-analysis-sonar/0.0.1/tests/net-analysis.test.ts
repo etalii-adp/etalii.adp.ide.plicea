@@ -362,5 +362,5 @@ test('an analysis of code that does not compile says where, and leaves the last 
   const { report, failed } = await calls.run.run({}, host);
   assert.equal(report, null);
   assert.equal(failed?.step, 'build');
-  assert.deepEqual([failed?.errors[0]?.file, failed?.errors[0]?.line, failed?.errors[0]?.code], ['A.cs', 3, 'CS1002']);
+  assert.deepEqual([failed.errors[0]?.file, failed.errors[0]?.line, failed.errors[0]?.code], ['A.cs', 3, 'CS1002']);
 });
