@@ -1,8 +1,8 @@
 /* The lint rules of our own (scripts/lint-rules.mjs), as `npm run lint` runs them: each refuses what it is for, and
    leaves the way that is written instead. */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -196,3 +196,40 @@ for (const config of ['.oxlintrc.json', 'scripts/.oxlintrc.json']) {
     assert.deepEqual(ours, SAID_BY);
   });
 }
+
+/* Sonar's S3403, in JavaScript: the compiler refuses such a comparison in TypeScript, and scripts/conditions.mjs here */
+test('scripts/conditions.mjs refuses a comparison in a script of what is never of one type', () => {
+  const lines = [
+    "export const a = 'text'.length === 'x';",
+    'export const b = 5n % 2n !== 0;',
+    'export const c = [1, 2].map(x => x === null);',
+    'const [, whole] = /^(a)/.exec(process.title) ?? [];',
+    'export const d = whole !== undefined;',
+    'export const e = process.argv[2] === undefined;',
+    "export const f = x => x === undefined || x === 'a';",
+    'export const g = 5n % 2n !== 0n;',
+    "const [, first, last = ''] = /^(a)(b)?/.exec(process.title) ?? [];",
+    'export const h = first !== undefined && last;',
+  ];
+  const at = mkdtempSync(join(tmpdir(), 'plicea-compared-'));
+  try {
+    for (const folder of ['src', 'scripts', 'test', '.github']) {
+      mkdirSync(join(at, folder));
+    }
+    symlinkSync(resolve('node_modules'), join(at, 'node_modules'), 'junction');
+    writeFileSync(join(at, 'scripts', 'code.mjs'), lines.join('\n') + '\n');
+    const { status, stderr } = spawnSync(process.execPath, [resolve('scripts/conditions.mjs'), '--quiet'], {
+      cwd: at,
+      encoding: 'utf8',
+    });
+    const refused = [...stderr.matchAll(/^S3403 scripts\/code\.mjs\((\d+),/gm)].map(([, line]) => Number(line));
+    assert.deepEqual(
+      refused.toSorted((x, y) => x - y),
+      [1, 2, 3, 5, 10],
+      stderr,
+    );
+    assert.equal(status, 1);
+  } finally {
+    rmSync(at, { recursive: true, force: true });
+  }
+});
