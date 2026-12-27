@@ -195,6 +195,8 @@ await test('a document opens as text and a level as its canvas, and nothing in t
     await expand(page, 'Views');
     await row(page, 'Data quality monitor').click();
     await page.locator('#doc .rp-chart', { hasText: 'Failed checks by source' }).waitFor();
+    /* the rows are in a file of their own, which is read after the report: its chart shows without them first */
+    await page.locator('#doc .rp-chart', { hasText: 'Smart meters' }).first().waitFor();
     equal(
       await page.locator('#doc .rp-chart', { hasText: 'Smart meters' }).count(),
       1,

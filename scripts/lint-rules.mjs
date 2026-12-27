@@ -177,7 +177,8 @@ const stateFromCallback = {
 const HANDS_MORE = new Set(['every', 'filter', 'find', 'findIndex', 'flatMap', 'forEach', 'map', 'some']);
 
 /* A function passed by its name is handed the index and the list as well, which its later parameters then take for
-   what they are for (Sonar's S7727): `reduce(both, first)`, and `map(shown)` where `shown` has a second parameter. */
+   what they are for (Sonar's S7727): `reduce(both, first)`, and `map(shown)` where `shown` has a second parameter or,
+   in a script, was itself handed in. */
 const callbackTakesItsOwn = {
   create(context) {
     const takes = new Map();
@@ -188,6 +189,17 @@ const callbackTakesItsOwn = {
       }
     };
     const passed = [];
+    /* a function a script was handed: nothing there says how many parameters it has, as a type does in TypeScript */
+    const typed = /\.[cm]?tsx?$/.test(context.filename);
+    const handedIn = new Set();
+    const isHandedIn = ({ name, parent }) => {
+      for (let node = parent; node; node = node.parent) {
+        if (node.params?.some(one => (one.type === 'AssignmentPattern' ? one.left : one).name === name)) {
+          return true;
+        }
+      }
+      return false;
+    };
     return {
       FunctionDeclaration: node => {
         keep(node.id?.name, node.params);
@@ -200,12 +212,15 @@ const callbackTakesItsOwn = {
       CallExpression(node) {
         const [callback] = node.arguments;
         if (node.callee.type === 'MemberExpression' && !node.callee.computed && callback?.type === 'Identifier') {
+          if (!typed && isHandedIn(callback)) {
+            handedIn.add(callback);
+          }
           passed.push([node.callee.property.name, callback]);
         }
       },
       'Program:exit'() {
         for (const [method, callback] of passed) {
-          const count = callback.name === 'parseInt' ? 2 : (takes.get(callback.name) ?? 0);
+          const count = callback.name === 'parseInt' || handedIn.has(callback) ? 2 : (takes.get(callback.name) ?? 0);
           const isReduce = method === 'reduce' || method === 'reduceRight';
           if (isReduce ? count > 0 : HANDS_MORE.has(method) && count > 1) {
             context.report({
