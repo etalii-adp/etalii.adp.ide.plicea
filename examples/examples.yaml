@@ -92,6 +92,6 @@ examples:
     folder: still-stuck
     about: Why a wider road fills up again.
     icon: bulb
-    parts: [ Causal loops, Timeline, Maps and map data ]
+    parts: [ Causal loops, Timeline, Map view, Map data ]
     summary: Knowledge management · 1 area, 5 items
     branch: main
