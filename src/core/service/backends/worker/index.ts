@@ -20,7 +20,8 @@ import { listed } from '../../example/gen/projects';
 import { OTHERS } from '../../example/others';
 import { Wire, type WireOptions } from '../common/wire/client';
 import type { Socket } from '../common/wire/socket';
-import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
+import { CLONE_FAILED, portSocket, type CloneState, type PortSocket } from './port-socket';
+export type { CloneState } from './port-socket';
 import { lendWorkers } from './lending';
 import { workerPort } from './tabs';
 import { present } from '../../../platform/present';
@@ -40,13 +41,6 @@ function withOthers(snapshot: { projects: Array<{ id: string; name: string }> })
     ...[...OTHERS.values()].filter(other => !named.has(other.name)).map(other => ({ ...other })),
   );
 }
-
-/** Where the clone stands, as the worker says it (src/core/client/worker/online.ts). */
-export type CloneState =
-  | { state: 'preparing' }
-  | { state: 'ready'; outcome: string; record: { differs?: boolean } }
-  | { state: 'kept'; reason: string; record: { differs?: boolean } }
-  | { state: 'failed'; reason: string; asks?: boolean };
 
 /** The version the page was published from, and the relay: a test names them in the address. */
 export function published(): { commit: string; relay: string } {
@@ -87,6 +81,19 @@ function wireOver(
   const own = portal === 'admin' || (asPerson && !visit.get(SIGNED_OUT)) ? () => socket?.session ?? '' : session.get;
   return [name, connect, { session: own, ...options }];
 }
+/* how long a page waits before each time it loads again by itself where its worker did not start, in ms; after that it is
+   the person's to try */
+const START_AGAIN: readonly number[] = [5000, 15_000, 30_000, 60_000];
+/* done once this page is to load again for that; nothing where it did so often enough, or the browser keeps no count */
+function startsAgain(): Promise<void> | undefined {
+  const times = Number(visit.get('started-again')) || 0;
+  const wait = START_AGAIN[times];
+  if (wait === undefined) {
+    return undefined;
+  }
+  visit.set('started-again', String(times + 1));
+  return visit.get('started-again') === String(times + 1) ? new Promise(done => setTimeout(done, wait)) : undefined;
+}
 /* what a tab keeps once somebody signed out of the examples in it */
 const SIGNED_OUT = 'signed-out';
 
@@ -97,6 +104,8 @@ export type Around = (socket: Socket) => Socket;
    that is. */
 export class CloneWire extends Wire {
   private said: CloneState = { state: 'preparing' };
+  /* where the worker did not start: when this page loads again for it */
+  private starts: Promise<void> | undefined;
   /** whether the worker is this page's own and gone with it: a sign-in it took is not known to the next page's */
   forgets = false;
   private readonly cloneListeners = new Set<(state: CloneState) => void>();
@@ -113,6 +122,11 @@ export class CloneWire extends Wire {
   ) {
     super(...wireOver(control, options, portal, name, asPerson, around));
     lendWorkers(control);
+    this.onState(state => {
+      if (state === 'ready') {
+        visit.set('started-again', '');
+      }
+    });
     control.addEventListener('message', (event: MessageEvent) => {
       const data = event.data as CloneState | { newer: true } | { working: boolean } | undefined;
       /* the worker works on its files, or left them alone: said at the page's root, where a test reads it */
@@ -133,6 +147,11 @@ export class CloneWire extends Wire {
         return;
       }
       this.said = data;
+      /* nobody will answer: what waits for an answer is told so at once */
+      if (data.state === 'failed' && data.gone) {
+        this.starts ??= startsAgain();
+        this.close();
+      }
       for (const listener of this.cloneListeners) {
         listener(data);
       }
@@ -154,6 +173,9 @@ export class CloneWire extends Wire {
     const asked = (request as { projectId?: string }).projectId;
     if (this.others && method === (Projects.method.open as unknown) && asked && OTHERS.has(asked)) {
       throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
+    }
+    if (this.said.state === 'failed' && this.said.gone) {
+      throw new Unreachable(this.said.reason, this.starts);
     }
     const answer = await super.call(method, request, options).catch((error: unknown) => {
       /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
@@ -191,6 +213,9 @@ export class CloneWire extends Wire {
   /* once the clone is there after all, where the worker goes on asking for it */
   private back(): Promise<void> | undefined {
     const { said } = this;
+    if (said.state === 'failed' && said.gone) {
+      return this.starts;
+    }
     if (said.state !== 'failed' || !said.asks) {
       return undefined;
     }

@@ -21,6 +21,23 @@ export const SILENT = 20_000;
     for about four minutes, after which Try Again is the person's. */
 export const BEHIND: readonly number[] = [15_000, 30_000, 60_000, 60_000, 60_000];
 
+/** How long to wait before each further try at a file of Plicea itself that did not load, in ms. */
+export const FILES: readonly number[] = [500, 1500, 4000];
+
+/** What `ask` answers, asked again after each of `waits` where it fails: a file of the site that is refused once, as while
+    a new version is published, does not stop the start. */
+export async function repeated<T>(ask: () => Promise<T>, waits: readonly number[] = FILES): Promise<T> {
+  for (const wait of waits) {
+    try {
+      return await ask();
+    } catch (error) {
+      log.warn('worker', 'A file of Plicea could not be loaded, and is asked for again', error);
+      await new Promise(done => setTimeout(done, wait));
+    }
+  }
+  return ask();
+}
+
 /** Whether an answer of this status is one that passes, so that asking again may help. */
 export const passing = (status: number): boolean => status === 403 || status === 408 || status === 429 || status >= 500;
 

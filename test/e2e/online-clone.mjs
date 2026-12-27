@@ -9,8 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expand, row, typed } from './page.mjs';
+import { serve } from './serve.mjs';
 
 const SOON = 5000;
 /* the token the stand-in of the visitor's hosting service takes */
@@ -269,6 +270,38 @@ export async function onlineBack(context, site, newPage, stand) {
     stand.served.standIn.block(false);
   }
   await row(page, 'Atlas Platform').waitFor({ timeout: 60000 });
+}
+
+/* A file of Plicea the worker starts with that is refused once is asked for again, and nobody hears of it; one that goes
+   on being refused, or the worker's own script, is said, and the page opens by itself once it is there */
+export async function onlineRefused(newContext, newPage, stand) {
+  const site = await serve(resolve('dist/pages'));
+  const tools = '/tools/packages/index.js';
+  const opened = async (path, times) => {
+    const context = await newContext();
+    const page = await newPage(context);
+    /* the splash starts no worker; the page loads page.js of the packages, and only the worker index.js */
+    const left = site.refuse(path, times);
+    await page.goto(stand.address(site.url));
+    return { context, page, left };
+  };
+  const said = page => page.locator('.veil .dlg', { hasText: 'A part of Plicea could not be loaded' });
+  try {
+    const once = await opened(tools, 1);
+    await once.page.locator('#createForm:visible').waitFor({ timeout: 30000 });
+    equal(once.left(), 0, 'the refusals left of a file that is refused once');
+    await once.context.close();
+    for (const path of [tools, '/worker/main.js']) {
+      const often = await opened(path, 1000);
+      await said(often.page).waitFor({ timeout: 30000 });
+      assert(often.left() < 1000, `${path} was not refused`);
+      site.refuse(path, 0);
+      await often.page.locator('#createForm:visible').waitFor({ timeout: 30000 });
+      await often.context.close();
+    }
+  } finally {
+    await site.close();
+  }
 }
 
 /* A page of another published version while a page of this one is open: the worker of this one hands the browser's
