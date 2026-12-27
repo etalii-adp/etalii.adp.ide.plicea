@@ -29,7 +29,18 @@ export const folderOf = (id: string): string =>
     SAID.examples.find(one => one.id === id),
     'SAID.examples.find(one => one.id === id)',
   ).folder;
-export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL, AI_WAVE, AI_ACT, ONE_OCEAN, FUTURE_GENERATIONS, LITTER] = [
+export const [
+  OPENS,
+  KNOWLEDGE,
+  FIELD_SERVICE,
+  ORCHESTRAL,
+  AI_WAVE,
+  AI_ACT,
+  ONE_OCEAN,
+  FUTURE_GENERATIONS,
+  LITTER,
+  SHARED_WHEELS,
+] = [
   folderOf('atlas'),
   folderOf('knowledge'),
   folderOf('field-service'),
@@ -39,6 +50,7 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL, AI_WAVE, AI_ACT, ONE_
   folderOf('one-ocean'),
   folderOf('future-generations'),
   folderOf('litter-in-deventer'),
+  folderOf('shared-wheels'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(

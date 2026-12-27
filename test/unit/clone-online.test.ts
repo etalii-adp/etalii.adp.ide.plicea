@@ -114,6 +114,7 @@ before(async () => {
       'examples/one-ocean',
       'examples/future-generations',
       'examples/litter-in-deventer',
+      'examples/shared-wheels',
     ],
     commit: published,
     userPortal: '../',

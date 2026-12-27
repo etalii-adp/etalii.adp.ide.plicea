@@ -1,0 +1,6 @@
+<Project>
+  <!-- A .proto file of a project becomes C#, for whoever answers it and for whoever asks. -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/wheels.proto')">
+    <Protobuf Include="wheels.proto" />
+  </ItemGroup>
+</Project>

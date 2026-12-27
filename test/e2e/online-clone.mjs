@@ -353,6 +353,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'One ocean',
       'Future generations',
       'Litter in Deventer',
+      'Shared wheels',
     ],
     'the examples offered',
   );

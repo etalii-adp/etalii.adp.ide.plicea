@@ -79,3 +79,11 @@ examples:
     parts: [ Mind map, Knowledge tables, Timeline, Maps and map data, Cascading dependencies ]
     summary: Knowledge management · 1 area, 12 items
     branch: main
+  - id: shared-wheels
+    field: software
+    folder: shared-wheels
+    about: A street shares cargo bikes, engineered in .NET.
+    icon: bicycle
+    parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
+    summary: Application · 3 areas, 1 .NET solution of 5 projects
+    branch: main
