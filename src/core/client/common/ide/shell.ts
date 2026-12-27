@@ -1,6 +1,7 @@
 /* Mounts the shell both portals are drawn by (spec 101, FR-039): opens the storage and the project the page said
    (portal.ts), and registers every part, which draws it once and again whenever what it read changed. */
 import { followLayers } from './layered';
+import { followLooks } from './looks';
 import { addIcons } from '../symbols';
 import { layout, leaveGone, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderDisabledLine, renderEditor, renderTabs } from './document-area';
@@ -88,6 +89,8 @@ export async function startShell(): Promise<boolean> {
   bindState();
   /* the look of the page and the keys of the commands follow what the levels of the settings say */
   followLayers();
+  /* and the colors of the texts what the settings of their languages say */
+  followLooks();
   await Promise.all([readLevels(), readLinkedRepos(), openedProject().settled()]);
   /* the code of the tools of what shows first is here before it is drawn; a tool a part asks for later comes then,
      and what shows is drawn again with it (etalii.adp spec 116, part I) */

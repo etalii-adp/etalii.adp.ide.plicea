@@ -74,7 +74,7 @@ export interface Setting {
   /* what the row's tool is found by, which the Structured view of Tools shows */
   readonly foundBy?: FoundBy;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button' | 'drawn';
   readonly options?: ReadonlyArray<readonly [string, string]>;
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -82,6 +82,10 @@ export interface Setting {
      secret columns is kept by for an entry (toolSecrets.<kind>.) */
   readonly columns?: readonly EntryColumn[];
   readonly secretsAs?: string;
+  /* what a setting the tool draws itself is drawn by, and whether it can be set while the tool is off
+     (ToolSetting.draws, whileOff) */
+  readonly draws?: ToolSetting['draws'];
+  readonly whileOff?: true;
   /* the tool and the key its service says what it comes to by (ToolSetting.found) */
   readonly found?: { readonly tool: string; readonly key: string };
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */
@@ -665,6 +669,8 @@ const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
     ...(one.options ? { options: one.options } : {}),
     ...(one.placeholder ? { placeholder: one.placeholder } : {}),
     ...(one.columns ? { columns: one.columns, secretsAs: `${TOOL_SECRET_PREFIX}${kind}.` } : {}),
+    ...(one.draws ? { draws: one.draws } : {}),
+    ...(one.whileOff ? { whileOff: one.whileOff } : {}),
     ...(one.found ? { found: { tool: kind, key: one.key } } : {}),
     fallback: one.fallback,
     ...(one.shownWhen
@@ -722,6 +728,14 @@ export function toolSetting(kind: string, key: string): string | boolean | undef
     settingOf(`${TOOL_SECRET_PREFIX}${kind}.${key}`);
   return setting ? resolved(setting).value : undefined;
 }
+/* What holds of the settings the tools have of their own, by the key each is kept by, worked out at once for whoever
+   reads many of them. */
+export const toolSettingsHeld = (): ReadonlyMap<string, string | boolean> =>
+  new Map(
+    toolSettings()
+      .filter(setting => setting.kind !== 'secret')
+      .map(setting => [setting.key, resolved(setting).value]),
+  );
 /* The key a tool's own setting has among the tool's, of the key it is kept by; undefined for a setting of another tool,
    one of no tool, and a secret, which is never read back. */
 export const ownKeyOf = (tool: string, key: string): string | undefined =>

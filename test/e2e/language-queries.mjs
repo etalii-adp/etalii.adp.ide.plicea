@@ -1,6 +1,6 @@
 /* The languages of data queries, as a person meets them in the online version of Plicea: a query of each in the Atlas
    Platform opens in the code editor with nothing wrong in it and its language in the status bar, what a place may hold
-   is offered from the schema beside it, a mistake is listed in the Problems and leaves when it is put right, and what is
+   is offered from the schema beside it, its keywords have the color of the color scheme, a mistake is listed in the Problems and leaves when it is put right, and what is
    under the cursor is described. Each language service comes when the first file of its language is shown. It needs
    dist/ (npm run build): node test/e2e/language-queries.mjs [language]. */
 import '../git-settings.mjs';
@@ -143,6 +143,13 @@ try {
       await field.waitFor();
       equal(await field.isEditable(), true, `${one.name} is written in`);
       const query = await field.inputValue();
+      /* its keywords are the element of its color scheme, in the color of the scheme of the light theme */
+      const keyword = page.locator(`#doc .code .lines span[class*="${one.name.toUpperCase()}_KEYWORD" i]`).first();
+      equal(
+        await keyword.evaluate(piece => getComputedStyle(piece).color),
+        'rgb(0, 51, 179)',
+        `${one.name} is colored`,
+      );
 
       await written(one.wrong);
       await told(one.says).first().waitFor();

@@ -19,6 +19,7 @@ Style sheets and scripts written inside an HTML file are not checked.
 Open **Settings > Tools** and the row **HTML language**.
 
 - **Help with HTML files**: switched off, HTML files get no help and are not checked.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## The language service
 

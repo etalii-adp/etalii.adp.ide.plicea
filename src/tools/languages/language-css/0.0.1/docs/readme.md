@@ -17,6 +17,7 @@ Checks CSS files (`.css`) as you type. This tool shows nothing of its own and ke
 Open **Settings > Tools** and the row **CSS language**.
 
 - **Check CSS files**: switched off, CSS files are not checked and get no help.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## The language service
 

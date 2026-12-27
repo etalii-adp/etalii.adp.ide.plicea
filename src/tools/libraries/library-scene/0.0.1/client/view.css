@@ -165,3 +165,21 @@
   align-items: center;
   gap: 6px;
 }
+/* what a shot of a story says under the picture, as the line under a film */
+.scene-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  max-width: min(640px, calc(100% - 48px));
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--editor) 88%, transparent);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}

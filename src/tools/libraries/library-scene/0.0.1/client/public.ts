@@ -3,6 +3,7 @@ import type { Tool } from '../../../../../core/client/common/tool/kit';
 import { gltfAdapter } from './gltf-adapter';
 import { sceneTool } from './opened.tsx';
 import { packedAdapter } from './packed-adapter';
+import { storyAdapter } from './story-adapter';
 import { usdAdapter } from './usd-adapter';
 
 /** The page of a USD scene (.usda). */
@@ -11,3 +12,5 @@ export const usdView = sceneTool(usdAdapter);
 export const gltfView = (glb: boolean): Tool => sceneTool(gltfAdapter(glb));
 /** The page of a binary USD file (.usdc, .usdz), which is looked at. */
 export const packedView = sceneTool(packedAdapter);
+/** The page of the story of a scene: its storyline, interactions and effects, on the scene it is about. */
+export const storyView = sceneTool(storyAdapter);

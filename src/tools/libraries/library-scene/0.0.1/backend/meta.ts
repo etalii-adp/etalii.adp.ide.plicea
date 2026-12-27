@@ -68,3 +68,29 @@ export const gltfMeta: Readonly<Record<string, AgentFunctionMeta>> = {
     examples: [{ material: 'materials/0', picture: 'colour', file: 'textures/steel.png' }],
   },
 };
+export const storyMeta: Readonly<Record<string, AgentFunctionMeta>> = {
+  read_story: { title: 'Read the story', effect: { does: 'reads', repeatable: true } },
+  set_scene: { title: 'Say which scene the story is about', effect: { does: 'changes', repeatable: true } },
+  add_shot: {
+    title: 'Add a shot',
+    effect: { does: 'adds' },
+    examples: [{ name: 'Arrival', seconds: 5, camera: '/World/Cameras/Overview', caption: 'The yard from the gate.' }],
+  },
+  change_shot: { title: 'Change a shot', effect: { does: 'changes', repeatable: true } },
+  move_shot: { title: 'Move a shot in the storyline', effect: { does: 'changes' } },
+  remove_shot: { title: 'Remove a shot', effect: { does: 'removes' } },
+  add_interaction: {
+    title: 'Add an interaction',
+    effect: { does: 'adds' },
+    examples: [{ name: 'Open the pump', on: '/World/Pump', does: 'go', shot: 'Pump' }],
+  },
+  change_interaction: { title: 'Change an interaction', effect: { does: 'changes', repeatable: true } },
+  remove_interaction: { title: 'Remove an interaction', effect: { does: 'removes' } },
+  add_effect: {
+    title: 'Add an effect',
+    effect: { does: 'adds' },
+    examples: [{ name: 'Overheating', kind: 'smoke', on: '/World/Pump', shots: ['Pump'] }],
+  },
+  change_effect: { title: 'Change an effect', effect: { does: 'changes', repeatable: true } },
+  remove_effect: { title: 'Remove an effect', effect: { does: 'removes' } },
+};

@@ -22,6 +22,7 @@ Open **Settings > Tools** and the row **SQL language**.
 
 - **Check SQL files**: switched off, SQL files are not checked and get no help.
 - **Dialect**: PostgreSQL (the default), MySQL, Trino, Spark, Flink, Hive, Impala or standard SQL. One file says its own dialect in its first line: `-- dialect: mysql`.
+- **Color scheme**: the colors these files have in the text editor, from the color schemes of IntelliJ IDEA: Light in the light theme and Islands Dark in the dark one, unless you choose another. You change how an element looks, duplicate, rename or delete a scheme, take back what you changed, and import or export a scheme as an IntelliJ IDEA color scheme file (`.icls`). The colors hold with the checking switched off too.
 
 ## The language service
 
