@@ -87,3 +87,11 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: busy-doing-nothing
+    field: software
+    folder: busy-doing-nothing
+    about: Why a build of 18 minutes takes 46, unfolded.
+    icon: hourglass
+    parts: [ GitHub Actions workflows, Knowledge table, Causal loops, Visualized loops ]
+    summary: Knowledge and delivery · 2 areas, 4 items
+    branch: main

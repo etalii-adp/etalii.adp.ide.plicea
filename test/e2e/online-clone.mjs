@@ -373,6 +373,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Future generations',
       'Litter in Deventer',
       'Shared wheels',
+      'Busy doing nothing',
     ],
     'the examples offered',
   );

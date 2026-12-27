@@ -12,6 +12,7 @@ export { fromEtaliiAdp } from '../unit/etalii-adp';
 export {
   AI_ACT,
   AI_WAVE,
+  BUSY,
   everyPart,
   examples,
   FIELD_SERVICE,
