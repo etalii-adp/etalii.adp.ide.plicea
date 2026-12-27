@@ -1,0 +1,24 @@
+variables:
+  - { id: 269grs1h9hni9zzek92trwujd, name: "Healthy children", x: 330, y: 40 }
+  - { id: e551f5zfn27cpyo1v8v1wtnv9, name: Learning, x: 620, y: 200 }
+  - { id: 5jmlz48auwzeawz8xct23o5qs, name: Earnings, x: 560, y: 480 }
+  - { id: 78cmaabipb3afm8i9vwb4fhvh, name: Taxes, x: 130, y: 480 }
+  - { id: 48wrzyyfheh3som298wx7jz2h, name: "Money for children", x: -20, y: 200 }
+  - { id: cufc2sfm4kzwqwdtkugynck2q, name: Trust, x: 330, y: 214 }
+  - { id: 2c3uk45qukp3kn2ofxdwq4yem, name: Emissions, x: 750, y: 339 }
+  - { id: ds0mkpf3mwp9zj9g45g8eit8g, name: "Climate damage", x: 680, y: 39 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+", delay: true }
+  - { from: 2, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "+" }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 1, to: 5, sign: "+" }
+  - { from: 5, to: 4, sign: "+" }
+  - { from: 2, to: 6, sign: "+" }
+  - { from: 6, to: 7, sign: "+", delay: true }
+  - { from: 7, to: 0, sign: "-" }
+loops:
+  - { id: 7bd7fgarfzl8r55physddqf3q, name: "They pay it forward", type: R, x: 370, y: 370, members: [269grs1h9hni9zzek92trwujd, e551f5zfn27cpyo1v8v1wtnv9, 5jmlz48auwzeawz8xct23o5qs, 78cmaabipb3afm8i9vwb4fhvh, 48wrzyyfheh3som298wx7jz2h] }
+  - { id: 3eixqzo3hoaegenlsnfusm2hd, name: "They believe in it", type: R, x: 250, y: 139, members: [269grs1h9hni9zzek92trwujd, e551f5zfn27cpyo1v8v1wtnv9, cufc2sfm4kzwqwdtkugynck2q, 48wrzyyfheh3som298wx7jz2h] }
+  - { id: dkh11vvopygmtnwq0718kpt2w, name: "It lands on them", type: B, x: 700, y: 269, members: [269grs1h9hni9zzek92trwujd, e551f5zfn27cpyo1v8v1wtnv9, 5jmlz48auwzeawz8xct23o5qs, 2c3uk45qukp3kn2ofxdwq4yem, ds0mkpf3mwp9zj9g45g8eit8g] }

@@ -249,6 +249,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['ai-wave', 'The AI wave', 'main'],
       ['ai-act', 'AI Act check', 'main'],
       ['one-ocean', 'One ocean', 'main'],
+      ['future-generations', 'Future generations', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));
