@@ -388,7 +388,7 @@ await test('start page: comes up without loading the storage', async (context, e
   for (const script of scripts) {
     sources.push(...(await (await fetch(site.url + script + '.map')).json()).sources);
   }
-  const storage = sources.filter(s => /src\/core\/storage\/(?!local\.ts|text\.ts)|workspace\//.test(s));
+  const storage = sources.filter(s => /src\/core\/storage\/(?!local(?:\.ts|\/)|text\.ts)|workspace\//.test(s));
   assert(storage.length === 0, 'the start page loads the storage: ' + storage.join(', '));
 });
 
@@ -10018,7 +10018,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 19, `${await marks.count()} tools are tagged showcase, and not 19`);
+  assert((await marks.count()) === 18, `${await marks.count()} tools are tagged showcase, and not 18`);
   await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
@@ -10041,8 +10041,9 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     assert(!over.length, `icons overlap on ${over.map(one => one.key).join(', ')}`);
   }
   assert(both, 'no tool shows two icons, so nothing was measured');
-  /* the tools of a query and of a data source can be switched off, and a data source then still opens, as its text */
-  await page.locator('[id="st-tools.code"]').uncheck();
+  /* the tool of a data source can be switched off, and a data source then still opens, as its text; a query is text in
+     the code editor and has no row */
+  assert(!(await page.locator('[id="st-tools.code"]').count()), 'the SQL query has a row on Tools');
   await page.locator('[id="st-tools.source"]').uncheck();
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
