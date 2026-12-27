@@ -92,6 +92,16 @@ const at = async (page, x, y) => {
   await page.waitForTimeout(100);
 };
 
+await test('the Toolbox and the Properties show the icon the Explorer has for a document', async page => {
+  await open(page, 'Operations building');
+  /* the first drawing of a row is the arrow that folds it */
+  const explorer = await row(page, 'Operations building').locator('svg.i').last().innerHTML();
+  for (const head of ['.tx-for', '.pg-head']) {
+    const shown = await page.locator(`${head} svg.i`).first().innerHTML();
+    assert(shown === explorer, `${head} draws ${shown} and the Explorer ${explorer}`);
+  }
+});
+
 await test('a parameter changes everything that follows it, and Undo takes that back', async page => {
   await open(page, 'Operations building');
   await rows(page, 'Offices').getByText('at 3.6 m').waitFor();
