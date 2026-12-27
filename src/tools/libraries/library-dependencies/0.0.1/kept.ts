@@ -62,11 +62,20 @@ const text =
 const isConditions = (value: unknown): boolean =>
   value === undefined ||
   (Array.isArray(value) &&
-    value.every(one => isObject(one) && isText(one.switch) && Array.isArray(one.values) && one.values.every(isText)));
+    value.every(
+      one =>
+        isObject(one) &&
+        (Array.isArray(one.any)
+          ? one.any.length > 0 && one.any.every(way => Array.isArray(way) && isConditions(way))
+          : isText(one.switch) && Array.isArray(one.values) && one.values.every(isText)),
+    ));
 const conditional =
   (says: Says): Says =>
   one =>
-    says(one) ?? (isConditions(one.when) ? undefined : 'says its conditions in another form than switch and values');
+    says(one) ??
+    (isConditions(one.when)
+      ? undefined
+      : 'says its conditions in another form than switch and values, or any of several');
 const isTake = (one: unknown): boolean =>
   isObject(one) &&
   isText(one.name) &&
