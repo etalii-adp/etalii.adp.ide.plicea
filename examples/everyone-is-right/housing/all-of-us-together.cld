@@ -1,0 +1,27 @@
+variables:
+  - { id: 9pkmujc858k34bgyi32w2p4y3, name: "House price", x: 560, y: 300 }
+  - { id: d8h1etw945bi5ffkhiykuyhkw, name: "Starters who can buy", x: 150, y: 140 }
+  - { id: 3p0831wkvktczxj6zkognobv6, name: "People still looking", x: 150, y: 440 }
+  - { id: 1b4esbfx7uhsaqy0poe4pohp6, name: "Worth building", x: 930, y: 120 }
+  - { id: 61nxtg26t4uzb45dutx5x23jk, name: "New homes", x: 1010, y: 330 }
+  - { id: 1hv9qu0oh1a19f52ryfc3p05c, name: "Land price", x: 760, y: 470 }
+  - { id: 5qj35w9ngg9umax3qo6984amo, name: "Small homes nearby", x: 240, y: 620 }
+  - { id: eqjsq07lfpx5pruv09zpbaok8, name: "Family homes that come free", x: 520, y: 560 }
+links:
+  - { from: 0, to: 1, sign: "-" }
+  - { from: 1, to: 2, sign: "-" }
+  - { from: 2, to: 0, sign: "+" }
+  - { from: 0, to: 3, sign: "+" }
+  - { from: 3, to: 4, sign: "+", delay: true }
+  - { from: 4, to: 0, sign: "-", delay: true }
+  - { from: 0, to: 5, sign: "+", delay: true }
+  - { from: 5, to: 3, sign: "-" }
+  - { from: 6, to: 7, sign: "+", delay: true }
+  - { from: 7, to: 0, sign: "-" }
+loops:
+  - { id: 9fxixyot8c7czrzxgxbo7jeej, name: "Mila waits", type: R, x: 369, y: 308, members: [9pkmujc858k34bgyi32w2p4y3, d8h1etw945bi5ffkhiykuyhkw, 3p0831wkvktczxj6zkognobv6] }
+  - { id: 8ubx74f4t8f13hvtssk0nc5c8, name: "Daan builds, and stops", type: B, x: 893, y: 265, members: [9pkmujc858k34bgyi32w2p4y3, 1b4esbfx7uhsaqy0poe4pohp6, 61nxtg26t4uzb45dutx5x23jk] }
+  - { id: 64hf4ho1aofxygwoxzyn6agmk, name: "The land gets dearer", type: B, x: 873, y: 320, members: [9pkmujc858k34bgyi32w2p4y3, 1hv9qu0oh1a19f52ryfc3p05c, 1b4esbfx7uhsaqy0poe4pohp6, 61nxtg26t4uzb45dutx5x23jk] }
+scenarios:
+  - { id: 0ygudns919rfu3u9h83vrkq5c, name: "A subsidy", variables: [{ id: 5csyz09jldjxxf8foc072k9yo, added: true, name: Subsidy, x: 1190, y: 560 }], links: [{ from: 5csyz09jldjxxf8foc072k9yo, to: 1b4esbfx7uhsaqy0poe4pohp6, added: true, sign: "+" }, { from: 5csyz09jldjxxf8foc072k9yo, to: 1hv9qu0oh1a19f52ryfc3p05c, added: true, sign: "+" }], values: [{ variable: 5csyz09jldjxxf8foc072k9yo, pressure: 1 }] }
+  - { id: 8yljn7lpiz5t82hfjsq5t0lbv, name: "A price cap", variables: [{ id: 2zmeavxo843g6yh278fxmcs6w, added: true, name: "Price cap", x: 560, y: 60 }], links: [{ from: 2zmeavxo843g6yh278fxmcs6w, to: 9pkmujc858k34bgyi32w2p4y3, added: true, sign: "-" }], values: [{ variable: 2zmeavxo843g6yh278fxmcs6w, pressure: 1 }] }

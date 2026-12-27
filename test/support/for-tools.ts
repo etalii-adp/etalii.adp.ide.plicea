@@ -23,6 +23,7 @@ export {
   read,
   RED_CURTAIN,
   SHARED_WHEELS,
+  EVERYONE_IS_RIGHT,
   ONE_SUBSTATION,
   typeOf,
 } from './examples';

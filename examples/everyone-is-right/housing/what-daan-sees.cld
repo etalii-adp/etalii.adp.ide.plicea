@@ -1,0 +1,9 @@
+variables:
+  - { id: ey1ad0cgg2xaqjg06ogps5ihs, name: "House price", x: 300, y: 190 }
+  - { id: 3tpu35kvyzyiad5gfqnwq3a33, name: "Worth building", x: 569, y: 75 }
+  - { id: 5ik7dk0p8e1v5h1hy69jej3dn, name: "New homes", x: 569, y: 335 }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "-" }
+loops: []

@@ -57,8 +57,10 @@ export async function openedAt(folder: string): Promise<OpenedComponent> {
         .found()
         .filter(one => one.itemId === item.id)
         .map(one => `${one.path}(${one.line ?? 0},${one.column ?? 0}): ${one.code ?? one.severity} ${one.message}`),
+    /* the first check loads the compiler and its libraries, which takes many seconds on a runner that is busy with the
+       other tests: a minute at most */
     ended: (item: Item) =>
-      until('The check', () => !!project.status.checked(item) && !under(project.status.checked(item))),
+      until('The check', () => !!project.status.checked(item) && !under(project.status.checked(item)), 12_000),
   };
 }
 const under = (checked: { readonly state: string } | undefined): boolean =>

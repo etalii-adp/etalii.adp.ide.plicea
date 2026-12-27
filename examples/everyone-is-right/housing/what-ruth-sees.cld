@@ -1,0 +1,8 @@
+variables:
+  - { id: 0udc4xcs1k6tz5yssce53rfc0, name: "House price", x: 300, y: 190 }
+  - { id: 7miqwc7relrv197mrjpqye2qc, name: "Small homes nearby", x: -26, y: 75 }
+  - { id: 7guohkr8ugz24sqfyxjhugh08, name: "Family homes that come free", x: 504, y: 75 }
+links:
+  - { from: 1, to: 2, sign: "+" }
+  - { from: 2, to: 0, sign: "-" }
+loops: []

@@ -40,8 +40,11 @@ export const [
   FUTURE_GENERATIONS,
   LITTER,
   SHARED_WHEELS,
-  RED_CURTAIN,
+  STILL_STUCK,
+  EVERYONE_IS_RIGHT,
   ONE_SUBSTATION,
+  RED_CURTAIN,
+  DO_NOT_TOUCH,
 ] = [
   folderOf('atlas'),
   folderOf('knowledge'),
@@ -53,8 +56,11 @@ export const [
   folderOf('future-generations'),
   folderOf('litter-in-deventer'),
   folderOf('shared-wheels'),
-  folderOf('the-red-curtain'),
+  folderOf('still-stuck'),
+  folderOf('everyone-is-right'),
   folderOf('one-substation'),
+  folderOf('the-red-curtain'),
+  folderOf('do-not-touch'),
 ];
 /* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
 export const APPLICATIONS = present(
