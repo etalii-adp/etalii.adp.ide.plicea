@@ -4,6 +4,7 @@ import { type GltfRead, ICONS, MODEL, PICTURE_LABELS, changed, listed, nodeRows,
 import {
   KEYS,
   type MenuEntry,
+  type Named,
   type PropGroup,
   type PropRow,
   type PropSheet,
@@ -37,20 +38,21 @@ import { countsOf, durationOf, imageSource, placedOf } from '../../gltf/placed-o
 import { base64Of } from '../../../../../../core/platform/base64';
 import { placesOf } from '../../gltf/places-of';
 import { assetFindings } from '../../gltf/asset-findings';
+import { followModel } from '../follow';
 import { modelOf } from '../gltf-stage';
 
 /** A glTF asset as the page of the scene tools shows it: of a .gltf file, or of a .glb file whose document is base64. */
 export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
   const edit = (
     sheets: Pick<Sheets<Box>, 'change' | 'host' | 'item'>,
-    by: (json: GltfJson) => readonly string[],
+    by: (json: GltfJson, named: Named) => readonly string[],
     pick = true,
   ): void => {
     let picked: string | undefined;
     void sheets
       .change(
-        box => {
-          const made = changed(glb, box.text, by);
+        (box, where) => {
+          const made = changed(glb, box.text, json => by(json, where));
           box.text = made.text;
           picked = made.keys[0];
         },
@@ -59,6 +61,14 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
       .catch((error: unknown) => {
         sheets.host.problems.failed(sheets.item, why(error));
       });
+  };
+  /* the same of one part of the model, by what that is called now */
+  const editPart = (
+    sheets: Pick<Sheets<Box>, 'change' | 'host' | 'item'>,
+    part: string,
+    by: (json: GltfJson, key: string) => readonly string[],
+  ): void => {
+    edit(sheets, (json, where) => by(json, where.one(part)));
   };
   const three = (
     label: string,
@@ -88,7 +98,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
     typed(
       named(json, key)?.value.name ?? '',
       value => {
-        edit(sheets, now => rename(now, key, value.trim()));
+        editPart(sheets, key, (now, at) => rename(now, at, value.trim()));
       },
       sheets.locked,
     ),
@@ -124,7 +134,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
                           nameOf(json, keyOf('scenes', index)),
                         ]),
                         value => {
-                          edit(sheets, now => showScene(now, value), false);
+                          edit(sheets, (now, where) => showScene(now, where.one(value)), false);
                         },
                         locked,
                       ),
@@ -173,7 +183,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
               'Position',
               placed.translation,
               values => {
-                edit(sheets, now => placeNode(now, key, { translation: values }));
+                editPart(sheets, key, (now, at) => placeNode(now, at, { translation: values }));
               },
               locked,
             ),
@@ -181,7 +191,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
               'Turned',
               placed.rotation,
               values => {
-                edit(sheets, now => placeNode(now, key, { rotation: values }));
+                editPart(sheets, key, (now, at) => placeNode(now, at, { rotation: values }));
               },
               locked,
               '°',
@@ -190,7 +200,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
               'Scale',
               placed.scale,
               values => {
-                edit(sheets, now => placeNode(now, key, { scale: values }));
+                editPart(sheets, key, (now, at) => placeNode(now, at, { scale: values }));
               },
               locked,
             ),
@@ -214,7 +224,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
                 ],
                 value => {
                   if (value) {
-                    edit(sheets, now => [...assignMaterial(now, key, value), key].slice(-1));
+                    edit(sheets, (now, where) => assignMaterial(now, where.one(key), where.one(value)));
                   }
                 },
                 locked,
@@ -229,7 +239,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
       const material = json.materials?.[found.index];
       const pbr = material?.pbrMetallicRoughness;
       const look = (to: Look): void => {
-        edit(sheets, now => setLook(now, key, to));
+        editPart(sheets, key, (now, at) => setLook(now, at, to));
       };
       const share = (label: string, value: number, set: (value: number) => void): PropRow => [
         label,
@@ -328,7 +338,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
                   from,
                   value => {
                     if (value.trim() !== from) {
-                      edit(sheets, now => setPicture(now, key, picture, value.trim() || null));
+                      editPart(sheets, key, (now, at) => setPicture(now, at, picture, value.trim() || null));
                     }
                   },
                   locked,
@@ -375,7 +385,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
                       image.uri,
                       value => {
                         if (value.trim() && value !== image.uri) {
-                          edit(sheets, now => setImageFile(now, key, value.trim()));
+                          editPart(sheets, key, (now, at) => setImageFile(now, at, value.trim()));
                         }
                       },
                       locked,
@@ -444,8 +454,12 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
         let made: readonly string[] = [];
         void working
           .change(
-            box => {
-              const added = add(box.text, entry, keys);
+            (box, where) => {
+              const added = add(
+                box.text,
+                entry,
+                keys.flatMap(key => where.at(key) ?? []),
+              );
               box.text = added.text;
               made = added.keys;
             },
@@ -485,7 +499,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
           icon: 'copy',
           disabled: working.locked,
           action: () => {
-            edit(working, now => duplicateNode(now, node));
+            editPart(working, node, duplicateNode);
           },
         },
         {
@@ -494,7 +508,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
           shortcut: KEYS.remove,
           disabled: working.locked,
           action: () => {
-            edit(working, now => removeNodes(now, nodes), false);
+            edit(working, (now, where) => removeNodes(now, where.all(nodes)), false);
           },
         },
       );
@@ -504,7 +518,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
         icon: 'x',
         disabled: working.locked,
         action: () => {
-          edit(working, now => removeAnimation(now, first), false);
+          edit(working, (now, where) => removeAnimation(now, where.one(first)), false);
         },
       });
     }
@@ -518,6 +532,7 @@ export function gltfAdapter(glb: boolean): Adapter<GltfRead> {
         '{\n  "asset": { "version": "2.0" },\n  "scene": 0,\n  "scenes": [{ "name": "Scene", "nodes": [] }],\n  "nodes": []\n}\n';
       return glb ? base64Of(glbOf(JSON.stringify(JSON.parse(start)))) : start;
     },
+    follow: followModel(glb),
     read: text => read(glb, text),
     unreadable: parsed => (parsed.json ? undefined : (parsed.failed ?? 'The file cannot be read')),
     sections: parsed => {

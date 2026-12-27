@@ -12,6 +12,7 @@ import {
 } from '../format/read';
 import {
   type DeepReadonly,
+  type Named,
   type PropGroup,
   type PropRow,
   type PropSheet,
@@ -39,7 +40,7 @@ function placeGroup(document: SvgDocument, node: SvgNode, sheets: Sheets<SvgBox>
     return false;
   }
   const run = (m: Parameters<typeof each>[1]): void =>
-    void changeBy(sheets, text => transformed(text, each([node.key], m)), node.key);
+    void changeBy(sheets, (text, named) => transformed(text, each([named.one(node.key)], m)), node.key);
   const number = (value: string, was: number, by: (to: number) => Parameters<typeof each>[1]): void => {
     const to = Number(value);
     if (value !== '' && Number.isFinite(to) && Math.abs(to - was) > 1e-6) {
@@ -104,7 +105,8 @@ function placeGroup(document: SvgDocument, node: SvgNode, sheets: Sheets<SvgBox>
                 value =>
                   void changeBy(
                     sheets,
-                    text => setAttributes(text, node.key, { rx: Number(value) > 0 ? value : null, ry: null }),
+                    (text, named) =>
+                      setAttributes(text, named.one(node.key), { rx: Number(value) > 0 ? value : null, ry: null }),
                     node.key,
                   ),
                 locked,
@@ -209,7 +211,7 @@ export function sheetOf(doc: DeepReadonly<SvgBox>, element: string, sheets: Shee
             'Name',
             typed(
               titleOf(node),
-              value => void changeBy(sheets, text => setTitle(text, element, value), element),
+              value => void changeBy(sheets, (text, named) => setTitle(text, named.one(element), value), element),
               locked,
             ),
           ],
@@ -220,7 +222,7 @@ export function sheetOf(doc: DeepReadonly<SvgBox>, element: string, sheets: Shee
               value => {
                 const id = value.trim();
                 if (id && id !== node.id) {
-                  void changeBy(sheets, text => setId(text, element, id), id);
+                  void changeBy(sheets, (text, named) => setId(text, named.one(element), id), id);
                 }
               },
               locked,
@@ -234,7 +236,7 @@ export function sheetOf(doc: DeepReadonly<SvgBox>, element: string, sheets: Shee
       ...lookGroups(document, [node], sheets),
       removes(
         `the ${kindOf(node).toLowerCase()}`,
-        () => void changeBy(sheets, text => without(text, [element]), ''),
+        () => void changeBy(sheets, (text, named) => without(text, [named.one(element)]), ''),
         locked,
       ),
     ],
@@ -260,13 +262,25 @@ export function boxesOf(document: SvgDocument, keys: readonly string[]): Map<str
     }),
   );
 }
+/* the same boxes, by what their elements are called in the document a change is made of */
+const boxesNow = (boxes: ReadonlyMap<string, Box>, named: Named): Map<string, Box> =>
+  new Map(
+    [...boxes].flatMap(([key, box]) => {
+      const now = named.at(key);
+      return now === undefined ? [] : [[now, box] as const];
+    }),
+  );
 /** What lines elements up, for the Properties and the context menu alike. */
 export const lineUps = (
   boxes: ReadonlyMap<string, Box>,
-): ReadonlyArray<{ label: string; run: (text: string) => string; least: number }> => [
-  ...ALIGNMENTS.map(([to, label]) => ({ label, run: (text: string) => aligned(text, boxes, to), least: 1 })),
-  { label: 'Same room across', run: (text: string) => distributed(text, boxes, true), least: 3 },
-  { label: 'Same room down', run: (text: string) => distributed(text, boxes, false), least: 3 },
+): ReadonlyArray<{ label: string; run: (text: string, named: Named) => string; least: number }> => [
+  ...ALIGNMENTS.map(([to, label]) => ({
+    label,
+    run: (text: string, named: Named) => aligned(text, boxesNow(boxes, named), to),
+    least: 1,
+  })),
+  { label: 'Same room across', run: (text, named) => distributed(text, boxesNow(boxes, named), true), least: 3 },
+  { label: 'Same room down', run: (text, named) => distributed(text, boxesNow(boxes, named), false), least: 3 },
 ];
 /** The groups for several selected at once: what they look like together, and how they line up. */
 export function severalOf(

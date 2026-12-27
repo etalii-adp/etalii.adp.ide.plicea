@@ -6,6 +6,7 @@ import {
   type Handle,
   K,
   type Live,
+  movedLive,
   NEAR,
   type ReportShown,
   capital,
@@ -43,12 +44,15 @@ import {
   still,
   take,
   toggled,
+  useFollowed,
   useHeldSelect,
   wayOfKey,
 } from '../../../../../core/client/common/tool/kit';
-import { type Edited, type Files, type Ordering, titled } from '../model/format';
+import { chartNow, followItems, inList, movedKey, tableNow } from './follow';
+import { type Files, type Ordering, titled } from '../model/format';
+import { changesOf } from './changes';
 import { chooseFile, pictureOf, useFiles } from './files';
-import { REPORT, SECTION, saidOf, withColumn } from './properties';
+import { REPORT, type ReportBox, SECTION, saidOf, withColumn } from './properties';
 import { present } from '../../../../../core/platform/present';
 import { IMAGE, WAYS, chartIn, drawsNew } from './toolbox';
 import { type NewKind, asKind, composed, dataOf, mainSectionOf, putAt } from '../model/compose';
@@ -70,8 +74,9 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
   const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>(() => modeOf(host, item.id));
-  const [live, drag] = useState<Live | null>(null);
-  const [typing, type] = useState<{ key: string; text: string; box: Box } | null>(null);
+  const following = { doc, follow: useMemo(() => followItems(format), [format]), first: null };
+  const [live, drag] = useFollowed<ReportBox, Live | null>(following, movedLive);
+  const [typing, type] = useFollowed<ReportBox, { key: string; text: string; box: Box } | null>(following, movedKey);
   const [tip, tell] = useState<{ text: string; x: number; y: number } | null>(null);
   const latest = useRef<() => MenuEntry[]>(() => []);
   const chosen = useRef('');
@@ -172,31 +177,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
   const focusHere = (): void => {
     plane.current?.closest<HTMLElement>('.surf')?.focus({ preventScroll: true });
   };
-  /* changes the report by an operation on its text, as one step of Undo, and selects what it answers */
-  const run = (operation: (text: string) => string | Edited, keep: string = picked): Promise<void> => {
-    if (locked) {
-      return Promise.resolve();
-    }
-    if (window.document.activeElement === window.document.body) {
-      focusHere();
-    }
-    let keys: string | undefined;
-    const before = chosen.current;
-    return change(
-      box => {
-        const done = operation(box.text);
-        if (typeof done === 'string') {
-          box.text = done;
-        } else {
-          box.text = done.text;
-          keys = pickedOf(done.keys);
-        }
-      },
-      () => (chosen.current === before ? (keys ?? keep) : chosen.current),
-    ).catch((error: unknown) => {
-      host.problems.failed(item, saidOf(error));
-    });
-  };
+  const run = changesOf(shown, chosen, focusHere);
 
   /* ---- what is under the pointer, and what is selected ---- */
 
@@ -282,7 +263,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
           return;
         }
         swallowClick();
-        void run(now => movedBy(now, movers, went.dx, went.dy), pickedOf(movers)).finally(() => {
+        void run((now, named) => movedBy(now, named.all(movers), went.dx, went.dy), pickedOf(movers)).finally(() => {
           drag(null);
         });
       },
@@ -453,7 +434,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
             width: own.width + box.width - from.width,
             height: Math.max(own.height ? 4 : 0, own.height + box.height - from.height),
           };
-          void run(now => putAt(format, now, new Map([[only.key, next]]))).finally(() => {
+          void run((now, named) => putAt(format, now, new Map([[named.one(only.key), next]]))).finally(() => {
             drag(null);
           });
         },
@@ -522,12 +503,12 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
     if (!was || value === was.text) {
       return;
     }
-    void run(now => {
+    void run((now, named) => {
       const wrong = format.expressions.wrong(value);
       if (wrong) {
         throw new Error(`"${value}" is not understood: ${wrong}`);
       }
-      return format.write.set(now, [was.key], { text: value });
+      return format.write.set(now, [named.one(was.key)], { text: value });
     });
   };
   const pointed = (event: PointerEvent): void => {
@@ -553,7 +534,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
   const order =
     (to: Ordering): (() => void) =>
     () =>
-      void run(now => format.write.order(now, ids, to));
+      void run((now, named) => format.write.order(now, named.all(ids), to));
   const copyable = [...new Set(ids.map(key => movable(report, key)))];
   function edits(): Edits {
     const selected = (does: () => void): (() => void) | string => no ?? (ids.length ? does : 'Nothing is selected');
@@ -565,7 +546,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
     return {
       cut: selected(() => {
         copy();
-        void run(now => format.write.remove(now, copyable), '');
+        void run((now, named) => format.write.remove(now, named.all(copyable)), '');
       }),
       copy: ids.length ? copy : 'Nothing is selected',
       paste:
@@ -587,11 +568,16 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
           : 'Nothing was copied from a report of this kind'),
       duplicate: selected(
         () =>
-          void run(now =>
-            format.write.pasted(now, items[0]?.section ?? mainSectionOf(report), format.write.copied(now, copyable), {
-              x: 12,
-              y: 12,
-            }),
+          void run((now, named) =>
+            format.write.pasted(
+              now,
+              items[0]?.section ?? mainSectionOf(report),
+              format.write.copied(now, named.all(copyable)),
+              {
+                x: 12,
+                y: 12,
+              },
+            ),
           ),
       ),
       selectAll: all.length
@@ -604,7 +590,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
       forward: selected(order('forward')),
       backward: selected(order('backward')),
       toBack: selected(order('back')),
-      remove: selected(() => void run(now => removed(format, now, ids), '')),
+      remove: selected(() => void run((now, named) => removed(format, now, named.all(ids)), '')),
     };
   }
   const offered = (): MenuEntry[] => {
@@ -626,7 +612,10 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
               submenu: kinds.map(kind => ({
                 label: kindSaid(kind).label,
                 ...(kind === chart.kind ? { icon: 'check' } : {}),
-                action: () => void run(now => format.write.chart(now, one.key, asKind(format, report, chart, kind))),
+                action: () =>
+                  void run((now, named) =>
+                    chartNow(format, now, named.one(one.key), was => asKind(format, readOf(format, now), was, kind)),
+                  ),
               })),
             },
           ]
@@ -649,7 +638,9 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
         submenu: fields.map(field => ({
           label: titled(field.name),
           action: () =>
-            void run(now => format.write.table(now, holder.key, { columns: withColumn(format, table, field) })),
+            void run((now, named) =>
+              tableNow(format, now, named.one(holder.key), was => ({ columns: withColumn(format, was, field) })),
+            ),
         })),
       },
       ...(at === undefined || table.columns.length < 2
@@ -661,7 +652,12 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
               disabled: no,
               action: () =>
                 void run(
-                  now => format.write.table(now, holder.key, { columns: table.columns.filter((_, i) => i !== at) }),
+                  (now, named) =>
+                    tableNow(format, now, named.one(holder.key), was => ({
+                      columns: inList(table.columns, was.columns, at, (all, place) =>
+                        all.filter((_, i) => i !== place),
+                      ),
+                    })),
                   holder.key,
                 ),
             },
@@ -675,14 +671,18 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
             label: 'Nothing',
             ...(table.group ? {} : { icon: 'check' }),
             action: () =>
-              void run(now => format.write.table(now, holder.key, { group: '', summary: false }), holder.key),
+              void run(
+                (now, named) => format.write.table(now, named.one(holder.key), { group: '', summary: false }),
+                holder.key,
+              ),
           },
           ...fields.map(field => ({
             label: titled(field.name),
             ...(format.expressions.split(table.group)?.field === field.name ? { icon: 'check' } : {}),
             action: () =>
               void run(
-                now => format.write.table(now, holder.key, { group: format.expressions.field(field.name) }),
+                (now, named) =>
+                  format.write.table(now, named.one(holder.key), { group: format.expressions.field(field.name) }),
                 holder.key,
               ),
           })),
@@ -822,7 +822,7 @@ export function useReport(shown: ReportShown): { stop: 0 } | { stop: 1; fault: s
       if (arrow && ids.length && !locked) {
         event.preventDefault();
         const far = event.shiftKey ? 10 : 1;
-        void run(now => movedBy(now, copyable, arrow[0] * far, arrow[1] * far));
+        void run((now, named) => movedBy(now, named.all(copyable), arrow[0] * far, arrow[1] * far));
         return true;
       }
       return false;

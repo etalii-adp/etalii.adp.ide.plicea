@@ -71,6 +71,7 @@ export type {
   Doing,
   HostAdministration,
   HostCollaborate,
+  Named,
   Presence,
   ProjectStorage,
   Storage,
@@ -162,6 +163,8 @@ export {
 export { besideEverything, canvasKeys, selectingOf } from './shared/select';
 /* where the elements of a document went when somebody else changed it, and the element whose name is typed in place */
 export { followIds, followWords, placeNow, type Followed } from './shared/places';
+export { followParts, type FilePart } from './shared/followed-parts';
+export { useFollowed } from './shared/use-followed';
 export { useRenaming } from './shared/renaming';
 export { ArrowEnds } from './shared/relate.tsx';
 export { relate, thingAt } from './shared/relate';

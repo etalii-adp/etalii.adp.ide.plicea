@@ -52,8 +52,10 @@ export const inScenario =
   (change: Change): Change =>
   (by, pick, name) =>
     change(
-      doc => {
-        changeInScenario(doc, by);
+      (doc, named) => {
+        changeInScenario(doc, shown => {
+          by(shown, named);
+        });
       },
       pick,
       name,

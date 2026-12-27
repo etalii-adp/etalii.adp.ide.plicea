@@ -11,6 +11,7 @@ import {
   apisOf,
   codeOf,
   edit,
+  editPrim,
   hidden,
   placing,
   refers,
@@ -35,17 +36,15 @@ import { keyPlace, referTo, stillPlace, unkeyPlace } from '../../usd/edit';
 import { looks, shape } from './looks';
 import { transformOf } from '../../usd/xform';
 
+const apisAt = (text: string, path: string): readonly string[] => {
+  const prim = readUsd(text).byPath.get(path);
+  return prim ? apisOf(prim) : [];
+};
 /* the schemas of a prim with one of them added or taken away, as the layer writes the list */
-function withApi(text: string, prim: UsdPrim, api: string, on: boolean): Edited {
-  const now = apisOf(prim).filter(one => one !== api);
+function withApi(text: string, path: string, api: string, on: boolean): Edited {
+  const now = apisAt(text, path).filter(one => one !== api);
   const next = on ? [...now, api] : now;
-  return setPrimMeta(
-    text,
-    prim.path,
-    'apiSchemas',
-    next.length ? `[${next.map(textSaid).join(', ')}]` : null,
-    'prepend',
-  );
+  return setPrimMeta(text, path, 'apiSchemas', next.length ? `[${next.map(textSaid).join(', ')}]` : null, 'prepend');
 }
 function physics(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): PropGroup | false {
   const group = groupOf(prim.type);
@@ -59,7 +58,7 @@ function physics(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): PropGroup
       apis.includes(api) ? 'Yes' : 'No',
       ['No', 'Yes'],
       value => {
-        edit(sheets, text => withApi(text, prim, api, value === 'Yes'));
+        editPrim(sheets, prim, (text, path) => withApi(text, path, api, value === 'Yes'));
       },
       locked,
     ),
@@ -78,12 +77,14 @@ function physics(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): PropGroup
                 typeof mass === 'number' ? shown(mass) : '',
                 said => {
                   const number = typedNumber(said);
-                  edit(sheets, text => {
-                    const has = apisOf(readUsd(text).byPath.get(prim.path) ?? prim).includes(MASS);
-                    const ready = has || number === undefined ? text : withApi(text, prim, MASS, true).text;
+                  editPrim(sheets, prim, (text, path) => {
+                    const ready =
+                      number === undefined || apisAt(text, path).includes(MASS)
+                        ? text
+                        : withApi(text, path, MASS, true).text;
                     return setProperty(
                       ready,
-                      prim.path,
+                      path,
                       { type: 'float', name: 'physics:mass' },
                       number === undefined ? null : numberSaid(number),
                     );
@@ -144,7 +145,12 @@ function stageSheet(layer: UsdLayer, sheets: Sheets<Box>): PropSheet {
               meta('defaultPrim'),
               [['', 'None'], ...tops.map((one): [string, string] => [one, one])],
               value => {
-                edit(sheets, text => setLayerMeta(text, 'defaultPrim', value ? textSaid(value) : null), false);
+                edit(
+                  sheets,
+                  (text, named) =>
+                    setLayerMeta(text, 'defaultPrim', value ? textSaid(named.one(`/${value}`).slice(1)) : null),
+                  false,
+                );
               },
               locked,
             ),
@@ -221,7 +227,7 @@ export function sheet(
               prim.name,
               value => {
                 if (value !== prim.name) {
-                  edit(sheets, now => renamePrim(now, prim.path, value.trim()));
+                  editPrim(sheets, prim, (now, path) => renamePrim(now, path, value.trim()));
                 }
               },
               locked,
@@ -234,7 +240,7 @@ export function sheet(
               kind,
               [['', 'None'], ...KINDS.map((one): [string, string] => [one, one])],
               value => {
-                edit(sheets, now => setPrimMeta(now, prim.path, 'kind', value ? textSaid(value) : null));
+                editPrim(sheets, prim, (now, path) => setPrimMeta(now, path, 'kind', value ? textSaid(value) : null));
               },
               locked,
             ),
@@ -245,10 +251,10 @@ export function sheet(
               hidden(prim) ? 'No' : 'Yes',
               ['Yes', 'No'],
               value => {
-                edit(sheets, now =>
+                editPrim(sheets, prim, (now, path) =>
                   setProperty(
                     now,
-                    prim.path,
+                    path,
                     { type: 'token', name: 'visibility' },
                     value === 'No' ? textSaid('invisible') : null,
                   ),
@@ -265,7 +271,7 @@ export function sheet(
                     file,
                     value => {
                       if (value.trim() && value !== file) {
-                        edit(sheets, now => referTo(now, prim.path, value.trim()));
+                        editPrim(sheets, prim, (now, path) => referTo(now, path, value.trim()));
                       }
                     },
                     locked,
@@ -314,7 +320,7 @@ export function keyEntries(layer: UsdLayer, prims: readonly UsdPrim[], working: 
       icon: 'motion',
       disabled: working.locked,
       action: () => {
-        edit(working, now => eachEdited(now, paths, (text, path) => keyPlace(text, path, code)));
+        edit(working, (now, named) => eachEdited(now, named.all(paths), (text, path) => keyPlace(text, path, code)));
       },
     },
     {
@@ -322,7 +328,7 @@ export function keyEntries(layer: UsdLayer, prims: readonly UsdPrim[], working: 
       icon: 'minus',
       disabled: working.locked || !here.length,
       action: () => {
-        edit(working, now => eachEdited(now, here, (text, path) => unkeyPlace(text, path, code)));
+        edit(working, (now, named) => eachEdited(now, named.all(here), (text, path) => unkeyPlace(text, path, code)));
       },
     },
     {
@@ -330,7 +336,7 @@ export function keyEntries(layer: UsdLayer, prims: readonly UsdPrim[], working: 
       icon: 'stop',
       disabled: working.locked || !moving.length,
       action: () => {
-        edit(working, now => eachEdited(now, moving, (text, path) => stillPlace(text, path, code)));
+        edit(working, (now, named) => eachEdited(now, named.all(moving), (text, path) => stillPlace(text, path, code)));
       },
     },
     '-',

@@ -13,6 +13,7 @@ import {
   add,
   codeOf,
   edit,
+  editPrim,
   flat,
   hidden,
   moves,
@@ -24,6 +25,7 @@ import {
 import { setProperty } from '../usd/materials';
 import { duplicatePrim, removePrims, textSaid } from '../usd/prims';
 import { eachEdited, keyEntries, keyable, sheet } from './usd-adapter/sheet';
+import { followPrims } from './follow';
 import { eachPrim, readUsd } from '../usd/read-usd';
 import { filesNamed, layerFindings, lineFinder } from '../usd/findings';
 import { stageOf } from './usd-stage';
@@ -97,13 +99,8 @@ function menu(_text: string, layer: UsdLayer, keys: readonly string[], working: 
         icon: 'eye',
         disabled: working.locked || first.inVariant,
         action: () => {
-          edit(working, now =>
-            setProperty(
-              now,
-              first.path,
-              { type: 'token', name: 'visibility' },
-              hidden(first) ? null : textSaid('invisible'),
-            ),
+          editPrim(working, first, (now, path) =>
+            setProperty(now, path, { type: 'token', name: 'visibility' }, hidden(first) ? null : textSaid('invisible')),
           );
         },
       },
@@ -113,7 +110,7 @@ function menu(_text: string, layer: UsdLayer, keys: readonly string[], working: 
         icon: 'copy',
         disabled: working.locked || first.inVariant,
         action: () => {
-          edit(working, now => duplicatePrim(now, first.path));
+          editPrim(working, first, duplicatePrim);
         },
       },
       {
@@ -122,7 +119,7 @@ function menu(_text: string, layer: UsdLayer, keys: readonly string[], working: 
         shortcut: KEYS.remove,
         disabled: working.locked,
         action: () => {
-          edit(working, now => removePrims(now, keys), false);
+          edit(working, (now, named) => removePrims(now, named.all(keys)), false);
         },
       },
     );
@@ -134,6 +131,7 @@ export const usdAdapter: Adapter<UsdLayer> = {
   word: 'scene',
   empty: () =>
     '#usda 1.0\n(\n    defaultPrim = "World"\n    metersPerUnit = 1\n    upAxis = "Y"\n)\n\ndef Xform "World"\n{\n}\n',
+  follow: followPrims,
   read: readUsd,
   unreadable: layer =>
     layer.prims.length === 0 && layer.findings.some(one => one.severity === 'error')

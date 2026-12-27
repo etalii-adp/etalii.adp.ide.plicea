@@ -35,6 +35,7 @@ import { WAYS, wayOf } from './toolbox';
 import { edited, readOf, saidOf } from './shared';
 import { type Target, usedOn } from './operations';
 import { atomKey, atomsOfKeys, partsOf, removeParts } from '../format/edit';
+import { followElements } from './follow';
 import { severalOf } from './several-of';
 import { sheetOf } from './sheet-of';
 import type { Atom, Molecule, Structure } from '../format/model';
@@ -107,6 +108,8 @@ export const viewWith = ({
           return picked;
         }
       },
+      follow: followElements,
+      asks: true,
       selection: {
         all: doc =>
           readOf(doc.text).structure.molecules.flatMap(molecule =>

@@ -17,6 +17,7 @@ import {
   type Doing,
   type KeyScope,
   type MenuEntry,
+  type Named,
   type Point,
   type Presence,
   type Shown,
@@ -35,6 +36,7 @@ import { type RefObject, type VNode, h } from 'preact';
 import { IMAGE, WAYS, drawsNew } from './toolbox';
 import { type NewKind, composed, mainSectionOf } from '../model/compose';
 import { columnOf, severalOf, sheetOf } from './sheet-of';
+import { followItems, movedKey } from './follow';
 import { useEffect, useState } from 'preact/hooks';
 
 /* what a report asks of a collaboration, for the document it shows (spec 102) */
@@ -122,6 +124,8 @@ export const designerWith =
             return picked;
           }
         },
+        follow: followItems(format),
+        asks: true,
         selection: {
           all: doc => topOf(readOf(format, doc.text)).map(one => one.key),
           remove: (box, elements) => {
@@ -329,3 +333,12 @@ export const sheetRoom = (sheet: Sheet, { report, mode }: Scene): Box => {
     height: sheet.box.height - top - (mode === 'design' ? 0 : page.bottom),
   };
 };
+
+/** What is dragged, by where that is now. */
+export function movedLive(was: Live | null, at: Named['at']): Live | null {
+  if (was?.does === 'moves') {
+    const keys = was.keys.flatMap(key => at(key) ?? []);
+    return keys.length ? { ...was, keys } : null;
+  }
+  return was?.does === 'resizes' ? movedKey(was, at) : was;
+}

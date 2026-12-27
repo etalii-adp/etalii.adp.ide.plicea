@@ -4,6 +4,7 @@
    report itself its page, its sections and its parameters. Places are said in centimetres, whatever the file has. */
 import {
   type Choice,
+  type Named,
   type PropRow,
   type PropSwatches,
   type Sheets,
@@ -24,10 +25,14 @@ export const SECTION = '.section.';
 type Changes = Pick<Sheets<ReportBox>, 'host' | 'item' | 'change'>;
 export const saidOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 /** Changes a report by an operation on its text, as one step of Undo; what refuses it is said in the Problems. */
-export function changeBy(sheets: Changes, operation: (text: string) => string, pick?: string): Promise<void> {
+export function changeBy(
+  sheets: Changes,
+  operation: (text: string, named: Named) => string,
+  pick?: string,
+): Promise<void> {
   return sheets
-    .change(box => {
-      box.text = operation(box.text);
+    .change((box, named) => {
+      box.text = operation(box.text, named);
     }, pick)
     .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));

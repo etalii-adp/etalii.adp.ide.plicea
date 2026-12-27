@@ -10,7 +10,7 @@ import {
 } from '../../../../../../core/client/common/tool/kit';
 import { type Box, hexOf, sharesOf, shown, typedNumber } from '../adapter';
 import { PRIM_TYPES, groupOf, labelOf } from '../../usd/schema';
-import { edit, refers } from './usd-rows';
+import { editPrim, refers } from './usd-rows';
 import { materialPicture, setMaterialPicture, setProperty } from '../../usd/materials';
 import { numberSaid, textSaid, tupleSaid } from '../../usd/prims';
 import { eachPrim } from '../../usd/read-usd';
@@ -32,8 +32,8 @@ export function shape(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): Prop
           now,
           attribute.among,
           value => {
-            edit(sheets, text =>
-              setProperty(text, prim.path, { type, name, uniform: property?.uniform ?? true }, textSaid(value)),
+            editPrim(sheets, prim, (text, path) =>
+              setProperty(text, path, { type, name, uniform: property?.uniform ?? true }, textSaid(value)),
             );
           },
           locked,
@@ -50,8 +50,8 @@ export function shape(prim: UsdPrim, sheets: Sheets<Box>, locked: boolean): Prop
           typeof value === 'number' ? shown(value) : attribute.fallback === undefined ? '' : String(attribute.fallback),
           said => {
             const number = typedNumber(said);
-            edit(sheets, text =>
-              setProperty(text, prim.path, { type, name }, number === undefined ? null : numberSaid(number)),
+            editPrim(sheets, prim, (text, path) =>
+              setProperty(text, path, { type, name }, number === undefined ? null : numberSaid(number)),
             );
           },
           locked,
@@ -79,10 +79,10 @@ function colourRow(
       value => {
         const shares = sharesOf(value);
         if (shares || !value.trim()) {
-          edit(sheets, text =>
+          editPrim(sheets, prim, (text, path) =>
             setProperty(
               text,
-              prim.path,
+              path,
               { type, name },
               shares ? (list ? `[${tupleSaid(shares)}]` : tupleSaid(shares)) : null,
             ),
@@ -112,8 +112,13 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
             bound,
             [['', 'None'], ...materials.map((one): [string, string] => [one.path, one.name])],
             value => {
-              edit(sheets, text =>
-                setProperty(text, prim.path, { type: 'rel', name: 'material:binding' }, value ? `<${value}>` : null),
+              editPrim(sheets, prim, (text, path, named) =>
+                setProperty(
+                  text,
+                  path,
+                  { type: 'rel', name: 'material:binding' },
+                  value ? `<${named.one(value)}>` : null,
+                ),
               );
             },
             locked,
@@ -133,7 +138,7 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
             file,
             value => {
               if (value.trim() !== file) {
-                edit(sheets, text => setMaterialPicture(text, prim.path, value.trim() || null));
+                editPrim(sheets, prim, (text, path) => setMaterialPicture(text, path, value.trim() || null));
               }
             },
             locked,
@@ -151,8 +156,8 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
           typeof value === 'number' ? shown(value) : '',
           said => {
             const typedIn = typedNumber(said);
-            edit(sheets, text =>
-              setProperty(text, prim.path, { type: 'float', name }, typedIn === undefined ? null : numberSaid(typedIn)),
+            editPrim(sheets, prim, (text, path) =>
+              setProperty(text, path, { type: 'float', name }, typedIn === undefined ? null : numberSaid(typedIn)),
             );
           },
           locked,
@@ -183,10 +188,10 @@ export function looks(layer: UsdLayer, prim: UsdPrim, sheets: Sheets<Box>, locke
             typeof value === 'number' ? shown(value) : '',
             said => {
               const typedIn = typedNumber(said);
-              edit(sheets, text =>
+              editPrim(sheets, prim, (text, path) =>
                 setProperty(
                   text,
-                  prim.path,
+                  path,
                   { type: 'float', name: 'inputs:intensity' },
                   typedIn === undefined ? null : numberSaid(typedIn),
                 ),

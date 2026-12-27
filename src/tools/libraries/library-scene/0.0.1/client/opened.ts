@@ -13,6 +13,7 @@ import {
   toolBy,
   type KeyScope,
   type MenuEntry,
+  type Named,
   type Presence,
   type Shown,
   type Tool,
@@ -129,15 +130,22 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
   /* the camera what plays last named, and what a click last said */
   const seen = useRef<string | undefined>(undefined);
   const [says, setSays] = useState('');
+  /* the document the viewport shows, which is the one before while what is drawn is built again */
+  const drawn = useRef(doc);
+  /* what the viewport calls something, by what the document of the page calls it; nothing where it is gone */
+  const calledNow = (key: string): string | undefined => {
+    const { doc: latest } = now.current.props;
+    return key && adapter.follow && drawn.current && latest ? adapter.follow(drawn.current, latest).at(key) : key;
+  };
   /* what the callbacks of the viewport read, as it is at the latest draw */
-  const now = useRef({ props, parsed, ids, timed });
-  now.current = { props, parsed, ids, timed };
+  const now = useRef({ props, parsed, ids, timed, through });
+  now.current = { props, parsed, ids, timed, through };
 
   const files: Files = useMemo(() => ({ bytes: path => host.hierarchy.bytes(item, path) }), [host, item]);
-  const change = (by: (was: string) => string, pick?: string | (() => string)): void => {
+  const change = (by: (was: string, named: Named) => string, pick?: string | (() => string)): void => {
     void now.current.props
-      .change(box => {
-        putIn(adapter, box, by(textIn(adapter, box)));
+      .change((box, named) => {
+        putIn(adapter, box, by(textIn(adapter, box), named));
       }, pick)
       .catch((error: unknown) => {
         host.problems.failed(item, why(error));
@@ -232,7 +240,8 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
         const view =
           viewport.current ??
           (viewport.current = new Viewport(room, kit, {
-            pick: (key, adds) => {
+            pick: (pressedOn, adds) => {
+              const key = calledNow(pressedOn) ?? '';
               const { ids: had, props: latest } = now.current;
               const pressed = key && !adds ? adapter.pressed?.(now.current.parsed, key) : undefined;
               if (pressed) {
@@ -245,19 +254,31 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
               latest.pick(key ? (adds ? pickedOf(toggled(had, key)) : key) : adds ? pickedOf(had) : '');
             },
             placed: (key, at) => {
-              const { timed: shows } = now.current;
-              change(was => adapter.placed(was, key, at, { clip: shows.clip, seconds: shows.seconds }));
+              const held = calledNow(key);
+              if (held !== undefined) {
+                change((was, named) => adapter.placed(was, named.one(held), at, now.current.timed));
+              }
             },
-            menu: openMenu,
-            places: key => !now.current.props.locked && adapter.places(now.current.parsed, key),
+            menu: (key, x, y) => {
+              openMenu(calledNow(key) ?? '', x, y);
+            },
+            places: key => !now.current.props.locked && adapter.places(now.current.parsed, calledNow(key) ?? ''),
           }));
         const made = await adapter.build(kit, parsed, files, () => {
           view.changed();
         });
+        /* what a person drags stays in their hand until they let go of it */
+        while (view.dragging && !isStale()) {
+          await new Promise(requestAnimationFrame);
+        }
         if (isStale()) {
           dispose(made.root);
           return;
         }
+        const { timed: at } = now.current;
+        const [clipNow, throughNow] = [calledNow(at.clip), calledNow(now.current.through)];
+        drawn.current = doc;
+        setThrough(throughNow ?? '');
         built.current?.gone?.();
         built.current = made;
         view.show(made.root, { zUp: made.zUp, scale: made.scale });
@@ -270,14 +291,14 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           );
         };
         const clips = made.playing?.clips ?? [];
-        const at = now.current.timed;
-        const clip = clips.find(one => one.id === at.clip) ?? clips[0];
+        const plays = clips.find(one => one.id === clipNow);
+        const clip = plays ?? clips[0];
         if (clip) {
           seen.current = undefined;
           put(clip.id, Math.min(at.seconds, clip.seconds));
         }
         if (!clip || clip.id !== at.clip) {
-          setTimed({ clip: clip?.id ?? '', seconds: 0, playing: false });
+          setTimed(plays ? { ...at, clip: plays.id } : { clip: clip?.id ?? '', seconds: 0, playing: false });
         }
         if (!framed.current) {
           framed.current = true;
@@ -320,7 +341,10 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
 
   /* what is selected and the way to work, as the viewport marks them; what is selected is told to the others */
   useEffect(() => {
-    viewport.current?.select(ids);
+    /* while what is drawn is built again it calls things what they were: it is marked once that is there */
+    if (!adapter.follow || drawn.current === doc) {
+      viewport.current?.select(ids);
+    }
     host.collaboration.report(item, { selection: ids });
   }, [host, item, ids]);
   const way = props.way && MODES.has(props.way) ? (props.way as HandleMode) : 'select';
@@ -407,7 +431,7 @@ export function useScene<P>(props: SceneShown, adapter: Adapter<P>): SceneLooks 
           const keys = adapter.keys;
           if (keys) {
             const has = keysAt.some(at => near(at, timed.seconds));
-            change(was => (has ? keys.remove(was, ids, moment) : keys.set(was, ids, moment)), pickedOf(ids));
+            change((was, named) => (has ? keys.remove : keys.set)(was, named.all(ids), moment), pickedOf(ids));
           }
         },
         go: by => {
@@ -538,6 +562,7 @@ export const viewWith =
     toolBy(host =>
       host.shell.editor<Box>({
         text: !adapter.holds,
+        ...(adapter.follow ? { follow: adapter.follow, asks: true } : {}),
         View: given => SceneView({ ...given, adapter }),
         empty: () => (adapter.holds ? adapter.holds.empty() : { text: adapter.empty() }),
         ways: adapter.viewOnly ? LOOKS : WAYS,
