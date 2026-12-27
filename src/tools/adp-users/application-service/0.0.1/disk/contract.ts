@@ -1,6 +1,5 @@
 /* What the services of the New Project wizard's templates agree on: the shapes that go in and out of them, and calls that
    try every endpoint, with what each answer has to be. */
-import type { NetDocument } from '../../../../libraries/library-network-client/0.0.1/disk/public';
 
 /* a schema (data-schema): a line for each field, with what it is and whether it has to be there */
 const schema = (
@@ -18,8 +17,9 @@ export const TASK = schema(
 );
 export const NEW_TASK = schema(['title', 'string', true], ['due', 'date', false]);
 
-/** The calls of a REST client that try a service at a port of this computer. */
-export const calls = (port: string): NetDocument => ({
+/** The calls of a REST client that try a service at a port of this computer: its document (NetDocument of the library of
+    the network clients), whose shape is not named here, since a service needs no network client. */
+export const calls = (port: string): { client: number; requests: object[]; variables: object[] } => ({
   client: 1,
   requests: [
     {
