@@ -6507,12 +6507,31 @@ await test('examples: the wizard makes a project as a copy of an example, withou
       `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,Do not touch`,
     'the wizard does not offer its eleven examples',
   );
-  /* all eleven fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
+  /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',
+  );
+  /* more examples than fit scroll in a list of their own: the step still does not, and the last one can be come to */
+  const many = await page.locator('.wz-exs .wz-sizes').evaluate(list => {
+    const extra = Array.from({ length: 12 }, () => list.lastElementChild.cloneNode(true));
+    list.append(...extra);
+    const body = list.closest('.wz-body');
+    const frame = body.getBoundingClientRect();
+    const still = body.scrollHeight <= body.clientHeight;
+    const scrolls = list.scrollHeight > list.clientHeight;
+    list.lastElementChild.scrollIntoView({ block: 'nearest' });
+    const last = list.lastElementChild.getBoundingClientRect();
+    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom <= frame.bottom;
+    extra.forEach(one => one.remove());
+    list.scrollTop = 0;
+    return { still, scrolls, seen };
+  });
+  assert(
+    many.still && many.scrolls && many.seen,
+    `more examples than fit do not scroll in their own list: ${JSON.stringify(many)}`,
   );
   /* an example is chosen in place of a kind of solution, and goes on to the last step */
   await (await kindOf(page, 'web')).click();
