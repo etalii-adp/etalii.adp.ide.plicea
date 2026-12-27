@@ -71,3 +71,11 @@ examples:
     parts: [ Knowledge tables, Jupyter notebook, Maps and map data, Causal loops, Dependency graph, Report ]
     summary: Knowledge management · 1 area, 9 items
     branch: main
+  - id: litter-in-deventer
+    field: think
+    folder: litter-in-deventer
+    about: Why litter stays, looked into by four people.
+    icon: bulb
+    parts: [ Mind map, Knowledge tables, Timeline, Maps and map data, Cascading dependencies ]
+    summary: Knowledge management · 1 area, 12 items
+    branch: main

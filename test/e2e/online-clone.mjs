@@ -352,6 +352,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'AI Act check',
       'One ocean',
       'Future generations',
+      'Litter in Deventer',
     ],
     'the examples offered',
   );

@@ -212,6 +212,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['ai-act', 'AI Act check'],
       ['one-ocean', 'One ocean'],
       ['future-generations', 'Future generations'],
+      ['litter-in-deventer', 'Litter in Deventer'],
     ],
   );
   for (const one of storage.catalogue.examples) {
