@@ -1,11 +1,11 @@
-/* The Structured view of Settings > Tools (the feature "Tools view", Peter, 2026-12-22): a field that asks what a person
-   wants to do, filters, and the tools in groups by what they are for, each with what it does and its keywords, a click on
-   which finds the tools that share it. The rows themselves are the dialog's (dialog.tsx, SettingRowShown), so a tool can do
-   here all it can in the Standard view. What it works out is structured.ts. */
+/* The Structured view of Settings > Tools (the feature "Tools view", Peter, 2026-12-22): a page below Tools for each
+   category, which is what a person wants to do (Peter, 2026-12-26), with a field that finds its tools, filters, and the
+   tools, each with what it does and its keywords, a click on which finds the tools of the category that share it. The rows
+   themselves are the dialog's (dialog.tsx, SettingRowShown), so a tool can do here all it can in the Standard view. What it
+   works out is structured.ts. */
 import type { VNode } from 'preact';
-import { ico } from '../symbols';
-import type { SettingRow } from './dialog';
-import { chipsOf, KIND_FILTERS, namesOf, OTHER_FILTERS, useStructuredTools, type ToolGroup } from './structured';
+import type { SettingRow, ToolGroup } from './dialog';
+import { chipsOf, KIND_FILTERS, OTHER_FILTERS, useCategoryTools } from './structured';
 import type { FoundBy } from './tool-words';
 
 /* what a tool does and the words it is found by, under its name */
@@ -37,39 +37,22 @@ export const ToolSaid = ({
   </div>
 );
 
-const Group = ({
-  group,
-  open,
-  toggle,
-  children,
-}: {
-  group: ToolGroup;
-  open: boolean;
-  toggle: () => void;
-  children: VNode[];
-}): VNode => (
-  <section class="st-group" data-purpose={group.id}>
-    <button type="button" class="st-group-head" aria-expanded={open} onClick={toggle}>
-      <span class={'tw' + (open ? ' open' : '')}>{ico('chev')}</span>
-      <span class="st-group-name">{group.name}</span>
-      <span class="st-group-about">{group.about}</span>
-      <span class="st-group-count">{`${String(group.on)} of ${String(group.rows.length)} on`}</span>
-      {open ? '' : <span class="st-group-tools">{namesOf(group.rows)}</span>}
-    </button>
-    {open ? <div class="st-group-rows">{children}</div> : ''}
-  </section>
-);
-
-export const StructuredTools = (props: {
-  rows: readonly SettingRow[];
+/* The page of a category, the same for every one of them: what it is about, a field that finds its tools, the filters, and
+   its tools. */
+export const CategoryTools = (props: {
+  category: ToolGroup;
   /* draws a row, with what is typed here and what a click on one of its words does */
   draw: (row: SettingRow, sought: string, seek: (word: string) => void) => VNode;
 }): VNode => {
-  const { sought, seek, groups, narrowed, others, count, chosen, filter, isOpen, toggle, clear } =
-    useStructuredTools(props);
+  const { category } = props;
+  const { sought, seek, rows, narrowed, chosen, filter, clear } = useCategoryTools(props);
 
   return (
-    <div class="st-structured">
+    <div class="st-structured" data-category={category.id}>
+      <div class="st-category">
+        <span>{category.about}</span>
+        <span class="st-category-count">{`${String(category.on)} of ${String(category.rows.length)} on`}</span>
+      </div>
       <input
         class="in"
         id="st-tools-q"
@@ -77,8 +60,8 @@ export const StructuredTools = (props: {
         autocomplete="off"
         data-1p-ignore
         data-lpignore="true"
-        placeholder="What do you want to do? Try roadmap, map, C# or .md"
-        aria-label="Find a tool by what you want to do"
+        placeholder="Find a tool by its name, what it does or its files"
+        aria-label={`Find a tool of ${category.name}`}
         value={sought}
         onInput={event => {
           seek(event.currentTarget.value);
@@ -101,7 +84,7 @@ export const StructuredTools = (props: {
         {narrowed ? (
           <>
             <span class="st-found-count" role="status">
-              {`${String(count)} ${count === 1 ? 'tool' : 'tools'}`}
+              {`${String(rows.length)} ${rows.length === 1 ? 'tool' : 'tools'}`}
             </span>
             <button type="button" class="st-chip st-clear" onClick={clear}>
               Show all
@@ -111,27 +94,27 @@ export const StructuredTools = (props: {
           ''
         )}
       </div>
-      {groups.map(group => (
-        <Group
-          key={group.id}
-          group={group}
-          open={isOpen(group.id)}
-          toggle={() => {
-            toggle(group.id);
-          }}
-        >
-          {group.rows.map(row => props.draw(row, sought, seek))}
-        </Group>
-      ))}
-      {groups.length ? '' : <div class="hint">No tool fits this. Try another word, or fewer filters.</div>}
-      {others.length && !narrowed ? (
-        <section class="st-group">
-          <h3 class="st-group-title">Where tools come from</h3>
-          {others.map(row => props.draw(row, '', seek))}
-        </section>
+      {rows.length ? (
+        <div>{rows.map(row => props.draw(row, sought, seek))}</div>
       ) : (
-        ''
+        <div class="hint">
+          {`No tool of ${category.name} fits this. Try another word or fewer filters, or Search settings, which finds the tools of every category.`}
+        </div>
       )}
     </div>
   );
 };
+
+/* What the page Tools itself keeps where each category has a page of its own: the rows that are no tool's. */
+export const ToolPlaces = ({
+  rows,
+  draw,
+}: {
+  rows: readonly SettingRow[];
+  draw: (row: SettingRow) => VNode;
+}): VNode => (
+  <section>
+    <h3 class="st-places-title">Where tools come from</h3>
+    {rows.map(draw)}
+  </section>
+);
