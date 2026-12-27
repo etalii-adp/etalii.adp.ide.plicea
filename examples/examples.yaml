@@ -135,3 +135,11 @@ examples:
     parts: [ Building model, Requirements, Cascading dependencies, Knowledge table ]
     summary: Specify and plan · 1 area, 4 items
     branch: main
+  - id: busy-doing-nothing
+    field: software
+    folder: busy-doing-nothing
+    about: Why a build of 18 minutes takes 46, unfolded.
+    icon: hourglass
+    parts: [ GitHub Actions workflows, Knowledge table, Causal loops, Visualized loops ]
+    summary: Knowledge and delivery · 2 areas, 4 items
+    branch: main

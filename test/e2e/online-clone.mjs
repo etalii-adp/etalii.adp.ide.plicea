@@ -380,6 +380,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'The red curtain',
       'Do not touch',
       'Just one wall',
+      'Busy doing nothing',
     ],
     'the examples offered',
   );

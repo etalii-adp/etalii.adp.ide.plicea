@@ -8,6 +8,7 @@ import {
   AI_ACT,
   AI_WAVE,
   EVERYONE_IS_RIGHT,
+  BUSY,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -61,6 +62,7 @@ test('the examples hold their thirty-one knowledge tables, each an element of it
     [ONE_SUBSTATION, 'north-hyde/who-knew-what.adp', 'Who knew what'],
     [RED_CURTAIN, 'understanding/why-is-this-file-here.adp', 'Why is this file here'],
     [ONE_WALL, 'one-wall/does-it-still-hold.adp', 'Does it still hold'],
+    [BUSY, 'thinking/what-github-wrote-down.adp', 'What GitHub wrote down'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

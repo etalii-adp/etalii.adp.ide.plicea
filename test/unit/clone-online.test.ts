@@ -121,6 +121,7 @@ before(async () => {
       'examples/the-red-curtain',
       'examples/do-not-touch',
       'examples/just-one-wall',
+      'examples/busy-doing-nothing',
     ],
     commit: published,
     userPortal: '../',

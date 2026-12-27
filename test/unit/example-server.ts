@@ -119,6 +119,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/the-red-curtain',
       'examples/do-not-touch',
       'examples/just-one-wall',
+      'examples/busy-doing-nothing',
     ],
     commit: '',
     userPortal: '../',
