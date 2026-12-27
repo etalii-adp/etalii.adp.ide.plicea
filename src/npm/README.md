@@ -32,7 +32,7 @@ Started from npm, the app is not packaged: `main.mjs` finds the program in `prog
 
 ## In the workflows
 
-- On every pull request and every change to `develop`, the `npm` job of `outputs.yml` builds, packs, runs the smoke test under `xvfb-run`, runs `publish.mjs --dry-run`, and keeps the packed files as the artifact `npm-packages`.
+- In the merge queue and on every change to `develop`, the `npm` job of `outputs.yml` builds, packs, runs the smoke test under `xvfb-run`, runs `publish.mjs --dry-run`, and keeps the packed files as the artifact `npm-packages`.
 - On a tag `vX.Y.Z`, the `npm` job of `release.yml` publishes that artifact once the GitHub release is made. A release goes under the dist-tag `latest`, a preview (`-preview.N`) under `next`. While a package has nothing but its placeholder under `latest`, a preview goes under `latest` instead, so `npx @etalii/plicea` works before the first release. A version already on npm is left alone, so a release can be run again.
 - It publishes with npm's trusted publishing: the job's OIDC token (`id-token: write`) is what npm trusts, for the workflow `release.yml` of this repository, so no npm token is a secret of the repository, and every version carries its provenance, which npm shows on the package's page.
 
