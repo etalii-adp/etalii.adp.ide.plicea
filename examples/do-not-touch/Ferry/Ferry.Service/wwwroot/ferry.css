@@ -1,0 +1,22 @@
+body {
+  background: #0c2436;
+  color: #f4efe2;
+  font: 1.25rem/1.6 system-ui, sans-serif;
+  margin: 3rem auto;
+  max-width: 40rem;
+}
+
+#board {
+  list-style: none;
+  padding: 0;
+}
+
+#board li {
+  border-bottom: 1px solid #ffffff30;
+  padding: 0.6rem 0;
+}
+
+#board .cancelled {
+  color: #ff8c69;
+  text-decoration: line-through;
+}

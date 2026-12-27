@@ -87,3 +87,11 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: do-not-touch
+    field: software
+    folder: do-not-touch
+    about: A codebase you inherit, and one line to leave alone.
+    icon: sailboat
+    parts: [ .NET solution, xUnit tests, Dependencies, Project canvases, Git History, Logbook ]
+    summary: Application · 3 areas, 1 .NET solution of 5 projects
+    branch: main

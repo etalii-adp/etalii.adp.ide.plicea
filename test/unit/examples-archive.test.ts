@@ -255,6 +255,7 @@ test('the New Project wizard’s examples are the working tree the archive holds
       ['future-generations', 'Future generations', 'main'],
       ['litter-in-deventer', 'Litter in Deventer', 'main'],
       ['shared-wheels', 'Shared wheels', 'main'],
+      ['do-not-touch', 'Do not touch', 'main'],
     ],
   );
   assert.ok(offers.every(offer => offer.about && offer.icon && offer.parts.length && offer.summary));
