@@ -376,6 +376,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'Shared wheels',
       'Still stuck',
       'Everyone is right',
+      'One substation',
     ],
     'the examples offered',
   );

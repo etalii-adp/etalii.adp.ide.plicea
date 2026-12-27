@@ -32,6 +32,7 @@ import {
   SHARED_WHEELS,
   STILL_STUCK,
   EVERYONE_IS_RIGHT,
+  ONE_SUBSTATION,
   typeOf,
   under,
 } from '../support/examples';
@@ -62,6 +63,7 @@ test('every example is a project that reads without an error, with the files a r
       SHARED_WHEELS,
       STILL_STUCK,
       EVERYONE_IS_RIGHT,
+      ONE_SUBSTATION,
       ...APPLICATIONS,
       KNOWLEDGE,
     ].sort(),

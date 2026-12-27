@@ -1,0 +1,43 @@
+{
+  "layers": [
+    {
+      "id": "246gtyty27ig59jpspkmxevjs",
+      "name": "Substation",
+      "colour": "red",
+      "data": "aqmamqmvu4w1opxgypjjsggi2",
+      "labels": true
+    },
+    {
+      "id": "0z8wfhxfp5nnlxwgoe0w7jjv3",
+      "name": "Terminals",
+      "colour": "blue",
+      "data": "dj8xsdbgo968kq6b86odou6si",
+      "labels": true
+    },
+    {
+      "id": "6yqo6mw9n9wxu1vtf1vlujqsz",
+      "name": "Stations",
+      "colour": "orange",
+      "data": "c67ufkcs2v7i3v9lvh76gz2ud",
+      "labels": true
+    },
+    {
+      "id": "5yelntjipqdiceob9udfhjgvx",
+      "name": "Hospital",
+      "colour": "teal",
+      "data": "6di2yiot4ztenmz0pkc6qazuj",
+      "labels": true
+    },
+    {
+      "id": "52qke51bdqbp29lp8pafyv8yz",
+      "name": "Data centres",
+      "colour": "purple",
+      "data": "0nnjkamb2qygm0t0uqqxdrczy"
+    }
+  ],
+  "at": [
+    -0.427,
+    51.4925
+  ],
+  "zoom": 14
+}

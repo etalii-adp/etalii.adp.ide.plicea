@@ -115,6 +115,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
       'examples/shared-wheels',
       'examples/still-stuck',
       'examples/everyone-is-right',
+      'examples/one-substation',
     ],
     commit: '',
     userPortal: '../',

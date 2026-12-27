@@ -117,6 +117,7 @@ before(async () => {
       'examples/shared-wheels',
       'examples/still-stuck',
       'examples/everyone-is-right',
+      'examples/one-substation',
     ],
     commit: published,
     userPortal: '../',
