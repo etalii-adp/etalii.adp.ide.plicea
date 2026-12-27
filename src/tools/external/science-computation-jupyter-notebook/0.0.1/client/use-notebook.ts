@@ -51,8 +51,6 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
   const column = useRef<HTMLDivElement>(null);
   /* where what is being dragged would land, while it is dragged over the cells: a line is drawn there */
   const [landing, land] = useState<number | null>(null);
-  /* the running of the notebook's cells (run-cells.ts), drawn again whenever it changes */
-  const session = useSession(item.id);
   /* an entry dragged from the Toolbox follows the pointer, and the document area is marked while it is over it; a drag
      ended with Escape leaves the area unmarked, so the next move of the pointer takes the line away */
   useEffect(() => {
@@ -83,6 +81,7 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
     };
   }, []);
   const read = doc ? readOf(doc.text) : null;
+  const session = useSession(shown, read?.notebook);
 
   /* what is wrong is listed in the Problems while the notebook shows; picking one there chooses its cell */
   const findings = read?.findings ?? [];
@@ -679,6 +678,7 @@ export function useNotebook(shown: NotebookShown): DrawnNotebook {
     land,
     running: session.now,
     runActions: running.actions,
+    pickKernel: running.pick,
     menu,
     click,
     enter,

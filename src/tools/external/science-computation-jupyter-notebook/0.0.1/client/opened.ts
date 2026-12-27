@@ -138,6 +138,7 @@ export type DrawnNotebook =
       land: Dispatch<StateUpdater<number | null>>;
       running: RunState;
       runActions: () => MenuEntry[];
+      pickKernel: (x: number, y: number) => void;
       menu: (event: MouseEvent, cell?: Cell) => void;
       click: (event: MouseEvent, cell: Cell) => void;
       enter: (key: string) => void;

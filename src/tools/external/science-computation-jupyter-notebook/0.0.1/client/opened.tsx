@@ -281,7 +281,7 @@ export const Notebook = (props: NotebookShown): VNode => {
           <span class="jn-dim">
             nbformat {notebook.major ?? '?'}.{notebook.minor ?? '?'}
           </span>
-          <RunBar running={f.running} runActions={f.runActions} locked={f.locked} />
+          <RunBar running={f.running} runActions={f.runActions} pickKernel={f.pickKernel} locked={f.locked} />
         </div>
         {read.notebook.fault ? (
           <div class="jn-broken">
