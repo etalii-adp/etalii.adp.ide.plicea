@@ -3,22 +3,9 @@
 import { isIP } from 'node:net';
 import { RegExpParser, visitRegExpAST } from '@eslint-community/regexpp';
 import { analyse } from 'scslre';
-
-/* The regular expression a node writes: a literal, or RegExp called with texts alone. */
-function expressionOf(node) {
-  if (node.type === 'Literal') {
-    return node.regex && { source: node.regex.pattern, flags: node.regex.flags };
-  }
-  const [source, flags] = node.arguments;
-  const isText = one => one?.type === 'Literal' && typeof one.value === 'string';
-  if (node.callee.type !== 'Identifier' || node.callee.name !== 'RegExp' || !isText(source)) {
-    return undefined;
-  }
-  if (flags && !isText(flags)) {
-    return undefined;
-  }
-  return { source: source.value, flags: flags?.value ?? '' };
-}
+import { securityRules } from './lint-rules-security.mjs';
+import { expressionOf, isSaid } from './lint-rules-shared.mjs';
+import { slipRules } from './lint-rules-slips.mjs';
 
 /* How a regular expression goes back over its text more than once, or nothing: `exponential` or `polynomial`. */
 export function slowness(expression) {
@@ -119,10 +106,7 @@ const noFixedAddress = {
       if (!isIP(address) || (bits !== undefined && !/^\d{1,3}$/.test(bits)) || SAYS_NO_NETWORK.test(address)) {
         return;
       }
-      const isSaid = context.sourceCode
-        .getAllComments()
-        .some(one => one.loc.start.line === node.loc.start.line && /\bNOSONAR\b\W+\w/.test(one.value));
-      if (!isSaid) {
+      if (!isSaid(context, node)) {
         context.report({ node, message: 'Take this address from a setting, or say with NOSONAR why it stands here.' });
       }
     },
@@ -334,6 +318,8 @@ const documentedExports = {
 export default {
   meta: { name: 'plicea' },
   rules: {
+    ...securityRules,
+    ...slipRules,
     'callback-takes-its-own': callbackTakesItsOwn,
     'clear-anchors': clearAnchors,
     'documented-exports': documentedExports,

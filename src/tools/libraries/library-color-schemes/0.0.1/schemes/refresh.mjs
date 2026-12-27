@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { programOf } from '../../../../../../scripts/programs.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [idea, rust] = process.argv.slice(2);
@@ -38,9 +39,10 @@ const ADDED = [
 /* the keys of the languages, of those every language shares, and of the default text */
 const wanted = key => /^(?:TEXT$|DEFAULT_|CSS\.|HTML_|JS\.|TS\.|JSON\.|YAML_|PY\.|SQL_|org\.rust\.)/.test(key);
 
+const { command: git } = programOf('git');
 const read = (clone, path) =>
-  execFileSync('git', ['show', `HEAD:${path}`], { cwd: clone, encoding: 'utf8', maxBuffer: 1 << 26 });
-const commitOf = clone => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: clone, encoding: 'utf8' }).trim();
+  execFileSync(git, ['show', `HEAD:${path}`], { cwd: clone, encoding: 'utf8', maxBuffer: 1 << 26 });
+const commitOf = clone => execFileSync(git, ['rev-parse', 'HEAD'], { cwd: clone, encoding: 'utf8' }).trim();
 
 /* the reader of the format, as the tool has it */
 const out = mkdtempSync(join(tmpdir(), 'schemes-'));

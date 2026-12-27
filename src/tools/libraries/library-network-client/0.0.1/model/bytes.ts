@@ -37,7 +37,7 @@ export function toBase64(bytes: Uint8Array): string {
 export function asText(bytes: Uint8Array): string | undefined {
   try {
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    // oxlint-disable-next-line no-control-regex -- a control character is what tells bytes from a text
+    /* a control character is what tells bytes from a text */
     return /[\u0000-\u0008\u000e-\u001a\u001c-\u001f]/.test(text) ? undefined : text;
   } catch {
     return undefined;

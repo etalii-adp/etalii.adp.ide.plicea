@@ -7,7 +7,7 @@
 import { present } from '../../../../../core/platform/present';
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import type { Atom, Bond, Molecule, Structure } from './model';
-import type { Attribute, CmlMolecule, Span } from './read';
+import { CML_NAMESPACE, type Attribute, type CmlMolecule, type Span } from './read';
 
 /* what replaces the text from start up to end */
 export interface Splice {
@@ -120,7 +120,7 @@ export function moleculeXml(molecule: Molecule, indent = '', step = '  ', eol = 
 /** A whole CML file of a structure. */
 export function cmlOf(structure: Structure): string {
   const body = structure.molecules.map(molecule => moleculeXml(molecule, '  ', '  ', '\n')).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<cml xmlns="${'http://www.xml-cml.org/schema'}">\n${body ? body + '\n' : ''}</cml>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<cml xmlns="${CML_NAMESPACE}">\n${body ? body + '\n' : ''}</cml>\n`;
 }
 
 /* The splices that set attributes of a start tag to what they are now: one that is written and changed has its value

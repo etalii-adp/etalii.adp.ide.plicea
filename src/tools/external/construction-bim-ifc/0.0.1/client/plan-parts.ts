@@ -45,10 +45,20 @@ export function ghostOf(entry: string, kind: KindName, at: Vec2): Vec2[] {
     [x + from, y + half],
   ];
 }
+/* the steps of the grid in metres, each with the number of steps from one strong line to the next */
+const STEPS = [
+  { step: 0.1, every: 10 },
+  { step: 0.5, every: 2 },
+  { step: 1, every: 10 },
+  { step: 5, every: 2 },
+  { step: 10, every: 10 },
+  { step: 50, every: 2 },
+  { step: 100, every: 10 },
+];
 /* the lines of the grid: a step that is a hand wide on the screen at most */
 export const gridFor = (k: number): { step: number; strong: number } => {
-  const step = [0.1, 0.5, 1, 5, 10, 50, 100].find(one => one * k >= 9) ?? 500;
-  return { step, strong: step * (step === 0.1 || step === 1 || step === 10 || step === 100 ? 10 : 2) };
+  const { step, every } = STEPS.find(one => one.step * k >= 9) ?? { step: 500, every: 2 };
+  return { step, strong: step * every };
 };
 export const fitted = (
   box: { least: Vec2; most: Vec2 } | undefined,

@@ -40,7 +40,7 @@ export async function putProgram(programs: string, folder: string, files: readon
       await mkdir(dirname(to), { recursive: true });
       await writeFile(to, file.bytes);
       if (file.runs) {
-        await chmod(to, 0o755);
+        await chmod(to, 0o700);
       }
     }
     await rm(final, { recursive: true, force: true });

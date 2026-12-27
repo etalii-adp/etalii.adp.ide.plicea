@@ -43,8 +43,13 @@ function styled(codes: string, now: { colour: string; bold: boolean }): { colour
   return next;
 }
 
-// oxlint-disable-next-line no-control-regex -- the escape character is what an escape code begins with
-const ESCAPE = /\u001b(?:\[([\d;]*)m|\[[\d;?]*[A-Za-z]|\][^\u0007\u001b]*(?:\u0007|\u001b\\)|[()][A-Z0-9]|[=>])/g;
+/* an escape code: a colour, another command of the screen, a title of the window, or a choice of characters or keys.
+   The escape character that begins each and the bell that may end a title are written as what they are */
+const [ESC, BELL] = ['\u001b', '\u0007'];
+const ESCAPE = new RegExp(
+  String.raw`${ESC}(?:\[([\d;]*)m|\[[\d;?]*[A-Za-z]|\][^${BELL}${ESC}]*(?:${BELL}|${ESC}\\)|[()][A-Z0-9]|[=>])`,
+  'g',
+);
 
 /* where in a file: (12,5) as MSBuild and tsc write it, :12:5 as most do, :line 12 as .NET's stack traces, and
    ", line 12 as Python's */
