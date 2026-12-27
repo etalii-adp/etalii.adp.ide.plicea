@@ -63,3 +63,11 @@ examples:
     parts: [ Knowledge tables, Dependency graph, Maps and map data, Scribbles, Linked items ]
     summary: Knowledge and maps · 1 area, 10 items
     branch: main
+  - id: future-generations
+    field: think
+    folder: future-generations
+    about: Where one euro does the most for later lives.
+    icon: bulb
+    parts: [ Knowledge tables, Jupyter notebook, Maps and map data, Causal loops, Dependency graph, Report ]
+    summary: Knowledge management · 1 area, 9 items
+    branch: main

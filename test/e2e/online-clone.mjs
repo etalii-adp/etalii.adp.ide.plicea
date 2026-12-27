@@ -351,6 +351,7 @@ export async function onlineWizard(context, site, newPage, stand) {
       'The AI wave',
       'AI Act check',
       'One ocean',
+      'Future generations',
     ],
     'the examples offered',
   );

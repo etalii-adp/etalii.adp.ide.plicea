@@ -1,0 +1,514 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Description>Where one euro does the most for those who come after us</Description>
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="Rows">
+      <ConnectionProperties>
+        <DataProvider>XML</DataProvider>
+        <ConnectString/>
+      </ConnectionProperties>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Returns">
+      <Query>
+        <DataSourceName>Rows</DataSourceName>
+        <CommandText>&lt;Query&gt;
+  &lt;XmlData&gt;
+    &lt;Rows&gt;
+      &lt;Row Investment=&quot;Care for mothers and newborns&quot; Back=&quot;87&quot; /&gt;
+      &lt;Row Investment=&quot;Better teaching in primary school&quot; Back=&quot;65&quot; /&gt;
+      &lt;Row Investment=&quot;Bed nets against malaria&quot; Back=&quot;48&quot; /&gt;
+      &lt;Row Investment=&quot;Research on better crops&quot; Back=&quot;33&quot; /&gt;
+      &lt;Row Investment=&quot;Extra nutrients in pregnancy&quot; Back=&quot;24&quot; /&gt;
+      &lt;Row Investment=&quot;Preventing heart disease&quot; Back=&quot;23&quot; /&gt;
+      &lt;Row Investment=&quot;Keeping warming below 2 °C&quot; Back=&quot;10&quot; /&gt;
+      &lt;Row Investment=&quot;Research and innovation&quot; Back=&quot;5.3&quot; /&gt;
+      &lt;Row Investment=&quot;Children's health and school&quot; Back=&quot;5&quot; /&gt;
+      &lt;Row Investment=&quot;Training and support for adults&quot; Back=&quot;1&quot; /&gt;
+    &lt;/Rows&gt;
+  &lt;/XmlData&gt;
+  &lt;ElementPath&gt;Rows {}/Row {@Investment(String), @Back(Decimal)}&lt;/ElementPath&gt;
+&lt;/Query&gt;</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Investment">
+          <DataField>Investment</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Back">
+          <DataField>Back</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="Runs">
+      <Query>
+        <DataSourceName>Rows</DataSourceName>
+        <CommandText>&lt;Query&gt;
+  &lt;XmlData&gt;
+    &lt;Rows&gt;
+      &lt;Row Question=&quot;Whole world&quot; Children=&quot;100&quot; Research=&quot;0&quot; /&gt;
+      &lt;Row Question=&quot;Studies ÷ 4&quot; Children=&quot;89&quot; Research=&quot;11&quot; /&gt;
+      &lt;Row Question=&quot;Rich country&quot; Children=&quot;0&quot; Research=&quot;99&quot; /&gt;
+    &lt;/Rows&gt;
+  &lt;/XmlData&gt;
+  &lt;ElementPath&gt;Rows {}/Row {@Question(String), @Children(Decimal), @Research(Decimal)}&lt;/ElementPath&gt;
+&lt;/Query&gt;</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Question">
+          <DataField>Question</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Children">
+          <DataField>Children</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="Research">
+          <DataField>Research</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Textbox Name="Textbox1">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Where does one euro do the most?</Value>
+                    <Style>
+                      <FontSize>24pt</FontSize>
+                      <FontWeight>Bold</FontWeight>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style/>
+              </Paragraph>
+            </Paragraphs>
+            <Top>0cm</Top>
+            <Left>0cm</Left>
+            <Height>1.27cm</Height>
+            <Width>26.882cm</Width>
+            <Style>
+              <PaddingLeft>2pt</PaddingLeft>
+              <PaddingRight>2pt</PaddingRight>
+              <PaddingTop>2pt</PaddingTop>
+              <PaddingBottom>2pt</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Textbox Name="Textbox3">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>This suggests that children in poorer countries come first. In a rich country it is research, and nothing works without trust.</Value>
+                    <Style>
+                      <FontSize>13pt</FontSize>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style/>
+              </Paragraph>
+            </Paragraphs>
+            <Top>1.411cm</Top>
+            <Left>0cm</Left>
+            <Height>1.411cm</Height>
+            <Width>26.882cm</Width>
+            <Style>
+              <PaddingLeft>2pt</PaddingLeft>
+              <PaddingRight>2pt</PaddingRight>
+              <PaddingTop>2pt</PaddingTop>
+              <PaddingBottom>2pt</PaddingBottom>
+            </Style>
+          </Textbox>
+          <Chart Name="Chart1">
+            <ChartCategoryHierarchy>
+              <ChartMembers>
+                <ChartMember>
+                  <Group Name="Chart1_Category">
+                    <GroupExpressions>
+                      <GroupExpression>=Fields!Investment.Value</GroupExpression>
+                    </GroupExpressions>
+                  </Group>
+                  <Label>=Fields!Investment.Value</Label>
+                </ChartMember>
+              </ChartMembers>
+            </ChartCategoryHierarchy>
+            <ChartSeriesHierarchy>
+              <ChartMembers>
+                <ChartMember>
+                  <Label>€1 gives back</Label>
+                </ChartMember>
+              </ChartMembers>
+            </ChartSeriesHierarchy>
+            <ChartData>
+              <ChartSeriesCollection>
+                <ChartSeries Name="Series1">
+                  <ChartDataPoints>
+                    <ChartDataPoint>
+                      <ChartDataPointValues>
+                        <Y>=Sum(Fields!Back.Value)</Y>
+                      </ChartDataPointValues>
+                      <ChartDataLabel>
+                        <Style>
+                          <FontSize>8pt</FontSize>
+                          <Color>#4a5160</Color>
+                        </Style>
+                        <Visible>true</Visible>
+                        <UseValueAsLabel>true</UseValueAsLabel>
+                      </ChartDataLabel>
+                      <Style>
+                        <Color>#3574f0</Color>
+                      </Style>
+                      <ChartMarker>
+                        <Style/>
+                      </ChartMarker>
+                    </ChartDataPoint>
+                  </ChartDataPoints>
+                  <Type>Bar</Type>
+                  <Style/>
+                  <ValueAxisName>Primary</ValueAxisName>
+                  <CategoryAxisName>Primary</CategoryAxisName>
+                </ChartSeries>
+              </ChartSeriesCollection>
+            </ChartData>
+            <ChartAreas>
+              <ChartArea Name="Default">
+                <ChartCategoryAxes>
+                  <ChartAxis Name="Primary">
+                    <Style>
+                      <FontSize>8pt</FontSize>
+                      <Color>#4a5160</Color>
+                    </Style>
+                    <ChartAxisTitle>
+                      <Caption/>
+                      <Style>
+                        <FontSize>8pt</FontSize>
+                        <Color>#4a5160</Color>
+                      </Style>
+                    </ChartAxisTitle>
+                    <ChartMajorGridLines>
+                      <Enabled>False</Enabled>
+                    </ChartMajorGridLines>
+                    <ChartMajorTickMarks>
+                      <Enabled>False</Enabled>
+                    </ChartMajorTickMarks>
+                  </ChartAxis>
+                </ChartCategoryAxes>
+                <ChartValueAxes>
+                  <ChartAxis Name="Primary">
+                    <Style>
+                      <FontSize>8pt</FontSize>
+                      <Color>#4a5160</Color>
+                    </Style>
+                    <ChartAxisTitle>
+                      <Caption/>
+                      <Style>
+                        <FontSize>8pt</FontSize>
+                        <Color>#4a5160</Color>
+                      </Style>
+                    </ChartAxisTitle>
+                    <ChartMajorGridLines>
+                      <Enabled>True</Enabled>
+                      <Style>
+                        <Border>
+                          <Color>#e3e6ea</Color>
+                        </Border>
+                      </Style>
+                    </ChartMajorGridLines>
+                    <ChartMajorTickMarks>
+                      <Enabled>False</Enabled>
+                    </ChartMajorTickMarks>
+                  </ChartAxis>
+                </ChartValueAxes>
+                <Style/>
+              </ChartArea>
+            </ChartAreas>
+            <ChartLegends>
+              <ChartLegend Name="Default">
+                <Style>
+                  <FontSize>8pt</FontSize>
+                  <Color>#4a5160</Color>
+                </Style>
+                <Position>RightTop</Position>
+                <Layout>Column</Layout>
+                <Hidden>true</Hidden>
+              </ChartLegend>
+            </ChartLegends>
+            <ChartTitles>
+              <ChartTitle Name="Default">
+                <Caption>What €1 gives back</Caption>
+                <Style>
+                  <FontSize>11pt</FontSize>
+                  <FontWeight>Bold</FontWeight>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+                <Position>TopLeft</Position>
+              </ChartTitle>
+            </ChartTitles>
+            <DataSetName>Returns</DataSetName>
+            <Top>3.246cm</Top>
+            <Left>0cm</Left>
+            <Height>12.524cm</Height>
+            <Width>14.111cm</Width>
+            <Style>
+              <FontFamily>Arial</FontFamily>
+            </Style>
+          </Chart>
+          <Chart Name="Chart2">
+            <ChartCategoryHierarchy>
+              <ChartMembers>
+                <ChartMember>
+                  <Group Name="Chart2_Category">
+                    <GroupExpressions>
+                      <GroupExpression>=Fields!Question.Value</GroupExpression>
+                    </GroupExpressions>
+                  </Group>
+                  <Label>=Fields!Question.Value</Label>
+                </ChartMember>
+              </ChartMembers>
+            </ChartCategoryHierarchy>
+            <ChartSeriesHierarchy>
+              <ChartMembers>
+                <ChartMember>
+                  <Label>Children, poorer countries</Label>
+                </ChartMember>
+                <ChartMember>
+                  <Label>Research</Label>
+                </ChartMember>
+              </ChartMembers>
+            </ChartSeriesHierarchy>
+            <ChartData>
+              <ChartSeriesCollection>
+                <ChartSeries Name="Children_poorer_countries">
+                  <ChartDataPoints>
+                    <ChartDataPoint>
+                      <ChartDataPointValues>
+                        <Y>=Sum(Fields!Children.Value)</Y>
+                      </ChartDataPointValues>
+                      <ChartDataLabel>
+                        <Style>
+                          <FontSize>8pt</FontSize>
+                          <Color>#4a5160</Color>
+                        </Style>
+                        <Visible>true</Visible>
+                        <UseValueAsLabel>true</UseValueAsLabel>
+                      </ChartDataLabel>
+                      <Style>
+                        <Color>#e08855</Color>
+                      </Style>
+                      <ChartMarker>
+                        <Style/>
+                      </ChartMarker>
+                    </ChartDataPoint>
+                  </ChartDataPoints>
+                  <Type>Column</Type>
+                  <Style/>
+                  <ValueAxisName>Primary</ValueAxisName>
+                  <CategoryAxisName>Primary</CategoryAxisName>
+                </ChartSeries>
+                <ChartSeries Name="Research">
+                  <ChartDataPoints>
+                    <ChartDataPoint>
+                      <ChartDataPointValues>
+                        <Y>=Sum(Fields!Research.Value)</Y>
+                      </ChartDataPointValues>
+                      <ChartDataLabel>
+                        <Style>
+                          <FontSize>8pt</FontSize>
+                          <Color>#4a5160</Color>
+                        </Style>
+                        <Visible>true</Visible>
+                        <UseValueAsLabel>true</UseValueAsLabel>
+                      </ChartDataLabel>
+                      <Style>
+                        <Color>#3574f0</Color>
+                      </Style>
+                      <ChartMarker>
+                        <Style/>
+                      </ChartMarker>
+                    </ChartDataPoint>
+                  </ChartDataPoints>
+                  <Type>Column</Type>
+                  <Style/>
+                  <ValueAxisName>Primary</ValueAxisName>
+                  <CategoryAxisName>Primary</CategoryAxisName>
+                </ChartSeries>
+              </ChartSeriesCollection>
+            </ChartData>
+            <ChartAreas>
+              <ChartArea Name="Default">
+                <ChartCategoryAxes>
+                  <ChartAxis Name="Primary">
+                    <Style>
+                      <FontSize>8pt</FontSize>
+                      <Color>#4a5160</Color>
+                    </Style>
+                    <ChartAxisTitle>
+                      <Caption/>
+                      <Style>
+                        <FontSize>8pt</FontSize>
+                        <Color>#4a5160</Color>
+                      </Style>
+                    </ChartAxisTitle>
+                    <ChartMajorGridLines>
+                      <Enabled>False</Enabled>
+                    </ChartMajorGridLines>
+                    <ChartMajorTickMarks>
+                      <Enabled>False</Enabled>
+                    </ChartMajorTickMarks>
+                  </ChartAxis>
+                </ChartCategoryAxes>
+                <ChartValueAxes>
+                  <ChartAxis Name="Primary">
+                    <Style>
+                      <FontSize>8pt</FontSize>
+                      <Color>#4a5160</Color>
+                    </Style>
+                    <ChartAxisTitle>
+                      <Caption/>
+                      <Style>
+                        <FontSize>8pt</FontSize>
+                        <Color>#4a5160</Color>
+                      </Style>
+                    </ChartAxisTitle>
+                    <ChartMajorGridLines>
+                      <Enabled>True</Enabled>
+                      <Style>
+                        <Border>
+                          <Color>#e3e6ea</Color>
+                        </Border>
+                      </Style>
+                    </ChartMajorGridLines>
+                    <ChartMajorTickMarks>
+                      <Enabled>False</Enabled>
+                    </ChartMajorTickMarks>
+                  </ChartAxis>
+                </ChartValueAxes>
+                <Style/>
+              </ChartArea>
+            </ChartAreas>
+            <ChartLegends>
+              <ChartLegend Name="Default">
+                <Style>
+                  <FontSize>8pt</FontSize>
+                  <Color>#4a5160</Color>
+                </Style>
+                <Position>BottomLeft</Position>
+                <Layout>Row</Layout>
+              </ChartLegend>
+            </ChartLegends>
+            <ChartTitles>
+              <ChartTitle Name="Default">
+                <Caption>Who comes first, in % of 10,000 runs</Caption>
+                <Style>
+                  <FontSize>11pt</FontSize>
+                  <FontWeight>Bold</FontWeight>
+                  <TextAlign>Left</TextAlign>
+                </Style>
+                <Position>TopLeft</Position>
+              </ChartTitle>
+            </ChartTitles>
+            <DataSetName>Runs</DataSetName>
+            <Top>3.246cm</Top>
+            <Left>14.534cm</Left>
+            <Height>12.524cm</Height>
+            <Width>12.347cm</Width>
+            <Style>
+              <FontFamily>Arial</FontFamily>
+            </Style>
+          </Chart>
+          <Textbox Name="Textbox4">
+            <CanGrow>true</CanGrow>
+            <KeepTogether>true</KeepTogether>
+            <Paragraphs>
+              <Paragraph>
+                <TextRuns>
+                  <TextRun>
+                    <Value>Studies: see the table. The runs draw every return from its published range.</Value>
+                    <Style>
+                      <FontSize>9pt</FontSize>
+                    </Style>
+                  </TextRun>
+                </TextRuns>
+                <Style/>
+              </Paragraph>
+            </Paragraphs>
+            <Top>16.087cm</Top>
+            <Left>0cm</Left>
+            <Height>0.635cm</Height>
+            <Width>26.882cm</Width>
+            <Style>
+              <PaddingLeft>2pt</PaddingLeft>
+              <PaddingRight>2pt</PaddingRight>
+              <PaddingTop>2pt</PaddingTop>
+              <PaddingBottom>2pt</PaddingBottom>
+            </Style>
+          </Textbox>
+        </ReportItems>
+        <Height>18cm</Height>
+        <Style />
+      </Body>
+      <Width>26.882cm</Width>
+      <Page>
+        <PageFooter>
+          <Height>1cm</Height>
+          <PrintOnFirstPage>true</PrintOnFirstPage>
+          <PrintOnLastPage>true</PrintOnLastPage>
+          <ReportItems>
+            <Textbox Name="Textbox2">
+              <CanGrow>true</CanGrow>
+              <KeepTogether>true</KeepTogether>
+              <Paragraphs>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>=&quot;Page &quot; &amp; Globals!PageNumber &amp; &quot; of &quot; &amp; Globals!TotalPages</Value>
+                      <Style>
+                        <FontSize>8pt</FontSize>
+                        <Color>#6b7280</Color>
+                      </Style>
+                    </TextRun>
+                  </TextRuns>
+                  <Style>
+                    <TextAlign>Right</TextAlign>
+                  </Style>
+                </Paragraph>
+              </Paragraphs>
+              <Top>0.2cm</Top>
+              <Left>0cm</Left>
+              <Height>0.6cm</Height>
+              <Width>17cm</Width>
+              <Style>
+                <PaddingLeft>2pt</PaddingLeft>
+                <PaddingRight>2pt</PaddingRight>
+                <PaddingTop>2pt</PaddingTop>
+                <PaddingBottom>2pt</PaddingBottom>
+              </Style>
+            </Textbox>
+          </ReportItems>
+        </PageFooter>
+        <PageHeight>20.99cm</PageHeight>
+        <PageWidth>29.704cm</PageWidth>
+        <LeftMargin>1.411cm</LeftMargin>
+        <RightMargin>1.411cm</RightMargin>
+        <TopMargin>1.058cm</TopMargin>
+        <BottomMargin>0.847cm</BottomMargin>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <rd:ReportUnitType>Cm</rd:ReportUnitType>
+</Report>
+
