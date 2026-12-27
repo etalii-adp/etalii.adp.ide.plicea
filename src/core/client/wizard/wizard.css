@@ -754,6 +754,33 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px 8px;
 }
+/* the examples take the room that the rest of the step leaves, and scroll inside it once there are more of them: the
+   step itself does not scroll, however many examples there are. The list goes on to the end of the step, so that a row
+   that is cut off says that there is more; the pixel around it is for the line of the chosen one */
+.wz-body[data-at='size'] {
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wz-body[data-at='size'] > * {
+  flex: none;
+}
+.wz-body[data-at='size'] > .wz-exs {
+  flex: 0 1 auto;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+}
+.wz-exs > h4 {
+  flex: none;
+}
+.wz-body[data-at='size'] > .wz-exs > .wz-sizes {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: -1px -1px 0;
+  padding: 1px 1px 12px;
+}
 .wz-ex {
   border: 1px solid var(--ctl);
   border-radius: 8px;
@@ -1227,9 +1254,13 @@
   .wz-sizes {
     grid-template-columns: repeat(2, 1fr);
   }
-  .wz-body[data-at='recipes'] {
+  .wz-body[data-at='recipes'],
+  .wz-body[data-at='size'] {
     overflow: auto;
     display: block;
+  }
+  .wz-body[data-at='size'] > .wz-exs > .wz-sizes {
+    overflow: visible;
   }
   .wz-two {
     flex-direction: column;
