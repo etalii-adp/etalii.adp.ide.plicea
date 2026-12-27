@@ -3,7 +3,13 @@
    project property pages lay a project out. A field is set when it is left or its choice changes. Everything this
    draws is worked out in opened.ts (useNetProject). */
 import type { VNode } from 'preact';
-import { Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
+import {
+  AddButton,
+  CodeDesigner,
+  Note,
+  RemoveButton,
+  Listing,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { RunBar } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import {
   IMPLICIT_USINGS,
@@ -194,147 +200,141 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
   return (
     <>
       <h3>NuGet packages</h3>
-      {project.packages.length ? (
-        <table class="grid net-grid">
-          <thead>
-            <tr>
-              <th>Package</th>
-              <th>Version</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {project.packages.map(one => (
-              <tr key={one.name}>
-                <td>{one.name}</td>
-                <td>
-                  <input
-                    class="in"
-                    aria-label={`Version of ${one.name}`}
-                    value={one.version ?? ''}
-                    placeholder="Set centrally"
-                    disabled={p.locked}
-                    onChange={event => {
-                      p.setVersion(one.name, event.currentTarget.value);
-                    }}
-                  />
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={p.locked}
-                    onClick={() => {
-                      p.removePackage(one.name);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+      <Listing columns={['name', 'value', 'act']}>
+        {project.packages.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Version</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="net-none">No packages.</p>
-      )}
-      <form
-        class="net-add"
-        onSubmit={event => {
-          event.preventDefault();
-          p.addPackage(name, version);
-          setName('');
-          setVersion('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Package id"
-          placeholder="Package id, as Serilog"
-          value={name}
-          disabled={p.locked}
-          onInput={event => {
-            setName(event.currentTarget.value);
-          }}
-        />
-        <input
-          class="in"
-          aria-label="Package version"
-          placeholder="Version"
-          value={version}
-          disabled={p.locked}
-          onInput={event => {
-            setVersion(event.currentTarget.value);
-          }}
-        />
-        <button type="submit" class="btn" disabled={p.locked || !name.trim()}>
-          Add Package
-        </button>
-      </form>
-      <h3>Project references</h3>
-      {project.projects.length ? (
-        <table class="grid net-grid">
-          <tbody>
-            {project.projects.map(one => (
-              <tr key={one.path}>
-                <td>
-                  <button
-                    type="button"
-                    class="lnk"
-                    onClick={() => {
-                      p.openReference(one.path);
-                    }}
-                  >
-                    {one.path}
-                  </button>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={p.locked}
-                    onClick={() => {
-                      p.removeReference(one.path);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="net-none">No project references.</p>
-      )}
-      <form
-        class="net-add"
-        onSubmit={event => {
-          event.preventDefault();
-          p.addReference(chosen);
-          choose('');
-        }}
-      >
-        <select
-          class="in"
-          aria-label="Project to reference"
-          value={chosen}
-          disabled={p.locked || !p.referable.length}
-          onChange={event => {
-            choose(event.currentTarget.value);
+            </thead>
+            <tbody>
+              {project.packages.map(one => (
+                <tr key={one.name}>
+                  <td>{one.name}</td>
+                  <td>
+                    <input
+                      class="in"
+                      aria-label={`Version of ${one.name}`}
+                      value={one.version ?? ''}
+                      placeholder="Set centrally"
+                      disabled={p.locked}
+                      onChange={event => {
+                        p.setVersion(one.name, event.currentTarget.value);
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={one.name}
+                      disabled={p.locked}
+                      remove={() => {
+                        p.removePackage(one.name);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>No packages.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            p.addPackage(name, version);
+            setName('');
+            setVersion('');
           }}
         >
-          <option value="">{p.referable.length ? 'Choose a project' : 'No other projects in the hierarchy'}</option>
-          {p.referable.map(one => (
-            <option key={one.item.id} value={one.address}>
-              {one.item.name} ({one.address})
-            </option>
-          ))}
-        </select>
-        <button type="submit" class="btn" disabled={p.locked || !chosen}>
-          Add Reference
-        </button>
-      </form>
+          <input
+            class="in"
+            aria-label="Package id"
+            placeholder="Package id, as Serilog"
+            value={name}
+            disabled={p.locked}
+            onInput={event => {
+              setName(event.currentTarget.value);
+            }}
+          />
+          <input
+            class="in"
+            aria-label="Package version"
+            placeholder="Version"
+            value={version}
+            disabled={p.locked}
+            onInput={event => {
+              setVersion(event.currentTarget.value);
+            }}
+          />
+          <AddButton what="package" disabled={p.locked || !name.trim()} />
+        </form>
+      </Listing>
+      <h3>Project references</h3>
+      <Listing columns={['value', 'act']}>
+        {project.projects.length ? (
+          <table class="grid cd-grid">
+            <tbody>
+              {project.projects.map(one => (
+                <tr key={one.path}>
+                  <td>
+                    <button
+                      type="button"
+                      class="lnk"
+                      onClick={() => {
+                        p.openReference(one.path);
+                      }}
+                    >
+                      {one.path}
+                    </button>
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={one.path}
+                      disabled={p.locked}
+                      remove={() => {
+                        p.removeReference(one.path);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>No project references.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            p.addReference(chosen);
+            choose('');
+          }}
+        >
+          <select
+            class="in"
+            aria-label="Project to reference"
+            value={chosen}
+            disabled={p.locked || !p.referable.length}
+            onChange={event => {
+              choose(event.currentTarget.value);
+            }}
+          >
+            <option value="">{p.referable.length ? 'Choose a project' : 'No other projects in the hierarchy'}</option>
+            {p.referable.map(one => (
+              <option key={one.item.id} value={one.address}>
+                {one.item.name} ({one.address})
+              </option>
+            ))}
+          </select>
+          <AddButton what="reference" disabled={p.locked || !chosen} />
+        </form>
+      </Listing>
     </>
   );
 };
@@ -342,48 +342,38 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
 export const NetProject = (props: NetProjectShown): VNode => {
   const p = useNetProject(props);
   if (!p.project) {
-    return <div class="tool net"></div>;
+    return <div class="tool cd net"></div>;
   }
   return (
-    <div class="tool net">
-      <RunBar
-        runs={p.runs}
-        configurations={p.configurations}
-        configuration={p.configuration}
-        choose={p.chooseConfiguration}
-        runnable={p.runnable}
-        run={p.run}
-        debug={p.debug}
-      />
-      <TabStrip label="Project properties">
-        {PAGES.map(page => (
-          <Tab
-            key={page}
-            on={p.page === page}
-            choose={() => {
-              p.choosePage(page);
-            }}
-          >
-            {page}
-          </Tab>
-        ))}
-      </TabStrip>
-      <div class="scroll">
-        <div class="form">
-          {p.unreadable ? (
-            <p class="net-none">{p.unreadable} Open it as text to put it right.</p>
-          ) : p.page === 'Application' ? (
-            <Application p={p} />
-          ) : p.page === 'Build' ? (
-            <Build p={p} />
-          ) : p.page === 'Package' ? (
-            <Package p={p} />
-          ) : (
-            <References p={p} />
-          )}
-        </div>
-      </div>
-    </div>
+    <CodeDesigner
+      tool="net"
+      bar={
+        <RunBar
+          runs={p.runs}
+          configurations={p.configurations}
+          configuration={p.configuration}
+          choose={p.chooseConfiguration}
+          runnable={p.runnable}
+          run={p.run}
+          debug={p.debug}
+        />
+      }
+      label="Project properties"
+      pages={PAGES}
+      page={p.page}
+      choosePage={p.choosePage}
+      unreadable={p.unreadable}
+    >
+      {p.page === 'Application' ? (
+        <Application p={p} />
+      ) : p.page === 'Build' ? (
+        <Build p={p} />
+      ) : p.page === 'Package' ? (
+        <Package p={p} />
+      ) : (
+        <References p={p} />
+      )}
+    </CodeDesigner>
   );
 };
 

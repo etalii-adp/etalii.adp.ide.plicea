@@ -12,6 +12,7 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
    page its runs report through, the settings its defaults are read of, ide-io, which runs cargo, and ide-debug, whose
    words tell the agent what a build, a run of tests and a program came to */
 export const needs = [
+  { tool: 'library-code-designer', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },

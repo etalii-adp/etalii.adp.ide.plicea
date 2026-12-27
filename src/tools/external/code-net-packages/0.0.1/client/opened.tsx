@@ -3,6 +3,7 @@
    the installed packages, each folded by its head) and the details of the package that is chosen beside or below it.
    Everything this draws is worked out in opened.ts (useNetPackages). */
 import type { ComponentChildren, VNode } from 'preact';
+import { Note } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { InfinitySpark, Sash, Tab, TabStrip } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { frameworkSaid, rangeSaid, severityOf } from '../model/nuget';
@@ -155,7 +156,7 @@ const Packages = ({
         ))}
       </div>
     ) : none ? (
-      <p class="net-none np-pad">{none}</p>
+      <p class="cd-none np-pad">{none}</p>
     ) : null}
   </section>
 );
@@ -233,7 +234,7 @@ const Discover = ({ p }: { p: NetPackagesView }): VNode => (
       ))}
     </div>
     {p.offline ? null : p.searching ? (
-      <p class="net-none np-pad">Searching nuget.org</p>
+      <p class="cd-none np-pad">Searching nuget.org</p>
     ) : p.found.length ? (
       p.found.length < p.foundTotal ? (
         <button type="button" class="btn np-more" onClick={p.more}>
@@ -241,7 +242,7 @@ const Discover = ({ p }: { p: NetPackagesView }): VNode => (
         </button>
       ) : null
     ) : (
-      <p class="net-none np-pad">No package of nuget.org matches.</p>
+      <p class="cd-none np-pad">No package of nuget.org matches.</p>
     )}
   </section>
 );
@@ -339,7 +340,7 @@ const About = ({ c }: { c: Chosen }): VNode | null =>
             </div>
           ))
         ) : (
-          <p class="net-none">It says none.</p>
+          <Note>It says none.</Note>
         )}
       </details>
     </>
@@ -390,7 +391,7 @@ const Uses = ({ p, c }: { p: NetPackagesView; c: Chosen }): VNode => (
       );
     })}
     {c.uses.length ? null : (
-      <p class="net-none">No .NET project is at or below the folder of this file yet: add one in the Explorer.</p>
+      <Note>No .NET project is at or below the folder of this file yet: add one in the Explorer.</Note>
     )}
   </div>
 );
@@ -400,7 +401,7 @@ const Details = ({ p }: { p: NetPackagesView }): VNode => {
   if (!c) {
     return (
       <div class="np-details">
-        <p class="net-none">Choose a package to see its versions, its dependencies and the projects that use it.</p>
+        <Note>Choose a package to see its versions, its dependencies and the projects that use it.</Note>
       </div>
     );
   }
@@ -516,7 +517,7 @@ const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
             <input type="checkbox" checked={p.prerelease} onChange={p.togglePrerelease} />
             Prerelease
           </label>
-          <span class="net-doing" aria-live="polite">
+          <span class="cd-doing" aria-live="polite">
             {p.runs.doing === 'restore' ? 'Restoring' : p.looking ? 'Asking nuget.org' : ''}
           </span>
         </div>
@@ -548,12 +549,12 @@ const PackagesPage = ({ p }: { p: NetPackagesView }): VNode => (
 export const NetPackages = (props: NetPackagesShown): VNode => {
   const p = useNetPackages(props);
   if (!p.ready) {
-    return <div class="tool net"></div>;
+    return <div class="tool cd net"></div>;
   }
   return (
     <div class="tool net np">
       {p.unreadable ? (
-        <p class="net-none np-pad">{p.unreadable} Open it as text to put it right.</p>
+        <p class="cd-none np-pad">{p.unreadable} Open it as text to put it right.</p>
       ) : (
         <PackagesPage p={p} />
       )}

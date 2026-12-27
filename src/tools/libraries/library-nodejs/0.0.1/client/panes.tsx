@@ -3,6 +3,7 @@
    Visual Studio Code's NPM Scripts offer them).
    What they write shows in the Console tool window (ide-console). What it shows is worked out in runner.ts. */
 import type { VNode } from 'preact';
+import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { doingOf, type NodeRuns } from './runner';
 import type { ScriptChoice } from './scripts';
@@ -23,7 +24,7 @@ export const RunBar = ({
 }): VNode => {
   const busy = runs.doing !== null;
   return (
-    <div class="node-bar" role="toolbar" aria-label="Install, build and run">
+    <ActionBar label="Install, build and run" doing={doingOf(runs)}>
       <button type="button" class="btn node-install" disabled={busy} onClick={() => void runs.install()}>
         {ico('download')}
         Install
@@ -33,7 +34,7 @@ export const RunBar = ({
         Build
       </button>
       <select
-        class="in node-config"
+        class="in cd-config"
         title="Script to run"
         aria-label="Script to run"
         value={script}
@@ -59,9 +60,6 @@ export const RunBar = ({
           Stop
         </button>
       ) : null}
-      <span class="node-doing" aria-live="polite">
-        {doingOf(runs)}
-      </span>
-    </div>
+    </ActionBar>
   );
 };

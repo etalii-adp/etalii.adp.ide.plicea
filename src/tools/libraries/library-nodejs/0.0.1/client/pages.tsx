@@ -4,6 +4,12 @@
    needs). A field is set when it is left or its choice changes. Everything this draws is worked out in package.ts
    (usePackage). */
 import type { VNode } from 'preact';
+import {
+  AddButton,
+  Listing,
+  Note,
+  RemoveButton,
+} from '../../../../libraries/library-code-designer/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { useTypedPackage, type PackageView } from './package';
 
@@ -45,10 +51,10 @@ export const PackagePage = ({ p }: { p: PackageView }): VNode => (
         }}
       />
     </label>
-    <p class="node-none">
+    <Note>
       {p.read?.type === 'module' ? 'Its files are ES modules (type module).' : 'Its .js files are CommonJS.'}
       {p.read?.private ? ' It is private: npm does not publish it.' : ''}
-    </p>
+    </Note>
   </>
 );
 
@@ -58,96 +64,93 @@ export const ScriptsPage = ({ p, run }: { p: PackageView; run: (script: string) 
   return (
     <>
       <h3>Scripts</h3>
-      {scripts.length ? (
-        <table class="grid node-grid">
-          <thead>
-            <tr>
-              <th>Script</th>
-              <th>Command</th>
-              <th></th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {scripts.map(one => (
-              <tr key={one.name}>
-                <td>{one.name}</td>
-                <td>
-                  <input
-                    class="in"
-                    aria-label={`Command of ${one.name}`}
-                    value={one.command}
-                    disabled={p.locked}
-                    onChange={event => {
-                      p.setScript(one.name, event.currentTarget.value);
-                    }}
-                  />
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    title={`Run ${one.name}`}
-                    onClick={() => {
-                      run(one.name);
-                    }}
-                  >
-                    {ico('play', 'c-green')}
-                    Run
-                  </button>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={p.locked}
-                    onClick={() => {
-                      p.removeScript(one.name);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+      <Listing columns={['name', 'value', 'act', 'act']}>
+        {scripts.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Script</th>
+                <th>Command</th>
+                <th></th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="node-none">No scripts yet: add one below, as build with tsc -b.</p>
-      )}
-      <form
-        class="node-add"
-        onSubmit={event => {
-          event.preventDefault();
-          p.setScript(typed.script, typed.command);
-          typed.setScriptName('');
-          typed.setCommand('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Name of the new script"
-          placeholder="As start"
-          value={typed.script}
-          disabled={p.locked}
-          onInput={event => {
-            typed.setScriptName(event.currentTarget.value);
+            </thead>
+            <tbody>
+              {scripts.map(one => (
+                <tr key={one.name}>
+                  <td>{one.name}</td>
+                  <td>
+                    <input
+                      class="in"
+                      aria-label={`Command of ${one.name}`}
+                      value={one.command}
+                      disabled={p.locked}
+                      onChange={event => {
+                        p.setScript(one.name, event.currentTarget.value);
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn"
+                      title={`Run ${one.name}`}
+                      onClick={() => {
+                        run(one.name);
+                      }}
+                    >
+                      {ico('play', 'c-green')}
+                      Run
+                    </button>
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={one.name}
+                      disabled={p.locked}
+                      remove={() => {
+                        p.removeScript(one.name);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>No scripts yet: add one below, as build with tsc -b.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            p.setScript(typed.script, typed.command);
+            typed.setScriptName('');
+            typed.setCommand('');
           }}
-        />
-        <input
-          class="in"
-          aria-label="Command of the new script"
-          placeholder="As node src/main.ts"
-          value={typed.command}
-          disabled={p.locked}
-          onInput={event => {
-            typed.setCommand(event.currentTarget.value);
-          }}
-        />
-        <button type="submit" class="btn" disabled={p.locked || !typed.script.trim() || !typed.command.trim()}>
-          Add Script
-        </button>
-      </form>
+        >
+          <input
+            class="in"
+            aria-label="Name of the new script"
+            placeholder="As start"
+            value={typed.script}
+            disabled={p.locked}
+            onInput={event => {
+              typed.setScriptName(event.currentTarget.value);
+            }}
+          />
+          <input
+            class="in"
+            aria-label="Command of the new script"
+            placeholder="As node src/main.ts"
+            value={typed.command}
+            disabled={p.locked}
+            onInput={event => {
+              typed.setCommand(event.currentTarget.value);
+            }}
+          />
+          <AddButton what="script" disabled={p.locked || !typed.script.trim() || !typed.command.trim()} />
+        </form>
+      </Listing>
     </>
   );
 };
@@ -158,108 +161,107 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
   return (
     <>
       <h3>Dependencies</h3>
-      {dependencies.length ? (
-        <table class="grid node-grid">
-          <thead>
-            <tr>
-              <th>Package</th>
-              <th>Versions</th>
-              <th>Needed for</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {dependencies.map(one => (
-              <tr key={one.name}>
-                <td>{one.name}</td>
-                <td>
-                  <input
-                    class="in"
-                    aria-label={`Versions of ${one.name}`}
-                    value={one.range}
-                    disabled={p.locked}
-                    onChange={event => {
-                      p.setDependency(one.name, event.currentTarget.value, one.dev);
-                    }}
-                  />
-                </td>
-                <td>
-                  <select
-                    class="in"
-                    aria-label={`What ${one.name} is needed for`}
-                    value={one.dev ? 'dev' : 'run'}
-                    disabled={p.locked}
-                    onChange={event => {
-                      p.setDependency(one.name, one.range, event.currentTarget.value === 'dev');
-                    }}
-                  >
-                    <option value="run">Running it</option>
-                    <option value="dev">Developing it</option>
-                  </select>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="btn"
-                    disabled={p.locked}
-                    onClick={() => {
-                      p.removeDependency(one.name);
-                    }}
-                  >
-                    Remove
-                  </button>
-                </td>
+      <Listing columns={['name', 'value', 'use', 'act']}>
+        {dependencies.length ? (
+          <table class="grid cd-grid">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Versions</th>
+                <th>Needed for</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <p class="node-none">It depends on no package.</p>
-      )}
-      <form
-        class="node-add"
-        onSubmit={event => {
-          event.preventDefault();
-          p.setDependency(typed.dependency, typed.range, typed.dev);
-          typed.setDependencyName('');
-          typed.setRange('');
-        }}
-      >
-        <input
-          class="in"
-          aria-label="Package to depend on"
-          placeholder="As typescript"
-          value={typed.dependency}
-          disabled={p.locked}
-          onInput={event => {
-            typed.setDependencyName(event.currentTarget.value);
+            </thead>
+            <tbody>
+              {dependencies.map(one => (
+                <tr key={one.name}>
+                  <td>{one.name}</td>
+                  <td>
+                    <input
+                      class="in"
+                      aria-label={`Versions of ${one.name}`}
+                      value={one.range}
+                      disabled={p.locked}
+                      onChange={event => {
+                        p.setDependency(one.name, event.currentTarget.value, one.dev);
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <select
+                      class="in"
+                      aria-label={`What ${one.name} is needed for`}
+                      value={one.dev ? 'dev' : 'run'}
+                      disabled={p.locked}
+                      onChange={event => {
+                        p.setDependency(one.name, one.range, event.currentTarget.value === 'dev');
+                      }}
+                    >
+                      <option value="run">Running it</option>
+                      <option value="dev">Developing it</option>
+                    </select>
+                  </td>
+                  <td>
+                    <RemoveButton
+                      name={one.name}
+                      disabled={p.locked}
+                      remove={() => {
+                        p.removeDependency(one.name);
+                      }}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <Note>It depends on no package.</Note>
+        )}
+        <form
+          class="cd-add"
+          onSubmit={event => {
+            event.preventDefault();
+            p.setDependency(typed.dependency, typed.range, typed.dev);
+            typed.setDependencyName('');
+            typed.setRange('');
           }}
-        />
-        <input
-          class="in"
-          aria-label="Its versions"
-          placeholder="As ^5.7.0"
-          value={typed.range}
-          disabled={p.locked}
-          onInput={event => {
-            typed.setRange(event.currentTarget.value);
-          }}
-        />
-        <label class="node-dev">
+        >
           <input
-            type="checkbox"
-            checked={typed.dev}
-            onChange={() => {
-              typed.setDev(!typed.dev);
+            class="in"
+            aria-label="Package to depend on"
+            placeholder="As typescript"
+            value={typed.dependency}
+            disabled={p.locked}
+            onInput={event => {
+              typed.setDependencyName(event.currentTarget.value);
             }}
           />
-          Only to develop it
-        </label>
-        <button type="submit" class="btn" disabled={p.locked || !typed.dependency.trim() || !typed.range.trim()}>
-          Add Dependency
-        </button>
-      </form>
-      <p class="node-none">Install puts what is added here in node_modules.</p>
+          <input
+            class="in"
+            aria-label="Its versions"
+            placeholder="As ^5.7.0"
+            value={typed.range}
+            disabled={p.locked}
+            onInput={event => {
+              typed.setRange(event.currentTarget.value);
+            }}
+          />
+          <select
+            class="in"
+            aria-label="What it is needed for"
+            value={typed.dev ? 'dev' : 'run'}
+            disabled={p.locked}
+            onChange={event => {
+              typed.setDev(event.currentTarget.value === 'dev');
+            }}
+          >
+            <option value="run">Running it</option>
+            <option value="dev">Developing it</option>
+          </select>
+          <AddButton what="dependency" disabled={p.locked || !typed.dependency.trim() || !typed.range.trim()} />
+        </form>
+      </Listing>
+      <Note>Install puts what is added here in node_modules.</Note>
     </>
   );
 };
