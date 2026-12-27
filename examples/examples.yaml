@@ -87,3 +87,11 @@ examples:
     parts: [ Mind map, Knowledge table, Scribbles, Requirements, .NET solution, Package management, xUnit tests, Project canvases, Dependencies, REST and gRPC calls ]
     summary: Application · 3 areas, 1 .NET solution of 5 projects
     branch: main
+  - id: just-one-wall
+    field: specify
+    folder: just-one-wall
+    about: One wall moves 1.20 m. What else has to change?
+    icon: wall
+    parts: [ Building model, Requirements, Cascading dependencies, Knowledge table ]
+    summary: Specify and plan · 1 area, 4 items
+    branch: main
