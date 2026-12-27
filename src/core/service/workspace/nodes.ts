@@ -97,6 +97,20 @@ export interface Differences {
   errors: boolean;
 }
 
+/* the deepest element whose level was read and whose folder holds a path */
+export function levelAt(root: Node, path: string): Node {
+  let node = root;
+  const parts = path.split('/');
+  for (let depth = 1; depth < parts.length; depth++) {
+    const to = parts.slice(0, depth).join('/');
+    const next = node.held?.children.find(child => child.path === to && child.held);
+    if (!next) {
+      break;
+    }
+    node = next;
+  }
+  return node;
+}
 /* The link that makes an element, or what a link holds, read-only: the one it is read through, unless that reads a
    folder as it is checked out, which is the person's own to change (links.ts). A link that is read from a branch or a
    tag has none under it that is. */

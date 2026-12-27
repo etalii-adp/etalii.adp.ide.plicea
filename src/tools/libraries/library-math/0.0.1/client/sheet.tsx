@@ -5,7 +5,7 @@
    in them, a collapsed frame showing its title only. While a step is edited its caret, its selection and the commands
    that complete a \ typed are drawn over it.
 
-   It only draws: what a press does is the designer's (its opened.ts), which is told what was pressed and, on a
+   It only draws: what a press does is of sheet/pointing.ts, which is told what was pressed and, on a
    formula, the caret the press puts. */
 import { h, type VNode } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
