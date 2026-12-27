@@ -13,6 +13,7 @@ import {
   valueOf,
 } from './inspector';
 import { asText } from '../../../../core/platform/as-text';
+import { nonEmpty } from '../../../../core/platform/present';
 
 /** The inspectors of the processes of a program, as one debugger that answers the requests of the Debug Adapter
     Protocol the IDE asks (ide-debug, DEBUG_ASKS, and disconnect) and tells its events. */
@@ -30,11 +31,13 @@ export class NodeInspector {
   private readonly references = new Map<number, { readonly target: Target; readonly objectId: string }>();
   private nextNumber = 1;
   private over = false;
+  private readonly connect: Connect;
+  private readonly told: (event: string, body: unknown) => void;
 
-  constructor(
-    private readonly connect: Connect,
-    private readonly told: (event: string, body: unknown) => void,
-  ) {}
+  constructor(connect: Connect, told: (event: string, body: unknown) => void) {
+    this.connect = connect;
+    this.told = told;
+  }
 
   /** Attaches to the inspector of a process at the address it said, gives it the breakpoints, and lets it run once
       the IDE said it is ready. */
@@ -45,8 +48,16 @@ export class NodeInspector {
     const id = this.nextTarget++;
     let target: Target | undefined;
     const opened = await this.connect(address, {
-      message: text => target && this.heard(target, text),
-      closed: () => target && this.lost(target),
+      message: text => {
+        if (target) {
+          this.heard(target, text);
+        }
+      },
+      closed: () => {
+        if (target) {
+          this.lost(target);
+        }
+      },
     });
     target = {
       id,
@@ -221,7 +232,7 @@ export class NodeInspector {
     return (target.paused?.frames ?? []).map(frame => {
       const id = this.nextNumber++;
       this.frames.set(id, { target, frame });
-      const path = pathOfUrl(frame.url || target.scripts.get(frame.location.scriptId));
+      const path = pathOfUrl(nonEmpty(frame.url) ?? target.scripts.get(frame.location.scriptId));
       return {
         id,
         name: frame.functionName || '(anonymous)',

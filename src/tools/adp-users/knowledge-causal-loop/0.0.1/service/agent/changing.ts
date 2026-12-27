@@ -271,7 +271,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       if (inspection !== 'neutral' && inspection !== 'full' && inspection !== 'empty' && inspection !== 'middle') {
         throw new Error('inspection is "neutral", "full", "empty" or "middle".');
       }
-      setInspection(doc, at, inspection as Inspection);
+      setInspection(doc, at, inspection);
       const variable = doc.variables[at].name;
       return {
         document: doc,

@@ -48,7 +48,7 @@ export function serve(root, port = 0) {
     }
   });
   return new Promise(resolve =>
-    server.listen(port, '127.0.0.1', () =>
+    server.listen(port, '127.0.0.1', () => {
       resolve({
         url: `http://localhost:${server.address().port}/`,
         refuse: (path, times) => {
@@ -56,8 +56,8 @@ export function serve(root, port = 0) {
           return () => refused.times;
         },
         close: () => new Promise(done => server.close(done)),
-      }),
-    ),
+      });
+    }),
   );
 }
 

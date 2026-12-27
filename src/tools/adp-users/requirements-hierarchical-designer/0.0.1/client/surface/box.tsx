@@ -65,7 +65,7 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps): VNode {
   const extras = useExtras();
   const held = extras.held?.(node);
   const fieldOf = (attribute: 'title' | 'description') =>
-    editing !== undefined && text !== null && text.attribute === attribute ? (
+    editing !== undefined && text?.attribute === attribute ? (
       <EntryTextField
         text={text.text}
         multiline={attribute === 'description'}

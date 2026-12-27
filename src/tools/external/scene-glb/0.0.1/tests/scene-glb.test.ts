@@ -26,7 +26,7 @@ test('the checks say that a file is no GLB file, and what is wrong in the model 
     { severity: 'error', message: 'This is no GLB file: it does not start with "glTF"' },
   ]);
   const doc = agent.read(newExampleFile());
-  (doc.json.nodes?.[0] ?? {}).mesh = 3;
+  present(doc.json.nodes, 'the nodes')[0].mesh = 3;
   const wrong = bytesOf(agent.write(doc, newExampleFile()));
   const found = await checks({ text: '', start: wrong });
   assert.deepEqual(

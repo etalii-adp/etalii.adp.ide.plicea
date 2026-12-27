@@ -71,7 +71,9 @@ export async function byHand(folder: string): Promise<string[]> {
       process.execPath,
       [resolve('node_modules/typescript-6/bin/tsc'), '--noEmit', '--pretty', 'false', '-p', folder],
       { cwd: folder },
-      (_failed, out) => done(out),
+      (_failed, out) => {
+        done(out);
+      },
     );
   });
   const lines: string[] = [];

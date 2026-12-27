@@ -152,7 +152,9 @@ const rowsShow = (page, count, within = SHOWS) =>
     .waitForFunction(expected => document.querySelectorAll('#doc tbody tr').length === expected, count, {
       timeout: within,
     })
-    .catch(async () => equal(await countOf(page, 'tbody tr'), count, 'how many rows the table shows'));
+    .catch(async () => {
+      equal(await countOf(page, 'tbody tr'), count, 'how many rows the table shows');
+    });
 const problems = page => page.locator('[data-panel="problems"] .prb > button');
 const menuItem = (page, name) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${name}")`) }).first();
@@ -413,7 +415,7 @@ await test('views: every gesture of the tabs, the bar, its four editors and the 
     equal(status(clone), [], 'what git says changed after every gesture was taken back');
     await page
       .waitForFunction(() => document.querySelectorAll('#doc .km-view').length === 3, null, { timeout: SHOWS })
-      .catch(() => {});
+      .catch(() => undefined);
     equal(await views(page), 'All risks,Open,High', 'the views after every gesture was taken back');
   } finally {
     await program.stop();
@@ -534,7 +536,9 @@ await test('from outside: a line added in a terminal shows in the open table wit
         undefined,
         { timeout: SHOWS },
       )
-      .catch(async () => equal(await shownRows(page), [], 'the rows after a line was changed in a terminal'));
+      .catch(async () => {
+        equal(await shownRows(page), [], 'the rows after a line was changed in a terminal');
+      });
     await rowsShow(page, 8);
     equal(await page.evaluate(() => window.blank), 0, 'how often the table was gone while its file changed');
     clone.git('checkout', '--', TABLE);
@@ -544,7 +548,9 @@ await test('from outside: a line added in a terminal shows in the open table wit
         undefined,
         { timeout: SHOWS },
       )
-      .catch(async () => equal(await shownRows(page), [], 'the rows after the file was put back'));
+      .catch(async () => {
+        equal(await shownRows(page), [], 'the rows after the file was put back');
+      });
 
     /* A name is being typed in the Properties while a line is added in a terminal: the table shows the line, and the
        field is not taken away under the one who types. It keeps the focus and what was typed, and the name is taken
@@ -764,7 +770,9 @@ await test('two thousand: a table of two thousand rows opens, is scrolled to its
       .waitForFunction(() => document.querySelector('#doc [data-el="r.r2000"] .ttl')?.value === 'Changed', undefined, {
         timeout: SHOWS,
       })
-      .catch(async () => equal(await cell.inputValue(), 'Changed', 'the cell that was changed'));
+      .catch(async () => {
+        equal(await cell.inputValue(), 'Changed', 'the cell that was changed');
+      });
     within('showing the change', started);
     await carriedOut(program);
     const lines = changedLines(clone, LARGE);
@@ -777,7 +785,7 @@ await test('two thousand: a table of two thousand rows opens, is scrolled to its
     await page
       .locator('#doc .km-sheet')
       .click({ position: { x: 5, y: 5 } })
-      .catch(() => {});
+      .catch(() => undefined);
     await page.keyboard.press('Control+z');
     await onDisk(clone, LARGE, now => !now.includes('text: "Changed"'), SHOWS);
     equal(status(clone), [], 'what git says changed after Undo');
@@ -1052,9 +1060,9 @@ await test('a table of before: its links read as relations, and the first time i
     clone.git('commit', '--quiet', '--all', '-m', 'A table of before');
     await openTool(page, 'Technologies');
     await rowsShow(page, 8);
-    await onDisk(clone, TABLE, written => written === now, 5000).catch(async () =>
-      equal(await text(clone, TABLE), now, 'the table of before once it was opened'),
-    );
+    await onDisk(clone, TABLE, written => written === now, 5000).catch(async () => {
+      equal(await text(clone, TABLE), now, 'the table of before once it was opened');
+    });
     /* the items it names still show as what leads to them */
     assert(
       (await page.locator(`#doc tbody [data-c="${shown}"] .kl`).count()) > 0,

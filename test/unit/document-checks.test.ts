@@ -11,8 +11,8 @@ import { realOpened as opened, realUntil as until } from '../support/for-tools';
 /* what this test reads of a timeline's document: its elements and the connections between them (a test outside the
    folder of a tool names none of its modules, so that the tool can be taken away) */
 interface TimelineDocument {
-  elements: { id?: string; label?: string }[];
-  connections?: { from: string; to: string }[];
+  elements: Array<{ id?: string; label?: string }>;
+  connections?: Array<{ from: string; to: string }>;
 }
 
 /* what the checks of the tools found: the warnings that are put right in the text of a file */
@@ -23,7 +23,7 @@ test('the files of the examples are what their tools read, and nothing is found 
   for (const example of ['smart-charging-strategy', 'atlas-platform']) {
     const { project } = await opened(example);
     await project.status.validate();
-    await until(`The checks of ${example}`, () => project.status.problems !== undefined);
+    await project.status.load();
     assert.deepEqual(
       found(project.status.problems).map(problem => `${problem.paths[0]}: ${problem.message}`),
       [],

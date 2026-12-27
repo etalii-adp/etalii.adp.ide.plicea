@@ -105,36 +105,38 @@ export function mountTitlebar(): void {
       }, refused);
   };
   draw($('#w-proj'), h(ProjectLabel, { initials: info.initials, name: info.name }));
-  $('#w-proj').onclick = event =>
-    !pagePortal().single &&
-    menuAt(at(event), [
-      { heading: 'Open project' },
-      { label: info.name, checked: true },
-      { heading: 'Recent' },
-      ...pageStorage()
-        .projects.list.filter(project => project.id !== info.id && !project.asset)
-        .slice(0, 2)
-        .map(project => ({
-          label: project.name,
-          icon: 'folder',
+  $('#w-proj').onclick = event => {
+    if (!pagePortal().single) {
+      menuAt(at(event), [
+        { heading: 'Open project' },
+        { label: info.name, checked: true },
+        { heading: 'Recent' },
+        ...pageStorage()
+          .projects.list.filter(project => project.id !== info.id && !project.asset)
+          .slice(0, 2)
+          .map(project => ({
+            label: project.name,
+            icon: 'folder',
+            action: () => {
+              open(project.id);
+            },
+          })),
+        '-',
+        {
+          label: 'All Projects',
           action: () => {
-            open(project.id);
+            go('projects');
           },
-        })),
-      '-',
-      {
-        label: 'All Projects',
-        action: () => {
-          go('projects');
         },
-      },
-      {
-        label: 'Close Project',
-        action: () => {
-          go('projects');
+        {
+          label: 'Close Project',
+          action: () => {
+            go('projects');
+          },
         },
-      },
-    ]);
+      ]);
+    }
+  };
   $('#w-branch').onclick = event =>
     gitPart()?.branches(at(event), [
       { ...GIT.update, icon: 'update' },

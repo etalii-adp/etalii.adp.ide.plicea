@@ -35,12 +35,15 @@ class Pages {
   readonly #wide: number;
   readonly #columns: number;
   #columnTop = 0;
-  constructor(
-    readonly filler: Filler,
-    readonly root: XmlElement,
-    readonly report: Report,
-    run: Run,
-  ) {
+  readonly filler: Filler;
+  readonly root: XmlElement;
+  readonly report: Report;
+
+  constructor(filler: Filler, root: XmlElement, report: Report, run: Run) {
+    this.filler = filler;
+    this.root = root;
+    this.report = report;
+
     this.#run = run;
     const said = (name: string, or: number): number => Number(attributeOf(root, name) ?? or) || or;
     this.#columns = Math.max(1, said('columnCount', 1));

@@ -220,8 +220,8 @@ export function repository(settings: BrowserGitSettings): Repository {
 
   /* the branch the one that is checked out follows, and where its remote's copy of it is */
   const upstreamOf = async (dir: string, branch: string): Promise<{ name: string; ref: string } | undefined> => {
-    const remote = await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` });
-    const merge = await git.getConfig({ ...at(dir), path: `branch.${branch}.merge` });
+    const remote = (await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) as string | undefined;
+    const merge = (await git.getConfig({ ...at(dir), path: `branch.${branch}.merge` })) as string | undefined;
     if (!remote || !merge) {
       return undefined;
     }

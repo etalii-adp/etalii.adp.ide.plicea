@@ -22,11 +22,11 @@ import {
 import { runOf as countsOf, type BuildDiagnostic, type TestResult, type TestRun } from '../results';
 
 /** What is done to an item now. */
-export type Doing = 'build' | 'check' | 'test' | 'run' | null;
+export type Doing = 'build' | 'check' | 'test' | 'run';
 
 /** What a page knows of the runs of one item. */
 export interface RustState {
-  readonly doing: Doing;
+  readonly doing: Doing | null;
   /* the program that runs, by the id the service started it under, and what started it */
   readonly running: string | null;
   readonly command: string | null;

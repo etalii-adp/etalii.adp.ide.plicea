@@ -32,7 +32,7 @@ const DOCUMENTS = [
 ];
 
 const toolsWith = () => {
-  const asked: { method: string; request: unknown }[] = [];
+  const asked: Array<{ method: string; request: unknown }> = [];
   const server = {
     run: (method: unknown, request: unknown) => {
       const called = method === Content.method.link ? 'link' : method === Content.method.unlink ? 'unlink' : 'read';

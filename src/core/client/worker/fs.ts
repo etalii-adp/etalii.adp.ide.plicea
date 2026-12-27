@@ -38,8 +38,8 @@ export interface Entry {
 export type Written = (path: string, gone: boolean) => void;
 
 type Data = string | Uint8Array;
-type Encoding = 'utf8' | { encoding?: 'utf8' | null } | null | undefined;
-const textOf = (options: Encoding): boolean =>
+type Encoding = 'utf8' | { encoding?: 'utf8' | null };
+const textOf = (options: Encoding | null | undefined): boolean =>
   options === 'utf8' || (typeof options === 'object' && options?.encoding === 'utf8');
 
 const parent = (path: string): string => path.slice(0, path.lastIndexOf('/')) || '/';
@@ -85,8 +85,8 @@ function statsOf(raw: Omit<Stats, 'mtime' | 'isFile' | 'isDirectory' | 'isSymbol
 
 export interface BrowserFs {
   promises: {
-    readFile: (path: string, options?: Encoding) => Promise<Data>;
-    writeFile: (path: string, data: Data, options?: Encoding | { mode?: number }) => Promise<void>;
+    readFile: (path: string, options?: Encoding | null) => Promise<Data>;
+    writeFile: (path: string, data: Data, options?: Encoding | null | { mode?: number }) => Promise<void>;
     appendFile: (path: string, data: string) => Promise<void>;
     unlink: (path: string) => Promise<void>;
     // oxlint-disable-next-line typescript/method-signature-style -- overloaded, which a function type cannot say as plainly
@@ -170,7 +170,7 @@ export function browserFs(
     );
 
   const promises: BrowserFs['promises'] = {
-    readFile: async (path, options) => (await lightning.readFile(normal(path), textOf(options) ? 'utf8' : {})) as Data,
+    readFile: async (path, options) => lightning.readFile(normal(path), textOf(options) ? 'utf8' : {}),
     async writeFile(path, data, options) {
       const at = normal(path);
       const mode = typeof options === 'object' && options && 'mode' in options ? options.mode : undefined;

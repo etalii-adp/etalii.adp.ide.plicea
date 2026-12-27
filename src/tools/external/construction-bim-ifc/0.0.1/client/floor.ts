@@ -178,7 +178,8 @@ const kept = new WeakMap<Model, Map<string, Drawn | undefined>>();
 export function planOf(model: Model, storey: string | undefined): Drawn[] {
   let known = kept.get(model);
   if (!known) {
-    kept.set(model, (known = new Map()));
+    known = new Map();
+    kept.set(model, known);
   }
   const all = known;
   return elementsOf(model)

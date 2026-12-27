@@ -7,6 +7,7 @@
 import type { LineKind, OrgDocument, OrgUnit, UnitKind, UnitSort } from '../document';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export type Doc = OrgDocument;
 export type Read = DeepReadonly<OrgDocument>;
@@ -155,7 +156,7 @@ export function linesOf(doc: Read, at: number): number[] {
 /* A new unit of a type under the unit of an id (at the top where there is none), after the units under it, or right
    after the unit at after; answers it as the element to mark. */
 export function addUnit(doc: Doc, type: UnitKind, parent?: string, name?: string, after?: number): string {
-  const unit: OrgUnit = { id: freeId(doc), name: name?.trim() || newName(type), type };
+  const unit: OrgUnit = { id: freeId(doc), name: nonEmpty(name?.trim()) ?? newName(type), type };
   if (parent !== undefined && unitOf(doc, parent) >= 0) {
     unit.parent = parent;
   }

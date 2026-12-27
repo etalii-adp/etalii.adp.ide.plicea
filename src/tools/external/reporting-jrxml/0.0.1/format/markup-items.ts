@@ -3,6 +3,7 @@ import { type Box, cdataOf, tag } from '../../../../libraries/library-report/0.0
 import { newUuid } from '../disk/values';
 import type { Form } from './dialect-items';
 import { isExpression, javaIn, written } from './expression';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const COMPONENTS = 'http://jasperreports.sourceforge.net/jasperreports/components'; // NOSONAR -- the name of a namespace, which is never opened
 /** An element that holds an expression of Java. */
@@ -43,7 +44,7 @@ export const sideOf = (said: string): string => SIDES[said.toLowerCase()] ?? sai
 export function textMarkup(form: Form, words: string, place: Attributes, look: TextLook = {}): string {
   const worked = isExpression(words);
   const [align, valign] = [look.align && sideOf(look.align), look.valign && sideOf(look.valign)];
-  const pattern = worked ? look.pattern || undefined : undefined;
+  const pattern = worked ? nonEmpty(look.pattern) : undefined;
   const field: Attributes = worked ? { textAdjust: 'StretchHeight', pattern } : {};
   const said = worked ? cdataOf(javaIn(words)) : cdataOf(words);
   if (form === 7) {
@@ -68,11 +69,11 @@ export function textMarkup(form: Form, words: string, place: Attributes, look: T
     worked ? 'textField' : 'staticText',
     { ...field, ...(worked ? { isBlankWhenNull: 'true' } : {}) },
     tag('reportElement', { ...place, forecolor: look.colour }),
-    !!(align || valign || look.size || look.bold) &&
+    Boolean(align || valign || look.size || look.bold) &&
       tag(
         'textElement',
         { textAlignment: align, verticalAlignment: valign },
-        !!(look.size || look.bold) && tag('font', font),
+        Boolean(look.size || look.bold) && tag('font', font),
       ),
     tag(worked ? 'textFieldExpression' : 'text', {}, said),
   );

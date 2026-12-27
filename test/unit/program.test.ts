@@ -51,7 +51,9 @@ const ask = (
     const sent = request({ host: '127.0.0.1', port, path, method, headers, agent: false }, response => {
       let body = '';
       response.on('data', (part: Buffer) => (body += part.toString()));
-      response.on('end', () => done({ status: response.statusCode ?? 0, headers: response.headers, body }));
+      response.on('end', () => {
+        done({ status: response.statusCode ?? 0, headers: response.headers, body });
+      });
     });
     sent.on('error', failed);
     sent.end();
@@ -64,8 +66,12 @@ const connect = (port: number, path: string, headers: Record<string, string>): P
       socket.close();
       done('open');
     });
-    socket.on('unexpected-response', (_request, response) => done(response.statusCode ?? 0));
-    socket.on('error', () => done(0));
+    socket.on('unexpected-response', (_request, response) => {
+      done(response.statusCode ?? 0);
+    });
+    socket.on('error', () => {
+      done(0);
+    });
   });
 
 test('the arguments: a folder, a root folder, a port, and whether the browser opens', () => {

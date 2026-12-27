@@ -2,7 +2,7 @@
    the chosen source, a project's threads, a thread's messages, the models and the plan usage, sending a message, and
    watching a project while a viewer shows it. What was read is kept in the program's data folder, never in the
    project (FR-019 to FR-021), so that a viewer that opens shows it at once and asks only for what is new. */
-import { perhaps } from '../../../../../../core/platform/present';
+import { perhaps, nonEmpty } from '../../../../../../core/platform/present';
 import type { AgentParameters } from '../../../../../../core/platform/service/agent';
 import type { ToolCall, ToolCalls } from '../../../../../../core/platform/service/tool-call';
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
@@ -76,7 +76,7 @@ const OWN_PROJECT = {
   description: 'The id of the Claude project, as its source names it; the one the item shows where it is left out.',
 } as const;
 async function projectOf(project: string | undefined, host: ToolServiceHost): Promise<string> {
-  const id = project || chosenOf((await host.document?.()) ?? '')?.id;
+  const id = nonEmpty(project) ?? chosenOf((await host.document?.()) ?? '')?.id;
   if (!id) {
     throw new Error('The item shows no Claude project: choose one first.');
   }
@@ -194,7 +194,7 @@ const messages: ToolCall<
     /* reads on from where it was kept, unless the page read from somewhere else */
     const from = after ?? known?.read;
     const read = await source.messages(project, thread, from || undefined);
-    const base = from && known && from === known.read ? known.items : [];
+    const base = from && from === known?.read ? known.items : [];
     const ids = new Set(base.map(one => one.id));
     const items = [...base, ...read.items.filter(one => !ids.has(one.id))].slice(-KEPT_MESSAGES);
     await keep(host, source.id, project, {
@@ -259,7 +259,7 @@ const send: ToolCall<{ project?: string; thread: string; text: string; model?: s
       throw new Error('There is nothing to send.');
     }
     const project = await projectOf(named, host);
-    await source.send(project, thread, text, model || undefined);
+    await source.send(project, thread, text, nonEmpty(model));
     host.push('changed', { project, what: `messages:${thread}` });
     host.push('changed', { project, what: 'threads' });
     return { sent: true };

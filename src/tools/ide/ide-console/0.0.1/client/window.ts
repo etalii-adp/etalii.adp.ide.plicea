@@ -54,24 +54,54 @@ function tabMenu(event: MouseEvent, tab: number): void {
   outputs.choose(tab);
   page()?.popups.menu(
     [
-      { label: 'Close Tab', icon: 'x', action: () => closeTabs([tab]) },
-      { label: 'Close Other Tabs', icon: 'x', disabled: !others.length, action: () => closeTabs(others) },
-      { label: 'Close All Tabs', icon: 'x', action: () => closeTabs(pane.tabs) },
+      {
+        label: 'Close Tab',
+        icon: 'x',
+        action: () => {
+          closeTabs([tab]);
+        },
+      },
+      {
+        label: 'Close Other Tabs',
+        icon: 'x',
+        disabled: !others.length,
+        action: () => {
+          closeTabs(others);
+        },
+      },
+      {
+        label: 'Close All Tabs',
+        icon: 'x',
+        action: () => {
+          closeTabs(pane.tabs);
+        },
+      },
       '-',
       {
         label: 'Pin Tab',
         icon: 'pin',
         checked: !!all.get(tab)?.pinned,
-        action: () => outputs.pin(tab),
+        action: () => {
+          outputs.pin(tab);
+        },
       },
       '-',
       {
         label: 'Split and Move Right',
         icon: 'split',
         disabled: outputs.splits(tab) ? false : 'Stands alone',
-        action: () => outputs.split(tab),
+        action: () => {
+          outputs.split(tab);
+        },
       },
-      { label: 'Unsplit', icon: 'window', disabled: panes.length < 2, action: () => outputs.unsplit(tab) },
+      {
+        label: 'Unsplit',
+        icon: 'window',
+        disabled: panes.length < 2,
+        action: () => {
+          outputs.unsplit(tab);
+        },
+      },
     ],
     event.clientX,
     event.clientY,

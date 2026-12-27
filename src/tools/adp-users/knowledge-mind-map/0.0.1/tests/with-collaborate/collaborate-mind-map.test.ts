@@ -104,7 +104,7 @@ test('two moves among the same siblings at once end alike, each where it was put
 });
 
 test('Undo of a move puts the node back, after another moved a node too', () => {
-  const steps = new Steps(id => id, MIND_LINES as never);
+  const steps = new Steps(id => id, MIND_LINES);
   let doc: MindShared = nodesOf(tree());
   const did = (who: string, after: MindTree): void => {
     const change = changeOf(doc, nodesOf(after, doc), MIND_LINES);

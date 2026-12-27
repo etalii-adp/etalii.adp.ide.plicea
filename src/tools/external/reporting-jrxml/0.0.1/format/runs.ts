@@ -38,7 +38,11 @@ class Reckoned {
   #count = 0;
   #most: Value = null;
   readonly #seen = new Set<string>();
-  constructor(readonly how: string) {}
+  readonly how: string;
+
+  constructor(how: string) {
+    this.how = how;
+  }
   add(value: Value): void {
     if (this.how === 'Nothing') {
       this.#most = value;

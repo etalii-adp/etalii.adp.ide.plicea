@@ -106,10 +106,13 @@ export const waitsFor = (workflow: Workflow, job: string, other: string): boolea
 /* What is gathered while a workflow is checked. */
 export class Checked {
   readonly findings: Finding[] = [];
-  constructor(
-    private readonly document: Document,
-    private readonly lines: LineCounter,
-  ) {}
+  private readonly document: Document;
+  private readonly lines: LineCounter;
+
+  constructor(document: Document, lines: LineCounter) {
+    this.document = document;
+    this.lines = lines;
+  }
 
   /* the line of a key, or of the entry, at a path; the nearest above it that is there */
   lineAt(path: Path): number {

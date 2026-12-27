@@ -28,7 +28,14 @@ const Ranges = ({ v, one }: V & { one: FileRow }): VNode => {
     <p class="sa-ranges">
       {lines.refused ?? (lines.answer ? (lines.answer.lines.length ? 'Lines no test runs:' : '') : 'Reading')}
       {lines.answer?.lines.map(range => (
-        <button key={range[0]} type="button" class="lnk" onClick={() => v.openAt(one.path, range[0])}>
+        <button
+          key={range[0]}
+          type="button"
+          class="lnk"
+          onClick={() => {
+            v.openAt(one.path, range[0]);
+          }}
+        >
           {linesSaid(range)}
         </button>
       ))}
@@ -45,8 +52,12 @@ const FileListRow = ({ v, one, metric }: V & { one: FileRow; metric: Metric }): 
         class="sa-row"
         aria-expanded={on}
         title={one.path}
-        onClick={() => v.show({ file: on ? undefined : one.path })}
-        onDblClick={() => v.openAt(one.path)}
+        onClick={() => {
+          v.show({ file: on ? undefined : one.path });
+        }}
+        onDblClick={() => {
+          v.openAt(one.path);
+        }}
       >
         {one.worst && metric !== 'uncovered' ? <Severity of={one.worst} /> : <span class="sa-sev" />}
         <span class="sa-msg">
@@ -64,11 +75,23 @@ const FileListRow = ({ v, one, metric }: V & { one: FileRow; metric: Metric }): 
             {one.coverage === undefined ? '' : `, ${percentSaid(one.coverage)} covered`}
           </p>
           <div class="sa-acts">
-            <button type="button" class="btn" onClick={() => v.openAt(one.path)}>
+            <button
+              type="button"
+              class="btn"
+              onClick={() => {
+                v.openAt(one.path);
+              }}
+            >
               Open the code
             </button>
             {one.findings ? (
-              <button type="button" class="btn" onClick={() => v.findingsOf({ path: one.path })}>
+              <button
+                type="button"
+                class="btn"
+                onClick={() => {
+                  v.findingsOf({ path: one.path });
+                }}
+              >
                 {one.findings === 1 ? 'Show its finding' : `Show its ${one.findings} findings`}
               </button>
             ) : null}
@@ -146,7 +169,9 @@ export const Coverage = ({ v, report }: Of): VNode => {
             ? 'The last analysis measured no coverage: no project of tests here has the package coverlet.collector.'
             : 'The last analysis did not measure the coverage.'
         }
-        turn={() => v.setCoverage(true)}
+        turn={() => {
+          v.setCoverage(true);
+        }}
       />
     );
   }
@@ -198,7 +223,9 @@ const TestListRow = ({ v, one }: V & { one: TestRow }): VNode => {
         class="sa-row"
         aria-expanded={on}
         title={test.name}
-        onClick={() => v.show({ test: on ? undefined : test.name })}
+        onClick={() => {
+          v.show({ test: on ? undefined : test.name });
+        }}
       >
         <Outcome of={test.outcome} />
         <span class="sa-msg">
@@ -221,7 +248,15 @@ const TestListRow = ({ v, one }: V & { one: TestRow }): VNode => {
 
 export const Tests = ({ v, report }: Of): VNode => {
   if (!report.tests) {
-    return <LeftOut v={v} says="The last analysis did not run the tests." turn={() => v.setTests(true)} />;
+    return (
+      <LeftOut
+        v={v}
+        says="The last analysis did not run the tests."
+        turn={() => {
+          v.setTests(true);
+        }}
+      />
+    );
   }
   const slowest = v.tests.reduce((most, one) => Math.max(most, one.test.ms), 0);
   const all = v.tests.reduce((sum, one) => sum + one.test.ms, 0);
@@ -237,7 +272,9 @@ export const Tests = ({ v, report }: Of): VNode => {
                 type="button"
                 class={v.byTime ? '' : 'on'}
                 aria-pressed={!v.byTime}
-                onClick={() => v.show({ byTime: false })}
+                onClick={() => {
+                  v.show({ byTime: false });
+                }}
               >
                 Result
               </button>
@@ -245,7 +282,9 @@ export const Tests = ({ v, report }: Of): VNode => {
                 type="button"
                 class={v.byTime ? 'on' : ''}
                 aria-pressed={v.byTime}
-                onClick={() => v.show({ byTime: true })}
+                onClick={() => {
+                  v.show({ byTime: true });
+                }}
               >
                 Duration
               </button>
@@ -281,7 +320,9 @@ export const Tests = ({ v, report }: Of): VNode => {
             parts={outcomeParts(v.tests)}
             middle={String(v.tests.length)}
             of={`in ${tookSaid(all)}`}
-            pick={key => v.show({ outcome: v.outcome === key ? undefined : key })}
+            pick={key => {
+              v.show({ outcome: v.outcome === key ? undefined : key });
+            }}
             on={v.outcome ? [v.outcome] : []}
           />
           <div class="sa-list-bar">

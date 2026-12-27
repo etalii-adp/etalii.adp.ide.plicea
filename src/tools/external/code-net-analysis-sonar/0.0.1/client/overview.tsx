@@ -66,13 +66,25 @@ export const FileMap = ({
       <div class="sa-map-bar">
         {v.folder ? (
           <nav class="sa-path" aria-label="Folder">
-            <button type="button" class="lnk" onClick={() => v.show({ folder: '' })}>
+            <button
+              type="button"
+              class="lnk"
+              onClick={() => {
+                v.show({ folder: '' });
+              }}
+            >
               All files
             </button>
             {stepsTo(v.folder).map(one => (
               <span key={one.path}>
                 {ico('chev')}
-                <button type="button" class="lnk" onClick={() => v.show({ folder: one.path })}>
+                <button
+                  type="button"
+                  class="lnk"
+                  onClick={() => {
+                    v.show({ folder: one.path });
+                  }}
+                >
                   {one.name}
                 </button>
               </span>
@@ -104,7 +116,9 @@ export const FileMap = ({
         colour={fileColour(metric, most)}
         name={of => of.name}
         said={of => fileSaid(of, metric, isCovered)}
-        pick={of => pick(of.path, of.children.length > 0)}
+        pick={of => {
+          pick(of.path, of.children.length > 0);
+        }}
         picked={v.file}
         none={v.filter.text ? 'No file has this in its path.' : 'No files.'}
       />
@@ -163,13 +177,17 @@ const Stats = ({ v, report }: Of): VNode => {
             ? `in ${v.files.filter(one => one.findings).length} files`
             : `${fresh} new, ${report.fixed} gone`
         }
-        act={() => v.findingsOf(fresh ? { onlyNew: true } : {})}
+        act={() => {
+          v.findingsOf(fresh ? { onlyNew: true } : {});
+        }}
       />
       <Stat
         label="Time to fix"
         value={minutesSaid(v.fixTime)}
         note="estimated"
-        act={() => v.show({ page: 'Files', metric: 'effort' })}
+        act={() => {
+          v.show({ page: 'Files', metric: 'effort' });
+        }}
       />
       {report.tests ? (
         <Stat
@@ -177,7 +195,9 @@ const Stats = ({ v, report }: Of): VNode => {
           value={String(report.tests.length)}
           mark={failed ? <Outcome of="failed" /> : <Outcome of="passed" />}
           note={failed ? `${failed} failed` : 'none failed'}
-          act={() => v.show({ page: 'Tests', outcome: failed ? 'failed' : undefined })}
+          act={() => {
+            v.show({ page: 'Tests', outcome: failed ? 'failed' : undefined });
+          }}
         />
       ) : null}
       {totals.coverage === undefined ? null : (
@@ -185,20 +205,26 @@ const Stats = ({ v, report }: Of): VNode => {
           label="Coverage"
           value={percentSaid(totals.coverage)}
           note={`${totals.uncovered ?? 0} lines left`}
-          act={() => v.show({ page: 'Coverage' })}
+          act={() => {
+            v.show({ page: 'Coverage' });
+          }}
         />
       )}
       <Stat
         label="Duplication"
         value={percentSaid(totals.duplication)}
         note="of the lines"
-        act={() => v.show({ page: 'Files', metric: 'duplicated' })}
+        act={() => {
+          v.show({ page: 'Files', metric: 'duplicated' });
+        }}
       />
       <Stat
         label="Lines of code"
         value={totals.lines.toLocaleString()}
         note={`in ${report.files.length} files`}
-        act={() => v.show({ page: 'Files' })}
+        act={() => {
+          v.show({ page: 'Files' });
+        }}
       />
     </div>
   );
@@ -224,7 +250,12 @@ export const Overview = ({ v, report }: Of): VNode => {
         <ol>
           {v.todo.map(one => (
             <li key={one.key}>
-              <button type="button" onClick={() => v.lead(one)}>
+              <button
+                type="button"
+                onClick={() => {
+                  v.lead(one);
+                }}
+              >
                 <Severity of={one.severity} />
                 <span>
                   <b>{one.says}</b>
@@ -242,7 +273,9 @@ export const Overview = ({ v, report }: Of): VNode => {
           parts={severityParts(v.severities)}
           middle={String(v.findings.length)}
           of="findings"
-          pick={key => v.findingsOf({ severities: [key as FindingSeverity] })}
+          pick={key => {
+            v.findingsOf({ severities: [key as FindingSeverity] });
+          }}
         />
       </Panel>
       <Panel title="By quality" class="sa-about">
@@ -259,7 +292,9 @@ export const Overview = ({ v, report }: Of): VNode => {
                 </span>
               ),
             }))}
-          pick={key => v.findingsOf({ qualities: [key as (typeof v.qualities)[number]['key']] })}
+          pick={key => {
+            v.findingsOf({ qualities: [key as (typeof v.qualities)[number]['key']] });
+          }}
         />
       </Panel>
       <Panel title="Rules most often broken" class="sa-rules">
@@ -274,7 +309,9 @@ export const Overview = ({ v, report }: Of): VNode => {
               value: one.count,
               lead: <Severity of={one.severity} />,
             }))}
-          pick={key => v.findingsOf({ rules: [key] })}
+          pick={key => {
+            v.findingsOf({ rules: [key] });
+          }}
           none="No rule is broken."
         />
       </Panel>

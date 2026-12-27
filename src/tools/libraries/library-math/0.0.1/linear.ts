@@ -187,7 +187,11 @@ function fenceLinear(fence: Box): string {
 
 export class Reader {
   at = 0;
-  constructor(readonly text: string) {}
+  readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
   get done(): boolean {
     this.blank();
     return this.at >= this.text.length;

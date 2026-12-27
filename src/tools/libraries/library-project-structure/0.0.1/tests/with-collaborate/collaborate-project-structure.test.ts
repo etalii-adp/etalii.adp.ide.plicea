@@ -96,7 +96,7 @@ test('a moved element is the only object that changes, and an arrow to one anoth
     ['r2'],
   );
   /* Undo of the move puts the element back where it was */
-  const steps = new Steps(() => 'Ana', STRUCTURE_LINES as never);
+  const steps = new Steps(() => 'Ana', STRUCTURE_LINES);
   steps.did('ana', 'Move', before, change);
   const after = applied(before, change, STRUCTURE_LINES);
   const back = steps.undo('ana', after);

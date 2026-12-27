@@ -4,7 +4,7 @@ import { own, settle, state, update } from './state';
 import type { Item, ViewMode } from './types';
 import { crumbsOf, fileOf, inside, shownChildren } from './model/shown-items';
 import { byId, inOrder, linkOf, lockedWhy, ownerOf, path, rootItem } from './model';
-import { present } from '../../../platform/present';
+import { present, nonEmpty, nonZero } from '../../../platform/present';
 import { $, $maybe, raise, redraw } from '../dom';
 import { act, inTurn, openedProject, pageStorage, refused } from './storage';
 import { openDoc, pick, reveal } from './open';
@@ -44,7 +44,7 @@ export function partOf(count: number): { first: number; last: number } | null {
     return null;
   }
   const element = $maybe('#tree');
-  const [height, top, tall] = [rowHeight(), element?.scrollTop ?? 0, element?.clientHeight || innerHeight];
+  const [height, top, tall] = [rowHeight(), element?.scrollTop ?? 0, nonZero(element?.clientHeight) ?? innerHeight];
   return {
     first: Math.max(0, Math.floor((top / height - BEYOND) / STEP) * STEP),
     last: Math.min(count, Math.ceil(((top + tall) / height + BEYOND) / STEP) * STEP),
@@ -178,9 +178,9 @@ export async function remove(item: Item): Promise<void> {
 export function iconPick(item: Item, atX: number, atY: number): void {
   closePopup();
   const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
-  const current = item.icon || KINDS[item.kind].icon;
+  const current = nonEmpty(item.icon) ?? KINDS[item.kind].icon;
   const all = groups.flatMap(group => group[1]);
-  const nameOf = (i: string) => (all.find(choice => choice.name === i) || { label: i }).label;
+  const nameOf = (i: string) => (all.find(choice => choice.name === i) ?? { label: i }).label;
   /* what was searched for, the category or domain the search is kept to, and the icon the pointer is over, by its
      label */
   let query = '';

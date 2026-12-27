@@ -3,7 +3,6 @@
    or knows a network. */
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { KnowledgeTableDocument } from '../../document';
 import { readTable, writeTable } from '../../disk/disk';
 import { TABLE_LINES, tableDocOf, tableSharedOf, type TableObject, type TableShared } from './objects';
@@ -25,7 +24,7 @@ export const form: Sharing = kit => ({
   kind: 'knowledgetable',
   fileKind: 'adp/knowledge-designer@0.0.1',
   called: 'knowledge table',
-  lines: TABLE_LINES as unknown as Lines,
+  lines: TABLE_LINES,
   sharedOf: (doc, before) =>
     tableSharedOf(kit.ordersOf, isDocument(doc) ? doc : EMPTY, before as TableShared | undefined),
   docOf: shared => tableDocOf(shared as TableShared),

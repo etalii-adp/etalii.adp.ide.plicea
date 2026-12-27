@@ -3,7 +3,6 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Item } from '../../src/core/storage';
 import type { TestNoteDocument } from '../support/tools/test-note/0.0.1/document';
 import { NOTES, withNotes } from '../support/stores';
 import { soon } from './support';
@@ -20,7 +19,7 @@ async function opened() {
   for (let tries = 0; project.content.doc(found) == null && tries < 100; tries++) {
     await soon();
   }
-  return { project, item: found as Item };
+  return { project, item: found };
 }
 
 test('a write for a collaboration is written and keeps no step', async () => {

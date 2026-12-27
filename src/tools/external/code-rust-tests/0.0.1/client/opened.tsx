@@ -7,6 +7,7 @@ import { ActionBar } from '../../../../libraries/library-code-designer/0.0.1/cli
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { markOf, tookOf, useTests, viewWith, type TestRow } from './opened';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const Mark = ({ came }: { came: string }): VNode => {
   const [icon, cls, said] = markOf(came);
@@ -88,11 +89,10 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
           <p class="rt-none">
             {t.finding
               ? 'Looking for tests'
-              : t.refused
-                ? t.refused
-                : t.onlyFailed
+              : (nonEmpty(t.refused) ??
+                (t.onlyFailed
                   ? 'No test failed.'
-                  : 'No tests here: write a function with #[test] in a Rust file of a crate.'}
+                  : 'No tests here: write a function with #[test] in a Rust file of a crate.'))}
           </p>
         )}
       </div>

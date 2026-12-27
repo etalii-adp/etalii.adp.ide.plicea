@@ -19,7 +19,9 @@ import { ORIGIN, relayedHost } from './relayed';
 import { utcOfGit } from './git-utc';
 
 const top = mkdtempSync(join(tmpdir(), 'browser-push-'));
-after(() => rmSync(top, { recursive: true, force: true }));
+after(() => {
+  rmSync(top, { recursive: true, force: true });
+});
 const ADDRESS = 'https://github.com/dana/shop.git';
 const TOKEN = 'github_pat_of_the_test';
 

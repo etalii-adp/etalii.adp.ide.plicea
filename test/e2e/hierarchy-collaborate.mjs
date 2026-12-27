@@ -63,7 +63,7 @@ async function test(name, run) {
       ]) {
         await page
           ?.screenshot({ path: `${process.env.SHOTS}/hierarchy-${name.slice(11, 31).replace(/\W/g, '-')}-${who}.png` })
-          .catch(() => {});
+          .catch(() => undefined);
       }
     }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
@@ -334,7 +334,7 @@ await test('hierarchy: an item the host adds under the area shows at the guest, 
   await host
     .locator('.dlg .btn.pri')
     .click({ timeout: 1500 })
-    .catch(() => {});
+    .catch(() => undefined);
   await until(async () => !(await rowsOf(ana)).includes('Shared ideas'), 'the deleted mind map stays at the guest');
 });
 
@@ -438,7 +438,7 @@ await test('hierarchy: the project is shared from its root, with every shared it
   await bo.locator('#co-name').fill('Bo');
   await bo.locator('#joinForm button.pri').click();
   await bo.locator('#tree .row').first().waitFor({ timeout: 20_000 });
-  await expand(bo, 'Documentation').catch(() => {});
+  await expand(bo, 'Documentation').catch(() => undefined);
   await until(
     async () => {
       const rows = await rowsOf(bo);

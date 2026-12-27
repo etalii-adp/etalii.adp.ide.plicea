@@ -158,7 +158,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
       class="km-edit"
       defaultValue={label}
       aria-label="Label"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -314,7 +316,15 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                     {renaming === key ? (
                       field(key, element.label)
                     ) : (
-                      <button class={'kn' + (on ? ' on' : '')} data-el={key} onDblClick={() => !locked && rename(key)}>
+                      <button
+                        class={'kn' + (on ? ' on' : '')}
+                        data-el={key}
+                        onDblClick={() => {
+                          if (!locked) {
+                            rename(key);
+                          }
+                        }}
+                      >
                         <ItemLabel host={host} item={item} linkKey={element.id} name={shownLabel(element)} />
                       </button>
                     )}

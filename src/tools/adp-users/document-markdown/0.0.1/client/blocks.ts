@@ -611,7 +611,11 @@ function tableOf(shown: Shown, writing: Writing): string {
    in place of the block's node; the blank lines after it and everything else of the text stay as they were. An
    element that holds nothing any more takes the block away, with its blank lines. */
 export function writeBlock(text: string, at: Block, shown: readonly Shown[]): string {
-  const writing: Writing = { text, nodes: at.node.position ? byRange(at.node, at.start) : new Map(), base: at.start };
+  const writing: Writing = {
+    text,
+    nodes: at.node.position ? byRange(at.node, at.start) : new Map<string, Nodes>(),
+    base: at.start,
+  };
   /* the block is written with the line end the text has */
   const written = blocksOfShown(shown, writing).replace(/\r?\n/g, text.includes('\r\n') ? '\r\n' : '\n');
   if (!written) {

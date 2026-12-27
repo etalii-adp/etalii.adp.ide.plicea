@@ -22,6 +22,6 @@ export const words = (args: Readonly<Record<string, unknown>>, name: string): st
   throw new Refused('invalid', `"${name}" is a text that is not empty.`);
 };
 export const maybeWords = (args: Readonly<Record<string, unknown>>, name: string): string | undefined =>
-  typeof args[name] === 'string' && (args[name] as string).trim() ? (args[name] as string).trim() : undefined;
+  typeof args[name] === 'string' && args[name].trim() ? args[name].trim() : undefined;
 export const whole = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : undefined;

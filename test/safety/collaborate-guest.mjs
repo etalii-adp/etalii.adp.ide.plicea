@@ -81,14 +81,24 @@ const keptAt = page =>
     for (const { name } of await indexedDB.databases()) {
       const database = await new Promise((done, failed) => {
         const request = indexedDB.open(name);
-        request.onsuccess = () => done(request.result);
-        request.onerror = () => failed(request.error);
+        request.onsuccess = () => {
+          done(request.result);
+        };
+        request.onerror = () => {
+          failed(request.error);
+        };
       });
       for (const store of database.objectStoreNames) {
         const read = database.transaction(store).objectStore(store);
         const [keys, values] = await Promise.all(
           [read.getAllKeys(), read.getAll()].map(
-            request => new Promise(done => (request.onsuccess = () => done(request.result))),
+            request =>
+              new Promise(
+                done =>
+                  (request.onsuccess = () => {
+                    done(request.result);
+                  }),
+              ),
           ),
         );
         all.push(JSON.stringify([name, store, keys, values]));

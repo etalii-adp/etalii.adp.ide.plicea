@@ -10,7 +10,9 @@ import { after, test } from 'node:test';
 import { hunks, linesOf, steps } from '../../src/core/git/diff/patch';
 
 const folder = mkdtempSync(join(tmpdir(), 'browser-diff-'));
-after(() => rmSync(folder, { recursive: true, force: true }));
+after(() => {
+  rmSync(folder, { recursive: true, force: true });
+});
 
 const numbered = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => `line ${from + i}`).join('\n') + '\n';

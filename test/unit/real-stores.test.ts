@@ -533,10 +533,10 @@ test('the agent reads and changes a causal loop diagram through its functions (a
 
   /* a model that reads the diagram the person has open, adds a variable, and says so */
   const { createServer } = await import('node:http');
-  const bodies: {
-    messages: { role: string; content: string | null; tool_calls?: unknown[] }[];
-    tools?: { function: { name: string; description: string } }[];
-  }[] = [];
+  const bodies: Array<{
+    messages: Array<{ role: string; content: string | null; tool_calls?: unknown[] }>;
+    tools?: Array<{ function: { name: string; description: string } }>;
+  }> = [];
   const toolCall = (name: string, args: unknown) => ({
     choices: [
       {
@@ -687,7 +687,7 @@ test('the agent finds what the project holds, adds to it and draws on a canvas, 
     throw new Error('the agent did not answer');
   };
   const { createServer } = await import('node:http');
-  const bodies: { messages: { role: string; content: string | null }[] }[] = [];
+  const bodies: Array<{ messages: Array<{ role: string; content: string | null }> }> = [];
   const toolCall = (name: string, args: unknown) => ({
     choices: [
       {
@@ -987,8 +987,9 @@ test('what a real workspace does not have is refused in the words an IDE has for
   assert.ok((await call(Catalogue.method.readProjectWizard, {})).questions.length > 0);
   /* and nothing here is answered to somebody who is not signed in, or whose list the project is not in */
   const other = await account(workspace, 'Lee Park', 'lee@example.test');
-  const unknown = async (asked: Promise<unknown>, of: string): Promise<void> =>
+  const unknown = async (asked: Promise<unknown>, of: string): Promise<void> => {
     assert.equal((await refused(asked)).code, 'unknown', of);
+  };
   await unknown(other.wire.call(Git.method.read, { projectId }), 'git');
   await unknown(other.wire.call(History.method.read, { projectId }), 'the history');
   await unknown(other.wire.call(Agent.method.read, { projectId }), 'the agent');

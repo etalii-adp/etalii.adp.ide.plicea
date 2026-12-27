@@ -9,6 +9,7 @@ import { glbFindings, gltfFindings } from '../gltf/findings';
 import { countsOf, degreesOf, placedOf, quaternionOf } from '../gltf/placed-of';
 import { glbOf, glbParts, gltfOf, gltfText, isGlb, outlineOf } from '../gltf/read';
 import { triangle, triangleBuffer, triangleGlb, triangleGltf } from './samples';
+import { present } from '../../../../../core/platform/present';
 
 test('a .glb file is its JSON and its binary buffer, and is put together again byte for byte', () => {
   const file = triangleGlb();
@@ -100,7 +101,7 @@ test('what is wrong in a model is said with where it is: no JSON, an index to no
   assert.equal(noJson[0]?.severity, 'error');
   assert.match(noJson[0].message, /no JSON/);
   const wrong = gltfOf(triangleGltf());
-  (wrong.nodes?.[1] ?? {}).mesh = 4;
+  present(wrong.nodes, 'the nodes')[1].mesh = 4;
   const found = await gltfFindings(JSON.stringify(wrong, null, 2));
   assert.equal(found.length, 1);
   assert.equal(found[0]?.pointer, '/nodes/1/mesh');

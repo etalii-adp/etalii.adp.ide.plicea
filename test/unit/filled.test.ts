@@ -31,7 +31,9 @@ function clockAt(start: number): Clock & { waits: number[] } {
   };
 }
 /* a file as it is looked at each time, one after the other; the last one stays */
-const looks = <T>(...seen: { size: number; changedMs: number; read: T }[]): (() => Promise<(typeof seen)[number]>) => {
+const looks = <T>(
+  ...seen: Array<{ size: number; changedMs: number; read: T }>
+): (() => Promise<(typeof seen)[number]>) => {
   let at = 0;
   return () => Promise.resolve(seen[Math.min(at++, seen.length - 1)]);
 };

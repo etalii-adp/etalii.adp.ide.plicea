@@ -108,7 +108,11 @@ export interface HeldState {
 export class HeldSelect {
   private pointed = false;
   private shifted: { back: string; going: boolean; picked: boolean } | null = null;
-  constructor(private readonly now: () => HeldState) {}
+  private readonly now: () => HeldState;
+
+  constructor(now: () => HeldState) {
+    this.now = now;
+  }
   /* hears the keys from here on; answers how to stop */
   attach(): () => void {
     const down = (event: KeyboardEvent): void => {
@@ -201,7 +205,7 @@ export interface Live<T> {
    itself changes. */
 export function useLive<T>(doc: DeepReadonly<T> | null): [DeepReadonly<T> | null, Live<T>] {
   const [draft, show] = useState<{ of: DeepReadonly<T> | null; doc: T } | null>(null);
-  const drawn = draft && draft.of === doc ? (draft.doc as DeepReadonly<T>) : doc;
+  const drawn = draft?.of === doc ? (draft.doc as DeepReadonly<T>) : doc;
   return [
     drawn,
     {

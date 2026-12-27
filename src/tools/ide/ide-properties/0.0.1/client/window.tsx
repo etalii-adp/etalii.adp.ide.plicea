@@ -16,7 +16,7 @@ import { Fragment, type VNode } from 'preact';
 import { DIFFERS, useSlider, useStepper } from './window-shared';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { Field, Many, Seek } from './seek.tsx';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { page } from './reach';
 
 /* a palette: each colour a button in that colour, of which the one that is picked stays pressed; none is where the
@@ -179,7 +179,7 @@ const Control = ({
           }}
         >
           {ico(
-            item.icon || present(page(), 'page()').kinds.of[item.kind].icon,
+            nonEmpty(item.icon) ?? present(page(), 'page()').kinds.of[item.kind].icon,
             'c-' + present(page(), 'page()').kinds.colour(item),
           )}
           {item.icon ? 'Custom' : 'Default'}
@@ -266,7 +266,7 @@ const Text = ({ text, red }: { text: string; red?: boolean | number }): VNode =>
 export const Properties = ({ sheet, item, on }: { sheet: PropSheet; item: Item; on: PropActions }): VNode => (
   <>
     <div class="pg-head">
-      {ico(sheet.icon, 'c-' + (sheet.colour || 'muted'))}
+      {ico(sheet.icon, 'c-' + (nonEmpty(sheet.colour) ?? 'muted'))}
       <b>{sheet.title}</b>
       <small>{sheet.subtitle}</small>
     </div>

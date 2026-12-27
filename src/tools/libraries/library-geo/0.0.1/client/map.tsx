@@ -130,7 +130,7 @@ export const MapPlane = (props: {
      it away, and between two corners a dot that is dragged to put a corner in there. */
   const handles = (element: string, feature: Feature): VNode => {
     const geometry = feature.geometry as Geometry;
-    const shownAs = (live && isLive(element, feature) ? live.geometry : geometry) as Geometry;
+    const shownAs = live && isLive(element, feature) ? live.geometry : geometry;
     const corner = (place: Readonly<Position>, at: Corner): VNode => {
       const { x, y } = point(place);
       return (

@@ -2,6 +2,7 @@
 import { type GltfJson, type GltfMaterial, type GltfNode, keyOf, named, parentsOf } from './read';
 import { type Placed, placedOf, quaternionOf } from './placed-of';
 import { drop } from '../../../../../core/platform/drop';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const round = (value: number): number => Math.round(value * 1e6) / 1e6 || 0;
 
@@ -11,7 +12,7 @@ export function nodeAt(json: GltfJson, key: string): { index: number; node: Gltf
   if (found?.collection !== 'nodes') {
     throw new Error(`The model has no node "${key}".`);
   }
-  return { index: found.index, node: found.value as GltfNode };
+  return { index: found.index, node: found.value };
 }
 /* The material at a place of the list, or why there is none. */
 export function materialAt(json: GltfJson, key: string): { index: number; material: GltfMaterial } {
@@ -19,7 +20,7 @@ export function materialAt(json: GltfJson, key: string): { index: number; materi
   if (found?.collection !== 'materials') {
     throw new Error(`The model has no material "${key}".`);
   }
-  return { index: found.index, material: found.value as GltfMaterial };
+  return { index: found.index, material: found.value };
 }
 /* the scene that shows: the one the asset names, else its first, made where it has none */
 function sceneOf(json: GltfJson): { nodes?: number[] } {
@@ -136,7 +137,7 @@ export function duplicateNode(json: GltfJson, key: string): string[] {
   const made = copy(index);
   const top = nodes[made];
   if (top) {
-    top.name = `${top.name || `Node ${index}`} copy`;
+    top.name = `${nonEmpty(top.name) ?? `Node ${index}`} copy`;
   }
   const parent = parentsOf(json).get(index);
   if (parent !== undefined) {
@@ -186,7 +187,7 @@ export function removeNodes(json: GltfJson, keys: readonly string[]): string[] {
     const joint = (skin.joints ?? []).find(one => gone.has(one));
     if (joint !== undefined) {
       throw new Error(
-        `"${json.nodes?.[joint]?.name || `Node ${joint}`}" is a joint of a skin, which would not move without it.`,
+        `"${nonEmpty(json.nodes?.[joint]?.name) ?? `Node ${joint}`}" is a joint of a skin, which would not move without it.`,
       );
     }
   }

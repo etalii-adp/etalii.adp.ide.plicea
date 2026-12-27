@@ -23,6 +23,7 @@ import type { Falsy, Item, PropActions, PropGroup, PropRow, PropSheet } from './
 import { capital } from '../../../storage/text';
 import type { Vcs } from '../../../storage';
 import { gitPart } from './given-parts';
+import { nonEmpty } from '../../../platform/present';
 
 /* what git says of an item, in words */
 const STATUS: Record<Vcs, string> = {
@@ -39,7 +40,7 @@ const present = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
 /* the branch a level's files are of: the one its link follows or its folder is checked out on, or else the project's */
 const branchOf = (level: Item | null | undefined): string => {
   const { git } = openedProject();
-  return level?.link?.ref || (git.linked.find(one => one.id === level?.id)?.at ?? git.branch);
+  return nonEmpty(level?.link?.ref) ?? git.linked.find(one => one.id === level?.id)?.at ?? git.branch;
 };
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */
@@ -77,7 +78,7 @@ export function sheetOf(item: Item): PropSheet {
           [
             [
               'Holds',
-              (item.entries ? '' : openedProject().content.file(owner, fileOf(item))?.holds) ||
+              nonEmpty(item.entries ? '' : openedProject().content.file(owner, fileOf(item))?.holds) ??
                 'Part of the stored form of ' + owner.name,
             ],
           ],
@@ -149,7 +150,7 @@ export function sheetOf(item: Item): PropSheet {
     ],
   ];
   return {
-    icon: item.icon || KINDS[item.kind].icon,
+    icon: nonEmpty(item.icon) ?? KINDS[item.kind].icon,
     colour: iconColour(item),
     title: item.name,
     subtitle: KINDS[item.kind].label,
@@ -174,7 +175,7 @@ function entryRows(item: Item, lock: boolean): PropRow[] {
       }
     };
     return [
-      title || capital(key),
+      nonEmpty(title) ?? capital(key),
       choices.length
         ? { field, set, lock, options: [['', 'Not set'], ...choices.map(choice => [choice, choice] as const)] }
         : { field, set, lock },

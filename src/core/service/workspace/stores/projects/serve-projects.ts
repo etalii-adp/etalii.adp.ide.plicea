@@ -30,7 +30,7 @@ import {
   ProjectsSnapshotSchema,
   type WorkspaceSchema,
 } from '../../../../storage/gen/adp/storage/v1/projects_pb';
-import { present } from '../../../../platform/present';
+import { present, nonEmpty } from '../../../../platform/present';
 import type { Call } from '../../../common/core';
 import { projectWizard } from '../../../common/catalogue';
 import { Catalogue, type ProjectWizard } from '../../../../storage/gen/adp/storage/v1/catalogue_pb';
@@ -492,7 +492,7 @@ export function serveProjects(workspace: Workspace): void {
         )
       : null;
     const files = copy?.files ?? newProject(wizard, workspace.catalogue, name, request).files;
-    const branch = request.branch.trim() || copy?.branch || 'main';
+    const branch = nonEmpty(request.branch.trim()) ?? nonEmpty(copy?.branch) ?? 'main';
     if (!repository && !(await branchNamed(branch))) {
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
     }

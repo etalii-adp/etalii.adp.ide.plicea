@@ -60,7 +60,7 @@ import { FILES_AT_ONCE } from '../../../../../../core/storage/changes';
 import { sameText } from '../../../../../../core/platform/same-text';
 import { Git, GitTabs, UpdateTab } from './git-window.tsx';
 import { commitKey, graphOf, labelsOf } from '../git-graph';
-import { present } from '../../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../../core/platform/present';
 
 /* which tab of the tool window shows; "Update Info" is there once an update brought something in, and a comparison
    once a branch was put beside what is checked out */
@@ -406,7 +406,7 @@ export function renderGit(): void {
   /* what a filter changed is the window's state, which draws the log again; the rest is the tool window's own */
   const again = mine.changed;
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
-  const whole = !(log.search || log.user || log.days);
+  const whole = !Boolean(log.search || log.user || log.days);
   const graph = graphOf(commits, whole, git.more);
   /* the branches and tags that are at a commit: those of the project's own repository, and of a linked one what its
      link follows and the branches and tags there */
@@ -469,8 +469,8 @@ export function renderGit(): void {
         at: new Map(git.linked.map(one => [one.id, one.at])),
         filters: {
           ...(git.linked.length ? { repository: linked ? linked.name : every ? ALL : OWN } : {}),
-          branch: linked ? linked.at : log.branch || 'All',
-          user: log.user || 'All',
+          branch: linked ? linked.at : (nonEmpty(log.branch) ?? 'All'),
+          user: nonEmpty(log.user) ?? 'All',
           date: log.days ? 'Last ' + (log.days === 1 ? '24 hours' : '7 days') : 'All',
         },
         sizes,

@@ -69,7 +69,7 @@ function shapeFindings(node: SvgNode, say: Say): void {
   }
   if (node.local === 'polygon' || node.local === 'polyline') {
     const points = numbersOf(attribute(node, 'points') ?? '');
-    if (!points || points.length % 2) {
+    if ((points?.length ?? 1) % 2) {
       say(
         node,
         'error',

@@ -81,7 +81,7 @@ export function queryOf(parameters: Record<string, string | readonly string[] | 
     if (value === undefined || value === '') {
       continue;
     }
-    if (Array.isArray(value)) {
+    if (typeof value === 'object') {
       for (const one of value) {
         said.push(`${encodeURIComponent(name)}[]=${encodeURIComponent(one)}`);
       }

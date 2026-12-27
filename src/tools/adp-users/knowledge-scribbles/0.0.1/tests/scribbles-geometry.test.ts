@@ -333,7 +333,7 @@ test('what is under a point is the stroke whose line comes within half its width
   assert.equal(under([brush], 20, 4, 0), undefined);
   assert.equal(under([brush], 90, 9, 0)?.id, 'f');
   /* nothing is under a point of a drawing that holds nothing */
-  assert.equal(under([], 0, 0, 10), undefined);
+  assert.equal(under<ScribblesObject>([], 0, 0, 10), undefined);
 });
 
 /* the places along the smooth curve that is drawn through points, sixteen to each of its parts */
@@ -673,7 +673,7 @@ test('an object is turned about a place: its middle goes around the place, and i
   assert.deepEqual(boxKeys(turnedBy(box, 90, [0, 0])), { x: -170, y: 130, width: 100, height: 40, rotation: 90 });
   /* the points of a stroke are left, and a line has its ends and its bend turned */
   const drawn = stroke({ id: 'a', x: 0, y: 0, width: 10, height: 10 }) as ScribblesObject & { points: number[] };
-  assert.equal((turnedBy(drawn, 45, [5, 5]) as typeof drawn).points, drawn.points);
+  assert.equal(turnedBy(drawn, 45, [5, 5]).points, drawn.points);
   const wire = line('wire', [10, 0], [20, 0], { bend: [0, 5] });
   assert.deepEqual(turnedBy(wire, 90, [0, 0]), { ...wire, from: { x: 0, y: 10 }, to: { x: 0, y: 20 }, bend: [-5, 0] });
   assert.equal(turnedBy(box, 0, [0, 0]), box);

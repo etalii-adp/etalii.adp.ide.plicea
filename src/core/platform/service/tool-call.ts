@@ -25,11 +25,14 @@ export type ToolFound = (host: ToolFoundHost) => Promise<string>;
     Settings dialog says the message under the setting with a button of the label, and where the person presses it the
     program runs `run`, which answers the value the setting takes, as the path of the program it installed. */
 export class ToolFetchable extends Error {
+  readonly fetch: { readonly label: string; readonly run: (told?: ToolFetching) => Promise<string> };
+
   constructor(
     message: string,
-    readonly fetch: { readonly label: string; readonly run: (told?: ToolFetching) => Promise<string> },
+    fetch: { readonly label: string; readonly run: (told?: ToolFetching) => Promise<string> },
   ) {
     super(message);
+    this.fetch = fetch;
   }
 }
 

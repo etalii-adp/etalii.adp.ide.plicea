@@ -3,7 +3,7 @@ import type { AgentParameter, AgentSchema } from '../../../../../../core/platfor
 import { DRUMS, drumAt, pitchOfDrum } from '../../format/drums';
 import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
 import { numberArg } from '../../../../../../core/platform/service/agent-kit';
-import { present } from '../../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../../core/platform/present';
 import { readLily } from '../../format/syntax';
 import { scoreOfTexts } from '../../format/settled';
 import { text as rationalText } from '../../model/rational';
@@ -120,7 +120,7 @@ export function staffArg(music: ScoreMusic, args: Args, name = 'staff'): Staff {
   }
   return staffOf(music, number);
 }
-export const staffName = (staff: Staff): string => staff.instrument || staff.id;
+export const staffName = (staff: Staff): string => nonEmpty(staff.instrument) ?? staff.id;
 
 /* the book asked for, and its music, which is its first score's */
 export function bookOf(score: Score, args: Args): { book: Book; music: ScoreMusic; number: number } {

@@ -2,6 +2,7 @@
    time zone: what a file says is what the report shows, wherever it is looked at. */
 import { perhaps } from '../../../../../core/platform/present';
 
+// oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type Value = string | number | boolean | Date | null;
 export type ValueKind = 'text' | 'number' | 'date' | 'boolean';
 

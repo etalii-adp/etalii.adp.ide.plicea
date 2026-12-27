@@ -307,7 +307,7 @@ test("an unlisted host, Plicea's own repository, a page that is not Plicea's, an
 test('the second passage logs nothing of a request or its answer', async () => {
   const logged: unknown[] = [];
   const kept = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
-  for (const name of Object.keys(kept) as (keyof typeof kept)[]) {
+  for (const name of Object.keys(kept) as Array<keyof typeof kept>) {
     console[name] = (...args: unknown[]) => void logged.push(args);
   }
   try {

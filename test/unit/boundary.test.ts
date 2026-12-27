@@ -4,11 +4,9 @@
 import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-// @ts-expect-error the checks are a script of the build, without types of their own
 import { coreReachesIn, crossingsIn } from '../../scripts/checks.mjs';
 
-const crossings = (texts: Record<string, string>, allowed: object = {}): string[] =>
-  crossingsIn(texts, allowed) as string[];
+const crossings = (texts: Record<string, string>, allowed: object = {}): string[] => crossingsIn(texts, allowed);
 const TOOL = 'src/tools/adp-users/a-tool/service/service.ts';
 
 test('a tool that imports the core is refused, and told the face that offers it', () => {
@@ -68,8 +66,7 @@ test('a crossing listed in checks.boundary.json is let through, and one that no 
   ]);
 });
 
-const reaches = (texts: Record<string, string>, allowed: object = {}): string[] =>
-  coreReachesIn(texts, allowed) as string[];
+const reaches = (texts: Record<string, string>, allowed: object = {}): string[] => coreReachesIn(texts, allowed);
 const CORE = 'src/core/client/common/explorer.ts';
 
 test('the core that imports a tool is refused, but the contracts of the tools are not a tool', () => {

@@ -5,7 +5,7 @@ import type { ScribblesDocument, ScribblesObject } from '../document';
 import { primitiveOf } from './primitives';
 
 /* what keeps one object from being drawn */
-function kept(object: ScribblesObject): Fault {
+function kept(object: ScribblesObject): Fault | undefined {
   if (object.type === 'shape' && !primitiveOf(object.primitive)) {
     return `the object "${object.id}" is a shape of the primitive "${object.primitive}", which Scribbles does not have`;
   }
@@ -13,7 +13,7 @@ function kept(object: ScribblesObject): Fault {
 }
 
 /* document is what the form on disk read: what is wrong with a file is said there, and is no matter here */
-export const reads = (document: unknown): Fault => {
+export const reads = (document: unknown): Fault | undefined => {
   const objects = (document as Partial<ScribblesDocument> | null)?.objects ?? [];
   for (const object of objects) {
     const fault = kept(object);

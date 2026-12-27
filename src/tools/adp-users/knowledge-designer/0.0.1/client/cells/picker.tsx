@@ -69,7 +69,9 @@ export const Picker = (props: {
             mark(place);
           }}
           /* a press on a line leaves the focus in the search, which is typed in again after it */
-          onMouseDown={event => event.preventDefault()}
+          onMouseDown={event => {
+            event.preventDefault();
+          }}
           onClick={event => {
             event.stopPropagation();
             take(one);

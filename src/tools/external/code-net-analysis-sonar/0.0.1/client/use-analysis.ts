@@ -146,15 +146,21 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): Ana
       key,
       count: severities.get(key) ?? 0,
       on: filter.severities?.includes(key) ?? false,
-      toggle: () => filterBy({ severities: toggled(filter.severities, key) }),
+      toggle: () => {
+        filterBy({ severities: toggled(filter.severities, key) });
+      },
     })),
     qualities: QUALITIES.map(key => ({
       key,
       count: qualities.get(key) ?? 0,
       on: filter.qualities?.includes(key) ?? false,
-      toggle: () => filterBy({ qualities: toggled<Quality>(filter.qualities, key) }),
+      toggle: () => {
+        filterBy({ qualities: toggled<Quality>(filter.qualities, key) });
+      },
     })),
-    toggleRule: (rule: string) => filterBy({ rules: toggled(filter.rules, rule) }),
+    toggleRule: (rule: string) => {
+      filterBy({ rules: toggled(filter.rules, rule) });
+    },
     tags: [...tags]
       .sort((a, b) => b[1] - a[1] || textOrder(a[0], b[0]))
       .slice(0, 12)
@@ -163,12 +169,16 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): Ana
         label: tag,
         count,
         on: filter.tag === tag,
-        toggle: () => filterBy({ tag: filter.tag === tag ? undefined : tag }),
+        toggle: () => {
+          filterBy({ tag: filter.tag === tag ? undefined : tag });
+        },
       })),
     /* a filter besides the words that are searched, which their field shows */
     isNarrowed: isFiltering({ ...filter, text: undefined }),
     filterBy,
-    clear: () => show({ filter: {}, many: FIRST_MANY }),
+    clear: () => {
+      show({ filter: {}, many: FIRST_MANY });
+    },
     findingsOf: (change: FindingFilter) => {
       show({ page: 'Findings', filter: change, finding: undefined, many: FIRST_MANY });
     },
@@ -296,7 +306,9 @@ export const useUncovered = (v: AnalysisView, file: FileRow): Answer<Uncovered> 
 export function useSeconds(startedAt: number): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
     return () => {
       clearInterval(timer);
     };

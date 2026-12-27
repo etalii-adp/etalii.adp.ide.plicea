@@ -61,7 +61,7 @@ export function dumped(value: unknown, layout: Layout, depth = 0): string {
     }
     return `[${layout.eol}${value.map(one => inner + dumped(one, layout, depth + 1)).join(`,${layout.eol}`)}${layout.eol}${outer}]`;
   }
-  const keys = Object.keys(value as object)
+  const keys = Object.keys(value)
     .filter(key => (value as Record<string, unknown>)[key] !== undefined)
     .sort(textOrder);
   if (!keys.length) {

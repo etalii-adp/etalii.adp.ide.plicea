@@ -147,5 +147,5 @@ export function placed(marked: string): { readonly text: string; readonly positi
 /** The calls of a language's tool, as a page and the agent make them. */
 export const caller =
   (service: ToolService, host: ToolServiceHost) =>
-  async <R>(name: string, args: Record<string, unknown>): Promise<R> =>
-    (await (service.calls?.[name] as ToolCall<Record<string, unknown>, R>).run(args, host)) as R;
+  <R>(name: string, args: Record<string, unknown>): Promise<R> =>
+    Promise.resolve((service.calls?.[name] as ToolCall<Record<string, unknown>, R>).run(args, host));

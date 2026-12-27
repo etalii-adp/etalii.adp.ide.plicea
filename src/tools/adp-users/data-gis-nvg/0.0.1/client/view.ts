@@ -4,6 +4,7 @@
 import { later, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/common/tool/kit';
 import { baseChoice } from '../../../data-gis-geojson/0.0.1/client/public';
 import { chooseBase } from './base';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const view = later(() => import('./opened.tsx'));
 
@@ -19,7 +20,7 @@ export const properties = (item: Item, host: ToolHost): PropGroup => [
       'Base layer',
       baseChoice(
         host,
-        item.entryKeys?.base || undefined,
+        nonEmpty(item.entryKeys?.base),
         id => {
           chooseBase(host, item, id);
         },

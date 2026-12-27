@@ -285,7 +285,7 @@ test("how a person's collaborations connect is kept with the account, and the de
   const here = await account(workspace, 'Dana Lee', 'dana@example.test', true);
   const read = await here.wire.call(Identity.method.read, {});
   assert.deepEqual(read.collaborateDefaults?.relays, ['wss://relay.company.example']);
-  assert.equal(read.collaborateDefaults?.turnUrl, 'turn:turn.company.example:3478');
+  assert.equal(read.collaborateDefaults.turnUrl, 'turn:turn.company.example:3478');
   assert.equal(read.sharedView, 'https://ide.example.org/collaborate/');
   const collaborate = {
     relays: ['wss://mine.example'],

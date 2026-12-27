@@ -11,7 +11,7 @@ import { fileOf } from './model/shown-items';
 import { openedProject, refused } from './storage';
 import type { Item } from './types';
 import { ZIP_MOST_BYTES, ZIP_MOST_FILES, zipOf } from './zip';
-import { present } from '../../../platform/present';
+import { present, nonEmpty } from '../../../platform/present';
 
 /* what the browser offers a page to save with, where it does: Chrome and Edge, and no other yet */
 interface Writable {
@@ -40,7 +40,7 @@ export const unsavable = (item: Item): string | null =>
 
 /* the name it is saved under: its name on disk */
 const nameOf = (item: Item): string =>
-  (item.pseudo ? item.name : path(item).split('/').pop()) || item.name || 'project';
+  nonEmpty(item.pseudo ? item.name : path(item).split('/').pop()) ?? nonEmpty(item.name) ?? 'project';
 
 /* a person who closes the browser's dialog has chosen not to save, which is no fault */
 const cancelled = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';

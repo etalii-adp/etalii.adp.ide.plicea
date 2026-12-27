@@ -137,7 +137,9 @@ async function started(session: Session): Promise<void> {
   const running = client;
   const { root } = session;
   const waits = await program?.ready?.({
-    tell: (method, params) => running.tell(method, params),
+    tell: (method, params) => {
+      running.tell(method, params);
+    },
     root,
     list: folder => session.host.io(program.tool).files.list(folder ? `${root}/${folder}` : root),
     uri: file => uriOf(`${root}/${file}`),

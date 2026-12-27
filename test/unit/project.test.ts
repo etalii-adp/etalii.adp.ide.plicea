@@ -51,7 +51,7 @@ async function small(more: Record<string, string | Uint8Array> = {}) {
   return { folder, git, project: await DiskProject.open('p1', folder, CATALOGUE) };
 }
 const itemsOf = async (project: DiskProject, nodes: Node[]): Promise<Record<string, ItemInit>> =>
-  Object.fromEntries((await project.items(nodes)).map(item => [item.name, item]));
+  Object.fromEntries<ItemInit>((await project.items(nodes)).map(item => [item.name ?? '', item]));
 
 test('a project is named by its clone, the branch or tag that is checked out, and its root folder in it', async () => {
   const folder = await tempFolder('where');

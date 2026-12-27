@@ -2,11 +2,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-// @ts-expect-error the frame is a script of the build, without types of its own
 import { framed, themed, workspacePage } from '../../scripts/frame.mjs';
 
-const put = (frame: string, page: string, root: string): string => framed(frame, page, root) as string;
-const light = (css: string): string => themed(css) as string;
+const put = (frame: string, page: string, root: string): string => framed(frame, page, root);
+const light = (css: string): string => themed(css);
 
 const FRAME =
   '<html data-page="{page}" data-root="{root}">\n<title>{title}</title>\n<script src="{root}boot.js"></script>\n' +
@@ -57,7 +56,7 @@ test('a clone whose lines end as Windows ends them builds the pages a clone on a
 test('a page the program serves says that its storage is the program, and is the same page otherwise', async () => {
   const frame = await readFile('src/core/client/common/page.html', 'utf8');
   const page = put(frame, await readFile('src/core/client/login/index.html', 'utf8'), '../');
-  const served = workspacePage(page) as string;
+  const served = workspacePage(page);
   assert.match(served, /<html lang="en" data-storage="workspace" /);
   assert.equal(served.replace(' data-storage="workspace"', ''), page);
   /* a page that is not in the frame is not served as if it were */

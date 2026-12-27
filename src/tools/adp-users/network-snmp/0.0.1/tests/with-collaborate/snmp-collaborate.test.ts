@@ -93,7 +93,7 @@ test('a guest sets a value and takes it back, and what the host adds meanwhile s
   assert.ok(hosting);
   await hosting.collaboration.hostChanged(more, 'Watch');
   await settle();
-  assert.equal((told as SnmpDocument).watches?.length, 2);
+  assert.equal(told.watches?.length, 2);
   guest.undo(false, item.id);
   await settle();
   assert.equal(held().settings?.length, 1);

@@ -101,7 +101,7 @@ test('a session starts when a file is first shown, not before, and tells what it
   ]);
   /* the pages were told the state, and the marks of the file */
   assert.ok(to.pushed.some(one => one.state === 'starting'));
-  assert.equal(to.pushed.findLast(one => one.file === 'a.tl')?.marks?.length, 3);
+  assert.equal(to.pushed.filter(one => one.file === 'a.tl').at(-1)?.marks?.length, 3);
   /* typing takes a finding away, and showing the same text again tells nothing twice */
   await call(said, 'typed', { file: 'a.tl', text: 'def alpha\n', version: 2 }, host);
   await until(() => !to.found.get('First')?.get('a.tl'), 'the findings to go');
@@ -114,7 +114,9 @@ test('one that asks to be asked, by more than one name, is asked for each, and a
     ready: async ({ tell, list, uri }) => {
       listed = (await list('')).map(one => one.name);
       assert.match(uri('a.tl'), /^file:\/\/.*\/a\.tl$/);
-      open = () => tell('test/open', {});
+      open = () => {
+        tell('test/open', {});
+      };
     },
   });
   used.push(said);

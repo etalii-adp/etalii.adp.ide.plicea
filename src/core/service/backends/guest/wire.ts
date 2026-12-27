@@ -100,10 +100,13 @@ export abstract class GuestWire implements Backend {
   private found: SharedFindings = { findings: [], checks: [] };
   private statusRevision = 1;
 
-  constructor(
-    protected readonly server: GuestServer,
-    protected readonly project: GuestProject,
-  ) {}
+  protected readonly server: GuestServer;
+  protected readonly project: GuestProject;
+
+  constructor(server: GuestServer, project: GuestProject) {
+    this.server = server;
+    this.project = project;
+  }
 
   get projectId(): string {
     return this.project.id;

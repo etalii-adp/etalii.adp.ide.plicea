@@ -180,11 +180,11 @@ await test(
     window.asked = [];
     window.refuse = '';
     window.pliceaApp = {
-      run: () => {},
+      run: () => undefined,
       platform: 'win32',
       update: () => Promise.resolve(),
-      onUpdate: () => {},
-      updateEvery: () => {},
+      onUpdate: () => undefined,
+      updateEvery: () => undefined,
       reveal: path => {
         window.asked.push(['reveal', path]);
         return Promise.resolve(window.refuse);

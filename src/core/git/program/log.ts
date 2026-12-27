@@ -7,6 +7,7 @@
    reads, and the row of the log stays the one it is. */
 import type { CommitRead } from './update';
 import { git } from './answers';
+import { nonZero } from '../../platform/present';
 
 /* how many commits a part has where none is asked for, and at most */
 export const PART = 100;
@@ -204,7 +205,7 @@ interface Had {
   /* the moment of the last commit that was read of it: what it has further is not newer */
   last: number;
 }
-const momentOf = (commit: CommitRead | undefined): number => (commit && Date.parse(commit.committed)) || 0;
+const momentOf = (commit: CommitRead | undefined): number => nonZero(commit && Date.parse(commit.committed)) ?? 0;
 /* The commits one root has for a part: as many as the part takes and one more, or, where the log is kept to an
    author, a text or a moment, the ones that are kept among those read through, until there are enough of them, the
    root ends, or enough of it was read. */

@@ -7,7 +7,7 @@ import { crc32 as nodeCrc32 } from 'node:zlib';
 import { crc32, zipOf } from '../../src/core/client/common/ide/zip';
 
 /* the entries of an archive as its central directory names them, with the bytes each local header leads to */
-function entriesOf(zip: Uint8Array): { path: string; crc: number; bytes: Uint8Array }[] {
+function entriesOf(zip: Uint8Array): Array<{ path: string; crc: number; bytes: Uint8Array }> {
   const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
   const end = zip.length - 22;
   assert.equal(view.getUint32(end, true), 0x06054b50, 'the end of the central directory');

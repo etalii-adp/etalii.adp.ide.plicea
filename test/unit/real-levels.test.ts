@@ -94,7 +94,7 @@ async function shop(files: Record<string, string> = FILES, beside?: Record<strin
     redo: () => call(History.method.redo, { projectId }),
     setView: (itemId: string, view: ViewMode) => call(Levels.method.setView, { projectId, itemId, view }),
     setShowAll: (itemId: string, showAll: boolean) => call(Levels.method.setShowAll, { projectId, itemId, showAll }),
-    setLayout: (itemId: string, places: { itemId: string; x: number; y: number }[]) =>
+    setLayout: (itemId: string, places: Array<{ itemId: string; x: number; y: number }>) =>
       call(Levels.method.setLayout, { projectId, itemId, places }),
     resetLayout: (itemId: string) => call(Levels.method.resetLayout, { projectId, itemId }),
     shareLayout: (itemId: string) => call(Levels.method.shareLayout, { projectId, itemId }),
@@ -303,7 +303,7 @@ test('whether the files git ignores show, and the places a person gave the eleme
 
 test('Update shared layout moves the places a person gave the elements from the .user.adp to the .adp, as a command that Undo takes back', async () => {
   const { onDisk, level, history, undo, setLayout, shareLayout } = await shop();
-  const places = async (): Promise<[string, number, number][]> =>
+  const places = async (): Promise<Array<[string, number, number]>> =>
     ((await level('root0000'))?.layout ?? []).map(place => [place.itemId, place.x, place.y]);
   /* nothing of their own: nothing to share, and nothing is done */
   assert.equal((await shareLayout('root0000')).message, '');
@@ -376,7 +376,7 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   assert.deepEqual(await history(), ['Add a note to Shop', '', ['Add a note to Shop']]);
 
   /* only what is given changes, and the command says what it was */
-  const changes: [Parameters<typeof changeNote>[2], string, string][] = [
+  const changes: Array<[Parameters<typeof changeNote>[2], string, string]> = [
     [{ text: 'Asked' }, 'Edit', 'colour: yellow, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
     [{ colour: 'blue' }, 'Recolour', 'colour: blue, box: { x: 40, y: 61, width: 220, height: 150 }, text: "Asked"'],
     [

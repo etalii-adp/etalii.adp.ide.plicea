@@ -70,11 +70,11 @@ test('a node is drawn one column right of what flows into it, as tall as what fl
 });
 
 test('the starters are a diagram with nothing wrong and an empty one, and both read as Sankey diagrams', () => {
-  const example = newExampleFile('Income statement') as SankeyDocument;
+  const example = newExampleFile('Income statement');
   assert.deepEqual(findingsOf(example), []);
   assert.ok(example.nodes.length > 3 && example.flows.length > 3);
   assert.equal(READS.sankey(example), undefined);
-  const empty = newEmptyFile() as SankeyDocument;
+  const empty = newEmptyFile();
   assert.deepEqual([empty.nodes, empty.flows], [[], []]);
   assert.equal(READS.sankey(empty), undefined);
   assert.ok(READS.sankey({ nodes: [], flows: [] }));

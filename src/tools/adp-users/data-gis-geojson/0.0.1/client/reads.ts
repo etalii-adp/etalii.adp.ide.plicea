@@ -14,7 +14,7 @@ import {
   type Fault,
 } from '../../../../../core/platform/client/reading';
 
-const SHAPES: Record<string, (value: unknown, path: string) => Fault> = {
+const SHAPES: Record<string, (value: unknown, path: string) => Fault | undefined> = {
   Point: place,
   LineString: list(place),
   Polygon: list(list(place)),
@@ -23,7 +23,7 @@ const geometry = object((members, at) => {
   const kind = needed(members.type, `${at}.type`, oneOf(...Object.keys(SHAPES)));
   return kind ?? needed(members.coordinates, `${at}.coordinates`, SHAPES[members.type as string]);
 });
-const properties = (value: unknown, path: string): Fault => {
+const properties = (value: unknown, path: string): Fault | undefined => {
   if (!isObject(value)) {
     return not(path, 'an object');
   }

@@ -37,7 +37,11 @@ export class Gathered {
   private readonly parts: unknown[] = [];
   /* what OpenAI's Responses API answered, item by item, at the place of each in its output */
   private readonly items = new Map<number, Record<string, unknown>>();
-  constructor(private readonly api: Dialect) {}
+  private readonly api: Dialect;
+
+  constructor(api: Dialect) {
+    this.api = api;
+  }
 
   /* whether the answer ended at the length allowed, before it was whole */
   get cut(): boolean {

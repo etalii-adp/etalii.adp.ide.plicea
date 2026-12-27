@@ -24,7 +24,7 @@ test('what a tool keeps of a view is kept for each view on its own', () => {
 
 test('a tool is handed the host it is called with, and is made once for each host', () => {
   const made: ToolHost[] = [];
-  const drawn: [HTMLElement, ToolHost][] = [];
+  const drawn: Array<[HTMLElement, ToolHost]> = [];
   const tool = toolBy(host => {
     made.push(host);
     return (where, _item, given) => drawn.push([where, given]);

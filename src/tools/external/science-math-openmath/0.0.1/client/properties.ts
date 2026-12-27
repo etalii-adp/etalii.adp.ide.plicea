@@ -106,7 +106,7 @@ export function itemSheet(sheet: Sheet, part: ItemPlace, sheets: Sheets<OmtBox>)
     'Term',
     [
       ['Popcorn', popcornOf(meaning) ?? '–'],
-      ...(path && path.length
+      ...(path?.length
         ? ([
             [
               'Define as',

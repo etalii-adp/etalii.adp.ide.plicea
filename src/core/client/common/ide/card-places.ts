@@ -5,7 +5,7 @@ import type { Item, Point } from './types';
 /* where the cards of a level are before anyone moved them: the shared layout, the places of a model's entity types, or
    a grid */
 function defaultLayout(level: Item): Point[] {
-  const children = level.children || [];
+  const children = level.children ?? [];
   const columns = children.length > 6 ? 4 : 3;
   const placed = children.every(child => child.diagramX !== undefined);
   const hasLevels = children.some(child => child.children);
@@ -20,5 +20,5 @@ function defaultLayout(level: Item): Point[] {
 /* where the cards of a level are: where a person put them, and for the rest where they are by themselves */
 export const layoutOf = (level: Item): Point[] => {
   const places = defaultLayout(level);
-  return (level.children || []).map((child, i) => level.own?.get(child.id) ?? places[i]);
+  return (level.children ?? []).map((child, i) => level.own?.get(child.id) ?? places[i]);
 };

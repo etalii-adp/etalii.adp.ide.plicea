@@ -25,7 +25,11 @@ class End implements Socket {
   onopen: (() => void) | null = null;
   onmessage: ((data: Uint8Array) => void) | null = null;
   onclose: (() => void) | null = null;
-  constructor(private readonly lost: (data: Uint8Array) => boolean) {}
+  private readonly lost: (data: Uint8Array) => boolean;
+
+  constructor(lost: (data: Uint8Array) => boolean) {
+    this.lost = lost;
+  }
   send(data: Uint8Array): void {
     if (!this.open || this.lost(data)) {
       return;

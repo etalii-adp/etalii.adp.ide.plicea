@@ -36,13 +36,17 @@ export class ProjectChecks {
   /* who waits for a check to end, told of every change */
   private readonly waiting = new Set<() => void>();
 
-  constructor(
-    private readonly disk: DiskProject,
-    /* runs with the versions of the tools the project runs */
-    private readonly as: <T>(run: () => T) => T,
-    /* tells the pages what the Problems say now */
-    private readonly tell: () => Promise<void>,
-  ) {}
+  private readonly disk: DiskProject;
+  /* runs with the versions of the tools the project runs */
+  private readonly as: <T>(run: () => T) => T;
+  /* tells the pages what the Problems say now */
+  private readonly tell: () => Promise<void>;
+
+  constructor(disk: DiskProject, as: <T>(run: () => T) => T, tell: () => Promise<void>) {
+    this.disk = disk;
+    this.as = as;
+    this.tell = tell;
+  }
 
   /** The project was read: they start, where somebody wants them. */
   start(): void {

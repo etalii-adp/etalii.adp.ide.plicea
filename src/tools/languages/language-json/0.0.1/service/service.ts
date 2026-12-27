@@ -20,5 +20,7 @@ export const said: LanguageSaid = {
 
 export const tool = {
   calls: languageCalls(said),
-  dispose: () => languageDisposed(said),
+  dispose: () => {
+    languageDisposed(said);
+  },
 } satisfies ToolService;

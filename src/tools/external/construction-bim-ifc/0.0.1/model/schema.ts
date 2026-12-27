@@ -86,8 +86,11 @@ export class Schema {
   private readonly known = new Map<string, readonly Attribute[] | undefined>();
   private readonly kinds = new Map<string, boolean>();
   private byUpper: Map<string, string> | undefined;
-  constructor(readonly name: SchemaName) {
-    this.own = name === 'IFC4' ? new Map() : read(name === 'IFC2X3' ? IFC2X3 : IFC4X3, true);
+  readonly name: SchemaName;
+
+  constructor(name: SchemaName) {
+    this.name = name;
+    this.own = name === 'IFC4' ? new Map<string, Described>() : read(name === 'IFC2X3' ? IFC2X3 : IFC4X3, true);
   }
   /** The name of an entity as the schema writes it, of a name in capitals or not; the name itself where it is unknown. */
   named(said: string): string {

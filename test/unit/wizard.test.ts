@@ -199,14 +199,14 @@ test('every option brings a recipe, and every recipe is made of what the catalog
     assert.equal(e.children.length, was.children?.length ?? 0);
     e.children.forEach((c, i) => {
       fits(c, takes, `${of} › ${e.name}`);
-      walk(c, present(was.children, 'was.children')[i] as Raw, `${of} › ${e.name}`);
+      walk(c, present(was.children, 'was.children')[i], `${of} › ${e.name}`);
     });
   };
   for (const r of wizard) {
     assert.equal(r.count, JSON.stringify(r.elements).split('"name"').length - 1, `${r.id} counts its elements`);
     r.elements.forEach((e, i) => {
       fits(e, undefined, r.id);
-      walk(e, present(present(raw.get(r.id), 'raw.get(r.id)').elements, 'raw.get(r.id).elements')[i] as Raw, r.id);
+      walk(e, present(present(raw.get(r.id), 'raw.get(r.id)').elements, 'raw.get(r.id).elements')[i], r.id);
     });
   }
 });

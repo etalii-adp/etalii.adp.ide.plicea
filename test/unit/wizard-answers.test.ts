@@ -520,7 +520,7 @@ test('answers that were left are written without an address, and gone on with as
   startWithExample(copy, example, name => name);
   const copied = leftOf(copy, 4, undefined, at);
   assert.deepEqual(copied?.start, { example: 'atlas' });
-  assert.equal(restored(copied ?? left, OFFER)?.answers.exampleId, 'atlas');
+  assert.equal(restored(copied, OFFER)?.answers.exampleId, 'atlas');
   const blank = noAnswers('w1');
   startEmpty(blank);
   assert.equal(restored(leftOf(blank, 0, undefined, at) ?? left, OFFER)?.answers.empty, true);
@@ -538,11 +538,11 @@ test('what was kept and is no longer offered is left out and counted, and nothin
   /* a choice, a recipe, a workspace and a hosting service: four things */
   assert.equal(again?.gone, 4);
   assert.deepEqual(
-    [again?.answers.workspace, again?.remote, again?.step, again?.answers.options.has('cobol')],
+    [again.answers.workspace, again.remote, again.step, again.answers.options.has('cobol')],
     ['w1', undefined, 6, false],
   );
-  assert.deepEqual([...(again?.answers.touched ?? [])], []);
-  assert.deepEqual([...(again?.answers.aside ?? [])], []);
+  assert.deepEqual([...again.answers.touched], []);
+  assert.deepEqual([...again.answers.aside], []);
   assert.equal(restored({ ...left, start: { size: 'mainframe' } }, OFFER), undefined);
   assert.equal(restored({ ...left, start: { example: 'gone' } }, OFFER), undefined);
   /* another address was only chosen, and is not a hosting service that can be gone */

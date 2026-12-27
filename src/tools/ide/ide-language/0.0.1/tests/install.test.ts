@@ -34,7 +34,9 @@ function tar(entries: readonly Entry[]): Uint8Array {
   for (const entry of entries) {
     const body = bytesOf(entry.link ? '' : entry.text);
     const header = new Uint8Array(512);
-    const put = (text: string, at: number): void => void header.set(bytesOf(text), at);
+    const put = (text: string, at: number): void => {
+      header.set(bytesOf(text), at);
+    };
     put(entry.path, 0);
     put((entry.mode ?? 0o644).toString(8).padStart(7, '0'), 100);
     put(body.length.toString(8).padStart(11, '0'), 124);
@@ -300,7 +302,7 @@ test('what is offered names the program, its publisher, version, licence and siz
 });
 
 test('an archive is read as what it holds', () => {
-  const files = unpacked(ARCHIVES['good.tar.gz'] as Uint8Array, 'tar.gz', 'sample/bin/sample');
+  const files = unpacked(ARCHIVES['good.tar.gz'], 'tar.gz', 'sample/bin/sample');
   assert.deepEqual(
     files.map(file => [file.path, !!file.runs]),
     [
@@ -314,7 +316,7 @@ test('an archive is read as what it holds', () => {
 });
 
 test('a download whose publisher states a SHA-512 and no size is held to that, and to the most it may be', async () => {
-  const bytes = ARCHIVES['good.tar.gz'] as Uint8Array;
+  const bytes = ARCHIVES['good.tar.gz'];
   const sha512 = createHash('sha512').update(bytes).digest('hex');
   const unsized = (more: Partial<InstallFile>): InstallFile => {
     const { bytes: _stated, sha256: _sum, ...file } = fileOf('good.tar.gz', 'tar.gz');

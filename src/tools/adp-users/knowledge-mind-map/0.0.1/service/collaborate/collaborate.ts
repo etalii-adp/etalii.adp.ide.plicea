@@ -2,7 +2,6 @@
    here reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { MIND_LINES, treeOf, type MindShared, type MindTree } from './nodes';
 import { needsIds, nodesOf } from './nodes-of';
 import { perhaps, present } from '../../../../../../core/platform/present';
@@ -21,7 +20,7 @@ export const form: SharedForm = {
   kind: 'mindmap',
   fileKind: 'adp/knowledge-mind-map@0.0.1',
   called: 'mind map',
-  lines: MIND_LINES as unknown as Lines,
+  lines: MIND_LINES,
   sharedOf: (doc, before) => nodesOf(isTree(doc) ? doc : EMPTY_TREE, before as MindShared | undefined),
   docOf: shared => treeOf(shared as MindShared),
   rewrite: doc => !isTree(doc) || needsIds(doc),

@@ -4,14 +4,14 @@ import { Buffer } from 'buffer';
 import type { Entry, Stats } from '../fs';
 import { current } from './current';
 
-type Options = string | { encoding?: string | null; flag?: string } | null | undefined;
-const encodingOf = (options: Options): string | undefined =>
+type Options = string | { encoding?: string | null; flag?: string };
+const encodingOf = (options: Options | null | undefined): string | undefined =>
   typeof options === 'string' ? options : (options?.encoding ?? undefined);
 
 export const constants = { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, COPYFILE_EXCL: 1 };
 
 /* Reads a file of the online version's file system, as text or as bytes, as node:fs/promises does. */
-export async function readFile(path: string, options?: Options): Promise<string | Buffer> {
+export async function readFile(path: string, options?: Options | null): Promise<string | Buffer> {
   const encoding = encodingOf(options);
   if (encoding) {
     const text = await current().promises.readFile(path, 'utf8');
@@ -25,15 +25,14 @@ export async function readFile(path: string, options?: Options): Promise<string 
 export async function writeFile(
   path: string,
   data: string | Uint8Array,
-  options?: Options | { mode?: number },
+  options?: Options | null | { mode?: number },
 ): Promise<void> {
-  const encoding = encodingOf(options as Options);
+  const encoding = encodingOf(options as Options | null | undefined);
   const bytes =
     typeof data === 'string' && encoding && encoding !== 'utf8' && encoding !== 'utf-8'
       ? Buffer.from(data, encoding as BufferEncoding)
       : data;
-  const mode =
-    typeof options === 'object' && options && 'mode' in options ? (options as { mode?: number }).mode : undefined;
+  const mode = typeof options === 'object' && options && 'mode' in options ? options.mode : undefined;
   await current().promises.writeFile(path, bytes, mode === undefined ? undefined : { mode });
 }
 export const appendFile = (path: string, data: string): Promise<void> => current().promises.appendFile(path, data);
@@ -109,7 +108,7 @@ export interface FileHandle {
     length: number,
     position: number,
   ) => Promise<{ bytesRead: number; buffer: Uint8Array }>;
-  readFile: (options?: Options) => Promise<string | Buffer>;
+  readFile: (options?: Options | null) => Promise<string | Buffer>;
   close: () => Promise<void>;
 }
 /* Opens a file of the online version's file system to be read, as node:fs/promises does. */

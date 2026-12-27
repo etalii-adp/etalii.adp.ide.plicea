@@ -28,10 +28,12 @@ export class ProjectTold {
   /* who is told which files of the project changed (ToolServiceHost.follows) */
   private readonly following = new Set<{ changed: (paths: readonly string[]) => void; closed?: () => void }>();
 
-  constructor(
-    /* tells the pages what the Problems say now */
-    private readonly tell: () => Promise<void>,
-  ) {}
+  /* tells the pages what the Problems say now */
+  private readonly tell: () => Promise<void>;
+
+  constructor(tell: () => Promise<void>) {
+    this.tell = tell;
+  }
 
   /** A tool's service tells what a source found in files: each file's findings replace what the source said of it
       before, and a file with none is clean. */

@@ -44,10 +44,13 @@ class Formula {
   private token = '';
   private kind: 'number' | 'name' | 'sign' | 'end' = 'end';
   private deep = 0;
-  constructor(
-    private readonly said: string,
-    private readonly named: (name: string) => number,
-  ) {
+  private readonly said: string;
+  private readonly named: (name: string) => number;
+
+  constructor(said: string, named: (name: string) => number) {
+    this.said = said;
+    this.named = named;
+
     this.next();
   }
   private next(): void {

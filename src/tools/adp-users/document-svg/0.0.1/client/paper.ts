@@ -33,7 +33,11 @@ export class Paper {
   private drawn: SafeNode | null = null;
   /* whether something is shown otherwise than it was drawn (show) */
   private changed = false;
-  constructor(readonly host: HTMLElement) {
+  readonly host: HTMLElement;
+
+  constructor(host: HTMLElement) {
+    this.host = host;
+
     this.shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
   }
   /** Draws a tree, the part of its plane that shows filling the page. While something of it is dragged, what is shown

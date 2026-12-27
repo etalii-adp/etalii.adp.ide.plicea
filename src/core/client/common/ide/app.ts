@@ -83,7 +83,11 @@ export function openIn(path: string, failed: (why: string) => void): MenuEntry[]
   }
   const said = (answer: Promise<string>): void =>
     void answer.then(
-      why => why && failed(why),
+      why => {
+        if (why) {
+          failed(why);
+        }
+      },
       (error: unknown) => {
         failed(error instanceof Error ? error.message : String(error));
       },

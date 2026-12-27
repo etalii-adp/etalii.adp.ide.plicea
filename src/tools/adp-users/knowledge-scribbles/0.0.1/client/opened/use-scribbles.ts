@@ -163,7 +163,7 @@ export function useScribbles({
   const shift = useHeldSelect(() => ({
     way,
     locked: !!locked || !!typing,
-    busy: !!(pen.current || rub.current || acting.current),
+    busy: Boolean(pen.current ?? rub.current ?? acting.current),
     choose: to => {
       choose(to as Way);
     },
@@ -368,7 +368,7 @@ export function useScribbles({
     }
   }, [objects]);
   /* what an object says since it was typed anew, until the document says it */
-  const saying = retold && retold.until === objects ? retold : null;
+  const saying = retold?.until === objects ? retold : null;
   useEffect(() => {
     if (retold && retold.until !== objects) {
       retell(null);

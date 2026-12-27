@@ -94,7 +94,7 @@ async function test(name, run) {
           ?.screenshot({
             path: `${process.env.SHOTS}/causal-loop-${name.slice(13, 33).replace(/\W/g, '-')}-${who}.png`,
           })
-          .catch(() => {});
+          .catch(() => undefined);
       }
     }
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);

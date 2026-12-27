@@ -8,6 +8,7 @@ import { createHmac } from 'node:crypto';
 import { isAbsolute, resolve } from 'node:path';
 import { isIP } from 'node:net';
 import type { Folders } from './system';
+import { nonEmpty } from '../../platform/present';
 
 export interface Deployment {
   /* the address it listens on */
@@ -86,7 +87,7 @@ const listOf = (text: string | undefined): string[] =>
 /* The deployment the environment says, or what is wrong with it in words. A public address is answered as a host and
    trusted as an origin by itself. */
 export function deploymentOf(env: Record<string, string | undefined>): Deployment | { error: string } {
-  const address = env[VARIABLES.address]?.trim() || LOOPBACK;
+  const address = nonEmpty(env[VARIABLES.address]?.trim()) ?? LOOPBACK;
   if (!isIP(address)) {
     return { error: `${VARIABLES.address} is "${address}", which is no IP address.` };
   }

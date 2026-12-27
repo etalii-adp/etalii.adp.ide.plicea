@@ -14,7 +14,7 @@ import { pagePortal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
 import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
-import { present } from '../../../platform/present';
+import { present, nonEmpty } from '../../../platform/present';
 import { SURFACE } from '../tool/kit';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
@@ -48,7 +48,7 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
       style={`left:${at.x}px;top:${at.y}px`}
     >
       <div class="ch">
-        {ico(item.icon || kind.icon, 'c-' + iconColour(item))}
+        {ico(nonEmpty(item.icon) ?? kind.icon, 'c-' + iconColour(item))}
         <b class={item.vcs ? 'nm v' + item.vcs : ''}>{item.name}</b>
         {severity ? <span class={'dot ' + severity}></span> : ''}
       </div>
@@ -67,7 +67,7 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
         <ul>
           {item.children.slice(0, 5).map(child => (
             <li>
-              {ico(child.icon || KINDS[child.kind].icon, 'c-' + iconColour(child))}
+              {ico(nonEmpty(child.icon) ?? KINDS[child.kind].icon, 'c-' + iconColour(child))}
               {child.name}
             </li>
           ))}

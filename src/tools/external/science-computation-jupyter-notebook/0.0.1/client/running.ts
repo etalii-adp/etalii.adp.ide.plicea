@@ -109,7 +109,7 @@ export class Session {
 
   private async drain(host: RunHost): Promise<void> {
     for (;;) {
-      const next = this.queue.shift() as (Asked & { stopping?: boolean }) | undefined;
+      const next: (Asked & { stopping?: boolean }) | undefined = this.queue.shift();
       if (!next) {
         return;
       }

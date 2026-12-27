@@ -27,7 +27,9 @@ export function ColumnEdge(props: ColumnEdgeProps): VNode {
       onPointerCancel={() => {
         start.current = null;
       }}
-      onClick={event => event.stopPropagation()}
+      onClick={event => {
+        event.stopPropagation();
+      }}
       onDblClick={event => {
         event.stopPropagation();
         columns.reset(level);

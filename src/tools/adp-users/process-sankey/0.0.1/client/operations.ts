@@ -8,7 +8,7 @@ import type { FlowColour, SankeyDocument, SankeyFlow, SankeyNode } from '../docu
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { columnAt, drawnOf, laidOut, valueOf } from './layout';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { arrangedOrder } from './arranged-order';
 
 export type Doc = SankeyDocument;
@@ -66,7 +66,8 @@ export function formatted(format: string | undefined, value: number): string {
   return format.includes('{value}') ? format.split('{value}').join(number) : `${number} ${format}`;
 }
 /* how a node's value is written: through its own format, or the diagram's */
-export const nodeFormat = (doc: Read, node: DeepReadonly<SankeyNode>): string | undefined => node.format || doc.format;
+export const nodeFormat = (doc: Read, node: DeepReadonly<SankeyNode>): string | undefined =>
+  nonEmpty(node.format) ?? doc.format;
 
 /* what a node is called that a person did not name: New node, and a number where that is taken */
 export function newName(doc: Read): string {
@@ -81,7 +82,8 @@ export function newName(doc: Read): string {
   return `New node ${n}`;
 }
 /* what a node's label says: its name, or its id where it has none */
-export const labelOf = (node: DeepReadonly<SankeyNode> | undefined): string => node?.name || node?.id || '';
+export const labelOf = (node: DeepReadonly<SankeyNode> | undefined): string =>
+  nonEmpty(node?.name) ?? nonEmpty(node?.id) ?? '';
 
 /* A new id of a node or a flow: a ShortGuid, as every id (src/core/platform/ids.ts). */
 export const newSankeyId = newShortGuid;
@@ -122,7 +124,7 @@ export function throughOf(doc: Read, id: string): { inflow: number; outflow: num
 /* A new node, of a name where one is given, in a column where one is given (counted from 1), and before the node at
    before where that is given; answers it as the element to mark. */
 export function addNode(doc: Doc, name?: string, column?: number, before?: number): string {
-  const node: SankeyNode = { id: freeId(doc), name: name?.trim() || newName(doc) };
+  const node: SankeyNode = { id: freeId(doc), name: nonEmpty(name?.trim()) ?? newName(doc) };
   if (column !== undefined && Number.isInteger(column) && column > 1) {
     node.column = column;
   }

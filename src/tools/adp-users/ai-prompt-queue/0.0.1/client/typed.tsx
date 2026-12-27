@@ -83,7 +83,11 @@ export const Prompt = (props: {
     return (
       <div
         class="pq-typing"
-        onFocusOut={event => !event.currentTarget.contains(event.relatedTarget as Node) && type(false)}
+        onFocusOut={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            type(false);
+          }
+        }}
       >
         <Typed
           class="in pq-prompt"
@@ -109,9 +113,21 @@ export const Prompt = (props: {
       aria-readonly={readOnly}
       tabIndex={0}
       data-field="prompt"
-      onMouseDown={event => (event.target as Element).closest('a') && event.preventDefault()}
-      onFocus={() => !readOnly && type(true)}
-      onClick={event => !readOnly && !(event.target as Element).closest('a') && type(true)}
+      onMouseDown={event => {
+        if ((event.target as Element).closest('a')) {
+          event.preventDefault();
+        }
+      }}
+      onFocus={() => {
+        if (!readOnly) {
+          type(true);
+        }
+      }}
+      onClick={event => {
+        if (!readOnly && !(event.target as Element).closest('a')) {
+          type(true);
+        }
+      }}
     >
       <Markdown
         tree={tree}

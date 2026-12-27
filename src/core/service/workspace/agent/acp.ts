@@ -59,12 +59,13 @@ export class Session {
   /* settles once the program has opened its session */
   private started: Promise<void> = Promise.resolve();
 
-  private constructor(
-    readonly key: string,
-    settings: AcpSettings,
-    folder: string,
-    private readonly mcp?: { url: string },
-  ) {
+  readonly key: string;
+  private readonly mcp?: { url: string };
+
+  private constructor(key: string, settings: AcpSettings, folder: string, mcp?: { url: string }) {
+    this.key = key;
+    this.mcp = mcp;
+
     this.child = spawn(settings.command, argumentsOf(settings.arguments), {
       cwd: folder,
       stdio: ['pipe', 'pipe', 'pipe'],

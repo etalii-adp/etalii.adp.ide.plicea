@@ -1,5 +1,5 @@
 /* Arranges the elements of a timeline in its rows, and finds what is wrong with it. */
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import type { TimelineDocument, TimelineElement } from '../document';
 import { type ReadonlyDoc, beginOf, connectionKey, elementKey, finishOf, placeOfId, shownLabel } from './operations';
 import { DAY, dateText, hasClock, readTime, today } from './times';
@@ -175,7 +175,8 @@ export interface Finding {
   /* the name on the canvas of what it is about */
   element: string;
 }
-const named = (element: Readonly<TimelineElement>): string => `'${element.label || element.id || ''}'`;
+const named = (element: Readonly<TimelineElement>): string =>
+  `'${nonEmpty(element.label) ?? nonEmpty(element.id) ?? ''}'`;
 
 /* What is wrong with a timeline, in the order every host says it: the ids, then the times of each element, then the
    ends of each connection. Every one is a warning: the rest of the timeline still draws. */

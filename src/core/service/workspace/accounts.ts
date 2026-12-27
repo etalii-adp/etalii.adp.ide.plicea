@@ -116,13 +116,19 @@ export class Accounts {
      who does not know it. */
   refusal: (account: Account) => string | undefined = () => undefined;
 
-  private constructor(
-    private readonly file: string,
-    private readonly sessions: string,
-    private readonly clock: Clock,
-    private readonly naming: SignInName,
-    private readonly cost: number,
-  ) {}
+  private readonly file: string;
+  private readonly sessions: string;
+  private readonly clock: Clock;
+  private readonly naming: SignInName;
+  private readonly cost: number;
+
+  private constructor(file: string, sessions: string, clock: Clock, naming: SignInName, cost: number) {
+    this.file = file;
+    this.sessions = sessions;
+    this.clock = clock;
+    this.naming = naming;
+    this.cost = cost;
+  }
 
   /* The accounts as the data folder has them. cost is scrypt's for a password that is kept from now on; a test of the
      program hands in a smaller one, so that making an account does not take a tenth of a second of the processor. An

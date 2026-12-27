@@ -78,7 +78,15 @@ const found: ToolFound = async host => {
       }
       told.progress(0, 4);
       if (how === 'slow') {
-        await new Promise<void>(ended => told.signal.addEventListener('abort', () => ended(), { once: true }));
+        await new Promise<void>(ended => {
+          told.signal.addEventListener(
+            'abort',
+            () => {
+              ended();
+            },
+            { once: true },
+          );
+        });
         throw new Error('The download of sample was cancelled.');
       }
       if (how === 'fail') {

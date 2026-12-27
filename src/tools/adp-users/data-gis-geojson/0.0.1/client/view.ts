@@ -17,6 +17,7 @@ import type { MapTogether } from '../../../../libraries/library-geo/0.0.1/client
 import { featureSheet, DRAW_WAYS } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { boxOf, addDrawn, erase, BASE_SETTINGS } from '../../../../libraries/library-geo/0.0.1/public';
 import { baseChoice, baseFor, basesMenu } from './bases';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 /* Adds a point to a collection, in the middle of what it has, and says what it is called as an element: what the button
    under the table adds. A collection that has nothing gets it where longitude and latitude are 0. */
@@ -118,7 +119,7 @@ export const properties = (item: Item, host: ToolHost): PropGroup => [
       'Base layer',
       baseChoice(
         host,
-        (host.shell.looked(baseLook(item.id)) as string | undefined) || undefined,
+        nonEmpty(host.shell.looked(baseLook(item.id)) as string | undefined),
         id => {
           host.shell.look(baseLook(item.id), id ?? null);
           host.shell.redraw({ view: true, sheet: true });

@@ -18,6 +18,7 @@ import { secretSet, useLevelPicker } from './dialog';
 import { InfoTip } from './info-tip.tsx';
 import { WaitingSplash } from '../tool/shared/waiting-splash.tsx';
 import { EntriesAdd } from './entries.tsx';
+import { nonEmpty } from '../../../platform/present';
 
 export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
   <input
@@ -220,7 +221,7 @@ export const Control = ({ row, on, off = false }: { row: SettingRow; on: Setting
       value=""
       placeholder={secretSet(row) ? 'Set: type to replace it' : 'Not set'}
       aria-label={row.label}
-      title={row.locked || undefined}
+      title={nonEmpty(row.locked)}
       autocomplete="new-password"
       data-1p-ignore
       data-lpignore="true"
@@ -241,7 +242,7 @@ export const Control = ({ row, on, off = false }: { row: SettingRow; on: Setting
       value={String(row.value)}
       rows={3}
       aria-label={row.label}
-      title={row.locked || undefined}
+      title={nonEmpty(row.locked)}
       spellcheck={false}
       disabled={off || !!row.locked}
       onChange={event => {
@@ -263,7 +264,7 @@ export const Control = ({ row, on, off = false }: { row: SettingRow; on: Setting
       rows={6}
       placeholder={row.placeholder}
       aria-label={row.label}
-      title={row.locked || undefined}
+      title={nonEmpty(row.locked)}
       disabled={off || !!row.locked}
       onChange={event => {
         on.change(row.key, event.currentTarget.value.replace(/\r\n?/g, '\n').trim());
@@ -285,7 +286,7 @@ export const Control = ({ row, on, off = false }: { row: SettingRow; on: Setting
       id={'st-' + row.key}
       value={String(row.value)}
       aria-label={row.label}
-      title={row.locked || undefined}
+      title={nonEmpty(row.locked)}
       disabled={off || !!row.locked}
       onChange={event => {
         on.change(row.key, event.currentTarget.value);
@@ -302,7 +303,7 @@ export const Control = ({ row, on, off = false }: { row: SettingRow; on: Setting
       value={String(row.value)}
       placeholder={row.placeholder}
       aria-label={row.label}
-      title={row.locked || undefined}
+      title={nonEmpty(row.locked)}
       disabled={off || !!row.locked}
       autocomplete="off"
       spellcheck={false}

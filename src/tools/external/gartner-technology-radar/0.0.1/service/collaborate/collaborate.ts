@@ -2,13 +2,14 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as file } from '../../disk/disk';
 import type { HypeCycleDocument, HypeTrend } from '../../document';
+import { nonEmpty } from '../../../../../../core/platform/present';
 
 const isDocument = (value: unknown): value is HypeCycleDocument => {
   const trends = (value as Partial<HypeCycleDocument> | null)?.trends;
   return Array.isArray(trends) && trends.every(one => typeof (one as HypeTrend | null)?.name === 'string');
 };
 const partsOf = (doc: HypeCycleDocument): DocumentPart[] =>
-  doc.trends.map(value => ({ list: 'trends', key: value.id || value.name, value }));
+  doc.trends.map(value => ({ list: 'trends', key: nonEmpty(value.id) ?? value.name, value }));
 
 export const form: Sharing = kit =>
   kit.partsForm<HypeCycleDocument>({

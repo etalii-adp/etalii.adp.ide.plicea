@@ -104,8 +104,12 @@ async function netcoredbg(
       /* the debugger starts the program with the dotnet it finds on its PATH */
       { root, cwd: folderOf(file), input: true, ...sdk.within, path: [...(sdk.within.path ?? []), ...path] },
       {
-        bytes: chunk => dap.heard(chunk),
-        out: (line, err) => telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` }),
+        bytes: chunk => {
+          dap.heard(chunk);
+        },
+        out: (line, err) => {
+          telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` });
+        },
         exit: () => {
           dap.ended('The debugger ended.');
           telling.ended();
@@ -119,7 +123,9 @@ async function netcoredbg(
     throw error;
   }
   write = data => started.write?.(data);
-  const stop = () => started.stop();
+  const stop = () => {
+    started.stop();
+  };
   await dap.ask('initialize', {
     clientID: 'plicea',
     clientName: 'Plicea',

@@ -8,7 +8,6 @@ import { newCsproj } from '../../../code-net-project/0.0.1/disk/starter';
 import { centralOf, packageOf, readCsproj, readPackagesProps } from '../../../../libraries/library-dotnet/0.0.1/public';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
-import type { Finding } from '../../../../../core/platform/service/statement';
 import { askAgain, enter, leave, lookIn, lookUp } from '../client/live';
 import { centralised, installed, ownVersions, removed, uninstalled, versioned } from '../client/operations';
 import { newEmptyFile } from '../disk/starter';
@@ -364,7 +363,7 @@ test('the agent lists the updates the designer looked up, and says which were no
 test('the checks say what is wrong in the file, and that its versions hold for nothing where nobody turned it on', async () => {
   const said = async (text: string, build?: string): Promise<string[]> =>
     (await checksOf(standIn({ text, beside: () => Promise.resolve(build) }))).map(one =>
-      typeof one === 'string' ? one : (one as Finding).message,
+      typeof one === 'string' ? one : one.message,
     );
   assert.deepEqual(await said(PROPS), []);
   assert.deepEqual(await said(newEmptyFile()), []);

@@ -53,7 +53,7 @@ const NAMES = (what: string): AgentParameter => ({
 /** The solution in words, as the agent reads it. */
 export function describe(doc: Doc): string {
   const solution = readSlnx(doc);
-  if (!solution.document.root || solution.document.root.local !== 'Solution') {
+  if (solution.document.root?.local !== 'Solution') {
     return `The file cannot be read as a solution file: ${solution.findings[0]?.message ?? ''} Change it as text first.`;
   }
   const lines = [

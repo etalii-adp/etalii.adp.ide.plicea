@@ -2,7 +2,6 @@
    its own (objects.ts). Nothing here reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf } from './loops-shared-of';
 import type { LoopsDocument, LoopsShared } from './objects';
 import { present } from '../../../../../../core/platform/present';
@@ -22,7 +21,7 @@ export const form: SharedForm = {
   kind: 'causalloop',
   fileKind: 'adp/knowledge-causal-loop@0.0.1',
   called: 'causal loop diagram',
-  lines: LOOPS_LINES as unknown as Lines,
+  lines: LOOPS_LINES,
   sharedOf: (doc, before) => loopsSharedOf(isDocument(doc) ? doc : EMPTY, before as LoopsShared | undefined),
   docOf: shared => loopsDocOf(shared as LoopsShared),
   rewrite: doc => !isDocument(doc) || loopsNeedIds(doc),

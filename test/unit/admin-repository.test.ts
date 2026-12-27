@@ -12,7 +12,7 @@ import { commit, gitIn, tempFolder, write } from './on-disk';
 const SECRET = `tok${Math.random().toString(36).slice(2, 12)}`;
 
 test('an address shows without the name, the password and the token it carries', () => {
-  const shown: [string, string][] = [
+  const shown: Array<[string, string]> = [
     /* the web: a name is often a token, so nothing before the host stays */
     [`https://dana:${SECRET}@git.example.com/team/shop.git`, 'https://git.example.com/team/shop.git'],
     [`https://${SECRET}@git.example.com/team/shop.git`, 'https://git.example.com/team/shop.git'],

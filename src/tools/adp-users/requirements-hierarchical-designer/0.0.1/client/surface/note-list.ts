@@ -116,7 +116,7 @@ export function useNoteList(props: NoteListProps): DrawnNoteList {
       const below = at.bottom + GAP;
       const top =
         below + height > window.innerHeight - GAP && at.top - GAP - height >= GAP ? at.top - GAP - height : below;
-      setPlace(current => (current !== null && current.left === left && current.top === top ? current : { left, top }));
+      setPlace(current => (current?.left === left && current.top === top ? current : { left, top }));
     };
     measure();
     window.addEventListener('resize', measure);

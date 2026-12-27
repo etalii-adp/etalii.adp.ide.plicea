@@ -39,7 +39,11 @@ export class Reader {
   private readonly owners: number[] = [];
   private readonly statements: Statement[] = [];
 
-  constructor(private readonly text: string) {}
+  private readonly text: string;
+
+  constructor(text: string) {
+    this.text = text;
+  }
 
   document(): TurtleDocument {
     return {
@@ -52,8 +56,10 @@ export class Reader {
   }
 
   read(): void {
-    for (this.skip(); this.at < this.text.length; this.skip()) {
+    this.skip();
+    while (this.at < this.text.length) {
       this.readStatement();
+      this.skip();
     }
   }
 
@@ -331,11 +337,13 @@ export class Reader {
     const start = this.at;
     this.at++;
     const items: Term[] = [];
-    for (this.skip(); this.next() !== ')'; this.skip()) {
+    this.skip();
+    while (this.next() !== ')') {
       if (this.at >= this.text.length) {
         this.broken('A collection that starts with ( ends with )', start);
       }
       items.push(this.readObject());
+      this.skip();
     }
     this.at++;
     if (!items.length) {

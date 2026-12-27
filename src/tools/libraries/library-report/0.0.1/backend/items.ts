@@ -5,6 +5,7 @@ import type { ItemsForm, LinkableItem } from '../../../../../core/platform/servi
 import { isShortGuid } from '../../../../../core/platform/ids';
 import type { ReportFormat } from '../model/format';
 import type { Item } from '../model/report';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 export const reportItems = (format: ReportFormat): ItemsForm<string> => ({
   read: text => text,
@@ -51,5 +52,5 @@ export const reportItems = (format: ReportFormat): ItemsForm<string> => ({
 function called(format: ReportFormat, item: Item | undefined): string {
   const title = item?.chart ? format.expressions.plain(item.chart.title) : undefined;
   const says = item?.kind === 'text' ? item.says : undefined;
-  return title || says?.trim().slice(0, 120) || item?.name || '';
+  return nonEmpty(title) ?? nonEmpty(says?.trim().slice(0, 120)) ?? nonEmpty(item?.name) ?? '';
 }

@@ -94,9 +94,9 @@ await test('causal loop: Delete deletes and Ctrl+Z takes it back', async () => {
 });
 
 await test('causal loop: the keys still work where the focus fell to the page', async () => {
-  await page.evaluate(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined,
-  );
+  await page.evaluate(() => {
+    document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined;
+  });
   await page.keyboard.press('ControlOrMeta+a');
   await until(
     `Ctrl+A selects ${await chosen.count()} of ${all} variables with the focus on the page`,

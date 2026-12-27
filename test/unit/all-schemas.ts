@@ -22,7 +22,8 @@ type Kind = (typeof KINDS)[number];
 const folderOf = (kind: Kind): string =>
   present(kind.type, 'kind.type').slice('adp/'.length, present(kind.type, 'kind.type').indexOf('@'));
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? SETS[0];
-const read = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, 'utf8'));
+const read = (path: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
 
 /* the schema, as text; its $defs hold the common parts and every tool's schema as they are */
 export function allSchemas(): string {

@@ -29,7 +29,7 @@ const refuse = (message: string): never => {
 };
 const readable = (text: string): MsProject => {
   const project = readCsproj(text);
-  if (!project.document.root || project.document.root.local !== 'Project') {
+  if (project.document.root?.local !== 'Project') {
     refuse(project.findings[0]?.message ?? 'It is no project file.');
   }
   return project;

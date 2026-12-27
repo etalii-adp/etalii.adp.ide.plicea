@@ -132,7 +132,7 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
     return level ? { kind: 'out', id: fromBranch.id, was: picture(area), scroll: scrolled(area) } : null;
   }
   /* beside each other: a level that shows as a canvas, or an item in its tool, either way */
-  const levels = sharedLevel.children || [];
+  const levels = sharedLevel.children ?? [];
   const places = layoutOf(sharedLevel);
   const fromPlace = places[levels.indexOf(fromBranch)];
   const toPlace = places[levels.indexOf(toBranch)];
@@ -261,7 +261,7 @@ export function play(motion: Tween, area: HTMLElement): void {
   if (motion.kind === 'move' && pan(motion, area)) {
     return;
   }
-  const surface = $maybe('.cv', area) || $maybe('.surf', area);
+  const surface = $maybe('.cv', area) ?? $maybe('.surf', area);
   if (!surface) {
     return;
   }

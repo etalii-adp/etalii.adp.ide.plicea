@@ -63,7 +63,9 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
          something, and a value would put back the name the person is typing over */
       defaultValue={label}
       aria-label="Name"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -175,7 +177,11 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                     data-link={`l.${i}`}
                     d={curve.d}
                     onPointerDown={selecting.press(`l.${i}`)}
-                    onDblClick={() => !locked && chart.rename(`l.${i}`)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        chart.rename(`l.${i}`);
+                      }
+                    }}
                   >
                     <title>{findingOf.get(`l.${i}`)?.message ?? line.label ?? line.type}</title>
                   </path>
@@ -211,7 +217,11 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                     <button
                       class={'kn org-card' + (selecting.on(`u.${i}`) ? ' on' : '')}
                       data-el={`u.${i}`}
-                      onDblClick={() => !locked && chart.rename(`u.${i}`)}
+                      onDblClick={() => {
+                        if (!locked) {
+                          chart.rename(`u.${i}`);
+                        }
+                      }}
                     >
                       <ItemIcon host={host} item={look.symbol} />
                       <span class="org-words">
@@ -227,7 +237,9 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                       title={box.hidden ? `Expand (${box.hidden} hidden)` : 'Collapse'}
                       aria-label={box.hidden ? 'Expand' : 'Collapse'}
                       disabled={locked}
-                      onPointerDown={event => event.stopPropagation()}
+                      onPointerDown={event => {
+                        event.stopPropagation();
+                      }}
                       onClick={() => {
                         chart.fold(i);
                       }}

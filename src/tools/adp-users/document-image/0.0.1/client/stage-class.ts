@@ -48,12 +48,15 @@ export class Stage {
   private space = false;
   private readonly leave = new AbortController();
 
-  constructor(
-    private readonly F: typeof Fabric,
-    private readonly room: HTMLElement,
-    element: HTMLCanvasElement,
-    private readonly says: StageSays,
-  ) {
+  private readonly F: typeof Fabric;
+  private readonly room: HTMLElement;
+  private readonly says: StageSays;
+
+  constructor(F: typeof Fabric, room: HTMLElement, element: HTMLCanvasElement, says: StageSays) {
+    this.F = F;
+    this.room = room;
+    this.says = says;
+
     this.canvas = new F.Canvas(element, {
       width: room.clientWidth,
       height: room.clientHeight,
@@ -127,7 +130,7 @@ export class Stage {
   }
   /** What shows of the picture: all of it while it is cropped. */
   shownOf(scene: Scene): Box {
-    return shownBox(scene.way === CROP ? {} : (scene.doc as { crop?: Box }), this.whole(scene));
+    return shownBox(scene.way === CROP ? {} : scene.doc, this.whole(scene));
   }
 
   private showPicture({ doc, picture, draws }: Scene): void {

@@ -6,7 +6,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { type EntriesRow, type EntriesActions, entriesIn, newId, secretKey, useEntries } from './entries';
-import { present } from '../../../platform/present';
+import { present, nonEmpty } from '../../../platform/present';
 
 /** Adds an entry at the end of the list: the field of its row. */
 export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => (
@@ -14,7 +14,7 @@ export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActio
     type="button"
     class="btn st-entries-add"
     id={'st-' + row.key}
-    title={row.locked || `Add an entry to ${row.label}`}
+    title={nonEmpty(row.locked) ?? `Add an entry to ${row.label}`}
     disabled={off || !!row.locked}
     onClick={() => {
       on.change(row.key, JSON.stringify([...entriesIn(row.value), { id: newId() }]));
@@ -60,7 +60,7 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
                     value=""
                     placeholder={set ? `${column.label}: set, type to replace it` : `${column.label}: not set`}
                     aria-label={`${column.label} of entry ${at + 1}`}
-                    title={row.secretsLocked || undefined}
+                    title={nonEmpty(row.secretsLocked)}
                     autocomplete="new-password"
                     data-1p-ignore
                     data-lpignore="true"

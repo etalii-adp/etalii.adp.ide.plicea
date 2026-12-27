@@ -170,13 +170,12 @@ export function decide(item: Item): Shows {
   const added = shows && !item.pseudo ? pagePortal().views.addedOf?.(item.kind, shows, item) : undefined;
   const view = !kindTool
     ? undefined
-    : added
-      ? added
-      : asText
+    : (added ??
+      (asText
         ? textTool
         : kindTool === 'code' && !KINDS[item.kind].files
           ? fileTool
-          : pagePortal().views.viewOf(item.kind);
+          : pagePortal().views.viewOf(item.kind)));
   /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
      shows what it holds */
   const ofLevel = !item.pseudo && !kindTool && isBox(item) ? pagePortal().views.viewOf(item.kind) : undefined;
@@ -246,7 +245,7 @@ function drawEditor(
   /* a tool window that showed here as a document goes before anything else is drawn in its place */
   takeWindowsFrom(area, window);
   const level = shows === 'canvas' ? levelOf(item) : null;
-  const shownLevel = level || (item.children && !item.pseudo && !isBox(item) ? item : null);
+  const shownLevel = level ?? (item.children && !item.pseudo && !isBox(item) ? item : null);
   const from = state.canvasLevel ?? inTool;
   /* nothing moves where another group of the document area became the active one, or a group shows it beside it */
   const still = !active || takeSwitched() || !!window || (!!from && !!windowOf(from));

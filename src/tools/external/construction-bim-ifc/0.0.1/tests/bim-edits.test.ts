@@ -99,9 +99,27 @@ test('a parameter is renamed in the formulas that use it, and is not removed whi
   });
   assert.deepEqual(findingsOf(text), []);
   near(called(text, 'East wall').dims.Height, 2.8);
-  assert.throws(() => change(text, edit => edit.removeParameter('FloorHeight')), /used by/);
-  assert.throws(() => change(text, edit => edit.setParameter('FloorHeight', { formula: 'WindowHeight' })), /itself/);
-  assert.throws(() => change(text, edit => edit.setParameter('two words', { value: 1 })), /no name/);
+  assert.throws(
+    () =>
+      change(text, edit => {
+        edit.removeParameter('FloorHeight');
+      }),
+    /used by/,
+  );
+  assert.throws(
+    () =>
+      change(text, edit => {
+        edit.setParameter('FloorHeight', { formula: 'WindowHeight' });
+      }),
+    /itself/,
+  );
+  assert.throws(
+    () =>
+      change(text, edit => {
+        edit.setParameter('two words', { value: 1 });
+      }),
+    /no name/,
+  );
 });
 
 test('the last thing of a file that is removed leaves its id to nobody in the same change', () => {
@@ -242,15 +260,33 @@ test('a storey that lies at a formula is lifted when its parameter changes, befo
 
 test('what cannot be is refused in words', () => {
   const south = called(house, 'South wall').id;
-  assert.throws(() => change(house, edit => edit.setMeasure(south, 'Height', -1)), /more than zero/);
-  assert.throws(() => change(house, edit => edit.setMeasure(south, 'Colour', 1)), /no measure Colour/);
+  assert.throws(
+    () =>
+      change(house, edit => {
+        edit.setMeasure(south, 'Height', -1);
+      }),
+    /more than zero/,
+  );
+  assert.throws(
+    () =>
+      change(house, edit => {
+        edit.setMeasure(south, 'Colour', 1);
+      }),
+    /no measure Colour/,
+  );
   assert.throws(() => change(house, edit => edit.addWall([1, 1], [1, 1])), /longer than/);
   assert.throws(
-    () => change(house, edit => edit.setMeasure(called(house, 'Front door').id, 'Offset', 7.5)),
+    () =>
+      change(house, edit => {
+        edit.setMeasure(called(house, 'Front door').id, 'Offset', 7.5);
+      }),
     /does not fit/,
   );
   assert.throws(
-    () => change(house, edit => edit.assignType([south], called(house, 'Kitchen window').of)),
+    () =>
+      change(house, edit => {
+        edit.assignType([south], called(house, 'Kitchen window').of);
+      }),
     /cannot be of the type/,
   );
   assert.throws(() => change(house, edit => edit.addFilling('door', '99999', 1)), /has the id 99999/);

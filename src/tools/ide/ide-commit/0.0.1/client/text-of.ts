@@ -43,7 +43,7 @@ export function textOf(line: CommitLine): Item | undefined {
   if (!item) {
     return undefined;
   }
-  const within = item.children || storedAsFiles(item);
+  const within = item.children ?? storedAsFiles(item);
   const opens = !within ? item : line.file.file.includes('/') ? undefined : fileUnder(item, line.file.file);
   return opens && asText(opens) ? opens : undefined;
 }

@@ -149,7 +149,7 @@ const fetched = async (cache, { name, version, license }) => {
       tarball = null;
     }
     const unpacked = tarball && runProgram('tar', ['-xzf', tarball], { cwd: into, encoding: 'utf8' });
-    if (!unpacked || unpacked.status !== 0 || !existsSync(join(folder, 'package.json'))) {
+    if (unpacked?.status !== 0 || !existsSync(join(folder, 'package.json'))) {
       console.warn(`open-source: could not fetch ${name}@${version}; it is listed without its description`);
       return {
         name,

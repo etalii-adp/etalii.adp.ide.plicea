@@ -39,7 +39,9 @@ if (!process.env.ADP_TEST_TEMP) {
   }
   const folder = mkdtempSync(join(system, PREFIX));
   Object.assign(process.env, { ADP_TEST_TEMP: folder, TMPDIR: folder, TEMP: folder, TMP: folder });
-  process.on('exit', () => remove(folder));
+  process.on('exit', () => {
+    remove(folder);
+  });
   /* stopped with Ctrl+C or by a runner: deleted as well, and stopped as it would have been */
   for (const [signal, code] of [
     ['SIGINT', 130],

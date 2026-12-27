@@ -47,6 +47,7 @@ import type { StructureLanguage } from '../language';
 import { typesOf } from './types';
 import { laidOut } from './layout';
 import { h } from 'preact';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 function noteGroups(host: ToolHost, sheets: Sheets<Doc>, one: DeepReadonly<StructureElement>): PropGroup[] {
   if (one.is !== 'note') {
@@ -58,7 +59,7 @@ function noteGroups(host: ToolHost, sheets: Sheets<Doc>, one: DeepReadonly<Struc
     [
       'Note',
       [
-        ['Added by', one.author || 'Unknown'],
+        ['Added by', nonEmpty(one.author) ?? 'Unknown'],
         ['Added', added && !Number.isNaN(added.getTime()) ? inFull(added) : 'Unknown'],
         [
           'Colour',

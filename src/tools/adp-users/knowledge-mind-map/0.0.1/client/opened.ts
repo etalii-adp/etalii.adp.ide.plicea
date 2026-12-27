@@ -33,7 +33,7 @@ import type { MindMapDocument, MindNode } from '../document';
 import { type Together, besides, laidOut, named } from './laid-out';
 import type { VNode } from 'preact';
 import { noteMark, noteMarked } from './notes';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { sizeOf } from './sizes';
 
 export { nodeAt };
@@ -99,7 +99,7 @@ export const viewWith = ({
               [
                 'Note',
                 [
-                  ['Added by', note.author || 'Unknown'],
+                  ['Added by', nonEmpty(note.author) ?? 'Unknown'],
                   ['Added', added && !Number.isNaN(added.getTime()) ? inFull(added) : 'Unknown'],
                   [
                     'Colour',
@@ -203,7 +203,12 @@ export const viewWith = ({
                   {
                     field: mapMode(doc),
                     options: TEXT_MODES.map(mode => [mode, MODE_LABELS[mode]] as const),
-                    set: value => void change(doc => void (isTextMode(value) && setMapMode(doc, value))),
+                    set: value =>
+                      void change(doc => {
+                        if (isTextMode(value)) {
+                          setMapMode(doc, value);
+                        }
+                      }),
                     lock: locked,
                   },
                 ],

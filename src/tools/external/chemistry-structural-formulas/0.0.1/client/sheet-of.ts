@@ -216,7 +216,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Fold in its hydrogens',
                 icon: 'minus',
                 run: () => {
-                  run(now => void hideHydrogens(now, [element]));
+                  run(now => {
+                    hideHydrogens(now, [element]);
+                  });
                 },
               },
             ],
@@ -226,7 +228,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Remove atom',
                 icon: 'x',
                 run: () => {
-                  run(now => void removeParts(now, [element]), '');
+                  run(now => {
+                    removeParts(now, [element]);
+                  }, '');
                 },
               },
             ],
@@ -317,7 +321,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 action: 'Remove bond',
                 icon: 'x',
                 run: () => {
-                  run(now => void removeParts(now, [element]), '');
+                  run(now => {
+                    removeParts(now, [element]);
+                  }, '');
                 },
               },
             ],
@@ -375,7 +381,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
       removes(
         'molecule',
         () => {
-          run(now => void removeParts(now, [element]), '');
+          run(now => {
+            removeParts(now, [element]);
+          }, '');
         },
         locked,
       ),

@@ -35,7 +35,7 @@ export const known = (section: {
   readonly binding: string;
   readonly refresh: string;
   readonly unbound?: boolean;
-}): boolean => !!(section.type || section.component || section.binding || section.refresh || section.unbound);
+}): boolean => Boolean(section.type || section.component || section.binding || section.refresh || section.unbound);
 
 export const sectionIdOf = (page: { readonly sections: ReadonlyArray<{ readonly id?: string }> }): string =>
   newShortGuidBeside(page.sections.map(section => section.id));

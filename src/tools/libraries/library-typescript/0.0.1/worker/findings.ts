@@ -40,11 +40,14 @@ export class Findings {
   private readonly found: CheckFound[] = [];
   private readonly missing = new Set<string>();
 
-  constructor(
-    private readonly ts: TypeScript,
-    /* whether something is at a whole path */
-    private readonly there: (path: string) => boolean,
-  ) {}
+  private readonly ts: TypeScript;
+  /* whether something is at a whole path */
+  private readonly there: (path: string) => boolean;
+
+  constructor(ts: TypeScript, there: (path: string) => boolean) {
+    this.ts = ts;
+    this.there = there;
+  }
 
   add(faults: readonly Compiler.Diagnostic[], program: Compiler.Program): void {
     /* the packages that are not there first, by the files that use them, since they explain others */
@@ -236,7 +239,7 @@ export class Findings {
     const { file, start = 0 } = fault;
     const place = file && ts.getLineAndCharacterOfPosition(file, start);
     return {
-      path: file && file.fileName.startsWith('/~1/') ? fromRoot(file.fileName) : '',
+      path: file?.fileName.startsWith('/~1/') ? fromRoot(file.fileName) : '',
       ...(place && file.fileName.startsWith('/~1/') ? { line: place.line + 1, column: place.character + 1 } : {}),
       severity: fault.category === ts.DiagnosticCategory.Warning ? 'warning' : 'error',
       code: `TS${fault.code}`,

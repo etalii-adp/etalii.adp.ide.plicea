@@ -81,7 +81,7 @@ export function applied(running: Running, message: OutputMessage): Running {
   const now = running.clearing ? NOTHING_RAN : running;
   const last = now.outputs[now.outputs.length - 1];
   if (message.type === 'stream') {
-    if (last && last.output_type === 'stream' && last['name'] === message.name) {
+    if (last?.output_type === 'stream' && last['name'] === message.name) {
       const joined = { output_type: 'stream', name: message.name, text: linesOf(textOfStream(last) + message.text) };
       return { ...now, outputs: [...now.outputs.slice(0, -1), joined] };
     }

@@ -53,8 +53,10 @@ export class Parser {
   /* what a condition gives names to, as if let does */
   private named: Step[] = [];
   readonly notes: Array<{ message: string; line: number }> = [];
+  private readonly text: string;
 
-  constructor(private readonly text: string) {
+  constructor(text: string) {
+    this.text = text;
     this.tokens = tokensOf(text);
     this.end = this.tokens.length;
     const open: number[] = [];

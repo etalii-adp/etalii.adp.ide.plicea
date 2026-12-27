@@ -83,7 +83,7 @@ test('a moved variable is the only object that changes, and a link to a variable
 });
 
 test("Undo of a loop's type puts the type back", () => {
-  const steps = new Steps(() => 'Ana', LOOPS_LINES as never);
+  const steps = new Steps(() => 'Ana', LOOPS_LINES);
   const before = loopsSharedOf(diagram());
   const turned = diagram();
   turned.loops[0].type = 'B';

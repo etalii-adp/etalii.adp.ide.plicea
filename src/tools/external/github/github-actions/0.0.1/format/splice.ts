@@ -18,6 +18,7 @@ import {
   visit,
 } from 'yaml';
 
+// oxlint-disable-next-line plicea/no-null-alias -- null is one of the values a file writes
 export type Plain = string | number | boolean | null | Plain[] | { [key: string]: Plain };
 export type PlainMap = Record<string, Plain>;
 export type Path = ReadonlyArray<string | number>;

@@ -62,7 +62,9 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
          changes something, and a value would put back the name the person is typing over */
       defaultValue={label}
       aria-label="Name"
-      onPointerDown={event => event.stopPropagation()}
+      onPointerDown={event => {
+        event.stopPropagation();
+      }}
       onKeyDown={event => {
         if (event.key === 'Enter') {
           event.preventDefault();
@@ -173,9 +175,20 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
                     class={'sk-bar' + (selecting.on(`n.${i}`) ? ' on' : '')}
                     data-el={`n.${i}`}
                     aria-label={look.name}
-                    onDblClick={() => !locked && diagram.rename(`n.${i}`)}
+                    onDblClick={() => {
+                      if (!locked) {
+                        diagram.rename(`n.${i}`);
+                      }
+                    }}
                   />
-                  <div class="sk-label" onDblClick={() => !locked && diagram.rename(`n.${i}`)}>
+                  <div
+                    class="sk-label"
+                    onDblClick={() => {
+                      if (!locked) {
+                        diagram.rename(`n.${i}`);
+                      }
+                    }}
+                  >
                     {renaming === `n.${i}` ? (
                       field(`n.${i}`, node.name)
                     ) : (

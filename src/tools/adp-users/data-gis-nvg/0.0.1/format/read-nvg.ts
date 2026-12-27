@@ -10,7 +10,7 @@ import {
   type SymbolCode,
   TYPES,
 } from './read';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { SaxesParser, type SaxesTagNS } from 'saxes';
 
 export interface NvgDocument {
@@ -136,7 +136,7 @@ function elementOf(open: Open, end: number): NvgElement {
   const time = open.time.stamp || open.time.begin || open.time.end ? open.time : undefined;
   return {
     type: open.type,
-    key: uri || open.key,
+    key: nonEmpty(uri) ?? open.key,
     ...(uri ? { uri } : {}),
     ...(label !== undefined ? { label } : {}),
     ...(symbol ? { symbol } : {}),
@@ -279,7 +279,7 @@ export function readNvg(text: string): NvgDocument {
       foreign--;
       const open = stack.at(-1);
       const local = localOf(tag);
-      if (open && open.reading === local) {
+      if (open?.reading === local) {
         open.reading = local === 'begin' || local === 'end' ? 'TimeSpan' : undefined;
       }
       return;

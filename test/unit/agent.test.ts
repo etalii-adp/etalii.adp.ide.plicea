@@ -157,7 +157,7 @@ test('the agent answers from the project as it is', async () => {
     await ask('Tell me about this', pipeline),
     /^Meter readings to Bronze is a data pipeline in .+ › Ingestion › Pipelines\. .*It has changes that are not committed\. Validation finds 1 problem on it/,
   );
-  assert.match(await ask('Hello'), /holds 536 items under Ingestion, /);
+  assert.match(await ask('Hello'), /holds 537 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
   assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
@@ -231,10 +231,9 @@ test('a question the agent was still answering when its part stopped is answered
   assert.ok(project.agent.conversations[0].answering);
   /* what it kept says the agent is answering; a page's storage that starts again reads that */
   const kept = join(first.folder, 'settings', 'data', 'agent');
-  for (const until = Date.now() + 5_000; Date.now() < until; await wait(10)) {
-    if ((await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
-      break;
-    }
+  const until = Date.now() + 5_000;
+  while (Date.now() < until && !(await keptFiles(kept)).some(text => text.includes('"answering":true'))) {
+    await wait(10);
   }
   await first.shown.close();
   /* the part that stopped says nothing more: what it kept is as it was left once its answer would have come, so the

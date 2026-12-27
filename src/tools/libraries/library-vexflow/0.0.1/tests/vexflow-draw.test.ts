@@ -12,7 +12,11 @@ class Node {
   readonly style: Record<string, string> = {};
   textContent = '';
   parentNode: Node | null = null;
-  constructor(readonly tagName: string) {}
+  readonly tagName: string;
+
+  constructor(tagName: string) {
+    this.tagName = tagName;
+  }
   setAttribute(name: string, value: unknown): void {
     this.attributes.set(name, String(value));
   }

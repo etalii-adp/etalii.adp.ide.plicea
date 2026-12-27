@@ -64,7 +64,7 @@ test('the entry of a file of the kind carries its keys, and they read and write 
   assert.deepEqual(settings.children[1]?.keys, { nvg: '2.0.2', base: 'opentopomap' });
   assert.equal(writeSettings(settings), text);
   /* the keys of a kind are checked as they are read, and are not of the common form of an entry */
-  assert.ok((plainOf(settings).children as Record<string, unknown>[]).every(entry => !('keys' in entry)));
+  assert.ok((plainOf(settings).children as Array<Record<string, unknown>>).every(entry => !('keys' in entry)));
 });
 
 test('a key the kind does not name, a key on an entry of another kind and a value the schema refuses are errors', () => {

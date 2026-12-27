@@ -44,7 +44,8 @@ const problems = new Map<string, Map<string, ToolProblem>>();
 const problemsOf = (item: Item): Map<string, ToolProblem> => {
   let known = problems.get(item.id);
   if (!known) {
-    problems.set(item.id, (known = new Map()));
+    known = new Map();
+    problems.set(item.id, known);
   }
   return known;
 };
@@ -115,7 +116,7 @@ async function ask<R>(
 /** What the page knows of the project an item shows, made and started the first time it is asked. */
 export function readingOf(host: ToolHost, item: Item, project: string): Reading {
   const known = readings.get(item.id);
-  if (known && known.project === project) {
+  if (known?.project === project) {
     return known;
   }
   known?.stop?.();

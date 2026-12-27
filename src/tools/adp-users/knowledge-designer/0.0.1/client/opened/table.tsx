@@ -129,7 +129,11 @@ export const Table = (shown: TableShown): VNode => {
         data-in={group}
         aria-level={under ? under.depth + 1 : undefined}
         aria-selected={chosen.has(row.id)}
-        onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
+        onClick={() => {
+          if (picked !== `r.${row.id}`) {
+            pick(`r.${row.id}`);
+          }
+        }}
         onMouseDown={pressedIn}
         onContextMenu={event => {
           rowMenu(event, row, among);
@@ -196,17 +200,20 @@ export const Table = (shown: TableShown): VNode => {
           id={group ? undefined : 'km-row'}
           class={group ? 'km-row-in' : undefined}
           onClick={() => {
-            group && by
-              ? act(
-                  table => addRow(table, { group: { property: by.id, key: group.key } }),
-                  after => {
-                    if (foldIn) {
-                      wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
-                    }
-                    return `r.${madeIn(after)}`;
-                  },
-                )
-              : ((adding.current = true), add('row'));
+            if (group && by) {
+              act(
+                table => addRow(table, { group: { property: by.id, key: group.key } }),
+                after => {
+                  if (foldIn) {
+                    wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
+                  }
+                  return `r.${madeIn(after)}`;
+                },
+              );
+            } else {
+              adding.current = true;
+              add('row');
+            }
           }}
         >
           {ico('plus')}

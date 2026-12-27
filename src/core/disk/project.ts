@@ -95,7 +95,8 @@ function listings(files: Files): Map<string, Map<string, boolean>> {
   const within = (folder: string): Map<string, boolean> => {
     let names = folders.get(folder);
     if (!names) {
-      folders.set(folder, (names = new Map()));
+      names = new Map();
+      folders.set(folder, names);
     }
     return names;
   };

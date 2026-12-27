@@ -83,7 +83,9 @@ export async function startGitStandIn(from) {
     });
     const output = [];
     backend.stdout.on('data', chunk => output.push(chunk));
-    backend.on('close', () => answer(response, Buffer.concat(output)));
+    backend.on('close', () => {
+      answer(response, Buffer.concat(output));
+    });
     backend.on('error', () => response.writeHead(500).end());
     request.pipe(backend.stdin);
   });
@@ -151,7 +153,9 @@ export async function startHostingStandIn({ path, token, branch = 'main' }) {
     });
     const output = [];
     backend.stdout.on('data', chunk => output.push(chunk));
-    backend.on('close', () => answer(response, Buffer.concat(output)));
+    backend.on('close', () => {
+      answer(response, Buffer.concat(output));
+    });
     backend.on('error', () => response.writeHead(500).end());
     request.pipe(backend.stdin);
   });

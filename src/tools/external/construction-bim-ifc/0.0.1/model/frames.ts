@@ -97,7 +97,7 @@ export function wallFrame(model: Model, wall: Entity): WallFrame | undefined {
   const line = curvePoints(model, model.many(axis, 'Items')[0]);
   const corners = solid.outer.map(([x, y]) => placedAt(solid.at, [x, y, 0]));
   let [a, b]: [Vec3 | undefined, Vec3 | undefined] = [undefined, undefined];
-  if (line && line.length === 2) {
+  if (line?.length === 2) {
     [a, b] = line.map(p => times(p, by));
   }
   if (!a || !b || near(Math.hypot(b[0] - a[0], b[1] - a[1]), 0)) {

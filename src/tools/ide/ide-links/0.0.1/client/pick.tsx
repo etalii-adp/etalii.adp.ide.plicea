@@ -62,7 +62,9 @@ export const ProjectPicker = (props: {
             mark(place);
           }}
           /* a press on a line leaves the focus in the search */
-          onMouseDown={event => event.preventDefault()}
+          onMouseDown={event => {
+            event.preventDefault();
+          }}
           onClick={event => {
             event.stopPropagation();
             take(line);

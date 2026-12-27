@@ -86,7 +86,9 @@ const reach: PageReach = {
   open: (item, mode) => {
     openDoc(item, pagePortal().guest ? undefined : mode);
   },
-  redrawDocument: () => toolChanged(),
+  redrawDocument: () => {
+    toolChanged();
+  },
   serving: () => pagePortal().views.servingTools?.() ?? [],
   servingElsewhere: () => {
     const notHere = new Set(

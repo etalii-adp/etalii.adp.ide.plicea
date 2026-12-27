@@ -61,13 +61,18 @@ export class HostCollaboration {
   private turn: Promise<unknown> = Promise.resolve();
   private joined: Promise<void> = Promise.resolve();
 
-  private constructor(
-    private readonly wire: Wire,
-    private readonly side: HostSide,
-    private readonly name: string,
-    /* the room the pages meet in, which the wire was made for */
-    readonly room: string,
-  ) {
+  private readonly wire: Wire;
+  private readonly side: HostSide;
+  private readonly name: string;
+  /* the room the pages meet in, which the wire was made for */
+  readonly room: string;
+
+  private constructor(wire: Wire, side: HostSide, name: string, room: string) {
+    this.wire = wire;
+    this.side = side;
+    this.name = name;
+    this.room = room;
+
     wire.onMessage((message, from) => {
       this.heard(message, from);
     });

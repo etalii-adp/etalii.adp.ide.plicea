@@ -132,7 +132,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             aria-label="Search features"
             value={look.search}
             onInput={event => {
-              setLook({ search: (event.currentTarget as HTMLInputElement).value });
+              setLook({ search: event.currentTarget.value });
             }}
           />
           <select
@@ -140,7 +140,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             aria-label="Stage"
             value={look.stage}
             onChange={event => {
-              setLook({ stage: (event.currentTarget as HTMLSelectElement).value as Stage | '' });
+              setLook({ stage: event.currentTarget.value as Stage | '' });
             }}
           >
             <option value="">Every stage</option>
@@ -155,7 +155,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               type="checkbox"
               checked={look.hideDone}
               onChange={event => {
-                setLook({ hideDone: (event.currentTarget as HTMLInputElement).checked });
+                setLook({ hideDone: event.currentTarget.checked });
               }}
             />
             Hide done
@@ -342,7 +342,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           aria-label="Search tasks"
           value={look.find}
           onInput={event => {
-            setLook({ find: (event.currentTarget as HTMLInputElement).value });
+            setLook({ find: event.currentTarget.value });
           }}
         />
         <select
@@ -350,7 +350,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           aria-label="Status"
           value={look.status}
           onChange={event => {
-            setLook({ status: (event.currentTarget as HTMLSelectElement).value as Look['status'] });
+            setLook({ status: event.currentTarget.value as Look['status'] });
           }}
         >
           <option value="">Open and done</option>
@@ -363,7 +363,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             aria-label="Phase"
             value={look.phase}
             onChange={event => {
-              setLook({ phase: (event.currentTarget as HTMLSelectElement).value });
+              setLook({ phase: event.currentTarget.value });
             }}
           >
             <option value="">Every phase</option>
@@ -384,7 +384,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             aria-label="User story"
             value={look.story}
             onChange={event => {
-              setLook({ story: (event.currentTarget as HTMLSelectElement).value });
+              setLook({ story: event.currentTarget.value });
             }}
           >
             <option value="">Every story</option>

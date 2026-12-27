@@ -93,7 +93,7 @@ test('a moved node is the only object that changes, and a dependency on a node a
 });
 
 test('Undo of a move puts the node back where it was', () => {
-  const steps = new Steps(() => 'Ana', DEPENDENCY_LINES as never);
+  const steps = new Steps(() => 'Ana', DEPENDENCY_LINES);
   const before = sharedOf(graph());
   const moved = graph();
   moveNode(moved, 0, 100, 120);

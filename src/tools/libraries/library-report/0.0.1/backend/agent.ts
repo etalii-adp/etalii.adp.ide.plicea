@@ -80,7 +80,7 @@ import { type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
 import { rowsSaid } from '../chart/draw';
 import { colourOf } from '../layout/dress';
 import { type Sheet, csvOf, sheetOf } from '../model/data';
-import { present } from '../../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../../core/platform/present';
 import { meta } from './meta';
 
 /** The agent's form of a report of a format, whose functions are called name_…; about says what is its own. */
@@ -110,7 +110,7 @@ export function reportAgent(format: ReportFormat, name: string, about: string): 
     return named.map(one => itemIn(report, one));
   };
   const dataIn = (report: Report, named: string | undefined): DataSet | undefined => {
-    const data = dataOf(report, named || '');
+    const data = dataOf(report, nonEmpty(named) ?? '');
     if (named && !data) {
       throw new Error(
         `The report has no data "${named}"${report.data.length ? `, but ${report.data.map(one => one.name).join(', ')}` : ''}. add_data adds some.`,
@@ -553,7 +553,7 @@ export function reportAgent(format: ReportFormat, name: string, about: string): 
     };
     const flag = (named: string): string | undefined => flagArg(args, named)?.toString();
     return given<Record<LookName, string | null>>({
-      font: saidArg(args, 'font') || undefined,
+      font: nonEmpty(saidArg(args, 'font')),
       size: numberArg(args, 'font_size')?.toString(),
       bold: flag('bold'),
       italic: flag('italic'),

@@ -27,8 +27,8 @@ import { calledAs, mibOf } from './mib';
 import { isOid } from './oid';
 import { valueFrom } from './values';
 
-type Fault = string | undefined;
-type Check = (value: unknown, path: string) => Fault;
+type Fault = string;
+type Check = (value: unknown, path: string) => Fault | undefined;
 const members = (needs: Readonly<Record<string, Check>>, may: Readonly<Record<string, Check>>): Check =>
   object((held, at) =>
     first(
@@ -74,7 +74,7 @@ const known = members(
   },
 );
 /** What keeps the tool from reading a document. */
-export const readsSnmp: (value: unknown) => Fault = documentOf(doc =>
+export const readsSnmp: (value: unknown) => Fault | undefined = documentOf(doc =>
   first(
     needed(doc.snmp, 'snmp', number),
     needed(doc.devices, 'devices', list(device)),

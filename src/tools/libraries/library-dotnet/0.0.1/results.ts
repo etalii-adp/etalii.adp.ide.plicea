@@ -4,7 +4,7 @@
    framework of .NET writes the same way: each test by its name, its outcome, how long it took, and of one that failed
    its message and stack trace. */
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
-import { present } from '../../../../core/platform/present';
+import { present, nonEmpty } from '../../../../core/platform/present';
 
 /** An error or warning of a build, where its file says it. */
 export interface BuildDiagnostic {
@@ -94,7 +94,7 @@ const childText = (element: XmlElement | undefined, ...path: string[]): string |
     at = at && elementsOf(at).find(one => one.local === name);
   }
   const said = at && textOf(at).trim();
-  return said || undefined;
+  return nonEmpty(said);
 };
 
 /** The results of a test results file (.trx). A text that cannot be read has none. */

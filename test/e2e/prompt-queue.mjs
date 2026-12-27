@@ -21,11 +21,12 @@ const assert = (ok, message) => {
     throw new Error(message);
   }
 };
-const same = (actual, expected, what) =>
+const same = (actual, expected, what) => {
   assert(
     JSON.stringify(actual) === JSON.stringify(expected),
     `${what}: ${JSON.stringify(actual)} is not ${JSON.stringify(expected)}`,
   );
+};
 
 async function test(name, body) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
