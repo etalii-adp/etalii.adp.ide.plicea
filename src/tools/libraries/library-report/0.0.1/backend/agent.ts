@@ -4,6 +4,15 @@
    (model/format.ts). Every parameter is of its own type. Each change answers what it made and what is wrong afterwards,
    and a chart answers what it shows, worked out from the data, so that a mistake in it is seen without a picture. The
    only files read are those beside the report that it reads its own data from. */
+import {
+  type Edited,
+  type Files,
+  type ItemChange,
+  NO_FILES,
+  type NewItem,
+  ORDERINGS,
+  type ReportFormat,
+} from '../model/format';
 import type {
   AgentDone,
   AgentFiles,
@@ -13,40 +22,29 @@ import type {
   AgentSchema,
 } from '../../../../../core/platform/service/agent';
 import {
-  agentFunction as fn,
-  numberArg,
-  textArg,
-  textsArg,
-  withMeta,
-} from '../../../../../core/platform/service/agent-kit';
-import { present } from '../../../../../core/platform/present';
-import { kindSaid, SLOTS, type ChartKind, type Slot } from '../chart/kinds';
-import { rowsSaid } from '../chart/draw';
+  type Args,
+  type Doc,
+  EXPRESSION,
+  ITEM,
+  ITEMS,
+  LEGENDS,
+  MOST,
+  MOST_ROWS,
+  PLACE,
+  SIDES,
+  TYPES,
+  boxSaid,
+  choiceArg,
+  entriesArg,
+  flagArg,
+  given,
+  round,
+  saidArg,
+  saidOf,
+  size,
+  text,
+} from './agent-args';
 import {
-  asKind,
-  dataOf,
-  EXAMPLE,
-  EXAMPLE_DATA,
-  linedUp,
-  LINES,
-  mainSectionOf,
-  newChart,
-  newTable,
-  putAt,
-} from '../model/compose';
-import { csvOf, sheetOf, type Sheet } from '../model/data';
-import {
-  NO_FILES,
-  ORDERINGS,
-  type Edited,
-  type Files,
-  type ItemChange,
-  type NewItem,
-  type ReportFormat,
-} from '../model/format';
-import {
-  itemNamed,
-  topOf,
   type Box,
   type ChartSaid,
   type ColumnSaid,
@@ -56,87 +54,34 @@ import {
   type Report,
   type SeriesSaid,
   type TableSaid,
+  itemNamed,
+  topOf,
 } from '../model/report';
+import {
+  agentFunction as fn,
+  numberArg,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../../core/platform/service/agent-kit';
+import {
+  EXAMPLE,
+  EXAMPLE_DATA,
+  LINES,
+  asKind,
+  dataOf,
+  linedUp,
+  mainSectionOf,
+  newChart,
+  newTable,
+  putAt,
+} from '../model/compose';
+import { type ChartKind, SLOTS, type Slot, kindSaid } from '../chart/kinds';
+import { rowsSaid } from '../chart/draw';
 import { colourOf } from '../layout/dress';
-import type { ValueKind } from '../model/values';
+import { type Sheet, csvOf, sheetOf } from '../model/data';
+import { present } from '../../../../../core/platform/present';
 import { meta } from './meta';
-
-type Doc = string;
-type Args = Readonly<Record<string, unknown>>;
-const TYPES = ['text', 'number', 'date', 'boolean'] as const satisfies readonly ValueKind[];
-const LEGENDS = ['none', 'top', 'right', 'bottom', 'left'] as const;
-const SIDES = ['left', 'center', 'right'] as const;
-const text = (description: string, maxLength = 2000): AgentParameter => ({ type: 'string', maxLength, description });
-const size = (description: string): AgentParameter => ({ type: 'number', minimum: 0, maximum: 5000, description });
-
-const ITEM = text('An item, by its key or its name as read_report lists it.', 200);
-const ITEMS: AgentParameter = {
-  type: 'array',
-  items: { type: 'string', maxLength: 200 },
-  minItems: 1,
-  maxItems: 500,
-  description: 'Items, by their keys or names as read_report lists them.',
-};
-const PLACE = {
-  x: size('Its left side in points from the left margin (72 points are an inch); where not given, 0.'),
-  y: size('Its top in points from the top of its section; where not given, below what is there.'),
-  width: size('How wide it is, in points.'),
-  height: size('How high it is, in points.'),
-  section: text('The section to put it on, by its key as read_report lists it; the main one where not given.', 200),
-} as const satisfies Readonly<Record<string, AgentParameter>>;
-const EXPRESSION: AgentSchema = { type: 'string', maxLength: 4000 };
-
-const saidOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-function choiceArg<T extends string>(args: Args, name: string, among: readonly T[]): T | undefined {
-  if (args[name] === undefined || args[name] === null) {
-    return undefined;
-  }
-  const found = among.find(one => one === args[name]);
-  if (!found) {
-    throw new Error(`${name} is one of ${among.join(', ')}.`);
-  }
-  return found;
-}
-/* a text that may be empty, which takes away what was said */
-const saidArg = (args: Args, name: string): string | undefined => {
-  const value = args[name];
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value !== 'string') {
-    throw new Error(`${name} is a text.`);
-  }
-  return value;
-};
-const flagArg = (args: Args, name: string): boolean | undefined => {
-  const value = args[name];
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (typeof value !== 'boolean') {
-    throw new Error(`${name} is true or false.`);
-  }
-  return value;
-};
-const entriesArg = (args: Args, name: string): Args[] | undefined => {
-  const value = args[name];
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-  if (!Array.isArray(value) || value.some(one => typeof one !== 'object' || one === null)) {
-    throw new Error(`${name} is a list of objects.`);
-  }
-  return value as Args[];
-};
-const round = (value: number): number => Math.round(value * 10) / 10;
-const boxSaid = (box: Box): string =>
-  `at (${round(box.x)}, ${round(box.y)}), ${round(box.width)} × ${round(box.height)}`;
-const given = <T extends object>(values: { [K in keyof T]: T[K] | undefined }): Partial<T> =>
-  Object.fromEntries(Object.entries(values).filter(([, value]) => value !== undefined)) as Partial<T>;
-
-/* no more items and rows than this are said at once */
-const MOST = 250;
-const MOST_ROWS = 200;
 
 /** The agent's form of a report of a format, whose functions are called name_…; about says what is its own. */
 export function reportAgent(format: ReportFormat, name: string, about: string): AgentForm<Doc> {

@@ -17,7 +17,8 @@ import {
   type Value,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { readXml, textOf, type XmlElement } from '../../../../libraries/library-xml/0.0.1/public';
-import { comesTo, type Known, type Where } from './evaluate';
+import { comesTo } from './evaluate';
+import type { Known, Where } from './functions';
 import type { Member } from './members';
 
 const NOTHING_AROUND: ReadonlyMap<string, readonly Row[]> = new Map();

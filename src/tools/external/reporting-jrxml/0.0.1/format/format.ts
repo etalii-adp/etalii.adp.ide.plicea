@@ -11,7 +11,7 @@ import { filesOf, sheetIn } from './data';
 import { isExpression, javaIn, MEASURED, readJava, splitOf } from './expression';
 import { idOfUuid, isUuid, uuidOf } from '../disk/values';
 import { chartShown, layJrxml } from './lay';
-import { readJrxml } from './read';
+import { readJrxml } from './read-jrxml';
 import { write } from './write';
 
 export const KIND = 'reporting-jrxml';

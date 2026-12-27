@@ -2,6 +2,19 @@
    title, a chart and a table of a few example rows and a footer with the number of the page, so that a person sees at
    once how the parts belong together. */
 
+/* what both end with, from the size of the page on: A4 with margins of 2 cm */
+const END = `<PageHeight>29.7cm</PageHeight>
+        <PageWidth>21cm</PageWidth>
+        <LeftMargin>2cm</LeftMargin>
+        <RightMargin>2cm</RightMargin>
+        <TopMargin>2cm</TopMargin>
+        <BottomMargin>2cm</BottomMargin>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <rd:ReportUnitType>Cm</rd:ReportUnitType>
+</Report>`;
 /** A report with nothing on it, which the agent starts with and fills itself. */
 export const newEmptyFile = (): string => `<?xml version="1.0" encoding="utf-8"?>
 <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
@@ -19,21 +32,59 @@ export const newEmptyFile = (): string => `<?xml version="1.0" encoding="utf-8"?
           <PrintOnFirstPage>true</PrintOnFirstPage>
           <PrintOnLastPage>true</PrintOnLastPage>
         </PageFooter>
-        <PageHeight>29.7cm</PageHeight>
-        <PageWidth>21cm</PageWidth>
-        <LeftMargin>2cm</LeftMargin>
-        <RightMargin>2cm</RightMargin>
-        <TopMargin>2cm</TopMargin>
-        <BottomMargin>2cm</BottomMargin>
-        <Style />
-      </Page>
-    </ReportSection>
-  </ReportSections>
-  <rd:ReportUnitType>Cm</rd:ReportUnitType>
-</Report>
+        ${END}
 `;
 
 const escaped = (words: string): string => words.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* how the cells of a row of the table look: the letters, and the line above or below them */
+interface RowLook {
+  readonly letters: readonly string[];
+  readonly border: 'TopBorder' | 'BottomBorder';
+  readonly colour: string;
+  readonly width: string;
+}
+const BOLD = '<FontWeight>Bold</FontWeight>';
+const HEADER: RowLook = {
+  letters: [BOLD, '<Color>#1c2430</Color>'],
+  border: 'BottomBorder',
+  colour: '#1c2430',
+  width: '1pt',
+};
+const DETAIL: RowLook = { letters: [], border: 'BottomBorder', colour: '#d5d9df', width: '0.25pt' };
+const TOTAL: RowLook = { letters: [BOLD], border: 'TopBorder', colour: '#1c2430', width: '1pt' };
+/* a cell of the table, on the indentation it has in the file */
+const cell = (look: RowLook, name: string, value: string, align?: 'Right'): string => `<TablixCell>
+                      <CellContents>
+                        <Textbox Name="${name}">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>${value}</Value>
+                                  <Style>
+                                    ${['<FontSize>9pt</FontSize>', ...look.letters].join(`\n${' '.repeat(36)}`)}
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              ${align ? `<Style>\n${' '.repeat(32)}<TextAlign>${align}</TextAlign>\n${' '.repeat(30)}</Style>` : '<Style/>'}
+                            </Paragraph>
+                          </Paragraphs>
+                          <Style>
+                            <${look.border}>
+                              <Color>${look.colour}</Color>
+                              <Style>Solid</Style>
+                              <Width>${look.width}</Width>
+                            </${look.border}>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>`;
 /** A report with an example of each part under a title, which a person starts with. */
 export const newExampleFile = (name: string): string => `<?xml version="1.0" encoding="utf-8"?>
 <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
@@ -252,220 +303,22 @@ export const newExampleFile = (name: string): string => `<?xml version="1.0" enc
                 <TablixRow>
                   <Height>0.635cm</Height>
                   <TablixCells>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Header">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>Month</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                    <Color>#1c2430</Color>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style/>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <BottomBorder>
-                              <Color>#1c2430</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </BottomBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Header1">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>Amount</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                    <Color>#1c2430</Color>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style>
-                                <TextAlign>Right</TextAlign>
-                              </Style>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <BottomBorder>
-                              <Color>#1c2430</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </BottomBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
+                    ${cell(HEADER, 'Header', 'Month')}
+                    ${cell(HEADER, 'Header1', 'Amount', 'Right')}
                   </TablixCells>
                 </TablixRow>
                 <TablixRow>
                   <Height>0.635cm</Height>
                   <TablixCells>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Cell">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>=Fields!Month.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style/>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <BottomBorder>
-                              <Color>#d5d9df</Color>
-                              <Style>Solid</Style>
-                              <Width>0.25pt</Width>
-                            </BottomBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Cell1">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>=Fields!Amount.Value</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style>
-                                <TextAlign>Right</TextAlign>
-                              </Style>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <BottomBorder>
-                              <Color>#d5d9df</Color>
-                              <Style>Solid</Style>
-                              <Width>0.25pt</Width>
-                            </BottomBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
+                    ${cell(DETAIL, 'Cell', '=Fields!Month.Value')}
+                    ${cell(DETAIL, 'Cell1', '=Fields!Amount.Value', 'Right')}
                   </TablixCells>
                 </TablixRow>
                 <TablixRow>
                   <Height>0.635cm</Height>
                   <TablixCells>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Total">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>Total</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style/>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <TopBorder>
-                              <Color>#1c2430</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </TopBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
-                    <TablixCell>
-                      <CellContents>
-                        <Textbox Name="Total1">
-                          <CanGrow>true</CanGrow>
-                          <KeepTogether>true</KeepTogether>
-                          <Paragraphs>
-                            <Paragraph>
-                              <TextRuns>
-                                <TextRun>
-                                  <Value>=Sum(Fields!Amount.Value)</Value>
-                                  <Style>
-                                    <FontSize>9pt</FontSize>
-                                    <FontWeight>Bold</FontWeight>
-                                  </Style>
-                                </TextRun>
-                              </TextRuns>
-                              <Style>
-                                <TextAlign>Right</TextAlign>
-                              </Style>
-                            </Paragraph>
-                          </Paragraphs>
-                          <Style>
-                            <TopBorder>
-                              <Color>#1c2430</Color>
-                              <Style>Solid</Style>
-                              <Width>1pt</Width>
-                            </TopBorder>
-                            <PaddingLeft>2pt</PaddingLeft>
-                            <PaddingRight>2pt</PaddingRight>
-                            <PaddingTop>2pt</PaddingTop>
-                            <PaddingBottom>2pt</PaddingBottom>
-                          </Style>
-                        </Textbox>
-                      </CellContents>
-                    </TablixCell>
+                    ${cell(TOTAL, 'Total', 'Total')}
+                    ${cell(TOTAL, 'Total1', '=Sum(Fields!Amount.Value)', 'Right')}
                   </TablixCells>
                 </TablixRow>
               </TablixRows>
@@ -540,16 +393,5 @@ export const newExampleFile = (name: string): string => `<?xml version="1.0" enc
             </Textbox>
           </ReportItems>
         </PageFooter>
-        <PageHeight>29.7cm</PageHeight>
-        <PageWidth>21cm</PageWidth>
-        <LeftMargin>2cm</LeftMargin>
-        <RightMargin>2cm</RightMargin>
-        <TopMargin>2cm</TopMargin>
-        <BottomMargin>2cm</BottomMargin>
-        <Style />
-      </Page>
-    </ReportSection>
-  </ReportSections>
-  <rd:ReportUnitType>Cm</rd:ReportUnitType>
-</Report>
+        ${END}
 `;
