@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { programOf } from '../../../../../../scripts/programs.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPOSITORY = 'https://github.com/etalii-adp/etalii.adp';
@@ -52,7 +53,8 @@ if (process.argv.includes('--check')) {
 
 const clone = process.env.ETALII_ADP ?? join(HERE, '..', '..', '..', '..', '..', '..', '..', 'etalii.adp');
 const ref = process.argv[2] ?? 'origin/develop';
-const git = (...args) => execFileSync('git', ['-C', clone, ...args], { maxBuffer: 64 * 1024 * 1024 });
+const { command } = programOf('git');
+const git = (...args) => execFileSync(command, ['-C', clone, ...args], { maxBuffer: 64 * 1024 * 1024 });
 const commit = git('rev-parse', `${ref}^{commit}`).toString().trim();
 const rows = LANGUAGES.map(language => {
   const bytes = git('cat-file', 'blob', `${commit}:${pathOf(language)}`);

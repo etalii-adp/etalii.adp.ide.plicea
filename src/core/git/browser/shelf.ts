@@ -118,7 +118,7 @@ export function shelf(r: Repository, w: Work): Answering {
       await fs.promises.mkdir(`${dir}/${path}`.slice(0, `${dir}/${path}`.lastIndexOf('/')), { recursive: true });
       await fs.promises.writeFile(`${dir}/${path}`, result);
       if (newMode === '100755') {
-        await fs.promises.chmod?.(`${dir}/${path}`, 0o755);
+        await fs.promises.chmod?.(`${dir}/${path}`, 0o700);
       }
       if (!conflicted) {
         await git.add({ ...at(dir), filepath: path });

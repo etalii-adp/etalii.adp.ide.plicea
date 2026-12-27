@@ -130,7 +130,7 @@ export function work(r: Repository): Work {
     } else {
       await fs.promises.writeFile(at2, blob);
       if (leaf.mode === 0o100755) {
-        await fs.promises.chmod?.(at2, 0o755);
+        await fs.promises.chmod?.(at2, 0o700);
       }
     }
   };

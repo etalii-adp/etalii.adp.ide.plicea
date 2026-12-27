@@ -10,7 +10,7 @@ import { type Span, type XmlElement, attributeOf, elementsOf, textOf } from './x
 import { present } from '../../../../core/platform/present';
 
 /* the namespace of OpenMath objects */
-export const OPENMATH = 'http://www.openmath.org/OpenMath';
+export const OPENMATH = 'http://www.openmath.org/OpenMath'; // NOSONAR -- the name of a namespace, which is never opened
 
 interface Written {
   /* the object's id, where it has one */

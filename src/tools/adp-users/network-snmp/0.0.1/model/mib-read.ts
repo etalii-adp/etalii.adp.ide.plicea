@@ -175,15 +175,15 @@ function definitions(parts: readonly One[]): { types: Map<string, Known>; define
         at++;
       } else if (segment.length === 1) {
         /* a type: it ends where its syntax does, which may be one that is defined further on */
-        let start = at + 1;
+        let ahead = 1;
         if (wordOf(next) === 'TEXTUAL-CONVENTION') {
-          while (start < parts.length && wordOf(parts[start]) !== 'SYNTAX') {
-            start++;
+          while (at + ahead < parts.length && wordOf(parts[at + ahead]) !== 'SYNTAX') {
+            ahead++;
           }
-          start++;
+          ahead++;
         }
-        waiting.push({ name: wordOf(segment[0]), at: start });
-        at = start + syntaxAt(parts, start, types).size - 1;
+        waiting.push({ name: wordOf(segment[0]), at: at + ahead });
+        at += ahead + syntaxAt(parts, at + ahead, types).size - 1;
       } else {
         /* a trap of SMIv1, whose number is one alone */
         at++;

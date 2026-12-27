@@ -45,6 +45,7 @@ import {
   ZOOM_STEP,
   ZoomBar,
   keyScope,
+  SURFACE,
 } from '../../../../../core/client/common/tool/kit';
 import type { ScribblesDocument, ScribblesObject, ScribblesShape } from '../document';
 import { Objects } from './objects.tsx';
@@ -218,6 +219,7 @@ export const Scribbles = (
           ref={room}
           class="sc-surface"
           id="sc-surface"
+          role={SURFACE}
           tabIndex={0}
           aria-label={`${item.name}, a drawing`}
           onPointerDown={press}

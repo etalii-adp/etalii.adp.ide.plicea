@@ -11,7 +11,7 @@ import { Model, type Entity } from './model';
 import { kindOfValue, valueTypeNamed, type Attribute } from './schema';
 import { isList, isRef, refsIn, type Value } from './values';
 
-export const SPACE_IFC4 = 'http://www.buildingsmart-tech.org/ifcXML/IFC4/Add2';
+export const SPACE_IFC4 = 'http://www.buildingsmart-tech.org/ifcXML/IFC4/Add2'; // NOSONAR -- the name of a namespace, which is never opened
 export const SPACE_XSI = 'http://www.w3.org/2001/XMLSchema-instance';
 export const WRAPPER = '-wrapper';
 

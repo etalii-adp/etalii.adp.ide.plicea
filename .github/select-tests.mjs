@@ -22,6 +22,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readdirSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
+import { programOf } from '../scripts/programs.mjs';
 import { needsIn, statementOf, versionOf } from '../scripts/tool-needs.mjs';
 
 /* a changed tool needed by this many tools or more runs everything: ide-symbols, ide-shell, ide-hierarchy, ide-links,
@@ -34,7 +35,9 @@ const base = process.argv[2];
 if (!base) {
   throw new Error('node .github/select-tests.mjs <base commit>');
 }
-const changed = execFileSync('git', ['diff', '--name-only', base, process.argv[3] ?? 'HEAD'], { encoding: 'utf8' })
+const changed = execFileSync(programOf('git').command, ['diff', '--name-only', base, process.argv[3] ?? 'HEAD'], {
+  encoding: 'utf8',
+})
   .split('\n')
   .filter(Boolean);
 

@@ -172,6 +172,7 @@ const OWN = [
   'running.ts',
   'run-cells.ts',
   'run-bar.tsx',
+  'kernels.ts',
   'blocks.ts',
   'links.ts',
   'operations.ts',
@@ -368,6 +369,12 @@ const CAPABILITIES: Record<string, string[]> = {
     'devices.ts',
     'reading.ts',
     'words.ts',
+    /* the Jupyter servers a notebook runs with, their kernels, the calls of its page about them, and the agent running
+       cells with them (Jupyter Notebook Editor) */
+    'servers.ts',
+    'kernels.ts',
+    'kernel-calls.ts',
+    'agent-runs.ts',
   ],
   /* a protocol a tool speaks itself over what ide-io opens for it: how its messages are written and read, how they are
      signed and encrypted, and a conversation of them (SNMP Devices) */

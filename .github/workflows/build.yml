@@ -475,6 +475,49 @@ jobs:
           python -m pip install --quiet nbformat==5.11.1
           python -I src/tools/external/science-computation-jupyter-notebook/0.0.1/tests/reference/validate.py --check
 
+  # Jupyter on this computer runs the cells of a notebook through the editor's service as the program runs them: the
+  # kernels it finds, and the agent running cells behind its setting, with what they said written into the notebook
+  # (etalii.adp spec 123, T049, tests/notebook-jupyter.test.ts, which skips where Jupyter is not installed). On a pull
+  # request it runs when the editor, the library of Jupyter, ide-io or this file changed.
+  notebook-jupyter:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: See whether what it runs changed
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          made="src/tools/external/science-computation-jupyter-notebook src/tools/libraries/library-jupyter src/tools/ide/ide-io .github/workflows/build.yml"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD -- $made | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing that runs a notebook with Jupyter changed."
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: '24'
+      - name: Install Jupyter and the packages
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          python -m pip install --quiet jupyter_server==2.21.3 ipykernel==7.4.0
+          npm ci
+      - name: Run a notebook with Jupyter on this computer
+        if: steps.changed.outputs.run == 'true'
+        run: npm run generate && node test/unit/run.mjs notebook-jupyter
+
   # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
   # vX.Y.Z attaches them to its GitHub release (release.yml).
   # Not on a pull request (Peter's choice of 2026-12-27): the merge queue makes them before the merge.

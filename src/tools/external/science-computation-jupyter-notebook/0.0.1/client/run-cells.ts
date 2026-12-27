@@ -4,11 +4,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { KEYS, type MenuEntry, pressed, twice } from '../../../../../core/client/common/tool/kit';
 import { present } from '../../../../../core/platform/present';
-import type { CellOutput, FilesOfFolder } from '../../../../libraries/library-jupyter/0.0.1/public';
+import type { CellOutput, FilesOfFolder, Way } from '../../../../libraries/library-jupyter/0.0.1/public';
 import { addCell, setRun } from '../format/edit';
-import { type Cell, type Notebook, readNotebook } from '../format/model';
+import { type Cell, type Notebook, kernelOf, readNotebook } from '../format/model';
 import type { NotebookShown } from './opened';
 import { type Asked, type RunHost, type Session, sessionOf } from './running';
+import { chosenFor, defaultFor, keepChoice, offeredFor, startKernel } from './kernels';
 import { cellKey, indexOfKey, saidOf } from './shared';
 import { writesFiles } from './tool-settings';
 
@@ -40,11 +41,24 @@ export interface Running {
   /* the keys that run the cell typed in, and the pairs I I and 0 0 while cells are chosen; true where one was pressed */
   readonly typedKeys: (event: KeyboardEvent) => boolean;
   readonly chosenKeys: (event: KeyboardEvent, chord: { at: number; keys: string }) => boolean;
+  /* the kernels to choose from, as a menu */
+  readonly kernels: () => Promise<MenuEntry[]>;
+  /* opens that menu at a point of the page */
+  readonly pick: (x: number, y: number) => void;
 }
 
-/** The session of a notebook's running, drawn again whenever it changes. */
-export function useSession(item: string): Session {
-  const session = sessionOf(item);
+/* what the picker calls each way (FR-039) */
+const WAY_SAID: Readonly<Record<Way, string>> = {
+  page: 'Python in the page',
+  local: 'Jupyter on this computer',
+  address: 'Jupyter server',
+};
+
+/** The session of a notebook's running, drawn again whenever it changes; its kernel is the one the person chose for
+    the notebook, else the one of FR-040, found once when it opens, which starts nothing (FR-036). */
+export function useSession(shown: NotebookShown, notebook: Notebook | undefined): Session {
+  const { host, item } = shown;
+  const session = sessionOf(item.id);
   const [, ticked] = useState(0);
   useEffect(
     () =>
@@ -53,6 +67,19 @@ export function useSession(item: string): Session {
       }),
     [session],
   );
+  const named = notebook ? kernelOf(notebook) : undefined;
+  useEffect(() => {
+    if (!notebook || session.found) {
+      return;
+    }
+    session.found = true;
+    void (async () => {
+      const spec = (await chosenFor(host, item)) ?? (await defaultFor(host, item, named));
+      if (spec && session.now.status === 'none') {
+        await session.choose(spec);
+      }
+    })();
+  }, [session, !!notebook]);
   return session;
 }
 
@@ -93,6 +120,7 @@ export function runningOf(session: Session, context: RunContext): Running {
     failed: message => {
       host.problems.failed(item, message);
     },
+    start: spec => startKernel(host, item, spec, runHost.files),
   };
   /* after a run, what the cells changed in the files they were handed is written back, where the person allows it */
   const writeBack = async (): Promise<void> => {
@@ -163,6 +191,31 @@ export function runningOf(session: Session, context: RunContext): Running {
   const runAll = (): void => {
     runCells(codeIndexes(0, notebook.cells.length), true);
   };
+  /* the kernels found, by way, the one the notebook runs with checked; a way that finds none says why in the Problems */
+  const kernels = async (): Promise<MenuEntry[]> => {
+    const offered = await offeredFor(host, item);
+    const entries: MenuEntry[] = [];
+    for (const one of offered) {
+      if (one.failed) {
+        host.problems.failed(item, one.failed);
+        continue;
+      }
+      entries.push({ heading: WAY_SAID[one.way] });
+      if (one.missing) {
+        entries.push({ label: 'Not installed', disabled: one.missing });
+      }
+      for (const spec of one.specs) {
+        entries.push({
+          label: spec.display,
+          checked: spec.way === now.spec.way && spec.name === now.spec.name,
+          action: () => {
+            void session.choose(spec).then(() => keepChoice(host, item, spec).catch(failed), failed);
+          },
+        });
+      }
+    }
+    return entries;
+  };
   /* what runs the notebook, for the menus, the keys and the line of the kernel */
   const actions = (): MenuEntry[] => {
     const first = chosen[0] ?? 0;
@@ -215,6 +268,7 @@ export function runningOf(session: Session, context: RunContext): Running {
           void session.shutdown().then(runAll).catch(failed);
         },
       },
+      { label: 'Change Kernel', icon: 'reload', disabled: no, later: kernels },
       {
         label: 'Shut Down Kernel',
         icon: 'x',
@@ -269,5 +323,10 @@ export function runningOf(session: Session, context: RunContext): Running {
     }
     return false;
   };
-  return { session, actions, cellEntries, typedKeys, chosenKeys: chosenKeysOf };
+  const pickAt = (x: number, y: number): void => {
+    void kernels().then(entries => {
+      host.shell.menu(entries, x, y);
+    }, failed);
+  };
+  return { session, actions, cellEntries, typedKeys, chosenKeys: chosenKeysOf, kernels, pick: pickAt };
 }
