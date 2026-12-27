@@ -11,6 +11,7 @@ import { faceOwner, lendFaces, lendLater, lendModules } from '../../loader/loade
 import { PAGE_INDEX, PACKAGES } from '../../loader/packaged';
 import { failed } from './ide/failed';
 import { present } from '../../platform/present';
+import { repeated } from '../../platform/repeated';
 
 lendModules(MODULES);
 lendLater(MODULES_LATER);
@@ -41,7 +42,9 @@ lendFaces(name => {
 /* the tools of a folder of packages (at, ending in /), as its index for the pages says them (page.js,
    scripts/tool-index.mjs), by the page's tools of their set */
 async function pageToolsAt(at: string): Promise<Map<PageTools, PageTool[]>> {
-  const index = (await import(/* @vite-ignore */ new URL(PAGE_INDEX, at).href)) as { default: PagePackageIndex };
+  const index = (await repeated(() => import(/* @vite-ignore */ new URL(PAGE_INDEX, at).href))) as {
+    default: PagePackageIndex;
+  };
   const bySet = new Map<PageTools, PageTool[]>(ALL.map(tools => [tools, []]));
   const ofTool = new Map(index.default.tools.map(one => [one.tool, OF_SET[one.set ?? 'adp-users'] ?? PAGE_TOOLS]));
   for (const one of packagedPageTools(at, index.default, failed)) {
