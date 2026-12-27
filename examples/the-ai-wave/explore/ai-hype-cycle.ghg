@@ -1,0 +1,26 @@
+trends:
+  - { id: ctao6umj83gt8jjcye7totap7, name: "Deep learning", start: 2012-09, stop: 2026-12, row: 0, phases: 4, peakEnd: 2016-06, troughEnd: 2018-06, slopeEnd: 2021-12, tags: [models], description: "From a contest win to the way it is done." }
+  - { id: 8be2yv5nsys5fql6a7176js1v, name: Transformers, start: 2017-06, stop: 2028-12, row: 1, phases: 4, peakEnd: 2020-06, troughEnd: 2021-06, slopeEnd: 2023-12, tags: [models], description: "The architecture under everything below." }
+  - { id: 0zei6hkk1ptbm80g1kbrjl5yo, name: "Large language models", start: 2020-06, stop: 2032-12, row: 2, phases: 4, peakEnd: 2023-06, troughEnd: 2025-06, slopeEnd: 2028-12, tags: [models] }
+  - { id: 8fiaktyz2mlrwof1m5h5zq7rx, name: "Generative AI", start: 2022-11, stop: 2033-12, row: 3, phases: 3, peakEnd: 2024-12, troughEnd: 2027-06, tags: [models, use], description: "Gartner, 2025: sliding into the trough, as value stays hard to show." }
+  - { id: 35hmktoztyap7an9bssgqnj6k, name: "Open-weight models", start: 2023-02, stop: 2032-12, row: 4, phases: 3, peakEnd: 2025-06, troughEnd: 2026-12, tags: [models] }
+  - { id: 9scdt0m99h2n8l2vy17f8w71m, name: "Reasoning models", start: 2024-09, stop: 2033-12, row: 5, phases: 2, peakEnd: 2026-12, tags: [models] }
+  - { id: 6u13xela27p0zarbn0y9zcakh, name: "AI agents", start: 2025-01, stop: 2034-12, row: 6, phases: 2, peakEnd: 2027-06, tags: [use], description: "Gartner, 2025 and 2026: at the peak of inflated expectations." }
+  - { id: 1f06mjtqw36en2htjsex9xatw, name: "Physical AI", start: 2025-06, stop: 2035-12, row: 7, phases: 1, tags: [use] }
+triggers:
+  - { id: 8jvzobst0nsk9fp2ptyjtnwdj, name: "AlexNet wins ImageNet", at: 2012-09, row: 8 }
+  - { id: 8czr3nqzkfxodwp006015jfz8, name: "Attention is all you need", at: 2017-06, row: 9 }
+  - { id: 3wlrve7vhc06e7uqt9fe0usn9, name: ChatGPT, at: 2022-11, row: 10 }
+  - { id: c64u4pna23i0jyinrfbv0ai00, name: "DeepSeek R1", at: 2025-01, row: 11 }
+influences:
+  - { trend: 0, to: 1 }
+  - { trend: 1, to: 2 }
+  - { trend: 2, to: 3 }
+  - { trend: 2, to: 5 }
+  - { trend: 3, to: 6 }
+  - { trend: 5, to: 6 }
+  - { trend: 6, to: 7 }
+  - { trigger: 0, to: 0 }
+  - { trigger: 1, to: 1 }
+  - { trigger: 2, to: 3 }
+  - { trigger: 3, to: 4 }

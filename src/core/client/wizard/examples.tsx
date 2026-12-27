@@ -170,7 +170,7 @@ export const Examples = ({
             role="radio"
             aria-checked={example.id === exampleId}
             data-example={example.id}
-            title={example.parts.join(' · ')}
+            title={`${example.about}\n${example.parts.join(' · ')}`}
             onClick={event => {
               choose(example.id, event.detail > 1);
             }}

@@ -169,7 +169,7 @@ test('the wizard asks about knowledge management for every kind of solution, and
   }
 });
 
-test('the wizard offers the project that opens, the knowledge management example, the field service app and the orchestral scores to make a copy of', async () => {
+test('the wizard offers the project that opens, the knowledge management example, the field service app, the orchestral scores and the projects of the videos to make a copy of', async () => {
   const storage = await page();
   const opens = present(
     storage.projects.list.find(project => project.name === 'Atlas Platform'),
@@ -182,6 +182,9 @@ test('the wizard offers the project that opens, the knowledge management example
       ['knowledge', 'Smart Charging Strategy'],
       ['field-service', 'Field Service App'],
       ['orchestral', 'Orchestral Scores'],
+      ['ai-wave', 'The AI wave'],
+      ['ai-act', 'AI Act check'],
+      ['one-ocean', 'One ocean'],
     ],
   );
   for (const one of storage.catalogue.examples) {
