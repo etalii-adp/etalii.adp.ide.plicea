@@ -90,6 +90,37 @@ test('a choice of the program puts together what is registered under it, and not
   assert.deepEqual(used('No'), ['App', 'Over', 'Program', 'SampleSource', 'Under']);
 });
 
+test('of an if on two switches and its else, one answers in every combination, and both while they are open', () => {
+  const [live, debug] = ['live', 'debug'].map(id => ({ id, label: id, values: PROGRAM.switches[0].values }));
+  const yes = (id: string) => ({ switch: id, values: ['Yes'] });
+  const no = (id: string) => ({ switch: id, values: ['No'] });
+  const program: Analysis = {
+    types: [
+      type('App', 'class', [{ name: 'run', type: 'App.IRun' }]),
+      type('IRun', 'interface'),
+      type('DebugRun', 'class'),
+      type('Run', 'class'),
+    ],
+    registrations: [
+      registered('App', 'App', 'singleton'),
+      registered('IRun', 'DebugRun', 'singleton', { when: [yes('live'), yes('debug')] }),
+      registered('IRun', 'Run', 'singleton', { when: [{ any: [[no('live')], [no('debug')]] }] }),
+    ],
+    roots: [{ type: 'App.App' }],
+    switches: [live, debug],
+    notes: [],
+  };
+  const all = cardsOf(program);
+  const used = (pick: Record<string, string>): string[] =>
+    [...composed(program, all, pick).used].map(id => all.get(id)?.label ?? id).filter(one => one !== 'App');
+  assert.deepEqual(
+    compositionsOf(program.switches).map(pick => used(pick)),
+    [['DebugRun'], ['Run'], ['Run'], ['Run']],
+  );
+  assert.deepEqual(used({}).sort(), ['DebugRun', 'Run']);
+  assert.deepEqual(used({ live: 'No' }), ['Run']);
+});
+
 test('what is wrong is said with the choice it goes wrong under, and what is fine under another is not', () => {
   const found = examined(PROGRAM, cards, language.lives);
   const said = found.problems
