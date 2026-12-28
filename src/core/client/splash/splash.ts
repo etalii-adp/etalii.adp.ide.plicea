@@ -6,8 +6,6 @@ import { startPage } from '../portal/page';
 import { pictureCloud } from '../portal/pictures/pictures';
 import { Ways } from './splash.tsx';
 
-startPage();
-
 /* a stage: its button, its line, and what is told while its picture shows (pictures.ts, in the same order) */
 const STAGES: Array<[name: string, line: string, story: string]> = [
   [
@@ -29,9 +27,6 @@ const STAGES: Array<[name: string, line: string, story: string]> = [
 /* a stage stays long enough to read what is told with it */
 const HOLD = 9000;
 
-const cloud = pictureCloud($<HTMLCanvasElement>('#cloud'), HOLD);
-
-const pick = $('#sp-pick');
 /* each stage's line and story, all in the page and only the current one shown */
 const texts = (box: HTMLElement, at: 1 | 2): HTMLElement[] =>
   STAGES.map(stage => {
@@ -40,50 +35,59 @@ const texts = (box: HTMLElement, at: 1 | 2): HTMLElement[] =>
     box.append(p);
     return p;
   });
-const lines = texts($('#sp-line'), 1);
-const stories = texts($('#sp-story'), 2);
-const ways = (shown: number): void => {
-  draw(
-    pick,
-    h(Ways, {
-      names: STAGES.map(stage => stage[0]),
-      shown,
-      choose: i => {
-        cloud.show(i, true);
-      },
-    }),
-  );
-};
-const tell = (i: number): void => {
-  ways(i);
-  for (const list of [lines, stories]) {
-    list.forEach((p, j) => p.classList.toggle('shown', i === j));
-  }
-};
-tell(0);
-cloud.onturn = tell;
 
-/* one bar per stage: full for the stages that were shown, filling for the one in front */
-const bars = $$<HTMLElement>('#sp-bars i');
-const fill = (): void => {
-  bars.forEach((bar, i) => {
-    bar.style.transform = `scaleX(${i < cloud.index ? 1 : i === cloud.index ? cloud.progress : 0})`;
-  });
+function start(): void {
+  startPage();
+  const cloud = pictureCloud($<HTMLCanvasElement>('#cloud'), HOLD);
+
+  const pick = $('#sp-pick');
+  const lines = texts($('#sp-line'), 1);
+  const stories = texts($('#sp-story'), 2);
+  const ways = (shown: number): void => {
+    draw(
+      pick,
+      h(Ways, {
+        names: STAGES.map(stage => stage[0]),
+        shown,
+        choose: i => {
+          cloud.show(i, true);
+        },
+      }),
+    );
+  };
+  const tell = (i: number): void => {
+    ways(i);
+    for (const list of [lines, stories]) {
+      list.forEach((p, j) => p.classList.toggle('shown', i === j));
+    }
+  };
+  tell(0);
+  cloud.onturn = tell;
+
+  /* one bar per stage: full for the stages that were shown, filling for the one in front */
+  const bars = $$<HTMLElement>('#sp-bars i');
+  const fill = (): void => {
+    bars.forEach((bar, i) => {
+      bar.style.transform = `scaleX(${i < cloud.index ? 1 : i === cloud.index ? cloud.progress : 0})`;
+    });
+    requestAnimationFrame(fill);
+  };
   requestAnimationFrame(fill);
-};
-requestAnimationFrame(fill);
 
-const turn = () => {
-  cloud.show((cloud.index + 1) % STAGES.length, true);
-};
-$('#cloud').onclick = turn;
-addEventListener('keydown', event => {
-  if (event.key === 'ArrowRight') {
-    turn();
-  }
-  if (event.key === 'ArrowLeft') {
-    cloud.show((cloud.index + STAGES.length - 1) % STAGES.length, true);
-  }
-});
+  const turn = () => {
+    cloud.show((cloud.index + 1) % STAGES.length, true);
+  };
+  $('#cloud').onclick = turn;
+  addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') {
+      turn();
+    }
+    if (event.key === 'ArrowLeft') {
+      cloud.show((cloud.index + STAGES.length - 1) % STAGES.length, true);
+    }
+  });
 
-pageReady();
+  pageReady();
+}
+
+start();

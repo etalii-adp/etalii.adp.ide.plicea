@@ -30,6 +30,7 @@ import { attachAdmin } from '../core/service/workspace/admin/attach-admin';
 import { refOf } from '../core/service/workspace/files/where';
 import { spawn } from 'node:child_process';
 import { statIfThere } from '../core/files';
+import { environment, faultIn } from '../core/environment';
 
 /* what it writes while the administration portal is not set up: where that is done, and that the user portal waits
    (spec 101, contracts/admin-service.md, section 1) */
@@ -150,7 +151,13 @@ export async function start(
   }
   const started = on && !('said' in on) ? on : undefined;
   /* how it is deployed, from the environment: on this computer alone unless it says otherwise */
-  const deployment = deploymentOf(with_.env ?? process.env);
+  const env = with_.env ?? environment();
+  const fault = faultIn(env);
+  if (fault) {
+    says(fault + '\n');
+    return null;
+  }
+  const deployment = deploymentOf(env);
   if ('error' in deployment) {
     says(deployment.error + '\n');
     return null;
@@ -182,7 +189,7 @@ export async function start(
   offerToolWorkers(threads(pages));
   const startCode = new StartCode();
   const folders = with_.folders ?? {
-    ...foldersOf({ platform: process.platform, home: homedir(), env: process.env }),
+    ...foldersOf({ platform: process.platform, home: homedir(), env: environment() }),
     ...deployment.folders,
   };
   const clock = { now: () => Date.now(), wait: (ms: number) => new Promise<void>(done => setTimeout(done, ms)) };

@@ -81,3 +81,16 @@ test('an empty file is a document nothing was written of yet, and its check find
   await until('The schema to be read again', () => !said().some(one => one.includes('fields')));
   assert.deepEqual(said(), []);
 });
+
+const SUITE = 'quality/test-suites/pipeline-regression/suite.yaml';
+test('what is wrong in the document of an item that is a folder is a warning of that item too', async () => {
+  const { project, onDisk, typed } = await opened('atlas-platform');
+  const said = () => found(project.status.problems).filter(problem => problem.paths[0] === SUITE);
+  const was = await onDisk(SUITE);
+  await typed(SUITE, was.replace('Passed', 'Perhaps'));
+  await until('The warning of the test suite', () => said().length === 1);
+  assert.match(present(said()[0], 'warning').message, /rows\[0\]\[1\] is not "Passed" or "Failed" or "Not run"/);
+  assert.equal(present(said()[0], 'warning').item.name, 'Pipeline regression');
+  await typed(SUITE, was);
+  await until('The warning of the test suite to be gone', () => said().length === 0);
+});

@@ -110,6 +110,8 @@ export const formIn = (report: Markup): Form => formOf(report.root);
 
 /* ---- small steps --------------------------------------------------------------------------------------------------------- */
 
+/* Sets the attribute a slot names on an element, or on the one at its path under it, which is made where it is not
+   there; null takes the attribute away. */
 export function setSlot(report: Markup, find: Find, [path, name]: Slot, value: string | null): void {
   if (value === null) {
     const holder: Find = root => (path ? under(find(root), path) : find(root));

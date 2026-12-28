@@ -166,6 +166,8 @@ function widened(report: Markup, key: string, by: number): void {
 
 /* ---- where things are ---------------------------------------------------------------------------------------------------------- */
 
+/* Adds an item to a section of a report, in the box it was drawn in, and answers the text of the report with it and
+   the key of what was added. */
 export function add(text: string, section: string, what: NewItem, box: Box): Edited {
   const report = open(text);
   const form = formIn(report);

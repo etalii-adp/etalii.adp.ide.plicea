@@ -29,28 +29,23 @@ export const hit = <T extends Element = HTMLElement>(event: Event, selector: str
    yet. */
 type Field = HTMLInputElement | HTMLTextAreaElement;
 let typing: Field | null = null;
-if (typeof document !== 'undefined') {
-  document.addEventListener(
-    'input',
-    event => {
-      const target = event.target;
-      typing =
-        target instanceof HTMLTextAreaElement ||
-        (target instanceof HTMLInputElement && !/^(checkbox|radio|range|file|color)$/.test(target.type))
-          ? target
-          : null;
-    },
-    true,
-  );
-  for (const over of ['change', 'focusout']) {
-    document.addEventListener(
-      over,
-      () => {
-        typing = null;
-      },
-      true,
-    );
-  }
+const typedIn = (event: Event): void => {
+  const target = event.target;
+  typing =
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLInputElement && !/^(checkbox|radio|range|file|color)$/.test(target.type))
+      ? target
+      : null;
+};
+const typedNoMore = (): void => {
+  typing = null;
+};
+/* Follows which field somebody is typing in, so that a drawing leaves it as it is; a page asks for it as it starts
+   (startPage in page.ts). */
+export function followTyping(): void {
+  document.addEventListener('input', typedIn, true);
+  document.addEventListener('change', typedNoMore, true);
+  document.addEventListener('focusout', typedNoMore, true);
 }
 
 /* What is told that something on the page failed while it was drawn: the page lists it in the Problems (failed.ts).

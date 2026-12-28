@@ -210,6 +210,7 @@ export function add(text: string, entry: string, picked: readonly string[]): { t
 
 /* ---- the menu ---- */
 
+/* The entries of the context menu of a story: what can be added at what is chosen, and what can be done with it. */
 export function menu(_text: string, read: Read, keys: readonly string[], working: Working): MenuEntry[] {
   const { doc } = read;
   const first = keys[0] ? keyed(keys[0]) : undefined;

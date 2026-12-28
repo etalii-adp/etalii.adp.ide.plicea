@@ -16,6 +16,7 @@ import { createBrotliDecompress, createGunzip, createInflate } from 'node:zlib';
 import { Agent as HttpsAgent, request as httpsRequest } from 'node:https';
 import type { HttpAnswered, HttpAsked } from '../../../../../core/platform/service/tool-service';
 import { leading, nth } from '../../../../../core/platform/present';
+import { environment } from '../../../../../core/environment';
 
 export type Pairs = Array<readonly [string, string]>;
 
@@ -172,7 +173,7 @@ function unpacked(answer: IncomingMessage): Readable {
    connects by itself, since what a proxy connects to is not held to be a public address. */
 const agentOf = (secure: boolean, untrusted: boolean) => {
   /* Node 22.21 and later take proxyEnv, which its types do not say yet */
-  const proxied: object = reachesAll() ? { proxyEnv: process.env } : {};
+  const proxied: object = reachesAll() ? { proxyEnv: environment() } : {};
   return secure ? new HttpsAgent({ ...proxied, rejectUnauthorized: !untrusted }) : new HttpAgent(proxied);
 };
 
