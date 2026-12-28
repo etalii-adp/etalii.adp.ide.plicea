@@ -7,6 +7,7 @@ import type { Part, Said } from './graph';
 import { heatColour, heatOf } from './graph';
 import type { Branch } from './layout';
 import { METRICS, metricOf, metricSaid, type FileRow, type Metric, type TestRow } from './opened';
+import { namesIn } from '../../../../../core/platform/fields';
 
 export const SEVERITY_MARK: Readonly<Record<FindingSeverity, readonly [icon: string, colour: string]>> = {
   blocker: ['stop', 'var(--red)'],
@@ -49,7 +50,7 @@ export const fileColour =
     heatColour(heatOf(metricOf(of.leaves, metric), most));
 /** What the heat map of the files says of a block under the pointer, the metric it is coloured by first. */
 export function fileSaid(of: Branch<FileRow>, metric: Metric, isCovered: boolean): Said {
-  const rows = (Object.keys(METRICS) as Metric[])
+  const rows = namesIn(METRICS)
     .filter(one => one !== 'uncovered' || isCovered)
     .sort((a, b) => Number(b === metric) - Number(a === metric))
     .map(one => [metricSaid(metricOf(of.leaves, one), one), METRICS[one].toLowerCase()] as const);

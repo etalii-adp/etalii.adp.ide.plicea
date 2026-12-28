@@ -20,7 +20,8 @@ import {
   SkeletonStatus,
   SkeletonTabs,
 } from './skeleton.tsx';
-import type { DockId, PanelId, PlaceId } from './types';
+import type { PanelId, PlaceId } from './types';
+import { namesIn } from '../../../platform/fields';
 
 const nothing = (): void => undefined;
 /* puts a skeleton at the end of an element, where there is one */
@@ -74,7 +75,7 @@ export function showSkeleton(): void {
   ide.classList.toggle('skel-still', still);
   ide.inert = true;
   const [docked, shown] = waitingLayout();
-  for (const dock of Object.keys(PLACES_OF) as DockId[]) {
+  for (const dock of namesIn(PLACES_OF)) {
     const [one, other] = PLACES_OF[dock];
     const [up, low] = [!!shown[one], !!shown[other]];
     $('#dock-' + dock).hidden = !up && !low;

@@ -17,6 +17,7 @@ import { whenOf } from '../../storage/text';
 import { drop } from '../../platform/drop';
 import { textOrder } from '../../platform/order';
 import { inFolder, readText } from '../../files';
+import { namesIn } from '../../platform/fields';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -138,7 +139,7 @@ export interface Kept {
   ownMark?: string;
 }
 export const forget = (kept: Kept): void => {
-  for (const name of Object.keys(kept) as Array<keyof Kept>) {
+  for (const name of namesIn(kept)) {
     drop(kept, name);
   }
 };

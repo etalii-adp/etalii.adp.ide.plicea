@@ -18,6 +18,7 @@ import {
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { assembliesIn, partsIn, readSource, runtimeFor } from '../service/reader';
 import { tool } from '../tool';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const TOOL = 'adp/code-net-dependencies';
 const PROGRAM = `using Atlas;
@@ -65,11 +66,11 @@ const hasDotnet = (): boolean => {
 /* what the reader has of the program, with the folder it keeps what it compiles in */
 function hostOf(programs: string): ToolServiceHost {
   offerIo({ processes: true, network: false });
-  return {
+  return standIn<ToolServiceHost>({
     settingOf: () => Promise.resolve(undefined),
     programs: () => Promise.resolve(programs),
     io: () => ({ home: programs, files, ...processesOf(tool) }),
-  } as unknown as ToolServiceHost;
+  });
 }
 
 async function repository(more: Record<string, string> = {}) {

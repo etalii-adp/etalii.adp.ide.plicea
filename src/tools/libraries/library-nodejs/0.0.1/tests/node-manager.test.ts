@@ -12,10 +12,11 @@ import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { managerUsed } from '../manager';
 import { nodeCalls } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const WINDOWS = process.platform === 'win32';
 const tool = { kind: { called: 'code-nodejs-project' }, io: { commands: ['node', 'npm', 'pnpm', 'yarn'] } };
-const io = { home: tmpdir(), files, ...processesOf(tool) } as unknown as ToolCallIo;
+const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const PATH = process.env.PATH;
 
 let bin = '';
@@ -77,13 +78,13 @@ test('a project uses the package manager its package.json names, else that of it
 });
 
 const hostOf = (folder: string, settings: Readonly<Record<string, string>>): ToolServiceHost =>
-  ({
+  standIn<ToolServiceHost>({
     settingOf: (name: string, key: string) => Promise.resolve(name === 'nodejs' ? settings[key] : undefined),
     where: { root, file: join(folder, 'package.json') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     push: () => undefined,
     io: () => io,
-  }) as unknown as ToolServiceHost;
+  });
 const install = async (folder: string, settings: Readonly<Record<string, string>>): Promise<unknown> => {
   const calls = nodeCalls(tool, { solution: false }) as Record<
     string,

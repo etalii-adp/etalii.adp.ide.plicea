@@ -22,6 +22,7 @@ import {
 } from '../../../../../../core/client/common/tool/kit';
 import { type Box, shown, typedNumber, why } from '../adapter';
 import { drop } from '../../../../../../core/platform/drop';
+import { fieldsOf } from '../../../../../../core/platform/fields';
 
 export const STORYLINE = 'storyline';
 export const STAGE_TIME = 'stage';
@@ -76,7 +77,7 @@ export function edit(
 }
 /* puts the data of a text in what the page holds, key by key, so that what holds it stays the same thing */
 export function put(box: Box, text: string): void {
-  const held = box as unknown as Record<string, unknown>;
+  const held = fieldsOf(box);
   for (const key of Object.keys(held)) {
     drop(held, key);
   }

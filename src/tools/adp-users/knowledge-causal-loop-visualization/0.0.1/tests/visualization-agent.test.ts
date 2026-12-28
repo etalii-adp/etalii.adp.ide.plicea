@@ -11,6 +11,7 @@ import { History } from '../../../../../core/storage/gen/adp/storage/v1/history_
 import { Projects } from '../../../../../core/storage/gen/adp/storage/v1/projects_pb';
 import { cloneOfExamples, program, SILENT } from '../../../../../../test/support/for-tools';
 import { account } from '../../../../../../test/unit/program';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 test('the agent saves the visualization beside the diagram, and one Undo takes it away', async () => {
   const { folder } = await cloneOfExamples('atlas-platform');
@@ -19,7 +20,7 @@ test('the agent saves the visualization beside the diagram, and one Undo takes i
     const { wire, token } = await account(workspace, 'Dana Lee', 'dana@example.test');
     const projectId = (await wire.call(Projects.method.add, { folder })).project?.id ?? '';
     const connection = { account: workspace.accounts.who(token)?.id };
-    const call = { id: 'agent-call', user: '', connection } as unknown as Call;
+    const call = standIn<Call>({ id: 'agent-call', user: '', connection });
     const opened = await workspace.opened.of(call, projectId);
     const tools = await agentTools(workspace, opened, call, '');
     await opened.disk.whole();

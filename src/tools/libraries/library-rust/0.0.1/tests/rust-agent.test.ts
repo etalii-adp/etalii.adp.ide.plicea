@@ -12,6 +12,7 @@ import type { ToolCallIo, ToolServiceHost } from '../../../../../core/platform/s
 import { files } from '../../../../ide/ide-io/0.0.1/service/public';
 import { processesOf } from '../../../../ide/ide-io/0.0.1/service/processes-of';
 import { cargoCalls } from '../public';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const cargo = (() => {
   try {
@@ -23,7 +24,7 @@ const cargo = (() => {
 })();
 const skip = cargo ? false : 'needs cargo';
 const tool = { kind: { called: 'code-rust-solution' }, io: { commands: ['cargo'] } };
-const io = { home: tmpdir(), files, ...processesOf(tool) } as unknown as ToolCallIo;
+const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
 const CRATE = 'readings/Cargo.toml';
 const FILES: Readonly<Record<string, string>> = {
   'Cargo.toml': '[workspace]\nmembers = ["readings"]\nresolver = "2"\n',
@@ -63,7 +64,7 @@ after(() => rm(root, { recursive: true, force: true }));
 
 /* what the agent is told of a call */
 async function told(name: string, args: Record<string, unknown> = {}): Promise<string> {
-  const host = {
+  const host = standIn<ToolServiceHost>({
     project: 'project',
     item: 'one',
     push: () => undefined,
@@ -71,7 +72,7 @@ async function told(name: string, args: Record<string, unknown> = {}): Promise<s
     where: { root, file: join(root, 'Cargo.toml') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
   const one = cargoCalls(tool, { solution: true })[name] as ToolCall<Record<string, unknown>, unknown>;
   assert.ok(one.agent, `${name} is offered the agent`);
   return one.agent.said(await one.run(args, host), args);

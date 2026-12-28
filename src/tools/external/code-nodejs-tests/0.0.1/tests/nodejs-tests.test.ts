@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { Discovered, Tested } from '../../../../libraries/library-nodejs/0.0.1/public';
 import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
@@ -25,7 +26,7 @@ const found = (suite: string, name: string, line: number) => ({
 });
 
 const asked: Array<{ item: string; name: string; args: unknown }> = [];
-const host = {
+const host = standIn<ToolHost>({
   hierarchy: {
     everyItem: () => [area, outages, packages, library, loose, web, api],
     byPath: () => undefined,
@@ -82,7 +83,7 @@ const host = {
       } satisfies Tested);
     },
   },
-} as unknown as ToolHost;
+});
 
 test('a folder is owned by the solutions below it, or else by its projects', () => {
   assert.deepEqual(

@@ -47,7 +47,7 @@ for (const path of await ownFiles('examples')) {
 const files = new Map([...given].filter(([path]) => !path.startsWith(SOURCE + '/')));
 
 async function archive(): Promise<{ bytes: Uint8Array; ids: Record<string, string> }> {
-  const memory = memoryFs() as unknown as RunnerFs;
+  const memory = memoryFs() as RunnerFs;
   const ids = await makeExamples(memory, history(), given);
   return { bytes: await pack(memory, [REPOSITORY, REMOTES]), ids };
 }
@@ -220,13 +220,11 @@ test('made on a disk, as the build makes it, the archive has the same bytes', as
   const disk = join(top, 'made');
   const ids = await makeExamples(fs, history(), files, disk);
   assert.deepEqual(ids, first.ids);
-  assert.ok(
-    Buffer.from(await pack(fs as unknown as RunnerFs, [REPOSITORY, REMOTES], disk)).equals(Buffer.from(first.bytes)),
-  );
+  assert.ok(Buffer.from(await pack(fs as RunnerFs, [REPOSITORY, REMOTES], disk)).equals(Buffer.from(first.bytes)));
 });
 
 test('an archive that is cut short is refused', async () => {
-  const memory = memoryFs() as unknown as RunnerFs;
+  const memory = memoryFs() as RunnerFs;
   await assert.rejects(unpack(first.bytes.subarray(0, first.bytes.length - 1), memory), /cannot be read/);
   await assert.rejects(unpack(new Uint8Array(3), memory), /cannot be read/);
 });

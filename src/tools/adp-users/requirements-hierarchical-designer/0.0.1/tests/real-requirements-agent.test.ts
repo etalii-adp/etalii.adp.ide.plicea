@@ -15,6 +15,7 @@ import { Projects } from '../../../../../core/storage/gen/adp/storage/v1/project
 import { cloneOfExamples, program, SILENT } from '../../../../../../test/support/for-tools';
 import { account } from '../../../../../../test/unit/program';
 import { agent } from '../service/agent/agent';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 let folder = '';
 let wire: Awaited<ReturnType<typeof account>>['wire'];
@@ -27,11 +28,11 @@ before(async () => {
   const page = await account(workspace, 'Dana Lee', 'dana@example.test');
   wire = page.wire;
   projectId = (await wire.call(Projects.method.add, { folder })).project?.id ?? '';
-  const call = {
+  const call = standIn<Call>({
     id: 'agent-call',
     user: '',
     connection: { account: workspace.accounts.who(page.token)?.id },
-  } as unknown as Call;
+  });
   opened = await workspace.opened.of(call, projectId);
   tools = await agentTools(workspace, opened, call, '');
 });

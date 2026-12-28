@@ -26,7 +26,7 @@ const found = (name: string, method: string) => ({
 });
 
 const asked: Array<{ item: string; name: string; args: unknown }> = [];
-const host = {
+const host = standIn<ToolHost>({
   hierarchy: { everyItem: () => [folder, grid, app, elsewhere], byPath: () => undefined, byId: () => undefined },
   problems: {
     report: () => {
@@ -85,7 +85,7 @@ const host = {
       } satisfies Tested);
     },
   },
-} as unknown as ToolHost;
+});
 
 test('a folder is owned by the projects below it, and their tests are found and run together', async () => {
   assert.deepEqual(

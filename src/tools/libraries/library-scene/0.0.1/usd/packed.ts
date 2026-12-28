@@ -104,7 +104,7 @@ function crateSaid(value: unknown, type = ''): string {
     return String(value);
   }
   if (ArrayBuffer.isView(value)) {
-    const many = value as unknown as ArrayLike<number>;
+    const many = value as ArrayBufferView & ArrayLike<number>;
     return many.length > 4
       ? `${Math.round(many.length / widthOf(type))} values`
       : `(${Array.from(many, number).join(', ')})`;

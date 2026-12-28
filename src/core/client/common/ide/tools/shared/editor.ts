@@ -79,7 +79,7 @@ export function editor<T>(tool: {
     renaming: '',
     of: null as unknown,
     way: tool.ways?.[0]?.entries[0]?.id ?? SELECT,
-    host: null as unknown as ToolHost,
+    host: undefined as ToolHost | undefined,
   }));
   const named = (link: string | undefined): Item | undefined => (link ? byId(link) : undefined);
   const { docOf, follow, changed } = documentsOf<T>(tool);
@@ -176,7 +176,7 @@ export function editor<T>(tool: {
       }, unlessGone);
     };
   const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
-    host: views(area).host,
+    host: present(views(area).host, 'the host a view is drawn with'),
     item,
     named,
     change: change(area, item, docOf(item)),
@@ -203,7 +203,7 @@ export function editor<T>(tool: {
       area,
       h(tool.View, {
         key: item.id,
-        host: view.host,
+        host: present(view.host, 'the host a view is drawn with'),
         item,
         doc,
         shows: shownAs(item),

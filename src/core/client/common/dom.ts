@@ -2,6 +2,7 @@
    and raise are the ways it reaches the page. */
 import { Component, Fragment, h, options, render, type ComponentChild, type ComponentChildren } from 'preact';
 import 'preact/hooks';
+import { knownAs } from '../../platform/fields';
 
 /* oxlint-disable typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the
    element a selector it wrote finds */
@@ -128,7 +129,7 @@ export const draw = (target: Element, what: ComponentChild): void => {
    publishes (hooks.mjs sets it), so an effect that asks the window to draw is asked inside that drawing. The option is
    wrapped once, after the hooks set theirs, and what is asked meanwhile is drawn in a microtask. */
 type BeforeDrawing = (vnode: unknown) => void;
-const preact = options as unknown as Record<string, BeforeDrawing | undefined>;
+const preact = options as Record<string, BeforeDrawing | undefined>;
 const owedEffects = preact['__r'];
 preact['__r'] = vnode => {
   const was = drawing;
@@ -192,7 +193,7 @@ const layer = (): Layer => ({
 // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the element it drew
 export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T => {
   const into = layer();
-  render(what, into as unknown as Element);
+  render(what, knownAs(into));
   const made = document.body.lastElementChild as T;
   layers.set(made, into);
   return made;
@@ -201,7 +202,7 @@ export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T 
 export const redraw = (popup: Element, what: ComponentChild): void => {
   const into = layers.get(popup);
   if (into) {
-    render(what, into as unknown as Element);
+    render(what, knownAs(into));
   }
 };
 /* takes a popup, or any element, off the page */
@@ -212,7 +213,7 @@ export const drop = (popup: Element | null | undefined): void => {
   const into = layers.get(popup);
   if (into) {
     layers.delete(popup);
-    render(null, into as unknown as Element);
+    render(null, knownAs(into));
   }
   popup.remove();
 };

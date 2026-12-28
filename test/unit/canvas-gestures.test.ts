@@ -24,12 +24,13 @@ import {
   CANVAS_WHEEL,
   levelledValueRefused,
 } from '../../src/core/storage/rules';
+import { standIn } from '../support/stand-in';
 
 const keys = { shiftKey: false, ctrlKey: false, metaKey: false, altKey: false };
 const press = (button: number, held: Partial<typeof keys> = {}): PointerEvent =>
-  ({ ...keys, ...held, button }) as unknown as PointerEvent;
+  standIn<PointerEvent>({ ...keys, ...held, button });
 const wheel = (deltaY: number, held: Partial<typeof keys> = {}, deltaX = 0): WheelEvent =>
-  ({ ...keys, ...held, deltaY, deltaX, deltaMode: 0 }) as unknown as WheelEvent;
+  standIn<WheelEvent>({ ...keys, ...held, deltaY, deltaX, deltaMode: 0 });
 
 afterEach(() => {
   applyGestures({});
@@ -135,11 +136,13 @@ test('a click on the ground of a canvas selects nothing; a press that moves, add
     const ground = { closest: () => null };
     const element = { closest: () => ({}) };
     const Element = (globalThis as { Element?: unknown }).Element;
-    (globalThis as { Element?: unknown }).Element ??= class {};
-    const ElementOf = (globalThis as unknown as { Element: { prototype: object } }).Element;
+    (globalThis as { Element?: unknown }).Element ??= function Element() {
+      /* only its prototype is asked for */
+    };
+    const ElementOf = (globalThis as { Element: { prototype: object } }).Element;
     const on = (target: object): object => Object.assign(Object.create(ElementOf.prototype) as object, target);
     const pressed = (target: object, held: Partial<typeof keys> = {}, button = 0): PointerEvent =>
-      ({
+      standIn<PointerEvent>({
         ...keys,
         ...held,
         button,
@@ -147,7 +150,7 @@ test('a click on the ground of a canvas selects nothing; a press that moves, add
         clientX: 10,
         clientY: 10,
         target: on(target),
-      }) as unknown as PointerEvent;
+      });
     let unpicked = 0;
     const unpick = (): void => void unpicked++;
     besideEverything(pressed(ground), unpick);

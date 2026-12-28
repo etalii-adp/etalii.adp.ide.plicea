@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { ScribblesObject } from '../document';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const objects = [
   {
@@ -28,11 +29,11 @@ const objects = [
     to: { object: 'a000000002', x: 9, y: 9 },
     text: 'calls',
   },
-] as unknown as ScribblesObject[];
-const DOC = {
+] as ScribblesObject[];
+const DOC = standIn<Parameters<typeof items.items>[0]>({
   identity: { id: 'x', name: 'Sketch', kind: 'adp/knowledge-scribbles@0.0.1' },
   drawing: { objects },
-} as unknown as Parameters<typeof items.items>[0];
+});
 
 test('a drawing lists the shapes and texts that say something', () => {
   assert.deepEqual(
@@ -49,7 +50,7 @@ test('a shape that takes a new id takes it at the ends of its lines too', () => 
     items.update(DOC, { key: 'a000000001', newId: 'b000000001', name: 'API gateway' }),
     "items.update(DOC, { key: 'a000000001', newId: 'b000000001...",
   );
-  const [shape, , , line] = updated.drawing.objects as unknown as Array<{
+  const [shape, , , line] = updated.drawing.objects as Array<{
     id: string;
     text?: string;
     from?: { object?: string };

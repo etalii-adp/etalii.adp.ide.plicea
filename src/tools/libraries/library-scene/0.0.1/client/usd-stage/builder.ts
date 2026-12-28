@@ -449,7 +449,7 @@ export class Builder {
       taking = this.files.bytes(path).then(
         async bytes => {
           const bitmap = await createImageBitmap(new Blob([bytes as BlobPart]), { imageOrientation: 'flipY' });
-          const texture = new THREE.Texture(bitmap as unknown as HTMLImageElement);
+          const texture = new THREE.Texture(bitmap);
           texture.colorSpace = THREE.SRGBColorSpace;
           texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
           texture.flipY = false;

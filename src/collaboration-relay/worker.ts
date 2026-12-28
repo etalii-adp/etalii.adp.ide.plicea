@@ -14,6 +14,7 @@ interface Env {
   LIMIT: RateLimit;
 }
 
+// oxlint-disable-next-line import/no-default-export -- Cloudflare takes a Worker as the default of its module
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
     return relay(request, {

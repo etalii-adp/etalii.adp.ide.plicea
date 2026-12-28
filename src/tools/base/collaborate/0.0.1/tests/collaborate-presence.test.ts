@@ -17,11 +17,12 @@ import type { TestNote, TestNoteDocument } from '../../../../../../test/support/
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
-const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
-const SKETCH = { id: 'sket000000', name: 'Sketch', kind: 'testnote', parent: ROOT } as unknown as Item;
-const NOTE = { id: 'note000000', name: 'Note', kind: 'note', parent: ROOT } as unknown as Item;
+const ROOT = standIn<Item>({ id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null });
+const SKETCH = standIn<Item>({ id: 'sket000000', name: 'Sketch', kind: 'testnote', parent: ROOT });
+const NOTE = standIn<Item>({ id: 'note000000', name: 'Note', kind: 'note', parent: ROOT });
 /* what a report waits for before it is sent, and a little more */
 const REPORTED = async (): Promise<void> => {
   await new Promise(done => setTimeout(done, 60));

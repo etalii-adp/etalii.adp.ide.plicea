@@ -8,7 +8,9 @@ import { followIds, followWords, movedMark, placeNow } from '../../src/core/clie
 import { followMarks, meantFor, placed, type Marks } from '../../src/core/client/common/ide/tools/shared/followed';
 
 /* a document of elements that are named by their place in it */
-type Listed = { ids: ReadonlyArray<string | undefined> };
+interface Listed {
+  ids: ReadonlyArray<string | undefined>;
+}
 const listed = (...ids: Array<string | undefined>): Listed => ({ ids });
 const follow = followIds<Listed>(doc => doc.ids.map((id, at) => [`e.${at}`, id] as const));
 const before = listed('a', 'b', 'c');

@@ -25,6 +25,7 @@ import { dependencyCurve, laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { newExampleFile } from '../disk/starter';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -192,7 +193,7 @@ test('a graph from before is read as one of now: what it needs to its right, on 
   );
   assert.equal(READS.depgraph(earlier), undefined, 'the tool reads a graph from before');
   assert.equal(current(graph()).elements.length, 3);
-  const held = structuredClone(earlier) as unknown as DependencyDocument;
+  const held = standIn<DependencyDocument>(structuredClone(earlier));
   upgrade(held);
   assert.ok(Array.isArray(held.elements) && !('nodes' in held));
 });

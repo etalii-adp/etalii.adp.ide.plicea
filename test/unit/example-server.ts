@@ -32,6 +32,7 @@ import { examplesInFolder, useExamples } from '../../src/core/service/workspace/
 import { Storage } from '../../src/core/storage';
 import { Identity } from '../../src/core/storage/gen/adp/storage/v1/identity_pb';
 import { installLocks } from './locks';
+import { standIn } from '../support/stand-in';
 
 process.env.TZ = 'UTC';
 installLocks();
@@ -52,7 +53,7 @@ export const exampleArchive = (): Promise<Uint8Array> =>
     for (const path of await ownFiles('examples')) {
       files.set(path, new Uint8Array(await readFile(join('examples', path))));
     }
-    const memory = memoryFs() as unknown as RunnerFs;
+    const memory = memoryFs() as RunnerFs;
     await makeExamples(memory, history, files);
     return pack(memory, [REPOSITORY, REMOTES]);
   })());
@@ -70,7 +71,7 @@ export interface WorkerOptions {
     is written under that folder. */
 export function workerOn(folder: string, start: 'examples' | 'nothing', options: WorkerOptions = {}): Online {
   const under = (path: string): string => (path.startsWith(folder) ? path : join(folder, path));
-  const files = {
+  const files = standIn<typeof fs>({
     ...fs,
     promises: {
       ...fs.promises,
@@ -88,7 +89,7 @@ export function workerOn(folder: string, start: 'examples' | 'nothing', options:
             : data,
         ),
     },
-  } as unknown as typeof fs;
+  });
   const browser = browserGit({ fs, http, address: ADDRESS, through: '', identity: PERSON });
   useGit(checked(browser));
   if (start === 'examples') {

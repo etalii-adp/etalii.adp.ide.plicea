@@ -1,7 +1,7 @@
 /* The stand-in of GitHub behind the relay's own code (etalii.adp spec 105, T007): every test that reaches git over
    HTTP goes through src/collaboration-relay/handler.ts, run in Node, as a page reaches GitHub through the deployed Worker. */
 import './tools-given';
-import { createServer, type IncomingMessage } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { relay, type Settings } from '../../src/collaboration-relay/handler';
 import { REPOSITORY_PATH, startGitStandIn, type GitStandIn } from '../support/git-stand-in.mjs';
@@ -12,7 +12,7 @@ export interface Relayed {
   /** the address of the repository through the relay, as a page names it */
   url: string;
   standIn: GitStandIn;
-  close(): Promise<void>;
+  close: () => Promise<void>;
 }
 
 async function requestOf(message: IncomingMessage): Promise<Request> {
@@ -37,7 +37,7 @@ async function requestOf(message: IncomingMessage): Promise<Request> {
 /** serves the repository at `from` through the relay; `settings` replaces any of the relay's settings */
 export async function relayed(from: string, settings: Partial<Settings> = {}): Promise<Relayed> {
   const standIn = await startGitStandIn(from);
-  const server = createServer(async (message, response) => {
+  const answered = async (message: IncomingMessage, response: ServerResponse): Promise<void> => {
     const answer = await relay(await requestOf(message), {
       upstream: standIn.url,
       allowedOrigins: 'http://localhost:*,http://127.0.0.1:*',
@@ -46,7 +46,8 @@ export async function relayed(from: string, settings: Partial<Settings> = {}): P
     });
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     response.end(Buffer.from(await answer.arrayBuffer()));
-  });
+  };
+  const server = createServer((message, response) => void answered(message, response));
   await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
   const { port } = server.address() as AddressInfo;
   return {
@@ -64,8 +65,8 @@ export async function relayed(from: string, settings: Partial<Settings> = {}): P
 export async function relayedHost(
   standInUrl: string,
   host = 'github.com',
-): Promise<{ relay: string; close(): Promise<void> }> {
-  const server = createServer(async (message, response) => {
+): Promise<{ relay: string; close: () => Promise<void> }> {
+  const answered = async (message: IncomingMessage, response: ServerResponse): Promise<void> => {
     const answer = await relay(await requestOf(message), {
       upstream: 'http://127.0.0.1:1',
       allowedOrigins: 'http://localhost:*,http://127.0.0.1:*',
@@ -74,7 +75,8 @@ export async function relayedHost(
     });
     response.writeHead(answer.status, Object.fromEntries(answer.headers));
     response.end(Buffer.from(await answer.arrayBuffer()));
-  });
+  };
+  const server = createServer((message, response) => void answered(message, response));
   await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
   const { port } = server.address() as AddressInfo;
   return {

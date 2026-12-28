@@ -8,6 +8,7 @@ import type { TextForm } from '../../../../../core/platform/disk';
 import { emptyDocument, isNetDocument, type NetDocument, type NetRequest, type Variable } from '../document';
 import { readsOf } from './findings';
 import type { Protocol } from './protocol';
+import { knownAs } from '../../../../../core/platform/fields';
 
 export type NetObject =
   | ({ id: string; t: 'r'; order: number } & Omit<NetRequest, 'id'>)
@@ -30,11 +31,11 @@ export function docOf(shared: NetShared): NetDocument {
       .filter(object => object.t === t)
       .sort((a, b) => a.order - b.order)
       .map(plain);
-  const variables = listed('v') as unknown as Variable[];
+  const variables = knownAs<Variable[]>(listed('v'));
   return {
     client: Number(listed('d')[0]?.client ?? 1),
     ...(variables.length ? { variables } : {}),
-    requests: listed('r') as unknown as NetRequest[],
+    requests: knownAs(listed('r')),
   };
 }
 /** Whether something of a document has no id it can be shared by, or one twice. */

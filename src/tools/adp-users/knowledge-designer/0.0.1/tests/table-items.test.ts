@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { KnowledgeTableDocument } from '../document';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const table = (): KnowledgeTableDocument => ({
   properties: [
@@ -28,7 +29,7 @@ const table = (): KnowledgeTableDocument => ({
     { id: '0b2f7k3m9q1x5z8c4v6n0p2r7', cells: [{ property: 'name', text: 'New' }] },
   ],
 });
-const DOC = { identity: {}, table: table() } as unknown as Parameters<typeof items.items>[0];
+const DOC = standIn<Parameters<typeof items.items>[0]>({ identity: {}, table: table() });
 
 test('a knowledge table lists its rows by title: by their ShortGuid, or the id Link gave them before, and else by their place', () => {
   assert.deepEqual(

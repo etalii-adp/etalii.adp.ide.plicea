@@ -9,6 +9,7 @@ import { IdentityChangesSchema, SettingsSchema } from '../../src/core/storage/ge
 import { personal } from '../../src/core/storage/local';
 import { IdentityStore } from '../../src/core/storage/stores/identity';
 import type { Link } from '../../src/core/storage/link';
+import { standIn } from '../support/stand-in';
 
 const store = (): Storage => {
   const kept = new Map<string, string>();
@@ -37,7 +38,7 @@ function storage(answers: boolean) {
   const sent: unknown[] = [];
   let kept: unknown = OLD;
   let told: ((event: { changes: Uint8Array }) => void) | undefined;
-  const link = {
+  const link = standIn<Link>({
     listen: (_store: string, _project: string, apply: typeof told) => (told = apply),
     call: (method: { name: string }, request: { settings?: Record<string, unknown> }) => {
       if (method.name === 'Read') {
@@ -52,7 +53,7 @@ function storage(answers: boolean) {
       told?.({ changes: toBinary(IdentityChangesSchema, create(IdentityChangesSchema, { settings })) });
       return Promise.resolve({});
     },
-  } as unknown as Link;
+  });
   return { link, sent };
 }
 
@@ -97,7 +98,7 @@ test('two changes right after each other: what the storage tells of the first do
   browser.localStorage = store();
   let told: ((event: { changes: Uint8Array }) => void) | undefined;
   const answers: Array<() => void> = [];
-  const link = {
+  const link = standIn<Link>({
     listen: (_store: string, _project: string, apply: typeof told) => (told = apply),
     call: (method: { name: string }) =>
       method.name === 'Read'
@@ -107,7 +108,7 @@ test('two changes right after each other: what the storage tells of the first do
               done({});
             }),
           ),
-  } as unknown as Link;
+  });
   const tells = (theme: string): void => {
     const settings = create(SettingsSchema, { ...OLD, theme });
     told?.({ changes: toBinary(IdentityChangesSchema, create(IdentityChangesSchema, { settings })) });

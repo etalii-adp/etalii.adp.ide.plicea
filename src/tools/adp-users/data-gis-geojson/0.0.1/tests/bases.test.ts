@@ -12,6 +12,7 @@ import {
 } from '../../../../libraries/library-geo/0.0.1/public';
 import type { ToolHost } from '../../../../../core/client/common/tool/kit';
 import { baseChoice, baseFor, baseWrong } from '../client/bases';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 test('a base layer that is chosen is one of the list, and anything else is the default', () => {
   assert.equal(baseOf('topo', { tiles: '', credit: '' }).id, 'topo');
@@ -42,7 +43,7 @@ test("tiles of a person's own are an https address with {z}, {x} and {y}; anythi
 
 /* a host whose Settings, Maps say these */
 const hostSaying = (settings: Record<string, string>): ToolHost =>
-  ({ settings: { setting: (_kind: string, key: string) => settings[key] } }) as unknown as ToolHost;
+  standIn<ToolHost>({ settings: { setting: (_kind: string, key: string) => settings[key] } });
 
 test("a map's own base layer shows in place of the Settings', and one it cannot show is a warning, never a silent default", () => {
   const host = hostSaying({ base: 'topo' });

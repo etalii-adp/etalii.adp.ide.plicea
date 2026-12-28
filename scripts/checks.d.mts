@@ -16,7 +16,6 @@ export function declarationsIn(texts: Texts): string[];
 export function exampleNames(): Promise<string[]>;
 export function findingsIn(file: string, source: string, names: readonly string[]): string[];
 export function generatedIn(paths: readonly string[]): string[];
-export function guideIn(texts: Texts): string[];
 export function kindNamesIn(texts: Texts, named: readonly ToolNamed[], allowed?: object): string[];
 export function layersIn(texts: Texts, allowed: object): string[];
 export function outsideToolsIn(texts: Texts): string[];

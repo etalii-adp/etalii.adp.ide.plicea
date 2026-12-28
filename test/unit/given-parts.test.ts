@@ -11,12 +11,13 @@ import type { PagePart } from '../../src/core/client/common/tool/kit';
 import type { KindInfo } from '../../src/core/client/common/ide/types';
 import { part as console } from '../../src/tools/ide/ide-console/0.0.1/client/part';
 import { part as debug } from '../../src/tools/ide/ide-debug/0.0.1/client/part';
+import { standIn } from '../support/stand-in';
 
 const kind = (name: string, debugs?: readonly string[]): KindInfo =>
-  ({ name, label: name, ...(debugs ? { debugs } : {}) }) as unknown as KindInfo;
+  standIn<KindInfo>({ name, label: name, ...(debugs ? { debugs } : {}) });
 const windows = (): string[] => pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window));
 const draws = (window: string): Pick<PagePart, 'drawn'> =>
-  ({ drawn: [{ window, stores: [], draw: () => undefined }] }) as unknown as PagePart;
+  standIn<PagePart>({ drawn: [{ window, stores: [], draw: () => undefined }] });
 
 afterEach(() => {
   switchToolsOff(new Set());
@@ -24,11 +25,11 @@ afterEach(() => {
 });
 
 test('git has its tool windows and commands only while the tool that serves it is there and on', () => {
-  const git = { uses: 'git', git: {}, ...draws('git') } as unknown as PagePart;
-  const commit = { uses: 'git', commit: {}, ...draws('commit') } as unknown as PagePart;
-  says({ parts: [git, commit] } as unknown as Portal);
+  const git = standIn<PagePart>({ uses: 'git', git: {}, ...draws('git') });
+  const commit = standIn<PagePart>({ uses: 'git', commit: {}, ...draws('commit') });
+  says(standIn<Portal>({ parts: [git, commit] }));
   assert.deepEqual(windows(), [], 'without a tool that serves git');
-  says({ parts: [git, commit, { serves: 'git', tool: 'git-storage' }] } as unknown as Portal);
+  says(standIn<Portal>({ parts: [git, commit, { serves: 'git', tool: 'git-storage' }] }));
   assert.deepEqual(windows(), ['git', 'commit']);
   assert.ok(gitPart());
   switchToolsOff(new Set(['git-storage']));
@@ -39,7 +40,7 @@ test('git has its tool windows and commands only while the tool that serves it i
 });
 
 test('the Debug tool window is there only while the tool of a kind that debugs is on', () => {
-  says({ parts: [debug] } as unknown as Portal);
+  says(standIn<Portal>({ parts: [debug] }));
   assert.deepEqual(windows(), [], 'before the kinds are known');
   let kinds = [kind('mindmap')];
   kindsAre(() => kinds);
@@ -49,7 +50,7 @@ test('the Debug tool window is there only while the tool of a kind that debugs i
 });
 
 test('the Console tool window is there only while a tool whose output it shows is on', () => {
-  says({ parts: [console] } as unknown as Portal);
+  says(standIn<Portal>({ parts: [console] }));
   let kinds = [kind('mindmap')];
   kindsAre(() => kinds);
   assert.deepEqual(windows(), [], 'where none writes');
@@ -63,9 +64,9 @@ test('looking a part up for an item goes through the kinds only where the part i
     asked++;
     return [kind('netproj', ['.cs'])];
   });
-  const git = { uses: 'git', git: {} } as unknown as PagePart;
-  const commit = { uses: 'git', commit: {} } as unknown as PagePart;
-  says({ parts: [debug, { serves: 'git' }, git, commit, { sharing: {} }] } as unknown as Portal);
+  const git = standIn<PagePart>({ uses: 'git', git: {} });
+  const commit = standIn<PagePart>({ uses: 'git', commit: {} });
+  says(standIn<Portal>({ parts: [debug, { serves: 'git' }, git, commit, { sharing: {} }] }));
   assert.ok(partWith(one => one.sharing));
   assert.ok(gitPart());
   assert.equal(asked, 0, 'a project of ten thousand items asks this for each of them');

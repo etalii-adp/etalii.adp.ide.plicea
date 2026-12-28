@@ -23,6 +23,7 @@ import {
 import type { MapDocument } from '../../document';
 import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { MAP_LINES, mapData, mapDocOf, mapNeedsIds, mapOfLine, mapSharedOf } from '../../service/collaborate/objects';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const data = (): GeoDocument => ({
   type: 'FeatureCollection',
@@ -130,7 +131,7 @@ test('a map view is its map and its layers and back, a layer without an id gets 
 /* ---- a whole collaboration ---------------------------------------------------------------------------------- */
 
 const item = (id: string, name: string, kind: string, children?: Item[]): Item => {
-  const made = { id, name, kind, parent: null, ...(children ? { children } : {}) } as unknown as Item;
+  const made = standIn<Item>({ id, name, kind, parent: null, ...(children ? { children } : {}) });
   for (const child of children ?? []) {
     (child as { parent: Item }).parent = made;
   }

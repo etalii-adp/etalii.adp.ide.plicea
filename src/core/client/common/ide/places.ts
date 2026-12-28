@@ -2,6 +2,7 @@
    every side has two groups, so there are six places. A place shows one of its tool windows at a time, and a side
    shows both of its places at once. This is the layout as plain data; docks.ts puts it on the page. */
 import type { DockId, PanelId, PlaceId } from './types';
+import { namesIn } from '../../../platform/fields';
 
 /* the place each tool window is docked at, and the tool window each place shows */
 export type Docked = Record<PanelId, PlaceId>;
@@ -56,7 +57,7 @@ export function layoutFrom(
   active: Readonly<Record<string, string>>,
 ): [Docked, Shown] {
   const [docked, shown] = defaultLayout();
-  for (const id of Object.keys(docked) as PanelId[]) {
+  for (const id of namesIn(docked)) {
     if (isPlace(docks[id])) {
       docked[id] = docks[id];
     }
@@ -82,8 +83,7 @@ export function moveTo(docked: Docked, shown: Shown, id: PanelId, place: PlaceId
   }
   docked[id] = place;
   if (shown[before] === id) {
-    shown[before] =
-      (Object.keys(docked) as PanelId[]).find(other => comesForward(other) && docked[other] === before) ?? null;
+    shown[before] = namesIn(docked).find(other => comesForward(other) && docked[other] === before) ?? null;
   }
   shown[place] = id;
 }

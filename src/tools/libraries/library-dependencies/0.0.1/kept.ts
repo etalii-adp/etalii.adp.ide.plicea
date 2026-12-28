@@ -5,6 +5,7 @@
 import { Document, isCollection, parse, visit } from 'yaml';
 import { isObject } from '../../../../core/platform/service/checking';
 import { LIVES, NOTHING_READ, WAYS_IN, type Analysis, type Switch } from './analysis';
+import { knownAs } from '../../../../core/platform/fields';
 
 /** What the file of the diagram ends with (src/core/platform/kind.ts, ToolNamed.keeps). */
 export const KEEPS = '.dependencies.adp';
@@ -160,7 +161,7 @@ export function readDependencies(source: string): {
       language: isText(own.language) ? own.language : '',
       read: isText(own.read) ? own.read : '',
       ...(isNumber(own.files) ? { files: own.files } : {}),
-      ...(lists as unknown as Omit<DependenciesDocument, 'language' | 'read' | 'files' | 'switches'>),
+      ...knownAs<Omit<DependenciesDocument, 'language' | 'read' | 'files' | 'switches'>>(lists),
       switches: (lists.switches as SwitchKept[]).map(switchRead),
     },
     wrong,

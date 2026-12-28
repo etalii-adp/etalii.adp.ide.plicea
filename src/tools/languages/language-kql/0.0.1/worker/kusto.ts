@@ -46,7 +46,7 @@ interface Kusto {
   };
 }
 
-const scope = globalThis as unknown as {
+const scope = globalThis as typeof globalThis & {
   readonly Kusto: { readonly Language: Kusto };
   readonly Bridge: { toArray: (list: object) => unknown[] };
 };

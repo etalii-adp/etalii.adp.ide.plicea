@@ -1,6 +1,6 @@
 /* What more than one file of unit tests uses: an open project, an item by its name, a refusal caught, and a wait. */
 import { present } from '../../src/core/platform/present';
-import { Refused, Storage, type Item, type ProjectStorage } from '../../src/core/storage';
+import { Refused, type Item, type ProjectStorage, type Storage } from '../../src/core/storage';
 import type { Backend } from '../../src/core/storage/backend';
 import { Solution, type SolutionSnapshot } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 

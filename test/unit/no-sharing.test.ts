@@ -9,10 +9,10 @@ import { pagePortal, says, type Portal } from '../../src/core/client/common/ide/
 import type { Item, PageSharing } from '../../src/core/client/common/tool/kit';
 import { standIn } from '../support/stand-in';
 
-const item = { id: 'n', name: 'Notes', kind: 'scribbles' } as unknown as Item;
+const item = standIn<Item>({ id: 'n', name: 'Notes', kind: 'scribbles' });
 
 test('a page given no part that shares offers no Collaborate and shares nothing', async () => {
-  says({ parts: [] } as unknown as Portal);
+  says(standIn<Portal>({ parts: [] }));
   /* what host.collaboration answers where the page is no shared view (tool-host.ts) */
   const collaborate = pagePortal().collaborate ?? sharing().collaborate;
   assert.equal(collaborate.offer(item), null, 'no Collaborate entry');
@@ -34,8 +34,8 @@ test('a page given no part that shares offers no Collaborate and shares nothing'
 });
 
 test('a page given a part that shares asks that part', () => {
-  const given = { sharedBy: () => 3 } as unknown as PageSharing;
-  says({ parts: [{}, { sharing: given }] } as unknown as Portal);
+  const given = standIn<PageSharing>({ sharedBy: () => 3 });
+  says(standIn<Portal>({ parts: [{}, { sharing: given }] }));
   assert.equal(sharing(), given);
   assert.equal(sharing().sharedBy(item), 3);
 });

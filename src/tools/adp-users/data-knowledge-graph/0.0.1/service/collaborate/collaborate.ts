@@ -3,6 +3,7 @@
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form as file } from '../../disk/disk';
 import type { KnowledgeGraphDocument } from '../../document';
+import { knownAs } from '../../../../../../core/platform/fields';
 
 type Entry = KnowledgeGraphDocument[keyof KnowledgeGraphDocument][number];
 const LISTS = ['types', 'relations', 'nodes', 'edges'] as const;
@@ -23,9 +24,9 @@ function keyOf(entry: Entry): string {
 const partsOf = (doc: KnowledgeGraphDocument): DocumentPart[] =>
   LISTS.flatMap(list => doc[list].map((value: Entry) => ({ list, key: keyOf(value), value })));
 function docOf(parts: readonly DocumentPart[]): KnowledgeGraphDocument {
-  const doc = Object.fromEntries(
-    LISTS.map(list => [list, parts.filter(part => part.list === list).map(part => part.value)]),
-  ) as unknown as KnowledgeGraphDocument;
+  const doc = knownAs<KnowledgeGraphDocument>(
+    Object.fromEntries(LISTS.map(list => [list, parts.filter(part => part.list === list).map(part => part.value)])),
+  );
   /* a relation whose node another took away meanwhile goes with it */
   const nodes = new Set(doc.nodes.map(node => node.id));
   return { ...doc, edges: doc.edges.filter(([from, , to]) => nodes.has(from) && nodes.has(to)) };

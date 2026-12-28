@@ -32,6 +32,7 @@ import {
   write,
 } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
+import { insideOf } from '../../../../../../test/support/stand-in';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -788,11 +789,11 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
   /* what the fifty commands keep to be taken back: the bytes each wrote, in memory, and the file as it was before
      each, in the folder of its journal */
   const opened = await present(
-    (workspace.opened as unknown as { open: Map<string, Promise<Opened>> }).open.get(project.info.id),
-    '(workspace.opened as unknown as { open: Map<string, Promi...',
+    insideOf<{ open: Map<string, Promise<Opened>> }>(workspace.opened).open.get(project.info.id),
+    '(workspace.opened as { open: Map<string, Promi...',
   );
   const kept = [
-    ...(opened.commands as unknown as { byAccount: Map<string, Array<{ done: Done }>> }).byAccount.values(),
+    ...insideOf<{ byAccount: Map<string, Array<{ done: Done }>> }>(opened.commands).byAccount.values(),
   ].flat();
   assert.equal(kept.length, STEPS);
   let [memory, disk] = [0, 0];

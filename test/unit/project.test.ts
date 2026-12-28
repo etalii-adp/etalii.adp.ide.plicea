@@ -10,7 +10,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { shortGuidOf } from '../../src/core/storage/ids';
 import { DiskProject } from '../../src/core/service/workspace/project';
 import { refOf, whereOf } from '../../src/core/service/workspace/where';
-import { type ItemInit, type Node } from '../../src/core/service/workspace/nodes';
+import type { ItemInit, Node } from '../../src/core/service/workspace/nodes';
 import { fileOf, makeLarge } from '../git/large.mjs';
 import { adp, cloneOfExample, commit, gitIn, moments, tempFolder, write } from './on-disk';
 import { refused } from './support';

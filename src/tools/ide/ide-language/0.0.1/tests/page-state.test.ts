@@ -8,10 +8,11 @@ import { reachOf } from '../client/reach';
 import { language } from '../client/state';
 import { servedBy, statusOf, TOLD_MS } from '../client/status-of';
 import type { LanguageStateOf, LanguageTold } from '../served';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const TL: ServingTool = { tool: 'adp/language-tl', name: 'tl', label: 'Tl', serves: ['.tl'] };
 const TLD: ServingTool = { tool: 'adp/language-tld', name: 'tld', label: 'Tl data', serves: ['.data.tl', '.tld'] };
-const ITEM = { id: 'file' } as unknown as Item;
+const ITEM = standIn<Item>({ id: 'file' });
 const labelOf = (line: unknown): string =>
   typeof line === 'object' && line && 'label' in line ? String(line.label) : '';
 const wait = (ms: number): Promise<void> => new Promise(done => setTimeout(done, ms));
@@ -28,7 +29,7 @@ function pageOf(state: LanguageStateOf) {
   let drawn = 0;
   let settings = 0;
   let kept: () => void = () => undefined;
-  const reach = {
+  const reach = standIn<PageReach>({
     own: () => ({ read: () => undefined, changed: () => void drawn++ }),
     redrawDocument: () => undefined,
     serving: () => [TL, TLD],
@@ -50,7 +51,7 @@ function pageOf(state: LanguageStateOf) {
         },
       },
     }),
-  } as unknown as PageReach;
+  });
   reachOf(reach);
   return {
     asked,

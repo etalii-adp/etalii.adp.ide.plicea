@@ -2,4 +2,5 @@
 import { Buffer } from 'buffer';
 import pako from 'pako';
 export const inflateSync = (bytes: Uint8Array): Buffer => Buffer.from(pako.inflate(bytes));
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default { inflateSync };

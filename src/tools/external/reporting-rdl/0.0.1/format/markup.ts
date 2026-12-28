@@ -5,13 +5,13 @@ import {
   type ChartSaid,
   type LegendPlace,
   type SeriesSaid,
-  type Slot,
   said,
   tag,
 } from '../../../../libraries/library-report/0.0.1/public';
 import { isExpression } from './expression';
 import { TYPES, elementOf } from './charts';
 import { perhaps } from '../../../../../core/platform/present';
+import { membersIn } from '../../../../../core/platform/fields';
 
 /* a name nobody has yet, and a length in the unit of the file */
 export interface Pen {
@@ -141,7 +141,7 @@ const nameOf = (text: string, at: number, taken: Set<string>): string => {
 };
 /* the element of a value of a point: that of a bar in time goes from Low to High */
 const values = (kind: ChartKind, one: SeriesSaid): string[] =>
-  (Object.entries(one.values) as Array<[Slot, string]>)
+  membersIn(one.values)
     .filter(([slot, value]) => value && !(kind === 'time' && slot === 'x'))
     .map(([slot, value]) => said(elementOf(slot), value));
 /** The series of a chart with the expressions of their points. */

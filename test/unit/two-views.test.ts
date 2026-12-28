@@ -9,7 +9,7 @@ import type { Item, ToolHost } from '../../src/core/client/common/tool/kit';
 import { standIn } from '../support/stand-in';
 
 const area = (): HTMLElement => standIn<HTMLElement>();
-const item = { id: 'flow', name: 'Flow', kind: 'flow' } as unknown as Item;
+const item = standIn<Item>({ id: 'flow', name: 'Flow', kind: 'flow' });
 
 test('what a tool keeps of a view is kept for each view on its own', () => {
   const views = perView(() => ({ picked: '' }));

@@ -5,4 +5,5 @@ const none = (): never => {
   throw new Error('The online version starts no server.');
 };
 export const createServer = none;
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default { createServer };

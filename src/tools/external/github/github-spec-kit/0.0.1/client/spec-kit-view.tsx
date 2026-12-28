@@ -15,6 +15,7 @@ import {
 } from '../../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../../ide/ide-symbols/0.0.1/client/public';
 import { present } from '../../../../../../core/platform/present';
+import { namesIn } from '../../../../../../core/platform/fields';
 
 /* What the Spec Kit tool shows of a project's specifications: the list of features and the one that is selected. */
 export function SpecKitView(props: { page: SpecKitPage }): VNode {
@@ -144,7 +145,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             }}
           >
             <option value="">Every stage</option>
-            {(Object.keys(STAGES) as Stage[]).map(stage => (
+            {namesIn(STAGES).map(stage => (
               <option key={stage} value={stage}>
                 {STAGES[stage]}
               </option>

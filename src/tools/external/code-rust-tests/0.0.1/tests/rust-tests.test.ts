@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { runOf, type Discovered, type Tested, type TestResult } from '../../../../libraries/library-rust/0.0.1/public';
 import { cratesAt, discover, isDocs, ownersOf, resultsAt, runTests, tookAt } from '../client/tests';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
@@ -32,7 +33,7 @@ const came = (name: string, outcome: TestResult['outcome']): TestResult => ({
 
 const asked: Array<{ item: string; name: string; args: unknown }> = [];
 const nothing = (): void => undefined;
-const host = {
+const host = standIn<ToolHost>({
   hierarchy: {
     everyItem: () => [area, meters, crates, readings, loose, cli, service],
     byPath: () => undefined,
@@ -64,7 +65,7 @@ const host = {
       } satisfies Tested);
     },
   },
-} as unknown as ToolHost;
+});
 
 test('a folder is owned by the solutions below it, or else by its projects', () => {
   const ids = (level: Item): string[] => ownersOf(host, level).map(one => one.item.id);
