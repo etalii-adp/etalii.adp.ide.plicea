@@ -1,7 +1,7 @@
 /* Draws a merge: its three texts, its conflicts and what is chosen of them. */
 import * as three from '../../../../../git/diff/three-way';
 import { type Done, type Item, Refused } from '../../../../../storage';
-import { open, settled } from '../merge';
+import { mergeShownOf, settled, showsNoMerge } from '../merge';
 import { state, toolChanged, update } from '../../state';
 import { openDoc } from '../../open';
 import { rootItem } from '../../model';
@@ -18,7 +18,7 @@ import { dialog } from '../../../popups';
 
 /* closes the tab of a merge; the tab before it opens */
 function close(item: Item): void {
-  open.delete(item);
+  showsNoMerge(item);
   const at = state.tabs.indexOf(item);
   if (at >= 0) {
     update('tabs', tabs => void tabs.splice(at, 1));
@@ -83,13 +83,13 @@ const countOf = (merge: three.Merging): string => {
 
 /* draws the three panes of the file a tab is of; the file is read once, when the tab opens */
 export const mergeTool: PageTool = (area, item) => {
-  const shown = open.get(item);
+  const shown = mergeShownOf(item);
   if (!shown) {
     draw(area, null);
     return;
   }
   const again = (): void => {
-    if (area.isConnected && open.get(item) === shown && state.document === item) {
+    if (area.isConnected && mergeShownOf(item) === shown && state.document === item) {
       mergeTool(area, item);
     }
   };

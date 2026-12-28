@@ -5,7 +5,6 @@
    say them for that person, data of its own kept in the program's data folder for that person, and the pages that show
    an item of its kind in the project, to tell of a change. Nothing here answers a secret: a tool's answer goes to a
    page, and a tool that put a key in one would put it there itself. */
-import { mkdir } from 'node:fs/promises';
 import { Refused } from '../../storage/backend';
 import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
@@ -17,6 +16,8 @@ import { toolsAdded, type Node } from './nodes';
 import { programsOf, settingIn, tellPages, toolServiceHost, type CalledTool } from './tool-host';
 import { programOf, putProgram, removeProgram } from './tool-programs';
 import { toolIo, toolOffer } from './tool-io';
+import { ignored } from '../../log';
+import { mkdir } from '../../files';
 
 export { offerToolCalls } from './tool-io';
 
@@ -140,7 +141,9 @@ export function serveToolCalls(workspace: Workspace): void {
         throw new Refused('invalid', `No tool called ${request.tool} says what its setting ${request.key} comes to.`);
       }
       const offered = toolOffer();
-      const root = offered.online ? undefined : await Promise.resolve(project.disk.absolute('')).catch(() => undefined);
+      const root = offered.online
+        ? undefined
+        : await Promise.resolve(project.disk.absolute('')).catch(ignored('workspace/tool-calls'));
       /* a folder of the program's data for the programs the tool fetched, made where one is fetched */
       const programs = programsOf(workspace, request.tool);
       const running = `${project.disk.id}\n${request.tool}\n${request.key}`;

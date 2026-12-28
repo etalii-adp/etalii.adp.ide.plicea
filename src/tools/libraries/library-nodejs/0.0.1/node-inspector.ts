@@ -9,14 +9,14 @@ import {
   pathOfUrl,
   reasonOf,
   typeOf,
+  unsaid,
   urlsOf,
   valueOf,
 } from './inspector';
 import { asText } from '../../../../core/platform/as-text';
 import { nonEmpty } from '../../../../core/platform/present';
 
-/** The inspectors of the processes of a program, as one debugger that answers the requests of the Debug Adapter
-    Protocol the IDE asks (ide-debug, DEBUG_ASKS, and disconnect) and tells its events. */
+/** The inspectors of a program's processes, as one debugger that answers what the IDE asks (ide-debug, DEBUG_ASKS). */
 export class NodeInspector {
   private readonly targets = new Map<number, Target>();
   private nextTarget = 1;
@@ -77,7 +77,7 @@ export class NodeInspector {
     const named = await this.sent(target, 'Runtime.evaluate', {
       expression: "process.argv.slice(1).map(one => one.split(/[\\\\/]/).pop()).join(' ')",
       returnByValue: true,
-    }).catch(() => undefined);
+    }).catch(unsaid);
     const words = (named?.result as RemoteObject | undefined)?.value;
     target.name = `node ${typeof words === 'string' && words ? words : `(${id})`}`;
     for (const path of this.files.keys()) {
@@ -183,7 +183,7 @@ export class NodeInspector {
   private async placed(target: Target, path: string): Promise<number[]> {
     for (const old of target.points.get(path) ?? []) {
       this.known.delete(old);
-      await this.sent(target, 'Debugger.removeBreakpoint', { breakpointId: old }).catch(() => undefined);
+      await this.sent(target, 'Debugger.removeBreakpoint', { breakpointId: old }).catch(unsaid);
     }
     const ids: string[] = [];
     const found: number[] = [];
@@ -191,7 +191,7 @@ export class NodeInspector {
       const set = await this.sent(target, 'Debugger.setBreakpointByUrl', {
         urlRegex: urlsOf(path),
         lineNumber: point.line - 1,
-      }).catch(() => undefined);
+      }).catch(unsaid);
       const breakpointId = set?.breakpointId;
       if (typeof breakpointId === 'string') {
         ids.push(breakpointId);
@@ -209,7 +209,7 @@ export class NodeInspector {
   private async ran(target: Target): Promise<void> {
     if (!target.ran) {
       target.ran = true;
-      await this.sent(target, 'Runtime.runIfWaitingForDebugger').catch(() => undefined);
+      await this.sent(target, 'Runtime.runIfWaitingForDebugger').catch(unsaid);
     }
   }
 

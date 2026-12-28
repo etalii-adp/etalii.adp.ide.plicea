@@ -4,7 +4,6 @@
    the same folder inside the example archive the build put in the program, or examples/ of a clone where the program
    runs unbuilt. examples/examples.yaml says which folders are offered and what the wizard shows of each. Nothing
    here writes a file. */
-import { readdir, readFile } from 'node:fs/promises';
 import { create } from '@bufbuild/protobuf';
 import { parse } from 'yaml';
 import { Refused } from '../../storage/backend';
@@ -17,6 +16,7 @@ import type { RunnerFs } from '../../git/browser/file-system';
 import { leading, nth, perhaps, present } from '../../platform/present';
 import { read } from './text';
 import { knownAs } from '../../platform/fields';
+import { readBytes, readdir } from '../../files';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
 export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
@@ -36,7 +36,7 @@ export function examplesInFolder(folder: string): ExampleSource {
     for (const entry of entries) {
       if (entry.isFile()) {
         const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
-        const read = await readFile(path);
+        const read = await readBytes(path);
         files.set(path.slice(top.length + 1), typeof read === 'string' ? new TextEncoder().encode(read) : read);
       }
     }

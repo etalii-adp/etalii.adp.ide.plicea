@@ -34,6 +34,7 @@ import { present } from '../../../../platform/present';
 import { Refused } from '../../../../storage/backend';
 import { notSettableWhy } from '../../../../storage/rules';
 import { stated } from '../../../../platform/fields';
+import { ignored } from '../../../../log';
 
 /* What holds of every setting of the agent for an account in a project of the program: the four levels as their files
    and the account's own settings keep them, and the secrets of the host instance and of the account (etalii.adp spec
@@ -254,7 +255,7 @@ export function serveLayers(workspace: Workspace): void {
           /* what went wrong in finding them is in the project's Problems */
           await workspace.opened.tellStatus(project);
         })
-        .catch(() => undefined);
+        .catch(ignored('workspace/stores/serve-layers'));
     }
   };
 
@@ -285,7 +286,7 @@ export function serveLayers(workspace: Workspace): void {
           void workspace.opened
             .known(id)
             ?.then(other => tools.follow(other.disk.id, other.disk.folder))
-            .catch(() => undefined);
+            .catch(ignored('workspace/stores/serve-layers'));
         }
       }
     }
@@ -298,7 +299,7 @@ export function serveLayers(workspace: Workspace): void {
           void workspace.opened
             .known(id)
             ?.then(other => followToolSettings(workspace, other))
-            .catch(() => undefined);
+            .catch(ignored('workspace/stores/serve-layers'));
         }
       }
     }

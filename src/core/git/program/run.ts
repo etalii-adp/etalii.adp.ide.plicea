@@ -15,7 +15,6 @@
    - What git says when it refuses is what the page shows, with an address that holds a name and a password cut to its
      host. */
 import type { GitRow, GitRows } from '../port';
-import { appendFileSync } from 'node:fs';
 import { ignored, log } from '../../log';
 import { type Row, TABLE } from './run/table';
 import { invalid } from './run/arguments';
@@ -23,6 +22,7 @@ import { drop } from '../../platform/drop';
 import { execFile } from 'node:child_process';
 import { NO_GIT, gitCommand } from './executable';
 import { namesIn } from '../../platform/fields';
+import { appendFileSync } from '../../files';
 export { ref, hash, rev, count, path } from './run/arguments';
 export { address, COMMIT_FORMAT, CHANGES_START, CHANGES_FORMAT, REF_FORMAT } from './run/table';
 

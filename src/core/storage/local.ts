@@ -1,5 +1,5 @@
-import { perhaps } from '../platform/present';
 import { log } from '../log';
+import { area } from '../browser-kept';
 
 /* What is kept in this browser and nowhere else, and can be read before the first paint: the visit (which page was
    left, which backend the visit uses, which project is open, which projects were made in it), a person's own
@@ -59,15 +59,6 @@ const PERSONAL = `${KEPT_UNDER}prefs`;
 const UNSENT = `${KEPT_UNDER}prefs-unsent`;
 /* where the animation setting was kept before it joined the others */
 const LEGACY_ANIM = 'adp-ide-anim';
-
-/* a storage of the browser by its name, or nothing where the browser keeps it from the page */
-export const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
-  try {
-    return perhaps(globalThis[name]) ?? null;
-  } catch {
-    return null;
-  }
-};
 
 /* What the pages kept under the names they had before Plicea was named (adp-hosted-...) is kept under Plicea's from the
    first page that loads this: the settings, the layouts, the sign-ins, what was copied and the visit. A name already

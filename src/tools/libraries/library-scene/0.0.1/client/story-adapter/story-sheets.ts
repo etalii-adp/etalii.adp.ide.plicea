@@ -51,7 +51,11 @@ interface Known extends SceneKnown {
   readonly paths: readonly string[];
   readonly lenses: readonly string[];
 }
-export const scenes = new Map<string, Known>();
+const scenes = new Map<string, Known>();
+/* what is known of a scene by its path */
+export const sceneAt = (key: string): Known | undefined => scenes.get(key);
+/* keeps what is known of a scene */
+export const knowsScene = (key: string, value: Known): void => void scenes.set(key, value);
 export const NONE: readonly string[] = [];
 
 /* a change of the story, which says in the Problems why it cannot be made */

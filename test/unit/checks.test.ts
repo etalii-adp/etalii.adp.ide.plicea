@@ -18,6 +18,7 @@ import {
   outsideToolsIn,
   generatedIn,
 } from '../../scripts/checks.mjs';
+import { testsIn } from '../../scripts/checks-tests.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
 import { leading, nth } from '../../src/core/platform/present';
 
@@ -39,6 +40,8 @@ test('what a browser keeps and every way to a network belong to the storage', ()
       nth(find('src/core/client/ide/part.ts', `const a = 1;\n${use};`), 0),
       /^src\/core\/client\/ide\/part\.ts:2: /,
     );
+  }
+  for (const use of ['new BroadcastChannel("a")', 'navigator.locks.request("a", run)']) {
     assert.equal(find('src/core/service/backends/browser/index.ts', use).length, 0, use + ' inside the storage');
   }
   assert.equal(
@@ -50,6 +53,36 @@ test('what a browser keeps and every way to a network belong to the storage', ()
     find('src/core/client/ide/part.ts', '/* nothing here uses localStorage */ const a = 1;').length,
     0,
     'a comment is not a use',
+  );
+});
+
+test('the core reaches the files, the network and what a browser keeps through one module each', () => {
+  const inCore = 'src/core/service/workspace/part.ts';
+  for (const [use, way] of [
+    ["import { readFile } from 'node:fs/promises';", 'files'],
+    ["import { existsSync } from 'node:fs';", 'files'],
+    ['const a = await fetch(address);', 'network'],
+    ['const a = new WebSocket(address);', 'network'],
+    ['const a = localStorage;', 'browser-kept'],
+    ['const a = indexedDB.open("a");', 'browser-kept'],
+  ] as const) {
+    const said = find(inCore, use);
+    assert.equal(said.length, 1, use);
+    assert.match(nth(said, 0), new RegExp(`through src/core/${way}\\.ts alone`));
+    assert.deepEqual(find(`src/core/${way}.ts`, use), [], `${use} in its own module`);
+  }
+  for (const own of [
+    "import { fetch } from '../git/update';\nawait fetch(root);",
+    '  private async fetch(root: string): Promise<void> {}',
+    'const fetch = (): Promise<void> => git.fetch(root);\nawait fetch();',
+    'void this.fetch(key);',
+    "const area = (name: 'sessionStorage' | 'localStorage') => name;",
+  ]) {
+    assert.deepEqual(find(inCore, own), [], own);
+  }
+  assert.match(
+    nth(find('src/core/client/ide/part.ts', "import { requested } from '../../network';"), 0),
+    /pages read through storage/,
   );
 });
 
@@ -627,7 +660,7 @@ test('a page reaches what is behind the storage only through the sets it is give
   assert.equal(find('src/tools/adp-users/web-page/client/view.ts', "import { kind } from '../kind';").length, 0);
   /* what is behind the storage may keep and reach what a page may not */
   assert.equal(
-    find('src/core/service/backends/hosted/web-socket.ts', 'const socket = new WebSocket(address);').length,
+    find('src/core/service/backends/hosted/web-socket.ts', "const tabs = new BroadcastChannel('a');").length,
     0,
   );
   assert.ok(find(page, 'const socket = new WebSocket(address);').length >= 1);
@@ -1052,4 +1085,15 @@ test('the kit hands the tools the page primitives through page-base alone (etali
     find(kit, `export { a } from '../page-base';`).filter(one => one.includes('page-base alone')),
     [],
   );
+});
+
+test("a shared test imports nothing a tool keeps to itself: a tool's tests are in its folder", () => {
+  const importing = (named: string): string[] => testsIn({ 'test/unit/part.test.ts': `import { a } from '${named}';` });
+  const tool = '../../src/tools/ide/ide-io/0.0.1/';
+  for (const own of ['service/processes-of', 'client/part', 'tests/support', 'disk/disk']) {
+    assert.match(nth(importing(tool + own), 0), /^test\/unit\/part\.test\.ts:1: .*a tool keeps to itself/, own);
+  }
+  for (const open of ['service/public', 'client/public', 'public', 'tool']) {
+    assert.deepEqual(importing(tool + open), [], open);
+  }
 });

@@ -119,8 +119,10 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
               }
             }
             return told;
-          } catch {
-            /* what nobody could have kept: the conversations a project starts with */
+          } catch (error) {
+            /* what nobody could have kept: the conversations a project starts with */ ignored(
+              'workspace/conversations',
+            )(error);
           }
         }
         return { revision: 1, conversations: (await answerer.seed?.(project)) ?? [] };
@@ -249,7 +251,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
   /* the question a conversation was left answering, answered again: by nobody where the agent refuses now */
   const answerAgain = async (project: Opened, talk: Talk, conversation: Conversation): Promise<void> => {
     const asked = [...conversation.messages].reverse().find(message => message.author === Author.USER);
-    const answering = await answerer.prepare(project, AGENT).catch(() => undefined);
+    const answering = await answerer.prepare(project, AGENT).catch(ignored('workspace/conversations'));
     if (asked && answering) {
       return answer(project, talk, conversation, answering, asked.text, asked.itemIds[0] ?? '');
     }

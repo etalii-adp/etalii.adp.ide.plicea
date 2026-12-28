@@ -6,13 +6,13 @@ import { writtenTo } from './serve-content';
 import { fileAt } from '../content';
 import { Refused } from '../../../../storage/backend';
 import type { DiskProject } from '../../project';
-import { stat } from 'node:fs/promises';
 import type { Workspace } from '../shared';
 import type { Call } from '../../../common/core';
 import { carryOut, inTurn } from '../history';
 import { join } from '../../../../disk/errors';
 import type { Step } from '../../write';
 import { followed, saving } from './saving';
+import { statIfThere } from '../../../../files';
 
 /** The document of an item as its tool reads it, for the agent a person set: its text, the version it was read as,
     and whether its tool writes it. */
@@ -32,7 +32,7 @@ export async function documentForAgent(
 
 /* the file a tool keeps beside a document, as it is; none where it is not there */
 async function besideNow(disk: DiskProject, path: string): Promise<{ text: string; version: string } | undefined> {
-  if (!(await stat(await disk.absolute(path)).catch(() => null))) {
+  if (!(await statIfThere(await disk.absolute(path)))) {
     return undefined;
   }
   const file = await fileAt(disk, path);

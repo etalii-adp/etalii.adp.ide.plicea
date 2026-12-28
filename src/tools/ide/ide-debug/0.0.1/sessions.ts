@@ -14,6 +14,7 @@ import type { ToolCall, ToolCalls } from '../../../../core/platform/service/tool
 import type { ToolCallIo, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { DEBUG, DEBUG_ASKS, type DebugAsk, type DebugStarted, type DebugTold } from './told';
 import { asText } from '../../../../core/platform/as-text';
+import { ignored } from '../../../../core/log';
 
 /** A debugger a tool started for a program: the requests of the protocol it answers, and how it is ended with it. */
 export interface Debugger {
@@ -376,7 +377,7 @@ async function asked(
 /* ends a session's debugger and its program */
 async function stopped(session: Session): Promise<void> {
   await Promise.race([
-    session.debugger.ask('disconnect', { terminateDebuggee: true }).catch(() => undefined),
+    session.debugger.ask('disconnect', { terminateDebuggee: true }).catch(ignored('ide-debug/sessions')),
     new Promise(done => setTimeout(done, END_MS)),
   ]);
   session.debugger.stop();
@@ -931,5 +932,5 @@ function agentCalls(tool: ToolDeclaring, launcher: DebugLauncher): ToolCalls {
 
 /** Ends every program that is debugged, as when the tool that debugs them is unloaded. */
 export async function stopEveryDebugging(): Promise<void> {
-  await Promise.all([...sessions.values()].map(one => stopped(one).catch(() => undefined)));
+  await Promise.all([...sessions.values()].map(one => stopped(one).catch(ignored('ide-debug/sessions'))));
 }

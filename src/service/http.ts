@@ -40,6 +40,8 @@ const NAMES = [ADDRESS, 'localhost'];
 /* where the storage is, for a page the program serves: of the user portal, and of the administration portal */
 export const STORAGE_PATH = '/storage';
 export const ADMIN_STORAGE_PATH = '/admin/storage';
+/* what answers that the program runs */
+export const HEALTH_PATH = '/health';
 export const DEFAULT_PORT = 4850;
 /* how many ports after the first are tried where none was asked for */
 const TRIED = 50;
@@ -167,6 +169,12 @@ export async function listen(given: {
     const answer = (status: number, text: string): void => {
       response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
     };
+    /* whether the program answers, for what watches over it: it says nothing of the program and is asked by whatever
+       name or address the watcher has, so it comes before the check of the host (ADP-RUNTIME-008) */
+    if (request.url === HEALTH_PATH) {
+      answer(200, 'ok');
+      return;
+    }
     if (!ownHost(request.headers.host, port, deployment)) {
       answer(403, 'This address is not served here.');
       return;

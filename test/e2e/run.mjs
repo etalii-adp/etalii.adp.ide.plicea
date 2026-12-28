@@ -323,7 +323,7 @@ await test('projects: the projects are under their workspace, and a workspace is
   await page.fill('#ws-name', 'default');
   await page.click('.dlg .btn.pri');
   await page
-    .locator('.toast, [data-panel="problems"] .prb > button', {
+    .locator('#pj-no', {
       hasText: 'You have a workspace called "default" already.',
     })
     .waitFor({ state: 'attached' });

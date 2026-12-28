@@ -2,18 +2,18 @@
    without `apply` lists the files and changes nothing; with it they are written as one command of the person, which
    one Undo takes back; and where one of them cannot be changed nothing is, and the reason is given. With the language
    of the tests, on files beside the notes of the example. */
-import '../support/with-test-tools';
+import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { chmod, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { offerToolCalls, toolOffer } from '../../src/core/service/workspace/tool-io';
-import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
-import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
-import { named, refused } from './support';
-import { NOTES, page, withNotes } from '../support/stores';
+import { offerToolCalls, toolOffer } from '../../../../../core/service/workspace/tool-io';
+import { callsOf } from '../service/calls-of';
+import { files } from '../service/public';
+import { loopbackOf, networkOf, processesOf } from '../service/processes-of';
+import { named, refused } from '../../../../../../test/support/for-tools';
+import { NOTES, page, withNotes } from '../../../../../../test/support/stores';
 
 const LANGUAGE = 'adp/test-language';
 /* the folder of the notes, from the root of the project, which is the Atlas example */

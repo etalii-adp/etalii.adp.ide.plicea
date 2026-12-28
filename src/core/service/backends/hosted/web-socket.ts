@@ -1,9 +1,10 @@
 /* The connection of the hosted backend: a WebSocket to the service. */
 import type { Socket } from '../common/wire/socket';
+import { socketTo } from '../../../network';
 
 /* A socket over a WebSocket to an address, as the wire of a hosted Plicea sends on. */
 export function webSocket(url: string): Socket {
-  const connection = new WebSocket(url);
+  const connection = socketTo(url);
   const socket: Socket = {
     send: data => {
       if (connection.readyState === WebSocket.OPEN) {

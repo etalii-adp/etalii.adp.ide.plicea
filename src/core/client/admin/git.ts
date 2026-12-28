@@ -14,6 +14,7 @@ import { openSettings } from '../common/ide/settings/open-settings';
 import { openedProject, pageStorage } from '../common/ide/storage';
 import { GitSettings } from './git-settings.tsx';
 import { GIT_PATH, saying } from './git-settings';
+import { ignored } from '../../log';
 
 /* the notice that git cannot be run, by the name git storage shows and closes it by (git-missing.ts) */
 export const GIT_NOTICE = 'git-missing';
@@ -22,10 +23,7 @@ export const GIT_NOTICE = 'git-missing';
 const WORDS = ['git', 'executable', 'path', 'install', 'version', 'download'];
 
 /* what git says of the data folder, read again once another git runs */
-const readAgain = (): void =>
-  void openedProject()
-    .git.load()
-    .catch(() => undefined);
+const readAgain = (): void => void openedProject().git.load().catch(ignored('admin/git'));
 
 /* installs git where the program can, and says how it went; the git that runs then */
 async function install(): Promise<GitInfo | undefined> {
@@ -151,8 +149,8 @@ export async function checkGit(): Promise<void> {
     if (git.problem) {
       noticeAdmin(git.problem, git);
     }
-  } catch {
-    /* a portal that cannot ask says nothing of git */
+  } catch (error) {
+    /* a portal that cannot ask says nothing of git */ ignored('admin/git')(error);
   }
 }
 

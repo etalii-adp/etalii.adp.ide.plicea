@@ -5,6 +5,7 @@
    said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { readPackageJson } from '../../../../../libraries/library-nodejs/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const read = readPackageJson(file.text);
@@ -19,7 +20,7 @@ export const checks: FindingChecks = async file => {
   if (file.beside) {
     for (const workspace of read.workspaces.filter(one => !one.path.includes('*'))) {
       const path = `${workspace.path.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '')}/package.json`;
-      const there = await file.beside(path).catch(() => undefined);
+      const there = await file.beside(path).catch(ignored('code-nodejs-solution/checks'));
       if (there === undefined) {
         found.push({
           severity: 'warning',

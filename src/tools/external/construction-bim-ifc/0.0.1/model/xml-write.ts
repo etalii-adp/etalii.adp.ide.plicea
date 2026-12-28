@@ -2,7 +2,7 @@
 import { applied, escaped, type Splice } from '../../../../libraries/library-xml/0.0.1/public';
 import { Model, type Entity } from './model';
 import { isBytes, isDerived, isList, isRef, isTyped, isWord, tidy, type Value } from './values';
-import { SPACE_IFC4, SPACE_XSI, WRAPPER, writtenAs } from './xml';
+import { SPACE_IFC4, SPACE_XSI, WRAPPER, writtenFormOf } from './xml';
 
 export const simpleSaid = (value: Value): string =>
   typeof value === 'number'
@@ -79,7 +79,7 @@ export function elementOf(
 /** The text of an ifcXML file with what changed in its model. */
 export function writeXml(model: Model): string {
   const text = model.text;
-  const as = writtenAs.get(model);
+  const as = writtenFormOf(model);
   const root = as?.root;
   if (!as || !root) {
     return text;

@@ -1,6 +1,6 @@
 /* The parts of the page follow the tools that are on (Peter, 2026-12-23): the Git and Commit tool windows while the
-   tool that serves git is on, the Debug tool window while a tool that debugs a program is, and the Console
-   while one that builds, tests or runs something is. */
+   tool that serves git is on, and a part for the tools of some kinds while one of them is. The Debug tool window and
+   the Console are tested in the tests of their tools. */
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
@@ -9,8 +9,6 @@ import { says, type Portal } from '../../src/core/client/common/ide/portal';
 import { switchToolsOff } from '../../src/core/loader/client/shown';
 import type { PagePart } from '../../src/core/client/common/tool/kit';
 import type { KindInfo } from '../../src/core/client/common/ide/types';
-import { part as console } from '../../src/tools/ide/ide-console/0.0.1/client/part';
-import { part as debug } from '../../src/tools/ide/ide-debug/0.0.1/client/part';
 import { standIn } from '../support/stand-in';
 
 const kind = (name: string, debugs?: readonly string[]): KindInfo =>
@@ -18,6 +16,8 @@ const kind = (name: string, debugs?: readonly string[]): KindInfo =>
 const windows = (): string[] => pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window));
 const draws = (window: string): Pick<PagePart, 'drawn'> =>
   standIn<PagePart>({ drawn: [{ window, stores: [], draw: () => undefined }] });
+/* a part that is for the kinds whose tools debug, as the Debug tool window is */
+const debug = standIn<PagePart>({ forKinds: (one: KindInfo) => !!one.debugs?.length, debug: {}, ...draws('debug') });
 
 afterEach(() => {
   switchToolsOff(new Set());
@@ -39,23 +39,13 @@ test('git has its tool windows and commands only while the tool that serves it i
   assert.deepEqual(windows(), ['git', 'commit'], 'once it is on again');
 });
 
-test('the Debug tool window is there only while the tool of a kind that debugs is on', () => {
+test('a part for the tools of some kinds is there only while one of them is', () => {
   says(standIn<Portal>({ parts: [debug] }));
   assert.deepEqual(windows(), [], 'before the kinds are known');
-  let kinds = [kind('mindmap')];
-  kindsAre(() => kinds);
-  assert.deepEqual(windows(), [], 'where none debugs');
-  kinds = [kind('mindmap'), kind('netproj', ['.cs'])];
+  kindsAre(() => [kind('mindmap')]);
+  assert.deepEqual(windows(), [], 'where none is of its kinds');
+  kindsAre(() => [kind('mindmap'), kind('netproj', ['.cs'])]);
   assert.deepEqual(windows(), ['debug']);
-});
-
-test('the Console tool window is there only while a tool whose output it shows is on', () => {
-  says(standIn<Portal>({ parts: [console] }));
-  let kinds = [kind('mindmap')];
-  kindsAre(() => kinds);
-  assert.deepEqual(windows(), [], 'where none writes');
-  kinds = [kind('mindmap'), { ...kind('netproj'), outputs: true }];
-  assert.deepEqual(windows(), ['console']);
 });
 
 test('looking a part up for an item goes through the kinds only where the part is for some', () => {

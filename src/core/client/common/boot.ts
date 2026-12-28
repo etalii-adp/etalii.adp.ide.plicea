@@ -6,6 +6,7 @@ import { visit } from '../../storage/local';
 import { here, pageOf, pages, type PageName } from './pages';
 import { applyPrefs } from './prefs';
 import { watchRefused } from './refused';
+import { ignored } from '../../log';
 
 watchRefused();
 applyPrefs();
@@ -32,7 +33,7 @@ function quiet(transition: ViewTransition | null): void {
     return;
   }
   for (const promised of [transition.ready, transition.finished, transition.updateCallbackDone]) {
-    promised.catch(() => undefined);
+    promised.catch(ignored('client/boot'));
   }
 }
 addEventListener('pageswap', event => {

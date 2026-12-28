@@ -20,6 +20,7 @@ import {
   src,
   storage,
 } from './checks-shared.mjs';
+import { isWayOut } from './checks-outside.mjs';
 import { GIVES_TOOLS } from './checks-imports.mjs';
 
 /* What only the storage may use: what a browser keeps, and every way of reaching a network or another tab. A WebSocket
@@ -96,9 +97,9 @@ const GIT_READ = new Set([git + 'program/run.ts', git + 'program/answers.ts']);
 const isPage = file => !behind(file) && !file.startsWith(RELAY);
 /* What a browser keeps, or a way to a network, used outside the storage. The worker of a clone is no page: it keeps the
    clone in the browser's database itself, and of the storage it holds the one end of the wire's connection over a
-   port. */
+   port. The modules that are the ways out themselves are held by checks-outside.mjs. */
 export function keptIn({ file, text }) {
-  return isPage(file) && !file.startsWith(CLONE_WORKER)
+  return isPage(file) && !file.startsWith(CLONE_WORKER) && !isWayOut(file)
     ? [...text.matchAll(KEPT)].map(m =>
         foundAt(file, text, m.index, `${m[0].replace('(', '')} is used outside ${storage}`),
       )

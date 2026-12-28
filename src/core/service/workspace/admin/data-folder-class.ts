@@ -26,9 +26,8 @@ import {
   settingsIn,
   textOf,
 } from './data-folder';
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { inFolder, readBytes, writeTo } from '../../../files';
+import { inFolder, mkdir, readBytes, readdir, rm, statIfThere, writeTo } from '../../../files';
 import { ATTRIBUTES_FILE, IGNORE_FILE } from '../../../disk/root-files';
 import { SETTINGS_FILE, slug } from '../../../storage/rules/names-and-paths';
 import { readSettings, writeSettings } from '../../../disk/write-settings';
@@ -40,6 +39,7 @@ import { newDiskName } from '../../../disk/names';
 import { textOrder } from '../../../platform/order';
 import { versionOf } from '../text';
 import { type RepositoryDocument, readRepository, writeRepository } from '../../../disk/repository';
+import { ignored } from '../../../log';
 
 /* The data folder of an administration: where it is, and what it holds of the users, the projects and the settings. */
 export class DataFolder {
@@ -74,10 +74,10 @@ export class DataFolder {
       await writeTo(inFolder(root, ...path.split('/')), text, { flag: 'wx' });
       wrote.push(path);
     };
-    if ((await textOf(join(root, IGNORE_FILE))) === null) {
+    if ((await textOf(join(root, IGNORE_FILE))) === undefined) {
       await write(IGNORE_FILE, IGNORED.join('\n') + '\n');
     }
-    if ((await textOf(join(root, ATTRIBUTES_FILE))) === null) {
+    if ((await textOf(join(root, ATTRIBUTES_FILE))) === undefined) {
       await write(ATTRIBUTES_FILE, ATTRIBUTES + '\n');
     }
     const users = await settingsIn(join(root, USERS_FOLDER));
@@ -85,7 +85,7 @@ export class DataFolder {
     if (!users) {
       await write(`${USERS_FOLDER}/${SETTINGS_FILE}`, writeSettings(level(usersId, 'Users', USERS_KIND)));
     }
-    if ((await textOf(join(root, SETTINGS_FILE))) === null) {
+    if ((await textOf(join(root, SETTINGS_FILE))) === undefined) {
       await write(
         SETTINGS_FILE,
         writeSettings(level(newId(), 'Administration', PORTAL_KIND, [{ id: usersId, folder: USERS_FOLDER }])),
@@ -207,7 +207,9 @@ export class DataFolder {
 
   /* a folder's own .adp as it reads now, with the version of its bytes: what a step that writes it starts from */
   private async kept(folder: string): Promise<{ settings: Settings; base: string }> {
-    const bytes = await readBytes(inFolder(this.path(folder), SETTINGS_FILE)).catch(() => null);
+    const bytes = await readBytes(inFolder(this.path(folder), SETTINGS_FILE)).catch(
+      ignored('workspace/data-folder-class'),
+    );
     const read = bytes ? readSettings(bytes.toString('utf8')) : null;
     if (!bytes || !read || 'error' in read) {
       throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
@@ -455,7 +457,7 @@ export class DataFolder {
         continue;
       }
       const text = await textOf(join(at, child.file));
-      const read = text === null ? null : readRepository(text);
+      const read = text === undefined ? undefined : readRepository(text);
       if (read && !('error' in read) && read.identity.kind === REPOSITORY_KIND) {
         found.push({ id: read.identity.id, name: read.identity.name, file: child.file, repository: read.repository });
       }
@@ -489,11 +491,7 @@ export class DataFolder {
     const folders = new Set(named.flatMap(one => one.repository.folder ?? []));
     let loose = 0;
     for (const entry of await readdir(at, { withFileTypes: true }).catch(() => [])) {
-      if (
-        entry.isDirectory() &&
-        !folders.has(entry.name) &&
-        (await stat(join(at, entry.name, '.git')).catch(() => null))
-      ) {
+      if (entry.isDirectory() && !folders.has(entry.name) && (await statIfThere(join(at, entry.name, '.git')))) {
         loose++;
       }
     }

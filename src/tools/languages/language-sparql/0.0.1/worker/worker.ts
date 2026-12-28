@@ -228,6 +228,7 @@ export const work: ToolWork = {
       throw new Error('The SPARQL language was asked something it does not answer.');
     }
     const answered = last.then(() => run(asked as QueryAsked, method));
+    /* oxlint-disable-next-line plicea/no-silent-catch -- whoever asked is told of it; the worker imports nothing of Plicea */
     last = answered.catch(() => undefined);
     return answered;
   },

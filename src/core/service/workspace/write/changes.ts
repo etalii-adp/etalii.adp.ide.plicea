@@ -23,9 +23,8 @@ import {
 import { partsOf } from '../paths';
 import { Refused } from '../../../storage/backend';
 import { basename, join } from 'node:path';
-import { copyFile, cp, mkdir, readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { renameSoon } from '../rename';
-import { inFolder, readBytes, readText } from '../../../files';
+import { copyFile, cp, inFolder, mkdir, readBytes, readText, readdir, rm, rmdir, statIfThere } from '../../../files';
 import { versionOf } from '../text';
 import { ignored, log } from '../../../log';
 import { nth } from '../../../platform/present';
@@ -97,7 +96,7 @@ export class Changes {
       if (made.has(path)) {
         return true;
       }
-      return (await stat(await this.resolve(before(path))).catch(() => null))?.isDirectory() ?? false;
+      return (await statIfThere(await this.resolve(before(path))))?.isDirectory() ?? false;
     };
     for (const step of steps) {
       if (step.do === 'folder') {

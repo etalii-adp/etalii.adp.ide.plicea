@@ -5,6 +5,7 @@
    another form under the same ending. Nothing here reads a file or a disk. */
 import type { DataSchemas } from '../../../libraries/library-language-data/0.0.1/public';
 import { nth } from '../../../../core/platform/present';
+import { ignored } from '../../../../core/log';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
 const toolOf = (kind: string): string => {
@@ -70,8 +71,8 @@ function referred(schema: unknown, from: string, into: Set<string>): void {
           const whole = new URL(value, from);
           whole.hash = '';
           into.add(whole.href);
-        } catch {
-          /* a reference that is no address leads nowhere */
+        } catch (error) {
+          /* a reference that is no address leads nowhere */ ignored('language-adp/schemas')(error);
         }
       } else {
         referred(value, from, into);

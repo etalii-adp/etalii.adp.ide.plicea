@@ -14,7 +14,8 @@ import {
   type TestRow,
   coverageBands,
   fileRows,
-  looks,
+  lookOf,
+  looksAt,
   resized,
   testRows,
   toggled,
@@ -67,9 +68,9 @@ export function useAnalysis({ item, host }: { item: Item; host: ToolHost }): Ana
   const state: AnalysisState = useAnalysisOf(host, item);
   const [, redraw] = useState(0);
   const { report } = state;
-  const seen = looks.get(item.id) ?? NOTHING;
+  const seen = lookOf(item.id) ?? NOTHING;
   const show = (change: Partial<Look>): void => {
-    looks.set(item.id, { ...(looks.get(item.id) ?? NOTHING), ...change });
+    looksAt(item.id, { ...(lookOf(item.id) ?? NOTHING), ...change });
     redraw(count => count + 1);
   };
   const { filter, metric, folder, order } = seen;

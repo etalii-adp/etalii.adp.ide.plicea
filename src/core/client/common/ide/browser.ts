@@ -11,6 +11,7 @@
    quitting. Chromium hands over those as well while the page is in full screen or runs as an installed app (its
    Keyboard Lock), so the IDE asks for them there; View, Enter Full Screen and F11 put the IDE in full screen. */
 import { copiesSelection, textMenu } from './clipboard';
+import { ignored } from '../../../log';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -64,9 +65,10 @@ interface KeyboardLock {
 /* asks Chromium for the keys it otherwise keeps; it gives them in full screen and in an installed app, and refuses
    elsewhere */
 const lockKeys = (): void => {
-  (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard?.lock?.().catch(() => {
+  (navigator as Navigator & { keyboard?: KeyboardLock }).keyboard
+    ?.lock?.()
     /* not in full screen: the browser keeps its few */
-  });
+    .catch(ignored('ide/browser'));
 };
 
 /* puts the IDE in full screen, or takes it out */
@@ -74,9 +76,10 @@ export function fullScreen(): void {
   if (document.fullscreenElement) {
     void document.exitFullscreen();
   } else if ('requestFullscreen' in document.documentElement) {
-    document.documentElement.requestFullscreen().catch(() => {
+    document.documentElement
+      .requestFullscreen()
       /* the browser refused: the IDE stays in its window */
-    });
+      .catch(ignored('ide/browser'));
   }
 }
 export const isFullScreen = (): boolean => !!document.fullscreenElement;

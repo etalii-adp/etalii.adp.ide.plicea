@@ -21,10 +21,10 @@ import { ChangeState, RefKind } from '../../../storage/gen/adp/storage/v1/git_pb
 import { GitRefused, changesOf, gitTrace, gitWrites } from '../run';
 import { type GitTiming, type GitWatcher, gitHost } from '../../port';
 import { ignored, log } from '../../../log';
-import { watch as watchFolder } from 'node:fs';
 import { join } from 'node:path';
 import { textOrder } from '../../../platform/order';
 import { nonEmpty } from '../../../platform/present';
+import { watch as watchFolder } from '../../../files';
 
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
    folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
@@ -283,7 +283,7 @@ export class WatchedRoot implements GitRoot {
      replaced, and the folders of the branches and tags under it. The objects are not watched: nothing of the state
      is read from them alone. */
   private async watch(): Promise<void> {
-    const folders = this.kept.folders ?? (await foldersOf(this.repository).catch(() => null));
+    const folders = this.kept.folders ?? (await foldersOf(this.repository).catch(ignored('git/program/watched-root')));
     if (!folders || this.stopped) {
       return;
     }

@@ -5,7 +5,19 @@ import type { Item } from '../../../../../storage';
 import { binary, fileOf } from '../../model/shown-items';
 import { openedProject } from '../../storage';
 import { disk, ownerOf, pathIn } from '../../model';
-import { PAUSE, beside, blameOf, cursorIn, highlight, itemOfTyped, languageOf, save, typedIn, typing } from '../code';
+import {
+  PAUSE,
+  beside,
+  blameOf,
+  cursorIn,
+  everyTyped,
+  forgetsTyped,
+  highlight,
+  languageOf,
+  save,
+  typedIn,
+  typedNoMore,
+} from '../code';
 import { lookOf, lookedAs } from '../../looks';
 import { state as shownNow } from '../../state';
 import { draw } from '../../../dom';
@@ -67,10 +79,10 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       : languageOf(disk(item));
   const look = lookOf(language);
   /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
-  for (const [id, other] of typing) {
+  for (const [id, other] of everyTyped()) {
     if (id !== item.id && !other.timer && !other.saving && !other.onDisk) {
-      typing.delete(id);
-      itemOfTyped.delete(id);
+      typedNoMore(id);
+      forgetsTyped(id);
     }
   }
   const typed =

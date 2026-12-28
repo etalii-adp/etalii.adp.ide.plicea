@@ -18,14 +18,25 @@ import {
   TOLD_MS,
   ask,
   elsewhereSaid,
-  followed,
+  everyShown,
+  follows,
+  followsNone,
+  isFollowed,
   itemOf,
-  lastOf,
-  marks,
+  lastIs,
+  lastNone,
+  marksAre,
+  marksAt,
+  marksGone,
+  marksNone,
   servedBy,
   serverOf,
-  shown,
-  states,
+  shownAt,
+  showsAt,
+  showsNone,
+  stateIs,
+  knownStateOf,
+  statesNone,
   statusOf,
   sweep,
 } from './status-of';
@@ -35,23 +46,23 @@ import { TRUST_NOTICE, trustQuestion } from './trust';
 
 /* follows what a language's service tells, once for each language */
 function follow(reach: PageReach, by: ServingTool): void {
-  if (followed.has(by.tool)) {
+  if (isFollowed(by.tool)) {
     return;
   }
-  followed.add(by.tool);
+  follows(by.tool);
   reach.project().tools.on(by.tool, LANGUAGE, body => {
     const told = body as LanguageTold;
-    const was = states.get(by.tool);
+    const was = knownStateOf(by.tool);
     if (was?.state !== told.state) {
       /* its version, memory and what it offers are asked when its state changed */
-      states.set(by.tool, { name: by.label, offers: [], ...was, state: told.state });
+      stateIs(by.tool, { name: by.label, offers: [], ...was, state: told.state });
       void stateOf(reach, by);
     }
     if (told.file !== undefined) {
       if (told.marks?.length) {
-        marks.set(told.file, told.marks);
+        marksAre(told.file, told.marks);
       } else {
-        marks.delete(told.file);
+        marksGone(told.file);
       }
       marked();
     } else {
@@ -63,7 +74,7 @@ function follow(reach: PageReach, by: ServingTool): void {
 async function stateOf(reach: PageReach, by: ServingTool): Promise<void> {
   const state = await ask<LanguageStateOf>(reach, by, 'state', {});
   if (state) {
-    states.set(by.tool, state);
+    stateIs(by.tool, state);
     changed();
     trustAsked(reach, by, state);
   }
@@ -74,7 +85,7 @@ async function stateOf(reach: PageReach, by: ServingTool): Promise<void> {
 function trusts(reach: PageReach, by: ServingTool, trusted: boolean): void {
   void ask(reach, by, 'trust', { trusted }).then(() => {
     for (const one of reach.serving()) {
-      if (followed.has(one.tool)) {
+      if (isFollowed(one.tool)) {
         void stateOf(reach, one);
       }
     }
@@ -111,7 +122,7 @@ function trustAsked(reach: PageReach, by: ServingTool, state: LanguageStateOf): 
 /* tells the service the text of a file, where it changed since it was told */
 async function tell(address: string): Promise<void> {
   const reach = page();
-  const one = shown.get(address);
+  const one = shownAt(address);
   if (!reach || !one || one.told === one.version) {
     return;
   }
@@ -131,9 +142,9 @@ function shows(item: Item, address: string, text: string): void {
     return;
   }
   follow(reach, by);
-  const one = shown.get(address) ?? { item, by, text: '', version: 0, told: 0, seen: 0 };
-  shown.set(address, one);
-  lastOf.set(by.tool, item);
+  const one = shownAt(address) ?? { item, by, text: '', version: 0, told: 0, seen: 0 };
+  showsAt(address, one);
+  lastIs(by.tool, item);
   one.seen = Date.now();
   if (one.version && one.text === text) {
     return;
@@ -152,7 +163,7 @@ function shows(item: Item, address: string, text: string): void {
    so that the answer is of what the person sees; and an answer that comes when the text is another is dropped. */
 async function askAt<R>(name: string, address: string, line: number, column: number): Promise<R | undefined> {
   const reach = page();
-  const one = shown.get(address);
+  const one = shownAt(address);
   if (!reach || !one) {
     return undefined;
   }
@@ -163,7 +174,7 @@ async function askAt<R>(name: string, address: string, line: number, column: num
   await tell(address);
   const version = one.version;
   const answer = await ask<R | null>(reach, one.by, name, { file: address, line, column, version }, one.item);
-  return shown.get(address) === one && one.version === version ? (answer ?? undefined) : undefined;
+  return shownAt(address) === one && one.version === version ? (answer ?? undefined) : undefined;
 }
 
 /** What the page asks of the part (PageLanguage). */
@@ -174,13 +185,13 @@ export const language: PageLanguage = {
     if (!by) {
       return undefined;
     }
-    const state = states.get(by.tool);
+    const state = knownStateOf(by.tool);
     return { name: by.label, state: state?.state ?? 'resting', offers: state?.offers ?? [] };
   },
   shown: shows,
   marks: address => {
     read();
-    return marks.get(address) ?? [];
+    return marksAt(address) ?? [];
   },
   status: address => {
     read();
@@ -194,7 +205,7 @@ export const language: PageLanguage = {
     if (!reach || !by) {
       return undefined;
     }
-    return statusOf(by, states.get(by.tool), {
+    return statusOf(by, knownStateOf(by.tool), {
       restart: () => {
         void ask(reach, by, 'restart', {}).then(() => stateOf(reach, by));
       },
@@ -217,7 +228,7 @@ export const language: PageLanguage = {
     (await askAt<{ readonly fixes: readonly PageFix[] }>('fixes', address, line, column))?.fixes ?? [],
   fix: async (address, line, column, id, title) => {
     const reach = page();
-    const one = shown.get(address);
+    const one = shownAt(address);
     if (!reach || !one) {
       return { files: [], applied: false };
     }
@@ -236,7 +247,7 @@ export const language: PageLanguage = {
   },
   rename: async (address, line, column, to, apply) => {
     const reach = page();
-    const one = shown.get(address);
+    const one = shownAt(address);
     if (!reach || !one) {
       return { files: [], applied: false };
     }
@@ -266,7 +277,7 @@ onStart(reach => {
     clearTimeout(settling);
     settling = setTimeout(() => {
       for (const by of reach.serving()) {
-        if (followed.has(by.tool)) {
+        if (isFollowed(by.tool)) {
           void stateOf(reach, by);
         }
       }
@@ -276,13 +287,13 @@ onStart(reach => {
 
 /* a project opened anew has languages of its own: nothing of the one before is kept */
 onStart(() => {
-  for (const one of shown.values()) {
+  for (const one of everyShown()) {
     clearTimeout(one.timer);
   }
-  shown.clear();
-  marks.clear();
-  states.clear();
-  lastOf.clear();
-  followed.clear();
+  showsNone();
+  marksNone();
+  statesNone();
+  lastNone();
+  followsNone();
   asking = false;
 });

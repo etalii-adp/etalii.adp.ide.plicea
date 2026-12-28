@@ -64,8 +64,8 @@ await test('a theme and two projects of an account are there in another browser 
   assert((await row.locator('.chip').last().textContent()).includes('main'), 'The row does not say the branch.');
   /* a folder that holds no project is not listed, and the page says why */
   await openFolder(here, join(clone.folder, 'examples'));
-  await here.waitForSelector('.toast');
-  assert(/holds no project/.test(await here.textContent('.toast')), 'A folder without a project is not refused.');
+  await here.waitForSelector('#pj-no:not([hidden])');
+  assert(/holds no project/.test(await here.textContent('#pj-no')), 'A folder without a project is not refused.');
   await listed(here, ['Charging Plan', 'Web Shop']);
 
   equal(await theme(here), '', 'the theme before one is chosen');

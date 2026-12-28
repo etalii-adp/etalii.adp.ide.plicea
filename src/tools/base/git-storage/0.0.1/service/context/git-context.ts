@@ -94,7 +94,9 @@ export function gitContext(workspace: Workspace): GitBase {
     const found: LinkedRemotes = new Map();
     for (const { link, followed } of opened.disk.linkedRoots()) {
       const repository = followed.repository;
-      const local = await workspace.localPathOf(repository, opened.git.repository).catch(() => null);
+      const local = await workspace
+        .localPathOf(repository, opened.git.repository)
+        .catch(ignored('git-storage/git-context'));
       if (!local) {
         found.set(link.id, { repository, remotes: [{ name: 'origin', address: repository }] });
         continue;

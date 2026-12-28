@@ -22,8 +22,8 @@ import {
   reachOf,
   relatedTo,
   removing,
-  showing,
   showsOf,
+  showsView,
   tables,
   targetsOf,
   togetherOf,
@@ -201,7 +201,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
               return;
             }
             if (own) {
-              showing.set(shown.item.id, id);
+              showsView(shown.item.id, id);
             }
             if (own || activeView(doc) === id) {
               shown.pick(`v.${at}`);

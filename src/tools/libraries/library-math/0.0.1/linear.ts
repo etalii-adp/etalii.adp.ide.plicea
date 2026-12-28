@@ -10,7 +10,9 @@ import { nth } from '../../../../core/platform/present';
 
 /* the commands of signs, by the sign, for writing: the first name a sign has */
 const NAME_OF = new Map<string, string>();
-export const SIGN_NAMED = new Map<string, { tag: 'mi' | 'mo' | 'mn'; text: string }>();
+const signNamed = new Map<string, { tag: 'mi' | 'mo' | 'mn'; text: string }>();
+/** The signs, by the name of their command. */
+export const SIGN_NAMED: ReadonlyMap<string, { tag: 'mi' | 'mo' | 'mn'; text: string }> = signNamed;
 for (const command of COMMANDS) {
   if (command.made.kind !== 'sign') {
     continue;
@@ -18,7 +20,7 @@ for (const command of COMMANDS) {
   if (!NAME_OF.has(command.made.text)) {
     NAME_OF.set(command.made.text, command.name);
   }
-  SIGN_NAMED.set(command.name, { tag: command.made.tag, text: command.made.text });
+  signNamed.set(command.name, { tag: command.made.tag, text: command.made.text });
 }
 const ACCENTS: Readonly<Record<string, string>> = {
   '→': 'vec',
@@ -29,8 +31,13 @@ const ACCENTS: Readonly<Record<string, string>> = {
   '¨': 'ddot',
   '~': 'tilde',
 };
-export const ACCENT_MARK = new Map(Object.entries(ACCENTS).map(([mark, name]) => [name, mark]));
-export const LARGE = new Map<string, { text: string; shape: 'underover' | 'subsup' }>([
+export const ACCENT_MARK: ReadonlyMap<string, string> = new Map(
+  Object.entries(ACCENTS).map(([mark, name]) => [name, mark]),
+);
+export const LARGE: ReadonlyMap<string, { text: string; shape: 'underover' | 'subsup' }> = new Map<
+  string,
+  { text: string; shape: 'underover' | 'subsup' }
+>([
   ['sum', { text: '∑', shape: 'underover' }],
   ['prod', { text: '∏', shape: 'underover' }],
   ['coprod', { text: '∐', shape: 'underover' }],
@@ -42,7 +49,7 @@ export const LARGE = new Map<string, { text: string; shape: 'underover' | 'subsu
   ['oint', { text: '∮', shape: 'subsup' }],
 ]);
 const LARGE_NAME = new Map([...LARGE].map(([name, { text }]) => [text, name]));
-export const FUNCTION_NAMES = new Set<string>(FUNCTIONS);
+export const FUNCTION_NAMES: ReadonlySet<string> = new Set<string>(FUNCTIONS);
 const PLAIN_SIGNS: Readonly<Record<string, string>> = { '−': '-', '⋅': '\\cdot ', '{': '\\{', '}': '\\}' };
 
 /* ------------------------------------------------------------------------------------------------- writing */
@@ -241,7 +248,7 @@ export class Reader {
     return this.text.slice(start);
   }
 }
-export const CLOSING = new Set([')', ']']);
+export const CLOSING: ReadonlySet<string> = new Set([')', ']']);
 /* What stands before a script, with the script on it. */
 export function withScript(base: Item, kind: 'sup' | 'sub', script: Item[]): Item {
   if (base.kind === 'box' && isLarge(base)) {

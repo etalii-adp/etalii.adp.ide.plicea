@@ -13,6 +13,7 @@ import {
   type Pixels,
 } from '../../../../../libraries/library-image/0.0.1/public';
 import { MOST_SHARED, REDUCED } from '../../document';
+import { ignored } from '../../../../../../core/log';
 
 interface PictureObject {
   readonly id: 'p';
@@ -78,8 +79,10 @@ function reducedOf(text: string): string {
         }
       }
     }
-  } catch {
-    /* a file that is no picture, or a damaged one, is not shown to a guest either */
+  } catch (error) {
+    /* a file that is no picture, or a damaged one, is not shown to a guest either */ ignored(
+      'document-image/collaborate',
+    )(error);
   }
   return base64Of(jpegOf(NOTHING, 0.8, [REDUCED]));
 }

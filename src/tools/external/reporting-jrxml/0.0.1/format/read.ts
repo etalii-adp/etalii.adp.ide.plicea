@@ -23,6 +23,7 @@ import { MAIN } from './data';
 import { kindFor, withoutDay } from './charts';
 import { nonEmpty } from '../../../../../core/platform/present';
 import { membersIn } from '../../../../../core/platform/fields';
+import { ignored } from '../../../../../core/log';
 
 /** What a text of the report says, as a person reads and types it. */
 export function textIn(element: XmlElement): string {
@@ -61,8 +62,8 @@ export function saysOf(text: string): string {
       parts(expr);
       return words.join('');
     }
-  } catch {
-    /* one that cannot be read is said in the Problems */
+  } catch (error) {
+    /* one that cannot be read is said in the Problems */ ignored('reporting-jrxml/read')(error);
   }
   return '«Expr»';
 }

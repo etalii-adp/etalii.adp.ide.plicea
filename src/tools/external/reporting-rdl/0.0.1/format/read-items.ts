@@ -18,6 +18,7 @@ import {
 } from '../../../../libraries/library-report/0.0.1/public';
 import { type XmlElement, elementsOf, readXml, textOf } from '../../../../libraries/library-xml/0.0.1/public';
 import { isExpression, readExpression } from './expression';
+import { ignored } from '../../../../../core/log';
 
 export const HEADER = 'header';
 export const BODY = 'body';
@@ -84,8 +85,8 @@ export function saysOf(text: string): string {
     if (expr.is === 'both' && (expr.sign === '&' || expr.sign === '+') && parts(expr)) {
       return words.join('');
     }
-  } catch {
-    /* one that cannot be read is said in the Problems */
+  } catch (error) {
+    /* one that cannot be read is said in the Problems */ ignored('reporting-rdl/read-items')(error);
   }
   return '«Expr»';
 }

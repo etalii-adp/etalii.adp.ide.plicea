@@ -27,7 +27,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   },
   'src/core/client/common/ide/tools/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
   'src/core/client/common/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
-  'src/core/client/projects/projects.ts': { calls: 6, why: 'the Projects page shows no Problems (Peter, 2026-12-13)' },
+  'src/core/client/projects/projects.ts': { calls: 1, why: 'a project is cloned, with Open (confirmation)' },
   'src/tools/adp-users/ai-prompt-queue/0.0.1/client/use-queue-view.ts': {
     calls: 2,
     why: 'what was copied (confirmation)',
@@ -47,10 +47,6 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/tools/adp-users/document-image/0.0.1/client/use-image.ts': {
     calls: 1,
     why: 'the file an image was saved as, and the picture file made of an image of the first version (confirmations)',
-  },
-  'src/tools/adp-users/knowledge-designer/0.0.1/client/opened/property-rows.ts': {
-    calls: 1,
-    why: 'an edit of the table refused (one value typed in)',
   },
   'src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened/look-rows.ts': {
     calls: 1,
@@ -75,19 +71,19 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   },
   'src/tools/external/code-net-tests-xunit/0.0.1/client/tests.ts': {
     calls: 1,
-    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+    why: 'every test passed (confirmation)',
   },
   'src/tools/external/code-nodejs-tests/0.0.1/client/tests.ts': {
     calls: 1,
-    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+    why: 'every test passed (confirmation)',
   },
   'src/tools/external/code-rust-tests/0.0.1/client/tests.ts': {
     calls: 1,
-    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+    why: 'every test passed (confirmation)',
   },
   'src/tools/external/code-python-tests/0.0.1/client/tests.ts': {
     calls: 1,
-    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+    why: 'every test passed (confirmation)',
   },
   'src/tools/libraries/library-dotnet/0.0.1/client/runner.ts': {
     calls: 2,
@@ -130,10 +126,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'what a checkout or a deleted branch did (confirmation)',
   },
-  'src/tools/ide/ide-git/0.0.1/client/git.ts': {
-    calls: 2,
-    why: 'what a push did (confirmation), a remote typed in that is refused',
-  },
+  'src/tools/ide/ide-git/0.0.1/client/git.ts': { calls: 1, why: 'what a push did (confirmation)' },
 };
 /* where toast is made or handed on, which is no notice of its own: an arrow that hands it on has its body in braces
    since the TypeScript guiding principles' ADP-FUNC-015 */
@@ -173,4 +166,13 @@ test('no notice says an error: every toast of the pages is a confirmation, a hin
     listed,
     'a toast that says an error goes through failed() (src/core/client/common/ide/failed.ts) or host.problems.failed instead; a confirmation, hint or refusal of one value typed in is listed in KEPT',
   );
+});
+
+test('no toast speaks of an error, a failure or a refusal (ADP-CROSSCUT-005)', () => {
+  const speaks = files('src').flatMap(file =>
+    [...readFileSync(file, 'utf8').matchAll(/toast\([^)]*(?:error|fail|could not|cannot|refus)/gi)].map(
+      m => `${file}: ${m[0].replace(/\s+/g, ' ')}`,
+    ),
+  );
+  assert.deepEqual(speaks, []);
 });

@@ -16,6 +16,7 @@ import type { Language } from '../../platform/client/language';
 import { ShownTools } from './shown';
 import type { ToolClient } from '../../client/contract/statement';
 import type { PagePart } from '../../client/contract/page-parts';
+import { ignored } from '../../log';
 
 /* how a tool's documents are shared (spec 102) */
 type Sharing = Exclude<NonNullable<ToolService['collaborate']>, readonly unknown[]>;
@@ -143,7 +144,7 @@ export class PageTools {
               this.linked.push(came);
             }
           })
-          .catch(() => undefined);
+          .catch(ignored('loader/page-tools'));
       }
       if (one.part) {
         const load = one.part;

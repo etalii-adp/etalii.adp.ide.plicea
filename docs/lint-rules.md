@@ -152,6 +152,18 @@ ADP-DEPEND-002 of the architecture principles is held by `scripts/checks.mjs`, a
 
 ADP-STRUCTURE-005 is held by `scripts/checks-long.mjs`, which `scripts/checks.mjs` runs: a file of `src/` has at most 400 lines, tests and generated files left out. The files that were longer on 26 December 2026 are listed in `scripts/checks.long.json` with the most lines each may have. A file on it does not grow past that: what is new goes in a file of its own, and a file that has come down to 400 lines is taken off the list. A new file is never added to it. Split a file where it has two parts: a file is named for the part it holds, and says at its top what that is.
 
+Seven more of the architecture principles are held since 28 December 2026 (Peter):
+
+| Principle | Held by | Instead |
+| --- | --- | --- |
+| ADP-RUNTIME-006, no error is swallowed | `plicea/no-silent-catch` (`scripts/lint-rules-architecture.mjs`), in `src/` but its tests | `ignored('<where>')` of `src/core/log.ts`, which writes the error down at the lowest level and answers nothing |
+| ADP-DEPEND-005, no module hands out an instance others change | `plicea/no-shared-instance`, in `src/` but its tests | functions that read and change what the module keeps; a list that never changes is a `ReadonlyMap`, a `ReadonlySet` or a readonly array |
+| ADP-BOUNDARY-008, one module for each way out | `scripts/checks-outside.mjs`, which `scripts/checks.mjs` runs | `src/core/files.ts` for the file system, `src/core/network.ts` for the network and `src/core/browser-kept.ts` for what a browser keeps; a tool asks ide-io |
+| ADP-BOUNDARY-007, a tool reaches Plicea through its faces alone | `scripts/checks-boundary.mjs` with `scripts/checks.boundary.json`, which lists no tool any more: what is left are the entry points that hand the core its tools | the face of a system tool, or what the platform hands the tool |
+| ADP-CROSSCUT-005, errors are told in one way | `test/unit/toasts.test.ts`: every toast is listed with what it says, and none speaks of an error | `failed()` of `src/core/client/common/ide/failed.ts` or `host.problems.failed`; a dialog and the Projects page say it in themselves |
+| ADP-VERIFY-004, a tool's tests are in its folder | `scripts/checks-tests.mjs`, which `scripts/checks.mjs` runs: no test of `test/unit/` imports a file of a tool's `client/` or `service/` | the tool's own `tests/`, with the helpers of `test/support/` |
+| ADP-RUNTIME-008, a service stops in order and says it is there | `test/unit/stopping.test.ts` and `test/unit/program.test.ts` | `closesOn` of `src/service/stopping.ts`, and the address `/health` |
+
 ## What SonarQube finds
 
 These rules of SonarQube are kept out of the code this way (Peter, 2026-12-22, 2026-12-23, 2026-12-26 and 2026-12-27). Those of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin, and in the files it brings together: `lint-rules-security.mjs` and `lint-rules-slips.mjs`. All but those of `jsx-a11y/` also hold for `scripts/` (`scripts/.oxlintrc.json`), and `unicorn/prefer-number-properties` for `test/` too; `plicea/linear-regex`, `plicea/reduce-initial-value`, `plicea/callback-takes-its-own`, `plicea/no-fixed-address`, `plicea/no-plain-http`, `plicea/no-guessed-secret`, `plicea/owners-mode`, `plicea/whole-program-path`, `plicea/no-equal-fraction`, `plicea/steady-counter` and `unicorn/no-thenable` do not hold for tests, whose texts are their own; `plicea/holds-tests` holds for them alone.

@@ -18,6 +18,7 @@ import { readdir, realpath, stat } from 'node:fs/promises';
 import { type Stats, watch as watchFolder } from 'node:fs';
 import { openToRead, readBytes } from '../../../../../core/files';
 import type { ToolIo } from '../../../../../core/platform/kind';
+import { ignored } from '../../../../../core/log';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
 export const given = (path: string): string => {
@@ -62,8 +63,8 @@ export const files = {
       try {
         const about = await stat(join(folder, entry.name));
         listed.push({ name: entry.name, folder: entry.isDirectory(), size: about.size, changed: about.mtimeMs });
-      } catch {
-        /* gone between the listing and its look: it is not listed */
+      } catch (error) {
+        /* gone between the listing and its look: it is not listed */ ignored('ide-io/public')(error);
       }
     }
     return listed;

@@ -1,18 +1,18 @@
 /* What a tool's service tells is wrong in files as it finds it (etalii.adp spec 126, research R6): the Problems list
    it at its file, what a source says of a file replaces what it said before, and one that a check found too is
    listed once. */
-import '../support/with-test-tools';
+import '../../../../../../test/support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';
-import { offerToolCalls, toolOffer } from '../../src/core/service/workspace/tool-io';
-import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
-import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
-import { ProjectTold } from '../../src/core/service/workspace/told-findings';
-import { named } from './support';
-import { NOTES, page, until, withNotes } from '../support/stores';
-import { leading } from '../../src/core/platform/present';
+import { offerToolCalls, toolOffer } from '../../../../../core/service/workspace/tool-io';
+import { callsOf } from '../service/calls-of';
+import { files } from '../service/public';
+import { loopbackOf, networkOf, processesOf } from '../service/processes-of';
+import { ProjectTold } from '../../../../../core/service/workspace/told-findings';
+import { named } from '../../../../../../test/support/for-tools';
+import { NOTES, page, until, withNotes } from '../../../../../../test/support/stores';
+import { leading } from '../../../../../core/platform/present';
 
 /* a file of the language of the tests, beside the notes */
 const FILE = NOTES.replace(/[^/]+$/, 'reading.tl');

@@ -160,7 +160,9 @@ export const nameOk = (value: unknown): boolean =>
   typeof value === 'string' && Array.from(value).length <= MAX_NAME && value.trim().length > 0;
 
 /* the fields of each shape a message is checked by, for the test that holds them to the contract's tables */
-export const FIELDS = new WeakMap<Check, readonly string[]>();
+const FIELDS = new WeakMap<Check, readonly string[]>();
+/* the fields a check reads */
+export const fieldsOf = (check: Check): readonly string[] | undefined => FIELDS.get(check);
 /* an object of the given fields; required ones must be there, optional ones may be, and no other may */
 function shape(required: Record<string, Check>, optional: Record<string, Check> = {}): Check {
   const check: Check = value => {

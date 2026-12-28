@@ -12,6 +12,7 @@ import { added, ignoredIn, lineOf, removed, path as pathIn } from '../../../../i
 import { nameOf, readBy } from './context';
 import type { GitContext } from './steps';
 import { carryOut, inTurn } from './host';
+import { ignored } from '../../../../../core/log';
 
 /* Has the server answer "Add to .gitignore" and "Remove from .gitignore", as commands that Undo takes back. */
 export function serveIgnore(context: GitContext): void {
@@ -58,16 +59,16 @@ export function serveIgnore(context: GitContext): void {
       if (name === SETTINGS_FILE) {
         throw new Refused('invalid', '.adp files are always committed.');
       }
-      const about = await files.about(await disk.absolute(path)).catch(() => null);
+      const about = await files.about(await disk.absolute(path)).catch(ignored('git-storage/ignore'));
       if (!about) {
         throw new Refused('gone', `${path} is not there any more.`);
       }
-      const ignored = ignoredIn(state.ignored, path);
-      const kept = await files.read(await disk.absolute(ignoring)).catch(() => null);
+      const isIgnored = ignoredIn(state.ignored, path);
+      const kept = await files.read(await disk.absolute(ignoring)).catch(ignored('git-storage/ignore'));
       const text = kept?.toString('utf8') ?? '';
       let next: string;
       if (request.ignored) {
-        if (ignored) {
+        if (isIgnored) {
           throw new Refused('invalid', `git ignores ${path} already.`);
         }
         const untracked = state.changed.some(
@@ -81,7 +82,7 @@ export function serveIgnore(context: GitContext): void {
         }
         next = added(text, lineOf(inside, about.isDirectory()));
       } else {
-        if (!ignored) {
+        if (!isIgnored) {
           throw new Refused('invalid', `git does not ignore ${path}.`);
         }
         if (name === USER_SETTINGS_FILE || name === PREVIEW_FILE) {

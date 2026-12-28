@@ -4,6 +4,7 @@ import { McpServer } from './mcp';
 import type { AgentTools } from './tools';
 import type { Answer } from './conversations';
 import { present } from '../../../platform/present';
+import { ignored } from '../../../log';
 
 /** The sessions of the coding agents, one for each conversation, while Plicea runs. */
 export class AcpSessions {
@@ -40,7 +41,7 @@ export class AcpSessions {
       }
       let address: { token: string; url: string } | undefined;
       if (tools) {
-        address = await (this.mcp ??= new McpServer()).open().catch(() => undefined);
+        address = await (this.mcp ??= new McpServer()).open().catch(ignored('workspace/acp-sessions'));
       }
       session = Session.open(key, settings, folder, address);
       if (address) {

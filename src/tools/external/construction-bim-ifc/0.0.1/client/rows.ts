@@ -20,7 +20,7 @@ import { change, type Box } from './working';
 /* a group that is left out where there is nothing to say */
 export type Falsy = false | null | undefined | '' | 0;
 /* the measures that are no length */
-export const COUNTED = new Set(['Steps']);
+export const COUNTED: ReadonlySet<string> = new Set(['Steps']);
 /** A number as a person types it, with a comma or a point; nothing where it is none. */
 export function numberTyped(said: string): number | undefined {
   const value = Number(said.trim().replace(',', '.'));

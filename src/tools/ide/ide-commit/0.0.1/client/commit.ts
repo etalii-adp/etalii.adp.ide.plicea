@@ -22,10 +22,24 @@ export const mine = own();
 
 /* What a person ticked in or out of the next commit, by item and file. Nothing is in until it is ticked, by its box or
    by asking for "Commit"; what was ticked stays so until it is ticked again or the file is no longer changed. */
-export const chosen = new Map<string, boolean>();
+const chosen = new Map<string, boolean>();
+/* says whether a file is in the commit */
+export const chooses = (key: string, value: boolean): void => void chosen.set(key, value);
+/* every file a person chose or left out, by its key */
+export const everyChosen = (): readonly string[] => [...chosen.keys()];
+/* a file is in the commit as its list says */
+export const choosesAsBefore = (key: string): boolean => chosen.delete(key);
 
 /* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
-export const closed = new Set<string>();
+const closed = new Set<string>();
+/* a row is closed */
+export const closesRow = (key: string): void => void closed.add(key);
+/* a row is open; whether it was closed */
+export const opensRow = (key: string): boolean => closed.delete(key);
+/* every row is open */
+export const opensEveryRow = (): void => {
+  closed.clear();
+};
 
 /* how high the commit message is, in pixels: as it starts, and as the bar over it was dragged to */
 export const MESSAGE_HEIGHT = 64;

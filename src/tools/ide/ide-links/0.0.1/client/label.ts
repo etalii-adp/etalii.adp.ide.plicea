@@ -16,7 +16,9 @@ interface Read {
   reading: boolean;
 }
 
-export const read = new Map<string, Read>();
+const read = new Map<string, Read>();
+/* every document whose links were read */
+export const everyRead = (): Iterable<Read> => read.values();
 
 /* the labels drawn now, each told to draw again when what is linked changed */
 const drawn = new Set<() => void>();

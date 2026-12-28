@@ -163,7 +163,13 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
 };
 
 /* where a person left each map that showed, by the id of its item, for as long as the page is there */
-export const left = new Map<string, MapAt | null>();
+const left = new Map<string, MapAt | null>();
+/* whether the map of an item was moved before */
+export const isLeft = (key: string): boolean => left.has(key);
+/* where the map of an item was left */
+export const leftAt = (key: string): MapAt | null | undefined => left.get(key);
+/* keeps where the map of an item was left */
+export const leavesAt = (key: string, value: MapAt | null): void => void left.set(key, value);
 
 /* The context menu of a feature (Link, with an item of another document: the feature is linked as an item of the data
    of its layer, ide-links) and of the map (Collaborate, where the page offers it); element is the feature's ('f.', the
@@ -189,7 +195,11 @@ export const menuOf =
   };
 
 /* the whole zoom each map shows, by its item, as it last said it */
-export const zooms = new Map<string, number>();
+const zooms = new Map<string, number>();
+/* the step of zoom of the map of an item */
+export const zoomStepOf = (key: string): number | undefined => zooms.get(key);
+/* keeps the step of zoom of the map of an item */
+export const zoomStepIs = (key: string, value: number): void => void zooms.set(key, value);
 
 /* the colours a layer can have; the layers of a map get them by turns */
 export const COLOURS = LAYER_COLOURS;

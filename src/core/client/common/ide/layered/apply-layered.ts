@@ -28,6 +28,7 @@ import { pageChanged, state, toolChanged } from '../state';
 import { updateEvery } from '../app-updates';
 import { pagePortal, portalIfSaid } from '../portal';
 import { closeDocumentsOf } from '../documents-closing';
+import { ignored } from '../../../../log';
 
 /* the keys of the secrets a level holds that begin so, as the secrets of the entries of a list (entrySecretOf) */
 export const secretsHeldAt = (level: LevelName, prefix: string): readonly string[] =>
@@ -247,9 +248,7 @@ export function applyLayered(): void {
         return;
       }
       /* a tool that was added or taken away while the program runs is a kind more or less: the catalogue is read again */
-      await pageStorage()
-        .catalogue.load()
-        .catch(() => undefined);
+      await pageStorage().catalogue.load().catch(ignored('ide/apply-layered'));
       toolChanged();
       pageChanged();
     });

@@ -41,7 +41,7 @@ export interface SvgDocument {
 /* the elements that draw a shape, those that hold others, and what is drawn from elsewhere */
 export const SHAPES = ['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path'] as const;
 export const GROUPS = ['g', 'a', 'switch', 'svg'] as const;
-export const DRAWN = new Set<string>([...SHAPES, ...GROUPS, 'text', 'image', 'use']);
+export const DRAWN: ReadonlySet<string> = new Set<string>([...SHAPES, ...GROUPS, 'text', 'image', 'use']);
 export const isGroup = (node: SvgNode): boolean => (GROUPS as readonly string[]).includes(node.local);
 export const isShape = (node: SvgNode): boolean => (SHAPES as readonly string[]).includes(node.local);
 

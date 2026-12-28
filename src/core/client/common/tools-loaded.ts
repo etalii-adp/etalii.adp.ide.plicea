@@ -15,6 +15,7 @@ import { textOrder } from '../../platform/order';
 import { present } from '../../platform/present';
 /* what a version's code for the pages takes of the page is lent as it is to the packages Plicea comes with */
 import './page-tools-given';
+import { ignored } from '../../log';
 
 /* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
 let given: readonly LoadedTool[] = [];
@@ -147,8 +148,10 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
         ...(made.reads ? { reads: made.reads } : {}),
         ...(made.client ? { client: made.client } : {}),
       });
-    } catch {
-      /* the program says in the project's Problems what went wrong; the page shows the tool it came with */
+    } catch (error) {
+      /* the program says in the project's Problems what went wrong; the page shows the tool it came with */ ignored(
+        'client/tools-loaded',
+      )(error);
     }
   }
   const placed = new Map<string, ToolClient | undefined>();

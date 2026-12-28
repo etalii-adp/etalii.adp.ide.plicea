@@ -8,6 +8,7 @@
 import { ToolFetchable, type ToolFetching, type ToolFoundHost } from '../../../../core/platform/service/tool-call';
 import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
 import { unpacked, type Unpack } from './unpack';
+import { ignored } from '../../../../core/log';
 
 /** A system a program is published for, as Node.js names the system and its processor. */
 export type InstallSystem = `${'win32' | 'darwin' | 'linux'}-${'x64' | 'arm64'}`;
@@ -87,7 +88,7 @@ async function downloaded(io: ToolCallIo, file: InstallFile, told: ToolFetching)
       break;
     }
     if (done + value.length > most) {
-      await reader.cancel().catch(() => undefined);
+      await reader.cancel().catch(ignored('ide-language/install'));
       throw new Error(
         stated === undefined
           ? `The download is larger than ${sizeSaid(most)}, the most it may be.`

@@ -2,10 +2,10 @@
    path in an owner's folder, never by a whole path. Such a path is checked as it is written, joined to the folder,
    resolved through every link in the file system, and refused unless what it resolves to is inside a folder the
    program was given. A link that leads out of them is listed as a file and never followed. */
-import { lstat, readdir, realpath, stat } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { refusedName } from '../../disk/names';
+import { lstatIfThere, readdir, realpath, stat } from '../../files';
 
 export const OUTSIDE = 'outside';
 const outside = (path: string, why: string): Refused => new Refused(OUTSIDE, `${path || 'The path'} ${why}`);
@@ -125,6 +125,6 @@ export class Roots {
 
   /* true where a name in a folder is a link in the file system */
   static async isLink(path: string): Promise<boolean> {
-    return (await lstat(path).catch(() => null))?.isSymbolicLink() ?? false;
+    return (await lstatIfThere(path))?.isSymbolicLink() ?? false;
   }
 }

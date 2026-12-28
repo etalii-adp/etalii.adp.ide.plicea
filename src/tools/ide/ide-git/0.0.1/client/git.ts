@@ -139,8 +139,9 @@ function rejected(words: string): void {
 export function askPush(root = ''): void {
   showPush(root);
 }
-/* root names the repository of a link that is changed here, and nothing for the project's own */
-function showPush(root: string, setup?: RemoteSetup, name = 'origin'): void {
+/* root names the repository of a link that is changed here, and nothing for the project's own; wrong says why the
+   remote that was defined in it is none, where it is asked again */
+function showPush(root: string, setup?: RemoteSetup, name = 'origin', wrong = ''): void {
   const called = (): string => project.git.linked.find(one => one.id === root)?.name ?? project.info.name;
   const remotes = (): readonly GitRemote[] =>
     root ? (project.git.linked.find(one => one.id === root)?.remotes ?? []) : project.git.remotes;
@@ -171,7 +172,7 @@ function showPush(root: string, setup?: RemoteSetup, name = 'origin'): void {
       `Push Commits to ${called()}`,
       h(PushForm, {
         define: [
-          defining ? h(DefineRemote, { setup: defining, name }) : null,
+          defining ? h(DefineRemote, { setup: defining, name, refused: wrong }) : null,
           asksToken ? h(TokenAsk, { service: service() }) : null,
         ],
         branch: out.branch,
@@ -194,8 +195,7 @@ function showPush(root: string, setup?: RemoteSetup, name = 'origin'): void {
         const named = $<HTMLInputElement>('#rm-n', form).value.trim();
         const refusal = named ? defining.check() : 'A remote needs a name.';
         if (refusal) {
-          toast(refusal);
-          showPush(root, defining, named);
+          showPush(root, defining, named, refusal);
           return;
         }
         void push(false, { name: named, address: defining.address() }, credential(form), root);

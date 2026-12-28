@@ -1,7 +1,6 @@
 /* Writes a file that is not there yet. */
-import { mkdir, rm, rmdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { writeTo } from '../../../files';
+import { mkdir, rm, rmdir, writeTo } from '../../../files';
 import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import { FAILED } from '../write';

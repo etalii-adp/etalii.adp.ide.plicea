@@ -38,6 +38,8 @@ const FORM_GOES_BY = new Set([
   /* the one order names are kept in where they are written */
   'src/core/platform/order',
   ...PLAIN_HELPERS,
+  /* how a failure that is of no use to anybody is written down (ADP-RUNTIME-006) */
+  'src/core/log',
   SYMBOLS + 'colours',
   'src/core/symbols',
 ]);

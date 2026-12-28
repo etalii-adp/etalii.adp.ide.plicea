@@ -15,6 +15,7 @@ import type {
 import { DEBUG, type DebugAsk, type DebugStarted, type DebugTold } from '../told';
 import { showProblems } from './reach';
 import { asText } from '../../../../../core/platform/as-text';
+import { ignored } from '../../../../../core/log';
 
 /* what the protocol answers, as far as the IDE needs it */
 interface Source {
@@ -234,7 +235,7 @@ export async function debugItem(
   };
   if (!(await host.debug.start(connection))) {
     off();
-    await connection.stop().catch(() => undefined);
+    await connection.stop().catch(ignored('ide-debug/public'));
     host.problems.failed(item, 'This page offers no debugging.');
   }
 }

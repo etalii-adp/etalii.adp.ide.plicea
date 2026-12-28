@@ -12,6 +12,7 @@ import type { Entity } from './model';
 import { frameOf } from './placing';
 import { placedAt, seenFrom, type Placement, type Vec2 } from './vectors';
 import { setBody, solidsOf } from './write';
+import { ignored } from '../../../../../core/log';
 
 /** A change of a model, of one or several steps, that is written back as one. */
 export class Edit extends EditPlaces {
@@ -67,8 +68,8 @@ export class Edit extends EditPlaces {
       if (was !== undefined && Math.abs(was - value) > 1e-6) {
         this.lift(storey, value);
       }
-    } catch {
-      /* it stays where it is, and the Problems say why (findings.ts) */
+    } catch (error) {
+      /* it stays where it is, and the Problems say why (findings.ts) */ ignored('construction-bim-ifc/edits')(error);
     }
   }
   private followsOf(id: string, measures: ReadonlyMap<string, string>, parameters: readonly Parameter[]): void {
@@ -87,8 +88,10 @@ export class Edit extends EditPlaces {
           this.checked(measure, value);
           to[measure] = value;
         }
-      } catch {
-        /* a formula that cannot be worked out leaves its measure as it is, and the Problems say so (findings.ts) */
+      } catch (error) {
+        /* a formula that cannot be worked out leaves its measure as it is, and the Problems say so (findings.ts) */ ignored(
+          'construction-bim-ifc/edits',
+        )(error);
       }
     }
     if (Object.keys(to).length) {

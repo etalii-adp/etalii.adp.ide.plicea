@@ -5,6 +5,7 @@
    ask for a file; this keeps the texts, since a worker is ended when nobody asked it anything for a while. */
 import type { ToolWorkers } from '../../../../core/platform/service/tool-work';
 import type { LanguageAsking, LanguageBuiltIn, LanguageOffer, LanguagePosition } from './served';
+import { ignored } from '../../../../core/log';
 
 /* the requests of the protocol it answers, by what a language tool offers */
 const OFFER_OF: Readonly<Record<string, LanguageOffer>> = {
@@ -95,7 +96,7 @@ export function builtInService(made: BuiltInWith): { heard: (message: BuiltInMes
         }
         write({ method: 'textDocument/publishDiagnostics', params: { uri, diagnostics } });
       })
-      .catch(() => undefined);
+      .catch(ignored('ide-language/builtin'));
   };
 
   const told = (method: string, params: unknown): void => {

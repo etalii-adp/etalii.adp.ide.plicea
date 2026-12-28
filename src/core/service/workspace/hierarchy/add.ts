@@ -20,7 +20,7 @@ import { inherits } from '../../common/catalogue/kinds';
 import { writeSettings } from '../../../disk/write-settings';
 import { stampDocument } from '../../../loader/documents';
 import { bytesOf } from '../../../platform/base64';
-import { stat } from 'node:fs/promises';
+import { statIfThere } from '../../../files';
 
 /* an element a person changes here, refused for one that is read through a link to a branch or a tag (FR-040) */
 export function own(node: Node): Node {
@@ -220,11 +220,11 @@ export async function convert(
   }
   const path = join(parent.path, folder);
   disk.writable(path);
-  const found = await stat(await disk.absolute(path)).catch(() => null);
+  const found = await statIfThere(await disk.absolute(path));
   if (!found?.isDirectory()) {
     throw invalid(`${parent.found.name} has no folder "${folder}".`);
   }
-  const own = await stat(await disk.absolute(settingsPath(path))).catch(() => null);
+  const own = await statIfThere(await disk.absolute(settingsPath(path)));
   if (own || (await disk.children(parent)).some(child => child.found.disk === folder)) {
     throw invalid(`"${folder}" is ${inSentence(kind.label)} or another element already.`);
   }
@@ -282,7 +282,7 @@ export async function adopt(
   }
   const path = join(parent.path, file);
   disk.writable(path);
-  const found = await stat(await disk.absolute(path)).catch(() => null);
+  const found = await statIfThere(await disk.absolute(path));
   if (!found?.isFile()) {
     throw invalid(`${parent.found.name} has no file "${file}".`);
   }

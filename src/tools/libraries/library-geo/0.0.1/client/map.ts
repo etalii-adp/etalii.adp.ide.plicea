@@ -89,7 +89,12 @@ export interface MapPoint {
 }
 
 /* the maps on the page, each with how it finds the place at a point of the page */
-export const maps = new Map<HTMLElement, (x: number, y: number) => MapPoint | undefined>();
+const maps = new Map<HTMLElement, (x: number, y: number) => MapPoint | undefined>();
+/* says which point of the map is at a place of an element */
+export const mapIsAt = (element: HTMLElement, value: (x: number, y: number) => MapPoint | undefined): void =>
+  void maps.set(element, value);
+/* an element shows no map any more */
+export const mapIsGone = (element: HTMLElement): boolean => maps.delete(element);
 
 /** The map at a point of the page (clientX, clientY), as where something was dropped from the Toolbox: the place under
     it and the size of a pixel there; none where no map is. */

@@ -11,9 +11,15 @@ export type ScribblesRead = { identity: DocumentIdentity; drawing: ScribblesDocu
 
 /* the object a line read as, by the text of the line, for as many lines as a few large drawings have */
 const KEPT = 60000;
-export const OBJECTS = new Map<string, ScribblesObject>();
+const OBJECTS = new Map<string, ScribblesObject>();
+/* the object a line was read as */
+export const keptObjectOf = (key: string): ScribblesObject | undefined => OBJECTS.get(key);
 /* the line an object is written as */
-export const LINES = new WeakMap<ScribblesObject, string>();
+const LINES = new WeakMap<ScribblesObject, string>();
+/* the line an object is written as */
+export const keptLineOf = (object: ScribblesObject): string | undefined => LINES.get(object);
+/* keeps the line an object is written as */
+export const keepsLine = (object: ScribblesObject, value: string): void => void LINES.set(object, value);
 /* Checks that only keys that are known are there. */
 export function keep(line: string, object: ScribblesObject): void {
   if (OBJECTS.size >= KEPT) {

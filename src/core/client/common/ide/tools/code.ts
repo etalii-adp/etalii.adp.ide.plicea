@@ -20,6 +20,7 @@ import { helpMenu } from './code-help';
 import { menu } from '../../popups';
 import { KEYS } from '../../keys/default-keys';
 import { diffLocal } from './diff';
+import { ignored } from '../../../../log';
 
 /* a text highlighted as its language, by what the page was handed, or plain where it was handed nothing */
 export const highlight = (source: string, language?: Language): string =>
@@ -31,9 +32,7 @@ const SETTINGS: Language = { endings: [], words: '', comment: /^(.*?)(?<!\S)(#.*
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 export const languageOf = (name: string, said = ''): Language | undefined => {
   /* the languages come the first time a file is highlighted, and the page is drawn again once they are here */
-  void pagePortal()
-    .languagesReady?.()
-    ?.catch(() => undefined);
+  void pagePortal().languagesReady?.()?.catch(ignored('ide/code'));
   return (
     lookedAs(name) ??
     pagePortal().languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
@@ -60,7 +59,11 @@ interface Typed {
   /* draws it again, where it shows */
   draw?: () => void;
 }
-export const typing = new Map<string, Typed>();
+const typing = new Map<string, Typed>();
+/* every document that is typed in, by its item */
+export const everyTyped = (): Iterable<[string, Typed]> => typing.entries();
+/* a document is typed in no more */
+export const typedNoMore = (key: string): boolean => typing.delete(key);
 /* how long after the last key a text is saved */
 export const PAUSE = 600;
 
@@ -158,7 +161,9 @@ export const saveTyped = (): Promise<unknown> =>
       }
     }),
   );
-export const itemOfTyped = new Map<string, Item>();
+const itemOfTyped = new Map<string, Item>();
+/* the item of a document that was typed in is let go */
+export const forgetsTyped = (key: string): boolean => itemOfTyped.delete(key);
 
 /* The text of a file that can be saved, as it is typed in. stored is the file as the storage has it, or nothing while
    that is on its way: the text here does not wait for it. */

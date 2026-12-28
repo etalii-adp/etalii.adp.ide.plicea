@@ -5,6 +5,8 @@
    refused or kept before it is answered, as lightning-fs's own backend does it; the database and its store are the
    ones that backend makes, so what a browser kept before is read as it was. */
 
+import { databaseOf } from '../../browser-kept';
+
 /** What lightning-fs asks of where its files are kept: each by the number of its inode, and the tree under `!root`. */
 export interface FsBackend {
   saveSuperblock: (superblock: unknown) => unknown;
@@ -98,20 +100,7 @@ export function gathering(backend: ManyAtOnce): Gathering {
 /** The browser's database as lightning-fs keeps its files in it: the database `name`, in it the store `store`. */
 export function idbBackend(name: string, store: string): ManyAtOnce {
   let opened: Promise<IDBDatabase> | undefined;
-  const database = (): Promise<IDBDatabase> =>
-    (opened ??= new Promise((resolve, reject) => {
-      const asked = indexedDB.open(name);
-      asked.onerror = () => {
-        reject(asked.error ?? new Error('The database cannot be opened.'));
-      };
-      asked.onsuccess = () => {
-        resolve(asked.result);
-      };
-      /* the first time: its one store */
-      asked.onupgradeneeded = () => {
-        asked.result.createObjectStore(store);
-      };
-    }));
+  const database = (): Promise<IDBDatabase> => (opened ??= databaseOf(name, store, 'The database cannot be opened.'));
   const within = async <T>(
     mode: IDBTransactionMode,
     run: (files: IDBObjectStore) => IDBRequest<T> | undefined,

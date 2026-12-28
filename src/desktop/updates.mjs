@@ -86,6 +86,7 @@ function log(level, ...said) {
   try {
     const line = said.map(one => (one instanceof Error ? (one.stack ?? one.message) : String(one))).join(' ');
     appendFileSync(join(app.getPath('userData'), 'updates.log'), `${new Date().toISOString()} ${level} ${line}\n`);
+    /* oxlint-disable-next-line plicea/no-silent-catch -- this writes the app's record itself */
   } catch {
     /* nowhere to write: the update goes on unlogged */
   }

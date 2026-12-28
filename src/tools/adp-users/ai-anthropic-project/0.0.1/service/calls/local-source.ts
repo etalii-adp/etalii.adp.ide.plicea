@@ -34,6 +34,7 @@ import {
 import { PROJECT_IN, type Relay, titleFrom, unwrap } from './envelopes';
 import type { ToolCallIo, ToolListed } from '../../../../../../core/platform/service/tool-service';
 import { nth, present } from '../../../../../../core/platform/present';
+import { ignored } from '../../../../../../core/log';
 
 /* The Claude sessions of this computer, read from their files. */
 export class LocalSource implements Source {
@@ -164,7 +165,9 @@ export class LocalSource implements Source {
           continue;
         }
         const path = `${this.#root()}/${folder.name}/${file.name}`;
-        const told = await this.#tell(path, file.size, file.changed).catch(() => undefined);
+        const told = await this.#tell(path, file.size, file.changed).catch(
+          ignored('ai-anthropic-project/local-source'),
+        );
         if (!told) {
           continue;
         }

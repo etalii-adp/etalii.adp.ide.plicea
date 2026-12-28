@@ -45,7 +45,9 @@ export interface PlanProps {
 }
 
 /** What is being drawn or dragged is let go; whether there was anything. The page's Escape asks it. */
-export const ends = new Map<string, () => boolean>();
+const ends = new Map<string, () => boolean>();
+/* what ends the drawing under way in the plan of an item */
+export const endOf = (key: string): (() => boolean) | undefined => ends.get(key);
 
 /** What the plan holds and does. */
 export function usePlan(props: PlanProps): PlanLooks {

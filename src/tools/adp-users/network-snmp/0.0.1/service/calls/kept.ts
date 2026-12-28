@@ -2,6 +2,7 @@
    communities and passwords of the devices, and the changes that were made on them. */
 import type { ToolServiceHost } from '../../../../../../core/platform/service/tool-service';
 import type { Change } from '../../model/changes';
+import { ignored } from '../../../../../../core/log';
 
 /** The secrets of a device a person can set. */
 export const SECRETS = ['community', 'writeCommunity', 'authPassword', 'privacyPassword'] as const;
@@ -62,7 +63,7 @@ const turns = new Map<string, Promise<unknown>>();
 export async function inTurn<T>(host: ToolServiceHost, run: () => Promise<T>): Promise<T> {
   const key = `${host.account}|${host.item}`;
   const mine = (turns.get(key) ?? Promise.resolve()).then(run, run);
-  const settled = mine.catch(() => undefined);
+  const settled = mine.catch(ignored('network-snmp/kept'));
   turns.set(key, settled);
   try {
     return await mine;

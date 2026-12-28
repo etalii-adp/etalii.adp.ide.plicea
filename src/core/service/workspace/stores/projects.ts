@@ -2,8 +2,7 @@
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
 import type { Listed, Placed } from './shared';
-import { readText } from '../../../files';
-import { readdir, realpath, stat } from 'node:fs/promises';
+import { readText, readdir, realpath, statIfThere } from '../../../files';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { Refused } from '../../../storage/backend';
@@ -27,7 +26,7 @@ const text = async (file: string): Promise<string | null> => {
     return null;
   }
 };
-const isFolder = async (path: string): Promise<boolean> => (await stat(path).catch(() => null))?.isDirectory() ?? false;
+const isFolder = async (path: string): Promise<boolean> => (await statIfThere(path))?.isDirectory() ?? false;
 /* a path as the person typed it, with ~ for their own folder */
 export const fromHome = (asked: string): string =>
   asked === '~' ? homedir() : /^~[\\/]/.test(asked) ? join(homedir(), asked.slice(2)) : asked;

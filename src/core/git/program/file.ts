@@ -2,9 +2,8 @@
    that changed it; and for each of its lines the commit that last changed it. Every path is from the repository's
    folder, and git is asked by the rows of the table alone. A file on disk is read where it is, and never behind a
    link in the file system that leads out of the folder that is read (FR-047). */
-import { lstat, readlink, realpath } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
-import { readBytes } from '../../files';
+import { lstatIfThere, readBytes, readlink, realpath } from '../../files';
 import { Refused } from '../../storage/backend';
 import { logPart, type LogRead } from './log';
 import { path as inRepository } from './run/arguments';
@@ -71,7 +70,7 @@ export async function placed(repository: string, file: string, within = ''): Pro
 /* a file as it is on disk; a link is the path it leads to, as git keeps it */
 export async function onDisk(repository: string, file: string, within = ''): Promise<Side> {
   const whole = await placed(repository, file, within);
-  const found = await lstat(whole).catch(() => null);
+  const found = await lstatIfThere(whole);
   if (!found) {
     return NONE;
   }

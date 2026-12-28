@@ -2,6 +2,7 @@
    entry point as it starts (src/service/main.ts), and read by the calls a tool's page makes (tool-calls.ts) and by the
    functions a tool without a kind offers the agent (tool-functions.ts). */
 import type { ToolCallIo, ToolDeclaring, ToolOffer } from '../../platform/service/tool-service';
+import { ignored } from '../../log';
 
 /* What the program offers its tools' calls where it runs, said once by its entry point as it starts: a program on a
    person's own computer all of it, one that others reach no commands unless it says so, the online version nothing. A
@@ -53,14 +54,14 @@ export function hostsNamedIn(values: readonly string[]): string[] {
       if (typeof parsed === 'string') {
         text = parsed;
       }
-    } catch {
-      /* read as it is */
+    } catch (error) {
+      /* read as it is */ ignored('workspace/tool-io')(error);
     }
     for (const found of text.matchAll(/https:\/\/[^\s"'<>\\]+/g)) {
       try {
         hosts.add(new URL(found[0]).hostname);
-      } catch {
-        /* no address */
+      } catch (error) {
+        /* no address */ ignored('workspace/tool-io')(error);
       }
     }
   }

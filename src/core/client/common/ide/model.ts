@@ -19,8 +19,14 @@ export function bindModel(): void {
 }
 
 /* a file of the File System view that is no item of its own; made once per owner and name */
-export const files = new Map<string, Item>();
-export const filesById = new Map<string, Item>();
+const files = new Map<string, Item>();
+/* the item of a file that is open beside the project */
+export const fileAt = (key: string): Item | undefined => files.get(key);
+/* keeps the item of a file that is open */
+export const keepsFile = (key: string, value: Item): void => void files.set(key, value);
+const filesById = new Map<string, Item>();
+/* keeps the item of a file by its id */
+export const keepsFileById = (key: string, value: Item): void => void filesById.set(key, value);
 
 /* An item, or a file of the File System view, by its id. An item that is not here yet, such as one a document names
    in a level nobody opened, is asked for, and the page is drawn again when it is here. */
@@ -246,4 +252,8 @@ export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, 
 export const ownerOf = (item: Item): Item => (item.pseudo ? ownerOf(present(item.parent, 'item.parent')) : item);
 /* the tabs that are gone for now, as the tab of a tool window that went back to the docks: what holds one lets go of it
    as it lets go of an item that was removed (state.ts settle) */
-export const retired = new WeakSet<Item>();
+const retired = new WeakSet<Item>();
+/* a tab is closed for good */
+export const retires = (item: Item): void => void retired.add(item);
+/* a tab is open again */
+export const revives = (item: Item): boolean => retired.delete(item);

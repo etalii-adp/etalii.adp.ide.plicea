@@ -2,10 +2,8 @@
    packages, one of each tool, in a folder of the program's data that is always among the places tools are found in
    (tool-loading.ts). A tool that is there runs in every project in place of the version Plicea comes with, until it is
    taken out again, so that a person and an agent try out what they made without a restart. */
-import { existsSync } from 'node:fs';
-import { mkdir, readdir, rm } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
-import { inFolder, writeTo } from '../../files';
+import { existsSync, inFolder, mkdir, readdir, rm, writeTo } from '../../files';
 import { isToolName, PACKAGE_FILE, packageRefused, type ToolPackage } from '../../loader/package-said';
 import type { ToolBuilt } from '../../platform/service/tool-service';
 import type { BuiltTools, RunningVersion, ToolProblem } from './stores/faces';

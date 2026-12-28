@@ -4,6 +4,7 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 import { CONSOLE, type ConsoleTold } from '../public';
 import { told } from './outputs';
 import { page } from './reach';
+import { ignored } from '../../../../../core/log';
 
 /* the types whose services are heard in the open project, and the items whose outputs were asked for */
 let heard = new Map<string, () => void>();
@@ -56,5 +57,5 @@ export function hearItem(host: ToolHost, item: Item, type: string): void {
       }
     })
     /* a page that cannot read them shows what is written from now on */
-    .catch(() => undefined);
+    .catch(ignored('ide-console/hearing'));
 }

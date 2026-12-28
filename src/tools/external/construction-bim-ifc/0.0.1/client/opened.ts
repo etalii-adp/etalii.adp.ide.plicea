@@ -26,7 +26,7 @@ import type { Model } from '../model/model';
 import { menuOf } from './menu';
 import { addEntry, kindIn, showingOf } from './operations';
 import { sectionsOf, sectionWith, type Row, type Section } from './outline';
-import { ends, type PlanProps } from './plan';
+import { type PlanProps, endOf } from './plan';
 import { severalSheet, sheetOf } from './properties';
 import type { RoomProps } from './room';
 import { OFFERS, WAYS } from './toolbox.tsx';
@@ -265,7 +265,7 @@ export function useBim(props: BimShown): BimLooks {
       commands: () => entries(ids),
       keys: event => {
         if (event.key === 'Escape') {
-          if (ends.get(item.id)?.()) {
+          if (endOf(item.id)?.()) {
             return true;
           }
           if (way !== SELECT) {

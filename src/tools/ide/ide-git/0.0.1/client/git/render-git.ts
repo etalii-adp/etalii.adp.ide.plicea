@@ -43,11 +43,12 @@ import {
   NEAR_THE_END,
   OWN,
   ROOT_COLOURS,
-  closed,
+  closesFolder,
   filters,
   folderOf,
   mine,
   nameOf,
+  opensFolder,
   refRows,
   sizes,
   updateInfo,
@@ -625,8 +626,8 @@ export function renderGit(): void {
             again();
           },
           fold: folder => {
-            if (!closed.delete(folder)) {
-              closed.add(folder);
+            if (!opensFolder(folder)) {
+              closesFolder(folder);
             }
             mine.changed();
           },

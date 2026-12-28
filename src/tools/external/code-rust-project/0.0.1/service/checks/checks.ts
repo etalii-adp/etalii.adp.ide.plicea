@@ -4,13 +4,14 @@
    which cargo refuses, as an error. Each is said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { cratePathOf, readCargoToml } from '../../../../../libraries/library-rust/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const read = readCargoToml(file.text);
   const found: Finding[] = [...read.findings];
   if (file.beside) {
     for (const one of read.dependencies.filter(dependency => dependency.path)) {
-      const there = await file.beside(`${cratePathOf(one.path)}/Cargo.toml`).catch(() => undefined);
+      const there = await file.beside(`${cratePathOf(one.path)}/Cargo.toml`).catch(ignored('code-rust-project/checks'));
       if (there === undefined) {
         found.push({
           severity: 'error',

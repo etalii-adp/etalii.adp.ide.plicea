@@ -3,8 +3,7 @@
    a repository of its own, as a data folder is: at the first visit to the portal its files are copied out of the clone
    and committed there once, in a repository the visitor's changes stay in and that is never pushed. The administrator
    is made at once with a password nobody knows, and signed in for good, as the visitor of the user portal is. */
-import { cp, readdir, rm, stat } from 'node:fs/promises';
-import { readText, writeTo } from '../../files';
+import { cp, readText, readdir, rm, statIfThere, writeTo } from '../../files';
 import { StartCode, type Clock } from '../../service/workspace/accounts';
 import { makeAdmin } from '../../service/workspace/admin/make-admin';
 import type { AdminPortal } from '../../service/workspace/admin/service';
@@ -13,6 +12,7 @@ import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
 import { present } from '../../platform/present';
+import { ignored } from '../../log';
 
 /** What the administration portal is started with, of what the online version is started with (online.ts,
     OnlineSettings): the folder of the clone, the folder of the settings, the published commit and where it speaks. */
@@ -54,7 +54,7 @@ export async function administration(
 ): Promise<{ portal: AdminPortal; session: string }> {
   const folders = adminFolders(settings.settings);
   const clock: Clock = { now: () => Date.now(), wait: ms => new Promise(done => setTimeout(done, ms)) };
-  if (!(await stat(`${folders.data}/.git`).catch(() => null))) {
+  if (!(await statIfThere(`${folders.data}/.git`))) {
     await rm(folders.data, { recursive: true, force: true });
     await cp(`${settings.dir}/${EXAMPLE_DATA}`, folders.data, { recursive: true });
     const message = `${settings.settings}/admin-first-commit.txt`;
@@ -109,7 +109,7 @@ export async function administration(
 async function signedIn(setUp: SetUp, file: string): Promise<string> {
   const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
-    .catch(() => undefined);
+    .catch(ignored('worker/administration'));
   if (kept?.session && setUp.accounts.who(kept.session)) {
     return kept.session;
   }

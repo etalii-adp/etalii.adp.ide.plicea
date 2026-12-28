@@ -4,6 +4,7 @@
    a Cargo.toml, which cargo refuses, as an error. Each is said on the line it is written on. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { cratePathOf, isGlob, readCargoToml } from '../../../../../libraries/library-rust/0.0.1/public';
+import { ignored } from '../../../../../../core/log';
 
 export const checks: FindingChecks = async file => {
   const read = readCargoToml(file.text);
@@ -20,7 +21,9 @@ export const checks: FindingChecks = async file => {
      stands for the folders there are, which may be none yet */
   if (file.beside) {
     for (const member of (read.workspace?.members ?? []).filter(one => !isGlob(one.path))) {
-      const there = await file.beside(`${cratePathOf(member.path)}/Cargo.toml`).catch(() => undefined);
+      const there = await file
+        .beside(`${cratePathOf(member.path)}/Cargo.toml`)
+        .catch(ignored('code-rust-solution/checks'));
       if (there === undefined) {
         found.push({
           severity: 'error',

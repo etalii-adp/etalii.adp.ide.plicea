@@ -16,7 +16,7 @@ export interface GltfBeside {
 }
 export const MOST = 100;
 /* the extensions the viewport shows, and those it needs a decoder for that it has none of */
-export const SHOWN = new Set([
+export const SHOWN: ReadonlySet<string> = new Set([
   'KHR_lights_punctual',
   'KHR_materials_anisotropy',
   'KHR_materials_clearcoat',
@@ -47,7 +47,11 @@ export const SHOWN = new Set([
   'KHR_collision_shapes',
   'KHR_implicit_shapes',
 ]);
-export const NEEDS_DECODER = new Set(['KHR_draco_mesh_compression', 'EXT_meshopt_compression', 'KHR_texture_basisu']);
+export const NEEDS_DECODER: ReadonlySet<string> = new Set([
+  'KHR_draco_mesh_compression',
+  'EXT_meshopt_compression',
+  'KHR_texture_basisu',
+]);
 
 /* the place in a text each member and entry of its JSON is written at, by its pointer; null where it is no JSON */
 export function placesOf(text: string): Map<string, number> | null {

@@ -20,7 +20,7 @@ import type { ToolHost } from '../../../../contract/host-shell';
 import type { Followed } from '../../../../contract/contract';
 import { byId, everyItem, lockedWhy, unwritable } from '../../model';
 import { openedProject } from '../../storage';
-import { higher, led, openNow, shownAs, unread, unreadable, waiting } from '../shared';
+import { higher, ledThere, ledTo, openNow, shownAs, unread, unreadable, waiting } from '../shared';
 import { state, toolChanged } from '../../state';
 import { inspect, uninspect } from '../../open';
 import { takesEdits } from '../../edits';
@@ -323,9 +323,9 @@ export function editor<T>(tool: {
     }
     view.shows = item.id;
     /* what led here names an element: it is marked once the document is there to show it in */
-    const to = led.get(item.id);
+    const to = ledTo(item.id);
     if (to !== undefined && docOf(item) != null) {
-      led.delete(item.id);
+      ledThere(item.id);
       followed(view, item);
       view.picked = to;
       inspectPicked(area, item);

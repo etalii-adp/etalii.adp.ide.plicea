@@ -12,10 +12,11 @@ import {
   type RichProps,
   barKey,
   caretIn,
-  drawnOf,
+  drawnIn,
   putCaret,
   shownFrom,
-  typing,
+  typedOut,
+  typesIn,
 } from '../rich';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { nth, present } from '../../../../../platform/present';
@@ -203,7 +204,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
       !open.paragraph.textContent &&
       open.paragraph.contains(getSelection()?.anchorNode ?? null);
     if (!waits) {
-      typing.delete(was.element);
+      typedOut(was.element);
     }
     if (open && !waits) {
       opened.current = null;
@@ -233,7 +234,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     }
     /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
        typed here is a change of the text it was drawn from, and both changes are kept */
-    const base = drawnOf.get(was.element);
+    const base = drawnIn(was.element);
     const { start, end } = found.block;
     const there = current.slice(start, end);
     if (merged && base !== undefined && base !== there) {
@@ -273,7 +274,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     if (pending.current && pending.current.element !== element) {
       settle();
     }
-    typing.add(element);
+    typesIn(element);
     if (pending.current) {
       clearTimeout(pending.current.timer);
     }
@@ -332,13 +333,13 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
         link.textContent = range.toString();
         range.deleteContents();
         range.insertNode(link);
-        typing.add(place.element);
+        typesIn(place.element);
         pending.current = { element: place.element, timer: 0 };
         settle('Link');
       });
       return;
     }
-    typing.add(place.element);
+    typesIn(place.element);
     if (pending.current && pending.current.element !== place.element) {
       settle();
     }
@@ -507,7 +508,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
     } else {
       inner.prepend(paragraph);
     }
-    typing.add(place.element);
+    typesIn(place.element);
     if (!paragraph.textContent) {
       /* the caret goes in the new paragraph, which is written with what is typed in it */
       paragraph.replaceChildren(document.createElement('br'));
@@ -548,7 +549,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
       if (pending.current && pending.current.element !== element) {
         settle();
       }
-      typing.add(element);
+      typesIn(element);
       pending.current = { element, timer: 0 };
       settle(target.checked ? 'Tick' : 'Untick');
     }
@@ -567,7 +568,7 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>): DrawnRich
         opened.current.paragraph.remove();
         opened.current = null;
       }
-      typing.delete(element);
+      typedOut(element);
     }
   };
 

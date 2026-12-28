@@ -12,13 +12,13 @@ import { GitRefused } from './run';
 import type { RefRead, RemoteRead, RootRead } from '../../platform/git-state';
 import { Operation } from '../../storage/gen/adp/storage/v1/git_pb';
 import { isAbsolute, join, resolve } from 'node:path';
-import { readdir, stat } from 'node:fs/promises';
 import { whenOf } from '../../storage/text';
 import { drop } from '../../platform/drop';
 import { textOrder } from '../../platform/order';
-import { inFolder, readText } from '../../files';
+import { inFolder, readText, readdir, statIfThere } from '../../files';
 import { namesIn } from '../../platform/fields';
 import { nth } from '../../platform/present';
+import { ignored } from '../../log';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -105,7 +105,7 @@ const MIDDLE: Array<[name: string, operation: Operation]> = [
 /* The operation of Git that is not finished yet. */
 export async function operationOf(own: string): Promise<Operation> {
   for (const [name, operation] of MIDDLE) {
-    if (await stat(join(own, name)).catch(() => null)) {
+    if (await statIfThere(join(own, name))) {
       return operation;
     }
   }
@@ -113,7 +113,7 @@ export async function operationOf(own: string): Promise<Operation> {
 }
 /* when the remotes were last asked, in a few words: git writes down what it fetched each time */
 export async function fetchedOf(common: string, now: Date): Promise<string> {
-  const about = await stat(join(common, 'FETCH_HEAD')).catch(() => null);
+  const about = await statIfThere(join(common, 'FETCH_HEAD'));
   if (!about) {
     return 'Never fetched';
   }
@@ -147,7 +147,7 @@ export const forget = (kept: Kept): void => {
 
 /* how a file is now, without reading it: when it was written, how long it is and which file it is */
 const aboutFile = async (file: string): Promise<string> => {
-  const about = await stat(file).catch(() => null);
+  const about = await statIfThere(file);
   return about ? `${about.mtimeMs} ${about.size} ${about.ino}` : '-';
 };
 /* What the files say that git keeps its branches and tags in: every branch and tag that has a file of its own with
@@ -155,7 +155,7 @@ const aboutFile = async (file: string): Promise<string> => {
    follows. The same words mean the same branches and tags. A repository that keeps them as a reftable has no such
    files, and says nothing: git is asked every time. */
 export async function refsMarkOf(folders: GitFolders): Promise<string | undefined> {
-  if (await stat(join(folders.common, 'reftable')).catch(() => null)) {
+  if (await statIfThere(join(folders.common, 'reftable'))) {
     return undefined;
   }
   const refs = join(folders.common, 'refs');
@@ -243,7 +243,7 @@ export async function remotesOf(
    remotes of a root are, so that git is asked again only where its configuration changed. None where the folder is
    in no repository. */
 export async function remotesKept(repository: string, kept: Kept): Promise<RemoteRead[]> {
-  kept.folders ??= (await foldersOf(repository).catch(() => null)) ?? undefined;
+  kept.folders ??= (await foldersOf(repository).catch(ignored('git/status'))) ?? undefined;
   if (!kept.folders) {
     return [];
   }

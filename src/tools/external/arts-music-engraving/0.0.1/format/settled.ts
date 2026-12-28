@@ -110,8 +110,8 @@ export function written(score: Score): MusicEvent[] {
   writtenOf.set(score, all);
   return all;
 }
-export const MUSIC = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
-export const PITCHED = new Set(['note', 'chord']);
+export const MUSIC: ReadonlySet<string> = new Set(['note', 'chord', 'rest', 'fullBarRest', 'spacer']);
+export const PITCHED: ReadonlySet<string> = new Set(['note', 'chord']);
 
 /* a splice of one text */
 export interface Splice {
