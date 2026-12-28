@@ -1167,6 +1167,7 @@ await test('agent: the conversation keeps its place whatever else is opened, an 
     await agent.click({ button: 'right' });
     await menuItem(page, 'Right Top').click();
     await page.locator('#place-right-top .ag-log').waitFor();
+    await stands(top, `moving the Agent back from the other side moved the conversation, ${where}`);
   };
   await stands(null, 'a conversation that opens does not show its end');
   assert(!(await arrow.count()), 'the arrow shows at the end of the conversation');

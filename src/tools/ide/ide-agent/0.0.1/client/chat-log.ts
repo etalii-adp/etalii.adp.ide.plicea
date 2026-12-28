@@ -18,11 +18,26 @@ export interface ChatLog {
 /* how large the log is, to tell a person who scrolls from a browser that moves it with its size */
 const sizeOf = (log: HTMLElement): string => `${log.clientWidth} ${log.clientHeight}`;
 
+/* where the log stands: whether it follows its end, how far it is scrolled, and what it shows at which size */
+interface Place {
+  follows: boolean;
+  top: number;
+  at: string;
+  starts: boolean;
+  size: string;
+}
+/* Takes over where the person scrolled to. Only scrolling back stops the log from following: where it grew, its end is
+   further on than where it stands. */
+function read(kept: Place, log: HTMLElement): void {
+  kept.follows = !kept.starts && (atEnd(log) || (kept.follows && log.scrollTop >= kept.top));
+  kept.top = log.scrollTop;
+}
+
 /** Keeps the place of the log. `at` names what it shows, and shows the end each time it is another: a conversation
     that opens, or a question that is asked in it; `starts` says that it shows a new conversation, read from its top. */
 export function useChatLog(at: string, starts: boolean): ChatLog {
   const ref = useRef<HTMLDivElement>(null);
-  const place = useRef({ follows: false, top: 0, at: '', starts: true, size: '' });
+  const place = useRef<Place>({ follows: false, top: 0, at: '', starts: true, size: '' });
   const [away, setAway] = useState(false);
 
   /* takes up its place again; there is nothing to take up while it is out of sight, where it has no height */
@@ -32,6 +47,10 @@ export function useChatLog(at: string, starts: boolean): ChatLog {
       return;
     }
     const kept = place.current;
+    /* scrolled by the person a moment ago, before the browser told so; at 0 it may be the browser that put it there */
+    if (kept.size === sizeOf(log) && log.scrollTop) {
+      read(kept, log);
+    }
     kept.size = sizeOf(log);
     log.scrollTop = kept.follows ? log.scrollHeight : kept.top;
     kept.follows ||= !kept.starts && atEnd(log);
@@ -67,9 +86,7 @@ export function useChatLog(at: string, starts: boolean): ChatLog {
       if (!log?.clientHeight || kept.size !== sizeOf(log)) {
         return;
       }
-      /* only scrolling back stops it from following: on its way to the end it is not there yet either */
-      kept.follows = !kept.starts && (atEnd(log) || (kept.follows && log.scrollTop >= kept.top));
-      kept.top = log.scrollTop;
+      read(kept, log);
       setAway(!kept.follows && !kept.starts);
     },
     away,

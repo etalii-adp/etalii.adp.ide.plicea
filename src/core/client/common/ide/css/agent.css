@@ -33,9 +33,9 @@
 }
 .ag-end {
   position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* in the corner: in a low window the middle is where the text is read and selected */
+  bottom: 8px;
+  right: 14px;
   width: 28px;
   height: 28px;
   border: 1px solid var(--ctl);
