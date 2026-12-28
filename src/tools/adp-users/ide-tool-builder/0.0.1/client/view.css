@@ -1,40 +1,92 @@
-/* What the Tool builder draws: the form at the left, and the code of the tool at the right, which goes under the form where
-   there is little room. */
+/* What the Tool builder draws: its head, and under it the form at the left and the code of the tool at the right, which
+   goes under the form where there is little room. */
 .tool.tool-builder {
   height: 100%;
   min-height: 0;
   container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.tool-builder-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.tool-builder-title {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.tool-builder-face {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--hover);
+  border-radius: 8px;
+}
+.tool-builder-face svg {
+  width: 20px;
+  height: 20px;
+}
+.tool-builder h2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  margin: 0 0 2px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.tool-builder h2 span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
 }
 .tool-builder-parts {
   display: flex;
-  height: 100%;
+  flex: 1 1 0;
   min-height: 0;
 }
 .tool-builder-form {
   flex: 1 1 0;
   min-width: 0;
-  padding: 6px 22px 30px;
+  padding: 4px 20px 30px;
   overflow: auto;
+  container-type: inline-size;
 }
 .tool-builder-code {
   display: flex;
-  flex: 0 0 380px;
+  flex: 0 0 340px;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
   min-width: 0;
-  padding: 14px 16px 24px;
+  padding: 18px 16px 24px;
   overflow: auto;
   background: var(--bg);
   border-left: 1px solid var(--line);
 }
 .tool-builder h3 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
   margin: 0 0 8px;
   font-weight: 600;
   font-size: 13px;
 }
 .tool-builder-section {
-  max-width: 760px;
-  padding: 16px 0;
+  max-width: 1000px;
+  padding: 18px 0 22px;
   border-bottom: 1px solid var(--line);
 }
 .tool-builder-section:last-child {
@@ -53,25 +105,31 @@
 .tool-builder-hint {
   font-size: 12px;
 }
-.tool-builder-row {
+.tool-builder-fields {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 4px 12px;
-  padding: 5px 0;
-}
-.tool-builder-label {
-  padding-top: 5px;
-  color: var(--muted);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
 }
 .tool-builder-field {
   display: flex;
   flex-direction: column;
+  grid-column: span 6;
   gap: 5px;
   min-width: 0;
 }
+.tool-builder-field.half {
+  grid-column: span 3;
+}
+.tool-builder-field.third {
+  grid-column: span 2;
+}
+.tool-builder-label {
+  color: var(--muted);
+  font-size: 12px;
+}
 .tool-builder-field > .in {
   width: 100%;
-  max-width: 460px;
 }
 .tool-builder-field > textarea.in {
   height: auto;
@@ -92,6 +150,9 @@
   flex: 0 1 220px;
   min-width: 120px;
 }
+.tool-builder-texts > .in:first-child {
+  flex: 1;
+}
 .tool-builder-text {
   display: inline-flex;
   gap: 4px;
@@ -110,17 +171,24 @@
   color: var(--fg);
   background: var(--ctl);
 }
+.tool-builder-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
 .tool-builder-tick {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 3px 0;
+  padding: 2px 0;
 }
 .tool-builder-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 8px;
+}
+.tool-builder-cards + .tool-builder-fields:not(:empty) {
+  margin-top: 16px;
 }
 .tool-builder-card {
   display: flex;
@@ -176,14 +244,19 @@
 .tool-builder-need.on {
   background: var(--sel);
 }
-.tool-builder-actions {
+.tool-builder-actions,
+.tool-builder-group {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
+.tool-builder-actions {
+  gap: 6px 18px;
+}
 .tool-builder-actions .btn,
 .tool-builder-trust .btn {
   display: inline-flex;
+  flex: none;
   gap: 6px;
   align-items: center;
 }
@@ -199,10 +272,10 @@
 }
 .tool-builder-trust {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-  padding: 10px 12px;
+  flex: 1 1 100%;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
   border: 1px solid var(--yellow);
   border-radius: 6px;
 }
@@ -217,6 +290,13 @@
 .tool-builder-lamp.on {
   background: var(--green);
   border-color: var(--green);
+}
+.tool-builder-trust p {
+  flex: 1 1 0;
+}
+.tool-builder-passed summary {
+  color: var(--muted);
+  cursor: pointer;
 }
 .tool-builder-code ul {
   margin: 0;
@@ -265,7 +345,7 @@
 }
 .tool-builder-folder {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: 118px 1fr;
   gap: 4px;
   align-items: baseline;
   padding: 2px 0;
@@ -307,6 +387,18 @@
 .tool-builder-icons .ib.on {
   background: var(--sel);
 }
+/* little room for the form: two cards beside each other, and then each field under the one before it */
+@container (max-width: 620px) {
+  .tool-builder-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 380px) {
+  .tool-builder-field.half,
+  .tool-builder-field.third {
+    grid-column: span 6;
+  }
+}
 @container (max-width: 760px) {
   .tool-builder-parts {
     flex-direction: column;
@@ -320,12 +412,5 @@
   .tool-builder-code {
     border-top: 1px solid var(--line);
     border-left: 0;
-  }
-}
-/* a page beside other panels: each label above what it is of */
-@container (max-width: 420px) {
-  .tool-builder-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
   }
 }

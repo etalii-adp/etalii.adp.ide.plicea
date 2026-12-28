@@ -43,7 +43,7 @@ export const read_files: ToolCall<{ paths: readonly string[] }, Texts> = {
         items: { type: 'string' },
         minItems: 1,
         maxItems: 30,
-        description: 'The paths of the files, as list_files gives them.',
+        description: 'The paths of the files, as tool_builder_list_files gives them.',
       },
     },
     required: ['paths'],
@@ -116,13 +116,14 @@ export const write_files: ToolCall<{ files: ReadonlyArray<{ path: string; text: 
   },
   agent: {
     description:
-      'Writes files of the code of the tool, all of them or none, as one step of Undo: its code, tests (tests/*.test.ts), examples and test data (examples/) and documentation (docs/readme.md). tool.ts and package.json follow from the .adpt file and are not written. Then check.',
+      'Creates new files in the code of the tool and writes over those that are there, as many at once as you like, all of them or none, as one step of Undo: its code, tests (tests/*.test.ts), examples and test data (examples/) and documentation (docs/readme.md). tool.ts and package.json follow from the .adpt file and are not written. Then tool_builder_check.',
     meta: {
       title: 'Write files of the tool',
       effect: { does: 'changes' },
       examples: [{ files: [{ path: 'model/count.ts', text: 'export const count = 1;\n' }] }],
     },
-    said: ({ folder, files }) => `Written in ${folder}: ${files.join(', ')}. Check the code now.`,
+    said: ({ folder, files }) =>
+      `Written in ${folder}: ${files.join(', ')}. Check the code now with tool_builder_check.`,
   },
 };
 
@@ -162,7 +163,7 @@ export const change_file: ToolCall<
       throw new Error(
         times
           ? `That part is ${times} times in ${path}: give more of what is around it, or say all.`
-          : `That part is not in ${path}. Read the file and give it as it is there.`,
+          : `That part is not in ${path}. Read the file with tool_builder_read_files and give it as it is there.`,
       );
     }
     await write(host, `Change ${path}`, folder, { [path]: parts.join(replace) });
@@ -170,7 +171,7 @@ export const change_file: ToolCall<
   },
   agent: {
     description:
-      'Changes a part of a file of the code of the tool, which is found by its text. Use this for a small change in a long file.',
+      'Changes a part of a file of the code of the tool, which is found by its text. Use this for a small change in a long file, and tool_builder_write_files for a new file.',
     meta: {
       title: 'Change a part of a file of the tool',
       effect: { does: 'changes' },

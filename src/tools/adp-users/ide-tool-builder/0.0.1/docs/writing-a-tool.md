@@ -1,17 +1,17 @@
 # Writing a tool
 
-This guide is for whoever writes the code of a tool of Plicea with the Tool builder, an agent above all. It says how a tool is made up, what each of its files is for, and how its code calls other tools, libraries and the core of Plicea. Every block of code that begins with the path of a file is a whole file of a working tool: a designer that keeps a list of entries, as `start_code` writes one.
+This guide is for whoever writes the code of a tool of Plicea with the Tool builder, an agent above all. It says how a tool is made up, what each of its files is for, and how its code calls other tools, libraries and the core of Plicea. Every block of code that begins with the path of a file is a whole file of a working tool: a designer that keeps a list of entries, as `tool_builder_start_code` writes one.
 
 Work in this order:
 
-1. Say what the tool is with `set_details` and `set_applies`: its name, its id, its version, whether it is a diagram, a designer, an editor or none of them, and the files, the folder or the items it applies to. Name the tools and libraries it is made with using `set_need`.
-2. Write its first files with `start_code`, or begin from a tool there is with `copy_tool`. What this makes already opens, saves, undoes, is shared and can be used by the agent.
-3. Look up what you want to call with `find_api`, and how others did it with `read_source`. Never guess a name.
-4. Write the code with `write_files` and `change_file`, a small step at a time: the document first, then its changes, its findings, its page, its agent functions, its tests and its examples.
-5. Run `check` after each step, `run_tests` once that is clean, and `try_out` to see what an agent sees and what a function does.
-6. Put it in the running Plicea with `load`. Its items open in it at once, and a next `load` takes the place of the one before.
+1. Say what the tool is with `tool_builder_set_details` and `tool_builder_set_applies`: its name, its id, its version, whether it is a diagram, a designer, an editor or none of them, and the files, the folder or the items it applies to. Name the tools and libraries it is made with using `tool_builder_set_need`.
+2. Write its first files with `tool_builder_start_code`, or begin from a tool there is with `tool_builder_copy_tool`. What this makes already opens, saves, undoes, is shared and can be used by the agent.
+3. Look up what you want to call with `tool_builder_find_api`, and how others did it with `tool_builder_read_source`. Never guess a name.
+4. Write the code with `tool_builder_write_files` and `tool_builder_change_file`, a small step at a time: the document first, then its changes, its findings, its page, its agent functions, its tests and its examples.
+5. Run `tool_builder_check` after each step, `tool_builder_run_tests` once that is clean, and `tool_builder_try_out` to see what an agent sees and what a function does.
+6. Put it in the running Plicea with `tool_builder_load`. Its items open in it at once, and a next `tool_builder_load` takes the place of the one before.
 
-`state` says at any time how far the tool is and what it lacks.
+`tool_builder_state` says at any time how far the tool is and what it lacks.
 
 ## The files of a tool
 
@@ -40,20 +40,20 @@ The code of a tool is in `<tool>/<version>/` beside its `.adpt` file. A file is 
 | `settings-schema.json` | The JSON Schema of the settings an item keeps in its `.adp` |
 | `public.ts`, `client/public.ts`, `service/public.ts` | What other tools may take of it, on both sides, on the page alone, and in the service alone |
 | `docs/readme.md` | What the tool is for, for the person who uses it |
-| `examples/` | Files of the tool: `run_tests` opens each and holds that nothing is wrong with it |
+| `examples/` | Files of the tool: `tool_builder_run_tests` opens each and holds that nothing is wrong with it |
 | `tests/*.test.ts` | Its tests |
 
 Three sides read these files. The page takes `client/`, the service takes `service/`, and both take what is beside them. So a file under `client/` never imports one under `service/`, and a file both read touches neither the page (`document`, `window`) nor the computer (`node:fs`).
 
 ## Imports and where code comes from
 
-The code is written as if the tool stood in `src/tools/<set>/<tool>/<version>/` of Plicea's sources. The core is `src/core/`, so from `document.ts` it is `../../../../core/`, from `client/view.ts` it is `../../../../../core/` and from `service/agent/agent.ts` it is `../../../../../../core/`. Another tool is `../../../<set>/<tool>/<version>/` from the root of the tool, a folder higher from a deeper file. `find_api` gives the line to write as seen from a file in a folder of the tool, and says which tool to name among the needs.
+The code is written as if the tool stood in `src/tools/<set>/<tool>/<version>/` of Plicea's sources. The core is `src/core/`, so from `document.ts` it is `../../../../core/`, from `client/view.ts` it is `../../../../../core/` and from `service/agent/agent.ts` it is `../../../../../../core/`. Another tool is `../../../<set>/<tool>/<version>/` from the root of the tool, a folder higher from a deeper file. `tool_builder_find_api` gives the line to write as seen from a file in a folder of the tool, and says which tool to name among the needs.
 
 What may be imported:
 
-- The core: anything `find_api` finds. On the page that is above all the tool kit, `core/client/common/tool/kit`; in the service the agent kit, `core/platform/service/agent-kit`; on both sides `core/platform/`.
+- The core: anything `tool_builder_find_api` finds. On the page that is above all the tool kit, `core/client/common/tool/kit`; in the service the agent kit, `core/platform/service/agent-kit`; on both sides `core/platform/`.
 - Another tool: only its `public.ts`, `client/public.ts`, `service/public.ts` and `disk/public.ts`, and only of a tool that is named among the needs.
-- The npm packages Plicea lends: `preact`, `preact/hooks`, `yaml`, `parse5`, `saxes`, `@babel/parser`, `@etalii/lark` and the Markdown readers of mdast. No other package of npm can be used; `check` says so.
+- The npm packages Plicea lends: `preact`, `preact/hooks`, `yaml`, `parse5`, `saxes`, `@babel/parser`, `@etalii/lark` and the Markdown readers of mdast. No other package of npm can be used; `tool_builder_check` says so.
 
 A `.tsx` holds what is drawn and nothing else; what it works out is in the `.ts` of the same name. An import of a type is `import type`. A file imports a `.tsx` with its ending.
 
@@ -318,7 +318,7 @@ What the host of a call offers (`ToolServiceHost` in `src/core/platform/service/
 - `write(label, texts)` writes files of the project as one step of Undo; a text that is `null` takes the file away.
 - `setting(key)` and `secret(key)` are the settings of the tool; a secret never leaves the service.
 - `kept(name)` and `keep(name, text)` hold what the tool keeps for a person outside the project.
-- `io(tool)` runs a command or reaches the network, for a tool that says so with `set_reaches`, and only on a person's own computer: ask `offered` first, and say in a sentence where it cannot be done.
+- `io(tool)` runs a command or reaches the network, for a tool that says so with `tool_builder_set_reaches`, and only on a person's own computer: ask `offered` first, and say in a sentence where it cannot be done.
 - `push(topic, body)` tells the open pages, which hear it with `host.service.on(type, topic, run)`.
 - `worker.ask(tool, asked, { timeoutMs })` has the worker of a tool, by its id, do what takes long.
 
@@ -353,14 +353,14 @@ export const work: ToolWork = {
 
 ## Calling other tools and libraries
 
-A library is a tool that other tools take code of. `list_tools` with the word `library` lists them, and `find_api` with `of` lists what one offers. To use one:
+A library is a tool that other tools take code of. `tool_builder_list_tools` with the word `library` lists them, and `tool_builder_find_api` with `of` lists what one offers. To use one:
 
-1. Name it among the needs: `set_need` with its id. Without that, `check` refuses the import.
+1. Name it among the needs: `tool_builder_set_need` with its id. Without that, `tool_builder_check` refuses the import.
 2. Import from its public file. `public.ts` is for both sides, `client/public.ts` for the page alone, `service/public.ts` for the service alone.
 
 Service code of a tool never imports the `service/public.ts` of a tool that is not one of the IDE's: a page loads the service code too, and lends it no such file. Take its `public.ts`.
 
-This reads TOML with the TOML library, which `set_need` with `library-toml` allows:
+This reads TOML with the TOML library, which `tool_builder_set_need` with `library-toml` allows:
 
 ```ts
 // model/toml.ts
@@ -407,7 +407,7 @@ A tool can keep its document in a file inside a folder, which is then the item: 
 
 ## Tests, test data and examples
 
-`run_tests` runs `tests/*.test.ts` and reads every file of the tool under `examples/`. A test is written with `node:test` and `node:assert/strict`, and has no page and no computer: it tests the document, its changes, its findings, the functions of the agent, and what the page works out in its `.ts` files.
+`tool_builder_run_tests` runs `tests/*.test.ts` and reads every file of the tool under `examples/`. A test is written with `node:test` and `node:assert/strict`, and has no page and no computer: it tests the document, its changes, its findings, the functions of the agent, and what the page works out in its `.ts` files.
 
 Good test data has what goes wrong in practice: an empty document, a long one, a name with quotes, accents and another script, two parts with the same name, a reference to a part that is gone, and a file a person wrote by hand. Put files in `examples/` that a person learns the tool from, with realistic content: each is opened, checked, and written back and read again.
 
@@ -429,27 +429,27 @@ test('the tables of a TOML text are named', () => {
 });
 ```
 
-`try_out` opens a file of the tool as Plicea does, says what the agent would read, and runs one function on it without changing the file. Use it for each function you write.
+`tool_builder_try_out` opens a file of the tool as Plicea does, says what the agent would read, and runs one function on it without changing the file. Use it for each function you write.
 
 ## Versions, copies and derived tools
 
 A version of a tool is a folder of its own, `<tool>/<version>/`, and an older version stays as it was.
 
-- `new_version` copies the code to the next version and moves the `.adpt` file to it. What changes the file of a document reads the old form as well: a person's files are never left unread.
-- `copy_tool` with `as: "derived"` makes a tool of its own from one Plicea comes with, under the id, the name and the endings of the `.adpt` file. It lists what still mentions the old name.
-- `copy_tool` with `as: "version"` makes a new version of a tool Plicea comes with. Once it is loaded it takes the place of the one Plicea has, and `unload` brings that one back.
+- `tool_builder_new_version` copies the code to the next version and moves the `.adpt` file to it. What changes the file of a document reads the old form as well: a person's files are never left unread.
+- `tool_builder_copy_tool` with `as: "derived"` makes a tool of its own from one Plicea comes with, under the id, the name and the endings of the `.adpt` file. It lists what still mentions the old name.
+- `tool_builder_copy_tool` with `as: "version"` makes a new version of a tool Plicea comes with. Once it is loaded it takes the place of the one Plicea has, and `tool_builder_unload` brings that one back.
 
 A version is `0.0.1` or `0.1.0-preview.1`. Raise the last number for a correction, the middle one for something new, and the first one where files or public code of the version before no longer fit.
 
 ## Loading into the running Plicea
 
-`load` checks and builds the tool and puts it in the Plicea that runs, without a restart; open pages draw again with it. `unload` takes it out. After a change of the code, `load` again: the version that ran is taken out first.
+`tool_builder_load` checks and builds the tool and puts it in the Plicea that runs, without a restart; open pages draw again with it. `tool_builder_unload` takes it out. After a change of the code, `tool_builder_load` again: the version that ran is taken out first.
 
 - It works in the program on a person's own computer. The online version of Plicea edits, checks and builds a tool and runs none, because a browser runs no code a page made.
 - The code of a tool runs with the rights of the person who started Plicea, so nothing of it runs before a person has said in the Tool builder that the project is trusted. An agent cannot say that: ask the person.
 - A tool that is loaded is there in every project of that Plicea until it is unloaded.
 
-`build` with `keep` writes the package into `dist/<tool>@<version>/` beside the `.adpt` file, from where it can be given to others: a person adds the folder that holds such packages on Settings > Tools, and every project of their Plicea has the tool.
+`tool_builder_build` with `keep` writes the package into `dist/<tool>@<version>/` beside the `.adpt` file, from where it can be given to others: a person adds the folder that holds such packages on Settings > Tools, and every project of their Plicea has the tool.
 
 ## The readme
 

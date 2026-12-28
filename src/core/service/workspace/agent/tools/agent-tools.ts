@@ -86,6 +86,8 @@ export async function agentTools(
   /* whether the model may read the web with Anthropic's web fetch (Settings › Agent › Web fetch): it is then offered
      the check of a download (downloads.ts), which it must call for each one */
   webFetch = false,
+  /* the items at hand beside it: those added to the conversation or changed in it (atHandIn) */
+  atHand: readonly string[] = [],
 ): Promise<AgentTools> {
   const forms = agentForms().map(([, form]) => form);
   let calls = 0;
@@ -180,9 +182,10 @@ export async function agentTools(
       };
     },
   };
-  /* the tool of the document in focus, whose functions are always shown; another's a model may have to look for */
-  const focused = aboutId ? opened.disk.node(aboutId) : undefined;
-  const focusedForm = focused && formOf(opened, focused);
+  /* the tools of the document in focus and of those at hand, whose functions are always shown; another's a model may
+     have to look for */
+  const near = [aboutId, ...atHand].flatMap(id => opened.disk.node(id) ?? []);
+  const nearForms = new Set(near.map(node => formOf(opened, node)));
   /* a function whose parameters a model's API would refuse is left out, so that it does not stop the agent; Problems
      says which (schemas.ts, stores/status.ts) */
   const own: AgentTool[] = forms.flatMap(form =>
@@ -194,7 +197,7 @@ export async function agentTools(
         title: one.meta?.title,
         effect: one.meta?.effect,
         family: form.name,
-        deferrable: form !== focusedForm,
+        deferrable: !nearForms.has(form),
         parameters: {
           type: 'object',
           properties: { item: ITEM, ...one.parameters.properties },
@@ -243,7 +246,7 @@ export async function agentTools(
   const called = callTools(
     opened.disk,
     (node, kind) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, kind, false, nextCall()),
-    focused && toolOf(kindOf(opened, focused)),
+    near.map(node => toolOf(kindOf(opened, node))),
     (description, meta) => toldOf(description, meta, true),
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
@@ -301,7 +304,12 @@ export async function agentTools(
     run: async (name, args) => {
       const tool = tools.find(one => one.name === name);
       if (!tool) {
-        return { said: `There is no function called ${name}.`, failed: true };
+        /* a guide or a model may leave out the tool a function's name begins with */
+        const meant = tools.filter(one => one.name.endsWith(`_${name}`)).map(one => one.name);
+        return {
+          said: `There is no function called ${name}.${meant.length ? ` There is ${meant.slice(0, 5).join(', ')}.` : ''}`,
+          failed: true,
+        };
       }
       const wrong = wrongArgs(tool.parameters, args);
       if (wrong) {
@@ -315,6 +323,12 @@ export async function agentTools(
     },
   };
 }
+
+/** The items at hand in a conversation, by their ids: those the person added to it with @, and those that were changed in
+    it, so that a question that goes on with a document finds the functions of its tool shown, whatever is in focus. */
+export const atHandIn = (conversation: Conversation): string[] => [
+  ...new Set(conversation.messages.flatMap(one => [...one.itemIds, ...one.mentions.map(each => each.itemId)])),
+];
 
 /** What the person added to a conversation with @, in any of its questions, for the context the agent is given: each
     document by its name and id, and each item by its name, its document and its key there. Nothing where nothing was. */

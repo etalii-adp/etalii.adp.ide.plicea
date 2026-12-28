@@ -91,9 +91,9 @@ export function standingSaid(standing: Standing): string {
     loadedSaid(standing.loaded),
     runs
       ? trusted
-        ? 'Its code may run here: run_tests, try_out and load work.'
-        : 'Its code may not run here until a person presses Trust Project on the page of this .adpt file: only check and build work until then.'
-      : 'This is the online version, which runs no code of a project: check and build work, and run_tests, try_out and load need the program on a computer.',
+        ? 'Its code may run here: tool_builder_run_tests, tool_builder_try_out and tool_builder_load work.'
+        : 'Its code may not run here until a person presses Trust Project on the page of this .adpt file: only tool_builder_check and tool_builder_build work until then.'
+      : 'This is the online version, which runs no code of a project: tool_builder_check and tool_builder_build work, and tool_builder_run_tests, tool_builder_try_out and tool_builder_load need the program on a computer.',
   ].join('\n\n');
 }
 

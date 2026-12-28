@@ -43,3 +43,14 @@ export function headOf(came: Came): string {
     }
   }
 }
+/** Whether nothing went wrong in it: a warning is nothing that went wrong. */
+export function isFine(came: Came): boolean {
+  switch (came.did) {
+    case 'run_tests':
+      return came.is.tests.every(one => one.failed === undefined);
+    case 'try_out':
+      return came.is.steps.every(one => one.fine);
+    default:
+      return came.is.findings.every(one => one.severity !== 'error');
+  }
+}

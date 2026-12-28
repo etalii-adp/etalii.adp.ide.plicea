@@ -68,7 +68,9 @@ export function readOf(known: Plicea, path: string, from = 1, count = MOST_LINES
   const at = path.replace(/^\/+/, '');
   const text = known.files[at] ?? known.files[`${at}.ts`] ?? known.files[`${at}.tsx`];
   if (text === undefined) {
-    throw new Error(`Plicea's sources have no file ${at}. Look for it with list_sources or find_api.`);
+    throw new Error(
+      `Plicea's sources have no file ${at}. Look for it with tool_builder_list_sources or tool_builder_find_api.`,
+    );
   }
   const lines = text.split('\n');
   const shown = lines.slice(from - 1, from - 1 + Math.min(count, MOST_LINES));
@@ -188,7 +190,7 @@ export function found(known: Plicea, words: string, tool = ''): string {
   });
   const best = scored.sort((one, other) => other.score - one.score).slice(0, MOST_FOUND);
   if (!best.length) {
-    return `Nothing Plicea offers a tool is about ${words}. Try other words, or read a tool that does it with list_tools and read_source.`;
+    return `Nothing Plicea offers a tool is about ${words}. Try other words, or read a tool that does it with tool_builder_list_tools and tool_builder_read_source.`;
   }
   const more = scored.length - best.length;
   return `${best
