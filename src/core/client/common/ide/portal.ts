@@ -20,9 +20,9 @@ export interface LoadedFiles {
   readonly client: string;
   readonly style: string;
   /* what its code takes of what the page lends (src/core/loader/loaded.ts), where its package says so */
-  readonly clientImports?: LentImports;
+  readonly clientImports?: LentImports | undefined;
   /* what its package holds, as a hash of its files: another where the package changed at the same version */
-  readonly hash?: string;
+  readonly hash?: string | undefined;
 }
 
 export interface Portal {

@@ -25,7 +25,7 @@ export interface Setting {
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
   /* the tag of the row's tool, as "showcase", and what the dialog says of it in a tooltip */
-  readonly tag?: Tag;
+  readonly tag?: Tag | undefined;
   /* what the row's tool is found by, which the Structured view of Tools shows */
   readonly foundBy?: FoundBy;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */

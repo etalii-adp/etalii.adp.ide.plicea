@@ -74,7 +74,7 @@ export function useMindMap({
   const shared = together?.presence() ?? null;
   /* the node that is dragged among its siblings and the place it is at, for the document it was dragged on, and the node
      it goes under where it is let go now, by its path as the dragged map is drawn */
-  const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string } | null>(null);
+  const [dragging, drag] = useState<{ path: string; to: number; of: object; onto?: string | undefined } | null>(null);
   /* the node whose text is typed in place */
   const { renaming, rename, renamingNow } = useRenaming({ renaming: naming, rename: name });
   /* the marked node takes the focus once it is drawn, after a key or the menu changed what is marked */

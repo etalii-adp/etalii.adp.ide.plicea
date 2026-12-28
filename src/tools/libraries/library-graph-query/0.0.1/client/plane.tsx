@@ -25,10 +25,10 @@ export const Plane = (props: {
   graph: ReadGraph;
   types: Types;
   layout: GraphLayout;
-  moved?: Readonly<Record<string, { x: number; y: number }>>;
+  moved?: Readonly<Record<string, { x: number; y: number }>> | undefined;
   picked: string;
   pick: (id: string) => void;
-  move?: (id: string, to: { x: number; y: number }) => void;
+  move?: ((id: string, to: { x: number; y: number }) => void) | undefined;
 }): VNode => {
   const { at, width, height, named, graph, types, picked, pick, move } = usePlane(props);
 

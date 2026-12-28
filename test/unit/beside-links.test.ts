@@ -3,7 +3,7 @@
    project is, in the files where they are; git is asked of each such folder as a root of its own, and what is changed
    there is committed, shelved, ignored and compared in the repository the folder is in, and in no other. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises';
@@ -163,8 +163,14 @@ test('git is asked of the repository beside the project as a root of its own, an
   await call(Solution.method.add, { projectId, parentId: 'shel0000', kind: 'doc' });
   const now = await roots();
   assert.deepEqual(now.own, ['modified about.md of read0000']);
-  assert.ok(now.lgar0000.includes('modified tools.md of tool0000'), now.lgar0000.join('\n'));
-  assert.ok(now.lgar0000.includes('modified .adp of shel0000'), now.lgar0000.join('\n'));
+  assert.ok(
+    present(now.lgar0000, 'now.lgar0000').includes('modified tools.md of tool0000'),
+    present(now.lgar0000, 'now.lgar0000').join('\n'),
+  );
+  assert.ok(
+    present(now.lgar0000, 'now.lgar0000').includes('modified .adp of shel0000'),
+    present(now.lgar0000, 'now.lgar0000').join('\n'),
+  );
 
   /* what is another in a file is read from the repository it is in */
   const diff = await call(Git.method.diff, {
@@ -196,7 +202,7 @@ test('git is asked of the repository beside the project as a root of its own, an
     log.commits.map(one => one.message),
     ['Our tools', 'As it was written'],
   );
-  const shown = await call(Git.method.readCommit, { projectId, root: 'lgar0000', hash: log.commits[0].hash });
+  const shown = await call(Git.method.readCommit, { projectId, root: 'lgar0000', hash: nth(log.commits, 0).hash });
   assert.deepEqual(
     shown.files.map(file => [file.path, file.itemId]),
     [['garage/tools.md', 'tool0000']],
@@ -227,7 +233,7 @@ test('rolling back, shelving, ignoring and branching are of the repository the f
   await text('tool0000', '# Other tools\n');
   await call(Git.method.shelve, { projectId, root, name: 'Tools', files: [{ itemId: 'tool0000' }] });
   assert.equal(await readFile(join(garage, 'tools.md'), 'utf8'), '# Tools\n');
-  const [shelved] = (await call(Git.method.readShelf, { projectId })).shelved;
+  const [shelved] = leading((await call(Git.method.readShelf, { projectId })).shelved, 1);
   /* it comes back where it was, whichever root the call names */
   await call(Git.method.unshelve, { projectId, id: shelved.id });
   assert.equal(await readFile(join(garage, 'tools.md'), 'utf8'), '# Other tools\n');

@@ -23,6 +23,7 @@ import { NOTE_COLOURS, calledOf, drawnAs } from '../operations';
 import { shortName } from '../source';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { Badge, Formed, Members } from './members.tsx';
+import { nth } from '../../../../../core/platform/present';
 
 export const Structure = (
   props: Shown<StructureDocument> & { together: Together; language: StructureLanguage },
@@ -144,7 +145,7 @@ export const Structure = (
     const box = one.is === 'note' ? boxes.get(one.id) : undefined;
     return one.is === 'note' && box ? [{ note: one, ...box }] : [];
   });
-  const selected = selecting.ids.length === 1 ? curves.get(selecting.ids[0]) : undefined;
+  const selected = selecting.ids.length === 1 ? curves.get(nth(selecting.ids, 0)) : undefined;
   const empty = !doc.elements.length;
   return (
     <div
@@ -292,7 +293,7 @@ export const Structure = (
               <div
                 class="ns-ends"
                 onPointerDown={event => {
-                  s.pressEnd(event, selecting.ids[0]);
+                  s.pressEnd(event, nth(selecting.ids, 0));
                 }}
               >
                 <ArrowEnds ends={[selected.start, selected.end]} />

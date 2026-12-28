@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { type KernelWire, made, remoteKernel, type WireMessage } from '../remote';
 import { applied, NOTHING_RAN, type OutputMessage } from '../protocol';
 import type { KernelSpec } from '../kernel';
+import { nth } from '../../../../../core/platform/present';
 
 const SPEC: KernelSpec = { name: 'python3', display: 'Python 3 (on this computer)', language: 'python', way: 'local' };
 
@@ -83,8 +84,8 @@ test('a run ends with its reply and the idle after it, its stream and result as 
     ['stream', 'execute_result'],
   );
   assert.equal(remote.status(), 'idle');
-  assert.equal(kernel.sent[0].header.msg_type, 'execute_request');
-  assert.equal(kernel.sent[0].channel, 'shell');
+  assert.equal(nth(kernel.sent, 0).header.msg_type, 'execute_request');
+  assert.equal(nth(kernel.sent, 0).channel, 'shell');
 });
 
 test('an error is a run that failed, with its traceback as an output', async () => {

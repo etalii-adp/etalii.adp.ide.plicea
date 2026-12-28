@@ -23,17 +23,17 @@ export interface Output {
   readonly key: string;
   readonly title: string;
   /* the run the service writes, once it told of it */
-  readonly id?: string;
+  readonly id?: string | undefined;
   readonly state: ConsoleState;
-  readonly code?: number;
-  readonly place?: ConsolePlace;
+  readonly code?: number | undefined;
+  readonly place?: ConsolePlace | undefined;
   readonly blocks: readonly Block[];
   /* the lines written in all */
   readonly written: number;
   readonly pinned: boolean;
   /* does it again, and stops it, where this page can */
-  readonly again?: () => void;
-  readonly stop?: () => void;
+  readonly again?: (() => void) | undefined;
+  readonly stop?: (() => void) | undefined;
 }
 /** Tabs that stand in one row, and the one that shows. */
 export interface Pane {
@@ -141,7 +141,7 @@ export function begin(
   item: Pick<Item, 'id' | 'name'>,
   key: string,
   label: string,
-  does: { readonly again?: () => void; readonly stop?: () => void; readonly quiet?: boolean } = {},
+  does: { readonly again?: (() => void) | undefined; readonly stop?: () => void; readonly quiet?: boolean } = {},
 ): number | undefined {
   const reach = page();
   if (!reach) {

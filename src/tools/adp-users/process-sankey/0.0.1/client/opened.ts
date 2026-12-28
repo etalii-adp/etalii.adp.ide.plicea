@@ -38,6 +38,7 @@ import {
 } from './operations';
 import { colourRows, diagramGroup, setColour, setText } from './diagram-group';
 import { laidOut } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({
@@ -89,7 +90,7 @@ export const viewWith = ({
           }
           const end = (key: 'from' | 'to', id: string): void =>
             void change(doc => {
-              const one = doc.flows[at];
+              const one = nth(doc.flows, at);
               const [from, to] = key === 'from' ? [id, one.to] : [one.from, id];
               if (
                 id === one[key] ||
@@ -138,9 +139,9 @@ export const viewWith = ({
                         void change(doc => {
                           const number = Number(value);
                           if (value.trim() === '') {
-                            delete doc.flows[at].value;
+                            delete nth(doc.flows, at).value;
                           } else if (Number.isFinite(number) && number >= 0) {
-                            doc.flows[at].value = number;
+                            nth(doc.flows, at).value = number;
                           }
                         }),
                       locked,
@@ -155,9 +156,9 @@ export const viewWith = ({
                         void change(doc => {
                           const number = Number(value);
                           if (value.trim() === '') {
-                            delete doc.flows[at].step;
+                            delete nth(doc.flows, at).step;
                           } else if (Number.isFinite(number) && number > 0) {
-                            doc.flows[at].step = number;
+                            nth(doc.flows, at).step = number;
                           }
                         }),
                       locked,
@@ -168,7 +169,7 @@ export const viewWith = ({
                     flow.color,
                     colour =>
                       change(doc => {
-                        setColour(doc.flows[at], colour);
+                        setColour(nth(doc.flows, at), colour);
                       }),
                     locked,
                     'Of its node',
@@ -179,7 +180,7 @@ export const viewWith = ({
                       flow.description ?? '',
                       text =>
                         void change(doc => {
-                          setText(doc.flows[at], 'description', text);
+                          setText(nth(doc.flows, at), 'description', text);
                         }),
                       locked,
                       true,
@@ -270,7 +271,7 @@ export const viewWith = ({
                   'Name',
                   typed(
                     node.name,
-                    name => void change(doc => void (doc.nodes[at].name = name.trim() || doc.nodes[at].name)),
+                    name => void change(doc => void (nth(doc.nodes, at).name = name.trim() || nth(doc.nodes, at).name)),
                     locked,
                   ),
                 ],
@@ -278,7 +279,7 @@ export const viewWith = ({
                   node.color,
                   colour =>
                     change(doc => {
-                      setColour(doc.nodes[at], colour);
+                      setColour(nth(doc.nodes, at), colour);
                     }),
                   locked,
                   'Grey',
@@ -289,7 +290,7 @@ export const viewWith = ({
                     node.note ?? '',
                     text =>
                       void change(doc => {
-                        setText(doc.nodes[at], 'note', text);
+                        setText(nth(doc.nodes, at), 'note', text);
                       }),
                     locked,
                   ),
@@ -301,7 +302,7 @@ export const viewWith = ({
                       node.format ?? '',
                       text =>
                         void change(doc => {
-                          setText(doc.nodes[at], 'format', text);
+                          setText(nth(doc.nodes, at), 'format', text);
                         }),
                       locked,
                     ),
@@ -319,9 +320,9 @@ export const viewWith = ({
                     to =>
                       void change(doc => {
                         if (to) {
-                          doc.nodes[at].column = Number(to);
+                          nth(doc.nodes, at).column = Number(to);
                         } else {
-                          delete doc.nodes[at].column;
+                          delete nth(doc.nodes, at).column;
                         }
                       }),
                     locked,
@@ -333,7 +334,7 @@ export const viewWith = ({
                     node.description ?? '',
                     text =>
                       void change(doc => {
-                        setText(doc.nodes[at], 'description', text);
+                        setText(nth(doc.nodes, at), 'description', text);
                       }),
                     locked,
                     true,
@@ -346,7 +347,7 @@ export const viewWith = ({
               ],
             ],
             ['Flows', [flowRow('Flows to', true), flowRow('Flows from', false)]],
-            host.properties.leads(node.link, sheets, (doc, link) => void (doc.nodes[at].link = link)),
+            host.properties.leads(node.link, sheets, (doc, link) => void (nth(doc.nodes, at).link = link)),
             diagramGroup(doc, sheets),
             removes(
               going ? `node and its ${going === 1 ? 'flow' : `${going} flows`}` : 'node',

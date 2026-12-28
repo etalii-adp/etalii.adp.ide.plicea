@@ -201,10 +201,10 @@ export interface MapShown extends Shown<MapDocument> {
   layers: readonly ReadLayer[];
   where: MapAt | null;
   remember: (where: MapAt | null) => void;
-  edit?: MapEdit;
+  edit?: MapEdit | undefined;
   base: BaseLayer;
   /* what is wrong with the base layer the map view chose, which the Problems list */
-  baseWrong?: string;
+  baseWrong?: string | undefined;
   chooseBase: (x: number, y: number) => void;
   /* what the map shows of the others while it is shared (spec 102), and its context menu */
   together?: MapTogether;

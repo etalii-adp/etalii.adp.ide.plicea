@@ -11,6 +11,7 @@ import { readPageHtml } from '../disk/html';
 import { readSettings, writeSettings, type SectionLine } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { sectionIdOf } from '../document';
 import { newExampleFile } from '../disk/starter';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const A = '0c5f1d3e8a9b47d2a6e0f1b2c';
 const HEADER = '<section id="header"><div class="b-nav"><b>Atlas Energy</b><span>Home</span></div></section>';
@@ -59,7 +60,7 @@ test('a page is its sections in the order of page.html, each with what its line 
   /* the order of the lines says nothing */
   assert.deepEqual(made(html, { ...adp, sections: [...lines].reverse() }), { page });
   /* a section that is moved in page.html keeps its line */
-  const moved = made([html[2], html[0], html[1], html[3]], adp);
+  const moved = made([nth(html, 2), nth(html, 0), nth(html, 1), nth(html, 3)], adp);
   assert.ok('page' in moved);
   assert.deepEqual(
     moved.page.sections.map(section => section.name),
@@ -88,7 +89,7 @@ test('a line that names a section page.html does not hold is an error that names
   assert.deepEqual(made(html.slice(0, 2), adp), {
     error: 'portal/pages/home/.adp names the section "map", which portal/pages/home/page.html does not hold.',
   });
-  assert.deepEqual(made([], { sections: [lines[2]] }), {
+  assert.deepEqual(made([], { sections: [nth(lines, 2)] }), {
     error: 'portal/pages/home/.adp names the section "hero", which portal/pages/home/page.html does not hold.',
   });
 });
@@ -298,7 +299,7 @@ test('each web page of the examples is its three files: written again from what 
     }
   }
   const pages = Object.keys(examples).filter(
-    path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(examples[path]),
+    path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(present(examples[path], 'examples[path]')),
   );
   assert.deepEqual(pages.map(path => path.split('/').at(-2)).sort(), [
     'admin-console',
@@ -314,8 +315,11 @@ test('each web page of the examples is its three files: written again from what 
   let lines = 0;
   for (const path of pages) {
     const folder = path.slice(0, -'/.adp'.length);
-    const [kept, css] = [examples[`${folder}/${PAGE_HTML}`], examples[`${folder}/${PAGE_CSS}`]];
-    const settings = readSettings(examples[path]);
+    const [kept, css] = [
+      present(examples[`${folder}/${PAGE_HTML}`], 'examples[`${folder}/${PAGE_HTML}`]'),
+      present(examples[`${folder}/${PAGE_CSS}`], 'examples[`${folder}/${PAGE_CSS}`]'),
+    ];
+    const settings = readSettings(present(examples[path], 'examples[path]'));
     assert.ok('settings' in settings, folder);
     const html = readPageHtml(kept);
     assert.ok('sections' in html, folder);
@@ -351,7 +355,8 @@ test('each web page of the examples is its three files: written again from what 
     }
     assert.equal(examples[`${folder}/page.ded`], undefined, `${folder} still has a page.ded`);
     /* an inline style is there only where it is what the section shows: how high a bar is */
-    for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) {
+    for (const found of kept.matchAll(/ style="([^"]*)"/g)) {
+      const [, style] = leading(found, 2);
       assert.match(style, /^height:\d+%$/, folder);
     }
   }

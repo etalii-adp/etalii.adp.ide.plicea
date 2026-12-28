@@ -60,7 +60,7 @@ import { FILES_AT_ONCE } from '../../../../../../core/storage/changes';
 import { sameText } from '../../../../../../core/platform/same-text';
 import { Git, GitTabs, UpdateTab } from './git-window.tsx';
 import { commitKey, graphOf, labelsOf } from '../git-graph';
-import { present, nonEmpty } from '../../../../../../core/platform/present';
+import { leading, nonEmpty, present } from '../../../../../../core/platform/present';
 
 /* which tab of the tool window shows; "Update Info" is there once an update brought something in, and a comparison
    once a branch was put beside what is checked out */
@@ -201,9 +201,9 @@ function readDetails(hash: string, root: string): void {
 /* a commit as its details show it: as it was read by itself, and until then as the log has it */
 function shownOf(commit: Listed, root: string, now: Date): CommitShown {
   const read = details?.hash === commit.hash && detailsIn === root ? details : null;
-  const [subject, ...rest] = (read?.message ?? commit.message).split('\n');
+  const [subject, ...rest] = leading((read?.message ?? commit.message).split('\n'), 1);
   const groups: Array<{
-    item?: Commit['touched'][number]['item'];
+    item?: Commit['touched'][number]['item'] | undefined;
     vcs: Vcs;
     files: Array<CommitShown['groups'][number]['files'][number]>;
   }> = [];

@@ -22,13 +22,13 @@ export interface Finding {
   readonly severity: 'error' | 'warning';
   readonly message: string;
   /* the cell it is in, by its place (from 0) and id */
-  readonly cell?: { readonly index: number; readonly id?: string };
+  readonly cell?: { readonly index: number; readonly id?: string } | undefined;
   readonly path: string;
   readonly line: number;
   readonly column: number;
   /* the schema's own keyword and words, for the details */
   readonly schema?: string;
-  readonly fix?: Fix;
+  readonly fix?: Fix | undefined;
 }
 
 export const SCHEMAS: Readonly<Record<number, Schema>> = { 0: v40, 1: v41, 2: v42, 3: v43, 4: v44, 5: v45 };

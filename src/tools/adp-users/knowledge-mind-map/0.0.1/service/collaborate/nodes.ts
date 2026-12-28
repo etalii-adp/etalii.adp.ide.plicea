@@ -9,16 +9,16 @@
    the map's own text mode is one object, by the id _map. Nothing here draws. */
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { newShortGuid } from '../../../../../../core/platform/ids';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { knownAs } from '../../../../../../core/platform/fields';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {
   id?: string;
   text: string;
-  note?: string;
-  link?: string;
-  colour?: string;
+  note?: string | undefined;
+  link?: string | undefined;
+  colour?: string | undefined;
   folded?: boolean;
   mode?: TextMode;
   children?: MindTreeNode[];
@@ -243,7 +243,7 @@ export function settledNodes(document: MindShared): MindShared {
       continue;
     }
     const ring = seen.slice(seen.indexOf(at));
-    const least = ring.reduce((one, other) => (other.id < one.id ? other : one), ring[0]);
+    const least = ring.reduce((one, other) => (other.id < one.id ? other : one), nth(ring, 0));
     const rescued: MindObject = { ...least, parent: root.id };
     objects = objects.map(one => (one === least ? rescued : one));
     byId.set(least.id, rescued);

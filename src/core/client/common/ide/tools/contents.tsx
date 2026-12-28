@@ -4,6 +4,7 @@ import { ico } from '../../symbols';
 import { iconColour, KINDS } from '../kinds';
 import type { Item } from '../types';
 import { icon, git } from './contents-shared';
+import { present } from '../../../../platform/present';
 
 /* selected is the selected item, whose row is marked when it is among them; open gets the
    item of the row that was clicked */
@@ -42,7 +43,7 @@ export const Contents = ({
                 {ico(icon(row), 'c-' + iconColour(row))}
                 {row.name}
               </td>
-              <td class="wait">{row.entries ? 'Folder' : KINDS[row.kind].label}</td>
+              <td class="wait">{row.entries ? 'Folder' : present(KINDS[row.kind], 'KINDS[row.kind]').label}</td>
               <td class="mono wait">{row.id}</td>
               <td class="wait">
                 {row.entries ? row.entries.length : row.children ? (row.childCount ?? row.children.length) : ''}

@@ -79,26 +79,26 @@ export interface AgentFile {
 export interface AgentDone<D> {
   readonly said: string;
   readonly file?: AgentFile;
-  readonly document?: D;
+  readonly document?: D | undefined;
   /* the text the file beside the document has from now on (AgentForm.beside), made where it is not there; both files are
      one step of Undo */
   readonly beside?: string;
-  readonly label?: string;
+  readonly label?: string | undefined;
 }
 
 /** What a function is told of the document beside it: the keys of its entry in the .adp of its level (as the symbol set
     of NATO Vector Graphics data), and its tool's settings as the project's, the workspace's and the host's levels say
     them (a person's own level is not among them, as for the checks). */
 export interface AgentContext {
-  readonly keys?: Readonly<Record<string, string>>;
-  readonly settings?: Readonly<Record<string, unknown>>;
+  readonly keys?: Readonly<Record<string, string>> | undefined;
+  readonly settings?: Readonly<Record<string, unknown>> | undefined;
   /* what the tool's service kept for the person the agent works for (src/core/platform/service/tool-service.ts), by the names
      the function's keeps asks for; null where nothing is kept under a name (etalii.adp spec 119) */
-  readonly kept?: Readonly<Record<string, string | null>>;
+  readonly kept?: Readonly<Record<string, string | null>> | undefined;
   /* the name of the file the document is kept in, and the text of the file beside it where the form keeps one
      (AgentForm.beside); no text where that file is not there */
   readonly file?: string;
-  readonly beside?: string;
+  readonly beside?: string | undefined;
   /* what the function's prepares made ready before it ran */
   readonly prepared?: unknown;
 }

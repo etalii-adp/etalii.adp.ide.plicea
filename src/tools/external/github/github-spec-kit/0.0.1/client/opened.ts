@@ -162,13 +162,13 @@ export interface Read {
 /* where the designer is: which view, which feature and tab, and the filters a person set */
 export interface Look {
   view: 'overview' | 'features' | 'tasks' | 'constitution';
-  feature?: string;
+  feature?: string | undefined;
   tab?: Tab;
   /* the file of a tab of several, or of the constitution's documents */
-  file?: string;
+  file?: string | undefined;
   /* whether a tab shows its file as text, and the line marked in it */
   source?: boolean;
-  line?: number;
+  line?: number | undefined;
   search: string;
   stage: Stage | '';
   hideDone: boolean;

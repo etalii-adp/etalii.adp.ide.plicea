@@ -1,5 +1,5 @@
 import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from '../document';
-import { allowed, type LineLook, type Look, type TextLook } from './operations/shapes';
+import { allowed, type LineLook, type Look, type TextLook, type Whole } from './operations/shapes';
 import { SELECT, selectEntry, type ToolboxGroup } from '../../../../../core/client/common/tool/kit';
 import { namesIn } from '../../../../../core/platform/fields';
 
@@ -110,11 +110,11 @@ export const wayName = (way: Way): string => wayOf(way)?.label ?? way;
 export const wayIcon = (way: Way): string => wayOf(way)?.icon ?? '';
 
 /* how a pen draws next: everything of a look but which pen, and but a fill, which a line has none of */
-type Drawing = Required<Pick<Look, 'dash' | 'size' | 'colour'>>;
+type Drawing = Whole<Pick<Look, 'dash' | 'size' | 'colour'>>;
 /* how a connection line is drawn next: everything of its look but its route, which is the way that is chosen */
-type Joining = Required<Omit<LineLook, 'route'>>;
+type Joining = Whole<Omit<LineLook, 'route'>>;
 /* how a text is written next: a label and a memo alike, and the background of a memo, which a label has none of */
-type Writing = Required<TextLook>;
+type Writing = Whole<TextLook>;
 /* what a window has chosen: the way, how each pen draws, how a line is drawn, how large the area eraser is, and how
    a text is written */
 export interface Chosen {
@@ -150,7 +150,7 @@ export function chooseWay(of: Chosen, way: string): boolean {
   return true;
 }
 /* how a pen draws: which pen, and the look of its line */
-export type PenLook = Required<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>>;
+export type PenLook = Whole<Pick<Look, 'pen' | 'dash' | 'size' | 'colour'>>;
 export const lookOf = (of: Chosen, pen: ScribblesPen): PenLook => ({ pen, ...of.looks[pen] });
 /* A pen draws otherwise from here on: only what is said changes, and only to what a file may hold. Answers whether it
    draws otherwise than it did. */
@@ -170,7 +170,7 @@ export function setLookOf(of: Chosen, pen: ScribblesPen, look: Omit<Look, 'pen'>
   return true;
 }
 /* how a line is drawn next: the route of the way, and the look of a line */
-export const lineLookOf = (of: Chosen, way: LineWay): Required<LineLook> => ({ route: routeOfWay(way), ...of.line });
+export const lineLookOf = (of: Chosen, way: LineWay): Whole<LineLook> => ({ route: routeOfWay(way), ...of.line });
 /* A line is drawn otherwise from here on: only what is said changes, and only to what a file may hold. Its route is
    the way that is chosen, and is not changed here. Answers whether it is drawn otherwise than it was. */
 export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolean {

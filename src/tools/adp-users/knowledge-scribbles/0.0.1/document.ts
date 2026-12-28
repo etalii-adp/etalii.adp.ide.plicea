@@ -79,7 +79,7 @@ interface Boxed {
   y: number;
   width: number;
   height: number;
-  rotation?: number;
+  rotation?: number | undefined;
 }
 /* the text of a label and a memo, and the one a shape and a line carry of their own */
 export interface ScribblesWords {
@@ -114,23 +114,23 @@ export interface ScribblesShape extends Placed, Boxed, ScribblesWords {
 }
 /* an end of a line: on an anchor point of a shape, with the place it last had, or loose at a place */
 export interface ScribblesEnd {
-  object?: string;
-  anchor?: string;
+  object?: string | undefined;
+  anchor?: string | undefined;
   x: number;
   y: number;
 }
 export interface ScribblesLine extends Placed, ScribblesWords {
   type: 'line';
-  route?: ScribblesRoute;
+  route?: ScribblesRoute | undefined;
   from: ScribblesEnd;
   to: ScribblesEnd;
-  begin?: ScribblesLineEnd;
-  end?: ScribblesLineEnd;
+  begin?: ScribblesLineEnd | undefined;
+  end?: ScribblesLineEnd | undefined;
   /* the handle of a curve, counted from the middle between its ends */
   bend?: [number, number];
-  size?: number;
-  dash?: ScribblesDash;
-  colour?: string;
+  size?: number | undefined;
+  dash?: ScribblesDash | undefined;
+  colour?: string | undefined;
 }
 export interface ScribblesText extends Placed, Omit<ScribblesWords, 'textColour'> {
   type: 'text';

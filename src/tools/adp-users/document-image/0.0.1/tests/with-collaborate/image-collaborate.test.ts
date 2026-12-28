@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { Item } from '../../../../../../core/client/common/ide/types';
 import { base64Of, bytesOf } from '../../../../../../core/platform/base64';
-import { present } from '../../../../../../core/platform/present';
+import { leading, present } from '../../../../../../core/platform/present';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
@@ -37,7 +37,10 @@ test('a small picture is shared whole, and nothing that is no picture is taken',
   const file = picture(120);
   const shared = form.sharedOf(file);
   assert.equal(form.docOf(shared), file);
-  const [line] = shared.objects.map(object => form.lines.lineOf(object));
+  const [line] = leading(
+    shared.objects.map(object => form.lines.lineOf(object)),
+    1,
+  );
   assert.deepEqual(form.lines.objectOf(line), shared.objects[0]);
   assert.deepEqual(form.welcomed(form.welcomeText(IDENTITY, shared)), { identity: IDENTITY, shared });
   const notPicture = base64Of(new TextEncoder().encode('<script>'));

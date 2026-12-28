@@ -1,7 +1,7 @@
 /* The settings of the levels of a real workspace, written (FR-017, FR-022, FR-023, FR-025; project-format.md, sections
    5 and 6): what a person sets for themselves goes to the .user.adp of the level, which git ignores and which is no
    command; a note goes to its .adp as one line, is a command, and is taken back by Undo. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
@@ -406,15 +406,15 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   });
   assert.deepEqual(await history(), commands);
   await undo();
-  assert.deepEqual(lines('.adp'), ['+' + line(added.noteId, changes[3][2])]);
+  assert.deepEqual(lines('.adp'), ['+' + line(added.noteId, nth(changes, 3)[2])]);
   await redo();
 
   /* a note somebody else wrote is removed with the line it is, and no other */
   assert.equal((await removeNote('root0000', 'n1')).message, 'Note deleted');
-  assert.deepEqual(lines('.adp'), ['-' + NOTE, '+' + line(added.noteId, changes[4][2])]);
+  assert.deepEqual(lines('.adp'), ['-' + NOTE, '+' + line(added.noteId, nth(changes, 4)[2])]);
   assert.deepEqual((await history())[0], 'Delete a note from Shop');
   await undo();
-  assert.deepEqual(lines('.adp'), ['+' + line(added.noteId, changes[4][2])]);
+  assert.deepEqual(lines('.adp'), ['+' + line(added.noteId, nth(changes, 4)[2])]);
   for (let back = 0; back < 6; back++) {
     await undo();
   }
@@ -424,10 +424,10 @@ test('a note is one line of the .adp of its level, added, changed and removed as
   /* a level with a file nobody entered: its .adp is written for the note, and the file is entered with it */
   const second = await addNote('docs0000', 'Here', { colour: 'green' });
   assert.equal(lines('docs/.adp').length, 3);
-  assert.match(lines('docs/.adp')[0], /^\+ {2}- \{ id: [0-9a-z]{25}, file: fresh\.md, name: "fresh", /);
+  assert.match(nth(lines('docs/.adp'), 0), /^\+ {2}- \{ id: [0-9a-z]{25}, file: fresh\.md, name: "fresh", /);
   assert.equal(lines('docs/.adp')[1], '+canvas:');
   assert.match(
-    lines('docs/.adp')[2],
+    nth(lines('docs/.adp'), 2),
     new RegExp(`^\\+  - \\{ note: ${second.noteId}, .*colour: green, .*text: "Here" \\}$`),
   );
 });

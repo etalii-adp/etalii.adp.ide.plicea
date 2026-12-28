@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { TimelineDocument } from '../document';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const run = (doc: TimelineDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -37,13 +37,13 @@ test('the agent reads a timeline in the order of time, and adds an element conne
   });
   assert.deepEqual(before, START, 'the document it was given stays as it was');
   const doc = present(added.document, 'added.document');
-  const training = doc.elements[2];
+  const training = nth(doc.elements, 2);
   assert.deepEqual(
     [training.label, training.begin, training.end, training.row],
     ['Training', '2027-02-01', '2027-03-15', 2],
   );
   assert.deepEqual(
-    [present(doc.connections, 'doc.connections')[1].from, present(doc.connections, 'doc.connections')[1].to],
+    [nth(present(doc.connections, 'doc.connections'), 1).from, nth(present(doc.connections, 'doc.connections'), 1).to],
     ['pilot', training.id],
   );
   assert.match(added.said, /connected from "Pilot"/);
@@ -64,20 +64,20 @@ test('the agent changes, moves, relabels and takes away, and arranges the rows',
     run(START, 'change_element', { element: 'pilot', end: '' }).document,
     "run(START, 'change_element', { element: 'pilot', end: '' ...",
   );
-  assert.equal(moment.elements[0].end, undefined);
+  assert.equal(nth(moment.elements, 0).end, undefined);
   const moved = present(
     run(START, 'move_element', { element: 'Pilot', days: 7, row: 3 }).document,
     "run(START, 'move_element', { element: 'Pilot', days: 7, r...",
   );
   assert.deepEqual(
-    [moved.elements[0].begin, moved.elements[0].end, moved.elements[0].row],
+    [nth(moved.elements, 0).begin, nth(moved.elements, 0).end, nth(moved.elements, 0).row],
     ['2027-01-11', '2027-03-08', 3],
   );
   const said = present(
     run(START, 'change_connection', { from: 'pilot', to: 'live', label: 'decides' }).document,
     "run(START, 'change_connection', { from: 'pilot', to: 'liv...",
   );
-  assert.equal(present(said.connections, 'said.connections')[0].label, 'decides');
+  assert.equal(nth(present(said.connections, 'said.connections'), 0).label, 'decides');
   const gone = run(START, 'remove_element', { element: 'live' });
   assert.deepEqual(present(gone.document, 'gone.document').connections, []);
   assert.match(gone.said, /with its 1 connection/);

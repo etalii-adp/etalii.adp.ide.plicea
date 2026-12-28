@@ -8,6 +8,29 @@ export function present<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 
+/* The element at a place the code knows is in the list, as the place of a loop over it: `nth(points, at - 1)` rather than
+   `points[at - 1]`, whose type says that nothing may be there (ADP-CONFIG-002). A place that is not in the list is an
+   error that says so; a place that is looked at first is read as it always was, `points[at]?.x`. */
+export function nth<T>(list: ArrayLike<T>, index: number): T {
+  if (index >= 0 && index < list.length) {
+    return list[index] as T;
+  }
+  throw new RangeError(`There is no element ${index} in a list of ${list.length}`);
+}
+
+/* as many elements as `Count` says, and what comes after them */
+type Leading<T, Count extends number, Row extends T[] = []> = Row['length'] extends Count
+  ? [...Row, ...T[]]
+  : Leading<T, Count, [...Row, T]>;
+/* A list of which the code knows that it begins with so many elements, to take them apart:
+   `const [name, value] = leading(line.split('='), 2)`. */
+export function leading<T, Count extends number>(list: readonly T[], count: Count): Leading<T, Count> {
+  if (list.length < count) {
+    throw new RangeError(`A list of ${list.length} has no ${count} elements`);
+  }
+  return list as Leading<T, Count>;
+}
+
 /* A value whose type says that it is there and that may be missing after all: what some browsers lack, and what someone
    else wrote or an older Plicea kept. The code that reads it says so with this and looks whether it is there. */
 export function perhaps<T>(value: T): T | undefined {

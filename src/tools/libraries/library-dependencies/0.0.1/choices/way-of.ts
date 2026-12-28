@@ -2,7 +2,7 @@
 import type { Given, Registration, Root, Take } from '../analysis';
 import { type Made, type Met, NO, OTHER, type Picked, type TypeAt, objectsIn, takenIn, uncapped } from '../follow';
 import { Run, type Words } from '../follow/run';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import type { ProgramSeen, Start } from '../program';
 
 const inOrder = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
@@ -54,7 +54,7 @@ function factsOf(run: Run, start: string | undefined): Said {
     byType.set(one.at.id, [...(byType.get(one.at.id) ?? []), one]);
   }
   for (const [id, made] of byType) {
-    const [first] = made;
+    const [first] = leading(made, 1);
     types.set(id, first.at);
     const gives = new Map<string, Set<string>>();
     const give = (name: string, objects: readonly Made[]): void => {
@@ -94,7 +94,9 @@ function factsOf(run: Run, start: string | undefined): Said {
       types.set(one, present(all.get(one), one));
     }
     for (const [name, to] of gives) {
-      add({ give: { of: id, name, given: to.size === 1 ? { type: [...to][0] } : { all: [...to].sort(inOrder) } } });
+      add({
+        give: { of: id, name, given: to.size === 1 ? { type: nth([...to], 0) } : { all: [...to].sort(inOrder) } },
+      });
     }
     const once = made.length === 1 && !first.often;
     for (const service of services.length ? services : [id]) {
@@ -219,7 +221,7 @@ export function wayOf(start: Start, name: string | undefined, seen: ProgramSeen,
     if (matters) {
       kept.push({ ...one, valid: valid.map(each => each.value) });
     } else {
-      const usual = valid.find(each => each.value === OTHER || each.value === NO) ?? valid[0];
+      const usual = valid.find(each => each.value === OTHER || each.value === NO) ?? nth(valid, 0);
       fixed[one.code] = usual.value;
     }
   }

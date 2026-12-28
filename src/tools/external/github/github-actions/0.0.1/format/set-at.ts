@@ -32,6 +32,7 @@ import {
   withoutEmptyEnd,
 } from './splice';
 import { drop } from '../../../../../../core/platform/drop';
+import { nth } from '../../../../../../core/platform/present';
 
 const splice = (text: string, from: number, to: number, put: string): string =>
   text.slice(0, from) + put + text.slice(to);
@@ -56,7 +57,7 @@ function keepsComments(node: Node | null | undefined): void {
 export function setAt(text: string, path: Path, value: Plain, all = false): string {
   const document = parsed(text);
   const above = path.slice(0, -1);
-  const key = path[path.length - 1];
+  const key = nth(path, path.length - 1);
   const parent = nodeAt(document, above);
   if (isAlias(parent)) {
     nodeAt(document, path);
@@ -78,7 +79,7 @@ export function setAt(text: string, path: Path, value: Plain, all = false): stri
   if (parent.flow) {
     let data = expected;
     for (const step of above) {
-      data = (data as PlainMap)[step];
+      data = (data as PlainMap)[step] ?? null;
     }
     keepsComments(parent);
     /* what grows from nothing is written on lines of its own */
@@ -122,7 +123,7 @@ export function setAt(text: string, path: Path, value: Plain, all = false): stri
     }
     return held(text, splice(text, colon, end, afterColon(value, columnOf(text, startOf(name)))), expected);
   }
-  const first = map.items[0].key as Node;
+  const first = nth(map.items, 0).key as Node;
   const column = columnOf(text, startOf(first));
   const order = orderAt(above);
   const rankOf = (name: string): number => (order.includes(name) ? order.indexOf(name) : order.length);
@@ -165,7 +166,7 @@ export function removeAt(text: string, path: Path): string {
   if (parent.flow) {
     let data = expected;
     for (const step of above) {
-      data = (data as PlainMap)[step];
+      data = (data as PlainMap)[step] ?? null;
     }
     keepsComments(parent);
     return held(text, splice(text, startOf(parent), endOf(text, parent), flow(data)), expected);
@@ -176,12 +177,12 @@ export function removeAt(text: string, path: Path): string {
   }
   const map = parent;
   const at = map.items.findIndex(pair => keyText(pair) === String(key));
-  const pair = map.items[at];
+  const pair = nth(map.items, at);
   const start = startOf(pair.key as Node);
   const line = lineStart(text, start);
   if (text.slice(line, start).trim()) {
     /* the first key of an entry of a list, on the line of its dash: the next key takes its place */
-    const next = startOf(map.items[at + 1].key as Node);
+    const next = startOf(nth(map.items, at + 1).key as Node);
     const end = nextLine(text, endOfPair(text, pair));
     const between = text.slice(end, next);
     return held(text, splice(text, start, between.trim() ? end - 1 : next, ''), expected);
@@ -251,7 +252,7 @@ export function setList(text: string, path: Path, values: readonly string[]): st
   }
   let now = text;
   for (let at = old.length - 1; at >= 0; at--) {
-    if (!values.includes(old[at])) {
+    if (!values.includes(nth(old, at))) {
       now = removeAt(now, [...path, at]);
     }
   }
@@ -274,7 +275,7 @@ function insertLines(text: string, path: Path, index: number, lines: string, val
   const starts = list.items.map((_, at) => linesOfEntry(whole, list, at)[0]);
   const spaced = isSpaced(whole, starts);
   if (place < list.items.length) {
-    return held(text, splice(whole, starts[place], starts[place], lines + (spaced ? '\n' : '')), expected);
+    return held(text, splice(whole, nth(starts, place), nth(starts, place), lines + (spaced ? '\n' : '')), expected);
   }
   const end = linesOfEntry(whole, list, place - 1)[1];
   return held(text, splice(whole, end, end, (spaced ? '\n' : '') + lines), expected);
@@ -331,7 +332,7 @@ export function moveEntry(text: string, from: Path, at: number, to: Path, place:
 /** The text with the key at a path called something else, its value and place as they were. */
 export function renameKey(text: string, path: Path, name: string): string {
   const map = nodeAt(parsed(text), path.slice(0, -1));
-  const key = path[path.length - 1];
+  const key = nth(path, path.length - 1);
   const pair = isMap(map) ? pairOf(map, key) : undefined;
   if (!pair) {
     throw new Refused('There is no such key.');
@@ -339,7 +340,7 @@ export function renameKey(text: string, path: Path, name: string): string {
   const node = pair.key as Node;
   const expected = changedData(text, path, (at, last) => {
     const holder = at as PlainMap;
-    const value = holder[last];
+    const value = holder[last] ?? null;
     drop(holder, String(last));
     holder[name] = value;
   });

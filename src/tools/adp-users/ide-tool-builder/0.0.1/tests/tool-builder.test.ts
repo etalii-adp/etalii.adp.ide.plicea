@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { nth } from '../../../../../core/platform/present';
 import { type Applies, type BuilderDocument, newDocument, RANGE, type ToolIs } from '../document';
 import { form } from '../disk/disk';
 import type { BuiltSaid, Findings } from '../model/answers';
@@ -110,8 +111,8 @@ test('a test and an example that are wrong say why and where', async () => {
   });
   const failed = failedOf(await project.make<Tested>('run_tests'));
   assert.equal(failed.length, 2);
-  assert.match(failed[0], /one is two[\s\S]*tests\/wrong\.test\.ts:5/);
-  assert.match(failed[1], /Entry 1 has no name/);
+  assert.match(nth(failed, 0), /one is two[\s\S]*tests\/wrong\.test\.ts:5/);
+  assert.match(nth(failed, 1), /Entry 1 has no name/);
   assert.equal((await project.make<Tested>('run_tests', { only: 'wrong' })).tests.length, 1);
 });
 

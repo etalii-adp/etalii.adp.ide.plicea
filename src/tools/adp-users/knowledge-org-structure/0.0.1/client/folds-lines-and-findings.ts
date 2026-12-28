@@ -12,6 +12,7 @@ import {
   unitOf,
 } from './operations';
 import type { LineKind, OrgLine } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 /* hides or shows what is under a unit */
 export function toggleFold(doc: Doc, at: number): string {
@@ -37,7 +38,7 @@ export function foldAll(doc: Doc, folded: boolean): void {
   });
 }
 /* whether a unit shows: none it belongs to hides what is under it */
-export const shows = (doc: Read, at: number): boolean => !above(doc, at).some(up => doc.units[up].folded);
+export const shows = (doc: Read, at: number): boolean => !above(doc, at).some(up => nth(doc.units, up).folded);
 
 /* Why a line between two units cannot be, by their ids; nothing where it can. */
 export function whyNotLine(doc: Read, from: string, to: string, type: LineKind): string | null {
@@ -164,7 +165,7 @@ export function findingsOf(doc: Read): Finding[] {
       element: `u.${Math.min(...loop)}`,
       message: `${[...loop]
         .sort((a, b) => a - b)
-        .map(one => `'${doc.units[one].name}'`)
+        .map(one => `'${nth(doc.units, one).name}'`)
         .join(', ')} belong to each other in a loop; the first is shown at the top.`,
     });
   }

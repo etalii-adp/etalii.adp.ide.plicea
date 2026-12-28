@@ -16,6 +16,7 @@ import { languageCalls, languageDisposed } from '../../src/tools/ide/ide-languag
 import { heard, hostOf, until, type Heard } from '../../src/tools/ide/ide-language/0.0.1/tests/support';
 import { said } from '../support/tools/test-language/0.0.1/service/service';
 import { standIn } from '../support/stand-in';
+import { present } from '../../src/core/platform/present';
 
 const TEXTS = { 'a.tl': 'def alpha\nuse alpha twice alpha\nwrong\n', 'lib/b.tl': 'use alpha here\n' } as const;
 let root = '';
@@ -67,7 +68,7 @@ async function agentOf(project: string, with_: Partial<ToolServiceHost> = {}, to
   /* the files are shown to the language service, as a page that opened them tells it */
   const shown = async (): Promise<void> => {
     for (const [file, text] of Object.entries(TEXTS)) {
-      await languageCalls(said).opened.run({ file, text, version: 1 }, host);
+      await present(languageCalls(said).opened, 'languageCalls(said).opened').run({ file, text, version: 1 }, host);
     }
   };
   const onDisk = async (): Promise<Record<string, string>> =>

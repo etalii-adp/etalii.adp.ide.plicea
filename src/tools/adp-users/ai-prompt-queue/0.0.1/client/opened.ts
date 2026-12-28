@@ -191,7 +191,7 @@ export interface DrawnTyped {
     placeholder?: string;
     'aria-label'?: string;
     'data-field'?: string;
-    rows?: number;
+    rows?: number | undefined;
   };
 }
 
@@ -205,7 +205,7 @@ export function useTyped({
   ...rest
 }: {
   value: string;
-  many?: boolean;
+  many?: boolean | undefined;
   commit: (to: string) => void;
   undo: (redo: boolean) => void;
   /* where the field of several lines is kept, for who puts the caret in it */
@@ -215,7 +215,7 @@ export function useTyped({
   placeholder?: string;
   'aria-label'?: string;
   'data-field'?: string;
-  rows?: number;
+  rows?: number | undefined;
 }): DrawnTyped {
   const [draft, typeIn] = useState<string | null>(null);
   const done = (to: string): void => {

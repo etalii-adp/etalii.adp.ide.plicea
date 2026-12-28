@@ -3,6 +3,7 @@
    middle of a route; and how far a place is from one. Nothing here knows a shape or a document: whoever draws a line
    says where its ends are. */
 import type { ScribblesLineEnd, ScribblesRoute } from '../document';
+import { nth } from '../../../../../core/platform/present';
 
 /* a direction, as how far it goes right and down */
 export type Vector = readonly [number, number];
@@ -11,7 +12,7 @@ export type Vector = readonly [number, number];
 export interface RouteEnd {
   readonly x: number;
   readonly y: number;
-  readonly leaves?: Vector;
+  readonly leaves?: Vector | undefined;
 }
 /* where a line ends and the way it points there, away from the line, in degrees clockwise from the right */
 export interface Tip {
@@ -31,9 +32,9 @@ export interface Route {
 }
 /* what a route takes beside its ends: the bend of a curve, and how far the line is drawn short of each end */
 export interface Routing {
-  bend?: Vector;
-  backBegin?: number;
-  backEnd?: number;
+  bend?: Vector | undefined;
+  backBegin?: number | undefined;
+  backEnd?: number | undefined;
 }
 
 /* how far an angled line goes in the direction of an end before it turns, and how round a corner is at most */
@@ -50,7 +51,7 @@ const angleOf = (dx: number, dy: number): number => round((Math.atan2(dy, dx) * 
 const lengthOf = (points: readonly number[]): number => {
   let length = 0;
   for (let i = 0; i + 3 < points.length; i += 2) {
-    length += Math.hypot(points[i + 2] - points[i], points[i + 3] - points[i + 1]);
+    length += Math.hypot(nth(points, i + 2) - nth(points, i), nth(points, i + 3) - nth(points, i + 1));
   }
   return length;
 };
@@ -58,20 +59,30 @@ const lengthOf = (points: readonly number[]): number => {
 export function middleOf(points: readonly number[]): [number, number] {
   let left = lengthOf(points) / 2;
   for (let i = 0; i + 3 < points.length; i += 2) {
-    const [x, y, dx, dy] = [points[i], points[i + 1], points[i + 2] - points[i], points[i + 3] - points[i + 1]];
+    const [x, y, dx, dy] = [
+      nth(points, i),
+      nth(points, i + 1),
+      nth(points, i + 2) - nth(points, i),
+      nth(points, i + 3) - nth(points, i + 1),
+    ];
     const length = Math.hypot(dx, dy);
     if (left <= length) {
       return length ? [round(x + (dx * left) / length), round(y + (dy * left) / length)] : [x, y];
     }
     left -= length;
   }
-  return [points[0], points[1]];
+  return [nth(points, 0), nth(points, 1)];
 }
 /* how far a place is from a line of points: from the nearest place of its nearest part */
 export function distanceTo(points: readonly number[], x: number, y: number): number {
-  let nearest = Math.hypot(x - points[0], y - points[1]);
+  let nearest = Math.hypot(x - nth(points, 0), y - nth(points, 1));
   for (let i = 0; i + 3 < points.length; i += 2) {
-    const [fromX, fromY, dx, dy] = [points[i], points[i + 1], points[i + 2] - points[i], points[i + 3] - points[i + 1]];
+    const [fromX, fromY, dx, dy] = [
+      nth(points, i),
+      nth(points, i + 1),
+      nth(points, i + 2) - nth(points, i),
+      nth(points, i + 3) - nth(points, i + 1),
+    ];
     const along = dx || dy ? Math.min(1, Math.max(0, ((x - fromX) * dx + (y - fromY) * dy) / (dx * dx + dy * dy))) : 0;
     nearest = Math.min(nearest, Math.hypot(x - fromX - dx * along, y - fromY - dy * along));
   }
@@ -81,11 +92,11 @@ export function distanceTo(points: readonly number[], x: number, y: number): num
 /* the ends of a line of points, each with the way its last part points; a line of no length points right at its end */
 function tips(points: readonly number[]): [Tip, Tip] {
   const last = points.length - 2;
-  const [bx, by] = [points[0] - points[2], points[1] - points[3]];
-  const [ex, ey] = [points[last] - points[last - 2], points[last + 1] - points[last - 1]];
+  const [bx, by] = [nth(points, 0) - nth(points, 2), nth(points, 1) - nth(points, 3)];
+  const [ex, ey] = [nth(points, last) - nth(points, last - 2), nth(points, last + 1) - nth(points, last - 1)];
   return [
-    { x: points[0], y: points[1], angle: bx || by ? angleOf(bx, by) : 180 },
-    { x: points[last], y: points[last + 1], angle: ex || ey ? angleOf(ex, ey) : 0 },
+    { x: nth(points, 0), y: nth(points, 1), angle: bx || by ? angleOf(bx, by) : 180 },
+    { x: nth(points, last), y: nth(points, last + 1), angle: ex || ey ? angleOf(ex, ey) : 0 },
   ];
 }
 /* a line of points whose first and last part are shorter by so much, and by half of the part at most */
@@ -93,23 +104,23 @@ function shortened(points: readonly number[], begin: number, end: number): numbe
   const short = [...points];
   const last = points.length - 2;
   const cut = (at: number, towards: number, by: number): void => {
-    const [dx, dy] = [points[towards] - points[at], points[towards + 1] - points[at + 1]];
+    const [dx, dy] = [nth(points, towards) - nth(points, at), nth(points, towards + 1) - nth(points, at + 1)];
     const length = Math.hypot(dx, dy);
     const far = Math.min(by, length / 2);
     if (!length || far <= 0) {
       return;
     }
-    short[at] = points[at] + (dx * far) / length;
-    short[at + 1] = points[at + 1] + (dy * far) / length;
+    short[at] = nth(points, at) + (dx * far) / length;
+    short[at + 1] = nth(points, at + 1) + (dy * far) / length;
   };
   cut(0, 2, begin);
   if (last === 2) {
     /* one part: both ends are cut from the whole of it */
-    const [dx, dy] = [points[0] - points[2], points[1] - points[3]];
+    const [dx, dy] = [nth(points, 0) - nth(points, 2), nth(points, 1) - nth(points, 3)];
     const length = Math.hypot(dx, dy);
     const far = Math.min(end, length / 2);
     if (length && far > 0) {
-      [short[2], short[3]] = [points[2] + (dx * far) / length, points[3] + (dy * far) / length];
+      [short[2], short[3]] = [nth(points, 2) + (dx * far) / length, nth(points, 3) + (dy * far) / length];
     }
   } else {
     cut(last, last - 2, end);
@@ -128,7 +139,7 @@ function joined(a: Vector, leaves: Vector, b: Vector, comes: Vector): number[] {
     /* a line that leaves up or down is one that leaves left or right with across and down taken for each other */
     const corners = joined([a[1], a[0]], [leaves[1], leaves[0]], [b[1], b[0]], [comes[1], comes[0]]);
     for (let i = 0; i < corners.length; i += 2) {
-      [corners[i], corners[i + 1]] = [corners[i + 1], corners[i]];
+      [corners[i], corners[i + 1]] = [nth(corners, i + 1), nth(corners, i)];
     }
     return corners;
   }
@@ -162,16 +173,21 @@ function corners(from: RouteEnd, to: RouteEnd): number[] {
   const a: Vector = from.leaves ? [from.x + leaves[0] * STUB, from.y + leaves[1] * STUB] : [from.x, from.y];
   const b: Vector = to.leaves ? [to.x + comes[0] * STUB, to.y + comes[1] * STUB] : [to.x, to.y];
   const all = [from.x, from.y, ...a, ...joined(a, leaves, b, comes), ...b, to.x, to.y];
-  const kept = [all[0], all[1]];
+  const kept = [nth(all, 0), nth(all, 1)];
   for (let i = 2; i < all.length; i += 2) {
-    const [x, y] = [all[i], all[i + 1]];
+    const [x, y] = [nth(all, i), nth(all, i + 1)];
     const at = kept.length - 2;
     if (x === kept[at] && y === kept[at + 1]) {
       continue;
     }
     if (at >= 2) {
       /* the place before lies on the way from the one before it to this one: it is no corner */
-      const [px, py, qx, qy] = [kept[at] - kept[at - 2], kept[at + 1] - kept[at - 1], x - kept[at], y - kept[at + 1]];
+      const [px, py, qx, qy] = [
+        nth(kept, at) - nth(kept, at - 2),
+        nth(kept, at + 1) - nth(kept, at - 1),
+        x - nth(kept, at),
+        y - nth(kept, at + 1),
+      ];
       if (px * qy === py * qx && px * qx + py * qy > 0) {
         kept.length = at;
       }
@@ -187,11 +203,16 @@ function corners(from: RouteEnd, to: RouteEnd): number[] {
    line as short lines */
 function rounded(points: readonly number[]): { d: string; points: number[] } {
   const last = points.length - 2;
-  let d = `M${said(points[0], points[1])}`;
-  const flat = [points[0], points[1]];
+  let d = `M${said(nth(points, 0), nth(points, 1))}`;
+  const flat = [nth(points, 0), nth(points, 1)];
   for (let i = 2; i < last; i += 2) {
-    const [x, y] = [points[i], points[i + 1]];
-    const [px, py, qx, qy] = [points[i - 2] - x, points[i - 1] - y, points[i + 2] - x, points[i + 3] - y];
+    const [x, y] = [nth(points, i), nth(points, i + 1)];
+    const [px, py, qx, qy] = [
+      nth(points, i - 2) - x,
+      nth(points, i - 1) - y,
+      nth(points, i + 2) - x,
+      nth(points, i + 3) - y,
+    ];
     const [before, after] = [Math.hypot(px, py), Math.hypot(qx, qy)];
     const by = Math.min(CORNER, before / 2, after / 2);
     const [ax, ay, bx, by2] = [
@@ -210,8 +231,8 @@ function rounded(points: readonly number[]): { d: string; points: number[] } {
     }
     flat.push(bx, by2);
   }
-  flat.push(points[last], points[last + 1]);
-  return { d: `${d}L${said(points[last], points[last + 1])}`, points: flat };
+  flat.push(nth(points, last), nth(points, last + 1));
+  return { d: `${d}L${said(nth(points, last), nth(points, last + 1))}`, points: flat };
 }
 
 /* a cubic Bézier curve as its four places */
@@ -328,9 +349,9 @@ export function routed(route: ScribblesRoute, from: RouteEnd, to: RouteEnd, rout
   if (route === 'rounded') {
     return { d: rounded(short).d, points: rounded(whole).points, begin, end, middle: middleOf(whole) };
   }
-  let d = `M${said(short[0], short[1])}`;
+  let d = `M${said(nth(short, 0), nth(short, 1))}`;
   for (let i = 2; i < short.length; i += 2) {
-    d += `L${said(short[i], short[i + 1])}`;
+    d += `L${said(nth(short, i), nth(short, i + 1))}`;
   }
   return { d, points: whole, begin, end, middle: middleOf(whole) };
 }

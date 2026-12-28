@@ -42,6 +42,7 @@ import { findingsOf } from '../../model/findings';
 import { said } from '../../model/values';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { form } from '../../disk/disk';
+import { nth } from '../../../../../../core/platform/present';
 
 const REACHED = {
   description: { type: 'string', description: 'What the device is, in a sentence; "" takes it away.' },
@@ -61,27 +62,29 @@ const REACHED = {
 } as const;
 
 const deviceOf = (doc: Doc, args: Args): Device =>
-  doc.devices[
+  nth(
+    doc.devices,
     namedIn(
       doc.devices,
       textArg(args, 'device'),
       'device',
       one => one.id,
       one => one.name,
-    )
-  ];
+    ),
+  );
 const watchOf = (doc: Doc, args: Args): Watch => {
   const list = doc.watches ?? [];
   const mib = mibOf(doc);
-  return list[
+  return nth(
+    list,
     namedIn(
       list,
       textArg(args, 'watch'),
       'watched object',
       one => one.id,
       one => one.name ?? calledAs(mib, one.oid),
-    )
-  ];
+    ),
+  );
 };
 const reachedOf = (args: Args): DeviceChange =>
   Object.fromEntries(Object.keys(REACHED).flatMap(key => (args[key] === undefined ? [] : [[key, args[key]]])));

@@ -15,6 +15,7 @@ import {
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { pathsOf, type GitBase } from './context';
 import type { Account, Call, Opened } from './host';
+import { nth } from '../../../../../core/platform/present';
 
 /* what asideSteps gives */
 export interface AsideStepsMade {
@@ -140,7 +141,7 @@ export function asideSteps(context: GitBase): AsideStepsMade {
       ? `, with conflicts in ${done.conflicts.map(file => file.path).join(', ')}`
       : '';
     const failed = done.failed.length
-      ? `. ${plural(done.failed.length, 'file')} could not be brought back and ${done.failed.length === 1 ? 'stays' : 'stay'} on the shelf: ${done.failed[0].words}`
+      ? `. ${plural(done.failed.length, 'file')} could not be brought back and ${done.failed.length === 1 ? 'stays' : 'stay'} on the shelf: ${nth(done.failed, 0).words}`
       : '';
     return conflicts + failed;
   };

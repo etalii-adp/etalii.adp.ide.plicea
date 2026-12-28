@@ -52,7 +52,7 @@ export const FieldsPage = ({
   m: ManifestView;
   owner: CargoOwner;
   fields: CargoFields;
-  inherited?: readonly CargoField[];
+  inherited?: readonly CargoField[] | undefined;
 }): VNode => (
   <>
     <h3>{owner === 'package' ? 'Package' : 'Shared by the crates'}</h3>

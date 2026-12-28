@@ -16,6 +16,7 @@ import {
   type SourceDeclaration,
 } from '../../../../libraries/library-project-structure/0.0.1/public';
 import { blanked } from '../../../../libraries/library-rust/0.0.1/public';
+import { leading, nth } from '../../../../../core/platform/present';
 
 /** What the module of a file is called: a mod.rs is of its folder. */
 export const moduleName = (file: string): string => {
@@ -47,7 +48,7 @@ function endOf(code: string, from: number): number {
     if (code[i] === ';') {
       return i + 1;
     }
-    if ('([{'.includes(code[i])) {
+    if ('([{'.includes(nth(code, i))) {
       const end = closedAny(code, i);
       if (code[i] === '{') {
         return end;
@@ -80,7 +81,7 @@ function functionsIn(code: string, from: number, to: number, all: boolean): stri
     const said = item.replace(PUBLIC, '');
     const named = /^(?:(?:default|async|unsafe|const|extern(?:\s+"[^"]*")?)\s+)*fn\s+(?:r#)?(\w+)/.exec(said);
     const other = /^(?:const|type)\s+(\w+)/.exec(said);
-    names.push(...(named ? [`${named[1]}()`] : other ? [other[1]] : []));
+    names.push(...(named ? [`${named[1]}()`] : other ? [nth(other, 1)] : []));
   }
   return names;
 }
@@ -132,7 +133,7 @@ function declaredIn(reading: Reading, from: number, to: number, around: readonly
       /* impl<T> Trait for Type { … }, or impl Type { … } */
       const { at: headAt } = headOf(code, past - name.length);
       const open = code.indexOf('{', headAt);
-      const [first, of] = before(spaced(code.slice(headAt, open)), ' where ').split(/ for (?!<)/);
+      const [first, of] = leading(before(spaced(code.slice(headAt, open)), ' where ').split(/ for (?!<)/), 1);
       impls.push({ of: lastName(of ?? first), ...(of ? { trait: first } : {}), from: open + 1, to: end - 1 });
       continue;
     }
@@ -156,7 +157,7 @@ function declaredIn(reading: Reading, from: number, to: number, around: readonly
     }
     const { given, at: headAt } = headOf(code, past);
     const derived = [...attributes.matchAll(/#\s*\[\s*derive\s*\(([^)]*)\)/g)].flatMap(one =>
-      parted(one[1]).map(lastName),
+      parted(nth(one, 1)).map(lastName),
     );
     const one: Collected = {
       fullName: [...around, name].join('::'),
@@ -232,6 +233,6 @@ export function typesInSource(text: string, file: string): SourceDeclaration[] {
   const code = blanked(text);
   const reading: Reading = { text, code, types: [], reached: [], modules: [] };
   declaredIn(reading, 0, code.length, []);
-  const from = [...code.matchAll(/^use\s+(?:crate|super|self)::([a-z]\w*)/gm)].map(one => one[1]);
+  const from = [...code.matchAll(/^use\s+(?:crate|super|self)::([a-z]\w*)/gm)].map(one => nth(one, 1));
   return [...moduleNamed(moduleName(file), [...reading.modules, ...from], reading.reached), ...reading.types];
 }

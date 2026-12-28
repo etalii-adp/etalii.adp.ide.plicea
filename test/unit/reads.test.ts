@@ -10,6 +10,7 @@ import { SETTINGS_FILE } from '../../src/core/storage/rules/names-and-paths';
 import { textFormOf, type AdpDocument } from '../../src/core/loader/documents';
 import type { ToolKind } from '../../src/core/platform/kind';
 import { having, without, type Change } from '../support/changes';
+import { present } from '../../src/core/platform/present';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
@@ -71,7 +72,7 @@ test('every file of the examples that such a tool reads is read by it, and is la
     for (const file of mine) {
       const text = readFileSync(file, 'utf8');
       const document: unknown = readFrom(kind, text);
-      assert.equal(READS[kind.name](document), undefined, file);
+      assert.equal(present(READS[kind.name], 'READS[kind.name]')(document), undefined, file);
       assert.equal(laidOut(kind, document, text), text, `${file} is not laid out as its tool writes it`);
     }
   }
@@ -83,24 +84,45 @@ test('every file of the examples that such a tool reads is read by it, and is la
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {
   for (const kind of REAL) {
-    assert.equal(READS[kind.name](STARTERS[kind.name].newExampleFile('One')), undefined, kind.name);
-    assert.equal(READS[kind.name](STARTERS[kind.name].newEmptyFile('One')), undefined, `${kind.name}, empty`);
+    assert.equal(
+      present(
+        READS[kind.name],
+        'READS[kind.name]',
+      )(present(STARTERS[kind.name], 'STARTERS[kind.name]').newExampleFile('One')),
+      undefined,
+      kind.name,
+    );
+    assert.equal(
+      present(
+        READS[kind.name],
+        'READS[kind.name]',
+      )(present(STARTERS[kind.name], 'STARTERS[kind.name]').newEmptyFile('One')),
+      undefined,
+      `${kind.name}, empty`,
+    );
   }
 });
 
 /* a document that is right, and what each change to it is refused for */
 const refusals = (name: string, right: unknown, wrong: Array<[change: Change, fault: string]>): void => {
-  assert.equal(READS[name](right), undefined, `${name}: the document that is right`);
+  assert.equal(present(READS[name], 'READS[name]')(right), undefined, `${name}: the document that is right`);
   for (const [change, fault] of wrong) {
     const document = structuredClone(right);
     change(document);
-    assert.equal(READS[name](document), fault);
+    assert.equal(present(READS[name], 'READS[name]')(document), fault);
   }
   for (const other of [[], 'a text', 12, null]) {
-    assert.equal(READS[name](other), 'the document is not an object', `${name}: ${JSON.stringify(other)}`);
+    assert.equal(
+      present(READS[name], 'READS[name]')(other),
+      'the document is not an object',
+      `${name}: ${JSON.stringify(other)}`,
+    );
   }
   /* a member the tool does not know is kept, and is no fault */
-  assert.equal(READS[name]({ ...(right as object), somethingElse: { of: 'another tool' } }), undefined);
+  assert.equal(
+    present(READS[name], 'READS[name]')({ ...(right as object), somethingElse: { of: 'another tool' } }),
+    undefined,
+  );
 };
 
 test('a mind map is a central topic with a text, and branches that are nodes', () => {
@@ -241,7 +263,7 @@ test('a map view is layers with a name and a colour', () => {
     [having('zoom', 'near'), 'zoom is not a number'],
     [having('shows', 'list'), 'shows is not "map" or "table"'],
   ]);
-  assert.equal(READS.geomap({ layers: [] }), undefined);
+  assert.equal(present(READS.geomap, 'READS.geomap')({ layers: [] }), undefined);
 });
 
 test('GeoJSON data is a collection of features with an id, a geometry and properties', () => {

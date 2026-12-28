@@ -2,6 +2,7 @@
    each participant as it joins and not chosen by it, as Mural gives "Anonymous Fox". No two participants of one
    collaboration have the same pair, and as long as there are enough, no two share a figure or a colour. */
 import type { Avatar } from './protocol';
+import { nth } from '../../platform/present';
 
 export const FIGURES = [
   'cat',
@@ -38,12 +39,12 @@ export const AVATAR_COLOURS = [
 ] as const;
 
 /* a whole number below n, from the source a browser has for secrets */
-const below = (n: number): number => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const below = (n: number): number => nth(crypto.getRandomValues(new Uint32Array(1)), 0) % n;
 const shuffled = <T>(values: readonly T[]): T[] => {
   const out = [...values];
   for (let i = out.length - 1; i > 0; i--) {
     const j = below(i + 1);
-    [out[i], out[j]] = [out[j], out[i]];
+    [out[i], out[j]] = [nth(out, j), nth(out, i)];
   }
   return out;
 };
@@ -71,6 +72,6 @@ export class Avatars {
         }
       }
     }
-    return { figure: this.figures[0], colour: this.colours[0] };
+    return { figure: nth(this.figures, 0), colour: nth(this.colours, 0) };
   }
 }

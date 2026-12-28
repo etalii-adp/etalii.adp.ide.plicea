@@ -27,6 +27,7 @@ import {
 import type { Box } from '../document';
 import { type DrawnMark, HANDLES, NEAR, colourPicture, coloursOf, objectOf, pictureOf, placePicture } from './drawn';
 import { LINE_HEIGHT, type Size, lettersFor, shownBox, turnedSize } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* The canvas of an image tool: the picture, its marks, and the view of them. */
 export class Stage {
@@ -208,7 +209,7 @@ export class Stage {
     }
     const objects = selected.flatMap(id => this.marks.get(id)?.object ?? []);
     if (objects.length === 1) {
-      this.canvas.setActiveObject(objects[0]);
+      this.canvas.setActiveObject(nth(objects, 0));
     } else if (objects.length) {
       this.canvas.setActiveObject(
         new this.F.ActiveSelection(objects, {
@@ -223,18 +224,19 @@ export class Stage {
 
   private clip(scene: Scene): void {
     const { crop } = scene.doc;
-    this.canvas.clipPath =
-      crop && scene.way !== CROP
-        ? new this.F.Rect({
-            left: crop.x + crop.width / 2,
-            top: crop.y + crop.height / 2,
-            originX: 'center',
-            originY: 'center',
-            width: crop.width,
-            height: crop.height,
-            strokeWidth: 0,
-          })
-        : undefined;
+    if (!crop || scene.way === CROP) {
+      delete this.canvas.clipPath;
+      return;
+    }
+    this.canvas.clipPath = new this.F.Rect({
+      left: crop.x + crop.width / 2,
+      top: crop.y + crop.height / 2,
+      originX: 'center',
+      originY: 'center',
+      width: crop.width,
+      height: crop.height,
+      strokeWidth: 0,
+    });
   }
 
   /* ---- the view ---- */

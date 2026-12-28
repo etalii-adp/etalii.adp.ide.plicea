@@ -7,8 +7,8 @@ export interface HypeTrend {
   name: string;
   at: number;
   plateau: Plateau;
-  note?: string;
-  link?: string;
+  note?: string | undefined;
+  link?: string | undefined;
 }
 export interface HypeCycleDocument {
   trends: HypeTrend[];

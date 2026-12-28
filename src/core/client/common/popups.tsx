@@ -95,7 +95,15 @@ export const Menu = (props: { items: readonly MenuEntry[]; choose: (item: MenuIt
 };
 
 /* a short message at the bottom of the page, with one action when there is one */
-export const Toast = ({ message, action, act }: { message: string; action?: string; act: () => void }): VNode => (
+export const Toast = ({
+  message,
+  action,
+  act,
+}: {
+  message: string;
+  action?: string | undefined;
+  act: () => void;
+}): VNode => (
   <div class="toast" role="status">
     <span>{message}</span>
     {action ? <button onClick={act}>{action}</button> : ''}
@@ -146,15 +154,15 @@ export const Dialog = (props: {
   cancel: () => void;
   confirm: () => void;
   /* another way out of it, where it has one: a button apart from the two */
-  other?: { label: string; act: () => void };
+  other?: { label: string; act: () => void } | undefined;
   /* what is under the arrow beside the button that confirms, where it has more than one way to */
-  more?: ReadonlyArray<{ label: string; why?: string; act: () => void }>;
+  more?: ReadonlyArray<{ label: string; why?: string | undefined; act: () => void }> | undefined;
   /* there is nothing to confirm */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /* a dialog with two parts beside each other */
-  wide?: boolean;
+  wide?: boolean | undefined;
   /* the dialog can be resized, from its size as it opens as the least, and the size chosen is kept in this browser under this name */
-  sizeKept?: KeptSize;
+  sizeKept?: KeptSize | undefined;
 }): VNode => {
   const { open, setOpen, form, title, body, ok, leave, cancel, confirm, other, more, disabled, wide, sizeKept } =
     useDialog(props);

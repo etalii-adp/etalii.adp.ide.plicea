@@ -19,6 +19,7 @@ import {
   type SizedFile,
   type Touched,
 } from '../../model/history';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the commits of the histories that were last asked for, in the order they are played */
 const KEPT = 4;
@@ -212,7 +213,7 @@ async function summed(args: Asked, host: ToolServiceHost): Promise<Summary> {
   const last = new Map<string, number>();
   for (const [path, person] of touched.files) {
     if (there.has(path)) {
-      const name = touched.people[person];
+      const name = nth(touched.people, person);
       last.set(name, (last.get(name) ?? 0) + 1);
     }
   }

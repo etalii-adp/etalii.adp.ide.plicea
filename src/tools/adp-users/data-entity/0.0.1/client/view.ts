@@ -2,7 +2,7 @@ import type { Relation } from '../../../../../core/client/common/tool/kit';
 import { type VNode, h } from 'preact';
 import { $$, draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { OntologyDocument } from '../../../data-ontology/0.0.1/public';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -98,13 +98,13 @@ export const viewWith =
         on: {
           name: (at, name) => {
             void change(host, entity, held => {
-              const [was, type] = splitAttr(held.attrs[at]);
+              const [was, type] = splitAttr(nth(held.attrs, at));
               held.attrs[at] = (name.trim() || was) + ': ' + type;
             });
           },
           type: (at, type) => {
             void change(host, entity, held => {
-              held.attrs[at] = splitAttr(held.attrs[at])[0] + ': ' + type;
+              held.attrs[at] = splitAttr(nth(held.attrs, at))[0] + ': ' + type;
             });
           },
           required: (at, on) => {

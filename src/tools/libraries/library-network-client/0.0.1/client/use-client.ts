@@ -23,7 +23,7 @@ import { newShortGuid } from '../../../../../core/platform/ids';
 import { addRequest, copyRequest, moveRequest, setField } from '../model/edits';
 import { COMPARISONS, tabsOf } from '../model/protocol';
 import type { MenuEntry } from '../../../../../core/client/common/tool/kit';
-import { nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../core/platform/present';
 
 /** Works out what the page draws of a document of a network client. */
 export function useClient(shown: ClientShown): ClientPage {
@@ -230,7 +230,7 @@ export function useClient(shown: ClientShown): ClientPage {
       host.shell.menu(entries, event.clientX, event.clientY);
     },
     tabs,
-    tab: tabs.includes(look.tab ?? '') ? (look.tab ?? '') : tabs[0],
+    tab: tabs.includes(look.tab ?? '') ? (look.tab ?? '') : nth(tabs, 0),
     chooseTab: tab => {
       kept({ tab });
     },
@@ -269,8 +269,8 @@ export function useClient(shown: ClientShown): ClientPage {
     },
     setRules,
     addRule: () => {
-      const of = protocol.measures[0];
-      setRules(now => [...now, { id: newShortGuid(), of, is: COMPARISONS[of][0], value: '' }]);
+      const of = nth(protocol.measures, 0);
+      setRules(now => [...now, { id: newShortGuid(), of, is: nth(COMPARISONS[of], 0), value: '' }]);
     },
     checkThis:
       answer && answer.error === undefined && !rules.length && !locked

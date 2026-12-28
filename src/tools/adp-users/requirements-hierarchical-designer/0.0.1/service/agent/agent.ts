@@ -25,7 +25,12 @@ type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
 
 /* one operation of the designer on the text; a refusal is thrown, in the designer's words */
-function done(text: Doc, operation: string, target: string, params: Params = {}): { text: Doc; added?: string } {
+function done(
+  text: Doc,
+  operation: string,
+  target: string,
+  params: Params = {},
+): { text: Doc; added?: string | undefined } {
   const applied = apply({ body: text, registration: undefined, bodyName: '', open: true }, operation, target, params);
   if (applied.refusal) {
     throw new Error(applied.refusal);

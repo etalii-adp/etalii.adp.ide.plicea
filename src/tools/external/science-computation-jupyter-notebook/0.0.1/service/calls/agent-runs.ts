@@ -21,6 +21,7 @@ import { setRun } from '../../format/edit';
 import { outputSaid } from '../../format/outputs';
 import { CELLS, cellName, cellOf } from '../agent/arguments';
 import { asked, started, waysOf } from './kernels';
+import { nth } from '../../../../../../core/platform/present';
 
 /* the setting that lets the agent run cells (client/tool-settings.ts, AGENT_RUNS) */
 const AGENT_RUNS = 'agentRuns';
@@ -171,7 +172,7 @@ export const run_cells: ToolCall<{ cells?: string[] }, RunCells> = {
     const kernel = await kernelFor(host, notebook);
     const ran: CellRan[] = [];
     for (const index of indexes) {
-      const cell = notebook.cells[index];
+      const cell = nth(notebook.cells, index);
       let running = NOTHING_RAN;
       const done = await kernel.execute(cell.source, message => {
         running = applied(running, message);

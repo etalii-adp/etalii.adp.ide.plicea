@@ -10,7 +10,7 @@ import { disk, ownerOf } from '../model';
 import { fileOf } from '../model/shown-items';
 import { sharing } from '../sharing';
 import { openedProject, refused } from '../storage';
-import { present } from '../../../../platform/present';
+import { nth, present } from '../../../../platform/present';
 import type { Blame, BlameLine } from './code-shared';
 import { toolChanged } from '../state';
 import { gitPart } from '../given-parts';
@@ -52,9 +52,9 @@ interface Typed {
   saved: string;
   base: string;
   /* the file as it is on disk now, where that is another than the text here was made from */
-  onDisk?: { text: string; version: string; shown: boolean };
-  timer?: ReturnType<typeof setTimeout>;
-  saving?: Promise<void>;
+  onDisk?: { text: string; version: string; shown: boolean } | undefined;
+  timer?: ReturnType<typeof setTimeout> | undefined;
+  saving?: Promise<void> | undefined;
   /* the text followed its file since it was drawn last */
   followed?: boolean;
   /* draws it again, where it shows */
@@ -236,7 +236,8 @@ export function blameOf(item: Item, text: string | undefined): Blame | null {
         if (annotations.get(item.id) !== notes || notes.asked !== asked) {
           return;
         }
-        [notes.lines, notes.head, notes.beside] = [lines, both.before ?? '', undefined];
+        [notes.lines, notes.head] = [lines, both.before ?? ''];
+        delete notes.beside;
         toolChanged();
       },
       (error: unknown) => {
@@ -268,7 +269,7 @@ export function blameOf(item: Item, text: string | undefined): Blame | null {
           by
             ? {
                 hash: by.hash,
-                date: inFull(by.at).split(',')[0],
+                date: nth(inFull(by.at).split(','), 0),
                 author: by.author,
                 message: `${by.hash} ${by.message}`,
               }

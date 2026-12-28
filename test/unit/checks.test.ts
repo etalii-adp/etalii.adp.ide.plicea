@@ -19,6 +19,7 @@ import {
   generatedIn,
 } from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
+import { leading, nth } from '../../src/core/platform/present';
 
 const find = (file: string, text: string, names: string[] = []): string[] => findingsIn(file, text, names);
 
@@ -35,7 +36,7 @@ test('what a browser keeps and every way to a network belong to the storage', ()
   ]) {
     assert.equal(find('src/core/client/ide/part.ts', `const a = 1;\n${use};`).length, 1, use);
     assert.match(
-      find('src/core/client/ide/part.ts', `const a = 1;\n${use};`)[0],
+      nth(find('src/core/client/ide/part.ts', `const a = 1;\n${use};`), 0),
       /^src\/core\/client\/ide\/part\.ts:2: /,
     );
     assert.equal(find('src/core/service/backends/browser/index.ts', use).length, 0, use + ' inside the storage');
@@ -82,7 +83,10 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
   assert.equal(find(file, "import { type TableRow } from '../storage/documents';").length, 1);
   assert.equal(find(file, "import type { Item } from '../storage/backend';").length, 1);
   assert.match(
-    find(file, "import type { TableRow } from '../storage/documents';\nimport { readFileSync } from 'node:fs';")[0],
+    nth(
+      find(file, "import type { TableRow } from '../storage/documents';\nimport { readFileSync } from 'node:fs';"),
+      0,
+    ),
     /^src\/core\/disk\/level\.ts:2: .* imports node:fs/,
   );
   for (const shut of [
@@ -100,7 +104,7 @@ test('the form of a project on disk imports its own modules, the rules, the ids 
     assert.equal(find(file, `const a = 1;\nimport { a } from '${shut}';`).length, 1, shut);
   }
   assert.match(
-    find(file, "const a = 1;\nimport { readFileSync } from 'node:fs';")[0],
+    nth(find(file, "const a = 1;\nimport { readFileSync } from 'node:fs';"), 0),
     /^src\/core\/disk\/level\.ts:2: .* imports node:fs/,
   );
   assert.equal(find(file, "const fs = await import('node:fs');").length, 1, 'an import that is made when it runs');
@@ -161,7 +165,7 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
   assert.equal(find(reader, "import type { HtmlSection } from './disk';").length, 0);
   assert.equal(find(reader, "import { readFileSync } from 'node:fs';").length, 1);
   assert.match(
-    find(page, "const a = 1;\nimport { parse } from 'parse5';")[0],
+    nth(find(page, "const a = 1;\nimport { parse } from 'parse5';"), 0),
     /^src\/tools\/adp-users\/web-page\/disk\/disk\.ts:2: the form of a project on disk imports parse5/,
   );
   assert.equal(find('src/core/service/backends/common/server/files.ts', "import { parse } from 'parse5';").length, 0);
@@ -172,7 +176,7 @@ test('one module of the form on disk reads HTML with a parser, and no page impor
     ['src/core/service/backends/common/server/files.ts', '../../../../../tools/adp-users/web-page/disk/html'],
     ['src/core/storage/stores/content.ts', '../../../tools/adp-users/web-page/disk/html'],
     ['src/tools/adp-users/web-page/client/view.ts', '../disk/html'],
-  ]) {
+  ] as const) {
     assert.ok(
       find(file, `const a = 1;\nimport { readPageHtml } from '${named}';`).some(finding =>
         /:2: a page imports .*\/html.*, which reads HTML with a parser for Node; no page holds it$/.test(finding),
@@ -198,7 +202,7 @@ test('only a module that gives an entry point its tools imports what is made of 
     ['src/core/service/backends/common/server/files.ts', 'plicea:lent/service'],
     ['src/core/client/common/ide/shell.ts', 'plicea:page-tools'],
     ['src/tools/adp-users/knowledge-mind-map/client/client.ts', 'plicea:lent/client'],
-  ]) {
+  ] as const) {
     assert.ok(
       find(file, `const a = 1;\nimport { X } from '${named}';`).some(
         f => f.startsWith(`${file}:2:`) && f.includes(refused),
@@ -216,7 +220,7 @@ test('only a module that gives an entry point its tools imports what is made of 
     ['src/core/service/workspace/tools-packaged.ts', 'plicea:lent/serve'],
     ['src/core/client/common/page-tools-given.ts', 'plicea:lent/client'],
     ['src/core/client/collaborate/tools-given.ts', 'plicea:lent/service-later'],
-  ]) {
+  ] as const) {
     assert.ok(!find(file, `import { X } from '${named}';`).some(f => f.includes(refused)), file);
   }
 });
@@ -303,11 +307,11 @@ test('no page imports from the program, wherever the page is and however it impo
     ['src/core/client/login/login.ts', '../../service/workspace/stores/identity'],
     ['src/core/service/backends/workspace/index.ts', '../../workspace/service'],
     ['src/core/storage/stores/identity.ts', '../../service/workspace'],
-  ]) {
+  ] as const) {
     const ofProgram = (text: string) => find(file, text).filter(found => found.includes("which is the program's"));
     assert.equal(ofProgram(`import { a } from '${named}';`).length, 1, named);
     assert.equal(ofProgram(`import type { A } from '${named}';`).length, 1, 'a type of ' + named);
-    assert.match(ofProgram(`const a = 1;\nconst b = await import('${named}');`)[0], /:2: a page imports /);
+    assert.match(nth(ofProgram(`const a = 1;\nconst b = await import('${named}');`), 0), /:2: a page imports /);
   }
   /* the backend of the same name is the page's own side of it */
   assert.equal(find('src/core/service/backends/index.ts', "import { workspace } from './workspace';").length, 0);
@@ -343,10 +347,13 @@ test('a script draws through its template, and a template holds no state', () =>
 test('the administration portal imports no page of the user portal: what both use is in a common folder', () => {
   for (const from of ['../ide/main', '../projects/projects', '../login/login', '../wizard/wizard', '../../ide/part']) {
     assert.match(
-      find(
-        from.startsWith('../../') ? 'src/core/client/admin/tools/part.ts' : 'src/core/client/admin/part.ts',
-        `import { a } from '${from}';`,
-      )[0],
+      nth(
+        find(
+          from.startsWith('../../') ? 'src/core/client/admin/tools/part.ts' : 'src/core/client/admin/part.ts',
+          `import { a } from '${from}';`,
+        ),
+        0,
+      ),
       /^src\/core\/client\/admin\/(tools\/)?part\.ts:1: the administration portal imports .* of the user portal/,
       from,
     );
@@ -466,13 +473,13 @@ test('what the tool side of the contract imports, to the end, holds nothing of t
   texts['src/core/client/common/dom.ts'] = "import { state } from './ide/state';\n";
   assert.deepEqual(toolSideIn(texts).length, 2, 'kit and parts reach the state through dom');
   assert.match(
-    toolSideIn(texts)[0],
+    nth(toolSideIn(texts), 0),
     /src\/core\/client\/common\/tool\/kit\.ts > src\/core\/client\/common\/tool\/parts\.ts > src\/core\/client\/common\/dom\.ts > src\/core\/client\/common\/ide\/state\.ts/,
   );
   texts['src/core/client/common/dom.ts'] = '';
   texts['src/core/client/contract/contract.ts'] = "import { byId } from '../common/ide/model';\n";
   assert.match(
-    toolSideIn(texts)[0],
+    nth(toolSideIn(texts), 0),
     /^src\/core\/client\/contract\/contract\.ts: imports \.\.\/common\/ide\/model; it imports types alone/,
   );
 });
@@ -631,7 +638,7 @@ test('git is run and what it wrote is read in two files alone', () => {
   const asked = find('src/core/service/workspace/links.ts', runs);
   assert.equal(asked.length, 1);
   assert.match(
-    asked[0],
+    nth(asked, 0),
     /^src\/core\/service\/workspace\/links\.ts:1: runGit is imported outside src\/core\/git\/program\/run\.ts/,
   );
   /* in the folders of git as well: the modules of the program's git ask the port */
@@ -665,7 +672,7 @@ test("the browser's git knows the program's git by its types and its refusal alo
     "import { GitRefused, tracked, type GitRow } from '../program/run';",
   );
   assert.equal(found.length, 1);
-  assert.match(found[0], /the browser's git imports tracked of the program's git/);
+  assert.match(nth(found, 0), /the browser's git imports tracked of the program's git/);
   assert.equal(
     find('src/core/git/browser/reads.ts', "import { GitRefused, type GitRow } from '../program/run';").length,
     0,
@@ -863,7 +870,7 @@ test('the form of a project on disk is read by the storage, the program and the 
     ['src/core/service/workspace/project.ts', '../../disk/level'],
     ['src/tools/adp-users/knowledge-designer/disk/disk.ts', '../../../../core/disk/names'],
     ['src/core/client/worker/main.ts', '../../disk/level'],
-  ]) {
+  ] as const) {
     assert.ok(!find(file, `import { a } from '${named}';`).some(f => f.includes(page)), file);
   }
   assert.ok(
@@ -908,7 +915,10 @@ test('an import that goes up a layer is refused, unless checks.layers.json lists
   const contract = { 'src/core/client/contract/contract.ts': '' };
   const refused = layersIn({ 'src/core/storage/text.ts': up, ...contract }, {});
   assert.equal(refused.length, 1);
-  assert.match(refused[0], /shared imports src\/core\/client\/contract\/contract, of tool-contract, a layer above it/);
+  assert.match(
+    nth(refused, 0),
+    /shared imports src\/core\/client\/contract\/contract, of tool-contract, a layer above it/,
+  );
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': up, ...contract }, { one: { imports: [pair] } }), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, {}), []);
   assert.deepEqual(layersIn({ 'src/core/storage/text.ts': down }, { one: { imports: [pair] } }), [
@@ -937,7 +947,8 @@ test('nothing of git or of the git-storage tool imports the program', async () =
     for (const file of files) {
       const path = join(folder, file);
       const text = await readFile(path, 'utf8');
-      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+      for (const found of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+        const [, named] = leading(found, 2);
         if (normalize(join(dirname(path), named)).startsWith('src/core/service/')) {
           reached.push(`${path} -> ${named}`);
         }
@@ -963,7 +974,8 @@ test('the page imports no tool of the base, and those tools import nothing of th
     for (const file of files) {
       const path = join(folder, file);
       const text = await readFile(path, 'utf8');
-      for (const [, named] of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+      for (const found of text.matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) {
+        const [, named] = leading(found, 2);
         if (wrong(normalize(join(dirname(path), named)))) {
           reached.push(`${path} -> ${named}`);
         }
@@ -991,7 +1003,7 @@ test('files that import each other, through a type as well, are refused, and the
   const refused = cyclesIn(texts);
   assert.equal(refused.length, 1);
   assert.match(
-    refused[0],
+    nth(refused, 0),
     /^src\/core\/a\.ts: 3 files import each other \(src\/core\/a\.ts, src\/core\/b\.ts, src\/core\/c\.ts\)/,
   );
   assert.deepEqual(cyclesIn({ ...texts, 'src/core/c.ts': 'export const c = 1;\n' }), []);
@@ -1016,13 +1028,13 @@ test('two folders that import each other are refused, in the direction with the 
   };
   const refused = twoWayIn(texts);
   assert.equal(refused.length, 1);
-  assert.match(refused[0], /^src\/core\/disk\/a\.ts:1: src\/core\/disk imports src\/core\/loader\/b\.ts, and /);
+  assert.match(nth(refused, 0), /^src\/core\/disk\/a\.ts:1: src\/core\/disk imports src\/core\/loader\/b\.ts, and /);
   assert.deepEqual(twoWayIn({ ...texts, 'src/core/disk/a.ts': 'export const a = 1;\n' }), []);
   /* two tools are two folders, and so are two folders of the pages */
   for (const [one, other, back] of [
     ['src/tools/base/one/public.ts', 'src/tools/base/other/public.ts', '../one/public'],
     ['src/core/client/ide/one.ts', 'src/core/client/common/other.ts', '../ide/one'],
-  ]) {
+  ] as const) {
     const to = one.includes('/tools/') ? '../other/public' : '../common/other';
     assert.equal(twoWayIn({ [one]: `export * from '${to}';\n`, [other]: `import '${back}';\n` }).length, 1, one);
   }

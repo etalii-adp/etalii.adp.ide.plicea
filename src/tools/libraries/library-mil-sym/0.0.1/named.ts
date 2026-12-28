@@ -8,7 +8,7 @@ import { numericOf } from './legacy/convert';
 export interface NamedSymbol {
   readonly name: string;
   readonly app6b: string;
-  readonly app6d?: string;
+  readonly app6d?: string | undefined;
   /* a tactical graphic: a line or an area of several places, or a point of one */
   readonly graphic: boolean;
 }

@@ -12,7 +12,7 @@ import { formulaOfLinear } from '../formula-of-linear';
 import { emptySlots, slotXml, rowItemsXml } from '../formula';
 import { rowOf } from '../items-of';
 import { readXml } from '../xml';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* types a text, sign by sign; {Name} presses a key, with + for Shift and ^ for Control (as {^+ArrowUp}) */
 function typing(text: string, state: Editing = editingOf([])): Editing {
@@ -38,7 +38,7 @@ function typing(text: string, state: Editing = editingOf([])): Editing {
       at = end;
       continue;
     }
-    now = typed(now, text[at]).state;
+    now = typed(now, nth(text, at)).state;
   }
   return now;
 }

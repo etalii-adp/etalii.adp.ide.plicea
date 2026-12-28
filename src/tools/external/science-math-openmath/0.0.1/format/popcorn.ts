@@ -88,7 +88,7 @@ const popcornParser = (): Lark => (parser ??= new Lark(GRAMMAR, { parser: 'lalr'
 export interface PopcornFault {
   readonly message: string;
   readonly line?: number;
-  readonly column?: number;
+  readonly column?: number | undefined;
 }
 export type PopcornRead =
   { readonly om: Om; readonly fault?: undefined } | { readonly om?: undefined; readonly fault: PopcornFault };

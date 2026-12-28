@@ -19,6 +19,7 @@ import type { KnowledgeTableDocument, TableCondition, TableOperator } from '../.
 import { ConditionLine, FilterItem } from '../../../../../libraries/library-filter-bar/0.0.1/client/public';
 import { setColumn } from '../operations/groups-and-columns';
 import { comparesNothing, comparisonsOf, held } from '../query';
+import { nth } from '../../../../../../core/platform/present';
 
 /* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
    and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and
@@ -207,7 +208,7 @@ export const Condition = (props: Of & { at: readonly number[]; condition: DeepRe
           act(table => {
             const added = addCondition(table, view.id, at.slice(0, -1), {
               property: next.id,
-              operator: comparisonsOf(next.type)[0],
+              operator: nth(comparisonsOf(next.type), 0),
             });
             return added.refused ? added : removeCondition(table, view.id, at);
           });

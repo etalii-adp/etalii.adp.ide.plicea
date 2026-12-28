@@ -7,6 +7,7 @@ import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { projectOf, stageOf } from '../client/project';
 import { readTasks } from '../client/tasks';
+import { nth } from '../../../../../../core/platform/present';
 
 const ROOT = process.env.ETALII_ADP ?? join('..', 'etalii.adp');
 const there = existsSync(join(ROOT, 'specs')) && existsSync(join(ROOT, '.specify'));
@@ -52,7 +53,7 @@ test(
         feature.folder,
       );
       for (const task of read.tasks) {
-        assert.ok(text.split('\n')[task.line].includes(task.written), feature.folder);
+        assert.ok(nth(text.split('\n'), task.line).includes(task.written), feature.folder);
       }
     }
   },

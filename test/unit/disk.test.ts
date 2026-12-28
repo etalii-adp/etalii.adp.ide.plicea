@@ -1,6 +1,6 @@
 /* The form of a project on disk (project-format.md): the settings files of a folder read and written, the names a
    folder can hold, a folder's listing as a level, and a whole project as its files. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -155,7 +155,7 @@ test('adding a child changes one line of an .adp and no other', () => {
     before,
   );
   /* it is the last line of the list */
-  assert.equal(after[after.indexOf(fresh[0]) + 1], 'canvas:');
+  assert.equal(after[after.indexOf(nth(fresh, 0)) + 1], 'canvas:');
 });
 
 test('every line of an .adp is whole by itself: a text with line ends in it is still one line', () => {
@@ -222,7 +222,7 @@ test('what a merge that keeps both sides leaves is read as the form says', () =>
     [NOTE_ONE.text, NOTE_TWO.text, ' starts otherwise\n'],
   );
   assert.equal(new Set(both.map(note => note.note)).size, 3);
-  assert.match(both[2].note, /^[0-9a-z]{25}$/);
+  assert.match(nth(both, 2).note, /^[0-9a-z]{25}$/);
   /* and read again after it was written, they are the same two */
   assert.deepEqual(settingsOf(writeSettings(settingsOf(after(NOTE_TWO_LINE, other)))).canvas.filter(isNote), both);
   /* a list that is there twice is one list, and a line is read by what it holds, under whichever list it stands:
@@ -344,7 +344,7 @@ test('the colour of an icon is kept beside the icon, is one of the eight an icon
   const text = writeSettings(full);
   const read = settingsOf(text);
   assert.equal(read.colour, 'orange');
-  assert.equal(read.children[2].colour, 'red');
+  assert.equal(nth(read.children, 2).colour, 'red');
   /* without an icon of its own an element can still have a colour of its own, and without a colour it has no line */
   const { icon: _icon, ...plain } = full;
   assert.match(writeSettings(plain), /\nkind: adp\/structure-area@0\.0\.1\ncolour: orange\nview: files\n/);
@@ -388,7 +388,7 @@ test("the tools added to an element are kept after its colour, a file's in its e
   );
   const read = settingsOf(text);
   assert.deepEqual(read.tools, ['adp/code-net-tests-xunit']);
-  assert.deepEqual(read.children[0].tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(nth(read.children, 0).tools, ['adp/code-net-tests-xunit']);
   assert.equal(writeSettings(read), text);
   assert.deepEqual(
     settingsOf(
@@ -517,7 +517,7 @@ test('a rename and an icon of a web page change their own line and leave the lin
 
 test('what a merge that keeps both sides leaves of the sections of a web page is read as the form says', () => {
   const text = writeSettings(page);
-  const usage = PAGE_LINES[9];
+  const usage = nth(PAGE_LINES, 9);
   /* the list twice is one list, and the same line twice is one line */
   assert.deepEqual(settingsOf(text + 'sections:\n' + usage + '\n'), page);
   assert.deepEqual(settingsOf(text.replace(usage, usage + '\n' + usage)), page);
@@ -531,7 +531,7 @@ test('what a merge that keeps both sides leaves of the sections of a web page is
     'The section "usage" is there twice, on lines 10 and 12; take one of them out.',
   );
   assert.equal(
-    errorOf(text.replace(PAGE_LINES[7], PAGE_LINES[7] + '\n  - { id: header, name: "Header", type: nav }')),
+    errorOf(text.replace(nth(PAGE_LINES, 7), PAGE_LINES[7] + '\n  - { id: header, name: "Header", type: nav }')),
     'The section "header" is there twice, on lines 8 and 9; take one of them out.',
   );
   /* anything else twice is an error, as for every key */
@@ -654,9 +654,9 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
   );
   assert.deepEqual(read.items.map(item => item.id).slice(0, 3), [A, B, D]);
   /* an id that is not kept is made from the path, so it is the same on every read and another elsewhere */
-  assert.equal(read.items[4].id, readLevel('data', level, listing, CATALOGUE).items[4].id);
-  assert.notEqual(read.items[4].id, readLevel('other', level, listing, CATALOGUE).items[4].id);
-  assert.match(read.items[4].id, /^[0-9a-z]{25}$/);
+  assert.equal(nth(read.items, 4).id, nth(readLevel('data', level, listing, CATALOGUE).items, 4).id);
+  assert.notEqual(nth(read.items, 4).id, nth(readLevel('other', level, listing, CATALOGUE).items, 4).id);
+  assert.match(nth(read.items, 4).id, /^[0-9a-z]{25}$/);
   /* a folder without an .adp, a file of no kind and the folder's own files are beside the elements */
   assert.deepEqual(read.files, ['.adp', '.user.adp', 'picture.webp']);
   assert.deepEqual(
@@ -770,7 +770,10 @@ test('what is wrong between an .adp and its folder is an error with the files it
     by('gone').map(error => [error.paths, error.itemId]),
     [[['data/.adp'], B]],
   );
-  assert.match(by('gone')[0].message, /"Gone" is entered in data\/\.adp and its file, data\/gone\.sql, is not there/);
+  assert.match(
+    nth(by('gone'), 0).message,
+    /"Gone" is entered in data\/\.adp and its file, data\/gone\.sql, is not there/,
+  );
   assert.deepEqual(
     by('id-mismatch').map(error => error.paths),
     [['data/.adp', 'data/meter-readings/.adp']],
@@ -898,7 +901,7 @@ test('an entered .adp of its own that is gone, cannot be read or carries another
         A,
         '"gone.adp" is entered in knowledge/.adp and its file, knowledge/gone.adp, is not there.',
       ],
-      ['unreadable-settings', ['knowledge/broken.adp'], B, read.errors[1].message],
+      ['unreadable-settings', ['knowledge/broken.adp'], B, nth(read.errors, 1).message],
       [
         'id-mismatch',
         ['knowledge/.adp', 'knowledge/other.adp'],
@@ -914,7 +917,7 @@ test('an entered .adp of its own that is gone, cannot be read or carries another
       ['unreadable-settings', ['knowledge/loose.adp'], undefined, 'knowledge/loose.adp cannot be read. It is empty.'],
     ],
   );
-  assert.match(read.errors[1].message, /^knowledge\/broken\.adp cannot be read\. /);
+  assert.match(nth(read.errors, 1).message, /^knowledge\/broken\.adp cannot be read\. /);
   /* what is wrong stays visible, under the name of its file where its own name cannot be read */
   assert.deepEqual(
     read.items.map(item => [item.id, item.name, item.disk]),
@@ -936,8 +939,8 @@ test('an id that two elements carry is one error with both, and the same element
   ];
   const errors = duplicateIds(carried);
   assert.equal(errors.length, 1);
-  assert.deepEqual(errors[0].paths, ['data/.adp', 'data/a.sql', 'portal/.adp', 'portal/copy.sql']);
-  assert.match(errors[0].message, /"A" and "Copy" carry the same id/);
+  assert.deepEqual(nth(errors, 0).paths, ['data/.adp', 'data/a.sql', 'portal/.adp', 'portal/copy.sql']);
+  assert.match(nth(errors, 0).message, /"A" and "Copy" carry the same id/);
   assert.ok(disables(errors, 'portal/copy.sql'));
   assert.equal(disables(errors, 'data/meter'), undefined);
   assert.deepEqual(duplicateIds(carried.slice(1)), []);
@@ -992,7 +995,10 @@ test('two readings of a level differ by what was created, renamed, entered, dele
   ]);
   assert.ok(made.order);
   /* renamed in the IDE: the same id under another name */
-  const renamed = group(C, 'Data', [level.children[0], { ...level.children[1], file: 'outages.sql', name: 'Outages' }]);
+  const renamed = group(C, 'Data', [
+    nth(level.children, 0),
+    { ...nth(level.children, 1), file: 'outages.sql', name: 'Outages' },
+  ]);
   const named = changesOf(
     before,
     readLevel(
@@ -1053,12 +1059,18 @@ test('a new project ignores what one person set for themselves and merges its se
   );
   const none = rootWarnings(undefined, undefined);
   assert.equal(none.length, 2);
-  assert.match(none[0], /\.gitignore of the project does not name \.user\.adp and preview\.cache/);
-  assert.match(none[1], /\.gitattributes of the project does not give \.adp files text and eol=lf and merge=union/);
-  /* a line for other files, or one that is commented out, does not count */
-  assert.match(rootWarnings('.user.adp\n# preview.cache\n', newAttributesFile())[0], /does not name preview\.cache:/);
+  assert.match(nth(none, 0), /\.gitignore of the project does not name \.user\.adp and preview\.cache/);
   assert.match(
-    rootWarnings(newIgnoreFile(), '*.png text eol=lf merge=union\n.adp text\n')[0],
+    nth(none, 1),
+    /\.gitattributes of the project does not give \.adp files text and eol=lf and merge=union/,
+  );
+  /* a line for other files, or one that is commented out, does not count */
+  assert.match(
+    nth(rootWarnings('.user.adp\n# preview.cache\n', newAttributesFile()), 0),
+    /does not name preview\.cache:/,
+  );
+  assert.match(
+    nth(rootWarnings(newIgnoreFile(), '*.png text eol=lf merge=union\n.adp text\n'), 0),
     /does not give \.adp files eol=lf and merge=union/,
   );
   /* the line a project had before a document could be an .adp of its own is enough until it holds such a document */
@@ -1160,7 +1172,7 @@ test('a whole project is read from the text of its files: its folders, its files
       ['.gitignore', newIgnoreFile()],
     ],
   );
-  const data = present(root.folder, 'root.folder').parts[0];
+  const data = nth(present(root.folder, 'root.folder').parts, 0);
   assert.deepEqual(present(root.folder, 'root.folder').parts.length, 1);
   assert.deepEqual(
     present(data.folder, 'data.folder').parts.map(part => [
@@ -1197,7 +1209,7 @@ test('a whole project is read from the text of its files: its folders, its files
   });
   assert.equal(present(data.folder, 'data.folder').settings.canvas.length, 3);
   /* a kind that is kept as the files of a folder has them for itself, and takes no file it does not name */
-  const flow = present(present(data.folder, 'data.folder').parts[2].folder, 'data.folder.parts[2].folder');
+  const flow = present(nth(present(data.folder, 'data.folder').parts, 2).folder, 'data.folder.parts[2].folder');
   assert.deepEqual(flow.parts, []);
   assert.deepEqual([...flow.beside.keys()], ['extra.sql', 'pipeline.did', 'transform.sql']);
 });
@@ -1208,7 +1220,7 @@ test('a project that was read is written as the same files, byte for byte', () =
   assert.deepEqual(sorted(writeProject(present(read.root, 'read.root'))), sorted(files));
   /* the children an .adp lists are written from the parts: a part that is taken out is no longer entered, and a file
      nobody entered is written and stays unentered */
-  const data = present(present(read.root, 'read.root').folder, 'read.root.folder').parts[0];
+  const data = nth(present(present(read.root, 'read.root').folder, 'read.root.folder').parts, 0);
   present(data.folder, 'data.folder').parts = present(data.folder, 'data.folder').parts.filter(
     part => part.disk !== 'setup.sql',
   );
@@ -1228,7 +1240,7 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
   );
   const broken = readProject(new Map([['.adp', 'id: [\n']]), CATALOGUE);
   assert.equal(broken.root, undefined);
-  assert.match(broken.errors[0].message, /^\.adp cannot be read\. /);
+  assert.match(nth(broken.errors, 0).message, /^\.adp cannot be read\. /);
 
   const files = projectFiles();
   files.set('data/.user.adp', 'view: [\n');
@@ -1237,7 +1249,8 @@ test('a project whose files are wrong is read as far as it goes, with what is wr
   const read = readProject(files, CATALOGUE, TAKEN);
   assert.ok(read.root, 'a project with errors is still read');
   assert.equal(
-    present(present(read.root.folder, 'read.root.folder').parts[0].folder, 'read.root.folder.parts[0].folder').user,
+    present(nth(present(read.root.folder, 'read.root.folder').parts, 0).folder, 'read.root.folder.parts[0].folder')
+      .user,
     undefined,
   );
   const codes = read.errors.map(error => error.code);
@@ -1358,7 +1371,7 @@ test("a user's .adp keeps the account and the settings one line each, after the 
   /* a state that changes is the one line of the account, and no other */
   const locked = writeSettings({
     ...read.settings,
-    account: { ...present(read.settings.account, 'read.settings.account'), state: 'locked' },
+    account: { ...read.settings.account, state: 'locked' },
   });
   const [was, is] = [USER_FILE.split('\n'), locked.split('\n')];
   assert.deepEqual(
@@ -1382,7 +1395,7 @@ test('an account or the settings twice are one where the lines say the same, and
   const same = readSettings(twice);
   assert.ok('settings' in same, 'error' in same ? same.error : '');
   assert.equal(writeSettings(same.settings), USER_FILE);
-  const other = lines[3].replace('active', 'locked');
+  const other = nth(lines, 3).replace('active', 'locked');
   assert.deepEqual(readSettings([...lines.slice(0, 4), other, ...lines.slice(4)].join('\n')), {
     error: 'The account is there twice and differs, on lines 4 and 5; take one of them out.',
   });

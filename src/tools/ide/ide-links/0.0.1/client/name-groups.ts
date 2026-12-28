@@ -2,7 +2,7 @@
 import type { LinkableDocument, LinkableItem, PageReach } from '../../../../../core/client/common/tool/kit';
 import { LINKS_CHANGED, SEP } from './elsewhere';
 import type { LinkGroup, LinkRow } from './dialog-shared';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* an item of a document, as the dialog knows it */
 interface Found {
@@ -22,7 +22,7 @@ export interface Shown {
   element?: HTMLElement;
   /* what Open and Unlink say of the item whose documents they list, and its id, which the document Open opens shows */
   about?: string;
-  shows?: string;
+  shows?: string | undefined;
 }
 
 export const rowId = (document: LinkableDocument, item: LinkableItem): string => `${document.itemId}\n${item.key}`;
@@ -75,7 +75,7 @@ export function nameGroups(shown: Shown): LinkGroup[] {
           linked: false,
           chosen: shown.chosen.includes(rowId(document, item)),
         }));
-      return rows.length ? [{ id: name, title: all[0].item.name, beside: `${all.length} items`, rows }] : [];
+      return rows.length ? [{ id: name, title: nth(all, 0).item.name, beside: `${all.length} items`, rows }] : [];
     });
 }
 

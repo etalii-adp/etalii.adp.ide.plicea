@@ -1,5 +1,5 @@
 /* What is shared of a mind map, put back into the map. */
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import {
   ID,
   MAP_ID,
@@ -25,14 +25,14 @@ function keeping(orders: ReadonlyArray<number | undefined>): Set<number> {
     let [low, high] = [0, tails.length];
     while (low < high) {
       const mid = (low + high) >> 1;
-      if (present(orders[tails[mid]], 'orders[tails[mid]]') < order) {
+      if (present(orders[nth(tails, mid)], 'orders[tails[mid]]') < order) {
         low = mid + 1;
       } else {
         high = mid;
       }
     }
     if (low) {
-      before.set(place, tails[low - 1]);
+      before.set(place, nth(tails, low - 1));
     }
     tails[low] = place;
   });
@@ -70,7 +70,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
       object => object.parent === parent && object.text === node.text && !taken.has(object.id),
     );
     if (same >= 0) {
-      return unclaimed.splice(same, 1)[0].id;
+      return nth(unclaimed.splice(same, 1), 0).id;
     }
     let id = newNodeId();
     while (taken.has(id) || was.has(id)) {
@@ -100,7 +100,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     const kept = keeping(orders);
     const placed = ordersFor(orders, kept);
     children.forEach((child, place) => {
-      add(child, ids[place], id, placed[place]);
+      add(child, nth(ids, place), id, nth(placed, place));
     });
   };
   const rootId = idOf(tree.root, '');

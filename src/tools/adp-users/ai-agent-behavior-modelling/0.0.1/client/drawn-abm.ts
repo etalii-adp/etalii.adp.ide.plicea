@@ -217,7 +217,7 @@ export interface Landing {
   registration: string;
   stored: ReadonlyMap<string, Corner>;
   /* where the drop puts every node, from its place before, where it changes the order */
-  places?: ReadonlyMap<string, string>;
+  places?: ReadonlyMap<string, string> | undefined;
 }
 
 /* the drop an edit of the registration makes of the files it was made on */

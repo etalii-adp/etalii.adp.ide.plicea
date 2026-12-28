@@ -15,6 +15,7 @@ import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
 import { viewWith, type ProjectProps, SOURCES, useConversation, useShown, usePrompt } from './opened';
 import { nonEmpty } from '../../../../../core/platform/present';
+import { stated } from '../../../../../core/platform/fields';
 
 const PartView = ({ part, follow: followLink }: { part: Part; follow: (address: string) => void }): VNode =>
   part.kind === 'text' ? (
@@ -118,7 +119,7 @@ const Conversation = (props: { host: ToolHost; item: Item; reading: Reading }): 
           <span class="cp-title">{thread.title}</span>
           <span class={'cp-state ' + thread.state}>{STATES[thread.state]}</span>
           {pageOf(thread) ? (
-            <a class="cp-open" href={pageOf(thread)} target="_blank" rel="noopener">
+            <a class="cp-open" {...stated({ href: pageOf(thread) })} target="_blank" rel="noopener">
               Open in Claude
             </a>
           ) : null}

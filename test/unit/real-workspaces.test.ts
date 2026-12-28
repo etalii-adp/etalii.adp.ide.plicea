@@ -1,7 +1,7 @@
 /* Workspaces at the user portal (spec 101, user story 3; T024): the workspaces of who is signed in are folders of
    that person's own in the data folder; a clone and a new project go into one, each with its repository file; one is
    made, renamed and deleted; and no call answers a folder of another user. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -40,7 +40,7 @@ test('who signs in has the workspace Default, and a new project and a clone with
     before.workspaces.map(one => [one.name, one.folder, one.repositories]),
     [['Default', home, 0]],
   );
-  const [first] = before.workspaces;
+  const [first] = leading(before.workspaces, 1);
 
   const { project } = await dana.wire.call(Projects.method.create, { name: 'Web Shop', ...WEB });
   assert.deepEqual(
@@ -90,7 +90,7 @@ test('who signs in has the workspace Default, and a new project and a clone with
     [present(other.project, 'other.project').repository, present(other.project, 'other.project').workspaceId],
     [outside, ''],
   );
-  assert.equal((await read(dana)).workspaces[0].repositories, 2);
+  assert.equal(nth((await read(dana)).workspaces, 0).repositories, 2);
 });
 
 test('a workspace is made, renamed and deleted, and a clone or a new project goes into the one that is chosen', async () => {
@@ -105,7 +105,7 @@ test('a workspace is made, renamed and deleted, and a clone or a new project goe
     ],
   );
   assert.equal(told(dana.events, 'Projects').length, 1);
-  const [first, client] = made.workspaces;
+  const [first, client] = leading(made.workspaces, 2);
   assert.equal((await refused(dana.wire.call(Projects.method.createWorkspace, { name: 'client WORK' }))).code, 'taken');
   assert.equal((await refused(dana.wire.call(Projects.method.createWorkspace, { name: '  ' }))).code, 'incomplete');
 
@@ -149,7 +149,7 @@ test('a workspace is made, renamed and deleted, and a clone or a new project goe
   const last = await refused(dana.wire.call(Projects.method.deleteWorkspace, { workspaceId: first.id }));
   assert.deepEqual([last.code, last.message], ['last', 'Default is your only workspace, and stays.']);
   /* an empty one goes without more */
-  const empty = (await dana.wire.call(Projects.method.createWorkspace, { name: 'Try' })).workspaces[1];
+  const empty = nth((await dana.wire.call(Projects.method.createWorkspace, { name: 'Try' })).workspaces, 1);
   assert.deepEqual(
     (await dana.wire.call(Projects.method.deleteWorkspace, { workspaceId: empty.id })).workspaces.map(one => one.name),
     ['Default'],
@@ -158,7 +158,7 @@ test('a workspace is made, renamed and deleted, and a clone or a new project goe
 
 test('no call answers or changes a workspace of another user', async () => {
   const { dana, lee, root } = await portal();
-  const mine = (await read(dana)).workspaces[0];
+  const mine = nth((await read(dana)).workspaces, 0);
   const theirs = (await read(lee)).workspaces;
   assert.deepEqual(
     theirs.map(one => one.folder),

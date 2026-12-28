@@ -2,6 +2,7 @@
    heading into sight, and the number of its words. */
 import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { headingWords } from '../document';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* the headings of a text, by their level and their words, outside its fenced code */
 export function headingsOf(text: string): Array<{ level: number; words: string }> {
@@ -11,8 +12,8 @@ export function headingsOf(text: string): Array<{ level: number; words: string }
     const fenced = /^ {0,3}(`{3,}|~{3,})/.exec(line);
     if (fenced) {
       if (!fence) {
-        fence = fenced[1][0];
-      } else if (fenced[1].startsWith(fence)) {
+        fence = present(nth(fenced, 1)[0], 'fenced[1][0]');
+      } else if (nth(fenced, 1).startsWith(fence)) {
         fence = '';
       }
       continue;
@@ -22,7 +23,7 @@ export function headingsOf(text: string): Array<{ level: number; words: string }
     }
     const heading = /^ {0,3}(#{1,6})\s+(?!\s)(.*)/.exec(line);
     if (heading) {
-      found.push({ level: heading[1].length, words: headingWords(heading[2]).replace(/[*_`\\]/g, '') });
+      found.push({ level: nth(heading, 1).length, words: headingWords(nth(heading, 2)).replace(/[*_`\\]/g, '') });
     }
   }
   return found;

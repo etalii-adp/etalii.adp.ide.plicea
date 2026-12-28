@@ -33,7 +33,7 @@ export type Details = Partial<
 >;
 
 /* sets the members that are given, and takes out those that are given as nothing */
-function put<T extends object>(into: T, change: Partial<T>): void {
+function put<T extends object>(into: T, change: { [K in keyof T]?: T[K] | undefined }): void {
   for (const key of namesIn(change)) {
     const value: T[typeof key] | undefined = change[key];
     if (value === undefined || value === '' || (Array.isArray(value) && !value.length)) {

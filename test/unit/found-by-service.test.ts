@@ -12,6 +12,7 @@ import { loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0
 import { ProjectTold } from '../../src/core/service/workspace/told-findings';
 import { named } from './support';
 import { NOTES, page, until, withNotes } from '../support/stores';
+import { leading } from '../../src/core/platform/present';
 
 /* a file of the language of the tests, beside the notes */
 const FILE = NOTES.replace(/[^/]+$/, 'reading.tl');
@@ -28,7 +29,7 @@ test('what a service tells is listed in the Problems at its file, and replaced b
 
   await tell('Test language', [one('first'), { ...one('aside', 5), severity: 'remark' }]);
   await until(() => told().length === 2, 'the Problems did not list what the service told');
-  const [first, aside] = told();
+  const [first, aside] = leading(told(), 2);
   assert.equal(first.message, 'first');
   assert.equal(first.severity, 'error');
   assert.deepEqual(first.paths, [FILE]);
@@ -82,7 +83,7 @@ test('what a language service finds in a file that is shown is listed in the Pro
   const state = await call<{ state: string; why?: string }>('state', {});
   assert.equal(state.state, 'running', state.why);
   await until(() => told().length === 1, 'the Problems did not list what the language service found');
-  const [odd] = told();
+  const [odd] = leading(told(), 1);
   assert.equal(odd.message, 'This is odd.');
   assert.equal(odd.severity, 'warning');
   assert.deepEqual([odd.paths, odd.line, odd.column, odd.toolCode], [[FILE], 2, 4, 'T002']);

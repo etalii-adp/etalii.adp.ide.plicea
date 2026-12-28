@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import type { Finding } from '../../../../../core/platform/service/statement';
 import {
   decoded,
@@ -126,13 +126,13 @@ test('what is drawn stays on what it was drawn on when the picture turns', () =>
   crop(doc, SIZE, { x: 0, y: 0, width: 100, height: 60 });
   turnQuarter(doc, SIZE, true);
   /* the top left of the picture is its top right now */
-  assert.deepEqual([doc.marks[0].x, doc.marks[0].y, doc.marks[0].angle], [260, 50, 90]);
+  assert.deepEqual([nth(doc.marks, 0).x, nth(doc.marks, 0).y, nth(doc.marks, 0).angle], [260, 50, 90]);
   assert.deepEqual(doc.crop, { x: 240, y: 0, width: 60, height: 100 });
   /* an arrow that points right points left once left and right are swapped */
   const pointed = untouched();
   addMark(pointed, { kind: 'arrow', colour: '#1f6feb', line: 3, ...arrowBetween({ x: 0, y: 9 }, { x: 80, y: 9 }) });
   mirror(pointed, SIZE, false);
-  assert.deepEqual([pointed.marks[0].x, pointed.marks[0].angle], [360, 180]);
+  assert.deepEqual([nth(pointed.marks, 0).x, nth(pointed.marks, 0).angle], [360, 180]);
 });
 
 test('a crop stays in the picture, and all of it is no crop', () => {
@@ -164,13 +164,13 @@ const EARLIER = new TextEncoder().encode(JSON.stringify({ image: 'site.jpg', ...
 
 test('a file that is no picture is found, and so is an image of the first version', async () => {
   assert.deepEqual(await found(new Uint8Array()), []);
-  const [none] = await found(new TextEncoder().encode('Dear all'));
-  assert.equal(present(none, 'none').severity, 'error');
+  const [none] = leading(await found(new TextEncoder().encode('Dear all')), 1);
+  assert.equal(none.severity, 'error');
   assert.match(none.message, /no PNG, JPEG, BMP or GIF picture/);
   assert.equal(earlierImage(EARLIER)?.image, 'site.jpg');
   assert.equal(earlierImage(new TextEncoder().encode('{"image":1}')), undefined);
-  const [earlier] = await found(EARLIER);
-  assert.equal(present(earlier, 'earlier').severity, 'warning');
+  const [earlier] = leading(await found(EARLIER), 1);
+  assert.equal(earlier.severity, 'warning');
   assert.match(earlier.message, /earlier version/);
   assert.throws(() => agent.read(base64Of(EARLIER)), /earlier version/);
   assert.throws(() => agent.read(base64Of(new TextEncoder().encode('Dear all'))), /no PNG, JPEG/);
@@ -184,10 +184,10 @@ test('the agent turns, crops and adjusts the picture, in the format its file has
     const bytes = bytesOf(present(turned.text, 'the file'));
     assert.deepEqual(imageInfo(bytes), { format, width: 100, height: 200, moves: false });
     /* the black corner went from the top left to the top right */
-    assert.ok(at(decoded(bytes), 95, 5)[0] < 20 && at(decoded(bytes), 5, 5)[0] > 235);
+    assert.ok(nth(at(decoded(bytes), 95, 5), 0) < 20 && nth(at(decoded(bytes), 5, 5), 0) > 235);
   }
   const file = sheet('png');
-  assert.ok(at(after(file, 'turn_image', { how: 'mirror_down' }), 5, 95)[0] < 20);
+  assert.ok(nth(at(after(file, 'turn_image', { how: 'mirror_down' }), 5, 95), 0) < 20);
   const cropped = after(file, 'crop_image', { x: 10, y: 10, width: 50, height: 400 });
   assert.deepEqual([cropped.width, cropped.height], [50, 90]);
   assert.deepEqual(at(after(file, 'adjust_image', { effect: 'negative' }), 5, 5), [255, 255, 255]);
@@ -256,7 +256,7 @@ function page(file = 'png:') {
         if (!asked || held.refuses) {
           return false;
         }
-        held.file = String(asked[0].doc);
+        held.file = String(nth(asked, 0).doc);
         written.push(held.file);
         return true;
       },
@@ -345,7 +345,7 @@ test('a change is not written over what another made of the file, and one that i
   held.file = 'png:theirs';
   await done();
   assert.deepEqual([written, held.file], [[], 'png:theirs']);
-  assert.match(failed[0], /changed meanwhile/);
+  assert.match(nth(failed, 0), /changed meanwhile/);
   assert.equal(session.worked?.doc.marks.length, 0);
   held.refuses = true;
   session.change(doc => void addMark(doc, box()), 'Draw rectangle');

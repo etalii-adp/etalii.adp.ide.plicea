@@ -92,8 +92,8 @@ const Words = (props: {
   colour: string | undefined;
   align: ScribblesAlign;
   wraps: boolean;
-  back?: string;
-  typed?: Typed;
+  back?: string | undefined;
+  typed?: Typed | undefined;
 }): VNode => {
   const { written, words, wraps, typed } = useWords(props);
 
@@ -110,7 +110,7 @@ const Words = (props: {
    with it (sizedBy), and a memo wraps what it says in its box, on its background. The background is that of the
    element that holds what the memo says, which is as high as the box at the least: while more is typed than the box
    holds, the background is under all of it. Both are turned about the middle of their box. */
-const Text = (props: { text: DeepReadonly<ScribblesText>; typed?: Typed }): VNode => {
+const Text = (props: { text: DeepReadonly<ScribblesText>; typed?: Typed | undefined }): VNode => {
   const { memo, width, height, text, typed } = useText(props);
 
   return (
@@ -145,7 +145,7 @@ const ShapeText = ({
 }: {
   shape: DeepReadonly<ScribblesShape>;
   primitive: Primitive;
-  typed?: Typed;
+  typed?: Typed | undefined;
 }): VNode => (
   <foreignObject
     class="sc-words"
@@ -170,7 +170,7 @@ const LineText = ({
 }: {
   line: DeepReadonly<ScribblesLine>;
   at: readonly [number, number];
-  typed?: Typed;
+  typed?: Typed | undefined;
 }): VNode => (
   <foreignObject class="sc-words" data-part="text" x={said(at[0])} y={said(at[1])} width="1" height="1">
     <div class="sc-about">
@@ -277,7 +277,7 @@ export const Sketch = (props: { primitive: Primitive }): VNode => {
 };
 
 /* A shape: the forms of its primitive, turned as the shape is, and over them what it says. */
-const Shape = (props: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): VNode | null => {
+const Shape = (props: { shape: DeepReadonly<ScribblesShape>; typed?: Typed | undefined }): VNode | null => {
   const { shape, typed, look, primitive } = useShape(props);
 
   if (!look || !primitive) {
@@ -315,7 +315,7 @@ export const LineDrawn = ({ look }: { look: LineLook }): VNode => (
 
 /* A connection line, between where its ends are now: an end that is on an anchor point of a shape is there however
    the shape was moved, turned or scaled. What it says is at the middle of its route. */
-const Line = (props: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): VNode => {
+const Line = (props: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed | undefined }): VNode => {
   const { look, line, typed } = useLine(props);
 
   return (
@@ -360,7 +360,7 @@ const Drawn = ({
 }: {
   object: DeepReadonly<ScribblesObject>;
   among: Among;
-  typed?: Typed;
+  typed?: Typed | undefined;
 }): VNode | null => {
   const [from, to] =
     object.type === 'line'
@@ -374,8 +374,8 @@ const Drawn = ({
    place, of the object of these it is the text of. */
 export const Objects = (props: {
   objects: ReadonlyArray<DeepReadonly<ScribblesObject>>;
-  among?: Among;
-  typed?: Typed;
+  among?: Among | undefined;
+  typed?: Typed | undefined;
 }): VNode => {
   const { all, objects, typed } = useObjects(props);
 

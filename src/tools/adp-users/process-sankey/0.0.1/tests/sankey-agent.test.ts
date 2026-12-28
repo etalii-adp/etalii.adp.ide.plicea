@@ -8,7 +8,7 @@ import type { SankeyDocument } from '../document';
 import { findingsOf } from '../client/thickness-and-findings';
 import { laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const run = (doc: SankeyDocument, name: string, args: Record<string, unknown>) => {
@@ -49,13 +49,19 @@ test('the agent adds a node and a flow to it, and the diagram it was given stays
     "run(before, 'add_node', { name: 'Rent', color: 'blue', no...",
   );
   assert.deepEqual(before, START);
-  assert.deepEqual([doc.nodes[3].name, doc.nodes[3].color, doc.nodes[3].note], ['Rent', 'blue', 'monthly']);
+  assert.deepEqual(
+    [nth(doc.nodes, 3).name, nth(doc.nodes, 3).color, nth(doc.nodes, 3).note],
+    ['Rent', 'blue', 'monthly'],
+  );
   doc = present(
     run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 25, description: 'the flat' }).document,
     "run(doc, 'add_flow', { from: 'Net income', to: 'Rent', va...",
   );
-  assert.deepEqual([doc.flows[2].from, doc.flows[2].to, doc.flows[2].value], ['net', doc.nodes[3].id, 25]);
-  assert.equal(READS.sankey(doc), undefined);
+  assert.deepEqual(
+    [nth(doc.flows, 2).from, nth(doc.flows, 2).to, nth(doc.flows, 2).value],
+    ['net', nth(doc.nodes, 3).id, 25],
+  );
+  assert.equal(present(READS.sankey, 'READS.sankey')(doc), undefined);
   assert.throws(() => run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 1 }));
   assert.throws(() => run(doc, 'add_flow', { from: 'Rent', to: 'Nobody', value: 1 }));
   assert.throws(() => run(doc, 'add_flow', { from: 'Tax', to: 'Rent', value: -1 }));
@@ -89,25 +95,25 @@ test('the agent changes, moves and takes away nodes and flows, and changes and a
     run(START, 'change_node', { node: 'Tax', name: 'Taxes', column: 3, description: 'to the state' }).document,
     "run(START, 'change_node', { node: 'Tax', name: 'Taxes', c...",
   );
-  assert.deepEqual([doc.nodes[1].name, doc.nodes[1].column], ['Taxes', 3]);
+  assert.deepEqual([nth(doc.nodes, 1).name, nth(doc.nodes, 1).column], ['Taxes', 3]);
   doc = present(
     run(doc, 'move_node', { node: 'Taxes', column: 0 }).document,
     "run(doc, 'move_node', { node: 'Taxes', column: 0 }).document",
   );
-  assert.equal(doc.nodes[1].column, undefined);
+  assert.equal(nth(doc.nodes, 1).column, undefined);
   doc = present(
     run(doc, 'move_node', { node: 'Net income', place: 0 }).document,
     "run(doc, 'move_node', { node: 'Net income', place: 0 }).d...",
   );
   assert.deepEqual(
-    laidOut(doc).columns[1].map(at => doc.nodes[at].id),
+    nth(laidOut(doc).columns, 1).map(at => nth(doc.nodes, at).id),
     ['net', 'tax'],
   );
   doc = present(
     run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2, color: 'red' }).document,
     "run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2,...",
   );
-  assert.deepEqual([doc.flows[0].value, doc.flows[0].step, doc.flows[0].color], [22, 2, 'red']);
+  assert.deepEqual([nth(doc.flows, 0).value, nth(doc.flows, 0).step, nth(doc.flows, 0).color], [22, 2, 'red']);
   doc = present(
     run(doc, 'change_flow', { from: 'Income', to: 'Net income', color: '' }).document,
     "run(doc, 'change_flow', { from: 'Income', to: 'Net income...",

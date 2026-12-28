@@ -8,7 +8,7 @@ import { agent } from '../service/agent/agent';
 import { notationsOf } from '../format/notations';
 import { readSheet, stepMeaning } from '../format/sheet';
 import { popcornOf } from '../format/popcorn-of';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -163,19 +163,19 @@ test('a card is labelled, numbered and marked, and a frame retitled, sized and c
   };
   act('add_formula', { popcorn: '$x + 1', label: 'Old' });
   const sheet = () => readSheet(doc, notations).sheet;
-  const card = sheet().cards[0].id;
+  const card = nth(sheet().cards, 0).id;
   act('set_card', { card, label: '(A)', numbered: true, definition: true });
   assert.deepEqual(
-    [sheet().cards[0].label, sheet().cards[0].numbered, sheet().cards[0].definition],
+    [nth(sheet().cards, 0).label, nth(sheet().cards, 0).numbered, nth(sheet().cards, 0).definition],
     ['(A)', true, true],
   );
   act('set_card', { card, label: '', definition: false });
-  assert.deepEqual([sheet().cards[0].label, sheet().cards[0].definition], [undefined, undefined]);
+  assert.deepEqual([nth(sheet().cards, 0).label, nth(sheet().cards, 0).definition], [undefined, undefined]);
   act('frame_cards', { cards: [card], title: 'Losses' });
-  const frame = sheet().frames[0].id;
+  const frame = nth(sheet().frames, 0).id;
   act('set_frame', { frame, title: 'Proof', collapsed: true, width: 400 });
   assert.deepEqual(
-    [sheet().frames[0].title, sheet().frames[0].collapsed, sheet().frames[0].width],
+    [nth(sheet().frames, 0).title, nth(sheet().frames, 0).collapsed, nth(sheet().frames, 0).width],
     ['Proof', true, 400],
   );
   assert.throws(() => run(doc, 'set_card', { card }), /Say what to set/);

@@ -87,7 +87,7 @@ async function hold({ tell }: Server, uri: string, text: string): Promise<void> 
     return;
   }
   const lines = known.text.split('\n');
-  const end = { line: lines.length - 1, character: lines[lines.length - 1].length };
+  const end = { line: lines.length - 1, character: (lines.at(-1) ?? '').length };
   await tell('textDocument/didChange', {
     textDocument: { uri, version },
     contentChanges: [{ range: { start: { line: 0, character: 0 }, end }, text }],
@@ -183,7 +183,7 @@ async function begun(running: Server, asked: QueryAsked, position: QueryPosition
   }
   const at = { line: position.line, character: position.character - word.length };
   const lines = asked.text.split('\n');
-  const line = lines[position.line];
+  const line = lines[position.line] ?? '';
   lines[position.line] = line.slice(0, at.character) + line.slice(position.character);
   const without = lines.join('\n');
   await hold(running, asked.uri, without);

@@ -5,6 +5,7 @@
 import type { GeoDocument, GeoFeature, Geometry, Position } from './geojson';
 import { toPlace, toPlane } from './geo';
 import { newShortGuidBeside } from '../../../../core/platform/ids';
+import { nth } from '../../../../core/platform/present';
 
 /* the ways to draw: a point is one click, a line and an area a click for every place, and Delete takes away what is
    clicked */
@@ -33,7 +34,7 @@ export function withoutRepeats(places: readonly Position[]): Position[] {
 export function drawn(way: DrawWay, places: readonly Position[]): Geometry | null {
   const kept = withoutRepeats(places);
   if (way === POINT) {
-    return kept.length ? { type: 'Point', coordinates: kept[0] } : null;
+    return kept.length ? { type: 'Point', coordinates: nth(kept, 0) } : null;
   }
   if (kept.length < LEAST[way]) {
     return null;
@@ -41,7 +42,7 @@ export function drawn(way: DrawWay, places: readonly Position[]): Geometry | nul
   if (way === LINE) {
     return { type: 'LineString', coordinates: kept };
   }
-  return { type: 'Polygon', coordinates: [[...kept, [kept[0][0], kept[0][1]]]] };
+  return { type: 'Polygon', coordinates: [[...kept, [nth(kept, 0)[0], nth(kept, 0)[1]]]] };
 }
 
 /* what a feature that is drawn is called at first */
@@ -114,10 +115,10 @@ export function ringsOf(geometry: Readonly<Geometry>): Position[][] {
 /* a line or an area made of its rings of corners again */
 function ofRings(geometry: Readonly<Geometry>, rings: Position[][]): Geometry {
   if (geometry.type === 'LineString') {
-    return { type: 'LineString', coordinates: rings[0] };
+    return { type: 'LineString', coordinates: nth(rings, 0) };
   }
   if (geometry.type === 'Polygon') {
-    return { type: 'Polygon', coordinates: rings.map(ring => [...ring, [ring[0][0], ring[0][1]]]) };
+    return { type: 'Polygon', coordinates: rings.map(ring => [...ring, [nth(ring, 0)[0], nth(ring, 0)[1]]]) };
   }
   return structuredClone(geometry) as Geometry;
 }
@@ -127,7 +128,7 @@ export function withCorner(geometry: Readonly<Geometry>, corner: Corner, to: Rea
   if (!rings[corner.ring]?.[corner.at]) {
     return structuredClone(geometry) as Geometry;
   }
-  rings[corner.ring][corner.at] = rounded(to);
+  nth(rings, corner.ring)[corner.at] = rounded(to);
   return ofRings(geometry, rings);
 }
 /* the geometry with a corner put in after another, which is what dragging the dot between two corners does */
@@ -136,7 +137,7 @@ export function withNewCorner(geometry: Readonly<Geometry>, after: Corner, at: R
   if (!rings[after.ring]?.[after.at]) {
     return structuredClone(geometry) as Geometry;
   }
-  rings[after.ring].splice(after.at + 1, 0, rounded(at));
+  nth(rings, after.ring).splice(after.at + 1, 0, rounded(at));
   return ofRings(geometry, rings);
 }
 /* the geometry without a corner, where it keeps as many as it needs: two for a line, three for an area */
@@ -157,7 +158,7 @@ export function betweenOf(geometry: Readonly<Geometry>): Array<{ after: Corner; 
     const closed = geometry.type === 'Polygon';
     const count = closed ? ring.length : ring.length - 1;
     for (let at = 0; at < count; at++) {
-      const [a, b] = [ring[at], ring[(at + 1) % ring.length]];
+      const [a, b] = [nth(ring, at), nth(ring, (at + 1) % ring.length)];
       dots.push({ after: { ring: index, at }, at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] });
     }
   });

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import { writeCascading } from '../disk/disk';
 import type { CascadingDocument } from '../document';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const IDENTITY = {
   header: [],
@@ -60,10 +60,10 @@ test('the agent adds an element with its inputs and thresholds, and says what is
   const done = run(before, 'add_element', { name: 'Service desk', inputs: ['dc'], knockout: 50 });
   assert.equal(before.graph.elements.length, 3, 'the graph it was given stays');
   const graph = present(done.document, 'done.document').graph;
-  const added = graph.elements[3];
+  const added = nth(graph.elements, 3);
   assert.equal(added.knockout, 50);
   assert.equal(added.warning, undefined);
-  assert.deepEqual(graph.dependencies[2], { id: graph.dependencies[2].id, from: 'dc', to: added.id });
+  assert.deepEqual(graph.dependencies[2], { id: nth(graph.dependencies, 2).id, from: 'dc', to: added.id });
   assert.match(done.said, /Red: "Power supply"\. Yellow: "Data centre"\./);
 });
 
@@ -72,8 +72,8 @@ test('the agent changes thresholds and critical, takes a warning away, and refus
   const done = run(doc, 'change_element', { element: 'Cooling', critical: true });
   assert.match(done.said, /Red: "Power supply", "Data centre", "Cooling"\./);
   const off = run(doc, 'change_element', { element: 'dc', no_warning: true, knockout: 0 });
-  assert.equal(present(off.document, 'off.document').graph.elements[1].warning, undefined);
-  assert.equal(present(off.document, 'off.document').graph.elements[1].knockout, 0);
+  assert.equal(nth(present(off.document, 'off.document').graph.elements, 1).warning, undefined);
+  assert.equal(nth(present(off.document, 'off.document').graph.elements, 1).knockout, 0);
   assert.throws(
     () => run(doc, 'change_element', { element: 'dc', knockout: '80' }),
     /knockout is a whole number from 0 to 100/,
@@ -119,7 +119,7 @@ test('the agent imports many elements with their inputs among them, laid out inp
   });
   const graph = present(done.document, 'done.document').graph;
   assert.equal(graph.elements.length, 5);
-  const [net, web] = [graph.elements[3], graph.elements[4]];
+  const [net, web] = [nth(graph.elements, 3), nth(graph.elements, 4)];
   assert.ok(web.x > net.x, 'what depends on another stands to its right');
   assert.match(done.said, /Imported 2 elements, with 3 dependencies\./);
   assert.match(done.said, /Refused 1 .*3: knockout is a whole number/);

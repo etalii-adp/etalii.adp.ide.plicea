@@ -60,7 +60,7 @@ export class Session {
   private started: Promise<void> = Promise.resolve();
 
   readonly key: string;
-  private readonly mcp?: { url: string };
+  private readonly mcp?: { url: string } | undefined;
 
   private constructor(key: string, settings: AcpSettings, folder: string, mcp?: { url: string }) {
     this.key = key;

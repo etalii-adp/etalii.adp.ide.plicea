@@ -2,6 +2,7 @@
    It is written apart from the tool's own protocol, so that a mistake there is not made here too, and it imports
    nothing of the project, so that the browser tests run it as it is. */
 import { createSocket } from 'node:dgram';
+import { leading, nth, present } from '../../../../../core/platform/present.ts';
 
 /** A value of the device: its tag of SNMP, and what it is. */
 export interface DeviceValue {
@@ -46,10 +47,10 @@ const whole = (number: bigint): Buffer => {
     octets.unshift(Number(rest & 255n));
     rest >>= 8n;
   } while (rest !== 0n && rest !== -1n);
-  if (number >= 0n && octets[0] > 127) {
+  if (number >= 0n && nth(octets, 0) > 127) {
     octets.unshift(0);
   }
-  if (number < 0n && octets[0] < 128) {
+  if (number < 0n && nth(octets, 0) < 128) {
     octets.unshift(255);
   }
   return Buffer.from(octets);
@@ -57,7 +58,7 @@ const whole = (number: bigint): Buffer => {
 const numberOf = (body: Uint8Array): bigint =>
   body.reduce((sum, octet, at) => (sum << 8n) | BigInt(at || octet < 128 ? octet : octet - 256), 0n);
 function octetsOf(oid: string): Buffer {
-  const [first, second, ...rest] = oid.split('.').map(Number);
+  const [first, second, ...rest] = leading(oid.split('.').map(Number), 2);
   return Buffer.from(
     [first * 40 + second, ...rest].flatMap(part => {
       const octets = [part % 128];
@@ -78,14 +79,14 @@ function oidOf(body: Uint8Array): string {
       part = 0;
     }
   }
-  return [Math.min(2, Math.floor(parts[0] / 40)), parts[0] % 40, ...parts.slice(1)].join('.');
+  return [Math.min(2, Math.floor(nth(parts, 0) / 40)), nth(parts, 0) % 40, ...parts.slice(1)].join('.');
 }
 /* the elements of a sequence, each with its tag */
 function partsOf(data: Uint8Array): Array<{ tag: number; body: Uint8Array }> {
   const parts: Array<{ tag: number; body: Uint8Array }> = [];
   for (let at = 0; at < data.length;) {
-    const tag = data[at];
-    let length = data[at + 1];
+    const tag = nth(data, at);
+    let length = nth(data, at + 1);
     at += 2;
     if (length > 127) {
       const size = length & 127;
@@ -128,15 +129,15 @@ export async function snmpDevice(given: Readonly<Record<string, DeviceValue>>, p
   let sets = 0;
   const socket = createSocket('udp4');
   const answer = (data: Uint8Array): Buffer | undefined => {
-    const [version, community, asked] = partsOf(partsOf(data)[0].body);
-    const [id, first, second, binds] = partsOf(asked.body);
+    const [version, community, asked] = leading(partsOf(nth(partsOf(data), 0).body), 3);
+    const [id, first, second, binds] = leading(partsOf(asked.body), 4);
     const name = Buffer.from(community.body).toString();
     if (name !== 'private' && (name !== 'public' || asked.tag === SET)) {
       return undefined;
     }
     const isFirst = numberOf(version.body) === 0n;
     const wanted = partsOf(binds.body).map(one => partsOf(one.body));
-    const names = wanted.map(([oid]) => oidOf(oid.body));
+    const names = wanted.map(parts => oidOf(nth(parts, 0).body));
     const next = (oid: string): string | undefined =>
       [...values.keys()].sort(inOrder).find(one => inOrder(one, oid) > 0);
     let error = 0;
@@ -166,7 +167,7 @@ export async function snmpDevice(given: Readonly<Record<string, DeviceValue>>, p
         names.forEach((oid, at) => {
           const was = values.get(oid);
           if (was) {
-            values.set(oid, { ...was, value: readOf(was.tag, wanted[at][1].body) });
+            values.set(oid, { ...was, value: readOf(was.tag, present(nth(wanted, at)[1], 'wanted[at][1]').body) });
           }
         });
       }

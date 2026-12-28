@@ -14,7 +14,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
 const chart = (): OrgDocument => ({
@@ -37,12 +37,12 @@ test('an organization structure is its objects and back, and one whose ids canno
   }
   assert.equal(orgNeedsIds(chart()), false);
   const odd = chart();
-  odd.units[1].id = 'eng team';
-  odd.units[3].parent = 'eng team';
+  nth(odd.units, 1).id = 'eng team';
+  nth(odd.units, 3).parent = 'eng team';
   assert.equal(orgNeedsIds(odd), true);
   const given = orgDocOf(sharedOf(odd));
   assert.equal(orgNeedsIds(given), false);
-  assert.equal(given.units[3].parent, given.units[1].id);
+  assert.equal(nth(given.units, 3).parent, nth(given.units, 1).id);
   assert.equal(orgOfLine('{"id":"u.a","t":"u","order":0,"name":"A","type":"boss"}'), undefined);
   assert.equal(orgOfLine('{"id":"l.a","t":"l","order":0,"from":"a","to":"b","type":"likes"}'), undefined);
 });
@@ -117,7 +117,7 @@ test('an organization structure is shared: two guests and the host change it at 
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Engineering while Bo adds a team under Operations and the host makes Ana a member of a new committee */
   const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
-  renamed.units[1].name = 'R&D';
+  nth(renamed.units, 1).name = 'R&D';
   ana.collaboration.changed(renamed, 'Change');
   const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.units.push({ id: 'support', name: 'Support', type: 'team', parent: 'ops' });

@@ -17,6 +17,7 @@ import { followElements } from './follow';
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
 import { removeComponent, STAGES, stageOf } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 export { STAGES, stageOf };
 
@@ -81,7 +82,7 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
         }
         const { change, locked } = sheets;
         const named = (list: readonly number[]): Choice[] =>
-          list.filter(other => doc.components[other]).map(other => [String(other), doc.components[other].name]);
+          list.filter(other => doc.components[other]).map(other => [String(other), nth(doc.components, other).name]);
         const needs = doc.needs.filter(need => need[0] === at).map(need => need[1]);
         const neededBy = doc.needs.filter(need => need[1] === at).map(need => need[0]);
         const others = doc.components.map((_, other) => other).filter(other => other !== at);
@@ -97,7 +98,7 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
                   'Name',
                   typed(
                     component.name,
-                    name => void change(doc => void (doc.components[at].name = name || 'Component')),
+                    name => void change(doc => void (nth(doc.components, at).name = name || 'Component')),
                     locked,
                   ),
                 ],
@@ -106,7 +107,7 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
                   choice(
                     middleOf(component.evolution),
                     MIDDLES,
-                    value => void change(doc => void (doc.components[at].evolution = Number(value))),
+                    value => void change(doc => void (nth(doc.components, at).evolution = Number(value))),
                     locked,
                   ),
                 ],
@@ -115,7 +116,8 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
                   choice(
                     component.evolving === undefined ? '' : middleOf(component.evolving),
                     [['', 'Staying where it is'], ...MIDDLES],
-                    value => void change(doc => void (doc.components[at].evolving = value ? Number(value) : undefined)),
+                    value =>
+                      void change(doc => void (nth(doc.components, at).evolving = value ? Number(value) : undefined)),
                     locked,
                   ),
                 ],
@@ -155,7 +157,7 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
                 ],
               ],
             ],
-            host.properties.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
+            host.properties.leads(component.link, sheets, (doc, link) => void (nth(doc.components, at).link = link)),
             removes(
               'component',
               () =>
@@ -210,9 +212,9 @@ export type DrawnWardley =
           readonly name: string;
           readonly visibility: number;
           readonly evolution: number;
-          readonly user?: boolean;
-          readonly evolving?: number;
-          readonly link?: string;
+          readonly user?: boolean | undefined;
+          readonly evolving?: number | undefined;
+          readonly link?: string | undefined;
         }>;
         readonly needs: ReadonlyArray<readonly [number, number]>;
       };
@@ -221,9 +223,9 @@ export type DrawnWardley =
         readonly name: string;
         readonly visibility: number;
         readonly evolution: number;
-        readonly user?: boolean;
-        readonly evolving?: number;
-        readonly link?: string;
+        readonly user?: boolean | undefined;
+        readonly evolving?: number | undefined;
+        readonly link?: string | undefined;
       }>;
       selecting: {
         ids: readonly string[];
@@ -269,7 +271,7 @@ export function useWardley({
           x(to(dx, dy).evolution) - x(component.evolution),
           y(to(dx, dy).visibility) - y(component.visibility),
         ],
-        by: (doc, dx, dy) => void Object.assign(doc.components[Number(element)], to(dx, dy)),
+        by: (doc, dx, dy) => void Object.assign(nth(doc.components, Number(element)), to(dx, dy)),
       };
     },
     { live },

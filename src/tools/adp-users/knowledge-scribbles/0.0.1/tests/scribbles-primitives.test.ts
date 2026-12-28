@@ -30,7 +30,7 @@ import {
   stretched,
 } from '../client/primitives';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -186,7 +186,7 @@ test('a path is written with M, L, C, Q, A and Z alone, each with the numbers it
     for (const form of primitive.forms) {
       if (form.is === 'path') {
         const parts = pathParts(form.d);
-        assert.equal(parts[0].command, 'M', `${said(primitive)}: a path that does not begin with M`);
+        assert.equal(nth(parts, 0).command, 'M', `${said(primitive)}: a path that does not begin with M`);
       }
     }
   }
@@ -315,7 +315,7 @@ test('every form of every primitive is stretched to the size it is dropped at, a
       [primitive.width, primitive.height],
       [8, 300],
       [900, 12],
-    ]) {
+    ] as const) {
       for (const form of primitive.forms) {
         const drawn = stretched(form, width, height);
         assert.equal(drawn.is, form.is);
@@ -330,7 +330,7 @@ test('every form of every primitive is stretched to the size it is dropped at, a
 
 /* the corners of a line of an outline, each a place */
 const cornersOf = (points: readonly number[]): Array<[number, number]> =>
-  Array.from({ length: points.length / 2 }, (_, at) => [points[2 * at], points[2 * at + 1]]);
+  Array.from({ length: points.length / 2 }, (_, at) => [nth(points, 2 * at), nth(points, 2 * at + 1)]);
 const near = (actual: number, expected: number, by = 0.02): boolean => Math.abs(actual - expected) <= by;
 
 test('the outline of a form in a box is its lines: straight ones as they are, and a curve as short lines along it', () => {
@@ -346,7 +346,7 @@ test('the outline of a form in a box is its lines: straight ones as they are, an
   ]);
 
   /* a rectangle with round corners: each corner is a quarter of a circle of a part of its shorter side */
-  const [round] = outlined({ is: 'rect', x: 0, y: 0, width: 100, height: 100, round: 0.5 }, 200, 100);
+  const [round] = leading(outlined({ is: 'rect', x: 0, y: 0, width: 100, height: 100, round: 0.5 }, 200, 100), 1);
   assert.equal(round.closed, true);
   for (const [x, y] of cornersOf(round.points)) {
     /* a box of 200 by 100 that is round by half its height is two half circles of 50 and what is between them */
@@ -357,7 +357,7 @@ test('the outline of a form in a box is its lines: straight ones as they are, an
   assert.ok(cornersOf(round.points).some(([x, y]) => near(x, 200) && near(y, 50)));
 
   /* an ellipse: every corner is on it, all around */
-  const [ellipse] = outlined({ is: 'ellipse', cx: 50, cy: 50, rx: 50, ry: 50 }, 120, 80);
+  const [ellipse] = leading(outlined({ is: 'ellipse', cx: 50, cy: 50, rx: 50, ry: 50 }, 120, 80), 1);
   assert.equal(ellipse.closed, true);
   assert.ok(ellipse.points.length / 2 >= 24);
   for (const [x, y] of cornersOf(ellipse.points)) {
@@ -368,7 +368,7 @@ test('the outline of a form in a box is its lines: straight ones as they are, an
     [60, 80],
     [0, 40],
     [60, 0],
-  ]) {
+  ] as const) {
     assert.ok(
       cornersOf(ellipse.points).some(([px, py]) => near(px, x) && near(py, y)),
       `(${x}, ${y})`,
@@ -383,7 +383,7 @@ test('the outline of a path follows its commands: a line a part that is moved to
     { points: [5, 100, 10, 120], closed: false },
   ]);
   /* a curve towards two points: it starts and ends where it says, and its middle is where the curve has it */
-  const [cubic] = outlined({ is: 'path', d: 'M 0 100 C 0 0 100 0 100 100' }, 100, 100);
+  const [cubic] = leading(outlined({ is: 'path', d: 'M 0 100 C 0 0 100 0 100 100' }, 100, 100), 1);
   assert.equal(cubic.closed, false);
   assert.deepEqual(
     [cubic.points.slice(0, 2), cubic.points.slice(-2)],
@@ -394,12 +394,12 @@ test('the outline of a path follows its commands: a line a part that is moved to
   );
   assert.ok(cornersOf(cubic.points).some(([x, y]) => near(x, 50) && near(y, 25)));
   /* a curve towards one point */
-  const [quad] = outlined({ is: 'path', d: 'M 0 100 Q 50 0 100 100' }, 200, 100);
+  const [quad] = leading(outlined({ is: 'path', d: 'M 0 100 Q 50 0 100 100' }, 200, 100), 1);
   assert.deepEqual(quad.points.slice(-2), [200, 100]);
   assert.ok(cornersOf(quad.points).some(([x, y]) => near(x, 100) && near(y, 50)));
   /* an arc: the scale of a meter is the larger part of a circle of 37 about the middle, over the top; a short line
      of it is a twenty-fourth of a circle at most, so one of its corners is that near the top */
-  const [arc] = outlined({ is: 'path', paint: 'none', d: 'M 15 62 A 37 37 0 1 1 85 62' }, 200, 100);
+  const [arc] = leading(outlined({ is: 'path', paint: 'none', d: 'M 15 62 A 37 37 0 1 1 85 62' }, 200, 100), 1);
   assert.deepEqual(
     [arc.points.slice(0, 2), arc.points.slice(-2).map(Math.round)],
     [
@@ -419,7 +419,7 @@ test('the outline of a path follows its commands: a line a part that is moved to
     'and not under its ends',
   );
   /* the smaller part the other way round */
-  const [under] = outlined({ is: 'path', d: 'M 15 62 A 37 37 0 0 0 85 62' }, 100, 100);
+  const [under] = leading(outlined({ is: 'path', d: 'M 15 62 A 37 37 0 0 0 85 62' }, 100, 100), 1);
   assert.ok(cornersOf(under.points).every(([, y]) => y > 61.99));
   assert.ok(cornersOf(under.points).some(([x, y]) => near(x, 50, 5) && near(y, 87, 0.5)));
 });
@@ -430,7 +430,7 @@ test('the outline of every form of every primitive lies in the box of its shape,
       [primitive.width, primitive.height],
       [8, 300],
       [900, 12],
-    ]) {
+    ] as const) {
       for (const form of primitive.forms) {
         const lines = outlined(form, width, height);
         assert.ok(lines.length > 0, said(primitive));
@@ -475,17 +475,17 @@ test('a primitive that no file of the tool names, described here and handed to t
     assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
   }
   /* and before it is handed to the tool there is none: not offered, not dropped, not read */
-  const [were, basics] = [primitives().length, primitivesBy()[0].primitives.length];
+  const [were, basics] = [primitives().length, nth(primitivesBy(), 0).primitives.length];
   assert.equal(primitiveOf(NAME), undefined);
   assert.equal(addShape(EMPTY, NAME, [200, 200]).doc, EMPTY);
-  assert.ok(READS.scribbles(drawing(NAME)));
+  assert.ok(present(READS.scribbles, 'READS.scribbles')(drawing(NAME)));
   assert.deepEqual(endOn(drawing(NAME).objects, 40, 60, 0), { x: 40, y: 60 });
 
   addPrimitive(kite);
   try {
     /* offered: in its group, after the ones the group had, under its name */
     assert.equal(primitives().length, were + 1);
-    const [basic] = primitivesBy();
+    const [basic] = leading(primitivesBy(), 1);
     assert.deepEqual([basic.group, basic.title, basic.primitives.length], ['basic', 'Basic shapes', basics + 1]);
     assert.equal(basic.primitives[basics], kite);
     assert.equal(primitiveOf(NAME), kite);
@@ -539,7 +539,7 @@ test('a primitive that no file of the tool names, described here and handed to t
     );
     assert.ok('drawing' in read, 'error' in read ? read.error : '');
     assert.deepEqual(read.drawing, looked);
-    assert.equal(READS.scribbles(read.drawing), undefined);
+    assert.equal(present(READS.scribbles, 'READS.scribbles')(read.drawing), undefined);
     /* it has what a connection line is attached to: an anchor point on each of its sides */
     assert.deepEqual(
       kite.anchors.map(anchor => anchor.id),
@@ -569,5 +569,5 @@ test('a primitive that no file of the tool names, described here and handed to t
   /* taken out again the tool is as it was */
   assert.equal(primitives().length, were);
   assert.equal(primitiveOf(NAME), undefined);
-  assert.ok(READS.scribbles(drawing(NAME)));
+  assert.ok(present(READS.scribbles, 'READS.scribbles')(drawing(NAME)));
 });

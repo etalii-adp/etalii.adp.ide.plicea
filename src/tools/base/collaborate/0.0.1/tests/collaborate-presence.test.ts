@@ -16,7 +16,7 @@ import { lineOfNote, noteOfLine } from '../../../../../../test/support/tools/tes
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 import { standIn } from '../../../../../../test/support/stand-in';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
@@ -135,7 +135,7 @@ test('what a guest does reaches the tool as the others: its avatar, pointer, sel
   assert.ok(presence);
   assert.equal(presence.me.name, 'Peter');
   assert.equal(presence.looks, false);
-  const [other] = presence.others;
+  const [other] = leading(presence.others, 1);
   assert.equal(other.name, 'Ana');
   assert.ok(other.figure && other.colour);
   assert.deepEqual(other.pointer, { x: 10, y: 20 });
@@ -160,7 +160,7 @@ test("what the host does is sent to the guests, at most a report a frame, and fo
 
   ana.collaboration.doing({ view: { x: 100, y: 50, zoom: 2 } });
   await REPORTED();
-  const anaId = present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').others[0].id;
+  const anaId = nth(present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').others, 0).id;
   collaborate.follow(SKETCH, anaId);
   assert.deepEqual(present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').following, {
     id: anaId,

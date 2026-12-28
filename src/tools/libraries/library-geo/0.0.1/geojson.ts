@@ -42,25 +42,25 @@ export type FigurePart =
   | {
       readonly kind: 'shape';
       readonly geometry: Exclude<Geometry, { type: 'Point' }>;
-      readonly stroke?: string;
-      readonly fill?: string;
-      readonly width?: number;
-      readonly dash?: string;
-      readonly opacity?: number;
+      readonly stroke?: string | undefined;
+      readonly fill?: string | undefined;
+      readonly width?: number | undefined;
+      readonly dash?: string | undefined;
+      readonly opacity?: number | undefined;
     }
   | {
       readonly kind: 'text';
       readonly at: Position;
       readonly text: string;
-      readonly colour?: string;
-      readonly size?: number;
+      readonly colour?: string | undefined;
+      readonly size?: number | undefined;
       /* where the text stands to its place: begins, is centred on or ends at it (middle where not said) */
       readonly align?: 'start' | 'middle' | 'end';
       /* the colour of the outline that keeps it readable on any ground */
-      readonly outline?: string;
+      readonly outline?: string | undefined;
       readonly dx?: number;
       readonly dy?: number;
-      readonly angle?: number;
+      readonly angle?: number | undefined;
     }
   | {
       readonly kind: 'image';
@@ -70,7 +70,7 @@ export type FigurePart =
       readonly height: number;
       readonly dx?: number;
       readonly dy?: number;
-      readonly angle?: number;
+      readonly angle?: number | undefined;
     };
 export interface GeoDocument {
   type: 'FeatureCollection';

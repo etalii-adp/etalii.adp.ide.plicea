@@ -29,7 +29,7 @@ import { useFs, written } from './shims/current';
 import { offerToolCalls } from '../../service/workspace/tool-calls';
 import { offerToolWorkers } from '../../service/workspace/tool-workers';
 import { lender } from '../../service/backends/worker/lent';
-import { present } from '../../platform/present';
+import { nth, present } from '../../platform/present';
 import { webIo } from './web-io';
 import { ignored, log } from '../../log';
 import { NOT_STARTED, type CloneState } from '../../service/backends/worker/port-socket';
@@ -197,7 +197,7 @@ const page = (control: MessagePort): void => {
 };
 if ('onconnect' in self) {
   scope.onconnect = event => {
-    page(event.ports[0]);
+    page(nth(event.ports, 0));
   };
 } else {
   scope.onmessage = event => {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CascadingDocument, CascadingElement } from '../document';
 import { cascade, whySaid } from '../client/cascade';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const element = (id: string, more: Partial<CascadingElement> = {}): CascadingElement => ({
   id,
@@ -82,7 +82,7 @@ test('an element is yellow where the healthy share falls to its warning and not 
   /* a threshold of 0 is reached by one red input, and not by none */
   assert.equal(states.zero, 'green');
   assert.equal(
-    whySaid(doc.elements[3], present(cascade(doc).get('warned'), "cascade(doc).get('warned')")),
+    whySaid(nth(doc.elements, 3), present(cascade(doc).get('warned'), "cascade(doc).get('warned')")),
     '2 of 3 inputs healthy (67%), at most the warning threshold of 70%.',
   );
 });
@@ -110,7 +110,7 @@ test('red cascades along a chain, and through a circle, and a circle does not ma
   };
   /* b has two inputs, a and d: a alone leaves 50% healthy, above 25, so nothing cascades from a without d */
   assert.deepEqual(statesOf(chain), { a: 'red', b: 'green', c: 'green', d: 'green' });
-  chain.elements[1].knockout = 50;
+  nth(chain.elements, 1).knockout = 50;
   assert.deepEqual(statesOf(chain), { a: 'red', b: 'red', c: 'red', d: 'red' });
   /* the same with the elements the other way round, where the cascade takes a round per step */
   assert.deepEqual(statesOf({ ...chain, elements: [...chain.elements].reverse() }), {

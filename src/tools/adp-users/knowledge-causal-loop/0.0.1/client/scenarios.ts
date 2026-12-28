@@ -22,7 +22,7 @@ import type {
   Inspection,
 } from '../document';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';
 
 /* a new id of a variable, a loop or a scenario: a ShortGuid, as every id (src/core/platform/ids.ts) */
@@ -92,7 +92,7 @@ function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLo
   const links: CausalLink[] = [];
   for (const link of base.links) {
     const [from, to] = [base.variables[link.from], base.variables[link.to]];
-    const [at, too] = [variables.indexOf(from), variables.indexOf(to)];
+    const [at, too] = [from ? variables.indexOf(from) : -1, to ? variables.indexOf(to) : -1];
     if (!from || !to || at < 0 || too < 0) {
       continue;
     }
@@ -225,8 +225,8 @@ export function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scen
   const links: CausalScenarioLink[] = [];
   for (const [key, link] of ownArrows) {
     const [from, to] = [
-      present(base.variables[link.from].id, 'base.variables[link.from].id'),
-      present(base.variables[link.to].id, 'base.variables[link.to].id'),
+      present(nth(base.variables, link.from).id, 'base.variables[link.from].id'),
+      present(nth(base.variables, link.to).id, 'base.variables[link.to].id'),
     ];
     if (!now.has(from) || !now.has(to)) {
       continue;
@@ -252,8 +252,8 @@ export function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scen
       continue;
     }
     links.push({
-      from: present(shown.variables[link.from].id, 'shown.variables[link.from].id'),
-      to: present(shown.variables[link.to].id, 'shown.variables[link.to].id'),
+      from: present(nth(shown.variables, link.from).id, 'shown.variables[link.from].id'),
+      to: present(nth(shown.variables, link.to).id, 'shown.variables[link.to].id'),
       added: true,
       sign: link.sign,
       ...(link.delay ? { delay: true } : {}),

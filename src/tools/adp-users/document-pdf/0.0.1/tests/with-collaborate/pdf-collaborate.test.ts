@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { Item } from '../../../../../../core/client/common/ide/types';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
 import { ordersOf, sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
@@ -33,7 +33,7 @@ test('a PDF document is its objects and back, and a passage that is renamed is t
     assert.deepEqual(PDF_LINES.objectOf(PDF_LINES.lineOf(object)), object);
   }
   const renamed = policy();
-  renamed.passages[1].name = 'Second';
+  nth(renamed.passages, 1).name = 'Second';
   assert.deepEqual(
     changeOf(before, pdfSharedOf(ordersOf, renamed, before), PDF_LINES).set.map(object => object.id),
     ['p.two'],

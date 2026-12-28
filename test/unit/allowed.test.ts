@@ -1,6 +1,6 @@
 /* The differences between two walks that are meant (test/e2e/allowed.mjs, test/golden/allowed.json): what an entry
    explains is counted as meant, and whatever is left of a difference makes the comparison fail. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -13,7 +13,7 @@ test('two walks that are the same differ in nothing, and what no entry explains 
   const walk = [step('open', { doc: '<p>a</p>', panels: { git: { html: 'develop' } } })];
   assert.deepEqual(found([], walk, walk), []);
   const other = [step('open', { doc: '<p>b</p>', panels: { git: { html: 'develop' } } })];
-  const [one, ...rest] = found([], walk, other);
+  const [one, ...rest] = leading(found([], walk, other), 1);
   assert.deepEqual(rest, []);
   assert.deepEqual(
     [one.step, one.label, one.field, one.a, one.b, one.meant],
@@ -21,9 +21,9 @@ test('two walks that are the same differ in nothing, and what no entry explains 
   );
   /* a step or a field only one walk has is a difference no entry about fields can explain */
   const everything: Rule = { field: '.*', both: '^', why: 'anything' };
-  assert.deepEqual(found([everything], walk, [...walk, step('more', {})])[0].meant, []);
+  assert.deepEqual(nth(found([everything], walk, [...walk, step('more', {})]), 0).meant, []);
   assert.equal(
-    found([{ field: 'doc', either: 'x', why: 'x' }], walk, [step('open', { doc: '<p>a</p>' })])[0].field,
+    nth(found([{ field: 'doc', either: 'x', why: 'x' }], walk, [step('open', { doc: '<p>a</p>' })]), 0).field,
     'panels.git.html',
   );
 });
@@ -38,14 +38,14 @@ test("texts an entry names as standing in each other's place are the same text, 
   );
   /* what is left beside them is still a difference */
   const more = [step('open', { panels: { git: { html: '<b>develop</b> on develop!' } }, doc: 'v0.3.0' })];
-  assert.deepEqual(found([refs], a, more)[0].meant, []);
+  assert.deepEqual(nth(found([refs], a, more), 0).meant, []);
   /* and a field the entry is not about is not touched by it: the name of a field is matched as a whole */
   const elsewhere = [step('open', { panels: { git: { html: '<b>v0.3.0</b> on v0.3.0' } }, doc: 'develop' })];
   assert.deepEqual(
     found([refs], a, elsewhere).map(one => [one.field, one.meant]),
     [['doc', []]],
   );
-  assert.deepEqual(found([{ ...refs, field: 'do' }], a, elsewhere)[0].meant, []);
+  assert.deepEqual(nth(found([{ ...refs, field: 'do' }], a, elsewhere), 0).meant, []);
 });
 
 test('steps are paired by their label, and a step only the second walk has is meant where an entry names it as added', () => {
@@ -71,7 +71,7 @@ test('steps are paired by their label, and a step only the second walk has is me
     [[moving], [moving], []],
   );
   /* the label is matched as a whole, and a step that is gone is never meant */
-  assert.deepEqual(found([{ added: 'mov', why: 'part of a label' }], a, b)[0].meant, []);
+  assert.deepEqual(nth(found([{ added: 'mov', why: 'part of a label' }], a, b), 0).meant, []);
   assert.deepEqual(
     found([{ added: '.*', why: 'anything' }], b, a).map(one => [one.label, one.side, one.meant.length]),
     [
@@ -85,21 +85,22 @@ test('steps are paired by their label, and a step only the second walk has is me
 test('a field both sides of which start as an entry says may differ as a whole', () => {
   const header: Rule = { field: 'doc', both: '^# Shared settings (for|of) ', why: 'the real file' };
   const a = [step('open', { doc: '# Shared settings for Sources. id: 1' })];
-  assert.deepEqual(found([header], a, [step('open', { doc: '# Shared settings of this folder. id: 2' })])[0].meant, [
-    header,
-  ]);
-  assert.deepEqual(found([header], a, [step('open', { doc: 'Something else' })])[0].meant, []);
+  assert.deepEqual(
+    nth(found([header], a, [step('open', { doc: '# Shared settings of this folder. id: 2' })]), 0).meant,
+    [header],
+  );
+  assert.deepEqual(nth(found([header], a, [step('open', { doc: 'Something else' })]), 0).meant, []);
 });
 
 test('a field that was one thing and is another, as an entry says, may differ as a whole, and only that way around', () => {
   const shows: Rule = { field: 'panels\\.\\w+\\.html', from: '^null$', to: '^<section', why: 'it shows now' };
   const walk = (html: string | null): object[] => [step('open', { panels: { properties: { html } } })];
   const [hidden, one, other] = [walk(null), walk('<section>Name</section>'), walk('<section>Kind</section>')];
-  assert.deepEqual(found([shows], hidden, one)[0].meant, [shows]);
+  assert.deepEqual(nth(found([shows], hidden, one), 0).meant, [shows]);
   /* the other way around it is a tool window that went out of sight, which the entry does not say */
-  assert.deepEqual(found([shows], one, hidden)[0].meant, []);
+  assert.deepEqual(nth(found([shows], one, hidden), 0).meant, []);
   /* and where both walks have the field, it is compared as it is */
-  assert.deepEqual(found([shows], one, other)[0].meant, []);
+  assert.deepEqual(nth(found([shows], one, other), 0).meant, []);
   assert.deepEqual(found([shows], one, one), []);
 });
 
@@ -112,12 +113,12 @@ test('several entries take part in one field, in the order they are listed', () 
   const refs: Rule = { field: 'html', either: 'main|develop', why: 'the branch' };
   const a = [step('open', { html: '<b>main</b> on main' })];
   const b = [step('open', { html: '<b>develop</b> <i>a folder</i> on develop' })];
-  assert.deepEqual(found([row, refs], a, b)[0].meant, [row, refs]);
+  assert.deepEqual(nth(found([row, refs], a, b), 0).meant, [row, refs]);
   /* the other way around the branch is taken out of the row first, and the row is no longer found */
-  assert.deepEqual(found([refs, row], a, b)[0].meant, []);
+  assert.deepEqual(nth(found([refs, row], a, b), 0).meant, []);
   /* an entry that changes nothing of a field is not one that explains it */
   const idle: Rule = { field: 'html', either: 'nothing of this', why: 'nothing' };
-  assert.deepEqual(found([idle, row, refs], a, b)[0].meant, [row, refs]);
+  assert.deepEqual(nth(found([idle, row, refs], a, b), 0).meant, [row, refs]);
 });
 
 test('a number an entry names may differ a little, and no more than the entry says', () => {
@@ -132,23 +133,23 @@ test('a number an entry names may differ a little, and no more than the entry sa
       popups: [`<div class="menu${flip}" style="left: ${left}px; top: 36.5px;"><i>Undo</i>${more}</div>`],
     }),
   ];
-  assert.deepEqual(found([place], menu(77.5625), menu(80.1))[0].meant, [place]);
-  assert.deepEqual(found([place], menu(77.5625), menu(72.5625))[0].meant, [place]);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(80.1)), 0).meant, [place]);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(72.5625)), 0).meant, [place]);
   /* further off than the entry says is a difference, to either side */
-  assert.deepEqual(found([place], menu(77.5625), menu(82.6))[0].meant, []);
-  assert.deepEqual(found([place], menu(77.5625), menu(72.5))[0].meant, []);
-  assert.deepEqual(found([], menu(77.5625), menu(80.1))[0].meant, []);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(82.6)), 0).meant, []);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(72.5)), 0).meant, []);
+  assert.deepEqual(nth(found([], menu(77.5625), menu(80.1)), 0).meant, []);
   /* what stands beside the number is still compared: another menu at a place that is near is a difference, and so is
      what the entry's pattern does not find on one side */
-  assert.deepEqual(found([place], menu(77.5625), menu(80.1, '<i>Redo</i>'))[0].meant, []);
-  assert.deepEqual(found([place], menu(77.5625), menu(80.1, '', ' wide'))[0].meant, []);
-  assert.deepEqual(found([place], menu(77.5625, '', ' flip'), menu(80.1))[0].meant, []);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(80.1, '<i>Redo</i>')), 0).meant, []);
+  assert.deepEqual(nth(found([place], menu(77.5625), menu(80.1, '', ' wide')), 0).meant, []);
+  assert.deepEqual(nth(found([place], menu(77.5625, '', ' flip'), menu(80.1)), 0).meant, []);
   /* every number of a field has to be near the one in its place, and a field the entry is not about is not touched */
   const two: Rule = { field: 'doc', near: 'x="(\\d+)"', by: 2, why: 'two places' };
   const places = (a: number, b: number): object[] => [step('open', { doc: `<i x="${a}"></i><i x="${b}"></i>` })];
-  assert.deepEqual(found([two], places(10, 20), places(11, 22))[0].meant, [two]);
-  assert.deepEqual(found([two], places(10, 20), places(11, 23))[0].meant, []);
-  assert.deepEqual(found([{ ...two, field: 'popups\\.0' }], places(10, 20), places(11, 22))[0].meant, []);
+  assert.deepEqual(nth(found([two], places(10, 20), places(11, 22)), 0).meant, [two]);
+  assert.deepEqual(nth(found([two], places(10, 20), places(11, 23)), 0).meant, []);
+  assert.deepEqual(nth(found([{ ...two, field: 'popups\\.0' }], places(10, 20), places(11, 22)), 0).meant, []);
 });
 
 test('an entry that names the system the first walk was recorded on counts on every other system', () => {
@@ -178,7 +179,7 @@ test('an entry that names the steps it is about explains nothing in another step
     ],
   );
   /* the label of a step is matched as a whole, as the name of a field is */
-  assert.deepEqual(found([{ ...fit, step: 'docks' }], walk('1', true), walk('0.9', true))[0].meant, []);
+  assert.deepEqual(nth(found([{ ...fit, step: 'docks' }], walk('1', true), walk('0.9', true)), 0).meant, []);
 });
 
 test('the entries that are kept say what they are about, how, and why', () => {
@@ -196,7 +197,7 @@ test('the entries that are kept say what they are about, how, and why', () => {
     if (ways[0] === 'item') {
       assert.match(present(rule.item, 'rule.item'), /\(ID\\d\+\)/, rule.why);
     }
-    assert.doesNotThrow(() => new RegExp(present(rule[ways[0]], 'rule[ways[0]]')), rule.why);
+    assert.doesNotThrow(() => new RegExp(present(rule[nth(ways, 0)], 'rule[ways[0]]')), rule.why);
     /* one that says what a field was says what it is as well */
     if (ways[0] === 'from') {
       assert.doesNotThrow(() => new RegExp(present(rule.to, 'rule.to')), rule.why);
@@ -259,7 +260,7 @@ test('an item only the second walk has, which an entry names, does not shift the
     why: 'the row of the drawing',
   };
   /* with the item named, what is left is the row itself, under an id that says it is a new one */
-  const [left, ...rest] = found([gained], a, b);
+  const [left, ...rest] = leading(found([gained], a, b), 1);
   assert.deepEqual(rest, []);
   assert.deepEqual([left.field, left.meant], ['explorer', []]);
   assert.equal(left.b, row('ID0', 'Ingestion') + row('ID+0', 'Flow') + row('ID1', 'Schemas'));

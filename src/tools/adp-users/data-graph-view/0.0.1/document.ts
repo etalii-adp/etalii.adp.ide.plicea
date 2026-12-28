@@ -4,6 +4,6 @@ import type { GraphLayout } from '../../../libraries/library-graph-query/0.0.1/p
 
 export interface GraphViewDocument {
   query: string;
-  layout?: GraphLayout;
-  places?: Record<string, { x: number; y: number }>;
+  layout?: GraphLayout | undefined;
+  places?: Record<string, { x: number; y: number }> | undefined;
 }

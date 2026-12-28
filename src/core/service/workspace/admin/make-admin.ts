@@ -51,7 +51,7 @@ export function makeAdmin(given: {
   userPortal: () => string;
   /* told when the set-up is done, so that the program can say that the user portal is open */
   onReady?: () => void;
-  says?: (text: string) => void;
+  says?: ((text: string) => void) | undefined;
   watching?: Workspace['watching'];
   /* the user portal, once there is one: its accounts are the users' */
   users?: () => Workspace | undefined;

@@ -19,7 +19,7 @@ export interface FoundBy {
 interface ToolRow {
   readonly label: string;
   readonly foundBy?: FoundBy;
-  readonly tag?: { readonly name: string };
+  readonly tag?: { readonly name: string } | undefined;
   readonly panel?: ReadonlyArray<{ readonly label: string }>;
 }
 

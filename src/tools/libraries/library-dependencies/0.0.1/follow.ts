@@ -4,7 +4,7 @@
    is followed both ways, and what comes of it is one of several. */
 import type { Expr, Fn, Module, TypeSaid, TypeSeen } from './program';
 import type { Given, Life, Take } from './analysis';
-import { nonEmpty } from '../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../core/platform/present';
 
 /* ---- what something is ------------------------------------------------------------------------------------------ */
 
@@ -180,9 +180,9 @@ export const wordsOf = (name: string): string => {
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
-  return words ? words[0].toUpperCase() + words.slice(1) : name;
+  return words ? nth(words, 0).toUpperCase() + words.slice(1) : name;
 };
-export const uncapped = (name: string): string => name[0].toLowerCase() + name.slice(1);
+export const uncapped = (name: string): string => nth(name, 0).toLowerCase() + name.slice(1);
 
 /* ---- what a container answers -------------------------------------------------------------------------------------- */
 
@@ -245,7 +245,7 @@ export function codeOf(value: Value): string {
 export function someOf(values: readonly Value[]): Value {
   const all = values.flatMap(one => (one.is === 'some' ? one.of : [one]));
   const told = all.filter((one, at) => all.findIndex(each => isSame(each, one)) === at);
-  return told.length === 1 ? told[0] : told.length ? { is: 'some', of: told } : NULL;
+  return told.length === 1 ? nth(told, 0) : told.length ? { is: 'some', of: told } : NULL;
 }
 const isSame = (a: Value, b: Value): boolean =>
   a === b ||

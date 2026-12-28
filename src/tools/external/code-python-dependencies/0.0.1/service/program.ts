@@ -12,6 +12,7 @@ import {
   withRecords,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
 import { readPyproject } from '../../../../libraries/library-python/0.0.1/public';
+import { leading } from '../../../../../core/platform/present';
 
 /* the files that say what a program is, and those with source */
 export const LOOKED = {
@@ -128,7 +129,7 @@ function startsOf(modules: readonly Module[], manifests: readonly SourceFile[]):
     .filter(one => one.path.endsWith('pyproject.toml'))
     .flatMap(one => scriptsOf(one.text))
     .flatMap(({ name, target }): Start[] => {
-      const [module, call] = target.split(':');
+      const [module, call] = leading(target.split(':'), 1);
       const own = modules.find(one => one.id === module.trim());
       return own && call && own.functions.some(one => one.name === call.trim())
         ? [{ module: own.id, call: call.trim(), label: name }]

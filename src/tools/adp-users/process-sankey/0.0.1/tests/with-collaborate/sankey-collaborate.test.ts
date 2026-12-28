@@ -21,7 +21,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { standIn } from '../../../../../../../test/support/stand-in';
 
 const diagram = (): SankeyDocument => ({
@@ -52,14 +52,17 @@ test('a Sankey diagram is its objects and back, and one whose ids cannot be shar
   }
   assert.equal(sankeyNeedsIds(diagram()), false);
   const odd = diagram();
-  odd.nodes[2].id = 'net income';
-  odd.flows[1].to = 'net income';
-  odd.flows[2].from = 'net income';
-  odd.flows[2].id = 'f1';
+  nth(odd.nodes, 2).id = 'net income';
+  nth(odd.flows, 1).to = 'net income';
+  nth(odd.flows, 2).from = 'net income';
+  nth(odd.flows, 2).id = 'f1';
   assert.equal(sankeyNeedsIds(odd), true);
   const given = sankeyDocOf(sharedOf(odd));
   assert.equal(sankeyNeedsIds(given), false);
-  assert.deepEqual([given.flows[1].to, given.flows[2].from], [given.nodes[2].id, given.nodes[2].id]);
+  assert.deepEqual(
+    [nth(given.flows, 1).to, nth(given.flows, 2).from],
+    [nth(given.nodes, 2).id, nth(given.nodes, 2).id],
+  );
   assert.deepEqual(findingsOf(given), []);
   assert.equal(sankeyOfLine('{"id":"n.a","t":"n","order":0}'), undefined);
   assert.equal(sankeyOfLine('{"id":"f.a","t":"f","order":0,"from":"a","to":"b","value":"much"}'), undefined);
@@ -69,7 +72,7 @@ test('a Sankey diagram is its objects and back, and one whose ids cannot be shar
 test('a flow whose value changed is the only object that changes, and a flow to a node another took away is reported', () => {
   const before = sharedOf(diagram());
   const valued = diagram();
-  valued.flows[1].value = 65;
+  nth(valued.flows, 1).value = 65;
   assert.deepEqual(
     changeOf(before, sharedOf(valued, before), SANKEY_LINES).set.map(object => object.id),
     ['f.f2'],
@@ -141,7 +144,7 @@ test('a Sankey diagram is shared: two guests and the host change it at once, and
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana raises a flow while Bo adds a node with a flow to it and the host writes values another way */
   const raised = structuredClone(present(ana.told.doc, 'ana.told.doc'));
-  raised.flows[0].value = 22;
+  nth(raised.flows, 0).value = 22;
   ana.collaboration.changed(raised, 'Change');
   const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.nodes.push({ id: 'food', name: 'Food' });
@@ -155,7 +158,10 @@ test('a Sankey diagram is shared: two guests and the host change it at once, and
     host.doc().nodes.map(node => node.name),
     ['Income', 'Tax', 'Net income', 'Rent', 'Food'],
   );
-  assert.deepEqual([host.doc().flows[0].value, host.doc().flows.length, host.doc().format], [22, 4, '{value} EUR']);
+  assert.deepEqual(
+    [nth(host.doc().flows, 0).value, host.doc().flows.length, host.doc().format],
+    [22, 4, '{value} EUR'],
+  );
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   assert.deepEqual(plain(bo.told.doc), plain(host.doc()));
   bo.collaboration.undo();

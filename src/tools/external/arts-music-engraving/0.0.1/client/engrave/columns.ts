@@ -21,8 +21,8 @@ export interface GroupPlan {
   readonly kind: 'brace' | 'bracket';
   readonly from: number;
   readonly to: number;
-  readonly name?: string;
-  readonly shortName?: string;
+  readonly name?: string | undefined;
+  readonly shortName?: string | undefined;
 }
 
 /* what one voice has in a column */
@@ -68,7 +68,7 @@ export interface BarPlan {
   /* a repeat that starts with it */
   repeatStart: boolean;
   /* what is asked of the break after it */
-  breakAfter?: 'break' | 'pageBreak' | 'noBreak';
+  breakAfter?: 'break' | 'pageBreak' | 'noBreak' | undefined;
   /* tempo marks, rehearsal marks and volta numbers above it, at their moments */
   readonly above: Array<{ readonly at: Rational; readonly text: string }>;
 }

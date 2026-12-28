@@ -27,7 +27,7 @@ import {
   rowsIn,
   type Named,
 } from '../client/query';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* a table with a property of every type, and rows that have and lack a value for each */
 const risks = (): KnowledgeTableDocument => ({
@@ -141,9 +141,9 @@ test('the comparisons of each type are the ones the definition gives it, and eve
   const given = new Map<string, string[]>();
   for (const line of table.split('\n').filter(one => /^\| [A-Z]/.test(one) && !one.startsWith('| Type'))) {
     const cells = line.split('|').map(cell => cell.trim());
-    const type = /\(`(\w+)`\)/.exec(cells[1])?.[1];
+    const type = /\(`(\w+)`\)/.exec(nth(cells, 1))?.[1];
     assert.ok(type, line);
-    given.set(type, cells[5] === 'as date' ? (given.get('date') ?? []) : cells[5].split(', '));
+    given.set(type, cells[5] === 'as date' ? (given.get('date') ?? []) : nth(cells, 5).split(', '));
   }
   assert.deepEqual(
     [...given.keys()],
@@ -322,8 +322,8 @@ test('a condition that names a property that is gone is left out, and stays in t
     { property: 'handled', operator: 'is-checked' },
   ];
   assert.deepEqual(shows({ filter }, '', doc), ['r2', 'r4']);
-  assert.deepEqual(shows({ filter: [filter[0]] }, '', doc), EVERY);
-  assert.deepEqual(shows({ filter: [filter[0]], filterMatch: 'any' }, '', doc), EVERY);
+  assert.deepEqual(shows({ filter: [nth(filter, 0)] }, '', doc), EVERY);
+  assert.deepEqual(shows({ filter: [nth(filter, 0)], filterMatch: 'any' }, '', doc), EVERY);
   assert.deepEqual(doc, was);
 });
 
@@ -566,11 +566,11 @@ test('a row whose parent does not show, is gone, or is under itself in a circle,
   assert.deepEqual(nested({ groupBy: 'under' }, 'D'), ['d 0']);
   /* a parent that is gone */
   const lost = tree();
-  present(lost.rows[2].cells, 'lost.rows[2].cells')[1] = { property: 'under', rows: [{ row: 'gone' }] };
+  present(nth(lost.rows, 2).cells, 'lost.rows[2].cells')[1] = { property: 'under', rows: [{ row: 'gone' }] };
   assert.deepEqual(nested({ groupBy: 'under' }, '', lost), ['a 0+', 'b 1+', 'd 2', 'c 0', 'e 0']);
   /* a circle that a file holds: every row shows once, and none is lost */
   const circle = tree();
-  present(circle.rows[1].cells, 'circle.rows[1].cells').push({ property: 'under', rows: [{ row: 'd' }] });
+  present(nth(circle.rows, 1).cells, 'circle.rows[1].cells').push({ property: 'under', rows: [{ row: 'd' }] });
   const shown = nested({ groupBy: 'under' }, '', circle) ?? [];
   assert.deepEqual(shown.map(one => one.split(' ')[0]).sort(), ['a', 'b', 'c', 'd', 'e']);
   assert.equal(shown.includes('e 0'), true);
@@ -663,7 +663,7 @@ test('calculations: the sum, the average, the median, the least, the most and th
     ['10', '2.5', '3', '0', '4', '4'],
   );
   const doc = risks();
-  doc.rows[3].cells?.push({ property: 'chance', number: 1.55 });
+  nth(doc.rows, 3).cells?.push({ property: 'chance', number: 1.55 });
   /* 0, 1.55, 2, 4 and 4 */
   assert.deepEqual(
     NUMBERS.map(calculation => under('chance', calculation, doc)),
@@ -688,7 +688,7 @@ test('calculations: the earliest and the latest of dates and of dates and times,
     ['2026-10-08T09:30:00+02:00', '2026-10-08T08:00:00Z', '0 days'],
   );
   const doc = risks();
-  doc.rows[2].cells?.push({ property: 'when', dateTime: '2026-10-09T09:00:00Z' });
+  nth(doc.rows, 2).cells?.push({ property: 'when', dateTime: '2026-10-09T09:00:00Z' });
   assert.equal(under('when', 'date-range', doc), '1 day');
 });
 
@@ -704,7 +704,7 @@ test('calculations: "a calculation that does not suit its property\'s type … s
   }
   /* as after a change of type, where the values of the old type are still in the rows under their old key */
   const doc = risks();
-  doc.properties[3].type = 'text';
+  nth(doc.properties, 3).type = 'text';
   assert.equal(under('chance', 'sum', doc), undefined);
   assert.equal(under('chance', 'count-not-empty', doc), '0');
 });

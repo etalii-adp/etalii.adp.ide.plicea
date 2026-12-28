@@ -6,7 +6,7 @@
    it, and Start Over writes them again. A worker that starts on nothing has a workspace without a project. Node's
    file system stands in for the browser's here, as in clone-online. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -113,8 +113,8 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
 
   /* the history is the one examples/history.yaml tells, ahead of and behind its remote */
   const log = await page.wire.call(Git.method.log, { projectId: atlas.id });
-  assert.equal(log.commits[0].message, 'Add dedupe step to the meter readings pipeline');
-  assert.equal(log.commits[0].author, PERSON.name);
+  assert.equal(nth(log.commits, 0).message, 'Add dedupe step to the meter readings pipeline');
+  assert.equal(nth(log.commits, 0).author, PERSON.name);
   const state = await page.wire.call(Git.method.read, { projectId: atlas.id });
   assert.equal(state.roots[0]?.branch, 'develop');
   assert.equal(state.roots[0].ahead, 1);
@@ -137,13 +137,13 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   );
   await page.wire.call(Status.method.run, {
     projectId: atlas.id,
-    itemId: present(target, 'target').id,
+    itemId: target.id,
     scope: RunScope.TARGET,
   });
   const ran = await page.wire.call(Status.method.read, { projectId: atlas.id });
   assert.deepEqual(
     ran.runs.map(run => [run.itemId, run.label, run.environment, run.state]),
-    [[present(target, 'target').id, parts.defaultRun, parts.environment, RunState.RUNNING]],
+    [[target.id, parts.defaultRun, parts.environment, RunState.RUNNING]],
   );
   const no = await refused(page.wire.call(Status.method.run, { projectId: atlas.id, itemId: 'nothing' }));
   assert.match(no.message, /not in this project/);
@@ -156,13 +156,13 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   );
   const over = await page.wire.call(Agent.method.readConversation, {
     projectId: atlas.id,
-    conversationId: agent.conversations[0].id,
+    conversationId: nth(agent.conversations, 0).id,
   });
-  assert.equal(over.messages.length, parts.conversations[0].messages.length);
+  assert.equal(over.messages.length, nth(parts.conversations, 0).messages.length);
   const names = new Map(solution.items.map(item => [item.id, item.name]));
   assert.deepEqual(
-    over.messages[1].itemIds.map(id => names.get(id)),
-    parts.conversations[0].messages[1].items,
+    nth(over.messages, 1).itemIds.map(id => names.get(id)),
+    nth(nth(parts.conversations, 0).messages, 1).items,
   );
   const asked = await page.wire.call(Agent.method.ask, { projectId: atlas.id, text: 'What changed in git?' });
   let answered = await page.wire.call(Agent.method.readConversation, {

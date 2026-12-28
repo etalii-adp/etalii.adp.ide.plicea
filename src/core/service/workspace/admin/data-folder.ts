@@ -44,7 +44,7 @@ export const DATA_PROJECT = {
   rootKind: toolOf(PORTAL_KIND),
   closed: (path: string, folder: boolean): boolean => {
     const names = path.split('/').filter(Boolean);
-    return IN_WORKSPACE.has(names[0]) && (names.length > 4 || (folder && names.length === 4));
+    return IN_WORKSPACE.has(names[0] ?? '') && (names.length > 4 || (folder && names.length === 4));
   },
   closedWords: 'What is in a folder of a workspace is its user’s, and is not read here.',
   managed: true,

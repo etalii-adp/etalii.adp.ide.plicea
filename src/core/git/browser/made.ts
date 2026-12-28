@@ -121,7 +121,7 @@ export async function makeRepository(
       ...at,
       commit: {
         tree: await tree(files),
-        parent: commit.parents.map(parent => oids[parent]),
+        parent: commit.parents.map(parent => present(oids[parent], 'oids[parent]')),
         author: who,
         committer: who,
         message: commit.message.replace(/(?<!\n)\n*$/, '\n'),
@@ -152,7 +152,7 @@ export async function makeRepository(
   }
 
   /* the files of the branch that is checked out, and the index that says they are as committed */
-  const checkedOut = filesOf.get(made.branches[made.head]);
+  const checkedOut = filesOf.get(present(made.branches[made.head], 'made.branches[made.head]'));
   if (!checkedOut) {
     throw new Error(`The branch ${made.head} names no commit.`);
   }

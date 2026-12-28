@@ -17,7 +17,7 @@ export interface Held extends FileState {
   form: Form;
   parsed: unknown;
   /* what an .adp of its own says the item is: what the tool writes is put under it */
-  identity?: DocumentIdentity;
+  identity?: DocumentIdentity | undefined;
 }
 /* a file that could not be read says why, in the words it was refused with, and nothing is changed in it */
 export const unread = (error: unknown): FileState => ({

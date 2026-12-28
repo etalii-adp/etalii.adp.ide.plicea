@@ -17,6 +17,7 @@ import type {
   WizardToolInfo,
 } from '../views/wizard';
 import { drop } from '../../platform/drop';
+import { present } from '../../platform/present';
 
 /* the wizard as it was read: its questions and recipes still say which answers they are for */
 interface Wizard {
@@ -279,11 +280,11 @@ export class CatalogueStore {
 
   /* the names of the kinds a tool is for */
   kindsOf(tool: ToolName): KindName[] {
-    return Object.keys(this.kinds).filter(name => this.kinds[name].tool === tool);
+    return Object.keys(this.kinds).filter(name => present(this.kinds[name], 'this.kinds[name]').tool === tool);
   }
   /* the kinds that are what is asked */
   kindsWhere(is: (kind: KindInfo) => boolean): KindName[] {
-    return Object.keys(this.kinds).filter(name => is(this.kinds[name]));
+    return Object.keys(this.kinds).filter(name => is(present(this.kinds[name], 'this.kinds[name]')));
   }
   /* a kind the catalogue does not know still shows, as a plain file */
   kind(name: KindName): KindInfo {

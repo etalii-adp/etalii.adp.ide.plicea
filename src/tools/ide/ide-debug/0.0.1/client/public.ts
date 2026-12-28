@@ -40,7 +40,7 @@ export function eventOf(
   event: string,
   body: unknown,
   known: ReadonlyMap<number, { address: string; line: number }>,
-  exit: { code?: number },
+  exit: { code?: number | undefined },
 ): DebugEvent | undefined {
   const said = (body ?? {}) as Record<string, unknown>;
   switch (event) {

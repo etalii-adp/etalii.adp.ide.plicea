@@ -6,6 +6,7 @@ import type { ToolServiceHost } from '../../../../../core/platform/service/tool-
 import { sdkOf, type Sdk } from '../../../../libraries/library-dotnet/0.0.1/public';
 import { tool } from '../tool';
 import { ANALYSER } from './analyser';
+import { nonEmpty } from '../../../../../core/platform/present';
 
 const COMPILING = 120_000;
 const READING = 180_000;
@@ -21,7 +22,7 @@ interface Part {
 export const partsIn = (listed: string): Part[] =>
   listed.split(/\r?\n/).flatMap(line => {
     const [, name = '', version, folder] = /^(?:(\S+) )?(\d\S*) \[(.+)\]$/.exec(line.trim()) ?? [];
-    return version ? [{ name, version, folder }] : [];
+    return version && folder ? [{ name, version, folder }] : [];
   });
 const NUMBERS = new Intl.Collator('en', { numeric: true });
 /** The newest runtime of the generation of an SDK, else the newest there is. */
@@ -86,10 +87,10 @@ async function compiled(
     { ...within, input: ANALYSER, timeoutMs: COMPILING },
   );
   if (ran.code !== 0) {
-    throw new Error(`The reader of C# could not be made with this .NET SDK: ${firstOf(ran.out || ran.err)}`);
+    throw new Error(`The reader of C# could not be made with this .NET SDK: ${firstOf(nonEmpty(ran.out) ?? ran.err)}`);
   }
 }
-const firstOf = (said: string): string => said.trim().split(/\r?\n/)[0] || 'it did not say why';
+const firstOf = (said: string): string => nonEmpty(said.trim().split(/\r?\n/)[0]) ?? 'it did not say why';
 
 /** Reads the source of an item, and answers what the reader wrote of it. */
 export async function readSource(

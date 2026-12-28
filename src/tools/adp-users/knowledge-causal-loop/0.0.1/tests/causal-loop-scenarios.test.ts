@@ -8,7 +8,7 @@ import { changeInScenario, deltasOf, deltaText, revertDelta } from '../client/sc
 import { effectiveOf } from '../client/scenarios';
 import { everythingOf, setPressure, setScenarioLink, setImpact } from '../client/scenario-edits';
 import { removeVariable } from '../client/operations';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const diagram = (): CausalLoopDocument => ({
   variables: [
@@ -26,13 +26,13 @@ const diagram = (): CausalLoopDocument => ({
   scenario: 's',
 });
 const listed = (doc: CausalLoopDocument): string[] =>
-  deltasOf(doc, present(doc.scenarios, 'doc.scenarios')[0]).map(delta => `${delta.of}: ${deltaText(delta)}`);
+  deltasOf(doc, nth(present(doc.scenarios, 'doc.scenarios'), 0)).map(delta => `${delta.of}: ${deltaText(delta)}`);
 
 test('a change made while a scenario is selected is kept as one of the scenario, and the diagram stays as it was', () => {
   const doc = diagram();
   changeInScenario(doc, shown => {
-    shown.links[0].sign = '-';
-    shown.links[1].delay = undefined;
+    nth(shown.links, 0).sign = '-';
+    nth(shown.links, 1).delay = undefined;
     shown.links.splice(2, 1);
     shown.variables.push({ id: 'n', name: 'Cost', x: 400, y: 200 });
     shown.links.push({ from: 3, to: 2, sign: '+' });
@@ -40,7 +40,7 @@ test('a change made while a scenario is selected is kept as one of the scenario,
     setPressure(shown, 0, 0.8);
     setImpact(shown, 1, -2);
     /* where a variable is stays the diagram's own */
-    shown.variables[0].x = 40;
+    nth(shown.variables, 0).x = 40;
   });
   assert.deepEqual(
     doc.links.map(link => [link.from, link.to, link.sign, !!link.delay]),
@@ -52,8 +52,8 @@ test('a change made while a scenario is selected is kept as one of the scenario,
   );
   assert.equal(doc.loops.length, 1);
   assert.equal(doc.variables.length, 3);
-  assert.equal(doc.variables[0].x, 40, 'a move goes to the diagram');
-  assert.equal(doc.variables[0].pressure, undefined);
+  assert.equal(nth(doc.variables, 0).x, 40, 'a move goes to the diagram');
+  assert.equal(nth(doc.variables, 0).pressure, undefined);
   assert.deepEqual(listed(doc), [
     'Cost: added',
     'Demand: pressure 0.8',
@@ -79,8 +79,8 @@ test('a change made while a scenario is selected is kept as one of the scenario,
       [3, 2, '+', false],
     ],
   );
-  assert.equal(shown.variables[0].pressure, 0.8);
-  assert.equal(shown.variables[1].impact, -2);
+  assert.equal(nth(shown.variables, 0).pressure, 0.8);
+  assert.equal(nth(shown.variables, 1).impact, -2);
   assert.equal(shown.loops.length, 0);
 
   /* None shows the diagram, and everything any scenario adds is laid out once beside it */
@@ -102,11 +102,11 @@ test('an arrow turned round is one change, a variable taken away takes its arrow
   assert.deepEqual(listed(doc), ['Price: taken away', 'Revenue → Demand: turned round']);
   const shown = effectiveOf(doc);
   assert.deepEqual(
-    shown.links.map(link => [shown.variables[link.from].name, shown.variables[link.to].name]),
+    shown.links.map(link => [nth(shown.variables, link.from).name, nth(shown.variables, link.to).name]),
     [['Revenue', 'Demand']],
   );
 
-  const [gone, turned] = deltasOf(doc, present(doc.scenarios, 'doc.scenarios')[0]);
+  const [gone, turned] = leading(deltasOf(doc, nth(present(doc.scenarios, 'doc.scenarios'), 0)), 2);
   revertDelta(doc, 's', turned);
   assert.deepEqual(listed(doc), ['Price: taken away']);
   revertDelta(doc, 's', gone);
@@ -121,7 +121,7 @@ test('an arrow turned round is one change, a variable taken away takes its arrow
 
 test("a scenario's arrow said as the diagram says it is no change, and None changes the diagram itself", () => {
   const doc = diagram();
-  changeInScenario(doc, shown => void (shown.links[0].sign = '-'));
+  changeInScenario(doc, shown => void (nth(shown.links, 0).sign = '-'));
   setScenarioLink(doc, 's', 'a', 'b', { delay: true });
   assert.deepEqual(listed(doc), ['Demand → Revenue: lowers it (-)', 'Demand → Revenue: comes late']);
   setScenarioLink(doc, 's', 'a', 'b', { sign: '+', delay: false });
@@ -132,8 +132,8 @@ test("a scenario's arrow said as the diagram says it is no change, and None chan
     setPressure(shown, 2, 0.3);
   });
   delete doc.scenario;
-  changeInScenario(doc, shown => void (shown.links[0].sign = '-'));
-  assert.equal(doc.links[0].sign, '-');
+  changeInScenario(doc, shown => void (nth(shown.links, 0).sign = '-'));
+  assert.equal(nth(doc.links, 0).sign, '-');
   assert.deepEqual(listed(doc), ['Price: pressure 0.3']);
   changeInScenario(doc, shown => void removeVariable(shown, 2));
   assert.deepEqual(listed(doc), []);

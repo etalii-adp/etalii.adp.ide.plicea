@@ -7,6 +7,7 @@ import { leadsOf, pageOf } from '../client/links';
 import { ROW, rowsDrawn, threadMenu, threadsShown } from '../client/rows';
 import type { Thread } from '../format/read';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const THREADS: Thread[] = [
   { id: 'a', title: 'Fix the checkout total', state: 'idle', updated: '2026-12-14T09:00:00Z' },
@@ -68,11 +69,17 @@ test('a thread opens in Claude only where its source has a page of it, and no en
   const host = standIn<Parameters<typeof threadMenu>[0]>();
   const item = standIn<Parameters<typeof threadMenu>[1]>();
   const reading = standIn<Parameters<typeof threadMenu>[2]>();
-  const [open] = threadMenu(host, item, reading, THREADS[0]) as Array<{ label: string; disabled?: unknown }>;
+  const [open] = leading(
+    threadMenu(host, item, reading, nth(THREADS, 0)) as Array<{ label: string; disabled?: unknown }>,
+    1,
+  );
   assert.equal(typeof open.disabled, 'string');
-  const [linked] = threadMenu(host, item, reading, THREADS[1]) as Array<{ label: string; disabled?: unknown }>;
+  const [linked] = leading(
+    threadMenu(host, item, reading, nth(THREADS, 1)) as Array<{ label: string; disabled?: unknown }>,
+    1,
+  );
   assert.equal(linked.disabled, false);
-  for (const entry of threadMenu(host, item, reading, THREADS[1])) {
+  for (const entry of threadMenu(host, item, reading, nth(THREADS, 1))) {
     if (entry && typeof entry === 'object' && 'label' in entry) {
       assert.doesNotMatch(entry.label, /(\.\.\.|…)$/);
     }

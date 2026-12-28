@@ -2,6 +2,7 @@
    language service found, as the pieces of lines that are underlined, and a place of the pointer or the cursor as a
    line and a column. Lines and columns count from 1, as a language service names them; a column on the page counts
    letters from 0, with a tab as wide as the editor draws it. Nothing here reads the page. */
+import { nth } from '../../../../platform/present';
 
 /* how wide the editor draws a tab (tools.css, .code: tab-size) */
 export const TAB = 2;
@@ -85,7 +86,7 @@ export function underlinesOf(text: string, found: readonly Found[]): Underline[]
   for (const { one, look } of looked.sort((a, b) => LOOKS.indexOf(a.look) - LOOKS.indexOf(b.look))) {
     const last = Math.min(Math.max(one.endLine, one.line), lines.length);
     for (let line = one.line; line >= 1 && line <= last && pieces.length < MOST; line++) {
-      const of = lines[line - 1];
+      const of = nth(lines, line - 1);
       const indent = of.length - of.trimStart().length;
       if (line !== one.line && line !== one.endLine && !of.trim()) {
         continue;

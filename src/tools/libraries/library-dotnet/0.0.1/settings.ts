@@ -11,6 +11,7 @@ import type {
 } from '../../../../core/platform/service/tool-service';
 import type { ToolFound } from '../../../../core/platform/service/tool-call';
 import { named, tool as declared } from './tool';
+import { nonEmpty } from '../../../../core/platform/present';
 
 export const SETTING = { program: 'program', configuration: 'configuration', variables: 'variables' } as const;
 
@@ -49,7 +50,7 @@ export const found: Readonly<Record<string, ToolFound>> = {
       throw new Error(
         sdk.command === 'dotnet' && !(await sdk.io.locate('dotnet'))
           ? 'dotnet is not on the PATH: install the .NET SDK, or name where it is here.'
-          : `dotnet does not say its version: ${(ran.err || ran.out).trim().split(/\r?\n/)[0] || `it ended with exit code ${ran.code}`}`,
+          : `dotnet does not say its version: ${nonEmpty((nonEmpty(ran.err) ?? ran.out).trim().split(/\r?\n/)[0]) ?? `it ended with exit code ${ran.code}`}`,
       );
     }
     const at = sdk.command === 'dotnet' ? await sdk.io.locate('dotnet') : sdk.command;

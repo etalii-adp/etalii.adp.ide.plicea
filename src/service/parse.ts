@@ -1,5 +1,6 @@
 /* The arguments of the program, and what it says when it starts. */
 import { VERSION } from '../core/service/version';
+import { nth } from '../core/platform/present';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
@@ -23,7 +24,7 @@ export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in 
 export function parse(given: readonly string[]): Arguments | { error: string } {
   const parsed: Arguments = { folder: '', root: '', port: 0, adminPort: 0, adminOnUserPort: false, open: true };
   for (let i = 0; i < given.length; i++) {
-    const argument = given[i];
+    const argument = nth(given, i);
     if (argument === '--no-open') {
       parsed.open = false;
     } else if (argument === '--admin-on-user-port') {

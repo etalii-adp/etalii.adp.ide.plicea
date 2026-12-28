@@ -16,6 +16,7 @@ import {
 } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { LINES } from '../service/collaborate/collaborate';
 import { insideOf, standIn } from '../../../../../../test/support/stand-in';
+import { nth, present } from '../../../../../core/platform/present';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>
   standIn<ScribblesObject>({
@@ -77,11 +78,11 @@ test('an end of a line that names a shape the change does not hold stays attache
     to: { x: 100, y: 10 },
   });
   const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line', LINES), LINES) as Change;
-  assert.equal(insideOf<{ from: { object?: string } }>(back.set[0]).from.object, 'aaaaaaaaaa');
+  assert.equal(insideOf<{ from: { object?: string } }>(nth(back.set, 0)).from.object, 'aaaaaaaaaa');
 });
 
 test("each participant undoes its own last step, and the others' work stays", () => {
-  const steps = new Steps(id => names[id], LINES);
+  const steps = new Steps(id => present(names[id], 'names[id]'), LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa'), stroke('ssssssssss')), 'Stroke');
   doc = make(steps, 'h', doc, drawing(shape('aaaaaaaaaa', { x: 80 }), stroke('ssssssssss')), 'Move');
@@ -95,7 +96,7 @@ test("each participant undoes its own last step, and the others' work stays", ()
 });
 
 test('Undo puts back only the properties that are still as the step left them', () => {
-  const steps = new Steps(id => names[id], LINES);
+  const steps = new Steps(id => present(names[id], 'names[id]'), LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 50, fill: 'red' })), 'Change');
   /* the host then turns the same shape blue */
@@ -105,7 +106,7 @@ test('Undo puts back only the properties that are still as the step left them', 
 });
 
 test('an Undo whose object another deleted is refused with who, and set aside', () => {
-  const steps = new Steps(id => names[id], LINES);
+  const steps = new Steps(id => present(names[id], 'names[id]'), LINES);
   let doc = drawing(shape('aaaaaaaaaa'), shape('bbbbbbbbbb'));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 5 }), shape('bbbbbbbbbb')), 'Move A');
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x: 5 }), shape('bbbbbbbbbb', { x: 9 })), 'Move B');
@@ -118,7 +119,7 @@ test('an Undo whose object another deleted is refused with who, and set aside', 
 });
 
 test('Undo of an addition removes it, Undo of a removal brings it back', () => {
-  const steps = new Steps(id => names[id], LINES);
+  const steps = new Steps(id => present(names[id], 'names[id]'), LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   doc = make(steps, 'b', doc, drawing(), 'Delete');
   doc = make(steps, 'b', doc, drawing(stroke('ssssssssss')), 'Stroke');
@@ -130,7 +131,7 @@ test('Undo of an addition removes it, Undo of a removal brings it back', () => {
 });
 
 test('a new step drops what was undone, and fifty steps are kept', () => {
-  const steps = new Steps(id => names[id], LINES);
+  const steps = new Steps(id => present(names[id], 'names[id]'), LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
   for (let x = 1; x <= KEPT_STEPS + 5; x++) {
     doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x })), `Move ${x}`);

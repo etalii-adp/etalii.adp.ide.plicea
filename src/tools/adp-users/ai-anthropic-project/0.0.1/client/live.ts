@@ -22,13 +22,13 @@ export interface Reading {
   /* whether the threads were read from the source since the viewer opened, not only from what was kept */
   fresh: boolean;
   /* what the source says where it knows no such project (FR-010d): the viewer shows that one line */
-  missing?: string;
-  chosen?: string;
+  missing?: string | undefined;
+  chosen?: string | undefined;
   messages: Map<string, { items: readonly Message[]; cursor: string }>;
   /* the threads that changed while another was chosen, until they are chosen */
   changed: Set<string>;
   models: readonly Model[];
-  model?: string;
+  model?: string | undefined;
   usage?: Usage | NoUsage;
   sending: boolean;
   /* what is wrong, by its cause, as the Problems list it (the item's, shared with the Properties' list of projects) */
@@ -339,7 +339,7 @@ export async function forgetKept(host: ToolHost, item: Item, reading: Reading): 
 interface Offered {
   readonly at: number;
   projects?: readonly Project[];
-  reading?: Promise<void>;
+  reading?: Promise<void> | undefined;
 }
 const offered = new Map<string, Offered>();
 

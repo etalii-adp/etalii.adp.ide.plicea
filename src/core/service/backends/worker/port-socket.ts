@@ -41,7 +41,7 @@ export interface PortSocket extends Socket {
  */
 export function portSocket(
   port: MessagePort,
-  { opened = false, kept }: { opened?: boolean; kept?: () => Promise<void> } = {},
+  { opened = false, kept }: { opened?: boolean; kept?: (() => Promise<void>) | undefined } = {},
 ): PortSocket {
   let closed = false;
   const early: Uint8Array[] = [];

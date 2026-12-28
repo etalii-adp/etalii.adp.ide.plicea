@@ -17,7 +17,7 @@ export interface CausalVariable {
   name: string;
   x: number;
   y: number;
-  link?: string;
+  link?: string | undefined;
   /* what is better for this variable, where the Inspection heatmap colours it by (none says neutral) */
   inspect?: Inspection;
   /* the value this variable starts with, 0 to 1, where it is an originating variable: its external pressure */
@@ -30,9 +30,9 @@ export interface CausalLink {
   from: number;
   to: number;
   sign: '+' | '-';
-  delay?: boolean;
+  delay?: boolean | undefined;
   /* bent to the other side than the tool bends it by itself */
-  flipped?: boolean;
+  flipped?: boolean | undefined;
 }
 export interface CausalLoop {
   id?: string;
@@ -40,7 +40,7 @@ export interface CausalLoop {
   type: 'R' | 'B';
   x: number;
   y: number;
-  members?: string[];
+  members?: string[] | undefined;
 }
 /* what a scenario overwrites of one variable: the value it starts with (pressureOf, 0 to 1) and the factor its
    outgoing influence is multiplied with (impact, 1 leaving it as it is) */
@@ -89,10 +89,10 @@ export interface CausalScenarioLoop {
 export interface CausalScenario {
   id?: string;
   name: string;
-  values?: CausalScenarioValue[];
-  variables?: CausalScenarioVariable[];
-  links?: CausalScenarioLink[];
-  loops?: CausalScenarioLoop[];
+  values?: CausalScenarioValue[] | undefined;
+  variables?: CausalScenarioVariable[] | undefined;
+  links?: CausalScenarioLink[] | undefined;
+  loops?: CausalScenarioLoop[] | undefined;
 }
 export interface CausalLoopDocument {
   variables: CausalVariable[];
@@ -100,6 +100,6 @@ export interface CausalLoopDocument {
   loops: CausalLoop[];
   /* the scenarios of the diagram, and the id of the one that is selected ('' or none: None, where the diagram's own
      values are what a person changes) */
-  scenarios?: CausalScenario[];
-  scenario?: string;
+  scenarios?: CausalScenario[] | undefined;
+  scenario?: string | undefined;
 }

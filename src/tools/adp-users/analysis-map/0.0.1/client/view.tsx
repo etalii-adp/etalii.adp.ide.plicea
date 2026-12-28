@@ -19,7 +19,7 @@ import { GEOMETRY, linkOf, nameOf, says } from '../../../../libraries/library-ge
 import { MapPlane, DRAW_WAYS } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { viewWith, LAYERS_WIDE, useMapView } from './view';
 import type { MapShown } from './edit-of';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const MapView = (props: MapShown): VNode => {
   const shown = useMapView(props);
@@ -90,7 +90,7 @@ export const MapView = (props: MapShown): VNode => {
           value={of.layer.filter ?? ''}
           onChange={event => {
             const filter = event.currentTarget.value.trim();
-            void change(doc => void (doc.layers[of.at].filter = filter || undefined));
+            void change(doc => void (nth(doc.layers, of.at).filter = filter || undefined));
           }}
         />
       </div>
@@ -180,7 +180,7 @@ export const MapView = (props: MapShown): VNode => {
                     disabled={locked}
                     onClick={event => {
                       event.stopPropagation();
-                      void change(doc => void (doc.layers[one.at].hidden = one.layer.hidden ? undefined : true));
+                      void change(doc => void (nth(doc.layers, one.at).hidden = one.layer.hidden ? undefined : true));
                     }}
                   >
                     {ico(one.layer.hidden ? 'eyeoff' : 'eye')}

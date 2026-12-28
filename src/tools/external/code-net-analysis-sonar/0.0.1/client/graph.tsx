@@ -39,7 +39,7 @@ export const HeatMap = <L extends Leaf>({
   name: (of: Branch<L>) => string;
   said: (of: Branch<L>) => Said;
   pick: (of: Branch<L>) => void;
-  picked?: string;
+  picked?: string | undefined;
   none: string;
 }): VNode => {
   const { at, blocks, keyed } = useBlocks(tree);

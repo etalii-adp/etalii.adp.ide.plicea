@@ -127,7 +127,12 @@ const FROM_ROWS: readonly string[] = [LINKED_ROWS, ITSELF];
 export function setRollup(
   doc: KnowledgeTableDocument,
   id: string,
-  to: { via?: string; shows?: string; nameFrom?: string; calculate?: TableCalculation | '' },
+  to: {
+    via?: string | undefined;
+    shows?: string | undefined;
+    nameFrom?: string | undefined;
+    calculate?: TableCalculation | '' | undefined;
+  },
 ): Outcome {
   const property = typed(doc, id, ['rollup']);
   if (!isProperty(property)) {

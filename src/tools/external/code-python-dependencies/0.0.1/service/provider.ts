@@ -13,6 +13,7 @@ import {
   type Value,
   contained,
 } from '../../../../libraries/library-dependencies/0.0.1/public';
+import { nth, present } from '../../../../../core/platform/present';
 
 export const placeOf = (module: Module, line: number | undefined, code: string): Place => ({
   file: module.file,
@@ -91,7 +92,7 @@ function givenBy(run: Run, params: readonly Param[], module: Module, args: reado
       }
     }
     if (types.length) {
-      gives[param.name] = types.length === 1 ? { type: types[0] } : { all: types };
+      gives[param.name] = types.length === 1 ? { type: nth(types, 0) } : { all: types };
     }
   });
   return gives;
@@ -102,7 +103,7 @@ export function provider(run: Run, kind: string, args: readonly Handed[], place:
   const value: Value = { is: 'unread', code: `${kind}(…)`, path: PROVIDER, steady: false };
   if (kind === 'Selector') {
     const choices = new Map(rest.flatMap(one => (one.name === undefined ? [] : [[one.name, one.value] as const])));
-    const picked = run.pickOf(choices, first.value);
+    const picked = run.pickOf(choices, present(first, 'first').value);
     /* the others are never made then */
     const made = providersIn(picked);
     const others = new Set([...choices.values()].flatMap(providersIn).filter(one => !made.includes(one)));

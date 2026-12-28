@@ -12,6 +12,7 @@ import { headOf, projectOf, STAGES, stageOf, type Feature, type Project } from '
 import { readTasks, type TaskFile } from '../../client/tasks';
 import { rootOf, type SpecKitDocument } from '../../document';
 import { meta } from './meta';
+import { nth } from '../../../../../../../core/platform/present';
 
 type Doc = SpecKitDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -68,7 +69,7 @@ function featureOf(project: Project, args: Args): Feature {
       (/^\d+$/.test(named) && Number(one.number) === Number(named)),
   );
   if (found.length === 1) {
-    return found[0];
+    return nth(found, 0);
   }
   throw new Error(
     found.length

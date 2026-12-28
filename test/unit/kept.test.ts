@@ -10,6 +10,7 @@ import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { isOwnAdp } from '../../src/core/storage/rules/names-and-paths';
 import { exampleServer, hierarchy } from './support';
+import { present } from '../../src/core/platform/present';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });
 
@@ -58,10 +59,10 @@ test('the file of an ontology model names its entity types, which no file of the
   });
   const names: Record<string, string> = { e1: 'Feeder', e2: 'Customer' };
   const model = { tool: 'onto', type: 'adp/data-ontology@1', storedSuffix: '' };
-  const file = keptOf(model, text, id => names[id]);
+  const file = keptOf(model, text, id => present(names[id], 'names[id]'));
   const kept = JSON.parse(file) as { entities: Record<string, { name: string }> };
-  assert.deepEqual(Object.keys(kept.entities.e1), ['name', 'x', 'y', 'attrs']);
-  assert.equal(kept.entities.e2.name, 'Customer');
+  assert.deepEqual(Object.keys(present(kept.entities.e1, 'kept.entities.e1')), ['name', 'x', 'y', 'attrs']);
+  assert.equal(present(kept.entities.e2, 'kept.entities.e2').name, 'Customer');
   assert.deepEqual(heldIn(model, file), [
     { id: 'e1', name: 'Feeder', external: false },
     { id: 'e2', name: 'Customer', external: true },

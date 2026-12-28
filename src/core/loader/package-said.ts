@@ -209,7 +209,11 @@ export const needSaid = (need: ToolNeed): string => `${need.tool} ${need.range}`
    tools writes each down as an error before the code of any tool runs (src/core/loader/packaged.ts), so that a tool
    that then fails says why first. */
 export function needsMissing(
-  tools: ReadonlyArray<{ readonly tool: string; readonly version: string; readonly needs?: readonly ToolNeed[] }>,
+  tools: ReadonlyArray<{
+    readonly tool: string;
+    readonly version: string;
+    readonly needs?: readonly ToolNeed[] | undefined;
+  }>,
 ): string[] {
   const versions = new Map(tools.map(one => [one.tool, one.version]));
   return tools.flatMap(one =>

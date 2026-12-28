@@ -16,7 +16,7 @@ import { Act, Choose, Line, Long, Messages, Pairs } from './pairs.tsx';
 import { asText } from '../../../../../core/platform/as-text';
 import { countOn, laidOut } from './use-typed';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { perhaps } from '../../../../../core/platform/present';
+import { nth, perhaps } from '../../../../../core/platform/present';
 import { Tab, TabCount, TabStrip } from '../../../../../core/client/common/tool/kit';
 
 /* a field of the request, as what it holds asks for */
@@ -164,7 +164,7 @@ const Checks = ({ p, request }: { p: ClientPage; request: NetRequest }): VNode =
                 label="What is checked"
                 locked={p.locked}
                 choose={of => {
-                  set(at, { of, is: COMPARISONS[of].includes(rule.is) ? rule.is : COMPARISONS[of][0] });
+                  set(at, { of, is: COMPARISONS[of].includes(rule.is) ? rule.is : nth(COMPARISONS[of], 0) });
                 }}
               />
               {AT[rule.of] && (

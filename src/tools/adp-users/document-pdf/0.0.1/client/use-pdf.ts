@@ -35,6 +35,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { PassageKind } from '../document';
 import { markPassage, removePassages } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* what PdfView shows and what its events do, worked out before it is drawn */
 export function usePdf({
@@ -419,8 +420,8 @@ export function usePdf({
     }
     const next = (at + places.length) % places.length;
     setFoundAt(next);
-    const page = pages[places[next].page - 1];
-    show(places[next].page, page && boxesOf(page, places[next], measured)[0]);
+    const page = pages[nth(places, next).page - 1];
+    show(nth(places, next).page, page && boxesOf(page, nth(places, next), measured)[0]);
   };
   const look = (text: string): void => {
     setWords(text);

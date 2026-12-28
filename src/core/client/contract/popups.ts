@@ -8,20 +8,20 @@ import type { ComponentChild, VNode } from 'preact';
    line under the label, and primary marks the one line a menu is for, its icon in the accent colour. */
 export interface MenuItem {
   label: string;
-  sub?: string;
+  sub?: string | undefined;
   primary?: boolean;
-  shortcut?: string;
-  hint?: string;
+  shortcut?: string | undefined;
+  hint?: string | undefined;
   depth?: number;
   id?: string;
-  icon?: string;
-  checked?: boolean;
-  disabled?: string | boolean | null;
-  submenu?: MenuEntry[];
+  icon?: string | undefined;
+  checked?: boolean | undefined;
+  disabled?: string | boolean | null | undefined;
+  submenu?: MenuEntry[] | undefined;
   /* a submenu that is read once the menu shows: while it is on its way, and where it comes empty, the line does its
      action as a line without a submenu does */
   later?: () => Promise<MenuEntry[]>;
-  action?: () => void;
+  action?: (() => void) | undefined;
 }
 /* a menu also takes a heading, a separator ('-'), and nothing at all where a line does not apply */
 export type MenuEntry = MenuItem | { heading: string } | '-' | false | null | undefined;
@@ -34,7 +34,9 @@ export interface KeptSize {
 /* what a dialog has beside its two buttons: more ways to confirm it, under an arrow beside the button that does, each
    with why it is not offered where it is not; that there is nothing to confirm; and that it is a wide one */
 export interface DialogExtras {
-  more?: ReadonlyArray<{ label: string; why?: string; action: (dialogElement: HTMLElement) => void }>;
+  more?:
+    | ReadonlyArray<{ label: string; why?: string | undefined; action: (dialogElement: HTMLElement) => void }>
+    | undefined;
   disabled?: boolean;
   wide?: boolean;
   /* can be resized, the size it opens at as the least; the size chosen is kept under this name */

@@ -65,15 +65,15 @@ function check(text: string): readonly Found[] {
 const metricsIn = (text: string): string[] => {
   const known = new Set(terms.map(one => one.label));
   const names = [...text.replace(/#[^\n]*/g, '').matchAll(/(?<![\w:"'.])([a-zA-Z_:][\w:]*)(?=\s*[{[])/g)];
-  return [...new Set(names.map(one => one[1]))].filter(name => !known.has(name));
+  return [...new Set(names.map(one => one[1] ?? ''))].filter(name => !known.has(name));
 };
 
 /* the labels a text names, in its selectors and after by, without, on and ignoring */
 const labelsIn = (text: string): string[] => {
   const words = text.replace(/#[^\n]*/g, '');
-  const matched = [...words.matchAll(/[{,]\s*([a-zA-Z_]\w*)\s*(?:=|!)/g)].map(one => one[1]);
+  const matched = [...words.matchAll(/[{,]\s*([a-zA-Z_]\w*)\s*(?:=|!)/g)].map(one => one[1] ?? '');
   const grouped = [...words.matchAll(/\b(?:by|without|on|ignoring)\s*\(([^()]*)\)/g)].flatMap(one =>
-    one[1].split(',').map(name => name.trim()),
+    (one[1] ?? '').split(',').map(name => name.trim()),
   );
   return [...new Set([...matched, ...grouped])].filter(name => /^[a-zA-Z_]\w*$/.test(name));
 };

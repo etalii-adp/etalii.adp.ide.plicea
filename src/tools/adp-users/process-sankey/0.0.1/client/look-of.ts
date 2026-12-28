@@ -2,6 +2,7 @@
 import type { Read } from './diagram-group';
 import type { Bar } from './geometry';
 import { flowPaint, formatted, labelOf, nodeFormat, nodeOf, paintOf } from './operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* how a node is drawn: its colour, what its label says and on which side of its bar */
 export function lookOf(
@@ -15,7 +16,7 @@ export function lookOf(
   readonly side: 'left' | 'right';
   readonly tooltip: `${string}: ${string}${string}`;
 } {
-  const node = doc.nodes[bar.at];
+  const node = nth(doc.nodes, bar.at);
   const note = node.note ?? '';
   return {
     paint: paintOf(node.color),
@@ -28,7 +29,7 @@ export function lookOf(
 }
 /* what a band says where the pointer rests on it, and its colour */
 export function bandLook(doc: Read, at: number): { paint: string; tooltip: string } {
-  const flow = doc.flows[at];
+  const flow = nth(doc.flows, at);
   return {
     paint: flowPaint(doc, flow),
     tooltip: `${labelOf(doc.nodes[nodeOf(doc, flow.from)])} → ${labelOf(doc.nodes[nodeOf(doc, flow.to)])}: ${formatted(doc.format, flow.value ?? 0)}`,

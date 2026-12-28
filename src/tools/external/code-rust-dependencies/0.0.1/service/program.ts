@@ -15,6 +15,7 @@ import {
 import { crateNameOf, readCargoToml } from '../../../../libraries/library-rust/0.0.1/public';
 import { readRust } from './read-rust';
 import type { Impl, RustModule, RustDeclaration } from './parser';
+import { leading } from '../../../../../core/platform/present';
 
 /* the files that say what a program is, and those with source */
 export const LOOKED = {
@@ -129,7 +130,7 @@ class Names {
   }
   /* what a path leads to: a module, or something in one */
   leads(from: Placed, path: readonly string[]): { module: Placed; what?: string } | undefined {
-    const [first, ...rest] = path;
+    const [first, ...rest] = leading(path, 1);
     let at = this.first(from, first);
     for (const [index, name] of rest.entries()) {
       const next = name === 'super' ? at?.up : at?.within.get(name);
@@ -272,7 +273,7 @@ export function programOf(files: readonly SourceFile[]): ProgramSeen {
     const name = snake(crate.name);
     const modules = placed(crate, libraries.has(name) ? `${name}${BETWEEN}main` : name, said, unused);
     all.push(...modules);
-    const [first] = modules;
+    const [first] = leading(modules, 1);
     if (crate.isLibrary) {
       libraries.set(name, first);
     } else if (isMain(first.said)) {

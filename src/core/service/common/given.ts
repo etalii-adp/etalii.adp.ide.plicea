@@ -71,7 +71,7 @@ export interface Given {
   tools?: readonly string[];
   disk?: string;
   accepts?: readonly string[];
-  document?: string;
+  document?: string | undefined;
   canvas?: Settings['canvas'];
   children: readonly Given[];
 }

@@ -44,6 +44,7 @@ import {
 import { useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
 import { BOX, arrow, laidOut } from './layout';
 import { type Finding, cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState } from './loops';
+import { nth } from '../../../../../core/platform/present';
 
 /* what CausalLoops shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useCausalLoops({
@@ -349,7 +350,7 @@ export function useCausalLoops({
           disabled: no,
           action: () => {
             run(d => {
-              d.links[at].sign = '+';
+              nth(d.links, at).sign = '+';
               return element;
             });
           },
@@ -360,7 +361,7 @@ export function useCausalLoops({
           disabled: no,
           action: () => {
             run(d => {
-              d.links[at].sign = '-';
+              nth(d.links, at).sign = '-';
               return element;
             });
           },
@@ -371,7 +372,7 @@ export function useCausalLoops({
           disabled: no,
           action: () => {
             run(d => {
-              d.links[at].delay = !d.links[at].delay || undefined;
+              nth(d.links, at).delay = !nth(d.links, at).delay || undefined;
               return element;
             });
           },
@@ -435,7 +436,7 @@ export function useCausalLoops({
             disabled: no,
             action: () => {
               run(d => {
-                d.loops[at].type = type;
+                nth(d.loops, at).type = type;
                 return element;
               });
             },
@@ -496,7 +497,7 @@ export function useCausalLoops({
     if (locked || was === undefined || name === was) {
       return;
     }
-    void change(d => void ((what === 'o' ? d.loops : d.variables)[at].name = name));
+    void change(d => void (nth<{ name: string }>(what === 'o' ? d.loops : d.variables, at).name = name));
   };
   /* the keys of the diagram, as every canvas has them (keys.ts) */
   const keys = canvasKeys({ selecting, actions, renaming, ways: WAYS, locked, choose });
@@ -526,7 +527,9 @@ export function useCausalLoops({
         }
         const at = drawnAt(to.x, to.y);
         const pointer = { ...at, w: 0, h: 0 };
-        drawBand((towards ? arrow(pointer, boxes[anchor], [], false) : arrow(boxes[anchor], pointer, [], false)).d);
+        drawBand(
+          (towards ? arrow(pointer, nth(boxes, anchor), [], false) : arrow(nth(boxes, anchor), pointer, [], false)).d,
+        );
       },
       click: () => {
         if (was === undefined) {
@@ -566,14 +569,15 @@ export function useCausalLoops({
     };
   };
   /* the arrow that is selected alone, which has its ends as handles */
-  const lone = selecting.ids.length === 1 && selecting.ids[0].startsWith('l.') ? Number(selecting.ids[0].slice(2)) : -1;
+  const lone =
+    selecting.ids.length === 1 && nth(selecting.ids, 0).startsWith('l.') ? Number(nth(selecting.ids, 0).slice(2)) : -1;
   const loneLink = lone >= 0 && !locked ? doc.links[lone] : undefined;
-  const loneDrawn = loneLink ? arrows[lone] : null;
+  const loneDrawn = loneLink ? nth(arrows, lone) : null;
   /* the box of what another marked, where it shows */
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const variable = doc.variables.findIndex(one => one.id === id);
     if (variable >= 0) {
-      const box = boxes[variable];
+      const box = nth(boxes, variable);
       return { x: moved.x + box.x - box.w, y: moved.y + box.y - box.h, width: box.width, height: BOX.height };
     }
     const loop = doc.loops.find(one => one.id === id);

@@ -8,7 +8,7 @@ import { ComplianceSource } from '../service/calls/compliance';
 import { LocalSource } from '../service/calls/local-source';
 import { ManagedSource } from '../service/calls/managed';
 import { FIXTURES as HERE, fixtureIo, type Answers } from './fixture-io';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const answersOf = (name: string): Answers => JSON.parse(readFileSync(`${HERE}/${name}`, 'utf8')) as Answers;
 
@@ -30,7 +30,7 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
     ['user', 'assistant', 'tool', 'assistant'],
   );
   assert.deepEqual(
-    read.items[1].parts.map(part => part.kind),
+    nth(read.items, 1).parts.map(part => part.kind),
     ['text', 'tool'],
   );
   const emptyBasket = present(
@@ -44,7 +44,7 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
     half.items.map(one => one.id),
     ['b1', 'b2', 'b3'],
   );
-  assert.ok(half.items[2].parts.some(part => part.kind === 'tool' && part.failed));
+  assert.ok(nth(half.items, 2).parts.some(part => part.kind === 'tool' && part.failed));
   const notes = await source.threads('-home-me-notes');
   const tidy = present(
     notes.find(one => one.id.endsWith('0004')),
@@ -75,7 +75,7 @@ test('the Compliance API of the fixtures: projects over two pages, a project’s
       ['chat_02', 'Untitled chat'],
     ],
   );
-  assert.equal(chats[0].href, 'https://claude.ai/chat/chat_01');
+  assert.equal(nth(chats, 0).href, 'https://claude.ai/chat/chat_01');
   const read = await source.messages('proj_01', 'chat_01');
   assert.deepEqual(
     read.items.map(one => one.role),

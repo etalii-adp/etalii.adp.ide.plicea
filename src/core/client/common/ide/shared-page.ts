@@ -14,6 +14,7 @@ import { BASE_TOOLS, PAGE_TOOLS } from '../../../loader/client/page-tools';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { findingsOf } from '../../../storage/collaborate/findings';
 import { connectingFor, sharedViewFor } from '../../../storage/collaborate/wire';
+import { nth } from '../../../platform/present';
 
 /* the canvas of a level as a guest sees it: the places of the cards it shows, the arrows between them, and the notes */
 function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
@@ -21,7 +22,9 @@ function canvasOf(level: Item, shown: ReadonlySet<string>): CanvasDocument {
   const places = layoutOf(level);
   return {
     places: children.flatMap((child, at) =>
-      shown.has(child.id) ? [{ item: child.id, x: Math.round(places[at].x), y: Math.round(places[at].y) }] : [],
+      shown.has(child.id)
+        ? [{ item: child.id, x: Math.round(nth(places, at).x), y: Math.round(nth(places, at).y) }]
+        : [],
     ),
     flows: (level.flows ?? [])
       .filter(([from, to]) => shown.has(from.id) && shown.has(to.id))
@@ -52,7 +55,7 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
     await act(
       openedProject().levels.setLayout(
         level,
-        new Map(children.map((child, at) => [child.id, moved.get(child.id) ?? places[at]])),
+        new Map(children.map((child, at) => [child.id, moved.get(child.id) ?? nth(places, at)])),
       ),
     );
   }

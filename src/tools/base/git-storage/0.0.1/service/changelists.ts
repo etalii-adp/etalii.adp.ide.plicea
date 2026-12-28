@@ -5,6 +5,7 @@ import { add, move, remove, rename, setActive, type RootRead } from '../../../..
 import { tracked } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Call, type DiskProject } from './host';
+import { nth } from '../../../../../core/platform/present';
 
 /* Has the server answer the calls of git about changelists: make, rename, remove and move changes between them. */
 export function serveChangelists(context: GitContext): void {
@@ -18,7 +19,7 @@ export function serveChangelists(context: GitContext): void {
     const opened = await project(request, call);
     /* a changelist holds changes of whichever repository of the project they are of */
     const states = [...(await statesOf(opened)).values()];
-    const state = { ...states[0], changed: states.flatMap(one => one.changed) };
+    const state = { ...nth(states, 0), changed: states.flatMap(one => one.changed) };
     const done = await listsOf(opened.disk.id).change(account.id, kept => change(kept, state, opened.disk));
     await tell(opened, call);
     return done;

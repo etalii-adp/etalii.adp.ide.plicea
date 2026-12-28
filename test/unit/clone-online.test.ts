@@ -4,7 +4,7 @@
    repository's real history, a commit is kept in the clone, a second page hears it, and GitHub out of reach is said
    with its reason, while a browser that keeps a clone works from it. Node's file system stands in for the browser's here, as browser-git does. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
@@ -184,10 +184,10 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
     files: [level],
   });
   const after = await two.wire.call(Git.method.log, { projectId: atlas.id });
-  assert.equal(after.commits[0].message, 'Rename the pipelines');
-  assert.equal(after.commits[0].author, 'Visitor of the online version');
+  assert.equal(nth(after.commits, 0).message, 'Rename the pipelines');
+  assert.equal(nth(after.commits, 0).author, 'Visitor of the online version');
   const head = await git.resolveRef({ fs, dir: join(into, 'plicea'), ref: BRANCH });
-  assert.ok(head.startsWith(after.commits[0].hash));
+  assert.ok(head.startsWith(nth(after.commits, 0).hash));
   /* with an author on the Settings dialog's page "Git", the next commit is by that author (FR-012) */
   await one.wire.call(Identity.method.setSettings, {
     settings: {
@@ -201,7 +201,7 @@ test('Atlas opens from the clone with the repositoryâ€™s history, and a visitorâ
     files: [level],
   });
   const authored = await one.wire.call(Git.method.log, { projectId: atlas.id });
-  assert.equal(authored.commits[0].author, 'Ada Visitor');
+  assert.equal(nth(authored.commits, 0).author, 'Ada Visitor');
   /* nothing was sent to the repository */
   assert.ok(!served.standIn.requests.some(request => request.path.includes('receive-pack')));
   one.close();
@@ -229,7 +229,7 @@ test('the administration portal runs on the example data folder of the clone, si
   const log = await git.log({ fs, dir: data });
   assert.equal(log.length, 1);
   assert.equal(await git.currentBranch({ fs, dir: data }), 'main');
-  assert.match(log[0].commit.message, new RegExp(`examples/administration of ${published}`));
+  assert.match(nth(log, 0).commit.message, new RegExp(`examples/administration of ${published}`));
   const status = await git.statusMatrix({ fs, dir: data });
   assert.ok(
     status.every(([, head, work, stage]) => head === 1 && work === 1 && stage === 1),
@@ -373,7 +373,7 @@ test('every account has Examples and Default, and adds, renames and deletes work
   /* what a delete loses for good: a project with no remote */
   const loss = await one.wire.call(Projects.method.readWorkspaceLoss, { workspaceId: research.id });
   assert.equal(loss.projects.length, 1);
-  assert.match(loss.projects[0].lost, /no remote/);
+  assert.match(nth(loss.projects, 0).lost, /no remote/);
   await assert.rejects(
     one.wire.call(Projects.method.deleteWorkspace, {
       workspaceId: research.id,
@@ -521,7 +521,7 @@ test('a clone that failed is asked for again behind the notice, and the page is 
   await page.create('Eve', 'eve@example.org');
   await assert.rejects(page.wire.call(Projects.method.read, {}));
   await until(() => failures(page).length >= 2);
-  assert.equal(failures(page)[0].asks, true);
+  assert.equal(nth(failures(page), 0).asks, true);
   served.standIn.block(false);
   await until(() => page.states.at(-1)?.state === 'ready');
   assert.ok((await page.wire.call(Projects.method.read, {})).projects.length);

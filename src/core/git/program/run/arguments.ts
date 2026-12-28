@@ -1,5 +1,6 @@
 /* The arguments a command of Git may be given, each checked. */
 import { Refused } from '../../../storage/backend';
+import { nth } from '../../../platform/present';
 
 /* ---- what a value has to be before git is handed it -------------------------------------------------------------- */
 
@@ -42,7 +43,7 @@ export function path(value: string): string {
     value.includes('\\') ||
     /(^|\/)[A-Za-z]:/.test(value) ||
     names.some(name => !name || name === '.' || name === '..') ||
-    names[0].toLowerCase() === '.git'
+    nth(names, 0).toLowerCase() === '.git'
   ) {
     throw invalid(`"${value}" is not a file of this repository.`);
   }

@@ -38,7 +38,7 @@ export interface State {
   /* whether moving between levels is animated */
   animated: boolean;
   /* the commit message being written; undefined before anything was typed */
-  commitMessage?: string;
+  commitMessage?: string | undefined;
   /* which severities the Problems show */
   shownSeverities: Record<Severity, boolean>;
   /* the place each tool window is docked at, and which one each place shows */

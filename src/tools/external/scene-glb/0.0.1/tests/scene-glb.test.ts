@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bytesOf } from '../../../../../core/platform/base64';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import type { Finding } from '../../../../../core/platform/service/statement';
@@ -26,7 +26,7 @@ test('the checks say that a file is no GLB file, and what is wrong in the model 
     { severity: 'error', message: 'This is no GLB file: it does not start with "glTF"' },
   ]);
   const doc = agent.read(newExampleFile());
-  present(doc.json.nodes, 'the nodes')[0].mesh = 3;
+  nth(present(doc.json.nodes, 'the nodes'), 0).mesh = 3;
   const wrong = bytesOf(agent.write(doc, newExampleFile()));
   const found = await checks({ text: '', start: wrong });
   assert.deepEqual(

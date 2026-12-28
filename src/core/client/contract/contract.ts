@@ -89,9 +89,9 @@ export type Followed<T> = (from: DeepReadonly<T>, to: DeepReadonly<T>) => Moves;
 export interface Adding {
   entry: string;
   /* where on the plane of a diagram it was dropped */
-  at?: Point;
+  at?: Point | undefined;
   /* where on the page it was dropped (clientX, clientY), as a tool that draws no plane (a map) finds its place by */
-  dropped?: Point;
+  dropped?: Point | undefined;
   picked: string;
   item: Item;
 }

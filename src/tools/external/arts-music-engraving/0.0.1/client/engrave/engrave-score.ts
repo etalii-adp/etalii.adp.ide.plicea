@@ -170,7 +170,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   const bottom = sheet.height - sheet.bottom - PAGE_FOOT;
   const heading = titlesOf(book.headers, sheet, sheet.top);
   /* every system of the book in order, with the titles of its score where it is the score's first */
-  const all: Array<{ system: EngravedSystem; headers?: Headers }> = [];
+  const all: Array<{ system: EngravedSystem; headers?: Headers | undefined }> = [];
   book.scores.forEach((score, index) => {
     const titled = index > 0 || !book.headers.title;
     const own = titled && titlesOf(score.headers, sheet, 0).height > 0 ? score.headers : undefined;
@@ -183,7 +183,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     const first = from === 0;
     let y = first ? sheet.top + heading.height : sheet.top + PAGE_HEAD;
     const lowest = first ? 0 : sheet.top + PAGE_TOP;
-    const places: Array<{ at: number; titles: Title[]; spring?: { natural: number; least: number } }> = [];
+    const places: Array<{ at: number; titles: Title[]; spring?: { natural: number; least: number } | undefined }> = [];
     let least = 0;
     let natural = 0;
     let stretch = BOTTOM_STRETCH;

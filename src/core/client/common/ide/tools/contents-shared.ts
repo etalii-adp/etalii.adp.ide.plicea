@@ -2,10 +2,14 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 import type { Item } from '../types';
 import { KINDS } from '../kinds';
-import { nonEmpty } from '../../../../platform/present';
+import { nonEmpty, present } from '../../../../platform/present';
 
 export const icon = (item: Item): string =>
-  item.pseudo ? (item.entries ? 'folder' : 'file') : (nonEmpty(item.icon) ?? KINDS[item.kind].icon);
+  item.pseudo
+    ? item.entries
+      ? 'folder'
+      : 'file'
+    : (nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon);
 
 export const git = (item: Item): string =>
   item.vcs === 'M' ? 'Modified' : item.vcs === 'A' ? 'Added' : item.ignored ? 'Ignored' : '';

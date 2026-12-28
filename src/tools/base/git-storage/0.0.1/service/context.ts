@@ -28,6 +28,7 @@ import {
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { PREVIEW_FILE, Refused, USER_SETTINGS_FILE, plural } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { StoreServer } from '../../../../../core/platform/service/store-host';
+import { nth } from '../../../../../core/platform/present';
 
 /* a repository of a project: its own, or the one an editable link leads to */
 export type GitRoot = NonNullable<Opened['git']>;
@@ -107,7 +108,7 @@ export function stoppedIn(
       : `${doing} ${short} stopped: ${words}`) + onShelf(shelved)
   );
 }
-export const pathsOf = (file: { path: string; previous?: string }): string[] => [
+export const pathsOf = (file: { path: string; previous?: string | undefined }): string[] => [
   file.path,
   ...(file.previous ? [file.previous] : []),
 ];
@@ -116,7 +117,7 @@ export const commitOf = (commit: CommitRead, files: CommitFileInit[] = []): Comm
   hash: commit.short,
   fullHash: commit.hash,
   parents: commit.parents.map(parent => parent.slice(0, commit.short.length)),
-  message: commit.message.split('\n', 1)[0],
+  message: nth(commit.message.split('\n', 1), 0),
   author: commit.author,
   authorEmail: commit.email,
   committer: commit.committer && commit.committer !== commit.author ? commit.committer : '',

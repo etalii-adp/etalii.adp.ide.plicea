@@ -13,6 +13,7 @@ import { clientHost, made, one } from '../../../../libraries/library-network-cli
 import { newExampleFile } from '../disk/starter';
 import { protocol } from '../model/protocol';
 import { calls } from '../service/calls/calls';
+import { nth } from '../../../../../core/platform/present';
 
 let server: WebSocketServer;
 let url = '';
@@ -42,12 +43,12 @@ test('it sends its messages and hears the answers', async () => {
   const answer = await made(calls, 'send', { request: 'r' }, host);
   assert.equal(answer.error, undefined);
   assert.equal(answer.valid, true);
-  assert.equal(textIn(answer.received[0]), 'one');
-  assert.equal(answer.received[1].base64, '/wA=');
+  assert.equal(textIn(nth(answer.received, 0)), 'one');
+  assert.equal(nth(answer.received, 1).base64, '/wA=');
 });
 test('it is opened with its headers', async () => {
   const host = clientHost(() => one({ url: `${url}/greets`, headers: [{ name: 'X-Who', value: 'Plicea' }] }));
-  assert.equal(textIn((await made(calls, 'send', { request: 'r' }, host)).received[0]), 'hello Plicea');
+  assert.equal(textIn(nth((await made(calls, 'send', { request: 'r' }, host)).received, 0)), 'hello Plicea');
 });
 test('fewer messages than it waits for are not valid', async () => {
   const host = clientHost(() => one({ url, timeout: 1 }));

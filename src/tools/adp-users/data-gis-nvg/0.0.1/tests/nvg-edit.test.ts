@@ -16,7 +16,7 @@ import {
 } from '../format/edit';
 import { allOf, readNvg } from '../format/read-nvg';
 import { drawnXml, reshaped } from '../client/operations';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 const FILE = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -35,7 +35,7 @@ test('an element that is added gets a uri and comes at the end, the rest of the 
   const uri = present(uriIn(xml), 'uriIn(xml)');
   assert.match(uri, /^urn:plicea:[0-9a-z]{25}$/);
   const text = withAdded(FILE, xml);
-  assert.ok(text.startsWith(FILE.split('</nvg>')[0]));
+  assert.ok(text.startsWith(nth(FILE.split('</nvg>'), 0)));
   const added = present(elementOf(text, uri), 'elementOf(text, uri)');
   assert.equal(added.label, 'New & old');
   assert.deepEqual(added.places, [[6, 53]]);

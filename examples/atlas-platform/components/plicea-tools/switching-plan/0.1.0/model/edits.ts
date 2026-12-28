@@ -47,7 +47,6 @@ export function removeStep(doc: ToolDocument, id: string): void {
 export function moveStep(doc: ToolDocument, id: string, to: number): void {
   const at = doc.steps.findIndex(one => one.id === id);
   if (at >= 0) {
-    const [step] = doc.steps.splice(at, 1);
-    doc.steps.splice(Math.max(0, to), 0, step);
+    doc.steps.splice(Math.max(0, to), 0, ...doc.steps.splice(at, 1));
   }
 }

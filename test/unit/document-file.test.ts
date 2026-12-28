@@ -57,7 +57,7 @@ test('what identifies a document is kept the same way by every kind: the comment
   for (const [name, source, kind] of [
     ['a drawing', EXAMPLE, KIND],
     ['a table', TABLE, TABLE_KIND],
-  ]) {
+  ] as const) {
     const commented = `# drawn at the workshop\n# of 3 December\n${source}`;
     const read = readDocument(commented);
     assert.ok(!('error' in read), name);

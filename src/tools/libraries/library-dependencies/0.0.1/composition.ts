@@ -14,6 +14,7 @@ import {
   type TypeRead,
   bare,
 } from './analysis';
+import { nth } from '../../../../core/platform/present';
 
 /* the value chosen of each switch; one that is not in it is left open */
 export type Pick = Readonly<Record<string, string>>;
@@ -127,10 +128,10 @@ export function cardsOf(analysis: Analysis): Map<string, Card> {
     const lives = new Set(own.map(one => one.life));
     cards.set(id, {
       id,
-      label: type?.label ?? (own.length ? label(own[0].service) : bare(id)),
+      label: type?.label ?? (own.length ? label(nth(own, 0).service) : bare(id)),
       form: type?.form ?? 'unknown',
       ...(type ? { type } : {}),
-      ...(own.length ? { life: lives.size === 1 ? own[0].life : 'unknown' } : {}),
+      ...(own.length ? { life: lives.size === 1 ? nth(own, 0).life : 'unknown' } : {}),
       caps: [...caps.values()],
       registrations: own,
       ...(root ? { root: root.note ?? '' } : {}),
@@ -142,8 +143,10 @@ export function cardsOf(analysis: Analysis): Map<string, Card> {
 /* what only says that the framework runs it, and that no class asks for */
 const isFramework = (service: string): boolean => /(?:^|\.)IHostedService$/.test(service);
 /* the one switch something is taken under, where it is one */
-const singleOf = ({ when }: Take): Chosen | undefined =>
-  when?.length === 1 && 'switch' in when[0] ? when[0] : undefined;
+const singleOf = ({ when = [] }: Take): Chosen | undefined => {
+  const [one, ...more] = when;
+  return one && 'switch' in one && !more.length ? one : undefined;
+};
 /* one row for what is taken twice under other values of a switch, as by a program that makes a class in either branch */
 function takesOf(takes: readonly Take[]): Take[] {
   const rows: Take[] = [];
@@ -158,7 +161,7 @@ function takesOf(takes: readonly Take[]): Take[] {
         own !== undefined &&
         singleOf(held)?.switch === own.switch,
     );
-    const held = on < 0 ? undefined : singleOf(rows[on]);
+    const held = on < 0 ? undefined : singleOf(nth(rows, on));
     if (!held || !own) {
       rows.push(one);
     } else {

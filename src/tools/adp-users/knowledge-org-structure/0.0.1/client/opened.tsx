@@ -34,6 +34,7 @@ import { BOX } from './layout';
 import { lineColour, lookOf } from './look-of';
 import { useOrgChart } from './use-org-chart';
 import { viewWith, type Together } from './opened';
+import { nth } from '../../../../../core/platform/present';
 
 export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;
@@ -192,7 +193,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
             </svg>
             {laid.boxes.map(box => {
               const i = box.at;
-              const unit = doc.units[i];
+              const unit = nth(doc.units, i);
               const look = lookOf(unit);
               const finding = findingOf.get(`u.${i}`);
               return (

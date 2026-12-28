@@ -3,7 +3,7 @@
    the form of the tool that reads files that name no kind comes with the first form a page asks for. No tool is named
    here, so that
    any of them can be taken away (test/tools/removable.mjs). */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import '../support/page-tools';
@@ -31,7 +31,7 @@ test('a form and a reader come the first time a document of their kind is read',
   for (const one of withReads) {
     assert.equal(one.name in PAGE_READS, false, `${one.name} reads at once`);
   }
-  const type = withForm.find(one => one.type !== UNNAMED)?.type ?? withForm[0].type;
+  const type = withForm.find(one => one.type !== UNNAMED)?.type ?? nth(withForm, 0).type;
   const brings = present(
     withForm.find(one => one.type === type),
     'withForm.find(one => one.type === type)',

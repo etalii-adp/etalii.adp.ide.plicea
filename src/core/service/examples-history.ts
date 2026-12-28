@@ -7,7 +7,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import type { Bytes, RunnerFs } from '../git/browser/file-system';
 import { makeRepository, type Made, type MadeCommit } from '../git/browser/made';
-import { present } from '../platform/present';
+import { leading, nth, present } from '../platform/present';
 
 interface HistoryCommit {
   id: string;
@@ -67,11 +67,11 @@ function before(path: string, bytes: Bytes, change: { line: string; was?: string
   if (found.length !== 1) {
     throw new Error(`history.yaml: ${path} has the line ${change.line} ${found.length} times; it must have it once.`);
   }
-  const at = found[0];
+  const at = nth(found, 0);
   if (change.was === undefined) {
     lines.splice(at, 1);
   } else {
-    lines[at] = lines[at].replace(change.line, () => present(change.was, 'change.was'));
+    lines[at] = nth(lines, at).replace(change.line, () => present(change.was, 'change.was'));
   }
   return encoder.encode(lines.join('\n'));
 }
@@ -200,26 +200,26 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
       both.set(more, had.length);
       mine.set(`${EXAMPLES}/${path}`, both);
     }
-    const [hours, minutes] = commit.time.split(':').map(Number);
+    const [hours, minutes] = leading(commit.time.split(':').map(Number), 2);
     commits.push({
       id: commit.id,
       parents: commit.parents,
       message: commit.message,
       name: commit.author,
-      email: history.people[commit.author],
+      email: present(history.people[commit.author], 'history.people[commit.author]'),
       at: day - commit.daysAgo * 86400 + hours * 3600 + minutes * 60,
       files: mine,
     });
   }
   for (let n = 1; n < commits.length; n++) {
-    for (const parent of commits[n].parents) {
+    for (const parent of nth(commits, n).parents) {
       if (
         present(
           commits.find(one => one.id === parent),
           'commits.find(one => one.id === parent)',
-        ).at > commits[n].at
+        ).at > nth(commits, n).at
       ) {
-        throw wrong(`${commits[n].id} is made before ${parent}, which it follows.`);
+        throw wrong(`${nth(commits, n).id} is made before ${parent}, which it follows.`);
       }
     }
   }

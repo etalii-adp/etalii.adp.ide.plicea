@@ -24,7 +24,7 @@ export class GuestCollaboration {
   /* the items of a shared hierarchy, where one is shared */
   items: readonly SharedItem[] | undefined;
   private presenceAt = 0;
-  private presenceWaiting?: Doing;
+  private presenceWaiting?: Doing | undefined;
   you = '';
   access: Access = 'look';
   labels = { undo: '', redo: '' };

@@ -1,5 +1,6 @@
 /* Finds a passage of a PDF document again, by its words and what stood around it. */
 import { type PdfGiven, type PdfPage, type PdfQuote, type PdfRange, trimmed } from './text';
+import { leading, nth } from '../../../../core/platform/present';
 
 /* What two texts are compared by: letters alone, so that a space, the end of a line, a hyphen a word was cut with and a
    ligature make no difference; and where in the text each of them is. */
@@ -7,10 +8,10 @@ function compared(text: string): { text: string; at: number[] } {
   let out = '';
   const at: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    if (/[\s\u00ad\u2010\u2011-]/.test(text[i])) {
+    if (/[\s\u00ad\u2010\u2011-]/.test(nth(text, i))) {
       continue;
     }
-    const plain = text[i].normalize('NFKC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    const plain = nth(text, i).normalize('NFKC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
     for (const letter of plain) {
       out += letter;
       at.push(i);
@@ -48,7 +49,7 @@ export function locate(pages: readonly PdfPage[], quoted: PdfQuote): (PdfRange &
       const to = from + quote.length;
       const like = around(text, from, to, before, after);
       if (!best || like > best.like) {
-        best = { from: at[from], to: at[to - 1] + 1, like };
+        best = { from: nth(at, from), to: nth(at, to - 1) + 1, like };
       }
     }
     if (best) {
@@ -110,8 +111,8 @@ export interface PdfItem {
 }
 /** A piece of text by its item and the place PDF.js puts its transform at on the page (viewport). */
 export function pieceOf(item: PdfItem, viewport: readonly number[]): PdfGiven {
-  const [a, b, c, d, e, f] = viewport;
-  const [, , m2, m3, x, y] = item.transform;
+  const [a, b, c, d, e, f] = leading(viewport, 6);
+  const [, , m2, m3, x, y] = leading(item.transform, 6);
   const tall = Math.hypot(a * m2 + c * m3, b * m2 + d * m3);
   return {
     text: item.str,

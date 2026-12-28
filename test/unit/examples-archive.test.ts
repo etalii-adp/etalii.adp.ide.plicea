@@ -25,7 +25,7 @@ import {
   type History,
 } from '../../src/core/service/examples-history';
 import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/core/service/workspace/examples';
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import { installLocks } from './locks';
 
 process.env.TZ = 'UTC';
@@ -106,13 +106,22 @@ test('git reads what the archive holds as the history says it', async () => {
     `Mei Tanaka|${at('2026-11-26T11:31:00Z')}|Add ontology conformance procedure`,
   ]);
   assert.equal(plain(repo, 'rev-list', '--count', '--all'), String(history().commits.length));
-  assert.deepEqual(plain(repo, 'show', '--format=', '--name-only', ids['weather-enrichment']).split('\n'), [
-    'examples/atlas-platform/ingestion/pipelines/weather-enrichment/.adp',
-    'examples/atlas-platform/ingestion/pipelines/weather-enrichment/mapping.yaml',
-    'examples/atlas-platform/ingestion/pipelines/weather-enrichment/pipeline.did',
-    'examples/atlas-platform/ingestion/pipelines/weather-enrichment/transform.sql',
-    'examples/atlas-platform/ingestion/sources/weather-feed.source.yaml',
-  ]);
+  assert.deepEqual(
+    plain(
+      repo,
+      'show',
+      '--format=',
+      '--name-only',
+      present(ids['weather-enrichment'], "ids['weather-enrichment']"),
+    ).split('\n'),
+    [
+      'examples/atlas-platform/ingestion/pipelines/weather-enrichment/.adp',
+      'examples/atlas-platform/ingestion/pipelines/weather-enrichment/mapping.yaml',
+      'examples/atlas-platform/ingestion/pipelines/weather-enrichment/pipeline.did',
+      'examples/atlas-platform/ingestion/pipelines/weather-enrichment/transform.sql',
+      'examples/atlas-platform/ingestion/sources/weather-feed.source.yaml',
+    ],
+  );
 
   /* what is not committed yet */
   assert.deepEqual(plain(repo, 'status', '--porcelain').split('\n'), [
@@ -194,13 +203,13 @@ test('each rule of the history is held', () => {
   );
   refused(
     h =>
-      (present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends")[0].path =
+      (nth(present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends"), 0).path =
         'atlas-platform/documentation/architecture-overview.md'),
     /appended to twice/,
   );
   refused(
     h =>
-      (present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends")[0].path =
+      (nth(present(commit(h, 'outage-table').appends, "commit(h, 'outage-table').appends"), 0).path =
         'atlas-platform/portal/pages/outage-map/page.html'),
     /which no commit before it brings/,
   );

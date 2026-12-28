@@ -1,6 +1,7 @@
 /* BMP files: a picture written as one, which no browser does, and one read without a browser, of the kinds that are met:
    1, 4, 8, 16, 24 or 32 bits a pixel, not compressed. */
 import { newPixels, type Pixels } from './pixels';
+import { leading, nth } from '../../../../core/platform/present';
 
 const viewOf = (bytes: Uint8Array): DataView => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -49,15 +50,15 @@ export function bmpPixels(bytes: Uint8Array): Pixels {
     for (let x = 0; x < width; x++) {
       const to = (y * width + x) * 4;
       if (bits <= 8) {
-        const byte = bytes[from + ((x * bits) >> 3)];
+        const byte = nth(bytes, from + ((x * bits) >> 3));
         const colour = table + ((byte >> (8 - bits - ((x * bits) & 7))) & (2 ** bits - 1)) * entry;
-        made.data.set([bytes[colour + 2], bytes[colour + 1], bytes[colour], 255], to);
+        made.data.set([nth(bytes, colour + 2), nth(bytes, colour + 1), nth(bytes, colour), 255], to);
       } else if (bits === 24) {
         const at = from + x * 3;
-        made.data.set([bytes[at + 2], bytes[at + 1], bytes[at], 255], to);
+        made.data.set([nth(bytes, at + 2), nth(bytes, at + 1), nth(bytes, at), 255], to);
       } else {
         const value = bits === 16 ? view.getUint16(from + x * 2, true) : view.getUint32(from + x * 4, true);
-        const [red, green, blue, covers] = masks;
+        const [red, green, blue, covers] = leading(masks, 3);
         made.data.set(
           [step(value, red), step(value, green), step(value, blue), covers ? step(value, covers) : 255],
           to,
@@ -89,9 +90,9 @@ export function bmpOf(pixels: Uint8ClampedArray, width: number, height: number):
     let to = HEAD + (height - 1 - y) * row;
     let from = y * width * 4;
     for (let x = 0; x < width; x++, from += 4, to += 3) {
-      bytes[to] = pixels[from + 2];
-      bytes[to + 1] = pixels[from + 1];
-      bytes[to + 2] = pixels[from];
+      bytes[to] = nth(pixels, from + 2);
+      bytes[to + 1] = nth(pixels, from + 1);
+      bytes[to + 2] = nth(pixels, from);
     }
   }
   return bytes;

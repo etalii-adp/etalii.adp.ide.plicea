@@ -32,6 +32,7 @@ import {
 } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { baseFor, baseWrong, basesMenu } from '../../../data-gis-geojson/0.0.1/client/public';
 import { type Dispatch, type StateUpdater, useEffect, useState } from 'preact/hooks';
+import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): Tool =>
@@ -113,7 +114,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
             doc.layers.map(layer => layer.name),
           ),
           data: data?.id,
-          colour: COLOURS[doc.layers.length % COLOURS.length],
+          colour: nth(COLOURS, doc.layers.length % COLOURS.length),
         });
         return 'l.0';
       },
@@ -138,7 +139,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
               )
             : null;
         }
-        const mine = (doc: MapDocument): MapLayer => doc.layers[at];
+        const mine = (doc: MapDocument): MapLayer => nth(doc.layers, at);
         const tick = (on: boolean, set: (layer: MapLayer, on: boolean) => void): PropField => ({
           field: on ? 'true' : '',
           tick: true,
@@ -320,7 +321,7 @@ export function useMapView({
   /* the layer the filter and the table are of: the one that is marked, the one of the feature that is marked, or the
      first */
   const marked = /^[lf]\.(\d+)/.exec(picked);
-  const of = layers[marked ? Number(marked[1]) : 0] ?? layers[0];
+  const of = layers[marked ? Number(marked[1]) : 0] ?? nth(layers, 0);
   const mode = shows === 'table' ? 'table' : 'map';
   const looked = search.trim().toLowerCase();
   const properties = propertiesOf(of.all).filter(property => property !== 'name');

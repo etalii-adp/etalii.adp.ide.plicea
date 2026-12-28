@@ -39,6 +39,7 @@ import { followElements } from './follow';
 import type { VNode } from 'preact';
 import { type Cascaded, STATES, cascade, whySaid } from './cascade';
 import { laidOut } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* a tick of the Properties */
 const ticked = (value: boolean, set: (on: boolean) => void, locked: boolean): PropField => ({
@@ -67,7 +68,7 @@ function routeRow(
 ): PropField {
   const routes = new Set(places.map(at => doc.dependencies[at]?.route ?? STRAIGHT));
   return choice(
-    routes.size === 1 ? [...routes][0] : '',
+    routes.size === 1 ? nth([...routes], 0) : '',
     ROUTES.map(route => [route, ROUTE_NAMES[route]] as const),
     value =>
       void change(doc => {
@@ -249,7 +250,7 @@ export const viewWith = ({
                     node.warning !== undefined,
                     on =>
                       void change(doc => {
-                        setWarning(doc, at, on ? warningFor(doc.elements[at].knockout) : null);
+                        setWarning(doc, at, on ? warningFor(nth(doc.elements, at).knockout) : null);
                       }),
                     locked,
                   ),

@@ -193,7 +193,7 @@ const messages: ToolCall<
     const known = before.messages[thread];
     /* reads on from where it was kept, unless the page read from somewhere else */
     const from = after ?? known?.read;
-    const read = await source.messages(project, thread, from || undefined);
+    const read = await source.messages(project, thread, nonEmpty(from) ?? undefined);
     const base = from && from === known?.read ? known.items : [];
     const ids = new Set(base.map(one => one.id));
     const items = [...base, ...read.items.filter(one => !ids.has(one.id))].slice(-KEPT_MESSAGES);

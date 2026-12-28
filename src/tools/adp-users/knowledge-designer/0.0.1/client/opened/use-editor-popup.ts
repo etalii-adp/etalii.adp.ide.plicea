@@ -4,7 +4,7 @@ import type { TableGroup } from '../query';
 import { moveGroup } from '../operations/groups-and-columns';
 import type { RefObject, VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 import { SETTINGS } from './drawn-table';
 
 /* a group goes a place up or down among the groups that show: after the one two before it, or after the next */
@@ -19,7 +19,7 @@ export const moveAmong = (
   if (down ? at === showing.length - 1 : at === 0) {
     return undefined;
   }
-  const after = down ? showing[at + 1].key : showing[at - 2]?.key;
+  const after = down ? nth(showing, at + 1).key : showing[at - 2]?.key;
   const keys = groups.map(one => one.key);
   return () => {
     shown.act(table => moveGroup(table, view.id, group.key, keys, after));

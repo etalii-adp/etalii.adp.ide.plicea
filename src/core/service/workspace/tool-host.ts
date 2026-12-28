@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { allTools, userTools } from '../../loader/set';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
+import { stated } from '../../platform/fields';
 import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused } from '../../platform/service/tool-call';
 import type { ToolLoading, ToolServiceHost, ToolTrust } from '../../platform/service/tool-service';
@@ -169,7 +170,7 @@ export async function toolServiceHost(
       );
   const trust = where && toolTrust(workspace.folders.data, account.id, where.root, byPerson);
   return {
-    ...(where ? { where, trust } : {}),
+    ...stated({ where, trust }),
     item: node.id,
     address: node.path,
     ...(keeps ? { keeps: keptOf(node, keeps) } : {}),

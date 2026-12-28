@@ -11,6 +11,7 @@ import { shortGuidOf } from '../../../../../core/platform/ids';
 import { jsonForm } from './json-form';
 import { ordersOf } from './order';
 import { drop } from '../../../../../core/platform/drop';
+import { nth } from '../../../../../core/platform/present';
 
 export interface PartObject extends DocumentPart {
   id: string;
@@ -119,7 +120,7 @@ function sharedOf(parts: readonly DocumentPart[], before?: Shared<PartObject>): 
   const objects = [...lists.values()].flatMap(list => {
     const ids = list.map(part => idOf(part.list, part.key));
     const orders = ordersOf(ids, was);
-    return list.map((part, at) => ({ id: ids[at], ...part, order: orders[at] }));
+    return list.map((part, at) => ({ id: nth(ids, at), ...part, order: nth(orders, at) }));
   });
   return settled({ objects });
 }

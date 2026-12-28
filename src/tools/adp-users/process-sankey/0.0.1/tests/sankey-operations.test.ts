@@ -31,7 +31,7 @@ import {
 } from '../client/thickness-and-findings';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { userTools } from '../../../../../core/loader/set';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const budget = (): SankeyDocument => ({
@@ -56,7 +56,10 @@ test('a node is drawn one column right of what flows into it, as tall as what fl
   const doc = budget();
   const laid = laidOut(doc);
   assert.deepEqual(laid.columns, [[0], [1, 2], [3, 4]]);
-  const [income, tax, net] = [0, 1, 2].map(at => present(laid.byNode.get(at), 'laid.byNode.get(at)'));
+  const [income, tax, net] = leading(
+    [0, 1, 2].map(at => present(laid.byNode.get(at), 'laid.byNode.get(at)')),
+    3,
+  );
   assert.equal(income.value, 80);
   assert.equal(net.value, 60);
   assert.equal(Math.round(income.height), GEOMETRY.base);
@@ -64,7 +67,7 @@ test('a node is drawn one column right of what flows into it, as tall as what fl
   assert.equal(net.x - income.x, GEOMETRY.pitch);
   assert.equal(laid.bands.length, 4);
   assert.ok(laid.bands.every(band => !band.backward && band.d.startsWith('M')));
-  doc.nodes[1].column = 3;
+  nth(doc.nodes, 1).column = 3;
   assert.deepEqual(laidOut(doc).columns, [[0], [2], [1, 3, 4]]);
   assert.equal(formatted(doc.format, 80), '€80k');
 });
@@ -73,11 +76,11 @@ test('the starters are a diagram with nothing wrong and an empty one, and both r
   const example = newExampleFile('Income statement');
   assert.deepEqual(findingsOf(example), []);
   assert.ok(example.nodes.length > 3 && example.flows.length > 3);
-  assert.equal(READS.sankey(example), undefined);
+  assert.equal(present(READS.sankey, 'READS.sankey')(example), undefined);
   const empty = newEmptyFile();
   assert.deepEqual([empty.nodes, empty.flows], [[], []]);
-  assert.equal(READS.sankey(empty), undefined);
-  assert.ok(READS.sankey({ nodes: [], flows: [] }));
+  assert.equal(present(READS.sankey, 'READS.sankey')(empty), undefined);
+  assert.ok(present(READS.sankey, 'READS.sankey')({ nodes: [], flows: [] }));
 });
 
 test('a new flow carries what its node has still to pass on, and a flow that cannot be is refused with why', () => {
@@ -87,10 +90,10 @@ test('a new flow carries what its node has still to pass on, and a flow that can
   assert.deepEqual(elementsOf(doc).at(-5), node);
   const savings = Number(node.slice(2));
   const flow = addFlow(doc, nodeOf(doc, 'net'), savings);
-  assert.equal(doc.flows[Number(flow.slice(2))].value, 20);
+  assert.equal(nth(doc.flows, Number(flow.slice(2))).value, 20);
   assert.equal(remainderOf(doc, 'net'), 1);
   assert.ok(whyNotFlow(doc, 'net', 'net'));
-  assert.ok(whyNotFlow(doc, 'net', doc.nodes[savings].id));
+  assert.ok(whyNotFlow(doc, 'net', nth(doc.nodes, savings).id));
   assert.ok(whyNotFlow(doc, 'net', 'nowhere'));
   assert.equal(whyNotFlow(doc, 'tax', 'food'), null);
   assert.deepEqual(findingsOf(doc), []);
@@ -100,12 +103,12 @@ test('a value steps by a tenth of its order of magnitude and never under nothing
   assert.deepEqual([defaultStep(60), defaultStep(250), defaultStep(0.5), defaultStep(undefined)], [1, 10, 0.1, 0.1]);
   const doc = budget();
   stepValue(doc, 1, 2);
-  assert.equal(doc.flows[1].value, 62);
-  doc.flows[0].step = 15;
+  assert.equal(nth(doc.flows, 1).value, 62);
+  nth(doc.flows, 0).step = 15;
   stepValue(doc, 0, -1);
-  assert.equal(doc.flows[0].value, 5);
+  assert.equal(nth(doc.flows, 0).value, 5);
   stepValue(doc, 0, -1);
-  assert.equal(doc.flows[0].value, 0);
+  assert.equal(nth(doc.flows, 0).value, 0);
   assert.ok(whyNotLess(doc, 0));
   assert.equal(whyNotLess(doc, 1), null);
 });
@@ -114,11 +117,11 @@ test('a node taken away takes its flows, a node moves among those of its column,
   const doc = budget();
   assert.equal(moveAmong(doc, nodeOf(doc, 'net'), -1).slice(0, 2), 'n.');
   assert.deepEqual(
-    laidOut(doc).columns[1].map(at => doc.nodes[at].id),
+    nth(laidOut(doc).columns, 1).map(at => nth(doc.nodes, at).id),
     ['net', 'tax'],
   );
   relabel(doc, `n.${nodeOf(doc, 'rent')}`, '  Housing ');
-  assert.equal(doc.nodes[nodeOf(doc, 'rent')].name, 'Housing');
+  assert.equal(nth(doc.nodes, nodeOf(doc, 'rent')).name, 'Housing');
   removeElements(doc, [`n.${nodeOf(doc, 'net')}`]);
   assert.deepEqual(
     doc.flows.map(flow => flow.id),
@@ -162,8 +165,8 @@ test('arranging gives the order in which the bands cross least, and the thicknes
 test('what is wrong with a diagram is found: its version, ids, colours, and flows that cannot be drawn', () => {
   const doc = budget();
   doc.sankey = 2;
-  doc.nodes[1].color = 'mauve';
-  doc.nodes[4].id = 'rent';
+  nth(doc.nodes, 1).color = 'mauve';
+  nth(doc.nodes, 4).id = 'rent';
   doc.flows.push(
     { id: 'f5', from: 'net', to: 'nowhere', value: 1 },
     { id: 'f6', from: 'net', to: 'net', value: 1 },

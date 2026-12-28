@@ -37,7 +37,7 @@ export function linkOf(hash: string): LinkParts | { wrong: 'form' | 'version' } 
     return { wrong: /^v\d+$/.test(parts[0] ?? '') && parts.length === 4 ? 'version' : 'form' };
   }
   const [, room, link, host] = parts;
-  if (parts.length !== 4 || !CODE.test(room) || !CODE.test(link) || !KEY.test(host)) {
+  if (parts.length !== 4 || !room || !link || !host || !CODE.test(room) || !CODE.test(link) || !KEY.test(host)) {
     return { wrong: 'form' };
   }
   return { room, link, host };

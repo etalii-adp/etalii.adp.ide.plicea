@@ -16,6 +16,7 @@ import {
   type Pixels,
 } from '../pixels';
 import { ellipse, fill, lettersMissing, stroke, textLines, textOutlines, textWide } from '../raster';
+import { leading, nth } from '../../../../../core/platform/present';
 
 const PHOTO = 'examples/atlas-platform/documentation/substation-inspection.jpg';
 
@@ -30,7 +31,7 @@ function quarters(): Pixels {
   const made = newPixels(40, 24);
   for (let y = 0; y < 24; y++) {
     for (let x = 0; x < 40; x++) {
-      made.data.set([...QUARTERS[(y < 12 ? 0 : 2) + (x < 20 ? 0 : 1)], 255], (y * 40 + x) * 4);
+      made.data.set([...nth(QUARTERS, (y < 12 ? 0 : 2) + (x < 20 ? 0 : 1)), 255], (y * 40 + x) * 4);
     }
   }
   return made;
@@ -102,7 +103,7 @@ test('the colours of a picture are changed', () => {
   assert.deepEqual(changed({ effect: 'negative' }), [35, 225, 225, 255]);
   assert.deepEqual(changed({ effect: 'greyscale' }), [93, 93, 93, 255]);
   assert.deepEqual(changed({ saturation: -100 }), [220, 220, 220, 255]);
-  const [red, green] = changed({ contrast: 30 });
+  const [red, green] = leading(changed({ contrast: 30 }), 2);
   assert.ok(red > 220 && green < 30);
 });
 
@@ -161,7 +162,7 @@ test('shapes, lines and letters are drawn on a picture', () => {
     [147, 23],
     [150, 50],
     [150, 79],
-  ]) {
+  ] as const) {
     assert.deepEqual(at(picture, x, y), [255, 0, 0, 255], `${x}, ${y}`);
   }
   const page = newPixels(200, 60);

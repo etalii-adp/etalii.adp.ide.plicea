@@ -5,6 +5,7 @@
    its order among its siblings. Deleting the file loses a layout, never a behavior. Lines the tool does not know are
    kept as written. Nothing here knows a page, a disk or Plicea. */
 
+import { nth } from '../../../../../core/platform/present';
 export const ORIGIN = 'etalii/agent-behavior-modelling';
 
 export interface Registration {
@@ -47,15 +48,15 @@ export function readRegistration(text: string | undefined): Registration {
     return registration;
   }
   let at = 1;
-  while (at < lines.length && !/^layout:\s*$/.test(lines[at])) {
-    registration.head.push(lines[at++]);
+  while (at < lines.length && !/^layout:\s*$/.test(nth(lines, at))) {
+    registration.head.push(nth(lines, at++));
   }
   if (at < lines.length) {
     at++;
-    for (; at < lines.length && (/^\s+\S/.test(lines[at]) || !lines[at].trim()); at++) {
-      const entry = /^\s+([0-9.]+)\s*:\s*(-?[\d.]+)\s+(-?[\d.]+)\s*$/.exec(lines[at]);
+    for (; at < lines.length && (/^\s+\S/.test(nth(lines, at)) || !nth(lines, at).trim()); at++) {
+      const entry = /^\s+([0-9.]+)\s*:\s*(-?[\d.]+)\s+(-?[\d.]+)\s*$/.exec(nth(lines, at));
       if (entry) {
-        registration.layout.set(entry[1], { x: Number(entry[2]), y: Number(entry[3]) });
+        registration.layout.set(nth(entry, 1), { x: Number(entry[2]), y: Number(entry[3]) });
       }
     }
   }
@@ -84,7 +85,4 @@ export function writeRegistration(
 
 /* whether a text is such a registration: its first line names the diagram */
 export const isRegistrationOf = (text: string): boolean =>
-  text
-    .replace(/^\uFEFF/, '')
-    .split(/\r?\n/)[0]
-    .trim() === ORIGIN;
+  nth(text.replace(/^\uFEFF/, '').split(/\r?\n/), 0).trim() === ORIGIN;

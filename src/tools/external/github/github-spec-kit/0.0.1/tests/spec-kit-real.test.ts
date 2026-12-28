@@ -17,6 +17,7 @@ import {
   soon,
 } from '../../../../../../../test/support/for-tools';
 import { readTasks, ticked } from '../client/tasks';
+import { nth } from '../../../../../../core/platform/present';
 
 const TASKS = 'specs/002-tariff-classes/tasks.md';
 
@@ -62,7 +63,7 @@ test('a task of a Spec Kit in a clone is ticked by writing one character of its 
     assert.equal(after.length, before.length);
     const changed = Array.from({ length: after.length }, (_, at) => at).filter(at => after[at] !== before[at]);
     assert.equal(changed.length, 1, `${changed.length} characters changed`);
-    assert.equal(after[changed[0]], 'x');
+    assert.equal(after[nth(changed, 0)], 'x');
     assert.ok(readTasks(after).tasks.find(task => task.id === open.id)?.done, `${open.id} is done on disk`);
   } finally {
     workspace.opened.close();

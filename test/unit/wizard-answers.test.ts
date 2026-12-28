@@ -1,7 +1,7 @@
 /* The answers of the New Project wizard as one value (etalii.adp spec 125): what is usual is in them from the moment a
    kind of solution is chosen, so the project that is made on the first step is the one every step makes when nothing
    is changed; what keeps a project from being made; and the one rule for a name. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -106,7 +106,7 @@ test('a recipe that is put aside is not asked for, and a choice that is taken ou
     ),
   );
   const offered = offeredOf(answers, RECIPES);
-  answers.aside.add(offered[0].id);
+  answers.aside.add(nth(offered, 0).id);
   assert.deepEqual(
     keptOf(answers, RECIPES).map(recipe => recipe.id),
     offered.slice(1).map(recipe => recipe.id),
@@ -128,19 +128,19 @@ test('a kind after an example is no copy, and a name the wizard gave goes with t
     ['Atlas Platform 2', 'suggested', 'atlas', ''],
   );
   assert.equal(requestOf(answers, RECIPES, '').recipeIds.length, 0, 'a copy of an example asks for recipes');
-  startWithSize(answers, SIZES[0]);
-  assert.deepEqual([answers.name, answers.exampleId, answers.sizeId], ['', '', SIZES[0].id]);
+  startWithSize(answers, nth(SIZES, 0));
+  assert.deepEqual([answers.name, answers.exampleId, answers.sizeId], ['', '', nth(SIZES, 0).id]);
   answers.name = 'Typed';
   answers.named = 'typed';
   startWithExample(answers, example, free);
   assert.equal(answers.name, 'Typed', 'a name a person typed was replaced');
-  startWithSize(answers, SIZES[1]);
+  startWithSize(answers, nth(SIZES, 1));
   assert.equal(answers.name, 'Typed');
 });
 
 test('an empty project is of no kind and no example, asks for nothing, and gives way to a kind again', () => {
   const answers = noAnswers('w1');
-  startWithSize(answers, SIZES[1]);
+  startWithSize(answers, nth(SIZES, 1));
   answers.name = 'Blank';
   startEmpty(answers);
   assert.equal(started(answers), true);
@@ -158,7 +158,7 @@ test('an empty project is of no kind and no example, asks for nothing, and gives
     empty: true,
   });
   assert.deepEqual(stopsOf(answers, [], ''), []);
-  startWithSize(answers, SIZES[0]);
+  startWithSize(answers, nth(SIZES, 0));
   assert.deepEqual([answers.empty, asksNoRecipes(answers)], [false, false]);
   startEmpty(answers);
   startWithExample(answers, example, name => name);
@@ -171,7 +171,7 @@ test('what stops a project is said with its step: nothing chosen, a name that ca
     { step: 'size', why: 'Choose what the project is for.' },
     { step: 'size', why: 'A project needs a name.' },
   ]);
-  startWithSize(answers, SIZES[0]);
+  startWithSize(answers, nth(SIZES, 0));
   answers.name = 'Web Shop';
   assert.deepEqual(stopsOf(answers, ['web shop'], ''), [
     { step: 'size', why: 'There is already a project called "Web Shop".' },
@@ -193,8 +193,8 @@ test('one rule for a name: empty, what no folder can be called, and taken, whate
 });
 
 test('what a project says of itself counts its items and recipes', () => {
-  assert.equal(madeOf(SIZES[1], 37, 10), `${SIZES[1].label} · 37 items from 10 recipes`);
-  assert.equal(madeOf(SIZES[0], 1, 1), `${SIZES[0].label} · 1 item from 1 recipe`);
+  assert.equal(madeOf(nth(SIZES, 1), 37, 10), `${nth(SIZES, 1).label} · 37 items from 10 recipes`);
+  assert.equal(madeOf(nth(SIZES, 0), 1, 1), `${nth(SIZES, 0).label} · 1 item from 1 recipe`);
 });
 
 /* what the step shows of the questions and the recipes the tools of the build bring */
@@ -249,7 +249,12 @@ test('a question is one line of what is in sight with the number of the others, 
   );
   /* an open question shows every choice as a card, and stays open when all of them are in sight */
   const open = linesOf(asked, id => sight.has(id), new Set(['languages']), '');
-  assert.ok(linesOf(asked, () => true, new Set(['languages']), '')[0].cards);
+  assert.ok(
+    nth(
+      linesOf(asked, () => true, new Set(['languages']), ''),
+      0,
+    ).cards,
+  );
   assert.deepEqual(
     open.map(line => [line.shown.length, line.cards]),
     [
@@ -360,12 +365,15 @@ test('every choice and recipe the tools of the build bring is in the lists of it
   }
   /* what another tool brings: a choice of a question that is there, a question and a recipe of an area of its own */
   const more = [
-    { ...QUESTIONS[0], options: [...QUESTIONS[0].options, { id: 'cobol', label: 'COBOL', about: 'On a mainframe' }] },
+    {
+      ...nth(QUESTIONS, 0),
+      options: [...nth(QUESTIONS, 0).options, { id: 'cobol', label: 'COBOL', about: 'On a mainframe' }],
+    },
     ...QUESTIONS.slice(1),
     { id: 'ledgers', options: [{ id: 'ledger', label: 'Ledger', about: 'Double entry' }] },
   ];
   const lines = linesOf(more, () => false, new Set(), '');
-  assert.equal(lines[0].more, QUESTIONS[0].options.length + 1);
+  assert.equal(nth(lines, 0).more, nth(QUESTIONS, 0).options.length + 1);
   assert.equal(lines.at(-1)?.more, 1);
   assert.deepEqual(
     linesOf(more, () => false, new Set(), 'mainframe').map(line => line.shown.map(option => option.id).join()),
@@ -408,7 +416,7 @@ const OFFER: Offer = {
   fields: fieldsOf().map(field => field.id ?? ''),
   toolsOf: fields => toolOptions(fields, TOOLS),
 };
-const size = (id: string): AnswerSize => SIZES.find(one => one.id === id) ?? SIZES[0];
+const size = (id: string): AnswerSize => SIZES.find(one => one.id === id) ?? nth(SIZES, 0);
 const sorted = (set: Iterable<string>): string[] => [...set].sort();
 
 test('another kind of solution keeps what a person switched where it is asked about it, replaces what was only usual, and keeps aside what is still offered (FR-013)', () => {
@@ -421,7 +429,7 @@ test('another kind of solution keeps what a person switched where it is asked ab
     assert.ok(ASKED('service').has(option) && usual.has(option) === (option === out), option);
     switchOption(answers, option);
   }
-  const first = offeredOf(answers, RECIPES)[0].id;
+  const first = nth(offeredOf(answers, RECIPES), 0).id;
   answers.aside.add(first);
   startWithSize(answers, size('distributed'), ASKED('distributed'), RECIPES);
   /* what is usual for the new kind, with what the person did applied in the direction they did it */
@@ -471,7 +479,7 @@ test('answers that were left are written without an address, and gone on with as
   answers.name = 'Meter portal';
   answers.branch = 'trunk';
   switchOption(answers, 'redis');
-  const aside = offeredOf(answers, RECIPES)[0].id;
+  const aside = nth(offeredOf(answers, RECIPES), 0).id;
   answers.aside.add(aside);
   /* where the repository goes: the parts a hosting service asks, never an address, never the repository's name, and no
      part that is written as a user name, a password or a token is */
@@ -629,12 +637,18 @@ test('a project that was made remembers its hosting service, workspace and branc
   switchOption(answers, 'vue');
   switchOption(answers, 'react');
   answers.branch = 'trunk';
-  const aside = offeredOf(answers, RECIPES)[0].id;
+  const aside = nth(offeredOf(answers, RECIPES), 0).id;
   answers.aside.add(aside);
   answers.aside.add('not-offered');
   const last = remembered(undefined, answers, RECIPES, keptRemote('github', { owner: 'etalii-adp', name: 'x' }));
   assert.deepEqual(
-    [last.remote, last.workspace, last.branch, Object.keys(last.kinds), last.kinds.web.aside],
+    [
+      last.remote,
+      last.workspace,
+      last.branch,
+      Object.keys(last.kinds),
+      present(last.kinds.web, 'last.kinds.web').aside,
+    ],
     [{ host: 'github', fields: { owner: 'etalii-adp' } }, 'w2', 'trunk', ['web'], [aside]],
   );
   assert.ok(!JSON.stringify(last).includes('://'));
@@ -660,10 +674,10 @@ test('a project that was made remembers its hosting service, workspace and branc
   /* as last time: the choices of that project in place of the usual ones, each the person's own where it differs */
   const next = noAnswers('w1');
   startWithSize(next, size('web'), ASKED('web'), RECIPES);
-  assert.equal(isAsLastTime(next, last.kinds.web, ASKED('web')), false);
+  assert.equal(isAsLastTime(next, present(last.kinds.web, 'last.kinds.web'), ASKED('web')), false);
   const gone = asLastTime(
     next,
-    { chosen: [...last.kinds.web.chosen, 'cobol'], aside: [aside, 'gone-recipe'] },
+    { chosen: [...present(last.kinds.web, 'last.kinds.web').chosen, 'cobol'], aside: [aside, 'gone-recipe'] },
     size('web'),
     ASKED('web'),
     RECIPES,
@@ -672,7 +686,7 @@ test('a project that was made remembers its hosting service, workspace and branc
   assert.deepEqual(sorted(next.options), sorted(answers.options));
   assert.deepEqual(sorted(next.touched), ['react', 'vue']);
   assert.deepEqual([...next.aside], [aside]);
-  assert.equal(isAsLastTime(next, last.kinds.web, ASKED('web')), true);
+  assert.equal(isAsLastTime(next, present(last.kinds.web, 'last.kinds.web'), ASKED('web')), true);
   /* and what differs goes with the person to another kind */
   startWithSize(next, size('mobile'), ASKED('mobile'), RECIPES);
   assert.equal(next.options.has('vue'), ASKED('mobile').has('vue'));
@@ -689,7 +703,7 @@ test('a location that holds a project or a repository is said before the project
   assert.equal(locationRefusal('', [{ name: 'Nowhere', path: '' }]), '');
   /* it stops the project, with its step */
   const answers = noAnswers('w1');
-  startWithSize(answers, SIZES[0]);
+  startWithSize(answers, nth(SIZES, 0));
   answers.name = 'Second';
   assert.deepEqual(stopsOf(answers, [], '', locationRefusal('/data/me/atlas-platform', listed)), [
     { step: 'location', why: 'Atlas Platform is kept in this folder already.' },
@@ -722,7 +736,10 @@ test('a location that holds a project or a repository is said before the project
 /* etalii.adp spec 127: a project is for one or more fields of work, of which software is one */
 test('a field brings the tools that are usual for it, more than one field holds, and a field that goes takes its tools with it (FR-005, FR-023)', () => {
   const others = fieldsOf().filter(field => !field.software);
-  const [first, second] = others.map(field => field.id ?? '');
+  const [first, second] = leading(
+    others.map(field => field.id ?? ''),
+    2,
+  );
   const usual = (field: string): string[] =>
     toolsOfFields([field], TOOLS)
       .filter(tool => tool.usual)
@@ -866,7 +883,7 @@ test('a proposal that is kept brings its tool and the field of that tool alone, 
   keepProposed(answers, { tool: tool.id }, TOOLS);
   assert.deepEqual(sorted(answers.options), sorted([tool.option, usual.option]));
   /* a choice of the detailed way: software, which asks its kind, and the choice stays through the kind that asks it */
-  const choice = [...ASKED('console')][0];
+  const choice = nth([...ASKED('console')], 0);
   keepProposed(answers, { choice }, TOOLS);
   assert.deepEqual([answers.fields, answers.options.has(choice), answers.sizeId], [[tool.field, SOFTWARE], true, '']);
   startWithSize(

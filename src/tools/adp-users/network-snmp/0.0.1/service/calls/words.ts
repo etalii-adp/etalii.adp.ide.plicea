@@ -6,6 +6,7 @@ import { calledAs, columnsOf, mibOf, tableOf, type Mib } from '../../model/mib';
 import { after, isUnder } from '../../model/oid';
 import { said, type Value } from '../../model/values';
 import type { Reading } from './reading';
+import { nth } from '../../../../../../core/platform/present';
 
 /** The names a document knows things by. */
 export interface Names {
@@ -23,7 +24,7 @@ const MOST_LINES = 400;
 /** What was read: a table as its rows, and everything else a value to a line. */
 export function readingSaid(reading: Reading, names: Names): string {
   const { mib } = names;
-  const table = reading.values.length > 1 ? tableOf(mib, mib.of(reading.values[0].oid)) : undefined;
+  const table = reading.values.length > 1 ? tableOf(mib, mib.of(nth(reading.values, 0).oid)) : undefined;
   const lines =
     table && reading.values.every(one => isUnder(one.oid, table.oid))
       ? rowsSaid(mib, table, reading.values)

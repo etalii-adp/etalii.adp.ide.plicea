@@ -37,6 +37,7 @@ import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, stateOf, colourOf } from './opened';
 import { useDependencies } from './use-dependencies';
 import { namesIn } from '../../../../../core/platform/fields';
+import { nth } from '../../../../../core/platform/present';
 
 /* the arrowheads of the dependencies, filled in the colour of their line: that of how far the node that depends is */
 const Heads = (): VNode => (
@@ -268,7 +269,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
               })}
             </svg>
             {doc.elements.map((node, i) => {
-              const box = boxes[i];
+              const box = nth(boxes, i);
               const state = STATES[stateOf(node.state)];
               const finding = findingOf.get(`n.${i}`);
               return (

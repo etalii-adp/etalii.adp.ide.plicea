@@ -15,12 +15,13 @@ import { tempFolder } from './on-disk';
 import { account, program, SILENT } from './program';
 import { refused } from './support';
 import { opened, shop, until, windowOn } from './real-shop';
+import { leading, nth } from '../../src/core/platform/present';
 
 test('the remotes of a project are what git says, and a call adds, renames, points and removes one as git would', async () => {
   const { folder, git } = await shop('program-remotes');
   const { call, projectId, read, told, close } = await opened(folder);
   try {
-    assert.deepEqual((await read()).roots[0].remotes, []);
+    assert.deepEqual(nth((await read()).roots, 0).remotes, []);
 
     const before = told().length;
     await call(Git.method.addRemote, { projectId, name: 'origin', address: 'https://example.org/shop.git' });
@@ -35,7 +36,7 @@ test('the remotes of a project are what git says, and a call adds, renames, poin
     await call(Git.method.renameRemote, { projectId, from: 'origin', to: 'upstream' });
     assert.equal(git('config', 'branch.main.remote').trim(), 'upstream');
     await call(Git.method.setRemoteAddress, { projectId, name: 'upstream', address: 'git@example.org:shop.git' });
-    const [remote] = (await read()).roots[0].remotes;
+    const [remote] = leading(nth((await read()).roots, 0).remotes, 1);
     assert.deepEqual(
       [remote.name, remote.address, remote.pushAddress, remote.followedBy],
       ['upstream', 'git@example.org:shop.git', '', ['main']],
@@ -55,7 +56,7 @@ test('the remotes of a project are what git says, and a call adds, renames, poin
 
     await call(Git.method.removeRemote, { projectId, name: 'upstream' });
     assert.equal(git('remote').trim(), '');
-    assert.deepEqual((await read()).roots[0].remotes, []);
+    assert.deepEqual(nth((await read()).roots, 0).remotes, []);
     await refused(call(Git.method.removeRemote, { projectId, name: 'upstream' }));
   } finally {
     close();

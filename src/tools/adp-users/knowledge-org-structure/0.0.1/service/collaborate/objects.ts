@@ -8,6 +8,7 @@ import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { OrgDocument, OrgLine, OrgUnit } from '../../document';
 import { freeId, LINE_TYPE_NAMES, UNIT_TYPES } from '../../client/operations';
+import { nth } from '../../../../../../core/platform/present';
 
 /* a unit (`u.` and its id) and a line (`l.` and its id), each with the number of its place in its list */
 export type OrgObject =
@@ -175,15 +176,15 @@ export function orgSharedOf(ordersOf: SharingKit['ordersOf'], given: OrgDocument
   return {
     objects: [
       ...doc.units.map((unit, at): OrgObject => ({
-        id: unitIds[at],
+        id: nth(unitIds, at),
         t: 'u',
-        order: unitOrders[at],
+        order: nth(unitOrders, at),
         ...unitMembers(unit),
       })),
       ...doc.lines.map((line, at): OrgObject => ({
-        id: lineIds[at],
+        id: nth(lineIds, at),
         t: 'l',
-        order: lineOrders[at],
+        order: nth(lineOrders, at),
         ...lineMembers(line),
       })),
     ],

@@ -6,6 +6,7 @@ import { indexOf } from './index-file';
 import { filesOf, refuse, mode, type Leaf, type Who } from './repository';
 import type { Repository } from './repository/repository-class';
 import git from 'isomorphic-git';
+import { nth } from '../../platform/present';
 
 /* what work gives */
 export interface Work {
@@ -209,7 +210,7 @@ export function work(r: Repository): Work {
           await removeFile(dir, path);
         } else if (
           entries.length > 1 ||
-          entries[0].oid !== leaf.oid ||
+          nth(entries, 0).oid !== leaf.oid ||
           !(await exists(dir, path)) ||
           (await hashOf(dir, path)) !== leaf.oid
         ) {

@@ -2,7 +2,7 @@
    R10): an add, a rename, a move, a delete and an icon change the files and the .adp of the folder together. A new
    entry is the last line and no other line is rewritten; an element keeps its id through a rename and a move, which
    git sees as one rename; an .adp is not written where nothing in it changed; and Undo takes each back. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import './no-git';
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
@@ -350,7 +350,8 @@ test('a rename, an icon, a move and a delete of a document that is the files of 
 
 test('a file nobody entered at the path of one that was entered and moved is entered under an id of its own', async () => {
   const { folder, workspace, projectId, onDisk, items, add, move } = await shop();
-  const ids = (settings: string): string[] => [...settings.matchAll(/^ {2}- \{ id: (\w+),/gm)].map(found => found[1]);
+  const ids = (settings: string): string[] =>
+    [...settings.matchAll(/^ {2}- \{ id: (\w+),/gm)].map(found => nth(found, 1));
 
   /* the file is entered under the id made from its path, and keeps it where it is moved to */
   await add('docs0000', 'group');
@@ -371,10 +372,13 @@ test('a file nobody entered at the path of one that was entered and moved is ent
   assert.match(await onDisk('docs/.adp'), /file: fresh\.md/);
 
   /* and so is a third, after the second was moved as well */
-  const second = present(
-    fresh.find(item => item.startsWith('docs/')),
-    'the one asked of fresh',
-  ).split(' | ')[2];
+  const second = nth(
+    present(
+      fresh.find(item => item.startsWith('docs/')),
+      'the one asked of fresh',
+    ).split(' | '),
+    2,
+  );
   await move(second, 'deep0000');
   await writeFile(join(folder, 'docs', 'fresh.md'), '# A third\n');
   await workspace.opened.changed(projectId, ['docs/fresh.md']);
@@ -567,7 +571,7 @@ test('Rename File gives the file or folder of an item another name on disk, unde
     ['note0000', 'given.md', '"given.md" is there already.'],
     ['note0000', 'con.md', '"con.md" is a name Windows keeps for itself.'],
     ['root0000', 'other', 'The folder of the project is renamed outside Plicea.'],
-  ]) {
+  ] as const) {
     const answer = await refused(renameFile(itemId, name));
     assert.deepEqual([answer.code, answer.message], ['invalid', said], name);
   }
@@ -624,7 +628,7 @@ test('AddFile makes an empty plain file in the folder of a level or a folder in 
     ['docs0000', '.adp', '', 'invalid', '.adp is kept by Plicea, and is made by it.'],
     ['docs0000', 'a.txt', 'nowhere', 'gone', 'nowhere is no longer there.'],
     ['memo0000', 'a.txt', '', 'invalid', 'Memo is a file, and holds none.'],
-  ]) {
+  ] as const) {
     const answer = await refused(addFile(owner, name, folder));
     assert.deepEqual([answer.code, answer.message], [code, said], name);
   }
@@ -755,7 +759,7 @@ test('Move takes an item to another level under the id it had: its file is moved
 test('Move within a level gives an item another place in it: the order of the entries changes, and no file is moved', async () => {
   const { folder, git, items, lines, staged, move, undo, history } = await shop();
   const order = async (): Promise<string[]> =>
-    (await items()).filter(item => !item.split(' | ')[0].includes('/')).map(item => item.split(' | ')[1]);
+    (await items()).filter(item => !nth(item.split(' | '), 0).includes('/')).map(item => nth(item.split(' | '), 1));
   assert.deepEqual(await order(), ['Docs', 'Side', 'Notes', 'Given name', 'Read Me']);
 
   assert.equal((await move('note0000', 'root0000', 'docs0000')).message, '');

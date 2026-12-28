@@ -5,14 +5,15 @@
    reads back. */
 
 import { linesOf, steps } from './lines';
+import { nth } from '../../platform/present';
 
 export { linesOf, steps };
 
 /* the line git names a hunk by: the nearest line before it that starts with a letter, `_` or `$`, as git's default */
 function nameOf(lines: readonly string[], before: number): string {
   for (let i = before - 1; i >= 0; i--) {
-    if (/^[A-Za-z_$]/.test(lines[i])) {
-      return lines[i].slice(0, 80).trimEnd();
+    if (/^[A-Za-z_$]/.test(nth(lines, i))) {
+      return nth(lines, i).slice(0, 80).trimEnd();
     }
   }
   return '';
@@ -33,7 +34,7 @@ export function hunks(before: string, after: string, context = 3): string {
     const lastB = b.lines.length - 1;
     const at = all.findIndex(step => step.kind === ' ' && step.before === lastA && step.after === lastB);
     if (at >= 0) {
-      const same = all[at];
+      const same = nth(all, at);
       all.splice(
         at,
         1,
@@ -63,9 +64,9 @@ export function hunks(before: string, after: string, context = 3): string {
     const shown = all.slice(from, to + 1);
     const removed = shown.filter(step => step.kind !== '+');
     const added = shown.filter(step => step.kind !== '-');
-    const startA = removed.length ? removed[0].before : shown[0].before;
-    const startB = added.length ? added[0].after : shown[0].after;
-    const name = nameOf(a.lines, shown[0].before);
+    const startA = removed.length ? nth(removed, 0).before : nth(shown, 0).before;
+    const startB = added.length ? nth(added, 0).after : nth(shown, 0).after;
+    const name = nameOf(a.lines, nth(shown, 0).before);
     out += `@@ -${range(startA, removed.length)} +${range(startB, added.length)} @@${name ? ' ' + name : ''}\n`;
     for (const step of shown) {
       out += `${step.kind}${step.line}\n`;

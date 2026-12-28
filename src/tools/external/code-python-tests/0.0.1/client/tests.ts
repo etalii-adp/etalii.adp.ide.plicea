@@ -37,6 +37,7 @@ import {
 } from '../../../../libraries/library-python/0.0.1/client/public';
 import { kind as solution } from '../../../code-python-solution/0.0.1/public';
 import { kind as project } from '../../../code-python-project/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 /* the type the service of each kind is called by */
 const TYPES: Readonly<Record<string, string>> = {
@@ -57,12 +58,12 @@ export interface FoundProject extends TestProject {
 export interface Found {
   readonly finding: boolean;
   readonly projects: readonly FoundProject[];
-  readonly refused?: string;
+  readonly refused?: string | undefined;
 }
 /** What a test came to: what its last result came to, and that result. */
 export interface Came {
   readonly outcome: Outcome | 'running' | 'not run';
-  readonly result?: TestResult;
+  readonly result?: TestResult | undefined;
 }
 
 /** The owners of a level: itself where it is a solution or a project, else the solutions below it, or the projects. */
@@ -74,7 +75,7 @@ export function ownersOf(host: ToolHost, level: Item): Owner[] {
   const under = host.hierarchy.everyItem().filter(one => isUnder(one, level));
   const solutions = under.filter(one => one.kind === solution.name);
   const chosen = solutions.length ? solutions : under.filter(one => one.kind === project.name);
-  return chosen.map(item => ({ item, type: TYPES[item.kind] }));
+  return chosen.map(item => ({ item, type: present(TYPES[item.kind], 'TYPES[item.kind]') }));
 }
 
 const found = new Map<string, Found>();

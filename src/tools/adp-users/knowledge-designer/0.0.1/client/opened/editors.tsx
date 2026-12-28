@@ -31,6 +31,7 @@ import { Condition } from './condition.tsx';
 import { Handle } from '../parts.tsx';
 import type { Property } from './property-rows';
 import { moveAmong, useEditorPopup } from './use-editor-popup';
+import { nth } from '../../../../../../core/platform/present';
 
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
@@ -67,7 +68,7 @@ export const Conditions = (
                   act(table =>
                     addCondition(table, view.id, path, {
                       property: property.id,
-                      operator: comparisonsOf(property.type)[0],
+                      operator: nth(comparisonsOf(property.type), 0),
                     }),
                   );
                 }),

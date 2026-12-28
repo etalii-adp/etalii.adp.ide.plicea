@@ -34,8 +34,8 @@ export interface Heard {
   readonly found: Map<string, Map<string, readonly FoundInFile[]>>;
   /* the settings of the tool, which a test changes */
   readonly settings: Record<string, string | boolean | undefined>;
-  changed?: (paths: readonly string[]) => void;
-  closed?: () => void;
+  changed?: ((paths: readonly string[]) => void) | undefined;
+  closed?: (() => void) | undefined;
 }
 export const heard = (): Heard => ({ pushed: [], found: new Map(), settings: {} });
 

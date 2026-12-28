@@ -169,8 +169,6 @@ export function lambdaOf(om: Om): { name: string; body: Om } | undefined {
   if (om.kind !== 'OMBIND' || om.binder.kind !== 'OMS' || !sameSymbol(om.binder, LAMBDA) || om.vars.length !== 1) {
     return undefined;
   }
-  if (om.vars[0].kind !== 'OMV') {
-    return undefined;
-  }
-  return { name: om.vars[0].name, body: om.body };
+  const [variable] = om.vars;
+  return variable?.kind === 'OMV' ? { name: variable.name, body: om.body } : undefined;
 }

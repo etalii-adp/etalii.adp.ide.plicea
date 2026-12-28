@@ -16,7 +16,7 @@ import { Fragment, type VNode } from 'preact';
 import { DIFFERS, useSlider, useStepper } from './window-shared';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { Field, Many, Seek } from './seek.tsx';
-import { present, nonEmpty } from '../../../../../core/platform/present';
+import { nonEmpty, present } from '../../../../../core/platform/present';
 import { page } from './reach';
 
 /* a palette: each colour a button in that colour, of which the one that is picked stays pressed; none is where the
@@ -179,7 +179,9 @@ const Control = ({
           }}
         >
           {ico(
-            nonEmpty(item.icon) ?? present(page(), 'page()').kinds.of[item.kind].icon,
+            nonEmpty(item.icon) ??
+              present(present(page(), 'page()').kinds.of[item.kind], "present(page(), 'page()').kinds.of[item.kind]")
+                .icon,
             'c-' + present(page(), 'page()').kinds.colour(item),
           )}
           {item.icon ? 'Custom' : 'Default'}
@@ -247,7 +249,7 @@ const Control = ({
 };
 
 /* a text; an id wraps, and a path or a commit hash is set in the monospaced font */
-const Text = ({ text, red }: { text: string; red?: boolean | number }): VNode => (
+const Text = ({ text, red }: { text: string; red?: boolean | number | undefined }): VNode => (
   <span>
     <span
       class={

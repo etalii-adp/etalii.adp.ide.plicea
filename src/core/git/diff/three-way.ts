@@ -3,7 +3,7 @@
    from a side or left out. Nothing here draws: the merge viewer shows it (merge.ts). */
 import { compared } from './difference';
 import { linesOf as endedLinesOf } from './lines';
-import { present } from '../../platform/present';
+import { nth, present } from '../../platform/present';
 
 /* A part of the three texts: the same in all three, changed by yours alone, by theirs alone, by both alike, or by both
    differently, which is a conflict. Changes of both sides that touch are one conflict, as git has them. */
@@ -58,7 +58,7 @@ export function chunksOf(base: readonly string[], yours: readonly string[], thei
   while (b < base.length || y < yours.length || t < theirs.length) {
     /* a line of the base that both sides have at this very place is the same in all three */
     if (b < base.length && inYours.get(b) === y && inTheirs.get(b) === t) {
-      same.push(base[b]);
+      same.push(nth(base, b));
       [b, y, t] = [b + 1, y + 1, t + 1];
       continue;
     }
@@ -128,7 +128,7 @@ export const resultOf = (merge: Merging): string => {
 /* Whether a side of a change still waits to be taken or left out. What one side alone changed waits on that side;
    what both changed alike waits on both until either is dealt with; a conflict waits on each side by itself. */
 export function open(merge: Merging, change: Change, side: Side): boolean {
-  const kind = merge.chunks[change.at].kind;
+  const kind = nth(merge.chunks, change.at).kind;
   if (kind === 'yours' || kind === 'theirs') {
     return kind === side && !change[side];
   }
@@ -140,7 +140,7 @@ export function open(merge: Merging, change: Change, side: Side): boolean {
 /* how many changes still wait, and how many of them are conflicts */
 export function waiting(merge: Merging): { changes: number; conflicts: number } {
   const waits = merge.changes.filter(change => open(merge, change, 'yours') || open(merge, change, 'theirs'));
-  const conflicts = waits.filter(change => merge.chunks[change.at].kind === 'conflict').length;
+  const conflicts = waits.filter(change => nth(merge.chunks, change.at).kind === 'conflict').length;
   return { changes: waits.length - conflicts, conflicts };
 }
 /* Takes a side of a change into the result: in the place of what was there, or, for a conflict whose other side was
@@ -150,11 +150,11 @@ export function take(merge: Merging, at: number, side: Side): void {
   if (!change || !open(merge, change, side)) {
     return;
   }
-  const chunk = merge.chunks[change.at];
+  const chunk = nth(merge.chunks, change.at);
   const other: Side = side === 'yours' ? 'theirs' : 'yours';
   merge.parts[change.at] =
     chunk.kind === 'conflict' && change[other] === 'applied'
-      ? [...merge.parts[change.at], ...chunk[side]]
+      ? [...nth(merge.parts, change.at), ...chunk[side]]
       : [...chunk[side]];
   change[side] = 'applied';
 }
@@ -168,7 +168,7 @@ export function ignore(merge: Merging, at: number, side: Side): void {
 /* takes every change that is no conflict: of one side, or of both */
 export function applyAll(merge: Merging, which: Side | 'all'): void {
   merge.changes.forEach((change, at) => {
-    const kind = merge.chunks[change.at].kind;
+    const kind = nth(merge.chunks, change.at).kind;
     if (kind === 'conflict') {
       return;
     }
@@ -187,10 +187,10 @@ export function typed(merge: Merging, text: string): void {
   let [line, last] = [0, 0];
   for (const one of compared(merge.parts.flat(), linesOf(text))) {
     if (one.mark !== '+') {
-      last = owner[line++];
+      last = nth(owner, line++);
     }
     if (one.mark !== '-') {
-      next[last].push(one.text);
+      nth(next, last).push(one.text);
     }
   }
   merge.parts = next;

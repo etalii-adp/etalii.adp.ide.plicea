@@ -9,6 +9,7 @@ import { filesOf, refuse, ZERO, short, mode, type Leaf, type Answering } from '.
 import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import { textOrder } from '../../platform/order';
+import { nth } from '../../platform/present';
 
 /* the text a patch of one file makes of the text it was made from */
 function applyHunks(base: string, part: string): string {
@@ -20,17 +21,17 @@ function applyHunks(base: string, part: string): string {
   const body = part.split('\n');
   let n = 0;
   while (n < body.length) {
-    const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(body[n]);
+    const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(nth(body, n));
     n++;
     if (!header) {
       continue;
     }
     const start = Number(header[1]) - (header[2] === '0' ? 0 : 1);
     while (at2 < start) {
-      out.push(lines[at2++]);
+      out.push(nth(lines, at2++));
     }
-    for (; n < body.length && !body[n].startsWith('@@') && !body[n].startsWith('diff --git '); n++) {
-      const line = body[n];
+    for (; n < body.length && !nth(body, n).startsWith('@@') && !nth(body, n).startsWith('diff --git '); n++) {
+      const line = nth(body, n);
       if (line.startsWith(' ')) {
         out.push(line.slice(1));
         at2++;
@@ -40,7 +41,7 @@ function applyHunks(base: string, part: string): string {
         out.push(line.slice(1));
       } else if (line.startsWith('\\')) {
         /* which side lost its line break is the line before */
-        if (body[n - 1].startsWith('-')) {
+        if (nth(body, n - 1).startsWith('-')) {
           ended = true;
         } else {
           ended = false;
@@ -49,7 +50,7 @@ function applyHunks(base: string, part: string): string {
     }
   }
   while (at2 < lines.length) {
-    out.push(lines[at2++]);
+    out.push(nth(lines, at2++));
   }
   if (!out.length) {
     return '';

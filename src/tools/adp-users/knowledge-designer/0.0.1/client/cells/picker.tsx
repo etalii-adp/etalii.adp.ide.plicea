@@ -6,6 +6,7 @@ import { COLOURS, type Related, type TableShown, colourOf, typedIn } from '../pa
 import { keyOfRow, listOf, rowNamed, shownAs, valueOf } from '../query';
 import { addItem, removeItem, setNewOption, setOption } from '../operations/rows';
 import { LinkIcon, ProjectPicker } from '../../../../../ide/ide-links/0.0.1/client/public';
+import { nth } from '../../../../../../core/platform/present';
 
 /* The list a cell opens: a search that has the focus, the lines that hold what is typed, and, where the list makes
    what it does not have, a line that makes what is typed. A list of several stays open and ticks what the cell holds;
@@ -19,10 +20,10 @@ export const Picker = (props: {
   /* what the search says while it is empty */
   asks: string;
   /* what the line that leaves the cell empty is called, where the list has one */
-  none?: string;
+  none?: string | undefined;
   choose: (id: string, on: boolean) => void;
   /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
-  make?: (name: string) => Choice | undefined;
+  make?: ((name: string) => Choice | undefined) | undefined;
   done: () => void;
 }): VNode => {
   const { query, ask, mark, ticked, offered, marked, take, many, asks, none, done } = usePicker(props);
@@ -124,7 +125,7 @@ export function pickOption(shown: TableShown, property: Property, row: Row, from
         },
         /* an option that is made gets its colour by turns, as one made in the panel of the options does */
         make: name => {
-          const colour = COLOURS[options.length % COLOURS.length];
+          const colour = nth(COLOURS, options.length % COLOURS.length);
           let id = '';
           const kept = shown.does(table => {
             const outcome = setNewOption(table, on, property.id, name, colour);

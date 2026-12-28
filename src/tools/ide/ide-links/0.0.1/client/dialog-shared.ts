@@ -18,7 +18,7 @@ export interface LinkGroup {
   readonly id: string;
   readonly title: string;
   readonly beside: string;
-  readonly icon?: VNode;
+  readonly icon?: VNode | undefined;
   readonly rows: readonly LinkRow[];
 }
 

@@ -6,6 +6,7 @@ import type { Message, NetDocument, NetRequest, Pair, Rule, Variable } from '../
 import { isOf, formSaid, type Field, type Protocol } from './protocol';
 import { ALONE, AT, COMPARISONS, NAMES_OF_COMPARISONS, NAMES_OF_MEASURES } from './protocol';
 import { drop } from '../../../../../core/platform/drop';
+import { leading } from '../../../../../core/platform/present';
 
 const isNothing = (field: Field, value: unknown): boolean =>
   value === undefined ||
@@ -63,7 +64,7 @@ export function copyRequest(doc: NetDocument, id: string): NetRequest | undefine
 export function moveRequest(doc: NetDocument, id: string, to: number): void {
   const at = doc.requests.findIndex(one => one.id === id);
   if (at >= 0) {
-    const [request] = doc.requests.splice(at, 1);
+    const [request] = leading(doc.requests.splice(at, 1), 1);
     doc.requests.splice(Math.max(0, Math.min(to, doc.requests.length)), 0, request);
   }
 }

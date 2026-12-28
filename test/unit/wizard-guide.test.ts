@@ -1,7 +1,7 @@
 /* What a description becomes in the New Project wizard (etalii.adp spec 127, contracts/proposals.md): the tools that fit
    it, each with the typed words that made it fit, in an order that is always the same. The rules are held with tools
    made up here; the twenty descriptions that were written beforehand are held against the tools of the build. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -60,7 +60,7 @@ test('a tool is proposed for a keyword, a word of its name or two words of its s
   assert.deepEqual(ids('how much rain and wind there was'), ['weather']);
   assert.deepEqual(ids('rain'), []);
   /* the reasons are the typed words that fit, as they were typed and in that order */
-  const [first] = proposalsOf('Sheet  MUSIC, in notation', MADE, []);
+  const [first] = leading(proposalsOf('Sheet  MUSIC, in notation', MADE, []), 1);
   assert.deepEqual([first.tool, first.reasons], ['score', ['sheet', 'music', 'notation']]);
   for (const one of proposalsOf('music chemistry maps and routes of places', MADE, CHOICES)) {
     assert.ok(one.reasons.length >= 1, `${one.tool} is proposed for nothing`);
@@ -87,7 +87,7 @@ test('a word many tools share counts for less, a tool that does not run here com
 test('a choice of the detailed way is proposed by its name, and nothing is proposed for nothing (rules 7 and 8)', () => {
   assert.deepEqual(ids('a script in python'), ['choice:python']);
   assert.deepEqual(ids('a service in C# for the office'), ['choice:csharp']);
-  assert.deepEqual(proposalsOf('a script in Python', MADE, CHOICES)[0].reasons, ['python']);
+  assert.deepEqual(nth(proposalsOf('a script in Python', MADE, CHOICES), 0).reasons, ['python']);
   /* a word of a name that says nothing proposes no choice */
   assert.deepEqual(ids('music on a map'), ['map', 'score', 'tab']);
   assert.deepEqual(ids(''), []);
@@ -163,21 +163,28 @@ const OF: Record<string, [string, boolean]> = {
   molecule: ['matter', false],
   weather: ['sky', true],
 };
-const FIELD_TOOLS: GuideFieldTool[] = MADE.map(one => ({ ...one, field: OF[one.id][0], usual: OF[one.id][1] }));
+const FIELD_TOOLS: GuideFieldTool[] = MADE.map(one => ({
+  ...one,
+  field: present(OF[one.id], 'OF[one.id]')[0],
+  usual: present(OF[one.id], 'OF[one.id]')[1],
+}));
 
 test("the questions for a person who is unsure are made of the fields' and the tools' own sentences, four at most, and name no tool (FR-012)", () => {
   /* the first asks what the person wants to do, with the sentence of every field */
   const first = helpOf(FIELDS, FIELD_TOOLS);
   assert.equal(first.length, 1);
-  assert.deepEqual([first[0].id, first[0].answers.map(answer => answer.id)], [FIRST, FIELDS.map(field => field.id)]);
-  assert.deepEqual(first[0].answers[0], { id: 'sound', text: 'Music and what is heard.' });
+  assert.deepEqual(
+    [nth(first, 0).id, nth(first, 0).answers.map(answer => answer.id)],
+    [FIRST, FIELDS.map(field => field.id)],
+  );
+  assert.deepEqual(nth(first, 0).answers[0], { id: 'sound', text: 'Music and what is heard.' });
   /* each field that was answered asks which of its tools' sentences comes closest: the usual first, no name */
   const two = helpOf(FIELDS, FIELD_TOOLS, { [FIRST]: ['place', 'sound'] });
   assert.deepEqual(
     two.map(question => question.id),
     [FIRST, 'sound', 'place'],
   );
-  assert.deepEqual(two[1].answers, [
+  assert.deepEqual(nth(two, 1).answers, [
     { id: 'score', text: 'Write sheet music on the page, and hear it played.' },
     { id: 'tab', text: 'Write guitar music as fingerings on six strings.' },
   ]);
@@ -202,8 +209,8 @@ test("the questions for a person who is unsure are made of the fields' and the t
     [FIRST],
   );
   /* nine tools of a field are eight answers */
-  const many = Array.from({ length: 9 }, (_, i) => ({ ...FIELD_TOOLS[0], id: `t${i}`, usual: false }));
-  assert.equal(helpOf(FIELDS, many, { [FIRST]: ['sound'] })[1].answers.length, 8);
+  const many = Array.from({ length: 9 }, (_, i) => ({ ...nth(FIELD_TOOLS, 0), id: `t${i}`, usual: false }));
+  assert.equal(nth(helpOf(FIELDS, many, { [FIRST]: ['sound'] }), 1).answers.length, 8);
 });
 
 test('the answers propose the tools whose sentences were chosen, and the usual tools of a field whose question was passed (FR-012, FR-013)', () => {

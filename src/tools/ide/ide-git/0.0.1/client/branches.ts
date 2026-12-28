@@ -13,6 +13,7 @@ import { askPush, updateLinked, updateProject } from './git';
 import { offerOnBranch, showCompared, showLogOf } from './git/render-git';
 import { inFolders, sync } from './refs';
 import { act, project, refused } from './reach';
+import { leading } from '../../../../../core/platform/present';
 
 /* carries out a command of a branch; what it changed in git's store draws the parts that show it: the log, the
    changes and the bars, and where a merge or a rebase stopped at a conflict, the Problems, the Explorer and the
@@ -31,7 +32,7 @@ export async function checkout(ref: string, how: CheckoutWay = ''): Promise<void
       refused(error);
     } else {
       /* the words are a sentence, and under it a file to a line */
-      const [words, ...files] = error.message.split('\n');
+      const [words, ...files] = leading(error.message.split('\n'), 1);
       dialog(
         'Git Checkout Problem',
         h(InTheWay, { words, files }),

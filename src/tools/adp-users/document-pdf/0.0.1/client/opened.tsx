@@ -193,7 +193,7 @@ const Chooser = ({
   host: ToolHost;
   item: Item;
   set: (path: string) => void;
-  leave?: () => void;
+  leave?: (() => void) | undefined;
 }): VNode => {
   const { files, busy, over, add, dragged, away, dropped } = useChooser(host, item, set);
   return (

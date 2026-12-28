@@ -103,11 +103,11 @@ export interface WindowState {
   hiddenSeverities: string[];
   git: { branch: string; user: string; days: number };
   runTargetId: string;
-  commitMessage?: string;
+  commitMessage?: string | undefined;
   /* the conversation the Agent tool window shows; empty for one that was not started yet */
   agentConversationId: string;
   /* the groups the document area is split into; nothing while it is one group, which tabIds and documentId are */
-  editors?: EditorsKept;
+  editors?: EditorsKept | undefined;
   /* the tool windows that show as a document of the document area, in place of their place among the docks */
   documentWindows: string[];
 }

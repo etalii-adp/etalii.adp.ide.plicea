@@ -7,6 +7,7 @@ import { drop } from '../../../../../../core/platform/drop';
 import { holdsMany } from '../query';
 import { addProperty, option, propertyIn, same } from './properties';
 import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import { nth } from '../../../../../../core/platform/present';
 
 /* Rows are deleted together, as one step; a relation of the table to itself no longer names them, and neither does
    a view that is grouped by such a relation, among its groups. */
@@ -102,7 +103,7 @@ export function setDateTime(
   dateTime: string,
 ): Outcome {
   const moment = MOMENT.exec(dateTime);
-  if (dateTime && !(moment && isDay(moment[1]))) {
+  if (dateTime && !(moment && isDay(nth(moment, 1)))) {
     return { refused: 'That is not a date and a time.' };
   }
   return put(doc, rows, property, ['dateTime'], () => (dateTime ? { dateTime } : null));
@@ -220,7 +221,12 @@ export const PARENT_HOLDS_ONE = 'The parent relation holds one row.';
 export function createRelation(
   doc: KnowledgeTableDocument,
   name: string,
-  to: { target?: string; limit?: 'one'; shows?: string; after?: string } = {},
+  to: {
+    target?: string | undefined;
+    limit?: 'one' | undefined;
+    shows?: string | undefined;
+    after?: string | undefined;
+  } = {},
 ): Outcome {
   const added = addProperty(doc, name, 'relation', to.after);
   const property = added.made === undefined ? undefined : propertyIn(doc, added.made);

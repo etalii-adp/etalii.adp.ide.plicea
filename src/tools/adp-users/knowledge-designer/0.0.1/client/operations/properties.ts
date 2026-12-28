@@ -13,6 +13,7 @@ import { DONE, type GroupSlot, type Outcome, freshId, gone, isGroup, moved } fro
 import { drop } from '../../../../../../core/platform/drop';
 import { forgetGroups } from './groups-and-columns';
 import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit';
+import { nth } from '../../../../../../core/platform/present';
 
 /* ---- the properties ---- */
 
@@ -85,7 +86,7 @@ export function duplicateProperty(doc: KnowledgeTableDocument, id: string): Outc
   if (at < 0) {
     return gone();
   }
-  const { title: _title, parent: _parent, ...original } = doc.properties[at];
+  const { title: _title, parent: _parent, ...original } = nth(doc.properties, at);
   const made = propertyId(doc);
   doc.properties.splice(at + 1, 0, {
     ...structuredClone(original),

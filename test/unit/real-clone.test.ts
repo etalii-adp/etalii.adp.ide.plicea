@@ -3,7 +3,7 @@
    project in its root folder is entered in the person's list. Where git refuses nothing is left behind, and an
    address with a password in it is not taken. */
 // tag: real git
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { mkdir, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -139,7 +139,7 @@ test('a project that is a folder of a repository that holds other things is ente
   /* the whole repository is cloned: what is beside the project is there as well */
   assert.ok(await there(join(folder, 'outside.txt')));
   await page.wire.call(Projects.method.open, { projectId: present(project, 'project').id });
-  assert.equal((await hierarchy(page.wire, present(project, 'project').id)).items[0].name, 'Shop');
+  assert.equal(nth((await hierarchy(page.wire, present(project, 'project').id)).items, 0).name, 'Shop');
 });
 
 test('a folder that is not named is made of the name of the repository in the person’s own folder, and ~ is that folder, in the address as well', async () => {
@@ -155,7 +155,7 @@ test('a folder that is not named is made of the name of the repository in the pe
     ['https://git.example.com/', 'git.example.com'],
     ['https://git.example.com/..', 'repository'],
     ['  ', 'repository'],
-  ]) {
+  ] as const) {
     assert.equal(cloneFolderName(address), name, address);
   }
 

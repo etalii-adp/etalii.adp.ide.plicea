@@ -22,7 +22,7 @@ import { addLine, findingsOf, foldAll, toggleFold, whyNotLine } from '../client/
 import { BOX, laidOut } from '../client/layout';
 import { newExampleFile } from '../disk/starter';
 import { walked } from '../client/drawn-org-chart';
-import { present } from '../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../core/platform/present';
 
 const chart = (): OrgDocument => ({
   units: [
@@ -35,7 +35,7 @@ const chart = (): OrgDocument => ({
   ],
   lines: [{ id: 'm1', from: 'ana', to: 'board', type: 'member' }],
 });
-const names = (doc: OrgDocument, places: number[]): string[] => places.map(at => doc.units[at].name);
+const names = (doc: OrgDocument, places: number[]): string[] => places.map(at => nth(doc.units, at).name);
 
 test('units make a hierarchy: what is at the top, under each and above each', () => {
   const doc = chart();
@@ -49,13 +49,13 @@ test('units make a hierarchy: what is at the top, under each and above each', ()
 test('Tab adds a unit of the type below, Enter one of its own type beside it, right after it', () => {
   const doc = chart();
   const below = addBelow(doc, 1);
-  assert.equal(doc.units[Number(below.slice(2))].type, 'team');
-  assert.equal(doc.units[Number(below.slice(2))].parent, 'eng');
+  assert.equal(nth(doc.units, Number(below.slice(2))).type, 'team');
+  assert.equal(nth(doc.units, Number(below.slice(2))).parent, 'eng');
   const beside = addBeside(doc, 1);
   assert.equal(beside, 'u.2');
   assert.deepEqual(names(doc, childrenOf(doc, 0)), ['Engineering', 'New department', 'Operations']);
   const top = addBeside(doc, unitOf(doc, 'board'), 'project');
-  assert.equal(doc.units[Number(top.slice(2))].parent, undefined);
+  assert.equal(nth(doc.units, Number(top.slice(2))).parent, undefined);
 });
 
 test('a unit goes under another with what is under it, never under itself or what is under it, and moves among those beside it', () => {
@@ -64,11 +64,11 @@ test('a unit goes under another with what is under it, never under itself or wha
   assert.match(whyNotUnder(doc, 1, 1) ?? '', /itself/);
   assert.equal(moveUnder(doc, 1, 3), '');
   const moved = moveUnder(doc, unitOf(doc, 'web'), unitOf(doc, 'ops'));
-  assert.equal(doc.units[Number(moved.slice(2))].id, 'web');
+  assert.equal(nth(doc.units, Number(moved.slice(2))).id, 'web');
   assert.deepEqual(names(doc, under(doc, unitOf(doc, 'ops'))), ['Web team', 'Ana']);
   const left = moveAmong(doc, unitOf(doc, 'ops'), -1);
   assert.deepEqual(names(doc, childrenOf(doc, unitOf(doc, 'acme'))), ['Operations', 'Engineering']);
-  assert.equal(doc.units[Number(left.slice(2))].id, 'ops');
+  assert.equal(nth(doc.units, Number(left.slice(2))).id, 'ops');
   moveUnder(doc, unitOf(doc, 'ops'), undefined);
   assert.deepEqual(names(doc, topsOf(doc)), ['Acme', 'Security board', 'Operations']);
 });
@@ -76,7 +76,7 @@ test('a unit goes under another with what is under it, never under itself or wha
 test('a unit is taken away with what is under it and their lines, or alone, what was under it going up', () => {
   const alone = chart();
   removeUnit(alone, unitOf(alone, 'web'), true);
-  assert.equal(alone.units[unitOf(alone, 'ana')].parent, 'eng');
+  assert.equal(nth(alone.units, unitOf(alone, 'ana')).parent, 'eng');
   assert.equal(alone.lines.length, 1);
   const all = chart();
   removeElements(all, ['u.1']);
@@ -93,13 +93,19 @@ test('lines beside the hierarchy: one of a type between two units, never a unit 
   assert.equal(whyNotLine(doc, 'ana', 'board', 'dotted'), null);
   assert.match(whyNotLine(doc, 'ana', 'ana', 'dotted') ?? '', /itself/);
   assert.equal(addLine(doc, unitOf(doc, 'ana'), unitOf(doc, 'ops'), 'dotted', ' advises '), 'l.1');
-  assert.deepEqual(doc.lines[1], { id: doc.lines[1].id, from: 'ana', to: 'ops', type: 'dotted', label: 'advises' });
+  assert.deepEqual(doc.lines[1], {
+    id: nth(doc.lines, 1).id,
+    from: 'ana',
+    to: 'ops',
+    type: 'dotted',
+    label: 'advises',
+  });
 });
 
 test('what is wrong: a unit under one that is not there, units in a loop, and a line to nothing; each still drawn', () => {
   const doc = chart();
-  doc.units[2].parent = 'gone';
-  doc.units[0].parent = 'web';
+  nth(doc.units, 2).parent = 'gone';
+  nth(doc.units, 0).parent = 'web';
   doc.lines.push({ id: 'x', from: 'ana', to: 'nobody', type: 'works-with' });
   assert.deepEqual(
     findingsOf(doc).map(finding => [finding.code, finding.element]),
@@ -130,7 +136,7 @@ test('the chart is laid out with no two units overlapping, many units without un
             other.x + BOX.width <= one.x ||
             one.y + BOX.height <= other.y ||
             other.y + BOX.height <= one.y,
-          `${doc.units[one.at].name} overlaps ${doc.units[other.at].name}`,
+          `${nth(doc.units, one.at).name} overlaps ${nth(doc.units, other.at).name}`,
         );
       }
     }
@@ -138,10 +144,13 @@ test('the chart is laid out with no two units overlapping, many units without un
   /* the five people of Operations are stacked: one above the other, all at one x */
   const people = childrenOf(doc, unitOf(doc, 'ops')).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)'));
   assert.equal(new Set(people.map(box => box.x)).size, 1);
-  assert.ok(people.every((box, i) => !i || box.y > people[i - 1].y));
+  assert.ok(people.every((box, i) => !i || box.y > nth(people, i - 1).y));
   /* a unit at the top is centred over what is under it */
   const acme = present(laid.byUnit.get(0), 'laid.byUnit.get(0)');
-  const [eng, ops] = childrenOf(doc, 0).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)'));
+  const [eng, ops] = leading(
+    childrenOf(doc, 0).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)')),
+    2,
+  );
   assert.ok(acme.x > eng.x && acme.x < ops.x);
   toggleFold(doc, unitOf(doc, 'ops'));
   const folded = laidOut(doc);

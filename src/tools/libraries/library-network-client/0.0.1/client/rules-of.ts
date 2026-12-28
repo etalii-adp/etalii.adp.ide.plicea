@@ -6,6 +6,7 @@ import type { Protocol, Suggestion } from '../model/protocol';
 import { worded } from './page';
 import type { Answer } from '../model/answer';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { nth } from '../../../../../core/platform/present';
 
 /* what the field that suggests may hold for the request that is chosen, asked again where what it is asked by changed */
 export function useSuggestions(
@@ -72,7 +73,7 @@ export function rulesOf(protocol: Protocol, answer: Answer): Rule[] {
             id: newShortGuid(),
             of: 'text',
             is: 'contains',
-            value: first.text.trim().split('\n')[0].slice(0, 80),
+            value: nth(first.text.trim().split('\n'), 0).slice(0, 80),
           } as const,
         ]
       : []),

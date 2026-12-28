@@ -44,7 +44,7 @@ function globalsOf(schema: string | undefined): KustoGlobals {
     return kusto.GlobalState.Default;
   }
   if (kept?.schema !== schema) {
-    const tables = [...schema.matchAll(CREATES)].map(([, quoted, name, columns]) =>
+    const tables = [...schema.matchAll(CREATES)].map(([, quoted, name = '', columns]) =>
       kusto.Symbols.TableSymbol.From(`(${columns})`).WithName(quoted ?? name),
     );
     kept = {
@@ -85,7 +85,7 @@ function complete(script: KustoScript, document: TextDocument, offset: number): 
       /* the package begins the next line of the query after a table, which a person does not ask for */
       textEdit: {
         range,
-        newText: `${one.BeforeText.trimEnd()}${(one.AfterText ?? '').trimStart()}`.split('\n')[0].trimEnd(),
+        newText: (`${one.BeforeText.trimEnd()}${(one.AfterText ?? '').trimStart()}`.split('\n')[0] ?? '').trimEnd(),
       },
     }));
 }

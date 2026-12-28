@@ -3,6 +3,7 @@
    makes, which can be typed over; and why it cannot be written, where it cannot. */
 import { addressRefusal, filled, hostOf, repositoryName } from '../../../../storage/remotes';
 import type { HostingServiceInfo } from '../../../contract/types';
+import { nth } from '../../../../platform/present';
 
 /* What a person sets up of a remote repository in a dialog: its hosting service, the fields of its address, and the
    address as typed. */
@@ -63,7 +64,7 @@ export class RemoteSetup {
   }
   nameToType(): string {
     const service = this.service();
-    return service && !service.newPage.includes('{name}') ? this.values().name : '';
+    return service && !service.newPage.includes('{name}') ? (this.values().name ?? '') : '';
   }
   choose(host: string): void {
     this.host = host;
@@ -188,6 +189,6 @@ export function useKeptRemotes({
   folder: string;
   remotes: ReadonlyArray<{ name: string; address: string }>;
 } {
-  const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
+  const used = remotes.find(remote => remote.name === 'origin') ?? nth(remotes, 0);
   return { used, folder, remotes };
 }

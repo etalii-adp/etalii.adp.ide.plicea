@@ -11,6 +11,7 @@ import type {
 import type { RefObject } from 'preact';
 import type { Finding } from './thickness-and-findings';
 import type { Read } from './diagram-group';
+import { nth } from '../../../../../core/platform/present';
 
 /* A node dragged up or down its column: how far, and where it lands there once it is let go. */
 export interface Dragging {
@@ -77,7 +78,7 @@ export function walked(doc: Read, at: number, key: string): number {
     return -1;
   }
   if (key === 'ArrowUp' || key === 'ArrowDown') {
-    const column = laid.columns[bar.column];
+    const column = nth(laid.columns, bar.column);
     return column[column.indexOf(at) + (key === 'ArrowUp' ? -1 : 1)] ?? -1;
   }
   const band = laid.bands.find(one => (key === 'ArrowLeft' ? one.to === bar : one.from === bar));

@@ -52,10 +52,10 @@ export interface Look {
   readonly order: FindingOrder;
   readonly metric: Metric;
   readonly folder: string;
-  readonly finding?: string;
-  readonly file?: string;
-  readonly test?: string;
-  readonly outcome?: string;
+  readonly finding?: string | undefined;
+  readonly file?: string | undefined;
+  readonly test?: string | undefined;
+  readonly outcome?: string | undefined;
   readonly byTime: boolean;
   readonly many: number;
 }
@@ -247,10 +247,10 @@ export interface AnalysisView {
   filter: FindingFilter;
   order: FindingOrder;
   folder: string;
-  finding?: string;
-  file?: string;
-  test?: string;
-  outcome?: string;
+  finding?: string | undefined;
+  file?: string | undefined;
+  test?: string | undefined;
+  outcome?: string | undefined;
   byTime: boolean;
   many: number;
   item: Item;

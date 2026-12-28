@@ -15,14 +15,14 @@ import { nonEmpty } from '../../../../../core/platform/present';
 
 /** What a person or the agent narrowed the findings to; what is left out narrows nothing. */
 export interface FindingFilter {
-  readonly text?: string;
-  readonly severities?: readonly FindingSeverity[];
-  readonly qualities?: readonly Quality[];
-  readonly rules?: readonly string[];
+  readonly text?: string | undefined;
+  readonly severities?: readonly FindingSeverity[] | undefined;
+  readonly qualities?: readonly Quality[] | undefined;
+  readonly rules?: readonly string[] | undefined;
   /* a file, or a folder and all below it */
-  readonly path?: string;
-  readonly tag?: string;
-  readonly onlyNew?: boolean;
+  readonly path?: string | undefined;
+  readonly tag?: string | undefined;
+  readonly onlyNew?: boolean | undefined;
 }
 export const isFiltering = (filter: FindingFilter): boolean =>
   Boolean(

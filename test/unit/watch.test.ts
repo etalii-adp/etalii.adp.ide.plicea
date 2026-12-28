@@ -2,7 +2,7 @@
    handed on a moment after the last one; a change somebody makes in a terminal is told to the pages that hold its
    level open, once and within two seconds; and where the system cannot watch, the levels that are open are read
    again every two seconds. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import './no-git';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -147,10 +147,10 @@ test('where the system cannot watch a folder, the program says so once and the l
   by.fail(new Error('and again'));
   assert.equal(said.length, 1);
   assert.match(
-    said[0],
+    nth(said, 0),
     /^\/a\/folder cannot be watched for changes \(ENOSPC: the limit of watched files was reached\)\./,
   );
-  assert.match(said[0], /read again every 0\.06 seconds\.\n$/);
+  assert.match(nth(said, 0), /read again every 0\.06 seconds\.\n$/);
   assert.equal(by.stopped(), 1, 'What failed was not let go.');
   await wait(QUICK.againMs * 3.5);
   assert.ok(
@@ -403,7 +403,10 @@ test('a change somebody makes in a terminal is told once and within two seconds,
     ['Solution', 'Content'],
     'A checkout was not told as one change of the hierarchy and one of the documents.',
   );
-  assert.deepEqual([back[0].upserted, back[0].removed.length, back[1].stale], [['Docs', 'Side'], 1, ['guid0000']]);
+  assert.deepEqual(
+    [nth(back, 0).upserted, nth(back, 0).removed.length, nth(back, 1).stale],
+    [['Docs', 'Side'], 1, ['guid0000']],
+  );
   /* git wrote another file under the name of each: what somebody changes in one after that is told all the same */
   assert.deepEqual(await told(() => writeFile(join(folder, 'docs', 'guide.md'), '# Guide\n\nAfter git.\n')), [
     { store: 'Content', upserted: [], removed: [], stale: ['guid0000'] },
@@ -499,7 +502,10 @@ test('where the system says that something changed and not what, every level tha
     back.map(one => one.store),
     ['Solution', 'Content'],
   );
-  assert.deepEqual([back[0].upserted, back[0].removed.length, back[1].stale], [['Docs', 'Side'], 1, ['guid0000']]);
+  assert.deepEqual(
+    [nth(back, 0).upserted, nth(back, 0).removed.length, nth(back, 1).stale],
+    [['Docs', 'Side'], 1, ['guid0000']],
+  );
   close();
 });
 
@@ -514,7 +520,7 @@ test('a folder the system cannot watch is read again every while: a change shows
     text => said.push(text),
   );
   assert.equal(said.filter(text => text.includes('cannot be watched for changes')).length, 1);
-  assert.ok(said[0].startsWith(folder), 'The program does not say which folder it cannot watch.');
+  assert.ok(nth(said, 0).startsWith(folder), 'The program does not say which folder it cannot watch.');
 
   assert.deepEqual((await after(page, () => writeFile(join(folder, 'docs', 'fresh.md'), '# Fresh\n'))).told, [
     { store: 'Solution', upserted: ['Docs', 'fresh'], removed: [], stale: [] },

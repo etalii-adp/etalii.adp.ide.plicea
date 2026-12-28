@@ -4,6 +4,7 @@
 import type { VNode } from 'preact';
 import { InfinitySpark } from '../tool/shared/infinity-spark.tsx';
 import { TREE, LINES } from './skeleton-shared';
+import { nth, present } from '../../../platform/present';
 
 /* a grey bar of a width, in pixels or as a part of the width it is in */
 const Bar = ({ w, h = 10, round }: { w: number | string; h?: number; round?: boolean }): VNode => (
@@ -62,14 +63,14 @@ const BODIES: Record<string, () => VNode> = {
       {[64, 40, 22, 34].map((w, i) => (
         <div key={i} class="skel-row skel-pair">
           <Bar w={w} />
-          <Bar w={[80, 60, 150, 70][i]} />
+          <Bar w={nth([80, 60, 150, 70], i)} />
         </div>
       ))}
       <Heading w={54} />
       {[72, 58].map((w, i) => (
         <div key={i} class="skel-row skel-pair">
           <Bar w={w} />
-          <Bar w={[90, 120][i]} />
+          <Bar w={nth([90, 120], i)} />
         </div>
       ))}
     </>
@@ -184,7 +185,7 @@ export const SkeletonPanel = ({ id, title }: { id: string; title: string }): VNo
     <header class="ph">
       <b>{title}</b>
     </header>
-    <div class="pb skel-body">{(BODIES[id] ?? BODIES.problems)()}</div>
+    <div class="pb skel-body">{(BODIES[id] ?? present(BODIES.problems, 'BODIES.problems'))()}</div>
   </section>
 );
 

@@ -23,7 +23,7 @@ import type { Falsy, Item, PropActions, PropGroup, PropRow, PropSheet } from './
 import { capital } from '../../../storage/text';
 import type { Vcs } from '../../../storage';
 import { gitPart } from './given-parts';
-import { nonEmpty } from '../../../platform/present';
+import { nonEmpty, present } from '../../../platform/present';
 
 /* what git says of an item, in words */
 const STATUS: Record<Vcs, string> = {
@@ -35,7 +35,7 @@ const STATUS: Record<Vcs, string> = {
   C: 'In conflict',
 };
 
-const present = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
+const thereOf = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
 
 /* the branch a level's files are of: the one its link follows or its folder is checked out on, or else the project's */
 const branchOf = (level: Item | null | undefined): string => {
@@ -97,7 +97,7 @@ export function sheetOf(item: Item): PropSheet {
     'General',
     [
       ['Name', { name: 1, lock: !!lockedBy }],
-      ['Kind', KINDS[item.kind].label],
+      ['Kind', present(KINDS[item.kind], 'KINDS[item.kind]').label],
       ['ID', item.id],
       ['Icon', { icon: 1, lock: !!lockedBy }],
       ...entryRows(item, !!lockedBy).filter(row => !owned.has(row[0])),
@@ -105,7 +105,7 @@ export function sheetOf(item: Item): PropSheet {
   ];
   const storage: PropGroup = [
     'Storage',
-    present<PropRow>([
+    thereOf<PropRow>([
       ['Path on disk', onDisk(item)],
       [
         'Stored as',
@@ -150,10 +150,10 @@ export function sheetOf(item: Item): PropSheet {
     ],
   ];
   return {
-    icon: nonEmpty(item.icon) ?? KINDS[item.kind].icon,
+    icon: nonEmpty(item.icon) ?? present(KINDS[item.kind], 'KINDS[item.kind]').icon,
     colour: iconColour(item),
     title: item.name,
-    subtitle: KINDS[item.kind].label,
+    subtitle: present(KINDS[item.kind], 'KINDS[item.kind]').label,
     groups: [general, own, storage, linked, git],
   };
 }

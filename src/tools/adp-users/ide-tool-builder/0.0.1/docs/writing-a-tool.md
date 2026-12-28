@@ -57,6 +57,8 @@ What may be imported:
 
 A `.tsx` holds what is drawn and nothing else; what it works out is in the `.ts` of the same name. An import of a type is `import type`. A file imports a `.tsx` with its ending.
 
+The types are checked as strictly as Plicea's own. An element read by its place may not be there: take `list[0]?.name`, or `nth(list, at)` of `core/platform/present` where the code knows that it is. A member that may be left out (`about?: string`) is not given as `undefined`: leave it out, delete it, or hand the object to `stated` of `core/platform/fields`, which leaves out what is undefined.
+
 ## The document and its file
 
 The document is plain data: objects, lists, texts, numbers and flags. It is kept in a file git can merge, so new data is YAML, a property to a line, which `yamlForm` reads and writes. Each part people can name has an `id` made by `newShortGuid()` (25 characters, base 36), so that a reference, a selection and a merge still find it when it moves.
@@ -108,9 +110,14 @@ export function addEntry(doc: ToolDocument, name: string, about = '', id: string
 }
 export function setEntry(doc: ToolDocument, id: string, change: { name?: string; about?: string }): void {
   const entry = doc.entries.find(one => one.id === id);
-  if (entry) {
-    entry.name = change.name?.trim() || entry.name;
-    entry.about = change.about === undefined ? entry.about : change.about.trim() || undefined;
+  if (!entry) {
+    return;
+  }
+  entry.name = change.name?.trim() || entry.name;
+  if (change.about?.trim()) {
+    entry.about = change.about.trim();
+  } else if (change.about !== undefined) {
+    delete entry.about;
   }
 }
 export function removeEntry(doc: ToolDocument, id: string): void {
@@ -179,6 +186,7 @@ Whatever a person can do in the tool, the agent can do as well. `service/agent/a
 ```ts
 // service/agent/agent.ts
 /* What the tool offers the agent: the document in words, and the functions that change it. */
+import { nth } from '../../../../../../core/platform/present';
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction, copyOf, namedIn, numberArg, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { form } from '../../disk/disk';
@@ -191,15 +199,16 @@ const NAME = { type: 'string', description: 'What the entry is called.' } as con
 const ABOUT = { type: 'string', description: 'What the entry is about, in a sentence or two.' } as const;
 
 const entryOf = (doc: ToolDocument, named: string): Entry =>
-  doc.entries[
+  nth(
+    doc.entries,
     namedIn(
       doc.entries,
       named,
       'entry',
       one => one.id,
       one => one.name,
-    )
-  ];
+    ),
+  );
 
 export const describe = (doc: ToolDocument): string =>
   [

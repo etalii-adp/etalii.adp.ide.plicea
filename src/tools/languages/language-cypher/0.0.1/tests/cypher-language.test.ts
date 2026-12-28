@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { nth } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -41,7 +42,7 @@ test('it serves Cypher files wherever Plicea runs, with a language service of it
 test('what is wrong is said where it is', async () => {
   assert.deepEqual(await ask.found('MATCH (m:Meter)\nRETURN m;\nMATCH (f) RETURN f;\n'), []);
   assert.deepEqual(await ask.found('MATCH (m:Meter)\nRETURN n'), ['2:8 Variable `n` not defined']);
-  assert.match((await ask.found('MATCH (m:Meter RETURN m'))[0], /^1:16 Expected any of/);
+  assert.match(nth(await ask.found('MATCH (m:Meter RETURN m'), 0), /^1:16 Expected any of/);
   assert.deepEqual(await ask.found('// nothing yet\n'), []);
 });
 
@@ -65,7 +66,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   const host = hostWith(root, said.builtIn?.tool ?? '', work, heard(), {});
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.cypher' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /not defined/);
+  assert.match(nth(marks, 0).message, /not defined/);
 });
 
 test('what it does not know is refused', async () => {

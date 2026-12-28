@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Part } from '../../../../../core/disk/project';
 import { everyPart, examples, KNOWLEDGE, OPENS, read, typeOf } from '../../../../../../test/support/for-tools';
+import { nth } from '../../../../../core/platform/present';
 
 /* the drawings of the examples (spec 100, FR-037): each a file of its level, read as a Scribbles document */
 test('the examples hold their three Scribbles documents, each an element of its level under its own name', () => {
@@ -20,8 +21,8 @@ test('the examples hold their three Scribbles documents, each an element of its 
       }
     });
     assert.equal(found.length, 1, `examples/${folder} has no one element named ${name}`);
-    assert.equal(typeOf(found[0].kind), 'adp/knowledge-scribbles');
-    assert.equal(found[0].disk, path.slice(path.lastIndexOf('/') + 1));
-    assert.equal(found[0].adp, true, `${name} is not kept as an .adp of its own`);
+    assert.equal(typeOf(nth(found, 0).kind), 'adp/knowledge-scribbles');
+    assert.equal(nth(found, 0).disk, path.slice(path.lastIndexOf('/') + 1));
+    assert.equal(nth(found, 0).adp, true, `${name} is not kept as an .adp of its own`);
   }
 });

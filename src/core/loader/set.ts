@@ -33,7 +33,7 @@ import { joined } from '../platform/joined';
 export interface SharedTools {
   readonly forms: Readonly<Record<string, DiskForm<unknown>>>;
   /* the type of the kind a file that names no kind is read as, where a tool of the set reads it */
-  readonly unnamed?: string;
+  readonly unnamed?: string | undefined;
   readonly collaborate: readonly Sharing[];
   readonly insides: Readonly<Record<string, InsideForm<unknown>>>;
   /* Brings what the pages read of the tools of kinds, by their types, where a page loads it when a document of a kind

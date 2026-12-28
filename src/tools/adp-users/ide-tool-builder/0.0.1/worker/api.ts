@@ -30,18 +30,21 @@ export function guide(known: Plicea, topic = ''): string {
 /** The tools Plicea comes with, each with what it offers other tools. */
 export function toolsOf(known: Plicea): KnownTool[] {
   return [...known.tools]
-    .map(([tool, folder]) => ({
-      tool,
-      folder,
-      kind: /\bexport const kind = \{\s*name: '([^']+)'/.exec(known.files[`${folder}/tool.ts`] ?? '')?.[1],
-      version: folder.slice(folder.lastIndexOf('/') + 1),
-      about:
-        /\babout:\s*(?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/
-          .exec(known.files[`${folder}/tool.ts`] ?? '')
-          ?.slice(1)
-          .find(Boolean) ?? '',
-      faces: FACES.filter(face => `${folder}/${face}` in known.files),
-    }))
+    .map(([tool, folder]) => {
+      const kind = /\bexport const kind = \{\s*name: '([^']+)'/.exec(known.files[`${folder}/tool.ts`] ?? '')?.[1];
+      return {
+        tool,
+        folder,
+        ...(kind === undefined ? {} : { kind }),
+        version: folder.slice(folder.lastIndexOf('/') + 1),
+        about:
+          /\babout:\s*(?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/
+            .exec(known.files[`${folder}/tool.ts`] ?? '')
+            ?.slice(1)
+            .find(Boolean) ?? '',
+        faces: FACES.filter(face => `${folder}/${face}` in known.files),
+      };
+    })
     .sort((one, other) => (one.tool < other.tool ? -1 : 1));
 }
 

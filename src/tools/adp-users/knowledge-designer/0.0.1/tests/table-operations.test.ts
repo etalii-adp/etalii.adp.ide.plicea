@@ -12,7 +12,7 @@ import {
 } from '../document';
 import * as on from '../client/operations';
 import type { Named } from '../client/query';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* a table of risks: a view with nothing of its own, and one with everything a view can have */
 const risks = (): KnowledgeTableDocument => ({
@@ -478,7 +478,7 @@ test('setColumn: a width is a whole number of pixels, "at least 32", and a colum
     { property: 'severity', width: 182 },
   ]);
   assert.deepEqual(on.setColumn(doc, 'open', 'severity', { width: 7 }), {});
-  assert.equal(view(doc, 'open').columns?.[2].width, on.NARROWEST);
+  assert.equal(view(doc, 'open').columns?.[2]?.width, on.NARROWEST);
   assert.equal(on.NARROWEST, 32);
   assert.deepEqual(on.setColumn(doc, 'open', 'chance', { wrap: true }), {});
   assert.deepEqual(view(doc, 'open').columns?.[0], { property: 'chance', width: 96, wrap: true });
@@ -589,10 +589,10 @@ test('addProperty: a property of a type "after the column to the left", or last,
 test('renameProperty: the name, and nothing else; refused for no name and for "a name another property has, ignoring case"', () => {
   const doc = risks();
   assert.deepEqual(on.renameProperty(doc, 'chance', ' Likelihood '), {});
-  assert.equal(doc.properties[2].name, 'Likelihood');
+  assert.equal(nth(doc.properties, 2).name, 'Likelihood');
   /* its own name in other letters is no other property's */
   assert.deepEqual(on.renameProperty(doc, 'chance', 'LIKELIHOOD'), {});
-  assert.equal(doc.properties[2].name, 'LIKELIHOOD');
+  assert.equal(nth(doc.properties, 2).name, 'LIKELIHOOD');
   refused(doc => on.renameProperty(doc, 'chance', 'severity'), 'Another property is called Severity.');
   refused(doc => on.renameProperty(doc, 'chance', ' '), 'A property has a name.');
   refused(doc => on.renameProperty(doc, 'gone', 'Any'), GONE);
@@ -600,7 +600,7 @@ test('renameProperty: the name, and nothing else; refused for no name and for "a
 
 test('duplicateProperty: the property and its options, right after it, with a name of its own; the values are not copied', () => {
   const doc = risks();
-  doc.rows[0].cells?.push({ property: 'severity', option: 'high' });
+  nth(doc.rows, 0).cells?.push({ property: 'severity', option: 'high' });
   const property5 = made(on.duplicateProperty(doc, 'severity'));
   assert.deepEqual(properties(doc), ['name', 'severity', property5, 'chance', 'handled']);
   assert.deepEqual(doc.properties[2], {
@@ -613,7 +613,7 @@ test('duplicateProperty: the property and its options, right after it, with a na
     ],
   });
   /* the options are the copy's own */
-  assert.notEqual(doc.properties[2].options, doc.properties[1].options);
+  assert.notEqual(doc.properties[2].options, nth(doc.properties, 1).options);
   assert.deepEqual(doc.rows, [
     {
       id: 'no-tariff',
@@ -641,7 +641,7 @@ test('duplicateProperty: the property and its options, right after it, with a na
 test('deleteProperty: it "takes its cells, columns, sorts, conditions, grouping and freeze with it", and is refused for the title property', () => {
   const doc = risks();
   doc.rows.push({ id: 'second', cells: [{ property: 'severity', option: 'low' }] });
-  doc.rows[0].cells?.push({ property: 'severity', option: 'high' }, { property: 'chance', number: 4 });
+  nth(doc.rows, 0).cells?.push({ property: 'severity', option: 'high' }, { property: 'chance', number: 4 });
   view(doc, 'open').freeze = 'severity';
   view(doc, 'open').columns?.push({ property: 'severity', wrap: true });
   assert.deepEqual(on.deleteProperty(doc, 'severity'), {});
@@ -735,7 +735,7 @@ function typed(type: TablePropertyKind, cells: Record<string, Omit<TableCell, 'p
 }
 /* the options of the property as their names: an option that is made is given a new ShortGuid */
 const optionNames = (doc: KnowledgeTableDocument): Record<string, unknown> => {
-  const name = new Map(doc.properties[1].options?.map(one => [one.id, one.name]));
+  const name = new Map(nth(doc.properties, 1).options?.map(one => [one.id, one.name]));
   const named = (id: string): string => (name.has(id) && !/^(open|closed)$/.test(id) ? `#${name.get(id)}` : id);
   return JSON.parse(
     JSON.stringify(after(doc), (key, value: unknown) =>
@@ -766,7 +766,7 @@ function changed(
 ): KnowledgeTableDocument {
   const doc = typed(from, cells);
   assert.deepEqual(on.changePropertyType(doc, 'it', to, NAMED), {});
-  assert.equal(doc.properties[1].type, to);
+  assert.equal(nth(doc.properties, 1).type, to);
   assert.deepEqual(after(doc), expected, `${from} to ${to}`);
   /* the title of a row is as it was */
   assert.deepEqual(
@@ -835,10 +835,10 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
     d: { option: '#In doubt' },
   });
   assert.deepEqual(
-    doc.properties[1].options?.map(one => one.name),
+    nth(doc.properties, 1).options?.map(one => one.name),
     ['In doubt', 'Done'],
   );
-  assert.ok(doc.properties[1].options.every(one => /^[0-9a-z]{25}$/.test(one.id)));
+  assert.ok(nth(doc.properties, 1).options?.every(one => /^[0-9a-z]{25}$/.test(one.id)));
   /* a property that had options before keeps them, and an option that is there is not made again */
   const again = typed('selection', { a: { option: 'open' } });
   assert.deepEqual(on.changePropertyType(again, 'it', 'text', NAMED), {});
@@ -848,11 +848,11 @@ test('changePropertyType, text to selection: "the option of that name, ignoring 
   );
   assert.deepEqual(on.changePropertyType(again, 'it', 'selection', NAMED), {});
   assert.deepEqual(optionNames(again), { a: { option: 'open' }, b: { option: 'closed' }, c: { option: '#Open!' } });
-  assert.deepEqual(again.properties[1].options?.slice(0, 2), [
+  assert.deepEqual(nth(again.properties, 1).options?.slice(0, 2), [
     { id: 'open', name: 'Open', colour: 'orange' },
     { id: 'closed', name: 'Closed' },
   ]);
-  assert.equal(again.properties[1].options[2]?.name, 'Open!');
+  assert.equal(nth(again.properties, 1).options?.[2]?.name, 'Open!');
 });
 test('changePropertyType, text to multiple selection: "as selection, one item"', () => {
   const doc = typed('text', { a: { text: 'Grid' }, b: { text: 'grid' }, c: { text: 'Grid, tariff' } });
@@ -863,7 +863,7 @@ test('changePropertyType, text to multiple selection: "as selection, one item"',
     c: { options: [{ option: '#Grid, tariff' }] },
   });
   assert.deepEqual(
-    doc.properties[1].options?.map(one => one.name),
+    nth(doc.properties, 1).options?.map(one => one.name),
     ['Grid', 'Grid, tariff'],
   );
 });
@@ -931,7 +931,7 @@ test('changePropertyType, selection to text: "the option\'s name"; to multiple s
     { a: { text: 'Open' }, b: { text: 'Closed' }, c: { option: 'gone' } },
   );
   /* "A change of type keeps … a selection's options until the property is deleted" */
-  assert.equal(text.properties[1].options?.length, 2);
+  assert.equal(nth(text.properties, 1).options?.length, 2);
   changed(
     'selection',
     'multipleSelection',
@@ -969,14 +969,14 @@ test('changePropertyType, relation to text: "the related rows\' titles, joined b
   );
   /* rows of another table as the project names them */
   const far = typed('relation', { a: { rows: [{ row: 'far' }] } });
-  far.properties[1].target = 'other';
-  far.properties[1].limit = 'one';
+  nth(far.properties, 1).target = 'other';
+  nth(far.properties, 1).limit = 'one';
   assert.deepEqual(on.changePropertyType(far, 'it', 'text', NAMED), {});
   assert.deepEqual(after(far), { a: { text: 'Far away' } });
   /* "keeps the property's target, limit … until the type changes back or the property is deleted" */
   assert.deepEqual(far.properties[1], { id: 'it', name: 'It', type: 'text', target: 'other', limit: 'one' });
   const project = typed('relation', { a: { rows: [{ row: 'plan' }] }, b: { rows: [{ row: 'gone' }] } });
-  project.properties[1].target = PROJECT;
+  nth(project.properties, 1).target = PROJECT;
   assert.deepEqual(on.changePropertyType(project, 'it', 'text', NAMED), {});
   assert.deepEqual(after(project), { a: { text: 'The plan' }, b: { rows: [{ row: 'gone' }] } });
   for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection'] as const) {
@@ -1044,12 +1044,12 @@ test('moveOption: after another option of its property, or first', () => {
   const middle = made(on.addOption(doc, 'severity', 'Middle'));
   assert.deepEqual(on.moveOption(doc, 'severity', middle, 'high'), {});
   assert.deepEqual(
-    doc.properties[1].options?.map(one => one.id),
+    nth(doc.properties, 1).options?.map(one => one.id),
     ['high', middle, 'low'],
   );
   assert.deepEqual(on.moveOption(doc, 'severity', 'low'), {});
   assert.deepEqual(
-    doc.properties[1].options.map(one => one.id),
+    nth(doc.properties, 1).options?.map(one => one.id),
     ['low', 'high', middle],
   );
   refused(doc => on.moveOption(doc, 'severity', 'gone'), GONE);
@@ -1120,7 +1120,7 @@ test('deleteOption: it "takes the values and the group settings that name it in 
   assert.deepEqual(on.deleteOption(doc, 'tags', 'grid'), {});
   assert.deepEqual(doc.rows[0], { id: 'a' });
   assert.equal('filter' in view(doc, 'all'), false);
-  assert.equal('options' in doc.properties[4], false);
+  assert.equal('options' in nth(doc.properties, 4), false);
   /* a group setting that names the option goes, and a list that holds nothing else with it */
   assert.deepEqual(on.deleteOption(doc, 'severity', 'low'), {});
   assert.deepEqual(
@@ -1321,11 +1321,11 @@ test('setOption and setNewOption: an option that is chosen, and one that is made
   assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: 'low' });
   /* "typing a name that is not an option and confirming creates the option", and chooses it */
   const medium = made(on.setNewOption(doc, ['a'], 'severity', 'Medium'));
-  assert.deepEqual(doc.properties[7].options?.at(-1), { id: medium, name: 'Medium' });
+  assert.deepEqual(nth(doc.properties, 7).options?.at(-1), { id: medium, name: 'Medium' });
   assert.deepEqual(cellOf(doc, 'a', 'severity'), { property: 'severity', option: medium });
   /* a name an option has, ignoring case, is that option, and none is made */
   assert.deepEqual(on.setNewOption(doc, ['b'], 'severity', 'HIGH'), {});
-  assert.equal(doc.properties[7].options.length, 3);
+  assert.equal(nth(doc.properties, 7).options?.length, 3);
   assert.deepEqual(cellOf(doc, 'b', 'severity'), { property: 'severity', option: 'high' });
   /* of a multiple selection the new option is one more of the cell */
   const pilot = made(on.setNewOption(doc, ['b'], 'tags', 'Pilot'));
@@ -1500,13 +1500,13 @@ test('setParentRelation: "a relation to this file becomes the parent relation", 
   assert.deepEqual(doc, was);
   /* a relation that names the table by the id of its own item is one to the table itself */
   const own = sheet();
-  own.properties[9].target = 'risk0000';
+  nth(own.properties, 9).target = 'risk0000';
   assert.deepEqual(on.setParentRelation(own, 'after', 'risk0000'), {});
-  assert.equal(own.properties[9].parent, true);
+  assert.equal(nth(own.properties, 9).parent, true);
   /* "only a relation to this file can be the parent" */
   const other = (): KnowledgeTableDocument => {
     const made = sheet();
-    made.properties[9].target = 'stak0000';
+    nth(made.properties, 9).target = 'stak0000';
     return made;
   };
   refused(made => on.setParentRelation(made, 'after'), PARENT_ONLY, other());
@@ -1554,14 +1554,14 @@ test('addRowNamed: a row that is made from a relation cell is after the others o
   refused(other => on.addRowNamed(other, '  '), 'A row that is made from a cell has a title.', sheet());
   /* a table without a property that names its rows gets no row this way */
   const untitled = sheet();
-  delete untitled.properties[0].title;
+  delete nth(untitled.properties, 0).title;
   refused(other => on.addRowNamed(other, 'Launch'), 'The table has no property that names its rows.', untitled);
 });
 
 test('a relation\'s `backlinkName` in a file is "kept as written" through every operation of its property and its cells', () => {
   const doc = sheet();
-  Object.assign(doc.properties[9], { backlinkName: 'Before' });
-  Object.assign(doc.properties[10], { target: 'stak0000', backlinkName: 'Risks' });
+  Object.assign(nth(doc.properties, 9), { backlinkName: 'Before' });
+  Object.assign(nth(doc.properties, 10), { target: 'stak0000', backlinkName: 'Risks' });
   const named: Named = { row: () => undefined, item: () => undefined };
   const steps: Array<(table: KnowledgeTableDocument) => on.Outcome> = [
     table => on.renameProperty(table, 'one', 'Owner'),

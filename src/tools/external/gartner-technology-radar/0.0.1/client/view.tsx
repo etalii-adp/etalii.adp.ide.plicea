@@ -14,6 +14,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, PLANE, PHASES, PLATEAUS, x, y, CURVE, useHypeCycle } from './view';
+import { nth } from '../../../../../core/platform/present';
 
 export const HypeCycle = (props: Shown<HypeCycleDocument>): VNode => {
   const shown = useHypeCycle(props);
@@ -84,7 +85,7 @@ export const HypeCycle = (props: Shown<HypeCycleDocument>): VNode => {
             {PHASES.map(([name, to], i) => (
               <span
                 class="km-phase"
-                style={`left:${x(i ? PHASES[i - 1][1] : 0)}px;width:${x(to) - x(i ? PHASES[i - 1][1] : 0)}px;top:${PLANE.bottom + 22}px`}
+                style={`left:${x(i ? nth(PHASES, i - 1)[1] : 0)}px;width:${x(to) - x(i ? nth(PHASES, i - 1)[1] : 0)}px;top:${PLANE.bottom + 22}px`}
               >
                 {name}
               </span>

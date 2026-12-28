@@ -222,10 +222,10 @@ export function usePicker({
   /* what the search says while it is empty */
   asks: string;
   /* what the line that leaves the cell empty is called, where the list has one */
-  none?: string;
+  none?: string | undefined;
   choose: (id: string, on: boolean) => void;
   /* makes what was typed, and answers what it made of it; without it, the list makes nothing */
-  make?: (name: string) => Choice | undefined;
+  make?: ((name: string) => Choice | undefined) | undefined;
   done: () => void;
 }): DrawnPicker {
   const [query, ask] = useState('');

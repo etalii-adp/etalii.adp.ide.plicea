@@ -27,6 +27,7 @@ import type { PassageKind, PdfDocument } from '../../document';
 import { isPdfDocument } from '../collaborate/objects';
 import { form } from '../../disk/disk';
 import { meta } from './meta';
+import { nth } from '../../../../../../core/platform/present';
 
 type Doc = PdfDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -203,7 +204,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         return { said: `No page says "${words}".` };
       }
       const said = found.slice(0, MOST_FOUND).map(one => {
-        const page = pages[one.page - 1];
+        const page = nth(pages, one.page - 1);
         const { from, to } = rangeAt(page.sentences, one.from) ?? one;
         return `- page ${one.page}: ${page.text.slice(from, to)}`;
       });
@@ -281,7 +282,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['passage', 'name'],
     (before, args) => {
       const doc = copyOf(before);
-      const passage = doc.passages[passageNamed(doc, textArg(args, 'passage'))];
+      const passage = nth(doc.passages, passageNamed(doc, textArg(args, 'passage')));
       const was = passage.name;
       passage.name = textArg(args, 'name');
       return { document: doc, said: `"${was}" is called "${passage.name}".`, label: 'Rename passage' };
@@ -294,7 +295,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['passage'],
     (before, args) => {
       const doc = copyOf(before);
-      const { id, name } = doc.passages[passageNamed(doc, textArg(args, 'passage'))];
+      const { id, name } = nth(doc.passages, passageNamed(doc, textArg(args, 'passage')));
       removePassages(doc, [id]);
       return { document: doc, said: `"${name}" is no longer marked.`, label: 'Remove passage' };
     },

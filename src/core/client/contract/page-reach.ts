@@ -32,7 +32,7 @@ import type { SharedFindings } from '../../storage/collaborate/findings';
 /* the window's state a part keeps, of the window's state as a whole */
 export interface PartState {
   git: GitLog;
-  commitMessage?: string;
+  commitMessage?: string | undefined;
   /* the severities the Problems show */
   shownSeverities: Record<Severity, boolean>;
   /* what is selected, and the item the document area shows */
@@ -117,7 +117,7 @@ export interface PageReach {
   onSettings: (run: () => void) => () => void;
   /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
      one is given (etalii.adp spec 117, FR-013) */
-  openAsText: (path: string, at?: { readonly line: number; readonly column?: number }) => Promise<void>;
+  openAsText: (path: string, at?: { readonly line: number; readonly column?: number | undefined }) => Promise<void>;
   /* a tool window's body, the whole of it, showing it, and whether this page offers it at all */
   readonly windows: {
     body: (id: PartWindow) => HTMLElement;
@@ -150,7 +150,7 @@ export interface PageReach {
   };
   readonly popups: Popups;
   /* what the page says where the computer of the program has no git it can run; without it, the part's own words */
-  readonly gitMissing?: (why: string) => void;
+  readonly gitMissing?: ((why: string) => void) | undefined;
   /* what a collaboration needs of the page that hosts it */
   readonly sharedPage: SharedPage;
 }

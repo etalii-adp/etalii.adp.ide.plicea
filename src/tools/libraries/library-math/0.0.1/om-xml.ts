@@ -20,7 +20,7 @@ export interface OmTextRead {
   readonly objects: readonly OmObjectRead[];
   readonly faults: readonly OmFault[];
   /* where the text is no XML */
-  readonly fault?: XmlFault;
+  readonly fault?: XmlFault | undefined;
 }
 
 /** The OpenMath objects of a text: an OMOBJ, an element holding OMOBJ elements, or a stream of OMOBJ elements one after

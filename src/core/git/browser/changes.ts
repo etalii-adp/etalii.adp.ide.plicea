@@ -9,6 +9,7 @@ import type { Repository } from './repository/repository-class';
 import type { Work } from './work';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
+import { leading } from '../../platform/present';
 
 /* How the browser's git answers the rows about changes: status, diff, add, commit and their like. */
 export function changes(r: Repository, w: Work): Answering {
@@ -125,7 +126,7 @@ export function changes(r: Repository, w: Work): Answering {
     for (const gone of removed) {
       const to = added.findIndex(add => add.entry.oid === gone.leaf.oid);
       if (to >= 0) {
-        const [add] = added.splice(to, 1);
+        const [add] = leading(added.splice(to, 1), 1);
         changes.push({ path: add.path, state: ChangeState.RENAMED, previous: gone.path });
       } else {
         changes.push({ path: gone.path, state: ChangeState.DELETED });

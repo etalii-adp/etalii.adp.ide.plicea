@@ -37,6 +37,7 @@ import {
   turn,
   whyNotDependency,
 } from '../../client/operations';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
@@ -66,7 +67,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const row = rowArg(args) ?? place.row;
       const at = Number(addNode(doc, x, row, label).slice(2));
       const said = [...setDetails(doc, at, args), ...relate(doc, at, args)];
-      const node = doc.elements[at];
+      const node = nth(doc.elements, at);
       return {
         document: doc,
         said: `Added "${label}" (id ${node.id}) at x ${node.x}, row ${node.row}${said.length ? `, ${said.join(', ')}` : ''}.`,
@@ -102,12 +103,12 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const places = labels.map((label, i) => Number(addNode(doc, x + i * STEP, row, label).slice(2)));
       if (args.chain) {
         for (let i = 0; i + 1 < places.length; i++) {
-          addDependency(doc, places[i], places[i + 1]);
+          addDependency(doc, nth(places, i), nth(places, i + 1));
         }
       }
       return {
         document: doc,
-        said: `Added ${places.length} node${places.length === 1 ? '' : 's'} on row ${row}: ${places.map(at => `"${doc.elements[at].label}" (id ${doc.elements[at].id})`).join(', ')}${args.chain ? ', each depending on the next' : ''}.`,
+        said: `Added ${places.length} node${places.length === 1 ? '' : 's'} on row ${row}: ${places.map(at => `"${nth(doc.elements, at).label}" (id ${nth(doc.elements, at).id})`).join(', ')}${args.chain ? ', each depending on the next' : ''}.`,
         label: `Add ${places.length} nodes`,
       };
     },
@@ -170,7 +171,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         textsArg(entry, 'depends_on');
         const at = Number(addNode(doc, x ?? 0, row ?? firstRow, label).slice(2));
         setDetails(doc, at, entry);
-        const id = doc.elements[at].id;
+        const id = nth(doc.elements, at).id;
         made.set(place, id);
         if (key) {
           keys.set(key, id);
@@ -183,9 +184,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       /* the dependencies, once every node of the list is there, so that one may name a node later in the list */
       let dependencies = 0;
       for (const [place, id] of made) {
-        for (const named of textsArg((args.nodes as Args[])[place - 1], 'depends_on')) {
+        for (const named of textsArg(nth(args.nodes as Args[], place - 1), 'depends_on')) {
           try {
-            const on = keys.get(named) ?? doc.elements[nodeNamed(doc, named)].id;
+            const on = keys.get(named) ?? nth(doc.elements, nodeNamed(doc, named)).id;
             const why = whyNotDependency(doc, id, on);
             if (why) {
               throw new Error(why);
@@ -231,7 +232,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(current(before));
       const at = nodeNamed(doc, textArg(args, 'node'));
-      const node = doc.elements[at];
+      const node = nth(doc.elements, at);
       const was = node.label;
       const said: string[] = [];
       const label = textArg(args, 'label', true);
@@ -264,7 +265,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(current(before));
       const at = nodeNamed(doc, textArg(args, 'node'));
-      const node = doc.elements[at];
+      const node = nth(doc.elements, at);
       const going = attached(doc, at).length;
       removeNode(doc, at);
       return {
@@ -286,22 +287,22 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(current(before));
       const [from, to] = [nodeNamed(doc, textArg(args, 'from')), nodeNamed(doc, textArg(args, 'to'))];
-      const why = whyNotDependency(doc, doc.elements[from].id, doc.elements[to].id);
+      const why = whyNotDependency(doc, nth(doc.elements, from).id, nth(doc.elements, to).id);
       if (why) {
         throw new Error(why);
       }
       const label = textArg(args, 'label', true);
       const there = doc.relations.some(
-        relation => relation.from === doc.elements[from].id && relation.to === doc.elements[to].id,
+        relation => relation.from === nth(doc.elements, from).id && relation.to === nth(doc.elements, to).id,
       );
       if (there) {
-        throw new Error(`"${doc.elements[from].label}" depends on "${doc.elements[to].label}" already.`);
+        throw new Error(`"${nth(doc.elements, from).label}" depends on "${nth(doc.elements, to).label}" already.`);
       }
-      const made = doc.relations[Number(addDependency(doc, from, to, label || undefined).slice(2))];
+      const made = nth(doc.relations, Number(addDependency(doc, from, to, label || undefined).slice(2)));
       return {
         document: doc,
-        said: `"${doc.elements[from].label}" depends on "${doc.elements[to].label}" now (dependency ${made.id}).`,
-        label: `${doc.elements[from].label} depends on ${doc.elements[to].label}`,
+        said: `"${nth(doc.elements, from).label}" depends on "${nth(doc.elements, to).label}" now (dependency ${made.id}).`,
+        label: `${nth(doc.elements, from).label} depends on ${nth(doc.elements, to).label}`,
       };
     },
   ),
@@ -319,7 +320,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(current(before));
       const at = dependencyNamed(doc, args);
-      const relation = doc.relations[at];
+      const relation = nth(doc.relations, at);
       const said: string[] = [];
       if (args.label !== undefined && args.label !== null) {
         if (typeof args.label !== 'string') {
@@ -363,7 +364,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(current(before));
       const at = dependencyNamed(doc, args);
-      const [relation] = doc.relations.splice(at, 1);
+      const [relation] = leading(doc.relations.splice(at, 1), 1);
       return {
         document: doc,
         said: `"${labelOf(doc, relation.from)}" no longer depends on "${labelOf(doc, relation.to)}".`,

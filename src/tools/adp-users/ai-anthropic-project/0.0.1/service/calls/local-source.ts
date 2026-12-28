@@ -33,7 +33,7 @@ import {
 } from './local';
 import { PROJECT_IN, type Relay, titleFrom, unwrap } from './envelopes';
 import type { ToolCallIo, ToolListed } from '../../../../../../core/platform/service/tool-service';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 /* The Claude sessions of this computer, read from their files. */
 export class LocalSource implements Source {
@@ -43,7 +43,7 @@ export class LocalSource implements Source {
   readonly #told = new Map<string, Told>();
   /* the coordinator's notes each session's file held, by its path, and how far it was read */
   readonly #relays = new Map<string, { used: number; relays: Relay[] }>();
-  #scan?: { at: number; sessions: Promise<Session[]> };
+  #scan: { at: number; sessions: Promise<Session[]> } | undefined;
 
   readonly io: ToolCallIo;
   readonly folder: string;
@@ -216,7 +216,10 @@ export class LocalSource implements Source {
       for (const one of own.length ? own : of) {
         counted.set(one.folder, (counted.get(one.folder) ?? 0) + 1);
       }
-      const id = [...counted.entries()].sort((one, other) => other[1] - one[1])[0][0];
+      const id = nth(
+        [...counted.entries()].sort((one, other) => other[1] - one[1]),
+        0,
+      )[0];
       const cwd = of.map(one => one.told.cwd).find(Boolean);
       projects.push({ id, name: cwd ? cwdOutOfWorktree(cwd) : id, updated: latest(of) });
     }

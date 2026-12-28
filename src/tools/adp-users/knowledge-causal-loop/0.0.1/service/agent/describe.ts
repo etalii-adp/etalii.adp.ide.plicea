@@ -5,7 +5,7 @@ import { inspectionOf, pressureOf } from '../../client/scenario-edits';
 import { cycleKey, cycleName, cyclesOf, findingsOf, idsOfCycle, loopState, typeOfCycle } from '../../client/loops';
 import { changeInScenario, deltaText, deltasOf } from '../../client/scenario-deltas';
 import type { AgentFunction } from '../../../../../../core/platform/service/agent';
-import { present } from '../../../../../../core/platform/present';
+import { nth, present } from '../../../../../../core/platform/present';
 
 export type Doc = CausalLoopDocument;
 
@@ -55,7 +55,7 @@ export function variableAt(doc: Doc, named: string): number {
   const lower = named.toLowerCase();
   const found = doc.variables.flatMap((variable, at) => (variable.name.toLowerCase() === lower ? [at] : []));
   if (found.length === 1) {
-    return found[0];
+    return nth(found, 0);
   }
   if (found.length > 1) {
     throw new Error(`${found.length} variables are called "${named}": name one by its id.`);
@@ -71,7 +71,7 @@ export function loopAt(doc: Doc, named: string): number {
   const lower = named.toLowerCase();
   const found = doc.loops.flatMap((loop, at) => (loop.name.toLowerCase() === lower ? [at] : []));
   if (found.length === 1) {
-    return found[0];
+    return nth(found, 0);
   }
   if (found.length > 1) {
     throw new Error(`${found.length} loops are called "${named}": name one by its id.`);
@@ -90,7 +90,7 @@ export function scenarioAt(doc: Doc, named: string): number {
   const lower = named.toLowerCase();
   const found = scenarios.flatMap((one, at) => (one.name.toLowerCase() === lower ? [at] : []));
   if (found.length === 1) {
-    return found[0];
+    return nth(found, 0);
   }
   if (found.length > 1) {
     throw new Error(`${found.length} scenarios are called "${named}": name one by its id.`);
@@ -108,10 +108,10 @@ export function cycleNamed(doc: Doc, given: unknown): number[] {
   }
   const places = named.map(one => variableAt(doc, one));
   const missing = places.flatMap((from, i) => {
-    const to = places[(i + 1) % places.length];
+    const to = nth(places, (i + 1) % places.length);
     return doc.links.some(link => link.from === from && link.to === to)
       ? []
-      : [`"${doc.variables[from].name}" → "${doc.variables[to].name}"`];
+      : [`"${nth(doc.variables, from).name}" → "${nth(doc.variables, to).name}"`];
   });
   if (missing.length) {
     throw new Error(
@@ -208,7 +208,7 @@ export function describe(raw: Doc): string {
   );
   if (origins.length) {
     for (const at of origins) {
-      lines.push(`- "${doc.variables[at].name}": ${pressureOf(doc, at)}`);
+      lines.push(`- "${nth(doc.variables, at).name}": ${pressureOf(doc, at)}`);
     }
   } else {
     lines.push('- none: every variable is moved by the diagram');

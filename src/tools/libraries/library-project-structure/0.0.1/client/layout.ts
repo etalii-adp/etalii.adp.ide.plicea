@@ -7,6 +7,7 @@ import { BOX_ANCHORS, type Side } from '../../../../adp-users/knowledge-scribble
 import type { StructureDocument, StructureElement } from '../document';
 import type { FigureAnchor } from '../definition';
 import { drawnAs, elementOf } from '../operations';
+import { nth } from '../../../../../core/platform/present';
 
 /* the margin around what is on the canvas */
 const MARGIN = 48;
@@ -49,7 +50,8 @@ const facing = (box: Box, other: Box): Side =>
 export function endAt(one: DeepReadonly<StructureElement>, box: Box, named: string | undefined, other: Box): Attached {
   const anchors = anchorsOf(one);
   const side = facing(box, other);
-  const anchor = anchors.find(each => each.id === named) ?? anchors.find(each => each.id === side) ?? BOX_ANCHORS[0];
+  const anchor =
+    anchors.find(each => each.id === named) ?? anchors.find(each => each.id === side) ?? nth(BOX_ANCHORS, 0);
   return at(anchor, box);
 }
 

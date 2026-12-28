@@ -28,6 +28,7 @@ import {
 } from '@bufbuild/protobuf/wkt';
 import { jsonNameOf } from './proto-words';
 import { readProto } from './proto';
+import { nth } from '../../../../../core/platform/present';
 
 /** The files protobuf brings itself, by their paths. */
 export const OWN_FILES: ReadonlyMap<string, FileDescriptorProto> = new Map(
@@ -121,18 +122,19 @@ const OWN: Readonly<Record<string, JsonValue>> = {
 };
 /** A message in JSON with every field it has, for a person to fill in; of a oneof its first. */
 export function templateOf(message: DescMessage, within: readonly string[] = []): JsonValue {
-  if (Object.hasOwn(OWN, message.typeName)) {
-    return OWN[message.typeName];
+  const own = Object.hasOwn(OWN, message.typeName) ? OWN[message.typeName] : undefined;
+  if (own !== undefined) {
+    return own;
   }
   if (message.typeName.startsWith('google.protobuf.') && message.typeName.endsWith('Value')) {
-    return scalarOf(message.fields[0]);
+    return scalarOf(nth(message.fields, 0));
   }
   if (within.includes(message.typeName) || within.length > 5) {
     return {};
   }
   const inside = [...within, message.typeName];
   const one = (field: DescField): JsonValue =>
-    field.message ? templateOf(field.message, inside) : field.enum ? field.enum.values[0].name : scalarOf(field);
+    field.message ? templateOf(field.message, inside) : field.enum ? nth(field.enum.values, 0).name : scalarOf(field);
   return Object.fromEntries(
     message.fields
       .filter(field => !field.oneof || field.oneof.fields[0] === field)

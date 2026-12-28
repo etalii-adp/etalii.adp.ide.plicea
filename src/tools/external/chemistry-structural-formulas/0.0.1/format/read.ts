@@ -60,13 +60,13 @@ export interface CmlAtom extends Place {
 export interface CmlBond extends Place {
   /* its id, or @ and its place in its molecule from 1 where it has none */
   readonly key: string;
-  readonly id?: string;
+  readonly id?: string | undefined;
   /* the atoms it joins, by their ids (atomRefs2) */
   readonly from: string;
   readonly to: string;
   readonly order: BondOrder;
   /* the order as written, where it is no order of CML */
-  readonly unknownOrder?: string;
+  readonly unknownOrder?: string | undefined;
   /* its stereo as its bondStereo says: W for a wedge, H for a hash, C and T for cis and trans */
   readonly stereo?: string;
   /* where its bondStereo is written */

@@ -6,6 +6,7 @@ import { failed } from '../../failed';
 import { reason } from '../../../reason';
 import { type MenuEntry, menu } from '../../../popups';
 import { openAsText } from '../../open';
+import { nth } from '../../../../../platform/present';
 
 /* how long the pointer rests at a place before what stands there is described */
 export const REST_MS = 400;
@@ -49,10 +50,15 @@ export function under(field: HTMLTextAreaElement, x: number, y: number): At | un
   const [size, rect, lines] = [letter(field), field.getBoundingClientRect(), linesIn(field.value)];
   const line = Math.floor((y - rect.top) / size.height) + 1;
   const page = Math.floor((x - rect.left) / size.width);
-  if (line < 1 || line > lines.length || page < 0 || page >= onPage(lines[line - 1], lines[line - 1].length + 1)) {
+  if (
+    line < 1 ||
+    line > lines.length ||
+    page < 0 ||
+    page >= onPage(nth(lines, line - 1), nth(lines, line - 1).length + 1)
+  ) {
     return undefined;
   }
-  return { line, column: columnAt(lines[line - 1], page), x, y: rect.top + line * size.height };
+  return { line, column: columnAt(nth(lines, line - 1), page), x, y: rect.top + line * size.height };
 }
 /* the place of the cursor, with the point under its line */
 export function cursor(field: HTMLTextAreaElement): At {
@@ -127,10 +133,10 @@ export function nameAt(text: string, at: Place): string {
   const line = linesIn(text)[at.line - 1] ?? '';
   const part = /[\p{L}\p{N}_$]/u;
   let [from, to] = [at.column - 1, at.column - 1];
-  while (from > 0 && part.test(line[from - 1])) {
+  while (from > 0 && part.test(nth(line, from - 1))) {
     from--;
   }
-  while (to < line.length && part.test(line[to])) {
+  while (to < line.length && part.test(nth(line, to))) {
     to++;
   }
   return line.slice(from, to);

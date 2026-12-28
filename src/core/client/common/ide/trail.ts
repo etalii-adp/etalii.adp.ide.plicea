@@ -2,6 +2,7 @@
    before and a step forward what was stepped back from. Kept while the page is open. */
 import { byId } from './model';
 import type { DocMode, Item } from './types';
+import { nth } from '../../../platform/present';
 
 /* a place on the trail: an item by its id, and whether it showed in its tool or as a canvas */
 type Place = `${string} ${DocMode}`;
@@ -26,7 +27,7 @@ export function visited(item: Item, mode: DocMode): void {
    gone are stepped over. Null at either end. */
 export function step(by: -1 | 1): { item: Item; mode: DocMode } | null {
   for (let i = at + by; i >= 0 && i < trail.length; i += by) {
-    const [id, mode] = trail[i].split(' ') as [string, DocMode];
+    const [id, mode] = nth(trail, i).split(' ') as [string, DocMode];
     const item = byId(id);
     if (item) {
       at = i;

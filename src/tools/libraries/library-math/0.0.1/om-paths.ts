@@ -12,6 +12,7 @@ import {
   type Om,
   mapped,
 } from './meaning';
+import { nth } from '../../../../core/platform/present';
 
 /* ------------------------------------------------------------------------------------------------- walking */
 
@@ -57,7 +58,7 @@ export function* walked(om: Om, path: OmPath = []): Generator<{ om: Om; path: Om
   yield { om, path };
   const children = childrenOf(om);
   for (let at = 0; at < children.length; at++) {
-    yield* walked(children[at], [...path, at]);
+    yield* walked(nth(children, at), [...path, at]);
   }
 }
 
@@ -101,7 +102,7 @@ export function sameOm(one: Om, other: Om): boolean {
       if (one.kind === 'OMATTR' && one.pairs.length !== (other as OMATTR).pairs.length) {
         return false;
       }
-      return mine.length === theirs.length && mine.every((child, at) => sameOm(child, theirs[at]));
+      return mine.length === theirs.length && mine.every((child, at) => sameOm(child, nth(theirs, at)));
     }
   }
 }

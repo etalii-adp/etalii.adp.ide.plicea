@@ -26,7 +26,10 @@ interface Seen {
   body: Record<string, unknown>;
 }
 const seen: Seen[] = [];
-let reply: (seen: Seen) => { status: number; body: unknown; events?: unknown[] } = () => ({ status: 500, body: {} });
+let reply: (seen: Seen) => { status: number; body: unknown; events?: unknown[] | undefined } = () => ({
+  status: 500,
+  body: {},
+});
 const server = createServer((request, response) => {
   let text = '';
   request.on('data', chunk => (text += chunk));

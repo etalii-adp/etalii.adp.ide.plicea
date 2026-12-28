@@ -11,8 +11,9 @@ import { language } from '../model/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
 import { standIn } from '../../../../../../test/support/stand-in';
+import { present } from '../../../../../core/platform/present';
 
-const reads = userTools().reads.nodestructure;
+const reads = present(userTools().reads.nodestructure, 'userTools().reads.nodestructure');
 const SOURCE = 'export class Store { find() {} }\n';
 const files = { bytes: () => Promise.resolve(new TextEncoder().encode(SOURCE)) };
 

@@ -152,7 +152,7 @@ test('a web page of a clone opens with the page tool, which is handed the sectio
     [PAGE_CSS, 'margin: 0 0 4px;', 'margin: 0 0 6px;'],
     [PAGE_HTML, '<h2>My usage</h2>', '<h2>My use</h2>'],
     [SETTINGS_FILE, 'name: "Heading"', 'name: "Title"'],
-  ]) {
+  ] as const) {
     const path = `${USAGE}/${name}`;
     const was = await onDisk(path);
     assert.ok(was.includes(old), path);

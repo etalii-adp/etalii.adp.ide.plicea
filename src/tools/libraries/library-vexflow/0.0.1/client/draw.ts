@@ -169,7 +169,7 @@ interface Within {
   readonly stave: Stave;
   readonly x: number;
   readonly clef: string;
-  readonly octave?: string;
+  readonly octave?: string | undefined;
 }
 
 function placeChange(bars: Bar[], change: ChangeSign, within: Within[]): void {

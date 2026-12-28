@@ -2,7 +2,7 @@
    without what authenticates, a size counted on request, and what is deleted for good: a repository, a workspace and
    a user that was deleted with its data kept, each gone from the disk with its file and its line, and no command of
    the history. */
-import { present } from '../../src/core/platform/present';
+import { leading, nth, present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -36,8 +36,8 @@ async function withData() {
     (await data.read()).users.find(one => one.id === userId),
     'the value',
   );
-  const [first, lab] = await data.workspaces(user);
-  const [repository] = await data.repositories(user, first);
+  const [first, lab] = leading(await data.workspaces(user), 2);
+  const repository = nth(await data.repositories(user, first), 0);
   const elsewhere = join(home, 'elsewhere');
   await mkdir(elsewhere);
   const outside = await data.addRepository(user, first, 'Elsewhere', { outside: elsewhere });

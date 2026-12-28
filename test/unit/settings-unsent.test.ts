@@ -10,6 +10,7 @@ import { personal } from '../../src/core/storage/local';
 import { IdentityStore } from '../../src/core/storage/stores/identity';
 import type { Link } from '../../src/core/storage/link';
 import { standIn } from '../support/stand-in';
+import { nth } from '../../src/core/platform/present';
 
 const store = (): Storage => {
   const kept = new Map<string, string>();
@@ -119,14 +120,14 @@ test('two changes right after each other: what the storage tells of the first do
   personal.set({ theme: 'dark' });
   tells('light');
   assert.equal(personal.get().theme, 'dark', 'the first theme came back');
-  answers[0]();
+  nth(answers, 0)();
   await turn();
   assert.equal(personal.get().theme, 'dark');
   tells('dark');
   /* a change made in another window after it, told before this page has its answer, is the one that holds */
   tells('light');
   assert.equal(personal.get().theme, 'dark');
-  answers[1]();
+  nth(answers, 1)();
   await turn();
   assert.equal(personal.get().theme, 'light', 'the change of the other window was lost');
   assert.equal(personal.unsent(), false);

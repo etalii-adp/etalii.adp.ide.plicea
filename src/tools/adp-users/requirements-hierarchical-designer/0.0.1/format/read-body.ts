@@ -31,7 +31,7 @@ import {
   titleAndWords,
   wordsOf,
 } from './body';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* Reads the text of a requirement document. */
 export function readBody(text: string): Body {
@@ -67,7 +67,7 @@ export function readBody(text: string): Body {
     found('std.unparseable', 'error', body.readOnly, 0);
     return body;
   }
-  if (Number(envelope[1]) > DED[0] || (Number(envelope[1]) === DED[0] && Number(envelope[2]) > DED[1])) {
+  if (Number(envelope[1]) > nth(DED, 0) || (Number(envelope[1]) === DED[0] && Number(envelope[2]) > nth(DED, 1))) {
     body.readOnly = `This file is written in DED ${envelope[1]}.${envelope[2]}, which is later than this designer reads; it is shown and not changed.`;
   }
 
@@ -83,21 +83,23 @@ export function readBody(text: string): Body {
     if (at < 0) {
       return [-1, -1];
     }
-    const next = headings.slice(at + 1).find(heading => heading.level <= headings[at].level);
-    return [headings[at].line, next ? next.line : lines.length];
+    const next = headings.slice(at + 1).find(heading => heading.level <= nth(headings, at).level);
+    return [nth(headings, at).line, next ? next.line : lines.length];
   };
   [body.requirementsAt, body.requirementsEnd] = sectionOf('requirements');
   [body.assessmentsAt, body.assessmentsEnd] = sectionOf('assessments');
   const proseEnd = body.requirementsAt < 0 ? lines.length : body.requirementsAt;
   for (let at = 1; at < proseEnd && body.linksAt < 0; at++) {
-    const links = fenced[at] ? null : LINKS_LINE.exec(lines[at].text);
+    const links = fenced[at] ? null : LINKS_LINE.exec(nth(lines, at).text);
     if (!links) {
       continue;
     }
     body.linksAt = at;
-    for (const pair of links[1].trim().split(/\s+/).filter(Boolean)) {
-      const [number, id] = pair.split('=');
-      body.links.set(number, id);
+    for (const pair of nth(links, 1).trim().split(/\s+/).filter(Boolean)) {
+      const [number = '', id] = pair.split('=');
+      if (id !== undefined) {
+        body.links.set(number, id);
+      }
     }
   }
 
@@ -108,13 +110,13 @@ export function readBody(text: string): Body {
     frames.forEach(frame => void (frame.last = at));
   };
   for (let at = body.requirementsAt + 1; at < body.requirementsEnd && body.requirementsAt >= 0; at++) {
-    const line = lines[at].text;
+    const line = nth(lines, at).text;
     if (line.trim() === '') {
       continue;
     }
     const bullet = fenced[at] ? null : BULLET.exec(line);
     const column = columnOf(present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0]);
-    while (frames.length && frames[frames.length - 1].column >= column) {
+    while (frames.length && nth(frames, frames.length - 1).column >= column) {
       frames.pop();
     }
     const top = frames[frames.length - 1];
@@ -138,8 +140,8 @@ export function readBody(text: string): Body {
     if (top && !top.entry) {
       continue;
     }
-    const item = ITEM_LINE.exec(bullet[4]);
-    const requirement = item ? null : REQUIREMENT_LINE.exec(bullet[4]);
+    const item = ITEM_LINE.exec(nth(bullet, 4));
+    const requirement = item ? null : REQUIREMENT_LINE.exec(nth(bullet, 4));
     const read = item ?? requirement;
     if (!read) {
       found(
@@ -159,12 +161,12 @@ export function readBody(text: string): Body {
       );
       continue;
     }
-    const said = titleAndWords(read[2], item ? ITEM_WORD : REQUIREMENT_WORD);
+    const said = titleAndWords(nth(read, 2), item ? ITEM_WORD : REQUIREMENT_WORD);
     const words = wordsOf(said.words);
     const entry: Entry = {
       item: !!item,
-      number: read[1],
-      placeholder: read[1].endsWith('-NEW'),
+      number: nth(read, 1),
+      placeholder: nth(read, 1).endsWith('-NEW'),
       id: '',
       title: said.title,
       words,
@@ -173,11 +175,11 @@ export function readBody(text: string): Body {
       state: words.find(word => word.kind === 'state')?.name,
       description: '',
       line: at,
-      indent: bullet[1],
+      indent: nth(bullet, 1),
       column,
-      marker: bullet[2],
-      gap: bullet[3],
-      textColumn: column + 1 + columnOf(bullet[3]),
+      marker: nth(bullet, 2),
+      gap: nth(bullet, 3),
+      textColumn: column + 1 + columnOf(nth(bullet, 3)),
       ownEnd: at + 1,
       end: at + 1,
       parent: top?.entry ?? null,
@@ -239,7 +241,7 @@ export function readBody(text: string): Body {
       found('std.required', 'error', `${entry.number} has no title.`, entry.line, entry.id);
     }
     for (const reference of entry.description.matchAll(REFERENCE)) {
-      if (!seen.has(reference[1])) {
+      if (!seen.has(nth(reference, 1))) {
         found(
           'std.mentions',
           'warning',
@@ -267,7 +269,7 @@ export function readBody(text: string): Body {
   };
   let skipped = -1;
   for (let at = body.assessmentsAt + 1; at < body.assessmentsEnd && body.assessmentsAt >= 0; at++) {
-    const line = lines[at].text;
+    const line = nth(lines, at).text;
     if (line.trim() === '') {
       continue;
     }
@@ -285,7 +287,7 @@ export function readBody(text: string): Body {
     if (!bullet) {
       continue;
     }
-    const read = ASSESSMENT_LINE.exec(bullet[4]);
+    const read = ASSESSMENT_LINE.exec(nth(bullet, 4));
     if (!read) {
       skipped = column;
       found(
@@ -299,20 +301,20 @@ export function readBody(text: string): Body {
     open = {
       id: `assessment/${body.assessments.length}`,
       kind: present(
-        ASSESSMENT_KINDS.find(kind => sameName(kind, read[2])),
+        ASSESSMENT_KINDS.find(kind => sameName(kind, nth(read, 2))),
         'ASSESSMENT_KINDS.find(kind => sameName(kind, read[2]))',
       ),
-      about: read[3],
-      text: read[4].replace(BLANKS, ''),
+      about: nth(read, 3),
+      text: nth(read, 4).replace(BLANKS, ''),
       detail: '',
       resolved: read[1] === 'x' || read[1] === 'X',
       box: read[1] ?? null,
       line: at,
-      indent: bullet[1],
+      indent: nth(bullet, 1),
       column,
-      marker: bullet[2],
-      gap: bullet[3],
-      textColumn: column + 1 + columnOf(bullet[3]),
+      marker: nth(bullet, 2),
+      gap: nth(bullet, 3),
+      textColumn: column + 1 + columnOf(nth(bullet, 3)),
       end: at + 1,
     };
     described = at;
@@ -329,7 +331,7 @@ export function readBody(text: string): Body {
       );
     }
     for (const reference of `${assessment.text}\n${assessment.detail}`.matchAll(REFERENCE)) {
-      if (!seen.has(reference[1])) {
+      if (!seen.has(nth(reference, 1))) {
         found(
           'std.mentions',
           'warning',

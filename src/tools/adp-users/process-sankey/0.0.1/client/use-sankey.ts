@@ -52,7 +52,7 @@ import {
 import { setColour } from './diagram-group';
 import { laidOut } from './layout';
 import { GEOMETRY } from './geometry';
-import { present } from '../../../../../core/platform/present';
+import { nth, present } from '../../../../../core/platform/present';
 
 /* What the Sankey diagram shows and does: its nodes and flows, its layout, and the changes of each gesture. */
 export function useSankey({
@@ -201,7 +201,7 @@ export function useSankey({
     },
     '-',
     ...COLOURS.map(word => ({
-      label: word[0].toUpperCase() + word.slice(1),
+      label: nth(word, 0).toUpperCase() + word.slice(1),
       checked: now === word,
       action: () => {
         run(d => {
@@ -328,7 +328,7 @@ export function useSankey({
           icon: 'brush',
           disabled: no,
           submenu: coloursMenu(flow.color, (d, colour) => {
-            setColour(d.flows[at], colour);
+            setColour(nth(d.flows, at), colour);
           }),
         },
         {
@@ -338,7 +338,7 @@ export function useSankey({
             no ?? whyNotFlow({ ...doc, flows: doc.flows.filter((_, place) => place !== at) }, flow.to, flow.from),
           action: () => {
             run(d => {
-              const one = d.flows[at];
+              const one = nth(d.flows, at);
               [one.from, one.to] = [one.to, one.from];
               return element;
             });
@@ -398,7 +398,7 @@ export function useSankey({
         shortcut: KEYS.addSibling,
         disabled: no,
         action: () => {
-          run(d => addNode(d, undefined, d.nodes[at].column, at + 1), true);
+          run(d => addNode(d, undefined, nth(d.nodes, at).column, at + 1), true);
         },
       },
       {
@@ -406,7 +406,7 @@ export function useSankey({
         icon: 'brush',
         disabled: no,
         submenu: coloursMenu(node.color, (d, colour) => {
-          setColour(d.nodes[at], colour);
+          setColour(nth(d.nodes, at), colour);
         }),
       },
       {
@@ -418,7 +418,7 @@ export function useSankey({
             checked: node.column === undefined,
             action: () => {
               run(d => {
-                delete d.nodes[at].column;
+                delete nth(d.nodes, at).column;
                 return element;
               });
             },
@@ -429,7 +429,7 @@ export function useSankey({
             checked: node.column === i + 1,
             action: () => {
               run(d => {
-                d.nodes[at].column = i + 1;
+                nth(d.nodes, at).column = i + 1;
                 return element;
               });
             },
@@ -562,7 +562,7 @@ export function useSankey({
         }
         const other = Number(target);
         const { nodes } = drawn.doc;
-        const why = nodes[other] ? whyNotFlow(drawn.doc, nodes[own].id, nodes[other].id) : null;
+        const why = nodes[other] ? whyNotFlow(drawn.doc, nth(nodes, own).id, nodes[other].id) : null;
         if (why) {
           refuse(why);
           return;
@@ -583,7 +583,9 @@ export function useSankey({
     if (!surface || !bar || !laid || locked || event.button || !doc) {
       return;
     }
-    const column = laid.columns[bar.column].map(place => present(laid.byNode.get(place), 'laid.byNode.get(place)'));
+    const column = nth(laid.columns, bar.column).map(place =>
+      present(laid.byNode.get(place), 'laid.byNode.get(place)'),
+    );
     const startY = onPlane(surface, { x: event.clientX, y: event.clientY }).y;
     let going: Dragging | null = null;
     const move = (now: PointerEvent): void => {

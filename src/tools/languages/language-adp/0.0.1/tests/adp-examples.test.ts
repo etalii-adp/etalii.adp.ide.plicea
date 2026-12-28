@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { DataDescribed, DataOffered } from '../../../../libraries/library-language-data/0.0.1/public';
 import { kindNamed, schemasOf } from '../schemas';
 import { ask, exampleFiles, findingsOf, settingsSchemas } from './support';
+import { nth } from '../../../../../core/platform/present';
 
 test('no .adp of the examples has a finding', async () => {
   const files = await exampleFiles();
@@ -94,7 +95,7 @@ test("a person's own .user.adp is held to what Plicea keeps there", async () => 
   assert.deepEqual(await findingsOf('folder/.user.adp', 'view: files\nshowAllFiles: true\n'), []);
   const found = (await findingsOf('folder/.user.adp', 'view: files\nchildren: []\n')) ?? [];
   assert.equal(found.length, 1, JSON.stringify(found));
-  assert.equal(found[0].range.start.line, 1);
+  assert.equal(nth(found, 0).range.start.line, 1);
 });
 
 /* a key says what it is for itself, or by what it refers to; a schema under `if` only tells two forms apart */

@@ -3,7 +3,7 @@
    one takes away while another draws a need leaves the needs of the others where they are. */
 import type { DocumentPart, Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { WardleyComponent, WardleyDocument } from '../../document';
-import { nonEmpty } from '../../../../../../core/platform/present';
+import { nonEmpty, nth } from '../../../../../../core/platform/present';
 
 const keyOf = (one: WardleyComponent): string => nonEmpty(one.id) ?? one.name;
 /* what each component is known by: the second of a name is told from the first */
@@ -30,9 +30,9 @@ const isDocument = (value: unknown): value is WardleyDocument => {
 function partsOf(doc: WardleyDocument): DocumentPart[] {
   const keys = keysOf(doc.components);
   return [
-    ...doc.components.map((value, at) => ({ list: 'components', key: keys[at], value })),
+    ...doc.components.map((value, at) => ({ list: 'components', key: nth(keys, at), value })),
     ...doc.needs.map(([from, to]) => {
-      const value = [keys[from], keys[to]];
+      const value = [nth(keys, from), nth(keys, to)];
       return { list: 'needs', key: value.join(' > '), value };
     }),
   ];

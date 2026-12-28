@@ -44,8 +44,8 @@ export interface Checked {
   listed: Set<string>;
   read: Set<string>;
   skipped: Set<string>;
-  timer?: ReturnType<typeof setTimeout>;
-  running?: AbortController;
+  timer?: ReturnType<typeof setTimeout> | undefined;
+  running?: AbortController | undefined;
 }
 
 export const within = (path: string, folder: string): boolean =>

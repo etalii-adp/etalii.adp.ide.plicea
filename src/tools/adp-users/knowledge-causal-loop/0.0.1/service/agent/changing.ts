@@ -17,7 +17,7 @@ import {
   variableAt,
 } from './describe';
 import { cycleName, typeOfCycle } from '../../client/loops';
-import { present } from '../../../../../../core/platform/present';
+import { leading, nth, present } from '../../../../../../core/platform/present';
 import { pressureOf, setImpact, setInspection, setPressure } from '../../client/scenario-edits';
 import type { Inspection } from '../../document';
 import { IMPACTS, INSPECT_LABELS, impactText, selectedScenario } from '../../client/scenarios';
@@ -51,7 +51,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['variable', 'name'],
     (before, args) => {
       const doc = copyOf(before);
-      const variable = doc.variables[variableAt(doc, text(args, 'variable'))];
+      const variable = nth(doc.variables, variableAt(doc, text(args, 'variable')));
       const [was, name] = [variable.name, text(args, 'name')];
       variable.name = name;
       return { document: doc, said: `Renamed "${was}" to "${name}".`, label: `Rename ${was}` };
@@ -64,7 +64,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['variable', 'x', 'y'],
     (before, args) => {
       const doc = copyOf(before);
-      const variable = doc.variables[variableAt(doc, text(args, 'variable'))];
+      const variable = nth(doc.variables, variableAt(doc, text(args, 'variable')));
       const [x, y] = [number(args, 'x'), number(args, 'y')];
       if (x === undefined || y === undefined) {
         throw new Error('x and y are numbers.');
@@ -132,11 +132,11 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       } else {
         doc.links.push({ from, to, sign, ...(delay ? { delay } : {}), ...(flipped ? { flipped } : {}) });
       }
-      const words = `"${doc.variables[from].name}" → "${doc.variables[to].name}" (${sign})${delay ? ' with a delay' : ''}${flipped ? ', curve flipped' : ''}`;
+      const words = `"${nth(doc.variables, from).name}" → "${nth(doc.variables, to).name}" (${sign})${delay ? ' with a delay' : ''}${flipped ? ', curve flipped' : ''}`;
       return {
         document: doc,
         said: `${found ? 'Changed' : 'Drew'} the arrow ${words}.`,
-        label: `${found ? 'Change' : 'Draw'} arrow ${doc.variables[from].name} → ${doc.variables[to].name}`,
+        label: `${found ? 'Change' : 'Draw'} arrow ${nth(doc.variables, from).name} → ${nth(doc.variables, to).name}`,
       };
     },
   ),
@@ -149,7 +149,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const [from, to] = [variableAt(doc, text(args, 'from')), variableAt(doc, text(args, 'to'))];
       const at = doc.links.findIndex(link => link.from === from && link.to === to);
-      const words = `"${doc.variables[from].name}" → "${doc.variables[to].name}"`;
+      const words = `"${nth(doc.variables, from).name}" → "${nth(doc.variables, to).name}"`;
       if (at < 0) {
         throw new Error(`No arrow leads ${words}.`);
       }
@@ -177,10 +177,11 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       const places = cycleNamed(doc, args.variables);
       const type = args.type === 'R' || args.type === 'B' ? args.type : typeOfCycle(doc, places);
       const x = Math.round(
-        places.reduce((sum, at) => sum + doc.variables[at].x + WIDTH(doc.variables[at].name) / 2, 0) / places.length,
+        places.reduce((sum, at) => sum + nth(doc.variables, at).x + WIDTH(nth(doc.variables, at).name) / 2, 0) /
+          places.length,
       );
-      const y = Math.round(places.reduce((sum, at) => sum + doc.variables[at].y + HEIGHT / 2, 0) / places.length);
-      const members = places.map(at => idOf(doc.variables[at]));
+      const y = Math.round(places.reduce((sum, at) => sum + nth(doc.variables, at).y + HEIGHT / 2, 0) / places.length);
+      const members = places.map(at => idOf(nth(doc.variables, at)));
       doc.loops.push({ id: newId(), name, type, x, y, members });
       const worked = typeOfCycle(doc, places);
       return {
@@ -208,7 +209,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['loop'],
     (before, args) => {
       const doc = copyOf(before);
-      const loop = doc.loops[loopAt(doc, text(args, 'loop'))];
+      const loop = nth(doc.loops, loopAt(doc, text(args, 'loop')));
       const was = loop.name;
       const name = text(args, 'name', true);
       if (name) {
@@ -221,7 +222,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       if (recycled) {
         const places = (args.variables as unknown[]).length ? cycleNamed(doc, args.variables) : [];
         if (places.length) {
-          loop.members = places.map(at => idOf(doc.variables[at]));
+          loop.members = places.map(at => idOf(nth(doc.variables, at)));
         } else {
           delete loop.members;
         }
@@ -248,7 +249,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
     ['loop'],
     (before, args) => {
       const doc = copyOf(before);
-      const [loop] = doc.loops.splice(loopAt(doc, text(args, 'loop')), 1);
+      const [loop] = leading(doc.loops.splice(loopAt(doc, text(args, 'loop')), 1), 1);
       return { document: doc, said: `Took the mark of loop "${loop.name}" away.`, label: `Remove loop ${loop.name}` };
     },
   ),
@@ -272,7 +273,7 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error('inspection is "neutral", "full", "empty" or "middle".');
       }
       setInspection(doc, at, inspection);
-      const variable = doc.variables[at].name;
+      const variable = nth(doc.variables, at).name;
       return {
         document: doc,
         said:
@@ -302,8 +303,8 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       setPressure(doc, at, pressure);
       return {
         document: doc,
-        said: `Set the pressure of "${doc.variables[at].name}" to ${pressureOf(doc, at)}${scenario ? `, in scenario "${scenario.name}"` : ''}.`,
-        label: `Pressurize ${doc.variables[at].name}`,
+        said: `Set the pressure of "${nth(doc.variables, at).name}" to ${pressureOf(doc, at)}${scenario ? `, in scenario "${scenario.name}"` : ''}.`,
+        label: `Pressurize ${nth(doc.variables, at).name}`,
       };
     },
   ),
@@ -334,8 +335,8 @@ export const changing: ReadonlyArray<AgentFunction<Doc>> = [
       setImpact(doc, at, impact);
       return {
         document: doc,
-        said: `Set the impact of "${doc.variables[at].name}" in "${scenario.name}" to ${impactText(impact)}.`,
-        label: `Impact ${doc.variables[at].name} ${impactText(impact)}`,
+        said: `Set the impact of "${nth(doc.variables, at).name}" in "${scenario.name}" to ${impactText(impact)}.`,
+        label: `Impact ${nth(doc.variables, at).name} ${impactText(impact)}`,
       };
     },
   ),

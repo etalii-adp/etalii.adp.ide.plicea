@@ -20,6 +20,7 @@ import {
 import type { Commit, SizedFile, Touched } from './history';
 import { Forces } from './forces';
 import { packed, planted, radiusOf } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* Everything that is drawn at one moment of the history: the folders, files, people and the strokes between them. */
 export class Scene {
@@ -263,7 +264,7 @@ export class Scene {
       const files = [...folder.files].sort((a, b) => b.radius - a.radius || (a.path < b.path ? -1 : 1));
       const { places, room } = packed(files.map(file => file.radius));
       files.forEach((file, index) => {
-        [file.toX, file.toY] = places[index];
+        [file.toX, file.toY] = nth(places, index);
       });
       if (Math.abs(room - folder.room) > 0.5) {
         this.forces.warm(Math.min(0.35, 0.1 + Math.abs(room - folder.room) / 60));
@@ -316,7 +317,7 @@ export class Scene {
     /* people keep apart, so that each is seen */
     for (let one = 0; one < here.length; one++) {
       for (let other = one + 1; other < here.length; other++) {
-        const [a, b] = [here[one], here[other]];
+        const [a, b] = [nth(here, one), nth(here, other)];
         const dx = a.toX - b.toX || (one - other) * 0.01;
         const dy = a.toY - b.toY || 0.01;
         const far = Math.hypot(dx, dy);
@@ -357,7 +358,7 @@ export class Scene {
     x /= weight;
     y /= weight;
     const far = Math.hypot(x, y) || 1;
-    const beside = Math.min(70, 26 + files[0].folder.room * 0.5);
+    const beside = Math.min(70, 26 + nth(files, 0).folder.room * 0.5);
     person.toX = x + (x / far) * beside;
     person.toY = y + (y / far) * beside;
   }

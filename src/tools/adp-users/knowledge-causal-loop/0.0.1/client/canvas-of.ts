@@ -31,6 +31,7 @@ import {
   setPressure,
 } from './operations';
 import { laidOut } from './layout';
+import { nth } from '../../../../../core/platform/present';
 
 /* a value stepped through a list, with a button on each side of it */
 export const stepped = (
@@ -217,7 +218,7 @@ export function canvasOf(
   const selected = selectedScenario(raw);
   const scenarios = raw.scenarios ?? [];
   const pressures: PropRow[] = originating(shown).map(at => [
-    shown.variables[at].name,
+    nth(shown.variables, at).name,
     slid(
       pressureOf(shown, at),
       0,

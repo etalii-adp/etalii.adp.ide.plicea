@@ -104,7 +104,9 @@ export function penOf(text: string): Pen & { readonly unit: string } {
   const { root } = readXml(text);
   const all = root ? allOf(root) : [];
   const taken = new Set(
-    all.filter(one => KINDS[one.local] || one.local === 'Group').map(one => attributeOf(one, 'Name') ?? ''),
+    all
+      .filter(one => KINDS[one.local] !== undefined || one.local === 'Group')
+      .map(one => attributeOf(one, 'Name') ?? ''),
   );
   const unit =
     unitOf(saidAt(root && pageOf(root), 'PageWidth')) ?? unitOf(saidAt(root && partOf(root), 'Width')) ?? 'in';

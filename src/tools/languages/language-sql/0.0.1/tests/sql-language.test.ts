@@ -16,6 +16,7 @@ import {
 } from '../../../../libraries/library-language-query/0.0.1/tests/support';
 import { said, tool as service } from '../service/service';
 import { named, runsOn } from '../tool';
+import { leading, nth } from '../../../../../core/platform/present';
 
 let work: AskWork;
 let ask: Asking;
@@ -45,7 +46,7 @@ create view busy as select m.id as meter, load from meters m;`;
 test('what is wrong is said where it is, by the dialect of the text', async () => {
   assert.deepEqual(await ask.found('select id from meters;\n'), []);
   assert.deepEqual(await ask.found('-- nothing yet\n'), []);
-  const [wrong, ...others] = await ask.found('select 1;\nselect from where;\n');
+  const [wrong, ...others] = leading(await ask.found('select 1;\nselect from where;\n'), 1);
   assert.match(wrong, /^2:8 'from' is not valid at this position/);
   assert.deepEqual(others, []);
   /* a text of MySQL is one where the setting or its first line says so */
@@ -89,7 +90,7 @@ test('the agent is told what is wrong in a file nobody has open', async () => {
   const host = hostWith(root, said.builtIn?.tool ?? '', work, heard(), {});
   const { marks } = await caller(service, host)<Parameters<typeof foundSaid>[0]>('findings', { path: 'wrong.sql' });
   assert.equal(marks.length, 1);
-  assert.match(marks[0].message, /not valid at this position/);
+  assert.match(nth(marks, 0).message, /not valid at this position/);
 });
 
 test('what it does not know is refused', async () => {

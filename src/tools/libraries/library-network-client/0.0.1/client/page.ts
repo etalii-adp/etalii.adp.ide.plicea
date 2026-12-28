@@ -96,8 +96,8 @@ export interface ClientPage {
 
 /* how a person looks at one document */
 export interface Look {
-  readonly picked?: string;
-  readonly tab?: string;
+  readonly picked?: string | undefined;
+  readonly tab?: string | undefined;
   readonly answerTab?: AnswerTab;
   readonly raw?: boolean;
 }

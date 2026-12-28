@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Sizes, type Size } from '../../src/core/service/workspace/admin/sizes';
 import { tempFolder, write } from './on-disk';
+import { nth } from '../../src/core/platform/present';
 
 /* what a file takes on disk, as the system says it */
 const taken = async (file: string): Promise<number> => {
@@ -87,7 +88,7 @@ test('ten thousand files are counted within ten seconds, the program answers wit
   /* how far it is, more than once and never less than before, and at last that it is done */
   const counting = told.filter(size => size.state === 'counting');
   assert.ok(counting.length >= 2, `told ${counting.length} times how far it is`);
-  assert.ok(counting.every((size, at) => at === 0 || size.files >= counting[at - 1].files));
+  assert.ok(counting.every((size, at) => at === 0 || size.files >= nth(counting, at - 1).files));
   assert.deepEqual(told.at(-1), done);
 });
 

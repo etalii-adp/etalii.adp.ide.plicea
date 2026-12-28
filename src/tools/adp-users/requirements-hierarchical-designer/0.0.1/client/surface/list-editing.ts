@@ -18,7 +18,7 @@ export interface ListOperations {
   move: string;
   delete: string;
   /** A new member of the list, made from the editor's add row; absent when a member is made by carrying it. */
-  add?: string;
+  add?: string | undefined;
   params: { name: string; colour: string; after: string };
 }
 

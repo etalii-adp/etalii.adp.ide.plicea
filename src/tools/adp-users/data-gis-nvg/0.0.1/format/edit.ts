@@ -22,8 +22,8 @@ const pointsOf = (places: readonly Place[]): string => places.map(([x, y]) => `$
 /* what an element that is added says of itself beside its place */
 export interface Said {
   readonly uri?: string;
-  readonly label?: string;
-  readonly symbol?: string;
+  readonly label?: string | undefined;
+  readonly symbol?: string | undefined;
   /* its modifiers as NVG writes them, name:value;name:value */
   readonly modifiers?: string;
 }

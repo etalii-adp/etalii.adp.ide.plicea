@@ -19,6 +19,7 @@ import type { VNode } from 'preact';
 import { without } from './operations';
 import { isMonth, monthName, monthOf, monthText } from './months';
 import { ENDS, PHASES, type Trend, YEARS, influences, phasesOf } from './influences';
+import { nth } from '../../../../../core/platform/present';
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocument>) => VNode }): Tool =>
@@ -99,7 +100,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                         'Name',
                         typed(
                           trigger.name,
-                          name => void change(doc => void (doc.triggers[at].name = name || 'Trigger')),
+                          name => void change(doc => void (nth(doc.triggers, at).name = name || 'Trigger')),
                           locked,
                         ),
                       ],
@@ -116,7 +117,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                           value =>
                             void change(doc => {
                               if (isMonth(value)) {
-                                doc.triggers[at].at = value;
+                                nth(doc.triggers, at).at = value;
                               }
                             }),
                           locked,
@@ -125,7 +126,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                     ],
                   ],
                   influences(doc, 'trigger', at, sheets),
-                  host.properties.leads(trigger.link, sheets, (doc, link) => void (doc.triggers[at].link = link)),
+                  host.properties.leads(trigger.link, sheets, (doc, link) => void (nth(doc.triggers, at).link = link)),
                   removes(
                     'trigger',
                     () =>
@@ -145,7 +146,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
         }
         const set = (by: (trend: Trend) => void): void =>
           void change(doc => {
-            by(doc.trends[at]);
+            by(nth(doc.trends, at));
           });
         /* a month that is typed is taken when it is one */
         const month = (value: string, by: (trend: Trend, month: string) => void): void => {
@@ -264,13 +265,13 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                 ...shown.slice(0, -1).map((phase, i): [string, PropField] => [
                   `${phase.name} ends`,
                   typed(
-                    trend[ENDS[i]] ?? '',
+                    trend[nth(ENDS, i)] ?? '',
                     value => {
                       set(trend => {
                         if (!value) {
-                          trend[ENDS[i]] = undefined;
+                          trend[nth(ENDS, i)] = undefined;
                         } else if (isMonth(value)) {
-                          trend[ENDS[i]] = value;
+                          trend[nth(ENDS, i)] = value;
                         }
                       });
                     },
@@ -284,7 +285,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
               ],
             ],
             influences(doc, 'trend', at, sheets),
-            host.properties.leads(trend.link, sheets, (doc, link) => void (doc.trends[at].link = link)),
+            host.properties.leads(trend.link, sheets, (doc, link) => void (nth(doc.trends, at).link = link)),
             removes(
               'trend',
               () =>

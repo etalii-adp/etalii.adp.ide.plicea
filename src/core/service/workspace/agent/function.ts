@@ -9,8 +9,8 @@ export interface AgentTool {
   readonly parameters: AgentParameters;
   /* what a person reads it as, and what calling it does (src/core/platform/service/agent.ts, AgentFunctionMeta): MCP's title
      and tool annotations are made of them, and the description an agent is offered says the effect in a sentence */
-  readonly title?: string;
-  readonly effect?: AgentEffect;
+  readonly title?: string | undefined;
+  readonly effect?: AgentEffect | undefined;
   /* the name of the tool whose function it is, as its functions' names begin with it; none for Plicea's own */
   readonly family?: string;
   /* a function of a tool other than the one of the document in focus, which a model may be left to find with tool
@@ -26,10 +26,10 @@ export interface AgentToolAnswer {
   /* the functions it shows the model, by their names (model/show-functions.ts): sent to Anthropic Messages alone */
   readonly shows?: readonly string[];
   /* a file it shows, as it is */
-  readonly file?: AgentFile;
+  readonly file?: AgentFile | undefined;
   readonly failed?: boolean;
   /* the items it changed */
   readonly changed?: readonly string[];
   /* what it did, in a few words, as the answer's steps list it */
-  readonly step?: string;
+  readonly step?: string | undefined;
 }

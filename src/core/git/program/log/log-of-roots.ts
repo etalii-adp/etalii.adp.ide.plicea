@@ -3,7 +3,7 @@ import { type LogAsk, type LogOfRoots, type Reader, type RootAsk, partOfRoots } 
 import { git } from '../answers';
 import { type CommitRead, type FileRead, filesBetween } from '../update';
 import { type Within, inProject, rootIn } from '../within';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 import { changing } from '../run';
 import { ResetMode } from '../../../storage/gen/adp/storage/v1/git_pb';
 
@@ -52,7 +52,7 @@ async function commitWithFiles(
   }
   const named = inProject(root);
   const files = commit.parents.length
-    ? await filesBetween(repository, commit.parents[0], commit.hash, root)
+    ? await filesBetween(repository, nth(commit.parents, 0), commit.hash, root)
     : /* git was asked for the files of the root alone */
       shown.files.flatMap((file): FileRead[] => {
         const path = named(file.path);

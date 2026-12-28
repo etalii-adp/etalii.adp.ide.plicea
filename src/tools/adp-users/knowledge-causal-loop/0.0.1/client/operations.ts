@@ -5,6 +5,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { CausalLink, CausalLoopDocument } from '../document';
 import { newLoopsId } from './scenarios';
+import { nth } from '../../../../../core/platform/present';
 
 /* what a person says of what is better for a variable, its external pressure and the scenarios of the diagram, which
    the agent does too, are in scenarios.ts, which imports nothing of a page */
@@ -176,7 +177,7 @@ export function setLoopCycle(doc: CausalLoopDocument, at: number, cycle: readonl
     delete loop.members;
   } else {
     loop.members = cycle.map(place => {
-      const variable = doc.variables[place];
+      const variable = nth(doc.variables, place);
       return (variable.id ??= newLoopsId());
     });
   }

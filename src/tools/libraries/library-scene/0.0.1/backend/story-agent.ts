@@ -37,6 +37,7 @@ import {
   storyOf,
 } from '../story/document';
 import { storyMeta } from './meta';
+import { stated } from '../../../../../core/platform/fields';
 
 const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>('read_story', 'Reads the story: its scene, shots, interactions and effects.', {}, [], doc => ({
@@ -140,7 +141,7 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const does = oneOf<Does>(args, 'does', DOES) as Does;
-      const says: Partial<Interaction> = { name: textArg(args, 'name'), on: primArg(args, 'on'), does };
+      const says: Partial<Interaction> = stated({ name: textArg(args, 'name'), on: primArg(args, 'on'), does });
       if (does === 'go') {
         says.shot = shotNamed(doc, textArg(args, 'shot')).id;
       } else {

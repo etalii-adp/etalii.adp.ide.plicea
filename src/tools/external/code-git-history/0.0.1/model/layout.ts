@@ -6,6 +6,7 @@
 
 /** What the layout moves: a folder with the room its files take, and the one it is in. */
 
+import { nth } from '../../../../../core/platform/present';
 export interface Placed {
   x: number;
   y: number;
@@ -30,15 +31,15 @@ export function packed(radii: readonly number[]): { places: Array<[x: number, y:
     return { places, room: 3 };
   }
   places.push([0, 0]);
-  let reach = radii[0];
+  let reach = nth(radii, 0);
   let next = 1;
   while (next < radii.length) {
     /* a ring is as wide as the largest that is on it, which is its first */
-    const ring = reach + GAP + radii[next];
+    const ring = reach + GAP + nth(radii, next);
     const on: number[] = [];
     let turned = 0;
     while (next + on.length < radii.length) {
-      const radius = radii[next + on.length];
+      const radius = nth(radii, next + on.length);
       const wide = 2 * Math.asin(Math.min(1, (radius + GAP / 2) / ring));
       if (on.length && turned + wide > Math.PI * 2) {
         break;
@@ -55,7 +56,7 @@ export function packed(radii: readonly number[]): { places: Array<[x: number, y:
       places.push([Math.cos(angle) * ring, Math.sin(angle) * ring]);
       angle += wide / 2 + apart / 2;
     }
-    reach = ring + radii[next];
+    reach = ring + nth(radii, next);
     next += on.length;
   }
   return { places, room: reach };
@@ -142,12 +143,12 @@ export class Squares {
     return at;
   }
   private hold(square: number, node: number): void {
-    const { x, y, room } = this.nodes[node];
-    const mass = massOf(this.nodes[node]);
-    this.mass[square] += mass;
-    this.mx[square] += x * mass;
-    this.my[square] += y * mass;
-    this.widest[square] = Math.max(this.widest[square], Math.min(room, WIDE));
+    const { x, y, room } = nth(this.nodes, node);
+    const mass = massOf(nth(this.nodes, node));
+    this.mass[square] = nth(this.mass, square) + mass;
+    this.mx[square] = nth(this.mx, square) + x * mass;
+    this.my[square] = nth(this.my, square) + y * mass;
+    this.widest[square] = Math.max(nth(this.widest, square), Math.min(room, WIDE));
   }
   /* gathers the nodes */
   read(nodes: readonly Placed[]): void {
@@ -172,11 +173,11 @@ export class Squares {
     return (x >= left + half ? 1 : 0) + (y >= top + half ? 2 : 0);
   }
   private add(node: number): void {
-    const { x, y } = this.nodes[node];
+    const { x, y } = nth(this.nodes, node);
     let [square, left, top, size] = [0, this.left, this.top, this.size];
     for (let depth = 0; ; depth++) {
       const empty = !this.mass[square];
-      const held = this.one[square];
+      const held = nth(this.one, square);
       this.hold(square, node);
       if (empty) {
         this.one[square] = node;
@@ -188,7 +189,7 @@ export class Squares {
       }
       const half = size / 2;
       if (held >= 0) {
-        const other = this.nodes[held];
+        const other = nth(this.nodes, held);
         const to = square * 4 + this.quarter(other.x, other.y, left, top, half);
         const below = this.square();
         this.child[to] = below;
@@ -198,11 +199,11 @@ export class Squares {
       }
       const quarter = this.quarter(x, y, left, top, half);
       const to = square * 4 + quarter;
-      if (this.child[to] < 0) {
+      if (nth(this.child, to) < 0) {
         const below = this.square();
         this.child[to] = below;
       }
-      square = this.child[to];
+      square = nth(this.child, to);
       left += quarter & 1 ? half : 0;
       top += quarter & 2 ? half : 0;
       size = half;
@@ -220,16 +221,16 @@ export class Squares {
       ) {
         return;
       }
-      const held = this.one[square];
+      const held = nth(this.one, square);
       if (held >= 0) {
         if (this.nodes[held] !== wide) {
-          apart(wide, this.nodes[held]);
+          apart(wide, nth(this.nodes, held));
         }
         return;
       }
       const half = size / 2;
       for (let quarter = 0; quarter < 4; quarter++) {
-        const below = this.child[square * 4 + quarter];
+        const below = nth(this.child, square * 4 + quarter);
         if (below >= 0) {
           look(below, left + (quarter & 1 ? half : 0), top + (quarter & 2 ? half : 0), half);
         }
@@ -243,24 +244,24 @@ export class Squares {
     this.stack[deep] = 0;
     this.stackSize[deep++] = this.size;
     while (deep) {
-      const square = this.stack[--deep];
-      const size = this.stackSize[deep];
-      const mass = this.mass[square];
-      const held = this.one[square];
+      const square = nth(this.stack, --deep);
+      const size = nth(this.stackSize, deep);
+      const mass = nth(this.mass, square);
+      const held = nth(this.one, square);
       if (held === index && mass === massOf(node)) {
         continue;
       }
-      let dx = node.x - this.mx[square] / mass;
-      let dy = node.y - this.my[square] / mass;
+      let dx = node.x - nth(this.mx, square) / mass;
+      let dy = node.y - nth(this.my, square) / mass;
       let far = Math.hypot(dx, dy);
-      const reach = Math.min(node.room, WIDE) + this.widest[square] + APART;
+      const reach = Math.min(node.room, WIDE) + nth(this.widest, square) + APART;
       if (far - size * 1.5 > REACH) {
         continue;
       }
       if (held < 0 && (size > far * 1.5 || far < reach + size)) {
         if (deep + 4 < this.stack.length) {
           for (let quarter = 0; quarter < 4; quarter++) {
-            const below = this.child[square * 4 + quarter];
+            const below = nth(this.child, square * 4 + quarter);
             if (below >= 0) {
               this.stack[deep] = below;
               this.stackSize[deep++] = size / 2;

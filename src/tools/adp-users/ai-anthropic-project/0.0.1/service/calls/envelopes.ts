@@ -4,6 +4,7 @@
    harness adds reminders the person never wrote. Each is turned into what it says, never shown as XML; a message that
    does not begin with such a tag is left as it is, as its XML may be the person's own. */
 import type { Part } from '../../format/read';
+import { nth, present } from '../../../../../../core/platform/present';
 
 /* the tags of the envelopes Claude Code and a Claude project write, which a message may begin with */
 const ENVELOPES = new Set([
@@ -48,7 +49,7 @@ const attributeOf = (attributes: string, name: string): string | undefined =>
 
 const ENTITIES: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
 const entitiesOf = (text: string): string =>
-  text.replace(/&(lt|gt|amp|quot|apos);/g, (_all, name: string) => ENTITIES[name]);
+  text.replace(/&(lt|gt|amp|quot|apos);/g, (_all, name: string) => present(ENTITIES[name], 'ENTITIES[name]'));
 
 /* text with every tag and comment taken out, and its blank lines folded */
 const bare = (text: string): string =>
@@ -61,7 +62,7 @@ const bare = (text: string): string =>
 function* elementsOf(text: string, tag: string): Generator<{ attributes: string; body: string }> {
   const pattern = new RegExp(`<${tag}(\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g');
   for (const found of text.matchAll(pattern)) {
-    yield { attributes: found[1] ?? '', body: found[2] };
+    yield { attributes: found[1] ?? '', body: nth(found, 2) };
   }
 }
 
@@ -166,7 +167,7 @@ export function unwrap(text: string): Unwrapped {
   }
   const people = peopleOf(told);
   if (people.length) {
-    const from = people.length === 1 ? people[0].from : undefined;
+    const from = people.length === 1 ? nth(people, 0).from : undefined;
     const text = people.map(one => (from ? one.text : `**${one.from}**: ${one.text}`)).join('\n\n');
     return { ...(from ? { from } : {}), parts: [{ kind: 'text', text }], relays };
   }

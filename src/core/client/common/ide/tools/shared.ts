@@ -14,6 +14,7 @@ import { mergedDocument, mergedText } from '../../../../storage';
 import { KINDS } from '../kinds';
 import { SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
 import { pagePortal } from '../portal';
+import { nth, present } from '../../../../platform/present';
 
 /* the parts that hold nothing of the window are in src/core/client/common/tool/parts.ts, and the page has them from here too */
 export {
@@ -124,7 +125,10 @@ export function editSeveral(
       return false;
     }
     /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (asked.length === 1 && (await sharing().changed(asked[0].item, asked[0].doc, label, asked[0].from))) {
+    if (
+      asked.length === 1 &&
+      (await sharing().changed(nth(asked, 0).item, nth(asked, 0).doc, label, nth(asked, 0).from))
+    ) {
       toolChanged({ view: false, sheet: true });
       return true;
     }
@@ -187,7 +191,7 @@ export function unread(item: Item, doc: unknown): boolean {
   if (doc === null) {
     return real || !!openedProject().content.text(item)?.trim();
   }
-  if (!real && !String(KINDS[item.kind].stored).endsWith(SETTINGS_FILE)) {
+  if (!real && !String(present(KINDS[item.kind], 'KINDS[item.kind]').stored).endsWith(SETTINGS_FILE)) {
     return false;
   }
   /* a number or a text is JSON too, and no document of any tool */

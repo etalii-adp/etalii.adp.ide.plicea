@@ -17,6 +17,7 @@ import {
 } from '../../../../../../src/tools/ide/ide-settings/0.0.1/disk/public';
 import type { DiskForm, FormRead } from '../../../../../../src/core/platform/disk';
 import type { TestNote, TestNoteDocument } from '../document';
+import { nth } from '../../../../../../src/core/platform/present';
 
 /* the line a note is written as */
 export const lineOfNote = (note: TestNote): string => `  - { id: ${word(note.id)}, text: ${quoted(note.text)} }`;
@@ -42,7 +43,7 @@ export function readTestNote(source: string): FormRead<TestNoteDocument> {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
     if (document.errors.length) {
-      return { error: `It is not YAML: ${document.errors[0].message.split('\n')[0]}` };
+      return { error: `It is not YAML: ${nth(document.errors, 0).message.split('\n')[0]}` };
     }
     if (document.contents == null) {
       return { error: 'It is empty.' };

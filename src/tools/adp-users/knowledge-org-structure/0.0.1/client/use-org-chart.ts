@@ -59,6 +59,7 @@ import {
 import { WAYS } from './opened';
 import { BOX, laidOut, toPoint } from './layout';
 import { namesIn } from '../../../../../core/platform/fields';
+import { nth } from '../../../../../core/platform/present';
 
 /* What the organization chart shows and does: its tree, its layout, and the changes of each gesture. */
 export function useOrgChart({
@@ -273,7 +274,7 @@ export function useOrgChart({
             checked: line.type === type,
             action: () => {
               run(d => {
-                d.lines[at].type = type;
+                nth(d.lines, at).type = type;
                 return element;
               });
             },
@@ -347,7 +348,7 @@ export function useOrgChart({
           checked: type === one,
           action: () => {
             run(d => {
-              d.units[at].type = one;
+              nth(d.units, at).type = one;
               return element;
             });
           },
@@ -392,7 +393,7 @@ export function useOrgChart({
           },
           '-',
           ...placesFor(doc, at).map(one => ({
-            label: doc.units[one.at].name || '(no name)',
+            label: nth(doc.units, one.at).name || '(no name)',
             depth: one.depth,
             checked: one.at === parent,
             disabled: whyNotUnder(doc, at, one.at),
@@ -519,7 +520,7 @@ export function useOrgChart({
         }
         const other = Number(target);
         const { units } = drawn.doc;
-        const why = units[other] ? whyNotLine(drawn.doc, units[own].id, units[other].id, 'dotted') : null;
+        const why = units[other] ? whyNotLine(drawn.doc, nth(units, own).id, units[other].id, 'dotted') : null;
         if (why) {
           refuse(why);
           return;

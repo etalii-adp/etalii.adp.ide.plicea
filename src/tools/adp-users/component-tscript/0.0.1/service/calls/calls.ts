@@ -54,8 +54,8 @@ const keyOf = (host: ToolServiceHost): string => `${host.project}/${host.item}`;
 
 /** What the agent is answered: the last check of the types, and the last build where there was one. */
 interface Known {
-  readonly checked?: ToolChecked;
-  readonly built?: Built;
+  readonly checked?: ToolChecked | undefined;
+  readonly built?: Built | undefined;
 }
 
 const check: ToolCall<{ most?: number }, Known> = {

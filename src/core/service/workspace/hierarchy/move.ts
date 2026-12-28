@@ -30,7 +30,7 @@ import {
 import { levelOf, nameFree, own, suffixOf } from './add';
 import { newDiskName, refusedIn } from '../../../disk/names';
 import { join } from '../../../disk/errors';
-import { present } from '../../../platform/present';
+import { nth, present } from '../../../platform/present';
 import { wrappedRenamed } from './rename';
 import { stat } from 'node:fs/promises';
 import { Refused } from '../../../storage/backend';
@@ -280,7 +280,8 @@ export async function move(
   const label = `Move ${found.name} to ${to.found.name}`;
   /* its entry goes before the entry of the element it comes before, or is the last line */
   const placed = (sheet: Sheet, entry: Entry): void => {
-    const next = before < 0 ? -1 : sheet.settings.children.findIndex(other => onDisk(other) === there[at].found.disk);
+    const next =
+      before < 0 ? -1 : sheet.settings.children.findIndex(other => onDisk(other) === nth(there, at).found.disk);
     if (next < 0) {
       sheet.settings.children.push(entry);
     } else {

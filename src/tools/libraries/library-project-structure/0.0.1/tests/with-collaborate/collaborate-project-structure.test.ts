@@ -7,6 +7,7 @@ import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0
 import { findingsOf, moveElement, removeAll } from '../../operations';
 import type { StructureDocument } from '../../document';
 import { needsIds, STRUCTURE_LINES, structureDocOf, structureOfLine, structureSharedOf } from '../../objects';
+import { leading, nth } from '../../../../../../core/platform/present';
 
 const canvas = (): StructureDocument => ({
   elements: [
@@ -41,20 +42,25 @@ test('a canvas is its objects and back, and one whose ids cannot be shared gets 
   }
   assert.equal(needsIds(canvas()), false);
   const odd = canvas();
-  odd.elements[1].id = 'the watch';
-  odd.relations[0].to = 'the watch';
-  odd.elements[2].id = 'feeder';
+  nth(odd.elements, 1).id = 'the watch';
+  nth(odd.relations, 0).to = 'the watch';
+  nth(odd.elements, 2).id = 'feeder';
   assert.equal(needsIds(odd), true);
   const given = structureDocOf(sharedOf(odd));
   assert.equal(needsIds(given), false);
-  assert.equal(given.relations[0].to, given.elements[1].id);
-  assert.equal(given.relations[0].from, 'feeder');
+  assert.equal(nth(given.relations, 0).to, nth(given.elements, 1).id);
+  assert.equal(nth(given.relations, 0).from, 'feeder');
 });
 
 test('what a canvas cannot hold is no object', () => {
-  const [type, , , arrow] = sharedOf(canvas()).objects.map(
-    object =>
-      JSON.parse(STRUCTURE_LINES.lineOf(object)) as Record<string, unknown> & { readonly of: Record<string, unknown> },
+  const [type, , , arrow] = leading(
+    sharedOf(canvas()).objects.map(
+      object =>
+        JSON.parse(STRUCTURE_LINES.lineOf(object)) as Record<string, unknown> & {
+          readonly of: Record<string, unknown>;
+        },
+    ),
+    4,
   );
   assert.ok(structureOfLine(JSON.stringify(type)));
   for (const wrong of [

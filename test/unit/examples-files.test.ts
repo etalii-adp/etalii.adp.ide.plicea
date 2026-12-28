@@ -1,7 +1,7 @@
 /* The examples as projects on disk (examples/): each is a project of the form (project-format.md) that reads without
    an error and is written again as the same files, every .adp in them is what the schema of its kind allows. Nothing
    is kept twice: the build reads the examples and writes nothing into them. */
-import { present } from '../../src/core/platform/present';
+import { nth, present } from '../../src/core/platform/present';
 import Ajv2020 from 'ajv/dist/2020.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -158,7 +158,7 @@ test('every document of the examples that is an .adp of its own is what the sche
 test('a link of the example says where it leads and nothing of what is there, and leads to the root of a project among the examples', () => {
   const links = Object.keys(examples)
     .filter(path => path.startsWith(OPENS + '/') && path.endsWith('/.adp'))
-    .map(path => readSettings(examples[path]))
+    .map(path => readSettings(present(examples[path], 'examples[path]')))
     .filter(own => 'settings' in own && own.settings.link?.root)
     .map(own => present('settings' in own ? own.settings : undefined, 'the value'));
   /* the components it shares follow a branch; its own applications, and the component it makes itself, are read as they
@@ -173,7 +173,7 @@ test('a link of the example says where it leads and nothing of what is there, an
     const link = present(own.link, 'own.link');
     assert.equal(link.repository, '.');
     const root = present(link.root, 'link.root').slice(SAID.inRepository.length + 1);
-    assert.equal(link.ref, changed.includes(root) ? undefined : SAID.examples[0].branch, `${own.name}: its ref`);
+    assert.equal(link.ref, changed.includes(root) ? undefined : nth(SAID.examples, 0).branch, `${own.name}: its ref`);
     const target = read(root);
     assert.notEqual(own.id, target.id);
     assert.deepEqual([own.kind, own.children, own.canvas], ['adp/structure-link@0.0.1', [], []]);
@@ -197,9 +197,11 @@ test('the files beside the elements show in the order they are entered, and the 
     /* nobody entered these, so they show by name */
     assert.deepEqual(filesOf('Atlas.ConsoleClient'), ['appsettings.json']);
     const inFile = (path: string): string[] =>
-      [...examples[path].matchAll(/file: "?([^,"]+)"?, name: "[^"]*", kind: adp\/structure-file@/g)].map(
-        match => match[1],
-      );
+      [
+        ...present(examples[path], 'examples[path]').matchAll(
+          /file: "?([^,"]+)"?, name: "[^"]*", kind: adp\/structure-file@/g,
+        ),
+      ].map(match => nth(match, 1));
     assert.deepEqual(inFile('grid-operator-console/src/Atlas.ConsoleClient/.adp'), []);
     assert.deepEqual(
       inFile('reading-collector/.adp'),

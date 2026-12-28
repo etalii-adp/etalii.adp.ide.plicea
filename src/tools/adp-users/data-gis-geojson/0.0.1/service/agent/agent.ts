@@ -26,7 +26,7 @@ import {
   type DrawWay,
 } from '../../../../../libraries/library-geo/0.0.1/public';
 import { meta } from './meta';
-import { perhaps, present } from '../../../../../../core/platform/present';
+import { nth, perhaps, present } from '../../../../../../core/platform/present';
 import { drop } from '../../../../../../core/platform/drop';
 
 type Doc = GeoDocument;
@@ -82,7 +82,7 @@ function placesOf(args: Args): Position[] {
   }
   const places: Position[] = [];
   for (let at = 0; at < value.length; at += 2) {
-    const place: Position = [value[at], value[at + 1]];
+    const place: Position = [nth(value, at), nth(value, at + 1)];
     if (Math.abs(place[0]) > 180 || Math.abs(place[1]) > 90) {
       throw new Error(`${placeText(place)} is not a place: longitude is -180 to 180, latitude -90 to 90.`);
     }
