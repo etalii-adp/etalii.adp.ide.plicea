@@ -303,7 +303,7 @@ export function online(settings: OnlineSettings): Online {
       controls.add(control);
       settings.lender?.page(control);
       /* a page that is gone is told nothing more (Node says so of a port whose other end closed) */
-      (control as unknown as { addEventListener?: (name: string, listener: () => void) => void }).addEventListener?.(
+      (control as { addEventListener?: (name: string, listener: () => void) => void }).addEventListener?.(
         'close',
         () => {
           controls.delete(control);

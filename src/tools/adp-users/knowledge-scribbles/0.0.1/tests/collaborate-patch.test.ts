@@ -15,7 +15,7 @@ import {
   type Change,
 } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { LINES } from '../service/collaborate/collaborate';
-import { standIn } from '../../../../../../test/support/stand-in';
+import { insideOf, standIn } from '../../../../../../test/support/stand-in';
 
 const shape = (id: string, more: Partial<ScribblesObject> = {}): ScribblesObject =>
   standIn<ScribblesObject>({
@@ -77,7 +77,7 @@ test('an end of a line that names a shape the change does not hold stays attache
     to: { x: 100, y: 10 },
   });
   const back = changeFrom(patchOf({ set: [line], remove: [] }, 'Line', LINES), LINES) as Change;
-  assert.equal((back.set[0] as unknown as { from: { object?: string } }).from.object, 'aaaaaaaaaa');
+  assert.equal(insideOf<{ from: { object?: string } }>(back.set[0]).from.object, 'aaaaaaaaaa');
 });
 
 test("each participant undoes its own last step, and the others' work stays", () => {

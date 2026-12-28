@@ -6,4 +6,5 @@ const none = (): never => {
 export const execFile = none;
 export const spawn = none;
 export const spawnSync = none;
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default { execFile, spawn, spawnSync };

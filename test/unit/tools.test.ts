@@ -789,7 +789,12 @@ test('a settings schema is of the kind the catalogue names, and the common parts
 });
 
 /* the .adp file of every folder under one that has one, with the .user.adp beside it */
-type Kept = { name: string; tool: string; shared: unknown; own: unknown };
+interface Kept {
+  name: string;
+  tool: string;
+  shared: unknown;
+  own: unknown;
+}
 function keptUnder(folder: string, into: Kept[] = []): Kept[] {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (entry.isDirectory() && entry.name !== '.git') {
@@ -872,7 +877,7 @@ test('a project that starts empty, and one the wizard made of every recipe, writ
       assert.ok(made.has(toolNamed(needed)), `no project of the wizard has a ${needed}`);
     }
     /* and so does a copy of each example */
-    assert.equal(storage.catalogue.examples.length, 10);
+    assert.equal(storage.catalogue.examples.length, 11);
     for (const one of storage.catalogue.examples) {
       const answers = { name: `Copy of ${one.id}`, sizeId: '', optionIds: [], recipeIds: [], exampleId: one.id };
       const project = await storage.projects.create(answers);
@@ -1169,7 +1174,12 @@ test("the system's rules allow what the catalogue, the example and the recipes o
   } finally {
     await server.close();
   }
-  type Element = { name?: string; kind?: string; accepts?: string[]; children?: Element[] };
+  interface Element {
+    name?: string;
+    kind?: string;
+    accepts?: string[];
+    children?: Element[];
+  }
   const walk = (parent: string, elements: Element[], from: string): void => {
     for (const element of elements) {
       pair(parent, present(element.kind, 'element.kind'), from);

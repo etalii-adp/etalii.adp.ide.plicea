@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { Storage, type Item, type ProjectStorage, type RecipeElementInfo } from '../../src/core/storage';
+import type { Item, ProjectStorage, RecipeElementInfo, Storage } from '../../src/core/storage';
 import {
   areas as areasOf,
   fields as fieldsOf,

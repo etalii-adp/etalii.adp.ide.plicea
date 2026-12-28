@@ -156,7 +156,7 @@ test('a map with modes and notes is read; a mode or a note the tool cannot read 
 });
 
 test('the checks say what is wrong with a mode or a note, and an id a node and a note both carry', async () => {
-  const doc = map() as unknown as Record<string, unknown> & MindMapDocument;
+  const doc = map() as Record<string, unknown> & MindMapDocument;
   present(doc.root.children, 'doc.root.children')[0].mode = 'big' as never;
   doc.notes = [
     { id: 'a', text: '', colour: 'pink', x: 0, y: 0, width: 50, height: 100 },

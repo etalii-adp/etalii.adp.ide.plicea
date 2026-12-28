@@ -6,7 +6,7 @@ import { present } from '../../src/core/platform/present';
 import assert from 'node:assert/strict';
 import { asText } from '../../src/core/platform/as-text';
 import { after, test } from 'node:test';
-import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
+import type { Item, ProjectStorage, Storage } from '../../src/core/storage';
 import { exampleServer, opened, refused, soon } from './support';
 
 /* what the tests read of the documents of the tools of knowledge management, each of which has some of it */
@@ -214,6 +214,7 @@ test('the wizard offers the project that opens, the knowledge management example
       ['future-generations', 'Future generations'],
       ['litter-in-deventer', 'Litter in Deventer'],
       ['shared-wheels', 'Shared wheels'],
+      ['the-red-curtain', 'The red curtain'],
     ],
   );
   for (const one of storage.catalogue.examples) {

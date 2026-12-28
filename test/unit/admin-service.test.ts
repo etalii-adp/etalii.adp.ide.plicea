@@ -21,6 +21,7 @@ import type { AdminPortal } from '../../src/core/service/workspace/admin/service
 import { SetUp } from '../../src/core/service/workspace/admin/setup';
 import { makeWorkspace } from '../../src/core/service/workspace/service';
 import { account, clock, CODE, page, PASSWORD, PATIENT } from './program';
+import { standIn } from '../support/stand-in';
 
 const made = async (): Promise<{
   portal: AdminPortal;
@@ -47,7 +48,7 @@ const made = async (): Promise<{
 };
 /* a window of a browser on the administration portal */
 const window = (portal: AdminPortal, token = ''): { wire: Wire; token: string } => {
-  const held = { wire: undefined as never as Wire, token };
+  const held = { wire: standIn<Wire>(), token };
   held.wire = new Wire(
     'test',
     () => {

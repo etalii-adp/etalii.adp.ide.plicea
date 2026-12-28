@@ -19,6 +19,7 @@ import { ScopeGuestBackend } from '../../src/core/service/backends/guest/scope';
 import { Room, settle } from './collaborate-wires';
 import { guestServer } from './example-server';
 import { soon } from './support';
+import { standIn } from '../support/stand-in';
 
 const [ROOT, AREA, OTHER] = ['root', 'area', 'othr'].map(name => name + '0'.repeat(21));
 const itemOf = (id: string): Item => ({ id, name: id, kind: 'area', parent: null });
@@ -75,7 +76,7 @@ test('what is found is told of a shared item alone, with a file of its own folde
 
 test('what the check of a component found in a file is told of the component, and what is wrong with a file of an area is not', () => {
   const inFile = problem('file', 'Wrong', { paths: ['work/map/src/a.ts'] });
-  const under = { ...inFile, item: { ...inFile.item, parent: itemOf(AREA) } as unknown as Item };
+  const under = { ...inFile, item: standIn<Item>({ ...inFile.item, parent: itemOf(AREA) }) };
   assert.deepEqual(told([under], [AREA]).findings, [
     { item: AREA, severity: 'error', message: 'Wrong', file: 'src/a.ts' },
   ]);

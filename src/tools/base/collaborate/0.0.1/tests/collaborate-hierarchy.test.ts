@@ -16,6 +16,7 @@ import { linkOf } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { changeOf } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { present } from '../../../../../core/platform/present';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const canvas = (): CanvasDocument => ({
   places: [
@@ -82,7 +83,7 @@ interface Tree {
   canvases: Map<string, CanvasDocument>;
 }
 const item = (id: string, name: string, kind: string, parent: Item | null, children?: Item[]): Item => {
-  const made = { id, name, kind, parent, ...(children ? { children } : {}) } as unknown as Item;
+  const made = standIn<Item>({ id, name, kind, parent, ...(children ? { children } : {}) });
   for (const child of children ?? []) {
     (child as { parent: Item }).parent = made;
   }

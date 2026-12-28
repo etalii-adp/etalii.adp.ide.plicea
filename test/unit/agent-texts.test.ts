@@ -15,6 +15,7 @@ import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { cloneOfExamples } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
+import { standIn } from '../support/stand-in';
 
 let folder = '';
 let page: Page;
@@ -28,7 +29,7 @@ before(async () => {
   const added = await page.wire.call(Projects.method.add, { folder });
   projectId = added.project?.id ?? '';
   const id = workspace.accounts.who(page.token)?.id;
-  const call = { id: 'agent-call', user: '', connection: { account: id } } as unknown as Call;
+  const call = standIn<Call>({ id: 'agent-call', user: '', connection: { account: id } });
   opened = await workspace.opened.of(call, projectId);
   tools = await agentTools(workspace, opened, call, '');
 });

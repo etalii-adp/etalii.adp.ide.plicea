@@ -13,6 +13,7 @@ import type { Node } from '../../src/core/service/workspace/nodes';
 import { callsOf } from '../../src/tools/ide/ide-io/0.0.1/service/calls-of';
 import { files } from '../../src/tools/ide/ide-io/0.0.1/service/public';
 import { loopbackOf, networkOf, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/processes-of';
+import { standIn } from '../support/stand-in';
 
 let root = '';
 before(async () => {
@@ -31,12 +32,12 @@ const NODES: Record<string, { name: string; type: string }> = {
   project0000000000000000000: { name: 'Atlas.Grid', type: 'adp/code-net-project@0.0.1' },
 };
 const nodeOf = (id: string): Node | undefined =>
-  NODES[id] ? ({ id, path: 'run', found: { name: NODES[id].name } } as unknown as Node) : undefined;
-const disk = {
+  NODES[id] ? standIn<Node>({ id, path: 'run', found: { name: NODES[id].name } }) : undefined;
+const disk = standIn<Parameters<typeof callTools>[0]>({
   node: nodeOf,
   levelsRead: () => Promise.resolve(undefined),
   kind: (node: Node) => ({ type: NODES[node.id]?.type ?? '' }),
-} as unknown as Parameters<typeof callTools>[0];
+});
 const hostOf = (node: Node): Promise<ToolServiceHost> =>
   Promise.resolve({
     item: node.id,
@@ -88,14 +89,14 @@ test('the calls the agent may make are functions on an item of their kind, named
 });
 
 test('the calls of a tool without a kind are functions on the items it was added to, and refused for another', async () => {
-  const withTools = {
+  const withTools = standIn<Parameters<typeof callTools>[0]>({
     ...disk,
     node: (id: string) => {
       const node = nodeOf(id);
       const tools = id.startsWith('project') ? ['adp/code-net-analysis-sonar'] : [];
       return node && { ...node, found: { ...node.found, tools } };
     },
-  } as unknown as Parameters<typeof callTools>[0];
+  });
   const findings = callTools(withTools, hostOf).find(one => one.name === 'sonar_findings');
   assert.ok(findings, 'the agent has the function');
   await assert.rejects(
@@ -103,6 +104,6 @@ test('the calls of a tool without a kind are functions on the items it was added
     /\.NET Sonar analysis is not added to "run"/,
   );
   /* it answers for the item it was added to, which has no analysis yet */
-  const answer = await findings.run({ item: 'project0000000000000000000' }).catch((error: Error) => error.message);
+  const answer = await findings.run({ item: 'project0000000000000000000' }).catch((error: unknown) => String(error));
   assert.doesNotMatch(JSON.stringify(answer), /is not added/);
 });

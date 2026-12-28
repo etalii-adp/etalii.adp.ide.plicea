@@ -19,6 +19,7 @@ import { SETTINGS_FILE } from '../../../../storage/rules/names-and-paths';
 import { readSettings, writeSettings } from '../../../../disk/write-settings';
 import type { Settings } from '../../../../platform/adp-file';
 import { drop } from '../../../../platform/drop';
+import { fieldsOf } from '../../../../platform/fields';
 
 /* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:
    the version the file has afterwards, and the step that writes it, which is none where the text is the file as it
@@ -208,11 +209,12 @@ export async function saveFolder(
     throw new Refused('invalid', settings.error);
   }
   const kept: Settings = { ...settings.settings };
-  for (const [key, value] of Object.entries(form.settings(document)) as Array<[keyof Settings, never]>) {
+  const members = fieldsOf(kept);
+  for (const [key, value] of Object.entries(form.settings(document))) {
     if (perhaps<unknown>(value) === undefined) {
-      drop(kept, key);
+      drop(members, key);
     } else {
-      kept[key] = value;
+      members[key] = value;
     }
   }
   const steps: Step[] = [];

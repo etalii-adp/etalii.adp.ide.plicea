@@ -9,6 +9,7 @@ import { callTools } from '../../src/core/service/workspace/agent/calls';
 import type { Node } from '../../src/core/service/workspace/nodes';
 import { named, refused } from './support';
 import { page, withNotes } from '../support/stores';
+import { standIn } from '../support/stand-in';
 
 const LANGUAGE = 'adp/test-language';
 
@@ -53,19 +54,19 @@ test('which addresses a tool serves', () => {
 });
 
 test('the agent is offered its calls on the project, with no item named, for the element the file is in', async () => {
-  const root = { id: 'root', path: '', found: { name: 'Project' } } as unknown as Node;
-  const docs = { id: 'docs', path: 'docs', found: { name: 'Docs' } } as unknown as Node;
-  const disk = {
+  const root = standIn<Node>({ id: 'root', path: '', found: { name: 'Project' } });
+  const docs = standIn<Node>({ id: 'docs', path: 'docs', found: { name: 'Docs' } });
+  const disk = standIn<Parameters<typeof callTools>[0]>({
     node: () => undefined,
     levelsRead: () => Promise.resolve(undefined),
     kind: () => ({ type: '' }),
     at: (path: string) => (path === 'docs' ? docs : path === '' ? root : undefined),
     root,
-  } as unknown as Parameters<typeof callTools>[0];
+  });
   const asked: string[] = [];
   const tools = callTools(disk, node => {
     asked.push(node.id);
-    return Promise.resolve({ item: node.id } as unknown as ToolServiceHost);
+    return Promise.resolve(standIn<ToolServiceHost>({ item: node.id }));
   });
   const served = tools.find(tool => tool.name === 'testlanguage_served');
   assert.ok(served, 'the call the agent may make is a function named after the tool');

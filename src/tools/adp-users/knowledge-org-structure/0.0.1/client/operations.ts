@@ -8,6 +8,7 @@ import type { LineKind, OrgDocument, OrgUnit, UnitKind, UnitSort } from '../docu
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { nonEmpty } from '../../../../../core/platform/present';
+import { namesIn } from '../../../../../core/platform/fields';
 
 export type Doc = OrgDocument;
 export type Read = DeepReadonly<OrgDocument>;
@@ -24,7 +25,7 @@ export const TYPES: Readonly<Record<UnitKind, { label: string; sort: UnitSort; i
   committee: { label: 'Committee', sort: 'logical', icon: 'balance', below: 'person' },
   project: { label: 'Project', sort: 'logical', icon: 'flag', below: 'person' },
 };
-export const UNIT_TYPES = Object.keys(TYPES) as UnitKind[];
+export const UNIT_TYPES = namesIn(TYPES);
 /* each sort: what it is called, and the colour of its units */
 export const SORTS: Readonly<Record<UnitSort, { label: string; colour: string }>> = {
   structure: { label: 'Structure', colour: 'blue' },
@@ -37,7 +38,7 @@ export const LINE_TYPES: Readonly<Record<LineKind, { label: string; says: string
   member: { label: 'Membership', says: 'is a member of' },
   'works-with': { label: 'Works with', says: 'works with' },
 };
-export const LINE_TYPE_NAMES = Object.keys(LINE_TYPES) as LineKind[];
+export const LINE_TYPE_NAMES = namesIn(LINE_TYPES);
 
 /* what a unit is called that a person did not name */
 export const newName = (type: UnitKind): string => `New ${TYPES[type].label.toLowerCase()}`;

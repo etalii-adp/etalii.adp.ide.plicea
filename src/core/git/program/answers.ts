@@ -16,6 +16,7 @@ import { CHANGES_START } from './run/table';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { GitRefused, type GitRow, ROWS, type Ran, type RowValues, runGit, tracked } from './run';
 import { parseRefs, parseRemotes, parseStatus } from './answers/parse-status';
+import { namesIn } from '../../platform/fields';
 
 export { git } from '../port';
 
@@ -300,7 +301,7 @@ function answering(): Git {
   const asked = <N extends GitRow>(name: N): Git[N] =>
     ((within: string, ...values: RowValues<N>) => runGit(within, name, ...values).then(READ[name])) as Git[N];
   return {
-    ...(Object.fromEntries((Object.keys(READ) as GitRow[]).map(name => [name, asked(name)])) as unknown as Git),
+    ...(Object.fromEntries(namesIn(READ).map(name => [name, asked(name)])) as Git),
     fileAt: orNone(asked('fileAt'), NO_SUCH_FILE),
     conflictSide: orNone(asked('conflictSide'), NOT_AT_STAGE),
   };
@@ -315,7 +316,7 @@ export function checked(given: Git): Git {
         const ask = given[name] as ((within: string, ...values: RowValues<N>) => Promise<unknown>) | undefined;
         return ask ? ask(within, ...values) : Promise.reject(new GitRefused('git is not asked that here.', 1));
       })) as Git[N];
-  return Object.fromEntries(ROWS.map(name => [name, asked(name)])) as unknown as Git;
+  return Object.fromEntries(ROWS.map(name => [name, asked(name)])) as Git;
 }
 
 /** The git of the computer. */

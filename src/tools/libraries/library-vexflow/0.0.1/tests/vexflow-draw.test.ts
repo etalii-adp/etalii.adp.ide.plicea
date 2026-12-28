@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { engraving, type SystemSign } from '../client/public';
 import { present } from '../../../../../core/platform/present';
+import { insideOf, standIn } from '../../../../../../test/support/stand-in';
 
 class Node {
   readonly children: Node[] = [];
@@ -153,8 +154,10 @@ test("Bravura's signs are measured by its own metadata", async () => {
 test('a system is drawn with its notes at the places given, each in a group naming its id and its text', async () => {
   const { draw } = await engraving();
   const target = new Node('div');
-  const drawn = draw(target as unknown as HTMLDivElement, piano);
-  const groups = (drawn.element as unknown as Node).all().filter(node => node.getAttribute('data-sign'));
+  const drawn = draw(standIn<HTMLDivElement>(target), piano);
+  const groups = insideOf<Node>(drawn.element)
+    .all()
+    .filter(node => node.getAttribute('data-sign'));
   const signs = new Map(groups.map(node => [node.getAttribute('data-sign'), node.getAttribute('data-from')]));
   for (const id of ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'r1', 'right', 'left']) {
     assert.ok(signs.has(id), `${id} is drawn in a group of its own`);

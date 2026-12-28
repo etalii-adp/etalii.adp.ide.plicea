@@ -256,7 +256,7 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
     if (object.flipped !== undefined && object.flipped !== true) {
       return undefined;
     }
-    return object as unknown as LoopsObject;
+    return object as LoopsObject;
   }
   if (t === 's') {
     if (!ID.test(object.id) || !isText(object.name)) {
@@ -277,7 +277,7 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
     if (object.selected !== undefined && object.selected !== true) {
       return undefined;
     }
-    return object as unknown as LoopsObject;
+    return object as LoopsObject;
   }
   if (!ID.test(object.id) || !isText(object.name) || !isNumber(object.x) || !isNumber(object.y)) {
     return undefined;
@@ -292,7 +292,7 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
     if (object.pressure !== undefined && !isShare(object.pressure)) {
       return undefined;
     }
-    return object as unknown as LoopsObject;
+    return object as LoopsObject;
   }
   if (object.loop !== 'R' && object.loop !== 'B') {
     return undefined;
@@ -308,5 +308,5 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
   ) {
     return undefined;
   }
-  return object as unknown as LoopsObject;
+  return object as LoopsObject;
 }

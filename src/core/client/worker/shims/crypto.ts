@@ -89,4 +89,5 @@ export function scrypt(
   }
 }
 
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual, scrypt };

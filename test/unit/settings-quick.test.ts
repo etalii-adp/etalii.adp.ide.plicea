@@ -24,7 +24,7 @@ const quick = (source: string): { json: unknown; lines: number[] } | undefined =
 /* the line of every entry of every list of a file, which the errors of a level name */
 function linesOf(root: Node | null, lines: LineCounter): number[] {
   const found: number[] = [];
-  for (const pair of (root as unknown as { items?: Array<{ value?: { items?: Node[] } }> }).items ?? []) {
+  for (const pair of (root as { items?: Array<{ value?: { items?: Node[] } }> }).items ?? []) {
     for (const item of pair.value?.items ?? []) {
       found.push(lines.linePos(item.range?.[0] ?? 0).line);
     }

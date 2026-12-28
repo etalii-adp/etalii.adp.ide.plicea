@@ -3,6 +3,7 @@ import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit
 import { DEFAULTS, type ScribblesObject } from '../../document';
 import { type Box, PEN_LOOKS, tenth, turned } from './traced';
 import { type Among, type WithBox, about, amongOf, around, endsOf, routeOf, sizeOf, within } from '../geometry';
+import { knownAs } from '../../../../../../core/platform/fields';
 
 /* The lines that are neither where they were nor as the others that go while the named objects are moved, scaled or
    turned together (FR-022): a line that goes and has an end on a shape that stays, which keeps that end there, and a
@@ -196,12 +197,12 @@ export function turnedBy<T extends DeepReadonly<ScribblesObject>>(
   const [x, y] = about(object.x + width / 2, object.y + height / 2, midX, midY, degrees);
   const { rotation: was = 0, ...rest } = object;
   const rotation = turnOf(was + degrees);
-  return {
+  return knownAs({
     ...rest,
     x: tenth(x - width / 2),
     y: tenth(y - height / 2),
     ...(rotation ? { rotation } : {}),
-  } as unknown as T;
+  });
 }
 
 /* a place scaled about another by so much across and so much down, in directions that are turned by so much */

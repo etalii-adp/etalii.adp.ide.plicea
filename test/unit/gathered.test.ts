@@ -8,11 +8,23 @@ function kept() {
   const files = new Map<IDBValidKey, unknown>();
   const counted = { single: 0, many: 0, read: 0 };
   const backend: ManyAtOnce = {
-    saveSuperblock: superblock => void (counted.single++, files.set('!root', superblock)),
+    saveSuperblock: superblock => {
+      counted.single++;
+      files.set('!root', superblock);
+    },
     loadSuperblock: () => files.get('!root'),
-    readFile: inode => (counted.read++, files.get(inode)),
-    writeFile: (inode, data) => void (counted.single++, files.set(inode, data)),
-    unlink: inode => void (counted.single++, files.delete(inode)),
+    readFile: inode => {
+      counted.read++;
+      return files.get(inode);
+    },
+    writeFile: (inode, data) => {
+      counted.single++;
+      files.set(inode, data);
+    },
+    unlink: inode => {
+      counted.single++;
+      files.delete(inode);
+    },
     wipe: () => {
       files.clear();
     },

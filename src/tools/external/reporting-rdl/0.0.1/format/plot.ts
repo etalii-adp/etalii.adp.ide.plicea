@@ -21,6 +21,7 @@ import type { Where } from './functions';
 import type { Member } from './members';
 import { chartMembers, leavesOf, seriesIn } from './read';
 import { filtered, gathered, isHidden, shownAs } from './rows';
+import { membersIn } from '../../../../../core/platform/fields';
 
 const wordsOf = (said: string, where: Where): string => shownAs(said, where, undefined);
 const amountOf = (said: string, where: Where): number | undefined =>
@@ -122,7 +123,7 @@ export function plotted(chart: XmlElement, said: ChartSaid, where: Where): Chart
         scopes: new Map([...category.where.scopes, ...(line?.where.scopes ?? [])]),
       };
       const point: Partial<Record<Slot, number>> = {};
-      for (const [slot, value] of Object.entries(series.values) as Array<[Slot, string]>) {
+      for (const [slot, value] of membersIn(series.values)) {
         const come = slot === 'x' && said.kind === 'time' ? category.label : comesTo(value, here);
         const number = numberOf(come);
         if (number !== undefined && come !== null) {

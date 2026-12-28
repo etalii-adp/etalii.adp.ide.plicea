@@ -17,7 +17,6 @@ import {
   sharedFoldersIn,
   outsideToolsIn,
   generatedIn,
-  guideIn,
 } from '../../scripts/checks.mjs';
 import { BACKENDS, MADE_BY_PAGES } from '../../src/core/service/backends';
 
@@ -244,23 +243,6 @@ test('no file of the tools is generated: what is made of their folders is made w
     ]),
     [],
   );
-});
-
-test('an enum and a type in a @param are refused, a union and a plain @param are not (ADP-ENUM-001, ADP-DOC-002)', () => {
-  const file = 'src/core/client/ide/part.ts';
-  const refused = (text: string): string[] => guideIn({ [file]: text });
-  assert.match(
-    refused('const a = 1;\nexport enum Side {\n  Left,\n}\n')[0] ?? '',
-    /^src\/core\/client\/ide\/part\.ts:2: an enum/,
-  );
-  assert.equal(refused('const enum Side {\n  Left,\n}\n').length, 1);
-  assert.match(refused('/**\n * @param {string} name\n */\n')[0] ?? '', /:2: a @param names a type/);
-  assert.deepEqual(
-    refused("export type Side = 'left' | 'right';\n/* an enum would say the same */\n/** @param name who */\n"),
-    [],
-  );
-  /* a style sheet is no script */
-  assert.deepEqual(guideIn({ 'src/core/client/a.css': 'enum Side {}' }), []);
 });
 
 test('a tool provides the form of its documents in the disk folder of its backend folder, which is of the form', () => {

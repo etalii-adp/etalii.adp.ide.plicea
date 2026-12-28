@@ -1,6 +1,7 @@
 import { PENS, ROUTES, SIZES, TEXT_SIZES, type ScribblesPen, type ScribblesRoute } from '../document';
 import { allowed, type LineLook, type Look, type TextLook } from './operations/shapes';
 import { SELECT, selectEntry, type ToolboxGroup } from '../../../../../core/client/common/tool/kit';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the way in which nothing is drawn: what is clicked is marked, as on every canvas */
 export { SELECT };
@@ -182,7 +183,7 @@ export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolea
     size: size ?? was.size,
     colour: colour ?? was.colour,
   };
-  if ((Object.keys(is) as Array<keyof Joining>).every(key => is[key] === was[key])) {
+  if (namesIn(is).every(key => is[key] === was[key])) {
     return false;
   }
   of.line = is;
@@ -227,7 +228,7 @@ export function setTextLookOf(of: Chosen, look: TextLook): boolean {
     colour: colour ?? was.colour,
     fill: fill ?? was.fill,
   };
-  if ((Object.keys(is) as Array<keyof Writing>).every(key => is[key] === was[key])) {
+  if (namesIn(is).every(key => is[key] === was[key])) {
     return false;
   }
   of.text = is;

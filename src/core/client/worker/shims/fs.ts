@@ -29,4 +29,5 @@ export const readFileSync = notAtOnce('readFileSync');
 /* a trace of git's starts (ADP_GIT_TRACE) is not written in a browser */
 export const appendFileSync = (): void => undefined;
 
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default { promises, constants, watch, existsSync, readdirSync, statSync, readFileSync, appendFileSync };

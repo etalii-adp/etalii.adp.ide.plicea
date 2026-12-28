@@ -16,14 +16,15 @@ import { openedAt } from './component';
 import { doneOf } from '../client/parts';
 import { calls, type Possible } from '../service/calls/calls';
 import { tool } from '../tool';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const BUILT = "require('fs').writeFileSync('built.txt', 'built'); console.log('done');";
 const PACKAGE = JSON.stringify({ name: 'badge', scripts: { build: 'node build.cjs' } });
 
 /* a component's service, where it is in a folder; without a folder it is linked at a fixed version */
 function hostOf(folder: string | undefined, settings: Record<string, string> = {}, processes = true) {
-  const io = { home: tmpdir(), files, ...processesOf(tool) } as unknown as ToolCallIo;
-  return {
+  const io = standIn<ToolCallIo>({ home: tmpdir(), files, ...processesOf(tool) });
+  return standIn<ToolServiceHost>({
     item: 'badge',
     project: folder ?? 'none',
     settingOf: (name: string, key: string) => Promise.resolve(name === 'nodejs' ? settings[key] : undefined),
@@ -32,7 +33,7 @@ function hostOf(folder: string | undefined, settings: Record<string, string> = {
     push: () => undefined,
     checked: () => Promise.resolve(undefined),
     io: () => io,
-  } as unknown as ToolServiceHost;
+  });
 }
 const possible = async (host: ToolServiceHost) => {
   const { install, build } = await calls.possible.run({}, host);

@@ -29,6 +29,7 @@ import {
   CANVAS_WHEELS,
 } from '../../../../storage/rules';
 import { wheelFactor } from './zoom';
+import { fieldsOf, namesIn } from '../../../../platform/fields';
 
 export type LeftDrag = (typeof CANVAS_LEFT_DRAGS)[number];
 export type MoveButton = (typeof CANVAS_MOVE_BUTTONS)[number];
@@ -64,9 +65,9 @@ const CHOICES: Readonly<Record<keyof Gestures, readonly string[]>> = {
 };
 /* puts what the levels set in the place of the defaults; a value that is no choice of its setting is passed over */
 export function applyGestures(set: Partial<Record<keyof Gestures, unknown>>): void {
-  for (const name of Object.keys(DEFAULT_GESTURES) as Array<keyof Gestures>) {
+  for (const name of namesIn(DEFAULT_GESTURES)) {
     const value = set[name];
-    (GESTURES as unknown as Record<string, string>)[name] =
+    fieldsOf(GESTURES)[name] =
       typeof value === 'string' && CHOICES[name].includes(value) ? value : DEFAULT_GESTURES[name];
   }
 }

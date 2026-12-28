@@ -11,5 +11,5 @@ async function made(): Promise<(args: object) => Promise<unknown>> {
   return args => project.tools.call(note.id, 'work', args);
 }
 const ready = made();
-(globalThis as unknown as { work: (args: object) => Promise<unknown> }).work = async args =>
+(globalThis as typeof globalThis & { work: (args: object) => Promise<unknown> }).work = async args =>
   (await ready)(args).catch((error: unknown) => ({ refused: (error as Error).message }));

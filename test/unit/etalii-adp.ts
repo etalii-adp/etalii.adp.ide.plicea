@@ -13,6 +13,7 @@ export function fromEtaliiAdp(path: string): string {
   } catch (error) {
     throw new Error(
       `${path} of etalii.adp cannot be read from ${ETALII_ADP}: clone etalii.adp beside this repository, or name its folder in ETALII_ADP (${(error as Error).message})`,
+      { cause: error },
     );
   }
 }

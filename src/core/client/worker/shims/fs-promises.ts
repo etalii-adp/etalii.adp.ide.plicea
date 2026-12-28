@@ -141,6 +141,7 @@ export async function opendir(path: string): Promise<AsyncIterable<Entry> & { cl
   };
 }
 
+// oxlint-disable-next-line import/no-default-export -- a module of Node is imported as one thing too
 export default {
   constants,
   readFile,

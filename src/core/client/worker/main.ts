@@ -130,6 +130,7 @@ const made = () =>
       'examples/future-generations',
       'examples/litter-in-deventer',
       'examples/shared-wheels',
+      'examples/the-red-curtain',
     ],
     commit: given.get('commit') ?? '',
     kept,
@@ -175,7 +176,7 @@ const made = () =>
    only the one that holds the lock runs the program on the browser's database, so that two never write over each
    other: a later tab's worker, and the SharedWorker a page that moved on starts while the one before it is still
    ending, waits for it (research R7). */
-const scope = self as unknown as {
+const scope = self as {
   onconnect?: (event: MessageEvent) => void;
   onmessage?: (event: MessageEvent) => void;
 };

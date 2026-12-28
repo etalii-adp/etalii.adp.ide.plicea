@@ -137,8 +137,9 @@ const readTool = (tool, { parts, keys }) => {
     if (start.shadowRoot) {
       roots.push(start.shadowRoot);
     }
-    for (let at = 0; at < roots.length; at++) {
-      for (const element of roots[at].querySelectorAll('*')) {
+    /* a list that grows while it is gone through: what is added is gone through as well */
+    for (const root of roots) {
+      for (const element of root.querySelectorAll('*')) {
         if (element.shadowRoot) {
           roots.push(element.shadowRoot);
         }

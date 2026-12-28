@@ -8,6 +8,7 @@ import {
   type LanguageLook,
 } from '../../../library-color-schemes/0.0.1/client/public';
 import type { TextRule } from '../../../../../core/platform/client/language';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the elements a query language can have, each with its label and what it falls back to, in the order of the settings */
 const SHARED = {
@@ -88,7 +89,7 @@ export function queryColors(said: QueryColors): LanguageLook {
     name: said.name,
     elements: [
       ...(said.own ?? []).map(([key, label, fallback]): ColorElement => [keyed(key), label, fallback ?? 'TEXT']),
-      ...(Object.keys(SHARED) as Shared[])
+      ...namesIn(SHARED)
         .filter(has)
         .map((element): ColorElement => [keyed(element), ...SHARED[element]]),
     ],

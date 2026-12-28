@@ -209,7 +209,7 @@ test('what nuget.org did not answer is a problem until it answers, and none once
   const item = known as Item;
   let isDown = true;
   let problems: readonly string[] = [];
-  const host = {
+  const host = standIn<ToolHost>({
     service: {
       call: (_item: Item, name: string, { ids = [] }: { ids?: readonly string[] }) =>
         isDown
@@ -223,7 +223,7 @@ test('what nuget.org did not answer is a problem until it answers, and none once
         problems = found.map(one => one.message);
       },
     },
-  } as unknown as ToolHost;
+  });
   enter(item);
   await lookUp(host, item, ['One', 'Two']);
   await lookIn(host, item, 'One', '1.0.0');

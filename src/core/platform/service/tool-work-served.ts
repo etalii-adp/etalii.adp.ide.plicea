@@ -25,7 +25,7 @@ export function serveWork(work: ToolWork): void {
       post({ id: asked.id, failed: error instanceof Error ? error.message : String(error) });
     }
   };
-  const scope = globalThis as unknown as Scope;
+  const scope = globalThis as Scope;
   const parent = scope.process?.getBuiltinModule?.('node:worker_threads').parentPort;
   if (parent) {
     parent.on('message', word => {

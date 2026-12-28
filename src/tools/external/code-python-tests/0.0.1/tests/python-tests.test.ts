@@ -12,6 +12,7 @@ import {
   type TestResult,
 } from '../../../../libraries/library-python/0.0.1/public';
 import { discover, ownersOf, projectsAt, resultsAt, runTests, tookAt } from '../client/tests';
+import { standIn } from '../../../../../../test/support/stand-in';
 
 const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
@@ -31,7 +32,7 @@ const came = (name: string, outcome: TestResult['outcome']): TestResult => ({ na
 
 const asked: Array<{ item: string; name: string; args: unknown }> = [];
 const nothing = (): void => undefined;
-const host = {
+const host = standIn<ToolHost>({
   hierarchy: {
     everyItem: () => [area, forecast, packages, readings, loose, cli, service],
     byPath: () => undefined,
@@ -64,7 +65,7 @@ const host = {
       return Promise.resolve({ ok: false, code: 1, diagnostics: [], tail: '', run: runOf(results) } satisfies Tested);
     },
   },
-} as unknown as ToolHost;
+});
 
 test('a folder is owned by the solutions below it, or else by its projects', () => {
   const ids = (level: Item): string[] => ownersOf(host, level).map(one => one.item.id);

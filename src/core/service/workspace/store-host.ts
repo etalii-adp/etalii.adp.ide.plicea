@@ -21,9 +21,10 @@ import * as text from './text';
 import { accountOf, type Workspace } from './stores/shared';
 import type { Account } from './accounts';
 import { serveNoGit } from './no-git';
+import { knownAs } from '../../platform/fields';
 
 /* the project a store tool hands back is one the workspace opened, so it is the workspace's own */
-const own = (opened: OpenedProject): Opened => opened as unknown as Opened;
+const own = (opened: OpenedProject): Opened => knownAs(opened);
 
 /* the form of the items of an element's document, where its tool lists items and the document is a file of the
    project that can be written */
@@ -86,13 +87,13 @@ function linksHost(workspace: Workspace): StoreLinks {
       }
     },
     set follow(follows: StoreLinks['follow']) {
-      workspace.follows = (opened, path, written) => follows(opened as unknown as OpenedProject, path, written);
+      workspace.follows = (opened, path, written) => follows(knownAs(opened), path, written);
     },
     get follow(): StoreLinks['follow'] {
       return async (opened, path, written) => (await workspace.follows?.(own(opened), path, written)) ?? [];
     },
     set named(names: StoreLinks['named']) {
-      workspace.names = (opened, nodeId, name) => names(opened as unknown as OpenedProject, nodeId, name);
+      workspace.names = (opened, nodeId, name) => names(knownAs(opened), nodeId, name);
     },
     get named(): StoreLinks['named'] {
       return async (opened, nodeId, name) => (await workspace.names?.(own(opened), nodeId, name)) ?? [];
@@ -106,12 +107,12 @@ export function storeHost(workspace: Workspace): StoreHost {
     server: workspace.server,
     links: linksHost(workspace),
     opened: {
-      of: async (call, projectId) => (await workspace.opened.of(call, projectId)) as unknown as OpenedProject,
+      of: async (call, projectId) => knownAs(await workspace.opened.of(call, projectId)),
       changed: (projectId, paths, call, forGit) => workspace.opened.changed(projectId, paths, call, forGit),
       tellStatus: (opened, call) => workspace.opened.tellStatus(own(opened), call),
       set gitChanged(told: (opened: OpenedProject) => void) {
         workspace.opened.gitChanged = opened => {
-          told(opened as unknown as OpenedProject);
+          told(knownAs(opened));
         };
       },
       get gitChanged(): (opened: OpenedProject) => void {

@@ -16,6 +16,7 @@ import type { AgentParameters } from '../../src/core/platform/service/agent';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { agentForms } from '../../src/core/loader/service/agents';
 import { userTools } from '../../src/core/loader/set';
+import { standIn } from '../support/stand-in';
 
 /* the meta-schema of JSON Schema 2020-12 itself, which the check written out in schemas.ts is held to here */
 const ajv = new Ajv2020({ strict: false });
@@ -62,16 +63,16 @@ test('parameters a model would refuse are found, and why, as the meta-schema fin
     properties: { 'two words': { type: 'string', description: 'x' } },
   } as const satisfies AgentParameters;
   assert.match(schemaFaults(badName).join(), /two words is no name/);
-  const badType = {
+  const badType = standIn<AgentParameters>({
     type: 'object',
     properties: { when: { type: 'date', description: 'x' } },
-  } as unknown as AgentParameters;
+  });
   assert.ok(schemaFaults(badType).length);
   assert.ok(metaFaults(badType).length);
-  const badBound = {
+  const badBound = standIn<AgentParameters>({
     type: 'object',
     properties: { tags: { type: 'array', description: 'x', items: { type: 'string' }, maxItems: -1 } },
-  } as unknown as AgentParameters;
+  });
   assert.match(schemaFaults(badBound).join(), /maxItems/);
   assert.ok(metaFaults(badBound).length);
   const fine = {

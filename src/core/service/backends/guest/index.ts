@@ -20,6 +20,7 @@ import type { Shared } from '../../../platform/service/sharing';
 import type { Crumb } from '../../../storage/collaborate/protocol';
 import { GuestProject, type GuestServer, type Held } from './project';
 import { ALLOWED, GuestWire, HOST_ANSWERS, type HostAsked, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
+import { knownAs } from '../../../platform/fields';
 
 export { ALLOWED, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
 export type { GuestServer } from './project';
@@ -151,7 +152,7 @@ export class GuestBackend extends GuestWire {
       );
       return create(
         method.output,
-        (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,
+        knownAs<MessageInitShape<O> & object>(several ? { versions: [answer.version] } : answer),
       );
     }
     return this.asked(method, request, options);

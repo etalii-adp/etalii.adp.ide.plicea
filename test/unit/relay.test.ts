@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answers, MOST_BODY, relay, REPOSITORY, type Settings } from '../../src/collaboration-relay/handler';
+import { namesIn } from '../../src/core/platform/fields';
 // The second passage (etalii.adp spec 106, contracts/relay-push.md) is tested at the end of this file.
 
 const RELAY = 'https://plicea-git.example.workers.dev';
@@ -307,7 +308,7 @@ test("an unlisted host, Plicea's own repository, a page that is not Plicea's, an
 test('the second passage logs nothing of a request or its answer', async () => {
   const logged: unknown[] = [];
   const kept = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
-  for (const name of Object.keys(kept) as Array<keyof typeof kept>) {
+  for (const name of namesIn(kept)) {
     console[name] = (...args: unknown[]) => void logged.push(args);
   }
   try {

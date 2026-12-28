@@ -10,6 +10,7 @@ import { changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { SnmpDocument } from '../../document';
 import { docOf, lines, needsIds, sharedOf } from '../../model/sharing';
+import { standIn } from '../../../../../../../test/support/stand-in';
 
 const NAME = '1.3.6.1.2.1.1.5.0';
 const devices = (): SnmpDocument => ({
@@ -49,7 +50,7 @@ test('a document is its devices, watched values and settings and back, and one t
 });
 
 test('a guest sets a value and takes it back, and what the host adds meanwhile stays', async () => {
-  const item = { id: 'devices0001', name: 'Network devices', kind: 'snmp', parent: null } as unknown as Item;
+  const item = standIn<Item>({ id: 'devices0001', name: 'Network devices', kind: 'snmp', parent: null });
   let doc: unknown = devices();
   const room = new Room();
   const page: Page = {

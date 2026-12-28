@@ -1986,7 +1986,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
         ),
       );
   assert(
-    (await page.locator('.wz-ex').count()) === 10 &&
+    (await page.locator('.wz-ex').count()) === 11 &&
       (await whole()) &&
       (await page.locator('.wz-ex .wz-parts').first().innerText()).includes('Ontology') &&
       (await page.locator('.wz-body').evaluate(e => e.scrollHeight <= e.clientHeight)),
@@ -2018,7 +2018,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   assert(/^\d+ more$/.test(rest) && (await front.locator('[data-opt="vue"]').count()) === 0, `"${rest}" hides nothing`);
   await front.locator('[data-more]').click();
   assert(
-    (await front.locator('.wz-opt').count()) === Number.parseInt(rest) + 1 &&
+    (await front.locator('.wz-opt').count()) === Number.parseInt(rest, 10) + 1 &&
       (await front.locator('.wz-opt small').first().innerText()).length > 10 &&
       (await front.locator('[data-more]').evaluate(e => e === document.activeElement)),
     'asking for the rest does not show every choice with what it is',
@@ -2027,7 +2027,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   await front.locator('[data-more]').click();
   assert(
     (await front.locator('.wz-sw.on').evaluateAll(list => list.map(o => o.dataset.opt))).join() === 'react,vue' &&
-      (await front.locator('[data-more]').innerText()) === `${Number.parseInt(rest) - 1} more`,
+      (await front.locator('[data-more]').innerText()) === `${Number.parseInt(rest, 10) - 1} more`,
     'a choice made among the rest does not stay in sight',
   );
   /* what a person took out stays where it was, to be put back */
@@ -2161,7 +2161,7 @@ await test('wizard: a step shows what is chosen and usual with nothing to scroll
   /* the recipe that has the focus marks what it adds in the hierarchy, which shows it */
   await page.locator('.wz-fold').last().click();
   const last = page.locator('.wz-rec').last();
-  const adds = Number.parseInt(await last.locator('.wz-count').innerText());
+  const adds = Number.parseInt(await last.locator('.wz-count').innerText(), 10);
   await page.locator('.wz-main header').hover();
   assert((await page.locator('.wz-row.mark').count()) === 0, 'the hierarchy marks something before a recipe is at');
   await last.focus();
@@ -3500,7 +3500,7 @@ await test('canvas: the plane moves with the right button and zooms around the p
   await page.waitForFunction(z => document.querySelector('#cv-z').textContent !== z, zoomed);
   const closer = await cardsAt(page);
   assert(
-    Number.parseInt(await page.locator('#cv-z').innerText()) > Number.parseInt(zoomed),
+    Number.parseInt(await page.locator('#cv-z').innerText(), 10) > Number.parseInt(zoomed, 10),
     'the wheel does not zoom in',
   );
   assert(
@@ -3512,9 +3512,9 @@ await test('canvas: the plane moves with the right button and zooms around the p
     'the cards are no further apart after zooming in',
   );
   /* a button zooms as well, and Fit shows every card as at first */
-  const wheeled = Number.parseInt(await page.locator('#cv-z').innerText());
+  const wheeled = Number.parseInt(await page.locator('#cv-z').innerText(), 10);
   await page.locator('#cv-out').click();
-  assert(Number.parseInt(await page.locator('#cv-z').innerText()) < wheeled, 'the button does not zoom out');
+  assert(Number.parseInt(await page.locator('#cv-z').innerText(), 10) < wheeled, 'the button does not zoom out');
   await page.locator('#cv-fit').click();
   await page.waitForFunction(z => document.querySelector('#cv-z').textContent === z, zoomed);
   assert(allAt(was, await cardsAt(page)), 'Fit does not show the cards where they were at first');
@@ -6511,15 +6511,34 @@ await test('examples: the wizard makes a project as a copy of an example, withou
   await wizard(page);
   assert(
     (await page.locator('.wz-ex b').allInnerTexts()).join() ===
-      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels`,
-    'the wizard does not offer its ten examples',
+      `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores,The AI wave,AI Act check,One ocean,Future generations,Litter in Deventer,Shared wheels,The red curtain`,
+    'the wizard does not offer its eleven examples',
   );
-  /* all ten fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
+  /* the examples are under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
      own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',
+  );
+  /* more examples than fit scroll in a list of their own: the step still does not, and the last one can be come to */
+  const many = await page.locator('.wz-exs .wz-sizes').evaluate(list => {
+    const extra = Array.from({ length: 12 }, () => list.lastElementChild.cloneNode(true));
+    list.append(...extra);
+    const body = list.closest('.wz-body');
+    const frame = body.getBoundingClientRect();
+    const still = body.scrollHeight <= body.clientHeight;
+    const scrolls = list.scrollHeight > list.clientHeight;
+    list.lastElementChild.scrollIntoView({ block: 'nearest' });
+    const last = list.lastElementChild.getBoundingClientRect();
+    const seen = body.scrollTop === 0 && last.top >= frame.top && last.bottom <= frame.bottom;
+    extra.forEach(one => one.remove());
+    list.scrollTop = 0;
+    return { still, scrolls, seen };
+  });
+  assert(
+    many.still && many.scrolls && many.seen,
+    `more examples than fit do not scroll in their own list: ${JSON.stringify(many)}`,
   );
   /* an example is chosen in place of a kind of solution, and goes on to the last step */
   await (await kindOf(page, 'web')).click();
@@ -9357,8 +9376,8 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   const wheeled = await zoomBar(page);
   const still = await middleOf(trend);
   assert(
-    Number.parseInt(wheeled.says) > 100 &&
-      Math.abs(wheeled.plane.width / natural - Number.parseInt(wheeled.says) / 100) < 0.01,
+    Number.parseInt(wheeled.says, 10) > 100 &&
+      Math.abs(wheeled.plane.width / natural - Number.parseInt(wheeled.says, 10) / 100) < 0.01,
     `the wheel with Ctrl does not zoom a diagram in: ${wheeled.says}, ${wheeled.plane.width} for ${natural}`,
   );
   assert(
@@ -9376,7 +9395,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await page.mouse.wheel(0, 60);
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
   assert(
-    Number.parseInt((await zoomBar(page)).says) < Number.parseInt(wheeled.says),
+    Number.parseInt((await zoomBar(page)).says, 10) < Number.parseInt(wheeled.says, 10),
     'the wheel without Ctrl does not zoom a diagram out',
   );
   /* Fit shows the whole diagram, in the middle of its room, and is no closer than 100% */
@@ -9384,7 +9403,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, wheeled.says);
   const fitted = await zoomBar(page);
   assert(
-    Number.parseInt(fitted.says) <= 100 &&
+    Number.parseInt(fitted.says, 10) <= 100 &&
       fitted.plane.left >= fitted.room.left &&
       fitted.plane.right <= fitted.room.right &&
       fitted.plane.top >= fitted.room.top &&
@@ -9399,7 +9418,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   await zoomTo(page, 'in');
   await page.waitForFunction(z => document.querySelector('#dg-z')?.textContent !== z, fitted.says);
   assert(
-    Number.parseInt((await zoomBar(page)).says) > Number.parseInt(fitted.says),
+    Number.parseInt((await zoomBar(page)).says, 10) > Number.parseInt(fitted.says, 10),
     'the button that zooms in does not zoom a diagram in',
   );
   for (let i = 0; i < 12 && !(await page.locator('#doc-over #dg-out').isDisabled()); i++) {
@@ -9442,7 +9461,7 @@ await test('diagrams: every diagram has the bar that zooms and fits it at the bo
   const whole = (await zoomBar(page)).plane.width;
   await zoomTo(page, 'fit');
   await zoomTo(page, 'out');
-  await page.waitForFunction(() => Number.parseInt(document.querySelector('#dg-z')?.textContent) < 100);
+  await page.waitForFunction(() => Number.parseInt(document.querySelector('#dg-z')?.textContent, 10) < 100);
   const small = await zoomBar(page);
   const k = small.plane.width / whole;
   assert(k < 0.9, `a timeline is not zoomed out: ${k}`);

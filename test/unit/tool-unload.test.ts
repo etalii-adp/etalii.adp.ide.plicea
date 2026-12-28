@@ -41,7 +41,7 @@ test('a version is unloaded by its own dispose and then by what takes back what 
 
 test('a version no project runs any more is unloaded: disposed, no longer served, and loaded anew when chosen again', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tool-unload-'));
-  const counted = globalThis as unknown as { toolUnloadTest?: { loaded: number; disposed: number } };
+  const counted = globalThis as { toolUnloadTest?: { loaded: number; disposed: number } };
   counted.toolUnloadTest = { loaded: 0, disposed: 0 };
   try {
     const folders = { data: join(home, 'data'), settings: join(home, 'settings') };

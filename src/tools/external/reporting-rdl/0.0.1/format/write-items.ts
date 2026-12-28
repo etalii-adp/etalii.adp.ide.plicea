@@ -4,7 +4,6 @@ import {
   type Edited,
   type Find,
   type ItemChange,
-  type LookName,
   type Markup,
   type NewItem,
   type Ordering,
@@ -29,6 +28,7 @@ import { lengthOf, pointsOf } from './units';
 import { type XmlElement, elementsOf, readXml } from '../../../../libraries/library-xml/0.0.1/public';
 import { BODY, KINDS, partOf, sectionIn } from './read-items';
 import { setWords } from './write-regions';
+import { membersIn } from '../../../../../core/platform/fields';
 
 /* ---- where things are ---------------------------------------------------------------------------------------------------- */
 
@@ -83,7 +83,7 @@ export function add(text: string, section: string, what: NewItem, box: Box): Edi
   holds(report, section, box, pen);
   addMarkup(report, section, markup);
   if (what.kind === 'text') {
-    for (const [look, value] of Object.entries(what.look ?? {}) as Array<[LookName, string]>) {
+    for (const [look, value] of membersIn(what.look ?? {})) {
       setLook(report, name, look, value);
     }
   }
@@ -278,7 +278,7 @@ export function set(text: string, keys: readonly string[], change: ItemChange): 
   const { text: words, name, source, ...looks } = change;
   let kept = [...keys];
   for (const key of keys) {
-    for (const [look, value] of Object.entries(looks) as Array<[LookName, string | null]>) {
+    for (const [look, value] of membersIn(looks)) {
       setLook(report, key, look, value);
     }
     if (words !== undefined) {
@@ -330,7 +330,7 @@ export function page(text: string, change: Partial<PageSize>): string {
   const report = open(text);
   const pen = penOf(text);
   const older = !childOf(partOf(report.root), 'Page') && !!childOf(partOf(report.root), 'PageWidth');
-  for (const [name, value] of Object.entries(change) as Array<[keyof PageSize, number]>) {
+  for (const [name, value] of membersIn(change)) {
     if (older) {
       report.setText(partOf, PAGE[name], pen.length(value));
     } else {

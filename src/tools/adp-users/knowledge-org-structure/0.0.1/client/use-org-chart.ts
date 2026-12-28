@@ -58,6 +58,7 @@ import {
 } from './operations';
 import { WAYS } from './opened';
 import { BOX, laidOut, toPoint } from './layout';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* What the organization chart shows and does: its tree, its layout, and the changes of each gesture. */
 export function useOrgChart({
@@ -192,7 +193,7 @@ export function useOrgChart({
   };
   /* a submenu of every type of unit, each adding one as made says */
   const typesMenu = (made: (type: UnitKind) => (doc: OrgDocument) => string): MenuEntry[] =>
-    (Object.keys(SORTS) as Array<keyof typeof SORTS>).flatMap((sort, i) => [
+    namesIn(SORTS).flatMap((sort, i) => [
       ...(i ? ['-' as const] : []),
       ...UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({
         label: TYPES[type].label,

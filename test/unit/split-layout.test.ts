@@ -20,8 +20,9 @@ import {
   type Layout,
 } from '../../src/core/client/common/ide/split-layout';
 import type { Item } from '../../src/core/client/common/ide/types';
+import { standIn } from '../support/stand-in';
 
-const item = (id: string): Item => ({ id, name: id }) as unknown as Item;
+const item = (id: string): Item => standIn<Item>({ id, name: id });
 const [a, b, c] = [item('a'), item('b'), item('c')];
 const group = (id: string, ...tabs: Item[]): Group => ({ group: id, tabs, document: present(tabs[0], 'tabs[0]') });
 const names = (layout: Layout): string[] => groupsOf(layout).map(one => one.group);

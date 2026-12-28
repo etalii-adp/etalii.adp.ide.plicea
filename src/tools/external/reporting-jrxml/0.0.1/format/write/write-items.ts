@@ -3,7 +3,6 @@ import {
   type Box,
   type Edited,
   type Find,
-  type LookName,
   type Markup,
   type NewItem,
   type Ordering,
@@ -25,6 +24,7 @@ import { cellMarkup, cellsFor, chartMarkup, columnMarkup, groupCell, tableMarkup
 import { floats, imageMarkup, placed, shapeMarkup, textMarkup } from '../markup-items';
 import { type XmlElement, applied, readXml } from '../../../../../libraries/library-xml/0.0.1/public';
 import { newUuid } from '../../disk/values';
+import { membersIn } from '../../../../../../core/platform/fields';
 
 /* Writes what changes of a table. */
 export function table(text: string, key: string, change: Partial<TableSaid>): string {
@@ -198,7 +198,7 @@ export function add(text: string, section: string, what: NewItem, box: Box): Edi
   const markup = made();
   report.insert(bandAt(section), markup);
   if (what.kind === 'text') {
-    for (const [look, value] of Object.entries(what.look ?? {}) as Array<[LookName, string]>) {
+    for (const [look, value] of membersIn(what.look ?? {})) {
       setLook(report, key, look, value);
     }
     timed(report, key, what.text);

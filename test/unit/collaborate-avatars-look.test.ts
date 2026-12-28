@@ -20,7 +20,7 @@ const dark = tokensOf(':root');
 const own = tokensOf(":root[data-theme='light']");
 const light = new Map([...dark, ...own]);
 function lightness(given: string): number {
-  const value = /^#[0-9a-f]{3}$/i.test(given) ? '#' + [...given.slice(1)].map(c => c + c).join('') : given;
+  const value = /^#[0-9a-f]{3}$/i.test(given) ? given.replaceAll(/[0-9a-f]/gi, '$&$&') : given;
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
   assert.ok(hex, `${value} is not a colour of six digits`);
   const [r, g, b] = hex

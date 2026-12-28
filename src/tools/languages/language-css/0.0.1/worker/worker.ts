@@ -9,8 +9,7 @@ import { MOST_FINDINGS, MOST_OFFERED, type CssAsked } from '../asked';
 
 /* The package is CommonJS where Node.js loads it by itself, as in the unit tests, which hands all of it over as its
    default; bundled, it is the package's own modules, with each name exported. */
-const { getCSSLanguageService, TextDocument } =
-  (packaged as unknown as { default?: typeof packaged }).default ?? packaged;
+const { getCSSLanguageService, TextDocument } = (packaged as { default?: typeof packaged }).default ?? packaged;
 
 let service: LanguageService | undefined;
 const DOES = new Set(['check', 'complete', 'describe']);

@@ -30,7 +30,7 @@ async function folderData(folder) {
         uniqueKeys: true,
       });
     } catch (e) {
-      throw new Error(`${folder}${file}: ${e.message}`);
+      throw new Error(`${folder}${file}: ${e.message}`, { cause: e });
     }
   }
   return data;

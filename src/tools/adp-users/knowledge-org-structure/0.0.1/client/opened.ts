@@ -44,6 +44,7 @@ import {
 import { perhaps } from '../../../../../core/platform/present';
 import { drop } from '../../../../../core/platform/drop';
 import { BOX, laidOut } from './layout';
+import { namesIn } from '../../../../../core/platform/fields';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith = ({
@@ -337,7 +338,7 @@ export interface Together {
 }
 
 /* the Toolbox: each type of unit, by its sort */
-export const OFFERS: readonly ToolboxGroup[] = (Object.keys(SORTS) as Array<keyof typeof SORTS>).map(sort => ({
+export const OFFERS: readonly ToolboxGroup[] = namesIn(SORTS).map(sort => ({
   title: SORTS[sort].label,
   entries: UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({
     id: type,
